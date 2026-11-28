@@ -19,7 +19,7 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const r1 = n => Math.round(n * 10) / 10;
 const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return LANG === 'en' ? v : v.replace('.', ','); };
 const LS = {
-  pre: /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:',
+  pre: /[?&]demo=1/.test(location.search) ? 'btd:' : /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:',
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
 };
@@ -400,7 +400,8 @@ const WHO_F = {
   hc: { l: 'Perímetro cefálico (cm)', d: [[31.7, 32.7, 33.9, 35.1, 36.1], [34.3, 35.3, 36.5, 37.8, 38.8], [36.0, 37.0, 38.3, 39.5, 40.5], [37.2, 38.2, 39.5, 40.8, 41.9], [38.2, 39.3, 40.6, 41.9, 43.0], [39.0, 40.1, 41.5, 42.8, 43.9], [39.7, 40.8, 42.2, 43.5, 44.6]] }
 };
 // The chart follows the sex in the baby profile; boys when it is not set (as before).
-const WHO = new Proxy({}, { get: (_, k) => (S().sex === 'f' ? WHO_F : WHO_M)[k] });
+const whoT = () => S().sex === 'f' ? WHO_F : WHO_M;
+const WHO = { get kg() { return whoT().kg; }, get cm() { return whoT().cm; }, get hc() { return whoT().hc; } };
 const whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
 const PCT = ['3', '15', '50', '85', '97'];
 function growthPoints(key) {
@@ -469,7 +470,7 @@ function vMore() {
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
   const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span>${label}</span><input type="${type}" data-s="${key}" value="${esc(val)}" ${extra}></label>`;
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
-  return aboutCard() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
+  return (DEMO ? demoBar() : '') + aboutCard() + moreLinks() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
     ${inp('Outras pessoas que registam (separadas por vírgulas)', 'carers', (s.carers || []).join(', '), 'text', 'placeholder="Avó, Ama" maxlength="90"')}
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
@@ -847,8 +848,8 @@ async function checkNotify() {
 
 // ---------- start ----------
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
-load(); applyTheme(); checkAway(); render(true); scheduleNativeSoon();
-if (!me) A.who();
+load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon();
+if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck();
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa)) quickAction(qa); }

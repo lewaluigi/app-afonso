@@ -4,7 +4,9 @@
    each language file maps a Portuguese sentence (with {a} {b} placeholders for the parts that vary)
    to its translation. Anything without a translation stays in Portuguese.
    The country (from the phone's time zone, or chosen in Settings) sets the emergency numbers. */
-const LS_PRE = /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:';
+const DEMO = /[?&]demo=1/.test(location.search);
+if (!DEMO) try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { }
+const LS_PRE = DEMO ? 'btd:' : /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
 function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); return n === 'pt-br' ? 'pt-BR' : n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : n.startsWith('fr') ? 'fr' : 'en'; }

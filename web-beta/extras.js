@@ -397,3 +397,59 @@ document.addEventListener('change', e => { const k = e.target.dataset && e.targe
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
+
+// ---------- first run, demo, what's new, feedback ----------
+const APP_VER = 12;
+// Newest first. One short line per change; shown once after an update.
+const NEWS = [
+  [12, ['Cinco línguas e números de emergência do país onde estás', 'Cartão "O que dizer ao telefone" para emergências', 'Curvas de crescimento para rapaz ou rapariga', 'Mais pessoas a registar, além de Pai e Mãe', 'Modo de demonstração e ecrã de boas-vindas']]
+];
+function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
+function newsCheck() {
+  const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
+  if (!seen && !recs.size) return; // new install: nothing to announce
+  const h = newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+}
+function moreLinks() {
+  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
+}
+function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
+function welcome() {
+  const s = S(), lang = LS.get('lang', 'auto'); LS.set('ver', APP_VER);
+  openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
+    <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
+    <div class="f"><span>2. O bebé</span></div>
+    <label class="f"><span>Nome</span><input type="text" data-s="name" value="${esc(s.name === 'Bebé' ? '' : s.name)}" maxlength="40" autocomplete="off"></label>
+    <div class="grid2"><label class="f"><span>Data de nascimento</span><input type="date" data-s="dob" value="${esc(s.dob)}"></label>
+    <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
+    <div class="f"><span>3. Quem está a registar?</span></div>
+    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button></div>
+    <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
+}
+// Fictional fortnight of a three-week-old, so every screen has something to show.
+function demoSeed() {
+  if (!me) me = 'Pai'; if ([...recs.values()].some(r => r.k === 'feed')) return;
+  const now = Date.now(), Hh = 3600e3, Dd = 24 * Hh, d = new Date(now - 20 * Dd), p = n => String(n).padStart(2, '0'); let i = 0;
+  const add = (k, ts, o) => { const r = Object.assign({ id: Math.round(ts).toString(36) + 'd' + (i++), k, ts: Math.round(ts), by: i % 3 ? 'Mãe' : 'Pai' }, o); recs.set(r.id, r); };
+  me = 'Pai'; LS.set('me', me); LS.set('ver', APP_VER);
+  if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
+  for (let day = 0; day < 14; day++) {
+    const b = now - day * Dd;
+    for (let f = 0; f < 8; f++) { const ts = b - f * 3 * Hh - 20 * 6e4 - (f * 7 % 5) * 6e5; if (ts > now) continue; add('feed', ts, f % 3 === 2 ? { m: 'bottle', ml: 80 + (f % 2) * 10, milk: 'breast' } : { m: 'breast', lm: 10 + f % 4, rm: 6 + f % 3, end: ts + 18 * 6e4, last: f % 2 ? 'l' : 'r' }); }
+    add('sleep', b - 14 * Hh, { end: b - (9.5 - Math.min(day, 3) * 0.4) * Hh, nap: 0, loc: 'berço' }); add('sleep', b - 6 * Hh, { end: b - 4.7 * Hh, nap: 1, loc: 'berço' }); add('sleep', b - 2.6 * Hh, { end: b - 1.2 * Hh, nap: 1, loc: 'colo' });
+    for (let n = 0; n < 7; n++) add('nappy', b - n * 3.3 * Hh - 4e5, { w: 1, d: n % 3 === 0 ? 1 : 0, col: 'amarelo', con: 'mole' });
+    if (day !== 3) add('med', b - 7 * Hh, { name: 'Vitamina D' });
+    add('tummy', b - 8 * Hh, { end: b - 8 * Hh + (4 + day % 4) * 6e4 });
+  }
+  add('temp', now - 5 * Hh, { c: 36.9 }); add('growth', now - 6 * Dd, { kg: 3.75, cm: 52, hc: 36 }); add('growth', now - 13 * Dd, { kg: 3.3 });
+  add('pump', now - 10 * Hh, { ml: 90, side: 'both', min: 15 }); add('stash', now - 10 * Hh, { ml: 90, loc: 'fridge' }); add('stash', now - 3 * Dd, { ml: 60, loc: 'fridge' }); add('stash', now - 9 * Dd, { ml: 120, loc: 'freezer' });
+  add('q', now - 2 * Dd, { text: 'Quando começar a vitamina D?' });
+  for (const r of recs.values()) r.u = r.u || r.ts;
+}
+Object.assign(EXTRA_ACTIONS, {
+  news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${newsHtml(0)}`); },
+  demo() { location.href = location.pathname + '?demo=1'; },
+  demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } location.href = location.pathname; }
+});
+['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
