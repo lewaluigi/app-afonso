@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk.yml', 'android-res/**']
+    paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**']
 permissions:
   contents: write
 jobs:
@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir shell && cd shell
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
           mkdir www && cp -r ../web/. www/
           cat > capacitor.config.json <<EOF
           {
@@ -43,6 +43,26 @@ jobs:
         run: |
           rm -rf shell/android/app/src/main/res/mipmap-anydpi-v26
           cp -r android-res/. shell/android/app/src/main/res/
+      - name: Widget and native entry point
+        run: |
+          APP=shell/android/app/src/main
+          cp android-src/java/*.java "$APP/java/pt/afonso/tracker/"
+          cp -r android-src/res/. "$APP/res/"
+          python3 - "$APP/AndroidManifest.xml" <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+          receiver = '''
+                  <receiver android:name=".WidgetProvider" android:exported="true" android:label="Registo rápido">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+                  </receiver>
+          '''
+          assert '</application>' in s and 'WidgetProvider' not in s
+          open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
+          PY
+          grep -n "launchMode\|WidgetProvider\|uses-permission" "$APP/AndroidManifest.xml"
       - name: Version and signing
         env:
           KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -87,7 +107,8 @@ jobs:
           echo "expected $want"; echo "apk      $got"
           [ -n "$want" ] && [ "$want" = "$got" ] || { echo "::error::APK is not signed with the fixed key"; exit 1; }
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable" || true
+          "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
       - name: Publish to Releases
         env:

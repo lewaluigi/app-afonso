@@ -1,6 +1,6 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
-const V = 'afonso-v8';
-const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'kb.js', 'assist.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const V = 'afonso-v9';
+const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'kb.js', 'assist.js', 'extras.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

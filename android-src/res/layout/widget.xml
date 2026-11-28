@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@drawable/widget_bg"
+    android:padding="6dp">
+    <TextView android:id="@+id/w_wet" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:text="Xixi" android:textColor="#0C7C84" android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_dirty" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:text="Cocó" android:textColor="#0C7C84" android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_bottle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:text="Biberão" android:textColor="#C2570F" android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_sleep" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:text="Sono" android:textColor="#5652D3" android:textSize="15sp" android:textStyle="bold" />
+</LinearLayout>

@@ -110,6 +110,12 @@ function insights() {
       add({ id: 'perkg', pr: 28, lvl: 'tip', k: 'feed', kb: 'formula', t: `Fórmula: ${ml} ml por dia (${Math.round(ml / kg)} ml por kg)`, x: 'Média dos últimos 3 dias com o último peso registado. A referência habitual é de 150 a 200 ml por kg por dia até aos 6 meses; o pediatra ajusta ao teu bebé.' });
     }
   }
+  // milk stash: what to use first
+  if (s.mods.stash) {
+    const bs = bags(), exp = bs.filter(b => bagState(b) === 'exp'), soon = bs.filter(b => bagState(b) === 'soon');
+    if (exp.length) add({ id: 'stashexp', pr: 68, lvl: 'watch', k: 'pump', kb: 'conservar', t: `Leite fora do prazo na reserva (${sum(exp, 'ml')} ml)`, x: 'Há leite na reserva que já passou o prazo de referência. Vê a lista em Saúde → Reserva de leite e marca o que foi usado ou deitado fora.' });
+    else if (soon.length) add({ id: 'stashsoon', pr: 62, lvl: 'tip', k: 'pump', kb: 'conservar', t: `Leite a usar primeiro: ${dc(soon[0].ml)} ml (${STASH_LOC[bagLoc(soon[0])]})`, x: `Usar até ${dmy(bagEnd(soon[0])).slice(0, 5)} às ${hm(bagEnd(soon[0]))}, daqui a ${left(bagEnd(soon[0]) - now)}.` + (soon.length > 1 ? ` Há mais ${soon.length - 1} perto do prazo.` : '') });
+  }
   // age-based tip of the day
   if (age != null) {
     const st = KB.filter(e => e.stage && age >= e.min && age <= e.max);
@@ -122,6 +128,12 @@ function insights() {
 function dataAnswer(q) {
   const n = kbNorm(q), now = Date.now(), yest = /ontem/.test(n), d0 = yest ? addDays(day0(now), -1) : day0(now), when = yest ? 'Ontem' : 'Hoje', t = dayStats(d0);
   const ago = ts => `há ${dur(now - ts)} (${day0(ts) === day0(now) ? '' : dmy(ts) + ' '}${hm(ts)})`;
+  const pm = n.match(/(o que (aconteceu|se passou|houve)|resumo|como (correu|foi)).*?(?:ultimas? (\d+) ?h|(noite)|(hoje)|(ontem))?$/);
+  if (pm && /aconteceu|passou|houve|resumo|correu|como foi/.test(n)) {
+    const hrs = n.match(/(\d+) ?h/), from = hrs ? now - Math.min(72, +hrs[1]) * H : /ontem/.test(n) ? addDays(day0(now), -1) : /hoje/.test(n) ? day0(now) : now - 8 * H, to = /ontem/.test(n) && !hrs ? day0(now) : now + MIN, L = periodLines(from, to);
+    return { t: (hrs ? `Últimas ${hrs[1]} horas` : /ontem/.test(n) ? 'Ontem' : /hoje/.test(n) ? 'Hoje' : 'Últimas 8 horas') + (L.length ? '' : ': sem registos'), x: L.map(l => l[1]).join(' ') };
+  }
+  if (/quant\w* leite.*(reserva|congelad|frigorif)|reserva de leite|leite (na|em) reserva/.test(n)) { const bs = bags(); return bs.length ? { t: `Reserva: ${sum(bs, 'ml')} ml em ${bs.length} ${bs.length === 1 ? 'porção' : 'porções'}`, x: `A usar primeiro: ${dc(bs[0].ml)} ml (${STASH_LOC[bagLoc(bs[0])]}), até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.` } : { t: 'A reserva está vazia', x: '' }; }
   if (/(proxim\w*|que|qual) (o )?(lado|mama)|que lado|qual lado/.test(n)) { const g = feedGap(), lf = list('feed')[0]; return { t: 'Próximo lado: ' + sideName(nextSide()).toLowerCase(), x: 'Sugestão a partir da última mamada registada.' + (g && lf ? ` Próxima refeição provável por volta das ${hm(lf.ts + g)}.` : '') }; }
   if (/proxim\w* (refeic|mamad|biber)|quando (volta a comer|come outra vez|deve comer)/.test(n)) { const g = feedGap(), lf = list('feed')[0]; return g && lf ? { t: 'Próxima refeição por volta das ' + hm(lf.ts + g), x: `O intervalo típico nas últimas 48 horas foi de ${dur(g)}. A última começou às ${hm(lf.ts)}.` } : { t: 'Ainda não há registos suficientes', x: 'São precisas pelo menos 5 refeições nas últimas 48 horas para estimar a próxima.' }; }
   if (/ultim\w* (refeic|mamad|biber|vez que (comeu|mamou))|quando (foi que )?(comeu|mamou)|ha quanto tempo (comeu|mamou|nao come|nao mama)/.test(n)) { const f = list('feed')[0]; return f ? { t: 'Última refeição ' + ago(f.ts), x: describe(f).filter(Boolean).join(' · ') } : { t: 'Ainda não há refeições registadas', x: '' }; }
