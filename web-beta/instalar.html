@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar o Diário do bebé</title>
+<meta name="theme-color" content="#f3f1f6">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#f3f1f6;--card:#fff;--ink:#1c1b22;--mute:#5d5b66;--line:#e3e1e8;--btn:#e9e7ee;--acc:#5652d3;--on:#fff;--ease:cubic-bezier(.32,.72,0,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0b08;--card:#1c1611;--ink:#ecd9bd;--mute:#b09a80;--line:#30261c;--btn:#2b2219;--acc:#9299dc;--on:#14100b}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  padding:calc(1.4rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom))}
+main{max-width:34rem;margin:auto}
+.top{display:flex;align-items:center;gap:.9rem;margin-bottom:1.4rem}
+.top img{width:4rem;height:4rem;border-radius:1rem;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+h1{font-size:1.65rem;line-height:1.15;margin:0;letter-spacing:-.02em}
+.top p{margin:.2rem 0 0;color:var(--mute)}
+section{background:var(--card);border-radius:1.35rem;padding:1.1rem 1.1rem 1.2rem;margin-bottom:.9rem;box-shadow:0 1px 2px rgba(30,20,60,.04),0 8px 24px rgba(30,20,60,.06);
+  animation:rise .6s var(--ease) both}
+section:nth-of-type(2){animation-delay:.08s}section:nth-of-type(3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+h2{font-size:1.2rem;margin:0 0 .2rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:.12rem .5rem;border-radius:.6rem;background:var(--acc);color:var(--on);margin-left:.4rem;vertical-align:middle}
+ol{margin:.6rem 0 .4rem;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:.7rem;align-items:flex-start;padding:.45rem 0}
+ol li::before{content:counter(s);flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.kbd{display:inline-block;padding:0 .4rem;border-radius:.4rem;background:var(--btn);font-weight:650;white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;min-height:3.2rem;border-radius:1rem;background:var(--acc);color:var(--on);font-weight:700;text-decoration:none;margin-top:.7rem;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.btn:active{transform:scale(.96);transition-duration:.12s}
+.btn.sec{background:var(--btn);color:var(--ink)}
+small,.mute{color:var(--mute);font-size:.9rem}
+details{margin-top:.7rem}
+summary{cursor:pointer;font-weight:650;min-height:2.75rem;display:flex;align-items:center}
+.note{margin-top:.8rem;padding:.7rem .85rem;border-radius:.9rem;background:var(--bg);font-size:.92rem}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="icons/icon-180.png" alt=""><div><h1>Diário do bebé</h1><p>Instala no telemóvel em menos de um minuto.</p></div></div>
+
+  <section id="ios">
+    <h2>iPhone<span class="tag hide" id="ios-tag">este telemóvel</span></h2>
+    <ol>
+      <li><span>Abre esta página no <b>Safari</b>.</span></li>
+      <li><span>Toca em <span class="kbd">Partilhar</span> (o quadrado com a seta para cima).</span></li>
+      <li><span>Escolhe <span class="kbd">Adicionar ao ecrã principal</span> e depois <span class="kbd">Adicionar</span>.</span></li>
+      <li><span>Abre a app pelo novo ícone e escolhe quem está a registar.</span></li>
+    </ol>
+    <div class="note">Configura a sincronização <b>dentro da app instalada</b>: o Safari e a app guardam os dados em separado.</div>
+  </section>
+
+  <section id="android">
+    <h2>Android<span class="tag hide" id="and-tag">este telemóvel</span></h2>
+    <p class="mute" style="margin:.2rem 0 0">Pelo Chrome (recomendado): sem avisos do Play Protect e atualiza sozinha.</p>
+    <ol>
+      <li><span>Abre esta página no <b>Chrome</b> e toca em <b>Abrir a app</b>.</span></li>
+      <li><span>Toca em <span class="kbd">Instalar</span> no aviso da app, ou no menu <span class="kbd">⋮</span> escolhe <span class="kbd">Instalar aplicação</span>.</span></li>
+      <li><span>Abre a app pelo novo ícone e escolhe quem está a registar.</span></li>
+    </ol>
+    <details>
+      <summary>Prefiro o ficheiro APK</summary>
+      <ol>
+        <li><span>Descarrega o APK no botão abaixo.</span></li>
+        <li><span>Abre o ficheiro. Se o Android pedir, permite que o Chrome instale apps (é só uma vez).</span></li>
+        <li><span>Se o Play Protect sugerir <span class="kbd">Analisar app</span>, toca nessa opção e depois em <span class="kbd">Instalar</span>.</span></li>
+      </ol>
+      <a class="btn sec" href="https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk">Descarregar APK</a>
+      <div class="note">Usa só uma das versões em cada telemóvel (Chrome ou APK): cada uma guarda os seus dados.</div>
+    </details>
+  </section>
+
+  <a class="btn" href="./">Abrir a app</a>
+  <p class="mute" style="text-align:center;margin-top:1.2rem">Orientação geral, não substitui aconselhamento médico.</p>
+</main>
+<script>
+{
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const main = document.querySelector('main'), top = document.querySelector('.top');
+  if (ios) { document.getElementById('ios-tag').classList.remove('hide'); }
+  if (android) { document.getElementById('and-tag').classList.remove('hide'); top.after(document.getElementById('android')); }
+}
+</script>
+</body>
+</html>

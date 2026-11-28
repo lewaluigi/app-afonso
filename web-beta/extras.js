@@ -1,0 +1,399 @@
+'use strict';
+/* Extras: milk stash with use-by dates, hand-over summary, sync warning, voice logging,
+   PDF report, reminders while the Android app is closed, and one-tap actions for shortcuts/widget. */
+
+// ---------- milk stash: one "bag" per stored portion ----------
+const STASH_LOC = { fridge: 'frigorífico', freezer: 'congelador', thawed: 'descongelado' };
+const bagLoc = b => STASH_LOC[b.loc] ? b.loc : 'fridge';
+function bags() { return [...list('pump').filter(p => p.stash && p.ml > 0), ...list('stash').filter(s => s.ml > 0)].filter(b => !b.used).sort((a, b) => bagEnd(a) - bagEnd(b)); }
+// CDC reference: 4 days in the fridge, 6 months in the freezer (best quality), 24 hours once thawed.
+function bagEnd(b) { const l = bagLoc(b); return l === 'freezer' ? b.ts + 183 * DAY : l === 'thawed' ? (b.locTs || b.ts) + DAY : b.ts + 4 * DAY; }
+const left = ms => ms >= 2 * DAY ? Math.floor(ms / DAY) + ' dias' : dur(ms);
+function bagState(b) { const ms = bagEnd(b) - Date.now(), l = bagLoc(b); return ms <= 0 ? 'exp' : ms < (l === 'freezer' ? 14 * DAY : l === 'thawed' ? 6 * H : DAY) ? 'soon' : 'ok'; }
+function vStash() {
+  const bs = bags(), tot = l => sum(bs.filter(b => bagLoc(b) === l), 'ml');
+  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')} ml</b><span>congelador</span></div><div><b>${tot('thawed')} ml</b><span>descongelado</span></div></div>
+    <div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
+  h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
+    <p class="mute intro">A lista começa pelo leite a usar primeiro. Prazos de referência do CDC: 4 dias no frigorífico, 6 meses no congelador e 24 horas depois de descongelado.</p>`;
+  return h;
+}
+
+// ---------- hand-over: what the other parent logged while this phone was away ----------
+let handFrom = 0, lastSeen = 0;
+function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
+function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
+function periodLines(from, to, pick) {
+  const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
+  const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
+  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
+  const sl = list('sleep').filter(inP);
+  if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', `Dormiu ${dur(sum(sl, s => (s.end || Date.now()) - s.ts))} em ${sl.length} ${sl.length === 1 ? 'sono' : 'sonos'}` + (run ? `. Está a dormir desde as ${hm(run.ts)}.` : `. Acordou às ${hm(Math.max(...sl.map(s => s.end)))}.`)]); }
+  const np = list('nappy').filter(inP);
+  if (np.length) L.push(['nappy', `${np.length} ${np.length === 1 ? 'fralda' : 'fraldas'}: ${np.filter(n => n.w).length} com xixi, ${np.filter(n => n.d).length} com cocó.`]);
+  const md = list('med').filter(inP);
+  if (md.length) L.push(['med', 'Dado: ' + [...new Set(md.map(m => m.name))].join(', ') + '.']);
+  const tp = list('temp').filter(inP);
+  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
+  const pm = list('pump').filter(inP);
+  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')} ml.`]);
+  for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, (n.k === 'sym' ? 'Sintoma: ' : 'Nota: ') + (n.text || (n.mood ? 'humor ' + lab(n.mood) : ''))]);
+  return L;
+}
+function handoverHtml() {
+  if (!handFrom) return '';
+  const L = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me);
+  if (!L.length) return '';
+  return `<div class="card hand" data-seen="hand:${handFrom}"><small>Enquanto estiveste fora</small><b>Desde ${day0(handFrom) === day0(Date.now()) ? 'as ' + hm(handFrom) : dmy(handFrom).slice(0, 5) + ' às ' + hm(handFrom)}</b>
+    <ul class="handl">${L.map(([k, t]) => `<li><span class="d" style="--c:${colOf(k)}">${ic(k)}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+    <div class="row"><button class="btn sm pri" data-a="handok">Visto</button><button class="btn sm" data-a="tabhist">Ver histórico</button></div></div>`;
+}
+
+// ---------- sync warning ----------
+function syncWarnHtml() {
+  if (!syncCfg || !syncSt.err) return '';
+  const rejected = /Token/.test(syncSt.err), since = Math.max(syncSt.last || 0, 0), stale = Date.now() - (syncSt.errSince || Date.now()) > 15 * MIN;
+  if (!rejected && !stale) return '';
+  return `<div class="alert amber" role="alert" data-seen="syncwarn"><b>A sincronização está parada</b>${rejected ? 'O GitHub recusou o token: expirou, foi apagado ou perdeu o acesso ao repositório. Cria um novo token e volta a ligar nas Definições.' : `Sem sincronizar${since ? ' há ' + left(Date.now() - since) : ''} (${esc(syncSt.err)}).`} Os registos continuam guardados neste telemóvel, mas não chegam ao outro.
+    <div class="row"><button class="btn sm pri" data-a="syncnow">Tentar agora</button><button class="btn sm" data-a="tab" data-v="more">Definições</button></div></div>`;
+}
+
+// ---------- voice logging (Chrome on Android; recognition is done by the browser's speech service) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function parseCommand(raw) {
+  raw = vCanon(raw);
+  const n = kbNorm(String(raw || '').replace(/(\d+)[.,](\d)/g, '$1p$2')), num = (lo, hi) => { for (const m of n.matchAll(/(\d+)(?:p(\d))?/g)) { const v = +(m[1] + '.' + (m[2] || 0)); if (v >= lo && v <= hi) return v; } return null; };
+  if (!n) return null;
+  if (/^(nota|notas|apontar|anotar|apontamento)\b/.test(n)) { const t = String(raw).trim().replace(/^\S+\s*/, '').trim(); return t ? { a: 'note', text: t } : null; }
+  if (/(parar|para|acabou|terminou|fim|termina).*(mamada|mamar|peito|mama)|deixou de mamar|ja mamou/.test(n)) return { a: 'stopfeed' };
+  if (/repet\w+ (o )?biberao|biberao igual|mesmo biberao/.test(n)) return { a: 'repbottle' };
+  if (/biberao|biberon|mamadeira/.test(n) || /\bml\b|mililitros/.test(n)) { const ml = num(10, 400); return ml ? { a: 'bottle', ml, milk: /matern/.test(n) ? 'breast' : /formula|artificial/.test(n) ? 'formula' : '' } : null; }
+  if (/mama|mamar|mamada|peito|amament/.test(n)) return { a: 'breast', side: /esquerd/.test(n) ? 'L' : /direit/.test(n) ? 'R' : '' };
+  if (/temperatura|febre|graus/.test(n)) { const c = num(30, 45); return c ? { a: 'temp', c } : null; }
+  if (/(xixi|molhad).*(coco|suj)|(coco|suj).*(xixi|molhad)|ambos|as duas|os dois/.test(n)) return { a: 'nappy', v: 'wd' };
+  if (/coco|suja|fezes/.test(n)) return { a: 'nappy', v: 'd' };
+  if (/xixi|molhada|fralda/.test(n)) return { a: 'nappy', v: 'w' };
+  if (/acord/.test(n)) return { a: 'wake' };
+  if (/adormeceu|dormir|a dormir|dorme|sesta|sono/.test(n)) return { a: 'sleep' };
+  if (/bruco/.test(n)) return { a: 'tummy' };
+  if (/vitamina|medicacao|medicamento|gotas|remedio/.test(n)) return { a: 'med', n };
+  return null;
+}
+// Runs a parsed command with the same actions as the buttons. Returns false when nothing was done.
+function runCommand(c) {
+  if (!c || !me) return false;
+  const none = msg => { toast(msg); return true; };
+  switch (c.a) {
+    case 'note': logged(put(ev('note', { text: c.text.slice(0, 500) })), 'Nota guardada'); return true;
+    case 'stopfeed': if (!running('feed')) return none('Não há nenhuma mamada a decorrer'); A.stopfeed(); return true;
+    case 'repbottle': if (!list('feed').some(f => f.m === 'bottle' && f.ml > 0)) return none('Ainda não há nenhum biberão para repetir'); A.repbottle({}); return true;
+    case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)} ml registado`); return true; }
+    case 'breast': if (running('feed')) return none('Já há uma mamada a decorrer'); A.breast({ v: c.side || nextSide() }); return true;
+    case 'temp': tempVal = c.c; A.tsave(); return true;
+    case 'nappy': A.nappy({ v: c.v }); return true;
+    case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
+    case 'sleep': if (running('sleep')) return none('O sono já está a contar'); A.q({ v: 'sleep' }); return true;
+    case 'tummy': A.q({ v: 'tummy' }); return true;
+    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); A.given({ v: m.id }); return true; }
+  }
+  return false;
+}
+let listening = null;
+function voiceStart() {
+  if (!SR) return toast('Registo por voz não disponível neste browser');
+  if (listening) { try { listening.stop(); } catch (e) { } return; }
+  let got = false; const r = new SR(); listening = r;
+  r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG]; r.interimResults = false; r.maxAlternatives = 3;
+  r.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript), hit = alts.map(parseCommand).find(Boolean); if (!hit || !runCommand(hit)) toast(`Não percebi: "${alts[0]}". Experimenta "fralda xixi" ou "biberão 90".`); };
+  r.onerror = e => { got = true; toast(e.error === 'not-allowed' ? 'Dá acesso ao microfone nas definições do browser' : e.error === 'no-speech' ? 'Não ouvi nada' : 'O registo por voz falhou'); };
+  r.onend = () => { listening = null; document.documentElement.removeAttribute('data-listening'); if (!got) toast('Não ouvi nada'); };
+  try { r.start(); document.documentElement.setAttribute('data-listening', ''); toast('A ouvir… diz, por exemplo, "fralda xixi"'); } catch (e) { listening = null; toast('O registo por voz falhou'); }
+}
+
+// ---------- one-tap actions from the app icon shortcuts and the Android widget (?a=...) ----------
+function quickAction(a) {
+  if (!me) return;
+  const map = { wet: { a: 'nappy', v: 'w' }, dirty: { a: 'nappy', v: 'd' }, both: { a: 'nappy', v: 'wd' }, repbottle: { a: 'repbottle' }, vitd: { a: 'med', n: 'vitamina' } };
+  if (map[a]) { if (!runCommand(map[a])) toast('Não foi possível registar'); }
+  else if (['feed', 'nappy', 'sleep'].includes(a)) A.q({ v: a });
+}
+
+// ---------- reminders while the Android app is closed (Capacitor LocalNotifications) ----------
+function nativeLN() {
+  const c = window.Capacitor; if (!c) return null;
+  if (c.Plugins && c.Plugins.LocalNotifications) return c.Plugins.LocalNotifications;
+  if (typeof c.nativePromise === 'function' && c.PluginHeaders && c.PluginHeaders.some(p => p.name === 'LocalNotifications')) return new Proxy({}, { get: (_, m) => o => c.nativePromise('LocalNotifications', m, o || {}) });
+  return null;
+}
+let nnT;
+function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
+function plannedReminders() {
+  const now = Date.now(), s = S(), age = ageDays(), out = [];
+  s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
+    const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => (r.mid === m.id || r.name === m.name) && r.ts >= day0(now));
+    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
+  });
+  const lf = list('feed')[0];
+  if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
+  return out;
+}
+async function scheduleNative() {
+  const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
+  try {
+    const old = LS.get('nnIds', []);
+    if (old.length) await ln.cancel({ notifications: old.map(id => ({ id })) });
+    const plan = plannedReminders();
+    if (plan.length) await ln.schedule({ notifications: plan.map(p => ({ id: p.id, title: p.title, body: p.body, schedule: { at: new Date(p.at).toISOString(), allowWhileIdle: true } })) });
+    LS.set('nnIds', plan.map(p => p.id));
+  } catch (e) { }
+}
+async function enableNativeNotif() {
+  const ln = nativeLN(); if (!ln) return false;
+  try { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { toast('Notificações bloqueadas nas definições do telemóvel'); return true; } LS.set('nativeNotif', true); await scheduleNative(); toast('Lembretes ativos, mesmo com a app fechada'); } catch (e) { toast('Não foi possível ativar os lembretes'); }
+  render(true); return true;
+}
+
+// ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
+function pdfDoc() {
+  const W = 595, Hh = 842, pages = []; let cur = null;
+  const n2 = v => (Math.round(v * 100) / 100).toString(), rgb = c => c.map(v => n2(v / 255)).join(' ');
+  const enc = s => { let o = ''; for (const ch of String(s)) { let c = ch.charCodeAt(0); if (c === 0x2022) c = 0x95; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
+  const api = {
+    W, H: Hh,
+    page() { cur = []; pages.push(cur); return api; },
+    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(tr(s)))}) Tj ET`); return api; },
+    width: (s, size) => String(s).length * size * 0.5,
+    wrap(s, size, max) { const out = []; let line = ''; for (const w of String(s).split(/\s+/)) { if (line && api.width(line + ' ' + w, size) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
+    line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
+    poly(pts, w = 1, col = [90, 90, 100], dash) { if (pts.length > 1) cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ` + pts.map((p, i) => `${n2(p[0])} ${n2(Hh - p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S'); return api; },
+    rect(x, y, w, h, col) { cur.push(`${rgb(col)} rg ${n2(x)} ${n2(Hh - y - h)} ${n2(w)} ${n2(h)} re f`); return api; },
+    dot(x, y, r, col) { const k = r * 0.5523, Y = Hh - y; cur.push(`${rgb(col)} rg ${n2(x + r)} ${n2(Y)} m ${n2(x + r)} ${n2(Y + k)} ${n2(x + k)} ${n2(Y + r)} ${n2(x)} ${n2(Y + r)} c ${n2(x - k)} ${n2(Y + r)} ${n2(x - r)} ${n2(Y + k)} ${n2(x - r)} ${n2(Y)} c ${n2(x - r)} ${n2(Y - k)} ${n2(x - k)} ${n2(Y - r)} ${n2(x)} ${n2(Y - r)} c ${n2(x + k)} ${n2(Y - r)} ${n2(x + r)} ${n2(Y - k)} ${n2(x + r)} ${n2(Y)} c f`); return api; },
+    bytes() {
+      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+      for (const p of pages) { const body = p.join('\n'); objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length + ' 0 R'); }
+      objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+      let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+      objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+      const x = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+      const u = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255; return u;
+    }
+  };
+  return api;
+}
+function buildReport() {
+  const d = pdfDoc(), s = S(), now = Date.now(), today = day0(now), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211];
+  let y = 0;
+  const foot = () => d.text(L, d.H - 28, `Registo feito pelos pais na app. Apenas informativo. Gerado a ${dmy(now)} às ${hm(now)}.`, 8, false, MUTE);
+  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, title, 18, true); d.text(L, 62, `${s.name} · ${ageText()}${s.dob ? ' · nascido a ' + dmy(dobMs()) : ''}`, 10, false, MUTE); foot(); y = 86; };
+  const head = t => { if (y > d.H - 110) newPage('Resumo para a consulta (continuação)'); d.text(L, y + 4, t, 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
+  const para = (t, size = 10) => { for (const ln of d.wrap(t, size, R - L)) { if (y > d.H - 50) newPage('Resumo para a consulta (continuação)'); d.text(L, y, ln, size); y += size + 4; } };
+  newPage('Resumo para a consulta');
+  head(`Últimos 7 dias: ${dmy(days[0])} a ${dmy(today)}`);
+  const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
+  cols.forEach(([t, x]) => d.text(L + x, y, t, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
+  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
+  d.line(L, y - 8, R, y - 8, 0.5); y += 4;
+  ['Média', dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
+  const from = days[0], inR = r => r.ts >= from;
+  const meds = s.meds.filter(m => m.on !== false && m.name);
+  if (meds.length) { head('Medicação e vitaminas'); for (const m of meds) para(`${m.name}: registada em ${new Set(list('med').filter(r => inR(r) && (r.mid === m.id || r.name === m.name)).map(r => day0(r.ts))).size} dos últimos 7 dias.`); y += 8; }
+  const ts = [...list('temp'), ...list('sym')].filter(inR).sort((a, b) => a.ts - b.ts);
+  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts.slice(-24)) { const [a, b] = describe(r); para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
+  const stools = list('nappy').filter(r => inR(r) && r.d && r.col);
+  if (stools.length) { head('Cor das fezes'); para(stools.map(r => `${dmy(r.ts).slice(0, 5)} ${lab(r.col)}`).reverse().join(' · ')); y += 8; }
+  const notes = list('note').filter(r => inR(r) && (r.text || r.mood)).sort((a, b) => a.ts - b.ts);
+  if (notes.length) { head('Notas'); for (const r of notes.slice(-12)) para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${r.mood ? 'Humor: ' + lab(r.mood) + '. ' : ''}${r.text || ''}`); y += 8; }
+  const qs = list('q').filter(q => !q.done);
+  if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
+  // growth page
+  const keys = Object.keys(WHO).filter(k => growthPoints(k).length);
+  if (keys.length) {
+    newPage('Crescimento');
+    for (const key of keys) {
+      const pts = growthPoints(key), w = WHO[key].d, x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[6][4], ...pts.map(p => p[1])) * 1.02;
+      const X = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
+      d.text(L, y + 4, WHO[key].l, 12, true, ACC); d.text(L + 190, y + 4, `Última medição: ${dc(last[1])} (${band(key, last[0], last[1]) || 'fora do intervalo do gráfico'})`, 9, false, MUTE);
+      for (let m = 0; m <= 6; m++) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
+      for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
+      PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(6) + 4, Y(w[6][j]) + 3, 'P' + p, 7.5, false, MUTE); });
+      d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
+      y = bot + 40;
+    }
+    d.text(L, y, 'Linhas cinzentas: curvas de crescimento da OMS para rapazes (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.', 8.5, false, MUTE);
+  }
+  return d.bytes();
+}
+async function sharePdf() {
+  const bytes = buildReport(), name = `resumo-${dmy(Date.now()).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
+  try {
+    if (NATIVE && C && C.Plugins && C.Plugins.Filesystem && C.Plugins.Share) {
+      let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      const f = await C.Plugins.Filesystem.writeFile({ path: name, data: btoa(b), directory: 'CACHE' });
+      await C.Plugins.Share.share({ title: 'Resumo para a consulta', url: f.uri }); return;
+    }
+    const file = new File([bytes], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && (IOS || /Android/i.test(navigator.userAgent))) { await navigator.share({ files: [file], title: 'Resumo para a consulta' }); return; }
+    if (NATIVE) return toast('Nesta versão não foi possível criar o PDF: usa o resumo em texto');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast('PDF criado');
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('Não foi possível criar o PDF: usa o resumo em texto'); }
+}
+
+const EXTRA_ACTIONS = {
+  voice() { voiceStart(); },
+  handok() { handFrom = 0; render(true); },
+  pdf() { sharePdf(); },
+  bag(d) {
+    const b = recs.get(d.id); if (!b) return; const l = bagLoc(b), st = bagState(b);
+    openSheet(`<h3>${esc(dc(b.ml))} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
+      <p class="mute">Extraído a ${dmy(b.ts)} às ${hm(b.ts)}. ${st === 'exp' ? 'Já passou o prazo de referência.' : 'Usar até ' + dmy(bagEnd(b)) + (l === 'freezer' ? '' : ' às ' + hm(bagEnd(b))) + '.'}</p>
+      <button class="btn xl wide" style="--c:var(--pump);margin-bottom:.6rem" data-a="baguse" data-id="${esc(b.id)}" data-v="used">Usei este leite</button>
+      <div class="row">${l === 'fridge' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="freezer">Passei para o congelador</button>` : ''}${l === 'freezer' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="thawed">Descongelei</button>` : ''}<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="disc">Deitei fora</button></div>
+      <button class="btn sm" style="margin-top:.8rem" data-a="edit" data-id="${esc(b.id)}">Editar</button>`);
+  },
+  baguse(d) {
+    const b = recs.get(d.id); if (!b) return; const now = Date.now(); document.body.classList.remove('open');
+    if (d.v === 'used') { put({ ...b, used: now }); toast('Marcado como usado', b.id, true); }
+    else if (d.v === 'disc') { put({ ...b, used: now, disc: true }); toast('Marcado como deitado fora', b.id, true); }
+    else { put({ ...b, loc: d.v, locTs: now }); toast(d.v === 'freezer' ? 'Passou para o congelador' : 'Descongelado: usar em 24 horas', b.id, true); }
+    haptic();
+  }
+};
+
+// ---------- beta: the test copy lives under /beta/ with its own storage ----------
+const BETA = /\/beta\//.test(location.pathname);
+
+// ---------- read-only mode for relatives ----------
+const VIEWER = () => LS.get('viewer', false) === true;
+const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'theme', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
+function viewerHome() {
+  const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
+  const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
+  return `<div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+    ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
+    <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
+    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
+    <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
+}
+function viewerSettings() {
+  const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
+  const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.' : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div></div>`;
+}
+
+// ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
+const backupDay = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+async function backupMaybe() {
+  const day = backupDay(); if (!syncCfg || VIEWER() || LS.get('lastBackup', '') === day) return;
+  const live = [...recs.values()]; if (!live.some(r => EVENT_KINDS.includes(r.k) && !r.x)) return;
+  const body = '[\n' + live.map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
+  const r = await gh(`/contents/backups/${day}.json`, { method: 'PUT', body: JSON.stringify({ message: `backup ${day}`, content: b64e(body) }) });
+  if (!r.ok && r.status !== 422 && r.status !== 409) return;   // 422: the other phone already saved today's copy
+  LS.set('lastBackup', day);
+  try { const l = await gh('/contents/backups'); if (l.ok) { const old = (await l.json()).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1).slice(14); for (const f of old.slice(0, 5)) await gh(`/contents/backups/${f.name}`, { method: 'DELETE', body: JSON.stringify({ message: `remove old backup ${f.name}`, sha: f.sha }) }); } } catch (e) { }
+}
+async function backupList() { const l = await gh('/contents/backups'); if (l.status === 404) return []; if (!l.ok) throw new Error('GitHub ' + l.status); return (await l.json()).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f.name)).map(f => f.name.slice(0, 10)).sort().reverse(); }
+async function backupRestore(day) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return 0;
+  const r = await gh(`/contents/backups/${day}.json`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('GitHub ' + r.status);
+  const arr = JSON.parse(await r.text()); if (!Array.isArray(arr)) throw new Error('Cópia inválida');
+  let n = 0; const now = Date.now(), touched = new Set();
+  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0 }) === JSON.stringify({ ...r, u: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
+  cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
+}
+function backupInviteHtml() {
+  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>
+  <h2>Convidar alguém só para ver</h2><div class="card"><p>Para avós ou familiares: veem o estado do dia e o histórico, sem poder registar nem alterar.</p>
+    <label class="f"><span>Token só de leitura (fine-grained, Contents: Read-only, só para ${esc(syncCfg.repo)})</span><input type="password" id="view-token" autocomplete="off"></label>
+    <button class="btn sm pri" data-a="viewcode">Criar código de convite</button>
+    <small style="display:block;margin-top:.6rem">Usa um token diferente do vosso, criado só com leitura: quem tiver o código consegue ler os registos. Para retirar o acesso, apaga esse token no GitHub.</small></div>`;
+}
+Object.assign(EXTRA_ACTIONS, {
+  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV1…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
+  async viewjoin() {
+    let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
+    if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
+  },
+  async viewcode() {
+    const token = $('#view-token').value.trim(); if (!token) return toast('Cola o token só de leitura');
+    try {
+      const r = await gh('', {}, { repo: syncCfg.repo, token }); if (!r.ok) return toast(r.status === 401 ? 'O GitHub rejeitou esse token' : 'Esse token não tem acesso ao repositório');
+      const j = await r.json(); if (j.permissions && j.permissions.push) return toast('Esse token também pode escrever. Cria um só com leitura (Contents: Read-only).');
+    } catch (e) { return toast('Sem ligação ao GitHub'); }
+    $('#view-token').value = ''; await copy('AV1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ repo: syncCfg.repo, token })))));
+    toast('Código de convite copiado. Envia-o por um canal privado.');
+  },
+  viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
+  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } location.reload(); },
+  async backups() {
+    openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
+    try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = tr(ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'); l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); trDom(l); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
+  },
+  backupask(d) { if (!/^\d{4}-\d\d-\d\d$/.test(d.v)) return; openSheet(`<h3>Repor a cópia de ${d.v.split('-').reverse().join('/')}?<button class="btn sm" data-a="backups">Voltar</button></h3><p>Os registos alterados ou apagados depois desse dia voltam ao estado em que estavam. Os registos novos, feitos depois, mantêm-se. A alteração é enviada para o outro telemóvel.</p><button class="btn pri wide" data-a="backupdo" data-v="${d.v}">Repor esta cópia</button>`); },
+  async backupdo(d) { try { const n = await backupRestore(d.v); document.body.classList.remove('open'); render(true); toast(n ? `${n} registos repostos` : 'Já estava tudo igual a essa cópia'); syncNow(); } catch (e) { toast('Não foi possível repor: ' + (e.message || 'sem ligação')); } }
+});
+
+// ---------- "what this app does": a short tour ----------
+const ABOUT = [
+  ['feed', 'Registar em 1 ou 2 toques', 'Mamadas com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
+  ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
+  ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
+  ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
+  ['temp', 'Avisos de segurança', 'Alerta para febre, poucas fraldas molhadas, cor das fezes e intervalos longos sem comer, com botões para ligar ao SNS 24 e ao 112.'],
+  ['note', 'Partilha entre os pais', 'Os dois telemóveis veem os mesmos registos. Ao voltar, a app resume o que o outro registou. Há ainda um modo só de leitura para avós e familiares.'],
+  ['chart', 'Para a consulta', 'Resumo dos últimos 7 dias em texto ou PDF, com os gráficos de crescimento.'],
+  ['med', 'Seguro e sem rede', 'Funciona sem internet e sincroniza depois. Os dados ficam no telemóvel e num repositório privado, com cópia de segurança diária.']
+];
+const ABOUT_MORE = ['Registo por voz (Chrome no Android): toca no microfone e diz "fralda xixi" ou "biberão de 90".', 'Na app Android (APK): lembretes com a app fechada e widget de registo rápido no ecrã do telemóvel.', 'Modo noturno automático das 21:00 às 07:00, ainda mais escuro de madrugada.', 'Tamanho do texto ajustável nas Definições.'];
+function aboutCard() { return `<button class="card aboutc" data-a="about"><span class="d">${ic('spark')}</span><span class="b"><b>O que esta app faz</b><span>Um resumo rápido das funcionalidades.</span></span><span class="chev" aria-hidden="true">›</span></button>`; }
+EXTRA_ACTIONS.about = () => openSheet(`<h3>O que esta app faz<button class="btn sm" data-a="close">Fechar</button></h3>
+  <ul class="aboutl">${ABOUT.map(([k, t, x]) => `<li><span class="d" style="--c:${colOf(k === 'hist' || k === 'spark' || k === 'health' || k === 'chart' ? 'sleep' : k)}">${ic(k)}</span><span><b>${t}</b>${x}</span></li>`).join('')}</ul>
+  <h4>Também dá para</h4><ul class="flags">${ABOUT_MORE.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p class="mute">Orientação geral, não substitui o pediatra nem o SNS 24.</p>`);
+VIEW_OK.add('about');
+
+// ---------- language and country ----------
+function langCountryHtml() {
+  const lang = LS.get('lang', 'auto'), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
+  return `<h2>Língua e país</h2><div class="card">
+    <label class="f"><span>Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
+    <label class="f"><span>País onde estás</span><select data-lc2="country" data-notr><option value="auto"${cc === 'auto' ? ' selected' : ''}>Auto (${esc(auto.n)})</option>${Object.keys(COUNTRIES).map(k => `<option value="${k}"${cc === k ? ' selected' : ''}>${esc(COUNTRIES[k].n)}</option>`).join('')}</select></label>
+    <p style="margin:0"><b>Emergência: ${esc(c.e)}</b>${c.alt ? ' · ' + esc(c.alt) : ''}${c.health ? '<br>Linha de saúde: ' + esc(c.health[0]) + (c.health[0] === c.health[1] ? '' : ' · ' + esc(c.health[1])) : ''}</p>
+    <small style="display:block;margin-top:.4rem">${c.unsure ? 'Não reconheci o país pelo fuso horário do telemóvel. O 112 funciona em muitos países, mas confirma o número de emergência local.' : 'O país é detetado pelo fuso horário do telemóvel, sem usar a localização. Em viagem, a app mostra o número de emergência desse país.'}${countryCode() !== 'PT' ? ' O calendário de consultas e vacinas é o português.' : ''}</small></div>`;
+}
+// What to tell the operator: read aloud, nothing is sent anywhere.
+function emergencyLines() {
+  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
+  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + ' kg']);
+  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
+  const md = list('med').filter(m => now - m.ts < DAY);
+  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)}${m.dose ? ' ' + m.dose : ''} ${tr('às ' + hm(m.ts))}`).join('; ')]);
+  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${tr('às ' + hm(lf.ts))}`]);
+  const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
+  const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
+  return L;
+}
+Object.assign(EXTRA_ACTIONS, {
+  emcard() {
+    const c = EM();
+    openSheet(`<h3>O que dizer ao telefone<button class="btn sm" data-a="close">Fechar</button></h3>
+      <div class="row" style="margin-bottom:.8rem"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div>
+      <p class="mute">Diz primeiro onde estás e o que se passa. Depois, se pedirem:</p>
+      <ul class="eml">${emergencyLines().map(([k, v]) => `<li><small>${k}</small><b data-notr>${esc(v)}</b></li>`).join('')}</ul>
+      <div class="card" style="margin-top:.8rem"><b>Onde estás</b><p class="mute" id="em-loc" style="margin:.3rem 0 .6rem">Ao ligar para o número de emergência, o telemóvel costuma enviar a localização automaticamente. Diz na mesma a morada, o andar e um ponto de referência.</p><button class="btn sm" data-a="emloc">Mostrar as minhas coordenadas</button></div>
+      <p class="mute" style="margin-top:.8rem">Esta informação fica só neste ecrã. A app não a envia a ninguém.</p>`);
+  },
+  emloc() {
+    const el = $('#em-loc'); if (!el) return; if (!navigator.geolocation) { el.textContent = tr('A localização não está disponível neste telemóvel.'); return; }
+    el.textContent = tr('A obter a localização…');
+    navigator.geolocation.getCurrentPosition(p => { const e = $('#em-loc'); if (e) e.textContent = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} (± ${Math.round(p.coords.accuracy)} m)`; }, () => { const e = $('#em-loc'); if (e) e.textContent = tr('Não foi possível obter a localização. Diz a morada ao operador.'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+});
+VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); location.reload(); });
+// Questions and voice commands in other languages are mapped to their Portuguese form first.
+function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
+function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
