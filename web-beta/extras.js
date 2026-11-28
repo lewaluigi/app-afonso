@@ -219,7 +219,7 @@ function buildReport() {
       d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
       y = bot + 40;
     }
-    d.text(L, y, 'Linhas cinzentas: curvas de crescimento da OMS para rapazes (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.', 8.5, false, MUTE);
+    d.text(L, y, `Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`, 8.5, false, MUTE);
   }
   return d.bytes();
 }

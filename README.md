@@ -51,3 +51,10 @@ O workflow compila uma versão de lançamento (não depurável) assinada com a c
 ## Avisos
 
 As orientações de segurança da app são gerais e não substituem aconselhamento médico. O calendário de consultas e vacinas vem pré-preenchido e deve ser confirmado com o pediatra.
+
+## Para quem desenvolve
+
+- [Como contribuir](CONTRIBUTING.md): fluxo de trabalho, regras de construção e de desenho
+- [Preparação para a Play Store](docs/PLAY_STORE.md)
+- [Contas e sincronização sem GitHub](docs/CONTAS_E_SINCRONIZACAO.md)
+- [Guião de revisão clínica](docs/REVISAO_CLINICA.md)

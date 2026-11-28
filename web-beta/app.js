@@ -59,9 +59,11 @@ const colOf = k => `var(--${({ growth: 'med', stash: 'pump' })[k] || (['feed', '
 // ---------- data ----------
 const recs = new Map();
 const EVENT_KINDS = ['feed', 'sleep', 'nappy', 'pump', 'med', 'temp', 'note', 'sym', 'tummy', 'stash'];
-const who = n => n === 'Pai' || n === 'Mãe' ? n : n ? 'Outro' : '';
+// People who log: the two parents plus up to four names added in Settings (grandparents, nanny).
+const carers = () => { let x = []; try { x = (recs.get('settings') || {}).carers || []; } catch (e) { } return ['Pai', 'Mãe', ...x]; };
+const who = n => carers().includes(n) ? n : n ? 'Outro' : '';
 let me = LS.get('me', '');
-if (me !== 'Pai' && me !== 'Mãe' && !(me === 'Visita' && LS.get('viewer', false))) me = '';
+if (!(typeof me === 'string' && me.length > 0 && me.length <= 20 && me !== 'Visita') && !(me === 'Visita' && LS.get('viewer', false))) me = '';
 let cache = {};
 const newId = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
 function bucketOf(r) {
@@ -130,7 +132,7 @@ function clean(r) {
   if (EVENT_KINDS.includes(r.k) && !r.ts) return null;
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
-  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; }
+  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
@@ -386,12 +388,20 @@ function vTrends() {
   <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>`;
 }
 
-// WHO Child Growth Standards, boys, 0 to 6 months: P3, P15, P50, P85, P97 per completed month.
-const WHO = {
+// WHO Child Growth Standards, 0 to 6 months: P3, P15, P50, P85, P97 per completed month. WHO_M boys, WHO_F girls.
+const WHO_M = {
   kg: { l: 'Peso (kg)', d: [[2.5, 2.9, 3.3, 3.9, 4.3], [3.4, 3.9, 4.5, 5.1, 5.7], [4.4, 4.9, 5.6, 6.3, 7.0], [5.1, 5.6, 6.4, 7.2, 7.9], [5.6, 6.2, 7.0, 7.9, 8.6], [6.1, 6.7, 7.5, 8.4, 9.2], [6.4, 7.1, 7.9, 8.9, 9.7]] },
   cm: { l: 'Comprimento (cm)', d: [[46.3, 47.9, 49.9, 51.8, 53.4], [51.1, 52.7, 54.7, 56.7, 58.4], [54.7, 56.4, 58.4, 60.5, 62.2], [57.6, 59.3, 61.4, 63.5, 65.3], [60.0, 61.7, 63.9, 66.0, 67.8], [61.9, 63.7, 65.9, 68.1, 69.9], [63.6, 65.4, 67.6, 69.8, 71.6]] },
   hc: { l: 'Perímetro cefálico (cm)', d: [[32.1, 33.1, 34.5, 35.8, 36.9], [35.1, 36.1, 37.3, 38.5, 39.5], [36.9, 37.9, 39.1, 40.3, 41.3], [38.3, 39.3, 40.5, 41.7, 42.7], [39.4, 40.4, 41.6, 42.9, 43.9], [40.3, 41.3, 42.6, 43.8, 44.8], [41.0, 42.1, 43.3, 44.6, 45.6]] }
 };
+const WHO_F = {
+  kg: { l: 'Peso (kg)', d: [[2.4, 2.8, 3.2, 3.7, 4.2], [3.2, 3.6, 4.2, 4.8, 5.4], [4.0, 4.5, 5.1, 5.9, 6.5], [4.6, 5.1, 5.8, 6.7, 7.4], [5.1, 5.6, 6.4, 7.3, 8.1], [5.5, 6.1, 6.9, 7.8, 8.7], [5.8, 6.4, 7.3, 8.3, 9.2]] },
+  cm: { l: 'Comprimento (cm)', d: [[45.6, 47.2, 49.1, 51.1, 52.7], [50.0, 51.7, 53.7, 55.7, 57.4], [53.2, 55.0, 57.1, 59.2, 60.9], [55.8, 57.6, 59.8, 62.0, 63.8], [58.0, 59.8, 62.1, 64.3, 66.2], [59.9, 61.7, 64.0, 66.3, 68.2], [61.5, 63.4, 65.7, 68.1, 70.0]] },
+  hc: { l: 'Perímetro cefálico (cm)', d: [[31.7, 32.7, 33.9, 35.1, 36.1], [34.3, 35.3, 36.5, 37.8, 38.8], [36.0, 37.0, 38.3, 39.5, 40.5], [37.2, 38.2, 39.5, 40.8, 41.9], [38.2, 39.3, 40.6, 41.9, 43.0], [39.0, 40.1, 41.5, 42.8, 43.9], [39.7, 40.8, 42.2, 43.5, 44.6]] }
+};
+// The chart follows the sex in the baby profile; boys when it is not set (as before).
+const WHO = new Proxy({}, { get: (_, k) => (S().sex === 'f' ? WHO_F : WHO_M)[k] });
+const whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
 const PCT = ['3', '15', '50', '85', '97'];
 function growthPoints(key) {
   const dob = dobMs(), s = S(), pts = [];
@@ -432,7 +442,7 @@ function vHealth() {
   } else if (sub === 'growth') {
     const pts = growthPoints(growthTab), last = pts[pts.length - 1];
     h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
-    <div class="card">${growthChart(growthTab)}<small>Linhas tracejadas: curvas de crescimento da OMS para rapazes (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
+    <div class="card">${growthChart(growthTab)}<small>Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {
@@ -460,7 +470,8 @@ function vMore() {
   const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span>${label}</span><input type="${type}" data-s="${key}" value="${esc(val)}" ${extra}></label>`;
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
   return aboutCard() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
-    <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, [['Pai', 'Pai'], ['Mãe', 'Mãe']])}</div>
+    <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
+    ${inp('Outras pessoas que registam (separadas por vírgulas)', 'carers', (s.carers || []).join(', '), 'text', 'placeholder="Avó, Ama" maxlength="90"')}
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
@@ -468,6 +479,7 @@ function vMore() {
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${SR && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
+    <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'number', 'step="0.01" inputmode="decimal"')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'number', 'step="0.1" inputmode="decimal"')}</div></div>
   <h2>Lembretes e limites</h2><div class="card"><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'number', 'step="0.5" min="1" inputmode="decimal"')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
@@ -486,7 +498,7 @@ function vMore() {
   ${syncCfg ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card"><div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem">${[...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length} registos guardados neste telemóvel.</small></div>
-  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.</p>`;
+  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
 }
 
 // ---------- editor ----------
@@ -629,8 +641,9 @@ const A = {
   install() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); },
   copyinstall() { copy(new URL('instalar.html', location.href).href); },
   settheme(d) { themed(() => { LS.set('theme', d.v); applyTheme(); render(true); }); },
-  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
-  setme(d) { if (d.v !== 'Pai' && d.v !== 'Mãe' || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
+  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
+  setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
+  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
     const k = d.v;
@@ -733,7 +746,7 @@ document.addEventListener('change', async e => {
   if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
-    if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: v }, true);
+    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: v }, true);
     renderHdr();
   } else if (d.m) {
     const meds = S().meds.map(m => ({ ...m })); meds[+d.i][d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(m => m.name || m.id === meds[+d.i].id) }, true);
