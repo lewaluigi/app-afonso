@@ -19,8 +19,9 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const r1 = n => Math.round(n * 10) / 10;
 const dc = (n, d) => (d == null ? String(n) : (+n).toFixed(d)).replace('.', ',');
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('bt:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('bt:' + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
+  pre: /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:',
+  get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
 };
 const haptic = () => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(12); } catch (e) { } };
 
@@ -60,7 +61,7 @@ const recs = new Map();
 const EVENT_KINDS = ['feed', 'sleep', 'nappy', 'pump', 'med', 'temp', 'note', 'sym', 'tummy', 'stash'];
 const who = n => n === 'Pai' || n === 'Mãe' ? n : n ? 'Outro' : '';
 let me = LS.get('me', '');
-if (me !== 'Pai' && me !== 'Mãe') me = '';
+if (me !== 'Pai' && me !== 'Mãe' && !(me === 'Visita' && LS.get('viewer', false))) me = '';
 let cache = {};
 const newId = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
 function bucketOf(r) {
@@ -76,6 +77,7 @@ function persist(b) {
 }
 const prev = new Map();
 function put(r, quiet) {
+  if (VIEWER()) return r;
   const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
   r.u = Date.now(); if (!r.by) r.by = me;
   recs.set(r.id, r); cache = {};
@@ -229,8 +231,10 @@ function render(force) {
   const ae = document.activeElement;
   if (!force && ae && $('#view').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
   renderHdr();
-  setHtml($('#view'), ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
-  setHtml($('#nav'), TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'chart' ? 'spark' : k)}${l}</button>`).join(''));
+  const V = VIEWER(); if (V && tab === 'health') tab = 'home';
+  setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
+  document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
+  setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'chart' ? 'spark' : k)}${l}</button>`).join(''));
   tick(); afterRender();
 }
 function renderHdr() {
@@ -456,7 +460,7 @@ function vMore() {
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
   const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span>${label}</span><input type="${type}" data-s="${key}" value="${esc(val)}" ${extra}></label>`;
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
-  return `<h2>Este telemóvel</h2><div class="card">
+  return aboutCard() + `<h2>Este telemóvel</h2><div class="card">
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, [['Pai', 'Pai'], ['Mãe', 'Mãe']])}</div>
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
@@ -480,6 +484,7 @@ function vMore() {
       <label class="f"><span>Repositório privado de dados (utilizador/nome)</span><input type="text" id="sy-repo" placeholder="lewaluigi/app-afonso-data" autocapitalize="off" autocomplete="off"></label>
       <label class="f"><span>Token de acesso (fine-grained, Contents: read and write)</span><input type="password" id="sy-token" autocomplete="off"></label>
       <button class="btn sm pri" data-a="connect">Testar e ligar</button>`}</div>
+  ${syncCfg ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card"><div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem">${[...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length} registos guardados neste telemóvel.</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.</p>`;
@@ -613,7 +618,7 @@ function shrink(file) {
 }
 
 const A = {
-  tab(d) { if (tab !== d.v) { enter = true; tabTap = true; } tab = d.v; render(true); scrollTo({ top: 0 }); },
+  tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
   sub(d) { if (sub !== d.v) enter = true; sub = d.v; render(true); },
   gtab(d) { if (growthTab !== d.v) enter = true; growthTab = d.v; render(true); },
@@ -625,8 +630,8 @@ const A = {
   install() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); },
   copyinstall() { copy(new URL('instalar.html', location.href).href); },
   settheme(d) { themed(() => { LS.set('theme', d.v); applyTheme(); render(true); }); },
-  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>`); },
-  setme(d) { if (d.v !== 'Pai' && d.v !== 'Mãe') return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
+  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
+  setme(d) { if (d.v !== 'Pai' && d.v !== 'Mãe' || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
     const k = d.v;
@@ -719,11 +724,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return;
   const key = b.dataset.a + (b.dataset.a === 'q' ? ':' + b.dataset.v : ''), now = Date.now();
   if (ONE_TAP.includes(key)) { if (lastTap[0] === key && now - lastTap[1] < 900) return; lastTap = [key, now]; }
+  if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
   A[b.dataset.a](b.dataset, b, e);
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
+  if (VIEWER()) return;
   if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
@@ -754,7 +761,7 @@ const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,
 function gh(path, opt = {}, cfg = syncCfg) {
   return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, { cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
 }
-async function tryConnect(cfg) {
+async function tryConnect(cfg, viewOnly) {
   if (!cfg || !cfg.repo || !cfg.token) return toast('Esse código não é válido');
   try {
     const r = await gh('', {}, cfg);
@@ -762,10 +769,10 @@ async function tryConnect(cfg) {
     if (!r.ok) return toast('Repositório não encontrado ou o token não tem acesso');
     const j = await r.json();
     if (!j.private) return toast('Esse repositório é público. Usa um privado para os dados do bebé.');
-    if (j.permissions && !j.permissions.push) return toast('O token não pode escrever: dá-lhe Contents read and write');
+    if (!viewOnly && j.permissions && !j.permissions.push) return toast('O token não pode escrever: dá-lhe Contents read and write');
     syncCfg = { repo: cfg.repo, token: cfg.token }; LS.set('sync', syncCfg); shas = {}; LS.set('shas', shas);
     new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1));
-    toast('Ligado'); render(true); syncNow(true);
+    if (viewOnly) return true; toast('Ligado'); render(true); syncNow(true); return true;
   } catch (e) { toast('Sem ligação ao GitHub'); }
 }
 function mergeIn(arr, b) {
@@ -806,7 +813,7 @@ async function syncNow(manual) {
     const r = await gh('/contents/data'); let files = [];
     if (r.ok) files = await r.json(); else if (r.status !== 404) throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
     for (const fl of files) { if (!/\.json$/.test(fl.name)) continue; const b = fl.name.slice(0, -5); if (shas[b] !== fl.sha) changed = await pull(b) || changed; }
-    for (const b of [...dirty.keys()]) await push(b);
+    if (VIEWER()) dirty.clear(); else { for (const b of [...dirty.keys()]) await push(b); try { await backupMaybe(); } catch (e) { } }
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
   } catch (e) { syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }

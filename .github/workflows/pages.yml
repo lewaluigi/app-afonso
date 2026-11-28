@@ -3,7 +3,7 @@ name: Deploy web app
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'web-beta/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,9 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # The test copy is served under /beta/. It comes from web-beta/ when that folder exists, otherwise it mirrors web/.
+      - name: Assemble site
+        run: |
+          mkdir site && cp -r web/. site/
+          mkdir site/beta && cp -r "$([ -d web-beta ] && echo web-beta || echo web)"/. site/beta/
+          sed -i 's/"name": "[^"]*"/"name": "Diário do bebé (testes)"/; s/"short_name": "[^"]*"/"short_name": "Testes"/' site/beta/manifest.webmanifest
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: web
+          path: site
       # The artifact is sometimes not listed yet when the deploy step asks for it: wait, and retry once.
       - run: sleep 15
       - id: deploy

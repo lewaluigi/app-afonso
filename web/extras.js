@@ -257,3 +257,98 @@ const EXTRA_ACTIONS = {
     haptic();
   }
 };
+
+// ---------- beta: the test copy lives under /beta/ with its own storage ----------
+const BETA = /\/beta\//.test(location.pathname);
+
+// ---------- read-only mode for relatives ----------
+const VIEWER = () => LS.get('viewer', false) === true;
+const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'theme', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
+function viewerHome() {
+  const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
+  const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
+  return `<div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+    ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
+    <div class="grid2">${stat('feed', 'Última refeição', lf ? 'há ' + ago(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
+    ${stat('nappy', 'Última fralda', lw || ld ? 'há ' + ago(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
+    <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
+}
+function viewerSettings() {
+  const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
+  const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.' : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div></div>`;
+}
+
+// ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
+const backupDay = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+async function backupMaybe() {
+  const day = backupDay(); if (!syncCfg || VIEWER() || LS.get('lastBackup', '') === day) return;
+  const live = [...recs.values()]; if (!live.some(r => EVENT_KINDS.includes(r.k) && !r.x)) return;
+  const body = '[\n' + live.map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
+  const r = await gh(`/contents/backups/${day}.json`, { method: 'PUT', body: JSON.stringify({ message: `backup ${day}`, content: b64e(body) }) });
+  if (!r.ok && r.status !== 422 && r.status !== 409) return;   // 422: the other phone already saved today's copy
+  LS.set('lastBackup', day);
+  try { const l = await gh('/contents/backups'); if (l.ok) { const old = (await l.json()).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1).slice(14); for (const f of old.slice(0, 5)) await gh(`/contents/backups/${f.name}`, { method: 'DELETE', body: JSON.stringify({ message: `remove old backup ${f.name}`, sha: f.sha }) }); } } catch (e) { }
+}
+async function backupList() { const l = await gh('/contents/backups'); if (l.status === 404) return []; if (!l.ok) throw new Error('GitHub ' + l.status); return (await l.json()).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f.name)).map(f => f.name.slice(0, 10)).sort().reverse(); }
+async function backupRestore(day) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return 0;
+  const r = await gh(`/contents/backups/${day}.json`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('GitHub ' + r.status);
+  const arr = JSON.parse(await r.text()); if (!Array.isArray(arr)) throw new Error('Cópia inválida');
+  let n = 0; const now = Date.now(), touched = new Set();
+  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0 }) === JSON.stringify({ ...r, u: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
+  cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
+}
+function backupInviteHtml() {
+  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>
+  <h2>Convidar alguém só para ver</h2><div class="card"><p>Para avós ou familiares: veem o estado do dia e o histórico, sem poder registar nem alterar.</p>
+    <label class="f"><span>Token só de leitura (fine-grained, Contents: Read-only, só para ${esc(syncCfg.repo)})</span><input type="password" id="view-token" autocomplete="off"></label>
+    <button class="btn sm pri" data-a="viewcode">Criar código de convite</button>
+    <small style="display:block;margin-top:.6rem">Usa um token diferente do vosso, criado só com leitura: quem tiver o código consegue ler os registos. Para retirar o acesso, apaga esse token no GitHub.</small></div>`;
+}
+Object.assign(EXTRA_ACTIONS, {
+  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV1…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
+  async viewjoin() {
+    let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
+    if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
+  },
+  async viewcode() {
+    const token = $('#view-token').value.trim(); if (!token) return toast('Cola o token só de leitura');
+    try {
+      const r = await gh('', {}, { repo: syncCfg.repo, token }); if (!r.ok) return toast(r.status === 401 ? 'O GitHub rejeitou esse token' : 'Esse token não tem acesso ao repositório');
+      const j = await r.json(); if (j.permissions && j.permissions.push) return toast('Esse token também pode escrever. Cria um só com leitura (Contents: Read-only).');
+    } catch (e) { return toast('Sem ligação ao GitHub'); }
+    $('#view-token').value = ''; await copy('AV1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ repo: syncCfg.repo, token })))));
+    toast('Código de convite copiado. Envia-o por um canal privado.');
+  },
+  viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
+  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } location.reload(); },
+  async backups() {
+    openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
+    try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'; l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
+  },
+  backupask(d) { if (!/^\d{4}-\d\d-\d\d$/.test(d.v)) return; openSheet(`<h3>Repor a cópia de ${d.v.split('-').reverse().join('/')}?<button class="btn sm" data-a="backups">Voltar</button></h3><p>Os registos alterados ou apagados depois desse dia voltam ao estado em que estavam. Os registos novos, feitos depois, mantêm-se. A alteração é enviada para o outro telemóvel.</p><button class="btn pri wide" data-a="backupdo" data-v="${d.v}">Repor esta cópia</button>`); },
+  async backupdo(d) { try { const n = await backupRestore(d.v); document.body.classList.remove('open'); render(true); toast(n ? `${n} registos repostos` : 'Já estava tudo igual a essa cópia'); syncNow(); } catch (e) { toast('Não foi possível repor: ' + (e.message || 'sem ligação')); } }
+});
+
+// ---------- "what this app does": a short tour ----------
+const ABOUT = [
+  ['feed', 'Registar em 1 ou 2 toques', 'Mamadas com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
+  ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
+  ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
+  ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
+  ['temp', 'Avisos de segurança', 'Alerta para febre, poucas fraldas molhadas, cor das fezes e intervalos longos sem comer, com botões para ligar ao SNS 24 e ao 112.'],
+  ['note', 'Partilha entre os pais', 'Os dois telemóveis veem os mesmos registos. Ao voltar, a app resume o que o outro registou. Há ainda um modo só de leitura para avós e familiares.'],
+  ['chart', 'Para a consulta', 'Resumo dos últimos 7 dias em texto ou PDF, com os gráficos de crescimento.'],
+  ['med', 'Seguro e sem rede', 'Funciona sem internet e sincroniza depois. Os dados ficam no telemóvel e num repositório privado, com cópia de segurança diária.']
+];
+const ABOUT_MORE = ['Registo por voz (Chrome no Android): toca no microfone e diz "fralda xixi" ou "biberão de 90".', 'Na app Android (APK): lembretes com a app fechada e widget de registo rápido no ecrã do telemóvel.', 'Modo noturno automático das 21:00 às 07:00, ainda mais escuro de madrugada.', 'Tamanho do texto ajustável nas Definições.'];
+function aboutCard() { return `<button class="card aboutc" data-a="about"><span class="d">${ic('spark')}</span><span class="b"><b>O que esta app faz</b><span>Um resumo rápido das funcionalidades.</span></span><span class="chev" aria-hidden="true">›</span></button>`; }
+EXTRA_ACTIONS.about = () => openSheet(`<h3>O que esta app faz<button class="btn sm" data-a="close">Fechar</button></h3>
+  <ul class="aboutl">${ABOUT.map(([k, t, x]) => `<li><span class="d" style="--c:${colOf(k === 'hist' || k === 'spark' || k === 'health' || k === 'chart' ? 'sleep' : k)}">${ic(k)}</span><span><b>${t}</b>${x}</span></li>`).join('')}</ul>
+  <h4>Também dá para</h4><ul class="flags">${ABOUT_MORE.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p class="mute">Orientação geral, não substitui o pediatra nem o SNS 24.</p>`);
+VIEW_OK.add('about');

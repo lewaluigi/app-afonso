@@ -31,6 +31,15 @@ Página para partilhar: https://lewaluigi.github.io/app-afonso/instalar.html
 - **Android (recomendado)**: abrir no Chrome → *Instalar*. Sem avisos do Play Protect e com atualizações automáticas.
 - **Android (APK)**: `afonso.apk` em Releases. É uma versão de lançamento assinada sempre com a mesma chave, por isso as atualizações instalam-se por cima.
 
+## Versão de testes
+
+`https://lewaluigi.github.io/app-afonso/beta/` serve uma cópia de testes com armazenamento próprio (não toca nos dados da versão principal). Vem da pasta `web-beta/` quando ela existe; caso contrário, é igual a `web/`.
+
+## Cópias de segurança e modo só de leitura
+
+- Uma vez por dia, a app guarda `backups/AAAA-MM-DD.json` no repositório de dados e mantém as últimas 14. Repõem-se em Definições → Cópias de segurança.
+- Para familiares: criar um segundo token só de leitura (*Contents: Read-only*) e gerar o código de convite em Definições. Quem entra com esse código vê os registos sem os poder alterar.
+
 ## Como funciona a sincronização
 
 Cada registo é guardado de imediato no telemóvel. A app envia e recebe alterações do repositório de dados (`data/AAAA-MM.json`, `data/core.json`, `data/miles.json`) alguns segundos depois de cada alteração e a cada 45 segundos enquanto está aberta. Em caso de conflito ganha a edição mais recente de cada registo. Sem rede, as alterações ficam em fila e são enviadas quando a ligação voltar.
