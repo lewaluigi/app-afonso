@@ -5,10 +5,12 @@ Cinco línguas, adaptação ao país, cartão de emergência, curvas para rapaz 
 
 Também feito: partilha em família sem contas (Supabase, cifrada), convites por QR e por ligação, recuperação por frase, vários bebés.
 
+Também feito: unidades imperiais (oz, lb, °F) e modo de alto contraste.
+
 ## A seguir
-1. Unidades: onças, libras e Fahrenheit.
-2. Vacinas por país.
-3. Acessibilidade (leitor de ecrã, contraste) e mais línguas.
+1. Vacinas por país, com fonte oficial de cada um.
+2. Gráficos de crescimento em unidades imperiais e peso em libras e onças na entrada.
+3. Teste com leitor de ecrã num telemóvel real e mais línguas.
 4. Entrar com Google ou Apple (opcional).
 5. Pacote AAB e chave de produção para a Play Store.
 

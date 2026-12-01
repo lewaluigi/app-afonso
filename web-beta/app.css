@@ -359,3 +359,10 @@ select{appearance:auto}
 #hdr .who{cursor:pointer}#hdr .who .sw{font-size:.6em;opacity:.55;vertical-align:middle}
 
 .qr{display:flex;justify-content:center;margin:.4rem 0 1rem}.qr svg{border-radius:14px;max-width:100%;height:auto}
+
+/* People who ask the system for more contrast get stronger secondary text and visible borders. */
+@media (prefers-contrast: more){
+  :root{--mute:var(--ink);--line:var(--ink)}
+  .card,.btn,.pill,.chips button,input,select,textarea{outline:1px solid var(--ink);outline-offset:-1px}
+}
+@media (forced-colors: active){.btn,.pill,.chips button{border:1px solid ButtonText}}
