@@ -266,7 +266,7 @@ function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = 
 function render(force) {
   const ae = document.activeElement;
   if (!force && ae && $('#view').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
-  renderHdr();
+  renderHdr(); lgBar();
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
   setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
   document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
@@ -332,7 +332,7 @@ function vHome() {
   h += al.map(alertHtml).join('');
   if (al.length) h += `<small style="display:block;margin:-4px 4px 10px">Orientação geral, não substitui aconselhamento médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
-  h += `<div class="askrow"><button class="askbar" data-a="openask">${ic('search')}<span>Pergunta ou procura</span></button>${SR && !NATIVE ? `<button class="pill ic mic" data-a="voice" aria-label="Registar por voz">${ic('mic')}</button>` : ''}</div>`;
+
   // Running timers sit between the search bar and the buttons: they stay in view, and a second tap that lands
   // where a button was falls on the timer's own button, which the double-tap guard ignores.
   h += '<div class="runs">'; 

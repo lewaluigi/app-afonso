@@ -345,6 +345,21 @@ TR.push(["Novo ecrã Hoje: quatro botões grandes com o tempo desde o último re
 ["Separador Bebé com saúde, peso, consultas e marcos", "Baby tab with health, weight, visits and milestones", "Pestaña Bebé con salud, peso, consultas e hitos", "Onglet Bébé avec santé, poids, visites et étapes"],
 ["Definições arrumadas por grupos", "Settings grouped by topic", "Ajustes ordenados por grupos", "Réglages regroupés par thème"],
 ["Visual mais próximo do iPhone", "A look closer to the iPhone", "Aspecto más parecido al iPhone", "Un style plus proche de l'iPhone"]);
+TR.push(["Escreve ou fala o que aconteceu", "Type or say what happened", "Escribe o di lo que pasó", "Écrivez ou dites ce qui s'est passé"],
+["Falar", "Speak", "Hablar", "Parler"],
+["Enviar", "Send", "Enviar", "Envoyer"],
+["Percebi 1 registo", "I understood 1 entry", "He entendido 1 registro", "J'ai compris 1 note"],
+["Percebi {n} registos", "I understood {n} entries", "He entendido {n} registros", "J'ai compris {n} notes"],
+["Cancelar", "Cancel", "Cancelar", "Annuler"],
+["Guardar {n} registos", "Save {n} entries", "Guardar {n} registros", "Enregistrer {n} notes"],
+["Confirma as horas", "Check the times", "Confirma las horas", "Vérifiez les heures"],
+["Depois de guardar, podes corrigir qualquer registo tocando nele no Diário", "After saving, you can correct any entry by tapping it in the Diary", "Después de guardar, puedes corregir cualquier registro tocándolo en el Diario", "Après l'enregistrement, vous pouvez corriger une note en la touchant dans le Journal"],
+["1 registo guardado", "1 entry saved", "1 registro guardado", "1 note enregistrée"],
+["{n} registos guardados", "{n} entries saved", "{n} registros guardados", "{n} notes enregistrées"],
+["Toca no microfone do teclado para ditar", "Tap the microphone on the keyboard to dictate", "Toca el micrófono del teclado para dictar", "Touchez le micro du clavier pour dicter"],
+["Hora", "Time", "Hora", "Heure"],
+["Remover", "Remove", "Quitar", "Retirer"]);
+TR.push(["Registo livre: escreve ou dita várias coisas de uma vez (\"xixi às 3, mamou 15 minutos às 3 e 20\") e confirma antes de guardar", "Free-text log: type or dictate several things at once (\"wet nappy at 3, fed 15 minutes at 3:20\") and confirm before saving", "Registro libre: escribe o dicta varias cosas a la vez (\"pis a las 3, mamó 15 minutos a las 3 y 20\") y confirma antes de guardar", "Saisie libre : écrivez ou dictez plusieurs choses à la fois (« pipi à 3h, a tété 15 minutes à 3h20 ») et confirmez avant d'enregistrer"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
