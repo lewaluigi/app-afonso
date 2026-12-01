@@ -27,6 +27,8 @@ create or replace function public.fam_create(p_fam text, p_wkey text) returns vo
 language plpgsql security definer set search_path = public as $$
 begin
   if p_fam !~ '^[0-9a-f]{40}$' or length(coalesce(p_wkey, '')) < 32 then raise exception 'bad_request'; end if;
+  -- travão contra abuso: no máximo 300 famílias novas por dia em todo o serviço
+  if (select count(*) from fam where created > now() - interval '1 day') >= 300 then raise exception 'busy'; end if;
   insert into fam (id, wk) values (p_fam, encode(sha256(convert_to(p_wkey, 'UTF8')), 'hex'));
 end $$;
 

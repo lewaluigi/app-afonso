@@ -3,12 +3,14 @@
 ## Feito na versão de testes
 Cinco línguas, adaptação ao país, cartão de emergência, curvas para rapaz e rapariga, mais cuidadores, boas-vindas, demonstração, novidades, botão de sugestões, rascunho da política de privacidade.
 
+Também feito: partilha em família sem contas (Supabase, cifrada), convites por QR e por ligação, recuperação por frase, vários bebés.
+
 ## A seguir
-1. Vários bebés e gémeos.
-2. Unidades: onças, libras e Fahrenheit.
-3. Vacinas por país.
-4. Contas e sincronização sem GitHub, com cifra (ver `CONTAS_E_SINCRONIZACAO.md`).
-5. Acessibilidade e mais línguas.
+1. Unidades: onças, libras e Fahrenheit.
+2. Vacinas por país.
+3. Acessibilidade (leitor de ecrã, contraste) e mais línguas.
+4. Entrar com Google ou Apple (opcional).
+5. Pacote AAB e chave de produção para a Play Store.
 
 ## Uma app para a vida: dos 0 aos 15 anos
 

@@ -19,7 +19,7 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const r1 = n => Math.round(n * 10) / 10;
 const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return LANG === 'en' ? v : v.replace('.', ','); };
 const LS = {
-  pre: /[?&]demo=1/.test(location.search) ? 'btd:' : /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:',
+  pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
 };
@@ -242,7 +242,7 @@ function render(force) {
 function renderHdr() {
   const s = S(); document.title = s.name;
   const sy = syncCfg ? (syncSt.err ? 'err' : dirty.size || syncSt.busy ? 'pend' : 'ok') : '';
-  setHtml($('#hdr'), `<div class="who"><div class="name">${esc(s.name)}</div><small>${esc(ageText())}</small></div>
+  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${esc(s.name)}${profIds().length > 1 ? ' <span class="sw">⇄</span>' : ''}</div><small>${esc(ageText())}</small></div>
     <button class="pill" data-a="syncnow" aria-label="Sincronização: ${syncCfg ? (syncSt.err ? 'erro' : dirty.size ? 'alterações pendentes' : 'sincronizado') : 'só neste telemóvel'}"><i class="dot ${sy}"></i>${syncCfg ? (syncSt.err ? 'Erro' : dirty.size ? 'Pendente' : '') : ''}</button>
     <button class="pill ic" data-a="theme" aria-label="Tema: ${THEME[LS.get('theme', 'auto')]}. Toca para mudar">${ic(({ auto: 'auto', day: 'sun', night: 'moon' })[LS.get('theme', 'auto')])}</button>
     <button class="pill av" data-a="who" aria-label="Quem está a registar: ${esc(me)}">${esc(me ? me[0] : '?')}</button>`);
@@ -729,7 +729,7 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async connect() { const repo = $('#sy-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), token = $('#sy-token').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('Indica utilizador/repositório e o token'); await tryConnect({ repo, token }); },
-  async usecode() { if (await cloudJoin($('#sy-code').value)) return; try { const c = JSON.parse(decodeURIComponent(escape(atob($('#sy-code').value.trim().replace(/^AF1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; await tryConnect(c); } catch (e) { toast('Esse código não é válido'); } },
+  async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; try { const c = JSON.parse(decodeURIComponent(escape(atob(cv.replace(/^AF1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; await tryConnect(c); } catch (e) { toast('Esse código não é válido'); } },
   copycode() { if (syncCfg.cloud) return; copy('AF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(syncCfg))))); },
   unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
@@ -743,7 +743,7 @@ document.addEventListener('click', e => {
   if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
   A[b.dataset.a](b.dataset, b, e);
 });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a], [role=button][data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
@@ -853,7 +853,7 @@ async function checkNotify() {
 // ---------- start ----------
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon();
-if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck();
+if (!joinFromLink()) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa)) quickAction(qa); }

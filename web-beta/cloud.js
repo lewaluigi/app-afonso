@@ -83,10 +83,22 @@ const CLOUD_ACTIONS = {
     try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); cloudAttach(cfg); toast('Família criada'); render(true); syncNow(true); }
     catch (e) { toast('Não foi possível criar a família'); }
   },
-  async faminvite(d) {
+  faminvite(d) {
+    if (!syncCfg || !syncCfg.cloud) return; const view = d.v === 'view' || !syncCfg.sec, code = view ? `AV2.${syncCfg.fam}.${syncCfg.enc}` : 'AF2.' + syncCfg.sec;
+    openSheet(`<h3>${view ? 'Convite só para ver' : 'Convite para registar'}<button class="btn sm" data-a="close">Fechar</button></h3>
+      <p class="mute">${view ? 'Quem ler este código vê os registos, sem os poder alterar.' : 'Quem ler este código passa a ver e a registar nesta família.'} Aponta a câmara do outro telemóvel, ou envia o código por um canal privado.</p>
+      <div class="qr" data-notr>${qrSvg(location.origin + location.pathname + '#j=' + code, 240)}</div>
+      <button class="btn wide" data-a="famcopy" data-v="${view ? 'view' : 'full'}">Copiar código</button>
+      <small class="mute" style="display:block;margin-top:.7rem">Não publiques nem guardes capturas deste ecrã: o código dá acesso aos registos.</small>`);
+  },
+  async famcopy(d) {
     if (!syncCfg || !syncCfg.cloud) return;
-    if (d.v === 'view') { await copy(`AV2.${syncCfg.fam}.${syncCfg.enc}`); toast('Convite só para ver copiado'); }
-    else if (syncCfg.sec) { await copy('AF2.' + syncCfg.sec); toast('Convite para registar copiado'); }
+    if (d.v === 'view' || !syncCfg.sec) { await copy(`AV2.${syncCfg.fam}.${syncCfg.enc}`); toast('Convite só para ver copiado'); } else { await copy('AF2.' + syncCfg.sec); toast('Convite para registar copiado'); }
+  },
+  async linkjoin(d) {
+    const code = pendingJoin; pendingJoin = ''; if (!code) return; const view = /^AV2\./.test(code);
+    if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
+    document.body.classList.remove('open'); await cloudJoin(code, view);
   },
   famdelete() { openSheet(`<h3>Apagar a família do servidor?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos cifrados são apagados do servidor e os outros telemóveis deixam de sincronizar. Os registos guardados neste telemóvel mantêm-se.</p><button class="btn red wide" data-a="famdeleteok">Apagar do servidor</button>`); },
   async famdeleteok() {
@@ -130,7 +142,7 @@ Object.assign(CLOUD_ACTIONS, {
     if (p.length < REC_MIN) return toast(`A frase precisa de pelo menos ${REC_MIN} caracteres`); if (p !== $('#rec-pass2').value) return toast('As duas frases não coincidem');
     toast('A preparar…');
     try { const k = await recKeys(u, p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('vault_put', { p_id: k.id, p_blob: cb64(o) }); LS.set('recSaved', Date.now()); document.body.classList.remove('open'); render(true); toast('Acesso de recuperação guardado'); }
+      await cloudRpc('vault_put', { p_id: k.id, p_blob: cb64(o) }); LS.set('recSaved', Date.now()); render(true); openSheet(`<h3>Acesso de recuperação guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Para recuperar num telemóvel novo vais precisar de duas coisas:</p><ul class="news"><li>O nome de utilizador: <b data-notr>${esc(u)}</b></li><li>A frase que acabaste de escolher</li></ul><p class="mute">Aponta a frase num sítio seguro, por exemplo num gestor de palavras-passe ou num papel guardado em casa. Ninguém a consegue repor.</p>`); }
     catch (e) { toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
   },
   recget() { openSheet(`<h3>Recuperar família<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Indica o nome e a frase que guardaste no outro telemóvel.</p>${recFormHtml('get')}<button class="btn pri wide" data-a="recgetok">Recuperar</button>`); },
@@ -143,3 +155,17 @@ Object.assign(CLOUD_ACTIONS, {
     catch (e) { toast(navigator.onLine ? 'Nome ou frase incorretos' : 'Sem rede'); }
   }
 });
+
+// ---------- invite opened from a QR code or link: .../#j=AF2... ----------
+let pendingJoin = '';
+function joinFromLink() {
+  const m = /^#j=(A[FV]2\.[\w.-]{40,120})$/.exec(location.hash); if (!m) return false;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  if (DEMO || !cloudOn() || !cloudParse(m[1])) return false;
+  if (syncCfg) { toast('Este telemóvel já está ligado a uma família'); return false; }
+  pendingJoin = m[1]; const view = /^AV2\./.test(m[1]);
+  openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
+    <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
+    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>' : `<div class="f"><span>Quem está a registar?</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>`}`);
+  return true;
+}

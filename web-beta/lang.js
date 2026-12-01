@@ -189,6 +189,39 @@ TR.push(["Nome de utilizador ou email", "User name or email", "Nombre de usuario
 ["Recuperar", "Recover", "Recuperar", "Récupérer"],
 ["Nome ou frase incorretos", "Wrong name or phrase", "Nombre o frase incorrectos", "Nom ou phrase incorrects"],
 ["Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos", "Without this, if you lose the phone and the invites, there is no way back to the entries", "Sin esto, si pierdes el móvil y las invitaciones, no hay forma de volver a los registros", "Sans cela, si vous perdez le téléphone et les invitations, il n'y a aucun moyen de retrouver les notes"]);
+TR.push(["Bebés", "Babies", "Bebés", "Bébés"],
+["A ver agora", "Open now", "Abierto ahora", "Ouvert actuellement"],
+["Abrir", "Open", "Abrir", "Ouvrir"],
+["+ Adicionar bebé", "+ Add baby", "+ Añadir bebé", "+ Ajouter un bébé"],
+["Cada bebé tem os seus registos e a sua família de partilha", "Each baby has their own entries and their own sharing family", "Cada bebé tiene sus registros y su familia para compartir", "Chaque bébé a ses propres notes et sa propre famille de partage"],
+["Para gémeos, toca no nome no topo para trocar", "For twins, tap the name at the top to switch", "Para gemelos, toca el nombre de arriba para cambiar", "Pour des jumeaux, touchez le nom en haut pour changer"],
+["Remover {a}?", "Remove {a}?", "¿Quitar a {a}?", "Retirer {a} ?"],
+["Os registos deste bebé são apagados deste telemóvel", "This baby's entries are erased from this phone", "Los registros de este bebé se borran de este móvil", "Les notes de ce bébé sont effacées de ce téléphone"],
+["Se estiverem numa família, continuam nos outros telemóveis e no servidor", "If they are in a family, they stay on the other phones and on the server", "Si están en una familia, siguen en los otros móviles y en el servidor", "Si elles sont dans une famille, elles restent sur les autres téléphones et sur le serveur"],
+["Remover deste telemóvel", "Remove from this phone", "Quitar de este móvil", "Retirer de ce téléphone"]);
+TR.push(["Convite só para ver", "View-only invite", "Invitación de solo lectura", "Invitation en lecture seule"],
+["Convite para registar", "Invite to log", "Invitación para registrar", "Invitation à noter"],
+["Quem ler este código vê os registos, sem os poder alterar", "Whoever scans this code sees the entries, without being able to change them", "Quien lea este código ve los registros, sin poder cambiarlos", "Quiconque lit ce code voit les notes, sans pouvoir les modifier"],
+["Quem ler este código passa a ver e a registar nesta família", "Whoever scans this code can see and log in this family", "Quien lea este código pasa a ver y registrar en esta familia", "Quiconque lit ce code peut voir et noter dans cette famille"],
+["Aponta a câmara do outro telemóvel, ou envia o código por um canal privado", "Point the other phone's camera at it, or send the code over a private channel", "Apunta la cámara del otro móvil, o envía el código por un canal privado", "Visez-le avec l'appareil photo de l'autre téléphone, ou envoyez le code par un canal privé"],
+["Copiar código", "Copy code", "Copiar código", "Copier le code"],
+["Não publiques nem guardes capturas deste ecrã: o código dá acesso aos registos", "Do not post or keep screenshots of this screen: the code gives access to the entries", "No publiques ni guardes capturas de esta pantalla: el código da acceso a los registros", "Ne publiez pas et ne gardez pas de captures de cet écran : le code donne accès aux notes"],
+["Este telemóvel já está ligado a uma família", "This phone is already connected to a family", "Este móvil ya está conectado a una familia", "Ce téléphone est déjà connecté à une famille"],
+["Ver os registos desta família?", "View this family's entries?", "¿Ver los registros de esta familia?", "Voir les notes de cette famille ?"],
+["Entrar nesta família?", "Join this family?", "¿Entrar en esta familia?", "Rejoindre cette famille ?"],
+["Vais poder ver o dia e o histórico, sem registar", "You will be able to see the day and the history, without logging", "Podrás ver el día y el historial, sin registrar", "Vous pourrez voir la journée et l'historique, sans noter"],
+["Este telemóvel passa a partilhar os registos com a família que te convidou", "This phone will share entries with the family that invited you", "Este móvil pasa a compartir los registros con la familia que te invitó", "Ce téléphone partagera les notes avec la famille qui vous a invité"],
+["Aceita só se o convite veio de alguém que conheces", "Accept only if the invite came from someone you know", "Acepta solo si la invitación viene de alguien que conoces", "N'acceptez que si l'invitation vient de quelqu'un que vous connaissez"],
+["Ver registos", "View entries", "Ver registros", "Voir les notes"],
+["Quem está a registar?", "Who is logging?", "¿Quién registra?", "Qui note ?"],
+["Para recuperar num telemóvel novo vais precisar de duas coisas", "To recover on a new phone you will need two things", "Para recuperar en un móvil nuevo necesitarás dos cosas", "Pour récupérer sur un nouveau téléphone, il vous faudra deux choses"],
+["O nome de utilizador", "The user name", "El nombre de usuario", "Le nom d'utilisateur"],
+["A frase que acabaste de escolher", "The phrase you have just chosen", "La frase que acabas de elegir", "La phrase que vous venez de choisir"],
+["Aponta a frase num sítio seguro, por exemplo num gestor de palavras-passe ou num papel guardado em casa", "Write the phrase down somewhere safe, for example in a password manager or on paper kept at home", "Apunta la frase en un sitio seguro, por ejemplo en un gestor de contraseñas o en un papel guardado en casa", "Notez la phrase en lieu sûr, par exemple dans un gestionnaire de mots de passe ou sur un papier gardé chez vous"],
+["Ninguém a consegue repor", "Nobody can reset it", "Nadie puede restablecerla", "Personne ne peut la réinitialiser"]);
+TR.push(["Partilha em família sem contas, com registos cifrados e convite por QR", "Family sharing without accounts, with encrypted entries and QR invites", "Compartir en familia sin cuentas, con registros cifrados e invitación por QR", "Partage en famille sans compte, avec notes chiffrées et invitation par QR"],
+["Recuperação do acesso num telemóvel novo", "Getting access back on a new phone", "Recuperación del acceso en un móvil nuevo", "Récupération de l'accès sur un nouveau téléphone"],
+["Vários bebés: toca no nome no topo", "Several babies: tap the name at the top", "Varios bebés: toca el nombre de arriba", "Plusieurs bébés : touchez le nom en haut"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

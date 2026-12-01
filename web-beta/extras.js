@@ -400,9 +400,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 12;
+const APP_VER = 16;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [16, ['Partilha em família sem contas, com registos cifrados e convite por QR', 'Recuperação do acesso num telemóvel novo', 'Vários bebés: toca no nome no topo']],
   [12, ['Cinco línguas e números de emergência do país onde estás', 'Cartão "O que dizer ao telefone" para emergências', 'Curvas de crescimento para rapaz ou rapariga', 'Mais pessoas a registar, além de Pai e Mãe', 'Modo de demonstração e ecrã de boas-vindas']]
 ];
 function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
@@ -456,3 +457,34 @@ Object.assign(EXTRA_ACTIONS, {
 ['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
 
 Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
+
+// ---------- more than one baby ----------
+function profIds() { let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } return Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) ? l : ['']; }
+function profName(id) {
+  if (id === PROFILE && !DEMO) return S().name;
+  try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
+}
+const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
+const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } location.href = location.pathname; };
+Object.assign(EXTRA_ACTIONS, {
+  babies() {
+    if (DEMO) return; const ids = profIds();
+    openSheet(`<h3>Bebés<button class="btn sm" data-a="close">Fechar</button></h3>
+      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${esc(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
+      ${ids.length < 6 ? '<button class="btn wide" data-a="babyadd" style="margin-top:.8rem">+ Adicionar bebé</button>' : ''}
+      <small class="mute" style="display:block;margin-top:.7rem">Cada bebé tem os seus registos e a sua família de partilha. Para gémeos, toca no nome no topo para trocar.</small>`);
+  },
+  babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
+  babyadd() {
+    const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x)); if (!id) return;
+    try { for (const k of ['lang', 'country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
+    profSave([...ids, id]); profGo(id);
+  },
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  babydelok(d) {
+    const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
+    try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    profSave(ids.filter(x => x !== d.v)); toast('Removido'); EXTRA_ACTIONS.babies();
+  }
+});
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy'].forEach(a => VIEW_OK.add(a));

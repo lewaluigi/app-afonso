@@ -6,7 +6,10 @@
    The country (from the phone's time zone, or chosen in Settings) sets the emergency numbers. */
 const DEMO = /[?&]demo=1/.test(location.search);
 if (!DEMO) try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { }
-const LS_PRE = DEMO ? 'btd:' : /\/beta\//.test(location.pathname) ? 'btb:' : 'bt:';
+// Each baby is a separate profile with its own storage prefix (bt:, bt2:, bt3:...), records and family.
+const LS_BASE = /\/beta\//.test(location.pathname) ? 'btb' : 'bt';
+let PROFILE = ''; try { PROFILE = localStorage.getItem(LS_BASE + 'p:cur') || ''; } catch (e) { } if (!/^[2-9]$/.test(PROFILE)) PROFILE = '';
+const LS_PRE = DEMO ? 'btd:' : LS_BASE + PROFILE + ':';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
 function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); return n === 'pt-br' ? 'pt-BR' : n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : n.startsWith('fr') ? 'fr' : 'en'; }
