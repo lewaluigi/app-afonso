@@ -207,7 +207,7 @@ async function gExchange(code, p) {
     const j = await r.json(); if (!j.access_token || !j.user || !j.user.id) throw new Error('token');
     gTok = { t: j.access_token, uid: j.user.id, email: j.user.email || '' };
   } catch (e) { return toast('Não foi possível concluir o início de sessão com o Google'); }
-  tab = 'more'; render(true);
+  tab = 'more'; msub = 'family'; render(true);
   if (p.after === 'save') { if (syncCfg && syncCfg.sec) gSaveSheet(); }
   else gLoad();
 }

@@ -27,6 +27,15 @@ const haptic = () => { try { if (navigator.vibrate && (!navigator.userActivation
 
 // ---------- icons ----------
 const P = {
+  baby: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9 10.5v.01M15 10.5v.01M9.5 14.2c1.4 1.2 3.6 1.2 5 0M11 3.7c0 1.3.9 2 2 2',
+  family: 'M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2M16.5 11.5a2.5 2.5 0 1 0 0-5M17.5 14.5c2 .5 3.5 2.3 3.5 4.6',
+  phone: 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18h2',
+  globe: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5s1.2-6.2 3.5-8.5z',
+  grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  lock: 'M6.5 10.5h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5',
+  bell: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20',
+  clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
   feed: 'M9 3h6v3l2 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3zM7 13h10',
   sleep: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   nappy: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z',
@@ -232,7 +241,8 @@ function alerts() {
 
 // ---------- UI state ----------
 let tab = 'home', sub = 'log', viewDay = day0(Date.now()), growthTab = 'kg';
-const TABS = [['home', 'Início'], ['hist', 'Histórico'], ['chart', 'Assistente'], ['health', 'Saúde'], ['more', 'Definições']];
+const TABS = [['home', 'Hoje'], ['hist', 'Diário'], ['health', 'Bebé'], ['more', 'Mais']];
+let hsub = 'day', msub = '';
 function isNight() { const m = LS.get('theme', 'auto'); if (m !== 'auto') return m === 'night'; const h = new Date().getHours(); return h >= 21 || h < 7; }
 function applyTheme() {
   document.documentElement.dataset.size = LS.get('size', '');
@@ -260,13 +270,14 @@ function render(force) {
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
   setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
   document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
-  setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'chart' ? 'spark' : k)}${l}</button>`).join(''));
+  setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'home' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
   tick(); afterRender();
 }
 function renderHdr() {
   const s = S(); document.title = s.name;
   const sy = syncCfg ? (syncSt.err ? 'err' : dirty.size || syncSt.busy ? 'pend' : 'ok') : '';
-  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${esc(s.name)}${profIds().length > 1 ? ' <span class="sw">⇄</span>' : ''}</div><small>${esc(ageText())}</small></div>
+  const TT = { hist: 'Diário', health: 'Bebé', more: 'Mais' }, big = TT[tab];
+  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : esc(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? esc(s.name) + ' · ' + esc(ageText()) : esc(ageText())}</small></div>
     <button class="pill" data-a="syncnow" aria-label="Sincronização: ${syncCfg ? (syncSt.err ? 'erro' : dirty.size ? 'alterações pendentes' : 'sincronizado') : 'só neste telemóvel'}"><i class="dot ${sy}"></i>${syncCfg ? (syncSt.err ? 'Erro' : dirty.size ? 'Pendente' : '') : ''}</button>
     <button class="pill ic" data-a="theme" aria-label="Tema: ${THEME[LS.get('theme', 'auto')]}. Toca para mudar">${ic(({ auto: 'auto', day: 'sun', night: 'moon' })[LS.get('theme', 'auto')])}</button>
     <button class="pill av" data-a="who" aria-label="Quem está a registar: ${esc(me)}">${esc(me ? me[0] : '?')}</button>`);
@@ -293,7 +304,7 @@ function celebrate(k) {
   const v = $('#view');
   const q = v.querySelector(`.quick [data-v="${k}"]`);
   if (q) { q.classList.remove('done'); void q.offsetWidth; q.classList.add('done'); setTimeout(() => q.classList.remove('done'), 1000); }
-  v.querySelectorAll(`.stat[data-kind="${k}"], .count`).forEach(e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
+  v.querySelectorAll(`.stat[data-kind="${k}"], .tile[data-kind="${k}"], .count`).forEach(e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
 }
 function themed(fn) { if (document.startViewTransition && motionOK()) { try { const t = document.startViewTransition(fn); for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => { }); } catch (e) { fn(); } } else fn(); }
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -321,6 +332,10 @@ function vHome() {
   h += al.map(alertHtml).join('');
   if (al.length) h += `<small style="display:block;margin:-4px 4px 10px">Orientação geral, não substitui aconselhamento médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
+  h += `<div class="askrow"><button class="askbar" data-a="openask">${ic('search')}<span>Pergunta ou procura</span></button>${SR && !NATIVE ? `<button class="pill ic mic" data-a="voice" aria-label="Registar por voz">${ic('mic')}</button>` : ''}</div>`;
+  // Running timers sit between the search bar and the buttons: they stay in view, and a second tap that lands
+  // where a button was falls on the timer's own button, which the double-tap guard ignores.
+  h += '<div class="runs">'; 
   if (rf) {
     const cur = rf.segs[rf.segs.length - 1], closed = rf.segs.filter(g => g.b), o = cur.s === 'L' ? 'R' : 'L';
     h += `<div class="run" data-seen="r:${esc(rf.id)}" style="--c:var(--feed)"><div class="t"><span>A mamar · ${sideName(cur.s)} <i data-t0="${cur.a}" data-base="${sum(closed.filter(g => g.s === cur.s), g => g.b - g.a)}"></i></span><b data-t0="${cur.a}" data-base="${sum(closed, g => g.b - g.a)}"></b></div>
@@ -329,23 +344,27 @@ function vHome() {
   if (rs) h += `<div class="run" data-seen="r:${esc(rs.id)}" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div><button data-a="q" data-v="sleep">Acordou</button></div>`;
   if (rt) h += `<div class="run" data-seen="r:${esc(rt.id)}" style="--c:var(--tummy)"><div class="t"><span>Tempo de bruços</span><b data-t0="${rt.ts}"></b></div><button data-a="q" data-v="tummy">Parar</button></div>`;
 
-  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), md = medList()[0];
+  h += '</div>';
+  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0], md = medList()[0], ns = nextSide();
   const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `${sideName(lf.s1 || 'L')} · ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão ${lf.ml || '?'}${UM} ml` : `Sólidos`) + ' · ' + hm(lf.ts) : 'Sem registos';
-  h += `<div class="grid2">
-    <button class="stat" data-kind="feed" style="--c:var(--feed)" data-a="tabhist"><div class="l">${ic('feed')}Última refeição</div><div class="v">${lf ? `<span data-ago="${lf.ts}"></span>` : 'n/d'}</div><div class="s">${esc(feedSub)}</div></button>
-    <button class="stat" data-kind="sleep" style="--c:var(--sleep)" data-a="tabhist"><div class="l">${ic('sleep')}${rs ? 'A dormir há' : 'Acordado há'}</div><div class="v">${rs ? `<span data-ago="${rs.ts}"></span>` : ls ? `<span data-ago="${ls.end}"></span>` : 'n/d'}</div><div class="s">${rs ? 'desde as ' + hm(rs.ts) : ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos'}</div></button>
-    <button class="stat" data-kind="nappy" style="--c:var(--nappy)" data-a="tabhist"><div class="l">${ic('nappy')}Último xixi</div><div class="v">${lw ? `<span data-ago="${lw.ts}"></span>` : 'n/d'}</div><div class="s"><span>Cocó</span>: ${ld ? agoH(ld.ts) : 'n/d'}</div></button>
-    <button class="stat" data-kind="med" style="--c:var(--med)" data-a="q" data-v="med"><div class="l">${ic('med')}Medicação</div><div class="v">${md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? '' : 'Amanhã ') + hm(md.due)) : 'n/d'}</div><div class="s">${md ? esc(md.m.name) + (md.last && md.last.ts >= day0(now) ? ' · dado às ' + hm(md.last.ts) : '') : 'Nada configurado'}</div></button>
+  const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
+  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b><small>${sub2}</small></button>`;
+  const ago = t => t ? `<span data-ago="${t}"></span>` : 'n/d';
+  h += `<div class="quick tiles">
+    ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'a decorrer' : ago(lf && lf.ts), esc(feedSub) + (rf ? '' : ' · próxima: ' + sideName(ns).toLowerCase()))}
+    ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir há' : 'Acordado há', ago(rs ? rs.ts : ls && ls.end), rs ? 'desde as ' + hm(rs.ts) : ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
+    ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), `<span>Cocó</span>: ${ld ? agoH(ld.ts) : 'n/d'}`)}
+    ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt ? agoH(lt.ts) : 'Sem registos')}
   </div>`;
-  const ns = nextSide();
-  const q = (k, l, big, sub2) => `<button class="${big ? 'big' : ''}" style="--c:var(--${k})" data-a="q" data-v="${k}"><span class="ico">${ic(k)}<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg></span><span>${l}${sub2 ? `<br><small>${sub2}</small>` : ''}</span></button>`;
-  h += `<h2 class="h2row">Registar${SR && !NATIVE ? `<button class="pill ic mic" data-a="voice" aria-label="Registar por voz">${ic('mic')}</button>` : ''}</h2><div class="quick">${q('feed', 'Alimentar', 1, rf ? 'a decorrer' : 'próxima: ' + sideName(ns).toLowerCase())}${q('sleep', rs ? 'Acordou' : 'Dormir', 1)}${q('nappy', 'Fralda', 1)}${q('temp', 'Temperatura', 1)}
-    ${q('med', 'Medicação')}${q('note', 'Nota')}${s.mods.pump ? q('pump', 'Extração') : ''}${s.mods.tummy ? q('tummy', rt ? 'Parar' : 'Bruços') : ''}</div>`;
+  const mini = (k, l, sub2) => `<button style="--c:var(--${k})" data-a="q" data-v="${k}"><span class="ico">${ic(k)}${okIc}</span><span>${l}${sub2 ? `<br><small>${sub2}</small>` : ''}</span></button>`;
+  h += `<div class="quick mini">${mini('med', 'Medicação', md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? '' : 'Amanhã ') + hm(md.due)) : '')}${mini('note', 'Nota')}${s.mods.pump ? mini('pump', 'Extração') : ''}${s.mods.tummy ? mini('tummy', rt ? 'Parar' : 'Bruços') : ''}</div>`;
   const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
   if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))}${UM} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
   h += assistHome();
-  h += `<h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
-  if (!s.dob) h += `<button class="btn wide" data-a="tab" data-v="more">Definir a data de nascimento</button>`;
+  const recent = dayEvents(day0(now)).slice(0, 4);
+  h += `<h2 class="h2row">Hoje<button class="btn sm" data-a="tabhist">Ver o dia</button></h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
+  if (recent.length) h += `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>`;
+  if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   h += `<button class="btn wide" style="margin-top:10px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
   return h;
 }
@@ -373,7 +392,27 @@ function dayEvents(d0) {
   const d1 = addDays(d0, 1);
   return [...EVENT_KINDS, 'growth'].flatMap(k => list(k)).filter(r => r.ts >= d0 && r.ts < d1 || r.k === 'sleep' && r.ts < d0 && (r.end || Date.now()) > d0).sort((a, b) => b.ts - a.ts);
 }
+function clockSvg(d0) {
+  const d1 = addDays(d0, 1), now = Date.now(), C = 110, R = 78, ev = dayEvents(d0);
+  const ang = t => (Math.max(d0, Math.min(t, d1)) - d0) / DAY * 2 * Math.PI - Math.PI / 2, pt = (a, r) => `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`;
+  const arc = (t0, t1, r) => { const a0 = ang(t0), a1 = ang(t1); if (a1 - a0 < 0.004) return ''; return `M${pt(a0, r)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1, r)}`; };
+  let g = `<circle cx="${C}" cy="${C}" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="18"/>`;
+  for (const r of ev) {
+    if (r.k === 'sleep') g += `<path d="${arc(r.ts, r.end || now, R)}" fill="none" style="stroke:var(--sleep)" stroke-width="18"/>`;
+    else if (r.k === 'feed') g += `<path d="M${pt(ang(r.ts), R - 15)}L${pt(ang(r.ts), R + 15)}" style="stroke:var(--feed)" stroke-width="4" stroke-linecap="round"/>`;
+    else if (r.k === 'nappy') { const a = ang(r.ts); g += `<circle cx="${(C + (R - 26) * Math.cos(a)).toFixed(1)}" cy="${(C + (R - 26) * Math.sin(a)).toFixed(1)}" r="4" style="fill:var(--nappy)"/>`; }
+  }
+  for (const hh of [0, 6, 12, 18]) { const a = hh / 24 * 2 * Math.PI - Math.PI / 2; g += `<text x="${(C + (R + 22) * Math.cos(a)).toFixed(1)}" y="${(C + (R + 22) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="fill:var(--mute);font-size:11px;font-weight:600">${p2(hh)}</text>`; }
+  if (d0 === day0(now)) g += `<path d="M${pt(ang(now), R - 22)}L${pt(ang(now), R + 12)}" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
+  const t = dayStats(d0);
+  return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}<text x="${C}" y="${C - 4}" text-anchor="middle" style="fill:var(--ink);font-size:24px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 18}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')} · ${t.feeds} ${tr('refeições')}</text></svg>`;
+}
 function vHist() {
+  const tabs = `<div class="sub">${[['day', 'Dia'], ['clock', 'Relógio'], ['week', 'Semana']].map(([k, l]) => `<button data-a="hsub" data-v="${k}" class="${hsub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (hsub === 'week') return tabs + vTrends();
+  return tabs + vDay();
+}
+function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
   let bar = '';
@@ -384,6 +423,9 @@ function vHist() {
     else if (r.k === 'tummy') bar += `<i class="tm" style="${pos(r.ts, r.end || now)}"></i>`;
   }
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
+  if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
+  <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
+  <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
@@ -457,7 +499,7 @@ function urgentHtml() {
   return `<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>${callRow()}`;
 }
 function vHealth() {
-  const s = S(), subs = [['log', 'Registos'], s.mods.growth && ['growth', 'Crescimento'], s.mods.appts && ['appts', 'Consultas e vacinas'], ['q', 'Perguntas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Reserva de leite'], ['help', 'Ajuda urgente']].filter(Boolean);
+  const s = S(), subs = [['log', 'Saúde'], s.mods.growth && ['growth', 'Peso'], s.mods.appts && ['appts', 'Consultas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Leite']].filter(Boolean);
   let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="sub" data-v="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (sub === 'log') {
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts).slice(0, 40);
@@ -474,19 +516,20 @@ function vHealth() {
     const dob = dobMs(), ord = id => { const i = SEED_APPT.findIndex(x => x[0] === id); return i < 0 ? 99 : i; }, items = list('appt').sort((a, b) => (a.m ?? 99) - (b.m ?? 99) || ord(a.id) - ord(b.id) || (a.id < b.id ? -1 : 1));
     h += `<div class="alert amber"><b>A confirmar com o pediatra</b>Lista pré-preenchida com as consultas habituais e o calendário de vacinas indicado abaixo. Os calendários mudam e variam por região: confirma todas as datas e vacinas com o pediatra ou o centro de saúde.</div><label class="f"><span>Calendário de vacinas</span><select data-s="cal">${Object.keys(CAL_NAME).map(c => `<option value="${c}"${calCode() === c ? ' selected' : ''}>${CAL_NAME[c]}</option>`).join('')}</select></label>
     <div class="card">${items.map(r => { const sug = dob != null && r.m != null && r.m > 0 ? '≈ ' + dmy(addDays(dob, Math.round(r.m * 30.4375))) : ''; return `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="done" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Feito"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small><span class="tag ${r.cat === 'vax' ? 'v' : ''}">${r.cat === 'vax' ? 'Vacina' : 'Consulta'}</span>${esc(r.when || '')}${r.date ? ' · marcado para ' + dmy(r.date) + ' ' + hm(r.date) : sug ? ' · ' + sug : ''}${r.note ? '<br>' + esc(r.note) : ''}</small></div></div>`; }).join('')}</div>
-    <button class="btn wide" data-a="new" data-v="appt">+ Adicionar consulta ou vacina</button>`;
-  } else if (sub === 'q') {
+    <button class="btn wide" data-a="new" data-v="appt">+ Adicionar consulta ou vacina</button><h2>Perguntas para o pediatra</h2>`;
+  }
+  if (sub === 'q' || sub === 'appts') {
     const qs = [...list('q')].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.id.localeCompare(b.id));
     h += `<div class="card"><h3>Perguntas para a próxima consulta</h3><div class="row" style="margin:8px 0"><input type="text" id="qtext" placeholder="Escreve uma pergunta" aria-label="Nova pergunta" style="flex:1" enterkeyhint="done"><button class="btn pri" data-a="addq">Adicionar</button></div>
     ${qs.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="done" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Respondida"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.text)}</b><small>${esc(who(r.by))}${r.answer ? ' · ' + esc(r.answer) : ''}</small></div></div>`).join('') || '<div class="empty">Ainda sem perguntas.</div>'}</div>`;
-  } else if (sub === 'miles') {
+  } if (sub === 'miles') {
     const young = (ageDays() ?? 0) < 150, ms = [...list('mile')].filter(r => !(young && !r.done && !r.u && r.o >= MILE_LATE)).sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || a.id.localeCompare(b.id));
     h += `<div class="card">${ms.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="mdone" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Alcançado"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small>${r.done && r.ts ? dmy(r.ts) : 'Ainda não'}${r.note ? ' · ' + esc(r.note) : ''}</small></div>${/^data:image\//.test(r.photo || '') ? `<img class="thumb" alt="" src="${esc(r.photo)}">` : ''}</div>`).join('')}</div>
     <button class="btn wide" data-a="new" data-v="mile">+ Adicionar marco</button><p class="mute" style="margin-top:10px">Cada bebé desenvolve-se ao seu ritmo. Esta lista é uma recordação, não um teste.</p>`;
   } else if (sub === 'stash') {
     h += vStash();
-  } else h += `<div class="card"><h3 style="color:var(--red)">Quando procurar ajuda urgente</h3>${urgentHtml()}</div>`;
-  return h;
+  } else if (sub === 'help') h += `<div class="card"><h3 style="color:var(--red)">Quando procurar ajuda urgente</h3>${urgentHtml()}</div>`;
+  return h + `<button class="btn wide" style="margin-top:14px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
 }
 
 function ghCardHtml() {
@@ -500,7 +543,25 @@ function ghCardHtml() {
       <label class="f"><span>Token de acesso (fine-grained, Contents: read and write)</span><input type="password" id="sy-token" autocomplete="off"></label>
       <button class="btn sm pri" data-a="connect">Testar e ligar</button>`}`;
 }
+const MORE_GROUPS = [
+  ['family', 'family', 'Família e partilha', ['Sincronização entre telemóveis', 'Cópias de segurança', 'Convidar alguém só para ver'], 'nappy'],
+  ['baby', 'baby', 'Perfil do bebé', ['Perfil do bebé'], 'feed'],
+  ['phone', 'phone', 'Este telemóvel', ['Este telemóvel'], 'sleep'],
+  ['remind', 'bell', 'Lembretes e medicação', ['Lembretes e limites'], 'med'],
+  ['lang', 'globe', 'Língua, país e unidades', ['Língua e país'], 'sleep'],
+  ['mods', 'grid', 'Módulos', ['Módulos'], 'pump'],
+  ['data', 'lock', 'Dados e privacidade', ['Dados'], 'note']
+];
 function vMore() {
+  const full = vMoreAll(), parts = full.split(/(?=<h2>)/), head = parts.shift(), s = S();
+  const title = p => (/^<h2>([^<]*)<\/h2>/.exec(p) || [])[1] || '';
+  if (msub === 'all') return full;
+  const g = MORE_GROUPS.find(x => x[0] === msub);
+  if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
+  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: esc(s.name) + ' · ' + esc(ageText()), phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
+  return (DEMO ? demoBar() : '') + `<div class="card menu">${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
+}
+function vMoreAll() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
   const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span${IMPERIAL && U.to[key] ? ' data-u' : ''}>${label}</span><input type="${type}" data-s="${key}" value="${esc(uIn(key, val))}" ${IMPERIAL && U.to[key] ? extra.replace(/step="[^"]*"/, 'step="any"') : extra}></label>`;
@@ -658,9 +719,12 @@ function shrink(file) {
 }
 
 const A = {
-  tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } tab = d.v; render(true); scrollTo({ top: 0 }); },
+  tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } if (d.v === 'more') msub = ''; tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
   sub(d) { if (sub !== d.v) enter = true; sub = d.v; render(true); },
+  hsub(d) { if (hsub !== d.v) enter = true; hsub = d.v; render(true); },
+  msub(d) { enter = true; msub = d.v || ''; render(true); scrollTo({ top: 0 }); },
+  openask() { enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); const el = $('#askq'); if (el) el.focus(); },
   gtab(d) { if (growthTab !== d.v) enter = true; growthTab = d.v; render(true); },
   day(d) { const n = addDays(viewDay, +d.v); if (n <= day0(Date.now())) { viewDay = n; enter = true; render(true); } },
   close: closeSheet,
@@ -673,6 +737,7 @@ const A = {
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
   setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
+  setdob() { enter = true; tab = 'more'; msub = 'baby'; render(true); scrollTo({ top: 0 }); },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
     const k = d.v;

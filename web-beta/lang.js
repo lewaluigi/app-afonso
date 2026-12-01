@@ -313,6 +313,38 @@ TR.push(["Este telemóvel já tem registos", "This phone already has entries", "
 ["Partilhar os registos deste telemóvel?", "Share this phone's entries?", "¿Compartir los registros de este móvil?", "Partager les notes de ce téléphone ?"],
 ["Ao entrar, passam a ser partilhados com todas as pessoas dessa família", "When you join, they are shared with everyone in that family", "Al entrar, se comparten con todas las personas de esa familia", "En rejoignant, elles seront partagées avec toutes les personnes de cette famille"],
 ["Entrar e partilhar", "Join and share", "Entrar y compartir", "Rejoindre et partager"]);
+TR.push(["Diário", "Diary", "Diario", "Journal"],
+["Mais", "More", "Más", "Plus"],
+["Pergunta ou procura", "Ask or search", "Pregunta o busca", "Demander ou chercher"],
+["Última medição", "Last reading", "Última medición", "Dernière mesure"],
+["Ver o dia", "See the day", "Ver el día", "Voir la journée"],
+["Dia", "Day", "Día", "Jour"],
+["Relógio", "Clock", "Reloj", "Horloge"],
+["Semana", "Week", "Semana", "Semaine"],
+["Saúde", "Health", "Salud", "Santé"],
+["Perguntas para o pediatra", "Questions for the paediatrician", "Preguntas para el pediatra", "Questions pour le pédiatre"],
+["Ver todas", "See all", "Ver todas", "Tout voir"],
+["‹ Hoje", "‹ Today", "‹ Hoy", "‹ Aujourd'hui"],
+["‹ Mais", "‹ More", "‹ Más", "‹ Plus"],
+["Família e partilha", "Family and sharing", "Familia y compartir", "Famille et partage"],
+["Lembretes e medicação", "Reminders and medication", "Recordatorios y medicación", "Rappels et médicaments"],
+["Língua, país e unidades", "Language, country and units", "Idioma, país y unidades", "Langue, pays et unités"],
+["Dados e privacidade", "Data and privacy", "Datos y privacidad", "Données et confidentialité"],
+["Ligado", "Connected", "Conectado", "Connecté"],
+["Exportar, resumo semanal", "Export, weekly summary", "Exportar, resumen semanal", "Exporter, résumé hebdomadaire"],
+["Relógio de 24 horas: sono, refeições e fraldas", "24-hour clock: sleep, feeds and nappies", "Reloj de 24 horas: sueño, tomas y pañales", "Horloge de 24 heures : sommeil, repas et couches"],
+["Bebé", "Baby", "Bebé", "Bébé"],
+["@nav Bebé", "Baby", "Bebé", "Bébé"],
+["@nav Mais", "More", "Más", "Plus"],
+["@nav Hoje", "Today", "Hoy", "Aujourd'hui"]);
+TR.push(["Consultas", "Visits", "Consultas", "Visites"],
+["Leite", "Milk", "Leche", "Lait"],
+["Peso", "Weight", "Peso", "Poids"]);
+TR.push(["Novo ecrã Hoje: quatro botões grandes com o tempo desde o último registo", "New Today screen: four big buttons with the time since the last entry", "Nueva pantalla Hoy: cuatro botones grandes con el tiempo desde el último registro", "Nouvel écran Aujourd'hui : quatre grands boutons avec le temps depuis la dernière note"],
+["Diário com relógio de 24 horas e semana", "Diary with a 24-hour clock and a week view", "Diario con reloj de 24 horas y semana", "Journal avec horloge de 24 heures et semaine"],
+["Separador Bebé com saúde, peso, consultas e marcos", "Baby tab with health, weight, visits and milestones", "Pestaña Bebé con salud, peso, consultas e hitos", "Onglet Bébé avec santé, poids, visites et étapes"],
+["Definições arrumadas por grupos", "Settings grouped by topic", "Ajustes ordenados por grupos", "Réglages regroupés par thème"],
+["Visual mais próximo do iPhone", "A look closer to the iPhone", "Aspecto más parecido al iPhone", "Un style plus proche de l'iPhone"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

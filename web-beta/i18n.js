@@ -120,6 +120,8 @@ function unitStatic(s) {
 function emText(s) {
   s = unitText(s); const c = EM(); if (c === COUNTRIES.PT || !s) return s;
   const local = c.health ? c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') : tr('o serviço de saúde local');
+  // Portuguese sentences carry an article before SNS 24 ("ou o SNS 24"): keep it once, not twice.
+  if (!c.health && /^pt/.test(LANG)) s = s.replace(/\b(o|ao|do|no) SNS 24(?: \(808 24 24 24\))?/g, (m, a) => a + ' serviço de saúde local');
   s = s.replace(/SNS 24 · 808 24 24 24/g, c.health ? c.health[0] + (c.health[0] === c.health[1] ? '' : ' · ' + c.health[1]) : '').replace(/SNS 24 \(808 24 24 24\)/g, local).replace(/SNS 24/g, c.health ? c.health[0] : tr('o serviço de saúde local'));
   if (c.e !== '112') s = s.replace(/\b112\b/g, c.e);
   return s;

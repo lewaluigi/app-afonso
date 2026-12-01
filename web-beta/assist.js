@@ -177,9 +177,9 @@ function kbBody(e) {
 const callRow = () => `<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div><button class="btn wide" style="margin-top:.5rem" data-a="emcard">O que dizer ao telefone</button>`;
 const kbFoot = e => `<small class="src">Referência: ${esc(e.src)}. Orientação geral, não substitui o pediatra.</small>`;
 function vAssist() {
-  const subs = [['tips', 'Sugestões'], ['ask', 'Perguntar'], ['guide', 'Guia'], ['trends', 'Tendências']], age = ageDays();
-  let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  if (asub === 'trends') return h + vTrends();
+  const subs = [['ask', 'Perguntar'], ['tips', 'Sugestões'], ['guide', 'Guia']], age = ageDays();
+  let h = `<button class="back" data-a="tab" data-v="home">‹ Hoje</button><div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (asub === 'trends') { hsub = 'week'; return h + vTrends(); }
   if (asub === 'tips') {
     const ins = insights(), real = ins.filter(i => i.pr > 10);
     h += `<p class="mute intro">Sugestões calculadas neste telemóvel a partir dos registos. Não é um médico e não faz diagnósticos.</p>`;
@@ -210,7 +210,7 @@ function vAssist() {
 const kbRow = e => `<div class="chk kbr" data-a="kb" data-v="${e.id}" tabindex="0" role="button"><div class="b"><b>${esc(e.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`;
 function assistHome() {
   const top = insights().filter(i => i.pr >= 40).slice(0, 2);
-  return top.length ? `<h2>Sugestões</h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : '';
+  return top.length ? `<h2 class="h2row">Sugestões<button class="btn sm" data-a="totips">Ver todas</button></h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : '';
 }
 const ASSIST_ACTIONS = {
   asub(d) { if (asub !== d.v) enter = true; asub = d.v; render(true); },

@@ -401,9 +401,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 19;
+const APP_VER = 26;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [26, ['Novo ecrã Hoje: quatro botões grandes com o tempo desde o último registo', 'Diário com relógio de 24 horas e semana', 'Separador Bebé com saúde, peso, consultas e marcos', 'Definições arrumadas por grupos', 'Visual mais próximo do iPhone']],
   [19, ['Unidades imperiais (oz, lb, °F)', 'Calendário de vacinas de Portugal, Espanha, França, Reino Unido ou Brasil']],
   [16, ['Partilha em família sem contas, com registos cifrados e convite por QR', 'Recuperação do acesso num telemóvel novo', 'Vários bebés: toca no nome no topo']],
   [12, ['Cinco línguas e números de emergência do país onde estás', 'Cartão "O que dizer ao telefone" para emergências', 'Curvas de crescimento para rapaz ou rapariga', 'Mais pessoas a registar, além de Pai e Mãe', 'Modo de demonstração e ecrã de boas-vindas']]

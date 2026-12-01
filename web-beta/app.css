@@ -366,3 +366,79 @@ select{appearance:auto}
   .card,.btn,.pill,.chips button,input,select,textarea{outline:1px solid var(--ink);outline-offset:-1px}
 }
 @media (forced-colors: active){.btn,.pill,.chips button{border:1px solid ButtonText}}
+
+/* ---------- simpler layout: Hoje / Diário / Bebé / Mais ---------- */
+.askrow{display:flex;gap:.6rem;align-items:center;margin:0 0 .8rem}
+.askbar{flex:1;display:flex;align-items:center;gap:.6rem;min-height:3.1rem;border-radius:1.55rem;background:var(--card);box-shadow:var(--sh);padding:0 1.05rem;color:var(--mute);font-size:1rem;text-align:left}
+.askbar svg{width:1.2rem;height:1.2rem;flex:none}
+.quick.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.quick.tiles button{min-height:9.4rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:.15rem;padding:.9rem .95rem;text-align:left}
+.quick.tiles .top{display:flex;align-items:center;gap:.55rem;margin-bottom:.35rem;font-size:1.08rem;font-weight:750;color:var(--ink)}
+.quick.tiles .ico{width:2.5rem;height:2.5rem}
+.quick.tiles .ico svg{width:1.4rem;height:1.4rem}
+.quick.tiles .ctx{font-size:.8rem;font-weight:650;color:var(--c)}
+.quick.tiles .val{font-size:1.55rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.quick.tiles small{font-size:.8rem;font-weight:500;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick.mini{margin-top:.7rem;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.quick.mini button{min-height:4.9rem;font-size:.85rem;gap:.3rem;padding:.4rem .2rem}
+.quick.mini .ico{width:2.1rem;height:2.1rem}
+.quick.mini .ico svg{width:1.15rem;height:1.15rem}
+.quick.mini small{font-size:.72rem}
+.back{min-height:2.75rem;padding:0 .2rem;color:var(--sleep);font-weight:700;font-size:1rem;margin:-.2rem 0 .4rem}
+.pgt{font-size:1.5rem;font-weight:800;margin:.1rem .15rem .8rem}
+.card.menu{padding:.3rem 0}
+.mrow{display:flex;align-items:center;gap:.8rem;width:100%;min-height:3.9rem;padding:.55rem 1rem;text-align:left;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .d{width:2.2rem;height:2.2rem;border-radius:.7rem;background:var(--c);color:var(--on);display:grid;place-items:center;flex:none}
+.mrow .d svg{width:1.2rem;height:1.2rem}
+.mrow .b{flex:1;min-width:0;display:flex;flex-direction:column}
+.mrow .b b{font-size:1rem}
+.mrow .b span{font-size:.82rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .chev{color:var(--mute);font-size:1.4rem}
+.clock24{width:100%;max-width:290px;height:auto;display:block;margin:0 auto .4rem}
+@media(max-width:350px){.quick.tiles .val{font-size:1.3rem}.quick.mini button{font-size:.75rem}}
+
+/* ---------- iOS look: grouped background, flat inset cards, segmented controls, Health-style tiles ---------- */
+:root:not([data-theme=night]){
+  --bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#6c6c70;--line:#e5e5ea;--btn:#e9e9ee;--fill:#f2f2f7;
+  --feed:#c4510e;--sleep:#5856d6;--nappy:#0a7d8c;--pump:#d1255f;--med:#248a3d;--temp:#d70015;--note:#636366;--tummy:#8a6a00;
+  --r:.85rem;--sh:none;
+}
+:root[data-theme=night]{--r:.85rem}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.01em}
+#hdr .name{font-weight:700;font-size:2.1rem;letter-spacing:-.025em}
+h2{font-size:1.25rem;font-weight:700}
+.card,.stat{box-shadow:none}
+.pill,.chips button,.daynav button,.step button{box-shadow:none;background:var(--card)}
+.btn{border-radius:.75rem;font-weight:600}
+.btn.pri{background:var(--sleep);color:var(--on)}
+/* segmented control */
+.sub{background:var(--btn);border-radius:.7rem;padding:2px;gap:0;margin:0 0 .9rem;display:flex}
+.sub button{flex:1 0 auto;min-height:2.3rem;border-radius:.55rem;background:transparent;box-shadow:none;font-weight:600;font-size:.88rem;padding:0 .75rem;color:var(--ink)}
+.sub button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+:root[data-theme=night] .sub button.on{box-shadow:none}
+/* Health-style tiles */
+.quick.tiles button{background:var(--card);border-radius:1.1rem;min-height:8.6rem}
+.quick.tiles .top{font-size:.95rem;font-weight:600;color:var(--c);gap:.4rem;margin-bottom:.5rem}
+.quick.tiles .ico{width:1.9rem;height:1.9rem}
+.quick.tiles .ico svg{width:1.1rem;height:1.1rem}
+.quick.tiles .ctx{color:var(--mute);font-weight:500}
+.quick.tiles .val{font-weight:700;font-size:1.7rem;color:var(--ink)}
+.quick.mini button{background:var(--card);border-radius:1.1rem;font-weight:600}
+.quick button:active{transform:scale(.96)}
+.btn.rep{background:var(--card);border-radius:1.1rem;font-weight:600}
+.askbar{box-shadow:none;background:var(--btn);border-radius:.75rem;min-height:2.6rem;font-size:1.0625rem}
+.askrow .mic{background:var(--btn)}
+.runs:empty{display:none}.runs{margin-bottom:.75rem}
+/* inset grouped lists */
+.card.menu{border-radius:.85rem;overflow:hidden}
+.mrow{border-bottom:0;position:relative}
+.mrow+.mrow::before{content:"";position:absolute;top:0;left:4.05rem;right:0;border-top:.5px solid var(--line)}
+.mrow .d{border-radius:.45rem;width:1.85rem;height:1.85rem}
+.mrow .d svg{width:1.1rem;height:1.1rem}
+.mrow .b b{font-weight:500;font-size:1.0625rem}
+.back{color:var(--sleep);font-weight:500;font-size:1.0625rem}
+.pgt{font-weight:700;font-size:2.1rem;letter-spacing:-.025em}
+#nav button{font-weight:500}
+.quick.tiles .lbl{min-width:0;white-space:nowrap}
+@media(max-width:350px){.quick.tiles button{padding:.8rem .7rem}.quick.tiles .top{font-size:.8rem;gap:.3rem}.quick.tiles .ico{width:1.6rem;height:1.6rem}.quick.tiles .ico svg{width:.95rem;height:.95rem}}
