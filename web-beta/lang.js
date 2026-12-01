@@ -167,6 +167,28 @@ TR.push(["Ligado à família", "Connected to the family", "Conectado a la famili
 ["Sem permissão para escrever nesta família", "No permission to write to this family", "Sin permiso para escribir en esta familia", "Pas d'autorisation d'écrire dans cette famille"],
 ["A família atingiu o limite de registos", "The family has reached the entry limit", "La familia ha alcanzado el límite de registros", "La famille a atteint la limite de notes"],
 ["A ver os registos da família", "Viewing the family's entries", "Viendo los registros de la familia", "Consultation des notes de la famille"]);
+TR.push(["Nome de utilizador ou email", "User name or email", "Nombre de usuario o correo", "Nom d'utilisateur ou e-mail"],
+["Frase de recuperação (pelo menos {n} caracteres)", "Recovery phrase (at least {n} characters)", "Frase de recuperación (al menos {n} caracteres)", "Phrase de récupération (au moins {n} caractères)"],
+["Repete a frase", "Repeat the phrase", "Repite la frase", "Répétez la phrase"],
+["Guardar acesso de recuperação", "Save recovery access", "Guardar acceso de recuperación", "Enregistrer l'accès de récupération"],
+["Alterar acesso de recuperação", "Change recovery access", "Cambiar acceso de recuperación", "Modifier l'accès de récupération"],
+["Serve para recuperar a família num telemóvel novo", "It lets you get the family back on a new phone", "Sirve para recuperar la familia en un móvil nuevo", "Cela permet de retrouver la famille sur un nouveau téléphone"],
+["A frase não sai deste telemóvel e ninguém a consegue repor: se a esqueceres, este acesso deixa de funcionar", "The phrase never leaves this phone and nobody can reset it: if you forget it, this access stops working", "La frase no sale de este móvil y nadie puede restablecerla: si la olvidas, este acceso deja de funcionar", "La phrase ne quitte pas ce téléphone et personne ne peut la réinitialiser : si vous l'oubliez, cet accès ne fonctionne plus"],
+["Usa uma frase comprida que não uses noutro lado, por exemplo quatro palavras ao acaso", "Use a long phrase you do not use elsewhere, for example four random words", "Usa una frase larga que no uses en otro sitio, por ejemplo cuatro palabras al azar", "Utilisez une longue phrase que vous n'utilisez pas ailleurs, par exemple quatre mots au hasard"],
+["Um gestor de palavras-passe pode guardá-la", "A password manager can store it", "Un gestor de contraseñas puede guardarla", "Un gestionnaire de mots de passe peut la conserver"],
+["Indica um nome de utilizador", "Enter a user name", "Indica un nombre de usuario", "Indiquez un nom d'utilisateur"],
+["A frase precisa de pelo menos {n} caracteres", "The phrase needs at least {n} characters", "La frase necesita al menos {n} caracteres", "La phrase doit compter au moins {n} caractères"],
+["As duas frases não coincidem", "The two phrases do not match", "Las dos frases no coinciden", "Les deux phrases ne correspondent pas"],
+["A preparar…", "Preparing…", "Preparando…", "Préparation…"],
+["Acesso de recuperação guardado", "Recovery access saved", "Acceso de recuperación guardado", "Accès de récupération enregistré"],
+["Não foi possível guardar: {a}", "Could not save: {a}", "No se pudo guardar: {a}", "Enregistrement impossible : {a}"],
+["tenta de novo", "try again", "inténtalo de nuevo", "réessayez"],
+["sem rede", "offline", "sin red", "hors ligne"],
+["Recuperar família", "Recover family", "Recuperar familia", "Récupérer la famille"],
+["Indica o nome e a frase que guardaste no outro telemóvel", "Enter the name and phrase you saved on the other phone", "Indica el nombre y la frase que guardaste en el otro móvil", "Indiquez le nom et la phrase enregistrés sur l'autre téléphone"],
+["Recuperar", "Recover", "Recuperar", "Récupérer"],
+["Nome ou frase incorretos", "Wrong name or phrase", "Nombre o frase incorrectos", "Nom ou phrase incorrects"],
+["Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos", "Without this, if you lose the phone and the invites, there is no way back to the entries", "Sin esto, si pierdes el móvil y las invitaciones, no hay forma de volver a los registros", "Sans cela, si vous perdez le téléphone et les invitations, il n'y a aucun moyen de retrouver les notes"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

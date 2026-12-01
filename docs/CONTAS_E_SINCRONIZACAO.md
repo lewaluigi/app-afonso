@@ -63,3 +63,9 @@ Limites conhecidos:
 - Perder todos os telemóveis e todos os convites é perder o acesso aos dados do servidor: não há recuperação, porque o servidor não tem a chave. Convém exportar de vez em quando.
 - O plano gratuito pausa o projeto após uma semana sem pedidos.
 - Login com Google ou Apple para recuperar o acesso ainda não existe.
+
+## Recuperação e pausa (dezembro de 2026)
+
+- **Recuperação por frase:** nome de utilizador e frase (12 caracteres ou mais) são esticados no telemóvel com PBKDF2 (600 000 voltas). Metade do resultado dá o identificador da entrada no cofre, a outra metade cifra o segredo da família. O servidor não conhece o nome nem a frase, e não há reposição.
+- **Pausa do plano gratuito:** `.github/workflows/keepalive.yml` faz um pedido de leitura de dois em dois dias. O GitHub desliga tarefas agendadas após 60 dias sem atividade no repositório; nesse caso basta reativar.
+- **Entrar com Google ou Apple:** por fazer. Exige um cliente OAuth criado na Google Cloud pelo dono da app e o segredo colado no Supabase, e na app Android embrulhada o Google bloqueia o login dentro da WebView, por isso precisa de um plugin nativo. A recuperação por frase cobre o mesmo caso sem essas dependências.

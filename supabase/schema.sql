@@ -62,3 +62,28 @@ end $$;
 
 revoke all on function public.fam_create(text, text), public.rec_pull(text, bigint), public.rec_push(text, text, jsonb), public.fam_delete(text, text) from public;
 grant execute on function public.fam_create(text, text), public.rec_pull(text, bigint), public.rec_push(text, text, jsonb), public.fam_delete(text, text) to anon, authenticated;
+
+-- Recuperação de acesso: o segredo da família, cifrado no telemóvel com uma frase escolhida pelo utilizador.
+-- O identificador vem do nome de utilizador e da frase; o servidor não conhece nenhum dos dois.
+create table if not exists public.vault (
+  id text primary key check (id ~ '^[0-9a-f]{64}$'),
+  blob text not null check (length(blob) between 20 and 2000),
+  created timestamptz not null default now()
+);
+alter table public.vault enable row level security;
+revoke all on public.vault from anon, authenticated;
+
+create or replace function public.vault_put(p_id text, p_blob text) returns void
+language sql security definer set search_path = public as $$
+  insert into vault (id, blob) values (p_id, p_blob) on conflict (id) do update set blob = excluded.blob, created = now();
+$$;
+create or replace function public.vault_get(p_id text) returns text
+language sql security definer set search_path = public stable as $$
+  select v.blob from vault v where v.id = p_id;
+$$;
+create or replace function public.vault_del(p_id text) returns void
+language sql security definer set search_path = public as $$
+  delete from vault where vault.id = p_id;
+$$;
+revoke all on function public.vault_put(text, text), public.vault_get(text), public.vault_del(text) from public;
+grant execute on function public.vault_put(text, text), public.vault_get(text), public.vault_del(text) to anon, authenticated;
