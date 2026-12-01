@@ -47,7 +47,7 @@ function insights() {
   }
   // sleep total vs WHO range
   if (tracked > 3.5 * DAY && sleeps.filter(x => x.ts > now - 3 * DAY).length >= 6) {
-    const avg = sum([1, 2, 3].map(i => dayStats(addDays(today, -i)).sleep), v => v) / 3 / H, ref = age == null ? null : age < 122 ? [14, 17] : [12, 16];
+    const avg = sum([1, 2, 3].map(i => dayStats(addDays(today, -i)).sleep), v => v) / 3 / H, ref = age == null ? null : age < 122 ? [14, 17] : age < 365 ? [12, 16] : age < 1096 ? [11, 14] : age < 1826 ? [10, 13] : null;
     if (ref) add({ id: 'sleeptot', pr: 30, lvl: avg >= ref[0] - 1 ? 'good' : 'tip', k: 'sleep', kb: 'quantosono', t: `Sono: média de ${dc(r1(avg))} h por dia`,
       x: `Nos últimos 3 dias. A OMS indica ${ref[0]} a ${ref[1]} horas por dia nesta idade, com as sestas incluídas. ` + (avg >= ref[0] - 1 ? 'Está em linha com o esperado.' : 'A app só conta o sono registado: se faltarem sestas, a média real é maior. Se o bebé está bem-disposto e come bem, não é motivo de alarme; podes falar nisto na consulta.') });
   }
@@ -74,6 +74,7 @@ function insights() {
     if (st.length >= 4) { st.sort((x, y) => x - y); const m = (st[Math.floor(st.length / 2)] + 720) % 1440, sp = st[st.length - 1] - st[0];
       if (sp <= 180) add({ id: 'longstart', pr: 18, lvl: 'tip', k: 'sleep', kb: 'dianoite', t: `O sono mais longo costuma começar por volta das ${p2(Math.floor(m / 60))}:${p2(m % 60)}`, x: `Nos últimos 7 dias, em ${st.length} deles. Uma rotina calma antes dessa hora ajuda a aproveitá-lo.` }); }
   }
+  if (age != null && age >= 175 && age < 300 && !s.solids) add({ id: 'solidsOn', pr: 40, lvl: 'tip', k: 'feed', kb: 'solidos', t: 'Está na altura de falar sobre os primeiros alimentos', x: 'Muitos bebés começam perto dos 6 meses, com o plano combinado com o pediatra. Liga o módulo "Sólidos" nas Definições para registar alimentos e reações.' });
   // longest sleep stretch trend
   if (tracked > 6.5 * DAY) {
     const lng = i => dayStats(addDays(today, -i)).longest, a = (lng(1) + lng(2) + lng(3)) / 3, b = (lng(4) + lng(5) + lng(6)) / 3;
@@ -89,7 +90,7 @@ function insights() {
     if (days < n - 1) add({ id: 'med' + m.id, pr: 50, lvl: 'tip', k: 'med', kb: /vitamina d/i.test(m.name) ? 'vitd' : '', t: `${m.name}: registada em ${days} dos últimos ${n} dias`, x: 'A toma diária é mais fácil de manter associada a um momento fixo, como a primeira muda de fralda da manhã. Se foi dada e não registada, ignora esta sugestão.' });
   }
   // tummy time
-  if (s.mods.tummy && age != null && age >= 7 && new Date().getHours() >= 10) {
+  if (s.mods.tummy && age != null && age >= 7 && age < 270 && new Date().getHours() >= 10) {
     const min = Math.round(dayStats(today).tummy / MIN);
     if (min < 30) add({ id: 'tummy', pr: 25, lvl: 'tip', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'A OMS indica pelo menos 30 minutos por dia, repartidos em períodos curtos, com o bebé acordado e vigiado.' });
     else add({ id: 'tummy', pr: 12, lvl: 'good', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'Objetivo diário de 30 minutos atingido.' });

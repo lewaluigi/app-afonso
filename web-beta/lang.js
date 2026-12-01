@@ -265,6 +265,27 @@ TR.push(["Espanha, {a}: {b}", "Spain, {a}: {b}", "España, {a}: {b}", "Espagne, 
 ["Outro país", "Other country", "Otro país", "Autre pays"],
 ["Unidades imperiais (oz, lb, °F)", "Imperial units (oz, lb, °F)", "Unidades imperiales (oz, lb, °F)", "Unités impériales (oz, lb, °F)"],
 ["Calendário de vacinas de Portugal, Espanha, França, Reino Unido ou Brasil", "Vaccine schedule for Portugal, Spain, France, the United Kingdom or Brazil", "Calendario de vacunas de Portugal, España, Francia, Reino Unido o Brasil", "Calendrier vaccinal du Portugal, de l'Espagne, de la France, du Royaume-Uni ou du Brésil"]);
+TR.push(["{n} meses", "{n} months old", "{n} meses", "{n} mois"],
+["{n} anos", "{n} years old", "{n} años", "{n} ans"],
+["{n} anos e {m} mês", "{n} years {m} month old", "{n} años y {m} mes", "{n} ans et {m} mois"],
+["{n} anos e {m} meses", "{n} years {m} months old", "{n} años y {m} meses", "{n} ans et {m} mois"],
+["Senta-se sem apoio", "Sits without support", "Se sienta sin apoyo", "S'assoit sans appui"],
+["Reage quando chamam pelo nome", "Responds to their name", "Reacciona cuando le llaman por su nombre", "Réagit à son prénom"],
+["Primeiro dente", "First tooth", "Primer diente", "Première dent"],
+["Gatinha ou desloca-se pelo chão", "Crawls or moves across the floor", "Gatea o se desplaza por el suelo", "Rampe ou se déplace au sol"],
+["Põe-se de pé com apoio", "Pulls up to stand", "Se pone de pie con apoyo", "Se met debout avec appui"],
+["Acena adeus ou bate palmas", "Waves bye-bye or claps", "Dice adiós con la mano o aplaude", "Fait au revoir ou applaudit"],
+["Diz \"mamã\" ou \"papá\" com sentido", "Says \"mama\" or \"dada\" with meaning", "Dice \"mamá\" o \"papá\" con sentido", "Dit « maman » ou « papa » à bon escient"],
+["Primeiros passos sozinho", "First steps alone", "Primeros pasos solo", "Premiers pas seul"],
+["Diz várias palavras", "Says several words", "Dice varias palabras", "Dit plusieurs mots"],
+["Aponta para mostrar o que quer", "Points to show what they want", "Señala para mostrar lo que quiere", "Montre du doigt ce qu'il veut"],
+["Corre", "Runs", "Corre", "Court"],
+["Junta duas palavras", "Puts two words together", "Junta dos palabras", "Associe deux mots"],
+["Nesta versão as curvas vão até aos 6 meses", "In this version the charts go up to 6 months", "En esta versión las curvas llegan hasta los 6 meses", "Dans cette version, les courbes vont jusqu'à 6 mois"],
+["As medições seguintes ficam guardadas na lista abaixo", "Later measurements are kept in the list below", "Las mediciones siguientes quedan guardadas en la lista de abajo", "Les mesures suivantes sont conservées dans la liste ci-dessous"],
+["Está na altura de falar sobre os primeiros alimentos", "It is time to talk about first foods", "Es momento de hablar de los primeros alimentos", "C'est le moment de parler des premiers aliments"],
+["Muitos bebés começam perto dos 6 meses, com o plano combinado com o pediatra", "Many babies start close to 6 months, with a plan agreed with the paediatrician", "Muchos bebés empiezan cerca de los 6 meses, con el plan acordado con el pediatra", "Beaucoup de bébés commencent vers 6 mois, selon un plan convenu avec le pédiatre"],
+["Liga o módulo \"Sólidos\" nas Definições para registar alimentos e reações", "Turn on the \"Solids\" module in Settings to log foods and reactions", "Activa el módulo \"Sólidos\" en Ajustes para registrar alimentos y reacciones", "Activez le module « Solides » dans Réglages pour noter les aliments et les réactions"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

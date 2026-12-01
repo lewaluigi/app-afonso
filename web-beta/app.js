@@ -122,7 +122,10 @@ function ageText() {
   const a = ageDays(); if (a == null) return S().dob ? 'Previsto para ' + dmy(dobMs()) : 'Data de nascimento por definir';
   if (a < 14) return a + (a === 1 ? ' dia' : ' dias');
   if (a < 84) return Math.floor(a / 7) + ' semanas' + (a % 7 ? ' e ' + a % 7 + 'd' : '');
-  const m = Math.floor(a / 30.4375); return m + (m === 1 ? ' mês' : ' meses') + ' e ' + Math.floor((a - m * 30.4375) / 7) + ' sem.';
+  const m = Math.floor(a / 30.4375);
+  if (m >= 24) { const y = Math.floor(m / 12), r = m % 12; return y + ' anos' + (r ? ' e ' + r + (r === 1 ? ' mês' : ' meses') : ''); }
+  if (m >= 6) return m + ' meses';
+  return m + (m === 1 ? ' mês' : ' meses') + ' e ' + Math.floor((a - m * 30.4375) / 7) + ' sem.';
 }
 
 const SEED_APPT = [
@@ -140,7 +143,8 @@ const SEED_APPT = [
   ['a-v6m', 'vax', 'PNV 6 meses: Hexavalente (DTPa-Hib-VIP-VHB) 3.ª dose', '6 meses', 6],
   ['a-rota', 'vax', 'Vacina do rotavírus: fora do PNV universal, perguntar ao pediatra', 'A partir das 6 semanas', 1.5]
 ];
-const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo com o olhar', 'Levanta a cabeça quando está de bruços', 'Palra e faz sons', 'Segura bem a cabeça', 'Leva as mãos à boca', 'Dá gargalhadas', 'Apoia-se nos antebraços', 'Estica a mão e agarra um brinquedo', 'Rebola', 'Balbucia', 'Senta-se com apoio'];
+const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo com o olhar', 'Levanta a cabeça quando está de bruços', 'Palra e faz sons', 'Segura bem a cabeça', 'Leva as mãos à boca', 'Dá gargalhadas', 'Apoia-se nos antebraços', 'Estica a mão e agarra um brinquedo', 'Rebola', 'Balbucia', 'Senta-se com apoio', 'Senta-se sem apoio', 'Reage quando chamam pelo nome', 'Primeiro dente', 'Gatinha ou desloca-se pelo chão', 'Põe-se de pé com apoio', 'Acena adeus ou bate palmas', 'Diz "mamã" ou "papá" com sentido', 'Primeiros passos sozinho', 'Diz várias palavras', 'Aponta para mostrar o que quer', 'Corre', 'Junta duas palavras'];
+const MILE_LATE = 12; // from this position on, milestones of the 6 to 24 month stage
 const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings'];
 const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs'];
 function clean(r) {
@@ -463,7 +467,7 @@ function vHealth() {
   } else if (sub === 'growth') {
     const pts = growthPoints(growthTab), last = pts[pts.length - 1];
     h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
-    <div class="card">${growthChart(growthTab)}<small>Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
+    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {
@@ -476,7 +480,7 @@ function vHealth() {
     h += `<div class="card"><h3>Perguntas para a próxima consulta</h3><div class="row" style="margin:8px 0"><input type="text" id="qtext" placeholder="Escreve uma pergunta" aria-label="Nova pergunta" style="flex:1" enterkeyhint="done"><button class="btn pri" data-a="addq">Adicionar</button></div>
     ${qs.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="done" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Respondida"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.text)}</b><small>${esc(who(r.by))}${r.answer ? ' · ' + esc(r.answer) : ''}</small></div></div>`).join('') || '<div class="empty">Ainda sem perguntas.</div>'}</div>`;
   } else if (sub === 'miles') {
-    const ms = [...list('mile')].sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || a.id.localeCompare(b.id));
+    const young = (ageDays() ?? 0) < 150, ms = [...list('mile')].filter(r => !(young && !r.done && !r.u && r.o >= MILE_LATE)).sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || a.id.localeCompare(b.id));
     h += `<div class="card">${ms.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="mdone" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Alcançado"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small>${r.done && r.ts ? dmy(r.ts) : 'Ainda não'}${r.note ? ' · ' + esc(r.note) : ''}</small></div>${/^data:image\//.test(r.photo || '') ? `<img class="thumb" alt="" src="${esc(r.photo)}">` : ''}</div>`).join('')}</div>
     <button class="btn wide" data-a="new" data-v="mile">+ Adicionar marco</button><p class="mute" style="margin-top:10px">Cada bebé desenvolve-se ao seu ritmo. Esta lista é uma recordação, não um teste.</p>`;
   } else if (sub === 'stash') {

@@ -37,3 +37,14 @@ A app passa a mudar de forma com a idade. Os registos antigos ficam sempre consu
 1. 6 a 24 meses, porque é o que a primeira família vai precisar a seguir.
 2. Boletim de saúde exportável (vacinas, crescimento, doenças), útil em todas as idades.
 3. Restantes fases.
+
+## Dos 6 aos 24 meses: estado
+
+Feito (versão de testes): idade em meses e anos, intervalos de sono da OMS até aos 4 anos, doze marcos novos (sentar, gatinhar, primeiro dente, primeiros passos, primeiras palavras), sugestão para ligar os sólidos, tempo de bruços deixa de ser sugerido depois dos 9 meses.
+
+Por fazer:
+- Curvas de crescimento da OMS dos 7 aos 24 meses (rapazes e raparigas, três medidas). Os valores têm de ser copiados das tabelas oficiais e conferidos, não escritos de memória.
+- Guia interno por fase (6 a 9, 9 a 12, 12 a 18 e 18 a 24 meses), com fontes e nas quatro línguas.
+- Registo de refeições sólidas mais completo (alimentos novos, reações, lista de alergénios introduzidos).
+- Consultas e vacinas depois dos 6 meses, por país.
+- Ecrã inicial adaptado: menos peso para fraldas e mamadas, mais para refeições, sono e marcos.
