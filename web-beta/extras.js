@@ -503,7 +503,7 @@ Object.assign(EXTRA_ACTIONS, {
 // Colour swatches only, no diagnosis. Same rule as the alerts: red, black after the first days and white or very pale need a doctor.
 Object.assign(EXTRA_ACTIONS, {
   stoolcard() {
-    const row = (c, t, x) => `<div class="sw"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
+    const row = (c, t, x) => `<div class="stl"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
     openSheet(`<h3>Cores das fezes<button class="btn sm" data-a="close">Fechar</button></h3>
       <div class="card"><h3>Habituais</h3>
         ${row('#2f3a2a', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('#d9a520', 'Amarelo', 'O mais comum em bebés amamentados')}${row('#8a5a2b', 'Castanho', 'Comum com fórmula')}${row('#5f7d3a', 'Verde', 'Costuma ser normal')}</div>
