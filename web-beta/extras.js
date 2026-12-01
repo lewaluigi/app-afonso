@@ -129,6 +129,7 @@ let nnT;
 function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
 function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
+  if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => (r.mid === m.id || r.name === m.name) && r.ts >= day0(now));
     for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
@@ -269,7 +270,8 @@ function viewerHome() {
   const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
-  return `<div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+  const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
+  return `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
     ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
@@ -401,9 +403,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 27;
+const APP_VER = 28;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [28, ['Turno da noite: só o telemóvel de quem está de turno recebe os lembretes', 'Ecrã de madrugada e ecrã inicial simples', 'Cartão de cores das fezes']],
   [27, ['Registo livre: escreve ou dita várias coisas de uma vez ("xixi às 3, mamou 15 minutos às 3 e 20") e confirma antes de guardar']],
   [26, ['Novo ecrã Hoje: quatro botões grandes com o tempo desde o último registo', 'Diário com relógio de 24 horas e semana', 'Separador Bebé com saúde, peso, consultas e marcos', 'Definições arrumadas por grupos', 'Visual mais próximo do iPhone']],
   [19, ['Unidades imperiais (oz, lb, °F)', 'Calendário de vacinas de Portugal, Espanha, França, Reino Unido ou Brasil']],
@@ -495,3 +498,18 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 ['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy'].forEach(a => VIEW_OK.add(a));
+
+// ---------- stool colour card ----------
+// Colour swatches only, no diagnosis. Same rule as the alerts: red, black after the first days and white or very pale need a doctor.
+Object.assign(EXTRA_ACTIONS, {
+  stoolcard() {
+    const row = (c, t, x) => `<div class="sw"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
+    openSheet(`<h3>Cores das fezes<button class="btn sm" data-a="close">Fechar</button></h3>
+      <div class="card"><h3>Habituais</h3>
+        ${row('#2f3a2a', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('#d9a520', 'Amarelo', 'O mais comum em bebés amamentados')}${row('#8a5a2b', 'Castanho', 'Comum com fórmula')}${row('#5f7d3a', 'Verde', 'Costuma ser normal')}</div>
+      <div class="card"><h3 style="color:var(--red)">Contacta o médico</h3>
+        ${row('#b3261e', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('#161616', 'Preto', 'Depois dos primeiros dias')}${row('#e9e4d4', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
+      <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
+  }
+});
+VIEW_OK.add('stoolcard');

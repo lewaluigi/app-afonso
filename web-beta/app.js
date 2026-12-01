@@ -165,7 +165,7 @@ function clean(r) {
   if (EVENT_KINDS.includes(r.k) && !r.ts) return null;
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
-  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
+  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
@@ -345,6 +345,8 @@ function vHome() {
   if (rt) h += `<div class="run" data-seen="r:${esc(rt.id)}" style="--c:var(--tummy)"><div class="t"><span>Tempo de bruços</span><b data-t0="${rt.ts}"></b></div><button data-a="q" data-v="tummy">Parar</button></div>`;
 
   h += '</div>';
+  const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
+  document.documentElement.toggleAttribute('data-dawn', dawn);
   const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0], md = medList()[0], ns = nextSide();
   const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `${sideName(lf.s1 || 'L')} · ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão ${lf.ml || '?'}${UM} ml` : `Sólidos`) + ' · ' + hm(lf.ts) : 'Sem registos';
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
@@ -356,11 +358,13 @@ function vHome() {
     ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), `<span>Cocó</span>: ${ld ? agoH(ld.ts) : 'n/d'}`)}
     ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt ? agoH(lt.ts) : 'Sem registos')}
   </div>`;
+  if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
   const mini = (k, l, sub2) => `<button style="--c:var(--${k})" data-a="q" data-v="${k}"><span class="ico">${ic(k)}${okIc}</span><span>${l}${sub2 ? `<br><small>${sub2}</small>` : ''}</span></button>`;
   h += `<div class="quick mini">${mini('med', 'Medicação', md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? '' : 'Amanhã ') + hm(md.due)) : '')}${mini('note', 'Nota')}${s.mods.pump ? mini('pump', 'Extração') : ''}${s.mods.tummy ? mini('tummy', rt ? 'Parar' : 'Bruços') : ''}</div>`;
   const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
   if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))}${UM} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
-  h += assistHome();
+  if (!simple) h += assistHome();
+  if (simple) return h + `<button class="btn wide" style="margin-top:14px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
   const recent = dayEvents(day0(now)).slice(0, 4);
   h += `<h2 class="h2row">Hoje<button class="btn sm" data-a="tabhist">Ver o dia</button></h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
   if (recent.length) h += `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>`;
@@ -569,6 +573,8 @@ function vMoreAll() {
   return (DEMO ? demoBar() : '') + aboutCard() + moreLinks() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
     ${inp('Outras pessoas que registam (separadas por vírgulas)', 'carers', (s.carers || []).join(', '), 'text', 'placeholder="Avó, Ama" maxlength="90"')}
+    <div class="f"><span>Ecrã inicial</span><div class="seg">${[['0', 'Completo'], ['1', 'Simples']].map(([v, l]) => `<button data-a="setflag" data-k="simple" data-v="${v}" class="${(LS.get('simple', false) ? '1' : '0') === v ? 'on' : ''}">${l}</button>`).join('')}</div><small>O simples mostra só os quatro botões e a barra de escrever ou falar.</small></div>
+    <button class="btn wide" data-a="dawn" style="margin-bottom:.9rem">Abrir ecrã de madrugada</button>
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
@@ -578,7 +584,7 @@ function vMoreAll() {
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'number', 'step="0.01" inputmode="decimal"')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'number', 'step="0.1" inputmode="decimal"')}</div></div>
-  <h2>Lembretes e limites</h2><div class="card"><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'number', 'step="0.5" min="1" inputmode="decimal"')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
+  <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'number', 'step="0.5" min="1" inputmode="decimal"')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
     <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div></div>
@@ -611,7 +617,7 @@ function fields(r) {
     case 'tummy': return [f('dt', 'ts', 'Início'), f('dt', 'end', 'Fim (vazio = a decorrer)')];
     case 'stash': return [f('dt', 'ts', 'Data e hora da extração'), f('num', 'ml', 'Quantidade (ml)', 5), f('ch', 'loc', 'Onde está', [['fridge', 'Frigorífico'], ['freezer', 'Congelador'], ['thawed', 'Descongelado']]), f('tx', 'note', 'Nota')];
     case 'growth': return [f('dt', 'ts', 'Data'), f('num', 'kg', 'Peso (kg)', 0.01), f('num', 'cm', 'Comprimento (cm)', 0.1), f('num', 'hc', 'Perímetro cefálico (cm)', 0.1)];
-    case 'mile': return [f('tx', 'title', 'Marco'), f('bo', 'done', 'Alcançado'), f('dt', 'ts', 'Data'), f('tx', 'note', 'Nota'), f('photo', 'photo', 'Foto (opcional)')];
+    case 'mile': return [f('tx', 'title', 'Marco'), f('bo', 'done', 'Alcançado'), f('dt', 'ts', 'Data'), f('tx', 'note', 'Nota')];
     case 'appt': return [f('tx', 'title', 'Título'), f('ch', 'cat', 'Tipo', [['visit', 'Consulta'], ['vax', 'Vacina']]), f('tx', 'when', 'Idade recomendada'), f('dt', 'date', 'Data e hora marcadas'), f('bo', 'done', 'Feito'), f('tx', 'note', 'Nota')];
     case 'q': return [f('area', 'text', 'Pergunta'), f('bo', 'done', 'Respondida'), f('tx', 'answer', 'Resposta / nota')];
   }
@@ -737,6 +743,9 @@ const A = {
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
   setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
+  dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
+  setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
+  setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },
   setdob() { enter = true; tab = 'more'; msub = 'baby'; render(true); scrollTo({ top: 0 }); },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
@@ -748,7 +757,7 @@ const A = {
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
       return logged(n, k === 'sleep' ? 'Sono iniciado' : 'Tempo de bruços iniciado', el);
     }
-    if (k === 'nappy') return openSheet(`<h3>Fralda<button class="btn sm" data-a="close">Fechar</button></h3><div class="row">${[['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Ambos']].map(([v, l]) => `<button class="btn xl" style="--c:var(--nappy)" data-a="nappy" data-v="${v}">${l}</button>`).join('')}</div><p class="mute" style="margin-top:12px">Depois de registar, toca em Editar para juntar cor e consistência.</p>`);
+    if (k === 'nappy') return openSheet(`<h3>Fralda<button class="btn sm" data-a="close">Fechar</button></h3><div class="row">${[['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Ambos']].map(([v, l]) => `<button class="btn xl" style="--c:var(--nappy)" data-a="nappy" data-v="${v}">${l}</button>`).join('')}</div><p class="mute" style="margin-top:12px">Depois de registar, toca em Editar para juntar cor e consistência.</p><button class="btn sm" data-a="stoolcard">Cores das fezes: o que é normal</button>`);
     if (k === 'temp') return tempSheet();
     if (k === 'med') return medSheet();
     if (k === 'pump') return editSheet(ev('pump', { side: 'B', dur: 15, stash: S().mods.stash, loc: 'fridge' }), true);
@@ -934,6 +943,7 @@ async function syncNow(manual) {
 const notified = new Set(LS.get('notified', []));
 async function checkNotify() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (S().shift && S().shift !== me) return;
   for (const a of alerts()) {
     if (!a.notify || notified.has(a.id)) continue;
     notified.add(a.id); LS.set('notified', [...notified].slice(-40));
