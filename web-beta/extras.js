@@ -12,9 +12,9 @@ const left = ms => ms >= 2 * DAY ? Math.floor(ms / DAY) + ' dias' : dur(ms);
 function bagState(b) { const ms = bagEnd(b) - Date.now(), l = bagLoc(b); return ms <= 0 ? 'exp' : ms < (l === 'freezer' ? 14 * DAY : l === 'thawed' ? 6 * H : DAY) ? 'soon' : 'ok'; }
 function vStash() {
   const bs = bags(), tot = l => sum(bs.filter(b => bagLoc(b) === l), 'ml');
-  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')} ml</b><span>congelador</span></div><div><b>${tot('thawed')} ml</b><span>descongelado</span></div></div>
+  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')}${UM} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')}${UM} ml</b><span>congelador</span></div><div><b>${tot('thawed')}${UM} ml</b><span>descongelado</span></div></div>
     <div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
-  h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
+  h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
     <p class="mute intro">A lista começa pelo leite a usar primeiro. Prazos de referência do CDC: 4 dias no frigorífico, 6 meses no congelador e 24 horas depois de descongelado.</p>`;
   return h;
 }
@@ -26,7 +26,7 @@ function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.no
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
+  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')}${UM} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
   const sl = list('sleep').filter(inP);
   if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', `Dormiu ${dur(sum(sl, s => (s.end || Date.now()) - s.ts))} em ${sl.length} ${sl.length === 1 ? 'sono' : 'sonos'}` + (run ? `. Está a dormir desde as ${hm(run.ts)}.` : `. Acordou às ${hm(Math.max(...sl.map(s => s.end)))}.`)]); }
   const np = list('nappy').filter(inP);
@@ -34,9 +34,9 @@ function periodLines(from, to, pick) {
   const md = list('med').filter(inP);
   if (md.length) L.push(['med', 'Dado: ' + [...new Set(md.map(m => m.name))].join(', ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
+  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + UM + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
   const pm = list('pump').filter(inP);
-  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')} ml.`]);
+  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')}${UM} ml.`]);
   for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, (n.k === 'sym' ? 'Sintoma: ' : 'Nota: ') + (n.text || (n.mood ? 'humor ' + lab(n.mood) : ''))]);
   return L;
 }
@@ -87,7 +87,7 @@ function runCommand(c) {
     case 'note': logged(put(ev('note', { text: c.text.slice(0, 500) })), 'Nota guardada'); return true;
     case 'stopfeed': if (!running('feed')) return none('Não há nenhuma mamada a decorrer'); A.stopfeed(); return true;
     case 'repbottle': if (!list('feed').some(f => f.m === 'bottle' && f.ml > 0)) return none('Ainda não há nenhum biberão para repetir'); A.repbottle({}); return true;
-    case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)} ml registado`); return true; }
+    case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)}${UM} ml registado`); return true; }
     case 'breast': if (running('feed')) return none('Já há uma mamada a decorrer'); A.breast({ v: c.side || nextSide() }); return true;
     case 'temp': tempVal = c.c; A.tsave(); return true;
     case 'nappy': A.nappy({ v: c.v }); return true;
@@ -191,7 +191,7 @@ function buildReport() {
   head(`Últimos 7 dias: ${dmy(days[0])} a ${dmy(today)}`);
   const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
   cols.forEach(([t, x]) => d.text(L + x, y, t, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
-  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
+  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + UM + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
   ['Média', dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
   const from = days[0], inR = r => r.ts >= from;
@@ -244,7 +244,7 @@ const EXTRA_ACTIONS = {
   pdf() { sharePdf(); },
   bag(d) {
     const b = recs.get(d.id); if (!b) return; const l = bagLoc(b), st = bagState(b);
-    openSheet(`<h3>${esc(dc(b.ml))} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
+    openSheet(`<h3>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
       <p class="mute">Extraído a ${dmy(b.ts)} às ${hm(b.ts)}. ${st === 'exp' ? 'Já passou o prazo de referência.' : 'Usar até ' + dmy(bagEnd(b)) + (l === 'freezer' ? '' : ' às ' + hm(bagEnd(b))) + '.'}</p>
       <button class="btn xl wide" style="--c:var(--pump);margin-bottom:.6rem" data-a="baguse" data-id="${esc(b.id)}" data-v="used">Usei este leite</button>
       <div class="row">${l === 'fridge' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="freezer">Passei para o congelador</button>` : ''}${l === 'freezer' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="thawed">Descongelei</button>` : ''}<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="disc">Deitei fora</button></div>
@@ -272,7 +272,7 @@ function viewerHome() {
   return `<div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
-    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
     <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
     <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
 }
@@ -360,6 +360,7 @@ function langCountryHtml() {
   const lang = LS.get('lang', 'auto'), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
   return `<h2>Língua e país</h2><div class="card">
     <label class="f"><span>Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
+    <label class="f"><span>Unidades</span><select data-lc2="units"><option value="auto"${LS.get('units', 'auto') === 'auto' ? ' selected' : ''}>Auto</option><option value="m"${LS.get('units', 'auto') === 'm' ? ' selected' : ''}>Métrico (ml, kg, °C)</option><option value="i"${LS.get('units', 'auto') === 'i' ? ' selected' : ''}>Imperial (oz, lb, °F)</option></select></label>
     <label class="f"><span>País onde estás</span><select data-lc2="country" data-notr><option value="auto"${cc === 'auto' ? ' selected' : ''}>Auto (${esc(auto.n)})</option>${Object.keys(COUNTRIES).map(k => `<option value="${k}"${cc === k ? ' selected' : ''}>${esc(COUNTRIES[k].n)}</option>`).join('')}</select></label>
     <p style="margin:0"><b>Emergência: ${esc(c.e)}</b>${c.alt ? ' · ' + esc(c.alt) : ''}${c.health ? '<br>Linha de saúde: ' + esc(c.health[0]) + (c.health[0] === c.health[1] ? '' : ' · ' + esc(c.health[1])) : ''}</p>
     <small style="display:block;margin-top:.4rem">${c.unsure ? 'Não reconheci o país pelo fuso horário do telemóvel. O 112 funciona em muitos países, mas confirma o número de emergência local.' : 'O país é detetado pelo fuso horário do telemóvel, sem usar a localização. Em viagem, a app mostra o número de emergência desse país.'}${countryCode() !== 'PT' ? ' O calendário de consultas e vacinas é o português.' : ''}</small></div>`;
@@ -368,8 +369,8 @@ function langCountryHtml() {
 function emergencyLines() {
   const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
-  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + ' kg']);
-  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
+  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
+  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
   const md = list('med').filter(m => now - m.ts < DAY);
   if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)}${m.dose ? ' ' + m.dose : ''} ${tr('às ' + hm(m.ts))}`).join('; ')]);
   if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${tr('às ' + hm(lf.ts))}`]);

@@ -83,8 +83,42 @@ function autoCountry() { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedO
 function countryCode() { const s = lsRaw('country', 'auto'); return COUNTRIES[s] ? s : autoCountry(); }
 const EM = () => COUNTRIES[countryCode()];
 // Rewrites Portuguese emergency references for the current country (no-op in Portugal).
+// ---------- units ----------
+// Records are always stored in metric. With imperial units, generated amounts carry an invisible mark (UM)
+// after the number; unitText converts only those, so text typed by the user (a dose, a note) is never touched.
+const IMPERIAL = (() => { const u = lsRaw('units', 'auto'); return u === 'i' || u !== 'm' && countryCode() === 'US'; })();
+const UM = IMPERIAL ? '⁠' : '';
+const uNum = (x, d = 1) => { const s = (+x).toFixed(d).replace(/\.0+$/, ''); return LANG === 'en' ? s : s.replace('.', ','); };
+const U = {
+  oz: ml => { let v = ml / 29.5735; const h = Math.round(v * 2) / 2; if (Math.abs(v - h) < 0.08) v = h; return uNum(v); },
+  lb: kg => { if (kg >= 25) return uNum(kg * 2.20462) + ' lb'; let t = Math.round(kg * 35.274), l = Math.floor(t / 16); return `${l} lb ${t - l * 16} oz`; },
+  inch: cm => uNum(cm / 2.54), f: c => uNum(c * 1.8 + 32), goz: g => uNum(g / 28.3495),
+  // what the user types, to metric and back
+  to: { ml: v => +(v / 29.5735).toFixed(1), c: v => +(v * 1.8 + 32).toFixed(1), kg: v => +(v * 2.20462).toFixed(2), bw: v => +(v * 2.20462).toFixed(2), cm: v => +(v / 2.54).toFixed(1), hc: v => +(v / 2.54).toFixed(1), bl: v => +(v / 2.54).toFixed(1) },
+  from: { ml: v => +(v * 29.5735).toFixed(1), c: v => +((v - 32) / 1.8).toFixed(2), kg: v => +(v / 2.20462).toFixed(3), bw: v => +(v / 2.20462).toFixed(3), cm: v => +(v * 2.54).toFixed(1), hc: v => +(v * 2.54).toFixed(1), bl: v => +(v * 2.54).toFixed(1) }
+};
+const uIn = (name, v) => IMPERIAL && U.to[name] && v !== '' && v != null && isFinite(v) ? U.to[name](+v) : v;
+const uOut = (name, v) => IMPERIAL && U.from[name] && isFinite(v) ? U.from[name](+v) : v;
+const uLabel = s => IMPERIAL ? s.replace(/\(ml\)/g, '(oz)').replace(/\bml\b/g, 'oz').replace(/\(kg\)/g, '(lb)').replace(/\(cm\)/g, '(in)').replace(/\(°C\)/g, '(°F)') : s;
+function unitText(s) {
+  if (!IMPERIAL || !s || s.indexOf('⁠') < 0) return s;
+  return s.replace(/(\d+(?:[.,]\d+)?)⁠ (ml|kg|cm|°C|g)( (?:por|per|par|pro) kg)?/g, (_, n, u, per) => {
+    const v = parseFloat(n.replace(',', '.'));
+    if (per) return uNum(v * 0.015338) + ' oz' + per.replace('kg', 'lb');
+    return u === 'ml' ? U.oz(v) + ' oz' : u === 'kg' ? U.lb(v) : u === 'cm' ? U.inch(v) + ' in' : u === 'g' ? U.goz(v) + ' oz' : U.f(v) + ' °F';
+  }).replace(/⁠/g, '');
+}
+// Fixed reference text (guide, alerts): temperatures, volumes and weights, ranges included.
+function unitStatic(s) {
+  if (!IMPERIAL || !s) return s;
+  const cv = (v, u) => u === '°C' ? U.f(v) : u === 'ml' ? U.oz(v) : u === 'g' ? U.goz(v) : u === 'cm' ? U.inch(v) : uNum(v * 2.20462), nu = u => u === '°C' ? '°F' : u === 'ml' || u === 'g' ? 'oz' : u === 'cm' ? 'in' : 'lb', p = n => parseFloat(n.replace(',', '.'));
+  return s.replace(/(\d+(?:[.,]\d+)?)( a | to | à | y | e | and | et | o | or | ou )(\d+(?:[.,]\d+)?) ml (por|per|par) kg/g, (_, a, sep, b, per) => `${uNum(p(a) * 0.015338)}${sep}${uNum(p(b) * 0.015338)} oz ${per} lb`)
+    .replace(/(-?\d+(?:[.,]\d+)?)( a | to | à )(\d+(?:[.,]\d+)?) (°C|ml|cm|g)(?![\w°])/g, (_, a, sep, b, u) => `${cv(p(a), u)}${sep}${cv(p(b), u)} ${nu(u)}`)
+    .replace(/(-?\d+(?:[.,]\d+)?) (°C|ml|cm|g)(?![\w°])/g, (_, a, u) => `${cv(p(a), u)} ${nu(u)}`)
+    .replace(/\b(\d+(?:[.,]\d+)?) kg\b/g, (_, a) => `${uNum(p(a) * 2.20462)} lb`);
+}
 function emText(s) {
-  const c = EM(); if (c === COUNTRIES.PT || !s) return s;
+  s = unitText(s); const c = EM(); if (c === COUNTRIES.PT || !s) return s;
   const local = c.health ? c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') : tr('o serviço de saúde local');
   s = s.replace(/SNS 24 · 808 24 24 24/g, c.health ? c.health[0] + (c.health[0] === c.health[1] ? '' : ' · ' + c.health[1]) : '').replace(/SNS 24 \(808 24 24 24\)/g, local).replace(/SNS 24/g, c.health ? c.health[0] : tr('o serviço de saúde local'));
   if (c.e !== '112') s = s.replace(/\b112\b/g, c.e);
@@ -94,14 +128,14 @@ function emText(s) {
 // ---------- applying both to what is on screen ----------
 function trDom(root) {
   const pt = COUNTRIES[countryCode()] === COUNTRIES.PT;
-  if (LANG === 'pt' && pt) return;
+  if (LANG === 'pt' && pt && !IMPERIAL) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = []; let n;
   while ((n = w.nextNode())) nodes.push(n);
   for (const t of nodes) {
     const p = t.parentNode; if (!p || p.nodeName === 'TEXTAREA' || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.closest('[data-notr]')) continue;
-    const v = t.nodeValue, nv = LANG !== 'pt' && LANG !== 'pt-BR' && p.closest('#nav') && I18N[LANG]['@nav ' + v.trim()], o = nv || emText(tr(v)); if (o !== v) t.nodeValue = o;
+    const v = t.nodeValue, nv = LANG !== 'pt' && LANG !== 'pt-BR' && p.closest('#nav') && I18N[LANG]['@nav ' + v.trim()]; let o = nv || emText(tr(v)); if (IMPERIAL && p.dataset.u !== undefined) o = uLabel(o); if (o !== v) t.nodeValue = o;
   }
-  for (const el of root.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = el.getAttribute(a); if (v) { const o = emText(tr(v)); if (o !== v) el.setAttribute(a, o); } }
+  for (const el of root.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = el.getAttribute(a); if (v) { let o = emText(tr(v)); if (IMPERIAL && el.dataset.u !== undefined) o = uLabel(o); if (o !== v) el.setAttribute(a, o); } }
   if (!pt) {
     const c = EM();
     for (const a of root.querySelectorAll('a[href="tel:112"]')) a.setAttribute('href', 'tel:' + c.e.replace(/\s/g, ''));

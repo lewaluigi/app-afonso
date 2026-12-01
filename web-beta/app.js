@@ -186,8 +186,8 @@ function alerts() {
   const a = [], t = Date.now(), s = S(), age = ageDays(), young = age == null || age < 91;
   const lt = list('temp')[0];
   if (lt && t - lt.ts < DAY && lt.c >= 38) {
-    a.push(young ? { id: 'T' + lt.id, lvl: 'red', t: `Temperatura ${dc(lt.c, 1)} °C às ${hm(lt.ts)}`, x: 'Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.', call: 1 }
-      : { id: 'T' + lt.id, lvl: 'amber', t: `Temperatura ${dc(lt.c, 1)} °C às ${hm(lt.ts)}`, x: 'Febre. Se o bebé parecer doente ou a febre persistir, contacta o pediatra ou o SNS 24 (808 24 24 24).', call: 1 });
+    a.push(young ? { id: 'T' + lt.id, lvl: 'red', t: `Temperatura ${dc(lt.c, 1)}${UM} °C às ${hm(lt.ts)}`, x: 'Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.', call: 1 }
+      : { id: 'T' + lt.id, lvl: 'amber', t: `Temperatura ${dc(lt.c, 1)}${UM} °C às ${hm(lt.ts)}`, x: 'Febre. Se o bebé parecer doente ou a febre persistir, contacta o pediatra ou o SNS 24 (808 24 24 24).', call: 1 });
   }
   const st = list('nappy').find(n => n.d && t - n.ts < 2 * DAY && (n.col === 'red' || n.col === 'white' || n.col === 'black' && !(age != null && age < 4)));
   if (st) a.push({ id: 'N' + st.id, lvl: 'amber', t: `Cocó ${lab(st.col)} registado às ${hm(st.ts)}`, x: 'Fezes vermelhas, pretas (depois dos dias do mecónio) ou brancas/pálidas devem ser avaliadas. Contacta o médico.', call: 1 });
@@ -306,7 +306,7 @@ function vHome() {
   if (rt) h += `<div class="run" data-seen="r:${esc(rt.id)}" style="--c:var(--tummy)"><div class="t"><span>Tempo de bruços</span><b data-t0="${rt.ts}"></b></div><button data-a="q" data-v="tummy">Parar</button></div>`;
 
   const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), md = medList()[0];
-  const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `${sideName(lf.s1 || 'L')} · ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão ${lf.ml || '?'} ml` : `Sólidos`) + ' · ' + hm(lf.ts) : 'Sem registos';
+  const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `${sideName(lf.s1 || 'L')} · ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão ${lf.ml || '?'}${UM} ml` : `Sólidos`) + ' · ' + hm(lf.ts) : 'Sem registos';
   h += `<div class="grid2">
     <button class="stat" data-kind="feed" style="--c:var(--feed)" data-a="tabhist"><div class="l">${ic('feed')}Última refeição</div><div class="v">${lf ? `<span data-ago="${lf.ts}"></span>` : 'n/d'}</div><div class="s">${esc(feedSub)}</div></button>
     <button class="stat" data-kind="sleep" style="--c:var(--sleep)" data-a="tabhist"><div class="l">${ic('sleep')}${rs ? 'A dormir há' : 'Acordado há'}</div><div class="v">${rs ? `<span data-ago="${rs.ts}"></span>` : ls ? `<span data-ago="${ls.end}"></span>` : 'n/d'}</div><div class="s">${rs ? 'desde as ' + hm(rs.ts) : ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos'}</div></button>
@@ -318,7 +318,7 @@ function vHome() {
   h += `<h2 class="h2row">Registar${SR && !NATIVE ? `<button class="pill ic mic" data-a="voice" aria-label="Registar por voz">${ic('mic')}</button>` : ''}</h2><div class="quick">${q('feed', 'Alimentar', 1, rf ? 'a decorrer' : 'próxima: ' + sideName(ns).toLowerCase())}${q('sleep', rs ? 'Acordou' : 'Dormir', 1)}${q('nappy', 'Fralda', 1)}${q('temp', 'Temperatura', 1)}
     ${q('med', 'Medicação')}${q('note', 'Nota')}${s.mods.pump ? q('pump', 'Extração') : ''}${s.mods.tummy ? q('tummy', rt ? 'Parar' : 'Bruços') : ''}</div>`;
   const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
-  if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
+  if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))}${UM} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
   h += assistHome();
   h += `<h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="tab" data-v="more">Definir a data de nascimento</button>`;
@@ -329,19 +329,19 @@ function vHome() {
 function describe(r) {
   switch (r.k) {
     case 'feed':
-      if (r.m === 'bottle') return ['Biberão · ' + (r.ml || '?') + ' ml', (r.milk === 'breast' ? 'Leite materno' : 'Fórmula') + (r.note ? ' · ' + r.note : '')];
+      if (r.m === 'bottle') return ['Biberão · ' + (r.ml || '?') + UM + ' ml', (r.milk === 'breast' ? 'Leite materno' : 'Fórmula') + (r.note ? ' · ' + r.note : '')];
       if (r.m === 'solid') return ['Sólidos · ' + (r.food || ''), (r.first ? 'Primeira introdução. ' : '') + (r.reaction || '')];
       return ['Mamada' + (r.end ? ' · ' + Math.round((r.lm || 0) + (r.rm || 0)) + ' min' : ' (a decorrer)'), r.end ? `Esq. ${dc(r1(r.lm || 0))} min · Dir. ${dc(r1(r.rm || 0))} min` + (r.note ? ' · ' + r.note : '') : ''];
     case 'sleep': return [(r.type === 'night' ? 'Sono da noite' : 'Sesta') + (r.end ? ' · ' + dur(r.end - r.ts) : ' (a dormir)'), (r.end ? 'até às ' + hm(r.end) : '') + (r.loc ? ' · ' + lab(r.loc) : '')];
     case 'nappy': return [r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : 'Fralda: xixi', [r.col, r.cons].filter(Boolean).map(lab).join(' · ')];
-    case 'pump': return ['Extração · ' + (r.ml || 0) + ' ml', sideName(r.side) + (r.dur ? ' · ' + r.dur + ' min' : '') + (r.stash ? ' · reserva: ' + lab(r.loc || 'fridge') + (r.used ? (r.disc ? ', deitado fora' : ', usado') : '') : '')];
+    case 'pump': return ['Extração · ' + (r.ml || 0) + UM + ' ml', sideName(r.side) + (r.dur ? ' · ' + r.dur + ' min' : '') + (r.stash ? ' · reserva: ' + lab(r.loc || 'fridge') + (r.used ? (r.disc ? ', deitado fora' : ', usado') : '') : '')];
     case 'med': return [r.name || 'Medicação', (r.dose ? r.dose + ' · ' : '') + 'dado'];
-    case 'temp': return [dc(r.c, 1) + ' °C', r.c >= 38 ? 'Febre' : ''];
+    case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? 'Febre' : ''];
     case 'note': return [r.mood ? 'Humor: ' + lab(r.mood) : 'Nota', r.text || ''];
     case 'sym': return ['Sintoma', r.text || ''];
     case 'tummy': return ['Tempo de bruços' + (r.end ? ' · ' + dur(r.end - r.ts) : ' (a decorrer)'), ''];
-    case 'stash': return ['Reserva de leite · ' + dc(r.ml || 0) + ' ml', [lab(r.loc || 'fridge'), r.used ? (r.disc ? 'deitado fora' : 'usado') : '', r.note].filter(Boolean).join(' · ')];
-    case 'growth': return ['Crescimento', [r.kg && dc(r.kg) + ' kg', r.cm && dc(r.cm) + ' cm', r.hc && 'PC ' + dc(r.hc) + ' cm'].filter(Boolean).join(' · ')];
+    case 'stash': return ['Reserva de leite · ' + dc(r.ml || 0) + UM + ' ml', [lab(r.loc || 'fridge'), r.used ? (r.disc ? 'deitado fora' : 'usado') : '', r.note].filter(Boolean).join(' · ')];
+    case 'growth': return ['Crescimento', [r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && 'PC ' + dc(r.hc) + UM + ' cm'].filter(Boolean).join(' · ')];
     default: return [KIND[r.k] || r.k, r.title || r.text || ''];
   }
 }
@@ -363,7 +363,7 @@ function vHist() {
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
@@ -479,7 +479,7 @@ function ghCardHtml() {
 function vMore() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
-  const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span>${label}</span><input type="${type}" data-s="${key}" value="${esc(val)}" ${extra}></label>`;
+  const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span${IMPERIAL && U.to[key] ? ' data-u' : ''}>${label}</span><input type="${type}" data-s="${key}" value="${esc(uIn(key, val))}" ${IMPERIAL && U.to[key] ? extra.replace(/step="[^"]*"/, 'step="any"') : extra}></label>`;
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
   return (DEMO ? demoBar() : '') + aboutCard() + moreLinks() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
@@ -536,7 +536,7 @@ function fieldHtml(x, r) {
   const v = r[x.n];
   switch (x.t) {
     case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>`;
-    case 'num': return `<label class="f"><span>${x.l}</span><input type="number" inputmode="decimal" step="${x.o || 1}" name="${x.n}" value="${v ?? ''}"></label>`;
+    case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="number" inputmode="decimal" step="${IMPERIAL && U.to[x.n] ? 'any' : x.o || 1}" name="${x.n}" value="${uIn(x.n, v) ?? ''}"></label>`;
     case 'tx': return `<label class="f"><span>${x.l}</span><input type="text" name="${x.n}" value="${esc(v)}"></label>`;
     case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}">${esc(v)}</textarea></label>`;
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
@@ -561,7 +561,7 @@ function readDraft() {
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
     else if (x.t === 'dt') { if (el.value) draft[x.n] = new Date(el.value).getTime(); else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
-    else if (x.t === 'num') { if (el.value === '') delete draft[x.n]; else draft[x.n] = parseFloat(el.value); }
+    else if (x.t === 'num') { if (el.value === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, parseFloat(el.value)); }
     else draft[x.n] = el.value.trim();
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
@@ -585,17 +585,18 @@ function feedSheet() {
   const ns = nextSide(), milk = LS.get('milk', 'formula'), rf = running('feed'), s = S();
   openSheet(`<h3>Alimentar<button class="btn sm" data-a="close">Fechar</button></h3>
     ${rf ? '<p class="mute">Há uma mamada a decorrer. Para-a no ecrã Início.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
-    <h4>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="${milk}" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" class="${milk === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="row">${[30, 60, 90, 120, 150].map(n => `<button class="btn amt" data-a="bottle" data-v="${n}" aria-label="${n} mililitros">${n}</button>`).join('')}</div>
-    <div class="row" style="margin-top:.6rem"><input type="number" id="ml-custom" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1"><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
+    <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="${milk}" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" class="${milk === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="row">${IMPERIAL ? [1, 2, 3, 4, 5, 6].map(n => `<button class="btn amt" data-a="bottle" data-v="${uOut('ml', n)}" aria-label="${n} oz" data-notr>${n}</button>`).join('') : [30, 60, 90, 120, 150].map(n => `<button class="btn amt" data-a="bottle" data-v="${n}" aria-label="${n} mililitros">${n}</button>`).join('')}</div>
+    <div class="row" style="margin-top:.6rem"><input type="number" id="ml-custom" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u${IMPERIAL ? ' step="any" inputmode="decimal"' : ''}><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
     <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar mamada passada…</button></div>`);
 }
 let tempVal = 37;
+const tShow = c => IMPERIAL ? uNum(c * 1.8 + 32) : dc(c, 1);
 function tempSheet() {
   tempVal = 37;
-  openSheet(`<h3>Temperatura<button class="btn sm" data-a="close">Fechar</button></h3><div class="big-num"><span id="tv">37,0</span> °C</div>
+  openSheet(`<h3>Temperatura<button class="btn sm" data-a="close">Fechar</button></h3><div class="big-num"><span id="tv" data-notr>${tShow(37)}</span> ${IMPERIAL ? '°F' : '°C'}</div>
     <div class="step"><button data-a="tstep" data-v="-0.1" aria-label="Menos 0,1">−</button><button data-a="tstep" data-v="0.1" aria-label="Mais 0,1">+</button></div>
-    <div class="chips" style="justify-content:center;margin-bottom:14px">${[36.5, 37, 37.5, 38, 38.5, 39].map(n => `<button data-a="tset" data-v="${n}">${dc(n, 1)}</button>`).join('')}</div>
+    <div class="chips" style="justify-content:center;margin-bottom:14px">${[36.5, 37, 37.5, 38, 38.5, 39].map(n => `<button data-a="tset" data-v="${n}" data-notr>${tShow(n)}</button>`).join('')}</div>
     <button class="btn pri wide" data-a="tsave">Guardar</button>`);
 }
 function medSheet() {
@@ -606,8 +607,8 @@ function summaryText(mode) {
   const s = S(), today = day0(Date.now()), end = mode === 'day' ? viewDay : today, n = mode === 'day' ? 1 : 7, days = [...Array(n)].map((_, i) => addDays(end, i - n + 1));
   const L = [`${s.name}: ${mode === 'day' ? 'resumo diário de ' + dmy(end) : 'resumo semanal de ' + dmy(days[0]) + ' a ' + dmy(end)}`, `${ageText()}${s.dob ? ' (nascido a ' + dmy(dobMs()) + ')' : ''}`, ''];
   const st = days.map(dayStats);
-  days.forEach((d, i) => { const t = st[i]; L.push(`${dmy(d)}: ${t.feeds} refeições (${t.breast} ao peito${t.breastMin ? ', ' + Math.round(t.breastMin) + ' min' : ''}; ${t.bottle} de biberão, ${t.ml} ml) · sono ${dur(t.sleep)} (mais longo ${dur(t.longest)}) · fraldas ${t.wet} xixi / ${t.dirty} cocó${t.maxTemp != null ? ' · temp. máx. ' + dc(t.maxTemp, 1) + ' °C' : ''}${t.meds.length ? ' · ' + t.meds.map(m => m.name).join(', ') : ''}`); });
-  if (n > 1) L.push('', `Médias diárias: ${dc(r1(sum(st, 'feeds') / n))} refeições · ${Math.round(sum(st, 'ml') / n)} ml de biberão · sono ${dur(sum(st, 'sleep') / n)} · ${dc(r1(sum(st, 'wet') / n))} xixi / ${dc(r1(sum(st, 'dirty') / n))} cocó`);
+  days.forEach((d, i) => { const t = st[i]; L.push(`${dmy(d)}: ${t.feeds} refeições (${t.breast} ao peito${t.breastMin ? ', ' + Math.round(t.breastMin) + ' min' : ''}; ${t.bottle} de biberão, ${t.ml}${UM} ml) · sono ${dur(t.sleep)} (mais longo ${dur(t.longest)}) · fraldas ${t.wet} xixi / ${t.dirty} cocó${t.maxTemp != null ? ' · temp. máx. ' + dc(t.maxTemp, 1) + UM + ' °C' : ''}${t.meds.length ? ' · ' + t.meds.map(m => m.name).join(', ') : ''}`); });
+  if (n > 1) L.push('', `Médias diárias: ${dc(r1(sum(st, 'feeds') / n))} refeições · ${Math.round(sum(st, 'ml') / n)}${UM} ml de biberão · sono ${dur(sum(st, 'sleep') / n)} · ${dc(r1(sum(st, 'wet') / n))} xixi / ${dc(r1(sum(st, 'dirty') / n))} cocó`);
   const from = days[0], to = addDays(end, 1), inR = r => r.ts >= from && r.ts < to;
   const extra = ['temp', 'sym', 'note'].flatMap(k => list(k)).filter(inR).sort((a, b) => a.ts - b.ts);
   if (extra.length) { L.push('', 'Temperaturas, sintomas e notas:'); extra.forEach(r => { const [a, b] = describe(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
@@ -668,18 +669,18 @@ const A = {
   switch() { const r = running('feed'); if (!r) return; const now = Date.now(), segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; cur.b = now; segs.push({ s: cur.s === 'L' ? 'R' : 'L', a: now }); put({ ...r, segs }); haptic(); },
   stopfeed() { const r = running('feed'); if (r) { const o = stopFeed(r); logged(o, 'Mamou ' + Math.round(o.lm + o.rm) + ' min'); } },
   bottle(d) {
-    const ml = d.v === 'custom' ? parseFloat($('#ml-custom').value) : +d.v; if (!(ml > 0)) return toast('Indica a quantidade em ml');
+    const ml = d.v === 'custom' ? uOut('ml', parseFloat($('#ml-custom').value)) : +d.v; if (!(ml > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml');
     const milk = $('#sheet [data-n=milk]').dataset.val || 'formula'; LS.set('milk', milk);
-    const n = put(ev('feed', { m: 'bottle', ml, milk })); document.body.classList.remove('open'); logged(n, `Biberão de ${dc(ml)} ml registado`);
+    const n = put(ev('feed', { m: 'bottle', ml, milk })); document.body.classList.remove('open'); logged(n, `Biberão de ${dc(ml)}${UM} ml registado`);
   },
-  repbottle(d, el) { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return; const n = put(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })); logged(n, `Biberão de ${dc(lb.ml)} ml registado`, el); },
+  repbottle(d, el) { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return; const n = put(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })); logged(n, `Biberão de ${dc(lb.ml)}${UM} ml registado`, el); },
   nappy(d) { const n = put(ev('nappy', { w: d.v !== 'd', d: d.v !== 'w' })); document.body.classList.remove('open'); logged(n, describe(n)[0] + ' registada'); },
-  tstep(d) { tempVal = r1(tempVal + +d.v); $('#tv').textContent = dc(tempVal, 1); },
-  tset(d) { tempVal = +d.v; $('#tv').textContent = dc(tempVal, 1); },
+  tstep(d) { tempVal = IMPERIAL ? +((Math.round((tempVal * 1.8 + 32) * 10 + Math.sign(+d.v)) / 10 - 32) / 1.8).toFixed(2) : r1(tempVal + +d.v); $('#tv').textContent = tShow(tempVal); },
+  tset(d) { tempVal = +d.v; $('#tv').textContent = tShow(tempVal); },
   tsave() {
     const n = put(ev('temp', { c: tempVal })), a = ageDays(); haptic();
-    if (tempVal >= 38 && (a == null || a < 91)) openSheet(`<h3 style="color:var(--red)">Temperatura ${dc(tempVal, 1)} °C<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert red"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.</div>${urgentHtml()}`);
-    else { document.body.classList.remove('open'); toast(`Temperatura ${dc(tempVal, 1)} °C registada`, n.id, true); }
+    if (tempVal >= 38 && (a == null || a < 91)) openSheet(`<h3 style="color:var(--red)">Temperatura ${dc(tempVal, 1)}${UM} °C<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert red"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.</div>${urgentHtml()}`);
+    else { document.body.classList.remove('open'); toast(`Temperatura ${dc(tempVal, 1)}${UM} °C registada`, n.id, true); }
   },
   given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(ev('med', { mid: m.id, name: m.name })); document.body.classList.remove('open'); logged(n, m.name + ': dado', el); },
   new(d) {
@@ -750,7 +751,7 @@ document.addEventListener('change', async e => {
   if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
-    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: v }, true);
+    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
     renderHdr();
   } else if (d.m) {
     const meds = S().meds.map(m => ({ ...m })); meds[+d.i][d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(m => m.name || m.id === meds[+d.i].id) }, true);
