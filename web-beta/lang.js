@@ -286,6 +286,28 @@ TR.push(["{n} meses", "{n} months old", "{n} meses", "{n} mois"],
 ["Está na altura de falar sobre os primeiros alimentos", "It is time to talk about first foods", "Es momento de hablar de los primeros alimentos", "C'est le moment de parler des premiers aliments"],
 ["Muitos bebés começam perto dos 6 meses, com o plano combinado com o pediatra", "Many babies start close to 6 months, with a plan agreed with the paediatrician", "Muchos bebés empiezan cerca de los 6 meses, con el plan acordado con el pediatra", "Beaucoup de bébés commencent vers 6 mois, selon un plan convenu avec le pédiatre"],
 ["Liga o módulo \"Sólidos\" nas Definições para registar alimentos e reações", "Turn on the \"Solids\" module in Settings to log foods and reactions", "Activa el módulo \"Sólidos\" en Ajustes para registrar alimentos y reacciones", "Activez le module « Solides » dans Réglages pour noter les aliments et les réactions"]);
+TR.push(["Guardar acesso com Google", "Save access with Google", "Guardar acceso con Google", "Enregistrer l'accès avec Google"],
+["Atualizar acesso na conta Google", "Update access in the Google account", "Actualizar acceso en la cuenta de Google", "Mettre à jour l'accès dans le compte Google"],
+["Guardar com nome e frase", "Save with name and phrase", "Guardar con nombre y frase", "Enregistrer avec nom et phrase"],
+["Alterar nome e frase", "Change name and phrase", "Cambiar nombre y frase", "Modifier nom et phrase"],
+["Acesso guardado na conta Google {a}", "Access saved in the Google account {a}", "Acceso guardado en la cuenta de Google {a}", "Accès enregistré dans le compte Google {a}"],
+["Recuperar com Google", "Recover with Google", "Recuperar con Google", "Récupérer avec Google"],
+["Recuperar com nome e frase", "Recover with name and phrase", "Recuperar con nombre y frase", "Récupérer avec nom et phrase"],
+["O início de sessão com o Google não foi concluído", "Signing in with Google was not completed", "El inicio de sesión con Google no se completó", "La connexion avec Google n'a pas abouti"],
+["Não foi possível concluir o início de sessão com o Google", "Could not complete signing in with Google", "No se pudo completar el inicio de sesión con Google", "Impossible de terminer la connexion avec Google"],
+["Frase de proteção (pelo menos {n} caracteres)", "Protection phrase (at least {n} characters)", "Frase de protección (al menos {n} caracteres)", "Phrase de protection (au moins {n} caractères)"],
+["Conta: {a}", "Account: {a}", "Cuenta: {a}", "Compte : {a}"],
+["Escolhe uma frase curta: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas", "Choose a short phrase: access is saved in this account, encrypted with the phrase, and nobody can read it without both", "Elige una frase corta: el acceso se guarda en esta cuenta, cifrado con la frase, y nadie puede leerlo sin las dos", "Choisissez une phrase courte : l'accès est enregistré dans ce compte, chiffré avec la phrase, et personne ne peut le lire sans les deux"],
+["Não foi possível ler a conta Google", "Could not read the Google account", "No se pudo leer la cuenta de Google", "Impossible de lire le compte Google"],
+["Nada guardado", "Nothing saved", "Nada guardado", "Rien d'enregistré"],
+["A conta {a} não tem nenhuma família guardada", "The account {a} has no family saved", "La cuenta {a} no tiene ninguna familia guardada", "Le compte {a} n'a aucune famille enregistrée"],
+["No telemóvel que já tem a família, vai a Definições e toca em \"Guardar acesso com Google\"", "On the phone that already has the family, go to Settings and tap \"Save access with Google\"", "En el móvil que ya tiene la familia, ve a Ajustes y toca \"Guardar acceso con Google\"", "Sur le téléphone qui a déjà la famille, allez dans Réglages et touchez « Enregistrer l'accès avec Google »"],
+["Indica a frase que escolheste ao guardar", "Enter the phrase you chose when saving", "Indica la frase que elegiste al guardar", "Indiquez la phrase choisie lors de l'enregistrement"],
+["Acesso guardado", "Access saved", "Acceso guardado", "Accès enregistré"],
+["Num telemóvel novo: Definições, \"Recuperar com Google\", a conta {a} e a frase que acabaste de escolher", "On a new phone: Settings, \"Recover with Google\", the account {a} and the phrase you just chose", "En un móvil nuevo: Ajustes, \"Recuperar con Google\", la cuenta {a} y la frase que acabas de elegir", "Sur un nouveau téléphone : Réglages, « Récupérer avec Google », le compte {a} et la phrase que vous venez de choisir"],
+["Ninguém consegue repor a frase", "Nobody can reset the phrase", "Nadie puede restablecer la frase", "Personne ne peut réinitialiser la phrase"],
+["Aponta-a num sítio seguro", "Write it down somewhere safe", "Apúntala en un sitio seguro", "Notez-la en lieu sûr"],
+["Frase incorreta", "Wrong phrase", "Frase incorrecta", "Phrase incorrecte"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

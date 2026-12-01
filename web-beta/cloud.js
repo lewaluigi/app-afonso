@@ -14,8 +14,9 @@ let cKey = null, cKeyFor = '';
 async function cloudKey() { if (cKeyFor !== syncCfg.enc) { cKey = await crypto.subtle.importKey('raw', cunb64(syncCfg.enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKeyFor = syncCfg.enc; } return cKey; }
 async function cloudEnc(r) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cloudKey(), cu8(JSON.stringify(r)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }
 async function cloudDec(d) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(), b.subarray(12)))); }
-async function cloudRpc(fn, body) {
-  const r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+async function cloudRpc(fn, body, tok) {
+  const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+  const r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) });
   if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { } throw new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : 'Servidor ' + r.status); }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -70,12 +71,12 @@ function cloudParse(code) {
 function cloudCardHtml() {
   if (syncCfg && syncCfg.cloud) return `<p><b>Ligado</b> à família</p><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
-    ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem"><button class="btn sm${LS.get('recSaved', 0) ? '' : ' pri'}" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar acesso de recuperação' : 'Guardar acesso de recuperação'}</button></div>${LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
+    ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gsave">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small style="display:block;margin-top:.4rem">Acesso guardado na conta Google <span data-notr>${esc(LS.get('gSaved', ''))}</span>.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
     <small style="display:block;margin-top:.6rem">Os registos saem deste telemóvel cifrados: o servidor não os consegue ler. Quem tiver o convite consegue, por isso envia-o por um canal privado.</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="famdelete">Apagar a família do servidor</button></div>`;
   return `<p>Os dados estão guardados só neste telemóvel. Cria uma família para os partilhar com outro telemóvel, sem contas.</p>
     <button class="btn pri wide" data-a="famnew">Criar família</button>
-    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm pri" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="recget" style="margin-left:.4rem">Recuperar família</button>`;
+    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm pri" data-a="usecode">Entrar na família</button><div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gget">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>`;
 }
 const CLOUD_ACTIONS = {
   async famnew() {
@@ -171,3 +172,71 @@ function joinFromLink() {
     ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>' : `<div class="f"><span>Quem está a registar?</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>`}`);
   return true;
 }
+
+// ---------- Google: identifies the person for recovery ----------
+// Sign-in is done by the Supabase Auth server (PKCE, no library). The vault entry is tied to the Google account,
+// and the family secret inside it is encrypted on the phone with a short phrase, salted with the account id.
+const G_MIN = 8;
+let gTok = null, gBlob = null;
+async function gStart(after) {
+  if (!navigator.onLine) return toast('Sem rede');
+  const ver = cb64(crypto.getRandomValues(new Uint8Array(32))), ch = cb64(await crypto.subtle.digest('SHA-256', cu8(ver)));
+  LS.set('gpend', { ver, after, t: Date.now() });
+  location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}&code_challenge=${ch}&code_challenge_method=s256`;
+}
+// Called at start-up. Returns true when it takes over the start-up (coming back from Google).
+function googleReturn() {
+  const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error') || /error=/.test(location.hash);
+  if (!code && !err) return false;
+  ['code', 'error', 'error_code', 'error_description', 'state'].forEach(k => q.delete(k));
+  try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) { }
+  const p = LS.get('gpend', null); LS.set('gpend', null);
+  if (err || !code || !p || !p.ver || Date.now() - p.t > 15 * 60e3 || !cloudOn()) { setTimeout(() => toast('O início de sessão com o Google não foi concluído'), 300); return false; }
+  gExchange(code, p); return true;
+}
+async function gExchange(code, p) {
+  try {
+    const r = await fetch(`${CLOUD.url}/auth/v1/token?grant_type=pkce`, { method: 'POST', cache: 'no-store', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: p.ver }) });
+    if (!r.ok) throw new Error('token ' + r.status);
+    const j = await r.json(); if (!j.access_token || !j.user || !j.user.id) throw new Error('token');
+    gTok = { t: j.access_token, uid: j.user.id, email: j.user.email || '' };
+  } catch (e) { return toast('Não foi possível concluir o início de sessão com o Google'); }
+  tab = 'more'; render(true);
+  if (p.after === 'save') { if (syncCfg && syncCfg.sec) gSaveSheet(); }
+  else gLoad();
+}
+async function gKey(phrase) {
+  const base = await crypto.subtle.importKey('raw', cu8(phrase.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: cu8('diario-bebe:g:v1:' + gTok.uid), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const gPassHtml = save => `<label class="f"><span>Frase de proteção (pelo menos ${G_MIN} caracteres)</span><input type="password" id="g-pass" autocomplete="${save ? 'new-password' : 'current-password'}" maxlength="200"></label>${save ? '<label class="f"><span>Repete a frase</span><input type="password" id="g-pass2" autocomplete="new-password" maxlength="200"></label>' : ''}`;
+function gSaveSheet() {
+  openSheet(`<h3>Guardar acesso com Google<button class="btn sm" data-a="close">Fechar</button></h3>
+    <p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Escolhe uma frase curta: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
+    ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button>`);
+}
+async function gLoad() {
+  try { gBlob = await cloudRpc('gvault_get', {}, gTok.t); } catch (e) { return toast('Não foi possível ler a conta Google'); }
+  if (!gBlob) return openSheet(`<h3>Nada guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>A conta <b data-notr>${esc(gTok.email)}</b> não tem nenhuma família guardada.</p><p class="mute">No telemóvel que já tem a família, vai a Definições e toca em "Guardar acesso com Google".</p>`);
+  openSheet(`<h3>Recuperar com Google<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Indica a frase que escolheste ao guardar.</p>${gPassHtml(false)}<button class="btn pri wide" data-a="ggetok">Recuperar</button>`);
+}
+Object.assign(CLOUD_ACTIONS, {
+  gsave() { if (!syncCfg || !syncCfg.sec) return; if (gTok) gSaveSheet(); else gStart('save'); },
+  gget() { if (syncCfg) return toast('Este telemóvel já está ligado a uma família'); if (gTok) gLoad(); else gStart('get'); },
+  async gsaveok() {
+    const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
+    if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
+    toast('A preparar…');
+    try { const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
+      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); LS.set('gSaved', gTok.email || 'Google'); render(true);
+      openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Num telemóvel novo: Definições, "Recuperar com Google", a conta <b data-notr>${esc(gTok.email)}</b> e a frase que acabaste de escolher.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>`); }
+    catch (e) { toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
+  },
+  async ggetok() {
+    const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_MIN) return toast('Frase incorreta');
+    toast('A procurar…');
+    try { const b = cunb64(gBlob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await gKey(p), b.subarray(12)));
+      document.body.classList.remove('open'); if (await cloudJoin('AF2.' + sec)) LS.set('gSaved', gTok.email || 'Google'); else toast('Frase incorreta'); }
+    catch (e) { toast(navigator.onLine ? 'Frase incorreta' : 'Sem rede'); }
+  }
+});

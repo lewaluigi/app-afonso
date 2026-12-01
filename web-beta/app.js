@@ -879,7 +879,7 @@ async function checkNotify() {
 // ---------- start ----------
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon();
-if (!joinFromLink()) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (!googleReturn() && !joinFromLink()) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa)) quickAction(qa); }

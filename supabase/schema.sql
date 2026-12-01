@@ -89,3 +89,30 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.vault_put(text, text), public.vault_get(text), public.vault_del(text) from public;
 grant execute on function public.vault_put(text, text), public.vault_get(text), public.vault_del(text) to anon, authenticated;
+
+-- Recuperação com Google: a conta Google identifica a pessoa; o segredo da família vai cifrado no telemóvel
+-- com uma frase curta, por isso nem o Google nem o servidor o conseguem ler.
+create table if not exists public.gvault (
+  uid uuid primary key,
+  blob text not null check (length(blob) between 20 and 2000),
+  updated timestamptz not null default now()
+);
+alter table public.gvault enable row level security;
+revoke all on public.gvault from anon, authenticated;
+
+create or replace function public.gvault_put(p_blob text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  insert into gvault (uid, blob) values (auth.uid(), p_blob) on conflict (uid) do update set blob = excluded.blob, updated = now();
+end $$;
+create or replace function public.gvault_get() returns text
+language sql security definer set search_path = public stable as $$
+  select g.blob from gvault g where g.uid = auth.uid();
+$$;
+create or replace function public.gvault_del() returns void
+language sql security definer set search_path = public as $$
+  delete from gvault where gvault.uid = auth.uid();
+$$;
+revoke all on function public.gvault_put(text), public.gvault_get(), public.gvault_del() from public, anon;
+grant execute on function public.gvault_put(text), public.gvault_get(), public.gvault_del() to authenticated;

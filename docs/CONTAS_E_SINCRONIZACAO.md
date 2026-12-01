@@ -69,3 +69,11 @@ Limites conhecidos:
 - **Recuperação por frase:** nome de utilizador e frase (12 caracteres ou mais) são esticados no telemóvel com PBKDF2 (600 000 voltas). Metade do resultado dá o identificador da entrada no cofre, a outra metade cifra o segredo da família. O servidor não conhece o nome nem a frase, e não há reposição.
 - **Pausa do plano gratuito:** `.github/workflows/keepalive.yml` faz um pedido de leitura de dois em dois dias. O GitHub desliga tarefas agendadas após 60 dias sem atividade no repositório; nesse caso basta reativar.
 - **Entrar com Google ou Apple:** por fazer. Exige um cliente OAuth criado na Google Cloud pelo dono da app e o segredo colado no Supabase, e na app Android embrulhada o Google bloqueia o login dentro da WebView, por isso precisa de um plugin nativo. A recuperação por frase cobre o mesmo caso sem essas dependências.
+
+## Entrar com Google (dezembro de 2026)
+
+- Cliente OAuth "Aplicação Web" no projeto Google Cloud `pacific-pride-301817`, com retorno para o Supabase. Ecrã de consentimento em modo de testes: só entram os utilizadores de teste listados (até 100). Para abrir ao público é preciso publicar e, provavelmente, passar a verificação da Google.
+- A app faz o início de sessão sem bibliotecas (PKCE contra `/auth/v1/authorize` e `/auth/v1/token`). Só usa a sessão para guardar ou ler uma entrada em `gvault`, ligada à conta.
+- O segredo da família vai cifrado no telemóvel com uma frase de pelo menos 8 caracteres e o identificador da conta como sal. Sem a frase, nem o Google nem quem gere o servidor o conseguem ler.
+- Endereços de retorno permitidos no Supabase: a app principal e `/beta/`.
+- Não funciona dentro da app Android embrulhada: o Google bloqueia o início de sessão em WebViews. Aí usa-se o nome e frase, ou o convite.
