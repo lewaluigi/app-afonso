@@ -76,9 +76,12 @@ alter table public.vault enable row level security;
 revoke all on public.vault from anon, authenticated;
 
 create or replace function public.vault_put(p_id text, p_blob text) returns void
-language sql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $$
+begin
+  -- travão contra abuso: no máximo 500 entradas novas por dia em todo o serviço
+  if not exists (select 1 from vault where id = p_id) and (select count(*) from vault where created > now() - interval '1 day') >= 500 then raise exception 'busy'; end if;
   insert into vault (id, blob) values (p_id, p_blob) on conflict (id) do update set blob = excluded.blob, created = now();
-$$;
+end $$;
 create or replace function public.vault_get(p_id text) returns text
 language sql security definer set search_path = public stable as $$
   select v.blob from vault v where v.id = p_id;

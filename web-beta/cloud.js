@@ -96,10 +96,11 @@ const CLOUD_ACTIONS = {
     if (!syncCfg || !syncCfg.cloud) return;
     if (d.v === 'view' || !syncCfg.sec) { await copy(`AV2.${syncCfg.fam}.${syncCfg.enc}`); toast('Convite só para ver copiado'); } else { await copy('AF2.' + syncCfg.sec); toast('Convite para registar copiado'); }
   },
+  async joinok() { const c = cloudJoin.code; cloudJoin.code = ''; if (!c) return; cloudJoin.ok = true; document.body.classList.remove('open'); await cloudJoin(c); },
   async linkjoin(d) {
     const code = pendingJoin; pendingJoin = ''; if (!code) return; const view = /^AV2\./.test(code);
     if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
-    document.body.classList.remove('open'); await cloudJoin(code, view);
+    document.body.classList.remove('open'); cloudJoin.ok = true; await cloudJoin(code, view);
   },
   famdelete() { openSheet(`<h3>Apagar a família do servidor?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos cifrados são apagados do servidor e os outros telemóveis deixam de sincronizar. Os registos guardados neste telemóvel mantêm-se.</p><button class="btn red wide" data-a="famdeleteok">Apagar do servidor</button>`); },
   async famdeleteok() {
@@ -115,6 +116,10 @@ async function cloudJoin(code, asViewer) {
   if (asViewer) delete cfg.wk, delete cfg.sec;
   try { await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: 1e15 }); } catch (e) { toast('Sem ligação ao servidor'); return true; }
   if (!asViewer && !cfg.wk) { toast('Esse convite é só para ver'); return true; }
+  if (!asViewer && !cloudJoin.ok && [...recs.values()].some(r => r.ts && !r.x)) {
+    cloudJoin.code = code; openSheet(`<h3>Partilhar os registos deste telemóvel?<button class="btn sm" data-a="close">Agora não</button></h3><p>Este telemóvel já tem registos. Ao entrar, passam a ser partilhados com todas as pessoas dessa família.</p><button class="btn pri wide" data-a="joinok">Entrar e partilhar</button>`); return true;
+  }
+  cloudJoin.ok = false;
   // The family's baby profile wins over whatever was typed on this phone before joining.
   const st = recs.get('settings'); if (st) { st.u = 1; persist('core'); }
   cloudAttach(cfg);
@@ -169,6 +174,7 @@ function joinFromLink() {
   pendingJoin = m[1]; const view = /^AV2\./.test(m[1]);
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
+    ${!view && [...recs.values()].some(r => r.ts && !r.x) ? '<div class="alert amber"><b>Este telemóvel já tem registos</b>Ao entrar, esses registos passam a ser partilhados com todas as pessoas dessa família.</div>' : ''}
     ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>' : `<div class="f"><span>Quem está a registar?</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>`}`);
   return true;
 }

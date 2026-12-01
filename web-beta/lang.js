@@ -308,6 +308,11 @@ TR.push(["Guardar acesso com Google", "Save access with Google", "Guardar acceso
 ["Ninguém consegue repor a frase", "Nobody can reset the phrase", "Nadie puede restablecer la frase", "Personne ne peut réinitialiser la phrase"],
 ["Aponta-a num sítio seguro", "Write it down somewhere safe", "Apúntala en un sitio seguro", "Notez-la en lieu sûr"],
 ["Frase incorreta", "Wrong phrase", "Frase incorrecta", "Phrase incorrecte"]);
+TR.push(["Este telemóvel já tem registos", "This phone already has entries", "Este móvil ya tiene registros", "Ce téléphone contient déjà des notes"],
+["Ao entrar, esses registos passam a ser partilhados com todas as pessoas dessa família", "When you join, those entries are shared with everyone in that family", "Al entrar, esos registros se comparten con todas las personas de esa familia", "En rejoignant, ces notes seront partagées avec toutes les personnes de cette famille"],
+["Partilhar os registos deste telemóvel?", "Share this phone's entries?", "¿Compartir los registros de este móvil?", "Partager les notes de ce téléphone ?"],
+["Ao entrar, passam a ser partilhados com todas as pessoas dessa família", "When you join, they are shared with everyone in that family", "Al entrar, se comparten con todas las personas de esa familia", "En rejoignant, elles seront partagées avec toutes les personnes de cette famille"],
+["Entrar e partilhar", "Join and share", "Entrar y compartir", "Rejoindre et partager"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
