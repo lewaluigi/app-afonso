@@ -86,7 +86,27 @@ function put(r, quiet) {
   const b = bucketOf(r); persist(b); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
+// Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
+// Sources: Ministerio de Sanidad (CISNS 2026), Santé publique France (2026), NHS / UKHSA (2026), Ministério da Saúde do Brasil (PNI 2026).
+const VAX_CAL = {
+  ES: [['a-es-v2m', 'Espanha, 2 meses: Hexavalente · Pneumocócica · Meningocócica B · Rotavírus', '2 meses', 2], ['a-es-v4m', 'Espanha, 4 meses: Hexavalente · Pneumocócica · Meningocócica B · Meningocócica C ou ACWY · Rotavírus', '4 meses', 4], ['a-es-v6m', 'Espanha, 6 meses: 3.ª dose de rotavírus ou de pneumocócica, conforme a vacina usada', '6 meses', 6]],
+  FR: [['a-fr-bcg', 'França, 1 mês: BCG, só para bebés com risco acrescido', '1 mês', 1], ['a-fr-v2m', 'França, 2 meses: Hexavalente · Pneumocócica · Rotavírus (recomendada, 2 ou 3 doses orais entre os 2 e os 6 meses)', '2 meses', 2], ['a-fr-v3m', 'França, 3 meses: Meningocócica B', '3 meses', 3], ['a-fr-v4m', 'França, 4 meses: Hexavalente · Pneumocócica', '4 meses', 4], ['a-fr-v5m', 'França, 5 meses: Meningocócica B', '5 meses', 5], ['a-fr-v6m', 'França, 6 meses: Meningocócica ACWY', '6 meses', 6]],
+  GB: [['a-gb-v8w', 'Reino Unido, 8 semanas: Hexavalente (6 em 1) · Rotavírus · Meningocócica B', '8 semanas', 1.85], ['a-gb-v12w', 'Reino Unido, 12 semanas: Hexavalente (6 em 1) · Meningocócica B · Rotavírus', '12 semanas', 2.75], ['a-gb-v16w', 'Reino Unido, 16 semanas: Hexavalente (6 em 1) · Pneumocócica', '16 semanas', 3.7]],
+  BR: [['a-br-v0', 'Brasil, ao nascer: BCG · Hepatite B', 'Ao nascer, na maternidade', 0], ['a-br-v2m', 'Brasil, 2 meses: Pentavalente · Poliomielite inativada (VIP) · Pneumocócica · Rotavírus', '2 meses', 2], ['a-br-v3m', 'Brasil, 3 meses: Meningocócica C', '3 meses', 3], ['a-br-v4m', 'Brasil, 4 meses: Pentavalente · Poliomielite inativada (VIP) · Pneumocócica · Rotavírus', '4 meses', 4], ['a-br-v5m', 'Brasil, 5 meses: Meningocócica C', '5 meses', 5], ['a-br-v6m', 'Brasil, 6 meses: Pentavalente · Poliomielite inativada (VIP) · Gripe · Covid-19', '6 meses', 6]],
+  XX: [['a-xx-v', 'Vacinas: pede o calendário do teu país no centro de saúde ou ao pediatra', 'A partir das 6 semanas', 1.5]]
+};
+const CAL_NAME = { PT: 'Portugal', ES: 'Espanha', FR: 'França', GB: 'Reino Unido', BR: 'Brasil', XX: 'Outro país' };
+const SEED_CAL = { 'a-vhb0': 'PT', 'a-v2m': 'PT', 'a-v4m': 'PT', 'a-v6m': 'PT', 'a-rota': 'PT' };
+for (const c of Object.keys(VAX_CAL)) for (const x of VAX_CAL[c]) SEED_CAL[x[0]] = c;
+const calCode = () => { const c = (recs.get('settings') || {}).cal; return CAL_NAME[c] ? c : 'PT'; };
 function list(k) {
+  if (k === 'appt' && !cache[k]) {
+    const cal = calCode(); let add = false;
+    for (const [id, title, when, m] of VAX_CAL[cal] || []) if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat: 'vax', title, when, m, u: 0 }); add = true; }
+    if (add) persist('core');
+    // untouched entries of another country's calendar stay out of sight
+    return cache[k] = [...recs.values()].filter(r => r.k === k && !r.x && !(SEED_CAL[r.id] && SEED_CAL[r.id] !== cal && !r.u)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
   return cache[k] || (cache[k] = [...recs.values()].filter(r => r.k === k && !r.x).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
 }
 const DEF = {
@@ -132,7 +152,7 @@ function clean(r) {
   if (EVENT_KINDS.includes(r.k) && !r.ts) return null;
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
-  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
+  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
@@ -448,7 +468,7 @@ function vHealth() {
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {
     const dob = dobMs(), ord = id => { const i = SEED_APPT.findIndex(x => x[0] === id); return i < 0 ? 99 : i; }, items = list('appt').sort((a, b) => (a.m ?? 99) - (b.m ?? 99) || ord(a.id) - ord(b.id) || (a.id < b.id ? -1 : 1));
-    h += `<div class="alert amber"><b>A confirmar com o pediatra</b>Lista pré-preenchida com as consultas de Saúde Infantil e o PNV. Os calendários mudam: confirma todas as datas e vacinas com o pediatra ou o centro de saúde.</div>
+    h += `<div class="alert amber"><b>A confirmar com o pediatra</b>Lista pré-preenchida com as consultas habituais e o calendário de vacinas indicado abaixo. Os calendários mudam e variam por região: confirma todas as datas e vacinas com o pediatra ou o centro de saúde.</div><label class="f"><span>Calendário de vacinas</span><select data-s="cal">${Object.keys(CAL_NAME).map(c => `<option value="${c}"${calCode() === c ? ' selected' : ''}>${CAL_NAME[c]}</option>`).join('')}</select></label>
     <div class="card">${items.map(r => { const sug = dob != null && r.m != null && r.m > 0 ? '≈ ' + dmy(addDays(dob, Math.round(r.m * 30.4375))) : ''; return `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="done" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Feito"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small><span class="tag ${r.cat === 'vax' ? 'v' : ''}">${r.cat === 'vax' ? 'Vacina' : 'Consulta'}</span>${esc(r.when || '')}${r.date ? ' · marcado para ' + dmy(r.date) + ' ' + hm(r.date) : sug ? ' · ' + sug : ''}${r.note ? '<br>' + esc(r.note) : ''}</small></div></div>`; }).join('')}</div>
     <button class="btn wide" data-a="new" data-v="appt">+ Adicionar consulta ou vacina</button>`;
   } else if (sub === 'q') {
@@ -752,6 +772,7 @@ document.addEventListener('change', async e => {
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
     if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
+    if (d.s === 'cal') render(true);
     renderHdr();
   } else if (d.m) {
     const meds = S().meds.map(m => ({ ...m })); meds[+d.i][d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(m => m.name || m.id === meds[+d.i].id) }, true);
