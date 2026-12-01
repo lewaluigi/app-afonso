@@ -419,7 +419,9 @@ function moreLinks() {
 }
 function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
 function welcome() {
-  if (!recs.get('settings')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; setS({ cal: cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX' }, true); }
+  // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
+  // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
+  if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
   const s = S(), lang = LS.get('lang', 'auto'); LS.set('ver', APP_VER);
   openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>

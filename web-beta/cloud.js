@@ -114,6 +114,8 @@ async function cloudJoin(code, asViewer) {
   if (asViewer) delete cfg.wk, delete cfg.sec;
   try { await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: 1e15 }); } catch (e) { toast('Sem ligação ao servidor'); return true; }
   if (!asViewer && !cfg.wk) { toast('Esse convite é só para ver'); return true; }
+  // The family's baby profile wins over whatever was typed on this phone before joining.
+  const st = recs.get('settings'); if (st) { st.u = 1; persist('core'); }
   cloudAttach(cfg);
   if (asViewer) { dirty.clear(); LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); }
   else toast('Ligado');

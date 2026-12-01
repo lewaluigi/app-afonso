@@ -98,7 +98,7 @@ const VAX_CAL = {
 const CAL_NAME = { PT: 'Portugal', ES: 'Espanha', FR: 'França', GB: 'Reino Unido', BR: 'Brasil', XX: 'Outro país' };
 const SEED_CAL = { 'a-vhb0': 'PT', 'a-v2m': 'PT', 'a-v4m': 'PT', 'a-v6m': 'PT', 'a-rota': 'PT' };
 for (const c of Object.keys(VAX_CAL)) for (const x of VAX_CAL[c]) SEED_CAL[x[0]] = c;
-const calCode = () => { const c = (recs.get('settings') || {}).cal; return CAL_NAME[c] ? c : 'PT'; };
+const calCode = () => { const c = (recs.get('settings') || {}).cal, d = LS.get('calDef', ''); return CAL_NAME[c] ? c : CAL_NAME[d] ? d : 'PT'; };
 function list(k) {
   if (k === 'appt' && !cache[k]) {
     const cal = calCode(); let add = false;
