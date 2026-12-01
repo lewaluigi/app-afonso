@@ -465,6 +465,17 @@ function vHealth() {
   return h;
 }
 
+function ghCardHtml() {
+  return `${syncCfg ? `<p><b>Ligado</b> a <code>${esc(syncCfg.repo)}</code></p><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
+      <div class="row" style="margin-top:.7rem"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="copycode">Copiar código para o outro telemóvel</button><button class="btn sm" data-a="unsync">Desligar</button></div>
+      <small style="display:block;margin-top:.6rem">O código de configuração contém a chave de acesso aos dados. Envia-o só à outra pessoa, por um canal privado, e apaga a mensagem depois.</small>`
+      : `<p>${cloudOn() ? 'Para quem prefere guardar os dados num repositório seu.' : 'Os dados estão guardados só neste telemóvel.'} Liga um repositório privado do GitHub para os partilhar entre os dois telemóveis.</p>
+      <label class="f"><span>Código de configuração do outro telemóvel</span><input type="text" id="sy-code" placeholder="AF1…" autocomplete="off"></label><button class="btn sm pri" data-a="usecode">Ligar com código</button>
+      <h4 style="margin:1rem .15rem .4rem;font-size:.9rem;color:var(--mute)">Ou configurar pela primeira vez</h4>
+      <label class="f"><span>Repositório privado de dados (utilizador/nome)</span><input type="text" id="sy-repo" placeholder="lewaluigi/app-afonso-data" autocapitalize="off" autocomplete="off"></label>
+      <label class="f"><span>Token de acesso (fine-grained, Contents: read and write)</span><input type="password" id="sy-token" autocomplete="off"></label>
+      <button class="btn sm pri" data-a="connect">Testar e ligar</button>`}`;
+}
 function vMore() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
@@ -487,16 +498,8 @@ function vMore() {
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
     <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div></div>
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
-  <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg ? `<p><b>Ligado</b> a <code>${esc(syncCfg.repo)}</code></p><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
-      <div class="row" style="margin-top:.7rem"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="copycode">Copiar código para o outro telemóvel</button><button class="btn sm" data-a="unsync">Desligar</button></div>
-      <small style="display:block;margin-top:.6rem">O código de configuração contém a chave de acesso aos dados. Envia-o só à outra pessoa, por um canal privado, e apaga a mensagem depois.</small>`
-      : `<p>Os dados estão guardados só neste telemóvel. Liga um repositório privado do GitHub para os partilhar entre os dois telemóveis.</p>
-      <label class="f"><span>Código de configuração do outro telemóvel</span><input type="text" id="sy-code" placeholder="AF1…" autocomplete="off"></label><button class="btn sm pri" data-a="usecode">Ligar com código</button>
-      <h4 style="margin:1rem .15rem .4rem;font-size:.9rem;color:var(--mute)">Ou configurar pela primeira vez</h4>
-      <label class="f"><span>Repositório privado de dados (utilizador/nome)</span><input type="text" id="sy-repo" placeholder="lewaluigi/app-afonso-data" autocapitalize="off" autocomplete="off"></label>
-      <label class="f"><span>Token de acesso (fine-grained, Contents: read and write)</span><input type="password" id="sy-token" autocomplete="off"></label>
-      <button class="btn sm pri" data-a="connect">Testar e ligar</button>`}</div>
-  ${syncCfg ? backupInviteHtml() : ''}
+  <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml()}</div>
+  ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card"><div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem">${[...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length} registos guardados neste telemóvel.</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
@@ -726,9 +729,9 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async connect() { const repo = $('#sy-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), token = $('#sy-token').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('Indica utilizador/repositório e o token'); await tryConnect({ repo, token }); },
-  async usecode() { try { const c = JSON.parse(decodeURIComponent(escape(atob($('#sy-code').value.trim().replace(/^AF1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; await tryConnect(c); } catch (e) { toast('Esse código não é válido'); } },
-  copycode() { copy('AF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(syncCfg))))); },
-  unsync() { syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  async usecode() { if (await cloudJoin($('#sy-code').value)) return; try { const c = JSON.parse(decodeURIComponent(escape(atob($('#sy-code').value.trim().replace(/^AF1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; await tryConnect(c); } catch (e) { toast('Esse código não é válido'); } },
+  copycode() { if (syncCfg.cloud) return; copy('AF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(syncCfg))))); },
+  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS);
 let lastTap = ['', 0];
@@ -819,6 +822,7 @@ async function push(b, tries = 0) {
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
+  if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
   syncSt.busy = true; let changed = false;

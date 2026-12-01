@@ -1,0 +1,64 @@
+-- Diário do bebé: sincronização por "família", sem contas.
+-- O servidor só guarda registos cifrados no telemóvel. Quem não tem o código da família não lê nem escreve.
+-- Executar uma vez no SQL Editor do projeto Supabase. Pode ser repetido sem perder dados.
+
+create table if not exists public.fam (
+  id text primary key check (id ~ '^[0-9a-f]{40}$'),
+  wk text not null check (wk ~ '^[0-9a-f]{64}$'),      -- sha256 da chave de escrita
+  created timestamptz not null default now()
+);
+create sequence if not exists public.rec_seq;
+create table if not exists public.rec (
+  fam text not null references public.fam(id) on delete cascade,
+  id text not null check (length(id) between 1 and 64),
+  u bigint not null,                                     -- data da última alteração (ms)
+  d text not null check (length(d) <= 400000),           -- registo cifrado (AES-GCM), base64
+  seq bigint not null default nextval('public.rec_seq'),
+  primary key (fam, id)
+);
+create index if not exists rec_fam_seq on public.rec (fam, seq);
+
+alter table public.fam enable row level security;
+alter table public.rec enable row level security;
+revoke all on public.fam, public.rec from anon, authenticated;
+revoke all on sequence public.rec_seq from anon, authenticated;
+
+create or replace function public.fam_create(p_fam text, p_wkey text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_fam !~ '^[0-9a-f]{40}$' or length(coalesce(p_wkey, '')) < 32 then raise exception 'bad_request'; end if;
+  insert into fam (id, wk) values (p_fam, encode(sha256(convert_to(p_wkey, 'UTF8')), 'hex'));
+end $$;
+
+create or replace function public.rec_pull(p_fam text, p_since bigint)
+returns table (id text, u bigint, d text, seq bigint)
+language sql security definer set search_path = public stable as $$
+  select r.id, r.u, r.d, r.seq from rec r where r.fam = p_fam and r.seq > coalesce(p_since, 0) order by r.seq limit 500;
+$$;
+
+create or replace function public.rec_push(p_fam text, p_wkey text, p_rows jsonb) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare n int; total int; top bigint;
+begin
+  if not exists (select 1 from fam where fam.id = p_fam and fam.wk = encode(sha256(convert_to(coalesce(p_wkey, ''), 'UTF8')), 'hex')) then raise exception 'forbidden'; end if;
+  n := jsonb_array_length(p_rows);
+  if n > 200 then raise exception 'too_many'; end if;
+  select count(*) into total from rec where rec.fam = p_fam;
+  if total + n > 60000 then raise exception 'family_full'; end if;
+  insert into rec (fam, id, u, d)
+    select p_fam, x->>'id', (x->>'u')::bigint, x->>'d' from jsonb_array_elements(p_rows) x
+  on conflict (fam, id) do update set u = excluded.u, d = excluded.d, seq = nextval('rec_seq')
+    where excluded.u > rec.u;
+  select coalesce(max(rec.seq), 0) into top from rec where rec.fam = p_fam;
+  return top;
+end $$;
+
+create or replace function public.fam_delete(p_fam text, p_wkey text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from fam where fam.id = p_fam and fam.wk = encode(sha256(convert_to(coalesce(p_wkey, ''), 'UTF8')), 'hex');
+  if not found then raise exception 'forbidden'; end if;
+end $$;
+
+revoke all on function public.fam_create(text, text), public.rec_pull(text, bigint), public.rec_push(text, text, jsonb), public.fam_delete(text, text) from public;
+grant execute on function public.fam_create(text, text), public.rec_pull(text, bigint), public.rec_push(text, text, jsonb), public.fam_delete(text, text) to anon, authenticated;

@@ -47,3 +47,19 @@ A cifra no telemóvel reduz muito o risco: uma fuga no servidor não expõe regi
 3. Convites por código e QR, com papéis.
 4. Migração: quem usa GitHub importa os dados para a família nova.
 5. Login opcional para recuperação.
+
+## Estado (dezembro de 2026)
+
+Feito na versão de testes, com Supabase gratuito na região da UE (projeto `diario-bebe`).
+
+- Esquema em `supabase/schema.sql`. As tabelas não são acessíveis diretamente: só há quatro funções (criar família, enviar, receber, apagar família).
+- Cada família nasce de um segredo aleatório criado no telemóvel. Dele saem o identificador, a chave de escrita (o servidor só guarda o hash) e a chave de cifra (nunca sai do telemóvel). Os registos vão cifrados com AES-GCM.
+- Convite para registar: `AF2.` + segredo. Convite só para ver: `AV2.` + identificador + chave de cifra, sem chave de escrita.
+- A chave publicável e o endereço do projeto estão em `cloud.js`. São públicos por natureza; a segurança vem das funções e da cifra.
+- O GitHub continua disponível nas Definições como opção avançada.
+
+Limites conhecidos:
+- Qualquer pessoa pode criar famílias vazias. Se houver abuso, acrescenta-se limite por endereço ou uma verificação.
+- Perder todos os telemóveis e todos os convites é perder o acesso aos dados do servidor: não há recuperação, porque o servidor não tem a chave. Convém exportar de vez em quando.
+- O plano gratuito pausa o projeto após uma semana sem pedidos.
+- Login com Google ou Apple para recuperar o acesso ainda não existe.
