@@ -544,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 39;
+const APP_VER = 40;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [40, ["Atalho: mantém o dedo no círculo do canto de cima para mudar logo quem está a registar"]],
   [39, ["Versão Android: o cronómetro da mamada, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
   [38, ["Ficheiros exportados passam a chamar-se bebe-AAAA-MM-DD"]],
   [37, ["Exportar CSV: textos que começam por =, +, - ou @ já não são abertos como fórmulas na folha de cálculo"]],

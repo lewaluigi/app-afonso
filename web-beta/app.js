@@ -977,6 +977,22 @@ addEventListener('online', () => syncNow());
 syncNow();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 
+// ---------- hold the round button at the top to open "Quem está a registar?" at once ----------
+(() => {
+  let t = 0, x0 = 0, y0 = 0, fired = false;
+  const cancel = () => { clearTimeout(t); t = 0; };
+  addEventListener('pointerdown', e => {
+    if (!e.target.closest || !e.target.closest('#hdr .pill.av') || e.button > 0) return;
+    fired = false; x0 = e.clientX; y0 = e.clientY; cancel();
+    t = setTimeout(() => { t = 0; fired = true; haptic(); A.who(); }, 500);
+  });
+  addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  addEventListener('pointerup', cancel); addEventListener('pointercancel', cancel);
+  // the click that ends a long press must not also open Mais
+  addEventListener('click', e => { if (fired && e.target.closest && e.target.closest('#hdr .pill.av')) { fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#hdr .pill.av')) e.preventDefault(); });
+})();
+
 // ---------- swipe a timeline row to the left to delete it (with undo) ----------
 (() => {
   let li = null, x0 = 0, y0 = 0, dx = 0, lock = 0;
