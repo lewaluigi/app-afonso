@@ -155,6 +155,7 @@ const SEED_APPT = [
 const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo com o olhar', 'Levanta a cabeça quando está de bruços', 'Palra e faz sons', 'Segura bem a cabeça', 'Leva as mãos à boca', 'Dá gargalhadas', 'Apoia-se nos antebraços', 'Estica a mão e agarra um brinquedo', 'Rebola', 'Balbucia', 'Senta-se com apoio', 'Senta-se sem apoio', 'Reage quando chamam pelo nome', 'Primeiro dente', 'Gatinha ou desloca-se pelo chão', 'Põe-se de pé com apoio', 'Acena adeus ou bate palmas', 'Diz "mamã" ou "papá" com sentido', 'Primeiros passos sozinho', 'Diz várias palavras', 'Aponta para mostrar o que quer', 'Corre', 'Junta duas palavras'];
 const MILE_LATE = 12; // from this position on, milestones of the 6 to 24 month stage
 const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings'];
+const TXTF = ['text', 'note', 'title', 'name', 'food', 'dose', 'reaction', 'answer', 'when', 'cat', 'cons', 'loc', 'milk', 'mood', 's0', 's1', 'side', 'type', 'col', 'mid', 'by'];
 const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs'];
 function clean(r) {
   if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[\w-]{1,40}$/.test(r.id) || !KINDS.includes(r.k)) return null;
@@ -168,6 +169,8 @@ function clean(r) {
   // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
+  // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
+  for (const n of TXTF) if (n in r && typeof r[n] !== 'string') { if (typeof r[n] === 'number' && isFinite(r[n]) || typeof r[n] === 'boolean') r[n] = String(r[n]); else delete r[n]; }
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
