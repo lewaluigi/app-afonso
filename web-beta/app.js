@@ -164,6 +164,8 @@ function clean(r) {
   if (r.k === 'feed' && !['breast', 'bottle', 'solid'].includes(r.m)) r.m = r.ml != null || r.milk ? 'bottle' : r.food != null ? 'solid' : 'breast';
   if (EVENT_KINDS.includes(r.k) && !r.ts) return null;
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
+  // Photos were removed from this version. A photo from an older version is kept as it came (never shown),
+  // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
@@ -530,7 +532,7 @@ function vHealth() {
     ${qs.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="done" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Respondida"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.text)}</b><small>${esc(who(r.by))}${r.answer ? ' · ' + esc(r.answer) : ''}</small></div></div>`).join('') || '<div class="empty">Ainda sem perguntas.</div>'}</div>`;
   } if (sub === 'miles') {
     const young = (ageDays() ?? 0) < 150, ms = [...list('mile')].filter(r => !(young && !r.done && !r.u && r.o >= MILE_LATE)).sort((a, b) => (a.o ?? 99) - (b.o ?? 99) || a.id.localeCompare(b.id));
-    h += `<div class="card">${ms.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="mdone" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Alcançado"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small>${r.done && r.ts ? dmy(r.ts) : 'Ainda não'}${r.note ? ' · ' + esc(r.note) : ''}</small></div>${/^data:image\//.test(r.photo || '') ? `<img class="thumb" alt="" src="${esc(r.photo)}">` : ''}</div>`).join('')}</div>
+    h += `<div class="card">${ms.map(r => `<div class="chk ${r.done ? 'done' : ''}"><input type="checkbox" data-c="mdone" data-id="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Alcançado"><div class="b" data-a="edit" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><small>${r.done && r.ts ? dmy(r.ts) : 'Ainda não'}${r.note ? ' · ' + esc(r.note) : ''}</small></div></div>`).join('')}</div>
     <button class="btn wide" data-a="new" data-v="mile">+ Adicionar marco</button><p class="mute" style="margin-top:10px">Cada bebé desenvolve-se ao seu ritmo. Esta lista é uma recordação, não um teste.</p>`;
   } else if (sub === 'stash') {
     h += vStash();
@@ -635,7 +637,6 @@ function fieldHtml(x, r) {
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
     case 'ch': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${x.o.map(([k, l]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
     case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? ' ⚠' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
-    case 'photo': return `<div class="f"><span>${x.l}</span><div class="row">${/^data:image\//.test(v || '') ? `<img class="thumb" id="ph-prev" alt="" src="${esc(v)}">` : ''}<label class="btn sm">Escolher foto<input type="file" accept="image/*" data-c="photo" hidden></label>${v ? '<button class="btn sm" data-a="rmphoto">Remover</button>' : ''}</div><small>Guardada em miniatura para poder sincronizar.</small></div>`;
   }
 }
 function editSheet(r, isNew) {
@@ -649,7 +650,6 @@ function editSheet(r, isNew) {
 function readDraft() {
   const sh = $('#sheet');
   for (const x of fields(draft)) {
-    if (x.t === 'photo') continue;
     if (x.t === 'ch' || x.t === 'col') { const v = $(`.chips[data-n="${x.n}"]`, sh).dataset.val; if (v) draft[x.n] = v; else delete draft[x.n]; continue; }
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
@@ -721,9 +721,6 @@ function csv() {
   const iso = t => t ? dmy(t) + ' ' + hm(t) : '';
   const rows = [...recs.values()].filter(r => !r.x && r.ts && r.k !== 'settings').sort((a, b) => a.ts - b.ts).map(r => { const [a, b] = describe(r); return [r.k, iso(r.ts), iso(r.end), who(r.by), a, b, r.ml, r.lm, r.rm, r.c, r.w ? 1 : '', r.d ? 1 : '', r.col, r.kg, r.cm, r.hc, r.text || r.note || r.title].map(q).join(','); });
   return cols.join(',') + '\n' + rows.join('\n');
-}
-function shrink(file) {
-  return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.6)); }; img.onerror = rej; img.src = URL.createObjectURL(file); });
 }
 
 const A = {
@@ -814,7 +811,6 @@ const A = {
     const row = $(`#view li[data-id="${r.id}"]`) || ($(`#view [data-id="${r.id}"]`) || { closest() { } }).closest('.chk');
     if (row && motionOK()) { row.style.height = row.offsetHeight + 'px'; setTimeout(() => row.classList.add('out'), 220); setTimeout(go, 600); } else go();
   },
-  rmphoto() { readDraft(); delete draft.photo; editSheet(draft, draftNew); },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
   summary(d) { const t = summaryText(d.v); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3><textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(emText(trLines(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
@@ -859,8 +855,6 @@ document.addEventListener('change', async e => {
     const meds = S().meds.map(m => ({ ...m })); meds[+d.i][d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(m => m.name || m.id === meds[+d.i].id) }, true);
   } else if (d.c === 'done' || d.c === 'mdone') {
     const r = recs.get(d.id); if (r) { haptic(); put({ ...r, done: el.checked, ...(d.c === 'mdone' && el.checked && !r.ts ? { ts: Date.now() } : {}) }, true); render(true); const n = $(`#view input[data-id="${d.id}"]`); if (n && el.checked) n.classList.add('tick'); }
-  } else if (d.c === 'photo' && el.files[0] && draft) {
-    try { readDraft(); draft.photo = await shrink(el.files[0]); editSheet(draft, draftNew); } catch (err) { toast('Não foi possível ler a foto'); }
   } else if (d.c === 'import' && el.files[0]) {
     try { const arr = JSON.parse(await el.files[0].text()); let n = 0; if (!Array.isArray(arr)) throw 0; for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); n++; } } cache = {}; new Set([...recs.values()].map(bucketOf)).forEach(b => { persist(b); touch(b); }); render(true); toast(n + ' registos importados'); } catch (err) { toast('Não foi possível importar o ficheiro'); }
   }

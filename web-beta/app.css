@@ -175,7 +175,6 @@ textarea{min-height:5.5rem;resize:vertical}
 .chk.done .b b{text-decoration:line-through;color:var(--mute)}
 .tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .45rem;border-radius:.5rem;background:var(--btn);color:var(--mute);margin-right:.3rem}
 .tag.v{background:var(--infobg);color:var(--ink)}
-.thumb{width:3.5rem;height:3.5rem;border-radius:.7rem;object-fit:cover;flex:none}
 .chart{width:100%;height:auto;display:block}
 .chart text{font-size:10px;fill:var(--mute)}
 .flags{margin:.4rem 0 .7rem;padding-left:1.25rem}
