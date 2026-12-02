@@ -58,11 +58,12 @@ jobs:
                       </intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
                   </receiver>
+                  <receiver android:name=".LockActionReceiver" android:exported="false" />
           '''
-          assert '</application>' in s and 'WidgetProvider' not in s
+          assert '</application>' in s and 'WidgetProvider' not in s and 'LockActionReceiver' not in s
           open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
           PY
-          grep -n "launchMode\|WidgetProvider\|uses-permission" "$APP/AndroidManifest.xml"
+          grep -n "launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"
       - name: Version and signing
         env:
           KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -110,6 +111,7 @@ jobs:
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
       - name: Publish to Releases
         env:

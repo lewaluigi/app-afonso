@@ -4,12 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
-/** Opens the web app; a tap on the home-screen widget arrives here with the action to log. */
+/** Opens the web app; a tap on the home-screen widget arrives here with the action to log. Also hosts the lock-screen card plugin. */
 public class MainActivity extends BridgeActivity {
     static final String EXTRA_ACTION = "afonso_action";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(LockCardPlugin.class);
         super.onCreate(savedInstanceState);
         handle(getIntent());
     }

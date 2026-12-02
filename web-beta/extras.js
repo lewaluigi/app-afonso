@@ -119,12 +119,13 @@ function quickAction(a) {
 }
 
 // ---------- reminders while the Android app is closed (Capacitor LocalNotifications) ----------
-function nativeLN() {
+function nativePlugin(name) {
   const c = window.Capacitor; if (!c) return null;
-  if (c.Plugins && c.Plugins.LocalNotifications) return c.Plugins.LocalNotifications;
-  if (typeof c.nativePromise === 'function' && c.PluginHeaders && c.PluginHeaders.some(p => p.name === 'LocalNotifications')) return new Proxy({}, { get: (_, m) => o => c.nativePromise('LocalNotifications', m, o || {}) });
+  if (c.Plugins && c.Plugins[name]) return c.Plugins[name];
+  if (typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === name)) return new Proxy({}, { get: (_, m) => o => c.nativePromise(name, m, o || {}) });
   return null;
 }
+const nativeLN = () => nativePlugin('LocalNotifications');
 let nnT;
 function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
 function plannedReminders() {
@@ -139,6 +140,7 @@ function plannedReminders() {
   return out;
 }
 async function scheduleNative() {
+  lockUpdate();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -152,6 +154,126 @@ async function enableNativeNotif() {
   const ln = nativeLN(); if (!ln) return false;
   try { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { toast('Notificações bloqueadas nas definições do telemóvel'); return true; } LS.set('nativeNotif', true); await scheduleNative(); toast('Lembretes ativos, mesmo com a app fechada'); } catch (e) { toast('Não foi possível ativar os lembretes'); }
   render(true); return true;
+}
+
+// ---------- card on the lock screen (Android APK) ----------
+// Counter since the last feed (or of the feed or sleep in progress) and up to three buttons that log
+// without unlocking. The app sends a small state machine; the phone follows the taps on its own and
+// keeps them in a queue, which is logged here (with the time of each tap) when the app opens.
+const lockPlugin = () => nativePlugin('LockCard');
+const lockOn = () => !!lockPlugin() && LS.get('lockCard', false) === true && !!me && !VIEWER() && !DEMO;
+const lt = s => unitText(tr(s));
+const otherSide = s => s === 'L' ? 'R' : 'L';
+// What the card needs to know, from the records on this phone.
+function lockNow() {
+  const rf = running('feed'), rs = running('sleep'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  return {
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0 },
+    bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
+  };
+}
+// Next state after a button, and the timers that start at the moment of the tap.
+function lockNext(s, a) {
+  switch (a) {
+    case 'nappy': return [{ ...s, m: 1 }, []];
+    case 'wet': case 'dirty': case 'both': return [{ ...s, m: 0 }, []];
+    case 'breastl': case 'breastr': return [{ ...s, m: 0, f: a === 'breastl' ? 'L' : 'R', b: false }, ['feed', 'last']];
+    case 'switch': return [{ ...s, f: otherSide(s.f), b: true }, []];
+    case 'stopfeed': return [{ ...s, f: '', b: false, n: s.b ? s.f : otherSide(s.f) }, []];
+    case 'repbottle': return [s, ['last']];
+    case 'sleep': return [{ ...s, z: true }, ['sleep']];
+    case 'wake': return [{ ...s, z: false }, []];
+  }
+  return [s, []];
+}
+// One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
+function lockView(s, bottle) {
+  const nappy = ['nappy', 'Fralda', '', false];
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.f) return [s.f === 'L' ? 'Mamada à esquerda' : 'Mamada à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar mamada', 'Mamada terminada', true], nappy]];
+  if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
+  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Mamada iniciada', true] : ['breastr', 'Mama direita', 'Mamada iniciada', true];
+  return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
+}
+// The whole state machine, built from the current state by following every button.
+function lockSpec(now = lockNow()) {
+  const ids = new Map(), cards = {}, todo = [now.st], key = s => JSON.stringify(s), idOf = s => { const k = key(s); if (!ids.has(k)) { ids.set(k, 'c' + ids.size); todo.push(s); } return ids.get(k); };
+  ids.set(key(now.st), 'c0');
+  while (todo.length && ids.size <= 60) {
+    const s = todo.shift(), [title, text, chrono, acts] = lockView(s, now.bottle);
+    cards[ids.get(key(s))] = {
+      title: lt(title), text: text ? lt(text) : '', sub: lt('Entra no diário quando abrires a app.'), chrono,
+      actions: acts.map(([id, label, done, log]) => { const [ns, set] = lockNext(s, id); return { id, label: lt(label), done: done ? lt(done) : '', log, go: idOf(ns), set }; })
+    };
+  }
+  return { channel: lt('Ecrã bloqueado'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
+}
+// Logs one tap from the lock screen at the time it was made. False when it no longer applies
+// (for example, the feed was already stopped on the other phone).
+function lockApply(a, ts) {
+  if (!me || VIEWER()) return false;
+  const now = Date.now(); ts = Math.min(Number(ts) || now, now);
+  if (now - ts > 3 * DAY) return false;
+  const at = r => ({ ...r, ts });
+  switch (a) {
+    case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
+    case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
+    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
+    case 'stopfeed': { const r = running('feed'); if (!r) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
+    case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
+    case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
+    case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+  }
+  return false;
+}
+// Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
+async function lockDrain(lc) {
+  let got;
+  try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
+  // taps on the card of another baby profile wait for that profile to open
+  if (got.owner && got.owner !== LS_PRE) return 0;
+  const items = Array.isArray(got.items) ? got.items : [];
+  // a new epoch means the phone's queue started again (app data cleared): count from zero
+  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); }
+  const seen = LS.get('lockSeq', 0); let top = seen, n = 0;
+  for (const it of items.filter(x => x && Number(x.n) > seen && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts)) n++; top = Math.max(top, Number(it.n)); }
+  if (top > seen) LS.set('lockSeq', top);
+  if (items.length) try { await lc.ack({ upTo: top }); } catch (e) { }
+  if (n) { render(); toast(n === 1 ? 'Registado no ecrã bloqueado' : `${n} registos feitos no ecrã bloqueado`); }
+  return n;
+}
+let lockBusy = false, lockAgain = false;
+// Logs what is waiting, then shows the card again (or removes it). Returns false if the phone refused it.
+async function lockUpdate() {
+  const lc = lockPlugin(); if (!lc) return true;
+  if (lockBusy) { lockAgain = true; return true; }
+  lockBusy = true; let ok = true;
+  try {
+    await lockDrain(lc);
+    if (!lockOn()) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
+    else {
+      for (let i = 0; i < 3; i++) {
+        const r = await lc.show({ card: JSON.stringify(lockSpec()), seen: LS.get('lockSeq', 0) });
+        if (r && r.shown === false) { await lockDrain(lc); continue; } // a tap arrived meanwhile
+        ok = !r || r.enabled !== false; break;
+      }
+      LS.set('lockShown', true);
+    }
+  } catch (e) { ok = false; }
+  lockBusy = false;
+  if (lockAgain) { lockAgain = false; return lockUpdate(); }
+  return ok;
+}
+// Taps from the notification shade while the app is open (no visibility change): read them every 20 s.
+setInterval(() => { const lc = lockPlugin(); if (lc && !document.hidden && !lockBusy && LS.get('lockShown', false)) lockDrain(lc); }, 20000);
+async function lockToggle(on) {
+  if (on) {
+    const ln = nativeLN();
+    try { if (ln) { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { LS.set('lockCard', false); render(true); return toast('Notificações bloqueadas nas definições do telemóvel'); } } } catch (e) { }
+  }
+  const ok = await lockUpdate();
+  toast(!on ? 'Cartão removido do ecrã bloqueado' : ok ? 'Cartão ativo no ecrã bloqueado' : 'Não foi possível mostrar o cartão');
 }
 
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
@@ -403,9 +525,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 31;
+const APP_VER = 32;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [32, ['Versão Android: cartão no ecrã bloqueado com o tempo desde a última refeição e botões para registar sem desbloquear. Liga-o em Este telemóvel']],
   [31, ['Três separadores: Hoje, Diário e Bebé. O resto está atrás do círculo no canto de cima', 'Hoje mostra todos os registos do dia', 'Desliza um registo para a esquerda para o apagar']],
   [30, ['Ligação para o pediatra: mostra o resumo da semana e deixa de funcionar ao fim de 7 dias']],
   [28, ['Turno da noite: só o telemóvel de quem está de turno recebe os lembretes', 'Ecrã de madrugada e ecrã inicial simples', 'Cartão de cores das fezes']],
