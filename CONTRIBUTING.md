@@ -57,11 +57,12 @@ Em cada alteração a ficheiros da app, sobe o número de `V` em `sw.js`. Sem is
 
 - **Registar em 1 ou 2 toques.** Uma funcionalidade nova não pode acrescentar passos aos registos do dia a dia.
 - **Uma mão, de noite.** Alvos de toque com pelo menos 44 px, ações principais na metade de baixo do ecrã.
-- **Cores e espaços** vêm das variáveis de `app.css` (`--feed`, `--sleep`, `--nappy`, `--temp`, `--line`, `--mute`). Não uses cores soltas. Vermelho fica reservado para alertas e chamadas.
+- **Cores, raios, espaços e tamanhos de letra** vêm das variáveis do topo de `app.css`: cores (`--feed`, `--sleep`, `--nappy`, `--temp`, `--line`, `--mute`), raios (`--r-sm`, `--r-md`, `--r-lg`, `--r-xl`, `--r-full`), espaços (`--s1` a `--s5`) e letra (`--t-cap`, `--t-sub`, `--t-ui`, `--t-body`, `--t-h3`, `--t-h2`, `--t-h1`, `--t-num`, `--t-hero`). Não uses valores soltos. Cada componente é definido uma só vez. Vermelho fica reservado para alertas e chamadas.
+- **Letra muito grande:** com o texto do sistema perto de 200%, a regra `@container (max-width: 17rem)` de `app.css` passa o que está lado a lado para uma coluna. Um componente novo que ponha coisas lado a lado acrescenta lá a sua versão numa coluna.
 - **Modo noturno** é obrigatório em tudo, incluindo gráficos.
 - **Animações** curtas (até 300 ms), suaves, e desligadas quando o sistema pede menos movimento.
 - **Componentes existentes primeiro:** `card`, `btn`, `seg`, `chips`, `alert`, folha inferior (`openSheet`). Só se cria um componente novo quando nenhum serve.
-- **Acessibilidade:** cada botão só com ícone tem `aria-label`; o texto respeita os três tamanhos das Definições; contraste mínimo de 4,5:1.
+- **Acessibilidade:** não há botões só com ícone (o texto fica visível); o texto respeita os três tamanhos das Definições e a letra do sistema a 200%; contraste mínimo de 4,5:1 em claro, escuro e madrugada.
 
 ## Antes de pedir revisão
 
