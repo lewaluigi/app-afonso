@@ -5,7 +5,7 @@
 :root{
   /* colours, day */
   --bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#6c6c70;--line:#e5e5ea;--btn:#e9e9ee;--fill:#f2f2f7;
-  --feed:#c4510e;--sleep:#5856d6;--nappy:#0a7d8c;--pump:#d1255f;--med:#248a3d;--temp:#d70015;--note:#636366;--tummy:#8a6a00;--sym:#9a5220;
+  --feed:#c4510e;--sleep:#5856d6;--nappy:#0a7d8c;--pump:#d1255f;--med:#1e7b35;--temp:#d70015;--note:#636366;--tummy:#8a6a00;--sym:#9a5220;
   --red:#b3261e;--redbg:#fdeceb;--amber:#7a5200;--amberbg:#fff3d1;--infobg:#e9ebfb;--on:#fff;
   /* corners */
   --r-sm:.55rem;   /* small inner pieces: segment buttons, icon squares, fields inside rows */
@@ -35,11 +35,13 @@
 }
 :root[data-theme=night][data-deep]{
   --bg:#090604;--card:#140f0b;--ink:#c9b291;--mute:#8c7860;--line:#241b14;--btn:#1e1711;--fill:#1a140f;
-  --feed:#a86f4e;--sleep:#7176a8;--nappy:#4a8a82;--pump:#9c6a82;--med:#628c66;--temp:#b0675f;--note:#8c806c;--tummy:#9f8443;--sym:#9b7052;
+  --feed:#a86f4e;--sleep:#7a7fb0;--nappy:#4a8a82;--pump:#9c6a82;--med:#628c66;--temp:#b46b63;--note:#8c806c;--tummy:#9f8443;--sym:#9b7052;
   --red:#d07468;--infobg:#151826;
 }
 /* the attribute is repeated on purpose: the small-hours palette must win over the night and "even darker" rules */
-:root[data-dawn][data-dawn][data-dawn]{--bg:#000;--card:#0b0504;--ink:#c8452f;--mute:#7d2e22;--line:#220c08;--btn:#150806;--fill:#0b0504;--feed:#c8452f;--sleep:#c8452f;--nappy:#c8452f;--temp:#c8452f;--red:#c8452f;--on:#000}
+:root[data-dawn][data-dawn][data-dawn]{--bg:#000;--card:#0b0504;--ink:#dc563d;--mute:#d24c35;--line:#2a0f0a;--btn:#150806;--fill:#0b0504;
+  --feed:#d65038;--sleep:#d65038;--nappy:#d65038;--temp:#d65038;--med:#d65038;--tummy:#d65038;--pump:#d65038;--note:#d65038;--red:#d65038;--amber:#dc563d;
+  --redbg:#1a0705;--amberbg:#0b0504;--infobg:#0b0504;--on:#000}
 
 /* ---------- base ---------- */
 html{font-size:100%;background:var(--bg)}
@@ -47,7 +49,7 @@ html[data-size=l]{font-size:112.5%}
 html[data-size=xl]{font-size:125%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.01em;
-  padding:0 0 calc(5.2rem + env(safe-area-inset-bottom));overflow-x:clip;-webkit-text-size-adjust:100%;transition:background .4s,color .4s}
+  padding:0 0 calc(5.2rem + env(safe-area-inset-bottom));overflow-x:clip;overflow-wrap:break-word;-webkit-text-size-adjust:100%;transition:background .4s,color .4s}
 body.haslbar{padding-bottom:calc(9.2rem + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -62,7 +64,7 @@ code{background:var(--btn);padding:.05rem var(--s1);border-radius:var(--s1);font
 select{appearance:auto}
 
 /* ---------- header: large title that tightens on scroll ---------- */
-#hdr{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s2);max-width:35rem;margin:auto;
+#hdr{position:sticky;top:0;z-index:5;container-type:inline-size;display:flex;align-items:center;gap:var(--s2);max-width:35rem;margin:auto;
   padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s2);
   background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .3s}
@@ -84,7 +86,7 @@ select{appearance:auto}
 :root[data-beta] #hdr{padding-top:calc(var(--s5) + env(safe-area-inset-top))}
 
 /* ---------- page and tab bar ---------- */
-#view{max-width:35rem;margin:auto;padding:0 var(--s4)}
+#view{max-width:35rem;margin:auto;padding:0 var(--s4);container-type:inline-size}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #nav button{flex:1;max-width:7.5rem;min-height:3.9rem;display:grid;place-items:center;align-content:center;gap:.15rem;padding:0 1px;
@@ -120,7 +122,7 @@ select{appearance:auto}
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 .count b{display:block;font-size:var(--t-h2);font-variant-numeric:tabular-nums;font-weight:800}
 .count span{font-size:var(--t-cap);color:var(--mute)}
-.tag{display:inline-block;font-size:var(--t-cap);font-weight:700;padding:.1rem var(--s2);border-radius:var(--r-sm);background:var(--btn);color:var(--mute);margin-right:var(--s1)}
+.tag{display:inline-block;font-size:var(--t-cap);font-weight:700;padding:.1rem var(--s2);border-radius:var(--r-sm);background:var(--btn);color:var(--ink);margin-right:var(--s1)}
 .tag.v{background:var(--infobg);color:var(--ink)}
 .badge{flex:none;font-size:var(--t-cap);font-weight:700;padding:.2rem var(--s2);border-radius:var(--r-md);background:var(--fill);color:var(--mute);white-space:nowrap}
 .badge.soon{background:var(--amberbg);color:var(--amber)}
@@ -172,7 +174,7 @@ select{appearance:auto}
 .btn.sm{min-height:2.75rem;padding:0 var(--s3);font-size:var(--t-ui)}
 .btn.wide{width:100%}
 .btn.xl{min-height:5rem;font-size:var(--t-h3);flex:1;background:var(--c,var(--btn));color:var(--on);border-radius:var(--r-md);position:relative;flex-direction:column;gap:.1rem}
-.btn.xl em{font-size:var(--t-cap);font-style:normal;font-weight:600;opacity:.95}
+.btn.xl em{font-size:var(--t-cap);font-style:normal;font-weight:600}
 .btn.amt{flex:1;min-width:3.4rem;background:var(--feed);color:var(--on);font-size:var(--t-h3);font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .chips button{min-height:2.85rem;padding:0 var(--s4);border-radius:var(--r-full);background:var(--card);font-weight:650;font-size:var(--t-ui);display:inline-flex;align-items:center;gap:var(--s2);border:2px solid transparent}
@@ -209,7 +211,7 @@ textarea{min-height:5.5rem;resize:vertical}
 /* ---------- sheet, scrim, toast ---------- */
 #scrim{position:fixed;inset:0;z-index:8;background:rgba(10,8,20,.38);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* the sheet springs up in 300 ms and drops back in 240 ms; the second shadow fills the gap left by the overshoot */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;container-type:inline-size;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
   padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;
   transition:transform .24s cubic-bezier(.4,0,1,1),visibility .24s;box-shadow:0 -10px 40px rgba(0,0,0,.12),0 3rem 0 var(--bg)}
 body.open #scrim{opacity:1;pointer-events:auto}
@@ -267,8 +269,8 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 /* ---------- Bebé: checklists, charts ---------- */
 .chk{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) .1rem;border-bottom:1px solid var(--line)}
 .chk:last-child{border:0}
-.chk>input{appearance:none;-webkit-appearance:none;width:1.9rem;height:1.9rem;flex:none;border-radius:50%;border:2px solid var(--mute);margin:.1rem 0 0;display:grid;place-items:center;cursor:pointer}
-.chk>input:checked{background:var(--med);border-color:var(--med)}
+.chk>input{appearance:none;-webkit-appearance:none;width:2.75rem;height:2.75rem;flex:none;border-radius:50%;border:.425rem solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--mute);margin:-.3rem -.3rem -.3rem -.425rem;display:grid;place-items:center;cursor:pointer}
+.chk>input:checked{background-color:var(--med);box-shadow:inset 0 0 0 2px var(--med)}
 .chk>input:checked::after{content:"";width:.5rem;height:.9rem;border:solid var(--on);border-width:0 .18rem .18rem 0;transform:rotate(45deg) translate(-.05rem,-.08rem)}
 .chk .b{flex:1;cursor:pointer}
 .chk .b b{display:block;font-weight:650}
@@ -365,7 +367,7 @@ body.open #lbar{visibility:hidden}
 :root[data-dawn] .quick.tiles .ico svg{width:1.9rem;height:1.9rem}
 :root[data-dawn] .quick.tiles .val{font-size:var(--t-h1)}
 :root[data-dawn] .quick.tiles .ctx,:root[data-dawn] .quick.tiles small{display:none}
-.dawnx{display:block;margin:var(--s4) auto 0;min-height:3rem;padding:0 var(--s5);border-radius:var(--r-full);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.dawnx{display:block;max-width:100%;margin:var(--s4) auto 0;min-height:3rem;padding:0 var(--s5);border-radius:var(--r-full);border:1px solid var(--line);color:var(--ink);font-weight:600}
 .gp{font-size:1.9rem;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:var(--s2) var(--s1) var(--s4)}
 .gp small{display:block;font-size:var(--t-body);font-weight:500;margin-top:var(--s1)}
 .stl{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-top:.5px solid var(--line)}
@@ -377,6 +379,34 @@ body.open #lbar{visibility:hidden}
 /* ---------- larger text from the app's own setting ---------- */
 html[data-size=xl] .quick.tiles button{grid-column:span 2;min-height:4.6rem;align-items:center;gap:var(--s2);padding-inline:var(--s3);font-size:var(--t-cap)}
 html[data-size=xl] .quick .ico{flex:none;width:2.2rem;height:2.2rem}
+
+/* ---------- very large text (system text size around 200%): one column, nothing side by side that does not fit ---------- */
+@container (max-width: 17rem){
+  .quick.tiles{grid-template-columns:minmax(0,1fr)}
+  .quick.tiles button{grid-column:auto;min-height:0;padding:var(--s3) var(--s4)}
+  .quick.tiles .lbl,.quick.tiles .val,.stat .v,.badge{white-space:normal}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .count{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s3)}
+  .seg{flex-wrap:wrap}
+  .seg button{flex:1 1 auto}
+  .tl li{flex-wrap:wrap}
+  .tl .b{flex:1 1 8rem}
+  .medrow{grid-template-columns:minmax(0,1fr) auto}
+  .medrow input[type=text]{grid-column:1/-1}
+  .run{flex-wrap:wrap}
+  .run .t{flex:1 1 100%}
+  .run button{flex:1}
+  .row>.btn.xl{flex:1 1 100%}
+  .sub{flex-wrap:wrap;overflow:visible}
+  .bars{height:auto;min-height:6rem}
+  .chips button{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+  .row>.btn{flex:1 1 100%}
+  .btn{overflow-wrap:anywhere;hyphens:auto}
+  .h2row{flex-wrap:wrap;gap:var(--s2)}
+  .badge{flex:0 1 auto}
+  .chk .b small{display:block;overflow-wrap:anywhere}
+}
+@container (max-width: 17rem){#hdr .name{font-size:var(--t-h1)}}
 
 /* ---------- system settings ---------- */
 @media (prefers-contrast: more){

@@ -544,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 47;
+const APP_VER = 48;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [48, ["Acessibilidade: com o texto do telemóvel muito grande nada se sobrepõe nem sai do ecrã, as caixas de marcar são mais fáceis de tocar e o ecrã de madrugada e os tons mais escuros ficam mais legíveis"]],
   [47, ["Aspeto mais uniforme: cantos, espaços e tamanhos de letra iguais em todos os ecrãs"]],
   [46, ["As folhas abrem com um movimento mais rápido, um registo novo aparece realçado na lista e o telemóvel vibra ao guardar e ao apagar"]],
   [45, ["Cabeçalho mais limpo: o tema muda-se em Mais > Este telemóvel e a sincronização só aparece, com texto, quando há um erro ou algo por enviar"]],
