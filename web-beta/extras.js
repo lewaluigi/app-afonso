@@ -59,7 +59,43 @@ function syncWarnHtml() {
 }
 
 // ---------- voice logging (Chrome on Android; recognition is done by the browser's speech service) ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// In the test APK, the phone's own speech recognition (Android SpeechRecognizer, plugin "Speech") takes the browser's
+// place, through an object with the same shape as SpeechRecognition: lang, interimResults, start(), stop(), abort(),
+// onresult (event.results[i][0].transcript, isFinal), onerror (event.error) and onend. Nothing else in the app changes.
+const nativeSpeechOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && typeof c.addListener === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Speech')); };
+// The first time, one sentence on why the microphone is needed, before Android asks.
+function micExplain() {
+  const c = window.Capacitor;
+  return c.nativePromise('Speech', 'available', {}).then(r => {
+    if (r && r.permission === 'granted' || LS.get('micExplained', false)) return true;
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'micask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="card"><b>Usar o microfone?</b><p>Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado.</p><div class="row"><button class="btn" data-x="0">Agora não</button><button class="btn pri" data-x="1">Continuar</button></div></div>`;
+      trDom(d); document.body.appendChild(d);
+      d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; d.remove(); if (b.dataset.x === '1') LS.set('micExplained', true); res(b.dataset.x === '1'); });
+      setTimeout(() => { const b = d.querySelector('.pri'); if (b) b.focus(); }, 30);
+    });
+  }, () => true);
+}
+class NativeSR {
+  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = null; this.onerror = null; this.onend = null; this._h = []; this._done = false; }
+  _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
+  _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
+  start() {
+    const c = window.Capacitor;
+    this._h.push(c.addListener('Speech', 'partial', d => { if (this.interimResults && d && d.text) this._emit(d.text, false); }));
+    this._h.push(c.addListener('Speech', 'result', d => { if (d && d.text) this._emit(d.text, true); }));
+    this._h.push(c.addListener('Speech', 'error', d => { if (this.onerror) this.onerror({ error: d && d.error || 'aborted' }); }));
+    this._h.push(c.addListener('Speech', 'end', () => this._finish()));
+    micExplain().then(go => go ? c.nativePromise('Speech', 'start', { lang: this.lang, partial: !!this.interimResults }) : Promise.reject(new Error('dismissed')))
+      .catch(e => { const m = String(e && e.message || e); if (!/dismissed/.test(m) && this.onerror) this.onerror({ error: /not-allowed/.test(m) ? 'not-allowed' : 'aborted' }); this._finish(); });
+  }
+  stop() { try { window.Capacitor.nativePromise('Speech', 'stop', {}); } catch (e) { } }
+  abort() { try { window.Capacitor.nativePromise('Speech', 'abort', {}); } catch (e) { } this._finish(); }
+}
+const SR = nativeSpeechOk() ? NativeSR : window.SpeechRecognition || window.webkitSpeechRecognition;
+// with the native recognizer, a refused microphone is fixed in the phone's settings, not the browser's
+const MIC_DENIED = () => SR === NativeSR ? 'Dá acesso ao microfone nas definições do telemóvel' : 'Dá acesso ao microfone nas definições do browser';
 function parseCommand(raw) {
   raw = vCanon(raw);
   const n = kbNorm(String(raw || '').replace(/(\d+)[.,](\d)/g, '$1p$2')), num = (lo, hi) => { for (const m of n.matchAll(/(\d+)(?:p(\d))?/g)) { const v = +(m[1] + '.' + (m[2] || 0)); if (v >= lo && v <= hi) return v; } return null; };
@@ -544,9 +580,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 55;
+const APP_VER = 56;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [56, ["No APK de testes, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
   [55, ["Registar a falar com perguntas curtas: depois de \"o bebé acabou de comer\", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já"]],
   [54, ["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados"]],
   [53, ["Guia com novos temas: arrotar, pega e dor ao amamentar, preparar o biberão, unhas, pele, viagens de carro, chupeta, soluços e dentes. As respostas mostram sempre a fonte"]],

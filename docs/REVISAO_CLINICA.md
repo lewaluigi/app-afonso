@@ -49,7 +49,12 @@ As respostas do assistente vêm dos registos e do guia. Rever com atenção:
    - pelo menos 6 fraldas molhadas a partir do 5.º dia;
    - cocó pelo menos 2 a 3 vezes por dia nas primeiras 6 semanas nos bebés amamentados.
    O texto para valores abaixo do habitual diz para falar na consulta se o bebé estiver bem, e no mesmo dia se estiver sonolento ou com poucas fraldas molhadas.
-6. **"Próxima refeição":** é uma estimativa (mediana dos intervalos das últimas 48 horas) e o texto diz que o melhor sinal é o próprio bebé.
+6. **Avisos do assistente no ecrã Hoje** (`askPatternAlerts` em `web-beta/answer.js`). Comparam com o próprio bebé, não com tabelas. O "intervalo habitual" é a mediana dos intervalos dos últimos 7 dias e só existe com pelo menos 8 intervalos; sem ele, não há aviso. Intervalos de mais de 12 horas sem nenhum registo não contam (presume-se que não foi registado).
+   - **Fralda molhada:** aviso quando o tempo desde a última fralda com xixi passa, ao mesmo tempo, 8 horas, o dobro do intervalo habitual entre fraldas molhadas e o maior intervalo desses 7 dias. Texto: oferecer leite; se continuar, ou se o bebé estiver muito sonolento, contactar o médico ou o SNS 24.
+   - **Comer:** só até aos 4 meses. Aviso quando o tempo desde o início da última refeição passa, ao mesmo tempo, o dobro do intervalo habitual, o intervalo habitual mais 2 horas e o maior intervalo desses 7 dias. Não aparece com uma mamada a decorrer. Texto: se o bebé estiver muito sonolento ou recusar comer, contactar o médico ou o SNS 24.
+   - **Frequência:** no máximo um episódio por tipo a cada 12 horas; o aviso fica enquanto o atraso durar ou até tocar em "Visto". Não aparece se o aviso antigo da app sobre o mesmo assunto (menos fraldas molhadas do que o mínimo em 24 horas; intervalo entre refeições maior do que o definido) já estiver ativo.
+   - **Perguntas para o revisor:** os limites são adequados por idade? Nas primeiras semanas, o aviso de comer devia ter um limite fixo (por exemplo, um número máximo de horas sem mamar) além da comparação com o próprio bebé? O texto deve mandar contactar mais cedo nalguma idade?
+7. **"Próxima refeição":** é uma estimativa (mediana dos intervalos das últimas 48 horas) e o texto diz que o melhor sinal é o próprio bebé.
 
 ## Registo
 

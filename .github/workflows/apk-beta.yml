@@ -55,10 +55,10 @@ jobs:
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
-          assert s.count(old) == 1 and 'LockCardPlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n' + old, 1))
+          assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; grep -q "registerPlugin(SpeechPlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java"
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -72,6 +72,10 @@ jobs:
                   <receiver android:name=".LockActionReceiver" android:exported="false" />
           '''
           assert '</application>' in s and 'WidgetProvider' not in s and 'LockActionReceiver' not in s
+          # test version only: Android speech recognition (SpeechPlugin) needs the microphone and, from Android 11,
+          # permission to see the recognition service
+          assert '</manifest>' in s and 'RECORD_AUDIO' not in s
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
           s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
@@ -125,6 +129,8 @@ jobs:
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q "android.speech.RecognitionService" || { echo "::error::speech service query missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi

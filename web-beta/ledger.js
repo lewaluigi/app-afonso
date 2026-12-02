@@ -193,12 +193,12 @@ Object.assign(EXTRA_ACTIONS, {
   },
   lgundo() { for (const id of LS.get('lgLast', [])) { const r = recs.get(id), o = prev.get(id); if (!r) continue; if (o && !o.x) put({ ...o }); else put({ ...r, x: 1 }); } LS.set('lgLast', []); toast('Anulado'); render(); },
   lgmic() {
-    const el = $('#lgin'); if (!SR || NATIVE) { el.focus(); return toast('Toca no microfone do teclado para ditar'); }
+    const el = $('#lgin'); if (!SR || NATIVE && SR !== NativeSR) { el.focus(); return toast('Toca no microfone do teclado para ditar'); }
     if (lgRec) { try { lgRec.stop(); } catch (e) { } return; }
     const r = new SR(); lgRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.interimResults = true; r.maxAlternatives = 1;
     const bar = $('#lbar'); bar.classList.add('rec'); let fin = '';
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; el.value = s; fin = s; };
-    r.onerror = e => { if (e.error === 'not-allowed') toast('Dá acesso ao microfone nas definições do browser'); };
+    r.onerror = e => { if (e.error === 'not-allowed') toast(MIC_DENIED()); };
     r.onend = () => { lgRec = null; bar.classList.remove('rec'); if (fin.trim()) { el.value = ''; lgSubmit(fin, true); } };
     try { r.start(); } catch (e) { lgRec = null; bar.classList.remove('rec'); }
   }
@@ -307,7 +307,7 @@ Object.assign(EXTRA_ACTIONS, {
   lgwskip() { if (!lgW) return; lgW.skipped.push(lgW.step); const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwNext(); },
   lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwSave(); },
   lgwmic() {
-    if (!lgW || !SR || NATIVE) return; if (lgwRec) { try { lgwRec.stop(); } catch (e) { } return; }
+    if (!lgW || !SR || NATIVE && SR !== NativeSR) return; if (lgwRec) { try { lgwRec.stop(); } catch (e) { } return; }
     const r = new SR(); lgwRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.maxAlternatives = 1; let fin = '';
     r.onresult = e => { fin = [...e.results].map(x => x[0].transcript).join(' '); };
     r.onend = () => { lgwRec = null; if (fin.trim() && lgW) lgwHear(fin); };

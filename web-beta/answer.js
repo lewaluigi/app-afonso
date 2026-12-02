@@ -518,12 +518,12 @@ Object.assign(ASK_ACTIONS, {
   misscopy() { const el = $('#missx'); if (!el) return; el.select(); (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(() => toast('Copiado'), () => { try { document.execCommand('copy'); toast('Copiado'); } catch (e) { } }); },
   missclear() { LS.set('askMiss', []); closeSheet(); toast('Lista apagada'); render(true); },
   askmic() {
-    const el = $('#askq2'); if (!SR || NATIVE) { if (el) el.focus(); return toast('Toca no microfone do teclado para ditar'); }
+    const el = $('#askq2'); if (!SR || NATIVE && SR !== NativeSR) { if (el) el.focus(); return toast('Toca no microfone do teclado para ditar'); }
     if (askRec) { try { askRec.stop(); } catch (e) { } return; }
     const r = new SR(); askRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.interimResults = true; r.maxAlternatives = 1;
     const box = el && el.parentNode; if (box) box.classList.add('rec'); let fin = '';
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; if (el) el.value = s; fin = s; };
-    r.onerror = e => { if (e.error === 'not-allowed') toast('Dá acesso ao microfone nas definições do browser'); };
+    r.onerror = e => { if (e.error === 'not-allowed') toast(MIC_DENIED()); };
     r.onend = () => { askRec = null; if (box) box.classList.remove('rec'); if (fin.trim()) { if (el) el.value = ''; askRun(fin); } };
     try { r.start(); } catch (e) { askRec = null; if (box) box.classList.remove('rec'); }
   }

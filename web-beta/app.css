@@ -518,6 +518,8 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .link.askmiss{align-self:flex-end;background:none;border:0;color:var(--mute);font-size:var(--t-sub);text-decoration:underline;min-height:2.75rem;padding:0 var(--s2)}
 .askfoot{display:block;margin-top:var(--s2)}
 .alert.info.soft{border-left:.3rem solid var(--c)}
+.micask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--s4);background:rgb(0 0 0 / .45)}
+.micask .card{max-width:24rem;display:flex;flex-direction:column;gap:var(--s3)}.micask .card p{margin:0}.micask .row .btn{flex:1}
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
