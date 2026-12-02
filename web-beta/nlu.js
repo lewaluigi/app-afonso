@@ -1,0 +1,495 @@
+'use strict';
+/* Understanding questions for the local assistant. Rules only, on the phone, nothing leaves it.
+   nluParse(text, ctx) returns { intent, conf, alts, ent, lang, n }:
+   - n: the normalised text (lower case, no accents, numbers as digits, durations in minutes, clock times as h:mm);
+   - ent: what was mentioned (kind of record, periods, quantities, comparison, side, stool colour and texture, milk, clock time, app topic);
+   - intent: what is being asked, with a confidence from 0 to 1 and, when unsure, the two readings to offer (alts).
+   Works the same in pt, pt-BR, en, es and fr, whatever the app language: the words of all of them are known,
+   and the language of the question only settles words that mean different things in different languages.
+   No DOM and no app state here, so it runs in tests as it is. */
+
+// ---------- normalisation ----------
+const NLU_LANGS = ['pt', 'en', 'es', 'fr'];
+const nluFlat = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// Words that only one language uses, to tell which language a question is in.
+const NLU_LANG_HINTS = {
+  pt: /\b(nao|hoje|ontem|anteontem|quando foi|quantas|quantos|quanto tempo|esta a|estava|fez|meu|minha|ultima|ultimo|ha quanto|dormiu|mamou|fralda|fraldas|coco|xixi|biberao|bebe|obrigad[oa]|ola|voce|mamadeira|soneca|tambem|agora|madrugada|semana passada|noite|dia|e normal|porque|pra|pro|ta|tava|devo|posso|comeu|tomou|teve|ele|ela|ja|muito|mais|menos|sesta|febre|banho|vacina|peso|como|qual)\b/g,
+  en: /\b(the|how|what|when|did|does|do|is|was|many|much|last|today|yesterday|since|ago|should|my|thanks|thank|hello|hi|night|he|she|has|had|feed|feeds|sleep|slept|poo|poop|nappy|nappies|diaper|diapers|bottle|bottles|wet|dirty|week|tonight|morning|average|normal|next|time|baby|can|i|we|it|of|in|on|and)\b/g,
+  es: /\b(hoy|ayer|anteayer|cuando|cuanto|cuantos|cuantas|durmio|comio|mamo|panal|panales|hace|el|los|las|mi|y|ultimo|ultima|desde|gracias|hola|pecho|toma|tomas|biberon|biberones|caca|pis|semana pasada|anoche|noche|es normal|por que|porque|debo|puedo|esta|bebe|siesta|fiebre|bano|vacuna|peso|como|cual|duerme|ha|le)\b/g,
+  fr: /\b(aujourd|hui|hier|avant hier|quand|combien|il|elle|est|mon|ma|des|du|les|nuit|cette|ce|merci|bonjour|salut|depuis|dernier|derniere|tetee|tetees|couche|couches|biberon|biberons|pipi|caca|selles|sommeil|dormi|dort|semaine derniere|normal|pourquoi|dois|peux|bebe|sieste|fievre|bain|vaccin|poids|comment|quel|quelle|a t il|t elle|je|on|et)\b/g
+};
+function nluLang(flat, fallback) {
+  let best = fallback && fallback.slice(0, 2) || 'pt', top = 0;
+  const sc = {};
+  for (const l of NLU_LANGS) { const m = flat.match(NLU_LANG_HINTS[l]); sc[l] = m ? m.length : 0; }
+  // a tie keeps the app language
+  if (sc[best] != null) top = sc[best];
+  for (const l of NLU_LANGS) if (sc[l] > top) { top = sc[l]; best = l; }
+  return best;
+}
+
+// Short forms and spellings that come from typing fast or from dictation. Per language, because "ta", "to" or "pro" mean different things.
+const NLU_SHORT = {
+  pt: { ta: 'esta', tava: 'estava', to: 'estou', tou: 'estou', pra: 'para', pro: 'para o', pros: 'para os', pras: 'para as', q: 'que', oq: 'o que', vc: 'voce', ce: 'voce', tb: 'tambem', tbm: 'tambem', hj: 'hoje', ontm: 'ontem', qnd: 'quando', qd: 'quando', qdo: 'quando', qto: 'quanto', qtos: 'quantos', qtas: 'quantas', qnt: 'quanto', qnts: 'quantos', qntas: 'quantas', pq: 'porque', porq: 'porque', mt: 'muito', mto: 'muito', mts: 'muitos', dps: 'depois', msm: 'mesmo', bb: 'bebe', n: 'nao', vovo: 'avo', vovos: 'avos', vo: 'avo', agr: 'agora', dnv: 'de novo', obg: 'obrigado', brigado: 'obrigado', brigada: 'obrigada', tmb: 'tambem', hrs: 'horas', hr: 'hora', mins: 'min', minutos: 'min', minuto: 'min', fraudas: 'fraldas', frauda: 'fralda', febe: 'febre', cesta: 'sesta', cestas: 'sestas', biberon: 'biberao', biberons: 'biberoes', biberam: 'biberao', biberão: 'biberao', mamadera: 'mamadeira', cocô: 'coco', xixis: 'xixi', chichi: 'xixi', bolsou: 'bolcou', golfou: 'bolcou', golfar: 'bolcar', bolsar: 'bolcar', mililitros: 'ml', mililitro: 'ml', mls: 'ml', gramas: 'g', grama: 'g', quilos: 'kg', quilo: 'kg', kilos: 'kg', kilo: 'kg', quilogramas: 'kg', centimetros: 'cm', centimetro: 'cm', onças: 'oz', oncas: 'oz', onca: 'oz' },
+  en: { u: 'you', ur: 'your', r: 'are', whats: 'what is', hows: 'how is', wheres: 'where is', whens: 'when is', didnt: 'did not', hasnt: 'has not', isnt: 'is not', wasnt: 'was not', doesnt: 'does not', dont: 'do not', cant: 'can not', hrs: 'hours', hr: 'hour', mins: 'min', minutes: 'min', minute: 'min', bc: 'because', cuz: 'because', pls: 'please', plz: 'please', thx: 'thanks', ty: 'thanks', tmrw: 'tomorrow', tonite: 'tonight', nite: 'night', b4: 'before', milliliters: 'ml', millilitres: 'ml', milliliter: 'ml', millilitre: 'ml', mls: 'ml', ounces: 'oz', ounce: 'oz', pounds: 'lb', pound: 'lb', lbs: 'lb', grams: 'g', gram: 'g', kilos: 'kg', kilo: 'kg', kilograms: 'kg', inches: 'inch', centimeters: 'cm', centimetres: 'cm', diapee: 'diaper', wen: 'when', avg: 'average', drinkin: 'drinking', wat: 'what', hw: 'how', hes: 'he is', shes: 'she is', its: 'it is', sleepin: 'sleeping', feedin: 'feeding', poopy: 'poop', pooped: 'poop', pood: 'poo', peed: 'pee', napped: 'nap', nappys: 'nappies' },
+  es: { q: 'que', k: 'que', ke: 'que', xq: 'porque', pq: 'porque', porq: 'porque', tb: 'tambien', tmb: 'tambien', x: 'por', hrs: 'horas', hr: 'hora', mins: 'min', minutos: 'min', minuto: 'min', bb: 'bebe', bbe: 'bebe', mililitros: 'ml', mililitro: 'ml', mls: 'ml', gramos: 'g', gramo: 'g', kilos: 'kg', kilo: 'kg', kilogramos: 'kg', centimetros: 'cm', onzas: 'oz', onza: 'oz', biberon: 'biberon', vivero: 'biberon', biveron: 'biberon', chichi: 'pis', pipi: 'pis' },
+  fr: { qd: 'quand', pk: 'pourquoi', pq: 'pourquoi', pkoi: 'pourquoi', bcp: 'beaucoup', tjr: 'toujours', tjrs: 'toujours', stp: 's il te plait', svp: 's il vous plait', hrs: 'heures', mn: 'min', mins: 'min', minutes: 'min', minute: 'min', bb: 'bebe', millilitres: 'ml', millilitre: 'ml', mls: 'ml', grammes: 'g', gramme: 'g', kilos: 'kg', kilo: 'kg', kilogrammes: 'kg', centimetres: 'cm', onces: 'oz', once: 'oz', tetees: 'tetees', teter: 'tetee', tete: 'tete' }
+};
+
+// Numbers written as words, with the joining word of each language ("vinte e cinco", "twenty-five", "veinticinco", "quatre-vingt-dix").
+const NLU_NUM = {
+  pt: { j: 'e', w: { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quinhentos: 500 }, dec: /^(virgula|ponto)$/ },
+  en: { j: 'and', w: { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 'x100' }, dec: /^point$/ },
+  es: { j: 'y', w: { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500 }, dec: /^(coma|punto)$/ },
+  fr: { j: 'et', w: { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 'x100', cents: 'x100' }, dec: /^virgule$/ }
+};
+// "um", "uma", "un", "une", "one" are also articles: they only become 1 next to a unit, a time word or another number.
+const NLU_ART = /^(um|uma|un|une|una|uno|one)$/;
+const NLU_UNIT_NEXT = /^(ml|oz|g|kg|cm|inch|lb|min|h|hora|horas|hour|hours|heure|heures|grau|graus|degree|degrees|grado|grados|degre|degres|vez|vezes|time|times|fois|fralda|fraldas|biberao|biberoes|mamada|mamadas|dia|dias|day|days|jour|jours|semana|semanas|week|weeks|semaine|semaines|mes|meses|month|months|mois|ano|anos|year|years|an|ans|noite|noites|night|nights|noche|noches|nuit|nuits)$/;
+function nluNumbers(toks, lang) {
+  const out = [], N = NLU_NUM[lang] || NLU_NUM.pt, W = N.w;
+  const val = t => /^\d+(\.\d+)?$/.test(t) ? +t : W[t];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i]; let v = W[t];
+    if (v == null) { out.push(t); continue; }
+    if (v === 'x100') v = 100;
+    // read the longest group of number words
+    let total = 0, cur = v, last = v, j = i + 1, words = 1;
+    if (lang === 'en' && t !== 'hundred' && toks[j] === 'hundred') { cur = v * 100; last = 100; j++; words++; }
+    while (j < toks.length) {
+      let k = j; if (toks[k] === N.j || toks[k] === '-') k++;
+      let w = W[toks[k]]; if (w == null) break;
+      if (w === 'x100') { cur = (cur || 1) * 100; last = 100; j = k + 1; words++; continue; }
+      if (lang === 'fr' && (toks[k] === 'vingt' || toks[k] === 'vingts') && cur === 4) { cur = 80; last = 20; j = k + 1; words++; continue; }
+      if (lang === 'fr' && cur % 100 >= 60 && cur % 100 < 100 && w >= 10 && w < 20 && last >= 20) { cur += w; last = w; j = k + 1; words++; continue; }
+      if (w >= last && !(last >= 100 && w < 100)) break; // "duas tres fraldas" stays two numbers
+      if (last < 10 && w < 10) break;
+      cur += w; last = w; j = k + 1; words++;
+    }
+    total += cur;
+    const next = toks[j];
+    if (words === 1 && NLU_ART.test(t) && !(next && (NLU_UNIT_NEXT.test(next) || next === 'e' || next === 'y' || next === 'et' || next === 'and')) && !/^(as|at|las|pelas|vers)$/.test(toks[i - 1] || '')) { out.push(t); continue; }
+    out.push(String(total)); i = j - 1;
+  }
+  // decimals: "38 virgula 5", "thirty eight point five"
+  for (let i = 1; i < out.length - 1; i++) if (N.dec.test(out[i]) && /^\d+$/.test(out[i - 1]) && /^\d+$/.test(out[i + 1])) { out.splice(i - 1, 3, out[i - 1] + '.' + out[i + 1]); i--; }
+  void val;
+  return out;
+}
+
+// Durations to minutes and clock times to h:mm. Runs on the text once numbers are digits.
+const NLU_CLOCK_PREP = '(?:as|a|pelas|por volta das|at|around|about|a las|las|sobre las|hacia las|vers|des|depuis|since|desde as|desde las|from|das|de las)';
+const NLU_CLOCK_PREP_EN = '(?:at|around|about|since|from)';
+function nluTimes(n, lang) {
+  const P = lang === 'en' ? NLU_CLOCK_PREP_EN : NLU_CLOCK_PREP;
+  // after a clock word, "3 e meia", "3 heures et demie", "3 y media", "3 horas" are times of day, not durations
+  n = n.replace(new RegExp('\\b(' + P + ') (\\d{1,2}) (?:horas? |heures? )?(?:e meia|y media|et demie?)\\b', 'g'), '$1 $2:30')
+    .replace(new RegExp('\\b(' + P + ') (\\d{1,2}) (?:horas? |heures? )?(?:e (?:1 |um )?quarto|y cuarto|et quart)\\b', 'g'), '$1 $2:15')
+    .replace(new RegExp('\\b(' + P + ') (\\d{1,2}) (?:horas?|heures?|hours?|o clock)\\b', 'g'), '$1 $2:00');
+  const R = [
+    // durations
+    [/\b(?:1 |uma |an? |una |une )?(?:hora e meia|hour and a half|hora y media|heure et demie)\b/g, '90 min'],
+    [/\b1 and a half hours?\b/g, '90 min'],
+    [/\b(\d+) (?:and a half hours|horas y media|heures et demie)\b/g, (m, a) => (a * 60 + 30) + ' min'],
+    [/\b(\d+(?:\.\d+)?) ?(?:horas?|hours?|hrs?|heures?)\b(?! (?:e|y|et) meia)(?! da| de la| du)/g, (m, a) => Math.round(a * 60) + ' min'],
+    [/\b(?:meia hora|half an? hour|media hora|demi[ -]?heure|une demi heure)\b/g, '30 min'],
+    // clock times
+    [/\b(\d{1,2}) ?h ?(\d{2})\b/g, '$1:$2'],
+    [/\bhalf past (\d{1,2})\b/g, '$1:30'], [/\bquarter past (\d{1,2})\b/g, '$1:15'], [/\bquarter to (\d{1,2})\b/g, (m, a) => ((+a + 11) % 12 || 12) + ':45'],
+    [/\b(\d{1,2}) (?:horas? )?(?:e meia|y media|heures? et demie?|et demie?)\b/g, '$1:30'],
+    [/\b(\d{1,2}) (?:horas? )?(?:e (?:1 |um )?quarto|y cuarto|heures? et quart|et quart)\b/g, '$1:15'],
+    [/\b(\d{1,2}) (?:horas? )?(?:menos (?:1 |um )?quarto|menos cuarto|heures? moins le quart|moins le quart)\b/g, (m, a) => ((+a + 23) % 24) + ':45'],
+    [new RegExp('\\b' + P + ' (\\d{1,2}) e (\\d{1,2})\\b', 'g'), (m, a, b) => m.replace(/(\d{1,2}) e (\d{1,2})$/, a + ':' + String(b).padStart(2, '0'))]
+  ];
+  for (const [re, to] of R) n = n.replace(re, to);
+  // "às 3h", "a las 3", "vers 3 h", "at 3": a clock time without minutes
+  n = n.replace(new RegExp('\\b(' + P + ') (\\d{1,2})(?: ?h\\b| horas?\\b| heures?\\b| o clock\\b)?(?![:\\d.]| ?(?:ml|oz|min|kg|g|cm|graus|degrees|grados|degres|dias|days|jours|semanas|weeks|meses|months|vezes|times|fois))', 'g'), '$1 $2:00');
+  return n;
+}
+
+// Corrections for words that dictation and fast typing often get wrong, on the joined text.
+const NLU_FIX = [
+  [/\bmama da\b/g, 'mamada'], [/\bxi xi\b/g, 'xixi'], [/\bco co\b/g, 'coco'], [/\ba rotar\b/g, 'arrotar'], [/\bmama deira\b/g, 'mamadeira'], [/\bmili litros\b/g, 'ml'],
+  [/\bbe be\b/g, 'bebe'], [/\bbiber ao\b/g, 'biberao'], [/\bfra lda\b/g, 'fralda'], [/\bvacin a\b/g, 'vacina'],
+  [/\b(\d+) ?mililitros?\b/g, '$1 ml'], [/\b(\d+) ?(?:graus|degrees|grados|degres)(?: celsius| centigrados)?\b/g, '$1 graus'],
+  [/\b(\d+(?:\.\d+)?) ?c\b/g, '$1 graus'], [/\btummytime\b/g, 'tummy time'], [/\bnappie\b/g, 'nappy'],
+  [/\bpo+(?:p|ps)?y?\b/g, 'poo'], [/\bpe+\b/g, 'pee'], [/\bwee+\b/g, 'wee'], [/\bdiaper change\b/g, 'diaper'], [/\bnappy change\b/g, 'nappy'],
+  [/\bs il\b/g, 'sil'], [/\bt il\b/g, 'til'], [/\bt elle\b/g, 'telle']
+];
+
+function nluNorm(text, appLang) {
+  let s = nluFlat(text).slice(0, 300);
+  s = s.replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\.(\d{3})\b/g, '$1$2') // 38,5 -> 38.5; 1.200 -> 1200
+    .replace(/(\d)\s*(ml|oz|kg|cm|g|lb|h|min)\b/g, '$1 $2').replace(/°\s*c?/g, ' graus ').replace(/(\d)\s*%/g, '$1 %')
+    .replace(/['’`´]/g, ' ').replace(/[^a-z0-9:.\s-]+/g, ' ').replace(/(^|\s)[.-]+|[.-]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  const lang = nluLang(s, appLang);
+  const SH = NLU_SHORT[lang] || {};
+  let toks = s.split(' ').filter(Boolean).flatMap(t => t.includes('-') && !/^\d/.test(t) ? t.split('-').filter(Boolean) : [t]).map(t => SH[t] != null ? SH[t] : t).join(' ').split(' ');
+  // English contractions after the apostrophe became a space: "what s" -> "what is", "didn t" -> "did not"
+  if (lang === 'en') toks = toks.join(' ').replace(/\b(what|how|where|when|it|that|he|she|there|who) s\b/g, '$1 is').replace(/\b(did|has|is|was|does|do|have|ca|wo|could|should) n t\b/g, (m, a) => (a === 'ca' ? 'can' : a === 'wo' ? 'will' : a) + ' not').replace(/\b(i|you|we|they) (m|re|ve|ll|d)\b/g, (m, a, b) => a + ' ' + ({ m: 'am', re: 'are', ve: 'have', ll: 'will', d: 'had' })[b]).split(' ');
+  toks = nluNumbers(toks, lang);
+  let n = toks.join(' ');
+  for (const [re, to] of NLU_FIX) n = n.replace(re, to);
+  n = nluTimes(n, lang).replace(/\s+/g, ' ').trim();
+  return { n, lang };
+}
+
+// ---------- entities ----------
+// Kinds of record. A word can be marked for one language only ("mama" is "mother" in Spanish, "come" is a verb in English).
+const NLU_KINDS = [
+  ['dirty', /\b(fraldas? sujas?|fralda com coco|coco|cocos|caca|cacas|fezes|evacu\w*|poo|poos|poop|poops|dirty (?:nappy|nappies|diaper|diapers)|dirty|stools?|bowel movements?|bm|heces|deposicion\w*|panal(?:es)? sucios?|sucios?|selles?|couches? sales?|popo|fait caca)\b/],
+  ['wet', /\b(xixi|pipi|pis|urin\w*|molhad\w*|wee|wees|pee|pees|wet (?:nappy|nappies|diaper|diapers)|wet|mojad\w*|mouille\w*)\b/],
+  ['bottle', /\b(biberao|biberoes|biberon|biberones|biberons|mamadeiras?|bottles?|bottle ?fe(?:d|eds?|eding)|formula feeds?|tetero|ml|oz)\b/],
+  ['breast', /\b(mamad\w*|mamou|mamar|mamava|mamando|mamaram|mamei|til tete|telle tete|il a tete|elle a tete|maminha|chucha|peito|amament\w*|aleit\w*|breast ?fe\w*|breast|breasts|nurs(?:e|ed|es|ing)|latch\w*|teta|pecho|tomas? de pecho|mamo|amamant\w*|tetees?|teter|tetait|a tete|sein|seins|allait\w*)\b/],
+  ['breast', /\bmama\b/, ['pt']],
+  ['solid', /\b(solidos?|papas?|papinhas?|sopas?|fruta|frutas|pure|pures|comida solida|solids?|purees?|weaning|baby food|papillas?|compotes?|diversification|petits pots|cereais|cereales|cereals?|legumes)\b/],
+  ['feed', /\b(comeu|comer|comida|comidas|refeic\w*|alimenta\w*|bebeu|bebendo|eat|eats|eating|eaten|fed|feeds?|feeding|meals?|drank|drink\w*|comio|comer|alimentacion|bebio|repas|mange\w*|nourri\w*|a bu|boit|a mange)\b/],
+  ['feed', /\b(come|comeu|leite)\b/, ['pt']], ['feed', /\bate\b|\bmilk\b/, ['en']], ['feed', /\b(tomas?|toma|come|leche)\b/, ['es']], ['feed', /\b(?:til|telle|a|il a|elle a) bu\b|\blait\b/, ['fr']],
+  ['nap', /\b(sestas?|soneca\w*|cochil\w*|naps?|napping|siestas?|siestes?)\b/],
+  ['sleep', /\b(sono|sonos|dorm\w*|durm\w*|dort|adorm\w*|deitar|deitou|acord\w*|sleep\w*|slept|asleep|wake\w*|woke|awake|bedtime|sueno|suenos|duerm\w*|despert\w*|sommeil|endorm\w*|coucher|couche a|reveil\w*|reveill\w*|nuit complete)\b/],
+  ['temp', /\b(temperatura\w*|febre|febril|graus|fever\w*|temperature|temp|degrees|fiebre|grados|fievre|degres)\b/],
+  ['med', /\b(medica\w*|medicamentos?|remedios?|vitamina\w*|gotas|xaropes?|ben u ron|benuron|paracetamol|ibuprofeno|brufen|medicin\w*|meds|vitamins?|drops|syrup|calpol|tylenol|jarabe|apiretal|dalsy|medicament\w*|vitamines?|gouttes|sirop|doliprane|vitamine d)\b/],
+  ['weight', /\b(peso|pesa|pesou|pesava|pesaba|pesait|pesagem|pesagens|kg|weigh\w*|lb|poids|pese|pesee|birth weight|ao nascer|al nacer|a la naissance|at birth|engord\w*|gain\w* weight)\b/],
+  ['height', /\b(altura|comprimento|mede|mediu|estatura|cm|height|length|tall|talla|mide|longitud|taille|mesure|inch|cresceu)\b/],
+  ['bath', /\b(banhos?|bath\w*|banos?|bano|banar\w*|bain|bains)\b/],
+  ['tummy', /\b(brucos|tummy ?time|tummy|boca abajo|sur le ventre|temps sur le ventre)\b/],
+  ['pump', /\b(extrac\w*|extrai\w*|tirei leite|tirar leite|bomba(?: de leite)?|pump\w*|expressed|expressing|sacaleches|extraje|tire ?lait|tirage|lait tire)\b/],
+  ['vax', /\b(vacin\w*|vaccin\w*|vacun\w*|immunis\w*|immuniz\w*|imuniza\w*|shots|jabs)\b/],
+  ['note', /\b(notas?|apontamentos?|notes?|anotac\w*)\b/],
+  ['appt', /\b(consultas?|appointments?|check ?ups?|revis\w*|citas?|rendez vous|rdv|visita (?:ao|a) (?:medico|pediatra)|visite)\b/]
+];
+const NLU_KIND_ORDER = ['appt', 'dirty', 'wet', 'bottle', 'breast', 'solid', 'pump', 'tummy', 'nap', 'sleep', 'temp', 'med', 'vax', 'weight', 'height', 'bath', 'nappy', 'feed', 'note'];
+const NLU_NAPPY = /\b(fraldas?|mudas?|nappy|nappies|diapers?|panal(?:es)?|couches?)\b/;
+
+const NLU_WD = { segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6, domingo: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, domingo_: 0, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 0 };
+// Periods: each match gives { p, n?, wd?, i } (i: position, so "hoje e ontem" keeps its order).
+const NLU_PERIODS = [
+  ['d2', /\b(anteontem|antes de ontem|day before yesterday|anteayer|antes de ayer|avant hier)\b/],
+  ['yday', /\b(ontem|yesterday|ayer|hier)\b/],
+  ['today', /\b(hoje|today|hoy|aujourd hui|aujourd|este dia|ce jour|ate agora|so far)\b/],
+  ['night', /\b(esta noite|essa noite|nesta noite|nessa noite|a noite|durante a noite|de noite|noite passada|last night|tonight|overnight|at night|the night|esta noche|anoche|la noche|por la noche|de noche|cette nuit|la nuit|de nuit|nuit derniere)\b/],
+  ['morning', /\b(esta manha|de manha|this morning|in the morning|esta manana|por la manana|ce matin|le matin)\b/],
+  ['afternoon', /\b(esta tarde|a tarde|this afternoon|in the afternoon|por la tarde|cet apres midi|l apres midi)\b/],
+  ['dawn', /\b(madrugada|de madrugada|early hours|small hours|middle of the night|petit matin|au petit matin|en pleine nuit)\b/],
+  ['lastH', /\b(?:nas |in the |en las |dans les |durante as |over the )?(?:ultimas?|last|past|ultimas|dernieres?) (\d+) ?(?:min|h)?\b/],
+  ['lastDfr', /\b(?:ces |les )?(\d+) (?:derniers|dernieres) jours\b/],
+  ['lastHfr', /\b(?:les |des )?(\d+) (?:dernieres|derniers) (?:heures|h|min)\b/],
+  ['lastH1', /\b(?:na |in the |en la |dans la )?(?:ultima hora|last hour|past hour|derniere heure)\b/],
+  ['7d', /\b(ultimos? 7 dias|ultima semana|last 7 days|past 7 days|past week|7 derniers jours|derniere semaine|ultimos siete dias)\b/],
+  ['lastweek', /\b(semana passada|a passada|com a passada|la pasada|que la pasada|la anterior|a anterior|the one before|na semana passada|semana anterior|last week|the week before|previous week|semana pasada|la semana pasada|semaine derniere|la semaine derniere|semaine precedente)\b/],
+  ['week', /\b(esta semana|essa semana|nesta semana|desta semana|dessa semana|nessa semana|this week|esta semana|cette semaine|da semana|por semana|per week|a la semana|par semaine)\b/],
+  ['lastmonth', /\b(mes passado|last month|mes pasado|mois dernier)\b/],
+  ['month', /\b(este mes|neste mes|this month|ce mois)\b/],
+  ['since', /\b(?:desde|since|depuis) (?:a |o |el |la |le )?(segunda|terca|quarta|quinta|sexta|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/],
+  ['birthX', /\b(?:ao nascer|at birth|al nacer|a la naissance)\b/],
+  ['birth', /\b(desde que nasceu|desde o nascimento|desde que nasc\w*|since (?:he|she|they) (?:was|were) born|since birth|ever|desde que nacio|desde el nacimiento|depuis (?:sa |la )?naissance|depuis qu il est ne|depuis qu elle est nee|de sempre|sempre)\b/],
+];
+const NLU_DAILY = /\b(por dia|ao dia|a day|per day|each day|al dia|par jour|diari\w*|daily)\b/;
+const NLU_CMP = [
+  ['more', /\b(mais|more|longer|further|mas|plus|aumentar|aument\w*|increas\w*|cada vez mais)\b/],
+  ['less', /\b(menos|less|fewer|shorter|moins|diminu\w*|decreas\w*|reduc\w*|baix\w*)\b/],
+  ['same', /\b(igual|same|mesmo|mismo|pareil|meme)\b/],
+  ['avg', /\b(media|medias|em media|average|on average|mean|promedio|en promedio|moyenne|en moyenne|tipicamente|typically|normalmente|usually|habitualmente|costuma|costumava|suele|d habitude|habituellement|geralmente|generally)\b/],
+  ['trend', /\b(tendencia|trend|cada vez|getting|anda a|ultimamente|lately|recently|recentemente|evolu\w*|progress\w*|over time|ao longo|a lo largo|au fil)\b/],
+  ['sincewhen', /\b(desde quando|since when|desde cuando|depuis quand)\b/],
+  ['longest', /\b(mais longo|mais longa|maior|longest|biggest|mas largo|mas larga|mayor|plus long|plus longue|seguid\w*|stretch|de seguida|d affilee|sin despertar|sem acordar)\b/],
+  ['shortest', /\b(mais curto|mais curta|menor|shortest|smallest|mas corto|plus court)\b/]
+];
+const NLU_COLORS = [['yellow', /\b(amarel\w*|yellow|amarill\w*|jaune)\b/], ['green', /\b(verde|green|vert|verte)\b/], ['brown', /\b(castanh\w*|marrom|brown|marron|cafe)\b/], ['black', /\b(pret\w*|black|negr\w*|noir\w*)\b/], ['red', /\b(vermelh\w*|red|roj\w*|rouge|sangue|blood|sangre|sang)\b/], ['white', /\b(branc\w*|white|blanc\w*|palid\w*|pale|pal|cinzent\w*|grey|gray|gris)\b/]];
+const NLU_TEXT = [['liquid', /\b(liquid\w*|aguad\w*|diarreia|watery|diarrh\w*|diarrea|liquide|explosiv\w*)\b/], ['soft', /\b(mole|moles|pastos\w*|soft|mushy|blanda|blando|pastos\w*|mou|molle)\b/], ['hard', /\b(dura|duras|duro|bolinhas|pellets?|hard|seco|seca|dur|dure|obstip\w*|prisao de ventre|constip\w*|estrenim\w*)\b/], ['mucus', /\b(muco|mucus|moco|mocos|glair\w*|slimy)\b/]];
+const NLU_MILK = [['breast', /\b(leite materno|leite do peito|materno|breast ?milk|expressed milk|leche materna|lait maternel)\b/], ['formula', /\b(formula|leite artificial|leite em po|leite de lata|formula milk|leche de formula|leche artificial|lait infantile|lait artificiel|lait en poudre)\b/]];
+const NLU_SIDE = [['L', /\b(esquerd\w*|left|izquierd\w*|gauche)\b/], ['R', /\b(direit\w*|right|derech\w*|droit\w*)\b/]];
+// App topics for "how do I ..." questions.
+const NLU_HELP = [
+  ['share', /\b(partilh\w*|compartilh\w*|share|sharing|compart\w*|partag\w*|pareja|partner|conjoint|wife|husband|marido|mulher|esposa|esposo|mari|femme|o pai|a mae|the dad|the mum|her phone|his phone|telemovel dele|telemovel dela|celular dele|celular dela|movil de|telephone de|from (?:her|his) phone|ver os registos|ver os registros|see the (?:logs|entries)|convid\w*|invit\w*|codigo|code|qr|outro telemovel|outro celular|another phone|otro movil|autre telephone|famil\w*|sincroniz\w*|sync\w*|synchronis\w*|ligar|conectar|connect\w*)\b/],
+  ['viewer', /\b(avos|avo|so leitura|so de leitura|so ver|so para ver|apenas ver|sem poder mexer|read only|view only|only see|only view|grandparents|grandma|grandpa|granny|abuel\w*|solo lectura|solo ver|grands parents|grand mere|grand pere|mamie|papi|lecture seule|seulement voir)\b/],
+  ['carer', /\b(quem regista|quem registra|quem esta a registar|mudar (?:de )?(?:pai|mae)|trocar (?:de )?(?:pai|mae)|who logs|who is logging|switch (?:to )?(?:dad|mum|mom|parent)|quien registra|cambiar (?:de )?(?:padre|madre)|qui enregistre|changer (?:de )?(?:parent|papa|maman))\b/],
+  ['export', /\b(export\w*|pdf|relatorio|report|informe|rapport|resumo para o (?:pediatra|medico)|summary for the (?:doctor|gp|paediatrician|pediatrician)|resumen para el pediatra|resume pour le pediatre|imprimir|print|imprimer|enviar ao medico|csv)\b/],
+  ['delete', /\b(apag\w*|elimin\w*|delete|remove|borrar|borro|supprim\w*|efface\w*|corrig\w*|edit\w*|alterar|mudar a hora|change the time|correct|fix|cambiar la hora|modifier|desfazer|anular|undo)\b/],
+  ['install', /\b(instal\w*|install\w*|ecra inicial|tela inicial|home screen|pantalla de inicio|ecran d accueil|atalho|shortcut|acceso directo|raccourci|apk|play store|offline|sem internet|without internet|sin internet|sans internet)\b/],
+  ['remind', /\b(lembrete\w*|alarme\w*|reminder\w*|alarm\w*|alert\w*|recordatorio\w*|rappel\w*|notifica\w*|avisa\w*|aviso)\b/],
+  ['theme', /\b(tema|modo noturno|modo escuro|dark mode|night mode|modo oscuro|modo nocturno|mode sombre|mode nuit|ecran sombre|fond noir|cores|colou?rs|letra|texto maior|bigger text|font|tamanho)\b/],
+  ['lang', /\b(idioma|lingua|language|langue|ingles|english|espanhol|frances|unidades|units|onzas|ounces|imperial)\b/],
+  ['backup', /\b(copia de seguranca|backup|copia de seguridad|sauvegarde|guardar os dados|save my data|restaur\w*|perder os dados|lose my data)\b/],
+  ['baby', /\b(outro bebe|segundo bebe|gemeos|another baby|second baby|twins|otro bebe|gemelos|autre bebe|jumeaux|data de nascimento|date of birth|birthday|fecha de nacimiento|date de naissance|nome do bebe|baby s name|nombre del bebe|prenom)\b/],
+  ['widget', /\b(widget)\b/],
+  ['voice', /\b(voz|falar|ditar|microfone|voice|speak|dictat\w*|microphone|hablar|parler|dicter)\b/],
+  ['privacy', /\b(privacidade|privacy|privacidad|confidentialite|dados vao|where (?:is|are) (?:my )?data|donde estan los datos|ou sont les donnees|seguro|safe|secure)\b/]
+];
+
+function nluMatchAll(defs, n, lang) {
+  const out = [];
+  for (const d of defs) {
+    if (d[2] && !d[2].includes(lang)) continue;
+    const re = new RegExp(d[1].source, 'g'); let m;
+    while ((m = re.exec(n))) { out.push({ k: d[0], i: m.index, m }); if (!m[0]) re.lastIndex++; }
+  }
+  return out.sort((a, b) => a.i - b.i || b.m[0].length - a.m[0].length);
+}
+
+function nluEntities(n, lang, vocab) {
+  const ent = { kinds: [], periods: [], qty: [], nums: [], cmp: [] };
+  const ks = nluMatchAll(NLU_KINDS, n, lang).map(x => x.k);
+  if (vocab) for (const w in vocab) if (new RegExp('\\b' + w.replace(/[^a-z0-9 ]/g, '') + '\\b').test(n)) ks.push(vocab[w]);
+  if (NLU_NAPPY.test(n)) ks.push('nappy');
+  ent.kinds = [...new Set(ks)].sort((a, b) => NLU_KIND_ORDER.indexOf(a) - NLU_KIND_ORDER.indexOf(b));
+  // "mudas de fralda com cocó" is dirty; "fralda" alone is any nappy
+  ent.kind = ent.kinds[0] || null;
+  if (ent.kinds.includes('wet') && ent.kinds.includes('dirty')) ent.kind = 'nappy';
+  // periods, in the order said
+  const seen = new Set();
+  const spans = [];
+  for (const x of nluMatchAll(NLU_PERIODS, n, lang)) {
+    const a = x.i, b = x.i + x.m[0].length;
+    if (spans.some(([c, d]) => a >= c && b <= d)) continue; // inside a longer period ("noite passada", "semana passada")
+    if (x.k === 'birthX') continue; // "ao nascer" is about birth weight, not a period
+    spans.push([a, b]);
+    let p = { p: x.k, i: x.i };
+    if (x.k === 'lastDfr') p = { p: 'lastD', n: +x.m[1], i: x.i };
+    if (x.k === 'lastHfr') p = { p: 'lastH', n: /min/.test(x.m[0]) ? +x.m[1] / 60 : +x.m[1], i: x.i };
+    if (x.k === 'lastH') { const v = +x.m[1]; if (!(v > 0)) continue; p = { p: 'lastH', n: /min/.test(x.m[0]) ? v / 60 : v, i: x.i }; if (/\bdias\b|\bdays\b|\bjours\b|\bdias\b/.test(n.slice(x.i, x.i + x.m[0].length + 6))) p = { p: 'lastD', n: v, i: x.i }; }
+    if (x.k === 'lastH1') p = { p: 'lastH', n: 1, i: x.i };
+    if (x.k === 'since') p = { p: 'since', wd: NLU_WD[x.m[1]] != null ? NLU_WD[x.m[1]] : 0, i: x.i };
+    // "ultimos 3 dias", "last 3 days"
+    const key = p.p + (p.n || '') + (p.wd || '');
+    if (seen.has(key)) continue; seen.add(key);
+    ent.periods.push(p);
+  }
+  const ld = /\b(?:ultimos?|last|past|ultimos|derniers?) (\d+) (?:dias|days|jours)\b/.exec(n);
+  if (ld) { ent.periods = ent.periods.filter(p => p.p !== 'lastH'); ent.periods.push({ p: 'lastD', n: +ld[1], i: ld.index }); }
+  // overlapping matches: "noite passada" is night, not also "last"; "esta noite" not also "today"
+  ent.periods.sort((a, b) => a.i - b.i);
+  ent.daily = NLU_DAILY.test(n);
+  ent.spans = spans;
+  // quantities and plain numbers
+  const QU = /\b(\d+(?:\.\d+)?) ?(ml|oz|min|graus|kg|g|cm|inch|lb)\b/g; let m;
+  while ((m = QU.exec(n))) ent.qty.push({ v: +m[1], u: m[2] === 'graus' ? 'c' : m[2] });
+  for (const x of n.matchAll(/(?:^|\s)(\d+(?:\.\d+)?)(?=\s|$)/g)) ent.nums.push(+x[1]);
+  const clk = /\b(\d{1,2}):(\d{2})\b/.exec(n);
+  if (clk) { let h = +clk[1]; const mi = +clk[2]; if (/\b(da tarde|da noite|pm|p m|in the afternoon|in the evening|de la tarde|de la noche|de l apres midi|du soir)\b/.test(n) && h < 12) h += 12; if (/\b(da manha|da madrugada|am|a m|in the morning|de la manana|du matin)\b/.test(n) && h === 12) h = 0; if (h <= 24 && mi < 60) ent.at = { h: h % 24, m: mi }; }
+  ent.cmp = nluMatchAll(NLU_CMP, n, lang).map(x => x.k).filter((v, i, a) => a.indexOf(v) === i);
+  const one = defs => { const x = nluMatchAll(defs, n, lang)[0]; return x ? x.k : null; };
+  ent.side = one(NLU_SIDE); ent.color = one(NLU_COLORS); ent.texture = one(NLU_TEXT); ent.milk = one(NLU_MILK);
+  // "ml" means a bottle unless the question is about pumping
+  if (ent.qty.some(q => q.u === 'ml' || q.u === 'oz') && !ent.kinds.includes('pump') && !ent.kinds.includes('breast') && ent.kind === 'feed') ent.kind = 'bottle';
+  return ent;
+}
+
+// ---------- intents ----------
+// Each cue adds to an intent's score. Patterns run on the normalised text of any of the four languages.
+const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|como|porque|onde|sera|e normal|when|how|what|which|why|where|is|does|did|has|can|should|do|cuando|cuanto|cuantos|cuantas|cual|como|por que|porque|donde|es normal|quand|combien|quel|quelle|comment|pourquoi|ou|est ce|est il|a t il|c est)\b/;
+const NLU_CUES = {
+  alarm: [
+    [/\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|custa a respirar|dificuldade (?:em |a |para )?respirar|respira mal|falta de ar|lábios? roxos?|labios roxos|esta azul|ficou azul|esta roxo|ficou roxo|arroxead\w*|convuls\w*|ataque|tremores|nao acorda|nao reage|nao responde|inconsciente|desmai\w*|engasg\w*|sufoc\w*|caiu (?:da|do|de|no|na|nos|ao|para|pelas|e bateu)|deu uma queda|levou uma queda|teve uma queda|queda d\w+|(?:boca|labios?|cara|rosto|pele|maos|pes|unhas) (?:\w+ )?(?:roxa|roxo|roxos|roxas|azul|azuis|azulada|azulado|cinzenta)|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|gemendo|geme ao respirar|vomit\w* (?:sangue|blood|sangre)|vomi du sang|vomit with blood|bateu (?:com )?a cabeca|sangue no (?:vomito|coco)|vomito verde|vomitos? verdes?|fontanela|moleirinha|muito mole|prostrad\w*|manchas que nao desaparecem|com sangue|sangue nas fezes|with blood|bloody|con sangre|avec du sang|nao molha (?:a )?fralda|desidrat\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can t breathe|breathing fast|turned blue|is blue|blue lips|purple|seizure|fitting|convulsion|won t wake|will not wake|can not wake|unresponsive|unconscious|floppy|limp|choking|choked|fell (?:off|down|from|out|on)|had a fall|a fall|fallen|hit (?:his|her|their|the) head|blood in|green vomit|bile|dehydrat\w*|rash that doesn t fade|no respira|le cuesta respirar|dificultad para respirar|se pone azul|esta azul|labios morados|morad\w*|convulsion\w*|no se despierta|no reacciona|inconsciente|se atragant\w*|se ahoga|se cayo (?:de|del|al|por)|se ha caido|una caida|golpe en la cabeza|sangre en|flacido|deshidrat\w*|ne respire plus|ne respire pas|mal a respirer|difficulte a respirer|devient bleu|est bleu|levres bleues|violet|convuls\w*|ne se reveille pas|ne reagit pas|inconscient|s etouffe|etouff\w*|est tombe|est tombee|chute|cogne la tete|sang dans|tout mou|deshydrat\w*)\b/, 12],
+    [/\b(emergencia|emergency|urgencia|urgence|ambulancia|ambulance|112|911|999|inem|samu)\b/, 8]
+  ],
+  // fever said as a present problem: "tem febre", "está com 39", "has a fever"
+  fever: [[/\b(tem febre|esta com febre|com febre|febre alta|esta quente|ardendo em febre|has a fever|has fever|high fever|is hot|feels hot|burning up|tiene fiebre|fiebre alta|con fiebre|a de la fievre|fievre elevee|il est chaud|est brulant)\b/, 6], [/\b(3[89]|4[0-2])(?:\.\d)? ?(?:graus)?\b/, 3]],
+  chat_hi: [[/^(ola|oi|bom dia|boa tarde|boa noite|hello|hi|hey|good morning|good evening|hola|buenos dias|buenas tardes|buenas noches|bonjour|bonsoir|salut|coucou)\b/, 5]],
+  chat_thanks: [[/\b(obrigad[oa]|muito obrigad[oa]|valeu|thanks|thank you|cheers|gracias|muchas gracias|merci|merci beaucoup)\b/, 5]],
+  chat_tired: [[/\b(exaust\w*|cansad\w*|cansac\w*|esgotad\w*|nao aguento|ja nao posso|estou de rastos|morto de sono|morta de sono|sem dormir ha|exhausted|so tired|i am tired|i m tired|worn out|can not cope|can t cope|burnt out|knackered|agotad\w*|cansad\w*|no puedo mas|reventad\w*|epuise\w*|fatigue\w*|creve\w*|je n en peux plus|a bout|dificil|hard|duro|dur|sozinh\w*|alone|sola|seul\w*|chor(?:o|ar) eu|i cry|lloro|je pleure)\b/, 4]],
+  chat_bye: [[/^(adeus|tchau|ate logo|ate amanha|bye|goodbye|good night|see you|adios|hasta luego|hasta manana|au revoir|bonne nuit|a demain)\b/, 5]],
+  chat_ok: [[/^(ok|okay|certo|ta bem|esta bem|bem|fixe|boa|otimo|perfeito|good|great|nice|cool|vale|bien|genial|perfecto|d accord|super|parfait|sim|yes|si|oui|nao|no|non)$/, 4]],
+  help: [
+    [/\b(como (?:e que )?(?:partilho|partilhar|compartilho|compartilhar|mudo|mudar|troco|trocar|exporto|exportar|apago|apagar|elimino|eliminar|instalo|instalar|ativo|ativar|desativo|desativar|configuro|configurar|ligo|ligar|convido|convidar|adiciono|adicionar|acrescento|acrescentar|corrijo|corrigir|edito|editar|uso|usar|faco|fazer (?:um |uma )?(?:copia|backup|pdf)|ponho|por|vejo|ver|imprimo|imprimir|envio|enviar|desfaco|anulo)|onde (?:esta|estao|fica|ficam|posso|vejo|mudo|encontro)|how (?:do|can|could) (?:i|we|you) (?:share|change|switch|export|delete|remove|install|turn|set|add|invite|edit|fix|use|make|print|send|undo|connect|sync|see|find|put|get)|where (?:is|are|can i|do i)|como (?:comparto|compartir|cambio|cambiar|exporto|exportar|borro|borrar|elimino|eliminar|instalo|instalar|activo|activar|invito|invitar|anado|anadir|corrijo|corregir|edito|editar|uso|usar|hago|imprimo|envio)|donde (?:esta|estan|puedo|veo|cambio)|comment (?:partager|changer|exporter|supprimer|effacer|installer|activer|desactiver|inviter|ajouter|corriger|modifier|utiliser|faire|imprimer|envoyer|annuler|je (?:partage|change|exporte|supprime|installe|active|invite|ajoute|corrige|modifie|fais|imprime|envoie))|ou (?:est|sont|puis je|je peux|trouver))\b/, 5],
+    [/\b(app|aplicacao|aplicativo|a aplicacao|esta app|the app|this app|la app|la aplicacion|l app|l application)\b/, 2],
+    [/\b(posso|consigo|da para|can i|can (?:my|the) \w+|is it possible|se puede|puedo|puis je|peut on|on peut|est il possible|como (?:coloco|ponho|faco para|faco pra|faz para|faz pra))\b/, 2]
+  ],
+  log: [
+    [/^(regista|registar|registra|registrar|regista me|anota|anotar|aponta|apontar|marca|marcar|adiciona|adicionar|acrescenta|guarda|guardar|grava|gravar|poe|log|record|add|track|note that|save|enter|put down|apunta|anota|registra|agrega|anade|guarda|apuntar|note|notez|enregistre|enregistrer|ajoute|ajouter|marque)\b/, 7],
+    [/\b(regista|registar|registra|registrar|anota|aponta|log|record|apunta|enregistre|ajoute) (?:ai|aqui|isso|isto|this|that|eso|esto|ca|cela)?\b/, 3]
+  ],
+  // statements about what just happened: "mamou 15 min na esquerda", "fez cocó às 3", "drank 90 ml"
+  said: [[/^(?:o bebe |ele |ela |the baby |he |she |el bebe |la bebe |le bebe |il |elle )?(?:ja |acaba de |acabou de |just |vient de |il vient de |elle vient de )?(despertarse|despertou|acordar|dormirse|adormecer|s endormir|se reveiller|fez|mamou|bebeu|tomou|comeu|dormiu|adormeceu|acordou|vomitou|bolcou|teve|dei|demos|mudei|troquei|tirei|had|did|fed|drank|took|ate|slept|fell asleep|woke|vomited|threw up|gave|changed|pumped|hizo|mamo|bebio|tomo|comio|durmio|se durmio|desperto|vomito|le di|cambie|saque|a fait|a tete|a bu|a pris|a mange|a dormi|s est endormi|sil est endormi|s est reveille|a vomi|j ai donne|j ai change|j ai tire)\b/, 3]],
+  summary: [[/\b(o que (?:e que )?(?:aconteceu|se passou|houve|fez)|resumo|resume|como (?:correu|foi|esta a correr) (?:a noite|o dia|hoje|ontem|a manha|a tarde)|como foi a noite|what happened|summary|recap|how (?:was|did) (?:the|last) (?:night|day)|how did (?:he|she|the baby) (?:do|sleep last night)|que (?:paso|ha pasado|ocurrio)|resumen|como fue (?:la noche|el dia)|que s est il passe|qu est ce qui s est passe|comment s est passee? (?:la nuit|la journee)|bilan|recapitulatif)\b/, 6]],
+  side: [[/\b(?:qual|que|proximo|proxima|which|what|next|cual|que|siguiente|quel|prochain)\b.{0,12}\b(?:lado|mama|peito|side|breast|pecho|lado|sein|cote)\b|\b(?:lado|side|cote|pecho|peito) (?:a seguir|next|siguiente|suivant|toca|e agora)\b|\bcomeco por que (?:lado|mama)\b|\bstart (?:with )?which (?:side|breast)\b/, 6]],
+  stash: [[/\b(reserva|stash|congelad\w*|freezer|frigorifico|geladeira|congelador|nevera|congelateur|frigo|refrigerateur|banco de leite|milk bank)\b/, 3], [/\b(leite|milk|leche|lait)\b/, 1]],
+  age: [[/\b(que idade|quant[oa]s (?:dias|semanas|meses) (?:\w+ )?tem|how old|how many (?:days|weeks|months) old|que edad|cuantos (?:dias|meses) tiene|cuantas semanas tiene|quel age|combien de (?:jours|semaines|mois) a t il|il a quel age)\b/, 7]],
+  medgiven: [[/\b(ja (?:lhe )?(?:dei|demos|deram|tomou|tomaram)|alguem (?:ja )?deu|did (?:i|we|you|someone|anyone|dad|mum|mom) give|has (?:he|she|the baby) had|have we given|given (?:the )?(?:vitamin|medicine)|ya (?:le )?(?:di|dimos|dio|tomo)|le di ya|le he dado|le dimos ya|alguien (?:le )?dio|j ai (?:deja )?donne|a t il (?:deja )?pris|quelqu un a donne|a deja eu)\b/, 5]],
+  last: [
+    [/\b(ultim[oa]s?|last|most recent|latest|ultimo|ultima|dernier|derniere|la derniere fois|a ultima vez|the last time|la ultima vez)\b/, 3],
+    [/\b(quando (?:e que )?(?:foi|fez|comeu|mamou|bebeu|dormiu|adormeceu|acordou|tomou|teve|mudei|mudaram|trocaram|demos|dei|tomou)|when (?:did|was|were|has)|cuando (?:fue|hizo|comio|mamo|bebio|durmio|se durmio|desperto|tomo|le di|cambie)|quand (?:a t il|est ce qu il a|est ce qu elle a|est ce qu on a|ai je|avons nous|a eu|est il|a til|a telle)|quand (?:il|elle) a)\b/, 4],
+    [/\b(ha quanto tempo|a quanto tempo|faz quanto tempo|ca fait combien de temps|cela fait combien de temps|quanto tempo faz|desde quando nao|how long (?:since|ago|has it been)|when was the last|cuanto (?:tiempo )?hace|desde cuando no|depuis combien de temps|il y a combien de temps|depuis quand)\b/, 5],
+    [/\b((?:a )?que horas (?:\w+ )?(?:foi|fez|comeu|mamou|adormeceu|acordou|dormiu)|what time did|a que hora (?:fue|hizo|comio|mamo|se durmio|desperto)|a quelle heure (?:a t il|est il|a til|il a|elle a|s est il|sest il|s est elle|sest elle|sil est|til))\b/, 4]
+  ],
+  next: [
+    [/\b(proxim[oa]s?|next|upcoming|siguiente|proxim[oa]|prochain\w*|a seguir|daqui a quanto|em quanto tempo|falta quanto|faltam quantas|quanto falta|how long until|how soon|cuanto falta|dans combien)\b/, 3],
+    [/\b(quando (?:devo|deve|vai|volta a|e que (?:devo|deve|vai))|a que horas (?:devo|deve|vai)|when (?:should|will|is (?:he|she|it|the baby) (?:due|likely)|do i need|is (?:his|her|the) next)|cuando (?:debo|toca|le toca|tiene que|va a|vuelve a)|a que hora (?:debo|toca|le toca)|quand (?:dois je|doit il|doit elle|faut il|va t il)|a quelle heure (?:dois je|doit il))\b/, 4],
+    [/\b(next dose|proxima dose|proxima toma|siguiente dosis|proxima dosis|prochaine dose|prochaine prise)\b/, 4],
+    [/\b(que dia (?:e|sera|vai ser|tem)|what day is|que dia es|quel jour (?:est|a)|vai ter fome|will (?:he|she) be hungry|tendra hambre|aura faim|due|toca|a tocar)\b/, 2]
+  ],
+  total: [
+    [/\b(quant[oa]s?|how (?:many|much)|cuant[oa]s?|combien|numero de|number of|total|totais|ao todo|in total|en total|au total|soma|somando|sum)\b/, 3],
+    [/\b(quanto tempo (?:dormiu|mamou|esteve|passou)|how long (?:did|has|was) (?:he|she|it|the baby) (?:sleep|slept|nurse|feed|been asleep)|cuanto (?:tiempo )?(?:durmio|mamo)|combien de temps (?:a t il|a til|il a|elle a)? ?(?:dormi|tete))\b/, 2]
+  ],
+  trend: [
+    [/\b(media|em media|average|on average|mean|promedio|en promedio|moyenne|en moyenne|tipicamente|typically|normalmente|usually|habitualmente|costuma|suele|d habitude|habituellement|geralmente|generally|por norma)\b/, 4],
+    [/\b(esta a (?:dormir|comer|mamar|beber|fazer|ganhar)|anda a (?:dormir|comer|mamar|beber|fazer)|esta (?:dormindo|comendo|mamando|bebendo|fazendo)|is (?:he|she|the baby|it) (?:sleeping|eating|feeding|drinking|doing|having|pooing|pooping|getting)|esta (?:durmiendo|comiendo|mamando|bebiendo|haciendo)|est ce qu (?:il|elle) (?:dort|mange|tete|boit|fait)|(?:il|elle) (?:dort|mange|tete|boit) (?:plus|moins))\b/, 2],
+    [/\b(ces derniers temps|ces derniers jours|ultimos dias|these days|estos dias|tendencia|trend|cada vez|getting (?:more|less|better|longer|shorter)|ultimamente|lately|recently|recentemente|over time|evolucao|evolution|evolucion|anda|have been|has been)\b/, 3],
+    [/\b(mais|menos|more|less|fewer|longer|shorter|mas|plus|moins)\b.{0,30}\b(do que|que|than|que|qu)\b/, 2]
+  ],
+  compare: [
+    [/\b(vs|versus|comparad\w*|compara|comparar|compare|comparison|comparacao|comparacion|comparaison|comparer|comparez|diferenca|difference|diferencia|comparer|face a|em relacao a|relativamente a|contra|against|frente a|par rapport a)\b/, 4],
+    [/\b(mais|menos|more|less|fewer|mas|plus|moins) .{0,25}(do que|than|que) (ontem|hoje|yesterday|today|ayer|hoy|hier|aujourd hui|a semana passada|last week|la semana pasada|la semaine derniere|o habitual|usual|lo habitual|d habitude)\b/, 3]
+  ],
+  normal: [
+    [/\b(e normal|e normais|sera normal|isto e normal|is (?:it|this|that) normal|normal (?:that|for)|es normal|est ce normal|c est normal|est ce que c est normal|normal que|normal ter|normal fazer|normal estar|normal dormir|normal comer)\b/, 6],
+    [/\b(quant[oa]s?\b.{0,30}\b(?:deve|tem que|tem de|precisa)|cuant[oa]s?\b.{0,30}\b(?:tiene que|necesita)|how (?:much|many)\b.{0,30}\b(?:need|supposed)|combien\b.{0,30}\b(?:faut|besoin)|how (?:much|many|long|often)\b.{0,30}\bshould|cuant[oa]s?\b.{0,30}\bdebe|combien\b.{0,30}\bdoit|enough|suficiente|bastante|assez|o suficiente|pouc[oa]s?|poc[oa]s?|peu|muito pouco|too (?:much|many|little|few|long|often)|demasiad[oa]s?|trop)\b/, 4],
+    [/\b(preocup\w*|worr\w*|concern\w*|preocupar|inquiet\w*|alarm\w*|devo ficar|should i be|motivo de|reason to|esperado|expected|esperable|attendu|demais|de mais|chega|normal)\b/, 2]
+  ],
+  growth: [
+    [/\b(percentis?|percentiles?|percentil|centile|curva|curvas|growth chart|crescimento|growth|crecimiento|croissance|courbe|ganho de peso|weight gain|aumento de peso|prise de poids|engord\w*|gain\w*)\b/, 4],
+    [/\b(quanto (?:\w+ )?(?:pesa|pesava|mede|media)|cuanto (?:\w+ )?(?:pesa|pesaba|mide)|ao nascer|al nacer|at birth|a la naissance|peso ao nascer|birth weight|peso al nacer|poids de naissance|qual (?:e )?o peso|qual (?:e )?a altura|how much does (?:he|she|the baby) weigh|how (?:tall|long) is|what does (?:he|she) weigh|cuanto (?:pesa|mide)|combien (?:pese|mesure) t il|combien pese|combien mesure|mesure combien|pese combien|how (?:big|heavy) is)\b/, 5]
+  ],
+  guide: [
+    [/\b(pode (?:dar|comer|beber|tomar|dormir|usar|ir|sair|ficar|levar|fazer)|posso (?:dar|deixar|usar|levar|por)|devo (?:dar|acordar|deixar|usar)|e preciso|tem que se|supposed to|when (?:are|do|should) we|when to|is it ok to|is it safe|can (?:i|we|he|she|babies) (?:give|use|take|let|put|go)|puede (?:dormir|comer|beber|tomar|usar|salir)|se puede|hay que|il peut|elle peut|peut (?:il|elle|on) |on peut (?:le|la|lui|donner)|faut il|est ce qu on peut|tem problema|faz mal|is it bad|es malo|c est grave|est ce grave)\b/, 3],
+    [/\b(o que (?:devo |posso )?(?:fazer|dar)|que fazer|como (?:posso|devo|faco|fazer|se faz|acalmar|ajudar|aliviar|evitar|limpar|cortar|dar banho|preparar|esterilizar|conservar|saber|tirar|por a|deitar|vestir|ajudo)|dicas?|conselhos?|porque (?:e que )?(?:chora|nao dorme|acorda|bolca|vomita|tem|faz|esta)|devo|posso dar|pode (?:comer|beber|tomar|dormir)|quando (?:comeca|comecar|posso|devo comecar|e que comeca|nascem|deve (?:comecar|sentar|gatinhar|andar|falar))|what (?:should|can|do) i (?:do|give)|how (?:do|can|should) i (?:help|calm|soothe|stop|get|clean|cut|bath|bathe|prepare|sterili[sz]e|store|know|burp|treat)|how to|tips|advice|why (?:does|is|do|won t|doesn t)|when (?:do|does|can|should) (?:babies|baby|he|she|i) (?:start|begin|get|stop|eat|sit|crawl|walk|talk|have)|can (?:he|she|babies|baby|i) (?:have|eat|drink|sleep|take|give|go)|que (?:debo |puedo )?hacer|como (?:puedo|debo|hago|calmar|ayudar|aliviar|evitar|limpiar|cortar|banar|preparar|esterilizar|conservar|saber)|consejos?|por que (?:llora|no duerme|se despierta|vomita|tiene)|cuando (?:empieza|empezar|puedo|debo|salen|empiezan)|puede (?:comer|beber|tomar|dormir)|que faire|que dois je faire|comment (?:calmer|aider|soulager|eviter|nettoyer|couper|baigner|donner le bain|preparer|steriliser|conserver|savoir|faire)|conseils?|astuces?|pourquoi (?:il|elle|mon bebe|bebe) |quand (?:commencer|peut on|est ce qu on|doit on|commence)|peut il (?:manger|boire|dormir|prendre))\b/, 3],
+    [/\b(colic\w*|colicas?|colicos?|coliques?|chor\w*|cry\w*|llor\w*|pleur\w*|arrot\w*|burp\w*|eruct\w*|rot|rots|gases|gas|wind|gaz|soluc\w*|hiccup\w*|hipo|hoquet|bolc\w*|regurgit\w*|spit\w* up|posset\w*|reflux\w*|reflujo|refluxo|vomit\w*|pele|skin|piel|peau|borbulh\w*|acne|spots?|rash|erupc\w*|eruption|assadur\w*|nappy rash|diaper rash|cocedura|rojeces|eryth\w*|crosta lactea|cradle cap|costra lactea|croute|umbigo|cordao|cord|stump|ombligo|cordon|nombril|unhas|nails|unas|ongles|dentes|dentinhos|teeth|teething|tooth|dientes|denticion|dents|poussee dentaire|ictericia|jaundice|amarelo|yellow skin|jaunisse|sono seguro|safe sleep|sueno seguro|sommeil sur|morte subita|sids|cot death|muerte subita|mort subite|cadeirinha|cadeira auto|cadeira do carro|ovo|car seat|carseat|silla de coche|sillita|siege auto|viagem|viagens|travel\w*|viaje\w*|voyage\w*|carro|car|coche|voiture|chupeta|chucha|pacifier|dummy|chupete|tetine|colo|holding|brazos|bras|banho|bath|bano|bain|vestir|roupa|clothes|ropa|vetements|temperatura do quarto|room temperature|frio|cold|calor|hot|chaud|sol|sun|soleil|agua|water|cha|tea|leite de vaca|cow s milk|leche de vaca|lait de vache|alergia\w*|allerg\w*|nariz|nose|congest\w*|ranho|snot|mocos|morve|tosse|cough|tos|toux|olho|olhos|eye|eyes|ojos|yeux|febre|fever|fiebre|fievre|vacinas?|vaccin\w*|vacunas?|sestas|rotina|routine|rutina|janela|wake window|ventana|fenetre d eveil|marcos|milestones|hitos|etapes|sorri\w*|smil\w*|sonri\w*|sourire|gatinh\w*|crawl\w*|gate\w*|ramp\w*|senta\w*|sit\w*|sentar|asseoir|fala\w*|talk\w*|hablar|parler|depressao|depression|baby blues|tristeza|sadness|ansiedade|anxiety|ansiedad|anxiete|mastite|mastitis|mamilos?|nipples?|pezones?|mamelons?|leite fraco|pouco leite|low supply|poca leche|pas assez de lait|desmame|weaning|destete|sevrage|esterilizar|sterili[sz]\w*|esterilizar|steriliser|conservar leite|store breast milk|conservar leche|conserver le lait|formula|leite em po|formula milk|leche de formula|lait infantile|solidos|solids|papinha|blw|baby led|alimentos|foods|alimentos|aliments|ecras|screens?|pantallas|ecrans|bruços|brucos|tummy time|boca abajo|sur le ventre|soneca|sesta|nap|siesta|sieste|quarto|room|habitacion|chambre|berco|cot|crib|cuna|lit|cama|bed|lit|swaddl\w*|enrolar|envolver|emmailloter|fralda de pano|cloth nappies|panales de tela|couches lavables)\b/, 2]
+  ]
+};
+// Short answers that only make sense after a question: "e ontem?", "and the poo?", "porquê?"
+const NLU_FOLLOW = /^(e|and|y|et|what about|e quanto a|e a|e o|e as|e os|and the|and what about|y el|y la|y los|y las|et le|et la|et les|et pour|e em|and in|y en|et en|e na|e no|e nas|e nos)\b/;
+const NLU_WHY = /^(porque|porque\?|porque e|porque assim|why|why is that|why so|por que|porque|pourquoi|pourquoi ca|como assim|como|how come)$/;
+
+function nluScore(n0, ent, lang, q) {
+  const sc = {};
+  // cues are read with the periods taken out, so "last night" or "últimas 6 horas" do not count as "the last one"
+  let n = n0; for (const [a, b] of [...(ent.spans || [])].sort((x, y) => y[0] - x[0])) n = n.slice(0, a) + ' '.repeat(b - a) + n.slice(b);
+  n = n.replace(/\s+/g, ' ').trim();
+  for (const k in NLU_CUES) for (const [re, w] of NLU_CUES[k]) if (re.test(k === 'alarm' || k === 'fever' || k === 'summary' || k === 'chat_bye' || k === 'chat_hi' ? n0 : n)) sc[k] = (sc[k] || 0) + w;
+  // fever words become an alarm only when said as a present problem, not when asking about past records
+  if (sc.fever) { if (!sc.last && !sc.total && !sc.trend && !sc.compare && !/\b(ultim|last|registad|recorded|registr)/.test(n)) sc.alarm = (sc.alarm || 0) + sc.fever + (ent.qty.some(x => x.u === 'c' && x.v >= 38) || ent.nums.some(v => v >= 38 && v <= 42.5) ? 4 : 0); delete sc.fever; }
+  const k = ent.kind, data = !!k && k !== 'note';
+  const hasP = ent.periods.length > 0;
+  // record words lift the data intents; their absence lifts the guide
+  if (data) for (const x of ['last', 'next', 'total', 'trend', 'compare']) if (sc[x]) sc[x] += 2;
+  if (sc.normal >= 4 && sc.total) sc.total -= 3; // "quanto deve beber" asks for a reference, not a sum
+  if (sc.total && !data && !ent.qty.length && !/\b(ml|oz|fraldas?|vezes|times|veces|fois)\b/.test(n)) sc.total -= 2;
+  if (sc.last && !data && !/\b(vez|time|vez|fois)\b/.test(n)) sc.last -= 2;
+  if (sc.next && !data && !/\b(consulta|appointment|visit|cita|rendez vous|rdv|vacin|vaccin|vacun|dose|toma|lado|side)\b/.test(n)) sc.next -= 2;
+  // "quanto tempo dormiu" is a total; "há quanto tempo dormiu" is the last one
+  if (sc.last && sc.total && /\b(ha quanto tempo|faz quanto tempo|ca fait combien de temps|cela fait combien de temps|how long since|how long ago|cuanto hace|depuis combien|il y a combien|desde quando)\b/.test(n)) sc.total = 0;
+  // "how long did he sleep last night" asks for a total over the night
+  if (sc.last && sc.total && /\b(quanto tempo (?:dormiu|mamou)|how long (?:did|was)|cuanto (?:tiempo )?durmio|combien de temps)\b/.test(n) && !/\b(ultim[oa] (?:sono|sesta|mamada)|last (?:nap|sleep|feed))\b/.test(n)) sc.last = 0;
+  // two periods side by side is a comparison
+  if (ent.periods.length >= 2 && data) sc.compare = (sc.compare || 0) + 4;
+  if (sc.trend && sc.compare && ent.periods.length >= 2) sc.trend -= 2;
+  if (ent.cmp.includes('avg')) sc.trend = (sc.trend || 0) + 1;
+  // growth: weight and height questions go to growth whatever the wording
+  if (k === 'weight' || k === 'height') sc.growth = (sc.growth || 0) + 3 + (sc.last || 0) / 2 + (sc.trend || 0) / 2;
+  if (sc.normal && data && !sc.guide) sc.normal += 1;
+  if (sc.normal && !data) sc.guide = (sc.guide || 0) + 1;
+  if (sc.stash && sc.stash < 3) delete sc.stash;
+  if (sc.stash) sc.stash += 5; // "quanto leite na reserva" is about the stash, not about what was drunk
+  if (sc.stash && !/\b(leite|milk|leche|lait|reserva|stash|congel|freez|nevera|frigo)\b/.test(n)) delete sc.stash;
+  // help needs an app topic or the word "app"
+  const topic = nluMatchAll(NLU_HELP, n, lang)[0];
+  if (sc.help) { if (topic) sc.help += 3; else if (!/\b(app|aplicac|aplicativo|aplicacion|application)\b/.test(n)) sc.help = Math.max(0, sc.help - 4); }
+  if (topic && !sc.help && /\b(como|how|como|comment|onde|where|donde|ou)\b/.test(n) && ['share', 'export', 'install', 'backup', 'widget', 'theme', 'lang', 'viewer', 'privacy', 'remind'].includes(topic.k) && !data) sc.help = 4;
+  // a statement with a record and a number, said without a question, is something to log
+  if (sc.said && data && !q && !sc.last && !sc.total && !sc.trend && !sc.normal && !(sc.guide >= 3)) sc.log = (sc.log || 0) + 3 + (ent.qty.length || ent.at ? 2 : 0);
+  delete sc.said;
+  // "90 ml às 3:30", "cocó verde": a record with a number, a time or a detail, without a question
+  if (data && !q && (ent.qty.length || ent.at || ent.color || ent.side) && !sc.last && !sc.total && !sc.trend && !sc.normal && !(sc.guide >= 3) && !sc.next && !sc.compare && !sc.alarm) sc.log = (sc.log || 0) + 4;
+  if (sc.log && q && !/^(regista|registar|registra|anota|aponta|log|record|add|apunta|enregistre|ajoute)/.test(n)) sc.log -= 4;
+  // chat only for short messages, except tiredness, which is answered with care whatever the length
+  const words = n.split(' ').length;
+  for (const c of ['chat_hi', 'chat_thanks', 'chat_bye', 'chat_ok']) if (sc[c] && words > 6) sc[c] -= 3;
+  if (sc.chat_tired && (data || sc.guide >= 3) && !/\b(eu|i am|i m|me siento|estoy|je suis|j en peux|estou|ando)\b/.test(n)) sc.chat_tired -= 3;
+  if (sc.chat_hi && words > 2) { const rest = Object.keys(sc).filter(x => !x.startsWith('chat') && sc[x] > 0); if (rest.length) sc.chat_hi = 0; }
+  // a bare question with a record kind and nothing else: "e o cocó?", "fraldas hoje?"
+  if (data && !Object.keys(sc).some(x => sc[x] > 0 && x !== 'guide')) {
+    sc._bare = 1;
+    if (hasP) sc.total = 3; else if (k === 'vax' || k === 'appt') { sc.next = 2.4; sc.last = 2; } else { sc.last = 2.4; sc.total = 2; }
+  }
+  // a care topic asked as a question goes to the guide when nothing else is asked
+  if (q && !data && !Object.keys(sc).some(x => sc[x] > 0)) sc.guide = 1.5;
+  const bare = !!sc._bare; delete sc._bare;
+  for (const x in sc) if (!(sc[x] > 0)) delete sc[x];
+  return { sc, bare, topic: topic ? topic.k : null };
+}
+
+const NLU_NAMES = { chat_hi: 'chat', chat_thanks: 'chat', chat_tired: 'chat', chat_bye: 'chat', chat_ok: 'chat' };
+// ctx: the previous turn ({ intent, ent, t }) for follow-ups; vocab: words this family taught the assistant (word -> kind).
+function nluParse(text, ctx, opt) {
+  opt = opt || {};
+  const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
+  const { n, lang } = nluNorm(raw, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));
+  const q = /\?\s*$/.test(raw) || NLU_Q.test(n);
+  const ent = nluEntities(n, lang, opt.vocab);
+  let { sc, bare, topic } = nluScore(n, ent, lang, q);
+  ent.topic = topic;
+  let chat = null;
+  for (const c of ['chat_tired', 'chat_thanks', 'chat_bye', 'chat_hi', 'chat_ok']) if (sc[c]) { chat = chat || c.slice(5); sc.chat = Math.max(sc.chat || 0, sc[c]); delete sc[c]; }
+  if (chat) ent.chat = chat;
+  // follow-ups take what the previous question left open
+  const fresh = ctx && ctx.intent && (!ctx.t || t0 - ctx.t < 15 * 60e3);
+  const short = n.split(' ').length <= 6;
+  let follow = false;
+  if (fresh && NLU_WHY.test(n)) { return { intent: 'why', conf: 0.9, alts: [], ent: { ...ctx.ent, kinds: ctx.ent.kinds || [] }, lang, n, follow: true, q: true }; }
+  const strong = bare ? [] : Object.keys(sc).filter(x => sc[x] >= 3 && x !== 'guide');
+  if (fresh && short && (NLU_FOLLOW.test(n) || !strong.length) && (ent.kind || ent.periods.length || ent.cmp.length || ent.side || ent.color) && !['help', 'log', 'chat', 'alarm'].includes(strong[0])) {
+    follow = true;
+    const prev = ctx.ent || {};
+    const nent = { ...prev, ...Object.fromEntries(Object.entries(ent).filter(([k, v]) => v != null && !(Array.isArray(v) && !v.length))) };
+    if (!ent.kind) { nent.kind = prev.kind || null; nent.kinds = prev.kinds || []; }
+    if (!ent.periods.length) nent.periods = prev.periods || [];
+    if (!ent.cmp.length) nent.cmp = []; // "e ontem?" after "está a dormir mais?" drops the comparison words
+    let intent = ctx.intent;
+    if (bare) sc = {};
+    if (ent.cmp.includes('avg') || sc.trend) intent = 'trend';
+    else if (sc.compare || ent.periods.length >= 2) intent = 'compare';
+    else if (sc.next) intent = 'next';
+    else if (sc.last) intent = 'last';
+    else if (sc.total) intent = 'total';
+    else if (sc.normal) intent = 'normal';
+    if (['chat', 'why', 'unknown', 'clarify'].includes(intent)) intent = ent.periods.length ? 'total' : 'last';
+    // "e ontem?" after "quando mamou?" asks how many yesterday
+    if (intent === 'last' && ent.periods.length && !ent.kind) intent = 'total';
+    if (['guide', 'help'].includes(intent) && ent.kind && nent.kind !== prev.kind) intent = 'last';
+    return { intent, conf: 0.85, alts: [], ent: nent, lang, n, follow, q: true };
+  }
+  const ranked = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  // "e ontem?" with nothing before it: there is nothing to follow
+  if (!ranked.length || NLU_FOLLOW.test(n) && !ent.kind && !strong.length) return { intent: 'unknown', conf: 0, alts: [], ent, lang, n, q };
+  let [top, s1] = ranked[0]; const s2 = ranked[1] ? ranked[1][1] : 0;
+  // safety first: an alarm is never second to anything
+  if (sc.alarm >= 6) { top = 'alarm'; s1 = sc.alarm; }
+  const margin = s1 - (top === ranked[0][0] ? s2 : ranked[0][1]);
+  let conf = Math.min(1, s1 / 6) * (margin >= 2 ? 1 : 0.55 + 0.225 * Math.max(0, margin));
+  if (top === 'alarm') conf = Math.max(conf, 0.9);
+  const alts = conf < 0.5 && ranked[1] && ranked[1][0] !== top ? [top, ranked.find(r => r[0] !== top)[0]] : [];
+  // too weak to act on and nothing to offer instead
+  if (conf < 0.25 && !alts.length) top = 'unknown';
+  return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, ent, lang, n, q, scores: sc };
+}
+
+// ---------- periods to time ranges ----------
+// Returns [from, to] in ms for a period entity, given "now". The night is 19:00 to 07:00: before midday it is the one that just ended.
+function nluRange(p, now) {
+  const d = new Date(now); d.setHours(0, 0, 0, 0); const today = d.getTime();
+  const day = (o, h = 0) => { const x = new Date(today); x.setDate(x.getDate() + o); x.setHours(h, 0, 0, 0); return x.getTime(); };
+  const H = 3600e3;
+  switch (p && p.p) {
+    case 'today': return [today, now];
+    case 'yday': return [day(-1), today];
+    case 'd2': return [day(-2), day(-1)];
+    case 'night': { const h = new Date(now).getHours(); return h < 12 ? [day(-1, 19), Math.min(day(0, 7), now)] : h >= 19 ? [day(0, 19), now] : [day(-1, 19), day(0, 7)]; }
+    case 'morning': return [day(0, 6), Math.min(day(0, 12), now)];
+    case 'afternoon': return [day(0, 12), Math.min(day(0, 19), now)];
+    case 'dawn': { const h = new Date(now).getHours(); return h < 6 ? [today, now] : [today, day(0, 6)]; }
+    case 'lastH': return [now - p.n * H, now];
+    case 'lastD': return [now - p.n * 24 * H, now];
+    case '7d': return [day(-7), now];
+    case 'week': { const wd = (new Date(now).getDay() + 6) % 7; return [day(-wd), now]; }
+    case 'lastweek': { const wd = (new Date(now).getDay() + 6) % 7; return [day(-wd - 7), day(-wd)]; }
+    case 'month': { const x = new Date(today); x.setDate(1); return [x.getTime(), now]; }
+    case 'lastmonth': { const a = new Date(today); a.setDate(1); const b = new Date(a); b.setMonth(b.getMonth() - 1); return [b.getTime(), a.getTime()]; }
+    case 'since': { const cur = new Date(now).getDay(); let back = (cur - p.wd + 7) % 7; if (!back) back = 7; return [day(-back), now]; }
+    case 'birth': return [0, now];
+    default: return [today, now];
+  }
+}
+
+if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities };
