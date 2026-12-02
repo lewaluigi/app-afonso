@@ -1,0 +1,451 @@
+'use strict';
+/* Answers of the local assistant: from what nlu.js understood and what askdata.js computes, a short answer with the
+   important number in large, one line of context, a small 7-day chart where it helps, 2 or 3 follow-up questions,
+   an action button when there is one, and on top the reading of the question ("Biberões · hoje") with one-tap
+   changes of period and kind. Written in European Portuguese; other languages are applied on screen by trDom,
+   so every sentence here has its line in lang.js. User text only ever reaches the page through esc(). */
+
+// ---------- words ----------
+const ASK_KIND = { feed: 'Refeições', breast: 'Mamadas', bottle: 'Biberões', solid: 'Sólidos', nappy: 'Fraldas', wet: 'Fraldas com xixi', dirty: 'Fraldas com cocó', sleep: 'Sono', nap: 'Sestas', night: 'Sono da noite', temp: 'Temperatura', med: 'Medicação', pump: 'Extração', tummy: 'Bruços', weight: 'Peso', height: 'Altura', vax: 'Vacinas', appt: 'Consultas', bath: 'Banho', note: 'Notas' };
+// the kind of record a log button opens
+const ASK_LOGK = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', nappy: 'nappy', wet: 'nappy', dirty: 'nappy', sleep: 'sleep', nap: 'sleep', night: 'sleep', temp: 'temp', med: 'med', pump: 'pump', tummy: 'tummy', note: 'note', bath: 'note' };
+const ASK_COL = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', nappy: 'nappy', wet: 'nappy', dirty: 'nappy', sleep: 'sleep', nap: 'sleep', night: 'sleep', temp: 'temp', med: 'med', pump: 'pump', tummy: 'tummy', weight: 'growth', height: 'growth', vax: 'med', appt: 'note', bath: 'note', note: 'note' };
+// kinds offered next to each other when the reading is corrected
+const ASK_FAMILY = [['feed', 'breast', 'bottle', 'solid'], ['nappy', 'wet', 'dirty'], ['sleep', 'nap', 'night'], ['temp', 'med'], ['weight', 'height'], ['vax', 'appt'], ['pump', 'tummy', 'bath']];
+const ASK_PERIODS = ['today', 'night', 'yday', '7d'];
+const ASK_WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function askPeriodLabel(p) {
+  switch (p && p.p) {
+    case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return 'esta noite';
+    case 'morning': return 'esta manhã'; case 'afternoon': return 'esta tarde'; case 'dawn': return 'de madrugada';
+    case 'lastH': return p.n === 1 ? 'última hora' : `últimas ${Math.round(p.n)} horas`; case 'lastD': return `últimos ${p.n} dias`;
+    case '7d': return 'últimos 7 dias'; case 'week': return 'esta semana'; case 'lastweek': return 'semana passada';
+    case 'month': return 'este mês'; case 'lastmonth': return 'mês passado'; case 'since': return 'desde ' + ASK_WD[p.wd]; case 'birth': return 'desde o nascimento';
+    default: return 'hoje';
+  }
+}
+// The same question asked twice on the same day gets the same wording; a different one may get another.
+const askPick = (arr, seed) => arr[Math.abs([...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % arr.length];
+const askVal = (kind, v, metric) => metric === 'ms' ? dur(v) : metric === 'ml' ? `${Math.round(v)}${UM} ml` : String(Math.round(v * 10) / 10).replace('.', LANG === 'en' ? '.' : ',');
+const askNoun = (kind, n) => {
+  const one = { feed: 'refeição', breast: 'mamada', bottle: 'biberão', solid: 'refeição de sólidos', nappy: 'fralda', wet: 'fralda com xixi', dirty: 'fralda com cocó', nap: 'sesta', sleep: 'sono', night: 'sono', temp: 'medição', med: 'toma', pump: 'extração', tummy: 'período de bruços', bath: 'banho', note: 'nota' }, many = { feed: 'refeições', breast: 'mamadas', bottle: 'biberões', solid: 'refeições de sólidos', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'fraldas com cocó', nap: 'sestas', sleep: 'sonos', night: 'sonos', temp: 'medições', med: 'tomas', pump: 'extrações', tummy: 'períodos de bruços', bath: 'banhos', note: 'notas' };
+  return (n === 1 ? one : many)[kind] || '';
+};
+
+// ---------- context of a question ----------
+function askCtx() { return adCtx({ list, now: Date.now(), settings: S(), dob: dobMs() }); }
+// Turns the parse into the reading the answer uses: one kind and the periods with their time ranges.
+function askReading(P, over) {
+  over = over || {};
+  const kind = over.kind || P.ent && P.ent.kind || null;
+  let periods = over.period ? [{ p: over.period, n: over.period === 'lastD' ? 7 : over.period === 'lastH' ? 6 : undefined }] : (P.ent && P.ent.periods || []).filter(p => p.p !== 'birthX');
+  const now = Date.now();
+  return { kind, periods, ranges: periods.map(p => nluRange(p, now)), defaulted: !periods.length };
+}
+
+// ---------- the answers ----------
+// Each answer: { intent, lead, big, ctx[], chart, sugg[], act, interp, why, alarm, guide, help, ask }
+function askAnswer(P, over) {
+  const D = askCtx(), R = askReading(P, over), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
+  const k = R.kind;
+  if (P.intent === 'alarm') return askAlarm(P, A);
+  // unsure: two readings and "something else"
+  if (over == null && (P.alts && P.alts.length || P.palts)) return askClarify(P, A);
+  if (P.intent === 'unknown') return askClarify(P, A);
+  const data = k && k !== 'note';
+  A.interp = data ? { kind: k, period: R.periods[0] || { p: 'today' }, defaulted: R.defaulted, range: R.ranges[0] || null } : null;
+  switch (P.intent) {
+    case 'last': return data ? askLast(D, k, A) : askGuide(P, A);
+    case 'total': return data ? askTotal(D, k, R, A) : askGuide(P, A);
+    case 'trend': return data ? askTrend(D, k, A) : askGuide(P, A);
+    case 'compare': return data ? askCompare(D, k, R, A) : askGuide(P, A);
+    case 'next': return askNext(D, k, A);
+    case 'normal': return data ? askNormal(D, k, R, P, A) : askGuide(P, A);
+    case 'growth': return askGrowth(D, k === 'height' ? 'height' : 'weight', A);
+    case 'guide': return askGuide(P, A);
+    case 'help': return askHelp(P, A);
+    case 'log': return askLog(P, A);
+    case 'chat': return askChat(P, A);
+    case 'summary': return askSummary(R, A);
+    case 'side': return askSide(A);
+    case 'stash': return askStash(A);
+    case 'age': return askAge(A);
+    case 'medgiven': return askMedGiven(D, A);
+    case 'why': return askWhy(P, A);
+    default: return askClarify(P, A);
+  }
+}
+const askEmpty = (A, k, text) => { A.lead = text || 'Ainda não há registos disto.'; A.ctx.push('Quando registares, a resposta aparece aqui.'); if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' }; A.empty = true; return A; };
+const askDayChart = (D, k, metric) => adDays(D, k, 7, { today: true, metric }).map(d => ({ d0: d.d0, v: d.v, today: d.today }));
+
+const ASK_LASTT = { feed: 'Última refeição', breast: 'Última mamada', bottle: 'Último biberão', solid: 'Últimos sólidos', nappy: 'Última fralda', wet: 'Último xixi', dirty: 'Último cocó', sleep: 'Último sono', nap: 'Última sesta', night: 'Último sono da noite', temp: 'Última temperatura', med: 'Última toma', pump: 'Última extração', tummy: 'Último período de bruços', bath: 'Último banho', note: 'Última nota' };
+function askLast(D, k, A) {
+  if (k === 'vax' || k === 'appt') return askNext(D, k, A);
+  if (k === 'weight' || k === 'height') return askGrowth(D, k, A);
+  const L = adLast(D, k);
+  if (!L) return askEmpty(A, k);
+  const ago = Date.now() - L.ts, when = day0(L.ts) === day0(Date.now()) ? '' : day0(L.ts) === addDays(day0(Date.now()), -1) ? 'ontem' : dmy(L.ts).slice(0, 5);
+  A.lead = ASK_LASTT[k] || 'Último registo';
+  if (L.running) { A.big = `a decorrer há ${dur(ago)}`; A.ctx.push(`Começou às ${hm(L.ts)}.`); }
+  else { A.big = `há ${dur(ago)}`; A.ctx.push(askPick(when ? ['Às {a}, {b}.', 'Foi às {a}, {b}.'] : ['Às {a}.', 'Foi às {a}.'], A.seed).replace('{a}', hm(L.ts)).replace('{b}', when)); }
+  const [d1, d2] = describe(L.r); A.ctx.push([d1, d2].filter(Boolean).join(' · '));
+  // the usual gap, when there is one
+  const g = adGaps(D, k, Date.now() - 3 * DAY, Date.now());
+  if (!L.running && g.n >= 4 && ['feed', 'breast', 'bottle', 'nappy', 'wet', 'dirty'].includes(k)) A.ctx.push(`O intervalo habitual nos últimos 3 dias é de ${dur(g.median)}.`);
+  A.why = g.n >= 4 ? 'O intervalo habitual é a mediana dos intervalos entre registos dos últimos 3 dias.' : 'É o registo mais recente deste tipo.';
+  A.sugg = askSugg(k, 'last');
+  if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' };
+  return A;
+}
+
+function askTotal(D, k, R, A) {
+  const range = R.ranges[0] || [day0(Date.now()), Date.now()], per = R.periods[0] || { p: 'today' };
+  if (k === 'weight' || k === 'height') return askGrowth(D, k, A);
+  if (k === 'vax' || k === 'appt') return askNext(D, k, A);
+  if (D.first == null || range[1] <= D.first) return askEmpty(A, k, 'Ainda não há registos neste período.');
+  const t = adTotals(D, k, range[0], range[1]), metric = adMetric(k), lab = askPeriodLabel(per);
+  if (metric === 'ms') { A.big = dur(t.ms); A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}${t.running ? ', um ainda a decorrer' : ''}.` : 'Sem registos neste período.'); const lg = adLongest(D, k, range[0], range[1]); if (lg && t.n > 1) A.ctx.push(`O mais longo seguido: ${dur(lg.ms)}, das ${hm(lg.from)} às ${hm(lg.to)}.`); if (k === 'sleep') { const sp = adSleepSplit(D, range[0], range[1]); if (sp.day && sp.night) A.ctx.push(`De noite: ${dur(sp.night)}. De dia: ${dur(sp.day)}.`); } }
+  else if (metric === 'ml') { A.big = `${Math.round(t.ml || 0)}${UM} ml`; A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}.` : 'Sem registos neste período.'); }
+  else {
+    A.big = String(t.n); A.lead = `${ASK_KIND[k]} · ${lab}`;
+    if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(`Mamadas: ${t.breast} (${t.min} min).`); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
+    if (k === 'nappy' && t.n) A.ctx.push(`Com xixi: ${t.wet}. Com cocó: ${t.dirty}.`);
+    if (k === 'breast' && t.n) A.ctx.push(`Esquerda: ${t.lm} min. Direita: ${t.rm} min.`);
+    if (k === 'temp' && t.n) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C.`);
+  }
+  // same time yesterday, for today; the 7-day average for longer periods
+  if (per.p === 'today') {
+    const y0 = addDays(day0(Date.now()), -1), yv = adValue(D, k, y0, Date.now() - DAY, metric);
+    if (D.first != null && D.first < Date.now() - DAY) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
+  } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); }
+  A.chart = askDayChart(D, k, metric); A.metric = metric;
+  A.why = 'Somei os registos deste período. Um sono que passa a meia-noite conta só a parte dentro do período.';
+  A.sugg = askSugg(k, 'total', per.p);
+  if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' };
+  return A;
+}
+
+function askTrend(D, k, A) {
+  const metric = adMetric(k), tr0 = adTrend(D, k, { metric }), av = adAvgPerDay(D, k, 7, { metric });
+  if (av.avg == null) return askEmpty(A, k, 'Ainda há poucos dias com registos para ver uma tendência.');
+  A.big = askVal(k, av.avg, metric); A.lead = `${ASK_KIND[k]} · média por dia, últimos 7 dias`;
+  A.interp = { kind: k, period: { p: '7d' } };
+  if (tr0.ok) {
+    A.ctx.push(`Nos últimos 3 dias: ${askVal(k, tr0.recent, metric)} por dia.`);
+    A.ctx.push(tr0.dir === 'up' ? `Um pouco mais do que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).` : tr0.dir === 'down' ? `Um pouco menos do que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).` : `Mais ou menos o mesmo que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).`);
+    A.trend = tr0.dir;
+  } else A.ctx.push('Ainda não há dias suficientes para comparar com a semana anterior.');
+  A.chart = askDayChart(D, k, metric); A.metric = metric;
+  A.why = 'Comparo a média dos últimos 3 dias completos com a dos 4 dias antes. Diferenças de menos de 10% contam como iguais.';
+  A.sugg = askSugg(k, 'trend');
+  return A;
+}
+
+function askCompare(D, k, R, A) {
+  const metric = adMetric(k);
+  let a = R.ranges[0], b = R.ranges[1], pa = R.periods[0], pb = R.periods[1];
+  if (!a) { a = nluRange({ p: 'today' }, Date.now()); pa = { p: 'today' }; }
+  if (!b) { b = nluRange({ p: pa.p === 'week' ? 'lastweek' : 'yday' }, Date.now()); pb = { p: pa.p === 'week' ? 'lastweek' : 'yday' }; }
+  const c = adCompare(D, k, a, b, metric);
+  if (!c.ok) return askEmpty(A, k, 'Num destes períodos ainda não havia registos.');
+  A.lead = `${ASK_KIND[k]} · ${askPeriodLabel(pa)} · ${askPeriodLabel(pb)}`;
+  A.big = `${askVal(k, c.va, metric)} · ${askVal(k, c.vb, metric)}`;
+  const diff = c.va - c.vb;
+  A.ctx.push(Math.abs(diff) < (metric === 'ms' ? 15 * MIN : metric === 'ml' ? 10 : 1) ? 'Praticamente igual.' : diff > 0 ? `O primeiro tem mais ${askVal(k, Math.abs(diff), metric)}.` : `O primeiro tem menos ${askVal(k, Math.abs(diff), metric)}.`);
+  if (c.partialA) A.ctx.push('O período mais recente ainda não acabou.');
+  A.chart = askDayChart(D, k, metric); A.metric = metric;
+  A.why = 'Comparo os totais dos dois períodos. Se um deles ainda está a decorrer, conta até agora.';
+  A.sugg = askSugg(k, 'compare');
+  A.interp = { kind: k, period: pa, period2: pb, range: a };
+  return A;
+}
+
+function askNext(D, k, A) {
+  if (k === 'vax' || k === 'appt') {
+    const it = adNextAppt(D, k);
+    if (!it) { A.lead = D.dob == null ? 'Define a data de nascimento para ver as datas previstas.' : k === 'vax' ? 'Não há vacinas previstas.' : 'Não há consultas marcadas.'; A.empty = true; A.act = { a: 'setdob', label: 'Abrir o perfil do bebé' }; if (D.dob != null) A.act = null; return A; }
+    A.lead = k === 'vax' ? 'Próxima vacina' : 'Próxima consulta'; A.big = dmy(it.due).slice(0, 5); A.ctx.push(String(it.r.title || '').split(':').slice(-1)[0].trim()); A.ctx.push(it.set ? `Marcada para ${dmy(it.due)}.` : 'Data prevista pela idade: confirma a marcação.');
+    A.title = A.lead; A.why = it.set ? 'É a data que ficou marcada.' : 'A data prevista vem da idade do bebé e do calendário do país escolhido.'; A.sugg = ['Quando foi a última vacina?', 'Que idade tem?']; return A;
+  }
+  if (k === 'med') {
+    const m = adNextMeds(D);
+    if (!m.length) { A.lead = 'Não há medicação configurada.'; A.empty = true; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
+    const x = m[0]; A.lead = `${x.m.name}: próxima toma`; A.big = hm(x.due); A.ctx.push(x.given ? `Já foi dada hoje às ${hm(x.last.ts)}.` : x.isDue ? 'Está na hora.' : 'Ainda não foi dada hoje.');
+    A.why = 'Vem do horário definido em Lembretes e medicação e da última toma registada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; A.sugg = ['Já dei a vitamina hoje?', 'Quando foi a última toma?']; return A;
+  }
+  const fk = ['breast', 'bottle'].includes(k) ? k : 'feed';
+  if (k && !['feed', 'breast', 'bottle', 'solid'].includes(k)) { const L = adLast(D, k); return L ? askLast(D, k, A) : askEmpty(A, k); }
+  const nf = adNextFeed(D, fk);
+  if (!nf) return askEmpty(A, 'feed', 'Ainda não há refeições registadas.');
+  if (!nf.at) { A.lead = 'Ainda não consigo estimar a próxima refeição.'; A.ctx.push('Preciso de pelo menos 5 refeições nas últimas 48 horas.'); A.empty = true; A.sugg = ['Quando foi a última refeição?']; return A; }
+  A.lead = nf.late ? 'Pode estar na hora de comer' : 'Próxima refeição por volta das'; A.big = hm(nf.at);
+  A.ctx.push(`O intervalo habitual nas últimas 48 horas é de ${dur(nf.gap)}. A última começou às ${hm(nf.last.ts)}.`);
+  A.ctx.push('É uma estimativa: o melhor sinal é o próprio bebé.');
+  A.why = 'Somo à última refeição a mediana dos intervalos das últimas 48 horas, contados de início a início.';
+  A.sugg = ['Qual é o próximo lado?', 'Quantas refeições hoje?']; A.interp = { kind: fk, period: { p: 'lastH', n: 48 } };
+  return A;
+}
+
+// Ranges by age that the guide also uses (general references, never a diagnosis).
+function askRef(k, age) {
+  if (age == null) return null;
+  if (k === 'sleep') return age < 122 ? [14 * H, 17 * H, 'A OMS indica 14 a 17 horas por dia nesta idade, sestas incluídas.'] : age < 365 ? [12 * H, 16 * H, 'A OMS indica 12 a 16 horas por dia nesta idade, sestas incluídas.'] : age < 1096 ? [11 * H, 14 * H, 'A OMS indica 11 a 14 horas por dia nesta idade, sestas incluídas.'] : null;
+  if ((k === 'feed' || k === 'breast') && age < 42) return [8, 12, 'Nas primeiras semanas é habitual 8 a 12 refeições em 24 horas.'];
+  if (k === 'wet' && age >= 5) return [6, 99, 'A partir do 5.º dia, pelo menos 6 fraldas molhadas em 24 horas.'];
+  if (k === 'dirty' && age < 42) return [2, 99, 'Nas primeiras 6 semanas, os bebés amamentados costumam fazer cocó pelo menos 2 a 3 vezes por dia. Com leite de fórmula pode ser menos.'];
+  return null;
+}
+function askNormal(D, k, R, P, A) {
+  const age = ageDays(), metric = adMetric(k), ref = askRef(k === 'nappy' ? 'wet' : k, age);
+  const av = adAvgPerDay(D, k === 'nappy' ? 'wet' : k, 3, { metric, min: 1 });
+  // colour of stools: the guide answers
+  if (P.ent && P.ent.color) return askGuide(P, A);
+  if (!ref && av.avg == null) return askGuide(P, A);
+  A.lead = `${ASK_KIND[k === 'nappy' ? 'wet' : k]} · média por dia, últimos 3 dias`;
+  if (av.avg == null) { A.lead = 'Ainda não há registos suficientes para comparar.'; A.empty = true; }
+  else A.big = askVal(k, av.avg, metric);
+  if (ref && av.avg != null) A.ctx.push(av.avg >= ref[0] && av.avg <= ref[1] ? 'Está dentro do que é habitual nesta idade.' : av.avg < ref[0] ? 'Está abaixo do que é habitual nesta idade. A app só conta o que foi registado: se faltar algum registo, o número real é maior. Se o bebé estiver bem-disposto, falar nisto na próxima consulta chega; se estiver sonolento ou com poucas fraldas molhadas, fala hoje com o médico ou o SNS 24.' : 'Está acima do intervalo habitual, o que costuma não ser motivo de preocupação se o bebé estiver bem.');
+  if (ref) A.ctx.push(ref[2]);
+  const pt = adPatterns(D);
+  if (k === 'sleep' && pt.sleepDay) A.ctx.push(`A média dos últimos 7 dias deste bebé: ${dur(pt.sleepDay)} por dia.`);
+  if (['feed', 'breast', 'bottle'].includes(k) && pt.feedGap) A.ctx.push(`O intervalo habitual deste bebé: ${dur(pt.feedGap)}.`);
+  A.why = ref ? 'Comparo a média dos últimos 3 dias com a referência para a idade e com os últimos 7 dias do próprio bebé.' : 'Comparo com os últimos 7 dias do próprio bebé.';
+  A.ctx.push('Orientação geral. Não substitui o médico.');
+  A.sugg = askSugg(k, 'normal'); A.chart = askDayChart(D, k === 'nappy' ? 'wet' : k, metric); A.metric = metric;
+  return A;
+}
+
+function askGrowth(D, k, A) {
+  const L = adLast(D, k);
+  A.interp = { kind: k, period: { p: 'birth' } };
+  if (!L) { const s = S(); if (k === 'weight' && +s.bw > 0) { A.lead = 'Peso ao nascer'; A.big = `${dc(+s.bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', 'Ainda não há pesagens registadas.'); }
+  const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
+  A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
+  if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); if (b) A.ctx.push(`Está ${b} das curvas da OMS para ${whoSex()}.`); }
+  if (k === 'weight') {
+    const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
+    if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
+    const bw = +S().bw; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
+  }
+  A.why = 'As curvas são as da OMS. Um ponto isolado diz pouco: o que conta é o andamento ao longo das semanas.';
+  A.sugg = ['Quanto mede?', 'Quando é a próxima consulta?']; A.act = { a: 'tab', v: 'health', label: 'Ver o crescimento' };
+  return A;
+}
+
+function askGuide(P, A) {
+  const res = kbSearch(P.raw || P.n || '', ageDays());
+  if (!res.length) { A.lead = 'Não encontrei isto no guia.'; A.ctx.push('Experimenta outras palavras, ou junta a pergunta à lista para a consulta.'); A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; A.empty = true; A.sugg = ['O que fazer com as cólicas?', 'Quantas fraldas molhadas são normais?']; return A; }
+  const e = res[0];
+  A.guide = e; A.lead = e.t; A.src = e.src; A.urgent = !!e.urgent;
+  A.related = res.slice(1, 3).map(x => ({ id: x.id, t: x.t }));
+  A.why = 'Vem do guia guardado no telemóvel, com a fonte indicada no fim.';
+  A.sugg = res.slice(1, 3).map(x => x.t);
+  return A;
+}
+
+function askAlarm(P, A) {
+  // safety first: the first sentence is who to call
+  const c = EM();
+  A.alarm = true; A.lead = 'Se o bebé parecer doente ou for uma emergência, liga já.';
+  A.ctx.push(`Emergência: ${c.e}.`); if (c.health) A.ctx.push(`Aconselhamento: ${c.health[0]}${c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')'}.`);
+  A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
+  const res = kbSearch(P.raw || P.n || '', ageDays()).filter(e => e.urgent || /febre|urgente|respir|queda/.test(e.id));
+  A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
+  A.why = 'Quando a pergunta fala de um sinal de alarme, a resposta começa sempre pelo contacto de emergência.';
+  A.sugg = ['Quando procurar ajuda urgente?', 'O que dizer ao telefone?'];
+  return A;
+}
+
+const ASK_HELP = {
+  share: ['Para usar a app em dois telemóveis', 'Em Mais › Família e partilha, liga a sincronização e mostra o código ou o QR no outro telemóvel. Os registos passam a aparecer nos dois.', 'family'],
+  carer: ['Para mudar quem regista', 'Em Mais › Este telemóvel, escolhe quem regista neste telemóvel.', 'phone'],
+  export: ['Para levar um resumo ao médico', 'No Diário, separador Semana, toca em «PDF para o pediatra». Também podes exportar os dados em Mais › Dados e privacidade.', null],
+  delete: ['Para corrigir ou apagar um registo', 'Toca no registo na lista para corrigir. Desliza-o para a esquerda para apagar. Logo a seguir a guardar, o aviso em baixo também tem «Anular».', null],
+  install: ['Para instalar a app', 'No Android, abre o menu do Chrome e escolhe «Instalar app». No iPhone, no Safari, toca em Partilhar e depois em «Adicionar ao ecrã principal».', null],
+  remind: ['Para os lembretes', 'Em Mais › Lembretes e medicação, escolhe a medicação, a hora e o intervalo entre refeições, e ativa as notificações.', 'remind'],
+  theme: ['Para o modo noturno e o tamanho do texto', 'Em Mais › Este telemóvel, escolhe o modo noturno (automático, dia ou noite) e o tamanho do texto.', 'phone'],
+  lang: ['Para a língua e as unidades', 'Em Mais › Língua, país e unidades, escolhe a língua, o país e se queres ml ou onças.', 'lang'],
+  backup: ['Para não perder os dados', 'Em Mais › Família e partilha › Cópias de segurança. Com a sincronização ligada, a app guarda uma cópia por dia.', 'family'],
+  baby: ['Para outro bebé ou para mudar os dados do bebé', 'Toca no nome do bebé no topo do ecrã para trocar de bebé ou juntar outro. A data de nascimento e o nome estão em Mais › Perfil do bebé.', 'baby'],
+  viewer: ['Para os avós só verem', 'Em Mais › Família e partilha, escolhe «Convidar alguém só para ver». Quem entra assim vê os registos mas não consegue mudar nada.', 'family'],
+  widget: ['Para o widget', 'Na app instalada a partir do APK, mantém o dedo no ecrã principal do telemóvel, escolhe Widgets e procura Bebé.', null],
+  voice: ['Para falar com a app', 'Toca no microfone na barra de baixo e diz o que aconteceu ou o que queres saber.', null],
+  privacy: ['Onde ficam os dados', 'Os registos ficam neste telemóvel. Se ligares a sincronização, são guardados também na conta da família para os outros telemóveis. Este assistente funciona só no telemóvel: as perguntas não saem daqui.', 'data']
+};
+function askHelp(P, A) {
+  const t = ASK_HELP[P.ent && P.ent.topic] || null;
+  if (!t) { A.lead = 'Posso ajudar com a app'; A.ctx.push('Pergunta, por exemplo, como partilhar com o outro telemóvel, como mudar quem regista ou como exportar o PDF para o pediatra.'); A.sugg = ['Como partilho com o outro telemóvel?', 'Como exporto o PDF?', 'Como apago um registo?']; return A; }
+  A.lead = t[0]; A.ctx.push(t[1]); if (t[2]) A.act = { a: 'openmore', v: t[2], label: 'Abrir' }; if (P.ent.topic === 'export') A.act = { a: 'pdf', label: 'PDF para o pediatra' };
+  A.why = 'É a ajuda da própria app.'; A.sugg = ['Como partilho com o outro telemóvel?', 'Como mudo quem regista?'].filter(x => !x.includes(t[0].split(' ').pop()));
+  return A;
+}
+function askLog(P, A) {
+  if (VIEWER()) { A.lead = 'No modo só de leitura não é possível registar.'; A.ctx.push('Podes fazer perguntas sobre os registos à vontade.'); return A; }
+  A.lead = 'Queres registar isto?'; A.logText = P.raw || ''; A.act = { a: 'asklog', label: 'Ver e confirmar' }; A.ctx.push('Mostro o que percebi antes de guardar.');
+  return A;
+}
+function askChat(P, A) {
+  const c = P.ent && P.ent.chat;
+  if (c === 'tired') { A.lead = askPick(['Estás a fazer um ótimo trabalho.', 'Isto é mesmo cansativo. Estás a fazer o que é preciso.'], A.seed); A.ctx.push('Se puderes, descansa quando o bebé dormir e pede ajuda a quem está perto. Se o cansaço vier com tristeza que não passa, fala com o médico de família ou o SNS 24.'); A.related = [kbGet('pais')].filter(Boolean).map(x => ({ id: x.id, t: x.t })); return A; }
+  if (c === 'thanks') { A.lead = askPick(['De nada.', 'Sempre que precisares.'], A.seed); return A; }
+  if (c === 'bye') { A.lead = askPick(['Até já.', 'Boa noite, e bom descanso.'], A.seed); return A; }
+  if (c === 'ok') { A.lead = 'Combinado.'; return A; }
+  A.lead = askPick(['Olá. Em que posso ajudar?', 'Olá. Pergunta-me o que quiseres sobre o bebé ou sobre a app.'], A.seed); A.sugg = askStarters(); return A;
+}
+function askSummary(R, A) {
+  const per = R.periods[0] || { p: 'night' }, r = R.ranges[0] || nluRange({ p: 'night' }, Date.now()), L = periodLines(r[0], Math.min(r[1], Date.now()) + MIN);
+  A.lead = `Resumo · ${askPeriodLabel(per)}`; A.interp = { kind: null, period: per, range: r };
+  if (!L.length) { A.ctx.push('Sem registos neste período.'); A.empty = true; return A; }
+  A.lines = L; A.why = 'É o resumo dos registos deste período.'; A.sugg = ['Quanto dormiu hoje?', 'Quantas fraldas hoje?'];
+  return A;
+}
+function askSide(A) { const s = nextSide(), L = list('feed').find(r => r.m === 'breast' && r.end); A.lead = 'Próximo lado'; A.big = sideName(s); A.ctx.push(L ? `A última mamada acabou às ${hm(L.end)}.` : 'Ainda não há mamadas registadas: começa pela que estiver mais cheia.'); A.why = 'Começa pela mama que ficou por último ou que não foi usada na mamada anterior.'; if (!VIEWER()) A.act = { a: 'q', v: 'feed', label: 'Começar mamada' }; return A; }
+function askStash(A) { const bs = bags(); if (!bs.length) { A.lead = 'A reserva de leite está vazia.'; A.empty = true; return A; } A.lead = 'Leite na reserva'; A.big = `${sum(bs, 'ml')}${UM} ml`; A.ctx.push(bs.length === 1 ? 'Em 1 porção.' : `Em ${bs.length} porções.`); A.ctx.push(`A usar primeiro: ${dc(bs[0].ml)}${UM} ml, até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.`); A.act = { a: 'tab', v: 'health', label: 'Ver a reserva' }; return A; }
+function askAge(A) { A.lead = 'Idade'; A.big = ageText(); if (dobMs() == null) A.act = { a: 'setdob', label: 'Definir a data de nascimento' }; return A; }
+function askMedGiven(D, A) {
+  const m = adNextMeds(D);
+  if (!m.length) { A.lead = 'Não há medicação configurada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
+  A.lead = m[0].given ? `${m[0].m.name}: dada hoje às ${hm(m[0].last.ts)}.` : `${m[0].m.name}: ainda não foi dada hoje.`;
+  A.big = m[0].given ? 'Sim' : 'Ainda não';
+  for (const x of m.slice(1)) A.ctx.push(x.given ? `${x.m.name}: dada hoje às ${hm(x.last.ts)}.` : `${x.m.name}: ainda não foi dada hoje.`);
+  if (m[0].last && m[0].last.by) A.ctx.push(`Registada por ${who(m[0].last.by)}.`);
+  if (!m[0].given && !VIEWER()) A.act = { a: 'given', v: m[0].m.id, label: 'Marcar como dada' };
+  A.why = 'Vejo se há uma toma registada hoje.'; return A;
+}
+function askWhy(P, A) { A.lead = askLastWhy || 'Respondo a partir dos registos deste telemóvel e do guia guardado nele.'; A.ctx.push('Se a resposta não for o que procuravas, toca no tipo ou no período em cima para mudar.'); return A; }
+let askLastWhy = '';
+
+// "Queres saber X ou Y?", with a third way out: write it again
+const ASK_INTENT_Q = { last: 'Quando foi o último', total: 'Quantos foram', trend: 'A média e a tendência', compare: 'Comparar dois períodos', next: 'Quando é o próximo', normal: 'Se é normal', growth: 'O crescimento', guide: 'O que diz o guia', help: 'Como fazer na app', summary: 'O resumo', log: 'Registar isto' };
+function askClarify(P, A) {
+  A.intent = 'clarify'; A.ask = [];
+  if (P.palts) { A.lead = 'Queres saber de que período?'; A.ask = P.palts.map(p => ({ label: askPeriodLabel({ p, n: p === 'lastD' ? 3 : p === 'lastH' ? 6 : undefined }), over: { intent: P.intent, period: p } })); }
+  else if (P.alts && P.alts.length) {
+    A.lead = 'Queres saber…'; const k = P.ent && P.ent.kind;
+    A.ask = P.alts.slice(0, 2).map(i => ({ label: k && i === 'last' && ASK_LASTT[k] ? ASK_LASTT[k] : k && i === 'total' && ASK_KIND[k] ? `${ASK_KIND[k]} · hoje` : k && i === 'trend' && ASK_KIND[k] ? `${ASK_KIND[k]} · média por dia` : ASK_INTENT_Q[i] || i, over: { intent: i } }));
+  }
+  else { A.lead = 'Não percebi bem.'; A.ctx.push('Experimenta perguntar de outra forma, por exemplo:'); A.sugg = askStarters(); }
+  A.other = true;
+  return A;
+}
+
+// ---------- suggestions ----------
+function askSugg(k, intent, p) {
+  const name = { feed: 'refeições', breast: 'mamadas', bottle: 'biberões', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'cocós', sleep: 'sono', nap: 'sestas', temp: 'temperatura', tummy: 'bruços', pump: 'extração', med: 'medicação' }[k];
+  const out = [];
+  if (intent !== 'total') out.push(k === 'sleep' || k === 'nap' || k === 'tummy' ? 'E hoje, quanto foi?' : 'Quantos hoje?');
+  if (intent !== 'trend') out.push('E em média?');
+  if (intent === 'total' && p !== 'yday') out.push('E ontem?');
+  if (intent !== 'normal' && ['sleep', 'feed', 'breast', 'wet', 'dirty', 'nappy'].includes(k)) out.push('É normal?');
+  if (intent !== 'last' && name) out.push('Quando foi o último?');
+  return out.slice(0, 3);
+}
+// First suggestions: change with the time of day and the age.
+function askStarters() {
+  const h = new Date().getHours(), age = ageDays(), out = [];
+  if (h >= 5 && h < 11) out.push('Como foi a noite?');
+  if (h >= 19 || h < 5) out.push('Quanto dormiu hoje?');
+  out.push('Quando foi a última refeição?');
+  if (age != null && age < 42) out.push('Quantas fraldas molhadas hoje?'); else if (age != null && age >= 150 && age < 270) out.push('Quando começar os sólidos?'); else out.push('Quantas fraldas hoje?');
+  if (h >= 11 && h < 19) out.push('Qual é o próximo lado?');
+  out.push('Está a dormir mais?');
+  return out.slice(0, 4);
+}
+
+// ---------- on screen ----------
+function askChart(A) {
+  if (!A.chart || A.chart.every(d => !d.v)) return '';
+  const max = Math.max(...A.chart.map(d => d.v || 0)) || 1, W = 7 * 26, Hh = 54;
+  const bars = A.chart.map((d, i) => { const h = d.v == null ? 0 : Math.max(2, Math.round(d.v / max * 40)); return `<rect x="${i * 26 + 4}" y="${44 - h}" width="18" height="${h}" rx="3" class="${d.today ? 'on' : ''}"/><text x="${i * 26 + 13}" y="${Hh - 1}" text-anchor="middle">${new Date(d.d0).getDate()}</text>`; }).join('');
+  return `<svg class="askchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc('Últimos 7 dias')}">${bars}</svg>`;
+}
+function askInterpHtml(A) {
+  const I = A.interp; if (!I || !I.kind) return '';
+  const fam = (ASK_FAMILY.find(f => f.includes(I.kind)) || [I.kind]).filter(x => ASK_KIND[x]);
+  const pl = askPeriodLabel(I.period) + (I.period && I.period.p === 'night' && I.range ? `, desde as ${hm(I.range[0])}` : '') + (I.period2 ? ' · ' + askPeriodLabel(I.period2) : '');
+  const kinds = fam.map(x => `<button class="${x === I.kind ? 'on' : ''}" data-a="askk" data-v="${x}" aria-pressed="${x === I.kind}">${esc(ASK_KIND[x])}</button>`).join('');
+  const pers = I.period2 || I.period && I.period.p === 'birth' ? '' : ASK_PERIODS.map(p => `<button class="${I.period && I.period.p === p ? 'on' : ''}" data-a="askp" data-v="${p}" aria-pressed="${!!(I.period && I.period.p === p)}">${esc(askPeriodLabel({ p }))}</button>`).join('');
+  return `<div class="askint"><small>${esc(ASK_KIND[I.kind])} · ${esc(pl)}</small><div class="chips mini">${kinds}</div>${pers ? `<div class="chips mini">${pers}</div>` : ''}</div>`;
+}
+// The whole answer card. Everything that comes from the user or the records goes through esc().
+function askRender(A, q) {
+  let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
+  if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
+  h += askInterpHtml(A);
+  if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  else {
+    // the reading on top already says "Fraldas · hoje": no need to say it twice
+    const same = A.interp && A.interp.kind && String(A.lead || '').startsWith(ASK_KIND[A.interp.kind] + ' · ');
+    if (!same) h += `<p class="asklead">${esc(A.lead || '')}</p>`;
+    if (A.big) h += `<div class="askbig">${esc(A.big)}</div>`;
+    if (A.guide) h += kbBody(A.guide) + (A.urgent ? callRow() : '') + kbFoot(A.guide);
+    if (A.lines) h += `<ul class="asklines">${A.lines.map(l => `<li style="--c:${colOf(l[0])}">${esc(l[1])}</li>`).join('')}</ul>`;
+    h += A.ctx.filter(Boolean).map(x => `<p class="askctx">${esc(x)}</p>`).join('');
+    h += askChart(A);
+  }
+  if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}">${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
+  if (A.related && A.related.length) h += `<div class="card menu">${A.related.map(r => `<div class="chk kbr" data-a="kb" data-v="${esc(r.id)}" tabindex="0" role="button"><div class="b"><b>${esc(r.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
+  if (A.act) h += `<button class="btn pri wide" data-a="askact">${esc(A.act.label)}</button>`;
+  const sg = (A.sugg || []).filter(Boolean).slice(0, 3);
+  if (sg.length) h += `<div class="chips asksugg">${sg.map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`;
+  if (!A.alarm && typeof speechSynthesis !== 'undefined') h += `<button class="btn sm askspeak" data-a="askspeak" aria-label="Ler em voz alta">Ler em voz alta</button>`;
+  return h + '</div>';
+}
+
+// ---------- reading aloud ----------
+const ASK_VOICE = { pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' };
+function askSpeak(el) {
+  if (typeof speechSynthesis === 'undefined' || !el) return;
+  speechSynthesis.cancel();
+  const parts = [...el.querySelectorAll('.asklead, .askbig, .askctx, .asklines li, .alert b, .alert span, p:not(.askq)')].map(x => x.textContent.trim()).filter(Boolean);
+  const u = new SpeechSynthesisUtterance([...new Set(parts)].join('. ').replace(/\s·\s/g, ', ')); u.lang = ASK_VOICE[LANG] || 'pt-PT'; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+// ---------- learning from corrections (kept on this phone, can be erased) ----------
+// When the person changes the kind, the words of the question that were not understood as anything are remembered as that kind.
+function askLearn(P, kind) {
+  if (!P || !P.n || !ASK_KIND[kind]) return 0;
+  const voc = LS.get('askVocab', {}), words = P.n.split(' ').filter(w => w.length >= 4 && !/\d/.test(w) && !nluKnown(w));
+  for (const w of words) voc[w] = kind;
+  const keys = Object.keys(voc); if (keys.length > 200) for (const k of keys.slice(0, keys.length - 200)) delete voc[k];
+  LS.set('askVocab', voc); return words.length;
+}
+
+// ---------- the conversation and its buttons ----------
+// One question at a time: the reading, the answer, and what to change it to. History lives only for this session.
+const askState = { q: '', P: null, over: null, A: null, ctx: null, hist: [] };
+const askTarget = () => document.getElementById('askout');
+function askShow(P, over, q) {
+  const A = askAnswer(P, over); askState.P = P; askState.over = over || null; askState.A = A;
+  if (A.why) askLastWhy = A.why;
+  const el = askTarget(); if (!el) return A;
+  el.innerHTML = askRender(A, q != null ? q : askState.q); trDom(el);
+  return A;
+}
+// Asks a question typed or said. ctx keeps the previous question for "e ontem?".
+function askRun(text) {
+  const q = String(text || '').trim().slice(0, 300); if (!q) return null;
+  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}) }); P.raw = q;
+  askState.q = q;
+  if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };
+  askState.hist.push(q); if (askState.hist.length > 30) askState.hist.shift();
+  return askShow(P);
+}
+const ASK_ACTIONS = {
+  // the reading on top: change period or kind and answer again at once
+  askp(d) { if (!askState.P) return; askShow(askState.P, { ...(askState.over || {}), period: d.v }); },
+  askk(d) { if (!askState.P) return; askLearn(askState.P, d.v); askShow(askState.P, { ...(askState.over || {}), kind: d.v }); },
+  // "queres saber X ou Y?"
+  askopt(d) { const o = askState.A && askState.A.ask && askState.A.ask[+d.v]; if (!o) return; const P = { ...askState.P, intent: o.over.intent || askState.P.intent, alts: [], palts: null }; askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() }; askShow(P, o.over.period ? { period: o.over.period } : {}); },
+  askother() { const el = document.getElementById('askq') || document.getElementById('lgin'); if (el) { el.value = askState.q; el.focus(); } },
+  asknext(d, el) { askRun(el.textContent); },
+  askspeak(d, el) { askSpeak(el.closest('.askans')); },
+  askact() {
+    const a = askState.A && askState.A.act; if (!a) return;
+    if (a.a === 'asklog') { if (typeof ledgerParse === 'function' && !VIEWER()) { lgDraft = ledgerParse(askState.A.logText); lgSheet(); } return; }
+    if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
+    if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
+    if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });
+  }
+};

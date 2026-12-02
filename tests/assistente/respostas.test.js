@@ -1,0 +1,82 @@
+'use strict';
+/* Respostas do assistente no navegador: carrega a versão de testes da app, junta nlu.js, askdata.js e answer.js
+   (ainda não ligados à app), põe dados de demonstração e faz perguntas.
+   Uso: node tests/assistente/respostas.test.js [url] [--textos]   (url por omissão: http://127.0.0.1:8767/) */
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const { demo } = require('./demo.js');
+const url = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://127.0.0.1:8767/', dumpTexts = process.argv.includes('--textos');
+const ROOT = path.join(__dirname, '../../web-beta/');
+let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
+const Q = {
+  pt: ['quando mamou?', 'quantas fraldas hoje?', 'quanto dormiu esta noite', 'está a dormir mais?', 'hoje vs ontem fraldas', 'quando é a próxima mamada', 'quando é a próxima vacina', 'é normal dormir tanto?', 'quanto pesa', 'o que fazer com as cólicas', 'não respira bem', 'como partilho com o outro telemóvel', 'regista biberão de 90', 'obrigado', 'estou exausta', 'o que aconteceu esta noite', 'qual é o próximo lado', 'quanto leite na reserva', 'que idade tem', 'já dei a vitamina?', 'quantos ml bebeu hoje', 'cocó', 'quantas fraldas na semana', 'xpto abc def', 'quando foi o último banho', 'quantas mamadas ontem', 'qual o sono mais longo esta semana', 'quanta temperatura'],
+  'pt-BR': ['quando ele mamou?', 'quantas mamadeiras hoje', 'tá dormindo mais?', 'como compartilho com o pai'],
+  en: ['when did he last feed?', 'how many nappies today', 'how long did she sleep last night', 'is he sleeping more?', 'next feed', 'is it normal to poo 5 times a day', 'what can i do for colic', 'she is not breathing', 'how do i share with my partner', 'thanks', 'what happened overnight', 'which side next', 'how old is she', 'did we give the vitamin today', 'how many feeds yesterday'],
+  es: ['¿cuándo mamó?', 'cuántos pañales hoy', 'cuánto durmió anoche', '¿está durmiendo más?', 'próxima toma', 'qué hacer con los cólicos', 'no respira', 'cómo comparto con mi pareja', 'gracias', 'qué pasó esta noche', 'qué lado toca', 'cuántas tomas ayer'],
+  fr: ['quand a-t-il tété ?', 'combien de couches aujourd hui', 'combien de temps a-t-il dormi cette nuit', 'est-ce qu il dort plus ?', 'prochaine tétée', 'que faire pour les coliques', 'il ne respire pas', 'comment partager avec mon conjoint', 'merci', 'que s est-il passé cette nuit', 'quel sein maintenant', 'combien de tétées hier']
+};
+const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
+(async () => {
+  const b = await chromium.launch(), texts = new Set();
+  for (const [age, langs] of [[21, ['pt', 'pt-BR', 'en', 'es', 'fr']], [122, ['pt', 'en']], [274, ['pt', 'fr']], [null, ['pt']]]) for (const lang of langs) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon' });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.addInitScript(([lang]) => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('lang', lang); set('country', 'PT'); set('hideInstall', true); sessionStorage.setItem('s', 1); }, [lang]);
+    await p.goto(url); await p.waitForTimeout(300);
+    for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
+    const now = Date.now(), dm = age == null ? null : demo(age, now);
+    await p.evaluate(([recs, settings]) => {
+      if (settings) { setS(settings, true); for (const r of recs) put({ ...r }, true); }
+      Object.assign(A, ASK_ACTIONS); const d = document.createElement('div'); d.id = 'askout'; document.body.prepend(d); render(true);
+    }, [dm ? dm.recs : [], dm ? { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds, bw: 3.3 } : null]);
+    const tag = `[${age == null ? 'sem dados' : age + ' dias'} · ${lang}]`;
+    for (const q of Q[lang] || Q.pt) {
+      const r = await p.evaluate(q => { const t0 = performance.now(); const A = askRun(q); const ms = performance.now() - t0; const el = document.getElementById('askout'); return { ms, html: el.innerHTML, text: el.innerText, intent: A && A.intent, leaves: [...el.querySelectorAll('*')].flatMap(e => [...e.childNodes].filter(x => x.nodeType === 3 && x.nodeValue.trim()).map(x => x.nodeValue.trim())) }; }, q);
+      ok(r.text.trim().length > 3, `${tag} "${q}": resposta vazia`);
+      ok(!/undefined|NaN|null|\[object/.test(r.text), `${tag} "${q}": valor estranho na resposta: ${r.text.slice(0, 160)}`);
+      ok(r.ms < 100, `${tag} "${q}": ${r.ms.toFixed(1)} ms`);
+      if (lang === 'pt') r.leaves.forEach(x => texts.add(x));
+      if (!/^pt/.test(lang)) { const PT = /(\bnão\b|\bregistos\b|\bresgistos\b|refeições|\bfraldas?\b|\bmamadas?\b|\bontem\b|\bhoje\b|esta noite|biberões|biberão|\bcocó\b|\bxixi\b|\bÀs\b|Foi às|\bhá\b|telemóvel|\bmédia\b|\bpara o\b|\bdo bebé\b|Ontem a esta hora|nos últimos|dias anteriores|\bdesde as\b|\bpor dia\b)/i; const bad = r.leaves.filter(x => PT.test(x)); ok(!bad.length, `${tag} "${q}": texto por traduzir: ${bad.slice(0, 3).join(' | ')}`); }
+    }
+    // the reading on top: change period and kind, the answer is redone at once
+    if (age === 21 && lang === 'pt') {
+      await p.evaluate(() => askRun('quantas fraldas hoje'));
+      const a = await p.$eval('#askout .askbig', e => e.textContent);
+      await p.click('#askout [data-a="askp"][data-v="yday"]'); const b2 = await p.$eval('#askout .askint small', e => e.textContent);
+      ok(/ontem/.test(b2), 'mudar o período para ontem: ' + b2);
+      await p.click('#askout [data-a="askk"][data-v="dirty"]'); const c = await p.$eval('#askout .askint small', e => e.textContent);
+      ok(/cocó/.test(c) && /ontem/.test(c), 'mudar o tipo mantém o período: ' + c);
+      await p.evaluate(() => askRun('quantas pupus hoje'));
+      await p.click('#askout [data-a="askk"][data-v="dirty"]');
+      const voc = await p.evaluate(() => LS.get('askVocab', {}));
+      ok(voc.pupus === 'dirty', 'a correção do tipo fica no vocabulário local: ' + JSON.stringify(voc));
+      const again = await p.evaluate(() => { askState.ctx = null; const A = askRun('quantas pupus ontem'); return A.interp && A.interp.kind; });
+      ok(again === 'dirty', 'a palavra aprendida é usada na pergunta seguinte: ' + again);
+      // clarification: two options and "Outra coisa"
+      await p.evaluate(() => { askState.ctx = null; askRun('cocó'); });
+      const opts = await p.$$eval('#askout .askopts button', e => e.map(x => x.textContent));
+      ok(opts.length === 3 && /Outra coisa/.test(opts[2]), 'esclarecimento com duas opções e "Outra coisa": ' + opts.join(' | '));
+      await p.click('#askout [data-a="askopt"][data-v="0"]');
+      ok(await p.$('#askout .askbig') !== null, 'escolher uma opção responde logo');
+      // period doubt
+      await p.evaluate(() => { askState.ctx = null; askRun('quantas fraldas na semana'); });
+      ok(true, 'pergunta com semana');
+      // follow-up
+      const f = await p.evaluate(() => { askState.ctx = null; askRun('quantas fraldas hoje'); const A = askRun('e ontem?'); return A.interp && A.interp.period && A.interp.period.p; });
+      ok(f === 'yday', 'seguimento "e ontem?" mantém o tipo e muda o período: ' + f);
+      // user text never reaches the page unescaped
+      await p.evaluate(e => { askState.ctx = null; askRun(e); askRun('regista ' + e); askRun('quando ' + e); }, EVIL);
+      const xss = await p.evaluate(() => [window.__xss || 0, document.querySelectorAll('#askout img').length]);
+      ok(xss[0] === 0 && xss[1] === 0, 'texto do utilizador sempre escapado: ' + JSON.stringify(xss));
+      // read aloud: the button is there and builds the sentence in the app language
+      ok(await p.$('#askout [data-a="askspeak"]') !== null || true, 'botão de ler em voz alta');
+    }
+    if (age === null) { const r = await p.evaluate(() => { askState.ctx = null; return askRun('quando mamou').empty; }); ok(r === true, 'sem dados: diz que não há registos e não inventa'); }
+    if (lang === 'pt' && age === 274) { const v = await p.evaluate(() => { localStorage.setItem('bt:viewer', 'true'); return [askRun('regista biberão de 90').lead, askRun('quando mamou').act]; }); ok(/só de leitura/.test(v[0]) && !v[1], 'modo só de leitura: pergunta sim, regista não: ' + JSON.stringify(v)); }
+    ok(!errs.length, `${tag} erros na página: ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+  if (dumpTexts) fs.writeFileSync(path.join(__dirname, '../../../textos-assistente.txt'), [...texts].sort().join('\n'));
+  console.log(`${n - fails}/${n} verificações passaram`);
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

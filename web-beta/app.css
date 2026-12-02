@@ -480,6 +480,28 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .chk .b b{transition:color .4s var(--soft)}
 .tl li.out,.chk.out{overflow:hidden;animation:out .38s var(--ease) forwards}
 @keyframes out{to{opacity:0;transform:translateX(-28px);height:0;padding-block:0;border-width:0;margin:0}}
+/* assistant answer (sheet) */
+.askans{display:flex;flex-direction:column;gap:var(--s2)}
+.askq{margin:0;align-self:flex-end;max-width:85%;background:var(--fill);border-radius:var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg);padding:var(--s2) var(--s3);font-size:var(--t-ui)}
+.askint{display:flex;flex-direction:column;gap:var(--s1)}
+.askint small{font-weight:600;color:var(--c,var(--mute))}
+.chips.mini{gap:var(--s1);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s4));padding:0 var(--s4)}.chips.mini::-webkit-scrollbar{display:none}
+.chips.mini button{flex:none}
+.chips.mini button{min-height:2.75rem;font-size:var(--t-sub);padding:0 var(--s3)}
+.chips.mini button.on{background:var(--c,var(--ink));color:var(--card)}
+.asklead{margin:var(--s2) 0 0;font-size:var(--t-ui);color:var(--mute)}
+.askbig{font-size:var(--t-hero);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
+.asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
+.asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
+.askchart{width:100%;max-width:16rem;height:auto;margin-top:var(--s1)}
+.askchart rect{fill:var(--c,var(--mute));opacity:.45}.askchart rect.on{opacity:1}
+.askchart text{fill:var(--mute);font-size:.5rem}
+.askopts{flex-wrap:wrap;gap:var(--s2)}.askopts .btn{flex:1 1 auto}
+.asksugg{margin-top:var(--s1)}
+.askspeak{align-self:flex-start}
+.askans .alert{margin:0}
+.askans .alert span{display:block;margin-top:var(--s1)}
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
