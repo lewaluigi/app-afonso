@@ -547,7 +547,7 @@ function ghCardHtml() {
       : `<p>${cloudOn() ? 'Para quem prefere guardar os dados num repositório seu.' : 'Os dados estão guardados só neste telemóvel.'} Liga um repositório privado do GitHub para os partilhar entre os dois telemóveis.</p>
       <label class="f"><span>Código de configuração do outro telemóvel</span><input type="text" id="sy-code" placeholder="AF1…" autocomplete="off"></label><button class="btn sm pri" data-a="usecode">Ligar com código</button>
       <h4 style="margin:1rem .15rem .4rem;font-size:.9rem;color:var(--mute)">Ou configurar pela primeira vez</h4>
-      <label class="f"><span>Repositório privado de dados (utilizador/nome)</span><input type="text" id="sy-repo" placeholder="lewaluigi/app-afonso-data" autocapitalize="off" autocomplete="off"></label>
+      <label class="f"><span>Repositório privado de dados (utilizador/nome)</span><input type="text" id="sy-repo" placeholder="utilizador/dados-bebe" autocapitalize="off" autocomplete="off"></label>
       <label class="f"><span>Token de acesso (fine-grained, Contents: read and write)</span><input type="password" id="sy-token" autocomplete="off"></label>
       <button class="btn sm pri" data-a="connect">Testar e ligar</button>`}`;
 }
@@ -820,7 +820,7 @@ const A = {
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
   export(d) {
     const stamp = dmy(Date.now()).replace(/\//g, '-');
-    const csvMode = d.v === 'csv', name = `afonso-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify([...recs.values()], null, 1);
+    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify([...recs.values()], null, 1);
     if (NATIVE || IOS && standalone()) return openSheet(`<h3>Exportar ${csvMode ? 'CSV' : 'JSON'}<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Copia o conteúdo e cola-o numa nota ou num email.</p><textarea id="sumtx" readonly style="min-height:40dvh;font-size:.8rem">${esc(text)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" data-a="sumcopy">Copiar</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}</div>`);
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
