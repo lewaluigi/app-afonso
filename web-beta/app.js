@@ -23,7 +23,8 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
 };
-const haptic = () => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(12); } catch (e) { } };
+// A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
+const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
 // ---------- icons ----------
 const P = {
@@ -374,7 +375,7 @@ function vHome() {
   const recent = dayEvents(day0(now)), part = (n, one, many) => `<span>${n} ${n === 1 ? one : many}</span>`;
   h += `<h2 class="h2day">Hoje</h2>`;
   if (recent.length) h += `<p class="daysum">${[part(t.feeds, 'refeição', 'refeições'), t.sleep ? `<span>${dur(t.sleep)} de sono</span>` : '', part(t.wet, 'xixi', 'xixi'), part(t.dirty, 'cocó', 'cocós'), t.ml ? `<span>${dc(t.ml)}${UM} ml em biberão</span>` : ''].filter(Boolean).join(' · ')}</p>`;
-  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje.</p>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje.</p>`;
   return h;
 }
 
@@ -440,12 +441,12 @@ function vDay() {
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
   <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
-  <div class="card">${ev.length ? `<ul class="tl">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
+  <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
 let swiped = 0; // time of the last horizontal swipe, so the tap that ends it does not open the editor
-function tlRow(r) {
+function tlRow(r, fresh) {
   const [a, b] = describe(r);
-  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b"><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
+  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b"><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
 }
 
 function vTrends() {
@@ -817,7 +818,7 @@ const A = {
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; put(r); haptic(); toast('Guardado'); },
   del() {
     const r = draft; document.body.classList.remove('open'); draft = null;
-    const go = () => { put({ ...r, x: 1 }); toast('Apagado'); };
+    const go = () => { put({ ...r, x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
     const row = $(`#view li[data-id="${r.id}"]`) || ($(`#view [data-id="${r.id}"]`) || { closest() { } }).closest('.chk');
     if (row && motionOK()) { row.style.height = row.offsetHeight + 'px'; setTimeout(() => row.classList.add('out'), 220); setTimeout(go, 600); } else go();
   },
@@ -1021,7 +1022,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
     if (lock === 1) { swiped = Date.now(); }
     if (lock === 1 && dx < -96 && r && !r.x) {
       el.style.transition = 'transform .22s ease-in'; el.style.transform = 'translateX(-110%)'; li = null; lock = 0;
-      LS.set('swHint', 3); setTimeout(() => { put({ ...r, x: 1 }); toast('Apagado', id, true); }, 200);
+      LS.set('swHint', 3); haptic([10, 60, 10]); setTimeout(() => { put({ ...r, x: 1 }); toast('Apagado', id, true); }, 200);
     } else reset();
   };
   addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', reset, { passive: true });
