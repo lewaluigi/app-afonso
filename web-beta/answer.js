@@ -174,6 +174,15 @@ function askNext(D, k, A) {
     A.why = 'Vem do horário definido em Lembretes e medicação e da última toma registada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; A.sugg = ['Já dei a vitamina hoje?', 'Quando foi a última toma?']; return A;
   }
   const fk = ['breast', 'bottle'].includes(k) ? k : 'feed';
+  if (['sleep', 'nap', 'night'].includes(k)) {
+    // the baby's own bedtime and sleep, from the last 7 days
+    const pt = adPatterns(D);
+    if (!pt.bedtime) return askEmpty(A, 'sleep', 'Ainda não há noites suficientes para saber a hora habitual de deitar.');
+    const m = Math.round(pt.bedtime) % 1440; A.lead = 'Hora habitual de deitar'; A.big = `${p2(Math.floor(m / 60))}:${p2(m % 60)}`;
+    if (pt.sleepDay) A.ctx.push(`Dorme em média ${dur(pt.sleepDay)} por dia.`);
+    A.ctx.push('Vem das últimas noites deste bebé. Sinais de sono, como bocejar ou esfregar os olhos, contam mais do que o relógio.');
+    A.interp = { kind: 'sleep', period: { p: '7d' } }; A.why = 'É a mediana da hora em que começou o primeiro sono longo da noite, nos últimos 7 dias.'; A.sugg = ['Quanto dormiu hoje?', 'Está a dormir mais?']; return A;
+  }
   if (k && !['feed', 'breast', 'bottle', 'solid'].includes(k)) { const L = adLast(D, k); return L ? askLast(D, k, A) : askEmpty(A, k); }
   const nf = adNextFeed(D, fk);
   if (!nf) return askEmpty(A, 'feed', 'Ainda não há refeições registadas.');
@@ -520,3 +529,32 @@ Object.assign(ASK_ACTIONS, {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'askq2') { e.preventDefault(); ASK_ACTIONS.asksend(); } });
+
+// ---------- learning on this phone (phase 5): kept with LS, erased in Mais › Dados ----------
+// Questions the family asks often come first among the suggestions.
+function askCount(P, q) {
+  if (!P || !P.n || ['unknown', 'clarify', 'chat'].includes(P.intent) || P.n.length > 80) return;
+  const F = LS.get('askFreq', {}), k = P.n; F[k] = { q: String(q).slice(0, 80), c: ((F[k] && F[k].c) || 0) + 1, t: Date.now() };
+  const keys = Object.keys(F); if (keys.length > 60) keys.sort((a, b) => F[a].t - F[b].t).slice(0, keys.length - 60).forEach(x => delete F[x]);
+  LS.set('askFreq', F);
+}
+function askFrequent(n) { const F = LS.get('askFreq', {}); return Object.values(F).filter(x => x.c >= 2).sort((a, b) => b.c - a.c || b.t - a.t).slice(0, n).map(x => x.q); }
+const askStarters0 = askStarters;
+askStarters = function () { const f = askFrequent(2), base = askStarters0(); return [...f, ...base.filter(x => !f.some(y => kbNorm(y) === kbNorm(x)))].slice(0, 4); };
+const askRun1 = askRun;
+askRun = function (text) { const A = askRun1(text); if (askState.P) askCount(askState.P, text); return A; };
+// The baby's own patterns, against what is happening now: discreet notes on Hoje, in a calm tone.
+function askPatternAlerts(existing) {
+  if (!ASK_ON() || LS.get('askAlerts', true) === false || VIEWER()) return [];
+  const D = askCtx(), out = [], age = ageDays(), have = new Set((existing || []).map(a => String(a.id)[0])), now = Date.now();
+  const wg = adWetGap(D);
+  if (wg && wg.usual && !have.has('W') && wg.since > Math.max(8 * H, 2 * wg.usual)) out.push({ id: 'PW', k: 'nappy', t: `Há ${dur(wg.since)} sem fralda molhada`, x: `É mais do que o habitual deste bebé (${dur(wg.usual)} entre fraldas molhadas). Oferece leite. Se continuar, ou se o bebé estiver muito sonolento, contacta o médico ou o SNS 24.` });
+  const pt = adPatterns(D), lf = adLast(D, 'feed');
+  if (age != null && age < 120 && pt.feedGap && lf && !adRunning(D, 'breast') && !have.has('G')) { const since = now - lf.ts; if (since > Math.max(2 * pt.feedGap, pt.feedGap + 2 * H)) out.push({ id: 'PF', k: 'feed', t: `Há ${dur(since)} desde a última refeição`, x: `É mais do que o habitual deste bebé (${dur(pt.feedGap)} entre refeições). Se estiver muito sonolento ou recusar comer, contacta o médico ou o SNS 24.` }); }
+  return out;
+}
+const askPatternHtml = existing => askPatternAlerts(existing).map(a => `<div class="alert info soft" role="status" style="--c:${colOf(a.k)}"><b>${esc(a.t)}</b>${esc(a.x)}</div>`).join('');
+Object.assign(ASK_ACTIONS, {
+  askforget() { openSheet(`<h3>Apagar o que o assistente aprendeu?<button class="btn sm" data-a="close">Cancelar</button></h3><p>Apaga as palavras que ensinaste ao assistente e as perguntas mais frequentes, só neste telemóvel. Os registos do bebé ficam como estão.</p><button class="btn red wide" data-a="askforgetok">Apagar</button>`); },
+  askforgetok() { LS.set('askVocab', {}); LS.set('askFreq', {}); closeSheet(); toast('O assistente esqueceu o que tinha aprendido'); render(true); }
+});

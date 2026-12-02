@@ -52,6 +52,24 @@ async function page(b, extra) {
   await p.fill('#lgin', 'quando mamou?'); await p.press('#lgin', 'Enter'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => tab === 'chart' && asub === 'ask'), 'desligado: volta o assistente antigo');
   ok(!p.errs.length, 'sem erros: ' + p.errs.join(' | '));
+  // phase 5: learning on this phone
+  p = await page(b);
+  await p.evaluate(() => { openSheet(askSheetHtml()); askRun('quantas fraldas com cocó hoje'); askRun('quantas fraldas com cocó hoje'); closeSheet(); });
+  await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(300);
+  ok(/cocó/.test(await p.locator('#sheet .asksugg button >> nth=0').innerText()), 'pergunta repetida sobe para a primeira sugestão');
+  await p.fill('#askq2', 'a que horas costuma deitar'); await p.press('#askq2', 'Enter'); await p.waitForTimeout(200);
+  const bed = await p.evaluate(() => { askState.ctx = null; const P = nluParse('quando é o próximo sono', null, {}); P.raw = 'x'; const A = askShow({ ...P, intent: 'next', alts: [], palts: null, ent: { ...P.ent, kind: 'sleep' } }); return A.lead + ' ' + A.big; });
+  ok(/Hora habitual de deitar \d\d:\d\d/.test(bed), 'hora habitual de deitar: ' + bed);
+  await p.evaluate(() => closeSheet());
+  // many hours without a wet nappy, far more than this baby's usual: a calm note on Hoje
+  await p.evaluate(() => { setS({ wetMin: 1 }, true); for (const r of list('nappy').filter(r => r.w && r.ts > Date.now() - 11 * H)) put({ ...r, x: 1 }, true); render(true); }); // the older 24-hour count alert stays out of the way
+  ok(/sem fralda molhada/.test(await p.locator('#view').innerText()), 'aviso discreto: muitas horas sem fralda molhada');
+  await p.evaluate(() => { LS.set('askAlerts', false); render(true); });
+  ok(!/sem fralda molhada/.test(await p.locator('#view').innerText()), 'aviso desligado em Mais');
+  // erase what was learned
+  await p.evaluate(() => { LS.set('askVocab', { pupus: 'dirty' }); A.askforget(); A.askforgetok(); });
+  ok(JSON.stringify(await p.evaluate(() => [LS.get('askVocab', {}), LS.get('askFreq', {})])) === '[{},{}]', 'apagar o que aprendeu: vocabulário e frequentes vazios');
+  ok(!p.errs.length, 'sem erros (fase 5): ' + p.errs.join(' | '));
   // grandparents: ask yes, log no
   p = await page(b, { viewer: true, me: 'Visita' });
   ok(await p.locator('#view [data-a="askopen"]').count() === 1, 'modo só de leitura: botão Perguntar');

@@ -544,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 53;
+const APP_VER = 54;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [54, ["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados"]],
   [53, ["Guia com novos temas: arrotar, pega e dor ao amamentar, preparar o biberão, unhas, pele, viagens de carro, chupeta, soluços e dentes. As respostas mostram sempre a fonte"]],
   [52, ["Assistente novo, experimental: botão Perguntar no ecrã Hoje, respostas dos teus registos e do guia, tudo no telemóvel. Desliga-se em Mais › Este telemóvel"]],
   [50, ["O botão e o gesto de voltar do Android fecham a folha aberta, regressam à lista de Mais ou ao ecrã Hoje, e só saem da app ao segundo toque"]],
@@ -678,7 +679,7 @@ Object.assign(EXTRA_ACTIONS, {
 });
 VIEW_OK.add('stoolcard');
 // the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
-['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear'].forEach(a => VIEW_OK.add(a));
+['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok'].forEach(a => VIEW_OK.add(a));
 
 // ---------- temporary link for the paediatrician ----------
 // A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only
