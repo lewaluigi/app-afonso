@@ -283,8 +283,7 @@ function renderHdr() {
   const sy = syncCfg ? (syncSt.err ? 'err' : dirty.size || syncSt.busy ? 'pend' : 'ok') : '';
   const TT = { hist: 'Diário', health: 'Bebé', more: 'Mais' }, big = TT[tab];
   setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : esc(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? esc(s.name) + ' · ' + esc(ageText()) : esc(ageText())}</small></div>
-    <button class="pill" data-a="syncnow" aria-label="Sincronização: ${syncCfg ? (syncSt.err ? 'erro' : dirty.size ? 'alterações pendentes' : 'sincronizado') : 'só neste telemóvel'}"><i class="dot ${sy}"></i>${syncCfg ? (syncSt.err ? 'Erro' : dirty.size ? 'Pendente' : '') : ''}</button>
-    <button class="pill ic" data-a="theme" aria-label="Tema: ${THEME[LS.get('theme', 'auto')]}. Toca para mudar">${ic(({ auto: 'auto', day: 'sun', night: 'moon' })[LS.get('theme', 'auto')])}</button>
+    ${sy === 'err' || sy === 'pend' ? `<button class="pill sync ${sy}" data-a="syncnow"><i class="dot ${sy}" aria-hidden="true"></i>${sy === 'err' ? 'Erro ao sincronizar' : 'Por enviar'}</button>` : ''}
     <button class="pill av${tab === 'more' ? ' on' : ''}" data-a="tab" data-v="more" aria-label="${me ? 'Mais e definições. A registar: ' + esc(me) : 'Mais e definições'}">${esc(me ? me[0] : '?')}</button>`);
 }
 
@@ -739,7 +738,6 @@ const A = {
   gtab(d) { if (growthTab !== d.v) enter = true; growthTab = d.v; render(true); },
   day(d) { const n = addDays(viewDay, +d.v); if (n <= day0(Date.now())) { viewDay = n; enter = true; render(true); } },
   close: closeSheet,
-  theme() { const o = ['auto', 'night', 'day'], c = LS.get('theme', 'auto'); themed(() => { LS.set('theme', o[(o.indexOf(c) + 1) % 3]); applyTheme(); render(true); }); toast('Tema: ' + THEME[LS.get('theme', 'auto')]); },
   setsize(d) { themed(() => { LS.set('size', d.v); applyTheme(); render(true); }); },
   hideinstall() { LS.set('hideInstall', true); render(true); },
   install() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); },

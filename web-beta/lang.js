@@ -468,6 +468,9 @@ TR.push(["A decorrer", "In progress", "En curso", "En cours"],
 ["Orientação geral. Não substitui o médico.", "General guidance. It does not replace a doctor.", "Orientación general. No sustituye al médico.", "Conseils généraux. Ne remplace pas le médecin."]);
 TR.push(["Acordado", "Awake", "Despierto", "Éveillé"]);
 TR.push(["Textos mais claros no ecrã Hoje: \"Ainda sem registos\" em vez de n/d, \"agora mesmo\" no primeiro minuto e nenhum texto cortado nos cartões", "Clearer text on the Today screen: \"No entries yet\" instead of n/a, \"just now\" in the first minute, and no text cut off on the cards", "Textos más claros en la pantalla Hoy: \"Aún sin registros\" en lugar de n/d, \"ahora mismo\" en el primer minuto y ningún texto cortado en las tarjetas", "Textes plus clairs sur l'écran Aujourd'hui : « Pas encore de notes » au lieu de n/d, « à l'instant » pendant la première minute et aucun texte coupé sur les cartes"]);
+TR.push(["Erro ao sincronizar", "Sync error", "Error al sincronizar", "Erreur de synchronisation"],
+["Por enviar", "Not sent yet", "Por enviar", "Pas encore envoyé"]);
+TR.push(["Cabeçalho mais limpo: o tema muda-se em Mais > Este telemóvel e a sincronização só aparece, com texto, quando há um erro ou algo por enviar", "Cleaner header: change the theme in More > This phone; sync only shows, with text, when there is an error or something not sent yet", "Cabecera más limpia: el tema se cambia en Más > Este móvil y la sincronización solo aparece, con texto, cuando hay un error o algo por enviar", "En-tête plus épuré : le thème se change dans Plus > Ce téléphone et la synchronisation n'apparaît, avec du texte, qu'en cas d'erreur ou d'envoi en attente"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

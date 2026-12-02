@@ -199,7 +199,6 @@ code{background:var(--btn);padding:.05rem .3rem;border-radius:.3rem;font-size:.8
 button,.btn,.pill,.stat,.chips button,.sub button,.seg button,.tl li{transition:transform .4s var(--spring),background-color .3s var(--soft),color .3s var(--soft),box-shadow .3s var(--soft),border-color .3s var(--soft),opacity .3s}
 button:active,.btn:active,.tl li:active{transform:scale(.955);transition-duration:.12s}
 .card,.stat,.quick button,#nav,#hdr,.pill,.alert{transition:background-color .5s var(--soft),color .5s var(--soft),border-color .5s,box-shadow .5s}
-.pill.ic{padding:0}.pill.ic svg{width:1.35rem;height:1.35rem}
 .seg button{transition:background-color .3s var(--soft),box-shadow .3s var(--soft),transform .4s var(--spring)}
 .tog input{transition:background-color .3s var(--soft),border-color .3s}
 .tog input::after{transition:transform .45s var(--spring),width .2s}
@@ -211,7 +210,7 @@ button:active,.btn:active,.tl li:active{transform:scale(.955);transition-duratio
 #hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .3s}
 #hdr.compact::after{opacity:1}
 #hdr .name{transition:font-size .45s var(--ease)}
-#hdr small{display:block;max-height:3em;overflow:hidden;transition:opacity .25s,max-height .45s var(--ease)}
+#hdr small{display:block;max-height:3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:opacity .25s,max-height .45s var(--ease)}
 #hdr.compact .name{font-size:1.2rem}
 #hdr.compact small{opacity:0;max-height:0}
 
@@ -512,3 +511,4 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 .val .none,.stat .v .none{display:block;font-size:1rem;font-weight:600;color:var(--mute);white-space:normal;letter-spacing:0;padding-top:.3rem}
 .disc{display:block;margin:-.25rem .25rem .7rem}
 .val .now,.stat .v .now{font-size:1.15rem;line-height:1.75}
+.pill.sync{font-weight:600}.pill.sync.err{color:var(--red)}
