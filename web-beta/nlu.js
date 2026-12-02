@@ -429,6 +429,7 @@ function nluScore(n0, ent, lang, q) {
 
 const NLU_NAMES = { chat_hi: 'chat', chat_thanks: 'chat', chat_tired: 'chat', chat_bye: 'chat', chat_ok: 'chat' };
 // ctx: the previous turn ({ intent, ent, t }) for follow-ups; vocab: words this family taught the assistant (word -> kind).
+const data0 = ent => !!ent.kind && ent.kind !== 'note';
 function nluParse(text, ctx, opt) {
   opt = opt || {};
   const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
@@ -479,11 +480,47 @@ function nluParse(text, ctx, opt) {
   // two readings close together: ask instead of choosing. Safety, chat, logging and help are never put in doubt this way.
   const second = ranked.find(r => r[0] !== top && !r[0].startsWith('chat'));
   const close = second && second[1] >= 3 && s1 - second[1] < 1 && !['alarm', 'log', 'help'].includes(top) && !['alarm'].includes(second[0]) && !(top === 'compare' && second[0] === 'trend') && !(top === 'growth' && ['last', 'total', 'trend'].includes(second[0]));
-  const alts = (conf < 0.5 || close) && second ? [NLU_NAMES[top] || top, NLU_NAMES[second[0]] || second[0]] : [];
-  // too weak to act on and nothing to offer instead
-  if (conf < 0.25 && !alts.length) top = 'unknown';
+  // the second option is the next likeliest reading; with a record kind and nothing better, "the last one" or "how many"
+  let alt2 = second ? second[0] : null;
+  if (!alt2 && data0(ent)) alt2 = top === 'last' ? 'total' : 'last';
+  let alts = (conf < 0.5 || close) && alt2 ? [NLU_NAMES[top] || top, NLU_NAMES[alt2] || alt2] : [];
+  // too weak to act on: offer the two likeliest readings when there is something to go on
+  if (conf < 0.25 && !alts.length) { top = 'unknown'; if (data0(ent)) alts = ent.periods.length ? ['total', 'last'] : ['last', 'total']; else if (ent.periods.length) alts = ['summary', 'total']; else if (q && n.split(' ').length >= 3) alts = ['guide', 'help']; }
+  // a period said but not understood: ask between the two likeliest instead of assuming today
+  let palts = null;
+  if (['total', 'compare', 'summary', 'trend'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
-  return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, ent, lang, n, q, scores: sc };
+  return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
+}
+
+// ---------- periods said but not understood ----------
+// Words that point at a time of day or a stretch of days. When one of them is left over after the periods were
+// read, the period was not understood with certainty: the answer asks between the two likeliest readings.
+const NLU_PHINT = [
+  ['night', /\b(noite|noites|night|nights|noche|noches|nuit|nuits|overnight|deitar|bedtime|before bed|antes de dormir|antes de deitar|antes de acostar|avant le coucher|avant de dormir|noturn\w*|nocturn\w*)\b/],
+  ['dawn', /\b(madrugada|madrugadas|early hours|dawn|amanecer|aube)\b/],
+  ['morning', /\b(manha|manhas|morning|mornings|matin|matinee)\b/],
+  ['afternoon', /\b(tarde|tardes|afternoon|apres midi|almoco|almuerzo|lunch|dejeuner)\b/],
+  ['lastweek', /\b(?:semana|week|semaine)\b.{0,20}\b(?:passad\w*|last|pasad\w*|dernier\w*|anterior|previous|precedente)\b|\b(?:last|previous|passada|pasada|derniere) (?:week|semana|semaine)\b/],
+  ['7d', /\b(fim de semana|fds|weekend|week end|fin de semana|finde)\b/],
+  ['week', /\b(semana|semanas|week|weeks|semaine|semaines)\b/],
+  ['month', /\b(mes|meses|month|months|mois)\b/],
+  ['lastD', /\b(dias|days|jours)\b/],
+  ['since', /\b(segunda|terca|quarta|quinta|sexta|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/],
+  ['today', /\b(durante o dia|de dia|during the day|daytime|durante el dia|de dia|pendant la journee|la journee|journee)\b/]
+];
+function nluPeriodDoubt(n, ent) {
+  let r = n; for (const [a, b] of [...(ent.spans || [])].sort((x, y) => y[0] - x[0])) r = r.slice(0, a) + ' '.repeat(b - a) + r.slice(b);
+  if (/\b(boa noite|good night|buenas noches|bonne nuit|bom dia|good morning|buenos dias|boa tarde|buenas tardes)\b/.test(r)) return null;
+  const seen = (ent.periods || []).map(p => p.p), hints = [];
+  for (const [code, re] of NLU_PHINT) if (re.test(r)) {
+    if (seen.includes(code) || code === 'night' && seen.includes('dawn') || code === 'week' && seen.some(x => ['lastweek', '7d'].includes(x)) || code === 'week' && hints.includes('lastweek')) continue;
+    if (code === 'lastD' && seen.some(x => ['lastD', '7d', 'week', 'lastweek'].includes(x))) continue;
+    hints.push(code);
+  }
+  if (!hints.length) return null;
+  // two words pointing at time: those two; one: what was understood (or today) against it
+  return (hints.length >= 2 ? hints.slice(0, 2) : [seen[0] || 'today', hints[0]]).filter((x, i, a) => a.indexOf(x) === i);
 }
 
 // ---------- periods to time ranges ----------

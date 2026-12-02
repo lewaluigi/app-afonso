@@ -21,15 +21,17 @@ for (const [lang, text, ex] of corpus) {
   if (ex.cmp && !(r.ent.cmp || []).includes(ex.cmp)) bad.push(`comparação ${JSON.stringify(r.ent.cmp)} (esperada ${ex.cmp})`);
   if (ex.qty && !(r.ent.qty || []).some(q => q.v === ex.qty[0] && q.u === ex.qty[1])) bad.push(`quantidade ${JSON.stringify(r.ent.qty)} (esperada ${ex.qty.join(' ')})`);
   // três resultados: certo (responde sem perguntar e acerta), esclarecimento (pergunta "queres saber X ou Y?" ou diz que não percebeu), errado com confiança (responde sem perguntar e erra)
-  const asked = r.intent === 'unknown' || (r.alts || []).length > 0;
+  const asked = r.intent === 'unknown' || (r.alts || []).length > 0 || !!r.palts;
+  // a period question offers the right option when the intent is right and the period said is among the two proposed
+  const hit = (r.alts || []).some(a => want.includes(a)) || !!r.palts && want.includes(r.intent) && (!ex.p || r.palts.includes(ex.p[0]));
   const s = by[lang] = by[lang] || { n: 0, ok: 0, ask: 0, askHit: 0, bad: 0 }; s.n++;
   const where = `[${lang}] "${text}"${ex.after ? ` (depois de "${ex.after}")` : ''}`;
-  if (asked) { s.ask++; if ((r.alts || []).some(a => want.includes(a))) s.askHit++; asks.push(`${where}: pergunta ${JSON.stringify(r.alts)} (esperada ${want.join('/')})`); }
+  if (asked) { s.ask++; if (hit) s.askHit++; asks.push(`${where}: pergunta ${JSON.stringify(r.palts || r.alts)} (esperada ${want.join('/')}${ex.p ? ' ' + ex.p.join(',') : ''})`); }
   else if (bad.length) { s.bad++; fails.push(`${where}: ${bad.join('; ')}  · normalizado: "${r.n}"`); } else s.ok++;
 }
 const T = { n: 0, ok: 0, ask: 0, askHit: 0, bad: 0 }, pc = (a, b) => (a / b * 100).toFixed(1).padStart(5) + '%';
-console.log('língua   certo  esclarec.  errado c/ confiança');
-for (const l in by) { const s = by[l]; for (const k in T) T[k] += s[k]; console.log(`${l.padEnd(6)}  ${pc(s.ok, s.n)}  ${pc(s.ask, s.n)}     ${pc(s.bad, s.n)}`); }
+console.log('língua   certo  esclarec.  errado c/ confiança  opção certa proposta');
+for (const l in by) { const s = by[l]; for (const k in T) T[k] += s[k]; console.log(`${l.padEnd(6)}  ${pc(s.ok, s.n)}  ${pc(s.ask, s.n)}     ${pc(s.bad, s.n)}            ${s.askHit}/${s.ask}`); }
 console.log(`total   ${pc(T.ok, T.n)}  ${pc(T.ask, T.n)}     ${pc(T.bad, T.n)}   (${T.n} frases; certo + esclarecimento ${pc(T.ok + T.ask, T.n)}; esclarecimentos com a opção certa: ${T.askHit}/${T.ask})   tempo máximo: ${tmax.toFixed(2)} ms`);
 if (show) { fails.forEach(f => console.log('  ✗ ' + f)); asks.forEach(f => console.log('  ? ' + f)); }
 process.exit(T.bad / T.n < 0.03 ? 0 : 1);
