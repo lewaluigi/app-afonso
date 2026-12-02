@@ -182,7 +182,9 @@ function joinFromLink() {
 // ---------- Google: identifies the person for recovery ----------
 // Sign-in is done by the Supabase Auth server (PKCE, no library). The vault entry is tied to the Google account,
 // and the family secret inside it is encrypted on the phone with a short phrase, salted with the account id.
-const G_MIN = 8;
+// new phrases need 12 characters (an attacker with the database could try short ones offline);
+// phrases saved before, with 8 to 11, still open
+const G_MIN = 12, G_OLD = 8;
 let gTok = null, gBlob = null;
 async function gStart(after) {
   if (!navigator.onLine) return toast('Sem rede');
@@ -215,10 +217,10 @@ async function gKey(phrase) {
   const base = await crypto.subtle.importKey('raw', cu8(phrase.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: cu8('diario-bebe:g:v1:' + gTok.uid), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-const gPassHtml = save => `<label class="f"><span>Frase de proteção (pelo menos ${G_MIN} caracteres)</span><input type="password" id="g-pass" autocomplete="${save ? 'new-password' : 'current-password'}" maxlength="200"></label>${save ? '<label class="f"><span>Repete a frase</span><input type="password" id="g-pass2" autocomplete="new-password" maxlength="200"></label>' : ''}`;
+const gPassHtml = save => `<label class="f"><span>${save ? `Frase de proteção (pelo menos ${G_MIN} caracteres)` : 'Frase de proteção'}</span><input type="password" id="g-pass" autocomplete="${save ? 'new-password' : 'current-password'}" maxlength="200"></label>${save ? '<label class="f"><span>Repete a frase</span><input type="password" id="g-pass2" autocomplete="new-password" maxlength="200"></label>' : ''}`;
 function gSaveSheet() {
   openSheet(`<h3>Guardar acesso com Google<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Escolhe uma frase curta: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
+    <p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Escolhe uma frase fácil de lembrar e difícil de adivinhar: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button>`);
 }
 async function gLoad() {
@@ -239,7 +241,7 @@ Object.assign(CLOUD_ACTIONS, {
     catch (e) { toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
   },
   async ggetok() {
-    const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_MIN) return toast('Frase incorreta');
+    const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_OLD) return toast('Frase incorreta');
     toast('A procurar…');
     try { const b = cunb64(gBlob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await gKey(p), b.subarray(12)));
       document.body.classList.remove('open'); if (await cloudJoin('AF2.' + sec)) LS.set('gSaved', gTok.email || 'Google'); else toast('Frase incorreta'); }

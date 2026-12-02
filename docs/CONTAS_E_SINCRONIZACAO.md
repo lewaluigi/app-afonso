@@ -74,6 +74,6 @@ Limites conhecidos:
 
 - Cliente OAuth "Aplicação Web" no projeto Google Cloud `pacific-pride-301817`, com retorno para o Supabase. Ecrã de consentimento em modo de testes: só entram os utilizadores de teste listados (até 100). Para abrir ao público é preciso publicar e, provavelmente, passar a verificação da Google.
 - A app faz o início de sessão sem bibliotecas (PKCE contra `/auth/v1/authorize` e `/auth/v1/token`). Só usa a sessão para guardar ou ler uma entrada em `gvault`, ligada à conta.
-- O segredo da família vai cifrado no telemóvel com uma frase de pelo menos 8 caracteres e o identificador da conta como sal. Sem a frase, nem o Google nem quem gere o servidor o conseguem ler.
+- O segredo da família vai cifrado no telemóvel com uma frase de pelo menos 12 caracteres (as guardadas antes com 8 a 11 continuam a abrir) e o identificador da conta como sal. Sem a frase, nem o Google nem quem gere o servidor o conseguem ler.
 - Endereços de retorno permitidos no Supabase: a app principal e `/beta/`.
 - Não funciona dentro da app Android embrulhada: o Google bloqueia o início de sessão em WebViews. Aí usa-se o nome e frase, ou o convite.
