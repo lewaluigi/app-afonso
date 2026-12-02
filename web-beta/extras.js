@@ -470,7 +470,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Código de convite copiado. Envia-o por um canal privado.');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } location.reload(); },
+  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
   async backups() {
     openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
     try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = tr(ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'); l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); trDom(l); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
@@ -538,15 +538,16 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); location.reload(); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); hLeave(() => location.reload()); });
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 49;
+const APP_VER = 50;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [50, ["O botão e o gesto de voltar do Android fecham a folha aberta, regressam à lista de Mais ou ao ecrã Hoje, e só saem da app ao segundo toque"]],
   [49, ["Os separadores do Bebé, do Diário e do assistente ficam sempre todos à vista, mesmo em ecrãs estreitos"]],
   [48, ["Acessibilidade: com o texto do telemóvel muito grande nada se sobrepõe nem sai do ecrã, as caixas de marcar são mais fáceis de tocar e o ecrã de madrugada e os tons mais escuros ficam mais legíveis"]],
   [47, ["Aspeto mais uniforme: cantos, espaços e tamanhos de letra iguais em todos os ecrãs"]],
@@ -622,8 +623,8 @@ function demoSeed() {
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${newsHtml(0)}`); },
-  demo() { location.href = location.pathname + '?demo=1'; },
-  demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } location.href = location.pathname; }
+  demo() { hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
 ['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
 
@@ -636,7 +637,7 @@ function profName(id) {
   try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
 }
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
-const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } location.href = location.pathname; };
+const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
 Object.assign(EXTRA_ACTIONS, {
   babies() {
     if (DEMO) return; const ids = profIds();

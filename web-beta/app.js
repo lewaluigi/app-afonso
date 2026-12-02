@@ -266,6 +266,47 @@ function toast(msg, id, undo) {
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() { if (!me) return; document.body.classList.remove('open'); draft = null; }
 
+// ---------- back button ----------
+// One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,
+// a Mais subpage, an open sheet. hSync() pushes or pops entries to match the screen, so closing a sheet with its
+// own button or by saving also drops its entry; popstate undoes one level. The URL is never touched.
+let hAt = 0, hBusy = false, hArmed = false, hExit = false, hLeft = false, hExitT;
+const hBase = (history.state && history.state.bk) || 0; // after a reload the browser keeps the old entries
+const hNow = () => ((history.state && history.state.bk) || 0) - hBase;
+const hLevels = () => [hArmed && !hExit, tab !== 'home', tab === 'more' && !!msub, document.body.classList.contains('open')];
+const hWant = () => hLevels().filter(Boolean).length;
+function hSync() {
+  if (hBusy || hLeft) return;
+  const want = hWant();
+  try {
+    if (want > hAt) { while (hAt < want) { hAt++; history.pushState({ bk: hAt + hBase }, ''); } }
+    else if (want < hAt) { hBusy = true; history.go(want - hAt); }
+  } catch (e) { hBusy = false; }
+}
+function hUndo() {
+  const l = hLevels();
+  if (l[3]) { closeSheet(); return; }
+  if (l[2]) { msub = ''; }
+  else if (l[1]) { tab = 'home'; msub = ''; }
+  else if (l[0]) { hExit = true; toast('Carrega outra vez para sair'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 2000); clearTimeout(hExitT); hExitT = setTimeout(() => { hExit = false; hSync(); }, 2000); return; }
+  else return;
+  enter = true; render(true); scrollTo({ top: 0 });
+}
+addEventListener('popstate', () => {
+  if (hLeft) return;
+  const d = hNow();
+  if (hBusy) { hBusy = false; hAt = d; hSync(); return; }
+  let n = hAt - d; hAt = d;
+  while (n-- > 0) hUndo();
+  hSync(); // a level that could not be undone (the first "who logs" sheet) gets its entry back
+});
+// Leave this page for a fresh load without leaving its entries behind, so back still closes the app afterwards.
+function hLeave(go) { const n = hAt; hLeft = true; if (n <= 0) return go(); addEventListener('popstate', () => go(), { once: true }); history.go(-n); }
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+new MutationObserver(() => hSync()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// Chrome skips entries a page adds before the person touches it, so the exit guard waits for the first tap or key.
+for (const t of ['click', 'keydown']) addEventListener(t, () => { if (!hArmed) { hArmed = true; hSync(); } }, { capture: true, passive: true });
+
 // ---------- render ----------
 // Only touch the DOM when the markup changed, so a redraw never swallows a tap in progress.
 function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; trDom(el); } }
@@ -277,7 +318,7 @@ function render(force) {
   setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
   document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
   setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
-  tick(); afterRender();
+  tick(); afterRender(); hSync();
 }
 function renderHdr() {
   const s = S(); document.title = s.name;
