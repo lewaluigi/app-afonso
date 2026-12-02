@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml', 'android-src-beta/**']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**']
 permissions:
   contents: write
 jobs:
@@ -72,9 +72,12 @@ jobs:
                   <receiver android:name=".LockActionReceiver" android:exported="false" />
           '''
           assert '</application>' in s and 'WidgetProvider' not in s and 'LockActionReceiver' not in s
+          # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
+          assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
+          s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
           open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
           PY
-          grep -n "launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"
+          grep -n "enableOnBackInvokedCallback\|launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"
       - name: Version and signing
         env:
           KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -123,6 +126,7 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
       - name: Publish to Releases
         env:
