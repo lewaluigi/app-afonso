@@ -410,6 +410,15 @@ TR.push(["Sair do ecrã de madrugada", "Leave the small-hours screen", "Salir de
 ["Turno da noite: só o telemóvel de quem está de turno recebe os lembretes", "Night duty: only the phone of whoever is on duty gets the reminders", "Turno de noche: solo el móvil de quien está de turno recibe los recordatorios", "Garde de nuit : seul le téléphone de la personne de garde reçoit les rappels"],
 ["Ecrã de madrugada e ecrã inicial simples", "Small-hours screen and a simple home screen", "Pantalla de madrugada y pantalla inicial sencilla", "Écran de nuit et écran d'accueil simple"],
 ["Cartão de cores das fezes", "Stool colour card", "Tarjeta de colores de las heces", "Fiche des couleurs des selles"]);
+TR.push(["Mais e definições","More and settings","Más y ajustes","Plus et réglages"],
+["Mais e definições. A registar: {a}", "More and settings. Logging as: {a}", "Más y ajustes. Registra: {a}", "Plus et réglages. Note : {a}"],
+["A registar: {a}", "Logging as: {a}", "Registra: {a}", "Note : {a}"],
+["Toca para mudar", "Tap to change", "Toca para cambiar", "Touchez pour changer"],
+["Toca num registo para o corrigir. Desliza para a esquerda para o apagar.", "Tap an entry to correct it. Swipe left to delete it.", "Toca un registro para corregirlo. Desliza a la izquierda para borrarlo.", "Touchez une note pour la corriger. Glissez vers la gauche pour la supprimer."],
+["Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu.", "No entries yet today. Use the buttons above or type what happened.", "Aún sin registros hoy. Usa los botones de arriba o escribe lo que ha pasado.", "Pas encore de notes aujourd'hui. Utilisez les boutons ci-dessus ou écrivez ce qui s'est passé."],
+["Três separadores: Hoje, Diário e Bebé. O resto está atrás do círculo no canto de cima", "Three tabs: Today, Diary and Baby. Everything else is behind the circle in the top corner", "Tres pestañas: Hoy, Diario y Bebé. Lo demás está detrás del círculo de la esquina superior", "Trois onglets : Aujourd'hui, Journal et Bébé. Le reste se trouve derrière le cercle en haut"],
+["Hoje mostra todos os registos do dia", "Today shows every entry of the day", "Hoy muestra todos los registros del día", "Aujourd'hui affiche toutes les notes de la journée"],
+["Desliza um registo para a esquerda para o apagar", "Swipe an entry to the left to delete it", "Desliza un registro a la izquierda para borrarlo", "Glissez une note vers la gauche pour la supprimer"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

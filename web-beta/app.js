@@ -241,7 +241,7 @@ function alerts() {
 
 // ---------- UI state ----------
 let tab = 'home', sub = 'log', viewDay = day0(Date.now()), growthTab = 'kg';
-const TABS = [['home', 'Hoje'], ['hist', 'Diário'], ['health', 'Bebé'], ['more', 'Mais']];
+const TABS = [['home', 'Hoje'], ['hist', 'Diário'], ['health', 'Bebé']]; // settings live behind the avatar
 let hsub = 'day', msub = '';
 function isNight() { const m = LS.get('theme', 'auto'); if (m !== 'auto') return m === 'night'; const h = new Date().getHours(); return h >= 21 || h < 7; }
 function applyTheme() {
@@ -280,7 +280,7 @@ function renderHdr() {
   setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : esc(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? esc(s.name) + ' · ' + esc(ageText()) : esc(ageText())}</small></div>
     <button class="pill" data-a="syncnow" aria-label="Sincronização: ${syncCfg ? (syncSt.err ? 'erro' : dirty.size ? 'alterações pendentes' : 'sincronizado') : 'só neste telemóvel'}"><i class="dot ${sy}"></i>${syncCfg ? (syncSt.err ? 'Erro' : dirty.size ? 'Pendente' : '') : ''}</button>
     <button class="pill ic" data-a="theme" aria-label="Tema: ${THEME[LS.get('theme', 'auto')]}. Toca para mudar">${ic(({ auto: 'auto', day: 'sun', night: 'moon' })[LS.get('theme', 'auto')])}</button>
-    <button class="pill av" data-a="who" aria-label="Quem está a registar: ${esc(me)}">${esc(me ? me[0] : '?')}</button>`);
+    <button class="pill av${tab === 'more' ? ' on' : ''}" data-a="tab" data-v="more" aria-label="${me ? 'Mais e definições. A registar: ' + esc(me) : 'Mais e definições'}">${esc(me ? me[0] : '?')}</button>`);
 }
 
 // ---------- motion ----------
@@ -365,9 +365,9 @@ function vHome() {
   if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))}${UM} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
   if (!simple) h += assistHome();
   if (simple) return h + `<button class="btn wide" style="margin-top:14px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
-  const recent = dayEvents(day0(now)).slice(0, 4);
+  const recent = dayEvents(day0(now));
   h += `<h2 class="h2row">Hoje<button class="btn sm" data-a="tabhist">Ver o dia</button></h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
-  if (recent.length) h += `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para o corrigir. Desliza para a esquerda para o apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu.</p>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   h += `<button class="btn wide" style="margin-top:10px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
   return h;
@@ -437,6 +437,7 @@ function vDay() {
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
+let swiped = 0; // time of the last horizontal swipe, so the tap that ends it does not open the editor
 function tlRow(r) {
   const [a, b] = describe(r);
   return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b"><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
@@ -564,7 +565,7 @@ function vMore() {
   const g = MORE_GROUPS.find(x => x[0] === msub);
   if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
   const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: esc(s.name) + ' · ' + esc(ageText()), phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
-  return (DEMO ? demoBar() : '') + `<div class="card menu">${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
+  return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--sleep)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
 }
 function vMoreAll() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
@@ -790,7 +791,7 @@ const A = {
     editSheet(r, true);
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Mamada'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
-  edit(d) { const r = recs.get(d.id); if (r) { $('#toast').classList.remove('on'); editSheet(r, false); } },
+  edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; const o = prev.get(d.id); $('#toast').classList.remove('on'); if (o && !o.x) { put({ ...o }); toast('Anulado'); } else { put({ ...r, x: 1 }); toast('Removido'); } },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => c.classList.remove('on')); if (!on || d.keep) { el.classList.add('on'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
@@ -979,3 +980,28 @@ setInterval(() => { if (!document.hidden) seenTick(); }, 60000);
 addEventListener('online', () => syncNow());
 syncNow();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+
+// ---------- swipe a timeline row to the left to delete it (with undo) ----------
+(() => {
+  let li = null, x0 = 0, y0 = 0, dx = 0, lock = 0;
+  const reset = () => { if (li) { li.style.transition = ''; li.style.transform = ''; li.classList.remove('swipe', 'go'); } li = null; lock = 0; dx = 0; };
+  addEventListener('touchstart', e => {
+    const t = e.target.closest && e.target.closest('.tl li[data-id]'); if (!t || e.touches.length !== 1 || VIEWER()) return;
+    li = t; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lock = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!li) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!lock) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; lock = Math.abs(mx) > Math.abs(my) * 1.4 && mx < 0 ? 1 : 2; if (lock === 1) li.classList.add('swipe'); }
+    if (lock !== 1) return;
+    dx = Math.min(0, mx); li.style.transition = 'none'; li.style.transform = `translateX(${dx}px)`; li.classList.toggle('go', dx < -96);
+  }, { passive: true });
+  const end = () => {
+    if (!li) return; const el = li, id = el.dataset.id, r = recs.get(id);
+    if (lock === 1) { swiped = Date.now(); }
+    if (lock === 1 && dx < -96 && r && !r.x) {
+      el.style.transition = 'transform .22s ease-in'; el.style.transform = 'translateX(-110%)'; li = null; lock = 0;
+      LS.set('swHint', 3); setTimeout(() => { put({ ...r, x: 1 }); toast('Apagado', id, true); }, 200);
+    } else reset();
+  };
+  addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', reset, { passive: true });
+})();
