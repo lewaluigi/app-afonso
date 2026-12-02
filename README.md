@@ -9,7 +9,8 @@ Registo do bebé (0 a 6 meses) para dois pais: mamadas, sono, fraldas, extraçã
   - `assist.js`: assistente local (sugestões calculadas a partir dos registos e respostas a perguntas).
   - `extras.js`: reserva de leite com prazos, resumo de turno, aviso de sincronização, registo por voz, relatório em PDF e lembretes na versão Android.
   - `kb.js`: guia interno com os valores de referência e a pesquisa. Cada tema indica a fonte.
-- `android-src/`: código nativo do APK (widget de registo rápido, entrada das ações do widget e cartão no ecrã bloqueado).
+- `android-src/`: código nativo do APK (widget de registo rápido e entrada das ações do widget).
+- `android-src-beta/`: código nativo só do APK de testes (notificação dos cronómetros e cartão no ecrã bloqueado). O workflow `apk-beta.yml` junta-o e regista o plugin.
 - `.github/workflows/pages.yml`: publica `web/` no GitHub Pages a cada push.
 - `.github/workflows/apk.yml`: gera o APK Android e publica-o em Releases (tag `apk`).
 

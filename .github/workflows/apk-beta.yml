@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src-beta/**']
 permissions:
   contents: write
 jobs:
@@ -48,6 +48,17 @@ jobs:
           APP=shell/android/app/src/main
           cp android-src/java/*.java "$APP/java/pt/afonso/tracker/"
           cp -r android-src/res/. "$APP/res/"
+          # test version only: timer notification and lock-screen card
+          cp android-src-beta/java/*.java "$APP/java/pt/afonso/tracker/"
+          cp -r android-src-beta/res/. "$APP/res/"
+          python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+          old = '        super.onCreate(savedInstanceState);'
+          assert s.count(old) == 1 and 'LockCardPlugin' not in s
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n' + old, 1))
+          PY
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
