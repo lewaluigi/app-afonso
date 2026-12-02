@@ -325,7 +325,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Código de convite copiado. Envia-o por um canal privado.');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } location.reload(); },
+  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
   async backups() {
     openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
     try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'; l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
