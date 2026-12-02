@@ -156,20 +156,25 @@ async function enableNativeNotif() {
   render(true); return true;
 }
 
-// ---------- card on the lock screen (Android APK) ----------
-// Counter since the last feed (or of the feed or sleep in progress) and up to three buttons that log
-// without unlocking. The app sends a small state machine; the phone follows the taps on its own and
-// keeps them in a queue, which is logged here (with the time of each tap) when the app opens.
+// ---------- timer notification and lock-screen card (Android APK, test version) ----------
+// While a feed, sleep or tummy time is counting, a notification shows the timer with buttons to stop it
+// or switch sides (on by default). Optionally it stays when nothing is counting, with the time since the
+// last feed and buttons to log. Buttons work without unlocking: the app sends a small state machine, the
+// phone follows the taps on its own and keeps them in a queue, logged here (with the time of each tap)
+// when the app opens.
 const lockPlugin = () => nativePlugin('LockCard');
-const lockOn = () => !!lockPlugin() && LS.get('lockCard', false) === true && !!me && !VIEWER() && !DEMO;
+// 'all': always shown; 'timers': only while something is counting; '': off.
+const lockMode = () => !lockPlugin() || !me || VIEWER() || DEMO ? '' : LS.get('lockCard', false) === true ? 'all' : LS.get('timerNotif', true) !== false ? 'timers' : '';
+const lockOn = () => !!lockMode();
+const counting = st => !!(st.f || st.z || st.t);
 const lt = s => unitText(tr(s));
 const otherSide = s => s === 'L' ? 'R' : 'L';
 // What the card needs to know, from the records on this phone.
 function lockNow() {
-  const rf = running('feed'), rs = running('sleep'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  const rf = running('feed'), rs = running('sleep'), rt = running('tummy'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
   return {
-    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, m: 0, n: nextSide() },
-    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0 },
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, t: !!rt, m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0, tummy: rt ? rt.ts : 0 },
     bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
   };
 }
@@ -184,30 +189,32 @@ function lockNext(s, a) {
     case 'repbottle': return [s, ['last']];
     case 'sleep': return [{ ...s, z: true }, ['sleep']];
     case 'wake': return [{ ...s, z: false }, []];
+    case 'stoptummy': return [{ ...s, t: false }, []];
   }
   return [s, []];
 }
 // One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
-  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
   if (s.f) return [s.f === 'L' ? 'Mamada à esquerda' : 'Mamada à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar mamada', 'Mamada terminada', true], nappy]];
+  if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
   const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Mamada iniciada', true] : ['breastr', 'Mama direita', 'Mamada iniciada', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
 }
 // The whole state machine, built from the current state by following every button.
-function lockSpec(now = lockNow()) {
+function lockSpec(now = lockNow(), mode = lockMode()) {
   const ids = new Map(), cards = {}, todo = [now.st], key = s => JSON.stringify(s), idOf = s => { const k = key(s); if (!ids.has(k)) { ids.set(k, 'c' + ids.size); todo.push(s); } return ids.get(k); };
   ids.set(key(now.st), 'c0');
   while (todo.length && ids.size <= 60) {
     const s = todo.shift(), [title, text, chrono, acts] = lockView(s, now.bottle);
     cards[ids.get(key(s))] = {
-      title: lt(title), text: text ? lt(text) : '', sub: lt('Entra no diário quando abrires a app.'), chrono,
+      title: lt(title), text: text ? lt(text) : '', sub: lt('Entra no diário quando abrires a app.'), chrono, dismiss: mode === 'timers' && !counting(s),
       actions: acts.map(([id, label, done, log]) => { const [ns, set] = lockNext(s, id); return { id, label: lt(label), done: done ? lt(done) : '', log, go: idOf(ns), set }; })
     };
   }
-  return { channel: lt('Ecrã bloqueado'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
+  return { channel: lt('Cronómetros'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
 }
 // Logs one tap from the lock screen at the time it was made. False when it no longer applies
 // (for example, the feed was already stopped on the other phone).
@@ -224,6 +231,7 @@ function lockApply(a, ts) {
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+    case 'stoptummy': { const r = running('tummy'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
   }
   return false;
 }
@@ -251,12 +259,19 @@ async function lockUpdate() {
   lockBusy = true; let ok = true;
   try {
     await lockDrain(lc);
-    if (!lockOn()) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
+    const mode = lockMode(), now = lockNow();
+    if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
     else {
       for (let i = 0; i < 3; i++) {
-        const r = await lc.show({ card: JSON.stringify(lockSpec()), seen: LS.get('lockSeq', 0) });
+        const r = await lc.show({ card: JSON.stringify(lockSpec(lockNow(), mode)), seen: LS.get('lockSeq', 0) });
         if (r && r.shown === false) { await lockDrain(lc); continue; } // a tap arrived meanwhile
-        ok = !r || r.enabled !== false; break;
+        ok = !r || r.enabled !== false;
+        // first timer on a phone where notifications were never allowed: ask once
+        if (!ok && mode === 'timers' && !LS.get('timerAsked', false)) {
+          LS.set('timerAsked', true); const ln = nativeLN();
+          try { if (ln && (await ln.requestPermissions() || {}).display === 'granted') { i = -1; continue; } } catch (e) { }
+        }
+        break;
       }
       LS.set('lockShown', true);
     }
@@ -267,13 +282,17 @@ async function lockUpdate() {
 }
 // Taps from the notification shade while the app is open (no visibility change): read them every 20 s.
 setInterval(() => { const lc = lockPlugin(); if (lc && !document.hidden && !lockBusy && LS.get('lockShown', false)) lockDrain(lc); }, 20000);
-async function lockToggle(on) {
+// key: 'timerNotif' (timer notification) or 'lockCard' (keep it when nothing is counting)
+async function lockToggle(key, on) {
+  LS.set(key, on);
   if (on) {
     const ln = nativeLN();
-    try { if (ln) { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { LS.set('lockCard', false); render(true); return toast('Notificações bloqueadas nas definições do telemóvel'); } } } catch (e) { }
+    try { if (ln) { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { LS.set(key, false); const sw = document.querySelector(`input[data-lc="${key}"]`); if (sw) sw.checked = false; render(true); return toast('Notificações bloqueadas nas definições do telemóvel'); } } } catch (e) { }
   }
   const ok = await lockUpdate();
-  toast(!on ? 'Cartão removido do ecrã bloqueado' : ok ? 'Cartão ativo no ecrã bloqueado' : 'Não foi possível mostrar o cartão');
+  if (key === 'timerNotif') toast(on ? 'Cronómetro nas notificações ativo' : 'Cronómetro retirado das notificações');
+  else toast(!on ? 'Cartão removido do ecrã bloqueado' : ok ? 'Cartão ativo no ecrã bloqueado' : 'Não foi possível mostrar o cartão');
+  render(true);
 }
 
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
@@ -525,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 38;
+const APP_VER = 39;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [39, ["Versão Android: o cronómetro da mamada, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
   [38, ["Ficheiros exportados passam a chamar-se bebe-AAAA-MM-DD"]],
   [37, ["Exportar CSV: textos que começam por =, +, - ou @ já não são abertos como fórmulas na folha de cálculo"]],
   [36, ["Sem fotografias: retirado o que restava, incluindo a miniatura nos marcos"]],

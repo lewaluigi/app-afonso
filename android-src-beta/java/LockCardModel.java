@@ -18,7 +18,8 @@ import org.json.JSONObject;
  *                        "actions": [ { "id": "wet", "label": "Xixi", "done": "Xixi registado",
  *                                       "log": true, "go": "idle", "set": ["sleep"] } ] } } }
  * </pre>
- * "chrono" names the timer the counter starts from. A tap writes the button to the queue (unless
+ * "chrono" names the timer the counter starts from; "dismiss": true removes the notification while
+ * that card is current. A tap writes the button to the queue (unless
  * "log" is false), sets the timers in "set" to the time of the tap and moves to the card "go".
  * So the phone can follow any number of taps while the app stays closed.
  */
@@ -95,6 +96,12 @@ public final class LockCardModel {
 
     public static String sub(JSONObject state) {
         return text(card(state), "sub", 160);
+    }
+
+    /** True when the current card asks for no notification (for example, nothing is counting any more). */
+    public static boolean dismissed(JSONObject state) {
+        JSONObject c = card(state);
+        return c != null && c.optBoolean("dismiss", false);
     }
 
     /** Start of the counter in ms, or 0 for no counter. */

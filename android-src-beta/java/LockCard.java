@@ -16,8 +16,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The card on the lock screen: counter since the last feed (or of the feed or sleep in progress)
- * and up to three buttons that log without unlocking the phone. Taps wait in a queue that the
+ * The notification of a timer in progress (feed, sleep, tummy time), or the lock-screen card with the
+ * time since the last feed, with up to three buttons that log without unlocking the phone. Taps wait in a queue that the
  * web app reads and logs when it opens; the card follows the taps meanwhile.
  */
 public final class LockCard {
@@ -148,7 +148,12 @@ public final class LockCard {
     @SuppressWarnings("deprecation")
     private static void post(Context c, JSONObject state) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || !nm.areNotificationsEnabled()) return;
+        if (nm == null) return;
+        if (LockCardModel.dismissed(state)) {
+            nm.cancel(NOTIF_ID);
+            return;
+        }
+        if (!nm.areNotificationsEnabled()) return;
         channel(c, state);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_stat_baby)

@@ -7,13 +7,12 @@ Também feito: partilha em família sem contas (Supabase, cifrada), convites por
 
 Também feito: unidades imperiais (oz, lb, °F) e modo de alto contraste.
 
-Também feito: cartão no ecrã bloqueado (só na versão Android). Mostra o tempo desde a última refeição, ou o cronómetro da mamada ou do sono em curso, e até três botões: mamada (ou repetir o biberão), fralda (xixi, cocó ou ambos) e adormeceu; durante a mamada, trocar de lado e parar; durante o sono, acordou. Os toques funcionam sem desbloquear e ficam em fila no telemóvel, com a hora de cada um. Entram no diário, e seguem para o outro telemóvel, quando a app abre. Liga-se em Mais › Este telemóvel.
+Também feito (só no APK de testes): notificação dos cronómetros. Enquanto uma mamada, um sono ou o tempo de bruços está a contar, aparece nas notificações e no ecrã bloqueado com o cronómetro e botões: mudar de lado e parar (mamada), acordou (sono), parar (bruços), e fralda. Liga-se por defeito em Mais › Este telemóvel. Opcionalmente fica sempre visível, com o tempo desde a última refeição e botões para começar uma mamada, registar uma fralda ou adormecer. Os toques funcionam sem desbloquear, guardam a hora de cada um e entram no diário quando a app abre.
 
-Limites conhecidos do cartão:
-- Só aparece na versão Android (APK). No iPhone e na app instalada pelo browser não é possível.
-- Se o outro telemóvel registar entretanto, o cartão só se atualiza quando esta app abrir.
+Limites conhecidos:
+- Só no Android (APK de testes). No iPhone e na app instalada pelo browser não é possível.
+- Se o outro telemóvel registar entretanto, a notificação só se atualiza quando esta app abrir.
 - Depois de reiniciar o telemóvel, volta a aparecer quando a app abrir.
-- Precisa de um APK novo: compilar o workflow "Build Android APK (testes)".
 
 ## A seguir
 1. Vacinas por país, com fonte oficial de cada um.
