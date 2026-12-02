@@ -133,6 +133,7 @@ function nluNorm(text, appLang) {
   let toks = s.split(' ').filter(Boolean).flatMap(t => t.includes('-') && !/^\d/.test(t) ? t.split('-').filter(Boolean) : [t]).map(t => SH[t] != null ? SH[t] : t).join(' ').split(' ');
   // English contractions after the apostrophe became a space: "what s" -> "what is", "didn t" -> "did not"
   if (lang === 'en') toks = toks.join(' ').replace(/\b(what|how|where|when|it|that|he|she|there|who) s\b/g, '$1 is').replace(/\b(did|has|is|was|does|do|have|ca|wo|could|should) n t\b/g, (m, a) => (a === 'ca' ? 'can' : a === 'wo' ? 'will' : a) + ' not').replace(/\b(i|you|we|they) (m|re|ve|ll|d)\b/g, (m, a, b) => a + ' ' + ({ m: 'am', re: 'are', ve: 'have', ll: 'will', d: 'had' })[b]).split(' ');
+  toks = nluRepair(toks, lang);
   toks = nluNumbers(toks, lang);
   let n = toks.join(' ');
   for (const [re, to] of NLU_FIX) n = n.replace(re, to);
@@ -320,7 +321,7 @@ const NLU_CUES = {
   medgiven: [[/\b(ja (?:lhe )?(?:dei|demos|deram|tomou|tomaram)|alguem (?:ja )?deu|did (?:i|we|you|someone|anyone|dad|mum|mom) give|has (?:he|she|the baby) had|have we given|given (?:the )?(?:vitamin|medicine)|ya (?:le )?(?:di|dimos|dio|tomo)|le di ya|le he dado|le dimos ya|alguien (?:le )?dio|j ai (?:deja )?donne|a t il (?:deja )?pris|quelqu un a donne|a deja eu)\b/, 5]],
   last: [
     [/\b(ultim[oa]s?|last|most recent|latest|ultimo|ultima|dernier|derniere|la derniere fois|a ultima vez|the last time|la ultima vez)\b/, 3],
-    [/\b(quando (?:e que )?(?:foi|fez|comeu|mamou|bebeu|dormiu|adormeceu|acordou|tomou|teve|mudei|mudaram|trocaram|demos|dei|tomou)|when (?:did|was|were|has)|cuando (?:fue|hizo|comio|mamo|bebio|durmio|se durmio|desperto|tomo|le di|cambie)|quand (?:a t il|est ce qu il a|est ce qu elle a|est ce qu on a|ai je|avons nous|a eu|est il|a til|a telle)|quand (?:il|elle) a)\b/, 4],
+    [/\b(quando (?:e que )?(?:(?:ele|ela|o bebe|a bebe|a menina|o menino|lhe) )?(?:foi|fez|comeu|mamou|bebeu|dormiu|adormeceu|acordou|tomou|teve|mudei|mudaram|trocaram|demos|dei|tomou)|when (?:did|was|were|has)|cuando (?:(?:el|ella|el bebe|la bebe) )?(?:fue|hizo|comio|mamo|bebio|durmio|se durmio|desperto|tomo|le di|cambie)|quand (?:a t il|est ce qu il a|est ce qu elle a|est ce qu on a|ai je|avons nous|a eu|est il|a til|a telle)|quand (?:il|elle) a)\b/, 4],
     [/\b(ha quanto tempo|a quanto tempo|faz quanto tempo|hace cuanto(?: tiempo)?|ca fait combien de temps|cela fait combien de temps|quanto tempo faz|desde quando nao|how long (?:since|ago|has it been)|when was the last|cuanto (?:tiempo )?hace|desde cuando no|depuis combien de temps|il y a combien de temps|depuis quand)\b/, 5],
     [/\b((?:a )?que horas (?:\w+ )?(?:foi|fez|comeu|mamou|adormeceu|acordou|dormiu)|what time did|a que hora (?:fue|hizo|comio|mamo|se durmio|desperto)|a quelle heure (?:a t il|est il|a til|il a|elle a|s est il|sest il|s est elle|sest elle|sil est|til))\b/, 4]
   ],
@@ -415,7 +416,7 @@ function nluScore(n0, ent, lang, q) {
   if (sc.chat_tired && (data || sc.guide >= 3) && !/\b(eu|i am|i m|me siento|estoy|je suis|j en peux|estou|ando)\b/.test(n)) sc.chat_tired -= 3;
   if (sc.chat_hi && words > 2) { const rest = Object.keys(sc).filter(x => !x.startsWith('chat') && sc[x] > 0); if (rest.length) sc.chat_hi = 0; }
   // a bare question with a record kind and nothing else: "e o cocó?", "fraldas hoje?"
-  if (data && !Object.keys(sc).some(x => sc[x] > 0 && x !== 'guide')) {
+  if (data && !(sc.guide >= 3) && !Object.keys(sc).some(x => sc[x] > 0 && x !== 'guide')) {
     sc._bare = 1;
     if (hasP) sc.total = 3; else if (k === 'vax' || k === 'appt') { sc.next = 2.4; sc.last = 2; } else { sc.last = 2.4; sc.total = 2; }
   }
@@ -473,9 +474,12 @@ function nluParse(text, ctx, opt) {
   // safety first: an alarm is never second to anything
   if (sc.alarm >= 6) { top = 'alarm'; s1 = sc.alarm; }
   const margin = s1 - (top === ranked[0][0] ? s2 : ranked[0][1]);
-  let conf = Math.min(1, s1 / 6) * (margin >= 2 ? 1 : 0.55 + 0.225 * Math.max(0, margin));
+  let conf = Math.min(1, s1 / 5) * (margin >= 2 ? 1 : 0.55 + 0.225 * Math.max(0, margin));
   if (top === 'alarm') conf = Math.max(conf, 0.9);
-  const alts = conf < 0.5 && ranked[1] && ranked[1][0] !== top ? [top, ranked.find(r => r[0] !== top)[0]] : [];
+  // two readings close together: ask instead of choosing. Safety, chat, logging and help are never put in doubt this way.
+  const second = ranked.find(r => r[0] !== top && !r[0].startsWith('chat'));
+  const close = second && second[1] >= 3 && s1 - second[1] < 1 && !['alarm', 'log', 'help'].includes(top) && !['alarm'].includes(second[0]) && !(top === 'compare' && second[0] === 'trend') && !(top === 'growth' && ['last', 'total', 'trend'].includes(second[0]));
+  const alts = (conf < 0.5 || close) && second ? [NLU_NAMES[top] || top, NLU_NAMES[second[0]] || second[0]] : [];
   // too weak to act on and nothing to offer instead
   if (conf < 0.25 && !alts.length) top = 'unknown';
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
@@ -509,4 +513,93 @@ function nluRange(p, now) {
   }
 }
 
-if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities };
+// ---------- repairing words: dictation splits and typos ----------
+// The vocabulary is read from the rules themselves (every word the patterns above know), plus the common
+// words of each language, so that ordinary words are never "corrected" into baby words.
+const NLU_COMMON = {
+  pt: 'a o as os um uma uns umas de do da dos das em no na nos nas por pelo pela para com sem e ou que se eu tu ele ela nos vos eles elas me te lhe lhes meu minha meus minhas teu tua seu sua nosso nossa este esta isto esse essa isso aquele aquela aquilo ja nao sim mais menos muito muita pouco tem ter teve tinha ser foi era sao esta estou estava estao fica ficou vai vou foi fez faz fazer dar deu dei disse diz pode posso devo deve quero queria sei acho anda agora hoje ontem amanha depois antes ainda sempre nunca tambem so assim bem mal entao porque quando quanto como onde qual quais quem tudo nada todo toda todos todas outro outra mesmo mesma dia dias noite noites hora horas vez vezes semana mes ano filho filha neto neta netos netas avo avos mae pai mamae papai marido mulher nora genro sogra bebe nenem crianca menino menina casa cama colo agua coisa coisas certo errado bom boa grande pequeno tempo minuto minutos manha tarde gente voce voces aqui ali la acordado acordada direito melhor pior normal entre sobre ate desde durante contra cada algum alguma nenhum nenhuma muitos muitas poucos poucas tenho tens temos tinham estive esteve estamos estive dormir comer beber mamar fazer dizer saber querer poder dever ficar passar levar trazer deixar chamar chorar acordar deitar sentar andar falar olhar ver vi viu ouvir tomar tirar meter usar mudar trocar pesar medir crescer nascer nasceu nascido nascida comeu bebeu dormiu ficou parece parecia acontece aconteceu preciso precisa favor obrigado obrigada ajuda ajudar dizer meia meio quarto horas minutos segundos primeiro primeira segunda terceiro ultimo ultima proximo proxima novo nova velho velha forte fraco quente frio rapido devagar cedo tarde muitas vezes porque nada outra vez ainda nao registo registos registro registros registar registrar apagar'.split(' '),
+  en: 'a an the of in on at to for with and or but is are was were be been am do does did have has had not no yes my your his her our their he she it we they you i me him us them this that these those there here what when where which who why how many much more less very so too also just only still again now today yesterday tomorrow day days night nights hour hours time times week month year mum mom dad wife husband daughter son grandson granddaughter grandma grandpa baby babies kid child home bed thing things good bad big small little ok okay right wrong after before since ago about from up down out over get got give gave go went come came make made take took know think want need can could should would will just been being every each any some all other same then than between about above below during against each every some any none many few lots have having has had been being sleep eat drink feed make say know want need keep stay pass bring leave call cry wake lie sit walk talk look see saw seen hear take put use change weigh measure grow born ate drank slept stayed seems seemed happen happened please thanks help half quarter past minutes seconds first second third last next new old strong weak hot cold fast slow early late really actually maybe probably anyway still again though although because while entry entries record records delete'.split(' '),
+  es: 'a el la los las un una unos unas de del al en con sin por para y o que se yo tu el ella nosotros ellos ellas me te le les lo mi mis tu tus su sus nuestro este esta esto ese esa eso aquel ya no si mas menos muy mucho mucha poco tiene tener tuvo tenia ser fue era son esta estoy estaba estan va voy hizo hace hacer dar dio di dijo puede puedo debo debe quiero queria se creo ahora hoy ayer manana despues antes todavia siempre nunca tambien solo asi bien mal entonces porque cuando cuanto como donde cual quien todo nada otro otra mismo misma dia dias noche noches hora horas vez veces semana mes ano hijo hija nieto nieta abuela abuelo madre padre mama papa marido mujer nuera yerno bebe nino nina casa cama agua cosa cosas bueno buena grande pequeno tiempo minuto minutos tarde gente usted ustedes aqui alli normal entre sobre hasta desde durante contra cada algun alguna ningun ninguna muchos muchas pocos pocas tengo tienes tenemos estuve estuvo estamos dormir comer beber mamar hacer decir saber querer poder deber quedar pasar llevar traer dejar llamar llorar despertar acostar sentar andar hablar mirar ver vi vio oir tomar sacar meter usar cambiar pesar medir crecer nacer nacio nacido nacida comio bebio durmio quedo parece parecia pasa paso necesito necesita favor gracias ayuda ayudar media medio cuarto horas minutos segundos primero primera segundo tercero ultimo ultima proximo proxima nuevo nueva viejo vieja fuerte debil caliente frio rapido despacio temprano tarde lleva llevo duerma duerme coma come registro registros borrar'.split(' '),
+  fr: 'a au aux le la les un une des de du en dans avec sans par pour et ou que qui se je tu il elle nous vous ils elles me te lui leur mon ma mes ton ta tes son sa ses notre ce cette cet ces ca cela deja ne pas oui non plus moins tres beaucoup peu a ai as avons avez ont avait etre est suis es sommes sont etait va vais fait faire donne donner dit peut peux dois doit veux voulais sais crois maintenant aujourd hui hier demain apres avant encore toujours jamais aussi seulement ainsi bien mal alors parce quand combien comment ou quel quelle quels quelles qui tout rien autre meme jour jours nuit nuits heure heures fois semaine mois an fils fille petit petite enfant bebe maman papa mari femme mamie papi grand mere pere maison lit eau chose choses bon bonne grand temps minute minutes matin soir gens ici la normal entre sur sous jusqu depuis pendant contre chaque quelque aucun aucune beaucoup ai avez avons eu ete etre dormir manger boire teter faire dire savoir vouloir pouvoir devoir rester passer porter amener laisser appeler pleurer reveiller coucher asseoir marcher parler regarder voir vu entendre prendre mettre utiliser changer peser mesurer grandir naitre ne nee mange bu dormi reste semble semblait arrive arrivee besoin plait merci aide aider demi demie quart heures minutes secondes premier premiere deuxieme troisieme dernier derniere prochain prochaine nouveau nouvelle vieux vieille fort faible chaud froid vite lentement tot tard vraiment peut etre encore supprimer enregistrement installer application telephone'.split(' ')
+};
+let NLU_VOC = null;
+function nluVocab() {
+  if (NLU_VOC) return NLU_VOC;
+  const words = new Set(), stems = [], domain = new Set();
+  const read = (re, dom) => {
+    const src = (re.source || String(re)).replace(/\\w\*/g, '§').replace(/\\[a-zA-Z]/g, ' ');
+    for (const m of src.matchAll(/[a-z]{2,}(§|\[|\?)?/g)) {
+      const tail = m[1], w = tail ? m[0].slice(0, -1) : m[0];
+      if (tail === '§' || tail === '[') { if (w.length >= 4) stems.push(w); continue; }
+      words.add(w); if (dom && w.length >= 4) domain.add(w);
+      if (tail === '?') { words.add(w.slice(0, -1)); if (dom && w.length >= 5) domain.add(w.slice(0, -1)); }
+    }
+  };
+  for (const set of [NLU_KINDS, NLU_PERIODS, NLU_CMP, NLU_COLORS, NLU_TEXT, NLU_MILK, NLU_SIDE, NLU_HELP]) for (const d of set) read(d[1], true);
+  for (const k in NLU_CUES) for (const [re] of NLU_CUES[k]) read(re, true);
+  for (const re of [NLU_Q, NLU_FOLLOW, NLU_WHY, NLU_DAILY, NLU_ART, NLU_UNIT_NEXT]) read(re, false);
+  for (const l in NLU_LANG_HINTS) read(NLU_LANG_HINTS[l], false);
+  for (const l in NLU_NUM) for (const w in NLU_NUM[l].w) { words.add(w); if (w.length >= 4) domain.add(w); }
+  for (const l in NLU_SHORT) for (const k in NLU_SHORT[l]) for (const w of String(NLU_SHORT[l][k]).split(' ')) if (w) words.add(w);
+  for (const l in NLU_COMMON) for (const w of NLU_COMMON[l]) words.add(w);
+  for (const st of stems) if (st.length >= 5) domain.add(st); // stems are targets too: "mamda" is near "mamad(a)"
+  const byLen = new Map(); for (const w of domain) { const k = w.length; if (!byLen.has(k)) byLen.set(k, []); byLen.get(k).push(w); }
+  return NLU_VOC = { words, stems: stems.sort((a, b) => b.length - a.length), domain, byLen, keys: new Map() };
+}
+const nluKnown = w => { const V = nluVocab(); return V.words.has(w) || V.stems.some(s => w.startsWith(s)); };
+// A simple sound key per language: letters that sound alike become one, silent letters go.
+function nluKey(w, lang) {
+  let s = w;
+  if (lang === 'fr') s = s.replace(/eaux?$/, 'o').replace(/aux?$/, 'o').replace(/(ai|ei)/g, 'e').replace(/au|eau/g, 'o').replace(/ou/g, 'u').replace(/gn/g, 'ni').replace(/ph/g, 'f').replace(/qu/g, 'k').replace(/c(?=[ei])/g, 's').replace(/[stdxe]+$/, '').replace(/z/g, 's');
+  else if (lang === 'en') s = s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/qu/g, 'kw').replace(/c(?=[eiy])/g, 's').replace(/(ee|ea|ie)/g, 'i').replace(/(oo|ou)/g, 'u').replace(/z/g, 's').replace(/gh/g, '').replace(/e$/, '');
+  else s = s.replace(/ch/g, 'x').replace(/lh/g, 'li').replace(/nh/g, 'ni').replace(/ll/g, 'i').replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])/g, 's').replace(/g(?=[ei])/g, 'j').replace(/z/g, 's').replace(/ç/g, 's').replace(/y/g, 'i').replace(/(^|[^c])h/g, '$1').replace(/o$/, 'u');
+  return s.replace(/v/g, 'b').replace(/[ck]/g, 'k').replace(/(.)\1+/g, '$1');
+}
+function nluDist(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { const c = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1) + (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? -1 : 0)); cur.push(c); if (c < best) best = c; }
+    if (best > max) return max + 1; prev = cur;
+  }
+  return prev[b.length];
+}
+// The vocabulary word an unknown word most likely is: within 1 edit (4 to 6 letters) or 2 (7 or more), with the same
+// first letter, or with the same sound key. Nothing when two different words are equally close.
+function nluNearest(w, lang) {
+  if (w.length < 4 || /\d/.test(w)) return null;
+  const V = nluVocab(), long = w.length >= 7, max = long ? 2 : 1, key = nluKey(w, lang);
+  let best = null, bd = 9, tie = false;
+  for (let L = w.length - (long ? max : 0); L <= w.length + max; L++) for (const c of V.byLen.get(L) || []) {
+    // short words: a changed, swapped or missing letter ("mamda", "febr"), never one letter too many ("nacido" is not "nacio")
+    let d = c[0] === w[0] ? nluDist(w, c, max) : 9;
+    if (d > max) { let k = V.keys.get(lang + c); if (k == null) { k = nluKey(c, lang); V.keys.set(lang + c, k); } d = k === key && k.length >= 4 ? max : 9; }
+    if (d < bd) { bd = d; best = c; tie = false; } else if (d === bd && d <= max && c !== best) { if (c.slice(0, 5) === best.slice(0, 5)) { if (Math.abs(c.length - w.length) < Math.abs(best.length - w.length)) best = c; } else tie = true; }
+  }
+  return best && !tie ? best : null;
+}
+// Joins two or three short fragments that make one vocabulary word ("fral da", "con vulsion"), then corrects unknown words.
+function nluRepair(toks, lang) {
+  const out = [], V = nluVocab();
+  const exact = j => V.words.has(j) || V.stems.some(st => j.startsWith(st) && j.length - st.length <= 3);
+  for (let i = 0; i < toks.length; i++) {
+    let done = false;
+    for (const k of [3, 2]) {
+      const part = toks.slice(i, i + k);
+      if (part.length < k || part.some(p => !p || /\d/.test(p) || p.length < 2 || p.length > 8)) continue;
+      if (part.every(nluKnown)) continue; // real words: leave them
+      const j = part.join(''); if (j.length < 5) continue;
+      let hit = exact(j) ? j : null;
+      if (!hit) { const c = nluNearest(j, lang); if (c && V.domain.has(c) && c.length >= j.length - 1) hit = c; }
+      if (hit) { out.push(hit); i += k - 1; done = true; break; }
+    }
+    if (done) continue;
+    const t = toks[i];
+    if (!t || nluKnown(t) || t.length < 4 || /\d/.test(t)) { out.push(t); continue; }
+    out.push(nluNearest(t, lang) || t);
+  }
+  return out.filter(t => t !== '');
+}
+
+if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities, nluRepair, nluNearest, nluKey, nluKnown, nluVocab };
