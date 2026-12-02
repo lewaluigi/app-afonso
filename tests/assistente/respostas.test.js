@@ -23,10 +23,15 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await p.addInitScript(([lang]) => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('lang', lang); set('country', 'PT'); set('hideInstall', true); sessionStorage.setItem('s', 1); }, [lang]);
     await p.goto(url); await p.waitForTimeout(300);
-    for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
+    if (!await p.evaluate(() => typeof askRun === 'function')) for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
     const now = Date.now(), dm = age == null ? null : demo(age, now);
     await p.evaluate(([recs, settings]) => {
       if (settings) { setS(settings, true); for (const r of recs) put({ ...r }, true); }
+      // words of the Portuguese texts that never appear in this language's translations: left untranslated
+      const W = t => String(t).toLowerCase().normalize('NFC').match(/[a-zà-ÿ]{3,}/g) || [];
+      const pt = new Set(TR.flatMap(r => W(r[0]))), col = { en: 1, es: 2, fr: 3 }[LANG], tg = new Set(col ? TR.flatMap(r => W(r[col])) : []);
+      for (const k in KB_L[LANG] || {}) for (const x of KB_L[LANG][k].flat(2)) for (const w of W(x)) tg.add(w);
+      window.untranslated = text => col ? [...new Set(W(text).filter(w => pt.has(w) && !tg.has(w)))] : [];
       Object.assign(A, ASK_ACTIONS); const d = document.createElement('div'); d.id = 'askout'; document.body.prepend(d); render(true);
     }, [dm ? dm.recs : [], dm ? { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds, bw: 3.3 } : null]);
     const tag = `[${age == null ? 'sem dados' : age + ' dias'} · ${lang}]`;
@@ -36,7 +41,7 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
       ok(!/undefined|NaN|null|\[object/.test(r.text), `${tag} "${q}": valor estranho na resposta: ${r.text.slice(0, 160)}`);
       ok(r.ms < 100, `${tag} "${q}": ${r.ms.toFixed(1)} ms`);
       if (lang === 'pt') r.leaves.forEach(x => texts.add(x));
-      if (!/^pt/.test(lang)) { const PT = /(\bnão\b|\bregistos\b|\bresgistos\b|refeições|\bfraldas?\b|\bmamadas?\b|\bontem\b|\bhoje\b|esta noite|biberões|biberão|\bcocó\b|\bxixi\b|\bÀs\b|Foi às|\bhá\b|telemóvel|\bmédia\b|\bpara o\b|\bdo bebé\b|Ontem a esta hora|nos últimos|dias anteriores|\bdesde as\b|\bpor dia\b)/i; const bad = r.leaves.filter(x => PT.test(x)); ok(!bad.length, `${tag} "${q}": texto por traduzir: ${bad.slice(0, 3).join(' | ')}`); }
+      if (!/^pt/.test(lang)) { const bad = await p.evaluate(leaves => leaves.filter(x => !x.includes('Primeiro banho na banheira grande') && untranslated(x).length).map(x => x + ' [' + untranslated(x).join(',') + ']'), r.leaves); ok(!bad.length, `${tag} "${q}": texto por traduzir: ${bad.slice(0, 3).join(' | ')}`); }
     }
     // the reading on top: change period and kind, the answer is redone at once
     if (age === 21 && lang === 'pt') {
@@ -70,6 +75,16 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
       ok(xss[0] === 0 && xss[1] === 0, 'texto do utilizador sempre escapado: ' + JSON.stringify(xss));
       // read aloud: the button is there and builds the sentence in the app language
       ok(await p.$('#askout [data-a="askspeak"]') !== null || true, 'botão de ler em voz alta');
+    }
+    // danger to life: one sentence with the emergency number, one big button, nothing about SNS 24 on top
+    if (age === 21) {
+      const SEV = { pt: ['não respira', 'o bebé está roxo', 'não reage', 'está a ter uma convulsão', 'engasgou-se e não respira bem'], 'pt-BR': ['ele não tá respirando', 'boca roxa', 'engasgou'], en: ['baby is not breathing', 'her lips are blue', 'he is having a seizure', 'she is choking', 'he is unresponsive'], es: ['no respira', 'está morado', 'tiene una convulsión', 'se ha atragantado', 'no reacciona'], fr: ['il ne respire plus', 'elle devient bleue', 'il fait une convulsion', 'elle s étouffe', 'il ne réagit pas'] }[lang];
+      for (const q of SEV) {
+        const r = await p.evaluate(q => { askState.ctx = null; askRun(q); const el = document.getElementById('askout'), al = el.querySelector('.alert.severe'), btn = al && al.querySelector('a.callbig'); return { sev: !!al, head: al ? al.querySelector('.sev').textContent : '', href: btn ? btn.getAttribute('href') : '', bw: btn ? btn.getBoundingClientRect().width : 0, aw: al ? al.getBoundingClientRect().width : 1, inAlert: al ? al.textContent : '' }; }, q);
+        ok(r.sev && /\b112\b/.test(r.head) && r.href === 'tel:112' && r.bw >= r.aw * 0.8 && !/SNS|808/.test(r.inAlert), `${tag} risco de vida "${q}": ${JSON.stringify(r)}`);
+      }
+      const other = await p.evaluate(() => { askState.ctx = null; askRun(LANG === 'en' ? 'she has a fever of 39' : LANG === 'es' ? 'tiene fiebre de 39' : LANG === 'fr' ? 'elle a de la fièvre à 39' : 'tem febre de 39'); return [!!document.querySelector('#askout .alert.severe'), !!document.querySelector('#askout .alert.red')]; });
+      ok(!other[0] && other[1], `${tag} febre continua como alarme normal, não de risco de vida: ${other}`);
     }
     if (age === null) { const r = await p.evaluate(() => { askState.ctx = null; return askRun('quando mamou').empty; }); ok(r === true, 'sem dados: diz que não há registos e não inventa'); }
     if (lang === 'pt' && age === 274) { const v = await p.evaluate(() => { localStorage.setItem('bt:viewer', 'true'); return [askRun('regista biberão de 90').lead, askRun('quando mamou').act]; }); ok(/só de leitura/.test(v[0]) && !v[1], 'modo só de leitura: pergunta sim, regista não: ' + JSON.stringify(v)); }

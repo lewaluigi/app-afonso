@@ -40,7 +40,9 @@ function trSub(m, names, out) { return out.replace(/\{([a-z])\}/g, (_, n) => { c
 // g: 0 = exact and worded templates, 1 = bare templates such as "{a}, {b}" (tried last, they match almost anything).
 function trCore(s, g) {
   if (!g && trExact.has(s)) return trExact.get(s);
-  for (const [re, names, out, , bare] of trPat) { if (!!g !== bare) continue; const m = re.exec(s); if (m) return trSub(m, names, out); }
+  // a placeholder never runs across the end of a sentence or a " · " (except in the bare "{a} · {b}" kind):
+  // "Dormiu {a}" must not swallow "… sonos. Acordou às 06:19.", "Mamada · {a} min" must not swallow "11 min · Direita 11"
+  for (const [re, names, out, , bare] of trPat) { if (!!g !== bare) continue; const m = re.exec(s); if (m && !m.slice(1).some(x => x && (/[.!?…]\s+[A-ZÀ-Ý]/.test(x) || !bare && x.includes(' · ')))) return trSub(m, names, out); }
   return null;
 }
 function trPiece(p, noBare) {

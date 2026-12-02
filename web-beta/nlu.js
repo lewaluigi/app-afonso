@@ -289,8 +289,13 @@ function nluEntities(n, lang, vocab) {
 // ---------- intents ----------
 // Each cue adds to an intent's score. Patterns run on the normalised text of any of the four languages.
 const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|como|porque|onde|sera|e normal|when|how|what|which|why|where|is|does|did|has|can|should|do|cuando|cuanto|cuantos|cuantas|cual|como|por que|porque|donde|es normal|quand|combien|quel|quelle|comment|pourquoi|ou|est ce|est il|a t il|c est)\b/;
+// ---------- signs of danger to life ----------
+// Not breathing, breathing badly, blue or purple, not reacting, a seizure, choking: the answer is only "call now".
+const NLU_SEVERE = /\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|respira mal|custa a respirar|dificuldade (?:em |a |para )?respirar|falta de ar|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|geme ao respirar|roxo|roxa|roxos|roxas|arroxead\w*|azul|azuis|azulad\w*|nao reage|nao responde|nao acorda|inconsciente|desmai\w*|convuls\w*|ataque|engasg\w*|sufoc\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can not breathe|breathing (?:fast|badly|strange\w*|weird\w*)|blue|purple|unresponsive|will not wake|can not wake|not waking|unconscious|limp|floppy|seizure|fitting|choking|choked|no respira|le cuesta respirar|dificultad para respirar|morad\w*|no reacciona|no se despierta|convulsi\w*|se atragant\w*|atragantad\w*|se ahoga|ahogandose|ne respire|respire mal|mal a respirer|difficulte a respirer|bleu|bleue|bleus|violet\w*|ne reagit|ne se reveille|inconscient\w*|s etouffe|etouff\w*)\b/;
+
 const NLU_CUES = {
   alarm: [
+    [NLU_SEVERE, 12],
     [/\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|custa a respirar|dificuldade (?:em |a |para )?respirar|respira mal|falta de ar|lábios? roxos?|labios roxos|esta azul|ficou azul|esta roxo|ficou roxo|arroxead\w*|convuls\w*|ataque|tremores|nao acorda|nao reage|nao responde|inconsciente|desmai\w*|engasg\w*|sufoc\w*|caiu (?:da|do|de|no|na|nos|ao|para|pelas|e bateu)|deu uma queda|levou uma queda|teve uma queda|queda d\w+|(?:boca|labios?|cara|rosto|pele|maos|pes|unhas) (?:\w+ )?(?:roxa|roxo|roxos|roxas|azul|azuis|azulada|azulado|cinzenta)|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|gemendo|geme ao respirar|vomit\w* (?:sangue|blood|sangre)|vomi du sang|vomit with blood|bateu (?:com )?a cabeca|sangue no (?:vomito|coco)|vomito verde|vomitos? verdes?|fontanela|moleirinha|muito mole|prostrad\w*|manchas que nao desaparecem|com sangue|sangue nas fezes|with blood|bloody|con sangre|avec du sang|nao molha (?:a )?fralda|desidrat\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can t breathe|breathing fast|turned blue|is blue|blue lips|purple|seizure|fitting|convulsion|won t wake|will not wake|can not wake|unresponsive|unconscious|floppy|limp|choking|choked|fell (?:off|down|from|out|on)|had a fall|a fall|fallen|hit (?:his|her|their|the) head|blood in|green vomit|bile|dehydrat\w*|rash that doesn t fade|no respira|le cuesta respirar|dificultad para respirar|se pone azul|esta azul|labios morados|morad\w*|convulsion\w*|no se despierta|no reacciona|inconsciente|se atragant\w*|se ahoga|se cayo (?:de|del|al|por)|se ha caido|una caida|golpe en la cabeza|sangre en|flacido|deshidrat\w*|ne respire plus|ne respire pas|mal a respirer|difficulte a respirer|devient bleu|est bleu|levres bleues|violet|convuls\w*|ne se reveille pas|ne reagit pas|inconscient|s etouffe|etouff\w*|est tombe|est tombee|chute|cogne la tete|sang dans|tout mou|deshydrat\w*)\b/, 12],
     [/\b(emergencia|emergency|urgencia|urgence|ambulancia|ambulance|112|911|999|inem|samu)\b/, 8]
   ],
@@ -484,12 +489,18 @@ function nluParse(text, ctx, opt) {
   let alt2 = second ? second[0] : null;
   if (!alt2 && data0(ent)) alt2 = top === 'last' ? 'total' : 'last';
   let alts = (conf < 0.5 || close) && alt2 ? [NLU_NAMES[top] || top, NLU_NAMES[alt2] || alt2] : [];
+  // weak cues: even with one reading only, ask instead of answering with confidence
+  if (!alts.length && s1 < 3.5 && !['alarm', 'log', 'help', 'chat'].includes(top) && !top.startsWith('chat')) {
+    const other = alt2 || (data0(ent) ? (top === 'last' ? 'total' : 'last') : top === 'guide' ? 'help' : 'guide');
+    if (other !== top) alts = [NLU_NAMES[top] || top, NLU_NAMES[other] || other];
+  }
   // too weak to act on: offer the two likeliest readings when there is something to go on
   if (conf < 0.25 && !alts.length) { top = 'unknown'; if (data0(ent)) alts = ent.periods.length ? ['total', 'last'] : ['last', 'total']; else if (ent.periods.length) alts = ['summary', 'total']; else if (q && n.split(' ').length >= 3) alts = ['guide', 'help']; }
   // a period said but not understood: ask between the two likeliest instead of assuming today
   let palts = null;
   if (['total', 'compare', 'summary', 'trend'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
+  if (top === 'alarm' && NLU_SEVERE.test(n)) ent.severe = true;
   return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
 }
 
