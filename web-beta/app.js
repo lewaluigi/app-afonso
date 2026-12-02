@@ -455,7 +455,8 @@ function vTrends() {
   ${chart('Refeições por dia', 'var(--feed)', st.map(s => s.feeds), v => dc(r1(v)))}
   ${chart('Volume de biberão (ml)', 'var(--feed)', st.map(s => s.ml), v => String(Math.round(v)))}
   ${chart('Fraldas: xixi / cocó', 'var(--nappy)', st.map(s => s.wet), v => dc(r1(v)), st.map(s => s.dirty), 'var(--note)')}
-  <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>`;
+  <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>
+  <button class="btn wide" style="margin-top:.6rem" data-a="sharelink">Ligação para o pediatra</button>`;
 }
 
 // WHO Child Growth Standards, 0 to 6 months: P3, P15, P50, P85, P97 per completed month. WHO_M boys, WHO_F girls.

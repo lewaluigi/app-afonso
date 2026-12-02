@@ -403,9 +403,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 28;
+const APP_VER = 30;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [30, ['Ligação para o pediatra: mostra o resumo da semana e deixa de funcionar ao fim de 7 dias']],
   [28, ['Turno da noite: só o telemóvel de quem está de turno recebe os lembretes', 'Ecrã de madrugada e ecrã inicial simples', 'Cartão de cores das fezes']],
   [27, ['Registo livre: escreve ou dita várias coisas de uma vez ("xixi às 3, mamou 15 minutos às 3 e 20") e confirma antes de guardar']],
   [26, ['Novo ecrã Hoje: quatro botões grandes com o tempo desde o último registo', 'Diário com relógio de 24 horas e semana', 'Separador Bebé com saúde, peso, consultas e marcos', 'Definições arrumadas por grupos', 'Visual mais próximo do iPhone']],
@@ -513,3 +514,47 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('stoolcard');
+
+// ---------- temporary link for the paediatrician ----------
+// A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only
+// in the link fragment, so the server cannot read the summary. No family or account is needed.
+const SHARE_DAYS = 7;
+const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
+function shareText() {
+  const L = [summaryText('week')], g = list('growth').slice(0, 12);
+  if (g.length > 1) { L.push('', 'Medições:'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describe(r)[1]}`)); }
+  return unitText(emText(trLines(L.join('\n'))));
+}
+async function shareMake() {
+  const rnd = n => cb64(crypto.getRandomValues(new Uint8Array(n)));
+  const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+  const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
+  const item = { id, del, exp, k: cb64(raw) }; LS.set('shares', [item, ...shareList()].slice(0, 10)); return item;
+}
+const shareUrl = s => new URL('ver.html', location.origin + location.pathname).href + '#' + s.id + '.' + s.k;
+function shareSheet(fresh) {
+  const L = shareList(), s = fresh && L[0];
+  openSheet(`<h3>Ligação para o pediatra<button class="btn sm" data-a="close">Fechar</button></h3>
+    ${s ? `<div class="qr" data-notr>${qrSvg(shareUrl(s), 220)}</div>
+      <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
+      <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
+      : `<p class="mute">Cria uma ligação que abre o resumo dos últimos 7 dias e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
+      <button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+    ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
+}
+Object.assign(EXTRA_ACTIONS, {
+  sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
+  async sharemake(d, b) {
+    if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
+    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+  },
+  sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
+  sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },
+  async sharedel(d) {
+    const s = shareList().find(x => x.id === d.v); if (!s) return;
+    try { await cloudRpc('share_del', { p_id: s.id, p_del: s.del }); LS.set('shares', shareList().filter(x => x.id !== s.id)); toast('Ligação anulada'); shareSheet(false); } catch (e) { toast('Não foi possível anular. Tenta com internet'); }
+  }
+});

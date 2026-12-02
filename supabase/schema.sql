@@ -119,3 +119,36 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.gvault_put(text), public.gvault_get(), public.gvault_del() from public, anon;
 grant execute on function public.gvault_put(text), public.gvault_get(), public.gvault_del() to authenticated;
+
+-- Ligação temporária para o pediatra: um resumo cifrado no telemóvel, que o servidor deixa de entregar ao fim de 7 dias.
+-- A chave para o ler vai só na ligação (depois do #) e nunca chega ao servidor.
+create table if not exists public.share (
+  id text primary key check (id ~ '^[A-Za-z0-9_-]{20,40}$'),
+  blob text not null check (length(blob) between 20 and 120000),
+  del text not null,
+  created timestamptz not null default now(),
+  expires timestamptz not null
+);
+revoke all on public.share from anon, authenticated;
+
+create or replace function public.share_put(p_id text, p_blob text, p_del text) returns timestamptz
+language plpgsql security definer set search_path = public as $$
+declare e timestamptz := now() + interval '7 days';
+begin
+  delete from share where expires < now();
+  -- travão contra abuso: no máximo 500 ligações novas por dia em todo o serviço
+  if (select count(*) from share where created > now() - interval '1 day') >= 500 then raise exception 'busy'; end if;
+  if length(coalesce(p_del, '')) < 20 then raise exception 'forbidden'; end if;
+  insert into share (id, blob, del, expires) values (p_id, p_blob, encode(sha256(convert_to(p_del, 'UTF8')), 'hex'), e);
+  return e;
+end $$;
+create or replace function public.share_get(p_id text) returns json
+language sql security definer set search_path = public stable as $$
+  select json_build_object('blob', s.blob, 'exp', s.expires) from share s where s.id = p_id and s.expires > now();
+$$;
+create or replace function public.share_del(p_id text, p_del text) returns void
+language sql security definer set search_path = public as $$
+  delete from share where share.id = p_id and share.del = encode(sha256(convert_to(coalesce(p_del, ''), 'UTF8')), 'hex');
+$$;
+revoke all on function public.share_put(text, text, text), public.share_get(text), public.share_del(text, text) from public;
+grant execute on function public.share_put(text, text, text), public.share_get(text), public.share_del(text, text) to anon, authenticated;
