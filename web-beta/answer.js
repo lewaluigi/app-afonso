@@ -464,7 +464,7 @@ const ASK_ACTIONS = {
   askspeak(d, el) { askSpeak(el.closest('.askans')); },
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
-    if (a.a === 'asklog') { if (typeof ledgerParse === 'function' && !VIEWER()) { lgDraft = ledgerParse(askState.A.logText); lgSheet(); } return; }
+    if (a.a === 'asklog') { if (typeof ledgerParse === 'function' && !VIEWER()) { const need = lgwNeeds(askState.A.logText); if (need) return lgwStart(need, askState.A.logText); lgDraft = ledgerParse(askState.A.logText); lgSheet(); } return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });
@@ -548,12 +548,28 @@ function askPatternAlerts(existing) {
   if (!ASK_ON() || LS.get('askAlerts', true) === false || VIEWER()) return [];
   const D = askCtx(), out = [], age = ageDays(), have = new Set((existing || []).map(a => String(a.id)[0])), now = Date.now();
   const wg = adWetGap(D);
-  if (wg && wg.usual && !have.has('W') && wg.since > Math.max(8 * H, 2 * wg.usual)) out.push({ id: 'PW', k: 'nappy', t: `Há ${dur(wg.since)} sem fralda molhada`, x: `É mais do que o habitual deste bebé (${dur(wg.usual)} entre fraldas molhadas). Oferece leite. Se continuar, ou se o bebé estiver muito sonolento, contacta o médico ou o SNS 24.` });
+  // limits: more than 8 hours, more than twice the usual gap (median of 7 days, at least 8 gaps), and more than the longest gap of those 7 days
+  if (wg && wg.usual && !have.has('W') && wg.since > Math.max(8 * H, 2 * wg.usual, wg.longest || 0)) out.push({ id: 'PW', k: 'nappy', t: `Há ${dur(wg.since)} sem fralda molhada`, x: `É mais do que o habitual deste bebé (${dur(wg.usual)} entre fraldas molhadas). Oferece leite. Se continuar, ou se o bebé estiver muito sonolento, contacta o médico ou o SNS 24.` });
   const pt = adPatterns(D), lf = adLast(D, 'feed');
-  if (age != null && age < 120 && pt.feedGap && lf && !adRunning(D, 'breast') && !have.has('G')) { const since = now - lf.ts; if (since > Math.max(2 * pt.feedGap, pt.feedGap + 2 * H)) out.push({ id: 'PF', k: 'feed', t: `Há ${dur(since)} desde a última refeição`, x: `É mais do que o habitual deste bebé (${dur(pt.feedGap)} entre refeições). Se estiver muito sonolento ou recusar comer, contacta o médico ou o SNS 24.` }); }
+  // limits (under 4 months only): more than twice the usual gap, at least 2 hours more than it, and more than the longest gap of the last 7 days
+  if (age != null && age < 120 && pt.feedGap && lf && !adRunning(D, 'breast') && !have.has('G')) { const since = now - lf.ts, longest = adGaps(D, 'feed', now - 7 * DAY, now).max || 0; if (since > Math.max(2 * pt.feedGap, pt.feedGap + 2 * H, longest)) out.push({ id: 'PF', k: 'feed', t: `Há ${dur(since)} desde a última refeição`, x: `É mais do que o habitual deste bebé (${dur(pt.feedGap)} entre refeições). Se estiver muito sonolento ou recusar comer, contacta o médico ou o SNS 24.` }); }
   return out;
 }
-const askPatternHtml = existing => askPatternAlerts(existing).map(a => `<div class="alert info soft" role="status" style="--c:${colOf(a.k)}"><b>${esc(a.t)}</b>${esc(a.x)}</div>`).join('');
+// At most one episode per kind every 12 hours: an episode starts when the condition first holds, is shown while
+// it lasts (unless "Visto" was tapped), and a new one cannot start until 12 hours after the previous start.
+function askAlertGate(list0) {
+  const G = LS.get('askAlertGate', {}), now = Date.now(), on = new Set(list0.map(a => a.id)), out = [];
+  for (const id of Object.keys(G)) if (!on.has(id) && G[id].live) G[id].live = false; // the episode ended
+  for (const a of list0) {
+    const g = G[a.id];
+    if (g && g.live) { if (!g.seen) out.push(a); continue; }
+    if (g && now - g.start < 12 * H) continue;
+    G[a.id] = { start: now, live: true, seen: false }; out.push(a);
+  }
+  LS.set('askAlertGate', G); return out;
+}
+const askPatternHtml = existing => askAlertGate(askPatternAlerts(existing)).map(a => `<div class="alert info soft" role="status" style="--c:${colOf(a.k)}"><b>${esc(a.t)}</b>${esc(a.x)}<button class="btn sm" data-a="askalertseen" data-v="${a.id}">Visto</button></div>`).join('');
+ASK_ACTIONS.askalertseen = d => { const G = LS.get('askAlertGate', {}); if (G[d.v]) { G[d.v].seen = true; LS.set('askAlertGate', G); } render(true); };
 Object.assign(ASK_ACTIONS, {
   askforget() { openSheet(`<h3>Apagar o que o assistente aprendeu?<button class="btn sm" data-a="close">Cancelar</button></h3><p>Apaga as palavras que ensinaste ao assistente e as perguntas mais frequentes, só neste telemóvel. Os registos do bebé ficam como estão.</p><button class="btn red wide" data-a="askforgetok">Apagar</button>`); },
   askforgetok() { LS.set('askVocab', {}); LS.set('askFreq', {}); closeSheet(); toast('O assistente esqueceu o que tinha aprendido'); render(true); }

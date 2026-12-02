@@ -164,7 +164,7 @@ function lgSheet() {
     <button class="btn pri wide" data-a="lgsave">${lgDraft.length === 1 ? 'Guardar' : `Guardar ${lgDraft.length} registos`}</button>
     <small class="mute" style="display:block;margin-top:.7rem">Confirma as horas. Depois de guardar, podes corrigir qualquer registo tocando nele no Diário.</small>`);
 }
-function lgSubmit(text) {
+function lgSubmit(text, voice) {
   text = String(text || '').trim(); if (!text) return;
   if (ASK_ON()) {
     // the new assistant takes questions; what happened goes on to be logged as before
@@ -173,6 +173,7 @@ function lgSubmit(text) {
   }
   if (lgIsQuestion(text)) { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
+  const need = lgwNeeds(text); if (need) return lgwStart(need, text, voice); // details missing: ask, at most 3 questions
   lgDraft = ledgerParse(text); lgSheet();
 }
 function lgBar() {
@@ -198,9 +199,119 @@ Object.assign(EXTRA_ACTIONS, {
     const bar = $('#lbar'); bar.classList.add('rec'); let fin = '';
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; el.value = s; fin = s; };
     r.onerror = e => { if (e.error === 'not-allowed') toast('Dá acesso ao microfone nas definições do browser'); };
-    r.onend = () => { lgRec = null; bar.classList.remove('rec'); if (fin.trim()) { el.value = ''; lgSubmit(fin); } };
+    r.onend = () => { lgRec = null; bar.classList.remove('rec'); if (fin.trim()) { el.value = ''; lgSubmit(fin, true); } };
     try { r.start(); } catch (e) { lgRec = null; bar.classList.remove('rec'); }
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgin') { e.preventDefault(); EXTRA_ACTIONS.lgsend(); } });
 document.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.lgt; if (i == null) return; const r = lgDraft[+i], m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (!r || !m) return; const key = r._upd ? 'end' : 'ts', d = new Date(r[key]); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > Date.now() + 5 * 60e3) t -= 864e5; const len = r.end != null && !r._upd ? r.end - r.ts : null; r[key] = t; if (len != null) r.end = Math.min(t + len, Date.now()); lgSheet(); });
+
+// ---------- logging with follow-up questions ----------
+// "O bebé acabou de comer": at most 3 short questions (breast or bottle, side, how long; how many ml; what was eaten
+// and refused), each with the likeliest answers as buttons, "Saltar" and "Guardar já". An answer can also be said.
+let lgW = null;
+const LGW_MAX = 3;
+function lgwNeeds(text) {
+  if (typeof nluParse !== 'function' || !ASK_ON()) return null;
+  if (lgSplit(text, LG[LG[LANG] ? LANG : 'pt']).length !== 1) return null; // several events: the usual confirmation
+  const P = nluParse(text, null, { vocab: LS.get('askVocab', {}) }), e = P.ent || {}, k = e.kind, qty = e.qty || [];
+  const min = qty.find(q => q.u === 'min'), ml = qty.find(q => q.u === 'ml' || q.u === 'oz');
+  if (k === 'feed' && !ml && !min) return { kind: 'feed', P };
+  if (k === 'breast' && (!e.side || !min)) return { kind: 'breast', P, side: e.side, min: min && min.v };
+  if (k === 'bottle' && !ml) return { kind: 'bottle', P };
+  if (k === 'solid') return { kind: 'solid', P };
+  if (k === 'nappy') return { kind: 'nappy', P };
+  return null;
+}
+// Likely answers from this baby's own records.
+function lgwLikely(step) {
+  const fd = list('feed');
+  if (step === 'ml') { const b = fd.filter(f => f.m === 'bottle' && f.ml > 0).slice(0, 10).map(f => f.ml), last = b[0]; const base = last || 90; return [...new Set([base, base + 30, Math.max(30, base - 30), b.length ? Math.round(adMedian(b) / 10) * 10 : 120])].filter(v => v > 0).slice(0, 4).map(v => [v, `${v}${UM} ml`]); }
+  if (step === 'min') { const m = fd.filter(f => f.m === 'breast' && f.end).slice(0, 10).map(f => (f.lm || 0) + (f.rm || 0)).filter(v => v > 0), med = m.length ? Math.round(adMedian(m) / 5) * 5 || 10 : 15; return [...new Set([med, 5, 10, 15, 20].filter(v => v > 0))].slice(0, 4).map(v => [v, `${v} min`]); }
+  if (step === 'food') { const f = [...new Set(fd.filter(x => x.m === 'solid' && x.food).map(x => x.food.trim()).filter(x => x && x.length < 30))].slice(0, 4); return (f.length ? f : ['sopa', 'fruta', 'papa']).map(x => [x, x]); }
+  if (step === 'refused') return [['', 'Nada'], ...lgwLikely('food').slice(0, 3)];
+  if (step === 'side') { const n = nextSide(); return [[n, sideName(n)], [n === 'L' ? 'R' : 'L', sideName(n === 'L' ? 'R' : 'L')], ['B', 'As duas']]; }
+  if (step === 'type') return [['breast', 'Mama'], ['bottle', 'Biberão'], ['solid', 'Sólidos']];
+  if (step === 'milk') return [['formula', 'Fórmula'], ['breast', 'Leite materno']];
+  if (step === 'what') return [['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Os dois']];
+  return [];
+}
+const LGW_Q = { type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', refused: 'Recusou alguma coisa?', what: 'Xixi, cocó ou os dois?' };
+function lgwSteps() {
+  const r = lgW.r, k = r.m === 'breast' ? 'breast' : r.m === 'bottle' ? 'bottle' : r.m === 'solid' ? 'solid' : r.k === 'nappy' ? 'nappy' : 'feed';
+  const all = { feed: ['type'], breast: [lgW.side ? null : 'side', lgW.min ? null : 'min'], bottle: ['ml', 'milk'], solid: ['food', 'refused'], nappy: ['what'] }[k].filter(Boolean);
+  return lgW.asked.concat(all.filter(s => !lgW.asked.includes(s)));
+}
+function lgwStart(need, text, voice) {
+  const now = Date.now();
+  lgW = { text, voice: !!voice, asked: [], skipped: [], side: need.side || null, min: need.min || null, r: { k: need.kind === 'nappy' ? 'nappy' : 'feed', ts: now } };
+  if (need.kind === 'breast') lgW.r.m = 'breast'; if (need.kind === 'bottle') lgW.r.m = 'bottle'; if (need.kind === 'solid') lgW.r.m = 'solid';
+  lgwNext();
+}
+function lgwNext() {
+  const steps = lgwSteps(), step = steps.find(s => !lgW.asked.includes(s));
+  if (!step || lgW.asked.length >= LGW_MAX) return lgwSave();
+  lgW.step = step; lgW.asked.push(step);
+  const opts = lgwLikely(step), free = step === 'food' || step === 'refused';
+  openSheet(`<h3>${esc(LGW_Q[step])}<button class="btn sm" data-a="close">Cancelar</button></h3>
+    <div class="row lgwopts">${opts.map(([v, l], i) => `<button class="btn${i === 0 ? ' pri' : ''}" data-a="lgwans" data-v="${esc(String(v))}">${esc(l)}</button>`).join('')}</div>
+    ${free ? `<input type="text" id="lgwtext" maxlength="80" autocomplete="off" placeholder="${step === 'food' ? 'Escreve o que comeu' : 'Escreve o que recusou'}" style="width:100%;margin-top:.6rem">` : ''}
+    <div class="row" style="margin-top:.8rem"><button class="btn" data-a="lgwmic" aria-label="Responder a falar">${ic('mic')}</button><button class="btn" style="flex:1" data-a="lgwskip">Saltar</button><button class="btn pri" style="flex:1" data-a="lgwsave">Guardar já</button></div>
+    <small class="mute" style="display:block;margin-top:.6rem">${lgW.asked.length} de ${Math.min(LGW_MAX, steps.length)}</small>`);
+  if (lgW.voice) setTimeout(() => EXTRA_ACTIONS.lgwmic(), 400);
+}
+// One answer for the current step. Spoken or typed answers are read with the same understanding as questions.
+function lgwApply(step, v) {
+  const r = lgW.r;
+  if (step === 'type') { r.m = v; }
+  else if (step === 'side') lgW.side = v;
+  else if (step === 'min') lgW.min = +v;
+  else if (step === 'ml') r.ml = +v;
+  else if (step === 'milk') r.milk = v;
+  else if (step === 'food') r.food = String(v).slice(0, 80);
+  else if (step === 'refused') { if (v) r.reaction = 'Recusou: ' + String(v).slice(0, 60); }
+  else if (step === 'what') { r.w = v.includes('w') ? 1 : 0; r.d = v.includes('d') ? 1 : 0; }
+}
+function lgwHear(text) {
+  const P = nluParse(text, null, {}), e = P.ent || {}, n = (P.n || '').trim(), step = lgW.step, raw = nluFlat(text);
+  const both = /\b(os dois|as duas|ambos|ambas|both|los dos|las dos|les deux|tous les deux)\b/.test(raw); // read before numbers turn "dois" into 2
+  const min = (e.qty || []).find(q => q.u === 'min'), ml = (e.qty || []).find(q => q.u === 'ml' || q.u === 'oz'), num = (e.nums || [])[0];
+  if (/^(saltar|salta|skip|siguiente|passer|nao sei|nada)$/.test(n)) return EXTRA_ACTIONS.lgwskip();
+  if (/^(guardar|guarda|save|guardar ya|enregistrer|ja esta|pronto|listo)/.test(n)) return EXTRA_ACTIONS.lgwsave();
+  // one answer may fill more than the current step: "esquerda, quinze minutos"
+  if (e.side) lgW.side = e.side; if (min) lgW.min = min.v; if (ml) lgW.r.ml = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v;
+  if (e.milk) lgW.r.milk = e.milk;
+  if (step === 'type') { if (e.kinds.includes('bottle') || ml) lgW.r.m = 'bottle'; else if (e.kinds.includes('solid')) lgW.r.m = 'solid'; else if (e.kinds.includes('breast') || e.side || /\b(mama|peito|breast|pecho|sein)\b/.test(n)) lgW.r.m = 'breast'; else return toast('Não percebi. Toca numa opção.'); }
+  else if (step === 'side' && !e.side) { if (both) lgW.side = 'B'; else return toast('Não percebi. Toca numa opção.'); }
+  else if (step === 'min' && !min) { if (num > 0 && num < 90) lgW.min = num; else return toast('Não percebi. Toca numa opção.'); }
+  else if (step === 'ml' && !ml) { if (num > 0) lgW.r.ml = IMPERIAL ? uOut('ml', num) : num; else return toast('Não percebi. Toca numa opção.'); }
+  else if (step === 'what') { const w = e.kinds.includes('wet'), d = e.kinds.includes('dirty') || /\b(coco|caca|poo)\b/.test(n); if (!w && !d && !both) return toast('Não percebi. Toca numa opção.'); lgwApply('what', both ? 'wd' : (w ? 'w' : '') + (d ? 'd' : '')); }
+  else if (step === 'food' || step === 'refused') lgwApply(step, /^(nada|nothing|no|rien)$/.test(n) ? '' : text.trim());
+  else if (step === 'milk' && !e.milk) return toast('Não percebi. Toca numa opção.');
+  lgwNext();
+}
+// Saves what is known: a breastfeed ends now and started the minutes before; unknown details take the usual defaults.
+function lgwSave() {
+  const r = { ...lgW.r, id: newId() }, now = Date.now();
+  if (r.k === 'feed' && !r.m) r.m = 'breast';
+  if (r.m === 'breast') { const m = lgW.min || 10, s = lgW.side || nextSide(); r.ts = now - m * MIN; r.end = now; r.lm = s === 'L' ? m : s === 'B' ? m / 2 : 0; r.rm = s === 'R' ? m : s === 'B' ? m / 2 : 0; r.s0 = s === 'R' ? 'R' : 'L'; r.s1 = s === 'L' ? 'L' : 'R'; }
+  if (r.m === 'bottle' && !r.milk) r.milk = LS.get('milk', 'formula');
+  if (r.m === 'bottle' && !(r.ml > 0)) { delete r.ml; }
+  if (r.k === 'nappy' && r.w == null) { r.w = 1; r.d = 0; }
+  put(r); haptic(); lgW = null; document.body.classList.remove('open'); celebrate(r.k); render();
+  LS.set('lgLast', [r.id]); const [a, b] = describe(r), el = $('#toast'); el.innerHTML = `<span>${esc(a)}${b ? ' · ' + esc(b) : ''}</span><button data-a="lgundo">Anular</button><button data-a="edit" data-id="${esc(r.id)}">Editar</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
+}
+let lgwRec = null;
+Object.assign(EXTRA_ACTIONS, {
+  lgwans(d) { if (!lgW) return; lgwApply(lgW.step, d.v); lgwNext(); },
+  lgwskip() { if (!lgW) return; lgW.skipped.push(lgW.step); const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwNext(); },
+  lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwSave(); },
+  lgwmic() {
+    if (!lgW || !SR || NATIVE) return; if (lgwRec) { try { lgwRec.stop(); } catch (e) { } return; }
+    const r = new SR(); lgwRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.maxAlternatives = 1; let fin = '';
+    r.onresult = e => { fin = [...e.results].map(x => x[0].transcript).join(' '); };
+    r.onend = () => { lgwRec = null; if (fin.trim() && lgW) lgwHear(fin); };
+    try { r.start(); } catch (e) { lgwRec = null; }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgwtext' && lgW) { e.preventDefault(); const v = e.target.value.trim(); if (v) { lgwApply(lgW.step, v); lgwNext(); } } });

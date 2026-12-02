@@ -16,6 +16,8 @@ async function page(b, extra) {
   const b = await chromium.launch();
   let p = await page(b);
   ok(await p.locator('#view [data-a="askopen"]').count() === 1, 'botão Perguntar no Hoje');
+  // with ordinary records (3 weeks, 4 months, 9 months), the assistant's notes never show
+  for (const age of [21, 122, 274]) { const dm = demo(age, Date.now()); const k = await p.evaluate(([dr, s]) => { for (const r of [...recs.values()]) if (r.k !== "settings" && r.ts) put({ ...r, x: 1 }, true); setS(s, true); for (const r of dr) put({ ...r }, true); render(true); return [askPatternAlerts(alerts()).length, document.querySelectorAll('#view .alert.info.soft').length]; }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds }]); ok(k[0] === 0 && k[1] === 0, `sem avisos com registos normais (${age} dias): ${k}`); }
   await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.body.classList.contains('open')), 'a folha abre');
   ok(await p.locator('#sheet .asksugg button').count() >= 3, 'sugestões iniciais');
@@ -64,6 +66,13 @@ async function page(b, extra) {
   // many hours without a wet nappy, far more than this baby's usual: a calm note on Hoje
   await p.evaluate(() => { setS({ wetMin: 1 }, true); for (const r of list('nappy').filter(r => r.w && r.ts > Date.now() - 11 * H)) put({ ...r, x: 1 }, true); render(true); }); // the older 24-hour count alert stays out of the way
   ok(/sem fralda molhada/.test(await p.locator('#view').innerText()), 'aviso discreto: muitas horas sem fralda molhada');
+  // at most one episode per kind every 12 hours; "Visto" hides it
+  await p.click('#view [data-a="askalertseen"]'); await p.waitForTimeout(150);
+  ok(!/sem fralda molhada/.test(await p.locator('#view').innerText()), '"Visto" esconde o aviso');
+  await p.evaluate(() => { const G = LS.get('askAlertGate', {}); G.PW = { start: Date.now() - 3 * H, live: false, seen: false }; LS.set('askAlertGate', G); render(true); });
+  ok(!/sem fralda molhada/.test(await p.locator('#view').innerText()), 'novo episódio antes de 12 horas: não aparece');
+  await p.evaluate(() => { const G = LS.get('askAlertGate', {}); G.PW = { start: Date.now() - 13 * H, live: false, seen: false }; LS.set('askAlertGate', G); render(true); });
+  ok(/sem fralda molhada/.test(await p.locator('#view').innerText()), 'passadas 12 horas: pode aparecer de novo');
   await p.evaluate(() => { LS.set('askAlerts', false); render(true); });
   ok(!/sem fralda molhada/.test(await p.locator('#view').innerText()), 'aviso desligado em Mais');
   // erase what was learned

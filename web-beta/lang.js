@@ -812,6 +812,27 @@ TR.push(["Hora habitual de deitar", "Usual bedtime", "Hora habitual de acostarse
 ["Avisos do assistente no ecrã Hoje", "Assistant notes on Today", "Avisos del asistente en Hoy", "Notes de l'assistant sur Aujourd'hui"],
 ["Quando algo foge muito do habitual deste bebé, como muitas horas sem fralda molhada", "When something is far from usual for this baby, like many hours without a wet nappy", "Cuando algo se aleja mucho de lo habitual en este bebé, como muchas horas sin pañal mojado", "Quand quelque chose s'écarte beaucoup de l'habitude de ce bébé, comme de longues heures sans couche mouillée"]);
 TR.push(["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados", "The assistant learns on this phone: your most asked questions move up the suggestions, it knows the usual bedtime and gently flags when something is far from the baby's usual. Erase it in More › Data", "El asistente aprende en este móvil: las preguntas más hechas suben en las sugerencias, conoce la hora habitual de acostarse y avisa con calma cuando algo se aleja mucho de lo habitual. Se borra en Más › Datos", "L'assistant apprend sur ce téléphone : vos questions les plus fréquentes remontent dans les suggestions, il connaît l'heure habituelle du coucher et signale calmement ce qui s'écarte beaucoup de l'habitude du bébé. Effacement dans Plus › Données"]);
+TR.push(["Mama, biberão ou sólidos?", "Breast, bottle or solids?", "¿Pecho, biberón o sólidos?", "Sein, biberon ou solides ?"],
+["Que lado?", "Which side?", "¿Qué lado?", "Quel côté ?"],
+["Quanto tempo mamou?", "How long did the baby feed?", "¿Cuánto tiempo mamó?", "Combien de temps a-t-il tété ?"],
+["Quantos ml bebeu?", "How many ml did the baby drink?", "¿Cuántos ml bebió?", "Combien de ml a-t-il bu ?"],
+["Que leite?", "Which milk?", "¿Qué leche?", "Quel lait ?"],
+["O que comeu?", "What did the baby eat?", "¿Qué comió?", "Qu'a-t-il mangé ?"],
+["Recusou alguma coisa?", "Did the baby refuse anything?", "¿Rechazó algo?", "A-t-il refusé quelque chose ?"],
+["Xixi, cocó ou os dois?", "Wee, poo or both?", "¿Pis, caca o los dos?", "Pipi, caca ou les deux ?"],
+["Mama", "Breast", "Pecho", "Sein"],
+["As duas", "Both", "Los dos", "Les deux"],
+["Os dois", "Both", "Los dos", "Les deux"],
+["Nada", "Nothing", "Nada", "Rien"],
+["Saltar", "Skip", "Saltar", "Passer"],
+["Guardar já", "Save now", "Guardar ya", "Enregistrer maintenant"],
+["Escreve o que comeu", "Type what the baby ate", "Escribe lo que comió", "Écrivez ce qu'il a mangé"],
+["Escreve o que recusou", "Type what the baby refused", "Escribe lo que rechazó", "Écrivez ce qu'il a refusé"],
+["{n} de {m}", "{n} of {m}", "{n} de {m}", "{n} sur {m}"],
+["Responder a falar", "Answer by speaking", "Responder hablando", "Répondre à voix haute"],
+["Não percebi. Toca numa opção.", "I didn't catch that. Tap an option.", "No lo he entendido. Toca una opción.", "Je n'ai pas compris. Touchez une option."],
+["Recusou: {a}", "Refused: {a}", "Rechazó: {a}", "A refusé : {a}"]);
+TR.push(["Registar a falar com perguntas curtas: depois de \"o bebé acabou de comer\", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já", "Log by voice with short questions: after \"the baby just ate\", the app asks breast or bottle, the side and how long, or the ml, 3 questions at most, with Skip and Save now", "Registrar hablando con preguntas cortas: tras \"el bebé acaba de comer\", la app pregunta pecho o biberón, el lado y el tiempo, o los ml, como máximo 3 preguntas, con Saltar y Guardar ya", "Enregistrer à voix haute avec de courtes questions : après « le bébé vient de manger », l'app demande sein ou biberon, le côté et la durée, ou les ml, 3 questions au plus, avec Passer et Enregistrer maintenant"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
