@@ -12,9 +12,9 @@ const left = ms => ms >= 2 * DAY ? Math.floor(ms / DAY) + ' dias' : dur(ms);
 function bagState(b) { const ms = bagEnd(b) - Date.now(), l = bagLoc(b); return ms <= 0 ? 'exp' : ms < (l === 'freezer' ? 14 * DAY : l === 'thawed' ? 6 * H : DAY) ? 'soon' : 'ok'; }
 function vStash() {
   const bs = bags(), tot = l => sum(bs.filter(b => bagLoc(b) === l), 'ml');
-  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')} ml</b><span>congelador</span></div><div><b>${tot('thawed')} ml</b><span>descongelado</span></div></div>
+  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')}${UM} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')}${UM} ml</b><span>congelador</span></div><div><b>${tot('thawed')}${UM} ml</b><span>descongelado</span></div></div>
     <div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
-  h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
+  h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
     <p class="mute intro">A lista começa pelo leite a usar primeiro. Prazos de referência do CDC: 4 dias no frigorífico, 6 meses no congelador e 24 horas depois de descongelado.</p>`;
   return h;
 }
@@ -26,7 +26,7 @@ function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.no
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
+  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')}${UM} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
   const sl = list('sleep').filter(inP);
   if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', `Dormiu ${dur(sum(sl, s => (s.end || Date.now()) - s.ts))} em ${sl.length} ${sl.length === 1 ? 'sono' : 'sonos'}` + (run ? `. Está a dormir desde as ${hm(run.ts)}.` : `. Acordou às ${hm(Math.max(...sl.map(s => s.end)))}.`)]); }
   const np = list('nappy').filter(inP);
@@ -34,9 +34,9 @@ function periodLines(from, to, pick) {
   const md = list('med').filter(inP);
   if (md.length) L.push(['med', 'Dado: ' + [...new Set(md.map(m => m.name))].join(', ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
+  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + UM + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
   const pm = list('pump').filter(inP);
-  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')} ml.`]);
+  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')}${UM} ml.`]);
   for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, (n.k === 'sym' ? 'Sintoma: ' : 'Nota: ') + (n.text || (n.mood ? 'humor ' + lab(n.mood) : ''))]);
   return L;
 }
@@ -59,8 +59,45 @@ function syncWarnHtml() {
 }
 
 // ---------- voice logging (Chrome on Android; recognition is done by the browser's speech service) ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// In the test APK, the phone's own speech recognition (Android SpeechRecognizer, plugin "Speech") takes the browser's
+// place, through an object with the same shape as SpeechRecognition: lang, interimResults, start(), stop(), abort(),
+// onresult (event.results[i][0].transcript, isFinal), onerror (event.error) and onend. Nothing else in the app changes.
+const nativeSpeechOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && typeof c.addListener === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Speech')); };
+// The first time, one sentence on why the microphone is needed, before Android asks.
+function micExplain() {
+  const c = window.Capacitor;
+  return c.nativePromise('Speech', 'available', {}).then(r => {
+    if (r && r.permission === 'granted' || LS.get('micExplained', false)) return true;
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'micask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="card"><b>Usar o microfone?</b><p>Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado.</p><div class="row"><button class="btn" data-x="0">Agora não</button><button class="btn pri" data-x="1">Continuar</button></div></div>`;
+      trDom(d); document.body.appendChild(d);
+      d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; d.remove(); if (b.dataset.x === '1') LS.set('micExplained', true); res(b.dataset.x === '1'); });
+      setTimeout(() => { const b = d.querySelector('.pri'); if (b) b.focus(); }, 30);
+    });
+  }, () => true);
+}
+class NativeSR {
+  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = null; this.onerror = null; this.onend = null; this._h = []; this._done = false; }
+  _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
+  _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
+  start() {
+    const c = window.Capacitor;
+    this._h.push(c.addListener('Speech', 'partial', d => { if (this.interimResults && d && d.text) this._emit(d.text, false); }));
+    this._h.push(c.addListener('Speech', 'result', d => { if (d && d.text) this._emit(d.text, true); }));
+    this._h.push(c.addListener('Speech', 'error', d => { if (this.onerror) this.onerror({ error: d && d.error || 'aborted' }); }));
+    this._h.push(c.addListener('Speech', 'end', () => this._finish()));
+    micExplain().then(go => go ? c.nativePromise('Speech', 'start', { lang: this.lang, partial: !!this.interimResults }) : Promise.reject(new Error('dismissed')))
+      .catch(e => { const m = String(e && e.message || e); if (!/dismissed/.test(m) && this.onerror) this.onerror({ error: /not-allowed/.test(m) ? 'not-allowed' : 'aborted' }); this._finish(); });
+  }
+  stop() { try { window.Capacitor.nativePromise('Speech', 'stop', {}); } catch (e) { } }
+  abort() { try { window.Capacitor.nativePromise('Speech', 'abort', {}); } catch (e) { } this._finish(); }
+}
+const SR = nativeSpeechOk() ? NativeSR : window.SpeechRecognition || window.webkitSpeechRecognition;
+// with the native recognizer, a refused microphone is fixed in the phone's settings, not the browser's
+const MIC_DENIED = () => SR === NativeSR ? 'Dá acesso ao microfone nas definições do telemóvel' : 'Dá acesso ao microfone nas definições do browser';
 function parseCommand(raw) {
+  raw = vCanon(raw);
   const n = kbNorm(String(raw || '').replace(/(\d+)[.,](\d)/g, '$1p$2')), num = (lo, hi) => { for (const m of n.matchAll(/(\d+)(?:p(\d))?/g)) { const v = +(m[1] + '.' + (m[2] || 0)); if (v >= lo && v <= hi) return v; } return null; };
   if (!n) return null;
   if (/^(nota|notas|apontar|anotar|apontamento)\b/.test(n)) { const t = String(raw).trim().replace(/^\S+\s*/, '').trim(); return t ? { a: 'note', text: t } : null; }
@@ -86,7 +123,7 @@ function runCommand(c) {
     case 'note': logged(put(ev('note', { text: c.text.slice(0, 500) })), 'Nota guardada'); return true;
     case 'stopfeed': if (!running('feed')) return none('Não há nenhuma mamada a decorrer'); A.stopfeed(); return true;
     case 'repbottle': if (!list('feed').some(f => f.m === 'bottle' && f.ml > 0)) return none('Ainda não há nenhum biberão para repetir'); A.repbottle({}); return true;
-    case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)} ml registado`); return true; }
+    case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)}${UM} ml registado`); return true; }
     case 'breast': if (running('feed')) return none('Já há uma mamada a decorrer'); A.breast({ v: c.side || nextSide() }); return true;
     case 'temp': tempVal = c.c; A.tsave(); return true;
     case 'nappy': A.nappy({ v: c.v }); return true;
@@ -102,7 +139,7 @@ function voiceStart() {
   if (!SR) return toast('Registo por voz não disponível neste browser');
   if (listening) { try { listening.stop(); } catch (e) { } return; }
   let got = false; const r = new SR(); listening = r;
-  r.lang = 'pt-PT'; r.interimResults = false; r.maxAlternatives = 3;
+  r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG]; r.interimResults = false; r.maxAlternatives = 3;
   r.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript), hit = alts.map(parseCommand).find(Boolean); if (!hit || !runCommand(hit)) toast(`Não percebi: "${alts[0]}". Experimenta "fralda xixi" ou "biberão 90".`); };
   r.onerror = e => { got = true; toast(e.error === 'not-allowed' ? 'Dá acesso ao microfone nas definições do browser' : e.error === 'no-speech' ? 'Não ouvi nada' : 'O registo por voz falhou'); };
   r.onend = () => { listening = null; document.documentElement.removeAttribute('data-listening'); if (!got) toast('Não ouvi nada'); };
@@ -118,25 +155,28 @@ function quickAction(a) {
 }
 
 // ---------- reminders while the Android app is closed (Capacitor LocalNotifications) ----------
-function nativeLN() {
+function nativePlugin(name) {
   const c = window.Capacitor; if (!c) return null;
-  if (c.Plugins && c.Plugins.LocalNotifications) return c.Plugins.LocalNotifications;
-  if (typeof c.nativePromise === 'function' && c.PluginHeaders && c.PluginHeaders.some(p => p.name === 'LocalNotifications')) return new Proxy({}, { get: (_, m) => o => c.nativePromise('LocalNotifications', m, o || {}) });
+  if (c.Plugins && c.Plugins[name]) return c.Plugins[name];
+  if (typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === name)) return new Proxy({}, { get: (_, m) => o => c.nativePromise(name, m, o || {}) });
   return null;
 }
+const nativeLN = () => nativePlugin('LocalNotifications');
 let nnT;
 function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
 function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
+  if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => (r.mid === m.id || r.name === m.name) && r.ts >= day0(now));
-    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: m.name + ': está na hora', body: 'Toca para abrir a app e marcar como dado.' }); }
+    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
   });
   const lf = list('feed')[0];
-  if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: `Passaram ${dc(s.gapH)} h desde a última refeição`, body: 'Se já foi registada no outro telemóvel, abre a app para atualizar.' }); }
+  if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
   return out;
 }
 async function scheduleNative() {
+  lockUpdate();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -152,6 +192,145 @@ async function enableNativeNotif() {
   render(true); return true;
 }
 
+// ---------- timer notification and lock-screen card (Android APK, test version) ----------
+// While a feed, sleep or tummy time is counting, a notification shows the timer with buttons to stop it
+// or switch sides (on by default). Optionally it stays when nothing is counting, with the time since the
+// last feed and buttons to log. Buttons work without unlocking: the app sends a small state machine, the
+// phone follows the taps on its own and keeps them in a queue, logged here (with the time of each tap)
+// when the app opens.
+const lockPlugin = () => nativePlugin('LockCard');
+// 'all': always shown; 'timers': only while something is counting; '': off.
+const lockMode = () => !lockPlugin() || !me || VIEWER() || DEMO ? '' : LS.get('lockCard', false) === true ? 'all' : LS.get('timerNotif', true) !== false ? 'timers' : '';
+const lockOn = () => !!lockMode();
+const counting = st => !!(st.f || st.z || st.t);
+const lt = s => unitText(tr(s));
+const otherSide = s => s === 'L' ? 'R' : 'L';
+// What the card needs to know, from the records on this phone.
+function lockNow() {
+  const rf = running('feed'), rs = running('sleep'), rt = running('tummy'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  return {
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, t: !!rt, m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0, tummy: rt ? rt.ts : 0 },
+    bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
+  };
+}
+// Next state after a button, and the timers that start at the moment of the tap.
+function lockNext(s, a) {
+  switch (a) {
+    case 'nappy': return [{ ...s, m: 1 }, []];
+    case 'wet': case 'dirty': case 'both': return [{ ...s, m: 0 }, []];
+    case 'breastl': case 'breastr': return [{ ...s, m: 0, f: a === 'breastl' ? 'L' : 'R', b: false }, ['feed', 'last']];
+    case 'switch': return [{ ...s, f: otherSide(s.f), b: true }, []];
+    case 'stopfeed': return [{ ...s, f: '', b: false, n: s.b ? s.f : otherSide(s.f) }, []];
+    case 'repbottle': return [s, ['last']];
+    case 'sleep': return [{ ...s, z: true }, ['sleep']];
+    case 'wake': return [{ ...s, z: false }, []];
+    case 'stoptummy': return [{ ...s, t: false }, []];
+  }
+  return [s, []];
+}
+// One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
+function lockView(s, bottle) {
+  const nappy = ['nappy', 'Fralda', '', false];
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.f) return [s.f === 'L' ? 'Mamada à esquerda' : 'Mamada à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar mamada', 'Mamada terminada', true], nappy]];
+  if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
+  if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
+  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Mamada iniciada', true] : ['breastr', 'Mama direita', 'Mamada iniciada', true];
+  return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
+}
+// The whole state machine, built from the current state by following every button.
+function lockSpec(now = lockNow(), mode = lockMode()) {
+  const ids = new Map(), cards = {}, todo = [now.st], key = s => JSON.stringify(s), idOf = s => { const k = key(s); if (!ids.has(k)) { ids.set(k, 'c' + ids.size); todo.push(s); } return ids.get(k); };
+  ids.set(key(now.st), 'c0');
+  while (todo.length && ids.size <= 60) {
+    const s = todo.shift(), [title, text, chrono, acts] = lockView(s, now.bottle);
+    cards[ids.get(key(s))] = {
+      title: lt(title), text: text ? lt(text) : '', sub: lt('Entra no diário quando abrires a app.'), chrono, dismiss: mode === 'timers' && !counting(s),
+      actions: acts.map(([id, label, done, log]) => { const [ns, set] = lockNext(s, id); return { id, label: lt(label), done: done ? lt(done) : '', log, go: idOf(ns), set }; })
+    };
+  }
+  return { channel: lt('Cronómetros'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
+}
+// Logs one tap from the lock screen at the time it was made. False when it no longer applies
+// (for example, the feed was already stopped on the other phone).
+function lockApply(a, ts) {
+  if (!me || VIEWER()) return false;
+  const now = Date.now(); ts = Math.min(Number(ts) || now, now);
+  if (now - ts > 3 * DAY) return false;
+  const at = r => ({ ...r, ts });
+  switch (a) {
+    case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
+    case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
+    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
+    case 'stopfeed': { const r = running('feed'); if (!r) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
+    case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
+    case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
+    case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+    case 'stoptummy': { const r = running('tummy'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+  }
+  return false;
+}
+// Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
+async function lockDrain(lc) {
+  let got;
+  try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
+  // taps on the card of another baby profile wait for that profile to open
+  if (got.owner && got.owner !== LS_PRE) return 0;
+  const items = Array.isArray(got.items) ? got.items : [];
+  // a new epoch means the phone's queue started again (app data cleared): count from zero
+  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); }
+  const seen = LS.get('lockSeq', 0); let top = seen, n = 0;
+  for (const it of items.filter(x => x && Number(x.n) > seen && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts)) n++; top = Math.max(top, Number(it.n)); }
+  if (top > seen) LS.set('lockSeq', top);
+  if (items.length) try { await lc.ack({ upTo: top }); } catch (e) { }
+  if (n) { render(); toast(n === 1 ? 'Registado no ecrã bloqueado' : `${n} registos feitos no ecrã bloqueado`); }
+  return n;
+}
+let lockBusy = false, lockAgain = false;
+// Logs what is waiting, then shows the card again (or removes it). Returns false if the phone refused it.
+async function lockUpdate() {
+  const lc = lockPlugin(); if (!lc) return true;
+  if (lockBusy) { lockAgain = true; return true; }
+  lockBusy = true; let ok = true;
+  try {
+    await lockDrain(lc);
+    const mode = lockMode(), now = lockNow();
+    if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
+    else {
+      for (let i = 0; i < 3; i++) {
+        const r = await lc.show({ card: JSON.stringify(lockSpec(lockNow(), mode)), seen: LS.get('lockSeq', 0) });
+        if (r && r.shown === false) { await lockDrain(lc); continue; } // a tap arrived meanwhile
+        ok = !r || r.enabled !== false;
+        // first timer on a phone where notifications were never allowed: ask once
+        if (!ok && mode === 'timers' && !LS.get('timerAsked', false)) {
+          LS.set('timerAsked', true); const ln = nativeLN();
+          try { if (ln && (await ln.requestPermissions() || {}).display === 'granted') { i = -1; continue; } } catch (e) { }
+        }
+        break;
+      }
+      LS.set('lockShown', true);
+    }
+  } catch (e) { ok = false; }
+  lockBusy = false;
+  if (lockAgain) { lockAgain = false; return lockUpdate(); }
+  return ok;
+}
+// Taps from the notification shade while the app is open (no visibility change): read them every 20 s.
+setInterval(() => { const lc = lockPlugin(); if (lc && !document.hidden && !lockBusy && LS.get('lockShown', false)) lockDrain(lc); }, 20000);
+// key: 'timerNotif' (timer notification) or 'lockCard' (keep it when nothing is counting)
+async function lockToggle(key, on) {
+  LS.set(key, on);
+  if (on) {
+    const ln = nativeLN();
+    try { if (ln) { const r = await ln.requestPermissions(); if (!r || r.display !== 'granted') { LS.set(key, false); const sw = document.querySelector(`input[data-lc="${key}"]`); if (sw) sw.checked = false; render(true); return toast('Notificações bloqueadas nas definições do telemóvel'); } } } catch (e) { }
+  }
+  const ok = await lockUpdate();
+  if (key === 'timerNotif') toast(on ? 'Cronómetro nas notificações ativo' : 'Cronómetro retirado das notificações');
+  else toast(!on ? 'Cartão removido do ecrã bloqueado' : ok ? 'Cartão ativo no ecrã bloqueado' : 'Não foi possível mostrar o cartão');
+  render(true);
+}
+
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
 function pdfDoc() {
   const W = 595, Hh = 842, pages = []; let cur = null;
@@ -160,7 +339,7 @@ function pdfDoc() {
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
-    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(s)}) Tj ET`); return api; },
+    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(tr(s)))}) Tj ET`); return api; },
     width: (s, size) => String(s).length * size * 0.5,
     wrap(s, size, max) { const out = []; let line = ''; for (const w of String(s).split(/\s+/)) { if (line && api.width(line + ' ' + w, size) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
@@ -190,7 +369,7 @@ function buildReport() {
   head(`Últimos 7 dias: ${dmy(days[0])} a ${dmy(today)}`);
   const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
   cols.forEach(([t, x]) => d.text(L + x, y, t, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
-  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
+  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + UM + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
   ['Média', dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
   const from = days[0], inR = r => r.ts >= from;
@@ -218,7 +397,7 @@ function buildReport() {
       d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
       y = bot + 40;
     }
-    d.text(L, y, 'Linhas cinzentas: curvas de crescimento da OMS para rapazes (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.', 8.5, false, MUTE);
+    d.text(L, y, `Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`, 8.5, false, MUTE);
   }
   return d.bytes();
 }
@@ -243,7 +422,7 @@ const EXTRA_ACTIONS = {
   pdf() { sharePdf(); },
   bag(d) {
     const b = recs.get(d.id); if (!b) return; const l = bagLoc(b), st = bagState(b);
-    openSheet(`<h3>${esc(dc(b.ml))} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
+    openSheet(`<h3>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
       <p class="mute">Extraído a ${dmy(b.ts)} às ${hm(b.ts)}. ${st === 'exp' ? 'Já passou o prazo de referência.' : 'Usar até ' + dmy(bagEnd(b)) + (l === 'freezer' ? '' : ' às ' + hm(bagEnd(b))) + '.'}</p>
       <button class="btn xl wide" style="--c:var(--pump);margin-bottom:.6rem" data-a="baguse" data-id="${esc(b.id)}" data-v="used">Usei este leite</button>
       <div class="row">${l === 'fridge' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="freezer">Passei para o congelador</button>` : ''}${l === 'freezer' ? `<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="thawed">Descongelei</button>` : ''}<button class="btn" style="flex:1" data-a="baguse" data-id="${esc(b.id)}" data-v="disc">Deitei fora</button></div>
@@ -263,29 +442,30 @@ const BETA = /\/beta\//.test(location.pathname);
 
 // ---------- read-only mode for relatives ----------
 const VIEWER = () => LS.get('viewer', false) === true;
-const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'theme', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
+const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
 function viewerHome() {
   const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
-  return `<div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+  const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
+  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
-    <div class="grid2">${stat('feed', 'Última refeição', lf ? 'há ' + ago(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
-    ${stat('nappy', 'Última fralda', lw || ld ? 'há ' + ago(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
+    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
     <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
-    <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
+    <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
 }
 function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
-    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.' : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div></div>`;
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div></div>`;
 }
 
 // ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
 const backupDay = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
 async function backupMaybe() {
-  const day = backupDay(); if (!syncCfg || VIEWER() || LS.get('lastBackup', '') === day) return;
+  const day = backupDay(); if (!syncCfg || syncCfg.cloud || VIEWER() || LS.get('lastBackup', '') === day) return;
   const live = [...recs.values()]; if (!live.some(r => EVENT_KINDS.includes(r.k) && !r.x)) return;
   const body = '[\n' + live.map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
   const r = await gh(`/contents/backups/${day}.json`, { method: 'PUT', body: JSON.stringify({ message: `backup ${day}`, content: b64e(body) }) });
@@ -312,6 +492,7 @@ function backupInviteHtml() {
 Object.assign(EXTRA_ACTIONS, {
   viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV1…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
   async viewjoin() {
+    if (await cloudJoin($('#view-code').value, true)) return;
     let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
     if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
   },
@@ -328,7 +509,7 @@ Object.assign(EXTRA_ACTIONS, {
   viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
   async backups() {
     openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
-    try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'; l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
+    try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = tr(ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'); l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); trDom(l); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
   },
   backupask(d) { if (!/^\d{4}-\d\d-\d\d$/.test(d.v)) return; openSheet(`<h3>Repor a cópia de ${d.v.split('-').reverse().join('/')}?<button class="btn sm" data-a="backups">Voltar</button></h3><p>Os registos alterados ou apagados depois desse dia voltam ao estado em que estavam. Os registos novos, feitos depois, mantêm-se. A alteração é enviada para o outro telemóvel.</p><button class="btn pri wide" data-a="backupdo" data-v="${d.v}">Repor esta cópia</button>`); },
   async backupdo(d) { try { const n = await backupRestore(d.v); document.body.classList.remove('open'); render(true); toast(n ? `${n} registos repostos` : 'Já estava tudo igual a essa cópia'); syncNow(); } catch (e) { toast('Não foi possível repor: ' + (e.message || 'sem ligação')); } }
@@ -352,3 +533,239 @@ EXTRA_ACTIONS.about = () => openSheet(`<h3>O que esta app faz<button class="btn 
   <h4>Também dá para</h4><ul class="flags">${ABOUT_MORE.map(x => `<li>${x}</li>`).join('')}</ul>
   <p class="mute">Orientação geral, não substitui o pediatra nem o SNS 24.</p>`);
 VIEW_OK.add('about');
+
+// ---------- language and country ----------
+function langCountryHtml() {
+  const lang = LS.get('lang', 'auto'), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
+  return `<h2>Língua e país</h2><div class="card">
+    <label class="f"><span>Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
+    <label class="f"><span>Unidades</span><select data-lc2="units"><option value="auto"${LS.get('units', 'auto') === 'auto' ? ' selected' : ''}>Auto</option><option value="m"${LS.get('units', 'auto') === 'm' ? ' selected' : ''}>Métrico (ml, kg, °C)</option><option value="i"${LS.get('units', 'auto') === 'i' ? ' selected' : ''}>Imperial (oz, lb, °F)</option></select></label>
+    <label class="f"><span>País onde estás</span><select data-lc2="country" data-notr><option value="auto"${cc === 'auto' ? ' selected' : ''}>Auto (${esc(auto.n)})</option>${Object.keys(COUNTRIES).map(k => `<option value="${k}"${cc === k ? ' selected' : ''}>${esc(COUNTRIES[k].n)}</option>`).join('')}</select></label>
+    <p style="margin:0"><b>Emergência: ${esc(c.e)}</b>${c.alt ? ' · ' + esc(c.alt) : ''}${c.health ? '<br>Linha de saúde: ' + esc(c.health[0]) + (c.health[0] === c.health[1] ? '' : ' · ' + esc(c.health[1])) : ''}</p>
+    <small style="display:block;margin-top:.4rem">${c.unsure ? 'Não reconheci o país pelo fuso horário do telemóvel. O 112 funciona em muitos países, mas confirma o número de emergência local.' : 'O país é detetado pelo fuso horário do telemóvel, sem usar a localização. Em viagem, a app mostra o número de emergência desse país.'}${countryCode() !== 'PT' ? ' O calendário de consultas e vacinas é o português.' : ''}</small></div>`;
+}
+// What to tell the operator: read aloud, nothing is sent anywhere.
+function emergencyLines() {
+  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
+  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
+  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
+  const md = list('med').filter(m => now - m.ts < DAY);
+  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)}${m.dose ? ' ' + m.dose : ''} ${tr('às ' + hm(m.ts))}`).join('; ')]);
+  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${tr('às ' + hm(lf.ts))}`]);
+  const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
+  const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
+  return L;
+}
+Object.assign(EXTRA_ACTIONS, {
+  emcard() {
+    const c = EM();
+    openSheet(`<h3>O que dizer ao telefone<button class="btn sm" data-a="close">Fechar</button></h3>
+      <div class="row" style="margin-bottom:.8rem"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div>
+      <p class="mute">Diz primeiro onde estás e o que se passa. Depois, se pedirem:</p>
+      <ul class="eml">${emergencyLines().map(([k, v]) => `<li><small>${k}</small><b data-notr>${esc(v)}</b></li>`).join('')}</ul>
+      <div class="card" style="margin-top:.8rem"><b>Onde estás</b><p class="mute" id="em-loc" style="margin:.3rem 0 .6rem">Ao ligar para o número de emergência, o telemóvel costuma enviar a localização automaticamente. Diz na mesma a morada, o andar e um ponto de referência.</p><button class="btn sm" data-a="emloc">Mostrar as minhas coordenadas</button></div>
+      <p class="mute" style="margin-top:.8rem">Esta informação fica só neste ecrã. A app não a envia a ninguém.</p>`);
+  },
+  emloc() {
+    const el = $('#em-loc'); if (!el) return; if (!navigator.geolocation) { el.textContent = tr('A localização não está disponível neste telemóvel.'); return; }
+    el.textContent = tr('A obter a localização…');
+    navigator.geolocation.getCurrentPosition(p => { const e = $('#em-loc'); if (e) e.textContent = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} (± ${Math.round(p.coords.accuracy)} m)`; }, () => { const e = $('#em-loc'); if (e) e.textContent = tr('Não foi possível obter a localização. Diz a morada ao operador.'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+});
+VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); hLeave(() => location.reload()); });
+// Questions and voice commands in other languages are mapped to their Portuguese form first.
+function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
+function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
+
+// ---------- first run, demo, what's new, feedback ----------
+const APP_VER = 56;
+// Newest first. One short line per change; shown once after an update.
+const NEWS = [
+  [56, ["Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
+  [55, ["Registar a falar com perguntas curtas: depois de \"o bebé acabou de comer\", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já"]],
+  [54, ["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados"]],
+  [53, ["Guia com novos temas: arrotar, pega e dor ao amamentar, preparar o biberão, unhas, pele, viagens de carro, chupeta, soluços e dentes. As respostas mostram sempre a fonte"]],
+  [52, ["Assistente novo, experimental: botão Perguntar no ecrã Hoje, respostas dos teus registos e do guia, tudo no telemóvel. Desliga-se em Mais › Este telemóvel"]],
+  [50, ["O botão e o gesto de voltar do Android fecham a folha aberta, regressam à lista de Mais ou ao ecrã Hoje, e só saem da app ao segundo toque"]],
+  [49, ["Os separadores do Bebé, do Diário e do assistente ficam sempre todos à vista, mesmo em ecrãs estreitos"]],
+  [48, ["Acessibilidade: com o texto do telemóvel muito grande nada se sobrepõe nem sai do ecrã, as caixas de marcar são mais fáceis de tocar e o ecrã de madrugada e os tons mais escuros ficam mais legíveis"]],
+  [47, ["Aspeto mais uniforme: cantos, espaços e tamanhos de letra iguais em todos os ecrãs"]],
+  [46, ["As folhas abrem com um movimento mais rápido, um registo novo aparece realçado na lista e o telemóvel vibra ao guardar e ao apagar"]],
+  [45, ["Cabeçalho mais limpo: o tema muda-se em Mais > Este telemóvel e a sincronização só aparece, com texto, quando há um erro ou algo por enviar"]],
+  [44, ["Textos mais claros no ecrã Hoje: \"Ainda sem registos\" em vez de n/d, \"agora mesmo\" no primeiro minuto e nenhum texto cortado nos cartões"]],
+  [43, ["Ecrã Hoje mais simples: os quatro registos principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registos; a ajuda urgente passou para o separador Bebé"]],
+  [42, ["Recuperação com Google: as frases novas passam a ter pelo menos 12 caracteres; as que já guardaste continuam a funcionar"]],
+  [41, ["Um registo com dados estranhos, vindo da sincronização ou de uma importação, já não impede o ecrã Hoje de abrir"]],
+  [40, ["Atalho: mantém o dedo no círculo do canto de cima para mudar logo quem está a registar"]],
+  [39, ["Versão Android: o cronómetro da mamada, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
+  [38, ["Ficheiros exportados passam a chamar-se bebe-AAAA-MM-DD"]],
+  [37, ["Exportar CSV: textos que começam por =, +, - ou @ já não são abertos como fórmulas na folha de cálculo"]],
+  [36, ["Sem fotografias: retirado o que restava, incluindo a miniatura nos marcos"]],
+  [35, ["Ecrã de madrugada volta a ficar vermelho entre a meia-noite e as 5h"]],
+  [34, ["Botões e separadores com pelo menos 44 px de altura e texto do botão de sair do ecrã de madrugada mais legível"]],
+  [33, ["Resumo semanal e ligação para o pediatra traduzidos também nos dias com temperatura ou medicação"]],
+  [32, ['Versão Android: cartão no ecrã bloqueado com o tempo desde a última refeição e botões para registar sem desbloquear. Liga-o em Este telemóvel']],
+  [31, ['Três separadores: Hoje, Diário e Bebé. O resto está atrás do círculo no canto de cima', 'Hoje mostra todos os registos do dia', 'Desliza um registo para a esquerda para o apagar']],
+  [30, ['Ligação para o pediatra: mostra o resumo da semana e deixa de funcionar ao fim de 7 dias']],
+  [28, ['Turno da noite: só o telemóvel de quem está de turno recebe os lembretes', 'Ecrã de madrugada e ecrã inicial simples', 'Cartão de cores das fezes']],
+  [27, ['Registo livre: escreve ou dita várias coisas de uma vez ("xixi às 3, mamou 15 minutos às 3 e 20") e confirma antes de guardar']],
+  [26, ['Novo ecrã Hoje: quatro botões grandes com o tempo desde o último registo', 'Diário com relógio de 24 horas e semana', 'Separador Bebé com saúde, peso, consultas e marcos', 'Definições arrumadas por grupos', 'Visual mais próximo do iPhone']],
+  [19, ['Unidades imperiais (oz, lb, °F)', 'Calendário de vacinas de Portugal, Espanha, França, Reino Unido ou Brasil']],
+  [16, ['Partilha em família sem contas, com registos cifrados e convite por QR', 'Recuperação do acesso num telemóvel novo', 'Vários bebés: toca no nome no topo']],
+  [12, ['Cinco línguas e números de emergência do país onde estás', 'Cartão "O que dizer ao telefone" para emergências', 'Curvas de crescimento para rapaz ou rapariga', 'Mais pessoas a registar, além de Pai e Mãe', 'Modo de demonstração e ecrã de boas-vindas']]
+];
+const LIVE_NEWS = ['Novo aspeto: três separadores, Hoje, Diário e Bebé. As definições estão no círculo do canto de cima',
+  'Regista a escrever ou a falar, por exemplo "mamou 15 minutos na esquerda", e confirma antes de guardar',
+  'Botão Perguntar: respostas a partir dos vossos registos e de um guia, tudo no telemóvel',
+  'Partilha em família com registos cifrados e convite por QR, em Mais › Família e partilha',
+  'Versão Android: cronómetro no ecrã bloqueado e o voltar funciona dentro da app',
+  'Ligação para o pediatra com o resumo da semana, válida durante 7 dias'];
+function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
+function newsCheck() {
+  const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
+  if (!seen && !recs.size) return; // new install: nothing to announce
+  // first open after the move from the old live version: a short summary instead of the whole test history
+  const h = !BETA && !seen ? `<ul class="news">${LIVE_NEWS.map(x => `<li>${x}</li>`).join('')}</ul>` : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+}
+function moreLinks() {
+  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
+}
+function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
+function welcome() {
+  // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
+  // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
+  if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
+  const s = S(), lang = LS.get('lang', 'auto'); LS.set('ver', APP_VER);
+  openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
+    <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
+    <div class="f"><span>2. O bebé</span></div>
+    <label class="f"><span>Nome</span><input type="text" data-s="name" value="${esc(s.name === 'Bebé' ? '' : s.name)}" maxlength="40" autocomplete="off"></label>
+    <div class="grid2"><label class="f"><span>Data de nascimento</span><input type="date" data-s="dob" value="${esc(s.dob)}"></label>
+    <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
+    <div class="f"><span>3. Quem está a registar?</span></div>
+    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button></div>
+    <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
+}
+// Fictional fortnight of a three-week-old, so every screen has something to show.
+function demoSeed() {
+  if (!me) me = 'Pai'; if ([...recs.values()].some(r => r.k === 'feed')) return;
+  const now = Date.now(), Hh = 3600e3, Dd = 24 * Hh, d = new Date(now - 20 * Dd), p = n => String(n).padStart(2, '0'); let i = 0;
+  const add = (k, ts, o) => { const r = Object.assign({ id: Math.round(ts).toString(36) + 'd' + (i++), k, ts: Math.round(ts), by: i % 3 ? 'Mãe' : 'Pai' }, o); recs.set(r.id, r); };
+  me = 'Pai'; LS.set('me', me); LS.set('ver', APP_VER);
+  if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
+  for (let day = 0; day < 14; day++) {
+    const b = now - day * Dd;
+    for (let f = 0; f < 8; f++) { const ts = b - f * 3 * Hh - 20 * 6e4 - (f * 7 % 5) * 6e5; if (ts > now) continue; add('feed', ts, f % 3 === 2 ? { m: 'bottle', ml: 80 + (f % 2) * 10, milk: 'breast' } : { m: 'breast', lm: 10 + f % 4, rm: 6 + f % 3, end: ts + 18 * 6e4, last: f % 2 ? 'l' : 'r' }); }
+    add('sleep', b - 14 * Hh, { end: b - (9.5 - Math.min(day, 3) * 0.4) * Hh, nap: 0, loc: 'berço' }); add('sleep', b - 6 * Hh, { end: b - 4.7 * Hh, nap: 1, loc: 'berço' }); add('sleep', b - 2.6 * Hh, { end: b - 1.2 * Hh, nap: 1, loc: 'colo' });
+    for (let n = 0; n < 7; n++) add('nappy', b - n * 3.3 * Hh - 4e5, { w: 1, d: n % 3 === 0 ? 1 : 0, col: 'amarelo', con: 'mole' });
+    if (day !== 3) add('med', b - 7 * Hh, { name: 'Vitamina D' });
+    add('tummy', b - 8 * Hh, { end: b - 8 * Hh + (4 + day % 4) * 6e4 });
+  }
+  add('temp', now - 5 * Hh, { c: 36.9 }); add('growth', now - 6 * Dd, { kg: 3.75, cm: 52, hc: 36 }); add('growth', now - 13 * Dd, { kg: 3.3 });
+  add('pump', now - 10 * Hh, { ml: 90, side: 'both', min: 15 }); add('stash', now - 10 * Hh, { ml: 90, loc: 'fridge' }); add('stash', now - 3 * Dd, { ml: 60, loc: 'fridge' }); add('stash', now - 9 * Dd, { ml: 120, loc: 'freezer' });
+  add('q', now - 2 * Dd, { text: 'Quando começar a vitamina D?' });
+  for (const r of recs.values()) r.u = r.u || r.ts;
+}
+Object.assign(EXTRA_ACTIONS, {
+  news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${newsHtml(0)}`); },
+  demo() { hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
+});
+['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
+
+Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
+
+// ---------- more than one baby ----------
+function profIds() { let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } return Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) ? l : ['']; }
+function profName(id) {
+  if (id === PROFILE && !DEMO) return S().name;
+  try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
+}
+const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
+const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+Object.assign(EXTRA_ACTIONS, {
+  babies() {
+    if (DEMO) return; const ids = profIds();
+    openSheet(`<h3>Bebés<button class="btn sm" data-a="close">Fechar</button></h3>
+      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${esc(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
+      ${ids.length < 6 ? '<button class="btn wide" data-a="babyadd" style="margin-top:.8rem">+ Adicionar bebé</button>' : ''}
+      <small class="mute" style="display:block;margin-top:.7rem">Cada bebé tem os seus registos e a sua família de partilha. Para gémeos, toca no nome no topo para trocar.</small>`);
+  },
+  babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
+  babyadd() {
+    const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x)); if (!id) return;
+    try { for (const k of ['lang', 'country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
+    profSave([...ids, id]); profGo(id);
+  },
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  babydelok(d) {
+    const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
+    try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    profSave(ids.filter(x => x !== d.v)); toast('Removido'); EXTRA_ACTIONS.babies();
+  }
+});
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy'].forEach(a => VIEW_OK.add(a));
+
+// ---------- stool colour card ----------
+// Colour swatches only, no diagnosis. Same rule as the alerts: red, black after the first days and white or very pale need a doctor.
+Object.assign(EXTRA_ACTIONS, {
+  stoolcard() {
+    const row = (c, t, x) => `<div class="stl"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
+    openSheet(`<h3>Cores das fezes<button class="btn sm" data-a="close">Fechar</button></h3>
+      <div class="card"><h3>Habituais</h3>
+        ${row('#2f3a2a', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('#d9a520', 'Amarelo', 'O mais comum em bebés amamentados')}${row('#8a5a2b', 'Castanho', 'Comum com fórmula')}${row('#5f7d3a', 'Verde', 'Costuma ser normal')}</div>
+      <div class="card"><h3 style="color:var(--red)">Contacta o médico</h3>
+        ${row('#b3261e', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('#161616', 'Preto', 'Depois dos primeiros dias')}${row('#e9e4d4', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
+      <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
+  }
+});
+VIEW_OK.add('stoolcard');
+// the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
+['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
+
+// ---------- temporary link for the paediatrician ----------
+// A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only
+// in the link fragment, so the server cannot read the summary. No family or account is needed.
+const SHARE_DAYS = 7;
+const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
+function shareText() {
+  const L = [summaryText('week')], g = list('growth').slice(0, 12);
+  if (g.length > 1) { L.push('', 'Medições:'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describe(r)[1]}`)); }
+  return unitText(emText(trLines(L.join('\n'))));
+}
+async function shareMake() {
+  const rnd = n => cb64(crypto.getRandomValues(new Uint8Array(n)));
+  const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+  const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
+  const item = { id, del, exp, k: cb64(raw) }; LS.set('shares', [item, ...shareList()].slice(0, 10)); return item;
+}
+const shareUrl = s => new URL('ver.html', location.origin + location.pathname).href + '#' + s.id + '.' + s.k;
+function shareSheet(fresh) {
+  const L = shareList(), s = fresh && L[0];
+  openSheet(`<h3>Ligação para o pediatra<button class="btn sm" data-a="close">Fechar</button></h3>
+    ${s ? `<div class="qr" data-notr>${qrSvg(shareUrl(s), 220)}</div>
+      <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
+      <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
+      : `<p class="mute">Cria uma ligação que abre o resumo dos últimos 7 dias e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
+      <button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+    ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
+}
+Object.assign(EXTRA_ACTIONS, {
+  sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
+  async sharemake(d, b) {
+    if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
+    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+  },
+  sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
+  sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },
+  async sharedel(d) {
+    const s = shareList().find(x => x.id === d.v); if (!s) return;
+    try { await cloudRpc('share_del', { p_id: s.id, p_del: s.del }); LS.set('shares', shareList().filter(x => x.id !== s.id)); toast('Ligação anulada'); shareSheet(false); } catch (e) { toast('Não foi possível anular. Tenta com internet'); }
+  }
+});

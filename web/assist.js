@@ -47,7 +47,7 @@ function insights() {
   }
   // sleep total vs WHO range
   if (tracked > 3.5 * DAY && sleeps.filter(x => x.ts > now - 3 * DAY).length >= 6) {
-    const avg = sum([1, 2, 3].map(i => dayStats(addDays(today, -i)).sleep), v => v) / 3 / H, ref = age == null ? null : age < 122 ? [14, 17] : [12, 16];
+    const avg = sum([1, 2, 3].map(i => dayStats(addDays(today, -i)).sleep), v => v) / 3 / H, ref = age == null ? null : age < 122 ? [14, 17] : age < 365 ? [12, 16] : age < 1096 ? [11, 14] : age < 1826 ? [10, 13] : null;
     if (ref) add({ id: 'sleeptot', pr: 30, lvl: avg >= ref[0] - 1 ? 'good' : 'tip', k: 'sleep', kb: 'quantosono', t: `Sono: média de ${dc(r1(avg))} h por dia`,
       x: `Nos últimos 3 dias. A OMS indica ${ref[0]} a ${ref[1]} horas por dia nesta idade, com as sestas incluídas. ` + (avg >= ref[0] - 1 ? 'Está em linha com o esperado.' : 'A app só conta o sono registado: se faltarem sestas, a média real é maior. Se o bebé está bem-disposto e come bem, não é motivo de alarme; podes falar nisto na consulta.') });
   }
@@ -60,6 +60,21 @@ function insights() {
   // breast side balance
   const bf = feeds.filter(f => f.m === 'breast' && f.end && f.ts > now - 7 * DAY), L = sum(bf, 'lm'), R = sum(bf, 'rm');
   if (L + R >= 60 && Math.max(L, R) / (L + R) > 0.65) add({ id: 'sides', pr: 40, lvl: 'tip', k: 'feed', kb: 'alternar', t: `Mais tempo na mama ${L > R ? 'esquerda' : 'direita'} (${Math.round(Math.max(L, R) / (L + R) * 100)}%)`, x: 'Nos últimos 7 dias. Começar pela mama que ficou por último ajuda a equilibrar a produção e o conforto.' });
+  // this week against the week before
+  if (tracked > 13.5 * DAY) {
+    const wk = o => { let sl = 0, fd = 0; for (let i = 1; i <= 7; i++) { const d = dayStats(addDays(today, -(i + o))); sl += d.sleep; fd += d.feeds; } return [sl / 7, fd / 7]; };
+    const [s1, f1] = wk(0), [s0, f0] = wk(7);
+    if (s0 > 0 && f0 > 0) add({ id: 'week', pr: 20, lvl: 'tip', k: 'sleep', t: 'Esta semana face à anterior',
+      x: `Sono por dia: ${dur(s1)} (antes ${dur(s0)}). Refeições por dia: ${dc(f1.toFixed(1))} (antes ${dc(f0.toFixed(1))}).` });
+  }
+  // when the longest sleep usually starts
+  if (tracked > 4.5 * DAY) {
+    const st = [];
+    for (let i = 1; i <= 7; i++) { const d0 = addDays(today, -i), d1 = addDays(d0, 1); let best = null; for (const x of sleeps) if (x.end && x.ts >= d0 - 6 * H && x.ts < d1 - 6 * H && (!best || x.end - x.ts > best.end - best.ts)) best = x; if (best && best.end - best.ts >= 2 * H) st.push(((new Date(best.ts).getHours() * 60 + new Date(best.ts).getMinutes()) + 720) % 1440); }
+    if (st.length >= 4) { st.sort((x, y) => x - y); const m = (st[Math.floor(st.length / 2)] + 720) % 1440, sp = st[st.length - 1] - st[0];
+      if (sp <= 180) add({ id: 'longstart', pr: 18, lvl: 'tip', k: 'sleep', kb: 'dianoite', t: `O sono mais longo costuma começar por volta das ${p2(Math.floor(m / 60))}:${p2(m % 60)}`, x: `Nos últimos 7 dias, em ${st.length} deles. Uma rotina calma antes dessa hora ajuda a aproveitá-lo.` }); }
+  }
+  if (age != null && age >= 175 && age < 300 && !s.solids) add({ id: 'solidsOn', pr: 40, lvl: 'tip', k: 'feed', kb: 'solidos', t: 'Está na altura de falar sobre os primeiros alimentos', x: 'Muitos bebés começam perto dos 6 meses, com o plano combinado com o pediatra. Liga o módulo "Sólidos" nas Definições para registar alimentos e reações.' });
   // longest sleep stretch trend
   if (tracked > 6.5 * DAY) {
     const lng = i => dayStats(addDays(today, -i)).longest, a = (lng(1) + lng(2) + lng(3)) / 3, b = (lng(4) + lng(5) + lng(6)) / 3;
@@ -75,7 +90,7 @@ function insights() {
     if (days < n - 1) add({ id: 'med' + m.id, pr: 50, lvl: 'tip', k: 'med', kb: /vitamina d/i.test(m.name) ? 'vitd' : '', t: `${m.name}: registada em ${days} dos últimos ${n} dias`, x: 'A toma diária é mais fácil de manter associada a um momento fixo, como a primeira muda de fralda da manhã. Se foi dada e não registada, ignora esta sugestão.' });
   }
   // tummy time
-  if (s.mods.tummy && age != null && age >= 7 && new Date().getHours() >= 10) {
+  if (s.mods.tummy && age != null && age >= 7 && age < 270 && new Date().getHours() >= 10) {
     const min = Math.round(dayStats(today).tummy / MIN);
     if (min < 30) add({ id: 'tummy', pr: 25, lvl: 'tip', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'A OMS indica pelo menos 30 minutos por dia, repartidos em períodos curtos, com o bebé acordado e vigiado.' });
     else add({ id: 'tummy', pr: 12, lvl: 'good', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'Objetivo diário de 30 minutos atingido.' });
@@ -84,11 +99,11 @@ function insights() {
   const wp = weightPoints(), bw = +s.bw;
   if (wp.length) {
     const last = wp[wp.length - 1], prevPt = [...wp].reverse().find(p => last.d - p.d >= 7 && (p.d >= 4 || last.d >= 28));
-    if (bw > 0 && last.d >= 14 && last.d <= 35 && last.kg < bw) add({ id: 'bw', pr: 85, lvl: 'watch', k: 'med', kb: 'peso', t: 'Peso ainda abaixo do peso ao nascer', x: `Última pesagem: ${dc(last.kg)} kg aos ${Math.round(last.d)} dias (nasceu com ${dc(bw)} kg). A maioria dos bebés recupera o peso de nascimento por volta das 2 semanas. Fala com o enfermeiro ou o pediatra.` });
+    if (bw > 0 && last.d >= 14 && last.d <= 35 && last.kg < bw) add({ id: 'bw', pr: 85, lvl: 'watch', k: 'med', kb: 'peso', t: 'Peso ainda abaixo do peso ao nascer', x: `Última pesagem: ${dc(last.kg)}${UM} kg aos ${Math.round(last.d)} dias (nasceu com ${dc(bw)}${UM} kg). A maioria dos bebés recupera o peso de nascimento por volta das 2 semanas. Fala com o enfermeiro ou o pediatra.` });
     else if (prevPt && last.d < 100) {
       const perWeek = Math.round((last.kg - prevPt.kg) * 1000 / (last.d - prevPt.d) * 7);
-      if (perWeek < 150) add({ id: 'gain', pr: 78, lvl: 'watch', k: 'med', kb: 'peso', t: `Ganho de peso: ${perWeek} g por semana`, x: `Entre as duas últimas pesagens (${Math.round(last.d - prevPt.d)} dias). Nos primeiros 3 meses é habitual um ganho de pelo menos 150 a 200 g por semana. Vale a pena falar com o enfermeiro ou o pediatra.` });
-      else add({ id: 'gain', pr: 22, lvl: 'good', k: 'med', kb: 'peso', t: `Ganho de peso: ${perWeek} g por semana`, x: 'Em linha com o habitual nos primeiros 3 meses (pelo menos 150 a 200 g por semana).' });
+      if (perWeek < 150) add({ id: 'gain', pr: 78, lvl: 'watch', k: 'med', kb: 'peso', t: `Ganho de peso: ${perWeek}${UM} g por semana`, x: `Entre as duas últimas pesagens (${Math.round(last.d - prevPt.d)} dias). Nos primeiros 3 meses é habitual um ganho de pelo menos 150 a 200 g por semana. Vale a pena falar com o enfermeiro ou o pediatra.` });
+      else add({ id: 'gain', pr: 22, lvl: 'good', k: 'med', kb: 'peso', t: `Ganho de peso: ${perWeek}${UM} g por semana`, x: 'Em linha com o habitual nos primeiros 3 meses (pelo menos 150 a 200 g por semana).' });
     }
   }
   // upcoming visits and vaccines
@@ -107,14 +122,14 @@ function insights() {
     const d3 = [1, 2, 3].map(i => { const d0 = addDays(today, -i), d1 = addDays(d0, 1); return feeds.filter(f => f.ts >= d0 && f.ts < d1); });
     if (d3.every(d => d.length >= 4 && d.every(f => f.m === 'bottle' && f.milk !== 'breast'))) {
       const ml = Math.round(sum(d3.flat(), 'ml') / 3);
-      add({ id: 'perkg', pr: 28, lvl: 'tip', k: 'feed', kb: 'formula', t: `Fórmula: ${ml} ml por dia (${Math.round(ml / kg)} ml por kg)`, x: 'Média dos últimos 3 dias com o último peso registado. A referência habitual é de 150 a 200 ml por kg por dia até aos 6 meses; o pediatra ajusta ao teu bebé.' });
+      add({ id: 'perkg', pr: 28, lvl: 'tip', k: 'feed', kb: 'formula', t: `Fórmula: ${ml}${UM} ml por dia (${Math.round(ml / kg)}${UM} ml por kg)`, x: 'Média dos últimos 3 dias com o último peso registado. A referência habitual é de 150 a 200 ml por kg por dia até aos 6 meses; o pediatra ajusta ao teu bebé.' });
     }
   }
   // milk stash: what to use first
   if (s.mods.stash) {
     const bs = bags(), exp = bs.filter(b => bagState(b) === 'exp'), soon = bs.filter(b => bagState(b) === 'soon');
-    if (exp.length) add({ id: 'stashexp', pr: 68, lvl: 'watch', k: 'pump', kb: 'conservar', t: `Leite fora do prazo na reserva (${sum(exp, 'ml')} ml)`, x: 'Há leite na reserva que já passou o prazo de referência. Vê a lista em Saúde → Reserva de leite e marca o que foi usado ou deitado fora.' });
-    else if (soon.length) add({ id: 'stashsoon', pr: 62, lvl: 'tip', k: 'pump', kb: 'conservar', t: `Leite a usar primeiro: ${dc(soon[0].ml)} ml (${STASH_LOC[bagLoc(soon[0])]})`, x: `Usar até ${dmy(bagEnd(soon[0])).slice(0, 5)} às ${hm(bagEnd(soon[0]))}, daqui a ${left(bagEnd(soon[0]) - now)}.` + (soon.length > 1 ? ` Há mais ${soon.length - 1} perto do prazo.` : '') });
+    if (exp.length) add({ id: 'stashexp', pr: 68, lvl: 'watch', k: 'pump', kb: 'conservar', t: `Leite fora do prazo na reserva (${sum(exp, 'ml')}${UM} ml)`, x: 'Há leite na reserva que já passou o prazo de referência. Vê a lista em Saúde → Reserva de leite e marca o que foi usado ou deitado fora.' });
+    else if (soon.length) add({ id: 'stashsoon', pr: 62, lvl: 'tip', k: 'pump', kb: 'conservar', t: `Leite a usar primeiro: ${dc(soon[0].ml)}${UM} ml (${STASH_LOC[bagLoc(soon[0])]})`, x: `Usar até ${dmy(bagEnd(soon[0])).slice(0, 5)} às ${hm(bagEnd(soon[0]))}, daqui a ${left(bagEnd(soon[0]) - now)}.` + (soon.length > 1 ? ` Há mais ${soon.length - 1} perto do prazo.` : '') });
   }
   // age-based tip of the day
   if (age != null) {
@@ -126,24 +141,24 @@ function insights() {
 
 // ---------- questions answered from the records ----------
 function dataAnswer(q) {
-  const n = kbNorm(q), now = Date.now(), yest = /ontem/.test(n), d0 = yest ? addDays(day0(now), -1) : day0(now), when = yest ? 'Ontem' : 'Hoje', t = dayStats(d0);
+  const n = kbNorm(qCanon(q)), now = Date.now(), yest = /ontem/.test(n), d0 = yest ? addDays(day0(now), -1) : day0(now), when = yest ? 'Ontem' : 'Hoje', t = dayStats(d0);
   const ago = ts => `há ${dur(now - ts)} (${day0(ts) === day0(now) ? '' : dmy(ts) + ' '}${hm(ts)})`;
   const pm = n.match(/(o que (aconteceu|se passou|houve)|resumo|como (correu|foi)).*?(?:ultimas? (\d+) ?h|(noite)|(hoje)|(ontem))?$/);
   if (pm && /aconteceu|passou|houve|resumo|correu|como foi/.test(n)) {
     const hrs = n.match(/(\d+) ?h/), from = hrs ? now - Math.min(72, +hrs[1]) * H : /ontem/.test(n) ? addDays(day0(now), -1) : /hoje/.test(n) ? day0(now) : now - 8 * H, to = /ontem/.test(n) && !hrs ? day0(now) : now + MIN, L = periodLines(from, to);
     return { t: (hrs ? `Últimas ${hrs[1]} horas` : /ontem/.test(n) ? 'Ontem' : /hoje/.test(n) ? 'Hoje' : 'Últimas 8 horas') + (L.length ? '' : ': sem registos'), x: L.map(l => l[1]).join(' ') };
   }
-  if (/quant\w* leite.*(reserva|congelad|frigorif)|reserva de leite|leite (na|em) reserva/.test(n)) { const bs = bags(); return bs.length ? { t: `Reserva: ${sum(bs, 'ml')} ml em ${bs.length} ${bs.length === 1 ? 'porção' : 'porções'}`, x: `A usar primeiro: ${dc(bs[0].ml)} ml (${STASH_LOC[bagLoc(bs[0])]}), até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.` } : { t: 'A reserva está vazia', x: '' }; }
+  if (/quant\w* leite.*(reserva|congelad|frigorif)|reserva de leite|leite (na|em) reserva/.test(n)) { const bs = bags(); return bs.length ? { t: `Reserva: ${sum(bs, 'ml')}${UM} ml em ${bs.length} ${bs.length === 1 ? 'porção' : 'porções'}`, x: `A usar primeiro: ${dc(bs[0].ml)}${UM} ml (${STASH_LOC[bagLoc(bs[0])]}), até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.` } : { t: 'A reserva está vazia', x: '' }; }
   if (/(proxim\w*|que|qual) (o )?(lado|mama)|que lado|qual lado/.test(n)) { const g = feedGap(), lf = list('feed')[0]; return { t: 'Próximo lado: ' + sideName(nextSide()).toLowerCase(), x: 'Sugestão a partir da última mamada registada.' + (g && lf ? ` Próxima refeição provável por volta das ${hm(lf.ts + g)}.` : '') }; }
   if (/proxim\w* (refeic|mamad|biber)|quando (volta a comer|come outra vez|deve comer)/.test(n)) { const g = feedGap(), lf = list('feed')[0]; return g && lf ? { t: 'Próxima refeição por volta das ' + hm(lf.ts + g), x: `O intervalo típico nas últimas 48 horas foi de ${dur(g)}. A última começou às ${hm(lf.ts)}.` } : { t: 'Ainda não há registos suficientes', x: 'São precisas pelo menos 5 refeições nas últimas 48 horas para estimar a próxima.' }; }
   if (/ultim\w* (refeic|mamad|biber|vez que (comeu|mamou))|quando (foi que )?(comeu|mamou)|ha quanto tempo (comeu|mamou|nao come|nao mama)/.test(n)) { const f = list('feed')[0]; return f ? { t: 'Última refeição ' + ago(f.ts), x: describe(f).filter(Boolean).join(' · ') } : { t: 'Ainda não há refeições registadas', x: '' }; }
   if (/ultim\w* (fralda|xixi|coco)|quando (fez|foi).*(xixi|coco|fralda)|ha quanto tempo.*(xixi|coco)/.test(n)) { const w = list('nappy').find(x => x.w), d = list('nappy').find(x => x.d); return { t: /coco/.test(n) ? (d ? 'Último cocó ' + ago(d.ts) : 'Ainda não há cocó registado') : (w ? 'Último xixi ' + ago(w.ts) : 'Ainda não há xixi registado'), x: (w ? 'Xixi: ' + ago(w.ts) + '. ' : '') + (d ? 'Cocó: ' + ago(d.ts) + (d.col ? ', ' + lab(d.col) : '') + '.' : '') }; }
-  if (/quant\w* (ml|mililitros|leite)|quanto (bebeu|tomou)/.test(n)) return { t: `${when}: ${t.ml} ml de biberão`, x: `${t.bottle} ${t.bottle === 1 ? 'biberão' : 'biberões'}` + (t.breast ? ` e ${t.breast} ${t.breast === 1 ? 'mamada' : 'mamadas'} (${Math.round(t.breastMin)} min)` : '') + '.' };
-  if (/quant\w* (refeic|mamad|biber|vezes (comeu|mamou))|quantas vezes (comeu|mamou)/.test(n)) return { t: `${when}: ${t.feeds} ${t.feeds === 1 ? 'refeição' : 'refeições'}`, x: `${t.breast} ao peito${t.breastMin ? ' (' + Math.round(t.breastMin) + ' min)' : ''} e ${t.bottle} de biberão (${t.ml} ml).` };
+  if (/quant\w* (ml|mililitros|leite)|quanto (bebeu|tomou)/.test(n)) return { t: `${when}: ${t.ml}${UM} ml de biberão`, x: `${t.bottle} ${t.bottle === 1 ? 'biberão' : 'biberões'}` + (t.breast ? ` e ${t.breast} ${t.breast === 1 ? 'mamada' : 'mamadas'} (${Math.round(t.breastMin)} min)` : '') + '.' };
+  if (/quant\w* (refeic|mamad|biber|vezes (comeu|mamou))|quantas vezes (comeu|mamou)/.test(n)) return { t: `${when}: ${t.feeds} ${t.feeds === 1 ? 'refeição' : 'refeições'}`, x: `${t.breast} ao peito${t.breastMin ? ' (' + Math.round(t.breastMin) + ' min)' : ''} e ${t.bottle} de biberão (${t.ml}${UM} ml).` };
   if (/quanto (tempo )?(dormiu|dorme)|quantas horas.*(dorm|sono)|sono (de )?(hoje|ontem)/.test(n)) return { t: `${when}: ${dur(t.sleep)} de sono`, x: `Sono mais longo: ${dur(t.longest)}.` };
   if (/quant\w* (fralda|xixi|coco)/.test(n)) return { t: `${when}: ${t.wet} com xixi e ${t.dirty} com cocó`, x: `Nas últimas 24 horas: ${list('nappy').filter(x => x.w && now - x.ts < DAY).length} com xixi.` };
   if (/(vitamina|medic|gotas).*(dei|dada|dado|tomou|ja|hoje)|(dei|ja|tomou).*(vitamina|medic|gotas)/.test(n)) { const m = medList(); return m.length ? { t: m.map(x => x.m.name + ': ' + (x.last && x.last.ts >= day0(now) ? 'dada hoje às ' + hm(x.last.ts) : 'ainda não foi dada hoje')).join(' · '), x: m.filter(x => x.last).map(x => `Última toma de ${x.m.name}: ${dmy(x.last.ts)} ${hm(x.last.ts)}, por ${who(x.last.by)}.`).join(' ') } : { t: 'Não há medicação configurada', x: 'Adiciona-a nas Definições.' }; }
-  if (/quanto pesa|ultimo peso|\bpeso\b.*(atual|agora|ultimo)|percentil/.test(n)) { const g = list('growth').find(x => x.kg), dob = dobMs(); if (!g) return { t: 'Ainda não há pesos registados', x: 'Regista-os em Saúde → Crescimento.' }; const b = dob != null ? band('kg', (g.ts - dob) / DAY / 30.4375, g.kg) : ''; return { t: `Último peso: ${dc(g.kg)} kg (${dmy(g.ts)})`, x: b ? `Está ${b} das curvas da OMS para rapazes.` : '' }; }
+  if (/quanto pesa|ultimo peso|\bpeso\b.*(atual|agora|ultimo)|percentil/.test(n)) { const g = list('growth').find(x => x.kg), dob = dobMs(); if (!g) return { t: 'Ainda não há pesos registados', x: 'Regista-os em Saúde → Crescimento.' }; const b = dob != null ? band('kg', (g.ts - dob) / DAY / 30.4375, g.kg) : ''; return { t: `Último peso: ${dc(g.kg)}${UM} kg (${dmy(g.ts)})`, x: b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : '' }; }
   if (/proxim\w* (consulta|vacina)|quando e a (consulta|vacina)/.test(n)) { const dob = dobMs(), vax = /vacina/.test(n), it = list('appt').filter(r => !r.done && (!vax || r.cat === 'vax') && (vax || r.cat !== 'vax') && (r.date || dob != null && r.m > 0)).map(r => ({ r, due: r.date || addDays(dob, Math.round(r.m * 30.4375)) })).sort((a, b) => a.due - b.due)[0]; return it ? { t: (vax ? 'Próxima vacina' : 'Próxima consulta') + ': ' + dmy(it.due), x: it.r.title + (it.r.date ? '' : ' (data prevista, por confirmar).') } : { t: 'Sem datas previstas', x: 'Define a data de nascimento nas Definições para ver as datas previstas.' }; }
   if (/que idade|quantos dias tem|quantas semanas tem|quantos meses tem/.test(n)) return { t: ageText(), x: '' };
   return null;
@@ -159,12 +174,12 @@ function kbBody(e) {
   for (const l of e.b) { const li = l.startsWith('• '); if (li && !ul) { h += '<ul class="flags">'; ul = true; } if (!li && ul) { h += '</ul>'; ul = false; } h += li ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`; }
   return h + (ul ? '</ul>' : '');
 }
-const callRow = () => `<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div>`;
+const callRow = () => `<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div><button class="btn wide" style="margin-top:.5rem" data-a="emcard">O que dizer ao telefone</button>`;
 const kbFoot = e => `<small class="src">Referência: ${esc(e.src)}. Orientação geral, não substitui o pediatra.</small>`;
 function vAssist() {
-  const subs = [['tips', 'Sugestões'], ['ask', 'Perguntar'], ['guide', 'Guia'], ['trends', 'Tendências']], age = ageDays();
-  let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  if (asub === 'trends') return h + vTrends();
+  const subs = [['ask', 'Perguntar'], ['tips', 'Sugestões'], ['guide', 'Guia']], age = ageDays();
+  let h = `<button class="back" data-a="tab" data-v="home">‹ Hoje</button><div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (asub === 'trends') { hsub = 'week'; return h + vTrends(); }
   if (asub === 'tips') {
     const ins = insights(), real = ins.filter(i => i.pr > 10);
     h += `<p class="mute intro">Sugestões calculadas neste telemóvel a partir dos registos. Não é um médico e não faz diagnósticos.</p>`;
@@ -195,7 +210,7 @@ function vAssist() {
 const kbRow = e => `<div class="chk kbr" data-a="kb" data-v="${e.id}" tabindex="0" role="button"><div class="b"><b>${esc(e.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`;
 function assistHome() {
   const top = insights().filter(i => i.pr >= 40).slice(0, 2);
-  return top.length ? `<h2>Sugestões</h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : '';
+  return top.length ? `<h2 class="h2row">Sugestões<button class="btn sm" data-a="totips">Ver todas</button></h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : `<button class="btn wide" style="margin-bottom:.75rem" data-a="totips">Sugestões e guia</button>`;
 }
 const ASSIST_ACTIONS = {
   asub(d) { if (asub !== d.v) enter = true; asub = d.v; render(true); },
