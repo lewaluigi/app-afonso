@@ -5,6 +5,7 @@ Corre-se com Node, sem dependências:
 - `node tests/assistente/nlu.test.js [--falhas] [ficheiro]`: compreensão das perguntas (`web-beta/nlu.js`). Mostra, por língua, três números: certo (responde e acerta), esclarecimento (pergunta «queres saber X ou Y?» ou diz que não percebeu) e errado com confiança (responde e erra). Falha se o errado com confiança passar de 3%.
 - `node tests/assistente/respostas.test.js [url]`: respostas no navegador (`web-beta/answer.js`), com a versão de testes servida em `url` (por omissão `http://127.0.0.1:8767/`, por exemplo `python3 -m http.server 8767 -d web-beta`): conteúdo, traduções, mudança de período e tipo, esclarecimentos, vocabulário aprendido, modo só de leitura e texto do utilizador sempre escapado.
 - `node tests/assistente/app.test.js [url]`: o assistente ligado na app (botão Perguntar, folha, voltar, barra de baixo, "Percebi mal", Mais › Dados, interruptor, modo só de leitura).
+- `node tests/assistente/guia.test.js [url]`: guia nas 5 línguas (tema certo, fonte visível, sem doses, contacto primeiro com sinais de alarme).
 - `node tests/assistente/tempo.test.js [url]`: tempo de resposta com o processador 4 vezes mais lento.
 - `node tests/assistente/dados.test.js`: motor de dados (`web-beta/askdata.js`), com dados de demonstração de bebés de 3 semanas, 4 meses e 9 meses (`demo.js`).
 

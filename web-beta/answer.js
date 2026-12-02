@@ -237,6 +237,8 @@ function askGuide(P, A) {
   if (!res.length) { A.lead = 'Não encontrei isto no guia.'; A.ctx.push('Experimenta outras palavras, ou junta a pergunta à lista para a consulta.'); A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; A.empty = true; A.sugg = ['O que fazer com as cólicas?', 'Quantas fraldas molhadas são normais?']; return A; }
   const e = res[0];
   A.guide = e; A.lead = e.t; A.src = e.src; A.urgent = !!e.urgent;
+  // a warning sign in the question or an urgent topic: the first sentence is who to contact
+  if (e.urgent || KB_ALARM.test(kbNorm(P.raw || P.n || ''))) A.first = 'Se o bebé parecer doente, liga 112 ou contacta o SNS 24.';
   A.related = res.slice(1, 3).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Vem do guia guardado no telemóvel, com a fonte indicada no fim.';
   A.sugg = res.slice(1, 3).map(x => x.t);
@@ -253,8 +255,8 @@ function askAlarm(P, A) {
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
     A.sugg = []; return A;
   }
-  A.alarm = true; A.lead = 'Se o bebé parecer doente ou for uma emergência, liga já.';
-  A.ctx.push(`Emergência: ${c.e}.`); if (c.health) A.ctx.push(`Aconselhamento: ${c.health[0]}${c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')'}.`);
+  A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
+  if (c.health) A.ctx.push(`Aconselhamento: ${c.health[0]}${c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')'}.`);
   A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
   const res = kbSearch(P.raw || P.n || '', ageDays()).filter(e => e.urgent || /febre|urgente|respir|queda/.test(e.id));
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
@@ -382,11 +384,12 @@ function askRender(A, q) {
   if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a></div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
   else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   else {
+    if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
     // the reading on top already says "Fraldas · hoje": no need to say it twice
     const same = A.interp && A.interp.kind && String(A.lead || '').startsWith(ASK_KIND[A.interp.kind] + ' · ');
     if (!same) h += `<p class="asklead">${esc(A.lead || '')}</p>`;
     if (A.big) h += `<div class="askbig">${esc(A.big)}</div>`;
-    if (A.guide) h += kbBody(A.guide) + (A.urgent ? callRow() : '') + kbFoot(A.guide);
+    if (A.guide) h += kbBody(A.guide) + kbFoot(A.guide);
     if (A.lines) h += `<ul class="asklines">${A.lines.map(l => `<li style="--c:${colOf(l[0])}">${esc(l[1])}</li>`).join('')}</ul>`;
     h += A.ctx.filter(Boolean).map(x => `<p class="askctx">${esc(x)}</p>`).join('');
     h += askChart(A);
