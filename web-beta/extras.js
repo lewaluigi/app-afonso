@@ -412,7 +412,7 @@ function viewerHome() {
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
-  return `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
     ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
@@ -544,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 50;
+const APP_VER = 52;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [52, ["Assistente novo, experimental: botão Perguntar no ecrã Hoje, respostas dos teus registos e do guia, tudo no telemóvel. Desliga-se em Mais › Este telemóvel"]],
   [50, ["O botão e o gesto de voltar do Android fecham a folha aberta, regressam à lista de Mais ou ao ecrã Hoje, e só saem da app ao segundo toque"]],
   [49, ["Os separadores do Bebé, do Diário e do assistente ficam sempre todos à vista, mesmo em ecrãs estreitos"]],
   [48, ["Acessibilidade: com o texto do telemóvel muito grande nada se sobrepõe nem sai do ecrã, as caixas de marcar são mais fáceis de tocar e o ecrã de madrugada e os tons mais escuros ficam mais legíveis"]],
@@ -675,6 +676,8 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('stoolcard');
+// the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
+['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear'].forEach(a => VIEW_OK.add(a));
 
 // ---------- temporary link for the paediatrician ----------
 // A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only

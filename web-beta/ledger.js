@@ -166,6 +166,11 @@ function lgSheet() {
 }
 function lgSubmit(text) {
   text = String(text || '').trim(); if (!text) return;
+  if (ASK_ON()) {
+    // the new assistant takes questions; what happened goes on to be logged as before
+    const P = nluParse(text, null, { vocab: LS.get('askVocab', {}) });
+    if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return askOpen(text.slice(0, 300));
+  }
   if (lgIsQuestion(text)) { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
   lgDraft = ledgerParse(text); lgSheet();
@@ -174,7 +179,7 @@ function lgBar() {
   const el = $('#lbar'); if (!el) return;
   const show = !!me && !VIEWER();
   el.hidden = !show; document.body.classList.toggle('haslbar', show);
-  if (show && !el.firstChild) { el.innerHTML = `<input type="text" id="lgin" enterkeyhint="send" autocomplete="off" maxlength="600" placeholder="Escreve ou fala o que aconteceu" aria-label="Escreve ou fala o que aconteceu"><button data-a="lgmic" class="mic" aria-label="Falar">${ic('mic')}</button><button data-a="lgsend" class="send" aria-label="Enviar">${ic('check')}</button>`; trDom(el); }
+  if (show && !el.firstChild) { el.innerHTML = `<input type="text" id="lgin" enterkeyhint="send" autocomplete="off" maxlength="600" placeholder="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}" aria-label="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}"><button data-a="lgmic" class="mic" aria-label="Falar">${ic('mic')}</button><button data-a="lgsend" class="send" aria-label="Enviar">${ic('check')}</button>`; trDom(el); }
 }
 let lgRec = null;
 Object.assign(EXTRA_ACTIONS, {

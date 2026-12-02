@@ -763,6 +763,35 @@ TR.push(["Quando foi o último", "When the last one was", "Cuándo fue el últim
 ["Registar isto", "Log this", "Registrar esto", "Enregistrer cela"],
 ["média por dia", "daily average", "media diaria", "moyenne par jour"]);
 TR.push(["Ontem a esta hora: {a}", "Yesterday by this time: {a}", "Ayer a esta hora: {a}", "Hier à la même heure : {a}"]);
+TR.push(["Dormiu {a} em {n} sonos.", "Slept {a} in {n} sleeps.", "Durmió {a} en {n} sueños.", "A dormi {a} en {n} sommeils."],
+["Dormiu {a} em 1 sono", "Slept {a} in 1 sleep", "Durmió {a} en 1 sueño", "A dormi {a} en 1 sommeil"],
+["Dormiu {a} em 1 sono.", "Slept {a} in 1 sleep.", "Durmió {a} en 1 sueño.", "A dormi {a} en 1 sommeil."],
+["Idade", "Age", "Edad", "Âge"]);
+TR.push(["Esquerda {a} min", "Left {a} min", "Izquierda {a} min", "Gauche {a} min"],
+["Direita {a} min", "Right {a} min", "Derecha {a} min", "Droite {a} min"],
+["Com xixi: {n}.", "Wet: {n}.", "Con pis: {n}.", "Mouillées : {n}."],
+["Com cocó: {n}.", "Dirty: {n}.", "Con caca: {n}.", "Avec selles : {n}."],
+["Esquerda: {n} min.", "Left: {n} min.", "Izquierda: {n} min.", "Gauche : {n} min."],
+["Direita: {n} min.", "Right: {n} min.", "Derecha: {n} min.", "Droite : {n} min."]);
+TR.push(["Liga já para o {a}", "Call {a} now", "Llama ya al {a}", "Appelez le {a} maintenant"],
+["Ligar {a}", "Call {a}", "Llamar al {a}", "Appeler le {a}"],
+["Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.", "When the question mentions a danger to life, the answer is only the emergency number.", "Cuando la pregunta habla de un riesgo para la vida, la respuesta es solo el número de emergencias.", "Quand la question évoque un danger pour la vie, la réponse est seulement le numéro d'urgence."]);
+TR.push(["Escreve ou fala a tua pergunta", "Type or say your question", "Escribe o di tu pregunta", "Écrivez ou dites votre question"],
+["Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.", "Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.", "Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.", "Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin."],
+["O que queres saber?", "What would you like to know?", "¿Qué quieres saber?", "Que voulez-vous savoir ?"],
+["Percebi mal", "I got this wrong", "Lo entendí mal", "J'ai mal compris"],
+["Guardado neste telemóvel. Obrigado.", "Saved on this phone. Thank you.", "Guardado en este móvil. Gracias.", "Enregistré sur ce téléphone. Merci."],
+["Perguntas mal percebidas", "Misunderstood questions", "Preguntas mal entendidas", "Questions mal comprises"],
+["Este texto só sai do telemóvel se o copiares e o colares noutro lado.", "This text only leaves the phone if you copy it and paste it somewhere else.", "Este texto solo sale del móvil si lo copias y lo pegas en otro sitio.", "Ce texte ne quitte le téléphone que si vous le copiez et le collez ailleurs."],
+["Ainda não marcaste nenhuma pergunta.", "You haven't marked any questions yet.", "Aún no has marcado ninguna pregunta.", "Vous n'avez encore marqué aucune question."],
+["Copiar texto", "Copy text", "Copiar texto", "Copier le texte"],
+["Apagar a lista", "Clear the list", "Borrar la lista", "Effacer la liste"],
+["Lista apagada", "List cleared", "Lista borrada", "Liste effacée"],
+["Assistente novo (experimental)", "New assistant (experimental)", "Asistente nuevo (experimental)", "Nouvel assistant (expérimental)"],
+["Perguntas sobre o bebé e a app, respondidas neste telemóvel", "Questions about the baby and the app, answered on this phone", "Preguntas sobre el bebé y la app, respondidas en este móvil", "Questions sur le bébé et l'app, avec des réponses calculées sur ce téléphone"],
+["Enviar perguntas mal percebidas ({n})", "Send misunderstood questions ({n})", "Enviar preguntas mal entendidas ({n})", "Envoyer les questions mal comprises ({n})"],
+["Escreve, fala ou pergunta", "Type, speak or ask", "Escribe, habla o pregunta", "Écrivez, parlez ou demandez"]);
+TR.push(["Assistente novo, experimental: botão Perguntar no ecrã Hoje, respostas dos teus registos e do guia, tudo no telemóvel. Desliga-se em Mais › Este telemóvel", "New assistant, experimental: an Ask button on Today, answers from your records and the guide, all on the phone. Turn it off in More › This phone", "Asistente nuevo, experimental: botón Preguntar en Hoy, respuestas de tus registros y de la guía, todo en el móvil. Se desactiva en Más › Este móvil", "Nouvel assistant, expérimental : bouton Demander sur Aujourd'hui, réponses à partir de vos enregistrements et du guide, tout sur le téléphone. Il se désactive dans Plus › Ce téléphone"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

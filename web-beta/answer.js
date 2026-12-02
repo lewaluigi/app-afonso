@@ -88,7 +88,7 @@ function askLast(D, k, A) {
   A.lead = ASK_LASTT[k] || 'Último registo';
   if (L.running) { A.big = `a decorrer há ${dur(ago)}`; A.ctx.push(`Começou às ${hm(L.ts)}.`); }
   else { A.big = `há ${dur(ago)}`; A.ctx.push(askPick(when ? ['Às {a}, {b}.', 'Foi às {a}, {b}.'] : ['Às {a}.', 'Foi às {a}.'], A.seed).replace('{a}', hm(L.ts)).replace('{b}', when)); }
-  const [d1, d2] = describe(L.r); A.ctx.push([d1, d2].filter(Boolean).join(' · '));
+  const [d1, d2] = describe(L.r); A.ctx.push(d1); if (d2) A.ctx.push(d2);
   // the usual gap, when there is one
   const g = adGaps(D, k, Date.now() - 3 * DAY, Date.now());
   if (!L.running && g.n >= 4 && ['feed', 'breast', 'bottle', 'nappy', 'wet', 'dirty'].includes(k)) A.ctx.push(`O intervalo habitual nos últimos 3 dias é de ${dur(g.median)}.`);
@@ -109,8 +109,8 @@ function askTotal(D, k, R, A) {
   else {
     A.big = String(t.n); A.lead = `${ASK_KIND[k]} · ${lab}`;
     if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(`Mamadas: ${t.breast} (${t.min} min).`); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
-    if (k === 'nappy' && t.n) A.ctx.push(`Com xixi: ${t.wet}. Com cocó: ${t.dirty}.`);
-    if (k === 'breast' && t.n) A.ctx.push(`Esquerda: ${t.lm} min. Direita: ${t.rm} min.`);
+    if (k === 'nappy' && t.n) A.ctx.push([t.wet && `Com xixi: ${t.wet}.`, t.dirty && `Com cocó: ${t.dirty}.`].filter(Boolean).join(' '));
+    if (k === 'breast' && t.n) A.ctx.push([t.lm && `Esquerda: ${t.lm} min.`, t.rm && `Direita: ${t.rm} min.`].filter(Boolean).join(' '));
     if (k === 'temp' && t.n) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C.`);
   }
   // same time yesterday, for today; the 7-day average for longer periods
@@ -246,6 +246,13 @@ function askGuide(P, A) {
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
+  if (P.ent && P.ent.severe) {
+    // danger to life: one sentence, one big button. Anything else comes after, smaller, and only if it applies.
+    A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
+    if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
+    A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
+    A.sugg = []; return A;
+  }
   A.alarm = true; A.lead = 'Se o bebé parecer doente ou for uma emergência, liga já.';
   A.ctx.push(`Emergência: ${c.e}.`); if (c.health) A.ctx.push(`Aconselhamento: ${c.health[0]}${c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')'}.`);
   A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
@@ -372,7 +379,8 @@ function askRender(A, q) {
   let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
-  if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a></div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
+  else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   else {
     // the reading on top already says "Fraldas · hoje": no need to say it twice
     const same = A.interp && A.interp.kind && String(A.lead || '').startsWith(ASK_KIND[A.interp.kind] + ' · ');
@@ -385,7 +393,8 @@ function askRender(A, q) {
   }
   if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}">${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
   if (A.related && A.related.length) h += `<div class="card menu">${A.related.map(r => `<div class="chk kbr" data-a="kb" data-v="${esc(r.id)}" tabindex="0" role="button"><div class="b"><b>${esc(r.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
-  if (A.act) h += `<button class="btn pri wide" data-a="askact">${esc(A.act.label)}</button>`;
+  // logging is the main button only when there is nothing yet; next to an answer it stays secondary
+  if (A.act) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
   const sg = (A.sugg || []).filter(Boolean).slice(0, 3);
   if (sg.length) h += `<div class="chips asksugg">${sg.map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`;
   if (!A.alarm && typeof speechSynthesis !== 'undefined') h += `<button class="btn sm askspeak" data-a="askspeak" aria-label="Ler em voz alta">Ler em voz alta</button>`;
@@ -449,3 +458,62 @@ const ASK_ACTIONS = {
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });
   }
 };
+
+// ---------- in the app (test version): the "Perguntar" sheet ----------
+// On by default in the test version; switched off in Mais › Este telemóvel, the old assistant comes back.
+const ASK_ON = () => LS.get('askNew', true) !== false;
+function askSheetHtml() {
+  return `<h3>Perguntar<button class="btn sm" data-a="close">Fechar</button></h3>
+    <div id="askhist" class="askhist"></div><div id="askout"></div>
+    <div class="askin"><input type="text" id="askq2" enterkeyhint="send" autocomplete="off" maxlength="300" placeholder="Escreve ou fala a tua pergunta" aria-label="Escreve ou fala a tua pergunta" data-notr><button data-a="askmic" class="mic" aria-label="Falar">${ic('mic')}</button><button data-a="asksend" class="send" aria-label="Perguntar">${ic('check')}</button></div>
+    <small class="mute askfoot">Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.</small>`;
+}
+function askStartHtml() { return `<p class="asklead">O que queres saber?</p><div class="chips asksugg">${askStarters().map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`; }
+function askOpen(text) {
+  openSheet(askSheetHtml());
+  const hist = $('#askhist'); if (hist) { hist.innerHTML = askState.hist2.map(x => `<div class="askold"><p class="askq">${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join(''); trDom(hist); }
+  if (text) askRun(text); else { const o = askTarget(); if (o) { o.innerHTML = askStartHtml(); trDom(o); } }
+  setTimeout(() => nluVocab(), 30); // built while the sheet slides in, so the first answer is quick
+}
+askState.hist2 = []; // what was asked in this session and the first line of each answer
+const askRun0 = askRun;
+askRun = function (text) {
+  const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
+  if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq">${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
+  const A = askRun0(text);
+  if (out) { out.insertAdjacentHTML('beforeend', `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  return A;
+};
+// "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.
+function askMissText() {
+  const L = LS.get('askMiss', []);
+  return L.map(x => `${dmy(x.t)} ${hm(x.t)} · ${x.lang} · "${x.q}" → ${x.i}${x.k ? ' · ' + x.k : ''}${x.p ? ' · ' + x.p : ''}${x.alts && x.alts.length ? ' · opções ' + x.alts.join('/') : ''}`).join('\n');
+}
+let askRec = null;
+Object.assign(ASK_ACTIONS, {
+  askopen() { askOpen(); setTimeout(() => { const el = $('#askq2'); if (el && !matchMedia('(pointer:coarse)').matches) el.focus(); }, 350); },
+  asksend() { const el = $('#askq2'); if (!el) return; const v = el.value.trim(); if (!v) return el.focus(); el.value = ''; el.blur(); askRun(v); },
+  askmiss() {
+    const P = askState.P; if (!P) return;
+    const L = LS.get('askMiss', []); L.push({ t: Date.now(), q: String(askState.q).slice(0, 200), i: P.intent, k: (askState.over && askState.over.kind) || P.ent && P.ent.kind || '', p: (askState.over && askState.over.period) || (P.ent && P.ent.periods && P.ent.periods[0] ? P.ent.periods[0].p : ''), alts: P.alts || [], lang: LANG });
+    LS.set('askMiss', L.slice(-50)); toast('Guardado neste telemóvel. Obrigado.');
+    const b = $('#askout .askmiss'); if (b) b.remove();
+  },
+  askmisses() {
+    const t = askMissText();
+    openSheet(`<h3>Perguntas mal percebidas<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">${t ? 'Este texto só sai do telemóvel se o copiares e o colares noutro lado.' : 'Ainda não marcaste nenhuma pergunta.'}</p>${t ? `<textarea id="missx" readonly rows="10" data-notr>${esc(t)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" style="flex:1" data-a="misscopy">Copiar texto</button><button class="btn" data-a="missclear">Apagar a lista</button></div>` : ''}`);
+  },
+  misscopy() { const el = $('#missx'); if (!el) return; el.select(); (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(() => toast('Copiado'), () => { try { document.execCommand('copy'); toast('Copiado'); } catch (e) { } }); },
+  missclear() { LS.set('askMiss', []); closeSheet(); toast('Lista apagada'); render(true); },
+  askmic() {
+    const el = $('#askq2'); if (!SR || NATIVE) { if (el) el.focus(); return toast('Toca no microfone do teclado para ditar'); }
+    if (askRec) { try { askRec.stop(); } catch (e) { } return; }
+    const r = new SR(); askRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.interimResults = true; r.maxAlternatives = 1;
+    const box = el && el.parentNode; if (box) box.classList.add('rec'); let fin = '';
+    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; if (el) el.value = s; fin = s; };
+    r.onerror = e => { if (e.error === 'not-allowed') toast('Dá acesso ao microfone nas definições do browser'); };
+    r.onend = () => { askRec = null; if (box) box.classList.remove('rec'); if (fin.trim()) { if (el) el.value = ''; askRun(fin); } };
+    try { r.start(); } catch (e) { askRec = null; if (box) box.classList.remove('rec'); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'askq2') { e.preventDefault(); ASK_ACTIONS.asksend(); } });

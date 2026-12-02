@@ -502,6 +502,21 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askspeak{align-self:flex-start}
 .askans .alert{margin:0}
 .askans .alert span{display:block;margin-top:var(--s1)}
+.alert.severe{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4)}
+.alert.severe .sev{font-size:var(--t-h1);line-height:1.2}
+.callbig{min-height:3.5rem;font-size:var(--t-h3);font-weight:700}
+.askctx.small{font-size:var(--t-sub);color:var(--mute)}
+/* assistant in the app */
+.btn.askbtn{display:flex;align-items:center;justify-content:center;gap:var(--s2);margin-bottom:var(--s3);--c:var(--sleep);color:var(--c);font-weight:650}
+.btn.askbtn .i{width:1.3rem;height:1.3rem}
+.askhist{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s2)}
+.askold{display:flex;flex-direction:column;gap:var(--s1);opacity:.75}.askold p{margin:0;font-size:var(--t-sub)}
+.askin{position:sticky;bottom:0;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) 0 var(--s1);background:var(--card);margin-top:var(--s3)}
+.askin input{flex:1;min-width:0;min-height:2.75rem;border-radius:var(--r-full);border:1px solid var(--line);background:var(--bg);padding:0 var(--s4);font-size:var(--t-body)}
+.askin button{width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--btn)}
+.askin.rec .mic{background:var(--temp);color:#fff}
+.link.askmiss{align-self:flex-end;background:none;border:0;color:var(--mute);font-size:var(--t-sub);text-decoration:underline;min-height:2.75rem;padding:0 var(--s2)}
+.askfoot{display:block;margin-top:var(--s2)}
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

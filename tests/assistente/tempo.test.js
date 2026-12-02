@@ -7,7 +7,7 @@ const QS = ['quando mamou?', 'quantas fraldas hoje?', 'quanto dormiu esta noite'
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
   await p.addInitScript(() => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); sessionStorage.setItem('s', 1); });
-  await p.goto(url); for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
+  await p.goto(url); if (!await p.evaluate(() => typeof askRun === 'function')) for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
   const dm = demo(122, Date.now());
   await p.evaluate(([recs, settings]) => { setS(settings, true); for (const r of recs) put({ ...r }, true); Object.assign(A, ASK_ACTIONS); openSheet('<div id="askout"></div>'); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds }]);
   const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

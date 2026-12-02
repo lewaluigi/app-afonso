@@ -28,6 +28,7 @@ const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActi
 
 // ---------- icons ----------
 const P = {
+  chat: 'M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM8.5 11h.01M12 11h.01M15.5 11h.01',
   baby: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9 10.5v.01M15 10.5v.01M9.5 14.2c1.4 1.2 3.6 1.2 5 0M11 3.7c0 1.3.9 2 2 2',
   family: 'M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2M16.5 11.5a2.5 2.5 0 1 0 0-5M17.5 14.5c2 .5 3.5 2.3 3.5 4.6',
   phone: 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18h2',
@@ -408,6 +409,7 @@ function vHome() {
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
   // Everything that is not one of the four main buttons waits behind "Mais registos".
+  if (ASK_ON()) h += `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>`;
   h += `<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>`;
   const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
   if (lb && !rf && now - lb.ts < 6 * H) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão de ${esc(dc(lb.ml))}${UM} ml</button>`;
@@ -425,7 +427,7 @@ function describe(r) {
     case 'feed':
       if (r.m === 'bottle') return ['Biberão · ' + (r.ml || '?') + UM + ' ml', (r.milk === 'breast' ? 'Leite materno' : 'Fórmula') + (r.note ? ' · ' + r.note : '')];
       if (r.m === 'solid') return ['Sólidos · ' + (r.food || ''), (r.first ? 'Primeira introdução. ' : '') + (r.reaction || '')];
-      return ['Mamada' + (r.end ? ' · ' + Math.round((r.lm || 0) + (r.rm || 0)) + ' min' : ' (a decorrer)'), r.end ? `Esq. ${dc(r1(r.lm || 0))} min · Dir. ${dc(r1(r.rm || 0))} min` + (r.note ? ' · ' + r.note : '') : ''];
+      return ['Mamada' + (r.end ? ' · ' + Math.round((r.lm || 0) + (r.rm || 0)) + ' min' : ' (a decorrer)'), r.end ? [r.lm > 0 && `Esquerda ${dc(r1(r.lm))} min`, r.rm > 0 && `Direita ${dc(r1(r.rm))} min`, r.note].filter(Boolean).join(' · ') : '']; // a side at zero is not shown
     case 'sleep': return [(r.type === 'night' ? 'Sono da noite' : 'Sesta') + (r.end ? ' · ' + dur(r.end - r.ts) : ' (a dormir)'), (r.end ? 'até às ' + hm(r.end) : '') + (r.loc ? ' · ' + lab(r.loc) : '')];
     case 'nappy': return [r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : 'Fralda: xixi', [r.col, r.cons].filter(Boolean).map(lab).join(' · ')];
     case 'pump': return ['Extração · ' + (r.ml || 0) + UM + ' ml', sideName(r.side) + (r.dur ? ' · ' + r.dur + ' min' : '') + (r.stash ? ' · reserva: ' + lab(r.loc || 'fridge') + (r.used ? (r.disc ? ', deitado fora' : ', usado') : '') : '')];
@@ -627,6 +629,7 @@ function vMoreAll() {
     <button class="btn wide" data-a="dawn" style="margin-bottom:.9rem">Abrir ecrã de madrugada</button>
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
+    <label class="tog" style="margin-bottom:.6rem"><span>Assistente novo (experimental)<br><small>Perguntas sobre o bebé e a app, respondidas neste telemóvel</small></span><input type="checkbox" role="switch" data-lc="askNew" ${ASK_ON() ? 'checked' : ''}></label>
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
     <button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
@@ -641,7 +644,7 @@ function vMoreAll() {
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml()}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
-  <h2>Dados</h2><div class="card"><div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
+  <h2>Dados</h2><div class="card">${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem">${[...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length} registos guardados neste telemóvel.</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
 }
@@ -776,7 +779,7 @@ const A = {
   sub(d) { if (sub !== d.v) enter = true; sub = d.v; render(true); },
   hsub(d) { if (hsub !== d.v) enter = true; hsub = d.v; render(true); },
   msub(d) { enter = true; msub = d.v || ''; render(true); scrollTo({ top: 0 }); },
-  openask() { enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); const el = $('#askq'); if (el) el.focus(); },
+  openask() { if (ASK_ON()) return ASK_ACTIONS.askopen(); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); const el = $('#askq'); if (el) el.focus(); },
   gtab(d) { if (growthTab !== d.v) enter = true; growthTab = d.v; render(true); },
   day(d) { const n = addDays(viewDay, +d.v); if (n <= day0(Date.now())) { viewDay = n; enter = true; render(true); } },
   close: closeSheet,
@@ -882,7 +885,7 @@ const A = {
   copycode() { if (syncCfg.cloud) return; copy('AF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(syncCfg))))); },
   unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
-Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS);
+Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
 const ONE_TAP = ['q:sleep', 'q:tummy', 'repbottle', 'given', 'nappy', 'bottle', 'breast', 'stopfeed', 'switch', 'addq'];
 document.addEventListener('click', e => {
@@ -897,7 +900,7 @@ document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
   if (d.lc === 'lockCard' || d.lc === 'timerNotif') return lockToggle(d.lc, el.checked);
-  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); return; }
+  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'askNew') render(true); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
     if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);

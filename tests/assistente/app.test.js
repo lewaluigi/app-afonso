@@ -1,0 +1,63 @@
+'use strict';
+/* O assistente ligado na versão de testes. Uso: node tests/assistente/app.test.js [url] */
+const { chromium } = require('playwright'); const { demo } = require('./demo.js');
+const url = process.argv[2] || 'http://127.0.0.1:8767/';
+let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
+async function page(b, extra) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon' });
+  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  await p.addInitScript(extra => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); for (const k in extra) set(k, extra[k]); sessionStorage.setItem('s', 1); }, extra || {});
+  await p.goto('about:blank'); await p.goto(url); await p.waitForTimeout(400);
+  const dm = demo(21, Date.now());
+  await p.evaluate(([recs, s]) => { setS(s, true); for (const r of recs) put({ ...r }, true); render(true); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds }]);
+  return p;
+}
+(async () => {
+  const b = await chromium.launch();
+  let p = await page(b);
+  ok(await p.locator('#view [data-a="askopen"]').count() === 1, 'botão Perguntar no Hoje');
+  await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.body.classList.contains('open')), 'a folha abre');
+  ok(await p.locator('#sheet .asksugg button').count() >= 3, 'sugestões iniciais');
+  ok(await p.evaluate(() => typeof NLU_VOC !== 'undefined' && !!NLU_VOC), 'vocabulário construído ao abrir a folha');
+  await p.fill('#askq2', 'quantas fraldas hoje'); await p.press('#askq2', 'Enter'); await p.waitForTimeout(250);
+  ok(/Fraldas/.test(await p.locator('#askout .askint small').innerText()), 'resposta na folha');
+  ok(await p.locator('#askout .askmiss').count() === 1, '"Percebi mal" presente');
+  await p.click('#sheet .asksugg button >> nth=0'); await p.waitForTimeout(250);
+  ok(await p.locator('#askhist .askold').count() === 1, 'histórico da conversa na sessão');
+  await p.click('#askout .askmiss'); await p.waitForTimeout(150);
+  ok((await p.evaluate(() => LS.get('askMiss', []))).length === 1, '"Percebi mal" guarda a pergunta localmente');
+  // Android back closes the sheet
+  await p.goBack({ timeout: 1500 }).catch(() => { }); await p.waitForTimeout(400);
+  ok(!(await p.evaluate(() => document.body.classList.contains('open'))), 'voltar fecha a folha');
+  // the bottom bar: a question goes to the assistant, what happened goes to the log
+  await p.fill('#lgin', 'quando mamou?'); await p.press('#lgin', 'Enter'); await p.waitForTimeout(400);
+  ok(await p.locator('#sheet #askout .askans').count() === 1, 'pergunta na barra abre o assistente');
+  await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
+  await p.fill('#lgin', 'fez xixi às 3 e mamou 15 minutos'); await p.press('#lgin', 'Enter'); await p.waitForTimeout(400);
+  ok(await p.locator('#sheet .lgl').count() === 1, 'o que aconteceu vai para o registo, como antes');
+  ok(/Escreve, fala ou pergunta/.test(await p.getAttribute('#lgin', 'placeholder')), 'barra diz "Escreve, fala ou pergunta"');
+  await p.evaluate(() => closeSheet());
+  // Mais › Dados: the text to copy
+  await p.click('#hdr [data-v="more"]'); await p.evaluate(() => { msub = 'data'; render(true); }); await p.waitForTimeout(200);
+  ok(await p.locator('#view [data-a="askmisses"]').count() === 1, 'Mais › Dados tem "Enviar perguntas mal percebidas"');
+  await p.click('#view [data-a="askmisses"]'); await p.waitForTimeout(300);
+  ok(/→/.test(await p.inputValue('#missx')), 'o texto mostra a pergunta e a leitura');
+  await p.evaluate(() => closeSheet());
+  // the switch in Mais › Este telemóvel
+  await p.evaluate(() => { msub = 'phone'; render(true); });
+  ok(await p.locator('#view input[data-lc="askNew"]').isChecked(), 'interruptor ligado por defeito');
+  await p.click('#view input[data-lc="askNew"]'); await p.click('#nav [data-v="home"]'); await p.waitForTimeout(200);
+  ok(await p.locator('#view [data-a="askopen"]').count() === 0, 'desligado: sem botão Perguntar');
+  await p.fill('#lgin', 'quando mamou?'); await p.press('#lgin', 'Enter'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => tab === 'chart' && asub === 'ask'), 'desligado: volta o assistente antigo');
+  ok(!p.errs.length, 'sem erros: ' + p.errs.join(' | '));
+  // grandparents: ask yes, log no
+  p = await page(b, { viewer: true, me: 'Visita' });
+  ok(await p.locator('#view [data-a="askopen"]').count() === 1, 'modo só de leitura: botão Perguntar');
+  await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(300);
+  await p.fill('#askq2', 'regista biberão de 90'); await p.press('#askq2', 'Enter'); await p.waitForTimeout(200);
+  ok(/só de leitura/.test(await p.locator('#askout').innerText()), 'modo só de leitura não regista');
+  ok(!p.errs.length, 'sem erros (avós): ' + p.errs.join(' | '));
+  console.log(`${n - fails}/${n} verificações passaram`); await b.close(); process.exit(fails ? 1 : 0);
+})();
