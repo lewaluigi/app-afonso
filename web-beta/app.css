@@ -503,3 +503,10 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 .swh{font-size:.85rem;margin:.5rem .2rem 0}
 .pill.av.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sleep)}
 #nav button{flex:1}
+
+/* ---------- Hoje: "Mais registos", resumo discreto ---------- */
+.btn.morelog{margin-top:.75rem;min-height:3.4rem;background:var(--card);justify-content:space-between;padding:0 1rem;font-size:1rem}
+
+.btn.urg{margin-top:.9rem;color:var(--red)}
+.h2day{margin-bottom:.15rem}
+.daysum{margin:0 .35rem .6rem;color:var(--mute);font-size:.875rem}

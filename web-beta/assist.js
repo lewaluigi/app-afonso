@@ -210,7 +210,7 @@ function vAssist() {
 const kbRow = e => `<div class="chk kbr" data-a="kb" data-v="${e.id}" tabindex="0" role="button"><div class="b"><b>${esc(e.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`;
 function assistHome() {
   const top = insights().filter(i => i.pr >= 40).slice(0, 2);
-  return top.length ? `<h2 class="h2row">Sugestões<button class="btn sm" data-a="totips">Ver todas</button></h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : '';
+  return top.length ? `<h2 class="h2row">Sugestões<button class="btn sm" data-a="totips">Ver todas</button></h2>` + top.map(i => `<button class="card tipc ${i.lvl} tap" style="--c:${colOf(i.k)}" data-a="totips"><div class="tiph"><span class="d">${ic(i.k)}</span><div><small>${LVL[i.lvl]}</small><b>${esc(i.t)}</b></div><span class="chev" aria-hidden="true">›</span></div></button>`).join('') : `<button class="btn wide" style="margin-bottom:.75rem" data-a="totips">Sugestões e guia</button>`;
 }
 const ASSIST_ACTIONS = {
   asub(d) { if (asub !== d.v) enter = true; asub = d.v; render(true); },

@@ -275,7 +275,7 @@ function render(force) {
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
   setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
   document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
-  setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'home' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
+  setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
   tick(); afterRender();
 }
 function renderHdr() {
@@ -364,17 +364,16 @@ function vHome() {
     ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt ? agoH(lt.ts) : 'Sem registos')}
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
-  const mini = (k, l, sub2) => `<button style="--c:var(--${k})" data-a="q" data-v="${k}"><span class="ico">${ic(k)}${okIc}</span><span>${l}${sub2 ? `<br><small>${sub2}</small>` : ''}</span></button>`;
-  h += `<div class="quick mini">${mini('med', 'Medicação', md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? '' : 'Amanhã ') + hm(md.due)) : '')}${mini('note', 'Nota')}${s.mods.pump ? mini('pump', 'Extração') : ''}${s.mods.tummy ? mini('tummy', rt ? 'Parar' : 'Bruços') : ''}</div>`;
+  // Everything that is not one of the four main buttons waits behind "Mais registos".
+  h += `<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>`;
   const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
-  if (lb && !rf) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão: ${esc(dc(lb.ml))}${UM} ml · ${lb.milk === 'breast' ? 'leite materno' : 'fórmula'}</button>`;
-  if (!simple) h += assistHome();
-  if (simple) return h + `<button class="btn wide" style="margin-top:14px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
-  const recent = dayEvents(day0(now));
-  h += `<h2 class="h2row">Hoje<button class="btn sm" data-a="tabhist">Ver o dia</button></h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>`;
-  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para o corrigir. Desliza para a esquerda para o apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu.</p>`;
+  if (lb && !rf && now - lb.ts < 6 * H) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão de ${esc(dc(lb.ml))}${UM} ml</button>`;
+  if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
-  h += `<button class="btn wide" style="margin-top:10px;color:var(--red)" data-a="urgent">Quando procurar ajuda urgente</button>`;
+  const recent = dayEvents(day0(now)), part = (n, one, many) => `<span>${n} ${n === 1 ? one : many}</span>`;
+  h += `<h2 class="h2day">Hoje</h2>`;
+  if (recent.length) h += `<p class="daysum">${[part(t.feeds, 'refeição', 'refeições'), t.sleep ? `<span>${dur(t.sleep)} de sono</span>` : '', part(t.wet, 'xixi', 'xixi'), part(t.dirty, 'cocó', 'cocós'), t.ml ? `<span>${dc(t.ml)}${UM} ml em biberão</span>` : ''].filter(Boolean).join(' · ')}</p>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para o corrigir. Desliza para a esquerda para o apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu.</p>`;
   return h;
 }
 
@@ -513,6 +512,7 @@ function vHealth() {
   const s = S(), subs = [['log', 'Saúde'], s.mods.growth && ['growth', 'Peso'], s.mods.appts && ['appts', 'Consultas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Leite']].filter(Boolean);
   let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="sub" data-v="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (sub === 'log') {
+    h += assistHome();
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts).slice(0, 40);
     h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Dar outra vez'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
@@ -680,7 +680,7 @@ function stopFeed(r, at, quiet) {
 function feedSheet() {
   const ns = nextSide(), milk = LS.get('milk', 'formula'), rf = running('feed'), s = S();
   openSheet(`<h3>Alimentar<button class="btn sm" data-a="close">Fechar</button></h3>
-    ${rf ? '<p class="mute">Há uma mamada a decorrer. Para-a no ecrã Início.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
+    ${rf ? '<p class="mute">Há uma mamada a decorrer. Para-a no ecrã Hoje.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
     <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="${milk}" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" class="${milk === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="row">${IMPERIAL ? [1, 2, 3, 4, 5, 6].map(n => `<button class="btn amt" data-a="bottle" data-v="${uOut('ml', n)}" aria-label="${n} oz" data-notr>${n}</button>`).join('') : [30, 60, 90, 120, 150].map(n => `<button class="btn amt" data-a="bottle" data-v="${n}" aria-label="${n} mililitros">${n}</button>`).join('')}</div>
     <div class="row" style="margin-top:.6rem"><input type="number" id="ml-custom" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u${IMPERIAL ? ' step="any" inputmode="decimal"' : ''}><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
@@ -750,12 +750,18 @@ const A = {
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
   setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },
   setdob() { enter = true; tab = 'more'; msub = 'baby'; render(true); scrollTo({ top: 0 }); },
+  morelog() {
+    const s = S(), md = medList()[0], rt = running('tummy'), now = Date.now();
+    const row = (a, v, k, l, sub2) => `<button class="mrow" data-a="${a}" data-v="${v}"><span class="d" style="--c:var(--${k},var(--sleep))">${ic(k)}</span><span class="b"><b>${l}</b>${sub2 ? `<span>${sub2}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    const when = md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? 'Hoje às ' : 'Amanhã às ') + hm(md.due)) : '';
+    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota')}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
+  },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
     const k = d.v;
     if (k === 'feed') return feedSheet();
     if (k === 'sleep' || k === 'tummy') {
-      const r = running(k);
+      const r = running(k); document.body.classList.remove('open');
       if (r) { put({ ...r, end: Date.now() }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
       return logged(n, k === 'sleep' ? 'Sono iniciado' : 'Tempo de bruços iniciado', el);

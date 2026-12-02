@@ -442,6 +442,23 @@ TR.push(["Mais e definições","More and settings","Más y ajustes","Plus et ré
 ["Três separadores: Hoje, Diário e Bebé. O resto está atrás do círculo no canto de cima", "Three tabs: Today, Diary and Baby. Everything else is behind the circle in the top corner", "Tres pestañas: Hoy, Diario y Bebé. Lo demás está detrás del círculo de la esquina superior", "Trois onglets : Aujourd'hui, Journal et Bébé. Le reste se trouve derrière le cercle en haut"],
 ["Hoje mostra todos os registos do dia", "Today shows every entry of the day", "Hoy muestra todos los registros del día", "Aujourd'hui affiche toutes les notes de la journée"],
 ["Desliza um registo para a esquerda para o apagar", "Swipe an entry to the left to delete it", "Desliza un registro a la izquierda para borrarlo", "Glissez une note vers la gauche pour la supprimer"]);
+TR.push(["Mais registos", "More entries", "Más registros", "Plus de notes"],
+["Registo de outra hora", "Entry at another time", "Registro de otra hora", "Note à une autre heure"],
+["Começa o cronómetro", "Starts the timer", "Inicia el cronómetro", "Lance le chrono"],
+["Parar bruços", "Stop tummy time", "Parar boca abajo", "Arrêter le temps sur le ventre"],
+["Hoje às {a}", "Today at {a}", "Hoy a las {a}", "Aujourd'hui à {a}"],
+["Amanhã às {a}", "Tomorrow at {a}", "Mañana a las {a}", "Demain à {a}"],
+["↻ Repetir biberão de {a} ml", "↻ Repeat {a} ml bottle", "↻ Repetir biberón de {a} ml", "↻ Répéter le biberon de {a} ml"],
+["{n} refeição", "{n} feed", "{n} toma", "{n} repas"],
+["{n} refeições", "{n} feeds", "{n} tomas", "{n} repas"],
+["{a} de sono", "{a} of sleep", "{a} de sueño", "{a} de sommeil"],
+["{n} xixi", "{n} wet", "{n} pis", "{n} pipi"],
+["{n} cocó", "{n} dirty", "{n} caca", "{n} selles"],
+["{n} cocós", "{n} dirty", "{n} cacas", "{n} selles"],
+["{n} ml em biberão", "{n} ml by bottle", "{n} ml en biberón", "{n} ml au biberon"],
+["Sugestões e guia", "Suggestions and guide", "Sugerencias y guía", "Suggestions et guide"],
+["Para-a no ecrã Hoje", "Stop it from the Today screen", "Párala en la pantalla Hoy", "Arrêtez-la depuis l'écran Aujourd'hui"]);
+TR.push(["Ecrã Hoje mais simples: os quatro registos principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registos; a ajuda urgente passou para o separador Bebé", "Simpler Today screen: the four main entries and the day's list. Medication, note, pumping and tummy time are under More entries; urgent help moved to the Baby tab", "Pantalla Hoy más sencilla: los cuatro registros principales y la lista del día. Medicación, nota, extracción y boca abajo están en Más registros; la ayuda urgente pasó a la pestaña Bebé", "Écran Aujourd'hui plus simple : les quatre notes principales et la liste du jour. Médicaments, note, tirage et temps sur le ventre sont dans Plus de notes ; l'aide urgente est passée dans l'onglet Bébé"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
