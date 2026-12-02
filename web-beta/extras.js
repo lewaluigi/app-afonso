@@ -414,8 +414,8 @@ function viewerHome() {
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
   return `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
-    <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : 'n/d', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : 'n/d', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
-    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : 'n/d', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
+    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
     <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
     <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(tlRow).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
 }
@@ -544,9 +544,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 43;
+const APP_VER = 44;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [44, ["Textos mais claros no ecrã Hoje: \"Ainda sem registos\" em vez de n/d, \"agora mesmo\" no primeiro minuto e nenhum texto cortado nos cartões"]],
   [43, ["Ecrã Hoje mais simples: os quatro registos principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registos; a ajuda urgente passou para o separador Bebé"]],
   [42, ["Recuperação com Google: as frases novas passam a ter pelo menos 12 caracteres; as que já guardaste continuam a funcionar"]],
   [41, ["Um registo com dados estranhos, vindo da sincronização ou de uma importação, já não impede o ecrã Hoje de abrir"]],

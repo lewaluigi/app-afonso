@@ -320,7 +320,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 function tick() {
   const now = Date.now();
   document.querySelectorAll('[data-t0]').forEach(e => { e.textContent = clock(now - +e.dataset.t0 + (+e.dataset.base || 0)); });
-  document.querySelectorAll('[data-ago]').forEach(e => { e.textContent = dur(now - +e.dataset.ago); });
+  document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; e.textContent = ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms); e.classList.toggle('now', ms < MIN); });
 }
 
 function alertHtml(a) {
@@ -335,7 +335,7 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   h += al.map(alertHtml).join('');
-  if (al.length) h += `<small style="display:block;margin:-4px 4px 10px">Orientação geral, não substitui aconselhamento médico.</small>`;
+  if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
 
   // Running timers sit between the search bar and the buttons: they stay in view, and a second tap that lands
@@ -353,15 +353,17 @@ function vHome() {
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn);
   const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0], md = medList()[0], ns = nextSide();
-  const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `${sideName(lf.s1 || 'L')} · ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão ${lf.ml || '?'}${UM} ml` : `Sólidos`) + ' · ' + hm(lf.ts) : 'Sem registos';
+  const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `Mama, ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão, ${dc(lf.ml || 0)}${UM} ml` : 'Sólidos') + ', às ' + hm(lf.ts) : '';
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
-  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b><small>${sub2}</small></button>`;
-  const ago = t => t ? `<span data-ago="${t}"></span>` : 'n/d';
+  // No record yet: the value line says so in plain words instead of an abbreviation.
+  const none = '<span class="none">Ainda sem registos</span>';
+  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b>${sub2 ? `<small>${sub2}</small>` : ''}</button>`;
+  const ago = t => t ? `<span data-ago="${t}"></span>` : none;
   h += `<div class="quick tiles">
-    ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'a decorrer' : ago(lf && lf.ts), esc(feedSub) + (rf ? '' : ' · próxima: ' + sideName(ns).toLowerCase()))}
-    ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir há' : 'Acordado há', ago(rs ? rs.ts : ls && ls.end), rs ? 'desde as ' + hm(rs.ts) : ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
-    ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), `<span>Cocó</span>: ${ld ? agoH(ld.ts) : 'n/d'}`)}
-    ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : 'n/d', lt ? agoH(lt.ts) : 'Sem registos')}
+    ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'A decorrer' : ago(lf && lf.ts), rf ? 'Mama ' + sideName(rf.segs[rf.segs.length - 1].s).toLowerCase() : esc(feedSub))}
+    ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir' : 'Acordado', ago(rs ? rs.ts : ls && ls.end), rs ? 'Desde as ' + hm(rs.ts) : ls ? 'Dormiu ' + dur(ls.end - ls.ts) : '')}
+    ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')}
+    ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : none, lt ? agoH(lt.ts) : '')}
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
   // Everything that is not one of the four main buttons waits behind "Mais registos".
@@ -373,7 +375,7 @@ function vHome() {
   const recent = dayEvents(day0(now)), part = (n, one, many) => `<span>${n} ${n === 1 ? one : many}</span>`;
   h += `<h2 class="h2day">Hoje</h2>`;
   if (recent.length) h += `<p class="daysum">${[part(t.feeds, 'refeição', 'refeições'), t.sleep ? `<span>${dur(t.sleep)} de sono</span>` : '', part(t.wet, 'xixi', 'xixi'), part(t.dirty, 'cocó', 'cocós'), t.ml ? `<span>${dc(t.ml)}${UM} ml em biberão</span>` : ''].filter(Boolean).join(' · ')}</p>`;
-  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para o corrigir. Desliza para a esquerda para o apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu.</p>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(tlRow).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje.</p>`;
   return h;
 }
 

@@ -459,6 +459,15 @@ TR.push(["Mais registos", "More entries", "Más registros", "Plus de notes"],
 ["Sugestões e guia", "Suggestions and guide", "Sugerencias y guía", "Suggestions et guide"],
 ["Para-a no ecrã Hoje", "Stop it from the Today screen", "Párala en la pantalla Hoy", "Arrêtez-la depuis l'écran Aujourd'hui"]);
 TR.push(["Ecrã Hoje mais simples: os quatro registos principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registos; a ajuda urgente passou para o separador Bebé", "Simpler Today screen: the four main entries and the day's list. Medication, note, pumping and tummy time are under More entries; urgent help moved to the Baby tab", "Pantalla Hoy más sencilla: los cuatro registros principales y la lista del día. Medicación, nota, extracción y boca abajo están en Más registros; la ayuda urgente pasó a la pestaña Bebé", "Écran Aujourd'hui plus simple : les quatre notes principales et la liste du jour. Médicaments, note, tirage et temps sur le ventre sont dans Plus de notes ; l'aide urgente est passée dans l'onglet Bébé"]);
+TR.push(["A decorrer", "In progress", "En curso", "En cours"],
+["agora mesmo", "just now", "ahora mismo", "à l'instant"],
+["Mama, {n} min, às {a}", "Breast, {n} min, at {a}", "Pecho, {n} min, a las {a}", "Sein, {n} min, à {a}"],
+["Biberão, {n} ml, às {a}", "Bottle, {n} ml, at {a}", "Biberón, {n} ml, a las {a}", "Biberon, {n} ml, à {a}"],
+["Sólidos, às {a}", "Solids, at {a}", "Sólidos, a las {a}", "Solides, à {a}"],
+["Toca num registo para corrigir. Desliza para a esquerda para apagar.", "Tap an entry to correct it. Swipe left to delete.", "Toca un registro para corregirlo. Desliza a la izquierda para borrar.", "Touchez une note pour la corriger. Glissez vers la gauche pour supprimer."],
+["Orientação geral. Não substitui o médico.", "General guidance. It does not replace a doctor.", "Orientación general. No sustituye al médico.", "Conseils généraux. Ne remplace pas le médecin."]);
+TR.push(["Acordado", "Awake", "Despierto", "Éveillé"]);
+TR.push(["Textos mais claros no ecrã Hoje: \"Ainda sem registos\" em vez de n/d, \"agora mesmo\" no primeiro minuto e nenhum texto cortado nos cartões", "Clearer text on the Today screen: \"No entries yet\" instead of n/a, \"just now\" in the first minute, and no text cut off on the cards", "Textos más claros en la pantalla Hoy: \"Aún sin registros\" en lugar de n/d, \"ahora mismo\" en el primer minuto y ningún texto cortado en las tarjetas", "Textes plus clairs sur l'écran Aujourd'hui : « Pas encore de notes » au lieu de n/d, « à l'instant » pendant la première minute et aucun texte coupé sur les cartes"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

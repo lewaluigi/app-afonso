@@ -146,4 +146,4 @@ function trDom(root) {
 }
 
 const AGO = { pt: ['há ', ''], 'pt-BR': ['há ', ''], en: ['', ' ago'], es: ['hace ', ''], fr: ['il y a ', ''] };
-const agoH = ts => `${AGO[LANG][0]}<span data-ago="${ts}"></span>${AGO[LANG][1]}`;
+const agoH = ts => `<span data-ago="${ts}" data-h="1"></span>`; // the text, with "há", is written by tick()
