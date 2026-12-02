@@ -40,15 +40,19 @@ $$;
 
 create or replace function public.rec_push(p_fam text, p_wkey text, p_rows jsonb) returns bigint
 language plpgsql security definer set search_path = public as $$
-declare n int; total int; top bigint;
+declare n int; total int; bytes bigint; top bigint;
 begin
   if not exists (select 1 from fam where fam.id = p_fam and fam.wk = encode(sha256(convert_to(coalesce(p_wkey, ''), 'UTF8')), 'hex')) then raise exception 'forbidden'; end if;
+  if jsonb_typeof(p_rows) is distinct from 'array' then raise exception 'bad_request'; end if;
   n := jsonb_array_length(p_rows);
   if n > 200 then raise exception 'too_many'; end if;
-  select count(*) into total from rec where rec.fam = p_fam;
+  select count(*), coalesce(sum(length(rec.d)), 0) into total, bytes from rec where rec.fam = p_fam;
   if total + n > 60000 then raise exception 'family_full'; end if;
+  -- travão de espaço: no máximo 150 MB por família. Um registo com mais de 120 000 caracteres (muito acima
+  -- de qualquer registo normal) é ignorado em vez de recusado, para a sincronização não ficar presa nele.
+  if bytes + (select coalesce(sum(length(x->>'d')), 0) from jsonb_array_elements(p_rows) x where length(x->>'d') <= 120000) > 150000000 then raise exception 'family_full'; end if;
   insert into rec (fam, id, u, d)
-    select p_fam, x->>'id', (x->>'u')::bigint, x->>'d' from jsonb_array_elements(p_rows) x
+    select p_fam, x->>'id', (x->>'u')::bigint, x->>'d' from jsonb_array_elements(p_rows) x where length(x->>'d') <= 120000
   on conflict (fam, id) do update set u = excluded.u, d = excluded.d, seq = nextval('rec_seq')
     where excluded.u > rec.u;
   select coalesce(max(rec.seq), 0) into top from rec where rec.fam = p_fam;
@@ -94,7 +98,7 @@ revoke all on function public.vault_put(text, text), public.vault_get(text), pub
 grant execute on function public.vault_put(text, text), public.vault_get(text), public.vault_del(text) to anon, authenticated;
 
 -- Recuperação com Google: a conta Google identifica a pessoa; o segredo da família vai cifrado no telemóvel
--- com uma frase curta, por isso nem o Google nem o servidor o conseguem ler.
+-- com uma frase escolhida pela pessoa, por isso nem o Google nem o servidor o conseguem ler.
 create table if not exists public.gvault (
   uid uuid primary key,
   blob text not null check (length(blob) between 20 and 2000),
@@ -145,9 +149,12 @@ begin
   return e;
 end $$;
 create or replace function public.share_get(p_id text) returns json
-language sql security definer set search_path = public stable as $$
-  select json_build_object('blob', s.blob, 'exp', s.expires) from share s where s.id = p_id and s.expires > now();
-$$;
+language plpgsql security definer set search_path = public as $$
+begin
+  -- as ligações expiradas saem também aqui, e não só quando alguém cria outra
+  delete from share where expires < now();
+  return (select json_build_object('blob', s.blob, 'exp', s.expires) from share s where s.id = p_id and s.expires > now());
+end $$;
 create or replace function public.share_del(p_id text, p_del text) returns void
 language sql security definer set search_path = public as $$
   delete from share where share.id = p_id and share.del = encode(sha256(convert_to(coalesce(p_del, ''), 'UTF8')), 'hex');
