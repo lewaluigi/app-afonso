@@ -717,7 +717,8 @@ function download(name, text, type) {
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado'); } catch (e) { toast('Não foi possível copiar: seleciona o texto'); } }
 function csv() {
   const cols = ['kind', 'start', 'end', 'logged_by', 'summary', 'detail', 'ml', 'left_min', 'right_min', 'temp_c', 'wet', 'dirty', 'colour', 'kg', 'cm', 'head_cm', 'text'];
-  const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  // text that starts like a formula (=, +, -, @) is opened by spreadsheets as one: keep it as plain text
+  const q = v => { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const iso = t => t ? dmy(t) + ' ' + hm(t) : '';
   const rows = [...recs.values()].filter(r => !r.x && r.ts && r.k !== 'settings').sort((a, b) => a.ts - b.ts).map(r => { const [a, b] = describe(r); return [r.k, iso(r.ts), iso(r.end), who(r.by), a, b, r.ml, r.lm, r.rm, r.c, r.w ? 1 : '', r.d ? 1 : '', r.col, r.kg, r.cm, r.hc, r.text || r.note || r.title].map(q).join(','); });
   return cols.join(',') + '\n' + rows.join('\n');
@@ -954,7 +955,7 @@ load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) 
 if (!googleReturn() && !joinFromLink()) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
 {
   const qa = new URLSearchParams(location.search).get('a');
-  if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa)) quickAction(qa); }
+  if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab
 }
 setInterval(tick, 1000);
 addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY > 28), { passive: true });
