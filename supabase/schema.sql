@@ -130,6 +130,8 @@ create table if not exists public.share (
   expires timestamptz not null
 );
 revoke all on public.share from anon, authenticated;
+-- Como nas outras tabelas: sem políticas, só as funções abaixo lhe chegam, mesmo que um dia alguém dê permissões à tabela.
+alter table public.share enable row level security;
 
 create or replace function public.share_put(p_id text, p_blob text, p_del text) returns timestamptz
 language plpgsql security definer set search_path = public as $$
