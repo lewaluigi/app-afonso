@@ -25,7 +25,7 @@ function trBuild() {
   const d = I18N[LANG] || {};
   for (const k in d) {
     if (!k.includes('{')) { trExact.set(k, d[k]); continue; }
-    const names = []; const re = '^' + k.split(/(\{[a-z]\})/).map(p => /^\{[a-z]\}$/.test(p) ? (names.push(p[1]), p[1] === 'n' || p[1] === 'm' ? '(\\d+(?:[.,]\\d+)?)' : '(.+?)') : reEsc(p)).join('') + '$';
+    const names = []; const re = '^' + k.split(/(\{[a-z]\})/).map(p => /^\{[a-z]\}$/.test(p) ? (names.push(p[1]), p[1] === 'n' || p[1] === 'm' ? '(\\d+(?:[.,]\\d+)?\u2060?)' : '(.+?)') : reEsc(p)).join('') + '$';
     trPat.push([new RegExp(re, 's'), names, d[k], k.length, !/[A-Za-zÀ-ÿ]{2}/.test(k.replace(/\{[a-z]\}/g, ''))]);
   }
   trPat.sort((a, b) => b[3] - a[3]);

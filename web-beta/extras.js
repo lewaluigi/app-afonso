@@ -583,7 +583,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 56;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
-  [56, ["No APK de testes, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
+  [56, ["Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
   [55, ["Registar a falar com perguntas curtas: depois de \"o bebé acabou de comer\", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já"]],
   [54, ["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados"]],
   [53, ["Guia com novos temas: arrotar, pega e dor ao amamentar, preparar o biberão, unhas, pele, viagens de carro, chupeta, soluços e dentes. As respostas mostram sempre a fonte"]],
@@ -616,11 +616,18 @@ const NEWS = [
   [16, ['Partilha em família sem contas, com registos cifrados e convite por QR', 'Recuperação do acesso num telemóvel novo', 'Vários bebés: toca no nome no topo']],
   [12, ['Cinco línguas e números de emergência do país onde estás', 'Cartão "O que dizer ao telefone" para emergências', 'Curvas de crescimento para rapaz ou rapariga', 'Mais pessoas a registar, além de Pai e Mãe', 'Modo de demonstração e ecrã de boas-vindas']]
 ];
+const LIVE_NEWS = ['Novo aspeto: três separadores, Hoje, Diário e Bebé. As definições estão no círculo do canto de cima',
+  'Regista a escrever ou a falar, por exemplo "mamou 15 minutos na esquerda", e confirma antes de guardar',
+  'Botão Perguntar: respostas a partir dos vossos registos e de um guia, tudo no telemóvel',
+  'Partilha em família com registos cifrados e convite por QR, em Mais › Família e partilha',
+  'Versão Android: cronómetro no ecrã bloqueado e o voltar funciona dentro da app',
+  'Ligação para o pediatra com o resumo da semana, válida durante 7 dias'];
 function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
 function newsCheck() {
   const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
   if (!seen && !recs.size) return; // new install: nothing to announce
-  const h = newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+  // first open after the move from the old live version: a short summary instead of the whole test history
+  const h = !BETA && !seen ? `<ul class="news">${LIVE_NEWS.map(x => `<li>${x}</li>`).join('')}</ul>` : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
   return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
