@@ -475,7 +475,8 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 .lgrow .b span{white-space:nowrap}
 
 /* ---------- small-hours screen, simple mode, grandparents' page, stool colours ---------- */
-:root[data-dawn]{--bg:#000;--card:#0b0504;--ink:#c8452f;--mute:#7d2e22;--line:#220c08;--btn:#150806;--fill:#0b0504;--feed:#c8452f;--sleep:#c8452f;--nappy:#c8452f;--temp:#c8452f;--red:#c8452f;--on:#000;--sh:none}
+/* the attribute is repeated on purpose: the dawn palette must win over the night and "even darker" rules */
+:root[data-dawn][data-dawn][data-dawn]{--bg:#000;--card:#0b0504;--ink:#c8452f;--mute:#7d2e22;--line:#220c08;--btn:#150806;--fill:#0b0504;--feed:#c8452f;--sleep:#c8452f;--nappy:#c8452f;--temp:#c8452f;--red:#c8452f;--on:#000;--sh:none}
 :root[data-dawn] #hdr,:root[data-dawn] #nav,:root[data-dawn] #lbar{display:none}
 :root[data-dawn] body{padding:1rem .9rem 2rem}
 :root[data-dawn] .quick.tiles{gap:.9rem}
