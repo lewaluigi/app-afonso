@@ -112,7 +112,7 @@ textarea{min-height:5.5rem;resize:vertical}
 .chips button.on{background:var(--sleep);color:var(--on)}
 .chips button.warn{border-color:var(--red)}
 .seg{display:flex;background:var(--btn);border-radius:.8rem;padding:.2rem;gap:.15rem}
-.seg button{flex:1;min-height:2.6rem;border-radius:.65rem;font-weight:650;font-size:.95rem}
+.seg button{flex:1;min-height:2.75rem;border-radius:.65rem;font-weight:650;font-size:.95rem}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .sw{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:1px solid rgba(128,128,128,.7)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:.7rem;min-height:3.1rem;padding:.3rem .1rem;border-bottom:1px solid var(--line)}
@@ -185,7 +185,7 @@ textarea{min-height:5.5rem;resize:vertical}
 .sub button{flex:none;min-height:2.75rem;padding:0 .95rem;border-radius:1.4rem;background:var(--card);box-shadow:var(--sh);font-weight:650;font-size:.9rem}
 .sub button.on{background:var(--sleep);color:var(--on)}
 .medrow{display:grid;grid-template-columns:minmax(0,1fr) 7rem 3.2rem;gap:.4rem;margin-bottom:.4rem;align-items:center}
-.medrow input[type=checkbox]{appearance:auto;width:1.7rem;height:1.7rem;accent-color:var(--med);justify-self:center}
+.medrow input[type=checkbox]{appearance:auto;width:2.75rem;height:2.75rem;accent-color:var(--med);justify-self:center}
 code{background:var(--btn);padding:.05rem .3rem;border-radius:.3rem;font-size:.85rem;overflow-wrap:anywhere}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:350px){.quick{gap:.45rem}.quick button{font-size:.78rem}.stat .v{font-size:1.35rem}}
@@ -414,7 +414,7 @@ h2{font-size:1.25rem;font-weight:700}
 .btn.pri{background:var(--sleep);color:var(--on)}
 /* segmented control */
 .sub{background:var(--btn);border-radius:.7rem;padding:2px;gap:0;margin:0 0 .9rem;display:flex}
-.sub button{flex:1 0 auto;min-height:2.3rem;border-radius:.55rem;background:transparent;box-shadow:none;font-weight:600;font-size:.88rem;padding:0 .75rem;color:var(--ink)}
+.sub button{flex:1 0 auto;min-height:2.75rem;border-radius:.55rem;background:transparent;box-shadow:none;font-weight:600;font-size:.88rem;padding:0 .75rem;color:var(--ink)}
 .sub button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 :root[data-theme=night] .sub button.on{box-shadow:none}
 /* Health-style tiles */
@@ -487,7 +487,7 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 :root[data-dawn] .quick.tiles .ico svg{width:1.9rem;height:1.9rem}
 :root[data-dawn] .quick.tiles .val{font-size:1.5rem}
 :root[data-dawn] .quick.tiles .ctx,:root[data-dawn] .quick.tiles small{display:none}
-.dawnx{display:block;margin:1rem auto 0;min-height:3rem;padding:0 1.4rem;border-radius:1.5rem;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.dawnx{display:block;margin:1rem auto 0;min-height:3rem;padding:0 1.4rem;border-radius:1.5rem;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .gp{font-size:1.9rem;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:.4rem .2rem 1.1rem}
 .gp small{display:block;font-size:1.05rem;font-weight:500;margin-top:.35rem}
 .stl{display:flex;align-items:center;gap:.8rem;padding:.55rem 0;border-top:.5px solid var(--line)}

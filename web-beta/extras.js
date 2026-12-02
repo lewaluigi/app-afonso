@@ -525,9 +525,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 33;
+const APP_VER = 34;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [34, ["Botões e separadores com pelo menos 44 px de altura e texto do botão de sair do ecrã de madrugada mais legível"]],
   [33, ["Resumo semanal e ligação para o pediatra traduzidos também nos dias com temperatura ou medicação"]],
   [32, ['Versão Android: cartão no ecrã bloqueado com o tempo desde a última refeição e botões para registar sem desbloquear. Liga-o em Este telemóvel']],
   [31, ['Três separadores: Hoje, Diário e Bebé. O resto está atrás do círculo no canto de cima', 'Hoje mostra todos os registos do dia', 'Desliza um registo para a esquerda para o apagar']],
