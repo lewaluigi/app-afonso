@@ -501,7 +501,6 @@ function askMissText() {
   const L = LS.get('askMiss', []);
   return L.map(x => `${dmy(x.t)} ${hm(x.t)} · ${x.lang} · "${x.q}" → ${x.i}${x.k ? ' · ' + x.k : ''}${x.p ? ' · ' + x.p : ''}${x.alts && x.alts.length ? ' · opções ' + x.alts.join('/') : ''}`).join('\n');
 }
-let askRec = null;
 Object.assign(ASK_ACTIONS, {
   askopen() { askOpen(); setTimeout(() => { const el = $('#askq2'); if (el && !matchMedia('(pointer:coarse)').matches) el.focus(); }, 350); },
   asksend() { const el = $('#askq2'); if (!el) return; const v = el.value.trim(); if (!v) return el.focus(); el.value = ''; el.blur(); askRun(v); },
@@ -518,15 +517,10 @@ Object.assign(ASK_ACTIONS, {
   misscopy() { const el = $('#missx'); if (!el) return; el.select(); (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(() => toast('Copiado'), () => { try { document.execCommand('copy'); toast('Copiado'); } catch (e) { } }); },
   missclear() { LS.set('askMiss', []); closeSheet(); toast('Lista apagada'); render(true); },
   askmic() {
-    const el = $('#askq2'); if (!SR || NATIVE && SR !== NativeSR) { if (el) el.focus(); return toast('Toca no microfone do teclado para ditar'); }
-    if (askRec) { try { askRec.stop(); } catch (e) { } return; }
-    const r = new SR(); askRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.interimResults = true; r.maxAlternatives = 1;
-    const box = el && el.parentNode; if (box) box.classList.add('rec'); let fin = '';
-    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; if (el) el.value = s; fin = s; };
-    r.onerror = e => { if (e.error === 'not-allowed') toast(MIC_DENIED()); };
-    r.onend = () => { askRec = null; if (box) box.classList.remove('rec'); if (fin.trim()) { if (el) el.value = ''; askRun(fin); } };
-    try { r.start(); } catch (e) { askRec = null; if (box) box.classList.remove('rec'); }
+    const el = $('#askq2');
+    micStart({ btn: $('#sheet [data-a="askmic"]'), box: el && el.parentNode, input: el, onEnd(text) { if (text && text.trim()) { if (el) el.value = ''; askRun(text); } } });
   }
+
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'askq2') { e.preventDefault(); ASK_ACTIONS.asksend(); } });
 

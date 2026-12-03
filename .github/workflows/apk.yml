@@ -55,10 +55,10 @@ jobs:
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
-          assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n' + old, 1))
+          assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; grep -q "registerPlugin(SpeechPlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java"
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; grep -q "registerPlugin(SpeechPlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" && grep -q "registerPlugin(AppUpdatePlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java"
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -75,6 +75,9 @@ jobs:
           # Android speech recognition (SpeechPlugin) needs the microphone and, from Android 11,
           # permission to see the recognition service
           assert '</manifest>' in s and 'RECORD_AUDIO' not in s
+          # updates from the GitHub Release (AppUpdatePlugin): Android still asks the person before installing
+          assert 'REQUEST_INSTALL_PACKAGES' not in s
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>', 1)
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
@@ -90,7 +93,11 @@ jobs:
           echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/afonso.keystore"
           echo "KEYSTORE=$RUNNER_TEMP/afonso.keystore" >> "$GITHUB_ENV"
           V=$((100 + ${{ github.run_number }}))
-          sed -i -E "s/versionCode [0-9]+/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"1.$V\"/" shell/android/app/build.gradle
+          # versionCode rises with every build (Android refuses to install over a higher one); the name carries the app version
+          AV=$(grep -oP 'const APP_VER = \K[0-9]+' web/extras.js)
+          [ -n "$AV" ] || { echo "::error::APP_VER not found"; exit 1; }
+          echo "APP_VER=$AV" >> "$GITHUB_ENV"; echo "VCODE=$V" >> "$GITHUB_ENV"
+          sed -i -E "s/versionCode [0-9]+/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"$AV ($V)\"/" shell/android/app/build.gradle
           grep -E "versionCode|versionName|targetSdk|minSdk" shell/android/app/build.gradle shell/android/variables.gradle || true
           cat >> shell/android/app/build.gradle <<EOF
 
@@ -129,6 +136,9 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }
+          # the native classes the page relies on must be compiled into the APK (speech, lock-screen card, bridge on every page)
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::install permission (updates) missing from the APK"; exit 1; }
+          for c in SpeechPlugin LockCardPlugin BridgeAtStart AppUpdatePlugin; do unzip -p "$APK" 'classes*.dex' | grep -a -q "Lpt/afonso/tracker/$c;" || { echo "::error::$c missing from the APK"; exit 1; }; done
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q "android.speech.RecognitionService" || { echo "::error::speech service query missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
@@ -139,4 +149,6 @@ jobs:
         run: |
           cp shell/android/app/build/outputs/apk/release/app-release.apk afonso.apk
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "Android APK" --notes "Latest build of the Android app."
-          gh release upload apk afonso.apk --clobber
+          # the label carries the versionCode: the installed app compares it with its own to offer the update
+          gh release upload apk "afonso.apk#v$VCODE" --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'

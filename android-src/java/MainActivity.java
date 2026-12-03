@@ -11,6 +11,8 @@ import com.getcapacitor.WebViewListener;
 public class MainActivity extends BridgeActivity {
     static final String EXTRA_ACTION = "afonso_action";
     private boolean clearHistoryOnLoad = false;
+    /** whether the Capacitor bridge is added at the start of every page (see BridgeAtStart) */
+    static boolean bridgeAtStart = false;
 
     /** Back (button or Android 13+ gesture) goes back inside the web app, which keeps one history
      *  entry per sheet, subpage and tab; with nothing left to go back to, the app closes as usual. */
@@ -31,6 +33,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getOnBackPressedDispatcher().addCallback(this, back);
+        bridgeAtStart = BridgeAtStart.install(bridge);
         if (bridge != null) {
             // a widget tap reloads the page; drop the old page from the history so back does not reopen it
             bridge.addWebViewListener(new WebViewListener() {

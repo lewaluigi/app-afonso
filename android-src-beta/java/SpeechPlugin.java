@@ -2,11 +2,16 @@ package pt.afonso.tracker;
 
 import android.Manifest;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -16,33 +21,126 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
 
 /**
- * Android speech recognition for the web app (test version only). The page wraps it in an object shaped like the
- * browser's SpeechRecognition: start, stop, and the events "partial", "result", "error" and "end".
- * On-device recognition is used when the phone has it; otherwise the system recognizer, asked to prefer offline.
+ * Android speech recognition for the web app. The page wraps it in an object shaped like the browser's
+ * SpeechRecognition. Events: "ready" (listening), "level" (sound level, for the button), "partial", "result",
+ * "error" (with the same names as the browser) and "end". On-device recognition is used when the phone has it;
+ * otherwise the system recognizer, asked to prefer offline. Every failure is sent to the page: none is silent.
  */
 @CapacitorPlugin(name = "Speech", permissions = { @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }) })
 public class SpeechPlugin extends Plugin {
     private SpeechRecognizer recognizer;
     private boolean onDevice = false;
     private boolean triedSystem = false;
+    private boolean listening = false;
+    private long lastLevel = 0;
     private String lang = "pt-PT";
     private boolean partial = true;
 
+    private boolean deviceAvailable() {
+        return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext());
+    }
+
+    /** What the phone offers: recognition at all, on the phone, and the microphone permission. */
     @PluginMethod
     public void available(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("available", SpeechRecognizer.isRecognitionAvailable(getContext()));
-        r.put("onDevice", Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext()));
-        r.put("permission", getPermissionState("microphone").toString());
-        call.resolve(r);
+        try {
+            r.put("available", SpeechRecognizer.isRecognitionAvailable(getContext()));
+            r.put("onDevice", deviceAvailable());
+            r.put("permission", getPermissionState("microphone").toString());
+            r.put("rationale", getActivity() != null && getActivity().shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO));
+            r.put("sdk", Build.VERSION.SDK_INT);
+            r.put("bridgeAtStart", MainActivity.bridgeAtStart);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("available: " + e, e);
+        }
+    }
+
+    /** Languages: installed for offline use, supported on the phone, and online (Android 13+). */
+    @PluginMethod
+    public void languages(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33 || !deviceAvailable()) {
+            JSObject r = new JSObject();
+            r.put("known", false);
+            call.resolve(r);
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                SpeechRecognizer sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                sr.checkRecognitionSupport(i, Executors.newSingleThreadExecutor(), new RecognitionSupportCallback() {
+                    @Override
+                    public void onSupportResult(RecognitionSupport s) {
+                        JSObject r = new JSObject();
+                        r.put("known", true);
+                        r.put("installed", new JSArray(s.getInstalledOnDeviceLanguages()));
+                        r.put("supported", new JSArray(s.getSupportedOnDeviceLanguages()));
+                        r.put("pending", new JSArray(s.getPendingOnDeviceLanguages()));
+                        r.put("online", new JSArray(s.getOnlineLanguages()));
+                        call.resolve(r);
+                        destroyLater(sr);
+                    }
+
+                    @Override
+                    public void onError(int code) {
+                        JSObject r = new JSObject();
+                        r.put("known", false);
+                        r.put("error", name(code));
+                        call.resolve(r);
+                        destroyLater(sr);
+                    }
+                });
+            } catch (Exception e) {
+                call.reject("languages: " + e, e);
+            }
+        });
+    }
+
+    /** Asks Android to download the offline voice for a language (Android 13+). */
+    @PluginMethod
+    public void downloadOffline(PluginCall call) {
+        String l = cleanLang(call.getString("lang"));
+        if (Build.VERSION.SDK_INT < 33 || !deviceAvailable()) {
+            call.reject("unsupported");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                SpeechRecognizer sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, l);
+                sr.triggerModelDownload(i);
+                destroyLater(sr);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("downloadOffline: " + e, e);
+            }
+        });
+    }
+
+    /** Opens this app's page in Android's settings (to allow the microphone after "don't ask again"). */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("openSettings: " + e, e);
+        }
     }
 
     @PluginMethod
     public void start(PluginCall call) {
-        String l = call.getString("lang");
-        if (l != null && l.matches("[a-zA-Z]{2}(-[a-zA-Z]{2})?")) lang = l;
+        lang = cleanLang(call.getString("lang"));
         Boolean p = call.getBoolean("partial");
         partial = p == null || p;
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
@@ -56,36 +154,49 @@ public class SpeechPlugin extends Plugin {
     private void micPermission(PluginCall call) {
         if (getPermissionState("microphone") == PermissionState.GRANTED) begin(call);
         else {
-            error("not-allowed");
+            boolean forever = getActivity() != null && !getActivity().shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO);
+            error(forever ? "not-allowed-forever" : "not-allowed", "permission refused");
             end();
-            call.reject("not-allowed");
+            call.reject(forever ? "not-allowed-forever" : "not-allowed");
         }
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            if (recognizer != null) recognizer.stopListening();
+            try {
+                if (recognizer != null && listening) recognizer.stopListening();
+                else end(); // nothing to stop: still tell the page, so the button never stays "listening"
+            } catch (Exception e) {
+                error("aborted", "stop: " + e);
+                end();
+            }
         });
         call.resolve();
     }
 
     @PluginMethod
     public void abort(PluginCall call) {
-        getActivity().runOnUiThread(this::release);
+        getActivity().runOnUiThread(() -> { release(); end(); });
         call.resolve();
     }
 
     private void begin(PluginCall call) {
         triedSystem = false;
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext()) && !deviceAvailable()) {
+            error("not-available", "no recognition service on this phone");
+            end();
+            call.reject("not-available");
+            return;
+        }
         getActivity().runOnUiThread(() -> {
             try {
-                listen(Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext()));
+                listen(deviceAvailable());
                 JSObject r = new JSObject();
                 r.put("onDevice", onDevice);
                 call.resolve(r);
             } catch (Exception e) {
-                error("not-available");
+                error("not-available", "start: " + e);
                 end();
                 call.reject("not-available", e);
             }
@@ -96,11 +207,23 @@ public class SpeechPlugin extends Plugin {
     private void listen(boolean device) {
         release();
         onDevice = device;
+        listening = true;
         recognizer = device ? SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext()) : SpeechRecognizer.createSpeechRecognizer(getContext());
         recognizer.setRecognitionListener(new RecognitionListener() {
-            @Override public void onReadyForSpeech(Bundle params) { }
+            @Override public void onReadyForSpeech(Bundle params) {
+                JSObject r = new JSObject();
+                r.put("onDevice", onDevice);
+                notifyListeners("ready", r);
+            }
             @Override public void onBeginningOfSpeech() { }
-            @Override public void onRmsChanged(float rmsdB) { }
+            @Override public void onRmsChanged(float db) {
+                long now = System.currentTimeMillis();
+                if (now - lastLevel < 120) return;
+                lastLevel = now;
+                JSObject r = new JSObject();
+                r.put("level", Math.max(0, Math.min(1, (db + 2) / 12)));
+                notifyListeners("level", r);
+            }
             @Override public void onBufferReceived(byte[] buffer) { }
             @Override public void onEndOfSpeech() { }
             @Override public void onEvent(int eventType, Bundle params) { }
@@ -121,19 +244,19 @@ public class SpeechPlugin extends Plugin {
                 JSObject r = new JSObject();
                 r.put("text", t == null ? "" : t);
                 notifyListeners("result", r);
+                if (t == null || t.isEmpty()) error("no-speech", "empty result");
                 end();
             }
 
             @Override
             public void onError(int code) {
                 // the on-device recognizer may not know this language: try the system one once, asked to prefer offline
-                boolean lang = code == 12 || code == 13; // ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE
-                if (onDevice && !triedSystem && (lang || code == SpeechRecognizer.ERROR_CLIENT)) {
+                boolean langErr = code == 12 || code == 13; // ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE
+                if (onDevice && !triedSystem && (langErr || code == SpeechRecognizer.ERROR_CLIENT || code == 11)) {
                     triedSystem = true;
-                    listen(false);
-                    return;
+                    try { listen(false); return; } catch (Exception e) { error("not-available", "fallback: " + e); end(); return; }
                 }
-                error(name(code));
+                error(name(code), "android error " + code + (onDevice ? " (on device)" : ""));
                 end();
             }
         });
@@ -146,13 +269,17 @@ public class SpeechPlugin extends Plugin {
         recognizer.startListening(i);
     }
 
+    private static String cleanLang(String l) {
+        return l != null && l.matches("[a-zA-Z]{2}(-[a-zA-Z]{2})?") ? l : "pt-PT";
+    }
+
     private static String first(Bundle b) {
         if (b == null) return null;
         ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         return l == null || l.isEmpty() ? null : l.get(0);
     }
 
-    // The same error names as the browser's SpeechRecognition.
+    // The same error names as the browser's SpeechRecognition, plus a few Android ones.
     private static String name(int code) {
         switch (code) {
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "not-allowed";
@@ -161,20 +288,30 @@ public class SpeechPlugin extends Plugin {
             case SpeechRecognizer.ERROR_NETWORK:
             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "network";
             case SpeechRecognizer.ERROR_AUDIO: return "audio-capture";
+            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "busy";
+            case 10: return "busy"; // ERROR_TOO_MANY_REQUESTS
+            case 11: return "not-available"; // ERROR_SERVER_DISCONNECTED
             case 12: case 13: return "language-not-supported";
+            case SpeechRecognizer.ERROR_SERVER: return "network";
             default: return "aborted";
         }
     }
 
-    private void error(String e) {
+    private void error(String e, String detail) {
         JSObject r = new JSObject();
         r.put("error", e);
+        r.put("detail", detail);
         notifyListeners("error", r);
     }
 
     private void end() {
+        listening = false;
         notifyListeners("end", new JSObject());
         if (getActivity() != null) getActivity().runOnUiThread(this::release);
+    }
+
+    private void destroyLater(SpeechRecognizer sr) {
+        if (getActivity() != null) getActivity().runOnUiThread(() -> { try { sr.destroy(); } catch (Exception e) { } });
     }
 
     private void release() {
