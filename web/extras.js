@@ -58,44 +58,116 @@ function syncWarnHtml() {
     <div class="row"><button class="btn sm pri" data-a="syncnow">Tentar agora</button><button class="btn sm" data-a="tab" data-v="more">Definições</button></div></div>`;
 }
 
-// ---------- voice logging (Chrome on Android; recognition is done by the browser's speech service) ----------
-// In the test APK, the phone's own speech recognition (Android SpeechRecognizer, plugin "Speech") takes the browser's
-// place, through an object with the same shape as SpeechRecognition: lang, interimResults, start(), stop(), abort(),
-// onresult (event.results[i][0].transcript, isFinal), onerror (event.error) and onend. Nothing else in the app changes.
-const nativeSpeechOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && typeof c.addListener === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Speech')); };
-// The first time, one sentence on why the microphone is needed, before Android asks.
+// ---------- voice: one path for the bottom bar, the logging questions, the assistant and voice commands ----------
+// In the APK, Android's own speech recognition (plugin "Speech") through NativeSR, an object shaped like the
+// browser's SpeechRecognition. In Chrome and in the app installed from Chrome, the browser's SpeechRecognition.
+// Which one is chosen when the microphone is tapped, never when the page loads (the bridge may come later).
+// Every failure ends in a clear message with a way to fix it; the last 10 events are kept for the diagnosis.
+const MIC_LANG = () => ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT';
+function micLog(ev, d) { const L = LS.get('micLog', []); L.push({ t: Date.now(), ev, d: d == null ? '' : String(d).slice(0, 160) }); LS.set('micLog', L.slice(-10)); }
+const speechBridge = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && typeof c.addListener === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Speech')); };
+const browserSR = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const micWhere = () => NATIVE ? 'apk' : standalone() ? 'pwa' : 'browser';
+const speech = (m, o) => window.Capacitor.nativePromise('Speech', m, o || {});
+// The first time in the APK, one sentence on why the microphone is needed, before Android asks.
 function micExplain() {
-  const c = window.Capacitor;
-  return c.nativePromise('Speech', 'available', {}).then(r => {
+  return speech('available').then(r => {
     if (r && r.permission === 'granted' || LS.get('micExplained', false)) return true;
     return new Promise(res => {
       const d = document.createElement('div'); d.className = 'micask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
       d.innerHTML = `<div class="card"><b>Usar o microfone?</b><p>Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado.</p><div class="row"><button class="btn" data-x="0">Agora não</button><button class="btn pri" data-x="1">Continuar</button></div></div>`;
       trDom(d); document.body.appendChild(d);
-      d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; d.remove(); if (b.dataset.x === '1') LS.set('micExplained', true); res(b.dataset.x === '1'); });
+      d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; d.remove(); if (b.dataset.x === '1') LS.set('micExplained', true); micLog(b.dataset.x === '1' ? 'explain-yes' : 'explain-no', ''); res(b.dataset.x === '1'); });
       setTimeout(() => { const b = d.querySelector('.pri'); if (b) b.focus(); }, 30);
     });
-  }, () => true);
+  }, e => { micLog('error', 'available: ' + (e && e.message || e)); return true; });
 }
 class NativeSR {
-  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = null; this.onerror = null; this.onend = null; this._h = []; this._done = false; }
+  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = null; this._h = []; this._done = false; this._err = null; }
   _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
+  _fail(e, d) { if (this._err) return; this._err = e; if (this.onerror) this.onerror({ error: e, detail: d }); }
   _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
   start() {
-    const c = window.Capacitor;
-    this._h.push(c.addListener('Speech', 'partial', d => { if (this.interimResults && d && d.text) this._emit(d.text, false); }));
-    this._h.push(c.addListener('Speech', 'result', d => { if (d && d.text) this._emit(d.text, true); }));
-    this._h.push(c.addListener('Speech', 'error', d => { if (this.onerror) this.onerror({ error: d && d.error || 'aborted' }); }));
-    this._h.push(c.addListener('Speech', 'end', () => this._finish()));
-    micExplain().then(go => go ? c.nativePromise('Speech', 'start', { lang: this.lang, partial: !!this.interimResults }) : Promise.reject(new Error('dismissed')))
-      .catch(e => { const m = String(e && e.message || e); if (!/dismissed/.test(m) && this.onerror) this.onerror({ error: /not-allowed/.test(m) ? 'not-allowed' : 'aborted' }); this._finish(); });
+    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener('Speech', ev, d => { try { f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
+    on('ready', () => { if (this.onstart) this.onstart(); });
+    on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
+    on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
+    on('result', d => { if (d.text) this._emit(d.text, true); });
+    on('error', d => this._fail(d.error || 'aborted', d.detail));
+    on('end', () => this._finish());
+    micExplain().then(go => { if (!go) { this.dismissed = true; return this._finish(); } return speech('start', { lang: this.lang, partial: !!this.interimResults }).then(r => micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema')); })
+      .catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /not-available/.test(m) ? 'not-available' : 'start', m); this._finish(); });
   }
-  stop() { try { window.Capacitor.nativePromise('Speech', 'stop', {}); } catch (e) { } }
-  abort() { try { window.Capacitor.nativePromise('Speech', 'abort', {}); } catch (e) { } this._finish(); }
+  stop() { speech('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); }
+  abort() { speech('abort').catch(() => { }); this._finish(); }
 }
-const SR = nativeSpeechOk() ? NativeSR : window.SpeechRecognition || window.webkitSpeechRecognition;
-// with the native recognizer, a refused microphone is fixed in the phone's settings, not the browser's
-const MIC_DENIED = () => SR === NativeSR ? 'Dá acesso ao microfone nas definições do telemóvel' : 'Dá acesso ao microfone nas definições do browser';
+let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
+// o: { btn, box, input (shows the words as they come), interim, alts, onText(text, final, event), onEnd(text, error) }
+function micStart(o) {
+  o = o || {};
+  if (micCur) { micCur.stop(); return null; } // a second tap stops
+  micLast = o;
+  const where = micWhere();
+  let C = null;
+  if (where === 'apk') C = speechBridge() ? NativeSR : null; // the WebView's own SpeechRecognition does not work in the APK
+  else C = browserSR();
+  micLog('tap', where + ' · ' + (C === NativeSR ? 'Android' : C ? 'browser' : 'nenhum'));
+  if (!C) { micFail(where === 'apk' ? 'no-bridge' : 'no-api'); return null; }
+  const r = new C(); r.lang = MIC_LANG(); r.interimResults = o.interim !== false; r.maxAlternatives = o.alts || 1;
+  let got = '', err = null, stopped = false, started = false, lastEv = null;
+  const els = () => [o.btn, o.box].filter(Boolean);
+  const ui = on => {
+    for (const el of els()) el.classList.toggle('rec', on);
+    if (o.btn) { o.btn.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on) o.btn.style.removeProperty('--lvl'); }
+    if (o.input) { if (on) { o.input.dataset.ph = o.input.placeholder; o.input.placeholder = tr('A ouvir… fala agora. Toca outra vez para parar.'); } else if (o.input.dataset.ph != null) { o.input.placeholder = o.input.dataset.ph; delete o.input.dataset.ph; } }
+    document.documentElement.toggleAttribute('data-listening', on);
+  };
+  r.onstart = () => { started = true; micLog('listening', r.lang); };
+  r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); };
+  r.onresult = e => { lastEv = e; started = true; const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
+  r.onerror = e => { err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
+  r.onend = () => {
+    if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
+    if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
+    if (err && !(stopped && (err === 'aborted' || err === 'no-speech'))) micFail(err);
+    else if (!got && !stopped) micFail('no-speech');
+    if (o.onEnd) o.onEnd(got, err, lastEv);
+  };
+  micCur = { r, stop() { stopped = true; micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  ui(true);
+  try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
+  // nothing at all for 12 seconds (not even "listening"): stop and say so, never fail in silence
+  setTimeout(() => { if (micCur && micCur.r === r && !started && !got && !document.querySelector('.micask')) { err = 'no-start'; micLog('error', 'no-start'); try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } } } }, MIC_WATCH_MS);
+  return micCur;
+}
+// A clear message for every failure, with a button that fixes it when that is possible.
+function micFail(code) {
+  const apk = micWhere() === 'apk', off = navigator.onLine === false, langName = (LANGS[LANG] || LANG);
+  let msg, act = null;
+  const diag = ['Diagnóstico', () => micDiag()];
+  switch (code) {
+    case 'no-bridge': case 'not-available': msg = 'Reconhecimento de voz indisponível neste telemóvel'; act = diag; break;
+    case 'no-api': msg = 'Este browser não tem reconhecimento de voz. Usa o microfone do teclado.'; act = diag; break;
+    case 'not-allowed': case 'service-not-allowed': msg = 'Sem autorização do microfone'; act = apk ? ['Autorizar', () => micLast && micStart(micLast)] : ['Como autorizar', micHowAllow]; break;
+    case 'not-allowed-forever': msg = 'Sem autorização do microfone'; act = ['Abrir definições', () => speech('openSettings').catch(() => micHowAllow())]; break;
+    case 'network': msg = off ? 'Sem internet e sem voz offline' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off && apk ? ['Descarregar voz offline', micDownload] : off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
+    case 'language-not-supported': msg = tr('A voz em {a} não está instalada neste telemóvel').replace('{a}', langName); act = apk ? ['Descarregar voz offline', micDownload] : diag; break;
+    case 'no-speech': msg = 'Não ouvi nada. Toca no microfone e fala.'; break;
+    case 'audio-capture': msg = 'O microfone não está disponível. Outra app pode estar a usá-lo.'; act = diag; break;
+    case 'busy': msg = 'O reconhecimento de voz está ocupado. Tenta daqui a um momento.'; break;
+    case 'no-start': msg = 'O microfone não começou a ouvir.'; act = diag; break;
+    case 'start': msg = 'Não foi possível ligar o microfone.'; act = diag; break;
+    default: msg = tr('O reconhecimento de voz parou sem resultado ({a}).').replace('{a}', code); act = diag;
+  }
+  micNotice(msg, act);
+}
+function micNotice(msg, act) {
+  const el = $('#toast'); micFixFn = act ? act[1] : null;
+  el.innerHTML = `<span>${esc(tr(msg))}</span>` + (act ? `<button data-a="micfix">${esc(tr(act[0]))}</button>` : '');
+  trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 9000);
+}
+function micDownload() { speech('downloadOffline', { lang: MIC_LANG() }).then(() => toast('A descarregar a voz offline. Pode demorar alguns minutos.'), () => micNotice('Instala a voz offline nas definições do Android: Sistema › Idiomas › Reconhecimento de voz.', null)); }
+function micHowAllow() { openSheet(`<h3>Autorizar o microfone<button class="btn sm" data-a="close">Fechar</button></h3><p>${NATIVE ? 'Nas definições do Android, abre Apps › Bebé › Autorizações › Microfone e escolhe "Permitir apenas durante a utilização da app".' : 'No Chrome, toca no cadeado ao lado do endereço, abre Autorizações e ativa o Microfone. Na app instalada, abre as definições do Android › Apps › Chrome › Autorizações › Microfone.'}</p>`); }
 function parseCommand(raw) {
   raw = vCanon(raw);
   const n = kbNorm(String(raw || '').replace(/(\d+)[.,](\d)/g, '$1p$2')), num = (lo, hi) => { for (const m of n.matchAll(/(\d+)(?:p(\d))?/g)) { const v = +(m[1] + '.' + (m[2] || 0)); if (v >= lo && v <= hi) return v; } return null; };
@@ -134,16 +206,13 @@ function runCommand(c) {
   }
   return false;
 }
-let listening = null;
+// Voice commands ("fralda xixi") through the same microphone path.
 function voiceStart() {
-  if (!SR) return toast('Registo por voz não disponível neste browser');
-  if (listening) { try { listening.stop(); } catch (e) { } return; }
-  let got = false; const r = new SR(); listening = r;
-  r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG]; r.interimResults = false; r.maxAlternatives = 3;
-  r.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript), hit = alts.map(parseCommand).find(Boolean); if (!hit || !runCommand(hit)) toast(`Não percebi: "${alts[0]}". Experimenta "fralda xixi" ou "biberão 90".`); };
-  r.onerror = e => { got = true; toast(e.error === 'not-allowed' ? 'Dá acesso ao microfone nas definições do browser' : e.error === 'no-speech' ? 'Não ouvi nada' : 'O registo por voz falhou'); };
-  r.onend = () => { listening = null; document.documentElement.removeAttribute('data-listening'); if (!got) toast('Não ouvi nada'); };
-  try { r.start(); document.documentElement.setAttribute('data-listening', ''); toast('A ouvir… diz, por exemplo, "fralda xixi"'); } catch (e) { listening = null; toast('O registo por voz falhou'); }
+  micStart({ interim: false, alts: 3, onEnd(text, err, e) {
+    if (!text || !e) return;
+    const alts = [...e.results[0]].map(a => a.transcript), hit = alts.map(parseCommand).find(Boolean);
+    if (!hit || !runCommand(hit)) toast(`Não percebi: "${alts[0]}". Experimenta "fralda xixi" ou "biberão 90".`);
+  } });
 }
 
 // ---------- one-tap actions from the app icon shortcuts and the Android widget (?a=...) ----------
@@ -580,9 +649,11 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 56;
+const APP_VER = 59;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [59, ["Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android"]],
+  [58, ["Microfone corrigido no APK: a voz do Android volta a funcionar depois de a app abrir sem internet ou da cache. Enquanto ouve, o botão pulsa e o texto aparece; qualquer erro diz o que fazer. Novo: Mais › Ajuda › Diagnóstico do microfone"]],
   [56, ["Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
   [55, ["Registar a falar com perguntas curtas: depois de \"o bebé acabou de comer\", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já"]],
   [54, ["O assistente aprende neste telemóvel: as perguntas mais feitas sobem nas sugestões, conhece a hora habitual de deitar e avisa com calma quando algo foge muito do habitual do bebé. Apaga-se em Mais › Dados"]],
@@ -769,3 +840,125 @@ Object.assign(EXTRA_ACTIONS, {
     try { await cloudRpc('share_del', { p_id: s.id, p_del: s.del }); LS.set('shares', shareList().filter(x => x.id !== s.id)); toast('Ligação anulada'); shareSheet(false); } catch (e) { toast('Não foi possível anular. Tenta com internet'); }
   }
 });
+
+// ---------- Mais › Ajuda › Diagnóstico do microfone ----------
+async function micDiagData() {
+  const where = micWhere(), c = window.Capacitor, out = [];
+  const yes = v => v ? 'sim' : 'não';
+  out.push(['Onde está a correr', where === 'apk' ? 'APK (app Android)' : where === 'pwa' ? 'App instalada pelo Chrome' : 'Navegador']);
+  out.push(['Versão da app', String(APP_VER) + (typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + apkVersion() : '')]);
+  out.push(['Língua da voz', MIC_LANG()]);
+  out.push(['Internet', navigator.onLine === false ? 'sem ligação' : 'com ligação']);
+  if (where === 'apk') {
+    out.push(['Ponte nativa (Capacitor)', yes(!!(c && c.PluginHeaders)) + (window.__capDocStart ? ' · posta no início da página' : '')]);
+    out.push(['Plugin de voz (Speech)', yes(speechBridge())]);
+    if (speechBridge()) {
+      try {
+        const a = await speech('available');
+        out.push(['Reconhecimento de voz no telemóvel', yes(a.available) + (a.onDevice ? ' · também sem internet' : ' · só com o serviço do sistema')]);
+        out.push(['Autorização do microfone (Android)', ({ granted: 'dada', denied: a.rationale ? 'recusada' : 'recusada (não volta a perguntar)', prompt: 'ainda não pedida', 'prompt-with-rationale': 'recusada uma vez' })[a.permission] || a.permission]);
+        out.push(['Android (API)', String(a.sdk)]);
+        const l = await speech('languages').catch(e => ({ known: false, error: String(e && e.message || e) }));
+        if (l.known) {
+          const want = MIC_LANG().toLowerCase(), has = (l.installed || []).some(x => x.toLowerCase().startsWith(want.slice(0, 2)));
+          out.push(['Voz offline instalada', (l.installed || []).join(', ') || 'nenhuma']);
+          out.push(['Voz offline para ' + MIC_LANG(), yes(has)]);
+          out.push(['Línguas no telemóvel', (l.supported || []).slice(0, 12).join(', ') || '?']);
+        } else out.push(['Línguas', 'o Android não indica' + (l.error ? ' (' + l.error + ')' : '')]);
+      } catch (e) { out.push(['Plugin de voz', 'erro: ' + (e && e.message || e)]); }
+    }
+  } else {
+    out.push(['Reconhecimento de voz do navegador', yes(!!browserSR())]);
+    try { const p = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); out.push(['Autorização do microfone (navegador)', p ? ({ granted: 'dada', denied: 'recusada', prompt: 'ainda não pedida' })[p.state] || p.state : 'desconhecida']); } catch (e) { out.push(['Autorização do microfone (navegador)', 'desconhecida']); }
+  }
+  out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
+  return out;
+}
+function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.ev, x.d]; }); }
+async function micDiag() {
+  openSheet(`<h3>Diagnóstico do microfone<button class="btn sm" data-a="close">Fechar</button></h3><div id="micdg" class="card"><p class="mute">A verificar…</p></div>
+    <div class="row"><button class="btn pri" style="flex:1" data-a="mictest">Testar agora</button><button class="btn" style="flex:1" data-a="miccopy">Copiar diagnóstico</button></div>
+    <p class="mute" id="mictestout" aria-live="polite" style="min-height:1.5rem;margin:.6rem 0 0"></p><h2>Últimos eventos</h2><div id="micev" class="card"></div>`);
+  await micDiagFill();
+}
+async function micDiagFill() {
+  const rows = await micDiagData(), box = $('#micdg'); if (!box) return;
+  box.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b data-notr>${esc(v)}</b></div>`).join(''); trDom(box);
+  const ev = $('#micev'), L = micDiagLog();
+  if (ev) { ev.innerHTML = L.length ? L.map(([t, e, d]) => `<div class="kv"><span data-notr>${esc(t)} · ${esc(e)}</span><b data-notr>${esc(d)}</b></div>`).join('') : `<p class="mute">Ainda não há eventos.</p>`; trDom(ev); }
+}
+Object.assign(EXTRA_ACTIONS, {
+  micfix() { const f = micFixFn; micFixFn = null; $('#toast').classList.remove('on'); if (f) f(); },
+  micdiag() { micDiag(); },
+  mictest() {
+    const out = $('#mictestout'), btn = $('#sheet [data-a="mictest"]'); if (out) out.textContent = tr('A ouvir… fala agora. Toca outra vez para parar.');
+    micStart({ btn, onText(t) { if (out) out.textContent = t; }, onEnd(t, err) { if (out) out.textContent = t ? tr('Ouvi: {a}').replace('{a}', t) : tr('Sem texto') + (err ? ' (' + err + ')' : ''); micDiagFill(); } });
+  },
+  async miccopy() {
+    const rows = await micDiagData(), L = micDiagLog();
+    const txt = ['Diagnóstico do microfone · ' + new Date().toISOString(), ...rows.map(([k, v]) => `${k}: ${v}`), 'Últimos eventos:', ...L.map(([t, e, d]) => `  ${t} ${e} ${d}`), 'Navegador: ' + navigator.userAgent].join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
+  }
+});
+['micfix', 'micdiag', 'mictest', 'miccopy'].forEach(a => VIEW_OK.add(a));
+
+// ---------- updates ----------
+// App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
+// APK: at most every 6 hours, the installed version is compared with the GitHub Release (public API, no keys);
+// a newer APK is downloaded and Android's installer is opened. Android always asks the person before installing.
+function updBar(kind, text) {
+  let el = $('#updbar'); if (!el) { el = document.createElement('div'); el.id = 'updbar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.dataset.kind = kind;
+  el.innerHTML = text ? `<span>${esc(text)}</span>` : kind === 'apk' ? `<span>Atualização disponível</span><button class="btn sm pri" data-a="apkupd">Atualizar</button>` : `<span>Há uma versão nova.</span><button class="btn sm pri" data-a="updnow">Atualizar</button>`;
+  trDom(el); el.hidden = false;
+}
+function updWatch() {
+  if (!('serviceWorker' in navigator)) return;
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updBar('web'); });
+  const check = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { });
+  setTimeout(check, 3000); // on opening
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { check(); apkCheck(); } });
+  setTimeout(() => apkCheck(), 5000);
+}
+const appUpdOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'AppUpdate')); };
+const appUpd = (m, o) => window.Capacitor.nativePromise('AppUpdate', m, o || {});
+let APKINFO = null;
+const apkVersion = () => APKINFO && APKINFO.versionName || '';
+async function apkCheck(force) {
+  if (!NATIVE || !appUpdOk()) return;
+  try {
+    APKINFO = await appUpd('info');
+    const known = LS.get('apkNew', 0);
+    if (!force && Date.now() - LS.get('apkChecked', 0) < 6 * H) { if (known > APKINFO.versionCode) updBar('apk'); return; }
+    LS.set('apkChecked', Date.now());
+    const owner = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/tags/apk`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', referrerPolicy: 'no-referrer' });
+    if (!r.ok) return;
+    const j = await r.json(), name = BETA ? 'afonso-beta.apk' : 'afonso.apk', a = (j.assets || []).find(x => x.name === name), v = a && /^v(\d+)$/.exec(a.label || '');
+    if (!v) return;
+    LS.set('apkNew', +v[1]); LS.set('apkUrl', a.browser_download_url);
+    if (+v[1] > APKINFO.versionCode) updBar('apk');
+  } catch (e) { /* no network or no plugin: try again next time */ }
+}
+Object.assign(EXTRA_ACTIONS, {
+  updnow() {
+    if (document.body.classList.contains('open')) return toast('Guarda ou fecha o registo aberto e toca outra vez em Atualizar.');
+    const el = $('#lgin'); if (el && el.value.trim()) sessionStorage.setItem('lginKeep', el.value);
+    hLeave(() => location.reload());
+  },
+  async apkupd() {
+    try { APKINFO = await appUpd('info'); } catch (e) { return toast('Não foi possível ver a versão instalada'); }
+    if (!APKINFO.canInstall) {
+      return openSheet(`<h3>Autorizar atualizações<button class="btn sm" data-a="close">Agora não</button></h3><p>Para instalar a versão nova, o Android precisa que autorizes esta app a instalar apps. Só é usado para as atualizações da própria app, e o Android pede sempre confirmação antes de instalar.</p><button class="btn pri wide" data-a="apkallow">Abrir definições</button><small class="mute" style="display:block;margin-top:.6rem">Depois de autorizar, volta e toca outra vez em Atualizar.</small>`);
+    }
+    const url = LS.get('apkUrl', ''); if (!url) return apkCheck(true);
+    const h = window.Capacitor.addListener('AppUpdate', 'progress', d => updBar('apk', tr('A descarregar a atualização… {n}%').replace('{n}', d.pct >= 0 ? d.pct : '…')));
+    updBar('apk', tr('A descarregar a atualização… {n}%').replace('{n}', 0));
+    try { await appUpd('downloadAndInstall', { url }); updBar('apk'); }
+    catch (e) { updBar('apk'); toast(/needs-permission/.test(String(e && e.message || e)) ? 'Autoriza esta app a instalar atualizações e toca outra vez em Atualizar.' : 'Não foi possível descarregar a atualização. Tenta outra vez.'); }
+    finally { try { h.remove(); } catch (e) { } }
+  },
+  apkallow() { closeSheet(); appUpd('openInstallSettings').catch(() => toast('Abre as definições do Android › Apps › Bebé › Instalar apps desconhecidas.')); }
+});
+['updnow', 'apkupd', 'apkallow'].forEach(a => VIEW_OK.add(a));

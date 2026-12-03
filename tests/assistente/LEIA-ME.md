@@ -9,6 +9,7 @@ Corre-se com Node, sem dependências:
 - `node tests/assistente/registo.test.js [url]`: registo com perguntas de seguimento ("o bebé acabou de comer"), nas 4 línguas da app.
 - `node tests/assistente/voz.test.js [url]`: microfone no APK (Android simulado), na app instalada pelo Chrome e no Chrome: ponte a chegar tarde, explicação, a ouvir, parar a meio, autorização recusada e recusada para sempre, sem internet, língua sem voz, nada acontece, diagnóstico.
 - `node tests/assistente/atualizar.test.js`: atualizações na app pelo Chrome (barra, registo a meio, texto da barra) e no APK (Release, autorização para instalar, progresso, uma consulta a cada 6 horas).
+- `node tests/assistente/dados-live.test.js <pasta antiga> <pasta nova>`: abre os dados guardados pela versão anterior do live na versão nova, no mesmo endereço.
 - `node tests/assistente/tempo.test.js [url]`: tempo de resposta com o processador 4 vezes mais lento.
 - `node tests/assistente/dados.test.js`: motor de dados (`web-beta/askdata.js`), com dados de demonstração de bebés de 3 semanas, 4 meses e 9 meses (`demo.js`).
 

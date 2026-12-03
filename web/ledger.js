@@ -180,9 +180,8 @@ function lgBar() {
   const el = $('#lbar'); if (!el) return;
   const show = !!me && !VIEWER();
   el.hidden = !show; document.body.classList.toggle('haslbar', show);
-  if (show && !el.firstChild) { el.innerHTML = `<input type="text" id="lgin" enterkeyhint="send" autocomplete="off" maxlength="600" placeholder="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}" aria-label="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}"><button data-a="lgmic" class="mic" aria-label="Falar">${ic('mic')}</button><button data-a="lgsend" class="send" aria-label="Enviar">${ic('check')}</button>`; trDom(el); }
+  if (show && !el.firstChild) { el.innerHTML = `<input type="text" id="lgin" enterkeyhint="send" autocomplete="off" maxlength="600" placeholder="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}" aria-label="${ASK_ON() ? 'Escreve, fala ou pergunta' : 'Escreve ou fala o que aconteceu'}"><button data-a="lgmic" class="mic" aria-label="Falar">${ic('mic')}</button><button data-a="lgsend" class="send" aria-label="Enviar">${ic('check')}</button>`; trDom(el); const keep = sessionStorage.getItem('lginKeep'); if (keep) { sessionStorage.removeItem('lginKeep'); el.querySelector('#lgin').value = keep; } }
 }
-let lgRec = null;
 Object.assign(EXTRA_ACTIONS, {
   lgsend() { const el = $('#lgin'); if (!el) return; const v = el.value; if (!v.trim()) return el.focus(); el.value = ''; el.blur(); lgSubmit(v); },
   lgdel(d) { lgDraft.splice(+d.v, 1); lgSheet(); },
@@ -193,14 +192,8 @@ Object.assign(EXTRA_ACTIONS, {
   },
   lgundo() { for (const id of LS.get('lgLast', [])) { const r = recs.get(id), o = prev.get(id); if (!r) continue; if (o && !o.x) put({ ...o }); else put({ ...r, x: 1 }); } LS.set('lgLast', []); toast('Anulado'); render(); },
   lgmic() {
-    const el = $('#lgin'); if (!SR || NATIVE && SR !== NativeSR) { el.focus(); return toast('Toca no microfone do teclado para ditar'); }
-    if (lgRec) { try { lgRec.stop(); } catch (e) { } return; }
-    const r = new SR(); lgRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.interimResults = true; r.maxAlternatives = 1;
-    const bar = $('#lbar'); bar.classList.add('rec'); let fin = '';
-    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; el.value = s; fin = s; };
-    r.onerror = e => { if (e.error === 'not-allowed') toast(MIC_DENIED()); };
-    r.onend = () => { lgRec = null; bar.classList.remove('rec'); if (fin.trim()) { el.value = ''; lgSubmit(fin, true); } };
-    try { r.start(); } catch (e) { lgRec = null; bar.classList.remove('rec'); }
+    const el = $('#lgin'), bar = $('#lbar');
+    micStart({ btn: bar && bar.querySelector('.mic'), box: bar, input: el, onEnd(text) { if (text && text.trim()) { el.value = ''; lgSubmit(text, true); } } });
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgin') { e.preventDefault(); EXTRA_ACTIONS.lgsend(); } });
@@ -249,6 +242,7 @@ function lgwStart(need, text, voice) {
   lgwNext();
 }
 function lgwNext() {
+  if (micCur) { micLast = null; micCur.stop(); } // an answer was tapped: stop listening for the previous question
   const steps = lgwSteps(), step = steps.find(s => !lgW.asked.includes(s));
   if (!step || lgW.asked.length >= LGW_MAX) return lgwSave();
   lgW.step = step; lgW.asked.push(step);
@@ -257,6 +251,7 @@ function lgwNext() {
     <div class="row lgwopts">${opts.map(([v, l], i) => `<button class="btn${i === 0 ? ' pri' : ''}" data-a="lgwans" data-v="${esc(String(v))}">${esc(l)}</button>`).join('')}</div>
     ${free ? `<input type="text" id="lgwtext" maxlength="80" autocomplete="off" placeholder="${step === 'food' ? 'Escreve o que comeu' : 'Escreve o que recusou'}" style="width:100%;margin-top:.6rem">` : ''}
     <div class="row" style="margin-top:.8rem"><button class="btn" data-a="lgwmic" aria-label="Responder a falar">${ic('mic')}</button><button class="btn" style="flex:1" data-a="lgwskip">Saltar</button><button class="btn pri" style="flex:1" data-a="lgwsave">Guardar já</button></div>
+    <p class="lgwheard" aria-live="polite" data-notr></p>
     <small class="mute" style="display:block;margin-top:.6rem">${lgW.asked.length} de ${Math.min(LGW_MAX, steps.length)}</small>`);
   if (lgW.voice) setTimeout(() => EXTRA_ACTIONS.lgwmic(), 400);
 }
@@ -301,17 +296,15 @@ function lgwSave() {
   put(r); haptic(); lgW = null; document.body.classList.remove('open'); celebrate(r.k); render();
   LS.set('lgLast', [r.id]); const [a, b] = describe(r), el = $('#toast'); el.innerHTML = `<span>${esc(a)}${b ? ' · ' + esc(b) : ''}</span><button data-a="lgundo">Anular</button><button data-a="edit" data-id="${esc(r.id)}">Editar</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
 }
-let lgwRec = null;
 Object.assign(EXTRA_ACTIONS, {
   lgwans(d) { if (!lgW) return; lgwApply(lgW.step, d.v); lgwNext(); },
   lgwskip() { if (!lgW) return; lgW.skipped.push(lgW.step); const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwNext(); },
   lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.step, t.value.trim()); lgwSave(); },
   lgwmic() {
-    if (!lgW || !SR || NATIVE && SR !== NativeSR) return; if (lgwRec) { try { lgwRec.stop(); } catch (e) { } return; }
-    const r = new SR(); lgwRec = r; r.lang = ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT'; r.maxAlternatives = 1; let fin = '';
-    r.onresult = e => { fin = [...e.results].map(x => x[0].transcript).join(' '); };
-    r.onend = () => { lgwRec = null; if (fin.trim() && lgW) lgwHear(fin); };
-    try { r.start(); } catch (e) { lgwRec = null; }
+    if (!lgW) return;
+    const step = lgW.step;
+    const heard = $('#sheet .lgwheard');
+    micStart({ btn: $('#sheet [data-a="lgwmic"]'), input: $('#lgwtext'), onText(t) { if (heard) heard.textContent = t; }, onEnd(text) { if (text && text.trim() && lgW && lgW.step === step) lgwHear(text); } });
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgwtext' && lgW) { e.preventDefault(); const v = e.target.value.trim(); if (v) { lgwApply(lgW.step, v); lgwNext(); } } });
