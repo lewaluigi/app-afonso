@@ -111,7 +111,7 @@ function insights() {
   if (dob != null) {
     const openQ = list('q').filter(q => !q.done).length;
     list('appt').filter(r => !r.done && (r.date || r.m > 0)).map(r => ({ r, due: r.date || addDays(dob, Math.round(r.m * 30.4375)) })).filter(x => x.due > now - 7 * DAY && x.due < now + 14 * DAY).sort((a, b) => a.due - b.due).slice(0, 2)
-      .forEach(({ r, due }) => add({ id: 'appt' + r.id, pr: 58, lvl: 'tip', k: 'note', kb: r.cat === 'vax' ? 'vacinas' : '', t: r.title.split(':')[0] + (r.title.includes(':') && r.cat !== 'vax' ? ':' + r.title.split(':')[1] : ''), x: (r.date ? `Marcada para ${dmy(due)} às ${hm(due)}.` : `Prevista por volta de ${dmy(due)}. Confirma a marcação.`) + (openQ && r.cat !== 'vax' ? ` Tens ${openQ} ${openQ === 1 ? 'pergunta' : 'perguntas'} na lista para levar.` : '') }));
+      .forEach(({ r, due }) => add({ id: 'appt' + r.id, pr: 58, lvl: 'tip', k: 'note', kb: r.cat === 'vax' ? 'vacinas' : '', t: tr(r.title).split(':')[0] + (tr(r.title).includes(':') && r.cat !== 'vax' ? ':' + tr(r.title).split(':')[1] : ''), x: (r.date ? `Marcada para ${dmy(due)} às ${hm(due)}.` : `Prevista por volta de ${dmy(due)}. Confirma a marcação.`) + (openQ && r.cat !== 'vax' ? ` Tens ${openQ} ${openQ === 1 ? 'pergunta' : 'perguntas'} na lista para levar.` : '') }));
   }
   // stools in the first six weeks
   const ld = list('nappy').find(n => n.d);
@@ -134,7 +134,7 @@ function insights() {
   // age-based tip of the day
   if (age != null) {
     const st = KB.filter(e => e.stage && age >= e.min && age <= e.max);
-    if (st.length) { const e = st[Math.floor(now / DAY) % st.length]; add({ id: 'stage', pr: 10, lvl: 'tip', k: 'note', kb: e.id, t: 'Nesta fase: ' + e.t.toLowerCase(), x: e.b[0] }); }
+    if (st.length) { const e = st[Math.floor(now / DAY) % st.length]; add({ id: 'stage', pr: 10, lvl: 'tip', k: 'note', kb: e.id, t: tx('Nesta fase: {a}', { a: e.t.toLowerCase() }), x: e.b[0] }); }
   } else add({ id: 'nodob', pr: 5, lvl: 'tip', k: 'note', t: 'Define a data de nascimento', x: 'Com a data de nascimento nas Definições, as sugestões passam a ter em conta a idade do bebé.' });
   return out.sort((a, b) => b.pr - a.pr);
 }
@@ -175,7 +175,7 @@ function kbBody(e) {
   return h + (ul ? '</ul>' : '');
 }
 const callRow = () => `<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div><button class="btn wide" style="margin-top:.5rem" data-a="emcard">O que dizer ao telefone</button>`;
-const kbFoot = e => `<small class="src">Referência: ${esc(e.src)}. Orientação geral, não substitui o pediatra.</small>`;
+const kbFoot = e => `<small class="src"><span>Referência:</span> <span data-notr>${esc(e.src)}</span>. <span>Orientação geral, não substitui o pediatra.</span></small>`;
 function vAssist() {
   const subs = [['ask', 'Perguntar'], ['tips', 'Sugestões'], ['guide', 'Guia']], age = ageDays();
   let h = `<button class="back" data-a="tab" data-v="home">‹ Hoje</button><div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -203,7 +203,7 @@ function vAssist() {
     h += `<div class="chips" style="margin-bottom:.8rem"><button data-a="gtopic" data-v="" class="${guideTopic ? '' : 'on'}">Tudo</button>${KB_TOPICS.map(t => `<button data-a="gtopic" data-v="${t}" class="${guideTopic === t ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     if (!guideTopic && now.length) h += `<h2>Para esta idade</h2><div class="card">${now.map(kbRow).join('')}</div>`;
     for (const t of KB_TOPICS.filter(t => !guideTopic || t === guideTopic)) h += `<h2>${t}</h2><div class="card">${KB.filter(e => e.topic === t).map(kbRow).join('')}</div>`;
-    h += `<p class="mute intro">${KB.length} temas, com valores de referência de entidades de saúde (OMS, SPP, DGS, NHS, CDC, AAP, ESPGHAN). Orientação geral, não substitui o pediatra.</p>`;
+    h += `<p class="mute intro" data-t>${tx('{n} temas, com valores de referência de entidades de saúde (OMS, SPP, DGS, NHS, CDC, AAP, ESPGHAN)', { n: KB.length })}. ${tx('Orientação geral, não substitui o pediatra')}.</p>`;
   }
   return h;
 }
