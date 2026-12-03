@@ -11,6 +11,9 @@ Corre-se com Node, sem dependências:
 - `node tests/assistente/atualizar.test.js`: atualizações na app pelo Chrome (barra, registo a meio, texto da barra) e no APK (Release, autorização para instalar, progresso, uma consulta a cada 6 horas).
 - `node tests/assistente/dados-live.test.js <pasta antiga> <pasta nova>`: abre os dados guardados pela versão anterior do live na versão nova, no mesmo endereço.
 - `node tests/assistente/tempo.test.js [url]`: tempo de resposta com o processador 4 vezes mais lento.
+- `node tests/assistente/linguas.test.js [url] [--rapido] [--tudo] [--json ficheiro]`: dicionários por língua. Percorre todos os ecrãs, folhas de registo e de edição (cada tipo e cada opção), avisos, toasts, novidades, Mais e subpáginas, diagnóstico do microfone, assistente e guia, PDF, resumo em texto e notificações, nas 5 línguas, com bebés de 3 semanas, 4 meses e 9 meses, em claro e escuro. Falha com uma única palavra de outra língua (as palavras dos pais, como notas e nomes, ficam de fora). Tem um controlo: "Vermelho ⚠" no ecrã inglês tem de ser apanhado. `--rapido` corre só o bebé de 4 meses.
+- `node tests/assistente/lingua-escolha.test.js [url]`: a língua escolhida à mão mantém-se depois de reiniciar, de uma atualização e com a cache apagada, passa para um segundo bebé, e o diagnóstico mostra a língua em uso.
+- `node tests/assistente/gerar-traducoes.js [url]`: gera `docs/traducoes/<língua>.md` com todos os textos lado a lado.
 - `node tests/assistente/dados.test.js`: motor de dados (`web-beta/askdata.js`), com dados de demonstração de bebés de 3 semanas, 4 meses e 9 meses (`demo.js`).
 
 ## Conjuntos de perguntas
