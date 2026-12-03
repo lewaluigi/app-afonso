@@ -1,6 +1,6 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
-const V = PRE + '59';
+const V = PRE + '60';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -8,9 +8,23 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PRE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Inside the Android app (WebView, "; wv)" in the user agent) the page itself comes from the network first: the HTML that
+// Capacitor fetches carries its bridge to the native features. The saved copy is used only without internet or when
+// the network takes more than 3 seconds; the copy saved from the network keeps the bridge for those times.
+const IN_APK = /; wv\)/.test(self.navigator.userAgent) || new URL(self.location.href).searchParams.get('apk') === '1'; // the page in the APK also registers sw.js?apk=1
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (IN_APK && e.request.mode === 'navigate') {
+    e.respondWith(caches.open(V).then(async c => {
+      const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+      const r = await Promise.race([net, new Promise(res => setTimeout(res, 3000, null))]).catch(() => null);
+      if (r) return r;
+      const hit = await c.match(e.request, { ignoreSearch: true }) || await c.match('./') || await c.match('index.html');
+      return hit || net;
+    }));
+    return;
+  }
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);

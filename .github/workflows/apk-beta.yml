@@ -98,6 +98,9 @@ jobs:
           [ -n "$AV" ] || { echo "::error::APP_VER not found"; exit 1; }
           echo "APP_VER=$AV" >> "$GITHUB_ENV"; echo "VCODE=$V" >> "$GITHUB_ENV"
           sed -i -E "s/versionCode [0-9]+/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"$AV ($V)\"/" shell/android/app/build.gradle
+          # BridgeAtStart uses androidx.webkit (document-start scripts); Capacitor only has it for itself
+          printf '\ndependencies {\n    implementation "androidx.webkit:webkit:$androidxWebkitVersion"\n}\n' >> shell/android/app/build.gradle
+          tail -4 shell/android/app/build.gradle
           grep -E "versionCode|versionName|targetSdk|minSdk" shell/android/app/build.gradle shell/android/variables.gradle || true
           cat >> shell/android/app/build.gradle <<EOF
 

@@ -1032,7 +1032,7 @@ document.addEventListener('visibilitychange', () => { lockUpdate(); if (!documen
 setInterval(() => { if (!document.hidden) seenTick(); }, 60000);
 addEventListener('online', () => syncNow());
 syncNow();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => { }); updWatch(); }
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register(NATIVE ? 'sw.js?apk=1' : 'sw.js').catch(() => { }); updWatch(); }
 
 // ---------- hold the round button at the top to open "Quem está a registar?" at once ----------
 (() => {
