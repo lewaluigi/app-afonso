@@ -1,0 +1,122 @@
+'use strict';
+/* Compara o que a app vai mostrar na confirmação (registos e perguntas de seguimento) com o esperado (FORMATO.md),
+   campo a campo, e verifica os invariantes: nenhum registo perdido, nada inventado, horas certas, valores nos limites. */
+const MIN = 60e3, DAY = 864e5;
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.,]/g, ' ').replace(/\s+/g, ' ').trim();
+const FIELDS = ['side', 'min', 'ml', 'milk', 'wet', 'dirty', 'color', 'cons', 'c', 'med', 'dose', 'food', 'kg', 'cm'];
+const BATH = /\b(banho|banhinho|bath|bano|bañ|bain)/i;
+
+// A record of the app as the same shape as the expected ones.
+function canon(r) {
+  const o = { ts: r.ts, end: r.end };
+  if (r._upd) return { t: 'woke', ts: r.end, end: r.end };
+  switch (r.k) {
+    case 'feed':
+      if (r.m === 'bottle') return { ...o, t: 'bottle', ml: r.ml, milk: r.milk };
+      if (r.m === 'solid') return { ...o, t: 'solid', food: r.food };
+      {
+        const l = r.lm || 0, rr = r.rm || 0, m = Math.round(l + rr) || (r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : 0);
+        const side = l > 0 && rr > 0 ? 'B' : l > 0 ? 'L' : rr > 0 ? 'R' : r.s0 && r.s1 && r.s0 !== r.s1 ? 'B' : r.s1 || r.s0 || undefined;
+        return { ...o, t: 'breast', side, min: m > 0 ? m : undefined };
+      }
+    case 'pump': return { ...o, t: 'pump', ml: r.ml, side: r.side, min: r.dur };
+    case 'nappy': return { ...o, t: 'nappy', wet: r.w ? true : undefined, dirty: r.d ? true : undefined, color: r.col, cons: r.cons };
+    case 'sleep': return { ...o, t: 'sleep', min: r.end ? Math.round((r.end - r.ts) / MIN) : undefined };
+    case 'tummy': return { ...o, t: 'tummy', min: r.end && r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : undefined };
+    case 'temp': return { ...o, t: 'temp', c: r.c };
+    case 'med': return { ...o, t: 'med', med: r.name, dose: r.dose };
+    case 'growth': return r.kg != null ? { ...o, t: 'weight', kg: r.kg } : { ...o, t: 'height', cm: r.cm };
+    case 'note': return { ...o, t: BATH.test(r.text || '') ? 'bath' : 'note' };
+    case 'sym': return { ...o, t: 'symptom' };
+  }
+  return { ...o, t: r.k };
+}
+// "5 ml", "2,5 ml", "duas gotas", "2 drops" → "5 ml", "2.5 ml", "2 gotas"
+function doseKey(s) {
+  s = norm(s).replace(',', '.');
+  const n = (s.match(/\d+(?:\.\d+)?/) || [])[0], u = /\bml|mililit|millilit/.test(s) ? 'ml' : /gota|drop|goutte/.test(s) ? 'gotas' : /supos|suppos/.test(s) ? 'sup' : /comprim|tablet|pastill/.test(s) ? 'comp' : '';
+  return n ? n + ' ' + u : s;
+}
+const close = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= tol;
+function same(f, e, g) {
+  switch (f) {
+    case 'min': return close(g, e, 1.01);
+    case 'ml': return close(g, e, 2);
+    case 'c': return close(g, e, 0.06);
+    case 'kg': return close(g, e, 0.051);
+    case 'cm': return close(g, e, 0.6);
+    case 'wet': case 'dirty': return !!g === !!e;
+    case 'med': { const a = norm(g), b = norm(e); if (!a) return false; const w = b.split(' ')[0].replace(/-/g, ''); return a.replace(/[- ]/g, '').includes(w) || b.replace(/[- ]/g, '').includes(a.split(' ')[0].replace(/-/g, '')); }
+    case 'food': { const a = norm(g), b = norm(e); return !!a && (a.includes(b.split(' ')[0]) || b.includes(a.split(' ')[0])); }
+    case 'dose': return !!g && doseKey(g) === doseKey(e);
+    default: return g === e;
+  }
+}
+// The expected moment: the most recent past occurrence of a clock time, "ontem", "há X minutos", or now.
+function clockAt(at, h12, yday, now) {
+  const [h, m] = at.split(':').map(Number), hs = h12 ? [h % 12, h % 12 + 12] : [h], out = [];
+  for (const hh of hs) {
+    const d = new Date(now); d.setHours(hh, m, 0, 0); let t = d.getTime();
+    if (yday) t -= DAY; else if (t > now + 5 * MIN) t -= DAY; else t = Math.min(t, now); // a few minutes ahead is now
+    out.push(t);
+  }
+  return yday ? out : [Math.max(...out)];
+}
+function timeOk(e, g, now) {
+  const dur = g.end != null && g.end > g.ts + MIN && e.t !== 'woke';
+  const T = e.t === 'woke' ? g.end : g.ts;
+  if (e.from) {
+    // the most recent span that has ended (with "das 12 e 15 à 1 e 45" at 13:00, 00:15 to 01:45)
+    const [h, m] = e.to.split(':').map(Number), [h0, m0] = e.from.split(':').map(Number), len = ((h - h0) * 60 + (m - m0) + 1440) % (e.h12 && h <= 12 ? 720 : 1440) * MIN;
+    const hs = e.h12 ? [h0 % 12, h0 % 12 + 12] : [h0], spans = [];
+    for (const d of [0, 1, 2]) for (const hh of hs) { const x = new Date(now); x.setHours(hh, m0, 0, 0); const a = x.getTime() - d * DAY; if (a + len <= now + 5 * MIN) spans.push([a, a + len]); }
+    if (e.yday) { const y = spans.filter(([a]) => a < new Date(new Date(now).setHours(0, 0, 0, 0)).getTime()); return y.some(([a, b]) => close(g.ts, a, MIN) && close(g.end, Math.min(b, now), MIN)); }
+    const best = spans.sort((x, y) => y[1] - x[1])[0];
+    return !!best && close(g.ts, best[0], MIN) && close(g.end, Math.min(best[1], now), MIN);
+  }
+  if (e.at) return clockAt(e.at, e.h12, e.yday, now).some(t => close(T, t, MIN) || dur && close(g.end, t, MIN));
+  if (e.ago != null) return close(T, now - e.ago * MIN, 2 * MIN) || dur && close(g.end, now - e.ago * MIN, 2 * MIN);
+  if (e.yday) return T < now - 3 * 3600e3;
+  return close(T, now, 2 * MIN) || dur && close(g.end, now, 2 * MIN) || e.t === 'woke' && close(g.end, now, 2 * MIN);
+}
+// Values inside the limits the app accepts.
+function inLimits(r) {
+  const bad = [];
+  if (!(r.ts > 0)) bad.push('ts');
+  if (r.end != null && r.end < r.ts) bad.push('end<ts');
+  if (r.ml != null && !(r.ml > 0 && r.ml <= 500)) bad.push('ml=' + r.ml);
+  if (r.c != null && !(r.c >= 34 && r.c <= 43)) bad.push('c=' + r.c);
+  if (r.kg != null && !(r.kg >= 1 && r.kg <= 30)) bad.push('kg=' + r.kg);
+  if (r.cm != null && !(r.cm >= 30 && r.cm <= 120)) bad.push('cm=' + r.cm);
+  if ((r.lm || 0) + (r.rm || 0) > 180) bad.push('min');
+  return bad;
+}
+
+/* One phrase. plan = { recs, asks: [{ i, f }] } as the app will show it. Returns the counts and what went wrong. */
+function avaliar(exp, plan, now) {
+  const got = (plan.recs || []).map(canon), used = new Set(), res = { total: 0, ok: 0, asked: 0, missing: 0, wrong: 0, lost: 0, extra: 0, invented: [], timeBad: 0, typeBad: 0, notes: 0, limits: [], errs: [] };
+  const asks = plan.asks || [];
+  const pairs = exp.map(e => { let j = got.findIndex((g, k) => !used.has(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k)); if (j >= 0) used.add(j); return [e, j]; });
+  for (const [e, j] of pairs) {
+    const fs = FIELDS.filter(f => e[f] != null && !(f === 'min' && e.from));
+    res.total += 2 + fs.length; // type, time, fields
+    if (j < 0) { res.lost++; res.missing += 2 + fs.length; res.errs.push(`perdido: ${e.t}`); continue; }
+    const g = got[j], rec = plan.recs[j];
+    if (g.t !== e.t) { res.typeBad++; if (g.t === 'note') res.notes++; res.wrong += 1; res.errs.push(`tipo ${g.t} em vez de ${e.t}`); } else res.ok++;
+    // a time the app was unsure about and asks ("A hora 10:37 é de qual registo?"), with the right reading among the answers
+    const whom = asks.find(a => a.f === 'whom' && (a.i === j || a.j === j)), alt = whom && whom.b[[...new Set([whom.i, whom.j])].indexOf(j)];
+    if (timeOk(e, g, now)) res.ok++; else if (alt && timeOk(e, canon(alt), now)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
+    for (const f of fs) {
+      if (g[f] == null || g[f] === false) { if (asks.some(a => a.i === j && (a.f === f || a.f === 'what' && (f === 'wet' || f === 'dirty') || a.f === 'type'))) res.asked++; else { res.missing++; res.errs.push(`falta ${f} em ${e.t}`); } continue; }
+      if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); }
+    }
+    // nothing that was not said
+    if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) { res.invented.push(`${e.t}.${f}=${g[f]}`); }
+    res.limits.push(...inLimits(rec));
+  }
+  res.extra = got.length - used.size; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
+  res.confWrong = res.wrong - res.notes > 0; // a wrong value shown as certain (a note means "not understood")
+  res.perfect = res.ok === res.total && !res.extra && !res.invented.length;
+  return res;
+}
+module.exports = { avaliar, canon, clockAt, doseKey, norm };

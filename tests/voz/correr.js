@@ -1,0 +1,165 @@
+'use strict';
+/* Bateria do registo por voz e texto, num só comando:
+     node tests/voz/correr.js [--n 20000] [--selados] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
+   - gerador combinatório (por língua, sem ruído, ruído leve e forte), com semente fixa;
+   - conjunto de afinação, regressão permanente (com as falhas reais de "Percebi mal") e, com --selados, os conjuntos selados;
+   - invariantes em todas as frases; tempo por frase com o processador 4 vezes mais lento;
+   - fluxo de ponta a ponta (ponta-a-ponta.test.js), salvo com --sem-ponta.
+   Escreve tests/voz/RELATORIO.md e sai com erro se algum limite não for cumprido. */
+const http = require('http'), fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const { chromium } = require('playwright');
+const { gerar, LANGS } = require('./gerador.js'), { avaliar } = require('./avaliar.js');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes(k);
+const N = +arg('--n', 20000), SEED = 2026, ROOT = path.resolve(arg('--raiz', path.join(__dirname, '..', '..', 'web-beta'))), OUT = arg('--relatorio', path.join(__dirname, 'RELATORIO.md'));
+const LIM = { inv: 1, lvl: [0.99, 0.97, 0.90], selado: 0.02, ms: 50 };
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+function serve() {
+  const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const srv = http.createServer((q, s) => {
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(ROOT, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
+    fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); s.end(b); });
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+// The same entry point for the new code (lgPlan) and for the version before the corrections (what it would save).
+const PAGE = () => {
+  window.__oldPlan = (text, now) => {
+    const need = lgwNeeds(text), draft = ledgerParse(text, now);
+    if (!need) return { recs: draft, asks: [] };
+    // before: the follow-up questions were for one record only, and "Guardar já" filled in the rest
+    const r = { k: need.kind === 'nappy' ? 'nappy' : 'feed', ts: now };
+    const steps = { feed: ['type'], breast: [need.side ? null : 'side', need.min ? null : 'min'], bottle: ['ml', 'milk'], solid: ['food', 'refused'], nappy: ['what'] }[need.kind].filter(Boolean);
+    if (need.kind !== 'nappy') r.m = need.kind === 'feed' ? 'breast' : need.kind;
+    if (r.m === 'breast') { const m = need.min || 10, s = need.side || nextSide(); r.ts = now - m * 60e3; r.end = now; r.lm = s === 'L' ? m : s === 'B' ? m / 2 : 0; r.rm = s === 'R' ? m : s === 'B' ? m / 2 : 0; r.s0 = s === 'R' ? 'R' : 'L'; r.s1 = s === 'L' ? 'L' : 'R'; }
+    if (r.m === 'bottle') r.milk = LS.get('milk', 'formula');
+    if (r.k === 'nappy') { r.w = 1; r.d = 0; }
+    return { recs: [r], asks: steps.map(f => ({ i: 0, f })) };
+  };
+  // the bar sends questions, alarms and chat to the assistant: a log sent there is lost
+  window.__route = text => { if (typeof lgRoute === 'function') return lgRoute(text); if (typeof ASK_ON === 'function' && ASK_ON()) { const P = nluParse(text, null, {}); if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return 'ask'; } return lgIsQuestion(text) ? 'askold' : 'log'; };
+  window.__sleep = on => { const id = 'tst-sono'; const r = recs.get(id); if (on && (!r || r.end || r.x)) put({ id, k: 'sleep', ts: Date.now() - 20 * 3600e3 }, true); if (!on && r && !r.x) put({ ...r, x: 1 }, true); };
+  window.__voz = (items, old) => items.map(({ text, now, sleeping }) => {
+    const t0 = performance.now(); let plan, err = null;
+    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
+    catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
+    return { recs: plan.recs, asks: plan.asks, ms: performance.now() - t0, err };
+  });
+};
+
+async function page(b, url, lang) {
+  const ctx = await b.newContext({ locale: lang === 'pt' ? 'pt-PT' : lang, timezoneId: TZ }), p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(l => { if (sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); localStorage.setItem('btp:lang', JSON.stringify(l)); sessionStorage.setItem('s', 1); }, lang);
+  await p.goto(url); await p.waitForTimeout(400);
+  await p.evaluate(() => { setS({ name: 'Bebé', dob: new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), meds: [{ id: 'm1', name: 'Vitamina D', at: '09:00' }] }, true); render(true); });
+  await p.evaluate(PAGE);
+  return { p, ctx, errs };
+}
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const nowOf = tod => dayStart() + tod * 60e3;
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+async function run(pg, items, old) {
+  const out = [];
+  for (const sl of [false, true]) {
+    const part = items.filter(x => !!x.sleeping === sl); if (!part.length) continue;
+    if (old) await pg.p.evaluate(on => __sleep(on), sl);
+    for (let i = 0; i < part.length; i += 400) out.push(...(await pg.p.evaluate(([a, o]) => __voz(a, o), [part.slice(i, i + 400), old])).map((r, k) => ({ ...r, item: part[i + k] })));
+  }
+  return out;
+}
+const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace('.', ',') + '%' : '—';
+function score(rows) {
+  const s = { n: rows.length, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, ms: [] };
+  for (const r of rows) {
+    const a = r.res; s.total += a.total; s.ok += a.ok; s.asked += a.asked; s.lost += a.lost; s.extra += Math.max(0, a.extra); s.invented += a.invented.length ? 1 : 0; s.timeBad += a.timeBad ? 1 : 0; s.limits += a.limits.length ? 1 : 0; s.errs += r.err ? 1 : 0;
+    s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length ? 1 : 0; s.ms.push(r.ms);
+  }
+  s.acc = s.total ? s.ok / s.total : 1;
+  s.invOk = !s.lost && !s.extra && !s.invented && !s.timeBad && !s.limits && !s.errs;
+  return s;
+}
+
+(async () => {
+  const old = has('--antes'), srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
+  const b = await chromium.launch(), T0 = Date.now(), R = { lang: {}, sets: {}, worst: [], fails: [], timing: {} };
+  const sets = [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')]];
+  const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
+  if (fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
+  if (has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
+  const byKind = {};
+  await Promise.all(LANGS.map(async lang => {
+    const pg = await page(b, url, lang);
+    // 1. generator, three noise levels
+    const gen = gerar(lang, N, SEED), L = R.lang[lang] = { lvl: [] };
+    for (let lv = 0; lv < 3; lv++) {
+      const items = gen.map((f, i) => ({ text: f.nivel[lv], now: nowOf(f.tod), sleeping: f.kinds.includes('woke'), i }));
+      const rows = (await run(pg, items, old)).map(r => { const f = gen[r.item.i]; return { ...r, f, res: avaliar(f.exp, r, r.item.now) }; });
+      L.lvl[lv] = score(rows);
+      for (const r of rows) {
+        for (const k of new Set(r.f.kinds)) { const x = byKind[k] = byKind[k] || [[0, 0], [0, 0], [0, 0]]; const e = r.f.exp.filter(e => e.t === k).length; x[lv][1] += e; if (r.res.perfect) x[lv][0] += e; }
+        if (!r.res.perfect || r.err) R.worst.push({ lang, lv, text: r.item.text, exp: r.f.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err, bad: r.res.lost * 5 + Math.max(0, r.res.extra) * 5 + r.res.invented.length * 4 + r.res.wrong * 3 + r.res.missing });
+      }
+    }
+    // 2. written sets
+    for (const [name, rows0] of sets) {
+      const mine = rows0.filter(r => r[0] === lang); if (!mine.length) continue;
+      const items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), i }));
+      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now) }));
+      (R.sets[name] = R.sets[name] || {})[lang] = score(rows);
+      for (const r of rows) if (!r.res.perfect || r.err) R.fails.push({ set: name, lang, text: r.item.text, exp: r.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err });
+    }
+    // 3. time per phrase on a slower phone (4x), without Gemini Nano
+    const cdp = await pg.ctx.newCDPSession(pg.p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const sample = gen.slice(0, 300).map((f, i) => ({ text: f.nivel[i % 3], now: nowOf(f.tod), sleeping: f.kinds.includes('woke'), i }));
+    const ms = []; for (let i = 0; i < sample.length; i += 20) ms.push(...(await pg.p.evaluate(([a, o]) => __voz(a, o), [sample.slice(i, i + 20), old])).map(r => r.ms));
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    ms.sort((a, b) => a - b); R.timing[lang] = { p50: ms[Math.floor(ms.length / 2)], p99: ms[Math.floor(ms.length * 0.99)], max: ms[ms.length - 1] };
+    if (pg.errs.length) R.fails.push({ set: 'página', lang, text: pg.errs.join(' | ').slice(0, 300), exp: [], got: [], res: { errs: ['erro na página'] } });
+    await pg.ctx.close();
+  }));
+  await b.close(); srv.close();
+
+  // 4. end to end
+  let e2e = null;
+  if (!has('--sem-ponta') && !old) { const r = spawnSync(process.execPath, [path.join(__dirname, 'ponta-a-ponta.test.js'), '--json'], { encoding: 'utf8', maxBuffer: 64e6 }); try { e2e = JSON.parse(r.stdout.trim().split('\n').pop()); } catch (e) { e2e = { ok: 0, n: 1, fails: ['não correu: ' + (r.stderr || r.stdout).slice(-500)] }; } }
+
+  // ---------- limits ----------
+  const bad = [];
+  for (const lang of LANGS) {
+    const L = R.lang[lang];
+    L.lvl.forEach((s, lv) => { if (!s.invOk) bad.push(`${lang}, ${['sem ruído', 'ruído leve', 'ruído forte'][lv]}: invariantes`); if (s.acc < LIM.lvl[lv]) bad.push(`${lang}, ${['sem ruído', 'ruído leve', 'ruído forte'][lv]}: ${pct(s.ok, s.total)} campo a campo (mínimo ${LIM.lvl[lv] * 100}%)`); });
+    if (L.lvl[2].silent) bad.push(`${lang}, ruído forte: ${L.lvl[2].silent} frases erradas sem pergunta`);
+    for (const [name] of sets) { const s = (R.sets[name] || {})[lang]; if (!s) continue; if (!s.invOk) bad.push(`${name} ${lang}: invariantes`); if (name === 'regressao' || name === 'reais') { if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); } if (/selado/.test(name) && s.confWrong / s.n >= LIM.selado) bad.push(`${name} ${lang}: errado com confiança ${pct(s.confWrong, s.n)}`); }
+    if (R.timing[lang].p99 >= LIM.ms) bad.push(`${lang}: ${R.timing[lang].p99.toFixed(1)} ms por frase (percentil 99)`);
+  }
+  if (e2e && e2e.ok < e2e.n) bad.push(`ponta a ponta: ${e2e.ok}/${e2e.n}`);
+
+  // ---------- report ----------
+  const L = [], g = s => `${pct(s.ok, s.total)}`, inv = s => s.invOk ? 'sim' : `não (${[s.lost && s.lost + ' perdidos', s.extra && s.extra + ' a mais', s.invented && s.invented + ' com valores inventados', s.timeBad && s.timeBad + ' com hora errada', s.limits && s.limits + ' fora dos limites', s.errs && s.errs + ' erros'].filter(Boolean).join(', ')})`;
+  L.push(`# Relatório do registo por voz e texto`, '', `Gerado por \`node tests/voz/correr.js${process.argv.slice(2).length ? ' ' + process.argv.slice(2).join(' ') : ''}\` em ${new Date().toISOString().slice(0, 16).replace('T', ' ')} (${Math.round((Date.now() - T0) / 1000)} s). ${old ? '**Versão antes das correções.** ' : ''}Semente ${SEED}, ${N} frases geradas por língua.`, '');
+  L.push(bad.length ? `**Limites por cumprir: ${bad.length}.**` : '**Todos os limites cumpridos.**', '', ...bad.map(x => '- ' + x), '');
+  L.push('## Gerador combinatório', '', 'Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as respostas às perguntas). "Perguntado" é um campo que faltava e é perguntado. "Sem pergunta" são frases com algum erro que não acabam numa pergunta.', '');
+  L.push('| Língua | Ruído | Campo a campo | Frases certas | Perguntado | Invariantes | Errado com confiança | Sem pergunta |', '|---|---|---|---|---|---|---|---|');
+  for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => L.push(`| ${lang} | ${['nenhum', 'leve', 'forte'][lv]} | ${g(s)} | ${pct(s.perfect, s.n)} | ${pct(s.asked, s.total)} | ${inv(s)} | ${pct(s.confWrong, s.n)} | ${s.silent} |`));
+  L.push('', '### Por tipo de ação (frases com essa ação, todas certas)', '', '| Ação | Sem ruído | Leve | Forte |', '|---|---|---|---|');
+  for (const [k, x] of Object.entries(byKind).sort()) L.push(`| ${k} | ${x.map(([a, b]) => pct(a, b)).join(' | ')} |`);
+  L.push('', '## Conjuntos escritos', '', '| Conjunto | Língua | Frases | Certas | Campo a campo | Errado com confiança | Invariantes |', '|---|---|---|---|---|---|---|');
+  for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (s) L.push(`| ${name} | ${lang} | ${s.n} | ${pct(s.perfect, s.n)} | ${g(s)} | ${pct(s.confWrong, s.n)} | ${inv(s)} |`); }
+  L.push('', '## Tempo por frase (processador 4 vezes mais lento, sem Gemini Nano)', '', '| Língua | Mediana | Percentil 99 | Máximo |', '|---|---|---|---|');
+  for (const lang of LANGS) { const t = R.timing[lang]; L.push(`| ${lang} | ${t.p50.toFixed(1)} ms | ${t.p99.toFixed(1)} ms | ${t.max.toFixed(1)} ms |`); }
+  if (e2e) L.push('', '## Ponta a ponta', '', `${e2e.ok}/${e2e.n} verificações.`, ...(e2e.fails || []).slice(0, 20).map(x => '- ' + x));
+  const show = x => `- ${x.lang}${x.lv != null ? ' · ' + ['sem ruído', 'leve', 'forte'][x.lv] : ' · ' + x.set}: «${x.text}»\n  - esperado: \`${JSON.stringify(x.exp)}\`\n  - obtido: \`${JSON.stringify((x.got || []).map(r => require('./avaliar.js').canon(r)).map(({ ts, end, ...o }) => o))}\`${(x.asks || []).length ? ` e pergunta ${x.asks.map(a => a.f).join(', ')}` : ''}\n  - ${x.err ? 'erro: ' + x.err : (x.res.errs || []).join('; ')}`;
+  R.worst.sort((a, b) => b.bad - a.bad);
+  const seen = new Set(), worst = R.worst.filter(x => { const k = x.lang + x.lv + (x.res.errs || []).join(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 20);
+  L.push('', '## As 20 piores falhas do gerador', '', ...(worst.length ? worst.map(show) : ['Nenhuma.']));
+  const fl = R.fails.filter(x => !/selado/.test(x.set));
+  L.push('', '## Falhas nos conjuntos escritos (sem os selados)', '', ...(fl.length ? fl.slice(0, 40).map(show) : ['Nenhuma.']));
+  fs.writeFileSync(OUT, L.join('\n') + '\n');
+  console.log(L.slice(0, 12 + LANGS.length * 3 + 6).join('\n'));
+  console.log(bad.length ? `\n✗ ${bad.length} limites por cumprir (ver ${path.relative(process.cwd(), OUT)})` : '\n✓ Todos os limites cumpridos');
+  process.exit(bad.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
