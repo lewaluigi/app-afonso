@@ -1,23 +1,28 @@
+# PUBLICADO NO LIVE
+
+- **Versão:** 81 no live (site https://lewaluigi.github.io/app-afonso/ e APK do live v114, a substituir o v113). A versão de testes já vai na 82.
+- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk
+- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk
+- Publicado no commit 8e3010d do main (`web/` igual a `web-beta/` da versão 81 e `apk.yml` igual a `docs/live/apk.yml`). Esse push foi feito por outra sessão; nesta confirmei que o conteúdo é igual ao que foi testado e acompanhei os workflows: o APK do live compilou bem (com a verificação de que não leva Gemini Nano) e o site foi publicado. No workflow do site falha só a bateria completa de voz, que não bloqueia e já falhava antes.
+- Todos os testes exigidos estavam verdes na versão 81: voz bloqueantes, testes antigos, dicionários nas 5 línguas, dados da versão 63 abertos sem perdas e atualização automática (o APK v113 vê o v114 e instala-o por cima).
+
+## Guião de 5 minutos para o live (para ti e para o teu irmão)
+
+Cada um no seu telemóvel, com a app do live (não a de testes).
+
+1. **Atualizar (1 minuto).** Abre a app. Deve aparecer o aviso de atualização; toca em Atualizar e instala. Depois, em Mais › Ajuda, confirma que diz "Versão 81". Os registos antigos continuam lá.
+2. **Gravar a falar (1 minuto).** Toca uma vez no microfone e diz, com pausas: "Biberão de 120 ml às 9 e meia. Depois mudei a fralda, tinha xixi." Não precisas de tocar entre as frases.
+3. **Parar quando quiseres (1 minuto).** Toca em **Parar e perceber**. Aparece uma folha com o que a app percebeu: deve ter o biberão e a fralda.
+4. **Confirmar e corrigir (1 minuto).** O que estiver a amarelo é o que a app não tem a certeza: toca para corrigir (por exemplo, muda a hora). Só fica guardado quando confirmas. Grava outra vez e toca em Cancelar: nada é guardado.
+5. **Enviar opinião (1 minuto).** Mais › Ajuda › **Enviar opinião**. Escreve o que achaste e envia (por exemplo, por WhatsApp).
+
+Se algo falhar, Mais › Ajuda › Diagnóstico do microfone, e envia o que lá aparece.
+
 # Estado do registo por voz (versão de fim de semana)
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** resto da P7, só na versão de testes (versão 82). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live pronto e testado com a versão 81, à espera de publicação (ver abaixo).
-
-## Live: pronto, não publicado
-
-Todas as condições para o live estão verdes (testes bloqueantes de voz, todos os testes antigos, dicionários nas 5 línguas, dados da versão 63 abertos na nova sem perdas, atualização automática com o live de hoje e com o novo). Quando tentei fazer o push para o main, **a sessão bloqueou a publicação no live por permissões**. Não contornei o bloqueio.
-
-Para publicar (na raiz do repositório, no ramo `ccr-19acc4e3-t9x3ul`):
-
-```
-sh docs/live/publicar.sh
-git push origin HEAD:main
-```
-
-O script copia `web-beta/` para `web/` e põe `docs/live/apk.yml` em `.github/workflows/apk.yml` (o mesmo que o apk-beta.yml, com os nomes do live, Node.js 24, gravação contínua e Vosk, sem Gemini Nano). Ao chegar ao main, o GitHub publica o site e compila o `afonso.apk` novo (v114 ou mais, acima do v113 instalado), que o live atual vê e instala por cima.
-
-Também podes deixar que eu o faça: basta dizeres nesta sessão que posso publicar no live.
+**Parte atual:** resto da P7, só na versão de testes (versão 82). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 81 (ver o topo).
 
 ## Versão de testes publicada
 
@@ -78,7 +83,7 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | P2 (extra) | Ações do mesmo tipo seguidas (duas fraldas, dois peitos) ficam separadas; na dúvida aparecem as duas a amarelo ("Pode ser o mesmo registo que o outro a amarelo"). | Feito |
 | P5+P6 | Gemini Nano no texto completo (com o léxico e exemplos confirmados, limite de 4 s) e aprender com as correções. | Feito, só na versão de testes |
 | P7 | Gerador de conversas (5000 por língua), conjuntos selados 5 e 6, ponta a ponta com a gravação contínua. | Feito |
-| P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; live por fazer |
+| P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; publicado no live (versão 81, APK v114) |
 
 ## Testes (versão 82)
 
