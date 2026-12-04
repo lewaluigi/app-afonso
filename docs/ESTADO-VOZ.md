@@ -1,6 +1,6 @@
 # PUBLICADO NO LIVE
 
-- **Versão:** 81 no live (site https://lewaluigi.github.io/app-afonso/ e APK do live v114, a substituir o v113). A versão de testes já vai na 82.
+- **Versão:** 81 no live (site https://lewaluigi.github.io/app-afonso/ e APK do live v114, a substituir o v113). A versão de testes já vai na 83.
 - **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk
 - **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk
 - Publicado no commit 8e3010d do main (`web/` igual a `web-beta/` da versão 81 e `apk.yml` igual a `docs/live/apk.yml`). Esse push foi feito por outra sessão; nesta confirmei que o conteúdo é igual ao que foi testado e acompanhei os workflows: o APK do live compilou bem (com a verificação de que não leva Gemini Nano) e o site foi publicado. No workflow do site falha só a bateria completa de voz, que não bloqueia e já falhava antes.
@@ -22,7 +22,7 @@ Se algo falhar, Mais › Ajuda › Diagnóstico do microfone, e envia o que lá 
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** resto da P7, só na versão de testes (versão 82). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 81 (ver o topo).
+**Parte atual:** resto da P7, só na versão de testes (versão 83). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 81 (ver o topo).
 
 ## Versão de testes publicada
 
@@ -31,7 +31,7 @@ Atualizado à medida que o trabalho avança. A versão de testes está em https:
 
 ### Guião de 5 minutos (versão de testes)
 
-No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 82".
+No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 83".
 
 #### 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
@@ -85,7 +85,7 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | P7 | Gerador de conversas (5000 por língua), conjuntos selados 5 e 6, ponta a ponta com a gravação contínua. | Feito |
 | P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; publicado no live (versão 81, APK v114) |
 
-## Testes (versão 82)
+## Testes (versão 83)
 
 | Teste | Resultado |
 |---|---|
@@ -124,8 +124,10 @@ Conversas longas, a parte que não bloqueia (5000 conversas por língua, cerca d
 13. **Critério do live:** os testes bloqueantes são os mesmos que bloqueiam o APK de testes no GitHub (essencial, ponta a ponta, invariantes das conversas). Os números das conversas longas da tabela acima não bloqueiam: cada caso aparece na confirmação antes de guardar.
 14. **Duas quantidades na mesma frase de medicamento** ("took 90 ml 10 minutes ago 7 drops of vitamin d"): a dose é a quantidade junto do medicamento (7 gotas); a outra (90 ml) fica destacada em "Não percebi" para confirmar, em vez de virar a dose.
 15. **Número repetido depois de "às"/"à"/"at"** ("a une une heure … 5 minutes"): já não conta como uma duração de uma hora; a hora fica a amarelo e é perguntada. Experimentei juntar números repetidos ("1 1" para "1"), mas estragava casos verdadeiros ("at 2 2 ml"), por isso ficou de fora.
+16. **Hora dita antes de tudo** ("hace 40 minutos estuvo muy contento, pañal mojado"): vale para a nota e para a ação seguinte. Na bateria essencial, as horas erradas sem amarelo baixaram em todas as línguas (ruído leve: pt 3 para 2, en 4 para 2, es 7 para 4, fr 3 para 2; sem ruído: 0 em todas).
 
 ## Problemas em aberto (não bloqueiam)
 
 - Nas conversas longas ainda há uma pequena parte de valores trocados entre ações seguidas (por exemplo, 60 ml em vez de 100) e horas erradas sem amarelo (cerca de 1 a 2 % das ações, mais em francês). Aparecem na confirmação, onde se corrigem antes de guardar.
+- Uma nota dita sem palavra de ação conhecida ("esteve muito bem-disposto") junto de uma fralda ainda pode não aparecer como nota. A fralda fica certa; a nota escreve-se à mão.
 - Os conjuntos selados 5 e 6 foram corridos uma vez e não foram usados para afinar.
