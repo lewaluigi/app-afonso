@@ -47,6 +47,7 @@ function vozFix(text, lang) {
   if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?(?: couch[eé]e?s?)*\b/gi, "$1 mis au lit");
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
   if (L === 'es') s = s.replace(/\b[ah]?a se (?=(?:\S+ ){0,3}?(?:minutos?|min|horas?|poco|rato|ratito|nada)\b|\d)/gi, 'hace ').replace(/\bo sea\b,?/gi, ' ');
+  if (L === 'en') s = s.replace(/\bbreast (fed|feed|feeding)\b/gi, 'breast$1');
   if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
   // punctuation as separate words, except inside numbers and clock times (9,8 · 13:15 · 13h15)
   s = s.replace(/([,;:!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/(\d)([,:])(?=\D|$)/g, '$1 $2 ');
@@ -68,7 +69,7 @@ function vozFix(text, lang) {
   for (let i = 0; i < T.length; i++) {
     const f = T[i].f, nx = T[i + 1] && T[i + 1].f, pv = T[i - 1] && T[i - 1].f;
     if (M[f] && !(L === 'fr' && /^saint?$/.test(f) && !/^(au|le|du)$/.test(pv || ''))) { put(i, 1, M[f]); continue; }
-    if (f === 'mil' && pv && /^\d+$/.test(pv) && !(nx && /^\d/.test(nx))) { put(i, 1, 'ml'); continue; }
+    if (f === 'mil' && pv && (/^\d+$/.test(pv) || NW[pv] != null && nx && !/^(e|y|et|and)$/.test(nx) && NW[nx] == null) && !(nx && /^\d/.test(nx))) { put(i, 1, 'ml'); continue; }
     if (L === 'fr' && /^couch[ée]e?s?$/i.test(T[i].w) && /é/i.test(T[i].w)) { if (pv === 'lit' && T[i - 1].fix) { T.splice(i, 1); i--; continue; } put(i, 1, 'mis au lit'); i += 2; continue; }
     if (L === 'fr' && f === 'il' && nx === 'ya') { put(i, 2, 'il y a'); continue; }
     if (L === 'es' && f === 'a' && nx === 'se' && T[i + 2] && /^(\d|un|una|media|dos|tres|unos)/.test(T[i + 2].f)) { put(i, 2, 'hace'); continue; }
