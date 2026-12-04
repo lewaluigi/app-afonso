@@ -101,6 +101,7 @@ const COLLECT = () => {
       for (const m of trMissing) window.__seen.push(['Sem tradução (registo do tradutor)', m]);
     });
     const seen = await p.evaluate(() => window.__seen);
+    if (process.env.LING_DEBUG) { const h = {}; for (const [w] of seen) { const k = w.split(' · ')[0]; h[k] = (h[k] || 0) + 1; } console.log(JSON.stringify(h)); }
     const bad = await p.evaluate(([seen, user]) => {
       // dictionaries: the words each language's own texts use
       const W = v => String(v || '').toLowerCase().normalize('NFC').match(/[a-zà-ÿœæ]{3,}/g) || [];
