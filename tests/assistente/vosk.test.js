@@ -28,7 +28,8 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   const act = async (p, a, v, ms) => { await p.evaluate(([a, v]) => EXTRA_ACTIONS[a]({ v }), [a, v]); await p.waitForTimeout(ms || 400); return sheet(p); };
   const vcalls = (p, m) => p.evaluate(m => window.__vosk.calls.filter(c => c[0] === m).map(c => c[1]), m);
   const toast = p => p.locator('#toast').innerText();
-  const mic = async (p, ms) => { await p.evaluate(() => { document.body.classList.remove('open'); EXTRA_ACTIONS.lgmic(); }); await p.waitForTimeout(ms || 600); };
+  // the microphone opens the continuous recording (conversa.js): tap, talk, "Parar e perceber" (keep: still listening)
+  const mic = async (p, ms, keep) => { await p.evaluate(() => { document.body.classList.remove('open'); EXTRA_ACTIONS.lgmic(); }); await p.waitForTimeout(ms || 600); if (!keep) { await p.evaluate(() => { if (typeof cvRun === 'object' && cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); }); await p.waitForTimeout(400); } };
   const engine = p => p.evaluate(() => LS.get('micEngine', {}));
 
   // ---- the downloads ----
@@ -102,9 +103,9 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   ok(/Voz sem internet \(Vosk\)\s*pt 51 MB/.test(dg), 'diagnóstico: modelos no telemóvel', dg);
   // same interface: tap to stop, nothing stuck
   await p.evaluate(() => { document.body.classList.remove('open'); window.__vosk.mode = 'hold'; window.__vosk.say = ['fralda com xixi']; });
-  await mic(p, 300);
+  await mic(p, 300, true);
   ok(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec')), 'a ouvir: botão a pulsar');
-  ok(await p.evaluate(() => document.querySelector('#lgin').value) === 'fralda', 'texto parcial à medida');
+  ok(await p.evaluate(() => (document.querySelector('#cvtext') || {}).textContent) === 'fralda', 'texto parcial à medida');
   await p.evaluate(() => EXTRA_ACTIONS.lgmic()); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))) && /Percebi 1 registo/.test(await sheet(p)), 'tocar para parar: termina com o texto', await sheet(p));
   // no sound: the watchdog (shortened here) frees the button with a message

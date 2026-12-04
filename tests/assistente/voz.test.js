@@ -106,11 +106,14 @@ const BROWSER = (o) => {
   ok((await p.evaluate(() => window.__calls.some(c => c[1] === 'stop'))) && !/Sem|parou|começou|ligar/.test(await toastTxt(p).catch(() => '')), 'parar a meio: tocar outra vez para, sem mensagem de erro');
   // 3. logging questions and the assistant by voice
   await p.evaluate(() => { closeSheet(); window.__mode = 'ok'; window.__say = ['o bebé acabou de comer']; }); await tap(p); await p.waitForTimeout(300);
-  await p.evaluate(() => { window.__say = ['mama', 'esquerda', 'quinze minutos']; }); await stop(p); await p.waitForTimeout(3000);
+  await stop(p); await p.waitForTimeout(1500);
+  // the continuous recording asks on the confirmation sheet itself (at most 3 questions), answered with a tap
+  for (const [f, v] of [['type', 'breast'], ['side', 'L'], ['min', '15']]) await p.evaluate(([f, v]) => { const b = [...document.querySelectorAll('#sheet [data-a="lgtq"]')].find(x => x.dataset.v.split('|')[0].split(':')[1] === f && x.dataset.v.endsWith('|' + v)); if (b) b.click(); }, [f, v]);
+  await p.waitForTimeout(300);
   ok(await p.locator('#sheet [data-a="lgsave"]').count() === 1, 'depois das respostas, a confirmação (nada guardado sem tocar em Guardar)');
   await p.click('#sheet [data-a="lgsave"]').catch(() => { }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => recs.get(LS.get('lgLast', [])[0]) || {});
-  ok(r.m === 'breast' && r.lm === 15 && !r.rm, 'perguntas do registo respondidas por voz: ' + JSON.stringify({ m: r.m, lm: r.lm }));
+  ok(r.m === 'breast' && r.lm === 15 && !r.rm, 'perguntas do registo respondidas na confirmação: ' + JSON.stringify({ m: r.m, lm: r.lm }));
   await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(400);
   await p.evaluate(() => { window.__say = ['quantas fraldas hoje']; }); await p.click('#sheet [data-a="askmic"]'); await p.waitForTimeout(400);
   ok(/Fraldas/.test(await p.locator('#askout').innerText()), 'assistente: pergunta falada respondida');
