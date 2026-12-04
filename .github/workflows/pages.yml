@@ -13,7 +13,27 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # Records lost or added by the voice and text logging (tests/voz/correr.js --essencial): both must be zero in every
+  # language and noise level. Unlike the full battery below, this job blocks: publishing the site waits for it.
+  voz-essencial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Lost and added records
+        run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
+      - name: Report
+        if: always()
+        run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY" || true'
   deploy:
+    needs: voz-essencial
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -42,7 +62,7 @@ jobs:
         uses: actions/deploy-pages@v5
   # Voice and text logging battery (tests/voz): generated phrases with noise, written sets, end to end through the
   # microphone. This job fails when a limit is not met; it runs beside the build, so a red battery is visible without
-  # stopping the test APK or the site from being published. The report is attached to the run.
+  # stopping the test APK or the site from being published (only voz-essencial blocks). The report is attached to the run.
   voz:
     runs-on: ubuntu-latest
     timeout-minutes: 60

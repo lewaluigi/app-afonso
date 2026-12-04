@@ -7,6 +7,7 @@ Uma bateria única para o que se diz ou escreve na barra de baixo da versão de 
 - `node tests/voz/correr.js`: tudo, como no GitHub Actions. Escreve `tests/voz/RELATORIO.md` e termina com erro se algum limite falhar.
   - `--n 2000`: menos frases geradas por língua (por omissão 20 000), para experimentar depressa.
   - `--sem-ponta`: sem o teste de ponta a ponta (poupa uns minutos).
+  - `--essencial`: só as frases geradas e só os registos perdidos e a mais, que têm de ser zero em todas as línguas e níveis de ruído (cerca de minuto e meio). É o que o trabalho `voz-essencial` corre.
   - `--relatorio ficheiro.md`: o relatório noutro sítio.
   - `--selados`: junta os dois conjuntos selados. Só uma vez, no fim; nunca se afina com eles.
   - `--antes --raiz pasta`: mede outra cópia da app (por exemplo uma versão antiga extraída com `git archive`), para o relatório de antes.
@@ -27,6 +28,7 @@ O formato do esperado está em `FORMATO.md`; a comparação campo a campo em `av
 
 | Medida | Limite |
 |---|---|
+| Registos perdidos e a mais, em todas as línguas e níveis de ruído (`--essencial`) | zero |
 | Invariantes: nenhum registo perdido, nada inventado, horas certas, valores dentro dos limites, nada guardado sem confirmação | 100% |
 | Sem ruído, campo a campo | 99% ou mais |
 | Ruído leve | 97% ou mais |
@@ -44,4 +46,9 @@ Uma hora que a app não sabe a que ação pertence e pergunta ("A hora 10:30 é 
 
 ## No GitHub Actions
 
-Os workflows `apk-beta.yml` (APK de testes) e `pages.yml` (site) têm um trabalho `voz` que corre `correr.js` e falha se um limite falhar. Corre ao lado da construção: um vermelho na bateria vê-se no resumo da execução, com o relatório anexado, sem impedir o APK de testes nem a publicação.
+Os workflows `apk-beta.yml` (APK de testes) e `pages.yml` (site) têm dois trabalhos de voz:
+
+- `voz-essencial` corre `correr.js --essencial` e bloqueia: se houver um registo perdido ou a mais, o APK de testes não é construído e o site (incluindo `/beta/`) não é publicado.
+- `voz` corre a bateria inteira e falha se um limite falhar. Corre ao lado da construção: um vermelho vê-se no resumo da execução, com o relatório anexado, sem impedir o APK de testes nem a publicação.
+
+Quando uma parte da frase pode ser um registo mas a app não tem a certeza, a confirmação mostra "Não percebi: …" com a opção de a transformar em registo, em vez de a ignorar ou de inventar um registo.

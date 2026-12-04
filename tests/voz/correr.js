@@ -1,6 +1,6 @@
 'use strict';
 /* Bateria do registo por voz e texto, num só comando:
-     node tests/voz/correr.js [--n 20000] [--selados] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
+     node tests/voz/correr.js [--n 20000] [--essencial] [--selados] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
    - gerador combinatório (por língua, sem ruído, ruído leve e forte), com semente fixa;
    - conjunto de afinação, regressão permanente (com as falhas reais de "Percebi mal") e, com --selados, os conjuntos selados;
    - invariantes em todas as frases; tempo por frase com o processador 4 vezes mais lento;
@@ -88,10 +88,12 @@ function score(rows) {
 (async () => {
   const old = has('--antes'), srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch(), T0 = Date.now(), R = { lang: {}, sets: {}, worst: [], fails: [], timing: {} };
-  const sets = [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')]];
+  // --essencial: only the generated phrases, and only records lost or added (the blocking job in GitHub Actions)
+  const ESS = has('--essencial');
+  const sets = ESS ? [] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')]];
   const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
-  if (fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
-  if (has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
+  if (!ESS && fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
+  if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
   const byKind = {};
   await Promise.all(LANGS.map(async lang => {
     const pg = await page(b, url, lang);
@@ -115,6 +117,7 @@ function score(rows) {
       for (const r of rows) if (!r.res.perfect || r.err) R.fails.push({ set: name, lang, text: r.item.text, exp: r.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err });
     }
     // 3. time per phrase on a slower phone (4x), without Gemini Nano
+    if (ESS) { await pg.ctx.close(); return; }
     const cdp = await pg.ctx.newCDPSession(pg.p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const sample = gen.slice(0, 1000).map((f, i) => ({ text: f.nivel[i % 3], now: nowOf(f.tod), sleeping: f.kinds.includes('woke'), i }));
     const ms = []; for (let i = 0; i < sample.length; i += 20) ms.push(...(await pg.p.evaluate(([a, o]) => __voz(a, o, true), [sample.slice(i, i + 20), old])).map(r => r.ms));
@@ -124,6 +127,14 @@ function score(rows) {
     await pg.ctx.close();
   }));
   await b.close(); srv.close();
+  if (ESS) {
+    const out = ['| Língua | Ruído | Frases | Perdidos | A mais |', '|---|---|---|---|---|'], bad = [];
+    for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} |`); if (s.lost || s.extra || s.errs) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais${s.errs ? `, ${s.errs} com erro` : ""}`); });
+    const txt = ['# Voz essencial: registos perdidos e a mais', '', `Gerado por \`node tests/voz/correr.js ${process.argv.slice(2).join(' ')}\` (${N} frases por língua e nível). Os dois números têm de ser zero.`, '', ...out, '', bad.length ? '**Por cumprir:**' : '**Tudo a zero.**', ...bad.map(x => '- ' + x), ''].join('\n');
+    fs.writeFileSync(OUT, txt); console.log(txt);
+    for (const x of R.worst.filter(w => w.res.lost || w.res.extra > 0).slice(0, 20)) console.log(`«${x.text}» (${x.lang}, nível ${x.lv})\n   esperado ${JSON.stringify(x.exp)}\n   obtido ${JSON.stringify(x.got)}`);
+    process.exit(bad.length ? 1 : 0);
+  }
 
   // 4. end to end
   let e2e = null;
