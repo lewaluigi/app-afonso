@@ -1,6 +1,6 @@
-# Guião de 5 minutos: versão de testes (82)
+# Guião de 5 minutos: versão de testes (83)
 
-No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 82".
+No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 83".
 
 ## 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
