@@ -763,9 +763,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 78;
+const APP_VER = 79;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [79, ["Gravação contínua: a mesma frase dita duas vezes fica duas vezes, uma gaguez como \"poo pooped\" já não dá duas fraldas e \"às 18 horas\" nunca passa a ser uma duração."]],
   [78, ["Registo a falar: \"acho eu\" ou um \"deu\" solto entre hesitações já não ficam no nome de um medicamento nem como registo por perceber."]],
   [77, ["Gravação contínua: duas ações iguais seguidas (duas fraldas, dois peitos) ficam como dois registos. Quando não é certo se é uma ou duas, aparecem as duas a amarelo para escolheres."]],
   [76, ["Novo em Mais › Ajuda: Enviar opinião. Escreve o que achas da app e escolhe para onde enviar. Podes juntar os registos que a app percebeu mal. Nada sai do telemóvel sem escolheres."]],
