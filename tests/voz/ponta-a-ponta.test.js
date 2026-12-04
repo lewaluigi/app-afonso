@@ -158,6 +158,7 @@ let srv;
       return await live(p) !== c0 ? 'guardou com "não"' : !r.open ? 'a confirmação fechou' : !r.tts.length ? 'não leu o resumo' : '';
     });
     if (lang === 'pt') await special('frase do Pixel', async () => {
+      const t0 = new Date(); t0.setHours(15, 30, 0, 0); await p.clock.setFixedTime(t0);
       await p.evaluate(() => { window.__say = ['Mamou na mama esquerda às 13 e fez cocó castanho às 14']; });
       await p.click('#lbar .mic'); let st = await waitSheet(p); if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p); }
       const d = await p.evaluate(() => lgDraft.map(r => ({ k: r.k, m: r.m, s: r.s1 || r.s0, lm: r.lm, d: r.d, col: r.col, h: new Date(r.ts).getHours(), mi: new Date(r.ts).getMinutes() })));
@@ -166,6 +167,35 @@ let srv;
       if (!(n.k === 'nappy' && n.d && n.col === 'brown' && n.h % 12 === 2 && n.mi === 0)) return 'fralda: ' + JSON.stringify(n);
       return '';
     });
+    // ---------- the 12 phrases of the script and the two heard on the Pixel: by voice and typed, with and without accents ----------
+    if (lang === 'pt') {
+      const G = require('./conjuntos/guiao.js'), semAc = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      for (const [, text0, exp, mins] of G) for (const text of [text0, semAc(text0)]) for (const how of ['voz', 'texto']) {
+        out.n++; out.special.push('guião (voz e texto, com e sem acentos)');
+        const d = new Date(); d.setHours(Math.floor(mins / 60), mins % 60, 0, 0); await p.clock.setFixedTime(d);
+        const woke = exp.some(e => e.t === 'woke');
+        await p.evaluate(([text, how, woke]) => { const id = 'tst-sono', r = recs.get(id); if (woke) put({ id, k: 'sleep', ts: Date.now() - 3 * 3600e3 }, true); else if (r && !r.x) put({ ...r, x: 1 }, true); window.__nano.status = 'unavailable'; LS.set('micEngine', {}); if (how === 'voz') window.__say = [text]; else { const el = $('#lgin'); el.value = text; } $('#toast').classList.remove('on'); }, [text, how, woke]);
+        if (how === 'voz') await p.click('#lbar .mic'); else await p.click('#lbar [data-a="lgsend"]');
+        let st = await waitSheet(p, 6000); const bad = [];
+        const asked = await p.evaluate(() => lgW && lgW.cur ? lgW.cur.f : '');
+        if (exp.some(e => e.hq) && asked !== 'when') bad.push('a primeira pergunta não é a da hora: ' + asked);
+        if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
+        await p.waitForTimeout(how === 'voz' ? 400 : 50);
+        const v = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), asks: lgPlan(text, Date.now()).asks, head: ($('#sheet h3') || {}).textContent || '', hq: document.querySelectorAll('#sheet .lghq').length, unk: document.querySelectorAll('#sheet .lgunk').length, toast: $('#toast').classList.contains('on') ? $('#toast').textContent : '' }), text);
+        const a = avaliar(exp, { recs: v.draft, asks: v.asks }, +d);
+        if (st !== 'lgsave') bad.push('sem confirmação');
+        if (!a.perfect) bad.push(a.errs.join('; ') || 'não perfeito');
+        const n = exp.length; if (!new RegExp(n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`).test(v.head)) bad.push('título: ' + v.head);
+        if (v.unk) bad.push(v.unk + ' partes "Não percebi"');
+        if (v.hq !== exp.filter(e => e.hq).length) bad.push(`${v.hq} horas a amarelo em vez de ${exp.filter(e => e.hq).length}`);
+        if (/Não ouvi nada/.test(v.toast)) bad.push('"Não ouvi nada" por cima da confirmação');
+        const tx0 = (G.textos || {})[text0]; if (tx0) tx0.forEach((t, k) => { if (t && v.draft[k] && v.draft[k].text !== t) bad.push(`texto «${v.draft[k].text}» em vez de «${t}»`); });
+        if (st === 'lgsave') { const c0 = await live(p); await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60); const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)); if (saved.length !== n) bad.push(`guardados ${saved.length} de ${n}`); if (saved.some(r => Object.keys(r).some(x => x[0] === '_'))) bad.push('marca de trabalho guardada'); }
+        if (bad.length) fail(lang, 'guião ' + how, text, bad.join('; ')); else out.ok++;
+        await idle(p); await clean(p);
+      }
+      await p.clock.setFixedTime(new Date(Date.now()));
+    }
     if (pg.errs.length) { out.n++; fail(lang, 'página', '', 'erros: ' + pg.errs.slice(0, 3).join(' | ')); }
     await pg.ctx.close();
   }));
