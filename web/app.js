@@ -422,23 +422,26 @@ function vHome() {
   return h;
 }
 
+// What a record says, in the app's language: labels by key, values as they are, and the parents' own words (notes,
+// food, medicine names, symptoms) exactly as they were written. Shown with data-t, so the screen does not re-translate.
 function describe(r) {
+  const L = tr, j = (...x) => x.filter(Boolean).join(' · ');
   switch (r.k) {
     case 'feed':
-      if (r.m === 'bottle') return ['Biberão · ' + (r.ml || '?') + UM + ' ml', (r.milk === 'breast' ? 'Leite materno' : 'Fórmula') + (r.note ? ' · ' + r.note : '')];
-      if (r.m === 'solid') return ['Sólidos · ' + (r.food || ''), (r.first ? 'Primeira introdução. ' : '') + (r.reaction || '')];
-      return ['Mamada' + (r.end ? ' · ' + Math.round((r.lm || 0) + (r.rm || 0)) + ' min' : ' (a decorrer)'), r.end ? [r.lm > 0 && `Esquerda ${dc(r1(r.lm))} min`, r.rm > 0 && `Direita ${dc(r1(r.rm))} min`, r.note].filter(Boolean).join(' · ') : '']; // a side at zero is not shown
-    case 'sleep': return [(r.type === 'night' ? 'Sono da noite' : 'Sesta') + (r.end ? ' · ' + dur(r.end - r.ts) : ' (a dormir)'), (r.end ? 'até às ' + hm(r.end) : '') + (r.loc ? ' · ' + lab(r.loc) : '')];
-    case 'nappy': return [r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : 'Fralda: xixi', [r.col, r.cons].filter(Boolean).map(lab).join(' · ')];
-    case 'pump': return ['Extração · ' + (r.ml || 0) + UM + ' ml', sideName(r.side) + (r.dur ? ' · ' + r.dur + ' min' : '') + (r.stash ? ' · reserva: ' + lab(r.loc || 'fridge') + (r.used ? (r.disc ? ', deitado fora' : ', usado') : '') : '')];
-    case 'med': return [r.name || 'Medicação', (r.dose ? r.dose + ' · ' : '') + 'dado'];
-    case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? 'Febre' : ''];
-    case 'note': return [r.mood ? 'Humor: ' + lab(r.mood) : 'Nota', r.text || ''];
-    case 'sym': return ['Sintoma', r.text || ''];
-    case 'tummy': return ['Tempo de bruços' + (r.end ? ' · ' + dur(r.end - r.ts) : ' (a decorrer)'), ''];
-    case 'stash': return ['Reserva de leite · ' + dc(r.ml || 0) + UM + ' ml', [lab(r.loc || 'fridge'), r.used ? (r.disc ? 'deitado fora' : 'usado') : '', r.note].filter(Boolean).join(' · ')];
-    case 'growth': return ['Crescimento', [r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && 'PC ' + dc(r.hc) + UM + ' cm'].filter(Boolean).join(' · ')];
-    default: return [KIND[r.k] || r.k, r.title || r.text || ''];
+      if (r.m === 'bottle') return [j(L('Biberão'), (r.ml || '?') + UM + ' ml'), j(L(r.milk === 'breast' ? 'Leite materno' : 'Fórmula'), r.note)];
+      if (r.m === 'solid') return [j(L('Sólidos'), r.food), j(r.first && L('Primeira introdução') + '.', r.reaction)];
+      return [r.end ? j(L('Mamada'), Math.round((r.lm || 0) + (r.rm || 0)) + ' min') : L('Mamada') + ' (' + L('a decorrer') + ')', r.end ? j(r.lm > 0 && tx('Esquerda {a} min', { a: dc(r1(r.lm)) }), r.rm > 0 && tx('Direita {a} min', { a: dc(r1(r.rm)) }), r.note) : '']; // a side at zero is not shown
+    case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
+    case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : 'Fralda: xixi'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))))];
+    case 'pump': return [j(L('Extração'), (r.ml || 0) + UM + ' ml'), j(L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
+    case 'med': return [r.name || L('Medicação'), j(r.dose, L('dado'))];
+    case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
+    case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
+    case 'sym': return [L('Sintoma'), r.text || ''];
+    case 'tummy': return [r.end ? j(L('Tempo de bruços'), dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
+    case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
+    case 'growth': return [L('Crescimento'), j(r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && L('PC') + ' ' + dc(r.hc) + UM + ' cm')];
+    default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
   }
 }
 function dayEvents(d0) {
@@ -489,7 +492,7 @@ function vDay() {
 let swiped = 0; // time of the last horizontal swipe, so the tap that ends it does not open the editor
 function tlRow(r, fresh) {
   const [a, b] = describe(r);
-  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b"><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
+  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b" data-t><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
 }
 
 function vTrends() {
@@ -647,7 +650,7 @@ function vMoreAll() {
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml()}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card">${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
-    <small style="display:block;margin-top:.5rem">${[...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length} registos guardados neste telemóvel.</small></div>
+    <small style="display:block;margin-top:.5rem"><span data-t>${tx('{a} registos guardados neste telemóvel', { a: [...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length })}.</span></small></div>
   <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button><small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
 }
@@ -688,7 +691,7 @@ function fieldHtml(x, r) {
     case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}">${esc(v)}</textarea></label>`;
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
     case 'ch': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${x.o.map(([k, l]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
-    case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? ' ⚠' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
+    case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? '<span aria-hidden="true"> ⚠</span>' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
   }
 }
 function editSheet(r, isNew) {
@@ -748,19 +751,28 @@ function medSheet() {
   openSheet(`<h3>Medicação<button class="btn sm" data-a="close">Fechar</button></h3>${medList().map(m => `<button class="btn xl wide" style="--c:var(--med);margin-bottom:8px" data-a="given" data-v="${esc(m.m.id)}">${esc(m.m.name)}: dado agora${m.last && m.last.ts >= day0(Date.now()) ? `<em>já dado hoje às ${hm(m.last.ts)}</em>` : ''}</button>`).join('')}
     <button class="btn wide" data-a="new" data-v="med">Outra medicação…</button>`);
 }
+// Each line is put together already in the app's language: labels by key, values as parameters, and the parents' own
+// words (notes, symptoms, questions, medicine names) exactly as they were written.
+const describeT = describe; // describe() already gives the app's language
 function summaryText(mode) {
   const s = S(), today = day0(Date.now()), end = mode === 'day' ? viewDay : today, n = mode === 'day' ? 1 : 7, days = [...Array(n)].map((_, i) => addDays(end, i - n + 1));
-  const L = [`${s.name}: ${mode === 'day' ? 'resumo diário de ' + dmy(end) : 'resumo semanal de ' + dmy(days[0]) + ' a ' + dmy(end)}`, `${ageText()}${s.dob ? ' (nascido a ' + dmy(dobMs()) + ')' : ''}`, ''];
+  const name = s.name ? s.name : tx('Bebé');
+  const L = [mode === 'day' ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(end) }) : tx('{a}: resumo semanal de {b} a {c}', { a: name, b: dmy(days[0]), c: dmy(end) }),
+    s.dob ? tx('{a} (nascido a {b})', { a: tr(ageText()), b: dmy(dobMs()) }) : tr(ageText()), ''];
   const st = days.map(dayStats);
-  days.forEach((d, i) => { const t = st[i]; L.push(`${dmy(d)}: ${t.feeds} refeições (${t.breast} ao peito${t.breastMin ? ', ' + Math.round(t.breastMin) + ' min' : ''}; ${t.bottle} de biberão, ${t.ml}${UM} ml) · sono ${dur(t.sleep)} (mais longo ${dur(t.longest)}) · fraldas ${t.wet} xixi / ${t.dirty} cocó${t.maxTemp != null ? ' · temp. máx. ' + dc(t.maxTemp, 1) + UM + ' °C' : ''}${t.meds.length ? ' · ' + t.meds.map(m => m.name).join(', ') : ''}`); });
-  if (n > 1) L.push('', `Médias diárias: ${dc(r1(sum(st, 'feeds') / n))} refeições · ${Math.round(sum(st, 'ml') / n)}${UM} ml de biberão · sono ${dur(sum(st, 'sleep') / n)} · ${dc(r1(sum(st, 'wet') / n))} xixi / ${dc(r1(sum(st, 'dirty') / n))} cocó`);
+  days.forEach((d, i) => {
+    const x = st[i], extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? x.meds.map(m => m.name).join(', ') : ''].filter(Boolean).join(' · ');
+    const p = { a: dmy(d), b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
+    L.push(tx(`{a}: {b} refeições ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
+  });
+  if (n > 1) L.push('', tx('Médias diárias: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { a: dc(r1(sum(st, 'feeds') / n)), b: Math.round(sum(st, 'ml') / n) + UM, c: dur(sum(st, 'sleep') / n), d: dc(r1(sum(st, 'wet') / n)), e: dc(r1(sum(st, 'dirty') / n)) }));
   const from = days[0], to = addDays(end, 1), inR = r => r.ts >= from && r.ts < to;
   const extra = ['temp', 'sym', 'note'].flatMap(k => list(k)).filter(inR).sort((a, b) => a.ts - b.ts);
-  if (extra.length) { L.push('', 'Temperaturas, sintomas e notas:'); extra.forEach(r => { const [a, b] = describe(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
-  const stools = list('nappy').filter(r => inR(r) && r.d && r.col); if (stools.length) L.push('', 'Cor das fezes: ' + stools.map(r => lab(r.col)).reverse().join(', '));
-  const g = list('growth')[0]; if (g) L.push('', `Último registo de crescimento (${dmy(g.ts)}): ${describe(g)[1]}`);
-  const qs = list('q').filter(q => !q.done); if (qs.length) { L.push('', 'Perguntas para a consulta:'); qs.forEach(q => L.push('- ' + q.text)); }
-  L.push('', 'Registo feito pelos pais, apenas informativo.');
+  if (extra.length) { L.push('', tx('Temperaturas, sintomas e notas') + ':'); extra.forEach(r => { const [a, b] = describeT(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
+  const stools = list('nappy').filter(r => inR(r) && r.d && r.col); if (stools.length) L.push('', tx('Cor das fezes: {a}', { a: stools.map(r => tr(lab(r.col))).reverse().join(', ') }));
+  const g = list('growth')[0]; if (g) L.push('', tx('Último registo de crescimento ({a}): {b}', { a: dmy(g.ts), b: describeT(g)[1] }));
+  const qs = list('q').filter(q => !q.done); if (qs.length) { L.push('', tx('Perguntas para a consulta') + ':'); qs.forEach(q => L.push('- ' + q.text)); }
+  L.push('', tx('Registo feito pelos pais, apenas informativo') + '.');
   return L.join('\n');
 }
 function download(name, text, type) {
@@ -829,7 +841,7 @@ const A = {
     const n = put(ev('feed', { m: 'bottle', ml, milk })); document.body.classList.remove('open'); logged(n, `Biberão de ${dc(ml)}${UM} ml registado`);
   },
   repbottle(d, el) { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return; const n = put(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })); logged(n, `Biberão de ${dc(lb.ml)}${UM} ml registado`, el); },
-  nappy(d) { const n = put(ev('nappy', { w: d.v !== 'd', d: d.v !== 'w' })); document.body.classList.remove('open'); logged(n, describe(n)[0] + ' registada'); },
+  nappy(d) { const n = put(ev('nappy', { w: d.v !== 'd', d: d.v !== 'w' })); document.body.classList.remove('open'); logged(n, tx('{a} registada', { a: describe(n)[0] })); },
   tstep(d) { tempVal = IMPERIAL ? +((Math.round((tempVal * 1.8 + 32) * 10 + Math.sign(+d.v)) / 10 - 32) / 1.8).toFixed(2) : r1(tempVal + +d.v); $('#tv').textContent = tShow(tempVal); },
   tset(d) { tempVal = +d.v; $('#tv').textContent = tShow(tempVal); },
   tsave() {
@@ -837,7 +849,7 @@ const A = {
     if (tempVal >= 38 && (a == null || a < 91)) openSheet(`<h3 style="color:var(--red)">Temperatura ${dc(tempVal, 1)}${UM} °C<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert red"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.</div>${urgentHtml()}`);
     else { document.body.classList.remove('open'); toast(`Temperatura ${dc(tempVal, 1)}${UM} °C registada`, n.id, true); }
   },
-  given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(ev('med', { mid: m.id, name: m.name })); document.body.classList.remove('open'); logged(n, m.name + ': dado', el); },
+  given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(ev('med', { mid: m.id, name: m.name })); document.body.classList.remove('open'); logged(n, tx('{a}: dado', { a: m.name }), el); },
   new(d) {
     const k = d.v, map = { solid: ev('feed', { m: 'solid' }), breast: ev('feed', { m: 'breast', lm: 10, rm: 0 }), bottle: ev('feed', { m: 'bottle', milk: LS.get('milk', 'formula') }), appt: { id: newId(), k: 'appt', cat: 'visit' }, mile: { id: newId(), k: 'mile', o: 99 }, sleep: ev('sleep', { type: 'nap', end: Date.now() }), tummy: ev('tummy', { end: Date.now() }), nappy: ev('nappy', { w: true }), stash: ev('stash', { loc: 'fridge' }) };
     const r = map[k] || ev(k);
@@ -871,7 +883,7 @@ const A = {
   },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
-  summary(d) { const t = summaryText(d.v); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3><textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(emText(trLines(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
+  summary(d) { const t = summaryText(d.v); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3><textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
   sumcopy() { copy($('#sumtx').value); },
   sumshare() { navigator.share({ title: 'Resumo: ' + S().name, text: $('#sumtx').value }).catch(() => { }); },
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },

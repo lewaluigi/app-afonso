@@ -26,18 +26,18 @@ function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.no
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && `${br.length} ${br.length === 1 ? 'mamada' : 'mamadas'} (${Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0)))} min)`, bo.length && `${bo.length} ${bo.length === 1 ? 'biberão' : 'biberões'} (${sum(bo, 'ml')}${UM} ml)`, so.length && `${so.length} de sólidos`].filter(Boolean).join(', ') + `. Última às ${hm(fd[0].ts)}.`]);
+  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} mamada ({a} min)' : '{n} mamadas ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
   const sl = list('sleep').filter(inP);
-  if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', `Dormiu ${dur(sum(sl, s => (s.end || Date.now()) - s.ts))} em ${sl.length} ${sl.length === 1 ? 'sono' : 'sonos'}` + (run ? `. Está a dormir desde as ${hm(run.ts)}.` : `. Acordou às ${hm(Math.max(...sl.map(s => s.end)))}.`)]); }
+  if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(sum(sl, s => (s.end || Date.now()) - s.ts)), n: sl.length }) + '. ' + (run ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(Math.max(...sl.map(s => s.end))) })) + '.']); }
   const np = list('nappy').filter(inP);
-  if (np.length) L.push(['nappy', `${np.length} ${np.length === 1 ? 'fralda' : 'fraldas'}: ${np.filter(n => n.w).length} com xixi, ${np.filter(n => n.d).length} com cocó.`]);
+  if (np.length) L.push(['nappy', tx(np.length === 1 ? '{n} fralda: {a} com xixi, {b} com cocó' : '{n} fraldas: {a} com xixi, {b} com cocó', { n: np.length, a: np.filter(n => n.w).length, b: np.filter(n => n.d).length }) + '.']);
   const md = list('med').filter(inP);
-  if (md.length) L.push(['med', 'Dado: ' + [...new Set(md.map(m => m.name))].join(', ') + '.']);
+  if (md.length) L.push(['med', tx('Dado: {a}', { a: [...new Set(md.map(m => m.name))].join(', ') }) + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', `Temperatura: ${tp.map(t => dc(t.c, 1) + UM + ' °C às ' + hm(t.ts)).slice(0, 3).join(', ')}.`]);
+  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) })).slice(0, 3).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
-  if (pm.length) L.push(['pump', `Extração: ${sum(pm, 'ml')}${UM} ml.`]);
-  for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, (n.k === 'sym' ? 'Sintoma: ' : 'Nota: ') + (n.text || (n.mood ? 'humor ' + lab(n.mood) : ''))]);
+  if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: sum(pm, 'ml') + UM }) + '.']);
+  for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
   return L;
 }
 function handoverHtml() {
@@ -45,7 +45,7 @@ function handoverHtml() {
   const L = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me);
   if (!L.length) return '';
   return `<div class="card hand" data-seen="hand:${handFrom}"><small>Enquanto estiveste fora</small><b>Desde ${day0(handFrom) === day0(Date.now()) ? 'as ' + hm(handFrom) : dmy(handFrom).slice(0, 5) + ' às ' + hm(handFrom)}</b>
-    <ul class="handl">${L.map(([k, t]) => `<li><span class="d" style="--c:${colOf(k)}">${ic(k)}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+    <ul class="handl">${L.map(([k, t]) => `<li><span class="d" style="--c:${colOf(k)}">${ic(k)}</span><span data-t>${esc(t)}</span></li>`).join('')}</ul>
     <div class="row"><button class="btn sm pri" data-a="handok">Visto</button><button class="btn sm" data-a="tabhist">Ver histórico</button></div></div>`;
 }
 
@@ -408,7 +408,7 @@ function pdfDoc() {
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
-    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(tr(s)))}) Tj ET`); return api; },
+    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
     width: (s, size) => String(s).length * size * 0.5,
     wrap(s, size, max) { const out = []; let line = ''; for (const w of String(s).split(/\s+/)) { if (line && api.width(line + ' ' + w, size) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
@@ -430,26 +430,26 @@ function pdfDoc() {
 function buildReport() {
   const d = pdfDoc(), s = S(), now = Date.now(), today = day0(now), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211];
   let y = 0;
-  const foot = () => d.text(L, d.H - 28, `Registo feito pelos pais na app. Apenas informativo. Gerado a ${dmy(now)} às ${hm(now)}.`, 8, false, MUTE);
-  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, title, 18, true); d.text(L, 62, `${s.name} · ${ageText()}${s.dob ? ' · nascido a ' + dmy(dobMs()) : ''}`, 10, false, MUTE); foot(); y = 86; };
-  const head = t => { if (y > d.H - 110) newPage('Resumo para a consulta (continuação)'); d.text(L, y + 4, t, 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
+  const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
+  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, false, MUTE); foot(); y = 86; };
+  const head = t => { if (y > d.H - 110) newPage('Resumo para a consulta (continuação)'); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
   const para = (t, size = 10) => { for (const ln of d.wrap(t, size, R - L)) { if (y > d.H - 50) newPage('Resumo para a consulta (continuação)'); d.text(L, y, ln, size); y += size + 4; } };
   newPage('Resumo para a consulta');
-  head(`Últimos 7 dias: ${dmy(days[0])} a ${dmy(today)}`);
+  head(tx('Últimos 7 dias: {a} a {b}', { a: dmy(days[0]), b: dmy(today) }));
   const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
-  cols.forEach(([t, x]) => d.text(L + x, y, t, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
+  cols.forEach(([c, x]) => d.text(L + x, y, tr(c), 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
   days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + UM + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
-  ['Média', dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
+  [tr('Média'), dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
   const from = days[0], inR = r => r.ts >= from;
   const meds = s.meds.filter(m => m.on !== false && m.name);
-  if (meds.length) { head('Medicação e vitaminas'); for (const m of meds) para(`${m.name}: registada em ${new Set(list('med').filter(r => inR(r) && (r.mid === m.id || r.name === m.name)).map(r => day0(r.ts))).size} dos últimos 7 dias.`); y += 8; }
+  if (meds.length) { head('Medicação e vitaminas'); for (const m of meds) para(tx('{a}: registada em {b} dos últimos 7 dias', { a: m.name, b: new Set(list('med').filter(r => inR(r) && (r.mid === m.id || r.name === m.name)).map(r => day0(r.ts))).size }) + '.'); y += 8; }
   const ts = [...list('temp'), ...list('sym')].filter(inR).sort((a, b) => a.ts - b.ts);
-  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts.slice(-24)) { const [a, b] = describe(r); para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
+  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts.slice(-24)) { const [a, b] = describeT(r); para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
   const stools = list('nappy').filter(r => inR(r) && r.d && r.col);
-  if (stools.length) { head('Cor das fezes'); para(stools.map(r => `${dmy(r.ts).slice(0, 5)} ${lab(r.col)}`).reverse().join(' · ')); y += 8; }
+  if (stools.length) { head('Cor das fezes'); para(stools.map(r => `${dmy(r.ts).slice(0, 5)} ${tr(lab(r.col))}`).reverse().join(' · ')); y += 8; }
   const notes = list('note').filter(r => inR(r) && (r.text || r.mood)).sort((a, b) => a.ts - b.ts);
-  if (notes.length) { head('Notas'); for (const r of notes.slice(-12)) para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${r.mood ? 'Humor: ' + lab(r.mood) + '. ' : ''}${r.text || ''}`); y += 8; }
+  if (notes.length) { head('Notas'); for (const r of notes.slice(-12)) para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // growth page
@@ -459,14 +459,14 @@ function buildReport() {
     for (const key of keys) {
       const pts = growthPoints(key), w = WHO[key].d, x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[6][4], ...pts.map(p => p[1])) * 1.02;
       const X = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
-      d.text(L, y + 4, WHO[key].l, 12, true, ACC); d.text(L + 190, y + 4, `Última medição: ${dc(last[1])} (${band(key, last[0], last[1]) || 'fora do intervalo do gráfico'})`, 9, false, MUTE);
+      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); d.text(L + 190, y + 4, tx('Última medição: {a} ({b})', { a: dc(last[1]), b: tr(band(key, last[0], last[1]) || 'fora do intervalo do gráfico') }), 9, false, MUTE);
       for (let m = 0; m <= 6; m++) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
       for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
       PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(6) + 4, Y(w[6][j]) + 3, 'P' + p, 7.5, false, MUTE); });
       d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
       y = bot + 40;
     }
-    d.text(L, y, `Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`, 8.5, false, MUTE);
+    d.text(L, y, tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
   }
   return d.bytes();
 }
@@ -605,12 +605,12 @@ VIEW_OK.add('about');
 
 // ---------- language and country ----------
 function langCountryHtml() {
-  const lang = LS.get('lang', 'auto'), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
+  const lang = langGet(), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
   return `<h2>Língua e país</h2><div class="card">
     <label class="f"><span>Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <label class="f"><span>Unidades</span><select data-lc2="units"><option value="auto"${LS.get('units', 'auto') === 'auto' ? ' selected' : ''}>Auto</option><option value="m"${LS.get('units', 'auto') === 'm' ? ' selected' : ''}>Métrico (ml, kg, °C)</option><option value="i"${LS.get('units', 'auto') === 'i' ? ' selected' : ''}>Imperial (oz, lb, °F)</option></select></label>
     <label class="f"><span>País onde estás</span><select data-lc2="country" data-notr><option value="auto"${cc === 'auto' ? ' selected' : ''}>Auto (${esc(auto.n)})</option>${Object.keys(COUNTRIES).map(k => `<option value="${k}"${cc === k ? ' selected' : ''}>${esc(COUNTRIES[k].n)}</option>`).join('')}</select></label>
-    <p style="margin:0"><b>Emergência: ${esc(c.e)}</b>${c.alt ? ' · ' + esc(c.alt) : ''}${c.health ? '<br>Linha de saúde: ' + esc(c.health[0]) + (c.health[0] === c.health[1] ? '' : ' · ' + esc(c.health[1])) : ''}</p>
+    <p style="margin:0"><b data-t>${esc(tx('Emergência: {a}', { a: c.e + (c.alt ? ' · ' + c.alt : '') }))}</b>${c.health ? '<br><span data-t>' + esc(tx('Linha de saúde: {a}', { a: c.health[0] + (c.health[0] === c.health[1] ? '' : ' · ' + c.health[1]) })) + '</span>' : ''}</p>
     <small style="display:block;margin-top:.4rem">${c.unsure ? 'Não reconheci o país pelo fuso horário do telemóvel. O 112 funciona em muitos países, mas confirma o número de emergência local.' : 'O país é detetado pelo fuso horário do telemóvel, sem usar a localização. Em viagem, a app mostra o número de emergência desse país.'}${countryCode() !== 'PT' ? ' O calendário de consultas e vacinas é o português.' : ''}</small></div>`;
 }
 // What to tell the operator: read aloud, nothing is sent anywhere.
@@ -643,15 +643,17 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); hLeave(() => location.reload()); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 59;
+const APP_VER = 62;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [62, ["A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto"]],
+  [61, ["Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos"]],
   [59, ["Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android"]],
   [58, ["Microfone corrigido no APK: a voz do Android volta a funcionar depois de a app abrir sem internet ou da cache. Enquanto ouve, o botão pulsa e o texto aparece; qualquer erro diz o que fazer. Novo: Mais › Ajuda › Diagnóstico do microfone"]],
   [56, ["Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente"]],
@@ -708,7 +710,7 @@ function welcome() {
   // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
   // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
   if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
-  const s = S(), lang = LS.get('lang', 'auto'); LS.set('ver', APP_VER);
+  const s = S(), lang = langGet(); LS.set('ver', APP_VER);
   openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <div class="f"><span>2. O bebé</span></div>
@@ -768,7 +770,7 @@ Object.assign(EXTRA_ACTIONS, {
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
   babyadd() {
     const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x)); if (!id) return;
-    try { for (const k of ['lang', 'country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
+    try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
     profSave([...ids, id]); profGo(id);
   },
   babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
@@ -804,8 +806,8 @@ const SHARE_DAYS = 7;
 const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
 function shareText() {
   const L = [summaryText('week')], g = list('growth').slice(0, 12);
-  if (g.length > 1) { L.push('', 'Medições:'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describe(r)[1]}`)); }
-  return unitText(emText(trLines(L.join('\n'))));
+  if (g.length > 1) { L.push('', tx('Medições') + ':'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describeT(r)[1]}`)); }
+  return unitText(emText(L.join('\n')));
 }
 async function shareMake() {
   const rnd = n => cb64(crypto.getRandomValues(new Uint8Array(n)));
@@ -847,6 +849,7 @@ async function micDiagData() {
   const yes = v => v ? 'sim' : 'não';
   out.push(['Onde está a correr', where === 'apk' ? 'APK (app Android)' : where === 'pwa' ? 'App instalada pelo Chrome' : 'Navegador']);
   out.push(['Versão da app', String(APP_VER) + (typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + apkVersion() : '')]);
+  out.push(['Língua da app', LANGS[LANG] + ' · ' + (langGet() === 'auto' ? 'automática' : 'escolhida em Mais')]);
   out.push(['Língua da voz', MIC_LANG()]);
   out.push(['Internet', navigator.onLine === false ? 'sem ligação' : 'com ligação']);
   if (where === 'apk') {
@@ -883,7 +886,7 @@ async function micDiag() {
 }
 async function micDiagFill() {
   const rows = await micDiagData(), box = $('#micdg'); if (!box) return;
-  box.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b data-notr>${esc(v)}</b></div>`).join(''); trDom(box);
+  box.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b data-t>${esc(String(v).split(' · ').map(x => tr(x)).join(' · '))}</b></div>`).join(''); trDom(box);
   const ev = $('#micev'), L = micDiagLog();
   if (ev) { ev.innerHTML = L.length ? L.map(([t, e, d]) => `<div class="kv"><span data-notr>${esc(t)} · ${esc(e)}</span><b data-notr>${esc(d)}</b></div>`).join('') : `<p class="mute">Ainda não há eventos.</p>`; trDom(ev); }
 }

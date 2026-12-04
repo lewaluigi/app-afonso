@@ -13,7 +13,20 @@ const LS_PRE = DEMO ? 'btd:' : LS_BASE + PROFILE + ':';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
 function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); return n === 'pt-br' ? 'pt-BR' : n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : n.startsWith('fr') ? 'fr' : 'en'; }
-let LANG = (() => { const s = lsRaw('lang', 'auto'); return LANGS[s] ? s : autoLang(); })();
+// The language belongs to the phone, not to a baby: one key for every profile. Choices saved per baby by earlier
+// versions are folded into it once (the open baby's choice wins) and the per-baby keys are removed.
+const LANG_KEY = LS_BASE + 'p:lang';
+(function langMigrate() {
+  try {
+    const re = new RegExp('^' + LS_BASE + '[2-9]?:lang$'), old = Object.keys(localStorage).filter(k => re.test(k)); if (!old.length) return;
+    const cur = localStorage.getItem(LS_BASE + PROFILE + ':lang'), v = cur != null ? cur : localStorage.getItem(LANG_KEY) == null ? localStorage.getItem(old[0]) : null;
+    if (v != null) localStorage.setItem(LANG_KEY, v);
+    old.forEach(k => localStorage.removeItem(k));
+  } catch (e) { }
+})();
+const langGet = () => { try { const v = localStorage.getItem(LANG_KEY); return v == null ? 'auto' : JSON.parse(v); } catch (e) { return 'auto'; } };
+const langSet = v => { try { localStorage.setItem(LANG_KEY, JSON.stringify(v)); } catch (e) { } };
+let LANG = (() => { const s = langGet(); return LANGS[s] ? s : autoLang(); })();
 const I18N = {}, KB_L = {}, Q_L = {};
 document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
 
@@ -34,25 +47,37 @@ function trBuild() {
 const BR = [[/\bbeb[ée](?![a-zà-ÿ])/g, 'bebê'], [/\bBeb[ée](?![a-zà-ÿ])/g, 'Bebê'], [/\bcocó(?![a-zà-ÿ])/g, 'cocô'], [/\bCocó(?![a-zà-ÿ])/g, 'Cocô'], [/biber(ão|ões)/g, (m, e) => e === 'ão' ? 'mamadeira' : 'mamadeiras'], [/Biber(ão|ões)/g, (m, e) => e === 'ão' ? 'Mamadeira' : 'Mamadeiras'], [/\bum mamadeira\b/g, 'uma mamadeira'], [/\bde mamadeira\b/g, 'de mamadeira'], [/\bo mamadeira\b/g, 'a mamadeira'], [/\bO mamadeira\b/g, 'A mamadeira'], [/\bnenhum mamadeira\b/g, 'nenhuma mamadeira'], [/\bmesmo mamadeira\b/g, 'mesma mamadeira'], [/\búltimo mamadeira\b/g, 'última mamadeira'],
   [/telemóve(l|is)/g, (m, e) => e === 'l' ? 'celular' : 'celulares'], [/\becrãs?(?![a-zà-ÿ])/g, m => m === 'ecrã' ? 'tela' : 'telas'], [/\bEcrãs\b/g, 'Telas'], [/\bno tela\b/g, 'na tela'], [/\bo tela\b/g, 'a tela'], [/regist(o|os)\b/g, 'registr$1'], [/Regist(o|os)\b/g, 'Registr$1'], [/regista(r|do|da|dos|das|m)?\b/g, 'registra$1'], [/Regista(r|do|da|dos|das|m)?\b/g, 'Registra$1'], [/frigorífico/g, 'geladeira'], [/Frigorífico/g, 'Geladeira'], [/\bno geladeira\b/g, 'na geladeira'], [/\bcongelador\b/g, 'freezer'], [/\bCongelador\b/g, 'Freezer'],
   [/Definições/g, 'Configurações'], [/definições/g, 'configurações'], [/\bpartilha(r|da|do)?\b/g, 'compartilha$1'], [/\bPartilha(r|da|do)?\b/g, 'Compartilha$1'], [/\bsestas?\b/g, m => m === 'sesta' ? 'soneca' : 'sonecas'], [/\bSesta\b/g, 'Soneca'], [/\bcarrinho\b/g, 'carrinho'], [/\bmamadas?\b/g, m => m], [/\bfacto\b/g, 'fato'], [/\braparigas\b/g, 'meninas'], [/\bRapariga\b/g, 'Menina'], [/\brapazes\b/g, 'meninos'], [/\bRapaz\b/g, 'Menino'], [/\bcontact(a|ar|o)\b/g, 'contat$1'], [/\bContact(a|ar|o)\b/g, 'Contat$1'], [/\bmorada\b/g, 'endereço'], [/\bcentro de saúde\b/g, 'posto de saúde'], [/\bpapa\b/g, 'papinha'], [/\bchupeta\b/g, 'chupeta'], [/\bfraldas? com xixi\b/g, m => m.replace('com xixi', 'de xixi')],
-  [/\bà mão\b/g, 'à mão'], [/\bautocarro\b/g, 'ônibus'], [/\bficheiro\b/g, 'arquivo'], [/\bFicheiro\b/g, 'Arquivo'], [/\bduche\b/g, 'ducha'], [/\bsumo\b/g, 'suco'], [/\bpequeno-almoço\b/g, 'café da manhã'], [/\bcasa de banho\b/g, 'banheiro'], [/\bgolo\b/g, 'gole'], [/\btoca em\b/g, 'toque em'], [/\bToca em\b/g, 'Toque em'], [/\bToca\b/g, 'Toque'], [/\bcola\b/g, 'cole'], [/\bCola\b/g, 'Cole'], [/\bVê\b/g, 'Veja'], [/\bDiz\b/g, 'Diga'], [/\bLiga\b/g, 'Ligue'], [/\bliga\b(?! do| da)/g, 'ligue'], [/\bEscreve\b/g, 'Escreva'], [/\bConfirma\b/g, 'Confirme'], [/\bconfirma\b/g, 'confirme'], [/\bFala\b/g, 'Fale'], [/\bfala com\b/g, 'fale com'], [/\bOferece\b/g, 'Ofereça'], [/\boferece\b/g, 'ofereça'], [/\bUsa\b/g, 'Use'], [/\busa\b/g, 'use'], [/\bIndica\b/g, 'Indique'], [/\bDefine\b/g, 'Defina'], [/\bAbre\b/g, 'Abra'], [/\babre\b/g, 'abra'], [/\bEnvia-o\b/g, 'Envie-o'], [/\bapaga\b/g, 'apague'], [/\bCria\b/g, 'Crie'], [/\bRegista\b/g, 'Registre'], [/\bPrepara\b/g, 'Prepare'], [/\bteu\b/g, 'seu'], [/\btua\b/g, 'sua'], [/\bteus\b/g, 'seus'], [/\btuas\b/g, 'suas'], [/\bTens\b/g, 'Você tem'], [/\btens\b/g, 'você tem'], [/\bestiveste\b/g, 'você esteve'], [/\bestiveres\b/g, 'você estiver'], [/\bpodes\b/g, 'você pode'], [/\bPodes\b/g, 'Você pode'], [/\bquiseres\b/g, 'quiser'], [/\babrires\b/g, 'abrir']];
+  [/\bà mão\b/g, 'à mão'], [/\bautocarro\b/g, 'ônibus'], [/\bficheiro\b/g, 'arquivo'], [/\bFicheiro\b/g, 'Arquivo'], [/\bduche\b/g, 'ducha'], [/\bsumo\b/g, 'suco'], [/\bpequeno-almoço\b/g, 'café da manhã'], [/\bcasa de banho\b/g, 'banheiro'], [/\bgolo\b/g, 'gole'], [/\btoca em\b/g, 'toque em'], [/\bToca em\b/g, 'Toque em'], [/\bToca\b/g, 'Toque'], [/\bcola\b/g, 'cole'], [/\bCola\b/g, 'Cole'], [/\bVê\b/g, 'Veja'], [/\bDiz\b/g, 'Diga'], [/\bLiga\b/g, 'Ligue'], [/\bliga\b(?! do| da)/g, 'ligue'], [/\bEscreve\b/g, 'Escreva'], [/\bConfirma\b/g, 'Confirme'], [/\bconfirma\b/g, 'confirme'], [/\bFala\b/g, 'Fale'], [/\bfala com\b/g, 'fale com'], [/\bOferece\b/g, 'Ofereça'], [/\boferece\b/g, 'ofereça'], [/\bUsa\b/g, 'Use'], [/\busa\b/g, 'use'], [/\bIndica\b/g, 'Indique'], [/\bDefine\b/g, 'Defina'], [/\bAbre\b/g, 'Abra'], [/\babre\b/g, 'abra'], [/\bEnvia-o\b/g, 'Envie-o'], [/\bapaga\b/g, 'apague'], [/\bCria\b/g, 'Crie'], [/\bRegista\b/g, 'Registre'], [/\bPrepara\b/g, 'Prepare'], [/\bteu\b/g, 'seu'], [/\btua\b/g, 'sua'], [/\bteus\b/g, 'seus'], [/\btuas\b/g, 'suas'], [/\bTens\b/g, 'Você tem'], [/\btens\b/g, 'você tem'], [/\bestiveste\b/g, 'você esteve'], [/\bestiveres\b/g, 'você estiver'], [/\bpodes\b/g, 'você pode'], [/\bPodes\b/g, 'Você pode'], [/\bquiseres\b/g, 'quiser'], [/\babrires\b/g, 'abrir'],
+  // reviewed: "você" throughout (no mixing with "tu"), gerund for actions in progress, Brazilian spelling and words
+  [/\b(está|estás|estava|estão|ficam|fica|anda|continua) a (\w+?)(ar|er|ir)\b/gi, (m, v, r, e) => v + ' ' + r + (e === 'ar' ? 'ando' : e === 'er' ? 'endo' : 'indo')], [/\(a dormir\)/g, '(dormindo)'], [/\ba decorrer\b/g, 'em andamento'],
+  [/\bDesliza\b/g, 'Deslize'], [/\bdesliza\b/g, 'deslize'], [/\bescreve ou dita\b/g, 'escreva ou dite'], [/\bescreve ou fala\b/g, 'escreva ou fale'], [/\btoca n(o|a|um|uma)\b/g, 'toque n$1'], [/\bToca n(o|a|um|uma)\b/g, 'Toque n$1'],
+  [/\bmostra o\b/g, 'mostre o'], [/\bensinaste\b/g, 'ensinou'], [/\bregistou\b/g, 'registrou'], [/\bgémeos\b/g, 'gêmeos'], [/\bGémeos\b/g, 'Gêmeos'], [/\bAnular\b/g, 'Desfazer'],
+  [/\bGuardar\b/g, 'Salvar'], [/\bguardad(o|os|a|as)\b/g, 'salv$1'], [/\bTens\b/g, 'Você tem'], [/\btiveres\b/g, 'tiver'], [/\bpodes\b/g, 'pode'], [/\bQueres\b/g, 'Quer'], [/\bqueres\b/g, 'quer'], [/\bpercebeste\b/g, 'entendeu'], [/\bfizeste\b/g, 'fez'], [/\bestiveste\b/g, 'esteve']];
 function trBR(s) { for (const [a, b] of BR) s = s.replace(a, b); return s; }
-function trSub(m, names, out) { return out.replace(/\{([a-z])\}/g, (_, n) => { const v = m[names.indexOf(n) + 1]; return v == null ? '' : /[A-Za-zÀ-ÿ]{3}/.test(v) ? tr(v) : v; }); }
-// g: 0 = exact and worded templates, 1 = bare templates such as "{a}, {b}" (tried last, they match almost anything).
-function trCore(s, g) {
-  if (!g && trExact.has(s)) return trExact.get(s);
-  // a placeholder never runs across the end of a sentence or a " · " (except in the bare "{a} · {b}" kind):
-  // "Dormiu {a}" must not swallow "… sonos. Acordou às 06:19.", "Mamada · {a} min" must not swallow "11 min · Direita 11"
-  for (const [re, names, out, , bare] of trPat) { if (!!g !== bare) continue; const m = re.exec(s); if (m && !m.slice(1).some(x => x && (/[.!?…]\s+[A-ZÀ-Ý]/.test(x) || !bare && x.includes(' · ')))) return trSub(m, names, out); }
+// ---------- translation: whole or nothing ----------
+// A piece of text is translated only when ALL of it is: an exact key, a whole template whose parts are themselves
+// translated whole (or are numbers, times and other values), or every sentence of it. Otherwise it stays exactly as it
+// was and is noted in trMissing, so a sentence can never come out half in one language and half in another.
+const trMissing = new Set();
+const isValue = v => !/[A-Za-zÀ-ÿ]{2}/.test(v) || /^\s*\d+h \d\dm\s*$|^\s*\d+m\s*$/.test(v); // numbers, times, durations
+function trFull(s, depth) {
+  if (trExact.has(s)) return trExact.get(s);
+  if ((depth || 0) > 3) return null;
+  const m = /^(.*?)([.!?:…]+)$/s.exec(s), end = m ? (LANG === 'fr' && /^[!?:]/.test(m[2]) ? ' ' : '') + m[2] : '';
+  if (m && trExact.has(m[1])) return trExact.get(m[1]) + end;
+  const tries = m ? [[s, ''], [m[1], end]] : [[s, '']];
+  for (const [src, tail] of tries) for (const [re, names, out] of trPat) {
+    const g = re.exec(src); if (!g) continue;
+    const parts = g.slice(1), done = [];
+    let okAll = true;
+    for (const v of parts) { if (v == null || isValue(v)) { done.push(v == null ? '' : v); continue; } const t = trFull(v.trim(), (depth || 0) + 1); if (t == null) { okAll = false; break; } done.push(v.replace(v.trim(), t)); }
+    if (okAll) return out.replace(/\{([a-z])\}/g, (_, n) => done[names.indexOf(n)] != null ? done[names.indexOf(n)] : '') + tail;
+  }
+  if (SENT && !depth) for (const re of SENT) { const ps = s.split(re); if (ps.length > 1) { const t = ps.map(x => trFull(x, 1)); if (t.every(x => x != null)) return t.join(' '); } }
   return null;
 }
-function trPiece(p, noBare) {
-  if (trExact.has(p)) return trExact.get(p);
-  const m = /^(.*?)([.!?:…]+)$/s.exec(p), end = m ? (LANG === 'fr' && /^[!?:]/.test(m[2]) ? ' ' : '') + m[2] : '';
-  for (const g of noBare ? [0] : [0, 1]) { let t; if (m && (t = trCore(m[1], g)) != null) return t + end; if ((t = trCore(p, g)) != null) return t; }
-  return null;
-}
-let SENT; try { SENT = new RegExp('(?<=[.!?:…])\\s+(?=[A-ZÀ-Ý0-9«"\'])'); } catch (e) { SENT = null; }
-// Translates one piece of text. Leading and trailing spaces are kept.
+let SENT; try { SENT = [new RegExp('(?<=[.!?…])\\s+(?=[A-ZÀ-Ý0-9«"\'])'), new RegExp('(?<=[.!?:…])\\s+(?=[A-ZÀ-Ý0-9«"\'])')]; } catch (e) { SENT = null; } // whole sentences first, then also at colons
+// Translates one piece of text (leading and trailing spaces kept), whole or not at all.
 function tr(s) {
   if (LANG === 'pt' || s == null) return s;
   s = String(s); const core = s.trim(); if (core.length < 2 || !/[A-Za-zÀ-ÿ]{2}/.test(core)) return s;
@@ -60,13 +85,25 @@ function tr(s) {
   if (!trExact) trBuild();
   let out = trCache.get(core);
   if (out === undefined) {
-    out = trPiece(core, 1);
-    if (out == null && SENT) { const parts = core.split(SENT); if (parts.length > 1) out = parts.map(p => { const t = trPiece(p); return t == null ? p : t; }).join(' '); }
-    if (out == null) out = trPiece(core);
-    if (out == null) out = core;
+    out = trFull(core);
+    if (out == null) { out = core; if (typeof trLooksPt === 'function' && trLooksPt(core)) trMissing.add(core); }
     if (trCache.size > 4000) trCache.clear(); trCache.set(core, out);
   }
   return s.replace(core, () => out);
+}
+// tx(key, params): the text for a key in the app's language, with its parameters (values, never pieces of sentences)
+// put in place. Keys are the European Portuguese text with named slots: tx('Biberão de {n} ml', { n: 120 }).
+function tx(key, p) {
+  let s = key;
+  if (LANG !== 'pt' && LANG !== 'pt-BR') { if (!trExact) trBuild(); const v = (I18N[LANG] || {})[key]; if (v != null) s = v; else trMissing.add(key); }
+  if (p) s = s.replace(/\{([a-z]\w*)\}/g, (m, k) => p[k] != null ? String(p[k]) : m);
+  return LANG === 'pt-BR' ? trBR(s) : s;
+}
+// Words that only Portuguese texts use (built on first need): a piece made of them was left untranslated.
+let trPtOnly = null;
+function trLooksPt(x) {
+  if (!trPtOnly) { const W = v => String(v).toLowerCase().match(/[a-zà-ÿ]{3,}/g) || [], pt = new Set(), tg = new Set(); for (const k in I18N[LANG] || {}) { W(k).forEach(w => pt.add(w)); W(I18N[LANG][k]).forEach(w => tg.add(w)); } trPtOnly = new Set([...pt].filter(w => !tg.has(w))); }
+  return (String(x).toLowerCase().match(/[a-zà-ÿ]{3,}/g) || []).some(w => trPtOnly.has(w));
 }
 const trLines = s => LANG === 'pt' ? s : String(s).split('\n').map(tr).join('\n');
 
@@ -137,7 +174,7 @@ function trDom(root) {
   while ((n = w.nextNode())) nodes.push(n);
   for (const t of nodes) {
     const p = t.parentNode; if (!p || p.nodeName === 'TEXTAREA' || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.closest('[data-notr]')) continue;
-    const v = t.nodeValue, nv = LANG !== 'pt' && LANG !== 'pt-BR' && p.closest('#nav') && I18N[LANG]['@nav ' + v.trim()]; let o = nv || emText(tr(v)); if (IMPERIAL && p.dataset.u !== undefined) o = uLabel(o); if (o !== v) t.nodeValue = o;
+    const v = t.nodeValue, nv = LANG !== 'pt' && LANG !== 'pt-BR' && p.closest('#nav') && I18N[LANG]['@nav ' + v.trim()]; let o = nv || emText(p.closest('[data-t]') ? v : tr(v)); /* data-t: already in the app's language */ if (IMPERIAL && p.dataset.u !== undefined) o = uLabel(o); if (o !== v) t.nodeValue = o;
   }
   for (const el of root.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = el.getAttribute(a); if (v) { let o = emText(tr(v)); if (IMPERIAL && el.dataset.u !== undefined) o = uLabel(o); if (o !== v) el.setAttribute(a, o); } }
   if (!pt) {

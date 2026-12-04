@@ -164,7 +164,7 @@ function askNext(D, k, A) {
   if (k === 'vax' || k === 'appt') {
     const it = adNextAppt(D, k);
     if (!it) { A.lead = D.dob == null ? 'Define a data de nascimento para ver as datas previstas.' : k === 'vax' ? 'Não há vacinas previstas.' : 'Não há consultas marcadas.'; A.empty = true; A.act = { a: 'setdob', label: 'Abrir o perfil do bebé' }; if (D.dob != null) A.act = null; return A; }
-    A.lead = k === 'vax' ? 'Próxima vacina' : 'Próxima consulta'; A.big = dmy(it.due).slice(0, 5); A.ctx.push(String(it.r.title || '').split(':').slice(-1)[0].trim()); A.ctx.push(it.set ? `Marcada para ${dmy(it.due)}.` : 'Data prevista pela idade: confirma a marcação.');
+    A.lead = k === 'vax' ? 'Próxima vacina' : 'Próxima consulta'; A.big = dmy(it.due).slice(0, 5); A.ctx.push(tr(String(it.r.title || '')).split(':').slice(-1)[0].trim()); A.ctx.push(it.set ? `Marcada para ${dmy(it.due)}.` : 'Data prevista pela idade: confirma a marcação.');
     A.title = A.lead; A.why = it.set ? 'É a data que ficou marcada.' : 'A data prevista vem da idade do bebé e do calendário do país escolhido.'; A.sugg = ['Quando foi a última vacina?', 'Que idade tem?']; return A;
   }
   if (k === 'med') {
@@ -265,7 +265,7 @@ function askAlarm(P, A) {
     A.sugg = []; return A;
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
-  if (c.health) A.ctx.push(`Aconselhamento: ${c.health[0]}${c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')'}.`);
+  if (c.health) A.ctx.push(tx('Aconselhamento: {a}.', { a: c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') }));
   A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
   const res = kbSearch(P.raw || P.n || '', ageDays()).filter(e => e.urgent || /febre|urgente|respir|queda/.test(e.id));
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
@@ -326,7 +326,7 @@ function askMedGiven(D, A) {
   A.lead = m[0].given ? `${m[0].m.name}: dada hoje às ${hm(m[0].last.ts)}.` : `${m[0].m.name}: ainda não foi dada hoje.`;
   A.big = m[0].given ? 'Sim' : 'Ainda não';
   for (const x of m.slice(1)) A.ctx.push(x.given ? `${x.m.name}: dada hoje às ${hm(x.last.ts)}.` : `${x.m.name}: ainda não foi dada hoje.`);
-  if (m[0].last && m[0].last.by) A.ctx.push(`Registada por ${who(m[0].last.by)}.`);
+  if (m[0].last && m[0].last.by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(m[0].last.by)) }));
   if (!m[0].given && !VIEWER()) A.act = { a: 'given', v: m[0].m.id, label: 'Marcar como dada' };
   A.why = 'Vejo se há uma toma registada hoje.'; return A;
 }
@@ -399,7 +399,7 @@ function askRender(A, q) {
     if (!same) h += `<p class="asklead">${esc(A.lead || '')}</p>`;
     if (A.big) h += `<div class="askbig">${esc(A.big)}</div>`;
     if (A.guide) h += kbBody(A.guide) + kbFoot(A.guide);
-    if (A.lines) h += `<ul class="asklines">${A.lines.map(l => `<li style="--c:${colOf(l[0])}">${esc(l[1])}</li>`).join('')}</ul>`;
+    if (A.lines) h += `<ul class="asklines">${A.lines.map(l => `<li style="--c:${colOf(l[0])}" data-t>${esc(l[1])}</li>`).join('')}</ul>`;
     h += A.ctx.filter(Boolean).map(x => `<p class="askctx">${esc(x)}</p>`).join('');
     h += askChart(A);
   }
@@ -483,7 +483,7 @@ function askSheetHtml() {
 function askStartHtml() { return `<p class="asklead">O que queres saber?</p><div class="chips asksugg">${askStarters().map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`; }
 function askOpen(text) {
   openSheet(askSheetHtml());
-  const hist = $('#askhist'); if (hist) { hist.innerHTML = askState.hist2.map(x => `<div class="askold"><p class="askq">${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join(''); trDom(hist); }
+  const hist = $('#askhist'); if (hist) { hist.innerHTML = askState.hist2.map(x => `<div class="askold"><p class="askq" data-notr>${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join(''); trDom(hist); }
   if (text) askRun(text); else { const o = askTarget(); if (o) { o.innerHTML = askStartHtml(); trDom(o); } }
   setTimeout(() => nluVocab(), 30); // built while the sheet slides in, so the first answer is quick
 }
@@ -491,7 +491,7 @@ askState.hist2 = []; // what was asked in this session and the first line of eac
 const askRun0 = askRun;
 askRun = function (text) {
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
-  if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq">${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
+  if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
   if (out) { out.insertAdjacentHTML('beforeend', `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;

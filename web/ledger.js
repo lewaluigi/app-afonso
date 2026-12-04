@@ -160,7 +160,7 @@ function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d ==
 function lgSheet() {
   if (!lgDraft.length) { document.body.classList.remove('open'); return; }
   openSheet(`<h3>${lgDraft.length === 1 ? 'Percebi 1 registo' : `Percebi ${lgDraft.length} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
-    <div class="card menu lgl">${lgDraft.map((r, i) => { const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${ic(r.k === 'growth' ? 'growth' : r.k)}</span><span class="b"><b>${esc(r._upd ? 'Acordou' : a)}</b>${b ? `<span>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></span><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; }).join('')}</div>
+    <div class="card menu lgl">${lgDraft.map((r, i) => { const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${ic(r.k === 'growth' ? 'growth' : r.k)}</span><span class="b"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></span><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; }).join('')}</div>
     <button class="btn pri wide" data-a="lgsave">${lgDraft.length === 1 ? 'Guardar' : `Guardar ${lgDraft.length} registos`}</button>
     <small class="mute" style="display:block;margin-top:.7rem">Confirma as horas. Depois de guardar, podes corrigir qualquer registo tocando nele no Diário.</small>`);
 }
@@ -294,7 +294,7 @@ function lgwSave() {
   if (r.m === 'bottle' && !(r.ml > 0)) { delete r.ml; }
   if (r.k === 'nappy' && r.w == null) { r.w = 1; r.d = 0; }
   put(r); haptic(); lgW = null; document.body.classList.remove('open'); celebrate(r.k); render();
-  LS.set('lgLast', [r.id]); const [a, b] = describe(r), el = $('#toast'); el.innerHTML = `<span>${esc(a)}${b ? ' · ' + esc(b) : ''}</span><button data-a="lgundo">Anular</button><button data-a="edit" data-id="${esc(r.id)}">Editar</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
+  LS.set('lgLast', [r.id]); const [a, b] = describe(r), el = $('#toast'); el.innerHTML = `<span data-t>${esc(a)}${b ? ' · ' + esc(b) : ''}</span><button data-a="lgundo">Anular</button><button data-a="edit" data-id="${esc(r.id)}">Editar</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
 }
 Object.assign(EXTRA_ACTIONS, {
   lgwans(d) { if (!lgW) return; lgwApply(lgW.step, d.v); lgwNext(); },
