@@ -141,7 +141,7 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
       const c = conversa(R, lang), { segs, ev } = sessoes(R, c.said), text = juntar(ev);
       // no word lost nor added between sessions
       const a = keys(c.said.join(' ')), g = keys(text);
-      if (a.join(' ') !== g.join(' ')) { const lostW = a.filter(w => !g.includes(w)).length, extraW = Math.max(0, g.length - a.length); S.wordsLost += lostW || (g.length < a.length ? 1 : 0); S.wordsExtra += extraW; if (fails.length < 400) fails.push({ lang, kind: 'palavras', said: c.said.join(' | '), text }); }
+      if (a.join(' ') !== g.join(' ')) { const lostW = a.filter(w => !g.includes(w)).length, extraW = Math.max(0, g.length - a.length); S.wordsLost += lostW || (g.length < a.length ? 1 : 0); S.wordsExtra += extraW; fails.push({ lang, kind: 'palavras', said: c.said.join(' | '), text }); }
       S.segs += segs.length; S.rep += ev.filter(e => e[0] === 'end').length - segs.length; S.partOnly += segs.length - ev.filter(e => e[0] === 'f').length;
       S.mins += Math.min(5, Math.max(1, a.length / 110)); // about 110 words a minute, with pauses
       items.push({ text, now: dayStart() + R.int(0, 1439) * 60e3, sleeping: c.sleeping, c });
@@ -152,7 +152,7 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
         const it = part[k], res = avaliar(it.c.exp, o, it.now, { hqOk: true, best: true });
         S.n++; S.acts += it.c.exp.length; S.lost += res.lost; S.extra += Math.max(0, res.extra); S.extraHl += res.extraHl || 0; S.dupHl += (res.dupSpare || 0) - (res.extraHl || 0); S.invented += res.invented.length; S.timeBad += res.timeBad; S.hl += res.hl; S.unk += res.unk; S.limits += res.limits.length; S.errs += o.err ? 1 : 0;
         if (res.perfect) S.perfect++;
-        if ((res.lost || res.extra > 0 || res.invented.length || res.timeBad || res.limits.length || o.err) && fails.length < 400) fails.push({ lang, kind: 'registos', text: it.text, now: new Date(it.now).toTimeString().slice(0, 5), exp: it.c.exp, got: o.recs.map(r => { const x = {}; for (const f of ['k', 'm', 'ml', 'lm', 'rm', 'w', 'd', 'c', 'name', 'dose', 'kg', 'cm', 'food', '_unk']) if (r[f] != null) x[f] = r[f]; x.t = new Date(r.ts).toTimeString().slice(0, 5); if (r._hq) x.hq = r._hq.why; return x; }), errs: res.errs.concat(o.err || []) });
+        if ((res.lost || res.extra > 0 || res.invented.length || res.timeBad || res.limits.length || o.err) && (fails.length < 400 || res.limits.length || o.err)) fails.push({ lang, kind: 'registos', text: it.text, now: new Date(it.now).toTimeString().slice(0, 5), exp: it.c.exp, got: o.recs.map(r => { const x = {}; for (const f of ['k', 'm', 'ml', 'lm', 'rm', 'w', 'd', 'c', 'name', 'dose', 'kg', 'cm', 'food', '_unk']) if (r[f] != null) x[f] = r[f]; x.t = new Date(r.ts).toTimeString().slice(0, 5); if (r._hq) x.hq = r._hq.why; return x; }), errs: res.errs.concat(o.err || []), limits: res.limits });
       });
     }
     if (pg.errs.length) bad.push(`${lang}: erro na página: ${pg.errs[0]}`);
