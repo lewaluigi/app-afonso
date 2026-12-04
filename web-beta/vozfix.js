@@ -82,7 +82,7 @@ function vozFix(text, lang) {
     const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M[f]) continue;
     let best = null;
     for (let k = 2; k <= f.length - 2; k++) { const a = f.slice(0, k), b = f.slice(k), ok = x => known(x) || M[x] && known(M[x].split(' ')[0]); if (ok(a) && ok(b) && (DOM.has(a) || DOM.has(b) || DOM.has(M[a]) || DOM.has(M[b]) || L === 'es' && f === 'alas')) { const sc = Math.max(a.length, b.length); if (!best || sc > best[0]) best = [sc, k]; } }
-    if (best) { const w = T[i].w, k = best[1]; put(i, 1, w.slice(0, k) + ' ' + w.slice(k)); i++; }
+    if (best) { const w = T[i].w, k = best[1], m = x => known(x.toLowerCase()) || !M[x.toLowerCase()] ? x : M[x.toLowerCase()]; put(i, 1, m(w.slice(0, k)) + ' ' + m(w.slice(k))); i++; }
   }
   // 4b. a number in words glued to the hour mark: "quinzeh50", "duas:30", "catorzeh"
   for (let i = 0; i < T.length; i++) { const m = /^([a-z]+)(h|:)(\d{0,2})$/.exec(T[i].f); if (m && NW[m[1]] != null) put(i, 1, m[1] + ' ' + (m[2] === ':' ? ':' + m[3] : 'h' + m[3])); const a = /^([a-z-]+?)(am|pm)$/.exec(T[i].f); if (L === 'en' && a && NW[a[1].split('-').pop()] != null) put(i, 1, a[1] + ' ' + a[2]); const u = /^(\d+(?:[.,]\d+)?)(ml|kg|cm|oz|g)$/i.exec(T[i].w); if (u) put(i, 1, u[1] + ' ' + u[2]); const hh = /^(heures?|horas?|hours?|h)(\d{2})$/.exec(T[i].f); if (hh) put(i, 1, hh[1] + ' ' + hh[2]); }

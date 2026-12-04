@@ -208,7 +208,7 @@ function lgVoc(L) {
 const lgLc = L => L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt';
 // the end of a word that is a little word glued to it: "souriil", "sorriuas"
 const lgGlued = (L, rest) => { const F = typeof VF_FUN === 'object' ? VF_FUN[lgLc(L)] : null; return !!F && rest.length >= 2 && (F.has(rest) || F.has(rest.slice(1)) && rest.length === 3); };
-const lgKnown = (L, w) => { const V = lgVoc(L); return w.length < 3 || /\d/.test(w) || typeof NLU_NUM === 'object' && NLU_NUM[lgLc(L)] && NLU_NUM[lgLc(L)].w[w] != null || V.all.has(w) || V.stems.some(s => w.startsWith(s) && w.length - s.length <= 3 && !lgGlued(L, w.slice(s.length))) || !!lgKindW(L, w) || w.length >= 6 && typeof nluVocab === 'function' && nluVocab().words.has(w); };
+const lgKnown = (L, w) => { const V = lgVoc(L); return w.length < 3 || /\d/.test(w) || typeof NLU_NUM === 'object' && NLU_NUM[lgLc(L)] && NLU_NUM[lgLc(L)].w[w] != null || V.all.has(w) || w.length >= 6 && lgLc(L) !== "en" && [w.slice(0, /[aeo]s$/.test(w) ? -2 : -1)].some(s => /[aeo]s?$/.test(w) && V.all.has(s) && !V.act.includes(s) && !lgKindW(L, s)) || V.stems.some(s => w.startsWith(s) && w.length - s.length <= 3 && !lgGlued(L, w.slice(s.length))) || !!lgKindW(L, w) || w.length >= 6 && typeof nluVocab === 'function' && nluVocab().words.has(w); };
 // "tomoubanho" → "tomou banho", "ac ordou" → "acordou", "acordouordou" → "acordou", "mamô" → "mamou": only words that are not known, and only towards an action word.
 function lgRepair(text, L, again) {
   const V = lgVoc(L), toks = String(text || '').split(/(\s+)/), out = [];
@@ -224,7 +224,6 @@ function lgRepair(text, L, again) {
   const NUMW = typeof NLU_NUM === 'object' && NLU_NUM[lc] ? NLU_NUM[lc].w : {}, HES = LG_HESL[lc];
   // "eightam", "elevenforty", "eightum": numbers glued together or to am, pm or a hesitation
   const numLike = x => NUMW[x] != null || [...Array(Math.max(0, x.length - 3)).keys()].some(q => { const a = x.slice(0, q + 2), b = x.slice(q + 2); return NUMW[a] != null && (NUMW[b] != null || /^(am|pm)$/.test(b) || HES.test(b)); });
-  if (typeof window !== 'undefined' && window.LG_DBG) window.__fix1 = w => fix1(w);
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
@@ -258,11 +257,15 @@ function lgRepair(text, L, again) {
     // pieces of one word: "ac ordou", "bib erao", "adorm eceu", "pi pi", "faitpi pi"; a word that mends on its own is not joined
     const short = x => bare(x).length <= 3, alone = unk ? fix1(f) : null;
     let joined = null;
-    if (!alone || words[i + 1] && plain(words[i + 1]) && !lgKnown(L, bare(words[i + 1])) && !fix1(bare(words[i + 1]))) for (const k of [2, 3]) {
+    if (!alone || alone.length * 2 === f.length && f === alone + alone || words[i + 1] && plain(words[i + 1]) && !lgKnown(L, bare(words[i + 1])) && !fix1(bare(words[i + 1]))) for (const k of [2, 3]) {
       const part = words.slice(i, i + k);
       if (part.length < k || k === 3 && part.filter(x => lgKnown(L, bare(x))).length > 1 || !part.every(x => plain(x) && (!lgKnown(L, bare(x)) || short(x))) || !part.some(x => !lgKnown(L, bare(x)) || short(x) && !lgKindW(L, bare(x)))) continue;
       if (!short(part[0]) && part.some(x => bare(x).length > 12)) continue;
-      const j = part.map(bare).join(''); if (j.length < 4) continue;
+      if (FUN && bare(part[0]).length >= 4 && FUN.has(bare(part[k - 1])) && !lgKindW(L, part.map(bare).join(''))) continue; // "batata doce e": not "dose"
+      if (FUN && part.slice(1).some(x => bare(x).length >= 3 && FUN.has(bare(x)))) continue; // "napi with poo": a little word is not a piece
+      if (FUN && FUN.has(bare(part[0])) && (r1 => r1.length >= 5 && (fix1(r1) || lgKindW(L, r1)))(part.slice(1).map(bare).join(''))) continue; // "a pootemperature": the little word stays apart
+      const p0 = bare(part[0]), h0 = p0.length >= 6 && p0.length % 2 === 0 && p0.slice(0, p0.length / 2) === p0.slice(p0.length / 2) ? p0.slice(0, p0.length / 2) : p0; // "temtem peratura"
+      const j = h0 + part.slice(1).map(bare).join(''); if (j.length < 4) continue;
       const r0 = j.length >= 5 && !part.every(short) ? fix1(j) : null, r = r0 && lgKindW(L, r0) ? r0 : lgKindW(L, j) ? j : null;
       if (r) { joined = [k, r]; break; }
     }
@@ -281,7 +284,8 @@ function lgRepair(text, L, again) {
   // "jantousopa jantousopa" became "jantou sopa jantou sopa": the same words twice in a row, once
   if (!again) { const W = res.split(' '), F = W.map(bare); for (let i = W.length - 2; i > 0; i--) if (/^(tipo|like|genre|pronto|este|bah|ben|euh)$/.test(F[i])) { const ph = [[F[i - 1], F[i + 1]], [F[i - 2], F[i - 1], F[i + 1]], [F[i - 1], F[i + 1], F[i + 2]]].filter(x => x.every(Boolean)).map(x => x.join(' ')); if (ph.some(x => lgKindW(L, x)) && !ph.some(x => lgKindW(L, x.split(' ')[0]) || lgKindW(L, x.split(' ').slice(-1)[0]))) { W.splice(i, 1); F.splice(i, 1); } } res = W.join(' '); }
   if (!again) res = res.replace(new RegExp('(^| )(\\S+) (?:' + HES.source.replace(/^\^\(|\)\$$/g, '') + '|tipo|genre|like|este|pronto|é) \\2(?= |$)', 'gi'), '$1$2');
-  if (!again) { const W = res.split(' '), F = W.map(bare); for (let n = 3; n >= 1; n--) for (let i = 0; i + 2 * n <= W.length; i++) { let same = true; for (let q = 0; q < n; q++) if (!W[i + q] || lgNorm(W[i + q]) !== lgNorm(W[i + n + q]) || !(n > 1 ? /^[a-z0-9.,-]+$/ : /^[a-z-]+$/).test(lgNorm(W[i + q]))) { same = false; break; } if (same && n > 1 && !W.slice(i, i + n).some(x => /[a-z]/i.test(x))) same = false; if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
+  // a repeat needs a real word: "5 e 5 e" is a time
+  if (!again) { const W = res.split(' '), F = W.map(bare); for (let n = 3; n >= 1; n--) for (let i = 0; i + 2 * n <= W.length; i++) { let same = true; for (let q = 0; q < n; q++) if (!W[i + q] || lgNorm(W[i + q]) !== lgNorm(W[i + n + q]) || !(n > 1 ? /^[a-z0-9.,-]+$/ : /^[a-z-]+$/).test(lgNorm(W[i + q]))) { same = false; break; } if (same && n > 1 && !W.slice(i, i + n).some(x => /^[a-z-]{3,}$/.test(lgNorm(x)) && !(FUN && FUN.has(lgNorm(x))))) same = false; if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
   return res;
 }
 function lgClauses(text, L) {
