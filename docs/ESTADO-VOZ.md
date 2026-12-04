@@ -2,7 +2,22 @@
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** P8, publicação (primeiro na versão de testes; o live só com todas as verificações verdes).
+**Parte atual:** P8 feita na versão de testes (versão 81, APK de testes v122). Live pronto e testado, à espera de publicação (ver abaixo). A seguir: P5+P6 e o resto da P7, só na versão de testes.
+
+## Live: pronto, não publicado
+
+Todas as condições para o live estão verdes (testes bloqueantes de voz, todos os testes antigos, dicionários nas 5 línguas, dados da versão 63 abertos na nova sem perdas, atualização automática com o live de hoje e com o novo). Quando tentei fazer o push para o main, **a sessão bloqueou a publicação no live por permissões**. Não contornei o bloqueio.
+
+Para publicar (na raiz do repositório, no ramo `ccr-19acc4e3-t9x3ul`):
+
+```
+sh docs/live/publicar.sh
+git push origin HEAD:main
+```
+
+O script copia `web-beta/` para `web/` e põe `docs/live/apk.yml` em `.github/workflows/apk.yml` (o mesmo que o apk-beta.yml, com os nomes do live, Node.js 24, gravação contínua e Vosk, sem Gemini Nano). Ao chegar ao main, o GitHub publica o site e compila o `afonso.apk` novo (v114 ou mais, acima do v113 instalado), que o live atual vê e instala por cima.
+
+Também podes deixar que eu o faça: basta dizeres nesta sessão que posso publicar no live.
 
 ## Versão de testes publicada
 

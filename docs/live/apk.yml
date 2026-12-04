@@ -1,0 +1,220 @@
+name: Build Android APK
+# Live version: the same build as apk-beta.yml (the test version), with the live names, without Gemini Nano
+# (only in the test version for now). Release build signed with the fixed key in DEBUG_KEYSTORE_B64 (same key as before, so it updates in place).
+# The APK is a thin shell that opens the GitHub Pages app, so web updates reach it
+# without a rebuild. Rebuild only when this file or the icons change, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**']
+permissions:
+  contents: write
+jobs:
+  # Records lost or added by the voice and text logging (tests/voz/correr.js --essencial): both must be zero in every
+  # language and noise level. Unlike the full battery below, this job blocks: the test APK waits for it.
+  voz-essencial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Playwright
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Lost and added records
+        run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
+      - name: Continuous recording (no word lost between sessions)
+        run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
+      - name: Report
+        if: always()
+        run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
+  apk:
+    needs: voz-essencial
+    runs-on: ubuntu-latest
+    env:
+      VOSK: 0.3.75
+      JNA: 5.18.1
+      APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Create Capacitor shell
+        run: |
+          mkdir shell && cd shell
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
+          mkdir www && cp -r ../web/. www/
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "pt.afonso.tracker",
+            "appName": "Bebé",
+            "webDir": "www",
+            "server": { "url": "${APP_URL}", "androidScheme": "https" }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+      - name: App icon
+        run: |
+          rm -rf shell/android/app/src/main/res/mipmap-anydpi-v26
+          cp -r android-res/. shell/android/app/src/main/res/
+      - name: Widget and native entry point
+        run: |
+          APP=shell/android/app/src/main
+          cp android-src/java/*.java "$APP/java/pt/afonso/tracker/"
+          cp -r android-src/res/. "$APP/res/"
+          # timer notification and lock-screen card
+          cp android-src-beta/java/*.java "$APP/java/pt/afonso/tracker/"
+          cp -r android-src-beta/res/. "$APP/res/"
+          # offline voice with Vosk, and android-src-testes/java/SpeechPlugin.java over android-src-beta's copy (hints to the
+          # recogniser, no masked words, continuous recording). Not Gemini Nano (NanoPlugin.kt): only in the test version for now.
+          cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java "$APP/java/pt/afonso/tracker/"
+          for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin sem $w"; exit 1; }; done
+          python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+          old = '        super.onCreate(savedInstanceState);'
+          assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
+          PY
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
+          python3 - "$APP/AndroidManifest.xml" <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+          receiver = '''
+                  <receiver android:name=".WidgetProvider" android:exported="true" android:label="Registo rápido">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+                  </receiver>
+                  <receiver android:name=".LockActionReceiver" android:exported="false" />
+          '''
+          assert '</application>' in s and 'WidgetProvider' not in s and 'LockActionReceiver' not in s
+          # Android speech recognition (SpeechPlugin) needs the microphone and, from Android 11,
+          # permission to see the recognition service
+          assert '</manifest>' in s and 'RECORD_AUDIO' not in s
+          # updates from the GitHub Release (AppUpdatePlugin): Android still asks the person before installing
+          assert 'REQUEST_INSTALL_PACKAGES' not in s
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>', 1)
+          # offline voice downloads (VoskSpeechPlugin): only on Wi-Fi unless the person chooses otherwise
+          if 'ACCESS_NETWORK_STATE' not in s: s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>', 1)
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
+          # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
+          assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
+          s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
+          open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
+          PY
+          grep -n "enableOnBackInvokedCallback\|launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"
+      - name: Version and signing
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::DEBUG_KEYSTORE_B64 is not set"; exit 1; fi
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/afonso.keystore"
+          echo "KEYSTORE=$RUNNER_TEMP/afonso.keystore" >> "$GITHUB_ENV"
+          V=$((100 + ${{ github.run_number }}))
+          # versionCode rises with every build (Android refuses to install over a higher one); the name carries the app version
+          AV=$(grep -oP 'const APP_VER = \K[0-9]+' web/extras.js)
+          [ -n "$AV" ] || { echo "::error::APP_VER not found"; exit 1; }
+          echo "APP_VER=$AV" >> "$GITHUB_ENV"; echo "VCODE=$V" >> "$GITHUB_ENV"
+          sed -i -E "s/versionCode [0-9]+/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"$AV ($V)\"/" shell/android/app/build.gradle
+          # BridgeAtStart uses androidx.webkit (document-start scripts); Capacitor only has it for itself
+          printf '\ndependencies {\n    implementation "androidx.webkit:webkit:$androidxWebkitVersion"\n}\n' >> shell/android/app/build.gradle
+          # Vosk (Apache 2.0) with JNA for the offline voice. Only the 64-bit ARM library goes in (almost every phone today),
+          # compressed, to keep the APK small; on other phones the offline voice says it is not available. The voice models
+          # are downloaded apart, only when the person asks.
+          cat >> shell/android/app/build.gradle <<EOF
+
+          dependencies {
+              implementation "com.alphacephei:vosk-android:$VOSK@aar"
+              implementation "net.java.dev.jna:jna:$JNA@aar"
+          }
+          android {
+              defaultConfig { ndk { abiFilters 'arm64-v8a' } }
+              packaging { jniLibs { useLegacyPackaging true } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+          }
+          EOF
+          tail -4 shell/android/app/build.gradle
+          grep -E "versionCode|versionName|targetSdk|minSdk" shell/android/app/build.gradle shell/android/variables.gradle || true
+          cat >> shell/android/app/build.gradle <<EOF
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("$RUNNER_TEMP/afonso.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      debuggable false
+                  }
+              }
+              lint {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
+          }
+          EOF
+      - name: Build
+        run: |
+          cd shell/android && chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "vosk|jna" | sort -u | head -20
+      - name: Check signature and release flags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=shell/android/app/build/outputs/apk/release/app-release.apk
+          ls -la "$APK"
+          want=$(keytool -list -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey | grep -m1 "SHA256:" | awk '{print $2}')
+          # with Android 8.0 as the minimum there is no old (JAR) signature: read the APK signature with apksigner
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          want=$(echo "$want" | tr -d ':' | tr 'A-F' 'a-f')
+          got=$("$SIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          echo "expected $want"; echo "apk      $got"
+          [ -n "$want" ] && [ "$want" = "$got" ] || { echo "::error::APK is not signed with the fixed key"; exit 1; }
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }
+          # the native classes the page relies on must be compiled into the APK (speech, lock-screen card, bridge on every page)
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::install permission (updates) missing from the APK"; exit 1; }
+          for c in SpeechPlugin LockCardPlugin BridgeAtStart AppUpdatePlugin; do unzip -p "$APK" 'classes*.dex' | grep -a -q "Lpt/afonso/tracker/$c;" || { echo "::error::$c missing from the APK"; exit 1; }; done
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q "android.speech.RecognitionService" || { echo "::error::speech service query missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
+          if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
+          # Vosk compiled in with its library for ARM phones; Gemini Nano left out (test version only)
+          for c in Lpt/afonso/tracker/NanoPlugin\; Lcom/google/mlkit/genai/prompt/; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" && { echo "::error::$c in the live APK"; exit 1; }; done
+          for c in Lpt/afonso/tracker/VoskSpeechPlugin\; Lorg/vosk/android/SpeechService\;; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" || { echo "::error::$c missing from the APK"; exit 1; }; done
+          unzip -l "$APK" | grep -E "lib/.*\.so" ; unzip -l "$APK" | grep -q "lib/arm64-v8a/libvosk.so" || { echo "::error::libvosk.so (arm64) missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q ACCESS_NETWORK_STATE || { echo "::error::network state permission missing"; exit 1; }
+          SIZE=$(stat -c %s "$APK"); BASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | select(.name=="afonso.apk") | .size')
+          echo "APK do live: $SIZE bytes (antes: $BASE bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish to Releases
+        # only from main: a build started by hand on another branch is a check, not a release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp shell/android/app/build/outputs/apk/release/app-release.apk afonso.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Android APK" --notes "Latest build of the Android app."
+          # the label carries the versionCode: the installed app compares it with its own to offer the update
+          gh release upload apk "afonso.apk#v$VCODE" --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
