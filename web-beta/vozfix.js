@@ -78,7 +78,7 @@ function vozFix(text, lang) {
     if (a === 'meia' && b === 'hora' || /^\d+$/.test(a) && b && /^(min|minutos?|horas)$/.test(b) || a === 'um' && b === 'quarto' || /^(duas|dois|tres|quatro|cinco|dez|vinte|trinta|quinze)$/.test(a) && b && /^(minutos|horas)$/.test(b)) put(i, 1, 'há');
   }
   // 7. numbers in words to digits ("cento e vinte" → 120, "trinta e oito vírgula dois" → 38.2); "à uma" is one o'clock
-  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|at|las|la|vers)$/.test(T[i].f) && /^(uma|um|une|una)$/.test(T[i + 1].f)) put(i + 1, 1, '1');
+  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|las|la|vers)$/.test(T[i].f) && /^(uma|um|une|una)$/.test(T[i + 1].f)) put(i + 1, 1, '1');
   T = T.flatMap(t => /^[a-z]+(-[a-z]+)+$/.test(t.f) && t.f.split('-').every(x => (NLU_NUM[L] || NLU_NUM.pt).w[x] != null || x === 'et') ? t.f.split('-').map(x => ({ w: x, f: x })) : [t]);
   if (typeof nluNumbers === 'function') {
     const NN = NLU_NUM[L] || NLU_NUM.pt, W = NN.w, isW = f => f != null && W[f] != null, isD = f => f != null && /^\d+$/.test(f);
