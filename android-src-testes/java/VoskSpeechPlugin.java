@@ -229,12 +229,25 @@ public class VoskSpeechPlugin extends Plugin {
     private void begin(PluginCall call) {
         String l = call.getString("lang");
         if (!new File(dir(l), ".ok").isFile()) { call.reject("no-model"); return; }
+        // optional word list from the page (Mais › Ajuda › Voz sem internet › Só palavras de registos): Vosk then hears
+        // only these words, and "[unk]" for anything else
+        String grammar = null;
+        try {
+            JSArray w = call.getArray("words");
+            if (w != null && w.length() > 0) {
+                org.json.JSONArray g = new org.json.JSONArray();
+                for (int i = 0; i < w.length() && i < 2000; i++) { String x = w.optString(i, ""); if (x.matches("[\\p{L}'-]{1,30}")) g.put(x.toLowerCase()); }
+                g.put("[unk]");
+                if (g.length() > 1) grammar = g.toString();
+            }
+        } catch (Exception e) { grammar = null; }
+        final String gram = grammar;
         ended = false; heard = false;
         mic.execute(() -> {
             try {
                 stopAll();
                 if (model == null || !l.equals(modelLang)) { if (model != null) model.close(); model = null; model = new Model(dir(l).getAbsolutePath()); modelLang = l; }
-                rec = new Recognizer(model, RATE);
+                rec = gram == null ? new Recognizer(model, RATE) : new Recognizer(model, RATE, gram);
                 service = new SpeechService(rec, RATE);
                 listening = true;
                 service.startListening(new RecognitionListener() {
@@ -270,7 +283,7 @@ public class VoskSpeechPlugin extends Plugin {
     }
 
     private static String text(String json, String key) {
-        try { return new JSONObject(json).optString(key, "").trim(); } catch (Exception e) { return ""; }
+        try { return new JSONObject(json).optString(key, "").replace("[unk]", " ").replaceAll("\\s+", " ").trim(); } catch (Exception e) { return ""; }
     }
 
     @PluginMethod

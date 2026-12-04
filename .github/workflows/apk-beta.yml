@@ -57,6 +57,21 @@ jobs:
           cp -r android-src-beta/res/. "$APP/res/"
           # test APK only: Gemini Nano on the phone (Kotlin) and offline voice with Vosk
           cp android-src-testes/java/* "$APP/java/pt/afonso/tracker/"
+          # test APK only: the page's logging phrases go to Android's recogniser as biasing strings (Android 13+).
+          # The live APK keeps android-src-beta/java/SpeechPlugin.java as it is: only this copy changes.
+          python3 - "$APP/java/pt/afonso/tracker/SpeechPlugin.java" <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+          f = '    private boolean listening = false;\n'
+          st = '        partial = p == null || p;\n'
+          it = '        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);\n        recognizer.startListening(i);\n'
+          assert s.count(f) == 1 and s.count(st) == 1 and s.count(it) == 1 and 'BIASING' not in s
+          s = s.replace(f, f + '    private ArrayList<String> bias = new ArrayList<>();\n', 1)
+          s = s.replace(st, st + '        bias = new ArrayList<>();\n        try { com.getcapacitor.JSArray b = call.getArray("bias"); if (b != null) for (int k = 0; k < b.length() && k < 60; k++) { String x = b.optString(k, ""); if (!x.isEmpty() && x.length() <= 40) bias.add(x); } } catch (Exception e) { bias = new ArrayList<>(); }\n', 1)
+          s = s.replace(it, '        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);\n        if (!bias.isEmpty() && android.os.Build.VERSION.SDK_INT >= 33) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", bias);\n        recognizer.startListening(i);\n', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "BIASING_STRINGS" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || exit 1
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()

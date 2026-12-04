@@ -139,7 +139,7 @@ class NativeSR {
     speech('abort').catch(() => { });
     await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
     this._listen('VoskSpeech');
-    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults }); micLog('native-start', 'Vosk'); }
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words }); micLog('native-start', 'Vosk'); }
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
@@ -151,13 +151,13 @@ class NativeSR {
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
       if (e.engine === 'vosk') {
         this._listen('VoskSpeech');
-        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults });
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words });
         return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
       }
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
       this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
-      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine });
+      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine, bias: micHints().bias });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
     }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
@@ -165,6 +165,8 @@ class NativeSR {
   stop() { if (!this.plug) return this._finish(); this._plug()('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); } // stopped before it started: nothing to wait for
   abort() { if (this.plug) this._plug()('abort').catch(() => { }); this._finish(); }
 }
+// Hints for the recogniser: the logging phrases of this language and the medicines saved here (vozfix.js).
+const micHints = () => { const meds = (S().meds || []).map(m => m.name); return typeof vozBias === 'function' ? { bias: vozBias(LANG, meds), words: LS.get('voskWords', false) ? vozWords(LANG, meds) : null } : {}; };
 // A small, quiet line that does not interrupt (the variant in use, once).
 function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
 let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;

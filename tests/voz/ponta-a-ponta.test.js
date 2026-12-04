@@ -6,7 +6,7 @@
    - sem internet, com a voz Vosk.
    Verifica, em todas: a confirmação mostra todos os registos das regras (nenhum desaparece, o Nano só junta), nada é
    guardado antes de tocar em Guardar, o que fica guardado é o que estava na confirmação, o texto ouvido aparece no topo,
-   o motor de voz é o certo e não há erros na página. Também: silêncio, interrupção, Cancelar, Anular, mãos livres
+   o motor de voz é o certo e não há erros na página. Também: silêncio, interrupção, Cancelar, Anular, dicas ao reconhecedor, mãos livres
    (perguntas e resumo lidos em voz alta, "sim" guarda, "não" não guarda) e a frase real do Pixel.
    Uso: node tests/voz/ponta-a-ponta.test.js [--n 110] [--json]   (--n frases geradas por língua) */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -120,6 +120,20 @@ let srv;
     const W = { pt: ['o bebé acabou de comer', 'mama', 'esquerda', 'quinze minutos'], 'pt-BR': ['o bebê acabou de comer', 'peito', 'esquerdo', 'quinze minutos'], en: ['the baby just ate', 'breast', 'left', 'fifteen minutes'], es: ['el bebé acaba de comer', 'pecho', 'izquierdo', 'quince minutos'], fr: ['le bébé vient de manger', 'sein', 'gauche', 'quinze minutes'] }[lang];
     const YES = { pt: 'sim', 'pt-BR': 'sim', en: 'yes', es: 'sí', fr: 'oui' }[lang], NO = { pt: 'não', 'pt-BR': 'não', en: 'no', es: 'no', fr: 'non' }[lang];
     await p.evaluate(() => { window.__nano.status = 'unavailable'; });
+    // the recogniser gets the logging phrases of this language as hints; Vosk gets the word list only when chosen
+    await special('dicas ao reconhecedor', async () => {
+      const W = { pt: 'mamou', 'pt-BR': 'mamadeira', en: 'breastfed', es: 'mamó', fr: 'a tété' }[lang];
+      const st = await p.evaluate(() => { const c = window.__calls.filter(c => c[0] === 'Speech' && c[1] === 'start'); return c.length ? c[c.length - 1][2] : null; });
+      if (!st || !Array.isArray(st.bias) || !st.bias.includes(W)) return 'sem dicas no reconhecedor normal: ' + JSON.stringify(st && st.bias && st.bias.slice(0, 3));
+      const vs = await p.evaluate(() => window.__vosk.calls.filter(c => c[0] === 'start').map(c => c[1]));
+      if (!vs.length || vs.some(v => v.words)) return 'Vosk com lista de palavras sem a opção ligada';
+      await p.evaluate(() => LS.set('voskWords', true)); await pg.ctx.setOffline(true);
+      await p.evaluate(t => { window.__vosk.say = [t]; window.__vosk.calls = []; }, { pt: 'fez xixi', 'pt-BR': 'fez xixi', en: 'did a wee', es: 'hizo pis', fr: 'a fait pipi' }[lang]);
+      await p.click('#lbar .mic'); await waitSheet(p, 6000); await pg.ctx.setOffline(false); await p.evaluate(() => LS.set('voskWords', false));
+      const v2 = await p.evaluate(() => window.__vosk.calls.filter(c => c[0] === 'start').map(c => c[1]));
+      const w2 = v2.length && v2[v2.length - 1].words;
+      return Array.isArray(w2) && w2.includes(W.split(' ').pop()) ? '' : 'Vosk sem lista de palavras com a opção ligada';
+    });
     await special('silêncio', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'quiet'; }); await p.click('#lbar .mic'); await p.waitForTimeout(12800); const r = await p.evaluate(() => ({ open: document.body.classList.contains('open'), rec: document.querySelector('#lbar').classList.contains('rec'), mic: !!micCur })); await p.evaluate(() => { window.__mode = 'ok'; }); return r.open || r.rec || r.mic ? 'ficou à espera: ' + JSON.stringify(r) : await live(p) !== c0 ? 'guardou' : ''; });
     await special('interrupção', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'hold'; }); await p.click('#lbar .mic'); await p.waitForTimeout(200); await p.click('#lbar .mic'); await p.waitForTimeout(400); await p.evaluate(() => { window.__mode = 'ok'; }); const open = await p.evaluate(() => document.body.classList.contains('open')); return open ? 'abriu folha' : await live(p) !== c0 ? 'guardou' : ''; });
     await special('Cancelar', async () => { const c0 = await live(p); await p.evaluate(() => { window.__say = [{ pt: 'fralda com xixi', 'pt-BR': 'fralda com xixi', en: 'wet nappy', es: 'pañal con pis', fr: 'couche avec pipi' }[LANG] || 'fralda com xixi']; }); await p.click('#lbar .mic'); if (await waitSheet(p) !== 'lgsave') return 'sem confirmação'; await p.click('#sheet h3 [data-a="close"]'); await p.waitForTimeout(100); return await live(p) !== c0 ? 'guardou' : ''; });

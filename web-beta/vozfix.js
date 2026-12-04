@@ -144,3 +144,33 @@ function vfCorrect(s, L) {
   }
   return T.join(' ').replace(/\s+([,.;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
 }
+
+// ---------- hints for the recogniser ----------
+// Phrases of the logging domain, as they are written, sent to Android's recogniser as biasing strings
+// (EXTRA_BIASING_STRINGS, Android 13 and later; ignored elsewhere) and, split in words, to Vosk's word list.
+const VOZ_BIAS = {
+  pt: 'mamou;mama esquerda;mama direita;maminha;biberão;leite materno;leite de fórmula;fez cocó;fez xixi;fralda;cocó castanho;cocó amarelo;cocó verde;cocó líquido;adormeceu;acordou;sesta;tirei leite;bomba;temperatura;graus;paracetamol;vitamina D;gotas;pesa;quilos;mede;centímetros;de bruços;banho;bolsou;vomitou;sopa;fruta;puré;mililitros;minutos;meia hora;um quarto de hora;da manhã;da tarde;da noite;da madrugada;há bocado',
+  'pt-BR': 'mamou;peito esquerdo;peito direito;mamadeira;leite materno;fórmula;fez cocô;fez xixi;fralda;cocô marrom;cocô amarelo;cocô verde;cocô líquido;dormiu;acordou;soneca;tirei leite;bombinha;temperatura;graus;dipirona;paracetamol;vitamina D;gotas;pesa;quilos;mede;centímetros;de bruços;banho;golfou;vomitou;sopa;fruta;papinha;mililitros;minutos;meia hora;da manhã;da tarde;da noite;da madrugada',
+  en: 'breastfed;left breast;right breast;both sides;bottle;formula;breast milk;wet nappy;dirty nappy;diaper;poo;wee;yellow poo;green poo;runny;fell asleep;woke up;nap;pumped;temperature;degrees;paracetamol;Calpol;ibuprofen;vitamin D;drops;weighs;kilos;centimetres;tummy time;bath;spit up;vomited;porridge;puree;millilitres;minutes;half an hour;quarter of an hour;in the morning;in the afternoon;at night',
+  es: 'mamó;pecho izquierdo;pecho derecho;los dos pechos;biberón;leche materna;leche de fórmula;hizo caca;hizo pis;pañal;caca marrón;caca amarilla;caca verde;caca líquida;se durmió;se despertó;siesta;me saqué leche;sacaleches;temperatura;grados;Apiretal;Dalsy;paracetamol;vitamina D;gotas;pesa;kilos;mide;centímetros;boca abajo;baño;regurgitó;vomitó;papilla;fruta;puré;mililitros;minutos;media hora;de la mañana;de la tarde;de la noche;de la madrugada',
+  fr: 'a tété;sein gauche;sein droit;les deux seins;biberon;lait maternel;lait infantile;a fait caca;a fait pipi;couche;caca marron;caca jaune;caca vert;caca liquide;s\'est endormi;s\'est réveillé;sieste;j\'ai tiré;tire-lait;température;degrés;Doliprane;paracétamol;vitamine D;gouttes;pèse;kilos;mesure;centimètres;sur le ventre;bain;a régurgité;a vomi;compote;purée;millilitres;minutes;une demi-heure;un quart d\'heure;du matin;de l\'après-midi;du soir;il y a'
+};
+// The words that hold a phrase together and the numbers, for Vosk's list (it hears only listed words, the rest is "[unk]").
+const VOZ_GLUE = {
+  pt: 'a o as os à às ao de do da dos das e em no na nos nas um uma com por pelas pelos para que há foi fez deu dei tomou bebeu comeu esteve ficou já depois também agora hoje ontem durante cerca uns umas mais menos e meia quarto não aliás zero dois duas três quatro cinco seis sete oito nove dez onze doze treze catorze quinze dezasseis dezassete dezoito dezanove vinte trinta quarenta cinquenta sessenta setenta oitenta noventa cem cento duzentos duzentas trezentos vírgula hora horas minuto',
+  'pt-BR': 'a o as os à às ao de do da dos das e em no na nos nas um uma com por pelas pelos para que faz há foi fez deu dei tomou bebeu comeu ficou já depois também agora hoje ontem durante uns umas mais menos meia não zero dois duas três quatro cinco seis sete oito nove dez onze doze treze quatorze catorze quinze dezesseis dezessete dezoito dezenove vinte trinta quarenta cinquenta sessenta setenta oitenta noventa cem cento duzentos duzentas trezentos vírgula hora horas minuto',
+  en: 'a an the of at on in and then for to from he she it was is had has did with about around ago some also no yes now today yesterday for half past quarter to oh clock am pm point one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred hour hours minute ate drank fed took gave',
+  es: 'a al el la los las de del y en con por para que se le lo un una unos hace hizo ya muy le di tomó bebió comió estuvo después luego también ahora hoy ayer durante y media cuarto menos no cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos trescientos coma hora horas minuto',
+  fr: 'à au aux le la les de du des et en avec pour que il elle un une est a ai vers son sa il y puis ensuite aussi maintenant aujourd\'hui hier pendant et demie quart moins non zéro deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent deux-cents virgule heure heures minute h a bu a mangé a pris donné'
+};
+// lang: 'pt', 'pt-BR', 'en', 'es', 'fr'; extra: the medicines saved in this app (names only)
+function vozBias(lang, extra) {
+  const L = VOZ_BIAS[lang] ? lang : (lang || '').slice(0, 2);
+  const out = (VOZ_BIAS[L] || VOZ_BIAS.pt).split(';').concat((extra || []).filter(Boolean).map(String));
+  return [...new Set(out.map(s => s.trim()).filter(s => s && s.length <= 40))].slice(0, 60);
+}
+function vozWords(lang, extra) {
+  const L = VOZ_GLUE[lang] ? lang : (lang || '').slice(0, 2), w = new Set();
+  for (const s of vozBias(lang, extra).concat((VOZ_GLUE[L] || VOZ_GLUE.pt).split(' '))) for (const x of s.toLowerCase().split(/[\s;]+/)) if (/^[\p{L}'-]+$/u.test(x)) w.add(x);
+  return [...w];
+}

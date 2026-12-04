@@ -1058,7 +1058,9 @@ TR.push(["Voltar a ler", "Read again", "Volver a leer", "Relire"],
 ["Fruta", "Fruit", "Fruta", "Fruit"],
 ["Puré", "Purée", "Puré", "Purée"],
 ["A hora {a} é de qual registo?", "Which entry is {a} for?", "¿De qué registro es la hora {a}?", "L'heure {a} va avec quelle note ?"],
-["Apagar lista", "Clear list", "Borrar lista", "Effacer la liste"]);
+["Apagar lista", "Clear list", "Borrar lista", "Effacer la liste"],
+["Só palavras de registos (experimental)", "Logging words only (experimental)", "Solo palabras de registros (experimental)", "Seulement les mots des saisies (expérimental)"],
+["A voz sem internet ouve só as palavras dos registos e os números. Erra menos nestas palavras, mas não escreve outras, como notas.", "Offline voice only hears logging words and numbers. It makes fewer mistakes with them, but writes no other words, such as notes.", "La voz sin internet solo oye las palabras de los registros y los números. Se equivoca menos con ellas, pero no escribe otras, como notas.", "La voix hors ligne n’entend que les mots des saisies et les nombres. Elle se trompe moins sur ces mots, mais n’écrit pas les autres, comme les notes."]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

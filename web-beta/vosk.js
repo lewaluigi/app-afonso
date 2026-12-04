@@ -44,6 +44,7 @@ async function voskSheet() {
   openSheet(`<h3>Voz sem internet<button class="btn sm" data-a="close">Fechar</button></h3>
     <p class="mute" style="margin-top:0">Para usar o microfone sem internet. Cada língua é um ficheiro descarregado só quando quiseres, guardado só nesta app. O som é lido no telemóvel e não sai daqui.</p>
     <label class="tog" style="margin-bottom:.6rem"><span>Só por Wi-Fi<br><small>Desliga para descarregar também com dados móveis</small></span><input type="checkbox" role="switch" id="voskwifi" ${devGet('voskWifi', true) !== false ? 'checked' : ''}></label>
+    <label class="tog" style="margin-bottom:.6rem"><span>Só palavras de registos (experimental)<br><small>A voz sem internet ouve só as palavras dos registos e os números. Erra menos nestas palavras, mas não escreve outras, como notas.</small></span><input type="checkbox" role="switch" id="voskwords" ${LS.get('voskWords', false) ? 'checked' : ''}></label>
     <div id="voskl" class="card"><p class="mute">A verificar…</p></div>
     <small class="mute" style="display:block;margin-top:.6rem">Modelos Vosk da Alpha Cephei, licença Apache 2.0.</small>`);
   voskListen(); await voskModels(); voskPaint();
@@ -85,4 +86,4 @@ Object.assign(EXTRA_ACTIONS, {
   async voskdel(d) { try { await vosk('remove', { lang: d.v }); micLog('vosk', d.v + ': apagada'); } catch (e) { } const x = devGet('voskDl', null); if (x && x.lang === d.v) devSet('voskDl', null); await voskModels(); voskPaint(); }
 });
 ['vosksheet'].forEach(a => VIEW_OK.add(a));
-document.addEventListener('change', e => { if (e.target.id === 'voskwifi') devSet('voskWifi', !!e.target.checked); });
+document.addEventListener('change', e => { if (e.target.id === 'voskwifi') devSet('voskWifi', !!e.target.checked); if (e.target.id === 'voskwords') LS.set('voskWords', !!e.target.checked); });
