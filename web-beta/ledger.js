@@ -99,7 +99,7 @@ const LG = {
     half: /^demie?$/, quarter: /quart/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?-?(?:heures?|h\b)(?:\set\s(demie?|\d+))?/,
     wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
-    breast: /\b(tete|tetee|tetees|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
+    breast: /\b(tete|tetee|tetees|tetait|tetaient|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
     bottle: /\b(biberon|biberons|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
     solid: /\b(a mange|mange|puree|compote|fruit|yaourt|soupe|riz|banane|poire|peche|pomme|carotte|potiron|courgette|avocat|pain|biscuit|cereales|poulet|poisson|oeuf)\b/, feed: /\b(manger|repas)\b/,
     slept: /\b(a dormi|dormi|sieste|dodo)\b/, asleep: /\b(endormi\w*|rendormi\w*|assoupi\w*|couche a|couchee|au lit|parti dormir|dort)\b/, woke: /\b(reveil\w*)\b/,
@@ -203,13 +203,13 @@ function lgVoc(L) {
 }
 const lgKnown = (L, w) => { const V = lgVoc(L); return w.length < 3 || /\d/.test(w) || V.all.has(w) || V.stems.some(s => w.startsWith(s)) || !!lgKindW(L, w) || w.length >= 6 && typeof nluVocab === 'function' && nluVocab().words.has(w); };
 // "tomoubanho" → "tomou banho", "ac ordou" → "acordou", "acordouordou" → "acordou", "mamô" → "mamou": only words that are not known, and only towards an action word.
-function lgRepair(text, L) {
+function lgRepair(text, L, again) {
   const V = lgVoc(L), toks = String(text || '').split(/(\s+)/), out = [];
   const bare = t => lgNorm(t).replace(/[^a-z-]/g, ''), plain = t => /^[\p{L}-]+$/u.test(t);
   const near = w => { if (w.length === 4) return V.act.find(c => c.length === 5 && c.startsWith(w)) || null; if (w.length < 5 || typeof nluDist !== 'function') return null; const max = w.length >= 8 ? 2 : 1; let best = null, bd = max + 1, tie = false;
     for (const c of V.act) { if (c[0] !== w[0] || Math.abs(c.length - w.length) > max) continue; const d = nluDist(w, c, max); if (d < bd) { bd = d; best = c; tie = false; } else if (d === bd && best && c.slice(0, 4) !== best.slice(0, 4)) tie = true; }
     return best && !tie ? best : null; };
-  const M = L._rep || (L._rep = new Map());
+  const lc = L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt', M = L._rep || (L._rep = new Map()), FUN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DOM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
@@ -218,6 +218,8 @@ function lgRepair(text, L) {
     if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && (a.length >= 3 && lgKnown(L, a) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
     if (!v) for (let p = 4; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
     if (!v && w.length >= 5 && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) v = near(w);
+    // a small word glued to another: "surle", "tempssur", "estparti", "aussisur", "prisle"
+    if (!v && FUN && !(DOM && DOM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) for (let p = w.length - 2; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p), kn = x => FUN.has(x) || V.all.has(x) || DOM && DOM.has(x) || x.length >= 3 && typeof nluVocab === 'function' && nluVocab().words.has(x); if ((FUN.has(a) || FUN.has(b) || a.length >= 3 && b.length >= 3 && V.all.has(a) && V.all.has(b)) && kn(a) && kn(b)) { v = a + ' ' + b; break; } }
     if (M.size > 5000) M.clear(); M.set(w, v); return v;
   };
   const words = toks.filter((t, i) => i % 2 === 0);
@@ -225,17 +227,26 @@ function lgRepair(text, L) {
     const t = words[i], f = bare(t);
     const unk = plain(t) && f && !lgKnown(L, f);
     if (!plain(t) || !f || !unk && !(f.length <= 3 && words[i + 1] && !lgKnown(L, bare(words[i + 1])))) { out.push(t); continue; }
-    // pieces of one word: "ac ordou", "bib erao", "adorm eceu", "ac ordouordou"
+    // pieces of one word: "ac ordou", "bib erao", "adorm eceu", "pi pi", "faitpi pi"; a word that mends on its own is not joined
+    const short = x => bare(x).length <= 3, alone = unk ? fix1(f) : null;
     let joined = null;
-    for (const k of [2, 3]) { const part = words.slice(i, i + k); if (part.length < k || !part.every((x, q) => plain(x) && (!lgKnown(L, bare(x)) || q === 0 && bare(x).length <= 3)) || bare(part[0]).length > 3 && part.some(x => bare(x).length > 7)) continue; const j = part.map(bare).join(''); if (j.length < 5) continue; const r0 = fix1(j), r = r0 && (lgKindW(L, r0) || lgKindW(L, r0.split(' ')[0])) ? r0 : lgKindW(L, j) ? j : null; if (r && !r.includes(' ') && lgKindW(L, r)) { joined = [k, r]; break; } }
-    if (!joined && !unk) { out.push(t); continue; }
+    if (!alone) for (const k of [2, 3]) {
+      const part = words.slice(i, i + k);
+      if (part.length < k || !part.every(x => plain(x) && (!lgKnown(L, bare(x)) || short(x))) || !part.some(x => !lgKnown(L, bare(x)) || short(x) && !lgKindW(L, bare(x)))) continue;
+      if (!short(part[0]) && part.some(x => bare(x).length > 7)) continue;
+      const j = part.map(bare).join(''); if (j.length < 4) continue;
+      const r0 = j.length >= 5 ? fix1(j) : null, r = lgKindW(L, j) ? j : r0 && lgKindW(L, r0) ? r0 : null;
+      if (r) { joined = [k, r]; break; }
+    }
     if (joined) { out.push(joined[1]); i += joined[0] - 1; continue; }
-    const raw = t.normalize('NFC'), r = fix1(f) || (f.length === 4 && /[^\x00-\x7f]/.test(raw) ? near(f) : null);
+    if (!unk) { out.push(t); continue; }
+    const raw = t.normalize('NFC'), r = alone || (f.length === 4 && /[^\x00-\x7f]/.test(raw) ? near(f) : null);
     // keep the letters as written ("jantoumaçã" → "jantou maçã") when the mended word is the same word cut in two
     if (r && r.includes(' ') && r.replace(' ', '') === f && raw.length === f.length) { const p = r.indexOf(' '); out.push(raw.slice(0, p) + ' ' + raw.slice(p)); }
     else out.push(r || t);
   }
-  return out.join(' ');
+  const res = out.join(' ');
+  return res !== text && !again ? lgRepair(res, L, 1) : res;
 }
 function lgClauses(text, L) {
   const spaced = String(text || '').replace(/(\w)['’](?=\w)/g, "$1' ").replace(/([,;!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/\n/g, ' ; ');
@@ -325,6 +336,12 @@ function lgClauses(text, L) {
   }
   return res.map(c => c.filter(x => !x.pre)).filter(c => c.length).slice(0, 12); };
   const res = merge(out);
+  // "drank 40 ml around 11, four ml of ibuprofen": the amount said just before a medicine is its dose
+  for (let k = 1; k < res.length; k++) { const A = res[k - 1], n = A.length; if (kindC(res[k]) !== 'med' || n < 3) continue;
+    let e = n; if (/^(of|de|d|du|del)$/.test(A[e - 1].f)) e--;
+    const rest = A.slice(0, e - 2), rk = e - 2 > 0 && kindC(rest);
+    if (e < n && e >= 2 && /^(ml|mililitros|millilitres|gotas?|drops?|gouttes?)$/.test(A[e - 1].f) && /^\d/.test(A[e - 2].f) && rk && (!/^(bottle|pump)$/.test(rk) || rest.some(x => /^\d/.test(x.f)))) { res[k] = A.slice(e - 2).concat(res[k]); res[k - 1] = A.slice(0, e - 2); }
+  }
   // a time on the border of two actions, with no comma or "and" to tell where it goes ("bebeu 120 ml há 2 horas chorou"):
   // the other reading too, so the person is asked
   res.alts = amb.slice(0, 2).map(a => { const o = out.map(c => c.slice()); if (!o[a.at] || !o[a.at - 1]) return null; if (a.dir === 'toPrev') o[a.at - 1] = o[a.at - 1].concat(o[a.at].splice(0, a.n)); else o[a.at] = o[a.at - 1].splice(o[a.at - 1].length - a.n, a.n).concat(o[a.at]); return o[a.at].length && o[a.at - 1].length ? merge(o) : null; }).filter(Boolean);
