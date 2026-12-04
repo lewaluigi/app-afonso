@@ -20,12 +20,12 @@ const VF_FUN = {
   es: VF_W('a al el la los las de del y e en con por para que se le lo un una unos hace hizo ya muy no lado sobre'),
   fr: VF_W('a au aux le la les de du des et en avec pour que il elle un une est ai vers son sa ce cote')
 };
-const VF_HES = { pt: /^(hum+|hm+|ahn|ah|eh+|ehm|uhm|pronto|ne)$/, en: /^(um+|uh+|er+|erm|hmm+|hm+|ah)$/, es: /^(eh+|em+|mm+|hmm+|pues|ehm)$/, fr: /^(euh+|bah|ben|hum+|hm+|heu)$/ };
+const VF_HES = { pt: /^(hum+|hm+|ahn|ah|eh+|ehm|uhm|pronto|ne|olha|olhe)$/, en: /^(um+|uh+|er+|erm|hmm+|hm+|ah)$/, es: /^(eh+|em+|mm+|hmm+|pues|ehm)$/, fr: /^(euh+|bah|ben|hum+|hm+|heu)$/ };
 // Fillers that are words too: out only before a number or an article ("tipo 10 minutos", "like an hour").
 const VF_HES2 = { pt: /^tipo$/, en: /^like$/, es: /^(este|osea)$/, fr: /^genre$/ };
 const VF_ART = /^(\d|um|uma|uns|umas|o|a|os|as|an?|the|el|la|los|las|un|una|unos|le|les|une|des|du|half|meia|media|demi)/;
 const VF_MAP = {
-  pt: { aha: 'há', ahora: 'há hora', querdizer: 'quer dizer', chichi: 'xixi', xixis: 'xixi', cocos: 'coco', biberon: 'biberao', bibrao: 'biberao', beberao: 'biberao', mamo: 'mamou', brussos: 'brucos', bruco: 'brucos', mls: 'ml', emele: 'ml', mililitro: 'mililitros' },
+  pt: { fissi: 'fez xixi', fixi: 'fez xixi', aha: 'há', ahora: 'há hora', querdizer: 'quer dizer', chichi: 'xixi', xixis: 'xixi', cocos: 'coco', biberon: 'biberao', bibrao: 'biberao', beberao: 'biberao', mamo: 'mamou', brussos: 'brucos', bruco: 'brucos', mls: 'ml', emele: 'ml', mililitro: 'mililitros' },
   en: { pooh: 'poo', poop: 'poo', poops: 'poo', write: 'right', rite: 'right', nappie: 'nappy', napi: 'nappy', bottel: 'bottle', battle: 'bottle', nursd: 'nursed', lefts: 'left', mls: 'ml', wii: 'wee' },
   es: { kaka: 'caca', cacas: 'caca', piss: 'pis', viberon: 'biberon', ase: 'hace', iso: 'hizo', hiso: 'hizo', alas: 'a las', mls: 'ml', emele: 'ml', pi: 'pis', quierodecir: 'quiero decir' },
   fr: { kaka: 'caca', cacas: 'caca', pipis: 'pipi', sain: 'sein', saint: 'sein', goche: 'gauche', bibron: 'biberon', biberons: 'biberon', ilya: 'il y a', mls: 'ml', tetait: 'tete', teter: 'tete' }
@@ -45,9 +45,21 @@ const VF_TWICE = { pt: /^(bebe|e)$/, es: /^(el|esta)$/, fr: /^(a)$/, en: /^(that
 // the little words before a time of day ("às 3", "há uma hora"), and fillers that can come inside one
 const VF_TPREP = { pt: ['as', 'a', 'ha', 'faz', 'pelas', 'pela', 'das', 'desde'], en: ['at', 'around', 'about', 'until', 'till'], es: ['a', 'las', 'hace', 'sobre', 'hasta'], fr: ['a', 'vers', 'depuis'] };
 const VF_TFILL = { pt: /^(tipo|pronto|e|hum+|ahn|eh+|ne|assim|mais ou menos)$/, en: /^(like|um+|uh+|er+|erm|so)$/, es: /^(este|pues|eh+|o sea|como)$/, fr: /^(genre|euh+|bah|ben|heu)$/ };
+// What the last vozFix call had to guess (a value rebuilt from a garbled one): ledger.js highlights those records.
+let VF_GUESS = [];
+// The family's own words (lexico.js: medicines, foods, words put right before), per language: a word heard one letter
+// off is that word ("benoron" → "benuron")
+const VF_FAMILY = {};
+const vfNear1 = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+// A word hidden with asterisks by the recogniser ("m****"): the domain word with that first letter, in this language.
+const VF_STARS = { pt: { m: 'mamada', c: 'cocó', x: 'xixi', b: 'biberão', f: 'fralda' }, en: { p: 'poo', b: 'bottle', w: 'wee' }, es: { c: 'caca', p: 'pis', m: 'toma' }, fr: { c: 'caca', p: 'pipi', t: 'tétée' } };
+// Words that say the quantity is of milk (an absurd "120.000 litros" next to them is 120 ml)
+const VF_MILK = /(leite|leche|lait|milk|biber|bottle|mamadeira|f[oó]rmula|formule|formula|bebeu|bebió|bebio|tomó|tomo|drank|a bu|beb[eé]u|ml)/i;
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
-  let s = String(text || '').slice(0, 600).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
+  VF_GUESS = [];
+  let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
+  s = vfDictation(s, L, known);
   s = s.replace(/\b(o['’]? ?clock)(am|pm)\b/gi, '$1 $2');
   // "did a we", "a we and a poo": the recogniser's "we" for "wee" after an article or "did"
   // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
@@ -257,6 +269,38 @@ function vozFix(text, lang) {
   if (L === 'pt') o = o.replace(/(\d(?:[.,]\d+)?(?: ?(?:ml|gotas|graus))?) (?:e|é) (de|ml|mililitros?|graus)\b(?! (?:seguida|novo|manh|tarde|noite|madrugada))/gi, '$1 $2');
   // 9. a correction in the middle keeps the second value
   return vfCorrect(o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2'), L);
+}
+// Dictation errors that change the sound of a word, from the real phones: the general shape, never a list of sentences.
+function vfDictation(s, L, known) {
+  const FAM = VF_FAMILY[L];
+  if (FAM && FAM.size && known) s = s.replace(/[\p{L}-]{5,}/gu, w => { const f = VF_FLAT(w); if (FAM.has(f) || known(f)) return w; const hit = [...FAM].find(x => vfNear1(x, f)); if (!hit) return w; VF_GUESS.push({ f: 'word', v: hit }); return hit; });
+  // words hidden with asterisks ("deu uma m****"): Android 13+ no longer masks them (SpeechPlugin), older phones do
+  const ST = VF_STARS[L] || {};
+  s = s.replace(/(^|[\s,;.])([\p{L}])\*{2,}(?=$|[\s,;.!?])/gu, (m, p, c) => { const w = ST[c.toLowerCase()]; if (w) VF_GUESS.push({ f: 'word', v: w }); return p + (w || ''); });
+  // absurd quantities of milk: "120.000 litros", "120 mil" → 120 ml, shown as a guess (never saved as it was heard)
+  s = s.replace(/\b(\d{2,3})(?:[.,\s]000\b|\s+(?:mil|mille|thousand)\b)(\s+(?:litros?|litres?|liters?|l|ml|mililitros?|millilitres?|milliliters?)\b)?|\b(\d{2,3})\s+(?:litros?|litres?|liters?)\b/gi, (m, a, u, b, off, all) => {
+    const v = +(a || b), near = all.slice(Math.max(0, off - 40), off + m.length + 40);
+    if (!(v >= 10 && v <= 400) || !VF_MILK.test(near.replace(m, ' '))) return m;
+    VF_GUESS.push({ f: 'ml', v }); return v + ' ml';
+  });
+  if (L === 'pt') {
+    s = s
+      // "BP 120 ml": "bebeu"
+      .replace(/(^|[\s,;.])b\.?\s?p\.?(?=\s+(?:\d|o |um |uns |leite|biber|mais|tudo|cerca))/gi, '$1bebeu')
+      // "8 na mão na esquerda": "mamou" before a side
+      .replace(/\bna m[aã]o(?=\s+(?:(?:na|no|da|do)\s+)?(?:(?:mama|maminha|peito)\s+)?(?:esquerd|direit))/gi, 'mamou')
+      // "vitamina d'az 8": "D às 8"; "az 8" is "às 8"
+      .replace(/\b(vitamina\s+)d['’]?\s?(?:az|as)(?=\s+\d)/gi, '$1D às').replace(/(^|\s)az(?=\s+\d)/gi, '$1às')
+      // "fissi", "fixixi": "fez xixi"; "fecocó": "fez cocó"
+      .replace(/\bf[ei](?:z\s?|s|x)?(?:s|x)i(?:s|x)?(?:s|x)i\b/gi, 'fez xixi').replace(/\bfe(?:z\s?)?coc[oó]\b/gi, 'fez cocó')
+      // "deixa-me a de escada" for "dez minutos cada": "dez mi…" and "…s cada"
+      .replace(/\b(?:deixa[- ]?me|dei[sx]a[- ]?me|dez[- ]?me|des[- ]?mi)(?:\s+\S{1,3}){0,2}\s+(?:es|is|os)?cada\b/gi, () => { VF_GUESS.push({ f: 'each', v: 10 }); return 'dez minutos cada'; })
+      // "deu-te uma mamada": the "-te" heard after "deu"
+      .replace(/\bdeu-te\b/gi, 'deu')
+      // talk around the records: "deixa-me ver", "acho que" ("foi feito", "tranquilo" are left out later)
+      .replace(/\bdeixa[- ]me (?:cá )?ver\b,?/gi, ' ').replace(/\b(?:eu )?acho que\b/gi, ' ');
+  }
+  return s;
 }
 function vfCorrect(s, L) {
   // "quiero este decir", "i um mean": a filler inside the words that start a correction
