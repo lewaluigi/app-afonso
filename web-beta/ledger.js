@@ -189,8 +189,11 @@ function lgClauses(text, L) {
   // French "a" is a verb only before a past participle ("a tété", "a bu"); otherwise it is "à"
   T.forEach((x, i) => { x.st = L.starters.test(x.f) && !(L === LG.fr && /^(il|elle|on)$/.test(x.f) && T[i + 1] && T[i + 1].f === 'y') && !(L === LG.fr && x.f === 'a' && T[i - 1] && T[i - 1].f === 'y') && !(L === LG.fr && x.f === 'tire' && T[i - 1] && T[i - 1].f === 'lait') && !(L === LG.en && /^(expressed|pumped)$/.test(x.f) && T[i + 1] && /^(milk|breastmilk)$/.test(T[i + 1].f)) || L === LG.fr && x.f === 'a' && !!T[i + 1] && /^(tete|bu|pris|mange|fait|dormi|vomi|eu|ete|regurgite|tousse|pleure|souri|ri|attrape|gazouille|fini|un|une|des|de|le|la|du)$/.test(T[i + 1].f) && !(T[i - 1] && T[i - 1].f === 'y');
   });
-  const sig = f => KIND_RE.some(re => re.test(' ' + f + ' ')), sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];
-  const kindOf = f => { const x = ' ' + f + ' '; return /^ (tirei|extrai|tire|saque|extraje|pumped|expressed) $/.test(x) ? 'pump' : L.temp.test(x) ? 'temp' : L.nappy.test(x) || L.wet.test(x) || L.dirty.test(x) ? 'nappy' : L.bottle.test(x) ? 'bottle' : L.bath.test(x) ? 'bath' : L.slept.test(x) || L.asleep.test(x) ? 'sleep' : L.breast.test(x) ? 'breast' : L.woke.test(x) ? 'woke' : L.tummy.test(x) ? 'tummy' : L.pump.test(x) ? 'pump' : L.med.test(x) ? 'med' : L.solid.test(x) ? 'solid' : L.sym.test(x) ? 'sym' : L.weight.test(x) ? 'weight' : L.len.test(x) ? 'height' : null; };
+  // both depend only on the words and the language: each answer is kept with the language's word lists
+  const SG = L._sig || (L._sig = new Map()), KO = L._kind || (L._kind = new Map());
+  const sig = f => { let v = SG.get(f); if (v === undefined) { v = KIND_RE.some(re => re.test(' ' + f + ' ')); if (SG.size > 20000) SG.clear(); SG.set(f, v); } return v; }, sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];
+  const kindOf = f => { let v = KO.get(f); if (v === undefined) { v = kindOf0(f); if (KO.size > 20000) KO.clear(); KO.set(f, v); } return v; };
+  const kindOf0 = f => { const x = ' ' + f + ' '; return /^ (tirei|extrai|tire|saque|extraje|pumped|expressed) $/.test(x) ? 'pump' : L.temp.test(x) ? 'temp' : L.nappy.test(x) || L.wet.test(x) || L.dirty.test(x) ? 'nappy' : L.bottle.test(x) ? 'bottle' : L.bath.test(x) ? 'bath' : L.slept.test(x) || L.asleep.test(x) ? 'sleep' : L.breast.test(x) ? 'breast' : L.woke.test(x) ? 'woke' : L.tummy.test(x) ? 'tummy' : L.pump.test(x) ? 'pump' : L.med.test(x) ? 'med' : L.solid.test(x) ? 'solid' : L.sym.test(x) ? 'sym' : L.weight.test(x) ? 'weight' : L.len.test(x) ? 'height' : null; };
   const out = [], amb = []; let cur = [];
   const close = () => { if (cur.length) out.push(cur); cur = []; };
   for (let i = 0; i < T.length; i++) {
@@ -482,10 +485,14 @@ function lgMerge(plan, nano) {
 // ---------- the text bar ----------
 // Something that happened, said as such: "dormiu 40 minutos" or "tem 39,7 graus" is logged, not read as a fever alarm
 // or a chat. A real alarm sign ("não respira", "caiu da cama") always goes to the assistant first.
+// The plan of the line just typed or said, worked out once: the routing and the confirmation use the same one
+// (a fresh copy for the confirmation, which changes it).
+const lgPlanOnce = (() => { let k = null, v = null, t = 0; return text => { if (k !== text || Date.now() - t > 2000) { v = lgPlan(text); k = text; t = Date.now(); } return v; }; })();
+const lgPlanCopy = text => { const p = lgPlanOnce(text); return typeof structuredClone === 'function' ? structuredClone(p) : JSON.parse(JSON.stringify(p)); };
 function lgIsLog(text, P) {
   const n = nluFlat(text);
   if (P.intent === 'alarm' && NLU_CUES.alarm.some(([re]) => re.test(n))) return false;
-  const recs = lgPlan(text).recs;
+  const recs = lgPlanOnce(text).recs;
   // "tem febre" with no temperature: the assistant's advice; "tem 39,7 graus" or "há 40 minutos": a log
   if (P.intent === 'alarm') return NLU_CUES.fever[0][0].test(n) ? recs.some(r => r.k === 'temp' && r.c > 0) : recs.length > 0;
   return recs.some(r => r.k !== 'note');
@@ -498,10 +505,10 @@ function lgRoute(text) {
   if (ASK_ON()) {
     // the new assistant takes questions; what happened goes on to be logged
     const P = nluParse(text, null, { vocab: LS.get('askVocab', {}) });
-    const rep = lgEnReport(text) && lgPlan(text).recs.length > 0;
+    const rep = lgEnReport(text) && lgPlanOnce(text).recs.length > 0;
     if (!rep && (lgIsQuestion(text) || P.q) || (P.intent === 'help' || P.intent === 'alarm' || /^chat/.test(P.intent)) && !lgIsLog(text, P)) return 'ask';
   }
-  return lgIsQuestion(text) && !(lgEnReport(text) && lgPlan(text).recs.length) ? 'askold' : 'log';
+  return lgIsQuestion(text) && !(lgEnReport(text) && lgPlanOnce(text).recs.length) ? 'askold' : 'log';
 }
 function lgSubmit(text, voice) {
   text = String(text || '').trim(); if (!text) return;
@@ -510,7 +517,7 @@ function lgSubmit(text, voice) {
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
   lgBegin(text, voice);
-  const plan = lgPlan(text);
+  const plan = lgPlanCopy(text);
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, text)) return lgNano(text, plan);

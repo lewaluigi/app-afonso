@@ -41,7 +41,9 @@ const PAGE = () => {
   // the bar sends questions, alarms and chat to the assistant: a log sent there is lost
   window.__route = text => { if (typeof lgRoute === 'function') return lgRoute(text); if (typeof ASK_ON === 'function' && ASK_ON()) { const P = nluParse(text, null, {}); if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return 'ask'; } return lgIsQuestion(text) ? 'askold' : 'log'; };
   window.__sleep = on => { const id = 'tst-sono'; const r = recs.get(id); if (on && (!r || r.end || r.x)) put({ id, k: 'sleep', ts: Date.now() - 20 * 3600e3 }, true); if (!on && r && !r.x) put({ ...r, x: 1 }, true); };
-  window.__voz = (items, old) => items.map(({ text, now, sleeping }) => {
+  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping }) => {
+    // timing: as a new phrase on the phone, without the words already looked up
+    if (cold && typeof NLU_VOC !== 'undefined' && NLU_VOC) NLU_VOC.near = null;
     const t0 = performance.now(); let plan, err = null;
     try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
     catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
@@ -114,8 +116,8 @@ function score(rows) {
     }
     // 3. time per phrase on a slower phone (4x), without Gemini Nano
     const cdp = await pg.ctx.newCDPSession(pg.p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    const sample = gen.slice(0, 300).map((f, i) => ({ text: f.nivel[i % 3], now: nowOf(f.tod), sleeping: f.kinds.includes('woke'), i }));
-    const ms = []; for (let i = 0; i < sample.length; i += 20) ms.push(...(await pg.p.evaluate(([a, o]) => __voz(a, o), [sample.slice(i, i + 20), old])).map(r => r.ms));
+    const sample = gen.slice(0, 1000).map((f, i) => ({ text: f.nivel[i % 3], now: nowOf(f.tod), sleeping: f.kinds.includes('woke'), i }));
+    const ms = []; for (let i = 0; i < sample.length; i += 20) ms.push(...(await pg.p.evaluate(([a, o]) => __voz(a, o, true), [sample.slice(i, i + 20), old])).map(r => r.ms));
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     ms.sort((a, b) => a - b); R.timing[lang] = { p50: ms[Math.floor(ms.length / 2)], p99: ms[Math.floor(ms.length * 0.99)], max: ms[ms.length - 1] };
     if (pg.errs.length) R.fails.push({ set: 'página', lang, text: pg.errs.join(' | ').slice(0, 300), exp: [], got: [], res: { errs: ['erro na página'] } });

@@ -618,13 +618,27 @@ function nluDist(a, b, max) {
 // first letter, or with the same sound key. Nothing when two different words are equally close.
 function nluNearest(w, lang) {
   if (w.length < 4 || /\d/.test(w)) return null;
+  // the same word again: the answer already found (kept with the vocabulary, so a new vocabulary starts afresh)
+  const V0 = nluVocab(), mk = lang + ' ' + w; V0.near = V0.near || new Map();
+  if (V0.near.has(mk)) return V0.near.get(mk);
+  const r = nluNearest0(w, lang); if (V0.near.size > 5000) V0.near.clear(); V0.near.set(mk, r); return r;
+}
+// The same search, looking only at the words that can win: the same first letter and a close length (edit distance),
+// or the same sound key. Indexes are built once per vocabulary; the order of the candidates is the original one.
+function nluNearest0(w, lang) {
   const V = nluVocab(), long = w.length >= 7, max = long ? 2 : 1, key = nluKey(w, lang);
+  if (!V.ord) { V.ord = new Map(); let n = 0; for (const [L, ws] of V.byLen) for (const c of ws) { V.ord.set(c, n++); const k = L + '|' + c[0]; (V.byLF = V.byLF || new Map()).has(k) ? V.byLF.get(k).push(c) : V.byLF.set(k, [c]); } }
+  V.byKey = V.byKey || {};
+  if (!V.byKey[lang]) { const m = V.byKey[lang] = new Map(); for (const ws of V.byLen.values()) for (const c of ws) { let k = V.keys.get(lang + c); if (k == null) { k = nluKey(c, lang); V.keys.set(lang + c, k); } if (k.length >= 4) m.has(k) ? m.get(k).push(c) : m.set(k, [c]); } }
+  const byK = key.length >= 4 ? V.byKey[lang].get(key) || [] : [];
   let best = null, bd = 9, tie = false;
-  for (let L = w.length - (long ? max : 0); L <= w.length + max; L++) for (const c of V.byLen.get(L) || []) {
-    // short words: a changed, swapped or missing letter ("mamda", "febr"), never one letter too many ("nacido" is not "nacio")
-    let d = c[0] === w[0] ? nluDist(w, c, max) : 9;
-    if (d > max) { let k = V.keys.get(lang + c); if (k == null) { k = nluKey(c, lang); V.keys.set(lang + c, k); } d = k === key && k.length >= 4 ? max : 9; }
-    if (d < bd) { bd = d; best = c; tie = false; } else if (d === bd && d <= max && c !== best) { if (c.slice(0, 5) === best.slice(0, 5)) { if (Math.abs(c.length - w.length) < Math.abs(best.length - w.length)) best = c; } else tie = true; }
+  for (let L = w.length - (long ? max : 0); L <= w.length + max; L++) {
+    const cand = new Set(V.byLF.get(L + '|' + w[0]) || []); for (const c of byK) if (c.length === L) cand.add(c);
+    for (const c of [...cand].sort((a, b) => V.ord.get(a) - V.ord.get(b))) {
+      let d = c[0] === w[0] ? nluDist(w, c, max) : 9;
+      if (d > max) { let k = V.keys.get(lang + c); if (k == null) { k = nluKey(c, lang); V.keys.set(lang + c, k); } d = k === key && k.length >= 4 ? max : 9; }
+      if (d < bd) { bd = d; best = c; tie = false; } else if (d === bd && d <= max && c !== best) { if (c.slice(0, 5) === best.slice(0, 5)) { if (Math.abs(c.length - w.length) < Math.abs(best.length - w.length)) best = c; } else tie = true; }
+    }
   }
   return best && !tie ? best : null;
 }
