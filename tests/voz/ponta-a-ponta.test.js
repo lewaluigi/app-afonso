@@ -107,7 +107,7 @@ let srv;
         await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60);
         const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean));
         if (saved.length !== view.draft.length) bad.push(`guardados ${saved.length} de ${view.draft.length}`);
-        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k])) bad.push('guardado diferente da confirmação' + (process.env.DBG ? ' ' + JSON.stringify([canon(r), canon(view.draft[k])]) : '')); });
+        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k])) bad.push('guardado diferente da confirmação: ' + JSON.stringify([canon(r), canon(view.draft[k])])); });
         // Anular, one phrase in ten
         if (i % 10 === 3) { await p.click('#toast [data-a="lgundo"]').catch(() => bad.push('sem botão Anular')); await p.waitForTimeout(60); if (await live(p) !== c0) bad.push('Anular não desfez'); }
       }

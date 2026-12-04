@@ -688,13 +688,32 @@ function lgReread() {
 function lgMissSave(final) {
   if (!lgCtx) return;
   const L = LS.get('lgMiss', []);
-  L.push({ t: lgCtx.t, lang: LANG, said: lgCtx.heard || lgCtx.text, text: lgCtx.text, engine: lgCtx.engine, nlu: lgCtx.nlu, nano: lgCtx.nano, asked: lgCtx.asked || [], fixed: final ? lgSnap(final) : null });
+  L.push({ t: lgCtx.t, lang: LANG, said: lgCtx.heard || lgCtx.text, text: lgCtx.text, engine: lgCtx.engine, nlu: lgCtx.nlu, nano: lgCtx.nano, asked: lgCtx.asked || [], fixed: final ? lgSnap(final) : null, exp: final ? lgMissExp(final) : null });
   LS.set('lgMiss', L.slice(-50));
+}
+// the fixed records in the test format of tests/voz (FORMATO.md), so a real failure becomes a permanent test
+function lgMissExp(rs) {
+  const at = ts => { const d = new Date(ts); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, mins = r => r.end > r.ts ? Math.round((r.end - r.ts) / 60e3) : undefined;
+  return rs.map(r => {
+    let o;
+    if (r._upd) return { t: 'woke', at: at(r.end || r.ts) };
+    if (r.k === 'feed') o = r.m === 'bottle' ? { t: 'bottle', ml: r.ml, milk: r.milk } : r.m === 'solid' ? { t: 'solid', food: r.food } : (() => { const l = r.lm || 0, rr = r.rm || 0, m = Math.round(l + rr) || mins(r); return { t: 'breast', side: l > 0 && rr > 0 ? 'B' : l > 0 ? 'L' : rr > 0 ? 'R' : r.s0 && r.s1 && r.s0 !== r.s1 ? 'B' : r.s1 || r.s0 || undefined, min: m || undefined }; })();
+    else if (r.k === 'nappy') o = { t: 'nappy', wet: r.w ? true : undefined, dirty: r.d ? true : undefined, color: r.col || undefined, cons: r.cons || undefined };
+    else if (r.k === 'sleep' || r.k === 'tummy') o = { t: r.k, min: mins(r) };
+    else if (r.k === 'pump') o = { t: 'pump', ml: r.ml, side: r.side, min: r.dur };
+    else if (r.k === 'temp') o = { t: 'temp', c: r.c };
+    else if (r.k === 'med') o = { t: 'med', med: r.name, dose: r.dose };
+    else if (r.k === 'growth') o = r.kg != null ? { t: 'weight', kg: r.kg } : { t: 'height', cm: r.cm };
+    else o = { t: r.k === 'sym' ? 'symptom' : r.k };
+    if (r.ts) o.at = at(r.ts);
+    for (const k in o) if (o[k] == null || o[k] === '') delete o[k];
+    return o;
+  });
 }
 function lgMissText() {
   const K = { feed: 'f', nappy: 'n', sleep: 's', pump: 'p', med: 'm', temp: 't', growth: 'g', note: 'nota', sym: 'sint', tummy: 'b' };
   const brief = rs => (rs || []).map(r => { const o = { k: K[r.k] || r.k }; for (const f of ['m', 'ml', 'milk', 'lm', 'rm', 's1', 'w', 'd', 'col', 'cons', 'c', 'dose', 'kg', 'cm', 'dur', 'side']) if (r[f] != null && r[f] !== '') o[f] = r[f]; if (r.ts) o.h = hm(r.ts); if (r.end && r.end !== r.ts) o.fim = hm(r.end); if (r.k === 'feed' && r.m === 'solid' && r.food) o.food = r.food; return JSON.stringify(o); }).join(' ');
-  return LS.get('lgMiss', []).map(x => [`${dmy(x.t)} ${hm(x.t)} · ${x.lang} · ${x.engine}`, `dito: "${x.said}"`, x.text !== x.said ? `corrigido: "${x.text}"` : '', `regras: ${brief(x.nlu)}`, x.nano ? `nano: ${brief(x.nano)}` : '', x.asked && x.asked.length ? `respostas: ${x.asked.map(a => a.f + '=' + a.v).join(', ')}` : '', x.fixed ? `final: ${brief(x.fixed)}` : ''].filter(Boolean).join('\n')).join('\n\n');
+  return LS.get('lgMiss', []).map(x => [`${dmy(x.t)} ${hm(x.t)} · ${x.lang} · ${x.engine}`, `dito: "${x.said}"`, x.text !== x.said ? `corrigido: "${x.text}"` : '', `regras: ${brief(x.nlu)}`, x.nano ? `nano: ${brief(x.nano)}` : '', x.asked && x.asked.length ? `respostas: ${x.asked.map(a => a.f + '=' + a.v).join(', ')}` : '', x.fixed ? `final: ${brief(x.fixed)}` : '', x.exp ? JSON.stringify({ l: x.lang, f: x.said, e: x.exp, h: new Date(x.t).getHours() * 60 + new Date(x.t).getMinutes() }) : ''].filter(Boolean).join('\n')).join('\n\n');
 }
 
 // ---------- reading aloud, for "mãos livres" ----------
