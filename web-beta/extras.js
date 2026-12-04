@@ -734,9 +734,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 72;
+const APP_VER = 73;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [73, ["Mãos livres: o resumo é lido em frases simples, como «Peito à esquerda às 10:00. Fralda com cocó castanho às 11:00. Guardo?», e guardas a dizer «sim» ou «guarda»."]],
   [72, ["Ao falar, uma hora que pode ser de duas ações fica a amarelo para confirmares, e as horas repetidas ou corrigidas são lidas melhor."]],
   [71, ["Registo a falar: as horas passam a ser lidas com mais cuidado. Quando uma hora pode ser de duas ações, ou foi mal ouvida, fica a amarelo ou a app pergunta a que registo pertence, em vez de adivinhar"]],
   [70, ["Registo a falar: o que disseste aparece inteiro no topo da confirmação, com cada parte na cor do registo que deu. O ditado é corrigido antes de ler: maiúsculas soltas, «à» por «há», palavras coladas ou partidas e hesitações no meio das horas."]],
