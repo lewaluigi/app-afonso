@@ -692,7 +692,8 @@ function ledgerParse(text, now, ctx) {
       const A = c.slice(0, j).concat(c.slice(e)), B = c.slice(j, e), keep = out.splice(o0), sl = sleeping, ld = lead;
       const bFirst = !c.slice(0, j).some(x => x.f && lgKindW(L, x.f));
       // "sobre las 8 y 20 agarró el juguete, pañal sucio": a time said before both actions is both ones'
-      const lt = bFirst && j > 0 && c.slice(0, j).some((x, q) => lgTimeAt(L, c, q)) && c.slice(0, j).every(x => !x.f || LG_TW.test(x.f) || PREP0.test(x.f) || /^(sobre|hacia|vers|around|about|at|as|pelas|por|volta|das|cerca|de)$/.test(x.f)) ? c.slice(0, j) : [];
+      const lt = bFirst && j > 0 && c.slice(0, j).some((x, q) => lgTimeAt(L, c, q)) && c.slice(0, j).every(x => !x.f || LG_TW.test(x.f) || PREP0.test(x.f) || /^(sobre|hacia|vers|around|about|at|as|pelas|por|volta|das|cerca|de)$/.test(x.f)) ? c.slice(0, j) : bFirst && j > 0 ? (() => { // "hace 40 minutos estuvo muy contento, pañal mojado": the time said first, before anything else, is both ones'
+        const q = c.slice(0, j).findIndex((x, n) => lgTimeAt(L, c, n)); if (q < 0 || !c.slice(0, q).every(x => !x.f || LG_TW.test(x.f) || PREP0.test(x.f))) return []; const qe = tEnd(q); return qe <= j && !c.slice(qe, j).some((x, n) => lgTimeAt(L, c, qe + n)) ? c.slice(0, qe) : []; })() : [];
       const [P, Q] = bFirst ? [lt.concat(B), A] : [A, B];
       lgClause(P, ci); lgLeft(P, out.slice(o0), L, out); const o1 = out.length; lgClause(Q, ci + 0.5); lgLeft(Q, out.slice(o1), L, out);
       if (midT) for (const r of out.slice(o0)) if (!r._hq && !r._unk) r._hq = { why: 'noise' };
