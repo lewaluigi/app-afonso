@@ -38,6 +38,11 @@ const VF_PREP = /^(as|a|pelas|at|around|about|las|la|sobre|vers)$/;
 const VF_UNIT = /^(ml|mililitros|millilitres|min|minutos|minutes|horas?|hours?|heures?|graus|degrees|grados|degres|kg|quilos|kilos|cm|gotas|drops|gouttes|g|gramas)$/;
 const vfLang = l => (l || 'pt').slice(0, 2) === 'pt' ? 'pt' : (l || '').slice(0, 2);
 
+// words that are two different words with and without the accent, so said twice in a row is not a repetition ("o bebé bebe 90 ml")
+const VF_TWICE = { pt: /^(bebe|e)$/, es: /^(el|esta)$/, fr: /^(a)$/, en: /^(that|had)$/ };
+// the little words before a time of day ("às 3", "há uma hora"), and fillers that can come inside one
+const VF_TPREP = { pt: ['as', 'a', 'ha', 'pelas', 'pela', 'das', 'desde'], en: ['at', 'around', 'about'], es: ['a', 'las', 'hace', 'sobre'], fr: ['a', 'vers', 'depuis'] };
+const VF_TFILL = { pt: /^(tipo|pronto|e|hum+|ahn|eh+|ne|assim|mais ou menos)$/, en: /^(like|um+|uh+|er+|erm|so)$/, es: /^(este|pues|eh+|o sea|como)$/, fr: /^(genre|euh+|bah|ben|heu)$/ };
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   let s = String(text || '').slice(0, 600).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
@@ -49,7 +54,9 @@ function vozFix(text, lang) {
   if (L === 'es') s = s.replace(/\b[ah]?a se (?=(?:\S+ ){0,3}?(?:minutos?|min|horas?|poco|rato|ratito|nada)\b|\d)/gi, 'hace ').replace(/\bo sea\b,?/gi, ' ');
   // "à meia-hora", "a dez minutos", "à bocado": the dictation's "à"/"a" for "há" before a time already gone
   if (L === 'pt') s = s.replace(/\bmeia-hora\b/gi, 'meia hora');
-  if (L === 'pt') s = s.replace(/(^|[\s,;])([àÀaA])\s+(?!\S+\s+\S+\s+de\s+dist|\S+\s+de\s+dist)(?=(?:(?:mais ou menos|cerca de|quase|uns|umas|uma|um)\s+)?(?:meia[\s-]hora|bocado|bocadinho|pouco|pouquinho|pedaço|(?:\d+|uma|um|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta)\s+(?:minutos?|min|horas?|h)\b|hora e meia|horas?\b))/g, (m, a) => a + 'há ');
+  // stray capitals from the dictation ("Mamou Na Esquerda À Uma Hora"): a known word in capitals is the same word; single letters ("vitamina D") and unknown words (names) stay
+  s = s.replace(/(^|[\s,;.])([\p{Lu}][\p{Ll}\p{Lu}]+|À|Às|Á)(?=$|[\s,;.!?])/gu, (m, p, w) => { const lw = w.toLowerCase(); return known(VF_FLAT(lw)) ? p + lw : m; });
+  if (L === 'pt') s = s.replace(/(^|[\s,;])([àÀaA])\s+(?!\S+\s+\S+\s+de\s+dist|\S+\s+de\s+dist)(?=(?:(?:mais ou menos|cerca de|quase|uns|umas)\s+)?(?:(?:uma\s+|um\s+)?(?:meia[\s-]hora|bocado|bocadinho|pouco|pouquinho|pedaço|hora e meia|horas?\b)|(?:\d+|uma|um|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta)\s+(?:minutos?|min|horas?|h)\b))/gi, (m, a) => a + 'há ');
   if (L === 'en') s = s.replace(/\bbreast (fed|feed|feeding)\b/gi, 'breast$1');
   if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
   // punctuation as separate words, except inside numbers and clock times (9,8 · 13:15 · 13h15)
@@ -65,8 +72,19 @@ function vozFix(text, lang) {
     && !(L === 'pt' && /^(é|e)$/.test(t.w) && T[i - 1] && (/^(\d+([.,]\d+)?|ml|mililitros|gotas|graus)$/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && T[i + 1] && /^(de|ml|mililitros|graus)$/.test(T[i + 1].f) && !(T[i + 2] && /^(seguida|novo|manha|tarde|noite|madrugada)$/.test(T[i + 2].f)))
     // "às doze tipo e 5": the filler inside a spoken clock time
     && !((VF_HES2[L] || /^$/).test(t.f) && T[i - 1] && (/^\d/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && T[i + 1] && /^(e|y|et|and|da|de|del|du)$/.test(T[i + 1].f)));
+  // "estavaestava", "pesasiete pesasiete": a word said twice without a pause
+  for (let i = 0; i < T.length; i++) { const f = T[i].f, h = f.length / 2; if (f.length >= 6 && f.length % 2 === 0 && /^[a-z]+$/.test(f) && f.slice(0, h) === f.slice(h) && !known(f) && !(VF_MAP[L] || {})[f] && known(f.slice(0, h))) put(i, 1, T[i].w.slice(0, T[i].w.length / 2)); }
   // 2. words split in two by the recogniser: "dire ita", "cou che", "co co"
-  for (let i = 0; i < T.length - 1; i++) { const a = T[i].f, b = T[i + 1].f, j = a + b; if (/^[a-z]+$/.test(a + b) && DOM.has(j) && !(DOM.has(a) && DOM.has(b)) && !(FUN.has(a) && DOM.has(b))) put(i, 2, T[i].w + T[i + 1].w); else if (/^[a-z]+$/.test(a + b) && DOM.has(j) && FUN.has(a) && !known(b)) put(i, 2, T[i].w + T[i + 1].w); }
+  // "minu tos tos", "minu este tos", "diezminu tos": the tail said again, a filler between the halves, a word glued before
+  { const FL = VF_TFILL[L] || VF_TFILL.pt, HS = VF_HES[L] || VF_HES.pt;
+    for (let i = 0; i < T.length - 1; i++) { const a = T[i].f; if (!/^[a-z]+$/.test(a) || known(a)) continue; let q = i + 1; while (T[q + 1] && (FL.test(T[q].f) || HS.test(T[q].f)) && !/^(e|y|et|and)$/.test(T[q].w)) q++;
+      const b = T[q].f; if (!/^[a-z]+$/.test(b) || known(b) && q === i + 1) continue; let e = q + 1; while (T[e] && T[e].f === b) e++;
+      if (DOM.has(a + b) && (q > i + 1 || e > q + 1)) { put(i, e - i, T[i].w + T[q].w); continue; }
+      if (!DOM.has(a + b)) for (let p = 2; p <= a.length - 2; p++) { const a1 = a.slice(0, p), a2 = a.slice(p); if (known(a1) && DOM.has(a2 + b) && !known(a2)) { put(i, e - i, T[i].w.slice(0, p) + ' ' + T[i].w.slice(p) + T[q].w); break; } } } }
+  for (let i = 0; i < T.length - 1; i++) { const a = T[i].f, b = T[i + 1].f, j = a + b;
+    // "mama deirade": split, with the little word after it glued on
+    { let done = false; if (/^[a-z]+$/.test(a + b) && !DOM.has(a + b) && !known(b)) for (let k = b.length - 2; k >= b.length - 3 && k >= 2; k--) if (k > 0 && DOM.has(a + b.slice(0, k)) && FUN.has(b.slice(k)) && !(DOM.has(a) && DOM.has(b.slice(0, k)))) { put(i, 2, T[i].w + T[i + 1].w.slice(0, k) + ' ' + T[i + 1].w.slice(k)); done = true; break; } if (done) continue; }
+    if (/^[a-z]+$/.test(a + b) && DOM.has(j) && !(DOM.has(a) && DOM.has(b)) && !(FUN.has(a) && DOM.has(b)) && !(DOM.has(a) && FUN.has(b) && T[i + 2] && (/^\d/.test(T[i + 2].f) || NW[T[i + 2].f] != null))) put(i, 2, T[i].w + T[i + 1].w); else if (/^[a-z]+$/.test(a + b) && DOM.has(j) && FUN.has(a) && !known(b)) put(i, 2, T[i].w + T[i + 1].w); }
   // 3. known misrecognitions and two-word ones
   const M = VF_MAP[L] || {};
   for (let i = 0; i < T.length; i++) {
@@ -92,9 +110,33 @@ function vozFix(text, lang) {
   // 4c. a number in words glued to ml: "cent quatre-vingtsml", "one hundred and fiftyml"
   for (let i = 0; i < T.length; i++) { const m = /^([a-z-]+?)(ml)$/.exec(T[i].f); if (m && m[1].split('-').every(x => NW[x] != null || NW[x.replace(/s$/, '')] != null)) put(i, 1, T[i].w.slice(0, -2) + ' ml'); }
   // 5. the same word twice in a row
-  T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(L === 'en' && NW[t.f] != null))); // "at ten ten" is 10:10
+  T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(L === 'en' && NW[t.f] != null) && !(VF_TWICE[L] && VF_TWICE[L].test(t.f)))); // "at ten ten" is 10:10; "o bebé bebe" is a noun and a verb
   // two words twice: "extraí cento extraí cento e trinta", "pesa siete pesa siete"
-  for (let i = 0; i + 3 < T.length; i++) if (/^[a-z]+$/.test(T[i].f) && /^[a-z]+$/.test(T[i + 1].f) && T[i].f === T[i + 2].f && T[i + 1].f === T[i + 3].f && !(L === 'en' && NW[T[i].f] != null)) { T.splice(i + 2, 2); i--; }
+  for (let i = 0; i + 3 < T.length; i++) if (/^[a-z]+$/.test(T[i].f) && /^[a-z]+$/.test(T[i + 1].f) && T[i].f === T[i + 2].f && T[i + 1].f === T[i + 3].f && NW[T[i].f] == null) { T.splice(i + 2, 2); i--; }
+  // "leite tipo do peito", "leite é do peito": a filler before "de"/"do" that joins two words
+  // "a temperatura estava é nos 38": an "é" after "estava" is a filler
+  if (L === 'pt') T = T.filter((t, i) => !(t.w === 'é' && T[i - 1] && /^(estava|esta|tava|ta|esteve|ficou|era)$/.test(T[i - 1].f) && T[i + 1]));
+  // "temperatura e de 39", "fralda é de cocó": a filler between a word and the "de" of what it has
+  if (L === 'pt') for (let i = 1; i + 2 < T.length; i++) if (DOM.has(T[i - 1].f) && /^(e|é|tipo)$/i.test(T[i].w)) { let k = i; while (k < T.length - 1 && /^(e|é|tipo)$/i.test(T[k].w)) k++; if (/^(de|do|da)$/.test(T[k].f) && T[k + 1] && (/^\d/.test(T[k + 1].f) || NW[T[k + 1].f] != null || DOM.has(T[k + 1].f) && !/^(manha|tarde|noite|madrugada|seguida|novo)$/.test(T[k + 1].f))) T.splice(i, k - i); }
+  // "tomou e um biberão": an "e" heard between the verb and what it took
+  if (L === 'pt') T = T.filter((t, i) => !(/^[eé]$/.test(t.w) && T[i - 1] && /^(tomou|bebeu|deu|dei|fez|teve|tem|comeu|tirei|extrai|mudei|troquei|pesa|mede)$/.test(T[i - 1].f) && T[i + 1] && (VF_ART.test(T[i + 1].f) || /^\d/.test(T[i + 1].f) || NW[T[i + 1].f] != null)));
+  for (let i = 1; i + 1 < T.length; i++) if (/^(leite|leche|lait)$/.test(T[i - 1].f)) { let k = i; while (k < T.length - 1 && /^(e|é|tipo|eh|este|euh|y)$/i.test(T[k].w)) k++; if (k > i && /^(de|do|da|del|du|materno|maternal|maternel|materna)$/.test(T[k].f)) T.splice(i, k - i); }
+  if (L === 'pt') T = T.filter((t, i) => !((t.f === 'tipo' || t.w === 'é') && i > 0 && T[i + 1] && /^(de|do|da|dos|das)$/.test(T[i + 1].f) && !/^(que|o|a|isto|isso|ele|ela)$/.test(T[i - 1].f)));
+  // 6b. the words of a time said apart, glued or with fillers inside:
+  //   "hauma hora", "asvinte e uma", "àstrês" (the preposition glued to the number);
+  //   "às e 7 e 45", "a e uma e 15" (an "e" heard after the preposition);
+  //   "há 45 tipo minutos", "às 3 é e 30" (a filler inside the time).
+  {
+    const TP = VF_TPREP[L] || VF_TPREP.pt, num = f => f != null && (/^\d/.test(f) || NW[f] != null), UNITW = /^(minutos?|min|horas?|h|minutes?|hours?|mins?|heures?)$/;
+    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (known(f) || f.length < 4 || !/^[a-z]+$/.test(f)) continue;
+      for (const p of TP) if (f.startsWith(p) && (NW[f.slice(p.length)] != null || L === 'pt' && /^(meia|bocado|bocadinho|pouco|pouquinho)$/.test(f.slice(p.length))) && f.length - p.length >= 2) { const k = T[i].w.length - (f.length - p.length); put(i, 1, T[i].w.slice(0, k) + ' ' + T[i].w.slice(k)); break; } }
+    for (let i = 0; i + 2 < T.length; i++) if (TP.includes(T[i].f) && /^(e|y|et|and)$/.test(T[i + 1].f) && T[i + 1].w !== '&' && num(T[i + 2].f)) T.splice(i + 1, 1);
+    const FILL = VF_TFILL[L] || VF_TFILL.pt;
+    const AND = x => /^(e|y|et|and)$/i.test(x.w);
+    for (let i = 1; i + 1 < T.length; i++) { if (!FILL.test(T[i].f) || AND(T[i])) continue; let a = i - 1, b = i + 1; while (b < T.length - 1 && FILL.test(T[b].f) && !AND(T[b])) b++;
+      const left = num(T[a].f) || TP.includes(T[a].f), right = num(T[b].f) || UNITW.test(T[b].f) || /^(e|y|et|and)$/.test(T[b].f) && T[b + 1] && num(T[b + 1].f);
+      if (left && right && (num(T[a].f) || num(T[b].f))) { T.splice(i, b - i); i--; } }
+  }
   // 6. "à/a meia hora", "a 20 minutos" (the recogniser cannot hear "há"): a time ago; "à uma hora" stays a clock time
   if (L === 'pt') for (let i = 0; i < T.length - 1; i++) if (T[i].f === 'a' && !(T[i - 1] && /^(de|durante|para)$/.test(T[i - 1].f))) {
     const a = T[i + 1].f, b = T[i + 2] && T[i + 2].f;
@@ -121,7 +163,7 @@ function vozFix(text, lang) {
   let o = T.map(t => t.w).join(' ');
   // 8. spoken durations to minutes, so every way of saying them reads the same
   const D = {
-    pt: [[/(?<!(?:^|\s)(?:à|às|a|as|pelas|pela|desde|das|da)\s(?:(?:uma|1) )?)\b(?:(?:uma|1) )?hora e meia\b/gi, '90 min'], [/\b(?:um|1) quarto de hora\b/gi, '15 min'], [/\bmeia hora\b/gi, '30 min'], [/\b(?:uma|1) hora e (\d+)(?![.,]\d)(?: min\w*)?\b/gi, (m, a) => (60 + +a) + ' min']],
+    pt: [[/(?<!(?:^|\s)(?:à|às|a|as|pelas|pela|desde|das|da)\s(?:(?:uma|1) )?)\b(?:(?:uma|1) )?hora e meia\b/gi, '90 min'], [/\b(?:um|1) quarto de hora\b/gi, '15 min'], [/\bmeia hora\b/gi, '30 min'], [/\b(?:uma|1) hora e (\d+)(?![.,]\d)(?! (?:e mei[oa]|graus|de (?:febre|temperatura)|ml|gotas|quilos|cm)\b)(?: min\w*)?\b/gi, (m, a) => +a < 60 ? (60 + +a) + ' min' : m]],
     en: [[/\b(?:an|one|1) hour and a half\b/gi, '90 min'], [/\b(?:one|1) and a half hours?\b/gi, '90 min'], [/\b(?:a|one|1) quarter of an hour\b/gi, '15 min'], [/\bhalf an hour\b/gi, '30 min'], [/\b(?:an|(?<!at |around |about |by )one) hour\b(?! and)/gi, '60 min']],
     es: [[/(?<!(?:^|\s)(?:a|la|las|sobre)\s(?:(?:una|1) )?)\b(?:(?:una|1) )?hora y media\b/gi, '90 min'], [/\b(?:un|1) cuarto de hora\b/gi, '15 min'], [/\bmedia hora\b/gi, '30 min']],
     fr: [[/(?<!(?:^|\s)(?:à|vers|depuis)\s)(?<!(?:^|\s)(?<!y\s)a\s)\b(?:une|1) heure et demie\b/gi, '90 min'], [/\b(?:un|1) quart d.? ?heure\b/gi, '15 min'], [/\b(?:(?:une|1) )?demi-? ?heure\b/gi, '30 min']]

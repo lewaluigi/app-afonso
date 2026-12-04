@@ -181,7 +181,7 @@ let srv;
         if (exp.some(e => e.hq) && asked !== 'when') bad.push('a primeira pergunta não é a da hora: ' + asked);
         if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
         await p.waitForTimeout(how === 'voz' ? 400 : 50);
-        const v = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), asks: lgPlan(text, Date.now()).asks, head: ($('#sheet h3') || {}).textContent || '', hq: document.querySelectorAll('#sheet .lghq').length, unk: document.querySelectorAll('#sheet .lgunk').length, toast: $('#toast').classList.contains('on') ? $('#toast').textContent : '' }), text);
+        const v = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), asks: lgPlan(text, Date.now()).asks, head: ($('#sheet h3') || {}).textContent || '', hq: document.querySelectorAll('#sheet .lghq').length, unk: document.querySelectorAll('#sheet .lgunk').length, toast: $('#toast').classList.contains('on') ? $('#toast').textContent : '', hues: new Set([...document.querySelectorAll('#sheet .lgheard span')].map(x => x.className)).size, heard: ($('#sheet .lgheard') || {}).textContent || '' }), text);
         const a = avaliar(exp, { recs: v.draft, asks: v.asks }, +d);
         if (st !== 'lgsave') bad.push('sem confirmação');
         if (!a.perfect) bad.push(a.errs.join('; ') || 'não perfeito');
@@ -189,6 +189,7 @@ let srv;
         if (v.unk) bad.push(v.unk + ' partes "Não percebi"');
         if (v.hq !== exp.filter(e => e.hq).length) bad.push(`${v.hq} horas a amarelo em vez de ${exp.filter(e => e.hq).length}`);
         if (/Não ouvi nada/.test(v.toast)) bad.push('"Não ouvi nada" por cima da confirmação');
+        if (v.heard.replace(/\s+/g, ' ').trim() !== text.replace(/\s+/g, ' ').trim()) bad.push('texto ouvido incompleto no topo: ' + v.heard); else if (v.hues < Math.min(n, 6)) bad.push(`${v.hues} cores no texto para ${n} registos`);
         const tx0 = (G.textos || {})[text0]; if (tx0) tx0.forEach((t, k) => { if (t && v.draft[k] && v.draft[k].text !== t) bad.push(`texto «${v.draft[k].text}» em vez de «${t}»`); });
         if (st === 'lgsave') { const c0 = await live(p); await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60); const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)); if (saved.length !== n) bad.push(`guardados ${saved.length} de ${n}`); if (saved.some(r => Object.keys(r).some(x => x[0] === '_'))) bad.push('marca de trabalho guardada'); }
         if (bad.length) fail(lang, 'guião ' + how, text, bad.join('; ')); else out.ok++;

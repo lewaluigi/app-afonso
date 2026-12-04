@@ -734,9 +734,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 69;
+const APP_VER = 70;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [70, ["Registo a falar: o que disseste aparece inteiro no topo da confirmação, com cada parte na cor do registo que deu. O ditado é corrigido antes de ler: maiúsculas soltas, «à» por «há», palavras coladas ou partidas e hesitações no meio das horas."]],
   [69, ["Registo a falar: uma hora no futuro, sem número ou deduzida fica a amarelo com uma pergunta, o texto dos sintomas vem limpo e palavras soltas sem ação deixam de aparecer como \"Não percebi\""]],
   [68, ["O registo de mama passa a chamar-se \"Peito\", com um ícone próprio, diferente do biberão"]],
   [67, ["Registo a falar sem perder nem inventar registos: o que a app não tem a certeza de ter percebido aparece na confirmação como \"Não percebi: …\", e um toque transforma-o num registo"]],

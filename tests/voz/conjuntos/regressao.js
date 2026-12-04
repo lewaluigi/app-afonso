@@ -33,5 +33,17 @@ module.exports = [
   ['es', 'Hizo caca marrón a las 14 y mamó del pecho izquierdo a las 13', [C('14:00'), B('13:00')]],
   ['fr', 'A tété au sein gauche à 13h et a fait un caca marron à 14h', [B('13:00'), C('14:00')]],
   ['fr', 'a tete au sein gauche a 13h et a fait caca marron a 14h', [B('13:00'), C('14:00')]],
-  ['fr', 'A fait caca marron à 14h et a tété au sein gauche à 13h', [C('14:00'), B('13:00')]]
+  ['fr', 'A fait caca marron à 14h et a tété au sein gauche à 13h', [C('14:00'), B('13:00')]],
+  // the dictation's own mistakes (Parte 3): capitals, homophones, glued and split words, fillers inside a time
+  ['pt', 'Mamou Na Esquerda À Uma Hora', [{ t: 'breast', side: 'L', ago: 60 }]],
+  ['pt', 'o bebé bebe 90 ml às 2', [{ t: 'bottle', ml: 90, at: '2:00', h12: true }]],
+  ['pt', 'mudeia fralda com xixi', [{ t: 'nappy', wet: true }]],
+  ['pt', 'Tomou um biberão de 160 ml de leite do peito às 5 mamada na mama direita uns 10 min', [{ t: 'bottle', ml: 160, milk: 'breast', at: '5:00', h12: true }, { t: 'breast', side: 'R', min: 10 }]],
+  ['pt', 'Dei mama das 7 e 5 às sete e 20', [{ t: 'breast', from: '7:05', to: '7:20', h12: true }]],
+  ['pt', 'fez uma sesta das 11 e 55 da manhã às 12 e quinze da tarde', [{ t: 'sleep', from: '11:55', to: '12:15' }]],
+  ['pt', 'Comeu banana às dez e dez e também pelas dez e 40 esteve de bruços 5 minutos', [{ t: 'solid', food: 'banana', at: '10:10', h12: true }, { t: 'tummy', min: 5, at: '10:40', h12: true }]],
+  ['pt', 'soluçou muito àstrês é e 30', [{ t: 'symptom', at: '3:30', h12: true }]],
+  ['pt', 'tomou e um biberao de 110 ml de leite tipo do do peito', [{ t: 'bottle', ml: 110, milk: 'breast' }]],
+  ['es', 'durmió 30 minu tos tos', [{ t: 'sleep', min: 30 }]],
+  ['en', 'around 8 thirty peed and poopedand nurse 40 minutes ago from the left', [{ t: 'nappy', wet: true, dirty: true, at: '8:30', h12: true }, { t: 'breast', side: 'L', ago: 40 }]]
 ];
