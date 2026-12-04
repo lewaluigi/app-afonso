@@ -89,7 +89,8 @@ function score(rows) {
   const old = has('--antes'), srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch(), T0 = Date.now(), R = { lang: {}, sets: {}, worst: [], fails: [], timing: {} };
   // --essencial: only the generated phrases, and only records lost or added (the blocking job in GitHub Actions)
-  const ESS = has('--essencial'), HORAS = true, INV = false; // times and invented values block once at zero (parts 4 and 5)
+  // times and invented values block, level by level, once they are at zero with the full count of phrases (parts 4 and 5)
+  const ESS = has('--essencial'), HORAS = [true, false, false], INV = [true, false, false];
   // the 12 phrases of the script and the two heard on the Pixel, as said and without accents
   const semAc = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const guiao = require('./conjuntos/guiao.js').flatMap(r => [r, [r[0], semAc(r[1]), r[2], r[3], r[4]]]);
@@ -132,7 +133,7 @@ function score(rows) {
   await b.close(); srv.close();
   if (ESS) {
     const out = ['| Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |', '|---|---|---|---|---|---|---|---|'], bad = [];
-    for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} | ${pct(s.hl, s.recs)} |`); if (s.lost || s.extra || INV && s.invented || s.errs || HORAS && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados${HORAS ? `, ${s.timeBad} com hora errada` : ''}${s.errs ? `, ${s.errs} com erro` : ""}`); });
+    for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} | ${pct(s.hl, s.recs)} |`); if (s.lost || s.extra || INV[lv] && s.invented || s.errs || HORAS[lv] && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados, ${s.timeBad} com hora errada${s.errs ? `, ${s.errs} com erro` : ""}`); });
     out.push('', '| Conjunto | Língua | Certas |', '|---|---|---|');
     for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} |`); if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
     for (const f of R.fails.filter(f => f.set === 'regressao' || f.set === 'guiao').slice(0, 20)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
