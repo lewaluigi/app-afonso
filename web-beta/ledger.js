@@ -17,7 +17,7 @@ const LG = {
     half: /^(meia|media)$/, quarter: /quarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\se\s(meia|\d+)(?:\smin\w*)?)?/,
     wet: /\b(xixi|chichi|molhad\w*|urin\w*|xixis|xixizinho)\b/, dirty: /\b(coco|cocos|fezes|suja|caca|evacuou|cocozinho)\b/, nappy: /\b(fraldas?)\b/,
-    breast: /\b(mamou|mamada|mamar|mama|mamas|maminhas?|peitos?|peitinhos?|amament\w*|mamava|mamaram)\b/, left: /\besquerd/, right: /\bdireit/,
+    breast: /\b(mamou|mamo|mamada|mamadas|mamar|mama|mamas|maminhas?|peitos?|peitinhos?|amament\w*|mamava|mamaram)\b/, left: /\besquerd/, right: /\bdireit/,
     both: /\b(ambas|ambos|as duas|os dois|nas duas|nos dois|dos dois|das duas|em ambas|(?<=(?:bomba|mama|mamas|peito|peitos|maminha|maminhas|lado|lados|tirei|mamou|extrai) )d[ao]s 2|(?:n?as|n?os|d[ao]s) 2(?!\s?(?:[:h]|e \d|e meia|e um quarto|horas?\b|da (?:manha|tarde|noite|madrugada)|as \d|ate)))\b/,
     bottle: /\b(biberao|biberoes|mamadeira|bebeu|ml|mililitros|onca|oz)\b/, bm: /\b(leite materno|leite do peito|leite da mae|leite extraido|materno)\b/, fo: /\b(formula|leite adaptado|adaptado|leite artificial|artificial|em po|leite de lata)\b/,
     solid: /\b(comeu|papa|papinha|sopa|sopinha|fruta|pure|iogurte|bolacha|almocou|jantou|lanchou|pera|maca|banana|pessego|abacate|batata|abobora|cenoura|brocolos|arroz|massa|peixe|frango|ovo|pao|ameixa|manga|meloa|cereais)\b/, feed: /\b(comer|alimentou|acabou de comer|refeicao)\b/,
@@ -198,6 +198,8 @@ function lgVoc(L) {
     for (const m of src.matchAll(/[a-z]{2,}(§|\?)?/g)) { const w = m[1] ? m[0].slice(0, -1) : m[0]; if (m[1] === '§') { if (w.length >= 4) stems.push(w); continue; } all.add(w); if (m[1] === '?') all.add(w.slice(0, -1)); } };
   const walk = o => { for (const k in o) { const v = o[k]; if (v instanceof RegExp) read(v); else if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Map) && k[0] !== '_') walk(v); } };
   walk(L);
+  // meals are names, not a verb heard wrong ("ao almoço" is not "almoçou")
+  for (const w of 'almoco jantar lanche merenda ceia almuerzo cena merienda desayuno dejeuner diner gouter lunch dinner breakfast snack'.split(' ')) all.add(w);
   for (const w of all) if (w.length >= 4 && lgKindW(L, w)) act.add(w);
   return L._voc = { all, act: [...act], stems };
 }
@@ -210,18 +212,21 @@ function lgRepair(text, L, again) {
     for (const c of V.act) { if (c[0] !== w[0] || Math.abs(c.length - w.length) > max) continue; const d = nluDist(w, c, max); if (d < bd) { bd = d; best = c; tie = false; } else if (d === bd && best && c.slice(0, 4) !== best.slice(0, 4)) tie = true; }
     return best && !tie ? best : null; };
   const lc = L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt', M = L._rep || (L._rep = new Map()), FUN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DOM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
+  // a word known in any list, a little word or a hesitation ("tipo", "pronto", "hum")
+  const kn = x => FUN && FUN.has(x) || V.all.has(x) || DOM && DOM.has(x) || V.stems.some(st => x.startsWith(st)) || /^(tipo|pronto|hum|ahn|uh|um|er|like|genre|euh|bah|pues|bueno|depois|tambem|entao|then|also|puis|aussi|ensuite|luego|despues|tambien)$/.test(x) || x.length >= 3 && typeof nluVocab === 'function' && nluVocab().words.has(x);
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
     // "deidei", "temtem": a word said twice without a pause
     { const h = w.length / 2; if (w.length >= 4 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
-    if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) : V.all.has(r))) { v = c + ' ' + r; break; } }
+    if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) || kn(r) : V.all.has(r))) { v = c + ' ' + r; break; } }
     if (!v) for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (V.all.has(a) && V.all.has(b) && lgKindW(L, a + ' ' + b)) { v = a + ' ' + b; break; } }
-    if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && (a.length >= 3 && lgKnown(L, a) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
+    if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && (a.length >= 3 && (lgKnown(L, a) || kn(a)) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
     if (!v) for (let p = 4; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
     if (!v && w.length >= 5 && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) v = near(w);
     // a small word glued to another: "surle", "tempssur", "estparti", "aussisur", "prisle"
-    if (!v && FUN && !(DOM && DOM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) for (let p = w.length - 2; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p), kn = x => FUN.has(x) || V.all.has(x) || DOM && DOM.has(x) || x.length >= 3 && typeof nluVocab === 'function' && nluVocab().words.has(x); if ((FUN.has(a) || FUN.has(b) || a.length >= 3 && b.length >= 3 && V.all.has(a) && V.all.has(b)) && kn(a) && kn(b)) { v = a + ' ' + b; break; } }
+    if (!v && FUN && !(DOM && DOM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) for (let p = w.length - 2; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p);
+      if ((FUN.has(a) || FUN.has(b) || a.length >= 3 && b.length >= 3 && V.all.has(a) && V.all.has(b)) && kn(a) && kn(b)) { v = a + ' ' + b; break; } }
     if (M.size > 5000) M.clear(); M.set(w, v); return v;
   };
   const words = toks.filter((t, i) => i % 2 === 0);
@@ -235,9 +240,9 @@ function lgRepair(text, L, again) {
     if (!alone) for (const k of [2, 3]) {
       const part = words.slice(i, i + k);
       if (part.length < k || !part.every(x => plain(x) && (!lgKnown(L, bare(x)) || short(x))) || !part.some(x => !lgKnown(L, bare(x)) || short(x) && !lgKindW(L, bare(x)))) continue;
-      if (!short(part[0]) && part.some(x => bare(x).length > 7)) continue;
+      if (!short(part[0]) && part.some(x => bare(x).length > 10)) continue;
       const j = part.map(bare).join(''); if (j.length < 4) continue;
-      const r0 = j.length >= 5 ? fix1(j) : null, r = lgKindW(L, j) ? j : r0 && lgKindW(L, r0) ? r0 : null;
+      const r0 = j.length >= 5 ? fix1(j) : null, r = r0 && lgKindW(L, r0) ? r0 : lgKindW(L, j) ? j : null;
       if (r) { joined = [k, r]; break; }
     }
     if (joined) { out.push(joined[1]); i += joined[0] - 1; continue; }
@@ -331,7 +336,8 @@ function lgClauses(text, L) {
     // "la fièvre est descendue à 37,5": the number of the temperature named just before;
     // "doliprane donné il y a 30 min": only "given" and a time, for the medicine just before
     const dig = cl => cl.some(x => /^\d/.test(x.f));
-    const measure = prev && !prev.some(x => x.pre) && kindC(prev) === 'temp' && !dig(prev) && !kindC(c) && dig(c);
+    const tnum = cl => cl.some(x => { const v = parseFloat(x.f.replace(/[,p]/, '.')); return /^\d/.test(x.f) && (v >= 34 && v <= 43 || v >= 93 && v <= 109); });
+    const measure = prev && !prev.some(x => x.pre) && kindC(prev) === 'temp' && !tnum(prev) && !kindC(c) && tnum(c);
     const given = prev && !prev.some(x => x.pre) && kindC(prev) === 'med' && !kindC(c) && !hasT(prev) && hasT(c) && /^(donne|donnee|given|dado|dada|tomado|tomada|pris|prise|taken)$/.test(c[0].f) && c.filter(x => x.st).length <= 1;
     if (looks || looks2 || measure || given) { res[res.length - 1] = prev.concat(c); continue; }
     if ((!action || same) && prev && !prev.some(x => x.pre)) res[res.length - 1] = prev.concat(c);
@@ -384,7 +390,7 @@ function lgLeft(c, recs, L, out) {
   const ks = recs.map(lgRecKind), ok = w => ks.some(k => (LG_FITS[k] || k).split(' ').includes(w)), dbg = typeof window !== 'undefined' && window.LG_DBG;
   const f = c.map(x => x.f || ''), skip = f.map(w => !w || LG_UNIT.test(w)), kind = [];
   // "leite do peito", "leite materno": the milk of a bottle, not a breastfeed
-  for (let i = 0; i < f.length; i++) for (const m of [3, 2]) { if (i + m <= f.length && L.bm.test(' ' + f.slice(i, i + m).join(' ') + ' ')) { for (let q = i; q < i + m; q++) skip[q] = true; break; } }
+  for (let i = 0; i < f.length; i++) for (const m of [2, 3]) { if (i + m <= f.length && L.bm.test(' ' + f.slice(i, i + m).join(' ') + ' ')) { for (let q = i; q < i + m; q++) skip[q] = true; break; } }
   // "tirei da mama esquerda", "pumped from the left breast": where the milk came from, not a breastfeed
   if (ks.includes('pump')) for (let i = 0; i < f.length; i++) if (!skip[i] && lgKindW(L, f[i]) === 'breast' && (LG_LINK.test(f[i - 1] || '') || L.left.test(' ' + (f[i - 1] || '') + ' ' + (f[i + 1] || '') + ' ') || L.right.test(' ' + (f[i - 1] || '') + ' ' + (f[i + 1] || '') + ' '))) skip[i] = true;
   // "caca con mocos", "cocó com muco": how the poo was, not a symptom
@@ -395,7 +401,7 @@ function lgLeft(c, recs, L, out) {
     let k = lgKindW(L, f[i]);
     if (!k && i + 1 < f.length && !skip[i + 1] && !lgKindW(L, f[i + 1])) { k = lgKindW(L, f[i] + ' ' + f[i + 1]); if (!k && i + 2 < f.length && !skip[i + 2] && !lgKindW(L, f[i + 2]) && !lgKindW(L, f[i + 1] + ' ' + f[i + 2])) k = lgKindW(L, f.slice(i, i + 3).join(' ')); }
     // "foi tipo dormir": a filler between the two words
-    if (!k && i + 2 < f.length && L.fillers.test(f[i + 1]) && !lgKindW(L, f[i + 2])) k = lgKindW(L, f[i] + ' ' + f[i + 2]);
+    if (!k && i + 2 < f.length && (L.fillers.test(f[i + 1]) || /^(tipo|like|genre|pues|ahn|hum|uh|um|er|euh|bah)$/.test(f[i + 1])) && !lgKindW(L, f[i + 2])) k = lgKindW(L, f[i] + ' ' + f[i + 2]);
     if (!k && !ks.includes('sym') && L.noteCue.test(f[i])) k = 'note';
     kind.push(k);
   }
@@ -491,12 +497,14 @@ function ledgerParse(text, now, ctx) {
     else if (L.sym.test(n) || L.temp.test(n)) add({ k: 'sym', text: raw.slice(0, 300) });
     // nothing known in this part: a note only when it says something that happened ("sorriu", "foi passear");
     // otherwise "Não percebi: …" in the confirmation, for the person to turn into a record or leave out
-    else if (L.noteCue.test(n)) add({ k: 'note', text: raw.slice(0, 300), _k: 'note' });
+    else if (L.noteCue.test(n) && !/^(olha|olhe|look|mira|oye|regarde|ecoute)\b/.test(n)) add({ k: 'note', text: raw.slice(0, 300), _k: 'note' });
     else if (raw.replace(/[\s,.;:!?]+/g, '')) add({ k: 'note', text: raw.slice(0, 300), _unk: 1 });
   }
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
+  // "bolsou bolsou pronto é bolsou": the same symptom said again
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'sym' && b.k === 'sym' && !a._t && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => L.sym.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => L.sym.test(' ' + w + ' '))) out.splice(i - 1, 1); }
   // "tire j'ai tire 190 ml": a word said twice, the first time with nothing; one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && a.m === b.m && /^(feed|pump|med|tummy)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && !a._t && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && !a._t && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   return out;
