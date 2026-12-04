@@ -41,7 +41,7 @@ const NLU_SHORT = {
 const NLU_NUM = {
   pt: { j: 'e', w: { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quinhentos: 500 }, dec: /^(virgula|ponto)$/ },
   en: { j: 'and', w: { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 'x100' }, dec: /^point$/ },
-  es: { j: 'y', w: { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500 }, dec: /^(coma|punto)$/ },
+  es: { j: 'y', w: { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500 }, dec: /^(coma|punto)$/ },
   fr: { j: 'et', w: { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 'x100', cents: 'x100' }, dec: /^virgule$/ }
 };
 // "um", "uma", "un", "une", "one" are also articles: they only become 1 next to a unit, a time word or another number.
@@ -64,8 +64,10 @@ function nluNumbers(toks, lang) {
       if (lang === 'fr' && (toks[k] === 'vingt' || toks[k] === 'vingts') && cur % 100 === 4) { cur += 76; last = 20; j = k + 1; words++; continue; }
       if (lang === 'fr' && cur % 100 >= 60 && cur % 100 < 100 && w >= 10 && w < 20 && last >= 20) { cur += w; last = w; j = k + 1; words++; continue; }
       if (w >= last && !(last >= 100 && w < 100)) break; // "duas tres fraldas" stays two numbers
+      // "cuarenta treinta min", "trinta cinco min": tens never add tens, and in pt/es units join tens only with "e"/"y"
+      if (last >= 20 && last < 100 && last % 10 === 0 && (w >= 10 || k === j && (lang === 'pt' || lang === 'es'))) break;
       if (last < 10 && w < 10) break;
-      if (last > 10 && last < 20 || last === 10 && lang !== 'fr') break; // "twelve ten" is a clock time, not 22
+      if (last > 10 && last < 20 || last === 10 && (lang !== 'fr' || w < 7)) break; // "twelve ten" is a clock time, not 22; "dix deux" is not 12
       cur += w; last = w; j = k + 1; words++;
     }
     total += cur;

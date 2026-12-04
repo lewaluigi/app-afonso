@@ -75,9 +75,9 @@ async function run(pg, items, old) {
 }
 const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace('.', ',') + '%' : '—';
 function score(rows) {
-  const s = { n: rows.length, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, unkPhr: 0, unkUsed: 0, unkSpare: 0, ms: [] };
+  const s = { n: rows.length, recs: 0, hl: 0, hqOff: 0, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, unkPhr: 0, unkUsed: 0, unkSpare: 0, ms: [] };
   for (const r of rows) {
-    const a = r.res; s.total += a.total; s.ok += a.ok; s.asked += a.asked; s.lost += a.lost; s.extra += Math.max(0, a.extra); s.invented += a.invented.length ? 1 : 0; s.timeBad += a.timeBad ? 1 : 0; s.limits += a.limits.length ? 1 : 0; s.errs += r.err ? 1 : 0;
+    const a = r.res; s.recs += (r.exp || r.f && r.f.exp || []).length; s.hl += a.hl || 0; s.hqOff += a.hqOff || 0; s.total += a.total; s.ok += a.ok; s.asked += a.asked; s.lost += a.lost; s.extra += Math.max(0, a.extra); s.invented += a.invented.length ? 1 : 0; s.timeBad += a.timeBad ? 1 : 0; s.limits += a.limits.length ? 1 : 0; s.errs += r.err ? 1 : 0;
     s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length && !a.unk ? 1 : 0; s.unkPhr += a.unk ? 1 : 0; s.unkUsed += a.unkUsed || 0; s.unkSpare += a.unkSpare || 0; s.ms.push(r.ms);
   }
   s.acc = s.total ? s.ok / s.total : 1;
@@ -89,7 +89,7 @@ function score(rows) {
   const old = has('--antes'), srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch(), T0 = Date.now(), R = { lang: {}, sets: {}, worst: [], fails: [], timing: {} };
   // --essencial: only the generated phrases, and only records lost or added (the blocking job in GitHub Actions)
-  const ESS = has('--essencial'), HORAS = false, INV = false; // times and invented values block once at zero (parts 4 and 5)
+  const ESS = has('--essencial'), HORAS = true, INV = false; // times and invented values block once at zero (parts 4 and 5)
   // the 12 phrases of the script and the two heard on the Pixel, as said and without accents
   const semAc = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const guiao = require('./conjuntos/guiao.js').flatMap(r => [r, [r[0], semAc(r[1]), r[2], r[3], r[4]]]);
@@ -131,8 +131,8 @@ function score(rows) {
   }));
   await b.close(); srv.close();
   if (ESS) {
-    const out = ['| Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada |', '|---|---|---|---|---|---|---|'], bad = [];
-    for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} |`); if (s.lost || s.extra || INV && s.invented || s.errs || HORAS && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados${HORAS ? `, ${s.timeBad} com hora errada` : ''}${s.errs ? `, ${s.errs} com erro` : ""}`); });
+    const out = ['| Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |', '|---|---|---|---|---|---|---|---|'], bad = [];
+    for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} | ${pct(s.hl, s.recs)} |`); if (s.lost || s.extra || INV && s.invented || s.errs || HORAS && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados${HORAS ? `, ${s.timeBad} com hora errada` : ''}${s.errs ? `, ${s.errs} com erro` : ""}`); });
     out.push('', '| Conjunto | Língua | Certas |', '|---|---|---|');
     for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} |`); if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
     for (const f of R.fails.filter(f => f.set === 'regressao' || f.set === 'guiao').slice(0, 20)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
