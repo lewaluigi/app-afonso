@@ -169,7 +169,12 @@ class NativeSR {
   abort() { if (this.plug) this._plug()('abort').catch(() => { }); this._finish(); }
 }
 // Hints for the recogniser: the logging phrases of this language and the medicines saved here (vozfix.js).
-const micHints = () => { const meds = (S().meds || []).map(m => m.name); return typeof vozBias === 'function' ? { bias: vozBias(LANG, meds), words: LS.get('voskWords', false) ? vozWords(LANG, meds) : null } : {}; };
+// The app's lexicon (lexico.js): the family's words first, then the logging phrases; Vosk gets every word of it.
+const micHints = () => {
+  // Vosk: the words spelled as said (the rules' words have no accents)
+  if (typeof vozLexicon === 'function') { const X = vozLexicon(); return { bias: X.bias, words: LS.get('voskWords', false) ? vozWords(LANG, X.bias) : null }; }
+  const meds = (S().meds || []).map(m => m.name); return typeof vozBias === 'function' ? { bias: vozBias(LANG, meds), words: LS.get('voskWords', false) ? vozWords(LANG, meds) : null } : {};
+};
 // A small, quiet line that does not interrupt (the variant in use, once).
 function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
 let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
@@ -758,9 +763,11 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 74;
+const APP_VER = 76;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [76, ["Novo em Mais › Ajuda: Enviar opinião. Escreve o que achas da app e escolhe para onde enviar. Podes juntar os registos que a app percebeu mal. Nada sai do telemóvel sem escolheres."]],
+  [75, ["Registo por voz: no fim aparece um resumo do que a app percebeu, com os registos por ordem de hora e as horas incertas a amarelo. Só faz até 3 perguntas e nada é guardado sem confirmares. Percebe melhor o ditado e aprende com as tuas correções."]],
   [74, ["Registo por voz: toca uma vez no microfone e fala o tempo que quiseres, com pausas. Quando acabares, toca em Parar e perceber."]],
   [73, ["Mãos livres: o resumo é lido em frases simples, como «Peito à esquerda às 10:00. Fralda com cocó castanho às 11:00. Guardo?», e guardas a dizer «sim» ou «guarda»."]],
   [72, ["Ao falar, uma hora que pode ser de duas ações fica a amarelo para confirmares, e as horas repetidas ou corrigidas são lidas melhor."]],
@@ -1002,6 +1009,7 @@ async function micDiagData() {
   }
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
+  if (typeof vozLexicon === 'function') { const X = vozLexicon(); out.push(['Léxico da app', tx('{a} dicas enviadas ao reconhecimento · {b} palavras · {c} da família', { a: X.bias.length, b: X.words.length, c: X.family.length })], ['Dicas enviadas', X.bias.join(', '), true]); }
   if (typeof cvDiagRows === 'function') out.push(...cvDiagRows()); // the last continuous recording, session by session
   return out;
 }
@@ -1039,7 +1047,8 @@ async function micDownload() {
 }
 async function micDiagFill() {
   const rows = await micDiagData(), box = $('#micdg'); if (!box) return;
-  box.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b data-t>${esc(String(v).split(' · ').map(x => tr(x)).join(' · '))}</b></div>`).join(''); trDom(box);
+  // a third value true: words as said (the hints), never translated
+  box.innerHTML = rows.map(([k, v, raw]) => `<div class="kv"><span>${esc(k)}</span>${raw ? `<b data-notr>${esc(String(v))}</b>` : `<b data-t>${esc(String(v).split(' · ').map(x => tr(x)).join(' · '))}</b>`}</div>`).join(''); trDom(box);
   const ev = $('#micev'), L = micDiagLog();
   if (ev) { ev.innerHTML = L.length ? L.map(([t, e, d]) => `<div class="kv"><span data-notr>${esc(t)} · ${esc(e)}</span><b data-notr>${esc(d)}</b></div>`).join('') : `<p class="mute">Ainda não há eventos.</p>`; trDom(ev); }
 }
@@ -1057,7 +1066,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck'].forEach(a => VIEW_OK.add(a));
+['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
@@ -1134,3 +1143,37 @@ Object.assign(EXTRA_ACTIONS, {
   apkallow() { closeSheet(); appUpd('openInstallSettings').catch(() => toast('Abre as definições do Android › Apps › Bebé › Instalar apps desconhecidas.')); }
 });
 ['updnow', 'apkupd', 'apkallow'].forEach(a => VIEW_OK.add(a));
+
+// ---------- Mais › Ajuda › Enviar opinião ----------
+// What the person writes, the version of the app and, only if they tick it, the list of misunderstood records.
+// Nothing leaves the phone on its own: the text goes to Android's share sheet and the person chooses where it goes.
+function fbText(msg, withMiss) {
+  const ver = [tx('Versão {a}', { a: APP_VER }), typeof apkVersion === 'function' && apkVersion() ? 'APK ' + apkVersion() : '', LANG, NATIVE ? 'Android' : 'web'].filter(Boolean).join(' · ');
+  const miss = withMiss && typeof lgMissText === 'function' ? lgMissText() : '';
+  return [tr('Opinião sobre a app'), String(msg || '').trim(), ver, miss ? tr('Registos mal percebidos') + '\n' + miss : ''].filter(Boolean).join('\n\n');
+}
+async function fbShare(text) {
+  const C = window.Capacitor;
+  try {
+    if (NATIVE && C && C.Plugins && C.Plugins.Share) { await C.Plugins.Share.share({ title: tr('Opinião sobre a app'), text, dialogTitle: tr('Enviar opinião') }); return 'native'; }
+    if (navigator.share) { await navigator.share({ title: tr('Opinião sobre a app'), text }); return 'web'; }
+  } catch (e) { return 'cancel'; }
+  try { await navigator.clipboard.writeText(text); toast('Copiado. Cola-o numa mensagem.'); return 'copy'; } catch (e) { toast('Não foi possível copiar: seleciona o texto'); return 'none'; }
+}
+Object.assign(EXTRA_ACTIONS, {
+  feedback() {
+    const n = (LS.get('lgMiss', []) || []).length;
+    openSheet(`<h3>Enviar opinião<button class="btn sm" data-a="close">Fechar</button></h3>
+      <p class="mute">Escreve o que correu bem, o que correu mal e o que mudavas. Só sai do telemóvel se escolheres para onde o enviar.</p>
+      <textarea id="fbtext" rows="7" maxlength="4000" placeholder="${esc(tr('A tua opinião'))}"></textarea>
+      ${n ? `<label class="row" style="gap:.5rem;margin:.6rem 0"><input type="checkbox" id="fbmiss"> <span>${esc(tx('Juntar os registos mal percebidos ({n})', { n }))}</span></label>` : ''}
+      <small class="mute" style="display:block;margin:.4rem 0 .6rem">${esc(tx('Vai também a versão da app ({a}).', { a: APP_VER }))}</small>
+      <button class="btn pri wide" data-a="fbsend">Escolher onde enviar</button>`);
+  },
+  async fbsend() {
+    const t = $('#fbtext'), m = $('#fbmiss'), msg = t ? t.value.trim() : '';
+    if (!msg && !(m && m.checked)) { toast('Escreve primeiro a tua opinião.'); if (t) t.focus(); return; }
+    const r = await fbShare(fbText(msg, !!(m && m.checked)));
+    if (r === 'native' || r === 'web') { closeSheet(); toast('Obrigado pela opinião!'); }
+  }
+});
