@@ -46,6 +46,9 @@ function keeps(g, r) {
 }
 const sameRec = (g, r) => { const a = canon(g), b = canon(r); return a.t === b.t && near(a.ts, b.ts) && near(a.end, b.end) && FIELDS.every(f => JSON.stringify(a[f]) === JSON.stringify(b[f])); };
 
+// "woke" is saved by closing the running sleep at that time
+const closes = (g, r) => { const a = canon(g), b = canon(r); return b.t === 'woke' && a.t === 'sleep' && near(a.end, b.ts); };
+
 async function page(b, lang) {
   const ctx = await b.newContext({ locale: lang === 'pt' ? 'pt-PT' : lang, viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
@@ -104,7 +107,7 @@ let srv;
         await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60);
         const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean));
         if (saved.length !== view.draft.length) bad.push(`guardados ${saved.length} de ${view.draft.length}`);
-        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k])) bad.push('guardado diferente da confirmação'); });
+        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k])) bad.push('guardado diferente da confirmação' + (process.env.DBG ? ' ' + JSON.stringify([canon(r), canon(view.draft[k])]) : '')); });
         // Anular, one phrase in ten
         if (i % 10 === 3) { await p.click('#toast [data-a="lgundo"]').catch(() => bad.push('sem botão Anular')); await p.waitForTimeout(60); if (await live(p) !== c0) bad.push('Anular não desfez'); }
       }
