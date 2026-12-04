@@ -49,8 +49,9 @@ const NANO_CONS = ['runny', 'soft', 'seedy', 'formed', 'hard', 'mucousy'];
 const NANO_KEYS = ['type', 'time', 'minutes_ago', 'duration_min', 'side', 'amount', 'unit', 'milk', 'wet', 'dirty', 'color', 'consistency', 'temp', 'temp_unit', 'medicine', 'foods', 'notes'];
 const NANO_INSTR = `You turn a parent's short message about their baby into JSON. Reply with JSON only, no other text.
 Schema: {"records":[{"type":one of ${NANO_TYPES.join('|')},"time":"HH:MM" or null,"minutes_ago":number or null,"duration_min":number or null,"side":"L"|"R"|"B" or null,"amount":number or null,"unit":"ml"|"oz" or null,"milk":"breast"|"formula" or null,"wet":true|false or null,"dirty":true|false or null,"color":one of ${NANO_COLS.join('|')} or null,"consistency":one of ${NANO_CONS.join('|')} or null,"temp":number or null,"temp_unit":"C"|"F" or null,"medicine":string or null,"foods":string or null,"notes":string or null}]}
-Rules: one record per event, at most 5. breast = breastfeeding (side L left, R right, B both). bottle = bottle feed (amount, milk: breast milk or formula). solid = food eaten (foods). nappy = diaper (wet = pee, dirty = poo). sleep = fell asleep or slept (duration_min if said). wake = woke up. temp = temperature. med = medicine or vitamin. pump = breast pumping. tummy = tummy time. symptom = vomit, cough, rash, other symptom (notes). note = anything else (notes).
-time is the clock time the event started if said; minutes_ago if said as "x minutes/hours ago"; otherwise both null. Use null for anything not said. Never guess numbers. Never invent names.`;
+Rules: one record per event, at most 15, in the order said; two events of the same kind are two records. breast = breastfeeding (side L left, R right, B both). bottle = bottle feed (amount, milk: breast milk or formula). solid = food eaten (foods). nappy = diaper (wet = pee, dirty = poo). sleep = fell asleep or slept (duration_min if said). wake = woke up. temp = temperature. med = medicine or vitamin. pump = breast pumping. tummy = tummy time. symptom = vomit, cough, rash, other symptom (notes). note = anything else (notes).
+time is the clock time the event started if said; minutes_ago if said as "x minutes/hours ago"; otherwise both null. Use null for anything not said. Never guess numbers. Never invent names.
+The context may have "words" (this family's own words, spelled right) and "examples" (earlier messages of this family with the records they confirmed): follow them.`;
 
 function nanoContext(now) {
   const last = {}, H2 = t => hm(t);
@@ -77,7 +78,7 @@ function nanoCheck(o, now) {
   now = now || Date.now();
   const arr = o && Array.isArray(o.records) ? o.records : o && o.type ? [o] : null;
   if (!arr || !arr.length) return { bad: 'sem registos' };
-  if (arr.length > 5) return { bad: 'registos a mais' };
+  if (arr.length > 15) return { bad: 'registos a mais' };
   const out = [], miss = [];
   const num = (v, lo, hi, k) => { if (v == null) return null; const x = typeof v === 'number' ? v : typeof v === 'string' && /^\d+([.,]\d+)?$/.test(v.trim()) ? parseFloat(v.replace(',', '.')) : NaN; if (!isFinite(x) || x < lo || x > hi) throw new Error(k + '=' + v); return x; };
   const str = (v, max, k) => { if (v == null || v === '') return null; if (typeof v !== 'string') throw new Error(k); const s = v.replace(/\s+/g, ' ').trim(); return s ? s.slice(0, max) : null; };
@@ -145,12 +146,18 @@ function nanoWanted(plan, text) {
   return draft.some(r => r.k === 'nappy' && (!r.col && NANO_COLW.test(n) || !r.cons && NANO_CONSW.test(n)));
 }
 // Asks the model, at most 2.5 s. Resolves { recs, miss } or null (nlu.js then, without a word).
+// A long text (the continuous recording): up to 4 s, the whole text, more records, the app's words and the family's
+// confirmed examples in the context.
+const NANO_LONG_MS = 4000, NANO_LONG = 160;
 async function nanoUnderstand(text, now) {
   if (!NANO_ON() || nanoBusy) return null;
-  nanoBusy = true; const t0 = performance.now();
-  let to; const late = new Promise(res => { to = setTimeout(() => res({ late: true }), NANO_MS); });
+  nanoBusy = true; const t0 = performance.now(), long = String(text).length > NANO_LONG || typeof lgCtx === 'object' && !!lgCtx && !!lgCtx.talk, lim = long ? NANO_LONG_MS : NANO_MS;
+  let to; const late = new Promise(res => { to = setTimeout(() => res({ late: true }), lim); });
   try {
-    const r = await Promise.race([nanoCall('extract', { text: String(text).slice(0, 600), lang: LANG, context: JSON.stringify(nanoContext(now)), instructions: NANO_INSTR, timeout: NANO_MS }).then(x => x, e => ({ err: String(e && e.message || e) })), late]);
+    const ctx = nanoContext(now);
+    if (typeof vozLexFor === 'function') ctx.words = vozLexFor(text, 40);
+    if (typeof lgExamples === 'function') { const ex = lgExamples(text, 8); if (ex.length) ctx.examples = ex; }
+    const r = await Promise.race([nanoCall('extract', { text: String(text).slice(0, 6000), lang: LANG, context: JSON.stringify(ctx), instructions: NANO_INSTR, timeout: lim, maxTokens: long ? 1024 : 320 }).then(x => x, e => ({ err: String(e && e.message || e) })), late]);
     const ms = performance.now() - t0;
     if (r.late || /timeout/.test(r.err || '')) { nanoLog('tempo esgotado', ms); return null; }
     if (r.err) { nanoLog('erro', ms, r.err); return null; }

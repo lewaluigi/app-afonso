@@ -100,7 +100,7 @@ class NanoPlugin : Plugin() {
 
     @PluginMethod
     fun extract(call: PluginCall) {
-        val text = call.getString("text")?.take(600)
+        val text = call.getString("text")?.take(6000) // a long talk from the continuous recording
         if (text.isNullOrBlank()) { call.reject("text"); return }
         val prompt = (call.getString("instructions") ?: "") + "\n\nLanguage: " + (call.getString("lang") ?: "pt") +
             "\nContext: " + (call.getString("context") ?: "{}") + "\nText: " + text + "\nJSON:"
@@ -111,7 +111,7 @@ class NanoPlugin : Plugin() {
                 val req = generateContentRequest(TextPart(prompt)) {
                     temperature = 0.1f
                     topK = 1
-                    maxOutputTokens = 320
+                    maxOutputTokens = (call.getInt("maxTokens") ?: 320).coerceIn(64, 1024)
                     candidateCount = 1
                 }
                 val res = withTimeout(limit) { client().generateContent(req) }
