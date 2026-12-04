@@ -8,7 +8,7 @@ const VF_FLAT = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀
 const VF_W = s => new Set(s.split(/\s+/).filter(Boolean));
 // Words of the logging domain, accent-free. A split word is put back only when the joined word is one of these.
 const VF_DOM = {
-  pt: VF_W('mamou mamar mamada mama mamas maminha maminhas peito peitos esquerda esquerdo direita direito ambas ambos biberao mamadeira bebeu leite materno formula adaptado artificial xixi coco fralda fraldas fezes molhada suja castanho castanhas marrom amarelo amarela verde esverdeado preto preta vermelho branco esbranquicado liquido liquida mole pastoso duro dura grumos granulado muco dormiu dormir adormeceu acordou despertou sesta soneca temperatura febre graus vitamina paracetamol benuron brufen ibuprofeno dipirona tylenol gotas supositorio xarope remedio medicamento pesa pesou peso quilos gramas mede mediu centimetros comprimento banho brucos barriga extrai extracao tirei bomba comeu sopa papa fruta pure iogurte vomitou bolsou tossiu chorou minutos minuto hora horas meia quarto depois tambem durante ml mililitros manha tarde noite madrugada ontem agora bocado amamentei mudei troquei almocou jantou esteve ficou'),
+  pt: VF_W('mamou mamar mamada mamadas mamo mama mamas maminha maminhas peito peitos esquerda esquerdo direita direito ambas ambos biberao mamadeira bebeu leite materno formula adaptado artificial xixi coco fralda fraldas fezes molhada suja castanho castanhas marrom amarelo amarela verde esverdeado preto preta vermelho branco esbranquicado liquido liquida mole pastoso duro dura grumos granulado muco dormiu dormir adormeceu acordou despertou sesta soneca temperatura febre graus vitamina paracetamol benuron brufen ibuprofeno dipirona tylenol gotas supositorio xarope remedio medicamento pesa pesou peso quilos gramas mede mediu centimetros comprimento banho brucos barriga extrai extracao tirei bomba comeu sopa papa fruta pure iogurte vomitou bolsou tossiu chorou minutos minuto hora horas meia quarto depois tambem durante ml mililitros manha tarde noite madrugada ontem agora bocado amamentei mudei troquei almocou jantou esteve ficou'),
   en: VF_W('breast breastfed breastfeed nursed nursing fed feed left right both sides side bottle drank formula milk expressed nappy diaper wet dirty poo pooped pee peed wee yellow green greenish brown black red white pale runny watery soft seedy hard mucus slept asleep napped nap woke awake temperature fever degrees paracetamol calpol ibuprofen tylenol vitamin drops weighs weighed kilos measures centimetres long bath tummy pumped pump ate porridge puree yoghurt vomited threw coughed cried minutes minute hour hours half quarter past then also ago ml millilitres morning afternoon evening night noon midnight yesterday'),
   es: VF_W('mamo mamar pecho teta izquierdo izquierda derecho derecha ambos biberon bebio tomo leche materna formula artificial pis pipi caca panal mojado sucio marron amarilla amarillo verde verdosa negra roja blanca blanquecina liquida blanda pastosa grumos dura mocos durmio siesta desperto temperatura fiebre grados apiretal dalsy paracetamol ibuprofeno vitamina gotas pesa peso kilos mide centimetros bano boca abajo saque extraje sacaleches comio papilla pure yogur vomito regurgito tosio lloro minutos hora horas media cuarto despues luego tambien hace ml mililitros manana tarde noche madrugada mediodia medianoche ayer ahora durante'),
   fr: VF_W('tete tetee sein seins gauche droit droite cotes biberon lait maternel infantile artificiel poudre pipi caca couche mouillee sale marron jaune vert verte noir rouge blanc pale liquide mou molle pateux grumeleux dur glaireux dormi endormi endormie sieste reveille reveillee temperature fievre degres doliprane advil paracetamol ibuprofene vitamine gouttes pese poids kilos mesure centimetres taille bain ventre tire mange compote puree yaourt vomi regurgite tousse pleure minutes heure heures demi demie quart ensuite puis aussi ml millilitres matin soir midi minuit hier maintenant pendant avec')
@@ -75,6 +75,8 @@ function vozFix(text, lang) {
     if (L === 'es' && f === 'a' && nx === 'se' && T[i + 2] && /^(\d|un|una|media|dos|tres|unos)/.test(T[i + 2].f)) { put(i, 2, 'hace'); continue; }
     if (L === 'es' && f === 'mama' && nx && /^(del|de|en|\d|durante|unos|un|bien|poco)$/.test(nx)) { put(i, 1, 'mamó'); continue; }
   }
+  // a word started and then said whole: "mamade mamadeira", "tempera temperatura"
+  for (let i = T.length - 2; i >= 0; i--) { const a = T[i].f, b = T[i + 1].f; if (a.length >= 4 && /^[a-z]+$/.test(a) && b.length > a.length && b.startsWith(a) && !known(a)) T.splice(i, 1); }
   // 4. glued words: "fezcocó", "coucheavec"
   for (let i = 0; i < T.length; i++) {
     const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M[f]) continue;
@@ -88,6 +90,8 @@ function vozFix(text, lang) {
   for (let i = 0; i < T.length; i++) { const m = /^([a-z-]+?)(ml)$/.exec(T[i].f); if (m && m[1].split('-').every(x => NW[x] != null || NW[x.replace(/s$/, '')] != null)) put(i, 1, T[i].w.slice(0, -2) + ' ml'); }
   // 5. the same word twice in a row
   T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(L === 'en' && NW[t.f] != null))); // "at ten ten" is 10:10
+  // two words twice: "extraí cento extraí cento e trinta", "pesa siete pesa siete"
+  for (let i = 0; i + 3 < T.length; i++) if (/^[a-z]+$/.test(T[i].f) && /^[a-z]+$/.test(T[i + 1].f) && T[i].f === T[i + 2].f && T[i + 1].f === T[i + 3].f && !(L === 'en' && NW[T[i].f] != null)) { T.splice(i + 2, 2); i--; }
   // 6. "à/a meia hora", "a 20 minutos" (the recogniser cannot hear "há"): a time ago; "à uma hora" stays a clock time
   if (L === 'pt') for (let i = 0; i < T.length - 1; i++) if (T[i].f === 'a' && !(T[i - 1] && /^(de|durante|para)$/.test(T[i - 1].f))) {
     const a = T[i + 1].f, b = T[i + 2] && T[i + 2].f;
@@ -121,6 +125,9 @@ function vozFix(text, lang) {
   }[L] || [];
   for (const [re, w] of D) o = o.replace(re, w);
   o = o.replace(/\b(\d+) (?:coma|virgula|vírgula|point|virgule|ponto|punto) (?:un|uno|una|um|uma|une|one)\b/gi, '$1.1');
+  // "100 e 70 ml": a hundred in words and the rest in digits ("decento e setentaml" mended late)
+  o = o.replace(/\b([1-9])00 (?:e|y|and|et) ([1-9]\d?)\b(?! ?(?:h\b|horas?|heures?|hours?|:))/gi, (m, a, b) => String(+a * 100 + +b));
+  if (L === 'pt') o = o.replace(/\b(ml|gotas) de (?:e|é) /gi, '$1 de ');
   // "4 ml e ahn de ibuprofeno": the hesitation left between a quantity and "de" once the "ahn" is gone
   if (L === 'pt') o = o.replace(/(\d(?:[.,]\d+)?(?: ?(?:ml|gotas|graus))?) (?:e|é) (de|ml|graus)\b(?! (?:seguida|novo|manh|tarde|noite|madrugada))/gi, '$1 $2');
   // 9. a correction in the middle keeps the second value
