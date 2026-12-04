@@ -170,7 +170,10 @@ jobs:
           APK=shell/android/app/build/outputs/apk/release/app-release.apk
           ls -la "$APK"
           want=$(keytool -list -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey | grep -m1 "SHA256:" | awk '{print $2}')
-          got=$(keytool -printcert -jarfile "$APK" | grep -m1 "SHA256:" | awk '{print $2}')
+          # with Android 8.0 as the minimum there is no old (JAR) signature: read the APK signature with apksigner
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          want=$(echo "$want" | tr -d ':' | tr 'A-F' 'a-f')
+          got=$("$SIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
           echo "expected $want"; echo "apk      $got"
           [ -n "$want" ] && [ "$want" = "$got" ] || { echo "::error::APK is not signed with the fixed key"; exit 1; }
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
