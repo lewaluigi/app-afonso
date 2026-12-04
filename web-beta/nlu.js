@@ -61,10 +61,11 @@ function nluNumbers(toks, lang) {
       let k = j; if (toks[k] === N.j || toks[k] === '-') k++;
       let w = W[toks[k]]; if (w == null) break;
       if (w === 'x100') { cur = (cur || 1) * 100; last = 100; j = k + 1; words++; continue; }
-      if (lang === 'fr' && (toks[k] === 'vingt' || toks[k] === 'vingts') && cur === 4) { cur = 80; last = 20; j = k + 1; words++; continue; }
+      if (lang === 'fr' && (toks[k] === 'vingt' || toks[k] === 'vingts') && cur % 100 === 4) { cur += 76; last = 20; j = k + 1; words++; continue; }
       if (lang === 'fr' && cur % 100 >= 60 && cur % 100 < 100 && w >= 10 && w < 20 && last >= 20) { cur += w; last = w; j = k + 1; words++; continue; }
       if (w >= last && !(last >= 100 && w < 100)) break; // "duas tres fraldas" stays two numbers
       if (last < 10 && w < 10) break;
+      if (last > 10 && last < 20 || last === 10 && lang !== 'fr') break; // "twelve ten" is a clock time, not 22
       cur += w; last = w; j = k + 1; words++;
     }
     total += cur;
