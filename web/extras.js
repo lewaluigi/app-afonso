@@ -26,7 +26,7 @@ function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.no
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} mamada ({a} min)' : '{n} mamadas ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
+  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
   const sl = list('sleep').filter(inP);
   if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(sum(sl, s => (s.end || Date.now()) - s.ts)), n: sl.length }) + '. ' + (run ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(Math.max(...sl.map(s => s.end))) })) + '.']); }
   const np = list('nappy').filter(inP);
@@ -88,6 +88,9 @@ function micExplain() {
 const micNorm = x => String(x || '').replace('_', '-').toLowerCase();
 async function micEngine(lang, offline) {
   if (!offline) return { engine: 'system', lang, why: 'online' };
+  // the test APK: Vosk first, when this language's model is on the phone
+  const vk = typeof voskHas === 'function' ? await voskHas(lang) : null;
+  if (vk) return { engine: 'vosk', lang: vk.l, why: 'vosk', bytes: vk.bytes };
   let l = null; try { l = await speech('languages'); } catch (e) { micLog('error', 'languages: ' + (e && e.message || e)); }
   if (l && l.known) {
     const inst = l.installed || [], exact = inst.find(x => micNorm(x) === micNorm(lang)), variant = inst.find(x => micNorm(x).slice(0, 2) === micNorm(lang).slice(0, 2));
@@ -100,46 +103,84 @@ async function micEngine(lang, offline) {
   return a.onDevice ? { engine: 'device', lang, why: 'unknown' } : { engine: null, lang, why: 'nodevice' };
 }
 // Which engine and why, for the diagnosis (in the app's language) and for the event log (raw = in Portuguese).
-const MIC_WHY = { online: 'Com internet: reconhecimento normal do sistema', exact: 'Sem internet: voz offline de {a}', variant: 'Sem internet: {a} não instalada, usada a variante {b}', none: 'Sem internet e sem voz offline desta língua', unknown: 'Sem internet: lista de vozes desconhecida, tentativa no telemóvel', nodevice: 'Sem internet e sem reconhecimento no telemóvel' };
-const MIC_ENG = { system: 'Normal (sistema)', device: 'No telemóvel', variant: 'Variante no telemóvel', none: 'Nenhum' };
+const MIC_WHY = { vosk: 'Modelo de {c} MB', 'vosk-net': 'Falhou a rede: modelo de {c} MB', online: 'Com internet: reconhecimento normal do sistema', exact: 'Sem internet: voz offline de {a}', variant: 'Sem internet: {a} não instalada, usada a variante {b}', none: 'Sem internet e sem voz offline desta língua', unknown: 'Sem internet: lista de vozes desconhecida, tentativa no telemóvel', nodevice: 'Sem internet e sem reconhecimento no telemóvel' };
+const MIC_ENG = { vosk: 'Vosk (sem internet)', system: 'Normal (sistema)', device: 'No telemóvel', variant: 'Variante no telemóvel', none: 'Nenhum' };
 function micEngText(e, raw) {
   const f = raw ? (k, p) => k.replace(/\{(\w)\}/g, (m, x) => p && p[x] != null ? p[x] : m) : tx;
-  const name = e.engine === 'system' ? MIC_ENG.system : e.engine === 'device' ? (e.variant ? MIC_ENG.variant : MIC_ENG.device) : MIC_ENG.none;
-  return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang })].join(' · ');
+  const name = e.engine === 'vosk' ? MIC_ENG.vosk : e.engine === 'system' ? MIC_ENG.system : e.engine === 'device' ? (e.variant ? MIC_ENG.variant : MIC_ENG.device) : MIC_ENG.none;
+  return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang, c: e.bytes ? Math.max(1, Math.round(e.bytes / 1048576)) : '?' })].join(' · ');
 }
 const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', 'en-us': 'English (US)', 'en-gb': 'English (UK)', 'es-es': 'Español (España)', 'es-us': 'Español (EE. UU.)', 'fr-fr': 'Français (France)', 'fr-ca': 'Français (Canada)' })[micNorm(l)] || l;
 class NativeSR {
-  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
-  _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
+  constructor() { this.lang = 'pt-PT'; this.continuous = false; this.onsegment = null; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
+  _emit(text, final) { this._got = true; if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
   _fail(e, d) { if (this._err) return; this._err = e; if (this.onerror) this.onerror({ error: e, detail: d }); }
   _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
-  start() {
-    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener('Speech', ev, d => { try { if (!this._done) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
+  // Listens to the plugin of the engine in use: "Speech" (Android) or "VoskSpeech" (Vosk, test APK).
+  _listen(plug) {
+    for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; this.plug = plug;
+    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener(plug, ev, d => { try { if (!this._done && this.plug === plug) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
     on('ready', () => { if (this.onstart) this.onstart(); });
     on('speech', () => { if (this.onspeechstart) this.onspeechstart(); });
     on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
     on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
     on('result', d => { if (d.text) this._emit(d.text, true); });
-    on('error', d => this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail));
-    on('end', () => this._finish());
+    // continuous mode: Android ended one session after a pause and has started the next one
+    on('restart', d => { if (this.onsegment) this.onsegment(d); });
+    on('error', d => {
+      // with internet the normal recognizer failed for lack of network: straight to Vosk when its model is there
+      if (this.engine === 'system' && d.error === 'network' && !this._got && this._vk) return this._toVosk();
+      this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail);
+    });
+    on('end', () => { if (!this._switching) this._finish(); });
+  }
+  async _toVosk() {
+    this._switching = true; const vk = this._vk; this._vk = null;
+    const e = { engine: 'vosk', lang: vk.l, why: 'vosk-net', bytes: vk.bytes };
+    this.engine = 'vosk'; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
+    speech('abort').catch(() => { });
+    await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
+    this._listen('VoskSpeech');
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous }); micLog('native-start', 'Vosk'); }
+    catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
+  }
+  start() {
+    this._done = false; this._err = null; // started again after an end (continuous recording with an older plugin)
     micExplain().then(async go => {
       if (!go) { this.dismissed = true; return this._finish(); }
       const e = await micEngine(this.lang, navigator.onLine === false);
       this.engine = e.engine; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
       if (this._done) return;
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
+      if (e.engine === 'vosk') {
+        this._listen('VoskSpeech');
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous });
+        return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
+      }
+      this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
+      this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
-      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine });
+      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine, bias: micHints().bias, cont: !!this.continuous });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
-    }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
+    }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
-  stop() { speech('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); }
-  abort() { speech('abort').catch(() => { }); this._finish(); }
+  _plug() { return this.plug === 'VoskSpeech' ? vosk : speech; }
+  stop() { if (!this.plug) return this._finish(); this._plug()('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); } // stopped before it started: nothing to wait for
+  abort() { if (this.plug) this._plug()('abort').catch(() => { }); this._finish(); }
 }
+// Hints for the recogniser: the logging phrases of this language and the medicines saved here (vozfix.js).
+// The app's lexicon (lexico.js): the family's words first, then the logging phrases; Vosk gets every word of it.
+const micHints = () => {
+  // Vosk: the words spelled as said (the rules' words have no accents)
+  if (typeof vozLexicon === 'function') { const X = vozLexicon(); return { bias: X.bias, words: LS.get('voskWords', false) ? vozWords(LANG, X.bias) : null }; }
+  const meds = (S().meds || []).map(m => m.name); return typeof vozBias === 'function' ? { bias: vozBias(LANG, meds), words: LS.get('voskWords', false) ? vozWords(LANG, meds) : null } : {};
+};
 // A small, quiet line that does not interrupt (the variant in use, once).
 function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
 let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
 // o: { btn, box, input (shows the words as they come), interim, alts, onText(text, final, event), onEnd(text, error) }
+// cont: continuous recording (conversa.js): the sessions Android ends after a pause are joined, and only stop() or a
+// lasting error ends it. onLevel(0..1) for the sound wave.
 function micStart(o) {
   o = o || {};
   if (micCur) { micCur.stop(); return null; } // a second tap stops
@@ -151,6 +192,8 @@ function micStart(o) {
   micLog('tap', where + ' · ' + (C === NativeSR ? 'Android' : C ? 'browser' : 'nenhum'));
   if (!C) { micFail(where === 'apk' ? 'no-bridge' : 'no-api'); return null; }
   const r = new C(); r.lang = MIC_LANG(); r.interimResults = o.interim !== false; r.maxAlternatives = o.alts || 1;
+  const cont = !!o.cont, cv = cont ? cvNew() : null; let cvFast = 0;
+  if (cont) { r.continuous = true; r.interimResults = true; }
   let got = '', err = null, stopped = false, started = false, lastEv = null;
   const els = () => [o.btn, o.box].filter(Boolean);
   const ui = on => {
@@ -162,31 +205,53 @@ function micStart(o) {
   let heard = false; // a start of sound, a result or an error: anything that shows the recognizer is working
   r.onstart = () => { started = true; micLog('listening', r.lang); };
   r.onspeechstart = () => { heard = true; };
-  r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); };
-  r.onresult = e => { lastEv = e; started = true; heard = true; const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
+  r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); if (o.onLevel) o.onLevel(+v); };
+  r.onresult = e => {
+    lastEv = e; started = true; heard = true; clearTimeout(watchT);
+    let text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(); const fin = [...e.results].every(x => x.isFinal);
+    if (cont) { cvHear(cv, text, fin); text = cvText(cv, true); }
+    got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e);
+  };
   r.onerror = e => { heard = true; err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
+  // continuous: one session ended after a pause and the next one has started (Android, Vosk)
+  r.onsegment = d => { heard = true; started = true; cvEnd(cv, d && d.err || ''); got = cvText(cv, true); micLog('restart', `sessão ${cv.diag.length} · ${Math.round((d && d.ms || 0) / 100) / 10} s${d && d.err ? ' · ' + d.err : ''}`); };
   let ended = false;
+  const FATAL = /^(no-start|not-allowed|not-allowed-forever|service-not-allowed|audio-capture|network|language-not-supported|offline-none|not-available)$/;
   r.onend = () => {
-    if (ended) return; ended = true;
+    if (ended) return;
+    if (cont) {
+      // the browser's recogniser ends after a pause too: listen again, unless stopped or a lasting error
+      // (or an Android plugin without the continuous mode); never a loop of empty sessions
+      const now = Date.now(), empty = !cv.cur && now - cv.ts < 1500; cvFast = empty ? cvFast + 1 : 0;
+      if (!stopped && !r.dismissed && !(err && FATAL.test(err)) && cvFast <= 5 && micCur && micCur.r === r) { cvEnd(cv, err || ''); err = null; try { r.start(); return; } catch (e) { micLog('error', 'restart: ' + e.message); } }
+      cvEnd(cv, err && !stopped ? err : ''); got = cvText(cv);
+      if (stopped) err = null;
+    }
+    ended = true;
     if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
     if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
-    if (err && !(stopped && (err === 'aborted' || err === 'no-speech'))) micFail(err);
+    clearTimeout(watchT);
+    // a follow-up listen (an answer, "Guardo?") that hears nothing says nothing: the sheet is still there
+    const silent = cont ? !!got || stopped || !err || !FATAL.test(err) : o.quiet && (err === 'no-speech' || err === 'no-start' || err === 'aborted' || !err && !got);
+    if (silent) micLog('end', 'sem resposta (escuta de seguimento)');
+    else if (err && !(stopped && (err === 'aborted' || err === 'no-speech' || err === 'no-start'))) micFail(err);
     else if (!got && !stopped) micFail('no-speech');
     if (o.onEnd) o.onEnd(got, err, lastEv);
   };
-  micCur = { r, stop() { stopped = true; micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  let watchT = 0;
+  micCur = { r, cv, stop() { stopped = true; clearTimeout(watchT); micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
   // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
   // when cancelled, the button is freed anyway a moment later: no state can stay stuck.
   const watch = () => {
-    if (!(micCur && micCur.r === r) || heard || got) return;
-    if (document.querySelector('.micask')) return setTimeout(watch, MIC_WATCH_MS); // the question before Android asks: wait for the answer
+    if (!(micCur && micCur.r === r) || heard || got || cont && started) return;
+    if (document.querySelector('.micask')) { watchT = setTimeout(watch, MIC_WATCH_MS); return; } // the question before Android asks: wait for the answer
     err = started ? 'no-speech' : 'no-start'; micLog('error', err + ' · ' + Math.round(MIC_WATCH_MS / 1000) + ' s sem som, resultado ou erro');
     try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } }
     setTimeout(() => { if (micCur && micCur.r === r) { micLog('error', 'sem fim depois de cancelar: botão libertado'); r.onend(); } }, 1500);
   };
-  setTimeout(watch, MIC_WATCH_MS);
+  watchT = setTimeout(watch, MIC_WATCH_MS);
   return micCur;
 }
 // A clear message for every failure, with a button that fixes it when that is possible.
@@ -199,8 +264,8 @@ function micFail(code) {
     case 'no-api': msg = 'Este browser não tem reconhecimento de voz. Usa o microfone do teclado.'; act = diag; break;
     case 'not-allowed': case 'service-not-allowed': msg = 'Sem autorização do microfone'; act = apk ? ['Autorizar', () => micLast && micStart(micLast)] : ['Como autorizar', micHowAllow]; break;
     case 'not-allowed-forever': msg = 'Sem autorização do microfone'; act = ['Abrir definições', () => speech('openSettings').catch(() => micHowAllow())]; break;
-    case 'offline-none': msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break;
-    case 'network': if (off && apk) { msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break; } msg = off ? 'Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado.' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
+    case 'offline-none': msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; if (typeof voskBridge === 'function' && voskBridge() && VOSK[voskLang()]) act = ['Descarregar voz sem internet', () => voskSheet()]; break;
+    case 'network': if (off && apk) { msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; if (typeof voskBridge === 'function' && voskBridge() && VOSK[voskLang()]) act = ['Descarregar voz sem internet', () => voskSheet()]; break; } msg = off ? 'Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado.' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
     case 'language-not-supported': msg = tr('O reconhecimento de voz não está disponível em {a} neste telemóvel').replace('{a}', langName); act = diag; break;
     case 'no-speech': msg = 'Não ouvi nada. Toca no microfone e fala.'; break;
     case 'audio-capture': msg = 'O microfone não está disponível. Outra app pode estar a usá-lo.'; act = diag; break;
@@ -242,10 +307,10 @@ function runCommand(c) {
   const none = msg => { toast(msg); return true; };
   switch (c.a) {
     case 'note': logged(put(ev('note', { text: c.text.slice(0, 500) })), 'Nota guardada'); return true;
-    case 'stopfeed': if (!running('feed')) return none('Não há nenhuma mamada a decorrer'); A.stopfeed(); return true;
+    case 'stopfeed': if (!running('feed')) return none('Não há nenhum peito em curso'); A.stopfeed(); return true;
     case 'repbottle': if (!list('feed').some(f => f.m === 'bottle' && f.ml > 0)) return none('Ainda não há nenhum biberão para repetir'); A.repbottle({}); return true;
     case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)}${UM} ml registado`); return true; }
-    case 'breast': if (running('feed')) return none('Já há uma mamada a decorrer'); A.breast({ v: c.side || nextSide() }); return true;
+    case 'breast': if (running('feed')) return none('Já há um peito em curso'); A.breast({ v: c.side || nextSide() }); return true;
     case 'temp': tempVal = c.c; A.tsave(); return true;
     case 'nappy': A.nappy({ v: c.v }); return true;
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
@@ -351,10 +416,10 @@ function lockNext(s, a) {
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
   if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
-  if (s.f) return [s.f === 'L' ? 'Mamada à esquerda' : 'Mamada à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar mamada', 'Mamada terminada', true], nappy]];
+  if (s.f) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
   if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
-  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Mamada iniciada', true] : ['breastr', 'Mama direita', 'Mamada iniciada', true];
+  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Peito iniciado', true] : ['breastr', 'Mama direita', 'Peito iniciado', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
 }
 // The whole state machine, built from the current state by following every button.
@@ -557,6 +622,8 @@ const EXTRA_ACTIONS = {
 
 // ---------- beta: the test copy lives under /beta/ with its own storage ----------
 const BETA = /\/beta\//.test(location.pathname);
+// what is still only in the test version (Gemini Nano, learning from corrections): under /beta/, and in the tests (local server)
+const TEST_ONLY = () => BETA || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 
 // ---------- read-only mode for relatives ----------
 const VIEWER = () => LS.get('viewer', false) === true;
@@ -635,7 +702,7 @@ Object.assign(EXTRA_ACTIONS, {
 
 // ---------- "what this app does": a short tour ----------
 const ABOUT = [
-  ['feed', 'Registar em 1 ou 2 toques', 'Mamadas com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
+  ['feed', 'Registar em 1 ou 2 toques', 'Peito com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
   ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
   ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
   ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
@@ -698,9 +765,27 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 63;
+const APP_VER = 81;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [81, ["Versão de testes: Gemini Nano e aprender com as correções continuam só aqui; o live passa a ter a gravação a falar."]],
+  [80, ["Confirmação: um valor deduzido e uma hora em dúvida aparecem a amarelo, cada um com a sua explicação."]],
+  [79, ["Gravação contínua: a mesma frase dita duas vezes fica duas vezes, uma gaguez como \"poo pooped\" já não dá duas fraldas e \"às 18 horas\" nunca passa a ser uma duração."]],
+  [78, ["Registo a falar: \"acho eu\" ou um \"deu\" solto entre hesitações já não ficam no nome de um medicamento nem como registo por perceber."]],
+  [77, ["Gravação contínua: duas ações iguais seguidas (duas fraldas, dois peitos) ficam como dois registos. Quando não é certo se é uma ou duas, aparecem as duas a amarelo para escolheres."]],
+  [76, ["Novo em Mais › Ajuda: Enviar opinião. Escreve o que achas da app e escolhe para onde enviar. Podes juntar os registos que a app percebeu mal. Nada sai do telemóvel sem escolheres."]],
+  [75, ["Registo por voz: no fim aparece um resumo do que a app percebeu, com os registos por ordem de hora e as horas incertas a amarelo. Só faz até 3 perguntas e nada é guardado sem confirmares. Percebe melhor o ditado e aprende com as tuas correções."]],
+  [74, ["Registo por voz: toca uma vez no microfone e fala o tempo que quiseres, com pausas. Quando acabares, toca em Parar e perceber."]],
+  [73, ["Mãos livres: o resumo é lido em frases simples, como «Peito à esquerda às 10:00. Fralda com cocó castanho às 11:00. Guardo?», e guardas a dizer «sim» ou «guarda»."]],
+  [72, ["Ao falar, uma hora que pode ser de duas ações fica a amarelo para confirmares, e as horas repetidas ou corrigidas são lidas melhor."]],
+  [71, ["Registo a falar: as horas passam a ser lidas com mais cuidado. Quando uma hora pode ser de duas ações, ou foi mal ouvida, fica a amarelo ou a app pergunta a que registo pertence, em vez de adivinhar"]],
+  [70, ["Registo a falar: o que disseste aparece inteiro no topo da confirmação, com cada parte na cor do registo que deu. O ditado é corrigido antes de ler: maiúsculas soltas, «à» por «há», palavras coladas ou partidas e hesitações no meio das horas."]],
+  [69, ["Registo a falar: uma hora no futuro, sem número ou deduzida fica a amarelo com uma pergunta, o texto dos sintomas vem limpo e palavras soltas sem ação deixam de aparecer como \"Não percebi\""]],
+  [68, ["O registo de mama passa a chamar-se \"Peito\", com um ícone próprio, diferente do biberão"]],
+  [67, ["Registo a falar sem perder nem inventar registos: o que a app não tem a certeza de ter percebido aparece na confirmação como \"Não percebi: …\", e um toque transforma-o num registo"]],
+  [66, ["Registo a falar mais certeiro: percebe frases do dia a dia nas 5 línguas e, quando uma hora pode ser de duas ações, pergunta de qual é. No APK de testes, o reconhecimento de voz recebe as palavras dos registos como dica"]],
+  [65, ["Registar a falar ou a escrever: tudo o que disseste aparece numa confirmação, com o texto ouvido no topo para corrigir. A app pergunta só o que falta (no máximo 3 perguntas) e nunca inventa minutos, ml, lado ou cor. Novo botão «Percebi mal» e modo mãos livres em Mais › Este telemóvel"]],
+  [64, ["Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel"]],
   [63, ["Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda"]],
   [62, ["A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto"]],
   [61, ["Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos"]],
@@ -722,7 +807,7 @@ const NEWS = [
   [42, ["Recuperação com Google: as frases novas passam a ter pelo menos 12 caracteres; as que já guardaste continuam a funcionar"]],
   [41, ["Um registo com dados estranhos, vindo da sincronização ou de uma importação, já não impede o ecrã Hoje de abrir"]],
   [40, ["Atalho: mantém o dedo no círculo do canto de cima para mudar logo quem está a registar"]],
-  [39, ["Versão Android: o cronómetro da mamada, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
+  [39, ["Versão Android: o cronómetro do peito, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
   [38, ["Ficheiros exportados passam a chamar-se bebe-AAAA-MM-DD"]],
   [37, ["Exportar CSV: textos que começam por =, +, - ou @ já não são abertos como fórmulas na folha de cálculo"]],
   [36, ["Sem fotografias: retirado o que restava, incluindo a miniatura nos marcos"]],
@@ -745,12 +830,19 @@ const LIVE_NEWS = ['Novo aspeto: três separadores, Hoje, Diário e Bebé. As de
   'Partilha em família com registos cifrados e convite por QR, em Mais › Família e partilha',
   'Versão Android: cronómetro no ecrã bloqueado e o voltar funciona dentro da app',
   'Ligação para o pediatra com o resumo da semana, válida durante 7 dias'];
+// the news of the live version with recording by voice, short and simple (the test history stays in the test version)
+const LIVE_NEWS_VOZ = ["Gravar a falar: toca no microfone em baixo e conta o que aconteceu, com as pausas que quiseres",
+  "Quando acabares, toca em \"Parar e perceber\". A gravação também para sozinha aos 5 minutos",
+  "A app mostra o que percebeu, por ordem da hora. O que não for certo fica a amarelo: confirma ou corrige",
+  "Nada fica guardado sem tocares em Guardar",
+  "Algo correu mal? Mais › Ajuda › Enviar opinião"];
 function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
 function newsCheck() {
   const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
   if (!seen && !recs.size) return; // new install: nothing to announce
   // first open after the move from the old live version: a short summary instead of the whole test history
-  const h = !BETA && !seen ? `<ul class="news">${LIVE_NEWS.map(x => `<li>${x}</li>`).join('')}</ul>` : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+  const live = L => `<ul class="news">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : live(LIVE_NEWS_VOZ); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
   return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
@@ -915,7 +1007,7 @@ async function micDiagData() {
         if (l.known) {
           const want = MIC_LANG().toLowerCase(), has = (l.installed || []).some(x => x.toLowerCase().startsWith(want.slice(0, 2)));
           out.push(['Voz offline instalada', (l.installed || []).join(', ') || 'nenhuma']);
-          out.push(['Voz offline para ' + MIC_LANG(), yes(has)]);
+          out.push(['Voz offline da língua da voz', yes(has)]);
           out.push(['Línguas no telemóvel', (l.supported || []).slice(0, 12).join(', ') || '?']);
         } else out.push(['Línguas', 'o Android não indica' + (l.error ? ' (' + l.error + ')' : '')]);
       } catch (e) { out.push(['Plugin de voz', 'erro: ' + (e && e.message || e)]); }
@@ -924,8 +1016,15 @@ async function micDiagData() {
     out.push(['Reconhecimento de voz do navegador', yes(!!browserSR())]);
     try { const p = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); out.push(['Autorização do microfone (navegador)', p ? ({ granted: 'dada', denied: 'recusada', prompt: 'ainda não pedida' })[p.state] || p.state : 'desconhecida']); } catch (e) { out.push(['Autorização do microfone (navegador)', 'desconhecida']); }
   }
+  if (where === 'apk') {
+    if (typeof voskBridge === 'function' && voskBridge()) { const m = await voskModels(), inst = m && m.installed || {}; out.push(['Voz sem internet (Vosk)', Object.keys(inst).map(l => l + ' ' + Math.max(1, Math.round(inst[l].bytes / 1048576)) + ' MB').join(', ') || 'nenhuma língua descarregada']); }
+    else out.push(['Voz sem internet (Vosk)', 'não existe nesta versão do APK']);
+    if (typeof nanoBridge === 'function' && nanoBridge()) { const st = nanoSt || {}; out.push(['Gemini Nano', (NANO_STATE[st.status] || '?') + (st.version ? ' · ' + st.version : '')]); }
+  }
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
+  if (typeof vozLexicon === 'function') { const X = vozLexicon(); out.push(['Léxico da app', tx('{a} dicas enviadas ao reconhecimento · {b} palavras · {c} da família', { a: X.bias.length, b: X.words.length, c: X.family.length })], ['Dicas enviadas', X.bias.join(', '), true]); }
+  if (typeof cvDiagRows === 'function') out.push(...cvDiagRows()); // the last continuous recording, session by session
   return out;
 }
 function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.ev, x.d]; }); }
@@ -962,7 +1061,8 @@ async function micDownload() {
 }
 async function micDiagFill() {
   const rows = await micDiagData(), box = $('#micdg'); if (!box) return;
-  box.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b data-t>${esc(String(v).split(' · ').map(x => tr(x)).join(' · '))}</b></div>`).join(''); trDom(box);
+  // a third value true: words as said (the hints), never translated
+  box.innerHTML = rows.map(([k, v, raw]) => `<div class="kv"><span>${esc(k)}</span>${raw ? `<b data-notr>${esc(String(v))}</b>` : `<b data-t>${esc(String(v).split(' · ').map(x => tr(x)).join(' · '))}</b>`}</div>`).join(''); trDom(box);
   const ev = $('#micev'), L = micDiagLog();
   if (ev) { ev.innerHTML = L.length ? L.map(([t, e, d]) => `<div class="kv"><span data-notr>${esc(t)} · ${esc(e)}</span><b data-notr>${esc(d)}</b></div>`).join('') : `<p class="mute">Ainda não há eventos.</p>`; trDom(ev); }
 }
@@ -980,7 +1080,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck'].forEach(a => VIEW_OK.add(a));
+['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
@@ -1057,3 +1157,37 @@ Object.assign(EXTRA_ACTIONS, {
   apkallow() { closeSheet(); appUpd('openInstallSettings').catch(() => toast('Abre as definições do Android › Apps › Bebé › Instalar apps desconhecidas.')); }
 });
 ['updnow', 'apkupd', 'apkallow'].forEach(a => VIEW_OK.add(a));
+
+// ---------- Mais › Ajuda › Enviar opinião ----------
+// What the person writes, the version of the app and, only if they tick it, the list of misunderstood records.
+// Nothing leaves the phone on its own: the text goes to Android's share sheet and the person chooses where it goes.
+function fbText(msg, withMiss) {
+  const ver = [tx('Versão {a}', { a: APP_VER }), typeof apkVersion === 'function' && apkVersion() ? 'APK ' + apkVersion() : '', LANG, NATIVE ? 'Android' : 'web'].filter(Boolean).join(' · ');
+  const miss = withMiss && typeof lgMissText === 'function' ? lgMissText() : '';
+  return [tr('Opinião sobre a app'), String(msg || '').trim(), ver, miss ? tr('Registos mal percebidos') + '\n' + miss : ''].filter(Boolean).join('\n\n');
+}
+async function fbShare(text) {
+  const C = window.Capacitor;
+  try {
+    if (NATIVE && C && C.Plugins && C.Plugins.Share) { await C.Plugins.Share.share({ title: tr('Opinião sobre a app'), text, dialogTitle: tr('Enviar opinião') }); return 'native'; }
+    if (navigator.share) { await navigator.share({ title: tr('Opinião sobre a app'), text }); return 'web'; }
+  } catch (e) { return 'cancel'; }
+  try { await navigator.clipboard.writeText(text); toast('Copiado. Cola-o numa mensagem.'); return 'copy'; } catch (e) { toast('Não foi possível copiar: seleciona o texto'); return 'none'; }
+}
+Object.assign(EXTRA_ACTIONS, {
+  feedback() {
+    const n = (LS.get('lgMiss', []) || []).length;
+    openSheet(`<h3>Enviar opinião<button class="btn sm" data-a="close">Fechar</button></h3>
+      <p class="mute">Escreve o que correu bem, o que correu mal e o que mudavas. Só sai do telemóvel se escolheres para onde o enviar.</p>
+      <textarea id="fbtext" rows="7" maxlength="4000" placeholder="${esc(tr('A tua opinião'))}"></textarea>
+      ${n ? `<label class="row" style="gap:.5rem;margin:.6rem 0"><input type="checkbox" id="fbmiss"> <span>${esc(tx('Juntar os registos mal percebidos ({n})', { n }))}</span></label>` : ''}
+      <small class="mute" style="display:block;margin:.4rem 0 .6rem">${esc(tx('Vai também a versão da app ({a}).', { a: APP_VER }))}</small>
+      <button class="btn pri wide" data-a="fbsend">Escolher onde enviar</button>`);
+  },
+  async fbsend() {
+    const t = $('#fbtext'), m = $('#fbmiss'), msg = t ? t.value.trim() : '';
+    if (!msg && !(m && m.checked)) { toast('Escreve primeiro a tua opinião.'); if (t) t.focus(); return; }
+    const r = await fbShare(fbText(msg, !!(m && m.checked)));
+    if (r === 'native' || r === 'web') { closeSheet(); toast('Obrigado pela opinião!'); }
+  }
+});
