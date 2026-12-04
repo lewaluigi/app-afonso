@@ -114,6 +114,9 @@ jobs:
           grep -q kotlin-gradle-plugin shell/android/build.gradle || { echo "::error::Kotlin plugin not added"; exit 1; }
           sed -i "0,/apply plugin: 'com.android.application'/s//apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'/" shell/android/app/build.gradle
           grep -q "org.jetbrains.kotlin.android" shell/android/app/build.gradle || { echo "::error::Kotlin not applied"; exit 1; }
+          # ML Kit GenAI needs Android 8.0 (API 26) or newer: the test APK asks for it (Gemini Nano itself only exists on recent phones)
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' shell/android/variables.gradle
+          grep -q "minSdkVersion = 26" shell/android/variables.gradle || { echo "::error::minSdk not set"; exit 1; }
           cat >> shell/android/app/build.gradle <<EOF
 
           dependencies {
