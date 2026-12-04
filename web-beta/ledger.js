@@ -201,7 +201,7 @@ const LG_NONUM = { pt: /(^|\s)(?:[aA]s\s*[,.;]?\s*$|(às|Às|pelas|Pelas|por vol
 function lgDur(L, n) {
   let ms = 0, m, rest = n;
   // "às 18 horas … 15 min": hours after "às"/"at"/"a las"/"vers" are the clock's, never a duration
-  if ((m = L.durH.exec(rest)) && !/(^|\s)(as|às|pelas|das|at|around|by|a las|las|hacia|sobre|a|à|vers|aux)\s+$/i.test(rest.slice(0, m.index))) { ms += lgNum(m[1]) * 3600e3; if (m[2]) ms += /^\d/.test(m[2]) ? +m[2] * 60e3 : 1800e3; rest = rest.replace(m[0], ' '); }
+  if ((m = L.durH.exec(rest)) && !/(^|\s)(as|às|pelas|das|at|around|by|a las|las|hacia|sobre|a|à|vers|aux)(\s+\d+)?\s+$/i.test(rest.slice(0, m.index))) { ms += lgNum(m[1]) * 3600e3; if (m[2]) ms += /^\d/.test(m[2]) ? +m[2] * 60e3 : 1800e3; rest = rest.replace(m[0], ' '); }
   if ((m = L.durMin.exec(rest))) { ms += lgNum(m[1]) * 60e3; rest = rest.replace(m[0], ' '); }
   return { ms, rest };
 }
@@ -597,7 +597,7 @@ function lgLeft(c, recs, L, out) {
     i = f.findIndex((w, q) => !skip[q] && !kind[q] && /^[a-z]{5,}$/.test(w) && !used.has(w) && !lgKnown(L, w) && !(FN && FN.has(w)) && !(DM && DM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w)) && ([...Array(w.length - 3).keys()].some(q2 => q2 > 0 && P.has(w.slice(q2, q2 + 4))) || V.act.some(a => a.length >= 4 && w.endsWith(a) && w.length - a.length <= 3)));
   }
   // "took 90 ml 7 drops of vitamin d": two amounts for one record
-  if (i < 0 && recs.length === 1) { const q = []; for (let n = 0; n + 1 < f.length; n++) if (/^\d/.test(f[n]) && LG_AMT.test(f[n + 1])) q.push(n); if (q.length > 1) i = q[1]; }
+  if (i < 0 && recs.length === 1) { const q = []; for (let n = 0; n + 1 < f.length; n++) if (/^\d/.test(f[n]) && LG_AMT.test(f[n + 1])) q.push(n); if (q.length > 1) { const r0 = recs[0], dn = r0.k === 'med' && r0.dose ? String(lgNum(lgNorm(r0.dose).split(' ')[0])) : null; i = q.find(n => dn == null || String(lgNum(f[n])) !== dn); if (i == null) i = q[1]; } }
   if (i < 0) return;
   if (dbg) dbg.push(f[i] + ' → ' + kind[i]);
   const loose = q => c[q].f && !kind[q] && (L.starters.test(c[q].f) || L.fillers.test(c[q].f) || LG_UNIT.test(c[q].f) || LG_LINK.test(c[q].f));
@@ -771,7 +771,7 @@ function ledgerParse(text, now, ctx) {
     else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL ? uOut('kg', pick(3, 55)) : pick(1.5, 25) });  const cmM = /(\d+(?:p\d+)?)\s?(?:cm|centimetros|centimetres|centimeters|centimetres)\b/.exec(rest); if (cmM && +cmM[1] >= 30 && +cmM[1] <= 110) add({ k: 'growth', cm: +cmM[1] }); }
     else if (L.len.test(n) && pick(30, 110) != null && !L.weight.test(n)) add({ k: 'growth', cm: pick(30, 110) });
     else if (isMed && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres)\b/g, ''))) {
-      const dm = L.dose.exec(rest), drop = new RegExp(`\\b(${L.dose.source.replace(/\\b$/, '')})\\b|\\b(dose|${L.fillers.source.replace(/^\^\(|\)\$$/g, '')})\\b`);
+      const dm = (ds => { if (ds.length < 2) return ds[0] || null; const mi = (medHit ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : -1) >= 0 ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : (L.med.exec(rest) || { index: -1 }).index; return mi < 0 ? ds[0] : (gap => ds.reduce((x, y) => gap(y) < gap(x) ? y : x))(y => mi < y.index ? y.index - mi : Math.max(0, mi - y.index - y[0].length)); })([...rest.matchAll(new RegExp(L.dose.source, 'g'))]) /* two amounts: the one next to the medicine is its dose */, drop = new RegExp(`\\b(${L.dose.source.replace(/\\b$/, '')})\\b|\\b(dose|${L.fillers.source.replace(/^\^\(|\)\$$/g, '')})\\b`);
       const r = { k: 'med' };
       if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const nm = lgWhat(cw.filter(x => !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et)\b/); r.name = (nm || raw).slice(0, 60); }
       if (dm) { const q = /^\d/.test(dm[1]) ? lgNum(dm[1]) : 0.5; const u = /^(ml|mililitros|millilitres)$/.test(dm[2]) ? 'ml' : dm[2]; r.dose = `${String(q).replace('.', typeof LANG === 'string' && LANG === 'en' ? '.' : ',')} ${u}`; }
