@@ -9,7 +9,7 @@ const BATH = /\b(banho|banhinho|bath|bano|bañ|bain)/i;
 // A record of the app as the same shape as the expected ones.
 function canon(r) {
   const o = { ts: r.ts, end: r.end };
-  if (r._upd) return { t: 'woke', ts: r.end, end: r.end };
+  if (r._upd || r._woke) return { t: 'woke', ts: r.end, end: r.end };
   if (r._unk) return { t: 'unk', ts: r.ts, text: r.text }; // "Não percebi: …": shown for the person to decide
   switch (r.k) {
     case 'feed':
@@ -22,7 +22,7 @@ function canon(r) {
       }
     case 'pump': return { ...o, t: 'pump', ml: r.ml, side: r.side, min: r.dur };
     case 'nappy': return { ...o, t: 'nappy', wet: r.w ? true : undefined, dirty: r.d ? true : undefined, color: r.col, cons: r.cons };
-    case 'sleep': return { ...o, t: 'sleep', min: r.end ? Math.round((r.end - r.ts) / MIN) : undefined };
+    case 'sleep': return { ...o, t: 'sleep', min: r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : undefined };
     case 'tummy': return { ...o, t: 'tummy', min: r.end && r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : undefined };
     case 'temp': return { ...o, t: 'temp', c: r.c };
     case 'med': return { ...o, t: 'med', med: r.name, dose: r.dose };
@@ -111,7 +111,13 @@ function avaliar(exp, plan, now) {
     if (g.t !== e.t) { res.typeBad++; if (g.t === 'note') res.notes++; res.wrong += 1; res.errs.push(`tipo ${g.t} em vez de ${e.t}`); } else res.ok++;
     // a time the app was unsure about and asks ("A hora 10:37 é de qual registo?"), with the right reading among the answers
     const whom = asks.find(a => a.f === 'whom' && (a.i === j || a.j === j)), alt = whom && whom.b[[...new Set([whom.i, whom.j])].indexOf(j)];
-    if (timeOk(e, g, now)) res.ok++; else if (alt && timeOk(e, canon(alt), now)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
+    // a time shown in yellow with a question ("Hoje mais tarde não pode ser. Foi ontem às 15:00?", "A que horas foi?"):
+    // asked, when the right time is among the answers; a phrase that expects it (hq) must have it
+    const when = asks.find(a => a.f === 'when' && a.i === j), opt = when && (when.opts || []).some(o => timeOk(e, { ...g, ts: e.t === 'woke' ? g.ts : o[2], end: e.t === 'woke' ? o[2] : g.end != null && g.end > g.ts ? o[2] + (g.end - g.ts) : g.end }, now));
+    if (e.hq && !(rec && rec._hq)) { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t} sem destaque`); }
+    else if (when && (timeOk(e, g, now) || !e.at && e.ago == null && !e.from && !e.yday && /^(then|rel)$/.test(when.why))) res.ok++; // right, or "a seguir" with no time said: proposed and shown in yellow
+    else if (when && opt) { if (e.hq) res.ok++; else res.asked++; }
+    else if (timeOk(e, g, now)) res.ok++; else if (alt && timeOk(e, canon(alt), now)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
     for (const f of fs) {
       if (g[f] == null || g[f] === false) { if (asks.some(a => a.i === j && (a.f === f || a.f === 'what' && (f === 'wet' || f === 'dirty') || a.f === 'type'))) res.asked++; else { res.missing++; res.errs.push(`falta ${f} em ${e.t}`); } continue; }
       if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); }

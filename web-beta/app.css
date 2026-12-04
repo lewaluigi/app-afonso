@@ -357,6 +357,8 @@ body.open #lbar{visibility:hidden}
 .lgrow .b span{font-size:var(--t-sub);color:var(--mute)}
 .lgrow input{border:0;background:var(--fill);border-radius:var(--r-sm);padding:var(--s1);font-variant-numeric:tabular-nums;min-height:2.4rem}
 #sheet .lgrow input[type=time]{width:6.2rem;flex:none;margin:0}
+.lgrow.lghq{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber)}
+.lgrow .lgwhy{font-size:var(--t-sub);color:var(--amber);font-weight:600}
 .lgrow .x{width:2.4rem;height:2.4rem;font-size:1.4rem;color:var(--mute);flex:none}
 
 /* ---------- small-hours screen, simple mode, grandparents' page, stool colours ---------- */

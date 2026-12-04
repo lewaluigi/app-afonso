@@ -70,7 +70,8 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
       await confirm(); const last = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean).map(r => [r.k, r.text || '']));
       ok(await count() === c1 + 2 && last.some(([k, t]) => k === 'note' && /blá/.test(t)), `${tag} a nota guarda as palavras ditas: ${JSON.stringify(last)}`);
       // a nappy: the usual form, nothing filled in; "Voltar" puts the part back
-      await say('blá blá blá'); ok(await p.locator('#sheet [data-a="lgsave"]').count() === 0 && await p.locator('#sheet .lgunk').count() === 1, `${tag} só partes não percebidas: sem botão Guardar`);
+      await say('blá blá blá'); ok(await p.locator('#sheet .lgunk').count() === 0, `${tag} palavras soltas sem ação: ignoradas`);
+      await say('fez tipo xi'); ok(await p.locator('#sheet [data-a="lgsave"]').count() === 0 && await p.locator('#sheet .lgunk').count() === 1, `${tag} só partes não percebidas: sem botão Guardar`);
       await p.click('#sheet .lgunk [data-a="lgunk"]'); await p.waitForTimeout(150); await p.click('#sheet [data-a="lgunkk"][data-v$=":nappy"]'); await p.waitForTimeout(150);
       ok(await p.locator('#sheet [data-a="lgeditok"]').count() === 1, `${tag} Registar › Fralda abre o formulário`);
       await p.click('#sheet [data-a="lgback"]'); await p.waitForTimeout(150);

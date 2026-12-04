@@ -194,30 +194,35 @@ function micStart(o) {
   r.onstart = () => { started = true; micLog('listening', r.lang); };
   r.onspeechstart = () => { heard = true; };
   r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); };
-  r.onresult = e => { lastEv = e; started = true; heard = true; const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
+  r.onresult = e => { lastEv = e; started = true; heard = true; clearTimeout(watchT); const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
   r.onerror = e => { heard = true; err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
   let ended = false;
   r.onend = () => {
     if (ended) return; ended = true;
     if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
     if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
-    if (err && !(stopped && (err === 'aborted' || err === 'no-speech'))) micFail(err);
+    clearTimeout(watchT);
+    // a follow-up listen (an answer, "Guardo?") that hears nothing says nothing: the sheet is still there
+    const silent = o.quiet && (err === 'no-speech' || err === 'no-start' || err === 'aborted' || !err && !got);
+    if (silent) micLog('end', 'sem resposta (escuta de seguimento)');
+    else if (err && !(stopped && (err === 'aborted' || err === 'no-speech' || err === 'no-start'))) micFail(err);
     else if (!got && !stopped) micFail('no-speech');
     if (o.onEnd) o.onEnd(got, err, lastEv);
   };
-  micCur = { r, stop() { stopped = true; micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  let watchT = 0;
+  micCur = { r, stop() { stopped = true; clearTimeout(watchT); micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
   // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
   // when cancelled, the button is freed anyway a moment later: no state can stay stuck.
   const watch = () => {
     if (!(micCur && micCur.r === r) || heard || got) return;
-    if (document.querySelector('.micask')) return setTimeout(watch, MIC_WATCH_MS); // the question before Android asks: wait for the answer
+    if (document.querySelector('.micask')) { watchT = setTimeout(watch, MIC_WATCH_MS); return; } // the question before Android asks: wait for the answer
     err = started ? 'no-speech' : 'no-start'; micLog('error', err + ' · ' + Math.round(MIC_WATCH_MS / 1000) + ' s sem som, resultado ou erro');
     try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } }
     setTimeout(() => { if (micCur && micCur.r === r) { micLog('error', 'sem fim depois de cancelar: botão libertado'); r.onend(); } }, 1500);
   };
-  setTimeout(watch, MIC_WATCH_MS);
+  watchT = setTimeout(watch, MIC_WATCH_MS);
   return micCur;
 }
 // A clear message for every failure, with a button that fixes it when that is possible.
@@ -729,9 +734,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 68;
+const APP_VER = 69;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [69, ["Registo a falar: uma hora no futuro, sem número ou deduzida fica a amarelo com uma pergunta, o texto dos sintomas vem limpo e palavras soltas sem ação deixam de aparecer como \"Não percebi\""]],
   [68, ["O registo de mama passa a chamar-se \"Peito\", com um ícone próprio, diferente do biberão"]],
   [67, ["Registo a falar sem perder nem inventar registos: o que a app não tem a certeza de ter percebido aparece na confirmação como \"Não percebi: …\", e um toque transforma-o num registo"]],
   [66, ["Registo a falar mais certeiro: percebe frases do dia a dia nas 5 línguas e, quando uma hora pode ser de duas ações, pergunta de qual é. No APK de testes, o reconhecimento de voz recebe as palavras dos registos como dica"]],

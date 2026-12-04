@@ -93,7 +93,8 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   // through the Nano too when nlu.js is unsure
   await p.evaluate(() => { document.body.classList.remove('open'); window.__nano.calls = []; window.__nano.answer = '{"records":[{"type":"breast","side":"L","duration_min":20}]}'; window.__vosk.say = ['mamou na esquerda']; });
   await mic(p, 1200);
-  ok(await p.evaluate(() => window.__nano.calls.length) === 1 && /Percebi 1 registo/.test(await sheet(p)), 'texto do Vosk passa pelo Nano', await sheet(p));
+  // the model's 20 minutes were not said: the minutes are asked, never taken from the model
+  ok(await p.evaluate(() => window.__nano.calls.length) === 1 && /Quanto tempo mamou\?/.test(await sheet(p)), 'texto do Vosk passa pelo Nano, sem a duração que não foi dita', await sheet(p));
   // the diagnosis
   await p.evaluate(() => { document.body.classList.remove('open'); micDiag(); }); await p.waitForTimeout(700);
   const dg = await p.evaluate(() => document.querySelector('#micdg').innerText);

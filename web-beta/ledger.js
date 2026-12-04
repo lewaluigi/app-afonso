@@ -120,7 +120,7 @@ const lgNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 const lgNum = t => t == null ? null : parseFloat(String(t).replace('p', '.'));
 // A clock reading ("3", "3 e 20", "15h30") to the most recent such moment that is not in the future.
 function lgClock(L, n, h, m, w, now, day) {
-  h = +h; let mi = m != null && m !== '' ? +m : 0;
+  lgClock.fut = false; h = +h; let mi = m != null && m !== '' ? +m : 0;
   if (w) mi = L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0;
   if (!(h >= 0 && h <= 24) || !(mi >= 0 && mi < 60)) return null;
   if (h === 24) h = 0;
@@ -131,7 +131,7 @@ function lgClock(L, n, h, m, w, now, day) {
   let t;
   if (day != null) t = mk(h); // "ontem às 3": that day
   else if (!fixed) { const c = [h % 12, h % 12 + 12].flatMap(hh => [mk(hh), mk(hh) - 864e5]).filter(x => x <= now + 5 * 60e3); t = Math.max(...c); }
-  else { t = mk(h); if (t > now + 5 * 60e3) t -= 864e5; }
+  else { t = mk(h); if (t > now + 5 * 60e3) { t -= 864e5; lgClock.fut = true; } } // "às 15" said at 12:09: yesterday, and the confirmation asks
   return t;
 }
 // "das 7 e 5 às 8 e 35": of all the readings (morning or afternoon, today or yesterday), the shortest span that has ended.
@@ -151,29 +151,44 @@ function lgRange(L, n, m, now, day) {
 // Noon and midnight: no morning or afternoon to choose.
 function lgFixed(h, w, now, day) {
   const L = lgL(), mi = !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, d = new Date(day != null ? day : now); d.setHours(h, mi, 0, 0);
-  let t = d.getTime(); if (day == null && t > now + 5 * 60e3) t -= 864e5; return t;
+  let t = d.getTime(); lgFixed.fut = false; if (day == null && t > now + 5 * 60e3) { t -= 864e5; lgFixed.fut = true; } return t;
 }
 // English clock words to digits: "half past 3" → "3:30", "quarter to 4" → "3:45", "3 oh 5" → "3:05", "3pm" → "3 pm".
 function lgEnClock(n) {
   return n.replace(/\b(\d{1,2}) ?(am|pm)\b/g, '$1 $2').replace(/\bhalf past (\d{1,2})\b/g, '$1:30').replace(/\b(?:a )?quarter past (\d{1,2})\b/g, '$1:15').replace(/\b(?:a )?quarter to (\d{1,2})\b/g, (m, h) => `${(+h + 11) % 12 || 12}:45`).replace(/\b(\d{1,2}) oh (\d)\b/g, '$1:0$2').replace(/\b(\d{1,2}) o ?clock\b/g, '$1');
 }
 // The time said in a clause, and where it was (so a time said before the first action counts for the next ones).
-function lgTime(L, n, now) {
+function lgTime(L, n, now, raw) {
   const day = L.yest.test(n) ? now - 864e5 : null; let m; const out = { n, at: -1 };
-  const cut = (x, i) => { out.at = i != null ? i : n.search(x); out.n = out.n.replace(x, ' ').replace(/\s+/g, ' ').trim(); };
+  const cut = (x, i) => { out.at = i != null ? i : n.search(x); out.cl = typeof x === 'string' ? x.length : 0; out.n = out.n.replace(x, ' ').replace(/\s+/g, ' ').trim(); };
   if ((m = L.range.exec(n)) && !(/^(?:das|dos) 2 /.test(m[0]) && (m[2] == null && m[3] == null || new RegExp('(?:bomba|mamas?|peitos?|maminhas?|lados?|tirei|mamou|extrai) ' + m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n)) && (L.pump.test(n) || L.breast.test(n) || /\btirei\b/.test(n)))) { const r = lgRange(L, n, m, now, day); if (r) { cut(m[0], m.index); out.ts = r[0]; out.end = r[1]; return out; } }
   if ((m = L.ago.exec(n))) { const v = lgNum(m[1]) || (/^(an?|one|uma|um|una|un|une)$/.test(m[1]) ? 1 : 0); if (v > 0) { cut(m[0], m.index); out.ts = now - v * (/^h/.test(m[2]) ? 3600e3 : 60e3); return out; } }
   if ((m = L.vague.exec(n))) { cut(m[0], m.index); out.vague = 1; }
-  if ((m = L.noon.exec(out.n))) { const mi = m[1] && !/pouco|quelques|pico/.test(m[1]) ? m[1] : null; cut(m[0], m.index); out.ts = lgFixed(12, mi, now, day); return out; }
-  if ((m = L.midn.exec(out.n))) { const mi = m[1] && !/pouco|quelques|pico/.test(m[1]) ? m[1] : null; cut(m[0], m.index); out.ts = lgFixed(0, mi, now, day); return out; }
+  if ((m = L.noon.exec(out.n))) { const mi = m[1] && !/pouco|quelques|pico/.test(m[1]) ? m[1] : null; cut(m[0], m.index); out.ts = lgFixed(12, mi, now, day); if (lgFixed.fut) out.fut = 1; return out; }
+  if ((m = L.midn.exec(out.n))) { const mi = m[1] && !/pouco|quelques|pico/.test(m[1]) ? m[1] : null; cut(m[0], m.index); out.ts = lgFixed(0, mi, now, day); if (lgFixed.fut) out.fut = 1; return out; }
   const s = out.n;
   if ((m = L.at.exec(s)) || (m = /\b(\d{1,2})\s?[:h]\s?(\d{2})\b()/.exec(s))) {
     const t = lgClock(L, s, m[1], m[2], m[3], now, day);
-    if (t != null) { cut(m[0], m.index); out.ts = t; return out; }
+    if (t != null) {
+      const fut = lgClock.fut, before = s.slice(0, m.index).trim().split(' ').pop();
+      cut(m[0], m.index); out.ts = t; if (fut) out.fut = 1;
+      if (LG_UNTIL.test(before || '')) { out.until = 1; out.n = out.n.replace(new RegExp('\\b' + before + '\\b'), ' ').replace(/\s+/g, ' ').trim(); } // "dormiu até às 9": the end
+      return out;
+    }
   }
-  if (day != null) { out.ts = day; out.at = n.search(L.yest); }
+  // "depois de mamar", "after his bottle": the time of that other action, not a new one
+  if ((m = LG_AFTER.exec(s)) && lgKindW(L, m[2])) { cut(m[0], m.index); out.rel = lgKindW(L, m[2]); return out; }
+  if (day != null) { out.ts = day; out.at = n.search(L.yest); return out; }
+  // "fez cocó castanho Às": a word for a clock time and no number after it (the number was lost in the dictation)
+  if (raw && LG_NONUM[lgLc(L)] && LG_NONUM[lgLc(L)].test(raw)) out.nonum = 1;
   return out;
 }
+const LG_UNTIL = /^(ate|until|till|hasta|jusqu)$/, LG_EACH = /\b(cada|cada lado|cada uno|cada una|each|each side|chacun|chacune|de chaque cote)\b/;
+const LG_AFTER = /\b()apos_([a-z]+)/;
+// "depois de mamar": one piece, a time and not an action of its own
+const LG_AFTER_RAW = /(^|[\s,;])(depois d[aoe]s?|ap[oó]s(?: o| a)?|after(?: the| his| her| a| he| she)?|despu[eé]s de(?: la| el)?|apr[eè]s(?: la| le| l'| sa| son)?)\s+(\p{L}+)/giu;
+const lgAfter = (L, t) => String(t || '').replace(LG_AFTER_RAW, (m, a, h, w) => lgKindW(L, lgNorm(w)) ? a + 'apos_' + lgNorm(w) : m);
+const LG_NONUM = { pt: /(^|\s)(?:[aA]s\s*[,.;]?\s*$|(às|Às|pelas|Pelas|por volta das?)(?=\s*$|[\s,.;]+(?!\d|uma\b|duas\b|tr[eê]s\b|quatro\b|cinco\b|seis\b|sete\b|oito\b|nove\b|dez\b|onze\b|doze\b|treze\b|catorze\b|quinze\b|dezasseis\b|dezesseis\b|dezassete\b|dezessete\b|dezoito\b|dezanove\b|dezenove\b|vinte\b|meia|vezes\b|horas\b)\S))/, en: /(^|\s)at\s*[,.;]?\s*$/i, es: /(^|\s)a las(?=\s*$|[\s,.;]+(?!\d|una\b|dos\b|tres\b|cuatro\b|cinco\b|seis\b|siete\b|ocho\b|nueve\b|diez\b|once\b|doce\b)\S)/i, fr: /(^|\s)vers\s*[,.;]?\s*$/i };
 // A duration said in the clause, in ms ("15 min", "2 horas", "1 hora e 20", "hora e meia" already turned into minutes).
 function lgDur(L, n) {
   let ms = 0, m, rest = n;
@@ -305,7 +320,7 @@ function lgClauses(text, L) {
     if (/^[,;.!?]$/.test(t.w)) { close(); continue; }
     // "e depois", "and then", "y luego", "et puis"
     let thenLen = 0; for (const k of [3, 2, 1]) { const ph = T.slice(i, i + k).map(x => x.f).join(' '); if (k <= T.length - i && L.then.test(ph)) { thenLen = k; break; } }
-    if (thenLen && cur.length) { close(); if (T[i + thenLen]) T[i + thenLen].thn = 1; i += thenLen - 1; continue; } else if (thenLen) { i += thenLen - 1; continue; }
+    if (thenLen && cur.length) { close(); if (T[i + thenLen]) T[i + thenLen].thn = 1; i += thenLen - 1; continue; } else if (thenLen) { if (T[i + thenLen]) T[i + thenLen].thn = 1; i += thenLen - 1; continue; }
     const hasStarter = cur.some(x => x.st), sigIdx = cur.map((x, k) => sigAt(cur, k)).lastIndexOf(true);
     let cutHere = false, numTail = -1;
     const copulaKeep = () => { const nx = T[i + 1] ? T[i + 1].f : '', n2 = T[i + 2] ? T[i + 2].f : ''; return /^\d/.test(nx) || [...Object.values(L.col), ...Object.values(L.cons), L.wet, L.dirty].some(re => re.test(' ' + nx + ' ')) || /^(nos|em|at|a|de|en|of|around|about|los|a los)$/.test(nx) && /^\d/.test(n2); };
@@ -410,6 +425,42 @@ const lgMeds = () => { try { return S().meds.filter(x => x.name); } catch (e) { 
 
 // What each kind of record may also mention without it being another record ("biberão de leite materno", "febre, dei ben-u-ron").
 const LG_FITS = { breast: 'breast', bottle: 'bottle', solid: 'solid', feed: 'breast bottle solid', nappy: 'nappy', sleep: 'sleep woke', med: 'med temp sym', temp: 'temp sym med', sym: 'sym temp med', growth: 'weight height', tummy: 'tummy', pump: 'pump', bath: 'bath', note: 'note', woke: 'woke sleep' };
+// The words of a part without its time and without the little words around it: "a vomitou um pouco às 20:00" → "Vomitou um pouco".
+function lgNoTime(L, ws, now) {
+  const n = lgNorm(ws.join(' ')), t = lgTime(L, L === LG.en ? n : n, now);
+  if (t.at < 0 || !t.cl) return ws;
+  const a = n.slice(0, t.at).split(' ').filter(Boolean).length, k = n.substr(t.at, t.cl).trim().split(/\s+/).filter(Boolean).length;
+  return ws.filter((w, i) => i < a || i >= a + k);
+}
+function lgSaid(L, c, now, keepCase) {
+  let ws = lgNoTime(L, lgWords(c).split(' ').filter(Boolean), now);
+  const lose = w => { const f = lgNorm(w).replace(/[^a-z0-9-]/g, ''); return !f || LG_LINK.test(f) || L.fillers.test(f) && !/^(pouco|bocado|bocadinho|muito|bem)$/.test(f) || LG_HES.test(f) || L.then.test(f) || /^(tipo|pronto|entao|so|like|well|so|pues|bueno|genre|alors|puis|ensuite|depois|then|luego|despues)$/.test(f); };
+  while (ws.length && lose(ws[0])) ws.shift();
+  while (ws.length && (lose(ws[ws.length - 1]) && !/^(pouco|bocado|bocadinho)$/.test(lgNorm(ws[ws.length - 1])) || /^[,.;:!?]+$/.test(ws[ws.length - 1]))) ws.pop();
+  const x = ws.join(' ').replace(/[\s,;:]+$/, '').trim() || lgWords(c);
+  return (keepCase ? x : x.charAt(0).toUpperCase() + x.slice(1)).slice(0, 300);
+}
+// A part with no action said: worth a "Não percebi" only when something in it could be one heard wrong
+// (a number, or a word no list knows that looks like an action word), never for "foi feito" or "tranquilo".
+function lgSuspect(L, c) {
+  const V = lgVoc(L), lc = lgLc(L), FN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
+  const P = lgPieces(L), ACT = V.act.filter(w => w.length >= 5);
+  // a sentence of its own ("deu a primeira risadinha hoje") is shown; one or two loose words are not
+  if (c.filter(x => /^[a-z]{3,}$/.test(x.f || '') && !(FN && FN.has(x.f)) && !L.fillers.test(x.f) && !LG_LINK.test(x.f) && !LG_HES.test(x.f)).length >= 3) return true;
+  const MAP = typeof VF_MAP === 'object' && VF_MAP[lc] || {}, F = c.map(x => x.f || '');
+  // a word of an action phrase ("foi e dormir"), a word the recogniser often mishears ("did a we"), or a word cut in two ("xi tipo xi")
+  if (F.some((w, i) => w.length >= 2 && (V.all.has(w) && !(FN && FN.has(w)) && !/^(a|o|e|de|da|do|um|uma|the|of|and|y|el|la|le|et)$/.test(w) || MAP[w] || F.slice(i + 1, i + 3).some(v => /^[a-z]+$/.test(v) && lgKindW(L, w + v))))) return true;
+  // "did a we", "fez tipo xi": a verb of doing and a short word no list knows (the action word heard wrong)
+  const glued = w => { for (let k = 2; k <= 3; k++) { const a = w.slice(0, k), b = w.slice(k); if (b.length >= 2 && FN && FN.has(b)) return a; } return w; }; // "weand": "we" and "and"
+  if (F.some(w => L.starters.test(w)) && F.map(glued).some(w => /^[a-z]{2,3}$/.test(w) && !V.all.has(w) && !(FN && FN.has(w)) && !(DM && DM.has(w)) && !L.fillers.test(w) && !LG_HES.test(w) && !/^(tipo|like|genre|pues|este|bah|ben|euh|eh|em|ne|né|ok|yes|sim|oui|si|no|nao|non|bom|bem)$/.test(w))) return true;
+  return c.some(x => { const w = x.f || ''; if (/^\d/.test(w) || lgKindW(L, w) || L.noteCue.test(' ' + w + ' ')) return true;
+    if (/^[a-z]{5,}$/.test(w) && !lgKnown(L, w) && V.act.some(a => a.length > w.length && (a.endsWith(w) || a.startsWith(w)))) return true; if (!/^[a-z]{4,}$/.test(w) || lgKnown(L, w) || FN && FN.has(w) || DM && DM.has(w) || typeof nluVocab === 'function' && nluVocab().words.has(w)) return false;
+    return [...Array(w.length - 3).keys()].some(q => P.has(w.slice(q, q + 4))) || typeof nluDist === 'function' && ACT.some(a => a[0] === w[0] && Math.abs(a.length - w.length) <= 2 && nluDist(w, a, 2) <= 2); });
+}
+// 4-letter pieces of the action words (not weights and measures: "tranquilo" is not "quilos")
+const lgPieces = L => { const V = lgVoc(L); return V._p || (V._p = new Set(V.act.filter(c => c.length >= 4 && !/^(weight|height|len|temp)$/.test(lgKindW(L, c) || '')).map(c => c.slice(0, 4)).concat(V.stems.filter(st => st.length >= 4).map(st => st.slice(0, 4))))); };
+// The last saved record of a kind ("depois de mamar": the last breastfeed)
+function lgLastSaved(kind) { try { const k = /^(breast|bottle|solid|feed)$/.test(kind) ? 'feed' : kind === 'symptom' ? 'sym' : kind; const r = list(k).find(x => k !== 'feed' || kind === 'feed' || x.m === kind); return r || null; } catch (e) { return null; } }
 const lgRecKind = r => r._upd ? 'sleep' : r._k || (r.k === 'feed' ? r.m || 'feed' : r.k);
 // A part of the clause that names another action than the records it gave: "Não percebi: …", never a lost record.
 const LG_HES = /^(hum|ahn|hmm|uh|um|er|euh|bah|ben|eh|ehm|em)$/, LG_HESL = { pt: /^(hum|ahn|hmm|eh)$/, en: /^(uh|um|er|hmm|uhm)$/, es: /^(eh|em|ehm|mmm)$/, fr: /^(euh|bah|ben|hum|hmm)$/ };
@@ -441,9 +492,9 @@ function lgLeft(c, recs, L, out) {
   // a word no list knows with a piece of an action word in it ("seamamo", "nosenursd", "neacordou"): heard wrong, said here
   if (i < 0 && !ks.some(k => k === 'sym' || k === 'note')) {
     const V = lgVoc(L), lc = lgLc(L), FN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
-    const P = V._p || (V._p = new Set(V.act.filter(c => c.length >= 4).map(c => c.slice(0, 4)).concat(V.stems.filter(st => st.length >= 4).map(st => st.slice(0, 4)))));
+    const P = lgPieces(L);
     const used = new Set(recs.flatMap(r => [r.food, r.name, r.text].filter(Boolean).flatMap(x => lgNorm(x).split(' '))));
-    i = f.findIndex((w, q) => !skip[q] && !kind[q] && /^[a-z]{5,}$/.test(w) && !used.has(w) && !lgKnown(L, w) && !(FN && FN.has(w)) && !(DM && DM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w)) && [...Array(w.length - 3).keys()].some(q2 => q2 > 0 && P.has(w.slice(q2, q2 + 4))));
+    i = f.findIndex((w, q) => !skip[q] && !kind[q] && /^[a-z]{5,}$/.test(w) && !used.has(w) && !lgKnown(L, w) && !(FN && FN.has(w)) && !(DM && DM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w)) && ([...Array(w.length - 3).keys()].some(q2 => q2 > 0 && P.has(w.slice(q2, q2 + 4))) || V.act.some(a => a.length >= 4 && w.endsWith(a) && w.length - a.length <= 3)));
   }
   // "took 90 ml 7 drops of vitamin d": two amounts for one record
   if (i < 0 && recs.length === 1) { const q = []; for (let n = 0; n + 1 < f.length; n++) if (/^\d/.test(f[n]) && LG_AMT.test(f[n + 1])) q.push(n); if (q.length > 1) i = q[1]; }
@@ -453,7 +504,7 @@ function lgLeft(c, recs, L, out) {
   let j = i; while (j > 0 && loose(j - 1)) j--;
   // up to the next word of an action the records have
   let e = kind.findIndex((k, q) => q > i && k && k !== 'note' && ok(k)); if (e < 0) e = c.length; else while (e > i + 1 && (loose(e - 1) || !c[e - 1].f)) e--;
-  const text = lgWords(c.slice(j, e)).replace(/^[,;. ]+|[,;. ]+$/g, '');
+  const text = lgNoTime(L, lgWords(c.slice(j, e)).split(' ').filter(Boolean), recs[0].ts).join(' ').replace(/^[,;. ]+|[,;. ]+$/g, '');
   if (text) out.push({ k: 'note', ts: recs[0].ts, text: text.slice(0, 300), _unk: 1, _t: false });
 }
 function ledgerParse(text, now, ctx) {
@@ -462,7 +513,7 @@ function ledgerParse(text, now, ctx) {
   const fixed = typeof vozFix === 'function' ? vozFix(text, typeof LANG === 'string' ? LANG : 'pt') : String(text || '');
   // the numbers and the known words read again in the mended words
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
-  const clauses = ctx._clauses || lgClauses(mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended, L);
+  const clauses = ctx._clauses || lgClauses(lgAfter(L, mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended), L);
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   let sleeping = 'sleep' in ctx ? ctx.sleep : running('sleep'), lead = null;
   clauses.forEach((c, ci) => {
@@ -473,18 +524,22 @@ function ledgerParse(text, now, ctx) {
   function lgClause(c, ci) {
     let raw = lgWords(c), n0 = lgNorm(raw);
     if (L === LG.en) n0 = lgEnClock(n0);
-    const t = lgTime(L, n0, now), n = t.n;
+    const t = lgTime(L, n0, now, raw), n = t.n;
     // a time said before the first action counts for the next actions that have none of their own
     const W0 = n0.split(' '), AREs = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp];
     const firstAct = W0.findIndex((w, k) => L.starters.test(w) && !(L === LG.fr && w === 'a' && W0[k - 1] === 'y') || [w, W0.slice(k, k + 2).join(' '), W0.slice(k, k + 3).join(' ')].some(p => AREs.some(re => re.test(' ' + p + ' '))));
     const tPos = t.at >= 0 ? n0.slice(0, t.at).split(' ').filter(Boolean).length : -1;
-    let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now, inh = false;
-    if (ci === 0 && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts };
-    else if (ci > 0 && !told && !t.vague && lead && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; }
+    let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now, inh = false, hq = t.fut ? { why: 'fut' } : t.nonum ? { why: 'nonum' } : null;
+    if (ci === 0 && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq };
+    else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq; }
+    // "bolsou depois de mamar": right after that action (in this phrase, or the last one saved); the confirmation asks
+    if (t.rel) { const prev = [...out].reverse().find(x => !x._unk && lgRecKind(x) === t.rel) || lgLastSaved(t.rel); ts = prev ? Math.min(prev.end > prev.ts ? prev.end : prev.ts, now) : now; hq = { why: 'rel', k: t.rel }; }
+    // "às 7 mamou, depois mudei a fralda": no time of its own, right after the one before; the confirmation asks
+    else if (!told && !t.vague && !t.nonum && c[0] && c[0].thn && out.length) { const prev = out[out.length - 1]; const pt = prev._upd ? prev.end : prev.end > prev.ts ? prev.end : prev.ts; if (!prev._unk && prev._t && now - pt > 5 * 60e3) { ts = pt; hq = { why: 'then' }; } }
     const left = new Set(n.split(' ')), cw = c.filter(x => left.has(x.f) || !x.f);
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now) });
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts }) : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -495,8 +550,13 @@ function ledgerParse(text, now, ctx) {
     const medHit = lgMeds().find(x => n.includes(lgNorm(x.name).split(' ')[0]));
     const isMed = L.med.test(n) || !!medHit;
     let tempC = pick(34, 43); { const h = L.plusHalf.exec(rest); if (h && +h[1] >= 34 && +h[1] <= 42) tempC = +h[1] + 0.5; } { const ta = /\b(3[4-9]|4[0-2]) (?:graus |degrees |grados |degres )?(?:e|y|et) (\d)\b(?! ?(min|h|hora|horas|heures?|ml|minutos|minutes))/.exec(rest); if (ta && L.temp.test(n)) tempC = +ta[1] + +ta[2] / 10; }
-    if (L.woke.test(n) && !L.asleep.test(n.replace(L.woke, ''))) {
-      if (sleeping && ts > sleeping.ts) { out.push({ ...sleeping, end: ts, _upd: 1, _t: told }); sleeping = null; } else add({ k: 'note', text: raw.slice(0, 300), _k: 'woke' });
+    if (t.until && told && (L.slept.test(n) || L.asleep.test(n))) { // "dormiu até às 9": the sleep ends then; with none running, the start is asked
+      if (sleeping && ts > sleeping.ts) { out.push({ ...sleeping, end: ts, _upd: 1, _t: told }); sleeping = null; } else add({ k: 'sleep', ts, end: ts, _hq: { why: 'start' } });
+    }
+    else if (L.woke.test(n) && !L.asleep.test(n.replace(L.woke, ''))) {
+      if (sleeping && ts > sleeping.ts) { out.push({ ...sleeping, end: ts, _upd: 1, _t: told }); sleeping = null; }
+      else if (!sleeping && !out.some(x => x.k === 'sleep' || x._upd)) add({ k: 'sleep', ts, end: ts, _woke: 1, _hq: { why: 'start' } }); // "acordou agora" with no sleep running: when did it start?
+      else add({ k: 'note', text: raw.slice(0, 300), _k: 'woke' });
     }
     else if (L.temp.test(n) && tempC != null || /^\D*\d\dp\d\D*$/.test(rest) && pick(35, 42) != null && !L.bottle.test(n) && !isMed) add({ k: 'temp', c: tempC != null ? tempC : pick(35, 42) });
     else if (IMPERIAL && L.temp.test(n) && pick(93, 109) != null) add({ k: 'temp', c: uOut('c', pick(93, 109)) });
@@ -521,8 +581,10 @@ function ledgerParse(text, now, ctx) {
     else if (L.breast.test(n.replace(L.bm, ' '))) {
       const min = Math.round(dur / 60e3) || 0, r = { k: 'feed', m: 'breast' };
       if (side) { r.s0 = side === 'R' ? 'R' : 'L'; r.s1 = side === 'L' ? 'L' : 'R'; }
-      if (min > 0 && side) { r.lm = side === 'L' ? min : side === 'B' ? min / 2 : 0; r.rm = side === 'R' ? min : side === 'B' ? min / 2 : 0; }
-      span(r, end != null ? 0 : min);
+      // "dez minutos cada", "10 minutes each": both sides, that long on each
+      const each = side === 'B' && min > 0 && LG_EACH.test(n), tot = each ? min * 2 : min;
+      if (min > 0 && side) { r.lm = side === 'L' ? min : side === 'B' ? (each ? min : min / 2) : 0; r.rm = side === 'R' ? min : side === 'B' ? (each ? min : min / 2) : 0; }
+      span(r, end != null ? 0 : tot);
     }
     else if (L.wet.test(n) || L.dirty.test(n) || L.nappy.test(n)) {
       const r = { k: 'nappy', w: L.wet.test(n) ? 1 : 0, d: L.dirty.test(n) ? 1 : 0 };
@@ -534,12 +596,13 @@ function ledgerParse(text, now, ctx) {
       const food = lgWhat(cw.filter(x => !/^\d/.test(x.f)), L, new RegExp(`\\b(${['comeu', 'almocou', 'jantou', 'lanchou', 'ate', 'had', 'comio', 'mange', 'a', 'acabou', 'just', 'de', 'comer', 'eat', 'manger', 'as', 'at', 'las', 'vers', 'ha', 'hace', 'ago', 'min', 'minutos', 'horas?', 'hours?', 'h', 'manha', 'tarde', 'noite', 'madrugada', 'morning', 'afternoon', 'evening', 'night', 'manana', 'noche', 'matin', 'soir', 'midi', 'in', 'the', 'da', 'del', 'du', 'pelas', 'por', 'volta', 'around', 'about', 'sobre', 'hacia', 'am', 'pm', 'oh', 'solidos?', 'solides?', 'solids?', 'comida', 'food', 'some', 'something', 'algo', 'alguma?', 'algum', 'uns', 'umas', 'une?', 'una', 'des', 'quelque', 'chose'].join('|')})\\b`));
       if (food && L.solid.test(n)) add({ k: 'feed', m: 'solid', food: food.slice(0, 80) }); else if (/\b(solid[oe]?s?|papa|papinha|papilla|puree)\b/.test(n)) add({ k: 'feed', m: 'solid' }); else add({ k: 'feed' });
     }
-    else if (L.bath.test(n)) add({ k: 'note', text: raw.slice(0, 300), _k: 'bath' });
-    else if (L.sym.test(n) || L.temp.test(n)) add({ k: 'sym', text: raw.slice(0, 300) });
+    else if (L.bath.test(n)) add({ k: 'note', text: lgSaid(L, c, now), _k: 'bath' });
+    else if (L.sym.test(n) || L.temp.test(n)) add({ k: 'sym', text: lgSaid(L, c, now) });
     // nothing known in this part: a note only when it says something that happened ("sorriu", "foi passear");
     // otherwise "Não percebi: …" in the confirmation, for the person to turn into a record or leave out
-    else if (L.noteCue.test(n) && !/^(olha|olhe|look|mira|oye|regarde|ecoute)\b/.test(n)) add({ k: 'note', text: raw.slice(0, 300), _k: 'note' });
-    else if (raw.replace(/[\s,.;:!?]+/g, '')) add({ k: 'note', text: raw.slice(0, 300), _unk: 1 });
+    else if (L.noteCue.test(n) && !/^(olha|olhe|look|mira|oye|regarde|ecoute)\b/.test(n)) add({ k: 'note', text: lgSaid(L, c, now), _k: 'note' });
+    // "foi feito", "tranquilo": filler words and loose adjectives with no action are left out, not shown
+    else if (raw.replace(/[\s,.;:!?]+/g, '') && lgSuspect(L, c)) { const u = add({ k: 'note', text: lgSaid(L, c, now, true), _unk: 1 }); delete u._hq; }
   }
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
   // "bolsou bolsou pronto é bolsou": the same symptom said again
@@ -559,6 +622,7 @@ function ledgerParse(text, now, ctx) {
 // What is still missing in each record, in order: what the follow-up questions ask (at most 3 in all).
 function lgAsks(recs) {
   const a = [];
+  recs.forEach((r, i) => { if (r._hq && !r._unk) a.push({ i, f: 'when', why: r._hq.why }); });
   recs.forEach((r, i) => {
     if (r._upd) return;
     if (r.k === 'feed' && !r.m) a.push({ i, f: 'type' });
@@ -581,7 +645,9 @@ function lgPlan(text, now, ctx) {
     if (D.length && D.length <= 2 && !whom.some(w => w.i === D[0])) whom.push({ i: D[0], j: D[D.length - 1], f: 'whom', a: D.map(i => recs[i]), b: D.map(i => r2[i]) });
   }
   delete recs.alts;
-  return { text: String(text || ''), recs, asks: on ? whom.concat(lgAsks(recs)).slice(0, LGW_MAX) : [] };
+  const asks = on ? lgAsks(recs).filter(a => a.f === 'when').concat(whom, lgAsks(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
+  for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
+  return { text: String(text || ''), recs, asks };
 }
 
 // ---------- the bar, the follow-up questions and the confirmation sheet ----------
@@ -638,7 +704,25 @@ function lgSetVal(r, f, v) {
 }
 
 // ---------- the rules and Gemini Nano together: nothing the rules found is lost; where they disagree, ask ----------
+// Only what was said: a value from the model counts when its number or its words are in the phrase
+function lgSaidVal(text, f, v) {
+  const L = lgL(), n = ' ' + lgNorm(typeof vozFix === 'function' ? vozFix(text, LANG) : text).replace(/(\d)p(\d)/g, '$1.$2') + ' ';
+  const num = x => { const a = String(Math.round(+x * 10) / 10), b = a.replace('.', ','); return n.includes(' ' + a + ' ') || n.includes(' ' + a) || n.includes(b) || n.includes(String(Math.round(+x))); };
+  switch (f) {
+    case 'min': case 'ml': case 'c': case 'kg': case 'cm': return num(v);
+    case 'side': return v === 'B' ? L.both.test(n) || L.left.test(n) && L.right.test(n) : v === 'L' ? L.left.test(n) : L.right.test(n);
+    case 'milk': return v === 'breast' ? L.bm.test(n) : L.fo.test(n);
+    case 'col': return !!(L.col[v] && L.col[v].test(n));
+    case 'cons': return !!(L.cons[v] && L.cons[v].test(n));
+    case 'w': return L.wet.test(n) || L.nappy.test(n) && !L.dirty.test(n);
+    case 'd': return L.dirty.test(n) || Object.values(L.col).concat(Object.values(L.cons)).some(re => re.test(n)); // "coisa amarela e mole"
+    case 'food': case 'name': case 'dose': return String(v).split(/\s+/).some(w => w.length > 2 && n.includes(lgNorm(w)));
+  }
+  return true;
+}
 function lgMerge(plan, nano) {
+  // nothing the model adds that was not said ("Peito · 10 min" with no minutes said)
+  nano = nano.map(x => { const y = { ...x }, b = lgVals(y); for (const f in b) if (!lgSaidVal(plan.text, f, b[f])) { if (f === 'min') { delete y.lm; delete y.rm; delete y.dur; if (y.k !== 'feed' || y.m !== 'breast') delete y.end; else y.end = y.ts; } else if (f === 'side') { delete y.s0; delete y.s1; delete y.side; } else if (f === 'w' || f === 'd') { y[f] = 0; } else if (f === 'name') { } else delete y[f]; } return y; });
   const recs = plan.recs.map(r => ({ ...r })), used = new Set(), conf = [];
   recs.forEach((r, i) => {
     if (r._upd) { const j = nano.findIndex((x, n) => !used.has(n) && x._upd); if (j >= 0) used.add(j); return; }
@@ -711,7 +795,17 @@ async function lgNano(text, plan) {
 }
 
 // ---------- follow-up questions: over the whole draft, in order, at most 3, then the confirmation ----------
-const LGW_Q = { type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?' };
+const LGW_Q = { type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi a seguir, por volta das {a}?', start: 'A que horas adormeceu?' };
+// Why a time is shown in yellow in the confirmation
+const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: a seguir ao anterior, às {a}', start: 'Falta a hora a que adormeceu' };
+// The likely times for an uncertain one: [value, label, time]
+function lgWhenOpts(r, now) {
+  now = now || Date.now(); const at = r._upd ? r.end : r.ts, why = r._hq && r._hq.why, r5 = t => Math.round(t / 3e5) * 3e5;
+  if (why === 'start') { const e = r.end || now; return [30, 60, 90, 120].map(m => { const t = r5(e - m * 60e3); return [String(t), hm(t), t]; }); }
+  if (why === 'nonum') return [['now', 'Agora', now]].concat([15, 30, 60].map(m => { const t = r5(now - m * 60e3); return [String(t), hm(t), t]; }));
+  if (why === 'fut') return [['y', tx('Sim, ontem às {a}', { a: hm(at) }), at], ['now', 'Agora', now]];
+  return [['y', tx('Sim, às {a}', { a: hm(at) }), at], ['now', 'Agora', now]];
+}
 const lgwKey = a => a.i + ':' + a.f + ':' + (a.field || '');
 function lgwDone(a) {
   const r = lgDraft[a.i]; if (!r) return true;
@@ -723,6 +817,7 @@ function lgwDone(a) {
     case 'milk': return !!r.milk;
     case 'food': return !!r.food;
     case 'what': return !!(r.w || r.d);
+    case 'when': return !r._hq;
   }
   return !!a.answered;
 }
@@ -750,6 +845,7 @@ function lgwNext() {
     ${ctx ? `<p class="mute lgwctx" style="margin-top:0" data-t>${esc(ctx)}</p>` : ''}
     <div class="row lgwopts">${opts.map(([v, l], i) => `<button class="btn${i === 0 ? ' pri' : ''}" data-a="lgwans" data-v="${esc(String(v))}">${esc(l)}</button>`).join('')}</div>
     ${free ? `<input type="text" id="lgwtext" maxlength="80" autocomplete="off" placeholder="Escreve o que comeu" style="width:100%;margin-top:.6rem">` : ''}
+    ${a.f === 'when' ? `<div class="row" style="margin-top:.6rem;align-items:center"><span class="mute" style="flex:1">Outra hora</span><input type="time" id="lgwtime" aria-label="Outra hora" style="width:7rem"><button class="btn" data-a="lgwtime">OK</button></div>` : ''}
     <div class="row" style="margin-top:.8rem"><button class="btn" data-a="lgwmic" aria-label="Responder a falar">${ic('mic')}</button><button class="btn" style="flex:1" data-a="lgwskip">Saltar</button><button class="btn pri" style="flex:1" data-a="lgwsave">Guardar já</button></div>
     <p class="lgwheard" aria-live="polite" data-notr></p>
     <small class="mute" style="display:block;margin-top:.6rem">${tx('{a} de {b}', { a: lgW.n, b: total })}</small>`);
@@ -760,7 +856,7 @@ function lgwNext() {
 }
 // "A hora 10:37 é de qual registo?": the told time, and which record holds it in each reading
 const lgwHolder = (rs, i) => { const r = rs.find(x => x._t) || rs[0]; return r; };
-const lgwQ = a => a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
+const lgwQ = a => a.f === 'when' ? tx(LGW_Q[a.why] || LGW_Q.nonum, { a: hm(lgDraft[a.i]._upd ? lgDraft[a.i].end : lgDraft[a.i].ts) }) : a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
 // One line about a record, in the app's language: "Peito · 13:00", for the questions and for reading aloud.
 function lgLine(r) { const [x, y] = describe(r); return [x, y].filter(Boolean).join(' · ') + ' · ' + hm(r._upd ? r.end : r.ts); }
 // Likely answers from this baby's own records.
@@ -778,6 +874,7 @@ function lgwLikely(a) {
   if (step === 'pick') return [['a', lgShowVal(a.field, a.a)], ['b', lgShowVal(a.field, a.b)]];
   if (step === 'kind') return [['b', describe(a.alt)[0]], ['a', describe(lgDraft[a.i])[0]]];
   if (step === 'whom') return [['a', describe(lgwHolder(a.a))[0]], ['b', describe(lgwHolder(a.b))[0]]];
+  if (step === 'when') return (a.opts || lgWhenOpts(lgDraft[a.i])).map(([v, l]) => [v, l]);
   return [];
 }
 function lgShowVal(f, v) {
@@ -806,8 +903,18 @@ function lgwApply(a, v) {
     case 'what': r.w = v.includes('w') ? 1 : 0; r.d = v.includes('d') ? 1 : 0; break;
     case 'pick': if (v === 'b') lgSetVal(r, a.field, a.b); a.answered = 1; break;
     case 'kind': if (v === 'b') lgDraft[a.i] = { ...a.alt }; a.answered = 1; break;
+    case 'when': lgSetWhen(r, a, v); break;
     case 'whom': if (v === 'b') { const ids = [...new Set([a.i, a.j])]; ids.forEach((k, n) => { if (lgDraft[k]) lgDraft[k] = { ...lgDraft[k], ts: a.b[n].ts, end: a.b[n].end, _t: a.b[n]._t }; if (lgDraft[k] && lgDraft[k].end == null) delete lgDraft[k].end; }); } a.answered = 1; break;
   }
+}
+// An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.
+function lgSetWhen(r, a, v) {
+  const now = Date.now(), key = r._upd ? 'end' : 'ts', len = !r._upd && r.end != null ? r.end - r.ts : null;
+  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); let x = d.getTime(); if (x > now + 5 * 60e3) x -= 864e5; return x; })() : +v;
+  if (!(t > 0)) return;
+  if (a.why === 'start') { if (r.end != null && t > r.end) t -= 864e5; r.ts = t; } // the start of a sleep: its end stays
+  else { r[key] = t; if (len != null) r.end = Math.min(t + len, now); }
+  delete r._hq; r._t = 1; a.answered = 1;
 }
 // A spoken or typed answer, read with the same understanding as the rest. It goes to the record being asked about.
 function lgwHear(text) {
@@ -832,6 +939,7 @@ function lgwHear(text) {
     case 'what': { const w = (e.kinds || []).includes('wet'), d = (e.kinds || []).includes('dirty') || /\b(coco|caca|poo)\b/.test(n); if (!w && !d && !both) return no(); lgwApply(a, both ? 'wd' : (w ? 'w' : '') + (d ? 'd' : '')); break; }
     case 'food': lgwApply(a, /^(nada|nothing|no|rien)$/.test(n) ? '' : text.trim()); break;
     case 'milk': if (!e.milk) return no(); break;
+    case 'when': { const yes = lgYesNo(text), t = lgTime(lgL(), lgNorm(vozFix(text, LANG)), Date.now()); if (t.ts != null) lgwApply(a, String(Math.min(t.ts, Date.now()))); else if (/\b(agora|now|ahora|maintenant)\b/.test(n)) lgwApply(a, 'now'); else if (yes === true && a.why !== 'nonum' && a.why !== 'start') lgwApply(a, 'y'); else return no(); break; }
     case 'pick': case 'kind': case 'whom': { const yes = lgYesNo(text); const pick = lgwPickHeard(a, text); if (pick) lgwApply(a, pick); else if (yes != null) lgwApply(a, yes ? 'a' : 'b'); else return no(); break; }
   }
   lgwNext();
@@ -856,15 +964,18 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length;
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
+    const [a, b] = describe(r), hq = r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '';
+    return `<div class="lgrow${hq ? ' lghq' : ''}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
+  const u = lgDraft.length - n;
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
+    ${u ? `<p class="mute lgunkn" style="margin-top:0">${u === 1 ? '1 parte ficou por perceber' : tx('{n} partes ficaram por perceber', { n: u })}</p>` : ''}
     ${t ? `<div class="lgtx"><textarea id="lgtext" rows="2" maxlength="600" aria-label="O que foi dito" data-notr>${esc(t)}</textarea><button class="btn sm" data-a="lgreread">Voltar a ler</button></div>` : ''}
     <div class="card menu lgl">${lgDraft.map(row).join('')}</div>
     ${n ? `<button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>` : ''}
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small><button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
   if (lgHands()) {
     const said = (!n ? tr('Não percebi nenhum registo') : n === 1 ? tr('Percebi 1 registo') : tr('Percebi {n} registos').replace('{n}', n)) + '. ' + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + hm(r.end) : lgLine(r)).join('. ') + (n ? '. ' + tr('Guardo?') : '');
-    lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, onEnd(text) { const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
+    lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd(text) { const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
   }
 }
 // "Registar" on a part not understood: what it was. A note keeps the words; any other kind opens the usual form
@@ -983,13 +1094,14 @@ Object.assign(EXTRA_ACTIONS, {
     micStart({ btn: bar && bar.querySelector('.mic'), box: bar, input: el, onEnd(text) { if (text && text.trim()) { el.value = ''; lgSubmit(text, true); } } });
   },
   lgwans(d) { if (!lgW || !lgW.cur) return; lgwApply(lgW.cur, d.v); lgwNext(); },
+  lgwtime() { const el = $('#lgwtime'); if (!lgW || !lgW.cur || !el || !/^\d\d:\d\d$/.test(el.value)) return el && el.focus(); lgwApply(lgW.cur, 't:' + el.value); lgwNext(); },
   lgwskip() { if (!lgW || !lgW.cur) return; const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.cur, t.value.trim()); lgwNext(); },
   // "Guardar já": no more questions, straight to the confirmation (still nothing saved)
   lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim() && lgW.cur) lgwApply(lgW.cur, t.value.trim()); if (micCur) { micLast = null; micCur.stop(); } lgW = null; lgSheet(); },
   lgwmic() {
     if (!lgW || !lgW.cur) return;
     const a = lgW.cur, heard = $('#sheet .lgwheard');
-    micStart({ btn: $('#sheet [data-a="lgwmic"]'), input: $('#lgwtext'), onText(t) { if (heard) heard.textContent = t; }, onEnd(text) { if (text && text.trim() && lgW && lgW.cur === a) lgwHear(text); } });
+    micStart({ btn: $('#sheet [data-a="lgwmic"]'), input: $('#lgwtext'), quiet: true, onText(t) { if (heard) heard.textContent = t; }, onEnd(text) { if (text && text.trim() && lgW && lgW.cur === a) lgwHear(text); } });
   },
   lgmisses() {
     const t = lgMissText();
@@ -999,4 +1111,4 @@ Object.assign(EXTRA_ACTIONS, {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgin') { e.preventDefault(); EXTRA_ACTIONS.lgsend(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgwtext' && lgW && lgW.cur) { e.preventDefault(); const v = e.target.value.trim(); if (v) { lgwApply(lgW.cur, v); lgwNext(); } } });
-document.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.lgt; if (i == null) return; const r = lgDraft[+i], m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (!r || !m) return; const key = r._upd ? 'end' : 'ts', d = new Date(r[key]); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > Date.now() + 5 * 60e3) t -= 864e5; const len = r.end != null && !r._upd ? r.end - r.ts : null; r[key] = t; r._t = 1; if (len != null) r.end = Math.min(t + len, Date.now()); if (lgCtx) lgCtx.edited = true; lgSheet(); });
+document.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.lgt; if (i == null) return; const r = lgDraft[+i], m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (!r || !m) return; const key = r._upd ? 'end' : 'ts', d = new Date(r[key]); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > Date.now() + 5 * 60e3) t -= 864e5; const len = r.end != null && !r._upd ? r.end - r.ts : null; r[key] = t; r._t = 1; delete r._hq; if (len != null) r.end = Math.min(t + len, Date.now()); if (lgCtx) lgCtx.edited = true; lgSheet(); });

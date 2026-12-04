@@ -59,6 +59,7 @@ Cada frase de teste é uma linha `[língua, frase, esperado]`:
 - `ago: minutos` para "há meia hora" (30), "há um quarto de hora" (15), "há 2 horas" (120).
 - `from` e `to` (com `h12` se for o caso) para intervalos: "das duas às duas e um quarto".
 - `yday: true` se disse "ontem".
+- `hq: true` quando a hora tem de ficar destacada a amarelo, com pergunta: hora no futuro ("às 3 da tarde" dito antes das 15:00), preposição sem número ("fez cocó Às"), "depois de mamar", uma ação "a seguir" a outra com hora e sem hora própria, ou o início de um sono de que só se disse o fim. O `at` (ou `ago`) é a hora proposta.
 - Sem hora, ou com hora vaga ("há bocado", "agora mesmo", "há pouco"): não se escreve nada. A app usa "agora".
 - Uma hora dita no início da frase, antes de qualquer ação ("às 13 mamou e fez cocó"), vale para todas as ações seguintes que não tenham hora própria: repete-se o `at` em cada uma.
 - Uma hora dita dentro de uma ação só vale para essa ação ("mamou às 13 e fez cocó": a fralda fica sem hora).
