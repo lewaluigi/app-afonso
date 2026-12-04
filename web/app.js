@@ -39,6 +39,7 @@ const P = {
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20',
   clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
   feed: 'M9 3h6v3l2 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3zM7 13h10',
+  breast: 'M3.5 8.5c0 6.300 3.800 11 8.500 11s8.500-4.700 8.500-11M12 12.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z',
   sleep: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   nappy: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z',
   pump: 'M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z',
@@ -60,6 +61,8 @@ const P = {
   spark: 'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 15.500l.700 2 2 .700-2 .700-.700 2-.700-2-2-.700 2-.700z'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24"><path d="${P[k] || P.note}"/></svg>`;
+// the breast has its own icon, not the bottle's
+const icR = r => ic(r && r.k === 'feed' && r.m === 'breast' ? 'breast' : r && r.k);
 const KIND = { feed: 'Refeição', sleep: 'Sono', nappy: 'Fralda', pump: 'Extração', med: 'Medicação', temp: 'Temperatura', note: 'Nota', sym: 'Sintoma', tummy: 'Tempo de bruços', stash: 'Reserva de leite', growth: 'Crescimento', mile: 'Marco', appt: 'Consulta', q: 'Pergunta' };
 const T = { cot: 'berço', pram: 'carrinho', arms: 'colo', car: 'carro', other: 'outro', runny: 'líquida', soft: 'mole', seedy: 'granulosa', formed: 'moldada', hard: 'dura', mucousy: 'com muco', calm: 'calmo', happy: 'feliz', fussy: 'rabugento', unsettled: 'agitado', unwell: 'adoentado', meconium: 'mecónio', yellow: 'amarelo', green: 'verde', brown: 'castanho', red: 'vermelho', black: 'preto', white: 'branco/pálido', fridge: 'frigorífico', freezer: 'congelador', thawed: 'descongelado' };
 const lab = k => T[k] || k;
@@ -187,7 +190,7 @@ function load() {
 // ---------- derived ----------
 const running = k => list(k).find(r => !r.end && (k !== 'feed' || r.m === 'breast' && r.segs));
 function nextSide() {
-  const f = list('feed').find(r => r.m === 'breast' && r.end);
+  const f = list('feed').find(r => r.m === 'breast' && r.end && (r.s1 || r.lm > 0 || r.rm > 0));
   if (!f) return 'L';
   if (f.lm > 0 && f.rm > 0) return f.s1 || 'R';
   return (f.s1 || (f.lm > 0 ? 'L' : 'R')) === 'L' ? 'R' : 'L';
@@ -399,7 +402,7 @@ function vHome() {
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
   // No record yet: the value line says so in plain words instead of an abbreviation.
   const none = '<span class="none">Ainda sem registos</span>';
-  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b>${sub2 ? `<small>${sub2}</small>` : ''}</button>`;
+  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k === "feed" && rf ? "breast" : k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b>${sub2 ? `<small>${sub2}</small>` : ''}</button>`;
   const ago = t => t ? `<span data-ago="${t}"></span>` : none;
   h += `<div class="quick tiles">
     ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'A decorrer' : ago(lf && lf.ts), rf ? 'Mama ' + sideName(rf.segs[rf.segs.length - 1].s).toLowerCase() : esc(feedSub))}
@@ -428,17 +431,18 @@ function describe(r) {
   const L = tr, j = (...x) => x.filter(Boolean).join(' · ');
   switch (r.k) {
     case 'feed':
-      if (r.m === 'bottle') return [j(L('Biberão'), (r.ml || '?') + UM + ' ml'), j(L(r.milk === 'breast' ? 'Leite materno' : 'Fórmula'), r.note)];
+      if (r.m === 'bottle') return [j(L('Biberão'), r.ml > 0 && r.ml + UM + ' ml'), j(r.milk && L(r.milk === 'breast' ? 'Leite materno' : 'Fórmula'), r.note)];
       if (r.m === 'solid') return [j(L('Sólidos'), r.food), j(r.first && L('Primeira introdução') + '.', r.reaction)];
-      return [r.end ? j(L('Mamada'), Math.round((r.lm || 0) + (r.rm || 0)) + ' min') : L('Mamada') + ' (' + L('a decorrer') + ')', r.end ? j(r.lm > 0 && tx('Esquerda {a} min', { a: dc(r1(r.lm)) }), r.rm > 0 && tx('Direita {a} min', { a: dc(r1(r.rm)) }), r.note) : '']; // a side at zero is not shown
-    case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
-    case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : 'Fralda: xixi'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))))];
-    case 'pump': return [j(L('Extração'), (r.ml || 0) + UM + ' ml'), j(L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
+      if (r.end && !((r.lm || 0) + (r.rm || 0) > 0)) { const s = r.s0 && r.s1 ? (r.s0 !== r.s1 ? 'B' : r.s1) : null; return [j(L('Peito'), r.end > r.ts && Math.round((r.end - r.ts) / MIN) + ' min'), j(s && L(sideName(s)), r.note)]; } // side or minutes not said: only what was
+      return [r.end ? j(L('Peito'), Math.round((r.lm || 0) + (r.rm || 0)) + ' min') : L('Peito') + ' (' + L('a decorrer') + ')', r.end ? j(r.lm > 0 && tx('Esquerda {a} min', { a: dc(r1(r.lm)) }), r.rm > 0 && tx('Direita {a} min', { a: dc(r1(r.rm)) }), r.note) : '']; // a side at zero is not shown
+    case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), r.end > r.ts && dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
+    case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))))];
+    case 'pump': return [j(L('Extração'), r.ml > 0 && r.ml + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
     case 'med': return [r.name || L('Medicação'), j(r.dose, L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), r.text || ''];
-    case 'tummy': return [r.end ? j(L('Tempo de bruços'), dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
+    case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
     case 'growth': return [L('Crescimento'), j(r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && L('PC') + ' ' + dc(r.hc) + UM + ' cm')];
     default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
@@ -492,7 +496,7 @@ function vDay() {
 let swiped = 0; // time of the last horizontal swipe, so the tap that ends it does not open the editor
 function tlRow(r, fresh) {
   const [a, b] = describe(r);
-  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${ic(r.k)}</span><span class="b" data-t><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
+  return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${icR(r)}</span><span class="b" data-t><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
 }
 
 function vTrends() {
@@ -634,11 +638,13 @@ function vMoreAll() {
     <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
     <label class="tog" style="margin-bottom:.6rem"><span>Assistente novo (experimental)<br><small>Perguntas sobre o bebé e a app, respondidas neste telemóvel</small></span><input type="checkbox" role="switch" data-lc="askNew" ${ASK_ON() ? 'checked' : ''}></label>
+    ${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() ? `<label class="tog" style="margin-bottom:.6rem"><span>Compreensão avançada (Gemini Nano no telemóvel)<br><small>Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado.</small></span><input type="checkbox" role="switch" data-dev="nano" ${devGet('nano', true) !== false ? 'checked' : ''}></label>` : ''}
+    <label class="tog" style="margin-bottom:.6rem"><span>Mãos livres ao registar a falar<br><small>As perguntas e o resumo são lidos em voz alta e respondes a falar. No fim, diz "sim" para guardar.</small></span><input type="checkbox" role="switch" data-lc="handsFree" ${LS.get('handsFree', false) ? 'checked' : ''}></label>
     ${ASK_ON() ? `<label class="tog" style="margin-bottom:.6rem"><span>Avisos do assistente no ecrã Hoje<br><small>Quando algo foge muito do habitual deste bebé, como muitas horas sem fralda molhada</small></span><input type="checkbox" role="switch" data-lc="askAlerts" ${LS.get('askAlerts', true) !== false ? 'checked' : ''}></label>` : ''}
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
     <button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
-    <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto uma mamada, um sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
+    <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'number', 'step="0.01" inputmode="decimal"')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'number', 'step="0.1" inputmode="decimal"')}</div></div>
@@ -649,9 +655,9 @@ function vMoreAll() {
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml()}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
-  <h2>Dados</h2><div class="card">${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
+  <h2>Dados</h2><div class="card"><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem"><span data-t>${tx('{a} registos guardados neste telemóvel', { a: [...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length })}.</span></small></div>
-  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> <button class="btn sm" data-a="updcheck">Procurar atualizações</button><small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
+  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> <button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''} <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
 }
 
@@ -696,14 +702,14 @@ function fieldHtml(x, r) {
 }
 function editSheet(r, isNew) {
   draft = { ...r }; draftNew = !!isNew;
-  const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Mamada' })[draft.m] : KIND[draft.k];
+  const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row" style="margin-top:14px"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
 }
 function readDraft() {
-  const sh = $('#sheet');
+  const sh = $('#sheet'), len0 = draft.end > draft.ts ? draft.end - draft.ts : 0, s10 = draft.s1;
   for (const x of fields(draft)) {
     if (x.t === 'ch' || x.t === 'col') { const v = $(`.chips[data-n="${x.n}"]`, sh).dataset.val; if (v) draft[x.n] = v; else delete draft[x.n]; continue; }
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
@@ -714,10 +720,10 @@ function readDraft() {
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
     draft.m = 'breast'; delete draft.segs;
-    draft.end = draft.ts + ((draft.lm || 0) + (draft.rm || 0)) * MIN;
-    if (!(draft.lm > 0 && draft.rm > 0)) draft.s1 = draft.rm > 0 ? 'R' : 'L';
+    const sum = (draft.lm || 0) + (draft.rm || 0);
+    draft.end = draft.ts + (sum > 0 ? sum * MIN : len0);
+    if (sum > 0 && !(draft.lm > 0 && draft.rm > 0)) draft.s1 = draft.rm > 0 ? 'R' : 'L'; else if (!(sum > 0)) { if (s10) draft.s1 = s10; else delete draft.s1; }
   }
-  if (draft.k === 'nappy' && !draft.w && !draft.d) draft.w = true;
   if (draft.k === 'mile' && draft.done && !draft.ts) draft.ts = Date.now();
 }
 
@@ -732,11 +738,11 @@ function stopFeed(r, at, quiet) {
 function feedSheet() {
   const ns = nextSide(), milk = LS.get('milk', 'formula'), rf = running('feed'), s = S();
   openSheet(`<h3>Alimentar<button class="btn sm" data-a="close">Fechar</button></h3>
-    ${rf ? '<p class="mute">Há uma mamada a decorrer. Para-a no ecrã Hoje.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
+    ${rf ? '<p class="mute">Peito em curso. Para-o no ecrã Hoje.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
     <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="${milk}" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" class="${milk === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="row">${IMPERIAL ? [1, 2, 3, 4, 5, 6].map(n => `<button class="btn amt" data-a="bottle" data-v="${uOut('ml', n)}" aria-label="${n} oz" data-notr>${n}</button>`).join('') : [30, 60, 90, 120, 150].map(n => `<button class="btn amt" data-a="bottle" data-v="${n}" aria-label="${n} mililitros">${n}</button>`).join('')}</div>
     <div class="row" style="margin-top:.6rem"><input type="number" id="ml-custom" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u${IMPERIAL ? ' step="any" inputmode="decimal"' : ''}><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
-    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar mamada passada…</button></div>`);
+    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
 }
 let tempVal = 37;
 const tShow = c => IMPERIAL ? uNum(c * 1.8 + 32) : dc(c, 1);
@@ -857,7 +863,7 @@ const A = {
     if (r.k === 'sleep' || r.k === 'tummy') r.ts = (r.end || Date.now()) - 30 * MIN;
     editSheet(r, true);
   },
-  addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Mamada'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
+  addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; const o = prev.get(d.id); $('#toast').classList.remove('on'); if (o && !o.x) { put({ ...o }); toast('Anulado'); } else { put({ ...r, x: 1 }); toast('Removido'); } },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => c.classList.remove('on')); if (!on || d.keep) { el.classList.add('on'); box.dataset.val = d.v; } else box.dataset.val = ''; },

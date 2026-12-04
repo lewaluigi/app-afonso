@@ -350,9 +350,23 @@ body.open #lbar{visibility:hidden}
 .lgrow .d svg{width:1.1rem;height:1.1rem}
 .lgrow .b{flex:1;display:flex;flex-direction:column}
 .lgrow .b b{font-weight:600}
+.lgrow button.b{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:2.6rem;justify-content:center}
+.lgtx{display:flex;gap:var(--s2);align-items:flex-start;margin-bottom:var(--s3)}
+.lgtx[hidden],.lghd[hidden]{display:none}
+.lghd{display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;margin-bottom:var(--s3)}
+.lghd .lgheard{align-self:stretch}
+.lgheard{flex:1;max-height:6.5rem;overflow-y:auto;padding:.45rem .6rem;border-radius:10px;background:var(--card2,rgba(127,127,127,.08));line-height:1.6;font-size:.95rem;overscroll-behavior:contain}
+.lgheard span{border-radius:5px;padding:.05rem .15rem;background:var(--hb);box-shadow:inset 0 -2px 0 var(--hl)}
+.lgh0{--hb:rgba(66,133,244,.16);--hl:#4285f4}.lgh1{--hb:rgba(234,134,0,.17);--hl:#ea8600}.lgh2{--hb:rgba(24,160,96,.17);--hl:#18a060}
+.lgh3{--hb:rgba(200,60,160,.15);--hl:#c83ca0}.lgh4{--hb:rgba(0,150,170,.16);--hl:#0096aa}.lgh5{--hb:rgba(130,90,220,.16);--hl:#825adc}
+.lgrow.lghue{border-left:4px solid var(--hl)}
+.lgtx textarea{flex:1;min-height:2.6rem;resize:vertical;margin:0}
+.lgwctx{font-size:var(--t-sub)}
 .lgrow .b span{font-size:var(--t-sub);color:var(--mute)}
 .lgrow input{border:0;background:var(--fill);border-radius:var(--r-sm);padding:var(--s1);font-variant-numeric:tabular-nums;min-height:2.4rem}
 #sheet .lgrow input[type=time]{width:6.2rem;flex:none;margin:0}
+.lgrow.lghq,.lgrow.lghv{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber)}
+.lgrow .lgwhy{font-size:var(--t-sub);color:var(--amber);font-weight:600}
 .lgrow .x{width:2.4rem;height:2.4rem;font-size:1.4rem;color:var(--mute);flex:none}
 
 /* ---------- small-hours screen, simple mode, grandparents' page, stool colours ---------- */
@@ -533,3 +547,19 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#lbar.busy .send{opacity:.45;pointer-events:none}
+/* continuous recording ("modo conversa", conversa.js) */
+.cvtop{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 .7rem}
+.cvdot{width:.7rem;height:.7rem;border-radius:50%;background:var(--red,#d33);animation:cvp 1.2s ease-in-out infinite}
+@keyframes cvp{50%{opacity:.35}}
+.cvtime{font-variant-numeric:tabular-nums;font-size:1.25rem;min-width:3.2rem}
+.cvwave{flex:1;display:flex;align-items:center;gap:2px;height:2.2rem}
+.cvwave i{flex:1;height:8%;border-radius:2px;background:var(--acc,#3a7);transition:height .12s linear}
+.cvtext{min-height:9rem;max-height:45vh;overflow-y:auto;padding:.7rem .8rem;border-radius:12px;background:var(--card2,rgba(127,127,127,.08));font-size:1.1rem;line-height:1.55;overscroll-behavior:contain;margin-bottom:.8rem;white-space:pre-wrap}
+.cvbusy{display:flex;align-items:center;justify-content:center;animation:cvp 1.4s ease-in-out infinite}
+.cvwarn{margin:0 0 .6rem}
+@media (prefers-reduced-motion:reduce){.cvdot,.cvbusy{animation:none}.cvwave i{transition:none}}
+.lgsum{margin:.1rem 0 .6rem;font-size:1.02rem;line-height:1.45}
+.lgq{margin-top:.6rem}
+.lgqh{display:block;margin-bottom:.3rem}
+.lgqi p{margin:.45rem 0 .3rem}
