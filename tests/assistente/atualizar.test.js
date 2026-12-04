@@ -33,8 +33,8 @@ const url = 'http://127.0.0.1:8791/';
   ok(!errs.length, 'sem erros: ' + errs.join(' | '));
   // ---- APK ----
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), q = await ctx2.newPage(); const errs2 = []; q.on('pageerror', e => errs2.push(e.message));
-  let apiHits = 0;
-  await ctx2.route('https://api.github.com/**', r => { apiHits++; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ assets: [{ name: 'afonso.apk', label: 'v160', browser_download_url: 'https://github.com/o/r/releases/download/apk/afonso.apk' }, { name: 'afonso-beta.apk', label: 'v170', browser_download_url: 'https://github.com/o/r/releases/download/apk/afonso-beta.apk' }] }) }); });
+  let apiHits = 0, rel = 'v160';
+  await ctx2.route('https://api.github.com/**', r => { apiHits++; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ assets: [{ name: 'afonso.apk', label: rel, browser_download_url: 'https://github.com/o/r/releases/download/apk/afonso.apk' }, { name: 'afonso-beta.apk', label: 'v170', browser_download_url: 'https://github.com/o/r/releases/download/apk/afonso-beta.apk' }] }) }); });
   await q.addInitScript(() => {
     window.__calls = []; window.__canInstall = false; const L = {};
     window.androidBridge = { postMessage() { } };
@@ -62,6 +62,13 @@ const url = 'http://127.0.0.1:8791/';
   const hits = apiHits; await q.reload(); await q.waitForTimeout(600); await q.evaluate(() => apkCheck()); await q.waitForTimeout(300);
   ok(apiHits === hits && await q.locator('#updbar [data-a="apkupd"]').count() === 1, 'no máximo uma consulta a cada 6 horas (a barra continua a aparecer)');
   ok(/58 \(150\)/.test(await q.evaluate(async () => { msub = 'help'; tab = 'more'; render(true); return document.querySelector('#view').innerText; })), 'Mais › Ajuda mostra a versão da app e do APK');
+  // "Procurar atualizações" in Mais › Ajuda: asks right away, even inside the 6 hours
+  const h0 = apiHits; await q.evaluate(() => document.getElementById('updbar').hidden = true);
+  await q.click('#view [data-a="updcheck"]'); await q.waitForTimeout(500);
+  ok(apiHits === h0 + 1 && await q.locator('#updbar:not([hidden]) [data-a="apkupd"]').count() === 1, 'Procurar atualizações: consulta já e mostra a barra');
+  rel = 'v150'; await q.evaluate(() => document.getElementById('updbar').hidden = true);
+  await q.click('#view [data-a="updcheck"]'); await q.waitForTimeout(500);
+  ok(/A app está atualizada/.test(await q.locator('#toast').innerText()) && !(await q.locator('#updbar:not([hidden])').count()), 'Procurar atualizações sem versão nova: "A app está atualizada"');
   ok(!errs2.length, 'APK sem erros: ' + errs2.join(' | '));
   console.log(`${n - fails}/${n} verificações passaram`); await b.close(); srv.close(); fs.rmSync(DIR, { recursive: true, force: true }); process.exit(fails ? 1 : 0);
 })();

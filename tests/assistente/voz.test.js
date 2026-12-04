@@ -4,9 +4,12 @@
 const { chromium } = require('playwright'); const { demo } = require('./demo.js');
 const url = process.argv[2] || 'http://127.0.0.1:8767/';
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
-// A fake Android. window.__say: sentences to hear; window.__mode: 'ok' | 'denied' | 'forever' | 'network' | 'silent' | 'lang'.
+// A fake Android. window.__say: sentences to hear; window.__mode: 'ok' | 'denied' | 'forever' | 'network' | 'silent'
+// (nothing ever comes) | 'quiet' (listening, no sound) | 'stuck' (nothing, and does not end even when cancelled) | 'hold'.
+// window.__inst / window.__supp: offline voices installed / that can be downloaded. window.__dl: 'never' | 'ok' | 'unsupported'.
+// A start with engine "device" in a language that is not installed fails as on a real phone (language not supported).
 const ANDROID = (o) => {
-  window.__calls = []; window.__say = []; window.__perm = o.perm; window.__mode = 'ok'; const L = {};
+  window.__calls = []; window.__say = []; window.__perm = o.perm; window.__mode = 'ok'; window.__inst = ['pt-PT']; window.__supp = ['pt-PT', 'pt-BR', 'en-US', 'fr-FR']; window.__dl = 'never'; const L = {};
   window.androidBridge = { postMessage() { } }; // the WebView's message channel exists even when the bridge script is missing
   const cap = {
     isNativePlatform: () => true, Plugins: {}, PluginHeaders: [{ name: 'Speech', methods: [] }],
@@ -16,13 +19,22 @@ const ANDROID = (o) => {
       const fire = (ev, d, ms) => setTimeout(() => (L[ev] || []).forEach(f => f(d || {})), ms);
       if (p !== 'Speech') return Promise.reject(new Error('no plugin'));
       if (m === 'available') return Promise.resolve({ available: true, onDevice: true, permission: window.__perm, rationale: window.__mode === 'denied', sdk: 34, bridgeAtStart: true });
-      if (m === 'languages') return Promise.resolve({ known: true, installed: ['pt-PT'], supported: ['pt-PT', 'en-GB', 'fr-FR'], online: [] });
-      if (m === 'openSettings' || m === 'downloadOffline' || m === 'stop' || m === 'abort') { if (m === 'stop') { fire('end', {}, 30); } return Promise.resolve({}); }
+      if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: window.__supp.slice(), pending: [], online: [] });
+      if (m === 'downloadOffline') {
+        if (window.__dl === 'unsupported') return Promise.reject(new Error('unsupported'));
+        if (window.__dl === 'ok') { fire('download', { state: 'progress', pct: 40 }, 50); setTimeout(() => window.__inst.push(a.lang), 140); fire('download', { state: 'success', pct: 100 }, 150); }
+        return Promise.resolve({ events: true }); // 'never': accepted, then nothing ever comes
+      }
+      if (m === 'abort') { if (window.__mode !== 'stuck') fire('end', {}, 20); return Promise.resolve({}); }
+      if (m === 'openSettings' || m === 'stop') { if (m === 'stop') { fire('end', {}, 30); } return Promise.resolve({}); }
       if (m === 'start') {
         const mode = window.__mode;
         if (mode === 'denied' || mode === 'forever') { const e = mode === 'forever' ? 'not-allowed-forever' : 'not-allowed'; fire('error', { error: e }, 10); fire('end', {}, 20); return Promise.reject(new Error(e)); }
-        if (mode === 'silent') return Promise.resolve({ onDevice: true }); // starts, then nothing ever comes
+        if (mode === 'silent' || mode === 'stuck') return Promise.resolve({ onDevice: true }); // starts, then nothing ever comes
+        if (a.engine === 'device' && !window.__inst.includes(a.lang)) { fire('error', { error: 'language-not-supported' }, 30); fire('end', {}, 40); return Promise.resolve({ onDevice: true }); }
         fire('ready', {}, 10); fire('level', { level: 0.6 }, 20);
+        if (mode === 'quiet') return Promise.resolve({}); // listening, but no sound, result or error ever
+        fire('speech', {}, 25);
         if (mode === 'network') { fire('error', { error: 'network' }, 40); fire('end', {}, 50); return Promise.resolve({}); }
         if (mode === 'lang') { fire('error', { error: 'language-not-supported' }, 40); fire('end', {}, 50); return Promise.resolve({}); }
         if (mode === 'hold') return Promise.resolve({ onDevice: true }); // listening until stop()
@@ -91,20 +103,71 @@ const BROWSER = (o) => {
   await p.evaluate(() => { window.__say = ['quantas fraldas hoje']; }); await p.click('#sheet [data-a="askmic"]'); await p.waitForTimeout(400);
   ok(/Fraldas/.test(await p.locator('#askout').innerText()), 'assistente: pergunta falada respondida');
   await p.evaluate(() => closeSheet());
-  // 4. no internet and no offline voice; a language that is not installed
-  await p.ctx.setOffline(true); await p.evaluate(() => { window.__mode = 'network'; }); await mic(p); await p.waitForTimeout(300);
-  ok(/Sem internet e sem voz offline/.test(await toastTxt(p)), 'sem internet: mensagem clara');
-  await p.click('#toast [data-a="micfix"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => window.__calls.some(c => c[1] === 'downloadOffline' && c[2].lang === 'pt-PT')), 'botão "Descarregar voz offline"');
-  await p.ctx.setOffline(false); await p.evaluate(() => { window.__mode = 'lang'; }); await mic(p); await p.waitForTimeout(300);
-  ok(/não está instalada/.test(await toastTxt(p)), 'língua sem voz instalada: mensagem clara');
-  // 5. the watchdog: started but nothing ever comes
+  // 4. engines. With internet: always the normal recognizer in the app's language, even with no offline voice at all
+  //    (the Pixel case: pt-PT has no offline model). Never a download.
+  const lastStart = async p => (await starts(p)).slice(-1)[0][2];
+  await p.evaluate(() => { window.__inst = []; window.__say = ['fez xixi agora']; }); await mic(p); await p.waitForTimeout(400);
+  let s4 = await lastStart(p);
+  ok(s4.engine === 'system' && s4.lang === 'pt-PT' && await p.locator('#sheet .lgl').count() === 1, 'com internet e sem voz offline: funciona logo, reconhecimento normal em pt-PT: ' + JSON.stringify(s4));
+  ok(!(await p.evaluate(() => window.__calls.some(c => c[1] === 'downloadOffline'))) && !/Descarregar/.test(await toastTxt(p).catch(() => '')), 'com internet: nunca pede para descarregar');
+  await p.evaluate(() => closeSheet());
+  //    Without internet, the voice of the app's language when it is installed
+  await p.ctx.setOffline(true); await p.evaluate(() => { window.__inst = ['pt-PT', 'en-US']; window.__say = ['fez cocó agora']; }); await mic(p); await p.waitForTimeout(400);
+  s4 = await lastStart(p);
+  ok(s4.engine === 'device' && s4.lang === 'pt-PT' && await p.locator('#sheet .lgl').count() === 1, 'sem internet com voz pt-PT: no telemóvel, em pt-PT');
+  await p.evaluate(() => closeSheet());
+  //    ... otherwise another variant of the same language, said once, small
+  await p.evaluate(() => { window.__inst = ['pt-BR', 'en-US']; window.__say = ['fez xixi agora']; }); await mic(p); await p.waitForTimeout(150);
+  const small = await p.evaluate(() => { const e = document.querySelector('#micsmall'); return e && !e.hidden ? e.textContent : ''; });
+  await p.waitForTimeout(300); s4 = await lastStart(p);
+  ok(s4.engine === 'device' && s4.lang === 'pt-BR' && await p.locator('#sheet .lgl').count() === 1, 'sem internet sem pt-PT: usa a variante pt-BR e funciona');
+  ok(/Sem internet: a usar a voz Português \(Brasil\)/.test(small), 'avisa em pequeno que usa a variante: "' + small + '"');
+  await p.evaluate(() => { closeSheet(); document.querySelector('#micsmall').hidden = true; window.__say = ['fez xixi agora']; }); await mic(p); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.querySelector('#micsmall').hidden), 'o aviso da variante só aparece uma vez');
+  await p.evaluate(() => closeSheet());
+  //    ... and with no variant at all, a clear message, no download button, nothing started
+  const n0 = (await starts(p)).length;
+  await p.evaluate(() => { window.__inst = ['en-US']; }); await mic(p); await p.waitForTimeout(300);
+  const t4 = await toastTxt(p);
+  ok(/Sem internet, o reconhecimento de voz não funciona neste telemóvel\. Usa o microfone do teclado\./.test(t4) && await p.locator('#toast [data-a="micfix"]').count() === 0, 'sem internet e sem variante: mensagem clara, sem botão: "' + t4 + '"');
+  ok((await starts(p)).length === n0 && !(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))), 'sem internet e sem variante: não liga e o botão não fica preso');
+  //    Android 12 (no list of voices) without internet: tries on the phone; a language error becomes the same message
+  await p.evaluate(() => { window.__noList = true; }); await p.evaluate(() => { const C = window.Capacitor, np = C.nativePromise; C.nativePromise = (pl, m, a) => m === 'languages' && window.__noList ? Promise.resolve({ known: false }) : np(pl, m, a); });
+  await mic(p); await p.waitForTimeout(300);
+  ok((await lastStart(p)).engine === 'device' && /Usa o microfone do teclado/.test(await toastTxt(p)), 'sem lista de vozes: tenta no telemóvel e explica quando não dá');
+  await p.evaluate(() => { window.__noList = false; }); await p.ctx.setOffline(false);
+  // 5. nothing can stay stuck: 12 seconds without a start of sound, a result or an error
+  ok(await p.evaluate(() => MIC_WATCH_MS) === 12000, 'limite de 12 segundos');
   await p.evaluate(() => { window.__mode = 'silent'; MIC_WATCH_MS = 500; }); await mic(p); await p.waitForTimeout(900);
-  ok(/não começou a ouvir/.test(await toastTxt(p)), 'nada acontece: avisa ao fim do tempo, nunca em silêncio');
+  ok(/não começou a ouvir/.test(await toastTxt(p)), 'não começa: avisa ao fim do tempo, nunca em silêncio');
+  await p.evaluate(() => { window.__mode = 'quiet'; }); await mic(p); await p.waitForTimeout(900);
+  ok(/Não ouvi nada/.test(await toastTxt(p)) && !(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))), 'a ouvir sem som: cancela e diz "Não ouvi nada"');
+  await p.evaluate(() => { window.__mode = 'stuck'; }); await mic(p); await p.waitForTimeout(2300);
+  ok(!(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec') || !!micCur)) && /não começou a ouvir/.test(await toastTxt(p)), 'o Android não responde nem ao cancelar: o botão é libertado na mesma');
+  await p.evaluate(() => { window.__mode = 'silent'; window.__inst = ['pt-PT']; }); await mic(p); await p.waitForTimeout(900);
   // 6. the diagnosis
   await p.click('#toast [data-a="micfix"]'); await p.waitForTimeout(500);
   const dg = await p.locator('#sheet').innerText();
   ok(/APK/.test(dg) && /Plugin de voz \(Speech\)\s*sim/.test(dg) && /Voz offline para pt-PT\s*sim/.test(dg) && /Autorização do microfone \(Android\)/.test(dg) && /Últimos eventos/.test(dg) && /no-start/.test(dg), 'diagnóstico: onde, ponte, autorização, voz offline, eventos');
+  ok(/Último motor usado\s*Normal \(sistema\) · pt-PT · Com internet: reconhecimento normal do sistema/.test(dg), 'diagnóstico: motor usado e porquê');
+  const evs = await p.evaluate(() => LS.get('micLog', []).filter(e => e.ev === 'engine').map(e => e.d));
+  ok(evs.length >= 1 && evs.some(x => /^Normal \(sistema\)/.test(x)), 'eventos: o motor de cada tentativa: ' + evs.slice(-3).join(' | '));
+  // 6b. the offline voice is optional, only in the diagnosis, with its real state and at most 2 minutes
+  ok(await p.evaluate(() => MIC_DL_MS) === 120000 && await p.locator('#sheet [data-a="micdl"]').count() === 1, 'diagnóstico: transferência opcional, limite de 2 minutos');
+  await p.evaluate(() => { window.__inst = []; window.__dl = 'never'; MIC_DL_MS = 700; }); await p.click('#sheet [data-a="micdl"]'); await p.waitForTimeout(200);
+  ok(/A descarregar a voz offline de pt-PT/.test(await p.locator('#micdl').innerText()), 'a descarregar: estado visível');
+  await p.waitForTimeout(800);
+  ok(/Não foi possível descarregar em 2 minutos/.test(await p.locator('#micdl').innerText()), 'transferência que nunca acaba: para no limite e diz que não foi possível');
+  await p.evaluate(() => { window.__mode = 'ok'; window.__say = ['fez xixi agora']; closeSheet(); }); await mic(p); await p.waitForTimeout(400);
+  ok(await p.locator('#sheet .lgl').count() === 1, 'a transferência nunca bloqueia o microfone');
+  await p.evaluate(() => { closeSheet(); window.__dl = 'ok'; }); await p.evaluate(() => micDiag()); await p.waitForTimeout(300); await p.click('#sheet [data-a="micdl"]'); await p.waitForTimeout(400);
+  ok(/Voz offline de pt-PT instalada/.test(await p.locator('#micdl').innerText()), 'transferência concluída: estado real');
+  await p.evaluate(() => { window.__supp = ['en-US']; window.__inst = []; }); await p.click('#sheet [data-a="micdl"]'); await p.waitForTimeout(200);
+  ok(/Não disponível para esta língua/.test(await p.locator('#micdl').innerText()), 'língua sem voz offline: "não disponível para esta língua"');
+  await p.evaluate(() => { window.__supp = ['pt-PT']; window.__dl = 'unsupported'; }); await p.click('#sheet [data-a="micdl"]'); await p.waitForTimeout(200);
+  ok(/Não disponível para esta língua/.test(await p.locator('#micdl').innerText()), 'Android sem transferência: "não disponível"');
+  await p.evaluate(() => { LS.set('micDl', { s: 'downloading', lang: 'pt-PT', t: Date.now() - 3 * 60000 }); MIC_DL_MS = 120000; micDlShow(); });
+  ok(/Não foi possível descarregar em 2 minutos/.test(await p.locator('#micdl').innerText()), 'uma transferência antiga ainda "a descarregar" aparece como falhada');
   ok(!p.errs.length, 'APK sem erros: ' + p.errs.join(' | '));
   // 7. permission refused, and refused for good
   p = await page('apk', { perm: 'prompt' }); await p.evaluate(() => { LS.set('micExplained', true); window.__mode = 'denied'; }); await mic(p); await p.waitForTimeout(300);
