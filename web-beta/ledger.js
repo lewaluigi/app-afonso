@@ -200,7 +200,8 @@ const LG_NONUM = { pt: /(^|\s)(?:[aA]s\s*[,.;]?\s*$|(às|Às|pelas|Pelas|por vol
 // A duration said in the clause, in ms ("15 min", "2 horas", "1 hora e 20", "hora e meia" already turned into minutes).
 function lgDur(L, n) {
   let ms = 0, m, rest = n;
-  if ((m = L.durH.exec(rest))) { ms += lgNum(m[1]) * 3600e3; if (m[2]) ms += /^\d/.test(m[2]) ? +m[2] * 60e3 : 1800e3; rest = rest.replace(m[0], ' '); }
+  // "às 18 horas … 15 min": hours after "às"/"at"/"a las"/"vers" are the clock's, never a duration
+  if ((m = L.durH.exec(rest)) && !/(^|\s)(as|às|pelas|das|at|around|by|a las|las|hacia|sobre|a|à|vers|aux)\s+$/i.test(rest.slice(0, m.index))) { ms += lgNum(m[1]) * 3600e3; if (m[2]) ms += /^\d/.test(m[2]) ? +m[2] * 60e3 : 1800e3; rest = rest.replace(m[0], ' '); }
   if ((m = L.durMin.exec(rest))) { ms += lgNum(m[1]) * 60e3; rest = rest.replace(m[0], ' '); }
   return { ms, rest };
 }
