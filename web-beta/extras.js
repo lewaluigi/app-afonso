@@ -729,9 +729,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 66;
+const APP_VER = 67;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [67, ["Registo a falar sem perder nem inventar registos: o que a app não tem a certeza de ter percebido aparece na confirmação como \"Não percebi: …\", e um toque transforma-o num registo"]],
   [66, ["Registo a falar mais certeiro: percebe frases do dia a dia nas 5 línguas e, quando uma hora pode ser de duas ações, pergunta de qual é. No APK de testes, o reconhecimento de voz recebe as palavras dos registos como dica"]],
   [65, ["Registar a falar ou a escrever: tudo o que disseste aparece numa confirmação, com o texto ouvido no topo para corrigir. A app pergunta só o que falta (no máximo 3 perguntas) e nunca inventa minutos, ml, lado ou cor. Novo botão «Percebi mal» e modo mãos livres em Mais › Este telemóvel"]],
   [64, ["Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel"]],
