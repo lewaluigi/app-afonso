@@ -213,7 +213,9 @@ function lgRepair(text, L, again) {
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
-    for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) : V.all.has(r))) { v = c + ' ' + r; break; } }
+    // "deidei", "temtem": a word said twice without a pause
+    { const h = w.length / 2; if (w.length >= 4 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
+    if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) : V.all.has(r))) { v = c + ' ' + r; break; } }
     if (!v) for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (V.all.has(a) && V.all.has(b) && lgKindW(L, a + ' ' + b)) { v = a + ' ' + b; break; } }
     if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && (a.length >= 3 && lgKnown(L, a) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
     if (!v) for (let p = 4; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
@@ -245,8 +247,11 @@ function lgRepair(text, L, again) {
     if (r && r.includes(' ') && r.replace(' ', '') === f && raw.length === f.length) { const p = r.indexOf(' '); out.push(raw.slice(0, p) + ' ' + raw.slice(p)); }
     else out.push(r || t);
   }
-  const res = out.join(' ');
-  return res !== text && !again ? lgRepair(res, L, 1) : res;
+  let res = out.join(' ');
+  if (res !== text && !again) res = lgRepair(res, L, 1);
+  // "jantousopa jantousopa" became "jantou sopa jantou sopa": the same words twice in a row, once
+  if (!again) { const W = res.split(' '), F = W.map(bare); for (let n = 3; n >= 1; n--) for (let i = 0; i + 2 * n <= W.length; i++) { let same = true; for (let q = 0; q < n; q++) if (!F[i + q] || F[i + q] !== F[i + n + q] || !/^[a-z-]+$/.test(F[i + q])) { same = false; break; } if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
+  return res;
 }
 function lgClauses(text, L) {
   const spaced = String(text || '').replace(/(\w)['’](?=\w)/g, "$1' ").replace(/([,;!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/\n/g, ' ; ');
