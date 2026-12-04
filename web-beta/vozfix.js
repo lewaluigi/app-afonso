@@ -47,6 +47,13 @@ const VF_TPREP = { pt: ['as', 'a', 'ha', 'faz', 'pelas', 'pela', 'das', 'desde']
 const VF_TFILL = { pt: /^(tipo|pronto|e|hum+|ahn|eh+|ne|assim|mais ou menos)$/, en: /^(like|um+|uh+|er+|erm|so)$/, es: /^(este|pues|eh+|o sea|como)$/, fr: /^(genre|euh+|bah|ben|heu)$/ };
 // What the last vozFix call had to guess (a value rebuilt from a garbled one): ledger.js highlights those records.
 let VF_GUESS = [];
+// Words of doubt said after a value ("acho eu", "I think"): taken out, never kept in a name
+const VF_HEDGE = {
+  pt: "(?:eu )?acho(?: eu)?|penso eu|creio(?: eu)?|julgo(?: eu)?|se não me engano|se nao me engano|se não estou em erro|parece-me|não sei bem|nao sei bem",
+  en: "i think|i guess|i believe|i suppose|if i remember(?: (?:correctly|right))?|i'm not sure|im not sure",
+  es: "creo(?: yo)?|me parece|supongo|si no me equivoco|no sé bien|no se bien",
+  fr: "je crois|je pense|il me semble|je suppose|si je me souviens bien|je sais plus|je ne sais plus",
+};
 // The family's own words (lexico.js: medicines, foods, words put right before), per language: a word heard one letter
 // off is that word ("benoron" → "benuron")
 const VF_FAMILY = {};
@@ -60,6 +67,8 @@ function vozFix(text, lang) {
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   s = vfDictation(s, L, known);
+  // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
+  { const H = VF_HEDGE[L]; if (H) s = s.replace(new RegExp('(^|[\\s,;])(?:' + H + ')(?=\\s*(?:[,;.!?]|$))', 'giu'), '$1'); }
   s = s.replace(/\b(o['’]? ?clock)(am|pm)\b/gi, '$1 $2');
   // "did a we", "a we and a poo": the recogniser's "we" for "wee" after an article or "did"
   // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
