@@ -94,12 +94,22 @@ function inLimits(r) {
 }
 
 /* One phrase. plan = { recs, asks: [{ i, f }] } as the app will show it. Returns the counts and what went wrong. */
-function avaliar(exp, plan, now) {
+function avaliar(exp, plan, now, how) {
+  how = how || {};
   const got = (plan.recs || []).map(canon), used = new Set(), res = { total: 0, ok: 0, asked: 0, missing: 0, wrong: 0, lost: 0, extra: 0, invented: [], timeBad: 0, typeBad: 0, notes: 0, limits: [], errs: [] };
   const asks = plan.asks || [];
   // records first (same type, then any); a "Não percebi: …" part only for what no record holds
   const isU = k => got[k].t === 'unk';
-  const pairs = exp.map(e => { let j = got.findIndex((g, k) => !used.has(k) && !isU(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k) && !isU(k)); if (j >= 0) used.add(j); return [e, j]; });
+  // with how.best (a whole conversation, records sorted by time): each expected record with the record of its type
+  // that agrees best (time and fields), so two bottles in another order are not compared crosswise
+  let preset = null;
+  if (how.best) {
+    const sc = [];
+    exp.forEach((e, a) => got.forEach((g, k) => { if (g.t !== e.t || isU(k)) return; let v = timeOk(e, g, now) ? 3 : 0; for (const f of FIELDS) if (e[f] != null && g[f] != null && same(f, e[f], g[f])) v += 1; sc.push([v, a, k]); }));
+    sc.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
+    preset = new Map(); for (const [, a, k] of sc) if (!preset.has(a) && !used.has(k)) { preset.set(a, k); used.add(k); }
+  }
+  const pairs = exp.map((e, a) => { if (preset && preset.has(a)) return [e, preset.get(a)]; let j = got.findIndex((g, k) => !used.has(k) && !isU(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k) && !isU(k)); if (j >= 0) used.add(j); return [e, j]; });
   for (const p of pairs) if (p[1] < 0) { const k = got.findIndex((g, k) => !used.has(k) && isU(k)); if (k >= 0) { used.add(k); p[1] = k; } }
   res.unk = got.filter(g => g.t === 'unk').length;
   for (const [e, j] of pairs) {
@@ -114,12 +124,14 @@ function avaliar(exp, plan, now) {
     // a time shown in yellow with a question ("Hoje mais tarde não pode ser. Foi ontem às 15:00?", "A que horas foi?"):
     // asked, when the right time is among the answers; a phrase that expects it (hq) must have it
     const when = asks.find(a => a.f === 'when' && a.i === j), opt = when && (when.opts || []).some(o => timeOk(e, { ...g, ts: e.t === 'woke' ? g.ts : o[2], end: e.t === 'woke' ? o[2] : g.end != null && g.end > g.ts ? o[2] + (g.end - g.ts) : g.end }, now));
+    // a value rebuilt from a garbled one ("120.000 litros" → 120 ml): it must be shown in yellow (hv)
+    if (e.hv && !(rec && rec._hv)) { res.wrong++; res.errs.push(`valor de ${e.t} sem destaque`); }
     if (e.hq && !(rec && rec._hq)) { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t} sem destaque`); }
     else if (when && (timeOk(e, g, now) || !e.at && e.ago == null && !e.from && !e.yday && /^(then|rel)$/.test(when.why))) res.ok++; // right, or "a seguir" with no time said: proposed and shown in yellow
     else if (when && opt) { if (e.hq) res.ok++; else res.asked++; }
     // shown in yellow with the reason, the time to confirm: not a wrong time (the person sees it is not sure)
     else if (when) { res.asked++; res.hqOff = (res.hqOff || 0) + 1; }
-    else if (timeOk(e, g, now)) res.ok++; else if (alts.some(x => timeOk(e, canon(x), now) || x._hq && /^(then|rel)$/.test(x._hq.why) && !e.at && e.ago == null && !e.from && !e.yday)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
+    else if (timeOk(e, g, now)) res.ok++; else if (how.hqOk && rec && rec._hq) { res.asked++; res.hqOff = (res.hqOff || 0) + 1; } else if (alts.some(x => timeOk(e, canon(x), now) || x._hq && /^(then|rel)$/.test(x._hq.why) && !e.at && e.ago == null && !e.from && !e.yday)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
     for (const f of fs) {
       if (g[f] == null || g[f] === false) { if (asks.some(a => a.i === j && (a.f === f || a.f === 'what' && (f === 'wet' || f === 'dirty') || a.f === 'type'))) res.asked++; else { res.missing++; res.errs.push(`falta ${f} em ${e.t}`); } continue; }
       if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); }

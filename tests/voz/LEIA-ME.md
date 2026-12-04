@@ -13,6 +13,8 @@ Uma bateria única para o que se diz ou escreve na barra de baixo da versão de 
   - `--selados-novos`: junta os conjuntos selados 3 e 4, escritos mais tarde. Também só uma vez, no fim.
   - `--antes --raiz pasta`: mede outra cópia da app (por exemplo uma versão antiga extraída com `git archive`), para o relatório de antes.
 - `node tests/voz/ponta-a-ponta.test.js [--n 110]`: só o teste de ponta a ponta.
+- `node tests/voz/conversas.js [--n 5000] [--estrito] [--relatorio ficheiro.md]`: gravação contínua simulada ("modo conversa"). Gera conversas de 1 a 5 minutos com 2 a 10 ações, palavras de enchimento, correções, horas relativas e ruído do ditado; corta-as em sessões do reconhecedor do Android (nas pausas e a meio da frase, com parciais perdidos e repetidos e sessões que acabam só com o parcial); junta-as com o código da app (`web-beta/conversa.js`) e lê o texto todo como o botão "Parar e perceber". Bloqueia se uma palavra se perder ou sobrar entre sessões. Os registos perdidos, a mais, inventados e as horas erradas sem amarelo aparecem no relatório; com `--estrito` também bloqueiam. O relatório da última execução está em `CONVERSAS.md`.
+- `--selados-fds` (em `correr.js`): junta os conjuntos selados 5 (gravações inteiras, lidas em modo conversa) e 6 (ditado à noite), escritos para a versão de fim de semana. Só uma vez.
 
 ## O que entra
 

@@ -1,6 +1,6 @@
 'use strict';
 /* Bateria do registo por voz e texto, num só comando:
-     node tests/voz/correr.js [--n 20000] [--essencial] [--selados] [--selados-novos] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
+     node tests/voz/correr.js [--n 20000] [--essencial] [--selados] [--selados-novos] [--selados-fds] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
    - gerador combinatório (por língua, sem ruído, ruído leve e forte), com semente fixa;
    - conjunto de afinação, regressão permanente (com as falhas reais de "Percebi mal") e, com --selados, os conjuntos selados;
    - invariantes em todas as frases; tempo por frase com o processador 4 vezes mais lento;
@@ -41,11 +41,11 @@ const PAGE = () => {
   // the bar sends questions, alarms and chat to the assistant: a log sent there is lost
   window.__route = text => { if (typeof lgRoute === 'function') return lgRoute(text); if (typeof ASK_ON === 'function' && ASK_ON()) { const P = nluParse(text, null, {}); if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return 'ask'; } return lgIsQuestion(text) ? 'askold' : 'log'; };
   window.__sleep = on => { const id = 'tst-sono'; const r = recs.get(id); if (on && (!r || r.end || r.x)) put({ id, k: 'sleep', ts: Date.now() - 20 * 3600e3 }, true); if (!on && r && !r.x) put({ ...r, x: 1 }, true); };
-  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping }) => {
+  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping, talk }) => {
     // timing: as a new phrase on the phone, without the words already looked up
     if (cold && typeof NLU_VOC !== 'undefined' && NLU_VOC) NLU_VOC.near = null;
     const t0 = performance.now(); let plan, err = null;
-    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
+    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
     catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
     return { recs: plan.recs, asks: plan.asks, ms: performance.now() - t0, err };
   });
@@ -100,6 +100,9 @@ function score(rows) {
   if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
   // --selados-novos: the two sealed sets written later (3 and 4), run once at the end, never used to tune
   if (!ESS && has('--selados-novos')) sets.push(['selado-3', require('./conjuntos/selado-3.js')], ['selado-4', require('./conjuntos/selado-4.js')]);
+  // --selados-fds: the two sealed sets of the weekend version (5: whole recordings, read as "Parar e perceber" reads them; 6: night dictation), run once
+  const TALK = new Set(['selado-5']);
+  if (!ESS && has('--selados-fds')) sets.push(['selado-5', require('./conjuntos/selado-5.js')], ['selado-6', require('./conjuntos/selado-6.js')]);
   const byKind = {};
   await Promise.all(LANGS.map(async lang => {
     const pg = await page(b, url, lang);
@@ -117,8 +120,8 @@ function score(rows) {
     // 2. written sets
     for (const [name, rows0] of sets) {
       const mine = rows0.filter(r => r[0] === lang); if (!mine.length) continue;
-      const items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), i }));
-      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now) }));
+      const talk = TALK.has(name), items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), talk, i }));
+      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now, talk ? { best: true, hqOk: true } : undefined) }));
       (R.sets[name] = R.sets[name] || {})[lang] = score(rows);
       for (const r of rows) if (!r.res.perfect || r.err) R.fails.push({ set: name, lang, text: r.item.text, exp: r.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err });
     }
