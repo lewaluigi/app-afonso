@@ -763,9 +763,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 76;
+const APP_VER = 77;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [77, ["Gravação contínua: duas ações iguais seguidas (duas fraldas, dois peitos) ficam como dois registos. Quando não é certo se é uma ou duas, aparecem as duas a amarelo para escolheres."]],
   [76, ["Novo em Mais › Ajuda: Enviar opinião. Escreve o que achas da app e escolhe para onde enviar. Podes juntar os registos que a app percebeu mal. Nada sai do telemóvel sem escolheres."]],
   [75, ["Registo por voz: no fim aparece um resumo do que a app percebeu, com os registos por ordem de hora e as horas incertas a amarelo. Só faz até 3 perguntas e nada é guardado sem confirmares. Percebe melhor o ditado e aprende com as tuas correções."]],
   [74, ["Registo por voz: toca uma vez no microfone e fala o tempo que quiseres, com pausas. Quando acabares, toca em Parar e perceber."]],
