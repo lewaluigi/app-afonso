@@ -19,27 +19,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
       # The test copy is served under /beta/. It comes from web-beta/ when that folder exists, otherwise it mirrors web/.
       - name: Assemble site
         run: |
           mkdir site && cp -r web/. site/
           mkdir site/beta && cp -r "$([ -d web-beta ] && echo web-beta || echo web)"/. site/beta/
           sed -i 's/"name": "[^"]*"/"name": "Diário do bebé (testes)"/; s/"short_name": "[^"]*"/"short_name": "Testes"/' site/beta/manifest.webmanifest
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       # The artifact is sometimes not listed yet when the deploy step asks for it: wait, and retry once.
       - run: sleep 15
       - id: deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - if: steps.deploy.outcome == 'failure'
         run: sleep 45
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   # Voice and text logging battery (tests/voz): generated phrases with noise, written sets, end to end through the
   # microphone. This job fails when a limit is not met; it runs beside the build, so a red battery is visible without
   # stopping the test APK or the site from being published. The report is attached to the run.
@@ -49,8 +49,8 @@ jobs:
     env:
       TZ: Europe/Lisbon
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Playwright
@@ -60,7 +60,7 @@ jobs:
       - name: Report
         if: always()
         run: '[ -f relatorio-voz.md ] && sed -n "1,40p" relatorio-voz.md >> "$GITHUB_STEP_SUMMARY" || true'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: relatorio-voz
