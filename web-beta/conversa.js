@@ -12,30 +12,34 @@ const cvWords = t => String(t || '').trim().split(/\s+/).filter(Boolean);
 const cvKey = w => String(w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 // What the current session has heard so far (partial or final): the latest replaces the one before.
 function cvHear(s, text, final) { const t = String(text || '').replace(/\s+/g, ' ').trim(); if (t || final) { s.cur = t; s.fin = !!final; } }
-// The words of a new session that the one before already had: a recogniser sometimes repeats the end of the
-// last session at the start of the next. At least 3 words in a row, or the whole new session when it has 2 or more.
+// The same session delivered twice (the same words, 2 or more, as the whole session before) goes once. Nothing else
+// is taken out: a person who says the same words again ("pañal con pis. Pañal con pis, tomó un baño") means them.
 function cvOverlap(prev, next) {
   const P = cvWords(prev).map(cvKey), N = cvWords(next).map(cvKey);
-  for (let k = Math.min(P.length, N.length); k >= 2; k -= 1) {
-    if (k < 3 && k !== N.length) continue;
-    let ok = true; for (let j = 0; j < k; j += 1) if (P[P.length - k + j] !== N[j]) { ok = false; break; }
-    if (ok) return k;
-  }
-  return 0;
+  return N.length >= 2 && N.length === P.length && N.every((w, j) => w === P[j]) ? N.length : 0;
 }
 // A session ended (a pause, the stop button or an error): its text joins the rest, and a line for the diagnosis.
 function cvEnd(s, err, now) {
   now = now || Date.now();
   let t = s.cur.trim(); const partial = !!t && !s.fin;
-  if (t && s.segs.length) { const k = cvOverlap(s.segs[s.segs.length - 1], t); if (k) t = cvWords(t).slice(k).join(' '); }
+  if (t && s.segs.length && cvOverlap(s.segs[s.segs.length - 1], t)) t = '';
   if (t) s.segs.push(t);
   if (t || err || now - s.ts > 300) s.diag.push({ n: s.diag.length + 1, ms: now - s.ts, words: cvWords(t).length, err: err || '', partial });
   s.cur = ''; s.fin = false; s.ts = now;
 }
+// Words that never end a sentence (articles, prepositions, "e"…): a session that ends on one was cut by a pause in
+// the middle of a sentence, and the next one goes on with it, without a full stop.
+const CV_OPEN = new Set(('de da do das dos e a o as os à às ao aos um uma uns umas com na no nas nos em pelas pelos pela pelo para por que ' +
+  'mas ou se num numa dum duma the an of and at for with on in to from or el la los las del y con en al un una le les du des et au aux avec ' +
+  'pendant sur vers dans pour ou mais de la').split(' ').map(cvKey));
+// Words that never start a new record: a session that starts on one goes on with the sentence before ("mamada. na mama esquerda").
+const CV_CONT = new Set(('na no nas nos de da do das dos com durante uns umas cerca of with during del con sur du des pendant avec').split(' ').map(cvKey));
+const cvContStart = t => { const w = cvWords(t); return !!w.length && CV_CONT.has(cvKey(w[0])); };
+const cvOpenEnd = t => { const w = cvWords(t); return !!w.length && !/[.!?…,;:]$/.test(w[w.length - 1]) && CV_OPEN.has(cvKey(w[w.length - 1])); };
 // All the text so far, with a full stop between sessions; with live, also what the current session is hearing.
 function cvText(s, live) {
   const parts = s.segs.slice(); if (live && s.cur) parts.push(s.cur);
-  return parts.reduce((a, b) => !a ? b : /[.!?…]$/.test(a) ? a + ' ' + b : /[,;:]$/.test(a) ? a.slice(0, -1) + '. ' + b : a + '. ' + b, '');
+  return parts.reduce((a, b) => !a ? b : /[.!?…]$/.test(a) ? a + ' ' + b : cvOpenEnd(a) || cvContStart(b) ? a + ' ' + b : /[,;:]$/.test(a) ? a.slice(0, -1) + '. ' + b : a + '. ' + b, '');
 }
 const cvMs = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
@@ -105,9 +109,9 @@ function cvThinking() { openSheet(`<h3>A perceber…</h3><div class="cvtext cvbu
 // The diagnosis: the last continuous recording, session by session.
 function cvDiagRows() {
   const d = LS.get('cvDiag', null); if (!d) return [];
-  const rs = d.segs.filter(x => x.n > 1).length;
-  return [['Última gravação contínua', `${dmy(d.t)} ${hm(d.t)} · ${cvMs(d.ms)} · ${d.words} palavras · ${d.segs.length} sessões (${rs} reinícios)${d.hidden ? ' · ecrã bloqueado' : ''}${d.err ? ' · ' + d.err : ''}`],
-    ...d.segs.slice(0, 30).map(x => [tx('Sessão {a}', { a: x.n }), `${cvMs(x.ms)} · ${x.words} palavras${x.partial ? ' · só resultado parcial' : ''}${x.err ? ' · ' + x.err : ''}`])];
+  const rs = Math.max(0, d.segs.length - 1), w = n => tx('{a} palavras', { a: n });
+  return [[tr('Última gravação contínua'), [`${dmy(d.t)} ${hm(d.t)}`, cvMs(d.ms), w(d.words), tx('{a} sessões ({b} reinícios)', { a: d.segs.length, b: rs }), d.hidden ? tr('ecrã bloqueado') : '', d.err || ''].filter(Boolean).join(' · '), true],
+    ...d.segs.slice(0, 30).map(x => [tx('Sessão {a}', { a: x.n }), [cvMs(x.ms), w(x.words), x.partial ? tr('só resultado parcial') : '', x.err || ''].filter(Boolean).join(' · '), true])];
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   cvstop() { if (!cvRun || cvRun.mode) return; cvRun.mode = 'go'; const b = $('#sheet [data-a="cvstop"]'); if (b) { b.disabled = true; b.textContent = tr('A perceber…'); } if (micCur) micCur.stop(); else cvDone(cvRun, cvRun.text || '', ''); },

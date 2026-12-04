@@ -15,14 +15,18 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   const s = C.cvNew(0);
   C.cvHear(s, 'mamou na', false); C.cvHear(s, 'mamou na esquerda às 10', false); C.cvHear(s, 'mamou na esquerda às 10:00', true); C.cvEnd(s, '', 5000);
   C.cvHear(s, 'depois fez cocó', false); C.cvEnd(s, 'no-speech', 9000); // only a partial result: kept
-  C.cvHear(s, 'depois fez cocó castanho', true); C.cvEnd(s, '', 12000); // repeats the end of the last session: those words go once
+  C.cvHear(s, 'castanho', true); C.cvEnd(s, '', 12000); // the next session goes on
   C.cvEnd(s, 'no-speech', 20000); // silence: nothing added
-  ok(C.cvText(s) === 'mamou na esquerda às 10:00. depois fez cocó. castanho', 'sessões juntas com ponto final, parcial guardado, repetição tirada', C.cvText(s));
+  ok(C.cvText(s) === 'mamou na esquerda às 10:00. depois fez cocó. castanho', 'sessões juntas com ponto final, parcial guardado', C.cvText(s));
   ok(s.diag.length === 4 && s.diag[1].partial && s.diag[1].err === 'no-speech' && s.diag[0].words === 5 && s.diag[3].words === 0, 'diagnóstico por sessão', JSON.stringify(s.diag));
   const t = C.cvNew(0); C.cvHear(t, 'deu biberão', true); C.cvEnd(t, '', 1); C.cvHear(t, 'deu biberão', true); C.cvEnd(t, '', 2);
   ok(C.cvText(t) === 'deu biberão', 'a mesma frase repetida pela sessão seguinte fica uma vez', C.cvText(t));
   const u = C.cvNew(0); C.cvHear(u, 'mamou na esquerda', true); C.cvEnd(u, '', 1); C.cvHear(u, 'mamou na direita', true); C.cvEnd(u, '', 2);
   ok(C.cvText(u) === 'mamou na esquerda. mamou na direita', 'duas ações parecidas: nenhuma palavra tirada', C.cvText(u));
+  const v = C.cvNew(0); C.cvHear(v, 'fez xixi', true); C.cvEnd(v, '', 1); C.cvHear(v, 'fez xixi há três horas', true); C.cvEnd(v, '', 2);
+  ok(C.cvText(v) === 'fez xixi. fez xixi há três horas', 'a mesma ação dita outra vez: as palavras ficam', C.cvText(v));
+  const m = C.cvNew(0); C.cvHear(m, 'biberão de', true); C.cvEnd(m, '', 1); C.cvHear(m, '120 ml', true); C.cvEnd(m, '', 2); C.cvHear(m, 'mamada', true); C.cvEnd(m, '', 3); C.cvHear(m, 'na mama esquerda', true); C.cvEnd(m, '', 4);
+  ok(C.cvText(m) === 'biberão de 120 ml. mamada na mama esquerda', 'uma pausa a meio da frase não põe ponto final', C.cvText(m));
   const w = C.cvNew(0); C.cvHear(w, 'fez xixi,', true); C.cvEnd(w, '', 1); C.cvHear(w, 'e cocó', true); C.cvEnd(w, '', 2); C.cvHear(w, 'pronto.', true); C.cvEnd(w, '', 3); C.cvHear(w, 'ok', true); C.cvEnd(w, '', 4);
   ok(C.cvText(w) === 'fez xixi. e cocó. pronto. ok', 'pontuação no fim de uma sessão: um só ponto', C.cvText(w));
   ok(C.cvText(w, true) === C.cvText(w) && (C.cvHear(w, 'agora', false), C.cvText(w, true) === 'fez xixi. e cocó. pronto. ok. agora'), 'texto em tempo real com a sessão em curso');
@@ -107,6 +111,51 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(500);
   ok(await p.locator('#sheet [data-a="lgsave"], #sheet [data-a="lgwans"]').count() >= 1, 'Chrome: "Parar e perceber"');
   ok(!p.errs.length, 'Chrome sem erros', p.errs.join(' | '));
+
+  // ---- 5. the whole text understood at the end (one sheet): summary, words, records by time, questions, save ----
+  p = await page({ vosk: false }, () => { });
+  await p.evaluate(() => { window.__nano.status = 'unavailable'; nanoSt = { status: 'unavailable' }; window.__say = ['olha às 10 mamou na esquerda', 'depois fez um cocó castanho', 'há meia hora mamou outra vez na direita uns 15 minutos', 'deu-se também o biberão de 120 às 9:30', 'pronto deixa-me ver', 'e agora mudei a fralda tinha xixi e cocó']; });
+  await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(700);
+  const sum = await p.locator('#sheet .lgsum').innerText().catch(() => '');
+  ok(/^Percebi 5 registos: /.test(sum) && /biberão de 120 ml às 9:30/.test(sum) && /peito às 10/.test(sum) && /fralda com cocó[,.]/.test(sum) && /peito há meia hora/.test(sum) && /fralda com xixi e cocó agora/.test(sum), 'resumo no topo em linguagem simples', sum);
+  const order = await p.evaluate(() => lgDraft.filter(r => !r._unk).map(r => r._upd ? r.end : r.ts));
+  ok(order.every((t, i) => !i || t >= order[i - 1]), 'registos por ordem de hora');
+  ok(await p.locator('#sheet .lgunk').count() === 0, '"olha", "pronto", "deixa-me ver": conversa ignorada, sem "Não percebi"');
+  ok(await p.locator('#sheet .lgheard span').count() >= 4 && await p.locator('#sheet [data-a="lgedtx"]').count() === 1, 'transcrição com as partes coloridas e "Corrigir o texto"');
+  ok(await p.locator('#sheet .lgrow.lghq').count() >= 1, 'hora incerta a amarelo (o cocó "depois", sem hora)');
+  const nq = await p.locator('#sheet .lgqi').count();
+  ok(nq >= 1 && nq <= 3 && await p.locator('#sheet .lgqi [data-a="lgtq"]').count() >= 2, 'perguntas no fim, com botões, no máximo 3', String(nq));
+  ok(/Guardar 5 registos/.test(await p.locator('#sheet [data-a="lgsave"]').innerText()) && await p.evaluate(() => LS.get('lgLast', []).length) === 0, '"Guardar 5 registos" e nada guardado antes');
+  for (let k = 0; k < 4 && await p.locator('#sheet .lgqi [data-a="lgtq"]').count(); k++) { await p.locator('#sheet .lgqi [data-a="lgtq"]').first().click(); await p.waitForTimeout(150); }
+  ok(await p.locator('#sheet .lgqi').count() === 0 && await p.evaluate(() => lgCtx.tq.n) <= 3, 'respondidas: as perguntas desaparecem, nunca mais de 3');
+  const before5 = await p.evaluate(() => recs.size); await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => recs.size) - before5 === 5 && await p.evaluate(() => LS.get('lgLast', []).length) === 5, 'guardar: 5 registos no armazenamento');
+  // ---- 6. learning from confirmations: every confirmation is an example on this phone (at most 200) ----
+  const ex = await p.evaluate(() => lgExGet());
+  ok(ex.length === 1 && ex[0].recs.length === 5 && /mamou na esquerda/.test(ex[0].text) && ex[0].fixed === false, 'confirmação guardada como exemplo', JSON.stringify(ex[0] && ex[0].recs));
+  ok(await p.evaluate(() => { const L = []; for (let i = 0; i < 230; i++) L.push({ t: i, lang: 'pt', said: 'x', text: 'deu benoron ' + i, recs: [{ t: 'med' }] }); devSet('lgEx', L); lgCtx = { text: 'fez xixi', heard: 'fez xixi' }; lgExSave([{ k: 'nappy', ts: Date.now(), w: 1 }]); return lgExGet().length; }) === 200, 'no máximo 200 exemplos');
+  // the family's words: a medicine saved, and a word put right in a confirmation, go to the hints and the repair
+  const lx = await p.evaluate(() => { setS({ ...S(), meds: [{ id: 'm1', name: 'Benuron', on: true }] }, true); devSet('lgEx', [{ t: 1, lang: 'pt', said: 'comeu abobra', text: 'comeu abóbora', recs: [{ t: 'solid' }] }]); const X = vozLexicon(); return { bias: X.bias.slice(0, 3), fam: X.family, fix: vozFix('dei benoron', 'pt'), n: X.words.length }; });
+  ok(lx.bias[0] === 'Benuron' && lx.fam.includes('abóbora') && lx.fix === 'dei benuron' && lx.n > 100, 'léxico: palavras da família primeiro nas dicas e na reparação', JSON.stringify(lx));
+  await p.evaluate(() => micDiag()); await p.waitForTimeout(500);
+  ok(/Léxico da app/.test(await p.locator('#sheet').innerText()) && /Dicas enviadas[\s\S]*Benuron/.test(await p.locator('#sheet').innerText()), 'diagnóstico mostra o léxico e a lista enviada');
+  await p.evaluate(() => closeSheet());
+  ok(!p.errs.length, 'sem erros na página', p.errs.join(' | '));
+
+  // ---- 7. Gemini Nano on the whole text: up to 4 s, the lexicon and up to 8 examples; nothing found by either is lost ----
+  p = await page({ vosk: false }, () => { });
+  await p.evaluate(() => { nanoSt = { status: 'available' }; window.__nano.status = 'available'; window.__nano.delay = 300; devSet('lgEx', [{ t: 1, lang: 'pt', said: 'mamou na esquerda', text: 'mamou na esquerda às 8', recs: [{ t: 'breast', side: 'L', at: '8:00' }] }]);
+    window.__nanoAnswer = () => JSON.stringify({ records: [{ type: 'breast', time: '10:00', side: 'L' }, { type: 'nappy', dirty: true }, { type: 'temp', temp: 37.9 }] });
+    window.__say = ['às 10 mamou na esquerda', 'e fez cocó e mediu-se a temperatura que estava normal com trinta e sete e nove']; });
+  await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(500); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(100);
+  ok(/A perceber/.test(await p.locator('#sheet').innerText()), '"A perceber…" enquanto pensa');
+  await p.waitForTimeout(900);
+  const call = await p.evaluate(() => window.__nano.calls.slice(-1)[0]);
+  const cx = call ? JSON.parse(call.context) : {};
+  ok(call && call.timeout === 4000 && call.maxTokens === 1024 && Array.isArray(cx.words) && cx.words.length > 0 && cx.examples && cx.examples.length === 1, 'Nano: texto longo com 4 s, léxico e exemplos', JSON.stringify({ t: call && call.timeout, w: cx.words, e: cx.examples }));
+  const kinds = await p.evaluate(() => lgDraft.map(r => r.k + (r._hv ? ':' + r._hv.f : '')));
+  ok(kinds.includes('feed') && kinds.some(k => /^nappy/.test(k)) && kinds.some(k => /^temp/.test(k)), 'junta as duas leituras: nenhum registo perdido', kinds.join(','));
+  ok(!p.errs.length, 'Nano sem erros', p.errs.join(' | '));
 
   console.log(`${n - fails}/${n} verificações passaram`); await b.close(); process.exit(fails ? 1 : 0);
 })();
