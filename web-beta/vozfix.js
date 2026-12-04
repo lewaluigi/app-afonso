@@ -26,7 +26,7 @@ const VF_HES2 = { pt: /^tipo$/, en: /^like$/, es: /^(este|osea)$/, fr: /^genre$/
 const VF_ART = /^(\d|um|uma|uns|umas|o|a|os|as|an?|the|el|la|los|las|un|una|unos|le|les|une|des|du|half|meia|media|demi)/;
 const VF_MAP = {
   pt: { chichi: 'xixi', xixis: 'xixi', cocos: 'coco', biberon: 'biberao', bibrao: 'biberao', beberao: 'biberao', mamo: 'mamou', brussos: 'brucos', bruco: 'brucos', mls: 'ml', emele: 'ml', mililitro: 'mililitros' },
-  en: { pooh: 'poo', poop: 'poo', poops: 'poo', write: 'right', rite: 'right', nappie: 'nappy', napi: 'nappy', bottel: 'bottle', battle: 'bottle', nursd: 'nursed', lefts: 'left', mls: 'ml' },
+  en: { pooh: 'poo', poop: 'poo', poops: 'poo', write: 'right', rite: 'right', nappie: 'nappy', napi: 'nappy', bottel: 'bottle', battle: 'bottle', nursd: 'nursed', lefts: 'left', mls: 'ml', wii: 'wee' },
   es: { kaka: 'caca', cacas: 'caca', piss: 'pis', viberon: 'biberon', ase: 'hace', iso: 'hizo', hiso: 'hizo', alas: 'a las', mls: 'ml', emele: 'ml' },
   fr: { kaka: 'caca', cacas: 'caca', pipis: 'pipi', sain: 'sein', saint: 'sein', goche: 'gauche', bibron: 'biberon', biberons: 'biberon', ilya: 'il y a', mls: 'ml', tetait: 'tete', teter: 'tete' }
 };
@@ -73,7 +73,7 @@ function vozFix(text, lang) {
     if (L === 'fr' && /^couch[ée]e?s?$/i.test(T[i].w) && /é/i.test(T[i].w)) { if (pv === 'lit' && T[i - 1].fix) { T.splice(i, 1); i--; continue; } put(i, 1, 'mis au lit'); i += 2; continue; }
     if (L === 'fr' && f === 'il' && nx === 'ya') { put(i, 2, 'il y a'); continue; }
     if (L === 'es' && f === 'a' && nx === 'se' && T[i + 2] && /^(\d|un|una|media|dos|tres|unos)/.test(T[i + 2].f)) { put(i, 2, 'hace'); continue; }
-    if (L === 'es' && f === 'mama' && nx && /^(del|de|en|\d|durante|unos|un|bien|poco)$/.test(nx)) { put(i, 1, 'mamó'); continue; }
+    if (L === 'es' && f === 'mama' && (nx && /^(del|de|en|\d|durante|unos|un|bien|poco)$/.test(nx) || pv && /^(bebe|nino|nina|ya|se)$/.test(pv))) { put(i, 1, 'mamó'); continue; }
   }
   // a word started and then said whole: "mamade mamadeira", "tempera temperatura"
   for (let i = T.length - 2; i >= 0; i--) { const a = T[i].f, b = T[i + 1].f; if (a.length >= 4 && /^[a-z]+$/.test(a) && b.length > a.length && b.startsWith(a) && !known(a)) T.splice(i, 1); }

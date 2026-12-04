@@ -71,7 +71,7 @@ const LG = {
     noon: /\bmediodia(?:\sy\s(media|cuarto|\d{1,2}))?/, midn: /\bmedianoche(?:\sy\s(media|cuarto|\d{1,2}|pico))?/, now: /\bahora\b/,
     half: /^media$/, quarter: /cuarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\sy\s(media|\d+)(?:\smin\w*)?)?/,
-    wet: /\b(pis|pipi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|kaka|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
+    wet: /\b(pis|pipi|hizo pi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|kaka|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
     breast: /\b(mamo|mamar|pecho|pechos|teta|tetas|amamant\w*|toma de pecho)\b/, left: /\bizquierd/, right: /\bderech/, both: /\b(ambos|ambas|los dos|las dos|los 2|las 2|ambos lados)\b/,
     bottle: /\b(biberon|biberones|bebio|ml|mililitros|formula)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
     solid: /\b(comio|papilla|pure|fruta|yogur|crema|sopa|arroz|platano|pera|manzana|melocoton|aguacate|patata|calabaza|zanahoria|pollo|pescado|huevo|pan|galleta|cereales)\b/, feed: /\b(comer|acaba de comer|comida)\b/,
@@ -200,7 +200,7 @@ function lgVoc(L) {
   const walk = o => { for (const k in o) { const v = o[k]; if (v instanceof RegExp) read(v); else if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Map) && k[0] !== '_') walk(v); } };
   walk(L);
   // meals are names, not a verb heard wrong ("ao almoço" is not "almoçou")
-  for (const w of 'almoco jantar lanche merenda ceia almuerzo cena merienda desayuno dejeuner diner gouter lunch dinner breakfast snack mamae mamas mamain mamita maman mommy'.split(' ')) all.add(w);
+  for (const w of 'almoco jantar lanche merenda ceia almuerzo cena merienda desayuno dejeuner diner gouter lunch dinner breakfast snack mama mamae mamas mamain mamita maman mommy'.split(' ')) all.add(w);
   for (const w of all) if (w.length >= 4 && lgKindW(L, w)) act.add(w);
   for (const w of multi) act.add(w);
   return L._voc = { all, act: [...act], stems };
@@ -224,6 +224,7 @@ function lgRepair(text, L, again) {
   const NUMW = typeof NLU_NUM === 'object' && NLU_NUM[lc] ? NLU_NUM[lc].w : {}, HES = LG_HESL[lc];
   // "eightam", "elevenforty", "eightum": numbers glued together or to am, pm or a hesitation
   const numLike = x => NUMW[x] != null || [...Array(Math.max(0, x.length - 3)).keys()].some(q => { const a = x.slice(0, q + 2), b = x.slice(q + 2); return NUMW[a] != null && (NUMW[b] != null || /^(am|pm)$/.test(b) || HES.test(b)); });
+  if (typeof window !== 'undefined' && window.LG_DBG) window.__fix1 = w => fix1(w);
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
@@ -231,17 +232,19 @@ function lgRepair(text, L, again) {
     { const h = w.length / 2; if (w.length >= 6 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
     // two known words glued: the cut where both halves are words, one of them an action ("slepter", "minsdrank") or a little word ("ateleven" is "at eleven", not "ate leven")
     const word = DOM && DOM.has(w) || typeof nluVocab === 'function' && nluVocab().words.has(w); // a real word ("tempo") is not cut
-    if (!v && !word) { const K = x => x.length >= 2 && (kn(x) || V.all.has(x) || numLike(x) || LG_UNIT.test(x) || HES.test(x) || !!lgKindW(L, x)), small = x => FUN && FUN.has(x) || HES.test(x) || numLike(x), act = (x, o) => V.all.has(x) && !!lgKindW(L, x) && (x.length >= 4 || small(o));
+    if (!v && !word) { const MAP = typeof VF_MAP === 'object' && VF_MAP[lc] || {}, K = x => x.length >= 2 && (kn(x) || V.all.has(x) || numLike(x) || LG_UNIT.test(x) || HES.test(x) || MAP[x] != null || !!lgKindW(L, x)), small = x => FUN && FUN.has(x) || HES.test(x) || numLike(x) || MAP[x] != null && / /.test(MAP[x]), act = (x, o) => !!lgKindW(L, x) && (x.length >= 4 && (V.all.has(x) || V.stems.some(st => x.startsWith(st))) || small(o));
       let best = null, bs = 0; for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (!K(a) || !K(b)) continue; const sc = (act(a, b) || act(b, a) ? 2 : 0) + (small(a) || small(b) ? 1 : 0) + (LG_UNIT.test(a) || LG_UNIT.test(b) ? 2 : 0); if (sc > bs || sc === bs && sc && best && Math.min(a.length, b.length) > Math.min(...best.map(x => x.length))) { bs = sc; best = [a, b]; } }
       if (best && bs >= 1) v = best.filter(x => !HES.test(x)).join(' '); }
     if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) || kn(r) : V.all.has(r))) { v = c + ' ' + r; break; } }
     if (!v) for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (V.all.has(a) && V.all.has(b) && lgKindW(L, a + ' ' + b)) { v = a + ' ' + b; break; } }
     if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && V.all.has(b) && (a.length >= 3 && (lgKnown(L, a) || kn(a) || b.length >= 6 && a.length >= 4) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
-    if (!v) for (let p = 3; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && V.all.has(a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
+    if (!v) for (let p = 3; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && V.all.has(a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : (b.length >= 5 ? fix1(b) : null) || near(b) || b); break; } }
     // a small word or a hesitation glued to another: "surle", "tempssur", "estparti", "prisson", "lebah", "etesur"
     if (!v && FUN && !(DOM && DOM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) for (let p = w.length - 2; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p);
       if ((FUN.has(a) || FUN.has(b) || (V.all.has(a) || V.all.has(b)) && b.length >= 3) && kn(a) && kn(b)) { v = [a, b].filter(x => !HES.test(x)).join(' '); break; } }
     if (!v && w.length >= 5 && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) v = near(w);
+    // a word and an action word heard a little wrong: "nosenursd", "puistetere"
+    if (!v && !word && w.length >= 8) for (let p = 3; p <= w.length - 5; p++) { const a = w.slice(0, p), b = w.slice(p); if ((kn(a) || V.all.has(a)) && !lgKindW(L, b)) { const c = near(b); if (c) { v = a + ' ' + c; break; } } }
     if (M.size > 5000) M.clear(); M.set(w, v); return v;
   };
   const words = toks.filter((t, i) => i % 2 === 0);
@@ -250,14 +253,15 @@ function lgRepair(text, L, again) {
   for (let i = 0; i < words.length; i++) {
     const t = words[i], f = bare(t);
     const unk = plain(t) && f && !lgKnown(L, f);
-    if (!plain(t) || !f || !unk && !(f.length <= 3 && words[i + 1] && !lgKnown(L, bare(words[i + 1])))) { out.push(t); continue; }
+    const hesNext = words[i + 2] && /^(tipo|e|eh|ahn|hum|uh|um|er|euh|bah|genre|like|este)$/.test(bare(words[i + 1]) || '') && plain(words[i + 2]);
+    if (!plain(t) || !f || !unk && !(f.length <= 3 && words[i + 1] && (!lgKnown(L, bare(words[i + 1])) || hesNext))) { out.push(t); continue; }
     // pieces of one word: "ac ordou", "bib erao", "adorm eceu", "pi pi", "faitpi pi"; a word that mends on its own is not joined
     const short = x => bare(x).length <= 3, alone = unk ? fix1(f) : null;
     let joined = null;
     if (!alone || words[i + 1] && plain(words[i + 1]) && !lgKnown(L, bare(words[i + 1])) && !fix1(bare(words[i + 1]))) for (const k of [2, 3]) {
       const part = words.slice(i, i + k);
       if (part.length < k || k === 3 && part.filter(x => lgKnown(L, bare(x))).length > 1 || !part.every(x => plain(x) && (!lgKnown(L, bare(x)) || short(x))) || !part.some(x => !lgKnown(L, bare(x)) || short(x) && !lgKindW(L, bare(x)))) continue;
-      if (!short(part[0]) && part.some(x => bare(x).length > 10)) continue;
+      if (!short(part[0]) && part.some(x => bare(x).length > 12)) continue;
       const j = part.map(bare).join(''); if (j.length < 4) continue;
       const r0 = j.length >= 5 && !part.every(short) ? fix1(j) : null, r = r0 && lgKindW(L, r0) ? r0 : lgKindW(L, j) ? j : null;
       if (r) { joined = [k, r]; break; }
@@ -275,6 +279,7 @@ function lgRepair(text, L, again) {
   let res = out.join(' ');
   if (res !== text && !again) res = lgRepair(res, L, 1);
   // "jantousopa jantousopa" became "jantou sopa jantou sopa": the same words twice in a row, once
+  if (!again) { const W = res.split(' '), F = W.map(bare); for (let i = W.length - 2; i > 0; i--) if (/^(tipo|like|genre|pronto|este|bah|ben|euh)$/.test(F[i])) { const ph = [[F[i - 1], F[i + 1]], [F[i - 2], F[i - 1], F[i + 1]], [F[i - 1], F[i + 1], F[i + 2]]].filter(x => x.every(Boolean)).map(x => x.join(' ')); if (ph.some(x => lgKindW(L, x)) && !ph.some(x => lgKindW(L, x.split(' ')[0]) || lgKindW(L, x.split(' ').slice(-1)[0]))) { W.splice(i, 1); F.splice(i, 1); } } res = W.join(' '); }
   if (!again) res = res.replace(new RegExp('(^| )(\\S+) (?:' + HES.source.replace(/^\^\(|\)\$$/g, '') + '|tipo|genre|like|este|pronto|é) \\2(?= |$)', 'gi'), '$1$2');
   if (!again) { const W = res.split(' '), F = W.map(bare); for (let n = 3; n >= 1; n--) for (let i = 0; i + 2 * n <= W.length; i++) { let same = true; for (let q = 0; q < n; q++) if (!W[i + q] || lgNorm(W[i + q]) !== lgNorm(W[i + n + q]) || !(n > 1 ? /^[a-z0-9.,-]+$/ : /^[a-z-]+$/).test(lgNorm(W[i + q]))) { same = false; break; } if (same && n > 1 && !W.slice(i, i + n).some(x => /[a-z]/i.test(x))) same = false; if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
   return res;
@@ -406,7 +411,7 @@ const lgRecKind = r => r._upd ? 'sleep' : r._k || (r.k === 'feed' ? r.m || 'feed
 const LG_HES = /^(hum|ahn|hmm|uh|um|er|euh|bah|ben|eh|ehm|em)$/, LG_HESL = { pt: /^(hum|ahn|hmm|eh)$/, en: /^(uh|um|er|hmm|uhm)$/, es: /^(eh|em|ehm|mmm)$/, fr: /^(euh|bah|ben|hum|hmm)$/ };
 const LG_LINK = /^(de|da|do|das|dos|a|o|as|os|ao|com|em|na|no|of|the|with|at|in|on|del|la|el|los|las|con|en|le|les|du|des|au|avec|et|e|y|and|que)$/;
 const LG_AMT = /^(ml|mililitros|millilitres|milliliters|oz|onca|ounces|gotas|drops|gouttes)$/;
-const LG_UNIT = /^(\d.*|ml|mililitros|millilitres|oz|onca|kg|g|gramas|grams|gramos|grammes|cm|lb|lbs|min|mins|minutos|minutes|horas?|hours?|heures?)$/;
+const LG_UNIT = /^(\d.*|ml|mililitros|millilitres|oz|onca|mil|mils|mls|emele|kg|g|gramas|grams|gramos|grammes|cm|lb|lbs|min|mins|minutos|minutes|horas?|hours?|heures?)$/;
 function lgLeft(c, recs, L, out) {
   if (!recs.length || recs.some(r => r._unk || r.k === 'note' && !r._k)) return;
   const ks = recs.map(lgRecKind), ok = w => ks.some(k => (LG_FITS[k] || k).split(' ').includes(w)), dbg = typeof window !== 'undefined' && window.LG_DBG;
@@ -424,7 +429,8 @@ function lgLeft(c, recs, L, out) {
     if (!k && i + 1 < f.length && !skip[i + 1] && !lgKindW(L, f[i + 1])) { k = lgKindW(L, f[i] + ' ' + f[i + 1]); if (!k && i + 2 < f.length && !skip[i + 2] && !lgKindW(L, f[i + 2]) && !lgKindW(L, f[i + 1] + ' ' + f[i + 2])) k = lgKindW(L, f.slice(i, i + 3).join(' ')); }
     // "foi tipo dormir": a filler between the two words
     if (!k && i + 2 < f.length && (L.fillers.test(f[i + 1]) || /^(tipo|like|genre|pues|ahn|hum|uh|um|er|euh|bah)$/.test(f[i + 1])) && !lgKindW(L, f[i + 2])) k = lgKindW(L, f[i] + ' ' + f[i + 2]);
-    if (!k && !ks.includes('sym') && L.noteCue.test(f[i])) k = 'note';
+    // what happened besides a symptom only when said well after it ("a vomi il y a une heure ... on est allés se promener")
+    if (!k && L.noteCue.test(f[i]) && (!ks.includes('sym') || i - kind.reduce((m, x, q) => x === 'sym' ? q : m, -9) >= 4)) k = 'note';
     kind.push(k);
   }
   let i = kind.findIndex(k => k && !ok(k));
