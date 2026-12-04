@@ -43,6 +43,8 @@ function vozFix(text, lang) {
   let s = String(text || '').slice(0, 600).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   s = s.replace(/\b(o['’]? ?clock)(am|pm)\b/gi, '$1 $2');
   // "did a we", "a we and a poo": the recogniser's "we" for "wee" after an article or "did"
+  // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
+  if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?\b/gi, "$1 mis au lit");
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
   if (L === 'es') s = s.replace(/\b[ah]?a se (?=(?:\S+ ){0,3}?(?:minutos?|min|horas?|poco|rato|ratito|nada)\b|\d)/gi, 'hace ').replace(/\bo sea\b,?/gi, ' ');
   if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
