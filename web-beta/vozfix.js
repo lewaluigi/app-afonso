@@ -43,7 +43,7 @@ const vfLang = l => (l || 'pt').slice(0, 2) === 'pt' ? 'pt' : (l || '').slice(0,
 // words that are two different words with and without the accent, so said twice in a row is not a repetition ("o bebé bebe 90 ml")
 const VF_TWICE = { pt: /^(bebe|e)$/, es: /^(el|esta)$/, fr: /^(a)$/, en: /^(that|had)$/ };
 // the little words before a time of day ("às 3", "há uma hora"), and fillers that can come inside one
-const VF_TPREP = { pt: ['as', 'a', 'ha', 'faz', 'pelas', 'pela', 'das', 'desde'], en: ['at', 'around', 'about'], es: ['a', 'las', 'hace', 'sobre'], fr: ['a', 'vers', 'depuis'] };
+const VF_TPREP = { pt: ['as', 'a', 'ha', 'faz', 'pelas', 'pela', 'das', 'desde'], en: ['at', 'around', 'about', 'until', 'till'], es: ['a', 'las', 'hace', 'sobre', 'hasta'], fr: ['a', 'vers', 'depuis'] };
 const VF_TFILL = { pt: /^(tipo|pronto|e|hum+|ahn|eh+|ne|assim|mais ou menos)$/, en: /^(like|um+|uh+|er+|erm|so)$/, es: /^(este|pues|eh+|o sea|como)$/, fr: /^(genre|euh+|bah|ben|heu)$/ };
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
@@ -53,7 +53,7 @@ function vozFix(text, lang) {
   // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
   if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?(?: couch[eé]e?s?)*\b/gi, "$1 mis au lit");
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
-  if (L === 'es') s = s.replace(/\bo sea(?=las?\b)/gi, 'o sea ').replace(/\bdela\b/gi, 'de la').replace(/\bo sea\b,?/gi, ' ').replace(/\bsemedia\b/gi, 'se media').replace(/\b[ah]?a(?:\s+(?:em|eh+|este|pues|um+))*(?:\s+se)+(?:\s+(?:em|eh+|este|pues|um+))*\s+(?=(?:\S+\s+){0,4}?(?:minu\S*|mi|min|horas?|hora|poco|rato|ratito|nada|cuarto|media)\b|\d)/gi, 'hace ');
+  if (L === 'es') s = s.replace(/\bo sea(?=las?\b)/gi, 'o sea ').replace(/\bdela\b/gi, 'de la').replace(/\bo sea(?: sea)*\b,?/gi, ' ').replace(/\bsemedia\b/gi, 'se media').replace(/\b[ah]?a(?:\s+(?:em|eh+|este|pues|um+))*(?:\s+se)+(?:\s+(?:em|eh+|este|pues|um+))*\s+(?=(?:\S+\s+){0,4}?(?:minu\S*|mi|min|horas?|hora|poco|rato|ratito|nada|cuarto|media)\b|\d)/gi, 'hace ');
   // "à meia-hora", "a dez minutos", "à bocado": the dictation's "à"/"a" for "há" before a time already gone
   // "e mamadas 15 min": the recogniser's plural for one feed (not "duas mamadas", "as mamadas")
   if (L === 'pt') s = s.replace(/(^|\s)(?!(?:\d+|duas|tr[eê]s|quatro|cinco|as|das|nas|muitas|v[aá]rias|umas|poucas)\s)(\S+\s+)mamadas\b/gi, '$1$2mamada');
@@ -77,7 +77,9 @@ function vozFix(text, lang) {
     .replace(/\b([a-zà-ÿ]{3,})je(?= (?:veux|voulais|l['’]ai|lui|l['’]))/gi, (m, a) => /^(?:ne|ma|par|pro|oran|man|na|ran|roug|blan)$/i.test(a) ? m : a + ' je');
   if (L === 'en') s = s.replace(/\bhundred(?: hundred)+\b/gi, 'hundred').replace(/\b(?:just|a bit|shortly|right) after (midnight|noon)\b/gi, '$1');
   // "oitocm", "sietekg": a number in words glued to its unit
-  s = s.replace(/\b([a-zà-ÿ]{3,})(cm|kg|ml)\b/gi, (m, w, u) => NW[VF_FLAT(w.toLowerCase())] != null ? w + ' ' + u : m);
+  s = s.replace(/\b([a-zà-ÿ]{3,})(cm|kg|ml|min|mins|minutos|minutes|horas|hours|heures)\b/gi, (m, w, u) => NW[VF_FLAT(w.toLowerCase())] != null ? w + ' ' + u : m);
+  // "àsseis e meia", "àum quarto de hora": "às" glued to the hour, "há" heard as "à" glued to "um"
+  if (L === 'pt') s = s.replace(/(^|\s)(às|as|às)(uma|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quinze|dezasseis|dezesseis|dezassete|dezessete|dezoito|dezanove|dezenove|vinte|\d)/gi, '$1$2 $3').replace(/(^|\s)[àa](um|uma|uns|umas)(?=\s)/gi, '$1há $2');
   if (L === 'en') s = s.replace(/\bhalf (?=half\b(?! (?:an? |one )?hour))/gi, '').replace(/\b(?:oh|o)(one|two|three|four|five|six|seven|eight|nine)(am|pm)?\b/gi, (m, a, b) => 'oh ' + a + (b ? ' ' + b : '')).replace(/\b(\d{1,2}) (?:oh|o) (\d)\b(?!\d)/g, '$1:0$2');
   if (L === 'pt') s = s.replace(/\b([a-zà-ÿ]{3,}[aeiouàáéêíóú])(ha|há)(?= (?:\d|(?:uma?|meia|pouco|bocad\w*|cerca|quase|tipo|mais|dois|duas|tr[eê]s|quatro|cinco|dez|vinte|quinze|trinta|quarenta)\b))/gi, (m, a, h) => /(nh|lh|ch)$/i.test(a + h.slice(0, 1)) ? m : a + ' há');
   if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
@@ -87,9 +89,9 @@ function vozFix(text, lang) {
   // "aliasna maminha", "digono peito", "aliasda esquerda": the correction glued to the next little word
   s = s.replace(/\b(alias|aliás|digo|mejor dicho|quiero decir|plutot|plutôt|i mean)(na|no|da|do|de|del|a|o|en|el|la|le|au|du|on|the)\b/gi, '$1 $2');
   // "180 m m l", "120 m làs", "70 mlas": the unit "ml" heard in pieces or glued to the next word
-  s = s.replace(/(\d|\b(?:cento|ciento|cent|hundred|cem|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|veinte|treinta|cuarenta|cincuenta|sesenta|ochenta|noventa|vingt|trente|quarante|cinquante|soixante|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|dez|diez|dix))\s*m\s+(?:m\s+)?l(?=\s|$|[àa]s?\b|[àa]s?\s)/gi, '$1 ml ').replace(/(\d\s*)ml(?=(?:as|às|a|à)\s)/gi, '$1ml ').replace(/(\d\s*ml )l?(às|as)\b/gi, '$1$2');
+  s = s.replace(/(\d|\b(?:cento|ciento|cent|hundred|cem|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|veinte|treinta|cuarenta|cincuenta|sesenta|ochenta|noventa|vingt|trente|quarante|cinquante|soixante|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|dez|diez|dix))\s*m\s+(?:m\s+)*l(?=\s|$|[àa]s?\b|[àa]s?\s)/gi, '$1 ml ').replace(/(\d\s*)ml(?=(?:as|às|a|à)\s)/gi, '$1ml ').replace(/(\d\s*ml )l?(às|as)\b/gi, '$1$2');
   // "quatorzeh15": an hour in words glued to "h" and its minutes
-  s = s.replace(/\b(?:([a-zà-ÿ]+) (?:e|y|et|and) )?([a-zà-ÿ]+)h(\d{2})\b/gi, (m, t, w, mm) => { const n = x => NW[VF_FLAT(x.toLowerCase())], v = n(w), tv = t ? n(t) : null; if (v == null) return m; const h = tv >= 20 && tv % 10 === 0 && v < 10 ? tv + v : v; return h <= 24 ? (h === v && t ? m.slice(0, m.length - (w.length + 3)) : '') + h + ':' + mm : m; });
+  s = s.replace(/\b(?:([a-zà-ÿ]+) (?:(?:e|y|et|and) )+)?([a-zà-ÿ]+)h(\d{2})\b/gi, (m, t, w, mm) => { const n = x => NW[VF_FLAT(x.toLowerCase())], v = n(w), tv = t ? n(t) : null; if (v == null) return m; const h = tv >= 20 && tv % 10 === 0 && v < 10 ? tv + v : v; return h <= 24 ? (h === v && t ? m.slice(0, m.length - (w.length + 3)) : '') + h + ':' + mm : m; });
   // punctuation as separate words, except inside numbers and clock times (9,8 · 13:15 · 13h15)
   s = s.replace(/([,;:!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/(\d)([,:])(?=\D|$)/g, '$1 $2 ');
   let T = s.split(/\s+/).filter(Boolean).map(w => ({ w, f: VF_FLAT(w) }));
@@ -97,21 +99,21 @@ function vozFix(text, lang) {
   // 0. words glued by the recogniser to a hesitation or to the next word: "nefaz", "horasné", "tipone", "aveiaha",
   //    "dearroz", "meiasolucou", "ohfive": cut where both halves are known words and one of them is a word of the app
   { const H = { pt: ['ne', 'tipo', 'pronto', 'hum'], en: ['like', 'um', 'uh', 'er', 'oh'], es: ['este', 'pues', 'eh', 'em'], fr: ['euh', 'genre', 'bah', 'ben'] }[L] || [], M0 = VF_MAP[L] || {};
-    const NV0 = typeof nluVocab === 'function' ? nluVocab().words : new Set(), LV = typeof LG === 'object' && typeof lgVoc === 'function' && LG[L] ? lgVoc(LG[L]).all : new Set(), NV = { has: x => NV0.has(x) || LV.has(x) || x.length >= 5 && typeof lgKnown === 'function' && LG[L] && lgKnown(LG[L], x) }, GV = VF_GV(lang), ok = x => known(x) || H.includes(x) || M0[x] != null || GV.has(x) || x.length >= 4 && NV.has(x);
+    const NV0 = typeof nluVocab === 'function' ? nluVocab().words : new Set(), LV = typeof LG === 'object' && typeof lgVoc === 'function' && LG[L] ? lgVoc(LG[L]).all : new Set(), NV = { has: x => NV0.has(x) || LV.has(x) || x.length >= 5 && typeof lgKnown === 'function' && LG[L] && lgKnown(LG[L], x) }, GV = VF_GV(lang), TW0 = /^(hace|faz|ha|ilya|ago|digo|alias|perdon|pardon|sobre|hacia|pelas|around|about|vers)$/, ok = x => known(x) || H.includes(x) || M0[x] != null || GV.has(x) || x.length >= 4 && NV.has(x) || TW0.test(x);
     T = T.filter((t, i) => !(i && t.f.length >= 7 && t.f === T[i - 1].f && /^[a-z]+$/.test(t.f) && !known(t.f) && M0[t.f] == null && !GV.has(t.f))); // the same glued word twice
     for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M0[f] != null || GV.has(f)) continue;
       if (T[i + 1] && DOM.has(f + T[i + 1].f) || T[i - 1] && DOM.has(T[i - 1].f + f) || [...DOM].some(d => d.length > f.length && d.startsWith(f))) continue; // "mamade mamadeira": a word started
       let best = null; const tm = /^(meia|media|demie|quarto|cuarto|quart)/.exec(f);
       if (tm && [T[i - 1], T[i - 2]].some(x => x && /^(e|y|et)$/.test(x.f)) && f.length - tm[0].length >= 4) { T.splice(i, 1, { w: T[i].w.slice(0, tm[0].length), f: tm[0], fix: 1 }, { w: T[i].w.slice(tm[0].length), f: f.slice(tm[0].length), fix: 1 }); i++; continue; } // "uma hora e meiasoluçou"
       const actW = x => typeof lgKindW === 'function' && LG[L] && x.length >= 5 && (lgKindW(LG[L], x) || LG[L].noteCue && LG[L].noteCue.test(x));
-      for (let p = 2; p <= f.length - 2; p++) { const a = f.slice(0, p), b = f.slice(p); if (actW(a) && b.length >= 4 && /[aeiou]/.test(b)) { const sc = 9 + ({ pt: /(ou|eu|iu)$/, en: /ed$/, es: /[oó]$/, fr: /[eé]$/ }[L] || /$^/).test(a) * 2; if (!best || sc > best[0]) best = [sc, p]; continue; } // "palrouimenso": a word of an action glued to the next
-        if (!ok(a) || !ok(b)) continue;
-        if (!(DOM.has(a) || DOM.has(b) || NW[a] != null || NW[b] != null || H.includes(a) || H.includes(b) || M0[a] != null || M0[b] != null || (GV.has(a) || NV.has(a)) && (GV.has(b) || NV.has(b)) && Math.min(a.length, b.length) >= 3 || FUN.has(a) && b.length >= 5 && NV.has(b))) continue;
+      for (let p = 2; p <= f.length - 2; p++) { const a = f.slice(0, p), b = f.slice(p); if (actW(a) && b.length >= 4 && /[aeiou]/.test(b)) { const sc = 9 + ({ pt: /(ou|eu|iu)$/, en: /ed$/, es: /[oó]$/, fr: /[eé]$/ }[L] || /$^/).test(a) * 2 + (TW0.test(b) ? 8 : 0); if (!best || sc > best[0]) best = [sc, p]; continue; } // "palrouimenso": a word of an action glued to the next
+        if (!(ok(a) || TW0.test(b) && a.length >= 5 && /(ar|er|ir|ou|eu|iu|ado|ido|ada|ida|ed|ing|os|as|es)$/.test(a)) || !ok(b)) continue;
+        if (!(DOM.has(a) || DOM.has(b) || NW[a] != null || NW[b] != null || H.includes(a) || H.includes(b) || TW0.test(b) && a.length >= 4 || M0[a] != null || M0[b] != null || (GV.has(a) || NV.has(a)) && (GV.has(b) || NV.has(b)) && Math.min(a.length, b.length) >= 3 || FUN.has(a) && b.length >= 5 && NV.has(b))) continue;
         if (Math.max(a.length, b.length) < 3) continue;
-        const sc = Math.min(a.length, b.length) + (DOM.has(a) || NW[a] != null ? 2 : 0) + (DOM.has(b) || NW[b] != null ? 2 : 0) + (T[i - 1] && (/^\d/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && /^(min|minutos?|minutes?|horas?|hours?|heures?)$/.test(a) ? (/^(elle|il|on|je|ela|ele|she|he|ella|el)$/.test(b) ? 6 : 3) : 0); if (!best || sc > best[0]) best = [sc, p]; }
+        const sc = Math.min(a.length, b.length) + (DOM.has(a) || NW[a] != null ? 2 : 0) + (DOM.has(b) || NW[b] != null ? 2 : 0) + (T[i - 1] && (/^\d/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && /^(min|minutos?|minutes?|horas?|hours?|heures?)$/.test(a) ? (/^(elle|il|on|je|ela|ele|she|he|ella|el)$/.test(b) ? 6 : 3) : 0) + ((TW0.test(b) || /^(desde|depuis|durante|pendant)$/.test(b)) && a.length >= 4 ? 8 : 0); if (!best || sc > best[0]) best = [sc, p]; }
       if (best) { const w = T[i].w, k = best[1] + (w.length - f.length > 0 && VF_FLAT(w.slice(0, best[1])) !== f.slice(0, best[1]) ? 0 : 0); T.splice(i, 1, { w: w.slice(0, k), f: f.slice(0, k), fix: 1 }, { w: w.slice(k), f: f.slice(k), fix: 1 }); i++; } } }
   // 1. hesitations
-  const PREP = /^(as|a|da|de|do|das|dos|pelas|ha|com|no|na|nos|nas|um|uma|o|os|meia|at|around|about|the|of|las|la|del|el|sobre|vers|du|le|les)$/;
+  const PREP = /^(as|a|da|de|do|das|dos|pelas|ha|com|no|na|nos|nas|um|uma|o|os|meia|at|around|about|the|of|las|la|del|el|sobre|vers|du|le|les|un|une|una)$/;
   T = T.filter((t, i) => !(VF_HES[L] || VF_HES.pt).test(t.f.replace(/[^a-z]/g, '')) && !((VF_HES2[L] || /^$/).test(t.f) && (T[i + 1] && (VF_ART.test(T[i + 1].f) || NW[T[i + 1].f] != null) || T[i - 1] && PREP.test(T[i - 1].f) || T[i - 1] && T[i + 1] && DOM.has(T[i - 1].f) && DOM.has(T[i + 1].f) || L === 'es' && T[i - 1] && /^(se|le|lo|la|me|te|nos|les)$/.test(T[i - 1].f) || T[i - 1] && /^(cm|ml|kg|g|graus|degrees|grados|degres|gotas|drops|gouttes)$/.test(T[i - 1].f) && T[i + 1] && /^[a-z]{3,}$/.test(T[i + 1].f) || T[i - 1] && (/^\d/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && T[i + 1] && /^(ml|mls|cm|kg|g|gotas?|drops?|gouttes?|gramas|grams|gramos|quilos|kilos|minutos?|minutes?|mins?|min|horas?|hours?|heures?|graus|degrees|grados|degres|mililitros?|millilitres?|milliliters?)$/.test(T[i + 1].f) || T[i - 1] && /^(lado|side|cote)$/.test(T[i - 1].f))) && !(L === 'pt' && (t.w === 'é' || t.w === 'e') && T[i - 1] && /^(de|do|da|dos|das|ha|com|no|na|nos|nas|pelas)$/.test(T[i - 1].f) && T[i + 1]) && !(L === 'pt' && t.w === 'é' && T[i + 1] && (VF_ART.test(T[i + 1].f) || NW[T[i + 1].f] != null))
     // "tomou é banho", "foi é dormir": the hesitation between a verb and what it did
     && !(L === 'pt' && t.w === 'é' && T[i - 1] && /^(tomou|deu|dei|fez|teve|foi|esteve|comeu|bebeu|mudei|tirei|mamou|ficou|vomitou|bolsou)$/.test(T[i - 1].f) && T[i + 1] && /^[a-z]{3,}$/.test(T[i + 1].f))
@@ -159,7 +161,7 @@ function vozFix(text, lang) {
   // 4c. a number in words glued to ml: "cent quatre-vingtsml", "one hundred and fiftyml"
   for (let i = 0; i < T.length; i++) { const m = /^([a-z-]+?)(ml)$/.exec(T[i].f); if (m && m[1].split('-').every(x => NW[x] != null || NW[x.replace(/s$/, '')] != null)) put(i, 1, T[i].w.slice(0, -2) + ' ml'); }
   // 5. the same word twice in a row
-  T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(/^(uma|una|une|one)$/.test(t.f) && T[i - 2] && /^(la|a|as|at|around|vers|pela|sobre)$/.test(T[i - 2].f) && T[i + 1] && /^(horas?|heures?|hours?)$/.test(T[i + 1].f)) && !(L === 'en' && NW[t.f] != null) && !(VF_TWICE[L] && VF_TWICE[L].test(t.f) && !(/^(e|y|et|and)$/.test(t.f) && T[i - 2] && T[i + 1] && (NW[T[i - 2].f] != null || /^\d+$/.test(T[i - 2].f)) && (NW[T[i + 1].f] != null || /^\d+$/.test(T[i + 1].f)))) && !(L === 'en' && t.f === 'half') && !(/^(meia|media|demie)$/.test(t.f) && T[i - 2] && /^(e|y|et)$/.test(T[i - 2].f) && T[i + 1] && /^(hora|heure)$/.test(T[i + 1].f)) && !(/^(hora|horas|hour|heure)$/.test(t.f) && T[i + 1] && /^(e|y|et|and)$/.test(T[i + 1].f) && T[i - 2] && (/^(meia|media|half|\d+)$/.test(T[i - 2].f) && T[i - 2].f !== '1' || /^(uma|um|una|une|an|1)$/.test(T[i - 2].f) && T[i - 4] && /^(de|of|du)$/.test(T[i - 4].f)) && T[i - 3] && /^(ha|faz|hace|a)$/.test(T[i - 3].f)))); // "meia hora hora e meia": half an hour ago, an hour and a half long; "at ten ten" is 10:10; "an hour and a half half an hour ago"; "o bebé bebe" is a noun and a verb
+  T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(/^(uma|una|une|one)$/.test(t.f) && T[i - 2] && /^(la|a|as|at|around|vers|pela|sobre)$/.test(T[i - 2].f) && !(T[i - 3] && T[i - 3].f === 'y') && !T.slice(i + 2, i + 7).some(x => /^(matin|soir|nuit|madrugada|manha|tarde|noite|manana|noche|morning|evening|night|am|pm)$/.test(x.f)) && T[i + 1] && /^(horas?|heures?|hours?)$/.test(T[i + 1].f)) && !(L === 'en' && NW[t.f] != null) && !(VF_TWICE[L] && VF_TWICE[L].test(t.f) && !(/^(e|y|et|and)$/.test(t.f) && T[i - 2] && T[i + 1] && (NW[T[i - 2].f] != null || /^\d+$/.test(T[i - 2].f)) && (NW[T[i + 1].f] != null || /^\d+$/.test(T[i + 1].f)))) && !(L === 'en' && t.f === 'half') && !(/^(meia|media|demie)$/.test(t.f) && T[i - 2] && /^(e|y|et)$/.test(T[i - 2].f) && T[i + 1] && /^(hora|heure)$/.test(T[i + 1].f)) && !(/^(hora|horas|hour|heure)$/.test(t.f) && T[i + 1] && /^(e|y|et|and)$/.test(T[i + 1].f) && T[i + 2] && (/^(meia|media|demie|half|um|uma|un|une|a)$/.test(T[i + 2].f) || NW[T[i + 2].f] != null || /^\d/.test(T[i + 2].f)) && T[i - 2] && (/^(meia|media|half|\d+)$/.test(T[i - 2].f) && T[i - 2].f !== '1' || /^(uma|um|una|une|an|1)$/.test(T[i - 2].f) && T[i - 4] && /^(de|of|du)$/.test(T[i - 4].f)) && T[i - 3] && /^(ha|faz|hace|a)$/.test(T[i - 3].f)))); // "meia hora hora e meia": half an hour ago, an hour and a half long; "at ten ten" is 10:10; "an hour and a half half an hour ago"; "o bebé bebe" is a noun and a verb
   // two words twice: "extraí cento extraí cento e trinta", "pesa siete pesa siete"
   for (let i = 0; i + 3 < T.length; i++) if (/^[a-z]+$/.test(T[i].f) && /^[a-z]+$/.test(T[i + 1].f) && T[i].f === T[i + 2].f && T[i + 1].f === T[i + 3].f && NW[T[i].f] == null && !/^(horas?|hours?|minutos?|minutes?|mins?|heures?|half|meia|media|demi)$/.test(T[i + 1].f) && !(T[i + 4] && /^(ago|atras)$/.test(T[i + 4].f)) && !(NW[T[i + 1].f] != null && (VF_TPREP[L] || VF_TPREP.pt).concat(['pelas', 'at', 'around', 'vers', 'sobre', 'las']).includes(T[i].f) && T[i + 4] && (/^(e|y|et|and)$/.test(T[i + 4].f) || NW[T[i + 4].f] != null || /^\d/.test(T[i + 4].f)))) { T.splice(i + 2, 2); i--; } // "às quatro às quatro e 45": two times
   // "around eleven eleven 20": the hour said twice before its minutes
@@ -229,6 +231,8 @@ function vozFix(text, lang) {
   o = o.replace(/\b(\d{1,2}(?::\d\d)?|meia|media|quarto|cuarto|demie|quart) (?:e|y|et) ((?:da|de la|du) (?:madrugada|manh[aã]|tarde|noite|ma[nñ]ana|noche|matin|soir))\b/gi, '$1 $2');
   // "há meia e hora": an "e" heard inside "meia hora"
   o = o.replace(/\b(meia|media) (?:e|y) (hora)\b/gi, '$1 $2');
+  // "at 11 11:05": the hour said before the whole time
+  o = o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2');
   // "pelas 17 h 17 h": the hour said twice
   o = o.replace(/\b(\d{1,2}) ?(h|horas|heures?|hours?) \1 ?\2\b/gi, '$1 $2');
   // 8. spoken durations to minutes, so every way of saying them reads the same
@@ -252,9 +256,11 @@ function vozFix(text, lang) {
   // "4 ml e ahn de ibuprofeno": the hesitation left between a quantity and "de" once the "ahn" is gone
   if (L === 'pt') o = o.replace(/(\d(?:[.,]\d+)?(?: ?(?:ml|gotas|graus))?) (?:e|é) (de|ml|mililitros?|graus)\b(?! (?:seguida|novo|manh|tarde|noite|madrugada))/gi, '$1 $2');
   // 9. a correction in the middle keeps the second value
-  return vfCorrect(o, L);
+  return vfCorrect(o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2'), L);
 }
 function vfCorrect(s, L) {
+  // "quiero este decir", "i um mean": a filler inside the words that start a correction
+  for (const seq of VF_CORR2[L] || []) if (seq.length === 2) s = s.replace(new RegExp('\\b(' + seq[0] + ') (?:este|eh|em|pues|euh|uh|um|er|tipo|genre|bah|ahn)(?: ' + seq[1] + ')+\\b', 'gi'), '$1 ' + seq[1]);
   let T = s.split(' '); const F = () => T.map(VF_FLAT);
   for (let guard = 0; guard < 6; guard++) {
     const f = F(); let done = false;
@@ -264,8 +270,8 @@ function vfCorrect(s, L) {
       for (const seq of VF_CORR2[L] || []) if (seq.every((w, k) => f[i + k] === w)) mlen = seq.length;
       if (!mlen) continue;
       // what comes after the marker
-      let j = i + mlen; while (f[j] === ',' || (/^(tipo|like|uh|er|eh|ahn|hum|euh|bah|pues|este|genre)$/.test(f[j] || '') || L === 'en' && f[j] === 'um') && f[j + 1]) j++;
-      while (j < f.length && /^(na|no|do|da|nas|nos|on|the|from|del|de|en|el|la|au|a|du|lado|mama|peito|maminha|side|breast|pecho|teta|sein|cote)$/.test(f[j]) && !(VF_PREP.test(f[j]) && /^\d/.test(f[j + 1] || ''))) j++;
+      let j = i + mlen; while (f[j] === ',' || (/^(tipo|like|uh|er|eh|ahn|hum|euh|bah|pues|este|genre)$/.test(f[j] || '') || L === 'en' && f[j] === 'um' || /^(e|y|et|and)$/.test(f[j] || '') && /^(do|da|no|na|lado|del|du|on|the|de|el|la|le|au)$/.test(f[j + 1] || '')) && f[j + 1]) j++;
+      while (j < f.length && /^(na|no|do|da|nas|nos|on|the|from|del|de|en|el|la|au|a|du|lado|mama|peito|maminha|side|breast|pecho|teta|sein|cote)$/.test(f[j]) && !(VF_PREP.test(f[j]) && (/^\d/.test(f[j + 1] || '') || VF_NOON.test(f[j + 1] || '')))) j++;
       const b = f[j] || ''; let cat = null;
       if (VF_SIDE.test(b)) cat = 'side'; else if (VF_PREP.test(b) && (/^\d/.test(f[j + 1] || '') || VF_NOON.test(f[j + 1] || '') || /^(las|la|quarter|half|um|meia)$/.test(f[j + 1] || '') && (/^\d/.test(f[j + 2] || '') || /^(past|to|quarto|hora)$/.test(f[j + 2] || '') || /^(of|an)$/.test(f[j + 2] || '')) || /^(a)$/.test(f[j + 1] || '') && /^(quarter)$/.test(f[j + 2] || '')) || /^\d{1,2}(h\d*|:\d\d)$/.test(b)) cat = 'time'; else if (/^\d+([.,]\d+)?$/.test(b)) cat = 'num';
       if (!cat) continue;
