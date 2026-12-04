@@ -88,6 +88,9 @@ function micExplain() {
 const micNorm = x => String(x || '').replace('_', '-').toLowerCase();
 async function micEngine(lang, offline) {
   if (!offline) return { engine: 'system', lang, why: 'online' };
+  // the test APK: Vosk first, when this language's model is on the phone
+  const vk = typeof voskHas === 'function' ? await voskHas(lang) : null;
+  if (vk) return { engine: 'vosk', lang: vk.l, why: 'vosk', bytes: vk.bytes };
   let l = null; try { l = await speech('languages'); } catch (e) { micLog('error', 'languages: ' + (e && e.message || e)); }
   if (l && l.known) {
     const inst = l.installed || [], exact = inst.find(x => micNorm(x) === micNorm(lang)), variant = inst.find(x => micNorm(x).slice(0, 2) === micNorm(lang).slice(0, 2));
@@ -100,41 +103,67 @@ async function micEngine(lang, offline) {
   return a.onDevice ? { engine: 'device', lang, why: 'unknown' } : { engine: null, lang, why: 'nodevice' };
 }
 // Which engine and why, for the diagnosis (in the app's language) and for the event log (raw = in Portuguese).
-const MIC_WHY = { online: 'Com internet: reconhecimento normal do sistema', exact: 'Sem internet: voz offline de {a}', variant: 'Sem internet: {a} não instalada, usada a variante {b}', none: 'Sem internet e sem voz offline desta língua', unknown: 'Sem internet: lista de vozes desconhecida, tentativa no telemóvel', nodevice: 'Sem internet e sem reconhecimento no telemóvel' };
-const MIC_ENG = { system: 'Normal (sistema)', device: 'No telemóvel', variant: 'Variante no telemóvel', none: 'Nenhum' };
+const MIC_WHY = { vosk: 'Modelo de {c} MB', 'vosk-net': 'Falhou a rede: modelo de {c} MB', online: 'Com internet: reconhecimento normal do sistema', exact: 'Sem internet: voz offline de {a}', variant: 'Sem internet: {a} não instalada, usada a variante {b}', none: 'Sem internet e sem voz offline desta língua', unknown: 'Sem internet: lista de vozes desconhecida, tentativa no telemóvel', nodevice: 'Sem internet e sem reconhecimento no telemóvel' };
+const MIC_ENG = { vosk: 'Vosk (sem internet)', system: 'Normal (sistema)', device: 'No telemóvel', variant: 'Variante no telemóvel', none: 'Nenhum' };
 function micEngText(e, raw) {
   const f = raw ? (k, p) => k.replace(/\{(\w)\}/g, (m, x) => p && p[x] != null ? p[x] : m) : tx;
-  const name = e.engine === 'system' ? MIC_ENG.system : e.engine === 'device' ? (e.variant ? MIC_ENG.variant : MIC_ENG.device) : MIC_ENG.none;
-  return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang })].join(' · ');
+  const name = e.engine === 'vosk' ? MIC_ENG.vosk : e.engine === 'system' ? MIC_ENG.system : e.engine === 'device' ? (e.variant ? MIC_ENG.variant : MIC_ENG.device) : MIC_ENG.none;
+  return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang, c: e.bytes ? Math.max(1, Math.round(e.bytes / 1048576)) : '?' })].join(' · ');
 }
 const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', 'en-us': 'English (US)', 'en-gb': 'English (UK)', 'es-es': 'Español (España)', 'es-us': 'Español (EE. UU.)', 'fr-fr': 'Français (France)', 'fr-ca': 'Français (Canada)' })[micNorm(l)] || l;
 class NativeSR {
   constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
-  _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
+  _emit(text, final) { this._got = true; if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
   _fail(e, d) { if (this._err) return; this._err = e; if (this.onerror) this.onerror({ error: e, detail: d }); }
   _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
-  start() {
-    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener('Speech', ev, d => { try { if (!this._done) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
+  // Listens to the plugin of the engine in use: "Speech" (Android) or "VoskSpeech" (Vosk, test APK).
+  _listen(plug) {
+    for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; this.plug = plug;
+    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener(plug, ev, d => { try { if (!this._done && this.plug === plug) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
     on('ready', () => { if (this.onstart) this.onstart(); });
     on('speech', () => { if (this.onspeechstart) this.onspeechstart(); });
     on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
     on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
     on('result', d => { if (d.text) this._emit(d.text, true); });
-    on('error', d => this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail));
-    on('end', () => this._finish());
+    on('error', d => {
+      // with internet the normal recognizer failed for lack of network: straight to Vosk when its model is there
+      if (this.engine === 'system' && d.error === 'network' && !this._got && this._vk) return this._toVosk();
+      this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail);
+    });
+    on('end', () => { if (!this._switching) this._finish(); });
+  }
+  async _toVosk() {
+    this._switching = true; const vk = this._vk; this._vk = null;
+    const e = { engine: 'vosk', lang: vk.l, why: 'vosk-net', bytes: vk.bytes };
+    this.engine = 'vosk'; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
+    speech('abort').catch(() => { });
+    await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
+    this._listen('VoskSpeech');
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults }); micLog('native-start', 'Vosk'); }
+    catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
+  }
+  start() {
     micExplain().then(async go => {
       if (!go) { this.dismissed = true; return this._finish(); }
       const e = await micEngine(this.lang, navigator.onLine === false);
       this.engine = e.engine; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
       if (this._done) return;
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
+      if (e.engine === 'vosk') {
+        this._listen('VoskSpeech');
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults });
+        return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
+      }
+      this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
+      this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
       const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
-    }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
+    }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
-  stop() { speech('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); }
-  abort() { speech('abort').catch(() => { }); this._finish(); }
+  _plug() { return this.plug === 'VoskSpeech' ? vosk : speech; }
+  stop() { if (!this.plug) return this._finish(); this._plug()('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); } // stopped before it started: nothing to wait for
+  abort() { if (this.plug) this._plug()('abort').catch(() => { }); this._finish(); }
 }
 // A small, quiet line that does not interrupt (the variant in use, once).
 function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
@@ -199,8 +228,8 @@ function micFail(code) {
     case 'no-api': msg = 'Este browser não tem reconhecimento de voz. Usa o microfone do teclado.'; act = diag; break;
     case 'not-allowed': case 'service-not-allowed': msg = 'Sem autorização do microfone'; act = apk ? ['Autorizar', () => micLast && micStart(micLast)] : ['Como autorizar', micHowAllow]; break;
     case 'not-allowed-forever': msg = 'Sem autorização do microfone'; act = ['Abrir definições', () => speech('openSettings').catch(() => micHowAllow())]; break;
-    case 'offline-none': msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break;
-    case 'network': if (off && apk) { msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break; } msg = off ? 'Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado.' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
+    case 'offline-none': msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; if (typeof voskBridge === 'function' && voskBridge() && VOSK[voskLang()]) act = ['Descarregar voz sem internet', () => voskSheet()]; break;
+    case 'network': if (off && apk) { msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; if (typeof voskBridge === 'function' && voskBridge() && VOSK[voskLang()]) act = ['Descarregar voz sem internet', () => voskSheet()]; break; } msg = off ? 'Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado.' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
     case 'language-not-supported': msg = tr('O reconhecimento de voz não está disponível em {a} neste telemóvel').replace('{a}', langName); act = diag; break;
     case 'no-speech': msg = 'Não ouvi nada. Toca no microfone e fala.'; break;
     case 'audio-capture': msg = 'O microfone não está disponível. Outra app pode estar a usá-lo.'; act = diag; break;
@@ -915,7 +944,7 @@ async function micDiagData() {
         if (l.known) {
           const want = MIC_LANG().toLowerCase(), has = (l.installed || []).some(x => x.toLowerCase().startsWith(want.slice(0, 2)));
           out.push(['Voz offline instalada', (l.installed || []).join(', ') || 'nenhuma']);
-          out.push(['Voz offline para ' + MIC_LANG(), yes(has)]);
+          out.push(['Voz offline da língua da voz', yes(has)]);
           out.push(['Línguas no telemóvel', (l.supported || []).slice(0, 12).join(', ') || '?']);
         } else out.push(['Línguas', 'o Android não indica' + (l.error ? ' (' + l.error + ')' : '')]);
       } catch (e) { out.push(['Plugin de voz', 'erro: ' + (e && e.message || e)]); }
@@ -923,6 +952,11 @@ async function micDiagData() {
   } else {
     out.push(['Reconhecimento de voz do navegador', yes(!!browserSR())]);
     try { const p = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); out.push(['Autorização do microfone (navegador)', p ? ({ granted: 'dada', denied: 'recusada', prompt: 'ainda não pedida' })[p.state] || p.state : 'desconhecida']); } catch (e) { out.push(['Autorização do microfone (navegador)', 'desconhecida']); }
+  }
+  if (where === 'apk') {
+    if (typeof voskBridge === 'function' && voskBridge()) { const m = await voskModels(), inst = m && m.installed || {}; out.push(['Voz sem internet (Vosk)', Object.keys(inst).map(l => l + ' ' + Math.max(1, Math.round(inst[l].bytes / 1048576)) + ' MB').join(', ') || 'nenhuma língua descarregada']); }
+    else out.push(['Voz sem internet (Vosk)', 'não existe nesta versão do APK']);
+    if (typeof nanoBridge === 'function' && nanoBridge()) { const st = nanoSt || {}; out.push(['Gemini Nano', (NANO_STATE[st.status] || '?') + (st.version ? ' · ' + st.version : '')]); }
   }
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
