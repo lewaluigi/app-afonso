@@ -25,7 +25,7 @@ const LG = {
     temp: /\b(temperatura|febre|graus)\b/, med: /\b(vitaminas?|medic\w*|gotas|remedio|xarope|paracetamol|ben-?u-?ron|benuron|brufen|ibuprofeno|supositorio|dipirona|tylenol|antibiotico|dose)\b/,
     sym: /\b(vomit\w*|bolc\w*|bolsou|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
     tummy: /\b(brucos|barriga para baixo|barriguinha para baixo)\b/, pump: /\b(extrai|extracao|bomba|extrair|tirei leite|tirei \d+ ?ml)\b/, weight: /\b(pesa|pesou|peso|quilos|kg)\b/, len: /\b(mede|mediu|comprimento|centimetros|cm|altura)\b/,
-    bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) e meio\b/,
+    bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
     col: { yellow: /\bamarel/, green: /\b(verde|esverdead)/, brown: /\b(castanh|marrom|acastanhad)/, black: /\b(pret|negr)/, red: /\bvermelh/, white: /\b(branc|esbranquic|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*|diarreic\w*)/, soft: /\b(mole|moles|pastos\w*|cremos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*|caroc\w*)/, formed: /\b(formad\w*|consistente|firme|normal)\b/, hard: /\b(dur[oa]s?|bolinhas?|ressequid\w*|seco|seca)\b/, mucousy: /\b(muco|ranhos\w*|catarro)\b/ },
     dose: /(\d+(?:p\d)?|meio|meia)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|saquetas?)\b/,
@@ -52,7 +52,7 @@ const LG = {
     temp: /\b(temperature|temp|fever|degrees)\b/, med: /\b(vitamin\w*|medic\w*|drops|syrup|paracetamol|calpol|ibuprofen|tylenol|nurofen|motrin|dose|suppository)\b/,
     sym: /\b(vomit\w*|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
     tummy: /\b(tummy time|tummy|on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
-    bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) and a half\b/,
+    bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
     col: { yellow: /\byellow/, green: /\bgreen/, brown: /\bbrown/, black: /\bblack/, red: /\bred\b/, white: /\b(white|pale|chalky)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(runny|watery|liquid)/, soft: /\b(soft|mushy|pasty)\b/, seedy: /\b(seedy|grainy|curdy)/, formed: /\b(formed|normal|firm)\b/, hard: /\b(hard|pellets?|dry)\b/, mucousy: /\b(mucus\w*|mucous\w*|slimy)\b/ },
     dose: /(\d+(?:p\d)?|half)\s?(ml|millilitres?|drops?|suppositor\w*|tablets?|sachets?)\b/,
@@ -79,7 +79,7 @@ const LG = {
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
     sym: /\b(vomit\w*|regurgit\w*|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b(saque|me saque|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
-    bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) y medio\b/,
+    bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(\d+(?:p\d)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
@@ -106,7 +106,7 @@ const LG = {
     temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|advil|ibuprofene|dose|suppositoire)\b/,
     sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
     tummy: /\b(sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
-    bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) et demi\b/,
+    bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
     col: { yellow: /\bjaune/, green: /\b(vert|verdatre)/, brown: /\bmarron/, black: /\bnoir/, red: /\brouge/, white: /\b(blanc|pale)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(liquide\w*)/, soft: /\b(mou|molle|pateu\w*)\b/, seedy: /\b(grumeleu\w*|grains?)\b/, formed: /\b(moule\w*|normale?s?|forme\w*)\b/, hard: /\b(dur|dure|durs|dures|billes)\b/, mucousy: /\b(glaireu\w*|mucus|glaires?)\b/ },
     dose: /(\d+(?:p\d)?|demi)\s?(ml|millilitres|gouttes?|suppositoires?|comprimes?|sachets?)\b/,
@@ -209,7 +209,7 @@ function lgClauses(text, L) {
     // a noun of another kind of action, with no verb in between: "fralda com xixi biberão de 120 ml"
     const mw = () => !kindOf(t.f) && !!kindOf(T.slice(i, i + 3).map(x => x.f).join(' ')) && !kindOf(T.slice(i + 1, i + 3).map(x => x.f).join(' '));
     const unitNoun = /^(graus|degrees|degres|grados|kg|quilos|kilos|cm)$/.test(t.f) && cur.length && /^(\d|meio|medio|demi|half|um|uma|un|una|une|one)/.test(cur[cur.length - 1].f);
-    if (!cutHere && (!unitNoun || /^(graus|degrees|grados|degres)$/.test(t.f)) && (L.nouns.test(t.f) || L.med.test(' ' + t.f + ' ') || mw()) && cur.length) { let e = cur.length; if (L === LG.en) while (e > 1 && /^(wet|dirty|poopy|soiled|a|an|the|another|and)$/.test(cur[e - 1].f)) e--; const c1 = cur.slice(0, e).filter((x, k) => !/^(ml|mililitros|millilitres|oz)$/.test(x.f) && !(/^(graus|degrees|grados|degres|quilos|kilos|kg|cm)$/.test(x.f) && cur[k - 1] && /^\d/.test(cur[k - 1].f))), k1 = c1.map((x, k) => kindOf(x.f) || k > 0 && kindOf(c1[k - 1].f + ' ' + x.f) || k > 1 && kindOf(c1[k - 2].f + ' ' + c1[k - 1].f + ' ' + x.f)).filter(Boolean), mlB = !k1.length && cur.some(x => /^(ml|mililitros|millilitres)$/.test(x.f)), k2 = kindOf(t.f) || kindOf(T.slice(i, i + 4).map(x => x.f).join(' ')); if ((k1.length || mlB && !/^(med|pump|bottle)$/.test(k2) || cur.some(x => x.st) && cur.some((x, k) => k > cur.findIndex(y => y.st) && L.joiners.test(x.f) && !(cur[k - 1] && /^\d/.test(cur[k - 1].f) && cur[k + 1] && /^(\d|meio|meia|medio|media|demi|half|quarto|cuarto|quart)/.test(cur[k + 1].f)))) && k2 && !k1.includes(k2) ) { cutHere = true; if (/^(temp|weight|height)$/.test(k2)) { let q = cur.length, dig = -1; const D = k => cur[k] && /^\d/.test(cur[k].f); while (q && /^(de|of|graus|degrees|grados|degres|c|quilos?|kilos?|kg|cm|centimetros|centimeters|centimetres)$/.test(cur[q - 1].f)) q--; if (D(q - 1)) { dig = q - 1; if (D(dig - 2) && /^(virgula|coma|point|ponto|punto|virgule)$/.test(cur[dig - 1].f)) dig -= 2; } else if (q > 2 && /^(meio|meia|medio|media|demi|half)$/.test(cur[q - 1].f) && /^(e|y|et|and)$/.test(cur[q - 2].f) && D(q - 3)) dig = q - 3; if (dig >= 0) { let k = dig - 1; while (k > 0 && !L.joiners.test(cur[k].f) && !kindOf(cur[k].f) && !cur[k].st) k--; if (k > 0 && L.joiners.test(cur[k].f) && k < dig - 1 && cur.slice(0, k).some(x => kindOf(x.f) || x.st)) dig = k + 1; numTail = dig; } } } }
+    if (!cutHere && (!unitNoun || /^(graus|degrees|grados|degres)$/.test(t.f)) && (L.nouns.test(t.f) || L.med.test(' ' + t.f + ' ') || mw()) && cur.length) { let e = cur.length; if (L === LG.en) while (e > 1 && /^(wet|dirty|poopy|soiled|a|an|the|another|and)$/.test(cur[e - 1].f)) e--; const c1 = cur.slice(0, e).filter((x, k) => !/^(ml|mililitros|millilitres|oz)$/.test(x.f) && !(/^(graus|degrees|grados|degres|quilos|kilos|kg|cm)$/.test(x.f) && cur[k - 1] && /^\d/.test(cur[k - 1].f))), k1 = c1.map((x, k) => kindOf(x.f) || k > 0 && kindOf(c1[k - 1].f + ' ' + x.f) || k > 1 && kindOf(c1[k - 2].f + ' ' + c1[k - 1].f + ' ' + x.f)).filter(Boolean).concat(cur.filter((x, k) => k > 0 && /^\d/.test(cur[k - 1].f) && /^(graus|degrees|grados|degres)$/.test(x.f)).length ? ['temp'] : []), mlB = !k1.length && cur.some(x => /^(ml|mililitros|millilitres)$/.test(x.f)), k2 = kindOf(t.f) || kindOf(T.slice(i, i + 4).map(x => x.f).join(' ')); if ((k1.length || mlB && !/^(med|pump|bottle)$/.test(k2) || cur.some(x => x.st) && cur.some((x, k) => k > cur.findIndex(y => y.st) && L.joiners.test(x.f) && !(cur[k - 1] && /^\d/.test(cur[k - 1].f) && cur[k + 1] && /^(\d|meio|meia|medio|media|demi|half|quarto|cuarto|quart)/.test(cur[k + 1].f)))) && k2 && !k1.includes(k2) ) { cutHere = true; if (/^(temp|weight|height)$/.test(k2)) { let q = cur.length, dig = -1; const D = k => cur[k] && /^\d/.test(cur[k].f); while (q && /^(de|of|graus|degrees|grados|degres|c|quilos?|kilos?|kg|cm|centimetros|centimeters|centimetres)$/.test(cur[q - 1].f)) q--; if (D(q - 1)) { dig = q - 1; if (D(dig - 2) && /^(virgula|coma|point|ponto|punto|virgule)$/.test(cur[dig - 1].f)) dig -= 2; } else if (q > 2 && /^(meio|meia|medio|media|demi|half)$/.test(cur[q - 1].f) && /^(e|y|et|and)$/.test(cur[q - 2].f) && D(q - 3)) dig = q - 3; if (dig >= 0) { let k = dig - 1; while (k > 0 && !L.joiners.test(cur[k].f) && !kindOf(cur[k].f) && !cur[k].st) k--; if (k > 0 && L.joiners.test(cur[k].f) && k < dig - 1 && cur.slice(0, k).some(x => kindOf(x.f) || x.st)) dig = k + 1; numTail = dig; } } } }
     if (cutHere && numTail >= 0) { const next = cur.slice(numTail); cur = cur.slice(0, numTail); while (cur.length && L.joiners.test(cur[cur.length - 1].f)) cur.pop(); close(); cur = next; cur.push(t); continue; }
     if (cutHere) {
       // the joining word, the time and the subject said before the verb belong to the new action
@@ -253,7 +253,10 @@ function lgClauses(text, L) {
     const action = starter || KIND_RE.some(re => re.test(fa)) || L.temp.test(f) || L.weight.test(fa) || L.len.test(fa) || L.feed.test(f);
     const prev = res[res.length - 1], same = prev && !starter && kindC(c) && kindC(prev) === kindC(c);
     const looks = !kindC(c) && [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(fa)) && prev && kindC(prev) === 'nappy';
-    if (looks) { res[res.length - 1] = prev.concat(c); continue; }
+    // "peed and pooped, poo was green at 10:20": the description of the same nappy, unless both parts have their own time
+    const hasT = cl => cl.some((x, i) => lgTimeAt(L, cl, i));
+    const looks2 = !looks && prev && !prev.some(x => x.pre) && kindC(c) === 'nappy' && kindC(prev) === 'nappy' && [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(fa)) && !(hasT(prev) && hasT(c));
+    if (looks || looks2) { res[res.length - 1] = prev.concat(c); continue; }
     if ((!action || same) && prev && !prev.some(x => x.pre)) res[res.length - 1] = prev.concat(c);
     else if (!action && !prev) res.push(c.concat([{ w: '', f: '', pre: 1 }]));
     else if (prev && prev.some(x => x.pre)) res[res.length - 1] = prev.filter(x => !x.pre).concat(c);
@@ -301,13 +304,13 @@ function ledgerParse(text, now, ctx) {
     const W0 = n0.split(' '), AREs = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp];
     const firstAct = W0.findIndex((w, k) => L.starters.test(w) && !(L === LG.fr && w === 'a' && W0[k - 1] === 'y') || [w, W0.slice(k, k + 2).join(' '), W0.slice(k, k + 3).join(' ')].some(p => AREs.some(re => re.test(' ' + p + ' '))));
     const tPos = t.at >= 0 ? n0.slice(0, t.at).split(' ').filter(Boolean).length : -1;
-    let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now;
+    let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now, inh = false;
     if (ci === 0 && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts };
-    else if (ci > 0 && !told && !t.vague && lead && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; }
+    else if (ci > 0 && !told && !t.vague && lead && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; }
     const left = new Set(n.split(' ')), cw = c.filter(x => left.has(x.f) || !x.f);
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (inh) r._lead = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now) });
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts }) : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -362,7 +365,7 @@ function ledgerParse(text, now, ctx) {
     else add({ k: 'note', text: raw.slice(0, 300) });
   });
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a.ts === b.ts)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if (!a._t && b._t) { a.ts = b.ts; a._t = 1; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   return out;
 }

@@ -133,6 +133,8 @@ function vfCorrect(s, L) {
         if (cat === 'side' && VF_SIDE.test(f[k])) { a = k; break; }
         if (cat === 'time' && (/^\d/.test(f[k]) && k > 0 && VF_PREP.test(f[k - 1]))) { a = k - 1; if (a > 0 && VF_PREP.test(f[a - 1])) a--; break; }
         if (cat === 'time' && /^\d{1,2}(h\d*|:\d\d)$/.test(f[k])) { a = k; break; }
+        // "around quarter past 3, actually, around 4:15": the words of a spoken clock between the preposition and the number
+        if (cat === 'time' && /^\d/.test(f[k])) { let q = k - 1; while (q > 0 && k - q <= 3 && /^(quarter|half|past|to|a)$/.test(f[q])) q--; if (q < k - 1 && q >= 0 && VF_PREP.test(f[q])) { a = q; break; } }
         if (cat === 'num' && /^\d+([.,]\d+)?$/.test(f[k])) { const ua = f[k + 1], ub = f[j + 1]; if (!(VF_UNIT.test(ua || '') && VF_UNIT.test(ub || '') && VF_FLAT(ua)[0] !== VF_FLAT(ub)[0])) { a = k; } break; }
       }
       if (a < 0) continue;
