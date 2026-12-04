@@ -78,6 +78,7 @@ public class VoskSpeechPlugin extends Plugin {
         r.put("running", running);
         r.put("free", new StatFs(getContext().getFilesDir().getPath()).getAvailableBytes());
         r.put("wifi", unmetered());
+        r.put("supported", java.util.Arrays.asList(android.os.Build.SUPPORTED_ABIS).contains("arm64-v8a")); // the only library in the APK
         r.put("online", online());
         call.resolve(r);
     }
@@ -252,7 +253,7 @@ public class VoskSpeechPlugin extends Plugin {
                 JSObject r = new JSObject(); r.put("onDevice", true); r.put("engine", "vosk"); r.put("model", model != null);
                 notifyListeners("ready", r);
                 call.resolve(r);
-            } catch (Exception e) {
+            } catch (Throwable e) { // UnsatisfiedLinkError on a phone without the library
                 error("not-available", "vosk start: " + e);
                 end();
                 call.reject("not-available");

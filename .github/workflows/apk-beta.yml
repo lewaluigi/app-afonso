@@ -109,7 +109,8 @@ jobs:
           # BridgeAtStart uses androidx.webkit (document-start scripts); Capacitor only has it for itself
           printf '\ndependencies {\n    implementation "androidx.webkit:webkit:$androidxWebkitVersion"\n}\n' >> shell/android/app/build.gradle
           # test APK only: Kotlin for NanoPlugin; ML Kit GenAI Prompt (Gemini Nano through AICore); Vosk (Apache 2.0) with JNA.
-          # Only the ARM libraries go in (phones), to keep the APK small; the voice models are downloaded apart.
+          # Only the 64-bit ARM library goes in (the Pixel and almost every phone today), compressed, to keep the APK small;
+          # on other phones the offline voice says it is not available. The voice models are downloaded apart.
           sed -i -E "s#(classpath 'com.android.tools.build:gradle:[^']+')#\\1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:$KOTLIN'#" shell/android/build.gradle
           grep -q kotlin-gradle-plugin shell/android/build.gradle || { echo "::error::Kotlin plugin not added"; exit 1; }
           sed -i "0,/apply plugin: 'com.android.application'/s//apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'/" shell/android/app/build.gradle
@@ -126,7 +127,8 @@ jobs:
               implementation "net.java.dev.jna:jna:$JNA@aar"
           }
           android {
-              defaultConfig { ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } }
+              defaultConfig { ndk { abiFilters 'arm64-v8a' } }
+              packaging { jniLibs { useLegacyPackaging true } }
               compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
           }
           kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21 } }
