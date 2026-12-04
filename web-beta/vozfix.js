@@ -44,7 +44,7 @@ function vozFix(text, lang) {
   s = s.replace(/\b(o['’]? ?clock)(am|pm)\b/gi, '$1 $2');
   // "did a we", "a we and a poo": the recogniser's "we" for "wee" after an article or "did"
   // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
-  if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?\b/gi, "$1 mis au lit");
+  if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?(?: couch[eé]e?s?)*\b/gi, "$1 mis au lit");
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
   if (L === 'es') s = s.replace(/\b[ah]?a se (?=(?:\S+ ){0,3}?(?:minutos?|min|horas?|poco|rato|ratito|nada)\b|\d)/gi, 'hace ').replace(/\bo sea\b,?/gi, ' ');
   if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
@@ -57,6 +57,8 @@ function vozFix(text, lang) {
   T = T.filter((t, i) => !(VF_HES[L] || VF_HES.pt).test(t.f.replace(/[^a-z]/g, '')) && !((VF_HES2[L] || /^$/).test(t.f) && (T[i + 1] && (VF_ART.test(T[i + 1].f) || NW[T[i + 1].f] != null) || T[i - 1] && PREP.test(T[i - 1].f))) && !(L === 'pt' && (t.w === 'é' || t.w === 'e') && T[i - 1] && /^(de|do|da|dos|das|ha|com|no|na|nos|nas|pelas)$/.test(T[i - 1].f) && T[i + 1]) && !(L === 'pt' && t.w === 'é' && T[i + 1] && (VF_ART.test(T[i + 1].f) || NW[T[i + 1].f] != null))
     // "uma é sesta", "é é", "38,2 é graus": the hesitation "é" between an article or a number and its noun
     && !(L === 'pt' && t.w === 'é' && (T[i + 1] && T[i + 1].w === 'é' || T[i - 1] && T[i - 1].w === 'é' || T[i - 1] && /^(um|uma|uns|umas|o|a|os|as|\d+([.,]\d+)?)$/.test(T[i - 1].f) && T[i + 1] && /^[a-z]{3,}$/.test(T[i + 1].f) && DOM.has(T[i + 1].f)))
+    // "4 ml é de brufen", "36,9 e de febre", "cento e oitenta é ml": the hesitation between a quantity and its unit or "de"
+    && !(L === 'pt' && /^(é|e)$/.test(t.w) && T[i - 1] && (/^(\d+([.,]\d+)?|ml|mililitros|gotas|graus)$/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && T[i + 1] && /^(de|ml|mililitros|graus)$/.test(T[i + 1].f) && !(T[i + 2] && /^(seguida|novo|manha|tarde|noite|madrugada)$/.test(T[i + 2].f)))
     // "às doze tipo e 5": the filler inside a spoken clock time
     && !((VF_HES2[L] || /^$/).test(t.f) && T[i - 1] && (/^\d/.test(T[i - 1].f) || NW[T[i - 1].f] != null) && T[i + 1] && /^(e|y|et|and|da|de|del|du)$/.test(T[i + 1].f)));
   // 2. words split in two by the recogniser: "dire ita", "cou che", "co co"
@@ -67,7 +69,7 @@ function vozFix(text, lang) {
     const f = T[i].f, nx = T[i + 1] && T[i + 1].f, pv = T[i - 1] && T[i - 1].f;
     if (M[f] && !(L === 'fr' && /^saint?$/.test(f) && !/^(au|le|du)$/.test(pv || ''))) { put(i, 1, M[f]); continue; }
     if (f === 'mil' && pv && /^\d+$/.test(pv) && !(nx && /^\d/.test(nx))) { put(i, 1, 'ml'); continue; }
-    if (L === 'fr' && /^couch[ée]e?s?$/i.test(T[i].w) && /é/i.test(T[i].w)) { put(i, 1, 'mis au lit'); i += 2; continue; }
+    if (L === 'fr' && /^couch[ée]e?s?$/i.test(T[i].w) && /é/i.test(T[i].w)) { if (pv === 'lit' && T[i - 1].fix) { T.splice(i, 1); i--; continue; } put(i, 1, 'mis au lit'); i += 2; continue; }
     if (L === 'fr' && f === 'il' && nx === 'ya') { put(i, 2, 'il y a'); continue; }
     if (L === 'es' && f === 'a' && nx === 'se' && T[i + 2] && /^(\d|un|una|media|dos|tres|unos)/.test(T[i + 2].f)) { put(i, 2, 'hace'); continue; }
     if (L === 'es' && f === 'mama' && nx && /^(del|de|en|\d|durante|unos|un|bien|poco)$/.test(nx)) { put(i, 1, 'mamó'); continue; }
