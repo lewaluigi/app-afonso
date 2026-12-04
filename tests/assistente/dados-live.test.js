@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { let f = path.join(DIR, decodeURICompon
     put({ ...ev('sleep', { type: 'night' }), ts: now - 10 * H, end: now - 4 * H }, true);
     put({ ...ev('temp', { c: 37.2 }), ts: now - 6 * H }, true);
     put({ ...ev('note', { text: 'nota de teste' }), ts: now - 1 * H }, true);
-    LS.set('askVocab', { pupus: 'dirty' }); LS.set('theme', 'night');
+    LS.set('askVocab', { pupus: 'dirty' }); LS.set('theme', 'night'); LS.set('lang', 'en');
     const ids = [...recs.values()].filter(r => !r.x).map(r => r.id).sort();
     return { ids, keys: Object.keys(localStorage).filter(k => k.startsWith('bt:')).sort(), name: S().name, dob: S().dob };
   });
@@ -30,12 +30,14 @@ const srv = http.createServer((q, r) => { let f = path.join(DIR, decodeURICompon
   fs.rmSync(DIR, { recursive: true, force: true }); fs.cpSync(NEW, DIR, { recursive: true });
   await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); });
   await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(1200);
-  const after = await p.evaluate(() => ({ ver: APP_VER, ids: [...recs.values()].filter(r => !r.x).map(r => r.id).sort(), keys: Object.keys(localStorage).filter(k => k.startsWith('bt:')).sort(), name: S().name, dob: S().dob, vocab: LS.get('askVocab', {}), theme: LS.get('theme', ''), view: document.querySelector('#view').innerText }));
+  const after = await p.evaluate(() => ({ lang: LANG, phoneLang: localStorage.getItem('btp:lang'), ver: APP_VER, ids: [...recs.values()].filter(r => !r.x).map(r => r.id).sort(), keys: Object.keys(localStorage).filter(k => k.startsWith('bt:')).sort(), name: S().name, dob: S().dob, vocab: LS.get('askVocab', {}), theme: LS.get('theme', ''), view: document.querySelector('#view').innerText }));
   ok(after.ids.length === before.ids.length && after.ids.every((x, i) => x === before.ids[i]), `todos os registos continuam (${before.ids.length} → ${after.ids.length})`);
-  ok(before.keys.every(k => after.keys.includes(k)), 'nenhuma chave guardada desapareceu');
+  // the language moved from the baby to the phone (bt:lang → btp:lang); every other key stays
+  ok(before.keys.every(k => after.keys.includes(k) || k === 'bt:lang' && after.phoneLang === '"en"'), 'nenhuma chave guardada desapareceu');
+  ok(after.lang === 'en', 'a língua escolhida na versão anterior mantém-se (' + after.lang + ')');
   ok(after.name === before.name && after.dob === before.dob, 'definições do bebé mantidas');
   ok(after.vocab.pupus === 'dirty' && after.theme === 'night', 'vocabulário do assistente e tema mantidos');
-  ok(/120/.test(after.view) || /Biberão|biberão/.test(after.view), 'o ecrã Hoje mostra os registos antigos');
+  ok(/120/.test(after.view) || /Biberão|biberão|Bottle|bottle/.test(after.view), 'o ecrã Hoje mostra os registos antigos');
   ok(!errs.length, 'sem erros: ' + errs.join(' | '));
   console.log(`versão nova ${after.ver} · ${n - fails}/${n} verificações passaram`); await b.close(); srv.close(); fs.rmSync(DIR, { recursive: true, force: true }); process.exit(fails ? 1 : 0);
 })();
