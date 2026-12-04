@@ -829,12 +829,19 @@ const LIVE_NEWS = ['Novo aspeto: três separadores, Hoje, Diário e Bebé. As de
   'Partilha em família com registos cifrados e convite por QR, em Mais › Família e partilha',
   'Versão Android: cronómetro no ecrã bloqueado e o voltar funciona dentro da app',
   'Ligação para o pediatra com o resumo da semana, válida durante 7 dias'];
+// the news of the live version with recording by voice, short and simple (the test history stays in the test version)
+const LIVE_NEWS_VOZ = ["Gravar a falar: toca no microfone em baixo e conta o que aconteceu, com as pausas que quiseres",
+  "Quando acabares, toca em \"Parar e perceber\". A gravação também para sozinha aos 5 minutos",
+  "A app mostra o que percebeu, por ordem da hora. O que não for certo fica a amarelo: confirma ou corrige",
+  "Nada fica guardado sem tocares em Guardar",
+  "Algo correu mal? Mais › Ajuda › Enviar opinião"];
 function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
 function newsCheck() {
   const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
   if (!seen && !recs.size) return; // new install: nothing to announce
   // first open after the move from the old live version: a short summary instead of the whole test history
-  const h = !BETA && !seen ? `<ul class="news">${LIVE_NEWS.map(x => `<li>${x}</li>`).join('')}</ul>` : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+  const live = L => `<ul class="news">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : live(LIVE_NEWS_VOZ); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
   return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
