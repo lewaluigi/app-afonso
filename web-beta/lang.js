@@ -1057,6 +1057,7 @@ TR.push(["Voltar a ler", "Read again", "Volver a leer", "Relire"],
 ["Sopa", "Soup", "Sopa", "Soupe"],
 ["Fruta", "Fruit", "Fruta", "Fruit"],
 ["Puré", "Purée", "Puré", "Purée"],
+["A hora {a} é de qual registo?", "Which entry is {a} for?", "¿De qué registro es la hora {a}?", "L'heure {a} va avec quelle note ?"],
 ["Apagar lista", "Clear list", "Borrar lista", "Effacer la liste"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
