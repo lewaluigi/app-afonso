@@ -622,6 +622,8 @@ const EXTRA_ACTIONS = {
 
 // ---------- beta: the test copy lives under /beta/ with its own storage ----------
 const BETA = /\/beta\//.test(location.pathname);
+// what is still only in the test version (Gemini Nano, learning from corrections): under /beta/, and in the tests (local server)
+const TEST_ONLY = () => BETA || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 
 // ---------- read-only mode for relatives ----------
 const VIEWER = () => LS.get('viewer', false) === true;

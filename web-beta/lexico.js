@@ -14,7 +14,8 @@ function lexFamily() {
   const out = { meds: [], foods: [], learned: [] };
   try { out.meds = [...new Set((S().meds || []).map(m => String(m.name || '').trim()).filter(Boolean))].slice(0, 20); } catch (e) { }
   try { out.foods = [...new Set(list('feed').filter(r => r.m === 'solid' && r.food).slice(0, 80).map(r => String(r.food).trim().toLowerCase()))].filter(f => f.length <= 40).slice(0, 20); } catch (e) { }
-  try {
+  // the words learned from corrections: only in the test version for now (under /beta/)
+  if (typeof TEST_ONLY === 'function' && TEST_ONLY()) try {
     const seen = new Set(), L2 = lexL2();
     for (const x of (typeof lgExGet === 'function' ? lgExGet() : []).slice().reverse()) {
       if (x.lang && lexL2(x.lang) !== L2 || !x.said || !x.text || x.said === x.text) continue;

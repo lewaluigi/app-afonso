@@ -1384,7 +1384,8 @@ function lgMissSave(final) {
 const LG_EX_MAX = 200;
 const lgExGet = () => typeof devGet === 'function' ? devGet('lgEx', []) : LS.get('lgEx', []);
 function lgExSave(final) {
-  if (!lgCtx || !final) return;
+  // learning from the corrections is only in the test version for now (under /beta/)
+  if (!lgCtx || !final || typeof TEST_ONLY !== 'function' || !TEST_ONLY()) return;
   const recs = lgMissExp(final); if (!recs.length) return;
   const L = lgExGet(); L.push({ t: Date.now(), lang: LANG, said: String(lgCtx.heard || lgCtx.text).slice(0, 1200), text: String(lgCtx.text).slice(0, 1200), fixed: !!(lgCtx.wrong || lgCtx.edited), recs });
   const out = L.slice(-LG_EX_MAX); if (typeof devSet === 'function') devSet('lgEx', out); else LS.set('lgEx', out);
