@@ -21,6 +21,8 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   ok(s.diag.length === 4 && s.diag[1].partial && s.diag[1].err === 'no-speech' && s.diag[0].words === 5 && s.diag[3].words === 0, 'diagnóstico por sessão', JSON.stringify(s.diag));
   const t = C.cvNew(0); C.cvHear(t, 'deu biberão', true); C.cvEnd(t, '', 1); C.cvHear(t, 'deu biberão', true); C.cvEnd(t, '', 2);
   ok(C.cvText(t) === 'deu biberão', 'a mesma frase repetida pela sessão seguinte fica uma vez', C.cvText(t));
+  const r2 = C.cvNew(0); for (let k = 0; k < 2; k++) { C.cvHear(r2, 'mudei', false); C.cvHear(r2, 'mudei a fralda', false); C.cvHear(r2, 'mudei a fralda', true); C.cvEnd(r2, '', k + 1); }
+  ok(C.cvText(r2) === 'mudei a fralda. mudei a fralda', 'a mesma frase dita duas vezes (ouvida palavra a palavra): fica duas vezes', C.cvText(r2));
   const u = C.cvNew(0); C.cvHear(u, 'mamou na esquerda', true); C.cvEnd(u, '', 1); C.cvHear(u, 'mamou na direita', true); C.cvEnd(u, '', 2);
   ok(C.cvText(u) === 'mamou na esquerda. mamou na direita', 'duas ações parecidas: nenhuma palavra tirada', C.cvText(u));
   const v = C.cvNew(0); C.cvHear(v, 'fez xixi', true); C.cvEnd(v, '', 1); C.cvHear(v, 'fez xixi há três horas', true); C.cvEnd(v, '', 2);

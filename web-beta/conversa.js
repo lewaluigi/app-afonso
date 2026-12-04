@@ -11,9 +11,10 @@ function cvNew(now) { now = now || Date.now(); return { segs: [], cur: '', fin: 
 const cvWords = t => String(t || '').trim().split(/\s+/).filter(Boolean);
 const cvKey = w => String(w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 // What the current session has heard so far (partial or final): the latest replaces the one before.
-function cvHear(s, text, final) { const t = String(text || '').replace(/\s+/g, ' ').trim(); if (t || final) { s.cur = t; s.fin = !!final; } }
-// The same session delivered twice (the same words, 2 or more, as the whole session before) goes once. Nothing else
-// is taken out: a person who says the same words again ("pañal con pis. Pañal con pis, tomó un baño") means them.
+function cvHear(s, text, final) { const t = String(text || '').replace(/\s+/g, ' ').trim(); if (t && !final) s.live = true; if (t || final) { s.cur = t; s.fin = !!final; } }
+// The same session delivered twice (the same words, 2 or more, as the whole session before, as a final result with no
+// partial result before it: nobody was speaking) goes once. Nothing else is taken out: a person who says the same
+// words again ("pañal con pis. Pañal con pis, tomó un baño") is heard word by word, and means them.
 function cvOverlap(prev, next) {
   const P = cvWords(prev).map(cvKey), N = cvWords(next).map(cvKey);
   return N.length >= 2 && N.length === P.length && N.every((w, j) => w === P[j]) ? N.length : 0;
@@ -22,10 +23,10 @@ function cvOverlap(prev, next) {
 function cvEnd(s, err, now) {
   now = now || Date.now();
   let t = s.cur.trim(); const partial = !!t && !s.fin;
-  if (t && s.segs.length && cvOverlap(s.segs[s.segs.length - 1], t)) t = '';
+  if (t && !s.live && s.segs.length && cvOverlap(s.segs[s.segs.length - 1], t)) t = '';
   if (t) s.segs.push(t);
   if (t || err || now - s.ts > 300) s.diag.push({ n: s.diag.length + 1, ms: now - s.ts, words: cvWords(t).length, err: err || '', partial });
-  s.cur = ''; s.fin = false; s.ts = now;
+  s.cur = ''; s.fin = false; s.live = false; s.ts = now;
 }
 // Words that never end a sentence (articles, prepositions, "e"…): a session that ends on one was cut by a pause in
 // the middle of a sentence, and the next one goes on with it, without a full stop.
