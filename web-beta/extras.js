@@ -112,7 +112,7 @@ function micEngText(e, raw) {
 }
 const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', 'en-us': 'English (US)', 'en-gb': 'English (UK)', 'es-es': 'Español (España)', 'es-us': 'Español (EE. UU.)', 'fr-fr': 'Français (France)', 'fr-ca': 'Français (Canada)' })[micNorm(l)] || l;
 class NativeSR {
-  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
+  constructor() { this.lang = 'pt-PT'; this.continuous = false; this.onsegment = null; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
   _emit(text, final) { this._got = true; if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
   _fail(e, d) { if (this._err) return; this._err = e; if (this.onerror) this.onerror({ error: e, detail: d }); }
   _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
@@ -125,6 +125,8 @@ class NativeSR {
     on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
     on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
     on('result', d => { if (d.text) this._emit(d.text, true); });
+    // continuous mode: Android ended one session after a pause and has started the next one
+    on('restart', d => { if (this.onsegment) this.onsegment(d); });
     on('error', d => {
       // with internet the normal recognizer failed for lack of network: straight to Vosk when its model is there
       if (this.engine === 'system' && d.error === 'network' && !this._got && this._vk) return this._toVosk();
@@ -139,10 +141,11 @@ class NativeSR {
     speech('abort').catch(() => { });
     await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
     this._listen('VoskSpeech');
-    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words }); micLog('native-start', 'Vosk'); }
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous }); micLog('native-start', 'Vosk'); }
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
+    this._done = false; this._err = null; // started again after an end (continuous recording with an older plugin)
     micExplain().then(async go => {
       if (!go) { this.dismissed = true; return this._finish(); }
       const e = await micEngine(this.lang, navigator.onLine === false);
@@ -151,13 +154,13 @@ class NativeSR {
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
       if (e.engine === 'vosk') {
         this._listen('VoskSpeech');
-        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words });
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous });
         return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
       }
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
       this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
-      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine, bias: micHints().bias });
+      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine, bias: micHints().bias, cont: !!this.continuous });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
     }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
@@ -171,6 +174,8 @@ const micHints = () => { const meds = (S().meds || []).map(m => m.name); return 
 function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
 let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
 // o: { btn, box, input (shows the words as they come), interim, alts, onText(text, final, event), onEnd(text, error) }
+// cont: continuous recording (conversa.js): the sessions Android ends after a pause are joined, and only stop() or a
+// lasting error ends it. onLevel(0..1) for the sound wave.
 function micStart(o) {
   o = o || {};
   if (micCur) { micCur.stop(); return null; } // a second tap stops
@@ -182,6 +187,8 @@ function micStart(o) {
   micLog('tap', where + ' · ' + (C === NativeSR ? 'Android' : C ? 'browser' : 'nenhum'));
   if (!C) { micFail(where === 'apk' ? 'no-bridge' : 'no-api'); return null; }
   const r = new C(); r.lang = MIC_LANG(); r.interimResults = o.interim !== false; r.maxAlternatives = o.alts || 1;
+  const cont = !!o.cont, cv = cont ? cvNew() : null; let cvFast = 0;
+  if (cont) { r.continuous = true; r.interimResults = true; }
   let got = '', err = null, stopped = false, started = false, lastEv = null;
   const els = () => [o.btn, o.box].filter(Boolean);
   const ui = on => {
@@ -193,30 +200,47 @@ function micStart(o) {
   let heard = false; // a start of sound, a result or an error: anything that shows the recognizer is working
   r.onstart = () => { started = true; micLog('listening', r.lang); };
   r.onspeechstart = () => { heard = true; };
-  r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); };
-  r.onresult = e => { lastEv = e; started = true; heard = true; clearTimeout(watchT); const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
+  r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); if (o.onLevel) o.onLevel(+v); };
+  r.onresult = e => {
+    lastEv = e; started = true; heard = true; clearTimeout(watchT);
+    let text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(); const fin = [...e.results].every(x => x.isFinal);
+    if (cont) { cvHear(cv, text, fin); text = cvText(cv, true); }
+    got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e);
+  };
   r.onerror = e => { heard = true; err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
+  // continuous: one session ended after a pause and the next one has started (Android, Vosk)
+  r.onsegment = d => { heard = true; started = true; cvEnd(cv, d && d.err || ''); got = cvText(cv, true); micLog('restart', `sessão ${cv.diag.length} · ${Math.round((d && d.ms || 0) / 100) / 10} s${d && d.err ? ' · ' + d.err : ''}`); };
   let ended = false;
+  const FATAL = /^(no-start|not-allowed|not-allowed-forever|service-not-allowed|audio-capture|network|language-not-supported|offline-none|not-available)$/;
   r.onend = () => {
-    if (ended) return; ended = true;
+    if (ended) return;
+    if (cont) {
+      // the browser's recogniser ends after a pause too: listen again, unless stopped or a lasting error
+      // (or an Android plugin without the continuous mode); never a loop of empty sessions
+      const now = Date.now(), empty = !cv.cur && now - cv.ts < 1500; cvFast = empty ? cvFast + 1 : 0;
+      if (!stopped && !r.dismissed && !(err && FATAL.test(err)) && cvFast <= 5 && micCur && micCur.r === r) { cvEnd(cv, err || ''); err = null; try { r.start(); return; } catch (e) { micLog('error', 'restart: ' + e.message); } }
+      cvEnd(cv, err && !stopped ? err : ''); got = cvText(cv);
+      if (stopped) err = null;
+    }
+    ended = true;
     if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
     if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
     clearTimeout(watchT);
     // a follow-up listen (an answer, "Guardo?") that hears nothing says nothing: the sheet is still there
-    const silent = o.quiet && (err === 'no-speech' || err === 'no-start' || err === 'aborted' || !err && !got);
+    const silent = cont ? !!got || stopped || !err || !FATAL.test(err) : o.quiet && (err === 'no-speech' || err === 'no-start' || err === 'aborted' || !err && !got);
     if (silent) micLog('end', 'sem resposta (escuta de seguimento)');
     else if (err && !(stopped && (err === 'aborted' || err === 'no-speech' || err === 'no-start'))) micFail(err);
     else if (!got && !stopped) micFail('no-speech');
     if (o.onEnd) o.onEnd(got, err, lastEv);
   };
   let watchT = 0;
-  micCur = { r, stop() { stopped = true; clearTimeout(watchT); micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  micCur = { r, cv, stop() { stopped = true; clearTimeout(watchT); micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
   // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
   // when cancelled, the button is freed anyway a moment later: no state can stay stuck.
   const watch = () => {
-    if (!(micCur && micCur.r === r) || heard || got) return;
+    if (!(micCur && micCur.r === r) || heard || got || cont && started) return;
     if (document.querySelector('.micask')) { watchT = setTimeout(watch, MIC_WATCH_MS); return; } // the question before Android asks: wait for the answer
     err = started ? 'no-speech' : 'no-start'; micLog('error', err + ' · ' + Math.round(MIC_WATCH_MS / 1000) + ' s sem som, resultado ou erro');
     try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } }
@@ -734,9 +758,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 73;
+const APP_VER = 74;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [74, ["Registo por voz: toca uma vez no microfone e fala o tempo que quiseres, com pausas. Quando acabares, toca em Parar e perceber."]],
   [73, ["Mãos livres: o resumo é lido em frases simples, como «Peito à esquerda às 10:00. Fralda com cocó castanho às 11:00. Guardo?», e guardas a dizer «sim» ou «guarda»."]],
   [72, ["Ao falar, uma hora que pode ser de duas ações fica a amarelo para confirmares, e as horas repetidas ou corrigidas são lidas melhor."]],
   [71, ["Registo a falar: as horas passam a ser lidas com mais cuidado. Quando uma hora pode ser de duas ações, ou foi mal ouvida, fica a amarelo ou a app pergunta a que registo pertence, em vez de adivinhar"]],
@@ -977,6 +1002,7 @@ async function micDiagData() {
   }
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
+  if (typeof cvDiagRows === 'function') out.push(...cvDiagRows()); // the last continuous recording, session by session
   return out;
 }
 function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.ev, x.d]; }); }

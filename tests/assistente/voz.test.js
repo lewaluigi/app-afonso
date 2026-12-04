@@ -38,6 +38,9 @@ const ANDROID = (o) => {
         if (mode === 'network') { fire('error', { error: 'network' }, 40); fire('end', {}, 50); return Promise.resolve({}); }
         if (mode === 'lang') { fire('error', { error: 'language-not-supported' }, 40); fire('end', {}, 50); return Promise.resolve({}); }
         if (mode === 'hold') return Promise.resolve({ onDevice: true }); // listening until stop()
+        // continuous recording: every sentence is one session of Android's recogniser, then a restart; listening
+        // goes on until stop(). An item { text, final: false } is a session that ends with only its partial result.
+        if (a.cont) { let t = 30, seg = 0; for (const it of window.__say.splice(0)) { const o = typeof it === 'string' ? { text: it } : it, w = o.text.split(' '); for (let k = 1; k <= w.length; k++) fire('partial', { text: w.slice(0, k).join(' ') }, t += 4); if (o.final !== false) fire('result', { text: o.text, seg }, t += 8); fire('restart', { seg, ms: 1200, err: o.final === false ? 'no-speech' : '' }, t += 8); seg++; } return Promise.resolve({ onDevice: true }); }
         const t = window.__say.shift() || '';
         fire('partial', { text: t.split(' ')[0] }, 30);
         fire('result', { text: t }, 120); fire('end', {}, 140);
@@ -56,6 +59,7 @@ const BROWSER = (o) => {
   window.webkitSpeechRecognition = class { constructor() { this.lang = ''; } start() { window.__bcalls.push(this.lang); const s = this, m = window.__bmode;
     setTimeout(() => s.onstart && s.onstart(), 10);
     if (m !== 'ok') { setTimeout(() => s.onerror && s.onerror({ error: m }), 30); setTimeout(() => s.onend && s.onend(), 40); return; }
+    if (s.continuous && !window.__bsay.length) return; // continuous: listening, nothing more said, until stop()
     const t = window.__bsay.shift() || ''; const res = (txt, fin) => { const r = [{ transcript: txt }]; r.isFinal = fin; return { results: [r] }; };
     setTimeout(() => s.onresult && s.onresult(res(t.split(' ')[0], false)), 30); setTimeout(() => s.onresult && s.onresult(res(t, true)), 80); setTimeout(() => s.onend && s.onend(), 100); }
     stop() { setTimeout(() => this.onend && this.onend(), 10); } abort() { this.stop(); } };
@@ -73,30 +77,36 @@ const BROWSER = (o) => {
   }
   const starts = p => p.evaluate(() => (window.__calls || []).filter(c => c[1] === 'start'));
   const toastTxt = p => p.locator('#toast').innerText();
-  const mic = async p => { await p.click('#lbar [data-a="lgmic"]'); };
+  // the microphone of the bottom bar opens the continuous recording (conversa.js): one tap, talk, "Parar e perceber"
+  const tap = async p => { if (await p.locator('#lbar [data-a="lgmic"]').isVisible()) await p.click('#lbar [data-a="lgmic"]'); else await p.evaluate(() => EXTRA_ACTIONS.lgmic()); };
+  const stop = p => p.evaluate(() => { if (cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); });
+  const mic = async (p, ms = 350) => { await tap(p); if (ms) { await p.waitForTimeout(ms); await stop(p); } };
 
   // ---- APK ----
   // 1. the bridge arrives after the app's scripts (the service worker case): the microphone still works, chosen at the tap
   let p = await page('apk', { perm: 'prompt', late: true });
   await p.waitForTimeout(700);
-  await p.evaluate(() => { window.__say = ['fez xixi agora']; }); await mic(p); await p.waitForTimeout(250);
+  await p.evaluate(() => { window.__say = ['fez xixi agora']; }); await mic(p, 0); await p.waitForTimeout(250);
   ok(await p.locator('.micask').count() === 1, 'APK: primeira vez, frase a explicar o microfone');
   await p.click('.micask [data-x="0"]'); await p.waitForTimeout(200);
   ok((await starts(p)).length === 0 && !(await p.evaluate(() => document.querySelector('#toast.on'))), '"Agora não": não liga e não mostra erro');
-  await mic(p); await p.waitForTimeout(150); await p.click('.micask [data-x="1"]');
+  await mic(p, 0); await p.waitForTimeout(150); await p.click('.micask [data-x="1"]');
   await p.waitForTimeout(60);
-  const live = await p.evaluate(() => ({ rec: document.querySelector('#lbar').classList.contains('rec'), pressed: document.querySelector('#lbar .mic').getAttribute('aria-pressed'), text: document.querySelector('#lgin').value, ph: document.querySelector('#lgin').placeholder, lvl: document.querySelector('#lbar .mic').style.getPropertyValue('--lvl') }));
-  ok(live.rec && live.pressed === 'true' && /A ouvir/.test(live.ph), 'enquanto ouve: botão ativo e "A ouvir… toca outra vez para parar": ' + JSON.stringify(live));
-  await p.waitForTimeout(400);
+  const live = await p.evaluate(() => ({ rec: document.querySelector('#lbar').classList.contains('rec'), pressed: document.querySelector('#lbar .mic').getAttribute('aria-pressed'), sheet: !!document.querySelector('#sheet #cvtext'), stop: !!document.querySelector('#sheet [data-a="cvstop"]'), cancel: !!document.querySelector('#sheet [data-a="cvcancel"]') }));
+  ok(live.rec && live.pressed === 'true' && live.sheet && live.stop && live.cancel, 'enquanto ouve: folha com o texto, "Parar e perceber" e "Cancelar": ' + JSON.stringify(live));
+  await p.waitForTimeout(300);
+  ok(/fez xixi agora/.test(await p.locator('#cvtext').innerText()), 'o texto aparece enquanto fala');
+  await stop(p); await p.waitForTimeout(300);
   const st = await starts(p); ok(st.length === 1 && st[0][2].lang === 'pt-PT' && st[0][2].partial === true, 'liga com a língua da app e resultados parciais');
   ok(await p.locator('#sheet .lgl').count() === 1, 'barra de baixo: o que foi dito chega ao registo');
   ok(!(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))), 'no fim, o botão deixa de pulsar');
   await p.evaluate(() => closeSheet());
   // 2. stop half-way: tap again, no error message
-  await p.evaluate(() => { window.__mode = 'hold'; }); await mic(p); await p.waitForTimeout(150); await mic(p); await p.waitForTimeout(250);
-  ok((await p.evaluate(() => window.__calls.some(c => c[1] === 'stop'))) && !/Não|Sem/.test(await toastTxt(p).catch(() => '')), 'parar a meio: tocar outra vez para, sem mensagem de erro');
+  await p.evaluate(() => { window.__mode = 'hold'; }); await mic(p, 0); await p.waitForTimeout(150); await mic(p, 0); await p.waitForTimeout(250);
+  ok((await p.evaluate(() => window.__calls.some(c => c[1] === 'stop'))) && !/Sem|parou|começou|ligar/.test(await toastTxt(p).catch(() => '')), 'parar a meio: tocar outra vez para, sem mensagem de erro');
   // 3. logging questions and the assistant by voice
-  await p.evaluate(() => { window.__mode = 'ok'; window.__say = ['o bebé acabou de comer', 'mama', 'esquerda', 'quinze minutos']; }); await mic(p); await p.waitForTimeout(3000);
+  await p.evaluate(() => { closeSheet(); window.__mode = 'ok'; window.__say = ['o bebé acabou de comer']; }); await tap(p); await p.waitForTimeout(300);
+  await p.evaluate(() => { window.__say = ['mama', 'esquerda', 'quinze minutos']; }); await stop(p); await p.waitForTimeout(3000);
   ok(await p.locator('#sheet [data-a="lgsave"]').count() === 1, 'depois das respostas, a confirmação (nada guardado sem tocar em Guardar)');
   await p.click('#sheet [data-a="lgsave"]').catch(() => { }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => recs.get(LS.get('lgLast', [])[0]) || {});
@@ -140,13 +150,15 @@ const BROWSER = (o) => {
   await p.evaluate(() => { window.__noList = false; }); await p.ctx.setOffline(false);
   // 5. nothing can stay stuck: 12 seconds without a start of sound, a result or an error
   ok(await p.evaluate(() => MIC_WATCH_MS) === 12000, 'limite de 12 segundos');
-  await p.evaluate(() => { window.__mode = 'silent'; MIC_WATCH_MS = 500; }); await mic(p); await p.waitForTimeout(900);
+  await p.evaluate(() => { window.__mode = 'silent'; MIC_WATCH_MS = 500; }); await mic(p, 0); await p.waitForTimeout(900);
   ok(/não começou a ouvir/.test(await toastTxt(p)), 'não começa: avisa ao fim do tempo, nunca em silêncio');
-  await p.evaluate(() => { window.__mode = 'quiet'; }); await mic(p); await p.waitForTimeout(900);
-  ok(/Não ouvi nada/.test(await toastTxt(p)) && !(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))), 'a ouvir sem som: cancela e diz "Não ouvi nada"');
-  await p.evaluate(() => { window.__mode = 'stuck'; }); await mic(p); await p.waitForTimeout(2300);
+  await p.evaluate(() => { window.__mode = 'quiet'; }); await mic(p, 0); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => !!cvRun && !!micCur), 'gravação contínua: o silêncio não para a gravação');
+  await stop(p); await p.waitForTimeout(300);
+  ok(/Não ouvi nada/.test(await toastTxt(p)) && !(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec'))), 'a ouvir sem som e parar: diz "Não ouvi nada"');
+  await p.evaluate(() => { window.__mode = 'stuck'; }); await mic(p, 0); await p.waitForTimeout(2300);
   ok(!(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec') || !!micCur)) && /não começou a ouvir/.test(await toastTxt(p)), 'o Android não responde nem ao cancelar: o botão é libertado na mesma');
-  await p.evaluate(() => { window.__mode = 'silent'; window.__inst = ['pt-PT']; }); await mic(p); await p.waitForTimeout(900);
+  await p.evaluate(() => { window.__mode = 'silent'; window.__inst = ['pt-PT']; }); await mic(p, 0); await p.waitForTimeout(900);
   // 6. the diagnosis
   await p.click('#toast [data-a="micfix"]'); await p.waitForTimeout(500);
   const dg = await p.locator('#sheet').innerText();
@@ -191,9 +203,9 @@ const BROWSER = (o) => {
   for (const standalone of [true, false]) {
     const tag = standalone ? 'app pelo Chrome' : 'Chrome';
     p = await page('browser', { standalone });
-    await p.evaluate(() => { window.__bsay = ['fez cocó agora']; }); await mic(p); await p.waitForTimeout(40);
+    await p.evaluate(() => { window.__bsay = ['fez cocó agora']; }); await mic(p, 0); await p.waitForTimeout(40);
     ok(await p.evaluate(() => document.querySelector('#lbar').classList.contains('rec')), `${tag}: botão a pulsar enquanto ouve`);
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(300); await stop(p); await p.waitForTimeout(200);
     ok(await p.locator('#sheet .lgl').count() === 1 && (await p.evaluate(() => window.__bcalls[0])) === 'pt-PT', `${tag}: o que foi dito chega ao registo`);
     await p.evaluate(() => closeSheet());
     await p.evaluate(() => { window.__bmode = 'not-allowed'; }); await mic(p);

@@ -32,6 +32,9 @@ const ANDROID_TESTES = (o) => {
       if (mode === 'network') { fire('Speech', 'error', { error: 'network' }, 40); fire('Speech', 'end', {}, 50); return Promise.resolve({}); }
       fire('Speech', 'speech', {}, 25);
       if (mode === 'hold') return Promise.resolve({});
+      // continuous recording (a.cont): every item of __say is one session of Android's recogniser, then a restart;
+      // listening goes on until stop(). { text, final: false }: a session that ends with only its partial result.
+      if (a.cont) { let t = 30, seg = 0; for (const it of window.__say.splice(0)) { const o = typeof it === 'string' ? { text: it } : it, w = o.text.split(' '); for (let k = 1; k <= w.length; k++) fire('Speech', 'partial', { text: w.slice(0, k).join(' ') }, t += 4); if (o.final !== false) fire('Speech', 'result', { text: o.text, seg }, t += 8); fire('Speech', 'restart', { seg, ms: 1200, err: o.final === false ? 'no-speech' : '' }, t += 8); seg++; } return Promise.resolve({ onDevice: a.engine === 'device' }); }
       const t = window.__say.shift() || '';
       fire('Speech', 'partial', { text: t.split(' ')[0] }, 30); fire('Speech', 'result', { text: t }, 120); fire('Speech', 'end', {}, 140);
       return Promise.resolve({ onDevice: a.engine === 'device' });
@@ -95,6 +98,8 @@ const ANDROID_TESTES = (o) => {
       const t = V.say.shift() || '';
       fire('VoskSpeech', 'speech', {}, 30); fire('VoskSpeech', 'partial', { text: t.split(' ')[0] }, 40);
       if (V.mode === 'hold') { V.held = t; return Promise.resolve({ engine: 'vosk' }); }
+      // continuous (a.cont): every sentence ends with a pause and Vosk goes on listening until stop()
+      if (a.cont) { let ms = 120, seg = 0; for (const x of [t].concat(V.say.splice(0))) { if (!x) continue; fire('VoskSpeech', 'result', { text: x, seg }, ms); fire('VoskSpeech', 'restart', { seg, ms: 900, err: '' }, ms + 5); ms += 40; seg++; } return Promise.resolve({ engine: 'vosk' }); }
       fire('VoskSpeech', 'result', { text: t }, 120); fire('VoskSpeech', 'end', {}, 140);
       return Promise.resolve({ engine: 'vosk' });
     }

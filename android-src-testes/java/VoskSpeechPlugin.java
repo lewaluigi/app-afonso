@@ -56,6 +56,10 @@ public class VoskSpeechPlugin extends Plugin {
     private Recognizer rec;
     private SpeechService service;
     private volatile boolean listening = false, heard = false, ended = true;
+    // continuous ("modo conversa"): a pause gives a "segment" event and listening goes on, until stop or abort
+    private volatile boolean cont = false;
+    private volatile int seg = 0;
+    private volatile long segT = 0;
 
     private File root() { File d = new File(getContext().getFilesDir(), "vosk"); d.mkdirs(); return d; }
     private File dir(String l) { return new File(root(), l); }
@@ -242,6 +246,9 @@ public class VoskSpeechPlugin extends Plugin {
             }
         } catch (Exception e) { grammar = null; }
         final String gram = grammar;
+        Boolean cb = call.getBoolean("cont");
+        cont = cb != null && cb;
+        seg = 0; segT = System.currentTimeMillis();
         ended = false; heard = false;
         mic.execute(() -> {
             try {
@@ -258,10 +265,17 @@ public class VoskSpeechPlugin extends Plugin {
                         JSObject r = new JSObject(); r.put("text", t); notifyListeners("partial", r);
                     }
                     // a pause after speech: the sentence is complete
-                    @Override public void onResult(String h) { String t = text(h, "text"); if (!t.isEmpty()) finish(t); }
+                    @Override public void onResult(String h) {
+                        String t = text(h, "text");
+                        if (t.isEmpty()) return;
+                        if (!cont) { finish(t); return; }
+                        // one sentence of a longer talk: sent, and the microphone stays open
+                        JSObject r = new JSObject(); r.put("text", t); r.put("seg", seg); notifyListeners("result", r);
+                        segment("");
+                    }
                     @Override public void onFinalResult(String h) { finish(text(h, "text")); }
                     @Override public void onError(Exception e) { error("audio-capture", "vosk: " + e); end(); }
-                    @Override public void onTimeout() { finish(""); }
+                    @Override public void onTimeout() { if (!cont) finish(""); }
                 });
                 JSObject r = new JSObject(); r.put("onDevice", true); r.put("engine", "vosk"); r.put("model", model != null);
                 notifyListeners("ready", r);
@@ -272,6 +286,13 @@ public class VoskSpeechPlugin extends Plugin {
                 call.reject("not-available");
             }
         });
+    }
+
+    private void segment(String err) {
+        long now = System.currentTimeMillis();
+        JSObject r = new JSObject(); r.put("seg", seg); r.put("ms", now - segT); r.put("err", err);
+        notifyListeners("restart", r);
+        seg++; segT = now;
     }
 
     private void finish(String t) {
