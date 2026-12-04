@@ -106,21 +106,24 @@ function nanoCheck(o, now) {
       let r;
       if (type === 'breast') {
         r = { k: 'feed', m: 'breast', ts }; if (!side || !dur) miss.push({ kind: 'breast', side, min: dur, ts, told, i: out.length });
-        const mn = dur || 10, s = side || nextSide(), st = it.time != null || !dur ? ts : ts - mn * MIN; // "mamou 15 minutos" ended now
-        Object.assign(r, { ts: st, end: Math.min(st + mn * MIN, now), lm: s === 'L' ? mn : s === 'B' ? mn / 2 : 0, rm: s === 'R' ? mn : s === 'B' ? mn / 2 : 0, s0: s === 'R' ? 'R' : 'L', s1: s === 'L' ? 'L' : 'R' });
-      } else if (type === 'bottle') { r = { k: 'feed', m: 'bottle', ts, milk: milk || LS.get('milk', 'formula') }; if (ml != null) r.ml = Math.round(ml); else miss.push({ kind: 'bottle', ts, told, milk, i: out.length }); }
+        const st = it.time != null || !dur ? ts : ts - dur * MIN; // "mamou 15 minutos" ended now
+        Object.assign(r, { ts: st, end: dur ? Math.min(st + dur * MIN, Math.max(now, st)) : st });
+        if (side) Object.assign(r, { s0: side === 'R' ? 'R' : 'L', s1: side === 'L' ? 'L' : 'R' });
+        if (side && dur) Object.assign(r, { lm: side === 'L' ? dur : side === 'B' ? dur / 2 : 0, rm: side === 'R' ? dur : side === 'B' ? dur / 2 : 0 });
+      } else if (type === 'bottle') { r = { k: 'feed', m: 'bottle', ts }; if (milk) r.milk = milk; if (ml != null) r.ml = Math.round(ml); else miss.push({ kind: 'bottle', ts, told, milk, i: out.length }); }
       else if (type === 'solid') { r = { k: 'feed', m: 'solid', ts }; if (foods) r.food = foods; else miss.push({ kind: 'solid', ts, told, i: out.length }); if (notes) r.note = notes; }
-      else if (type === 'nappy') { if (w == null && dd == null) miss.push({ kind: 'nappy', ts, told, i: out.length }); r = { k: 'nappy', ts, w: w || (!dd && w == null) ? 1 : 0, d: dd ? 1 : 0 }; if (col) r.col = col; if (cons) r.cons = cons; }
+      else if (type === 'nappy') { if (w == null && dd == null) miss.push({ kind: 'nappy', ts, told, i: out.length }); r = { k: 'nappy', ts, w: w ? 1 : 0, d: dd ? 1 : 0 }; if (col) r.col = col; if (cons) r.cons = cons; }
       else if (type === 'sleep') { if (dur) { const st = it.time != null ? ts : ts - dur * MIN; r = { k: 'sleep', ts: st, end: Math.min(st + dur * MIN, now) }; } else { if (running('sleep')) throw new Error('já está a dormir'); r = { k: 'sleep', ts }; } }
       else if (type === 'wake') { const rs = running('sleep'); if (!rs || ts <= rs.ts) throw new Error('acordou sem sono a decorrer'); r = { ...rs, end: ts, _upd: 1 }; }
       else if (type === 'temp') { if (c == null) throw new Error('temperatura sem valor'); r = { k: 'temp', ts, c }; }
       else if (type === 'med') { const ms = S().meds.filter(x => x.name), hit = med && ms.find(x => lgNorm(x.name).split(' ')[0] === lgNorm(med).split(' ')[0]); r = hit ? { k: 'med', ts, mid: hit.id, name: hit.name } : { k: 'med', ts, name: med || 'Medicação' }; }
-      else if (type === 'pump') { if (ml == null) throw new Error('extração sem ml'); r = { k: 'pump', ts, ml: Math.round(ml), side: side || 'B' }; if (dur) r.dur = dur; }
-      else if (type === 'tummy') { const mn = dur || 5, st = told || !dur ? ts : ts - mn * MIN; r = { k: 'tummy', ts: st, end: Math.min(st + mn * MIN, now) }; } // "dez minutos de bruços" ended now
+      else if (type === 'pump') { r = { k: 'pump', ts }; if (ml != null) r.ml = Math.round(ml); if (side) r.side = side; if (dur) r.dur = dur; }
+      else if (type === 'tummy') { const st = it.time != null || !dur ? ts : ts - dur * MIN; r = { k: 'tummy', ts: st, end: dur ? Math.min(st + dur * MIN, Math.max(now, st)) : st }; } // "dez minutos de bruços" ended now
       else if (type === 'symptom') { if (!notes) throw new Error('sintoma sem texto'); r = { k: 'sym', ts, text: notes }; }
       else { if (!notes) throw new Error('nota sem texto'); r = { k: 'note', ts, text: notes }; }
       if (r.ts > now + 60e3 || r.ts < now - 2 * DAY) throw new Error('hora fora dos limites');
-      if (r.end != null && r.end <= r.ts) r.end = r.ts + 60e3;
+      if (r.end != null && r.end < r.ts) r.end = r.ts;
+      if (told) r._t = 1;
       // the same check as every saved record
       const ok = clean({ ...r, id: 'nano-check' }); if (!ok) throw new Error('registo inválido');
       out.push(r);
@@ -134,8 +137,9 @@ function nanoCheck(o, now) {
 const NANO_NUMW = /\b(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezassete|dezessete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|meia|meio|quarto|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|half|quarter|dos|cuatro|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|cien|ciento|media|cuarto|deux|trois|quatre|cinq|sept|huit|neuf|douze|vingt|trente|quarante|cinquante|soixante|cent|demie|demi|quart)\b/;
 const NANO_COLW = /\b(amarel|verde|castanh|marrom|pret|vermelh|branc|yellow|green|brown|black|red|white|pale|amarill|marron|negr|roj|blanc|jaune|vert|noir|rouge|brun)/;
 const NANO_CONSW = /\b(mole|liquid|dur[oa]s?\b|pastos|grumo|seed|runny|soft|hard|watery|blanda|dura|mocos|muco|molle|moule|dur\b|grain)/;
-function nanoWanted(draft, need, text) {
-  if (need || !draft.length || draft.some(r => r.k === 'note' || r.k === 'sym')) return true;
+function nanoWanted(plan, text) {
+  const draft = plan.recs;
+  if (plan.asks.length || !draft.length || draft.some(r => r.k === 'note' || r.k === 'sym')) return true;
   const n = ' ' + lgNorm(String(text || '')) + ' ';
   if (NANO_NUMW.test(n)) return true;
   return draft.some(r => r.k === 'nappy' && (!r.col && NANO_COLW.test(n) || !r.cons && NANO_CONSW.test(n)));

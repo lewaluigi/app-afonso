@@ -97,6 +97,8 @@ const BROWSER = (o) => {
   ok((await p.evaluate(() => window.__calls.some(c => c[1] === 'stop'))) && !/Não|Sem/.test(await toastTxt(p).catch(() => '')), 'parar a meio: tocar outra vez para, sem mensagem de erro');
   // 3. logging questions and the assistant by voice
   await p.evaluate(() => { window.__mode = 'ok'; window.__say = ['o bebé acabou de comer', 'mama', 'esquerda', 'quinze minutos']; }); await mic(p); await p.waitForTimeout(3000);
+  ok(await p.locator('#sheet [data-a="lgsave"]').count() === 1, 'depois das respostas, a confirmação (nada guardado sem tocar em Guardar)');
+  await p.click('#sheet [data-a="lgsave"]').catch(() => { }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => recs.get(LS.get('lgLast', [])[0]) || {});
   ok(r.m === 'breast' && r.lm === 15 && !r.rm, 'perguntas do registo respondidas por voz: ' + JSON.stringify({ m: r.m, lm: r.lm }));
   await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(400);

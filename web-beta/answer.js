@@ -464,7 +464,7 @@ const ASK_ACTIONS = {
   askspeak(d, el) { askSpeak(el.closest('.askans')); },
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
-    if (a.a === 'asklog') { if (typeof ledgerParse === 'function' && !VIEWER()) { const need = lgwNeeds(askState.A.logText); if (need) return lgwStart(need, askState.A.logText); lgDraft = ledgerParse(askState.A.logText); lgSheet(); } return; }
+    if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { lgBegin(askState.A.logText, false); const plan = lgPlan(askState.A.logText); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });

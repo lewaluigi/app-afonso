@@ -50,7 +50,7 @@ const COLLECT = () => {
     const dm = demo(age, Date.now());
     const user = await p.evaluate(([recs, s]) => {
       setS(s, true); for (const r of recs) put({ ...r }, true); render(true);
-      return [...new Set([s.name, 'Pai', 'Mãe', 'fez xixi às 3 e mamou 10 minutos', ...recs.flatMap(r => [r.text, r.food, r.note, r.title, r.name].filter(Boolean))])];
+      return [...new Set([s.name, 'Pai', 'Mãe', 'fez xixi às 3 e mamou 10 minutos', 'fez xixi às 3 e mamou 10 minutos na esquerda', 'mamou 10 minutos na esquerda', 'o bebé acabou de comer', 'deu biberão', 'mudei a fralda', 'esteve de bruços', 'tirei leite', 'comeu sólidos', 'mamou na esquerda às 13 e fez cocó castanho às 14', 'deu o remédio', 'xpto abc', ...recs.flatMap(r => [r.text, r.food, r.note, r.title, r.name].filter(Boolean))])];
     }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds, bw: 3.3, solids: age > 150 }]);
     // walk every surface
     const where = `[${lang} · ${age} dias · ${theme === 'night' ? 'escuro' : 'claro'}]`;
@@ -84,8 +84,10 @@ const COLLECT = () => {
       for (const [a, d] of [['nappy', { v: 'w' }], ['nappy', { v: 'wd' }], ['given', { v: 'vitd' }]]) { try { A[a](d); await wait(20); g('Toast · ' + a); } catch (e) { } close(); }
       try { A.undo({ id: [...recs.values()].filter(r => !r.x && r.k === 'nappy').sort((x, y) => y.ts - x.ts)[0].id }); await wait(20); g('Toast · anular'); } catch (e) { }
       // free text logging and its confirmation sheet; follow-up questions
-      try { lgSubmit('fez xixi às 3 e mamou 10 minutos'); await wait(30); g('Registo por texto'); close(); } catch (e) { }
-      try { lgSubmit('o bebé acabou de comer'); await wait(30); g('Perguntas do registo · 1'); A.lgwans({ v: 'breast' }); await wait(20); g('Perguntas do registo · 2'); A.lgwans({ v: 'L' }); await wait(20); g('Perguntas do registo · 3'); close(); lgW = null; } catch (e) { }
+      try { lgSubmit('fez xixi às 3 e mamou 10 minutos na esquerda'); await wait(30); g('Registo por texto'); A.lgwrong({}); await wait(20); g('Registo · percebi mal'); A.lgedit({ v: 1 }); await wait(20); g('Registo · corrigir'); A.lgback({}); await wait(20); g('Registo · voltar'); A.lgsave({}); await wait(20); g('Registo · guardado'); A.lgmisses({}); await wait(20); g('Registos mal percebidos'); close(); } catch (e) { }
+      try { lgSubmit('o bebé acabou de comer'); await wait(30); g('Perguntas do registo · 1'); A.lgwans({ v: 'breast' }); await wait(20); g('Perguntas do registo · 2'); A.lgwans({ v: 'L' }); await wait(20); g('Perguntas do registo · 3'); A.lgwans({ v: 10 }); await wait(20); g('Perguntas do registo · confirmação'); close(); lgW = null; } catch (e) { }
+      for (const t of ['deu biberão', 'mudei a fralda', 'esteve de bruços', 'tirei leite', 'comeu sólidos', 'mamou na esquerda às 13 e fez cocó castanho às 14', 'xpto abc']) { try { lgSubmit(t); await wait(30); g('Registo · ' + t); A.lgwsave && lgW && A.lgwsave({}); await wait(20); g('Registo · ' + t + ' · confirmação'); close(); lgW = null; } catch (e) { } }
+      try { lgBegin('mamou 10 minutos na esquerda'); const pl = lgPlan('mamou 10 minutos na esquerda'), t0 = pl.recs[0]; lgFlow(lgMerge(pl, [{ ...t0, lm: 0, rm: 15 }])); await wait(20); g('Registo · qual está certo'); close(); lgW = null; lgBegin('deu o remédio'); lgFlow(lgMerge(lgPlan('deu o remédio'), [{ k: 'temp', ts: Date.now(), c: 38.2 }])); await wait(20); g('Registo · o que foi'); close(); lgW = null; } catch (e) { }
       // the assistant and the guide
       openSheet(askSheetHtml());
       for (const q of ['quando mamou?', 'quantas fraldas hoje?', 'quanto dormiu esta noite', 'está a dormir mais?', 'hoje vs ontem fraldas', 'quando é a próxima mamada', 'quando é a próxima vacina', 'é normal dormir tanto?', 'quanto pesa', 'o que fazer com as cólicas', 'não respira', 'tem febre de 39', 'como partilho com o outro telemóvel', 'regista biberão de 90', 'obrigado', 'estou exausta', 'o que aconteceu esta noite', 'qual é o próximo lado', 'quanto leite na reserva', 'que idade tem', 'já dei a vitamina?', 'cocó', 'xpto abc']) { try { askState.ctx = null; askRun(q); g('Assistente · ' + q); } catch (e) { } }

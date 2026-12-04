@@ -41,7 +41,7 @@ function gold(exp) {
       const canon = r => {
         if (r._need) return { k: r._need.kind === 'feed' ? 'feed' : r._need.kind, side: r._need.side || undefined, min: r._need.min || undefined, milk: r._need.milk || undefined };
         if (r._upd) return { k: 'wake', ts: r.end };
-        if (r.k === 'feed') { if (r.m === 'breast') return { k: 'breast', side: r.lm > 0 && r.rm > 0 ? 'B' : r.lm > 0 ? 'L' : 'R', min: Math.round((r.lm || 0) + (r.rm || 0)), ts: r.ts, end: r.end }; if (r.m === 'bottle') return { k: 'bottle', ml: r.ml, milk: r.milk, ts: r.ts }; return { k: 'solid', food: r.food, ts: r.ts }; }
+        if (r.k === 'feed') { if (r.m === 'breast') { const l = r.lm || 0, rr = r.rm || 0; return { k: 'breast', side: l > 0 && rr > 0 ? 'B' : l > 0 ? 'L' : rr > 0 ? 'R' : r.s0 && r.s1 && r.s0 !== r.s1 ? 'B' : r.s1 || r.s0, min: Math.round(l + rr) || Math.round((r.end - r.ts) / MINS) || undefined, ts: r.ts, end: r.end }; } if (!r.m) return { k: 'feed', ts: r.ts }; if (r.m === 'bottle') return { k: 'bottle', ml: r.ml, milk: r.milk, ts: r.ts }; return { k: 'solid', food: r.food, ts: r.ts }; }
         if (r.k === 'sleep') return { k: 'sleep', min: r.end ? Math.round((r.end - r.ts) / MINS) : undefined, ts: r.ts };
         if (r.k === 'tummy') return { k: 'tummy', min: Math.round((r.end - r.ts) / MINS), ts: r.ts };
         if (r.k === 'med') return { k: 'med', med: r.name, ts: r.ts };
@@ -73,20 +73,22 @@ function gold(exp) {
         for (const r of list('sleep').filter(r => !r.end)) put({ ...r, end: r.ts + 30 * MINS }, true);
         if (exp.some(e => e.k === 'wake')) put({ id: 'tst-sleep-' + Math.random().toString(36).slice(2, 8), k: 'sleep', ts: now - 20 * 36e5 }, true);
       };
-      const nluPlan = text => { const need = lgwNeeds(text), draft = ledgerParse(text); return { need, draft, show: need ? [{ _need: need }] : draft }; };
+      // what the confirmation would show; a conflict between the rules and the model is asked, so the person picks the right one
+      const nluPlan = text => { const plan = lgPlan(text); return { plan, show: plan.recs }; };
+      const picked = m => { const recs = m.recs.map(r => ({ ...r })); for (const a of m.asks) { if (a.f === 'pick') lgSetVal(recs[a.i], a.field, a.b); if (a.f === 'kind') recs[a.i] = { ...a.alt }; } return recs; };
       const res = [];
       for (let i = 0; i < rows.length; i++) {
         const [, text, exp] = rows[i]; prep(exp);
         const a = nluPlan(text), nluOk = same(a.show, exp);
         let used = false, accepted = false, show = a.show, fault = null;
-        if (NANO_ON() && nanoWanted(a.draft, a.need, text)) {
+        if (NANO_ON() && nanoWanted(a.plan, text)) {
           used = true;
           // one in five calls fails on purpose
           const k = res.filter(x => x.used).length % 5;
           fault = k === 4 ? ['json', 'absurd', 'type', 'slow'][Math.floor(res.filter(x => x.used).length / 5) % 4] : null;
           window.__nano.mode = fault && fault !== 'slow' ? fault : 'gold'; window.__nano.delay = fault === 'slow' ? 3000 : 150; window.__nano.answer = golds[i];
           const c = await nanoUnderstand(text, Date.now());
-          if (c) { accepted = true; show = c.recs.length === 1 && c.miss.length && ASK_ON() ? [{ _need: { kind: c.miss[0].kind, side: c.miss[0].side, min: c.miss[0].min, milk: c.miss[0].milk } }] : c.recs; }
+          if (c) { accepted = true; const m = lgMerge(a.plan, c.recs); show = m.recs; if (m.asks.some(x => x.f === 'pick' || x.f === 'kind') && !same(show, exp) && same(picked(m), exp)) show = picked(m); }
         }
         res.push({ text, used, accepted, fault, nluOk, nanoOk: same(show, exp), got: JSON.stringify(show.map(canon)).slice(0, 220) });
       }

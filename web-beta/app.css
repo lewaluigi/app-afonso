@@ -350,6 +350,10 @@ body.open #lbar{visibility:hidden}
 .lgrow .d svg{width:1.1rem;height:1.1rem}
 .lgrow .b{flex:1;display:flex;flex-direction:column}
 .lgrow .b b{font-weight:600}
+.lgrow button.b{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:2.6rem;justify-content:center}
+.lgtx{display:flex;gap:var(--s2);align-items:flex-start;margin-bottom:var(--s3)}
+.lgtx textarea{flex:1;min-height:2.6rem;resize:vertical;margin:0}
+.lgwctx{font-size:var(--t-sub)}
 .lgrow .b span{font-size:var(--t-sub);color:var(--mute)}
 .lgrow input{border:0;background:var(--fill);border-radius:var(--r-sm);padding:var(--s1);font-variant-numeric:tabular-nums;min-height:2.4rem}
 #sheet .lgrow input[type=time]{width:6.2rem;flex:none;margin:0}

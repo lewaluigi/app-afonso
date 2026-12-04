@@ -86,12 +86,12 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   ok((await engine(p)).engine === 'system' && !(await vcalls(p, 'start')).length, 'com internet: reconhecimento normal');
   // offline with the model: Vosk, the text goes on to the confirmation
   await p.context().setOffline(true);
-  await p.evaluate(() => { document.body.classList.remove('open'); window.__vosk.say = ['biberão de 120 ml']; });
+  await p.evaluate(() => { document.body.classList.remove('open'); window.__vosk.say = ['biberão de 120 ml de fórmula']; });
   await mic(p, 800);
   ok((await engine(p)).engine === 'vosk' && (await vcalls(p, 'start')).length === 1, 'sem internet com modelo: Vosk', JSON.stringify(await engine(p)));
   ok(/Percebi 1 registo/.test(await sheet(p)), 'texto do Vosk vai para a confirmação', await sheet(p));
   // through the Nano too when nlu.js is unsure
-  await p.evaluate(() => { document.body.classList.remove('open'); window.__nano.calls = []; window.__nano.answer = '{"records":[{"type":"breast","side":"L","duration_min":20}]}'; window.__vosk.say = ['mamou vinte minutos na esquerda']; });
+  await p.evaluate(() => { document.body.classList.remove('open'); window.__nano.calls = []; window.__nano.answer = '{"records":[{"type":"breast","side":"L","duration_min":20}]}'; window.__vosk.say = ['mamou na esquerda']; });
   await mic(p, 1200);
   ok(await p.evaluate(() => window.__nano.calls.length) === 1 && /Percebi 1 registo/.test(await sheet(p)), 'texto do Vosk passa pelo Nano', await sheet(p));
   // the diagnosis

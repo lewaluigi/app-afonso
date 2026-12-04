@@ -1033,6 +1033,31 @@ TR.push(["Compreensão avançada", "Advanced understanding", "Comprensión avanz
 ["Nesta versão não foi possível criar o PDF: usa o resumo em texto", "The PDF could not be created in this version: use the text summary", "En esta versión no se ha podido crear el PDF: usa el resumen en texto", "Impossible de créer le PDF dans cette version : utilisez le résumé texte"]);
 TR.push(["Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel", "Android, test version: advanced understanding (Gemini Nano, on the phone) helps when the app does not quite understand a typed or spoken entry, and the offline voice works once you download your language in More › Help › Offline voice. Nothing leaves the phone", "Android, versión de pruebas: la comprensión avanzada (Gemini Nano, en el móvil) ayuda cuando la app no entiende bien un registro escrito o hablado, y la voz sin internet funciona después de descargar tu idioma en Más › Ayuda › Voz sin internet. Nada sale del móvil", "Android, version de test : la compréhension avancée (Gemini Nano, sur le téléphone) aide quand l'app comprend mal une entrée écrite ou dictée, et la voix hors ligne fonctionne une fois votre langue téléchargée dans Plus › Aide › Voix hors ligne. Rien ne quitte le téléphone"]);
 TR.push(["Não", "No", "No", "Non"]);
+// --- voice and text logging: questions over the whole draft, the confirmation, "Percebi mal", hands-free
+TR.push(["Voltar a ler", "Read again", "Volver a leer", "Relire"],
+["O que foi dito", "What was said", "Lo que se dijo", "Ce qui a été dit"],
+["Toca num registo para o corrigir. Confirma as horas.", "Tap an entry to correct it. Check the times.", "Toca un registro para corregirlo. Confirma las horas.", "Touchez une note pour la corriger. Vérifiez les heures."],
+["Corrigir", "Correct", "Corregir", "Corriger"],
+["Obrigado", "Thank you", "Gracias", "Merci"],
+["Corrige o que estiver mal e guarda. Fica anotado neste telemóvel.", "Correct what is wrong and save. It is noted on this phone.", "Corrige lo que esté mal y guarda. Queda anotado en este móvil.", "Corrigez ce qui ne va pas et enregistrez. C'est noté sur ce téléphone."],
+["Guardo?", "Shall I save?", "¿Lo guardo?", "J'enregistre ?"],
+["Não guardei. Corrige e toca em Guardar.", "Not saved. Correct it and tap Save.", "No lo he guardado. Corrige y toca Guardar.", "Rien n'est enregistré. Corrigez puis touchez Enregistrer."],
+["Não percebi nenhum registo", "I did not understand any entry", "No he entendido ningún registro", "Je n'ai compris aucune note"],
+["Quanto tempo de bruços?", "How long on the tummy?", "¿Cuánto tiempo boca abajo?", "Combien de temps sur le ventre ?"],
+["Quantos ml tiraste?", "How many ml did you pump?", "¿Cuántos ml te sacaste?", "Combien de ml avez-vous tirés ?"],
+["Qual está certo?", "Which one is right?", "¿Cuál es el correcto?", "Lequel est juste ?"],
+["O que foi?", "What was it?", "¿Qué fue?", "C'était quoi ?"],
+["{a} de {b}", "{a} of {b}", "{a} de {b}", "{a} sur {b}"],
+["Registos mal percebidos", "Misunderstood entries", "Registros mal entendidos", "Notes mal comprises"],
+["Ainda não marcaste nenhum registo.", "You have not marked any entry yet.", "Aún no has marcado ningún registro.", "Vous n'avez encore marqué aucune note."],
+["Enviar registos mal percebidos ({n})", "Send misunderstood entries ({n})", "Enviar registros mal entendidos ({n})", "Envoyer les notes mal comprises ({n})"],
+["Mãos livres ao registar a falar", "Hands-free when logging by voice", "Manos libres al registrar hablando", "Mains libres pour noter à la voix"],
+["As perguntas e o resumo são lidos em voz alta e respondes a falar. No fim, diz \"sim\" para guardar.", "Questions and the summary are read aloud and you answer by speaking. At the end, say \"yes\" to save.", "Las preguntas y el resumen se leen en voz alta y respondes hablando. Al final, di \"sí\" para guardar.", "Les questions et le résumé sont lus à voix haute et vous répondez à la voix. À la fin, dites « oui » pour enregistrer."],
+["Registar a falar ou a escrever: tudo o que disseste aparece numa confirmação, com o texto ouvido no topo para corrigir. A app pergunta só o que falta (no máximo 3 perguntas) e nunca inventa minutos, ml, lado ou cor. Novo botão «Percebi mal» e modo mãos livres em Mais › Este telemóvel", "Logging by voice or text: everything you said shows in a confirmation, with the words heard at the top to correct. The app only asks what is missing (3 questions at most) and never makes up minutes, ml, side or colour. New \"I got this wrong\" button and hands-free mode in More › This phone", "Registrar hablando o escribiendo: todo lo que dijiste aparece en una confirmación, con el texto oído arriba para corregirlo. La app solo pregunta lo que falta (3 preguntas como máximo) y nunca inventa minutos, ml, lado ni color. Nuevo botón «Lo entendí mal» y modo manos libres en Más › Este móvil", "Noter à la voix ou par écrit : tout ce que vous avez dit apparaît dans une confirmation, avec le texte entendu en haut pour le corriger. L'app ne demande que ce qui manque (3 questions au plus) et n'invente jamais minutes, ml, côté ni couleur. Nouveau bouton « J'ai mal compris » et mode mains libres dans Plus › Ce téléphone"],
+["Sopa", "Soup", "Sopa", "Soupe"],
+["Fruta", "Fruit", "Fruta", "Fruit"],
+["Puré", "Purée", "Puré", "Purée"],
+["Apagar lista", "Clear list", "Borrar lista", "Effacer la liste"]);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
