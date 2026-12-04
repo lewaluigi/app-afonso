@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 O português do Brasil não tem colunas próprias: vem do texto europeu com as regras de `trBR` em `web-beta/i18n.js`.
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1730 textos)
+## Ecrãs, folhas, avisos e resumos (1731 textos)
 
 | Português (Portugal) | Português do Brasil |
 |---|---|
@@ -1738,6 +1738,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | o Android não indica | o Android não indica |
 | desconhecida | desconhecida |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registros, resumos, PDF e diagnóstico do microfone já traduzidos |
+| A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | A língua passa a ser do celular: mudá-la com qualquer bebê aberto muda para todos. Uma escolha antiga por bebê fica a do bebê aberto |
 
 ## Guia (46 temas)
 

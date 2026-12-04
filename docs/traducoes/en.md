@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1730 textos)
+## Ecrãs, folhas, avisos e resumos (1731 textos)
 
 | Português (Portugal) | Inglês (Reino Unido) |
 |---|---|
@@ -1738,6 +1738,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | o Android não indica | Android does not say |
 | desconhecida | unknown |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Translations reviewed: every text appears whole in the chosen language, with no sentences left half in Portuguese. Stool alert colours, entries, summaries, PDF and microphone diagnostics now translated |
+| A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | The language now belongs to the phone: changing it with any baby open changes it for all. An earlier choice per baby becomes the one of the baby that is open |
 
 ## Guia (46 temas)
 
