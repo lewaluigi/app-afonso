@@ -314,6 +314,8 @@ function lgRepair(text, L, again) {
       if (same && n > 1 && W.slice(i, i + n).some(x => /^\d/.test(x)) && /^(e|and|y|et)$/i.test(W[i + n - 1]) && /^\d|^(meia|um|quarto|half|quart|media|cuarto|demie?)$/i.test(lgNorm(W[i + 2 * n] || ''))) same = false; // "pelas 8 e pelas 8 e 10"
       if (same && n > 1 && W.slice(i, i + n).some(x => /^\d/.test(x)) && W[i + 2 * n] && lgKindW(L, lgNorm(W[i + 2 * n]))) same = false; // "há 20 minutos há 20 minutos extraí": the same time for two actions
       if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
+  // "poo pooped", "pee peed", "xixi xixizinho": a word said again at once as another form of itself (a stammer), never a second action
+  if (!again) { const W = res.split(' '); for (let i = W.length - 2; i >= 0; i--) { const a = lgNorm(W[i]), b = lgNorm(W[i + 1]); if (a.length >= 3 && b !== a && b.startsWith(a) && /^[a-z]+$/.test(a + b) && (L.dirty.test(a) && L.dirty.test(b) || L.wet.test(a) && L.wet.test(b))) W.splice(i, 1); } res = W.join(' '); }
   return res;
 }
 const LG_STATIVE = /^(tinha|tem|estava|esta|era|ficou|was|is|had|has|tenia|tiene|estaba|era|avait|etait|est|a|il|elle|on|je|j)$/;
