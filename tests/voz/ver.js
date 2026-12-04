@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta');
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const b = await chromium.launch(), p = await (await b.newContext()).newPage();
   p.on('pageerror', e => console.log('erro:', e.message));
+  p.on('console', m => { if (/^SPLIT/.test(m.text())) console.log(m.text()); });
   await p.addInitScript(l => { if (sessionStorage.getItem('s')) return; localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); localStorage.setItem('btp:lang', JSON.stringify(l)); sessionStorage.setItem('s', 1); }, lang);
   await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForTimeout(300);
   for (const t of txt) {
@@ -18,6 +19,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta');
     console.log('«' + t + '»\n  corrigido: ' + r.fixed); if (process.env.CL) console.log('  orações: ' + r.cl.join(' | ') + (r.dbg.length ? '\n  palavras de outra ação: ' + r.dbg.join(', ') : ''));
     for (const x of r.plan.recs) { const c = canon(x); console.log('  ' + JSON.stringify({ ...c, ts: new Date(c.ts).toTimeString().slice(0, 5), end: c.end && new Date(c.end).toTimeString().slice(0, 5) }) + (x.text ? '  [' + x.text + ']' : '') + (x._hq ? '  ⚠ hora ' + x._hq.why : '')); }
     if (r.plan.asks.length) console.log('  pergunta: ' + r.plan.asks.map(a => a.i + ':' + a.f).join(', '));
+    if (process.env.ASK) console.log('  asks: ' + JSON.stringify(r.plan.asks.map(a => ({ ...a, b: a.b && a.b.map(x => x && { t: x.k, ts: new Date(x.ts).toTimeString().slice(0, 5) }) }))));
   }
   await b.close(); srv.close();
 })();

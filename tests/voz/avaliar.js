@@ -110,14 +110,16 @@ function avaliar(exp, plan, now) {
     const g = got[j], rec = plan.recs[j];
     if (g.t !== e.t) { res.typeBad++; if (g.t === 'note') res.notes++; res.wrong += 1; res.errs.push(`tipo ${g.t} em vez de ${e.t}`); } else res.ok++;
     // a time the app was unsure about and asks ("A hora 10:37 é de qual registo?"), with the right reading among the answers
-    const whom = asks.find(a => a.f === 'whom' && (a.i === j || a.j === j)), alt = whom && whom.b[[...new Set([whom.i, whom.j])].indexOf(j)];
+    const ids = a => a.ids || [...new Set([a.i, a.j])], whoms = asks.filter(a => a.f === 'whom' && ids(a).includes(j)), alts = whoms.map(w => w.b[ids(w).indexOf(j)]).filter(Boolean);
     // a time shown in yellow with a question ("Hoje mais tarde não pode ser. Foi ontem às 15:00?", "A que horas foi?"):
     // asked, when the right time is among the answers; a phrase that expects it (hq) must have it
     const when = asks.find(a => a.f === 'when' && a.i === j), opt = when && (when.opts || []).some(o => timeOk(e, { ...g, ts: e.t === 'woke' ? g.ts : o[2], end: e.t === 'woke' ? o[2] : g.end != null && g.end > g.ts ? o[2] + (g.end - g.ts) : g.end }, now));
     if (e.hq && !(rec && rec._hq)) { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t} sem destaque`); }
     else if (when && (timeOk(e, g, now) || !e.at && e.ago == null && !e.from && !e.yday && /^(then|rel)$/.test(when.why))) res.ok++; // right, or "a seguir" with no time said: proposed and shown in yellow
     else if (when && opt) { if (e.hq) res.ok++; else res.asked++; }
-    else if (timeOk(e, g, now)) res.ok++; else if (alt && timeOk(e, canon(alt), now)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
+    // shown in yellow with the reason, the time to confirm: not a wrong time (the person sees it is not sure)
+    else if (when) { res.asked++; res.hqOff = (res.hqOff || 0) + 1; }
+    else if (timeOk(e, g, now)) res.ok++; else if (alts.some(x => timeOk(e, canon(x), now) || x._hq && /^(then|rel)$/.test(x._hq.why) && !e.at && e.ago == null && !e.from && !e.yday)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
     for (const f of fs) {
       if (g[f] == null || g[f] === false) { if (asks.some(a => a.i === j && (a.f === f || a.f === 'what' && (f === 'wet' || f === 'dirty') || a.f === 'type'))) res.asked++; else { res.missing++; res.errs.push(`falta ${f} em ${e.t}`); } continue; }
       if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); }
@@ -128,6 +130,7 @@ function avaliar(exp, plan, now) {
   }
   res.extra = got.filter((g, k) => !used.has(k) && g.t !== 'unk').length; res.unkSpare = got.filter((g, k) => !used.has(k) && g.t === 'unk').length; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
   res.confWrong = res.wrong - res.notes > 0; // a wrong value shown as certain (a note means "not understood")
+  res.hl = (plan.recs || []).filter(r => r._hq && !r._unk).length;
   res.perfect = res.ok === res.total && !res.extra && !res.invented.length && !res.unkSpare;
   return res;
 }
