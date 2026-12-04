@@ -2,7 +2,7 @@
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** P8 feita na versão de testes (versão 81, APK de testes v122). Live pronto e testado, à espera de publicação (ver abaixo). A seguir: P5+P6 e o resto da P7, só na versão de testes.
+**Parte atual:** resto da P7, só na versão de testes (versão 82). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live pronto e testado com a versão 81, à espera de publicação (ver abaixo).
 
 ## Live: pronto, não publicado
 
@@ -26,7 +26,7 @@ Também podes deixar que eu o faça: basta dizeres nesta sessão que posso publi
 
 ### Guião de 5 minutos (versão de testes)
 
-No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 81".
+No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 82".
 
 #### 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
@@ -80,7 +80,7 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | P7 | Gerador de conversas (5000 por língua), conjuntos selados 5 e 6, ponta a ponta com a gravação contínua. | Feito |
 | P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; live por fazer |
 
-## Testes (versão 81)
+## Testes (versão 82)
 
 | Teste | Resultado |
 |---|---|
@@ -88,9 +88,9 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | Ponta a ponta (`ponta-a-ponta.test.js`): 110 frases por cenário e língua, casos especiais, guião por voz e a escrever | 650/650 |
 | Conversas simuladas com sessões cortadas (`conversas.js --n 5000`) | 0 palavras perdidas, 0 a mais, 0 valores fora dos limites, 0 erros |
 | Testes antigos (`tests/assistente`, 16 ficheiros) | Todos passam (app 33/33, atualizar 16/16, conversa 50/50, dados 106/106, guia 112/112, nano 47/47, registo 75/75, respostas 662/662, sw-apk 9/9, vosk 33/33, voz 56/56, …) |
-| Dicionários nas 5 línguas (`linguas.test.js`) | 748 356 textos, 0 com palavras de outra língua |
+| Dicionários nas 5 línguas (`linguas.test.js`) | 749 943 textos, 0 com palavras de outra língua |
 | Dados do live (versão 63) abertos na versão nova (`dados-live.test.js`) | 7/7, nada perdido |
-| Atualização automática (`atualizar.test.js`, com a versão nova e com o live de hoje) | 16/16 e 16/16: o live vê o afonso.apk novo e descarrega-o |
+| Atualização automática (`atualizar.test.js`, com a versão nova e com o live de hoje) | 16/16 e 16/16: o live vê o afonso.apk novo e descarrega-o (corrido na versão 81) |
 
 Conversas longas, a parte que não bloqueia (5000 conversas por língua, cerca de 33 000 ações):
 
@@ -117,6 +117,8 @@ Conversas longas, a parte que não bloqueia (5000 conversas por língua, cerca d
 11. **APK do live:** o mesmo workflow da versão de testes (apk-beta.yml) com os nomes do live, a gravação contínua (SpeechPlugin de testes) e a voz sem internet (Vosk), mas sem Gemini Nano nem ML Kit. Assim o mínimo continua a ser o Android de hoje (a versão de testes pede Android 8 por causa do ML Kit) e nenhum telemóvel fica sem atualização.
 12. **Novidades do live:** quem já tem o live vê uma lista curta sobre gravar a falar, parar, confirmar e corrigir, e "Enviar opinião", em vez do histórico técnico da versão de testes.
 13. **Critério do live:** os testes bloqueantes são os mesmos que bloqueiam o APK de testes no GitHub (essencial, ponta a ponta, invariantes das conversas). Os números das conversas longas da tabela acima não bloqueiam: cada caso aparece na confirmação antes de guardar.
+14. **Duas quantidades na mesma frase de medicamento** ("took 90 ml 10 minutes ago 7 drops of vitamin d"): a dose é a quantidade junto do medicamento (7 gotas); a outra (90 ml) fica destacada em "Não percebi" para confirmar, em vez de virar a dose.
+15. **Número repetido depois de "às"/"à"/"at"** ("a une une heure … 5 minutes"): já não conta como uma duração de uma hora; a hora fica a amarelo e é perguntada. Experimentei juntar números repetidos ("1 1" para "1"), mas estragava casos verdadeiros ("at 2 2 ml"), por isso ficou de fora.
 
 ## Problemas em aberto (não bloqueiam)
 
