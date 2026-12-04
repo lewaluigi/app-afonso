@@ -1,0 +1,34 @@
+name: Sondagem (temporário)
+# One-off: reads the public API of the on-device libraries for the test APK. Removed after use.
+on:
+  push:
+    branches: [ccr-19acc4e3-t9x3ul]
+    paths: ['.github/workflows/sondagem.yml']
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: ML Kit GenAI Prompt
+        run: |
+          M=https://dl.google.com/android/maven2/com/google/mlkit
+          curl -sf $M/group-index.xml | grep -o '<genai[^>]*>' || true
+          for a in genai-prompt genai-common; do
+            V=$(curl -sf $M/group-index.xml | grep -oP "<$a versions=\"\K[^\"]+" | tr ',' '\n' | tail -1); echo "== $a $V"
+            curl -sf "$M/$a/$V/$a-$V.pom" | sed -n '/<dependencies>/,/<\/dependencies>/p' | grep -E "artifactId|version|scope"
+            mkdir -p $a && cd $a && curl -sfo x.aar "$M/$a/$V/$a-$V.aar" && ls -la x.aar && unzip -oq x.aar && cat AndroidManifest.xml && ls -la
+            jar tf classes.jar | grep -v '\$' | grep '\.class$' | grep -v '/internal/' | sed 's/\.class$//' | tr / . > cls.txt; wc -l cls.txt
+            grep -E "genai\.(prompt|common)\.[A-Za-z]+$|\.java\." cls.txt | xargs javap -cp classes.jar -public 2>/dev/null | grep -v "^Compiled" | head -400
+            cd ..
+          done
+      - name: Vosk
+        run: |
+          R=https://repo1.maven.org/maven2
+          curl -sfo v.aar $R/com/alphacephei/vosk-android/0.3.75/vosk-android-0.3.75.aar && unzip -l v.aar | grep -E "\.so|classes"
+          curl -sfo j.aar $R/net/java/dev/jna/jna/5.18.1/jna-5.18.1.aar && unzip -l j.aar | grep -E "\.so|classes"
+          for m in vosk-model-small-pt-0.3 vosk-model-small-en-us-0.15 vosk-model-small-es-0.42 vosk-model-small-fr-0.22; do
+            curl -sfLo $m.zip https://alphacephei.com/vosk/models/$m.zip && ls -la $m.zip && sha256sum $m.zip && unzip -l $m.zip | awk '{print $1, $4}' | head -60
+          done
