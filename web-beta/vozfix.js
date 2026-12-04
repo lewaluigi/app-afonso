@@ -120,6 +120,8 @@ function vozFix(text, lang) {
   }[L] || [];
   for (const [re, w] of D) o = o.replace(re, w);
   o = o.replace(/\b(\d+) (?:coma|virgula|vírgula|point|virgule|ponto|punto) (?:un|uno|una|um|uma|une|one)\b/gi, '$1.1');
+  // "4 ml e ahn de ibuprofeno": the hesitation left between a quantity and "de" once the "ahn" is gone
+  if (L === 'pt') o = o.replace(/(\d(?:[.,]\d+)?(?: ?(?:ml|gotas|graus))?) (?:e|é) (de|ml|graus)\b(?! (?:seguida|novo|manh|tarde|noite|madrugada))/gi, '$1 $2');
   // 9. a correction in the middle keeps the second value
   return vfCorrect(o, L);
 }
