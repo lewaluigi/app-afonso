@@ -62,7 +62,7 @@ function voskPaint() {
     else if (got > 0) { st = tx('Interrompida: {a}% ({b} de {c} MB)', { a: pct, b: MB(got), c: MB(v.bytes) }); btn = `<button class="btn sm pri" data-a="voskget" data-v="${l}">Continuar</button><button class="btn sm" data-a="voskdel" data-v="${l}">Apagar</button>`; }
     else { st = tx('{a} MB para descarregar', { a: MB(v.bytes) }); btn = `<button class="btn sm pri" data-a="voskget" data-v="${l}">Descarregar</button>`; }
     const err = dl && dl.lang === l && dl.s === 'error' && !on ? `<small class="warn" style="display:block" data-t>${esc(tx(VOSK_ERR[dl.code] || VOSK_ERR.net, { a: MB(v.bytes + v.unpacked) }))}</small>` : '';
-    return `<div class="kv" style="align-items:center"><span><b data-notr>${esc(VOSK_NAMES[l])}</b><br><small data-t>${esc(st)}</small>${err}</span><span class="row" style="gap:.3rem">${btn}</span></div>`;
+    return `<div class="kv" style="align-items:center"><span><b data-notr>${esc(VOSK_NAMES[l])}</b><br><small data-t>${esc(st)}</small>${err}</span><span style="display:flex;gap:.3rem;flex-shrink:0;align-items:center">${btn}</span></div>`;
   }).join('');
   trDom(box);
 }

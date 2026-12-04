@@ -174,7 +174,8 @@ function nanoPaint() {
     rows.push(['Este telemóvel suporta o Gemini Nano', st && st.status !== 'unavailable' ? 'Sim' : 'Não']);
     rows.push(['Estado', tr(NANO_STATE[st && st.status] || '?'), st && st.why]);
     if (st && st.version) rows.push(['Versão do modelo', '', st.version]);
-    if (st && st.device) rows.push(['Telemóvel', '', st.device + (st.sdk ? ' · Android API ' + st.sdk : '')]);
+    if (st && st.device) rows.push(['Telemóvel', '', st.device]);
+    if (st && st.sdk) rows.push(['Android (API)', '', String(st.sdk)]);
     if (dl && (st && st.status !== 'available')) rows.push(['Transferência', dl.s === 'progress' && dl.pct != null ? tx('A descarregar… {a}%', { a: dl.pct }) : tx({ started: 'Pedida', progress: 'A descarregar', done: 'Concluída', error: 'Falhou' }[dl.s] || dl.s), dl.code]);
     rows.push(['Interruptor em Mais › Este telemóvel', devGet('nano', true) !== false ? 'Ligada' : 'Desligada']);
   }
