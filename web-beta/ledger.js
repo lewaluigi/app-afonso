@@ -541,6 +541,10 @@ function lgSuspect(L, c) {
   // a sentence of its own ("deu a primeira risadinha hoje") is shown; one or two loose words are not
   if (c.filter(x => /^[a-z]{3,}$/.test(x.f || '') && !(FN && FN.has(x.f)) && !L.fillers.test(x.f) && !LG_LINK.test(x.f) && !LG_HES.test(x.f)).length >= 3) return true;
   const MAP = typeof VF_MAP === 'object' && VF_MAP[lc] || {}, F = c.map(x => x.f || '');
+  // "então, deu, Ben-u-ron às 7": a verb of doing alone, between hesitations, says nothing of its own (the action comes next)
+  const DO = /^(deu|dei|demos|fez|fiz|tomou|tomei|teve|tem|tinha|pus|did|had|gave|took|got|has|hizo|hice|dio|di|dimos|tomo|tuvo|tiene|puse|fait|fais|donne|donnee|pris|eu|avait|mis)$/;
+  const bare = F.filter(w => /^[a-z]/.test(w) && (DO.test(w) || !(FN && FN.has(w))) && !L.fillers.test(w) && !LG_HES.test(w) && !LG_LINK.test(w) && !/^(entao|depois|then|so|well|also|tambem|luego|despues|entonces|bueno|alors|puis|ensuite|aussi|bon|tipo|like|genre|pues|este|bah|ben|euh|eh|em|ok|pronto)$/.test(w));
+  if (bare.length === 1 && DO.test(bare[0]) && !F.some(w => /^\d/.test(w))) return false;
   // a word of an action phrase ("foi e dormir"), a word the recogniser often mishears ("did a we"), or a word cut in two ("xi tipo xi")
   if (F.some((w, i) => w.length >= 2 && (V.all.has(w) && !(FN && FN.has(w)) && !/^(a|o|e|de|da|do|um|uma|the|of|and|y|el|la|le|et)$/.test(w) || MAP[w] || F.slice(i + 1, i + 3).some(v => /^[a-z]+$/.test(v) && lgKindW(L, w + v))))) return true;
   // "did a we", "fez tipo xi": a verb of doing and a short word no list knows (the action word heard wrong)
