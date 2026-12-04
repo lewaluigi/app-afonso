@@ -1,9 +1,9 @@
 'use strict';
 /* Atualizações: app pelo Chrome (service worker novo → barra "Atualizar") e APK (Release no GitHub → descarregar e instalar).
-   Uso: node tests/assistente/atualizar.test.js   (serve uma cópia da versão de testes numa porta própria) */
+   Uso: node tests/assistente/atualizar.test.js [pasta]   (serve uma cópia da versão de testes, ou da pasta dada, numa porta própria) */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
-const SRC = path.join(__dirname, '../../web-beta'), DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
+const SRC = process.argv[2] || path.join(__dirname, '../../web-beta'), DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
 fs.cpSync(SRC, DIR, { recursive: true });
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { let f = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(d); }); }).listen(8791);
