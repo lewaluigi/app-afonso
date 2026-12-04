@@ -13,7 +13,20 @@ const LS_PRE = DEMO ? 'btd:' : LS_BASE + PROFILE + ':';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
 function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); return n === 'pt-br' ? 'pt-BR' : n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : n.startsWith('fr') ? 'fr' : 'en'; }
-let LANG = (() => { const s = lsRaw('lang', 'auto'); return LANGS[s] ? s : autoLang(); })();
+// The language belongs to the phone, not to a baby: one key for every profile. Choices saved per baby by earlier
+// versions are folded into it once (the open baby's choice wins) and the per-baby keys are removed.
+const LANG_KEY = LS_BASE + 'p:lang';
+(function langMigrate() {
+  try {
+    const re = new RegExp('^' + LS_BASE + '[2-9]?:lang$'), old = Object.keys(localStorage).filter(k => re.test(k)); if (!old.length) return;
+    const cur = localStorage.getItem(LS_BASE + PROFILE + ':lang'), v = cur != null ? cur : localStorage.getItem(LANG_KEY) == null ? localStorage.getItem(old[0]) : null;
+    if (v != null) localStorage.setItem(LANG_KEY, v);
+    old.forEach(k => localStorage.removeItem(k));
+  } catch (e) { }
+})();
+const langGet = () => { try { const v = localStorage.getItem(LANG_KEY); return v == null ? 'auto' : JSON.parse(v); } catch (e) { return 'auto'; } };
+const langSet = v => { try { localStorage.setItem(LANG_KEY, JSON.stringify(v)); } catch (e) { } };
+let LANG = (() => { const s = langGet(); return LANGS[s] ? s : autoLang(); })();
 const I18N = {}, KB_L = {}, Q_L = {};
 document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
 

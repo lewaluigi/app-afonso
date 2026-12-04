@@ -605,7 +605,7 @@ VIEW_OK.add('about');
 
 // ---------- language and country ----------
 function langCountryHtml() {
-  const lang = LS.get('lang', 'auto'), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
+  const lang = langGet(), cc = LS.get('country', 'auto'), c = EM(), auto = COUNTRIES[autoCountry()];
   return `<h2>Língua e país</h2><div class="card">
     <label class="f"><span>Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <label class="f"><span>Unidades</span><select data-lc2="units"><option value="auto"${LS.get('units', 'auto') === 'auto' ? ' selected' : ''}>Auto</option><option value="m"${LS.get('units', 'auto') === 'm' ? ' selected' : ''}>Métrico (ml, kg, °C)</option><option value="i"${LS.get('units', 'auto') === 'i' ? ' selected' : ''}>Imperial (oz, lb, °F)</option></select></label>
@@ -643,15 +643,16 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; LS.set(k, e.target.value); hLeave(() => location.reload()); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 61;
+const APP_VER = 62;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [62, ["A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto"]],
   [61, ["Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos"]],
   [59, ["Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android"]],
   [58, ["Microfone corrigido no APK: a voz do Android volta a funcionar depois de a app abrir sem internet ou da cache. Enquanto ouve, o botão pulsa e o texto aparece; qualquer erro diz o que fazer. Novo: Mais › Ajuda › Diagnóstico do microfone"]],
@@ -709,7 +710,7 @@ function welcome() {
   // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
   // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
   if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
-  const s = S(), lang = LS.get('lang', 'auto'); LS.set('ver', APP_VER);
+  const s = S(), lang = langGet(); LS.set('ver', APP_VER);
   openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <div class="f"><span>2. O bebé</span></div>
@@ -769,7 +770,7 @@ Object.assign(EXTRA_ACTIONS, {
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
   babyadd() {
     const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x)); if (!id) return;
-    try { for (const k of ['lang', 'country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
+    try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
     profSave([...ids, id]); profGo(id);
   },
   babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
@@ -848,7 +849,7 @@ async function micDiagData() {
   const yes = v => v ? 'sim' : 'não';
   out.push(['Onde está a correr', where === 'apk' ? 'APK (app Android)' : where === 'pwa' ? 'App instalada pelo Chrome' : 'Navegador']);
   out.push(['Versão da app', String(APP_VER) + (typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + apkVersion() : '')]);
-  out.push(['Língua da app', LANGS[LANG] + ' · ' + (LS.get('lang', 'auto') === 'auto' ? 'automática' : 'escolhida em Mais')]);
+  out.push(['Língua da app', LANGS[LANG] + ' · ' + (langGet() === 'auto' ? 'automática' : 'escolhida em Mais')]);
   out.push(['Língua da voz', MIC_LANG()]);
   out.push(['Internet', navigator.onLine === false ? 'sem ligação' : 'com ligação']);
   if (where === 'apk') {
