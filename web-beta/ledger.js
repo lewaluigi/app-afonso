@@ -6,7 +6,7 @@
 const LG = {
   pt: {
     starters: /^(fez|fiz|mamou|mamava|bebeu|tomou|tomei|comeu|almocou|jantou|lanchou|vomitou|bolsou|bolcou|dormiu|adormeceu|acordou|despertou|dei|deu|demos|dei-lhe|deu-se|tirei|extrai|mudei|troquei|pesa|pesou|mede|mediu|chorou|tossiu|teve|tem|tinha|esta|estava|esteve|ficou|foi|sorriu|riu|riu-se|palrou|agarrou|olhou|solucou|amamentei|amamentou|deitei|pus|pegou|cochilou|apanhou|mamaram)$/,
-    nouns: /^(fralda|fraldas|biberao|mamadeira|banho|sesta|soneca|mamada|temperatura|febre|peso|comprimento|graus)$/,
+    nouns: /^(fralda|fraldas|biberao|mamadeira|banho|sesta|soneca|mamada|temperatura|febre|peso|comprimento|graus|bomba|extrator)$/,
     joiners: /^(e|tambem|entao|mais)$/, then: /^(e depois|depois|a seguir|e a seguir|e tambem|mais tarde|logo a seguir)$/,
     at: /\b(?:as|a|pelas|la para as|por volta das?|perto das?|cerca das?)\s(\d{1,2})(?!\d)(?:\s?[:h]\s?(\d{2})(?!\d)|(?:\s?h\b|\shoras?)?(?:\se\s(\d{1,2}(?![p\d])|meia|um quarto|quarto)(?:\smin\w*)?)?)(?!\s?(?:min|ml|kg|g\b|cm|graus|gotas|quilos|horas? de|anos|meses|dias))/,
     range: /\b(?:das?|desde as?|entre as?)\s(\d{1,2})(?:\s?[:h]\s?(\d{2})?|\shoras?)?(?:\se\s(\d{1,2}|meia|um quarto))?(?:\s(?:da|de)\s(?:manha|tarde|noite|madrugada))?\s(?:as|ate as|ate|a|e as)\s(\d{1,2})(?:\s?[:h]\s?(\d{2})?|\shoras?)?(?:\se\s(\d{1,2}|meia|um quarto))?/,
@@ -61,7 +61,7 @@ const LG = {
   },
   es: {
     starters: /^(hizo|hice|mamo|bebio|tomo|comio|vomito|regurgito|durmio|desperto|di|dimos|saque|extraje|cambie|tiene|tuvo|pesa|peso|mide|midio|lloro|tosio|esta|estuvo|se|le|sonrio|agarro|balbuceo|echo|acoste|puse|fuimos)$/,
-    nouns: /^(panal|biberon|bano|siesta|toma|temperatura|fiebre|peso|longitud|grados|tiempo)$/,
+    nouns: /^(panal|biberon|bano|siesta|toma|temperatura|fiebre|peso|longitud|grados|tiempo|sacaleches)$/,
     joiners: /^(y|e|tambien|ademas)$/, then: /^(y despues|despues|y luego|luego|mas tarde|y tambien)$/,
     at: /\b(?:a las?|sobre las?|hacia las?|como a las?|eso de las?|a eso de las?)\s(\d{1,2})(?!\d)(?:\s?[:h]\s?(\d{2})(?!\d)|(?:\s?h\b|\shoras?)?(?:\sy\s(\d{1,2}(?![p\d])|media|cuarto))?)(?!\s?(?:min|ml|kg|g\b|cm|grados|gotas|kilos))/,
     range: /\bde\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?(?:\s(?:de la|por la)\s(?:manana|tarde|noche|madrugada))?\s(?:a|hasta)\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?/,
@@ -88,10 +88,10 @@ const LG = {
   },
   fr: {
     starters: /^(j|je|il|elle|on|est|etait|fait|tete|bu|pris|mange|vomi|regurgite|dormi|endormi|reveille|reveillee|donne|tire|change|eu|pese|mesure|pleure|tousse|souri|ri|attrape|gazouille|mis|allaite)$/,
-    nouns: /^(couche|biberon|bain|sieste|tetee|temperature|fievre|poids|taille|degres|temps)$/,
+    nouns: /^(couche|biberon|bain|sieste|tetee|temperature|fievre|poids|taille|degres|temps|tire-lait)$/,
     joiners: /^(et|aussi)$/, then: /^(et puis|puis|ensuite|et ensuite|apres|plus tard|et aussi)$/,
     at: /\b(?:a|vers|aux alentours de|autour de)\s(\d{1,2})(?!\d)\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?(?!\s?(?:min|ml))/,
-    range: /\bde\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{2}))?(?:\set\s(demie?|quart))?(?:\s(?:du matin|du soir|de l apres-midi|de l apres midi))?\s(?:a|jusqu a)\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{2}))?(?:\set\s(demie?|quart))?/,
+    range: /\bde\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?(?:\s(?:du matin|du soir|de l apres-midi|de l apres midi))?\s(?:a|jusqu a)\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?/,
     ago: /\bil y a\s(?:environ\s|a peu pres\s|presque\s)?(\d+(?:p\d)?|une|un)\s?-?(h|heures?|min\w*|m)\b/,
     vague: /\b(tout a l heure|il y a (?:un )?(?:moment|peu)|a l instant|tantot)\b/,
     yest: /\bhier\b/, pm: /\b(de l apres-midi|de l apres midi|du soir|cet apres-midi|cet apres midi|ce soir|dans l apres-midi)\b/, am: /\b(du matin|ce matin)\b/,
@@ -187,7 +187,7 @@ function lgClauses(text, L) {
   const spaced = String(text || '').replace(/(\w)['’](?=\w)/g, "$1' ").replace(/([,;!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/\n/g, ' ; ');
   const T = spaced.split(/\s+/).filter(Boolean).map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));
   // French "a" is a verb only before a past participle ("a tété", "a bu"); otherwise it is "à"
-  T.forEach((x, i) => { x.st = L.starters.test(x.f) && !(L === LG.fr && /^(il|elle|on)$/.test(x.f) && T[i + 1] && T[i + 1].f === 'y') && !(L === LG.fr && x.f === 'tire' && T[i - 1] && T[i - 1].f === 'lait') && !(L === LG.en && /^(expressed|pumped)$/.test(x.f) && T[i + 1] && /^(milk|breastmilk)$/.test(T[i + 1].f)) || L === LG.fr && x.f === 'a' && !!T[i + 1] && /^(tete|bu|pris|mange|fait|dormi|vomi|eu|ete|regurgite|tousse|pleure|souri|ri|attrape|gazouille|fini|un|une|des|de|le|la|du)$/.test(T[i + 1].f) && !(T[i - 1] && T[i - 1].f === 'y');
+  T.forEach((x, i) => { x.st = L.starters.test(x.f) && !(L === LG.fr && /^(il|elle|on)$/.test(x.f) && T[i + 1] && T[i + 1].f === 'y') && !(L === LG.fr && x.f === 'a' && T[i - 1] && T[i - 1].f === 'y') && !(L === LG.fr && x.f === 'tire' && T[i - 1] && T[i - 1].f === 'lait') && !(L === LG.en && /^(expressed|pumped)$/.test(x.f) && T[i + 1] && /^(milk|breastmilk)$/.test(T[i + 1].f)) || L === LG.fr && x.f === 'a' && !!T[i + 1] && /^(tete|bu|pris|mange|fait|dormi|vomi|eu|ete|regurgite|tousse|pleure|souri|ri|attrape|gazouille|fini|un|une|des|de|le|la|du)$/.test(T[i + 1].f) && !(T[i - 1] && T[i - 1].f === 'y');
   });
   const sig = f => KIND_RE.some(re => re.test(' ' + f + ' ')), sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];
   const kindOf = f => { const x = ' ' + f + ' '; return /^ (tirei|extrai|tire|saque|extraje|pumped|expressed) $/.test(x) ? 'pump' : L.temp.test(x) ? 'temp' : L.nappy.test(x) || L.wet.test(x) || L.dirty.test(x) ? 'nappy' : L.bottle.test(x) ? 'bottle' : L.bath.test(x) ? 'bath' : L.slept.test(x) || L.asleep.test(x) ? 'sleep' : L.breast.test(x) ? 'breast' : L.woke.test(x) ? 'woke' : L.tummy.test(x) ? 'tummy' : L.pump.test(x) ? 'pump' : L.med.test(x) ? 'med' : L.solid.test(x) ? 'solid' : L.sym.test(x) ? 'sym' : L.weight.test(x) ? 'weight' : L.len.test(x) ? 'height' : null; };
@@ -205,7 +205,7 @@ function lgClauses(text, L) {
     const copula = { pt: /^(esta|estava|esteve|era|ficou)$/, en: /^(is|was)$/, es: /^(esta|estaba|estuvo|era)$/, fr: /^(est|etait)$/ }[L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt'];
     const kc = () => { const ks = cur.map((x, k) => kindOf(x.f) || k > 0 && kindOf(cur[k - 1].f + ' ' + x.f)).filter(Boolean); return ks; };
     const descIn = !hasStarter && sigIdx < 0 && cur.some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' ')));
-    if (t.st && (hasStarter || descIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : ''))) cutHere = true;
+    if (t.st && (hasStarter || descIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && cur.length && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1].f) && cur[cur.length - 1].st)) cutHere = true;
     // a noun of another kind of action, with no verb in between: "fralda com xixi biberão de 120 ml"
     const mw = () => !kindOf(t.f) && !!kindOf(T.slice(i, i + 3).map(x => x.f).join(' ')) && !kindOf(T.slice(i + 1, i + 3).map(x => x.f).join(' '));
     const unitNoun = /^(graus|degrees|degres|grados|kg|quilos|kilos|cm)$/.test(t.f) && cur.length && /^(\d|meio|medio|demi|half|um|uma|un|una|une|one)/.test(cur[cur.length - 1].f);
@@ -220,7 +220,7 @@ function lgClauses(text, L) {
       for (let k = adj - 1; k > Math.max(sigW, cur.findIndex(x => x.st)); k--) if (L.joiners.test(cur[k].f) && !inTime(k) && !(cur[k - 1] && /^(kg|quilos?|kilos?)$/.test(cur[k - 1].f) && cur[k + 1] && /^\d/.test(cur[k + 1].f)) && !(cur[k + 1] && [...Object.values(L.col), ...Object.values(L.cons), L.left, L.right].some(re => re.test(' ' + cur[k + 1].f + ' ') || /^(with|com|con|avec)$/.test(cur[k + 1].f) && cur[k + 2] && re.test(' ' + cur[k + 2].f + ' ')))) { j = k; break; }
       if (j < 0 && adj < cur.length) { const next = cur.slice(adj); cur = cur.slice(0, adj); close(); cur = next; cur.push(t); continue; }
       if (j < 0) {
-        const tStart = []; for (let k = Math.max(sigW, 0) + 1; k < cur.length; k++) if (lgTimeAt(L, cur, k)) tStart.push(k);
+        const tStart = []; for (let k = Math.max(sigW, 0) + 1; k < cur.length; k++) if (lgTimeAt(L, cur, k) && !(tStart.length && k - tStart[tStart.length - 1] <= 2)) tStart.push(k); // "il y a 10" is one time, not two
         let own = false; for (let k = i + 1; k < T.length && !/^[,;.!?]$/.test(T[k].w) && !(T[k].st && k > i + 2); k++) if (lgTimeAt(L, T, k)) { own = true; break; }
         if (tStart.length >= 2 && !own && !L.range.test(cur.map(x => x.f).join(' '))) { const k = tStart[tStart.length - 1], next = cur.slice(k); cur = cur.slice(0, k); close(); cur = next; cur.push(t); continue; }
       }
@@ -283,7 +283,8 @@ function ledgerParse(text, now, ctx) {
     if (L === LG.en) n0 = lgEnClock(n0);
     const t = lgTime(L, n0, now), n = t.n;
     // a time said before the first action counts for the next actions that have none of their own
-    const firstAct = n0.split(' ').findIndex(w => L.starters.test(w) || [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp].some(re => re.test(' ' + w + ' ')));
+    const W0 = n0.split(' '), AREs = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp];
+    const firstAct = W0.findIndex((w, k) => L.starters.test(w) && !(L === LG.fr && w === 'a' && W0[k - 1] === 'y') || [w, W0.slice(k, k + 2).join(' '), W0.slice(k, k + 3).join(' ')].some(p => AREs.some(re => re.test(' ' + p + ' '))));
     const tPos = t.at >= 0 ? n0.slice(0, t.at).split(' ').filter(Boolean).length : -1;
     let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now;
     if (ci === 0 && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts };

@@ -71,6 +71,8 @@ function vozFix(text, lang) {
   }
   // 4b. a number in words glued to the hour mark: "quinzeh50", "duas:30", "catorzeh"
   for (let i = 0; i < T.length; i++) { const m = /^([a-z]+)(h|:)(\d{0,2})$/.exec(T[i].f); if (m && NW[m[1]] != null) put(i, 1, m[1] + ' ' + (m[2] === ':' ? ':' + m[3] : 'h' + m[3])); const a = /^([a-z-]+?)(am|pm)$/.exec(T[i].f); if (L === 'en' && a && NW[a[1].split('-').pop()] != null) put(i, 1, a[1] + ' ' + a[2]); const u = /^(\d+(?:[.,]\d+)?)(ml|kg|cm|oz|g)$/i.exec(T[i].w); if (u) put(i, 1, u[1] + ' ' + u[2]); const hh = /^(heures?|horas?|hours?|h)(\d{2})$/.exec(T[i].f); if (hh) put(i, 1, hh[1] + ' ' + hh[2]); }
+  // 4c. a number in words glued to ml: "cent quatre-vingtsml", "one hundred and fiftyml"
+  for (let i = 0; i < T.length; i++) { const m = /^([a-z-]+?)(ml)$/.exec(T[i].f); if (m && m[1].split('-').every(x => NW[x] != null || NW[x.replace(/s$/, '')] != null)) put(i, 1, T[i].w.slice(0, -2) + ' ml'); }
   // 5. the same word twice in a row
   T = T.filter((t, i) => !(i && /^[a-z]+(-[a-z]+)*$/.test(t.f) && t.f === T[i - 1].f && !(L === 'en' && NW[t.f] != null))); // "at ten ten" is 10:10
   // 6. "à/a meia hora", "a 20 minutos" (the recogniser cannot hear "há"): a time ago; "à uma hora" stays a clock time
@@ -79,7 +81,9 @@ function vozFix(text, lang) {
     if (a === 'meia' && b === 'hora' || /^\d+$/.test(a) && b && /^(min|minutos?|horas)$/.test(b) || a === 'um' && b === 'quarto' || /^(duas|dois|tres|quatro|cinco|dez|vinte|trinta|quinze)$/.test(a) && b && /^(minutos|horas)$/.test(b)) put(i, 1, 'há');
   }
   // 7. numbers in words to digits ("cento e vinte" → 120, "trinta e oito vírgula dois" → 38.2); "à uma" is one o'clock
-  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|las|la|vers)$/.test(T[i].f) && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
+  // "uma gotas", "a drop", "une goutte": one
+  for (let i = 0; i < T.length - 1; i++) if (/^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
+  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|las|la|vers)$/.test(T[i].f) && !(L === 'en' && T[i].f === 'a') && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hundred|thousand|cent|mil|cem|cento|ciento|mille)$/.test(T[i + 2].f)) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
   T = T.flatMap(t => /^[a-z]+(-[a-z]+)+$/.test(t.f) && t.f.split('-').every(x => (NLU_NUM[L] || NLU_NUM.pt).w[x] != null || x === 'et') ? t.f.split('-').map(x => ({ w: x, f: x })) : [t]);
   if (typeof nluNumbers === 'function') {
     const NN = NLU_NUM[L] || NLU_NUM.pt, W = NN.w, isW = f => f != null && W[f] != null, isD = f => f != null && /^\d+$/.test(f);
@@ -97,10 +101,10 @@ function vozFix(text, lang) {
   let o = T.map(t => t.w).join(' ');
   // 8. spoken durations to minutes, so every way of saying them reads the same
   const D = {
-    pt: [[/\b(?:(?:uma|1) )?hora e meia\b/gi, '90 min'], [/\b(?:um|1) quarto de hora\b/gi, '15 min'], [/\bmeia hora\b/gi, '30 min'], [/\b(?:uma|1) hora e (\d+)(?![.,]\d)(?: min\w*)?\b/gi, (m, a) => (60 + +a) + ' min']],
+    pt: [[/(?<!(?:^|\s)(?:à|às|a|as|pelas|pela|desde|das|da)\s(?:(?:uma|1) )?)\b(?:(?:uma|1) )?hora e meia\b/gi, '90 min'], [/\b(?:um|1) quarto de hora\b/gi, '15 min'], [/\bmeia hora\b/gi, '30 min'], [/\b(?:uma|1) hora e (\d+)(?![.,]\d)(?: min\w*)?\b/gi, (m, a) => (60 + +a) + ' min']],
     en: [[/\b(?:an|one|1) hour and a half\b/gi, '90 min'], [/\b(?:one|1) and a half hours?\b/gi, '90 min'], [/\b(?:a|one|1) quarter of an hour\b/gi, '15 min'], [/\bhalf an hour\b/gi, '30 min'], [/\b(?:an|(?<!at |around |about |by )one) hour\b(?! and)/gi, '60 min']],
-    es: [[/\b(?:(?:una|1) )?hora y media\b/gi, '90 min'], [/\b(?:un|1) cuarto de hora\b/gi, '15 min'], [/\bmedia hora\b/gi, '30 min']],
-    fr: [[/\b(?:une|1) heure et demie\b/gi, '90 min'], [/\b(?:un|1) quart d.? ?heure\b/gi, '15 min'], [/\b(?:(?:une|1) )?demi-? ?heure\b/gi, '30 min']]
+    es: [[/(?<!(?:^|\s)(?:a|la|las|sobre)\s(?:(?:una|1) )?)\b(?:(?:una|1) )?hora y media\b/gi, '90 min'], [/\b(?:un|1) cuarto de hora\b/gi, '15 min'], [/\bmedia hora\b/gi, '30 min']],
+    fr: [[/(?<!(?:^|\s)(?:à|vers|depuis)\s)(?<!(?:^|\s)(?<!y\s)a\s)\b(?:une|1) heure et demie\b/gi, '90 min'], [/\b(?:un|1) quart d.? ?heure\b/gi, '15 min'], [/\b(?:(?:une|1) )?demi-? ?heure\b/gi, '30 min']]
   }[L] || [];
   for (const [re, w] of D) o = o.replace(re, w);
   o = o.replace(/\b(\d+) (?:coma|virgula|vírgula|point|virgule|ponto|punto) (?:un|uno|una|um|uma|une|one)\b/gi, '$1.1');
