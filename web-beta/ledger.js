@@ -214,11 +214,17 @@ function lgRepair(text, L, again) {
   const lc = L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt', M = L._rep || (L._rep = new Map()), FUN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DOM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
   // a word known in any list, a little word or a hesitation ("tipo", "pronto", "hum")
   const kn = x => FUN && FUN.has(x) || V.all.has(x) || DOM && DOM.has(x) || V.stems.some(st => x.startsWith(st)) || /^(tipo|pronto|hum|ahn|uh|um|er|like|genre|euh|bah|pues|bueno|depois|tambem|entao|then|also|puis|aussi|ensuite|luego|despues|tambien)$/.test(x) || x.length >= 3 && typeof nluVocab === 'function' && nluVocab().words.has(x);
+  const NUMW = typeof NLU_NUM === 'object' && NLU_NUM[lc] ? NLU_NUM[lc].w : {};
   const fix1 = w => { // one unknown word: glued to another, repeated, or a little wrong
     let v = M.get(w); if (v !== undefined) return v;
     v = null;
     // "deidei", "temtem": a word said twice without a pause
     { const h = w.length / 2; if (w.length >= 4 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
+    // two known words glued: the cut where both halves are words, one of them an action ("slepter", "minsdrank") or a little word ("ateleven" is "at eleven", not "ate leven")
+    const word = DOM && DOM.has(w) || typeof nluVocab === 'function' && nluVocab().words.has(w); // a real word ("tempo") is not cut
+    if (!v && !word) { const K = x => x.length >= 2 && (kn(x) || V.all.has(x) || NUMW[x] != null || LG_UNIT.test(x) || LG_HES.test(x) || !!lgKindW(L, x)), small = x => FUN && FUN.has(x) || LG_HES.test(x) || NUMW[x] != null, act = (x, o) => V.all.has(x) && !!lgKindW(L, x) && (x.length >= 4 || small(o));
+      let best = null, bs = 0; for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (!K(a) || !K(b)) continue; const sc = (act(a, b) || act(b, a) ? 2 : 0) + (small(a) || small(b) ? 1 : 0); if (sc > bs || sc === bs && sc && best && Math.min(a.length, b.length) > Math.min(...best.map(x => x.length))) { bs = sc; best = [a, b]; } }
+      if (best && bs >= 1) v = best.filter(x => !LG_HES.test(x)).join(' '); }
     if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) || kn(r) : V.all.has(r))) { v = c + ' ' + r; break; } }
     if (!v) for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (V.all.has(a) && V.all.has(b) && lgKindW(L, a + ' ' + b)) { v = a + ' ' + b; break; } }
     if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && V.all.has(b) && (a.length >= 3 && (lgKnown(L, a) || kn(a) || b.length >= 6 && a.length >= 4) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
@@ -385,7 +391,7 @@ const lgRecKind = r => r._upd ? 'sleep' : r._k || (r.k === 'feed' ? r.m || 'feed
 const LG_HES = /^(hum|ahn|hmm|uh|um|er|euh|bah|ben|eh|ehm)$/;
 const LG_LINK = /^(de|da|do|das|dos|a|o|as|os|ao|com|em|na|no|of|the|with|at|in|on|del|la|el|los|las|con|en|le|les|du|des|au|avec|et|e|y|and|que)$/;
 const LG_AMT = /^(ml|mililitros|millilitres|milliliters|oz|onca|ounces|gotas|drops|gouttes)$/;
-const LG_UNIT = /^(\d.*|ml|mililitros|millilitres|oz|onca|kg|g|gramas|grams|gramos|grammes|cm|lb|lbs|min|minutos|minutes|horas?|hours?|heures?)$/;
+const LG_UNIT = /^(\d.*|ml|mililitros|millilitres|oz|onca|kg|g|gramas|grams|gramos|grammes|cm|lb|lbs|min|mins|minutos|minutes|horas?|hours?|heures?)$/;
 function lgLeft(c, recs, L, out) {
   if (!recs.length || recs.some(r => r._unk || r.k === 'note' && !r._k)) return;
   const ks = recs.map(lgRecKind), ok = w => ks.some(k => (LG_FITS[k] || k).split(' ').includes(w)), dbg = typeof window !== 'undefined' && window.LG_DBG;
@@ -506,7 +512,11 @@ function ledgerParse(text, now, ctx) {
   // "bolsou bolsou pronto é bolsou": the same symptom said again
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if ((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && !a._t && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) out.splice(i - 1, 1); }
   // "tire j'ai tire 190 ml": a word said twice, the first time with nothing; one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && !a._t && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && (!a._t || b._lead || b.ts === a.ts) && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
+  // "slept an slept an hour": the second time says how long
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a._k === 'sleep' && b.k === 'sleep' && !b._upd) out.splice(i - 1, 1); else if (a.k === 'sleep' && !a._upd && !(a.end > a.ts) && b._k === 'sleep') out.splice(i, 1); }
+  // "he woke like woke at nine": woke once
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (b._k === 'woke' && (a._upd || a._k === 'woke')) { if (b._t && !a._t) { if (a._upd) a.end = b.ts; else a.ts = b.ts; a._t = 1; } out.splice(i, 1); } }
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   return out;
