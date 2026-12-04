@@ -173,8 +173,21 @@ function lgSubmit(text, voice) {
   }
   if (lgIsQuestion(text)) { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
-  const need = lgwNeeds(text); if (need) return lgwStart(need, text, voice); // details missing: ask, at most 3 questions
-  lgDraft = ledgerParse(text); lgSheet();
+  const need = lgwNeeds(text), draft = ledgerParse(text);
+  // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then as before)
+  if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(draft, need, text)) return lgNano(text, voice, need, draft);
+  if (need) return lgwStart(need, text, voice); // details missing: ask, at most 3 questions
+  lgDraft = draft; lgSheet();
+}
+// What the model understood never goes straight in: one record with a detail missing gets the follow-up questions,
+// and everything ends in the confirmation sheet. No answer in time, or a wrong one: nlu.js, as if nothing happened.
+async function lgNano(text, voice, need, draft) {
+  const bar = $('#lbar'); if (bar) bar.classList.add('busy');
+  let c = null; try { c = await nanoUnderstand(text, Date.now()); } catch (e) { c = null; }
+  if (bar) bar.classList.remove('busy');
+  if (!c) { if (need) return lgwStart(need, text, voice); lgDraft = draft; return lgSheet(); }
+  if (c.recs.length === 1 && c.miss.length && ASK_ON()) return lgwStart(c.miss[0], text, voice, c.miss[0]);
+  lgDraft = c.recs; lgSheet();
 }
 function lgBar() {
   const el = $('#lbar'); if (!el) return;
@@ -232,12 +245,13 @@ function lgwLikely(step) {
 const LGW_Q = { type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', refused: 'Recusou alguma coisa?', what: 'Xixi, cocó ou os dois?' };
 function lgwSteps() {
   const r = lgW.r, k = r.m === 'breast' ? 'breast' : r.m === 'bottle' ? 'bottle' : r.m === 'solid' ? 'solid' : r.k === 'nappy' ? 'nappy' : 'feed';
-  const all = { feed: ['type'], breast: [lgW.side ? null : 'side', lgW.min ? null : 'min'], bottle: ['ml', 'milk'], solid: ['food', 'refused'], nappy: ['what'] }[k].filter(Boolean);
+  const all = { feed: ['type'], breast: [lgW.side ? null : 'side', lgW.min ? null : 'min'], bottle: ['ml', lgW.nano && lgW.r.milk ? null : 'milk'], solid: ['food', 'refused'], nappy: ['what'] }[k].filter(Boolean);
   return lgW.asked.concat(all.filter(s => !lgW.asked.includes(s)));
 }
-function lgwStart(need, text, voice) {
+function lgwStart(need, text, voice, nano) {
   const now = Date.now();
-  lgW = { text, voice: !!voice, asked: [], skipped: [], side: need.side || null, min: need.min || null, r: { k: need.kind === 'nappy' ? 'nappy' : 'feed', ts: now } };
+  lgW = { text, voice: !!voice, asked: [], skipped: [], side: need.side || null, min: need.min || null, r: { k: need.kind === 'nappy' ? 'nappy' : 'feed', ts: nano && nano.told ? nano.ts : now } };
+  if (nano) { lgW.nano = true; lgW.told = !!nano.told; if (nano.milk) lgW.r.milk = nano.milk; }
   if (need.kind === 'breast') lgW.r.m = 'breast'; if (need.kind === 'bottle') lgW.r.m = 'bottle'; if (need.kind === 'solid') lgW.r.m = 'solid';
   lgwNext();
 }
@@ -289,10 +303,11 @@ function lgwHear(text) {
 function lgwSave() {
   const r = { ...lgW.r, id: newId() }, now = Date.now();
   if (r.k === 'feed' && !r.m) r.m = 'breast';
-  if (r.m === 'breast') { const m = lgW.min || 10, s = lgW.side || nextSide(); r.ts = now - m * MIN; r.end = now; r.lm = s === 'L' ? m : s === 'B' ? m / 2 : 0; r.rm = s === 'R' ? m : s === 'B' ? m / 2 : 0; r.s0 = s === 'R' ? 'R' : 'L'; r.s1 = s === 'L' ? 'L' : 'R'; }
+  if (r.m === 'breast') { const m = lgW.min || 10, s = lgW.side || nextSide(); if (lgW.told) r.end = Math.min(r.ts + m * MIN, now); else { r.ts = now - m * MIN; r.end = now; } r.lm = s === 'L' ? m : s === 'B' ? m / 2 : 0; r.rm = s === 'R' ? m : s === 'B' ? m / 2 : 0; r.s0 = s === 'R' ? 'R' : 'L'; r.s1 = s === 'L' ? 'L' : 'R'; }
   if (r.m === 'bottle' && !r.milk) r.milk = LS.get('milk', 'formula');
   if (r.m === 'bottle' && !(r.ml > 0)) { delete r.ml; }
   if (r.k === 'nappy' && r.w == null) { r.w = 1; r.d = 0; }
+  if (lgW.nano) { lgW = null; lgDraft = [r]; return lgSheet(); } // understood by the model: confirmed before saving
   put(r); haptic(); lgW = null; document.body.classList.remove('open'); celebrate(r.k); render();
   LS.set('lgLast', [r.id]); const [a, b] = describe(r), el = $('#toast'); el.innerHTML = `<span data-t>${esc(a)}${b ? ' · ' + esc(b) : ''}</span><button data-a="lgundo">Anular</button><button data-a="edit" data-id="${esc(r.id)}">Editar</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
 }

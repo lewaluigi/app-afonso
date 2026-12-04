@@ -533,3 +533,4 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#lbar.busy .send{opacity:.45;pointer-events:none}
