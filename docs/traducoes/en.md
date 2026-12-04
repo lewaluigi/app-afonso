@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1759 textos)
+## Ecrãs, folhas, avisos e resumos (1828 textos)
 
 | Português (Portugal) | Inglês (Reino Unido) |
 |---|---|
@@ -1767,6 +1767,75 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Without internet, speech recognition does not work. Use the keyboard's microphone. |
 | O reconhecimento de voz não está disponível em {a} neste telemóvel | Speech recognition is not available in {a} on this phone |
 | Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Microphone in the APK: when online it always uses Android's normal recognition and never asks to download anything. Offline it uses the phone's voice or another variant of the same language. It never gets stuck. New Check for updates button in More › Help |
+| Compreensão avançada | Advanced understanding |
+| Compreensão avançada (Gemini Nano no telemóvel) | Advanced understanding (Gemini Nano on the phone) |
+| Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado. | Better understanding of what you type or say when logging. Everything happens on the phone: nothing is sent. |
+| Gemini Nano, no telemóvel. Usado só quando a app não percebe bem um registo escrito ou falado. Tudo é feito no telemóvel: o texto não sai daqui. | Gemini Nano, on the phone. Used only when the app does not quite understand a typed or spoken entry. Everything happens on the phone: the text never leaves it. |
+| Gemini Nano neste telemóvel | Gemini Nano on this phone |
+| Não: esta versão do APK não o tem | No: this version of the APK does not have it |
+| Não: só na app Android (APK de testes) | No: only in the Android app (test APK) |
+| Este telemóvel suporta o Gemini Nano | This phone supports Gemini Nano |
+| Este telemóvel não suporta o Gemini Nano. | This phone does not support Gemini Nano. |
+| Estado | Status |
+| Disponível | Available |
+| Por descarregar | Not downloaded yet |
+| A descarregar | Downloading |
+| Versão do modelo | Model version |
+| Telemóvel | Phone |
+| Transferência | Download |
+| Pedida | Requested |
+| Concluída | Finished |
+| Falhou | Failed |
+| A descarregar… {a}% | Downloading… {a}% |
+| Interruptor em Mais › Este telemóvel | Switch in More › This phone |
+| Ligada | On |
+| Desligada | Off |
+| Descarregar o modelo | Download the model |
+| Testar uma frase | Test a sentence |
+| Por exemplo: mamou 10 minutos na esquerda às 3 | For example: fed 10 minutes on the left at 3 |
+| Testar | Test |
+| Últimos usos | Last uses |
+| Ainda não foi usado. | Not used yet. |
+| O modelo ainda não está no telemóvel. | The model is not on the phone yet. |
+| A perceber… | Understanding… |
+| Acima do limite de 2,5 s: no registo entraria o nlu.js | Over the 2.5 s limit: when logging, nlu.js would be used |
+| Aceite | Accepted |
+| Descartado | Discarded |
+| Gemini Nano: a descarregar no telemóvel. Até lá, a app percebe os registos como sempre. | Gemini Nano: downloading on the phone. Until then, the app understands entries as usual. |
+| Gemini Nano: ainda por descarregar. Até lá, a app percebe os registos como sempre. | Gemini Nano: not downloaded yet. Until then, the app understands entries as usual. |
+| Voz sem internet | Offline voice |
+| Voz sem internet (Vosk) | Offline voice (Vosk) |
+| Para usar o microfone sem internet. Cada língua é um ficheiro descarregado só quando quiseres, guardado só nesta app. O som é lido no telemóvel e não sai daqui. | To use the microphone without internet. Each language is a file downloaded only when you want, kept only in this app. The sound is read on the phone and never leaves it. |
+| Só por Wi-Fi | Wi-Fi only |
+| Desliga para descarregar também com dados móveis | Turn off to also download over mobile data |
+| Modelos Vosk da Alpha Cephei, licença Apache 2.0. | Vosk models by Alpha Cephei, Apache 2.0 licence. |
+| {a} MB para descarregar | {a} MB to download |
+| Instalada · {a} MB no telemóvel | Installed · {a} MB on the phone |
+| A descarregar… {a}% ({b} de {c} MB) | Downloading… {a}% ({b} of {c} MB) |
+| A verificar o ficheiro… | Checking the file… |
+| Interrompida: {a}% ({b} de {c} MB) | Interrupted: {a}% ({b} of {c} MB) |
+| Descarregar | Download |
+| Sem Wi-Fi. Liga-te a uma rede Wi-Fi ou desliga a opção "Só por Wi-Fi". | No Wi-Fi. Connect to a Wi-Fi network or turn off "Wi-Fi only". |
+| Não há espaço livre suficiente no telemóvel (são precisos cerca de {a} MB). | Not enough free space on the phone (about {a} MB is needed). |
+| O ficheiro descarregado não corresponde ao esperado e foi apagado. Tenta outra vez. | The downloaded file is not the expected one and was deleted. Try again. |
+| Sem internet. Tenta quando houver ligação. | No internet. Try again when there is a connection. |
+| Já está a descarregar outra língua. | Another language is already downloading. |
+| O ficheiro não tem um modelo de voz válido e foi apagado. | The file does not contain a valid voice model and was deleted. |
+| Transferência parada. Toca em Continuar para retomar. | Download stopped. Tap Continue to resume. |
+| A transferência parou. Toca em Continuar para retomar de onde ficou. | The download stopped. Tap Continue to resume where it left off. |
+| Este telemóvel não é compatível com a voz sem internet (só telemóveis de 64 bits). | This phone is not compatible with the offline voice (64-bit phones only). |
+| Esta versão do APK não tem a voz sem internet. | This version of the APK does not have the offline voice. |
+| Só na app Android (APK de testes). | Only in the Android app (test APK). |
+| Descarregar voz sem internet | Download offline voice |
+| Vosk (sem internet) | Vosk (offline) |
+| Modelo de {c} MB | {c} MB model |
+| Falhou a rede: modelo de {c} MB | Network failed: {c} MB model |
+| nenhuma língua descarregada | no language downloaded |
+| não existe nesta versão do APK | not in this version of the APK |
+| Voz offline da língua da voz | Offline voice for the voice language |
+| Nesta versão não foi possível criar o PDF: usa o resumo em texto | The PDF could not be created in this version: use the text summary |
+| Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel | Android, test version: advanced understanding (Gemini Nano, on the phone) helps when the app does not quite understand a typed or spoken entry, and the offline voice works once you download your language in More › Help › Offline voice. Nothing leaves the phone |
+| Não | No |
 
 ## Guia (46 temas)
 

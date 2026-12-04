@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1759 textos)
+## Ecrãs, folhas, avisos e resumos (1828 textos)
 
 | Português (Portugal) | Francês (França) |
 |---|---|
@@ -1767,6 +1767,75 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Sans internet, la reconnaissance vocale ne fonctionne pas. Utilisez le micro du clavier. |
 | O reconhecimento de voz não está disponível em {a} neste telemóvel | La reconnaissance vocale n'est pas disponible en {a} sur ce téléphone |
 | Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Micro dans l'APK : en ligne, il utilise toujours la reconnaissance normale d'Android et ne demande jamais de téléchargement. Hors ligne, il utilise la voix du téléphone ou une autre variante de la même langue. Il ne reste jamais bloqué. Nouveau bouton Rechercher des mises à jour dans Plus › Aide |
+| Compreensão avançada | Compréhension avancée |
+| Compreensão avançada (Gemini Nano no telemóvel) | Compréhension avancée (Gemini Nano sur le téléphone) |
+| Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado. | Comprend mieux ce que vous écrivez ou dites en enregistrant. Tout se fait sur le téléphone : rien n'est envoyé. |
+| Gemini Nano, no telemóvel. Usado só quando a app não percebe bem um registo escrito ou falado. Tudo é feito no telemóvel: o texto não sai daqui. | Gemini Nano, sur le téléphone. Utilisé seulement quand l'app comprend mal une entrée écrite ou dictée. Tout se fait sur le téléphone : le texte ne le quitte pas. |
+| Gemini Nano neste telemóvel | Gemini Nano sur ce téléphone |
+| Não: esta versão do APK não o tem | Non : cette version de l'APK ne l'a pas |
+| Não: só na app Android (APK de testes) | Non : seulement dans l'app Android (APK de test) |
+| Este telemóvel suporta o Gemini Nano | Ce téléphone prend en charge Gemini Nano |
+| Este telemóvel não suporta o Gemini Nano. | Ce téléphone ne prend pas en charge Gemini Nano. |
+| Estado | État |
+| Disponível | Disponible |
+| Por descarregar | Pas encore téléchargé |
+| A descarregar | Téléchargement |
+| Versão do modelo | Version du modèle |
+| Telemóvel | Téléphone |
+| Transferência | Téléchargement |
+| Pedida | Demandé |
+| Concluída | Terminé |
+| Falhou | Échec |
+| A descarregar… {a}% | Téléchargement… {a} % |
+| Interruptor em Mais › Este telemóvel | Interrupteur dans Plus › Ce téléphone |
+| Ligada | Activée |
+| Desligada | Désactivée |
+| Descarregar o modelo | Télécharger le modèle |
+| Testar uma frase | Tester une phrase |
+| Por exemplo: mamou 10 minutos na esquerda às 3 | Par exemple : tétée de 10 minutes à gauche à 3 h |
+| Testar | Tester |
+| Últimos usos | Dernières utilisations |
+| Ainda não foi usado. | Pas encore utilisé. |
+| O modelo ainda não está no telemóvel. | Le modèle n'est pas encore sur le téléphone. |
+| A perceber… | Analyse… |
+| Acima do limite de 2,5 s: no registo entraria o nlu.js | Au-delà de la limite de 2,5 s : à l'enregistrement, nlu.js serait utilisé |
+| Aceite | Accepté |
+| Descartado | Écarté |
+| Gemini Nano: a descarregar no telemóvel. Até lá, a app percebe os registos como sempre. | Gemini Nano : téléchargement sur le téléphone. En attendant, l'app comprend les entrées comme d'habitude. |
+| Gemini Nano: ainda por descarregar. Até lá, a app percebe os registos como sempre. | Gemini Nano : pas encore téléchargé. En attendant, l'app comprend les entrées comme d'habitude. |
+| Voz sem internet | Voix hors ligne |
+| Voz sem internet (Vosk) | Voix hors ligne (Vosk) |
+| Para usar o microfone sem internet. Cada língua é um ficheiro descarregado só quando quiseres, guardado só nesta app. O som é lido no telemóvel e não sai daqui. | Pour utiliser le micro sans internet. Chaque langue est un fichier téléchargé seulement quand vous le voulez, gardé uniquement dans cette app. Le son est traité sur le téléphone et ne le quitte pas. |
+| Só por Wi-Fi | Wi-Fi uniquement |
+| Desliga para descarregar também com dados móveis | Désactivez pour télécharger aussi avec les données mobiles |
+| Modelos Vosk da Alpha Cephei, licença Apache 2.0. | Modèles Vosk d'Alpha Cephei, licence Apache 2.0. |
+| {a} MB para descarregar | {a} Mo à télécharger |
+| Instalada · {a} MB no telemóvel | Installée · {a} Mo sur le téléphone |
+| A descarregar… {a}% ({b} de {c} MB) | Téléchargement… {a} % ({b} sur {c} Mo) |
+| A verificar o ficheiro… | Vérification du fichier… |
+| Interrompida: {a}% ({b} de {c} MB) | Interrompu : {a} % ({b} sur {c} Mo) |
+| Descarregar | Télécharger |
+| Sem Wi-Fi. Liga-te a uma rede Wi-Fi ou desliga a opção "Só por Wi-Fi". | Pas de Wi-Fi. Connectez-vous à un réseau Wi-Fi ou désactivez « Wi-Fi uniquement ». |
+| Não há espaço livre suficiente no telemóvel (são precisos cerca de {a} MB). | Pas assez d'espace libre sur le téléphone (environ {a} Mo nécessaires). |
+| O ficheiro descarregado não corresponde ao esperado e foi apagado. Tenta outra vez. | Le fichier téléchargé ne correspond pas à celui attendu et a été supprimé. Réessayez. |
+| Sem internet. Tenta quando houver ligação. | Pas d'internet. Réessayez quand il y aura une connexion. |
+| Já está a descarregar outra língua. | Une autre langue est déjà en cours de téléchargement. |
+| O ficheiro não tem um modelo de voz válido e foi apagado. | Le fichier ne contient pas de modèle vocal valide et a été supprimé. |
+| Transferência parada. Toca em Continuar para retomar. | Téléchargement arrêté. Touchez Continuer pour reprendre. |
+| A transferência parou. Toca em Continuar para retomar de onde ficou. | Le téléchargement s'est arrêté. Touchez Continuer pour reprendre là où il s'était arrêté. |
+| Este telemóvel não é compatível com a voz sem internet (só telemóveis de 64 bits). | Ce téléphone n'est pas compatible avec la voix hors ligne (téléphones 64 bits uniquement). |
+| Esta versão do APK não tem a voz sem internet. | Cette version de l'APK n'a pas la voix hors ligne. |
+| Só na app Android (APK de testes). | Seulement dans l'app Android (APK de test). |
+| Descarregar voz sem internet | Télécharger la voix hors ligne |
+| Vosk (sem internet) | Vosk (hors ligne) |
+| Modelo de {c} MB | Modèle de {c} Mo |
+| Falhou a rede: modelo de {c} MB | Échec du réseau : modèle de {c} Mo |
+| nenhuma língua descarregada | aucune langue téléchargée |
+| não existe nesta versão do APK | absent de cette version de l'APK |
+| Voz offline da língua da voz | Voix hors ligne de la langue vocale |
+| Nesta versão não foi possível criar o PDF: usa o resumo em texto | Impossible de créer le PDF dans cette version : utilisez le résumé texte |
+| Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel | Android, version de test : la compréhension avancée (Gemini Nano, sur le téléphone) aide quand l'app comprend mal une entrée écrite ou dictée, et la voix hors ligne fonctionne une fois votre langue téléchargée dans Plus › Aide › Voix hors ligne. Rien ne quitte le téléphone |
+| Não | Non |
 
 ## Guia (46 temas)
 

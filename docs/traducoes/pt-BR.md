@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 O português do Brasil não tem colunas próprias: vem do texto europeu com as regras de `trBR` em `web-beta/i18n.js`.
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1759 textos)
+## Ecrãs, folhas, avisos e resumos (1828 textos)
 
 | Português (Portugal) | Português do Brasil |
 |---|---|
@@ -191,19 +191,19 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Instalar | Instalar |
 | Orientação geral, não substitui aconselhamento médico | Orientação geral, não substitui aconselhamento médico |
 | Em caso de dúvida, liga | Em caso de dúvida, ligue |
-| A mamar · {a} | A mamar · {a} |
+| A mamar · {a} | Mamando · {a} |
 | Parar | Parar |
-| A dormir desde as {a} | A dormir desde as {a} |
+| A dormir desde as {a} | Dormindo desde as {a} |
 | Acordou | Acordou |
 | {a} · {b} min | {a} · {b} min |
-| A mamar agora | A mamar agora |
-| A mamar agora · {a} | A mamar agora · {a} |
+| A mamar agora | Mamando agora |
+| A mamar agora · {a} | Mamando agora · {a} |
 | Biberão {a} ml · {b} | Mamadeira {a} ml · {b} |
 | Sólidos · {a} | Sólidos · {a} |
 | Sólidos | Sólidos |
 | Sem registos | Sem registros |
 | Última refeição | Última refeição |
-| A dormir há | A dormir há |
+| A dormir há | Dormindo há |
 | Acordado há | Acordado há |
 | desde as {a} | desde as {a} |
 | último sono: {a} | último sono: {a} |
@@ -317,7 +317,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Para conversar com o pediatra, não é um diagnóstico | Para conversar com o pediatra, não é um diagnóstico |
 | + Adicionar medição | + Adicionar medição |
 | Ainda sem medições | Ainda sem medições |
-| A confirmar com o pediatra | A confirmar com o pediatra |
+| A confirmar com o pediatra | Confirmando com o pediatra |
 | Lista pré-preenchida com as consultas de Saúde Infantil e o PNV | Lista pré-preenchida com as consultas de Saúde Infantil e o PNV |
 | Os calendários mudam: confirma todas as datas e vacinas com o pediatra ou o centro de saúde | Os calendários mudam: confirme todas as datas e vacinas com o pediatra ou o posto de saúde |
 | Feito | Feito |
@@ -468,7 +468,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Tempo de bruços iniciado | Tempo de bruços iniciado |
 | Ambos | Ambos |
 | Depois de registar, toca em Editar para juntar cor e consistência | Depois de registrar, toque em Editar para juntar cor e consistência |
-| A mamar à {a} | A mamar à {a} |
+| A mamar à {a} | Mamando à {a} |
 | Mamou {a} min | Mamou {a} min |
 | Indica a quantidade em ml | Indique a quantidade em ml |
 | Biberão de {a} ml registado | Mamadeira de {a} ml registrado |
@@ -603,7 +603,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Lado trocado | Lado trocado |
 | Parar mamada | Parar mamada |
 | Mamada terminada | Mamada terminada |
-| A dormir | A dormir |
+| A dormir | Dormindo |
 | Sono terminado | Sono terminado |
 | Desde a última refeição | Desde a última refeição |
 | Mama esquerda | Mama esquerda |
@@ -692,7 +692,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Ontem: sem registos | Ontem: sem registros |
 | Reserva: {a} ml em {n} porção | Reserva: {a} ml em {n} porção |
 | Reserva: {a} ml em {n} porções | Reserva: {a} ml em {n} porções |
-| A usar primeiro: {a} ml ({b}), até {c} às {d} | A usar primeiro: {a} ml ({b}), até {c} às {d} |
+| A usar primeiro: {a} ml ({b}), até {c} às {d} | Usando primeiro: {a} ml ({b}), até {c} às {d} |
 | A reserva está vazia | A reserva está vazia |
 | Próximo lado: {a} | Próximo lado: {a} |
 | Sugestão a partir da última mamada registada | Sugestão a partir da última mamada registrada |
@@ -738,7 +738,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | {a} (data prevista, por confirmar) | {a} (data prevista, por confirmar) |
 | Sem datas previstas | Sem datas previstas |
 | Define a data de nascimento nas Definições para ver as datas previstas | Defina a data de nascimento nas Configurações para ver as datas previstas |
-| A acompanhar | A acompanhar |
+| A acompanhar | Acompanhando |
 | Tudo bem | Tudo bem |
 | Sugestão | Sugestão |
 | Saber mais | Saber mais |
@@ -840,7 +840,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Dá acesso ao microfone nas definições do browser | Dá acesso ao microfone nas configurações do browser |
 | Não ouvi nada | Não ouvi nada |
 | O registo por voz falhou | O registro por voz falhou |
-| A ouvir… diz, por exemplo, "fralda xixi" | A ouvir… diz, por exemplo, "fralda xixi" |
+| A ouvir… diz, por exemplo, "fralda xixi" | Ouvindo… diz, por exemplo, "fralda xixi" |
 | Não foi possível registar | Não foi possível registrar |
 | Toca para abrir a app e marcar como dado | Toque para abrir a app e marcar como dado |
 | Passaram {a} h desde a última refeição | Passaram {a} h desde a última refeição |
@@ -848,7 +848,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Lembretes ativos, mesmo com a app fechada | Lembretes ativos, mesmo com a app fechada |
 | Não foi possível ativar os lembretes | Não foi possível ativar os lembretes |
 | Atualizado às {a} | Atualizado às {a} |
-| A carregar os registos… | A carregar os registros… |
+| A carregar os registos… | Carregando os registros… |
 | Sem ligação aos registos | Sem ligueção aos registros |
 | Aqui só se vê, não se regista | Aqui só se vê, não se registra |
 | Última fralda | Última fralda |
@@ -856,7 +856,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | às {a} | às {a} |
 | Sem medições hoje | Sem medições hoje |
 | Ainda sem registos hoje | Ainda sem registros hoje |
-| A ver os registos de | A ver os registros de |
+| A ver os registos de | Vendo os registros de |
 | Sem ligação | Sem ligueção |
 | Atualizado a {a} às {b} | Atualizado a {a} às {b} |
 | Atualizar agora | Atualizar agora |
@@ -887,7 +887,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Os registos guardados neste telemóvel são apagados | Os registros salvos neste celular são apagados |
 | Para voltar a ver, é preciso o código de convite | Para voltar a ver, é preciso o código de convite |
 | Sair e apagar | Sair e apagar |
-| A procurar… | A procurar… |
+| A procurar… | Procurando… |
 | Repor uma cópia traz de volta os registos tal como estavam nesse dia | Repor uma cópia traz de volta os registros tal como estavam nesse dia |
 | Os registos feitos depois mantêm-se | Os registros feitos depois mantêm-se |
 | Ainda não há cópias | Ainda não há cópias |
@@ -939,7 +939,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Esta informação fica só neste ecrã | Esta informação fica só neste tela |
 | A app não a envia a ninguém | A app não a envia a ninguém |
 | A localização não está disponível neste telemóvel | A localização não está disponível neste celular |
-| A obter a localização… | A obter a localização… |
+| A obter a localização… | Obtendo a localização… |
 | Não foi possível obter a localização | Não foi possível obter a localização |
 | Diz a morada ao operador | Diga a endereço ao operador |
 | Alimentação | Alimentação |
@@ -1017,7 +1017,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Esse convite é só para ver | Esse convite é só para ver |
 | Sem permissão para escrever nesta família | Sem permissão para escrever nesta família |
 | A família atingiu o limite de registos | A família atingiu o limite de registros |
-| A ver os registos da família | A ver os registros da família |
+| A ver os registos da família | Vendo os registros da família |
 | Nome de utilizador ou email | Nome de utilizador ou email |
 | Frase de recuperação (pelo menos {n} caracteres) | Frase de recuperação (pelo menos {n} caracteres) |
 | Repete a frase | Repete a frase |
@@ -1030,7 +1030,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Indica um nome de utilizador | Indique um nome de utilizador |
 | A frase precisa de pelo menos {n} caracteres | A frase precisa de pelo menos {n} caracteres |
 | As duas frases não coincidem | As duas frases não coincidem |
-| A preparar… | A preparar… |
+| A preparar… | Preparando… |
 | Acesso de recuperação guardado | Acesso de recuperação salvo |
 | Não foi possível guardar: {a} | Não foi possível guardar: {a} |
 | tenta de novo | tenta de novo |
@@ -1041,7 +1041,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Nome ou frase incorretos | Nome ou frase incorretos |
 | Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos | Sem isto, se perderes o celular e os convites, não há forma de voltar aos registros |
 | Bebés | Bebés |
-| A ver agora | A ver agora |
+| A ver agora | Vendo agora |
 | Abrir | Abrir |
 | + Adicionar bebé | + Adicionar bebê |
 | Cada bebé tem os seus registos e a sua família de partilha | Cada bebê tem os seus registros e a sua família de compartilha |
@@ -1237,8 +1237,8 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Ecrã de madrugada e ecrã inicial simples | Ecrã de madrugada e tela inicial simples |
 | Cartão de cores das fezes | Cartão de cores das fezes |
 | Mais e definições | Mais e configurações |
-| Mais e definições. A registar: {a} | Mais e configurações. A registrar: {a} |
-| A registar: {a} | A registrar: {a} |
+| Mais e definições. A registar: {a} | Mais e configurações. Registrando: {a} |
+| A registar: {a} | Registrando: {a} |
 | Toca para mudar | Toque para mudar |
 | Toca num registo para o corrigir. Desliza para a esquerda para o apagar. | Toque num registro para o corrigir. Deslize para a esquerda para o apagar. |
 | Ainda sem registos hoje. Usa os botões acima ou escreve o que aconteceu. | Ainda sem registros hoje. Use os botões acima ou escreve o que aconteceu. |
@@ -1263,7 +1263,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Sugestões e guia | Sugestões e guia |
 | Para-a no ecrã Hoje | Para-a na tela Hoje |
 | Ecrã Hoje mais simples: os quatro registos principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registos; a ajuda urgente passou para o separador Bebé | Ecrã Hoje mais simples: os quatro registros principais e a lista do dia. Medicação, nota, extração e bruços estão em Mais registros; a ajuda urgente passou para o separador Bebê |
-| A decorrer | A decorrer |
+| A decorrer | Em andamento |
 | agora mesmo | agora mesmo |
 | Mama, {n} min, às {a} | Mama, {n} min, às {a} |
 | Biberão, {n} ml, às {a} | Mamadeira, {n} ml, às {a} |
@@ -1486,7 +1486,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Leite na reserva | Leite na reserva |
 | Em 1 porção. | Em 1 porção. |
 | Em {n} porções. | Em {n} porções. |
-| A usar primeiro: {a}, até {b} às {c}. | A usar primeiro: {a}, até {b} às {c}. |
+| A usar primeiro: {a}, até {b} às {c}. | Usando primeiro: {a}, até {b} às {c}. |
 | Ver a reserva | Ver a reserva |
 | {a}: dada hoje às {b}. | {a}: dada hoje às {b}. |
 | {a}: ainda não foi dada hoje. | {a}: ainda não foi dada hoje. |
@@ -1638,7 +1638,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Recusou: {a} | Recusou: {a} |
 | Registar a falar com perguntas curtas: depois de "o bebé acabou de comer", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já | Registrar a falar com perguntas curtas: depois de "o bebê acabou de comer", a app pergunta mama ou mamadeira, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Salvar já |
 | Usar o microfone? | Usar o microfone? |
-| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | Para registrar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é salvo pela app. |
+| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | Para registrar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que diz é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é salvo pela app. |
 | Continuar | Continuar |
 | Dá acesso ao microfone nas definições do telemóvel | Dá acesso ao microfone nas configurações do celular |
 | Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente | Na versão Android, falar use o reconhecimento de voz do próprio Android, no celular sempre que possível: na barra de baixo, nas perguntas do registro e no assistente |
@@ -1648,7 +1648,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Partilha em família com registos cifrados e convite por QR, em Mais › Família e partilha | Compartilha em família com registros cifrados e convite por QR, em Mais › Família e compartilha |
 | Versão Android: cronómetro no ecrã bloqueado e o voltar funciona dentro da app | Versão Android: cronómetro na tela bloqueado e o voltar funciona dentro da app |
 | Ligação para o pediatra com o resumo da semana, válida durante 7 dias | Ligueção para o pediatra com o resumo da semana, válida durante 7 dias |
-| A ouvir… fala agora. Toca outra vez para parar. | A ouvir… fala agora. Toque outra vez para parar. |
+| A ouvir… fala agora. Toca outra vez para parar. | Ouvindo… fala agora. Toque outra vez para parar. |
 | Diagnóstico | Diagnóstico |
 | Reconhecimento de voz indisponível neste telemóvel | Reconhecimento de voz indisponível neste celular |
 | Este browser não tem reconhecimento de voz. Usa o microfone do teclado. | Este browser não tem reconhecimento de voz. Use o microfone do teclado. |
@@ -1658,7 +1658,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Abrir definições | Abrir configurações |
 | Sem internet e sem voz offline | Sem internet e sem voz offline |
 | Sem ligação ao serviço de voz. Tenta outra vez. | Sem ligueção ao serviço de voz. Tenta outra vez. |
-| Descarregar voz offline | Descarregar voz offline |
+| Descarregar voz offline | Baixar voz offline |
 | Tentar outra vez | Tentar outra vez |
 | A voz em {a} não está instalada neste telemóvel | A voz em {a} não está instalada neste celular |
 | Não ouvi nada. Toca no microfone e fala. | Não ouvi nada. Toque no microfone e fala. |
@@ -1667,13 +1667,13 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | O microfone não começou a ouvir. | O microfone não começou a ouvir. |
 | Não foi possível ligar o microfone. | Não foi possível ligar o microfone. |
 | O reconhecimento de voz parou sem resultado ({a}). | O reconhecimento de voz parou sem resultado ({a}). |
-| A descarregar a voz offline. Pode demorar alguns minutos. | A descarregar a voz offline. Pode demorar alguns minutos. |
+| A descarregar a voz offline. Pode demorar alguns minutos. | Baixando a voz offline. Pode demorar alguns minutos. |
 | Instala a voz offline nas definições do Android: Sistema › Idiomas › Reconhecimento de voz. | Instala a voz offline nas configurações do Android: Sistema › Idiomas › Reconhecimento de voz. |
 | Autorizar o microfone | Autorizar o microfone |
 | Nas definições do Android, abre Apps › Bebé › Autorizações › Microfone e escolhe "Permitir apenas durante a utilização da app". | Nas configurações do Android, abra Apps › Bebê › Autorizações › Microfone e escolhe "Permitir apenas durante a utilização da app". |
 | No Chrome, toca no cadeado ao lado do endereço, abre Autorizações e ativa o Microfone. Na app instalada, abre as definições do Android › Apps › Chrome › Autorizações › Microfone. | No Chrome, toque no cadeado ao lado do endereço, abra Autorizações e ativa o Microfone. Na app instalada, abra as configurações do Android › Apps › Chrome › Autorizações › Microfone. |
 | Diagnóstico do microfone | Diagnóstico do microfone |
-| A verificar… | A verificar… |
+| A verificar… | Verificando… |
 | Testar agora | Testar agora |
 | Copiar diagnóstico | Copiar diagnóstico |
 | Últimos eventos | Últimos eventos |
@@ -1712,12 +1712,12 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Autorizar atualizações | Autorizar atualizações |
 | Para instalar a versão nova, o Android precisa que autorizes esta app a instalar apps. Só é usado para as atualizações da própria app, e o Android pede sempre confirmação antes de instalar. | Para instalar a versão nova, o Android precisa que autorizes esta app a instalar apps. Só é usado para as atualizações da própria app, e o Android pede sempre confirmeção antes de instalar. |
 | Depois de autorizar, volta e toca outra vez em Atualizar. | Depois de autorizar, volta e toca outra vez em Atualizar. |
-| A descarregar a atualização… {n}% | A descarregar a atualização… {n}% |
+| A descarregar a atualização… {n}% | Baixando a atualização… {n}% |
 | Autoriza esta app a instalar atualizações e toca outra vez em Atualizar. | Autoriza esta app a instalar atualizações e toca outra vez em Atualizar. |
-| Não foi possível descarregar a atualização. Tenta outra vez. | Não foi possível descarregar a atualização. Tenta outra vez. |
+| Não foi possível descarregar a atualização. Tenta outra vez. | Não foi possível baixar a atualização. Tenta outra vez. |
 | Abre as definições do Android › Apps › Bebé › Instalar apps desconhecidas. | Abra as configurações do Android › Apps › Bebê › Instalar apps desconhecidas. |
 | Microfone corrigido no APK: a voz do Android volta a funcionar depois de a app abrir sem internet ou da cache. Enquanto ouve, o botão pulsa e o texto aparece; qualquer erro diz o que fazer. Novo: Mais › Ajuda › Diagnóstico do microfone | Microfone corrigido no APK: a voz do Android volta a funcionar depois de a app abrir sem internet ou da cache. Enquanto ouve, o botão pulsa e o texto aparece; qualquer erro diz o que fazer. Novo: Mais › Ajuda › Diagnóstico do microfone |
-| Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android | Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abra o instalador do Android |
+| Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android | Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, baixa a versão nova e abra o instalador do Android |
 | utilizador/dados-bebe | utilizador/dados-bebê |
 | Medições | Medições |
 | PC | PC |
@@ -1751,22 +1751,91 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Variante no telemóvel | Variante no celular |
 | Nenhum | Nenhum |
 | Último motor usado | Último motor usado |
-| A descarregar a voz offline de {a}… | A descarregar a voz offline de {a}… |
+| A descarregar a voz offline de {a}… | Baixando a voz offline de {a}… |
 | Voz offline de {a} instalada | Voz offline de {a} instalada |
 | A transferência falhou | A transferência falhou |
 | Não disponível para esta língua neste telemóvel | Não disponível para esta língua neste celular |
-| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas configurações do Android. |
+| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | Não foi possível baixar em 2 minutos. Tenta mais tarde ou instala nas configurações do Android. |
 | Voz offline (opcional) | Voz offline (opcional) |
 | Só é usada sem internet. Com internet, o microfone funciona sem ela. | Só é usada sem internet. Com internet, o microfone funciona sem ela. |
 | Procurar atualizações | Procurar atualizações |
-| A procurar atualizações… | A procurar atualizações… |
-| A transferir a versão nova… | A transferir a versão nova… |
+| A procurar atualizações… | Procurando atualizações… |
+| A transferir a versão nova… | Transferindo a versão nova… |
 | Não foi possível procurar atualizações. Verifica a internet. | Não foi possível procurar atualizações. Verifica a internet. |
 | A app está atualizada | A app está atualizada |
 | Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado. | Sem internet, o reconhecimento de voz não funciona neste celular. Use o microfone do teclado. |
 | Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Sem internet, o reconhecimento de voz não funciona. Use o microfone do teclado. |
 | O reconhecimento de voz não está disponível em {a} neste telemóvel | O reconhecimento de voz não está disponível em {a} neste celular |
-| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Microfone no APK: com internet use sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet use a voz do celular ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda |
+| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Microfone no APK: com internet use sempre o reconhecimento normal do Android e nunca pede para baixar nada. Sem internet use a voz do celular ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda |
+| Compreensão avançada | Compreensão avançada |
+| Compreensão avançada (Gemini Nano no telemóvel) | Compreensão avançada (Gemini Nano no celular) |
+| Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado. | Percebe melhor o que escreve ou diz ao registrar. Tudo é feito no celular: nada é enviado. |
+| Gemini Nano, no telemóvel. Usado só quando a app não percebe bem um registo escrito ou falado. Tudo é feito no telemóvel: o texto não sai daqui. | Gemini Nano, no celular. Usado só quando a app não percebe bem um registro escrito ou falado. Tudo é feito no celular: o texto não sai daqui. |
+| Gemini Nano neste telemóvel | Gemini Nano neste celular |
+| Não: esta versão do APK não o tem | Não: esta versão do APK não o tem |
+| Não: só na app Android (APK de testes) | Não: só na app Android (APK de testes) |
+| Este telemóvel suporta o Gemini Nano | Este celular suporta o Gemini Nano |
+| Este telemóvel não suporta o Gemini Nano. | Este celular não suporta o Gemini Nano. |
+| Estado | Estado |
+| Disponível | Disponível |
+| Por descarregar | Por baixar |
+| A descarregar | Baixando |
+| Versão do modelo | Versão do modelo |
+| Telemóvel | Telemóvel |
+| Transferência | Transferência |
+| Pedida | Pedida |
+| Concluída | Concluída |
+| Falhou | Falhou |
+| A descarregar… {a}% | Baixando… {a}% |
+| Interruptor em Mais › Este telemóvel | Interruptor em Mais › Este celular |
+| Ligada | Ligada |
+| Desligada | Desligada |
+| Descarregar o modelo | Baixar o modelo |
+| Testar uma frase | Testar uma frase |
+| Por exemplo: mamou 10 minutos na esquerda às 3 | Por exemplo: mamou 10 minutos na esquerda às 3 |
+| Testar | Testar |
+| Últimos usos | Últimos usos |
+| Ainda não foi usado. | Ainda não foi usado. |
+| O modelo ainda não está no telemóvel. | O modelo ainda não está no celular. |
+| A perceber… | Entendendo… |
+| Acima do limite de 2,5 s: no registo entraria o nlu.js | Acima do limite de 2,5 s: no registro entraria o nlu.js |
+| Aceite | Aceite |
+| Descartado | Descartado |
+| Gemini Nano: a descarregar no telemóvel. Até lá, a app percebe os registos como sempre. | Gemini Nano: a baixar no celular. Até lá, a app percebe os registros como sempre. |
+| Gemini Nano: ainda por descarregar. Até lá, a app percebe os registos como sempre. | Gemini Nano: ainda por baixar. Até lá, a app percebe os registros como sempre. |
+| Voz sem internet | Voz sem internet |
+| Voz sem internet (Vosk) | Voz sem internet (Vosk) |
+| Para usar o microfone sem internet. Cada língua é um ficheiro descarregado só quando quiseres, guardado só nesta app. O som é lido no telemóvel e não sai daqui. | Para usar o microfone sem internet. Cada língua é um arquivo baixado só quando quiser, salvo só nesta app. O som é lido no celular e não sai daqui. |
+| Só por Wi-Fi | Só por Wi-Fi |
+| Desliga para descarregar também com dados móveis | Desliga para baixar também com dados móveis |
+| Modelos Vosk da Alpha Cephei, licença Apache 2.0. | Modelos Vosk da Alpha Cephei, licença Apache 2.0. |
+| {a} MB para descarregar | {a} MB para baixar |
+| Instalada · {a} MB no telemóvel | Instalada · {a} MB no celular |
+| A descarregar… {a}% ({b} de {c} MB) | Baixando… {a}% ({b} de {c} MB) |
+| A verificar o ficheiro… | Verificando o arquivo… |
+| Interrompida: {a}% ({b} de {c} MB) | Interrompida: {a}% ({b} de {c} MB) |
+| Descarregar | Baixar |
+| Sem Wi-Fi. Liga-te a uma rede Wi-Fi ou desliga a opção "Só por Wi-Fi". | Sem Wi-Fi. Conecte-se a uma rede Wi-Fi ou desative a opção "Só por Wi-Fi". |
+| Não há espaço livre suficiente no telemóvel (são precisos cerca de {a} MB). | Não há espaço livre suficiente no celular (são precisos cerca de {a} MB). |
+| O ficheiro descarregado não corresponde ao esperado e foi apagado. Tenta outra vez. | O arquivo baixado não corresponde ao esperado e foi apagado. Tenta outra vez. |
+| Sem internet. Tenta quando houver ligação. | Sem internet. Tenta quando houver ligueção. |
+| Já está a descarregar outra língua. | Já está baixando outra língua. |
+| O ficheiro não tem um modelo de voz válido e foi apagado. | O arquivo não tem um modelo de voz válido e foi apagado. |
+| Transferência parada. Toca em Continuar para retomar. | Transferência parada. Toque em Continuar para retomar. |
+| A transferência parou. Toca em Continuar para retomar de onde ficou. | A transferência parou. Toque em Continuar para retomar de onde ficou. |
+| Este telemóvel não é compatível com a voz sem internet (só telemóveis de 64 bits). | Este celular não é compatível com a voz sem internet (só celulares de 64 bits). |
+| Esta versão do APK não tem a voz sem internet. | Esta versão do APK não tem a voz sem internet. |
+| Só na app Android (APK de testes). | Só na app Android (APK de testes). |
+| Descarregar voz sem internet | Baixar voz sem internet |
+| Vosk (sem internet) | Vosk (sem internet) |
+| Modelo de {c} MB | Modelo de {c} MB |
+| Falhou a rede: modelo de {c} MB | Falhou a rede: modelo de {c} MB |
+| nenhuma língua descarregada | nenhuma língua baixada |
+| não existe nesta versão do APK | não existe nesta versão do APK |
+| Voz offline da língua da voz | Voz offline da língua da voz |
+| Nesta versão não foi possível criar o PDF: usa o resumo em texto | Nesta versão não foi possível criar o PDF: use o resumo em texto |
+| Android, versão de testes: a compreensão avançada (Gemini Nano, no telemóvel) ajuda quando a app não percebe bem um registo escrito ou falado, e a voz sem internet funciona depois de descarregares a tua língua em Mais › Ajuda › Voz sem internet. Nada sai do telemóvel | Android, versão de testes: a compreensão avançada (Gemini Nano, no celular) ajuda quando a app não percebe bem um registro escrito ou falado, e a voz sem internet funciona depois de baixar a sua língua em Mais › Ajuda › Voz sem internet. Nada sai do celular |
+| Não | Não |
 
 ## Guia (46 temas)
 
