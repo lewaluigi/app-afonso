@@ -1,56 +1,56 @@
 # Relatório do registo por voz e texto
 
-Gerado por `node tests/voz/correr.js --antes --relatorio tests/voz/RELATORIO-antes.md` em 2026-12-04 02:29 (37 s). **Versão antes das correções.** Semente 2026, 20000 frases geradas por língua.
+Gerado por `node tests/voz/correr.js --antes --raiz <cópia da versão 14442b2>/web-beta --relatorio tests/voz/RELATORIO-antes.md` em 2026-12-04 04:22 (76 s). **Versão antes das correções.** Semente 2026, 20000 frases geradas por língua.
 
 **Limites por cumprir: 50.**
 
 - pt, sem ruído: invariantes
-- pt, sem ruído: 60,9% campo a campo (mínimo 99%)
+- pt, sem ruído: 53,8% campo a campo (mínimo 99%)
 - pt, ruído leve: invariantes
-- pt, ruído leve: 44,0% campo a campo (mínimo 97%)
+- pt, ruído leve: 38,8% campo a campo (mínimo 97%)
 - pt, ruído forte: invariantes
-- pt, ruído forte: 38,1% campo a campo (mínimo 90%)
-- pt, ruído forte: 14157 frases erradas sem pergunta
+- pt, ruído forte: 33,8% campo a campo (mínimo 90%)
+- pt, ruído forte: 14323 frases erradas sem pergunta
 - afinar pt: invariantes
 - regressao pt: invariantes
 - regressao pt: 0/18
 - pt-BR, sem ruído: invariantes
-- pt-BR, sem ruído: 58,3% campo a campo (mínimo 99%)
+- pt-BR, sem ruído: 51,7% campo a campo (mínimo 99%)
 - pt-BR, ruído leve: invariantes
-- pt-BR, ruído leve: 42,0% campo a campo (mínimo 97%)
+- pt-BR, ruído leve: 37,6% campo a campo (mínimo 97%)
 - pt-BR, ruído forte: invariantes
-- pt-BR, ruído forte: 37,4% campo a campo (mínimo 90%)
-- pt-BR, ruído forte: 14125 frases erradas sem pergunta
+- pt-BR, ruído forte: 33,3% campo a campo (mínimo 90%)
+- pt-BR, ruído forte: 14427 frases erradas sem pergunta
 - afinar pt-BR: invariantes
 - regressao pt-BR: invariantes
 - regressao pt-BR: 0/3
 - en, sem ruído: invariantes
-- en, sem ruído: 60,1% campo a campo (mínimo 99%)
+- en, sem ruído: 48,0% campo a campo (mínimo 99%)
 - en, ruído leve: invariantes
-- en, ruído leve: 42,4% campo a campo (mínimo 97%)
+- en, ruído leve: 34,4% campo a campo (mínimo 97%)
 - en, ruído forte: invariantes
-- en, ruído forte: 38,3% campo a campo (mínimo 90%)
-- en, ruído forte: 14546 frases erradas sem pergunta
+- en, ruído forte: 31,3% campo a campo (mínimo 90%)
+- en, ruído forte: 15123 frases erradas sem pergunta
 - afinar en: invariantes
 - regressao en: invariantes
 - regressao en: 0/3
 - es, sem ruído: invariantes
-- es, sem ruído: 62,0% campo a campo (mínimo 99%)
+- es, sem ruído: 52,8% campo a campo (mínimo 99%)
 - es, ruído leve: invariantes
-- es, ruído leve: 44,1% campo a campo (mínimo 97%)
+- es, ruído leve: 38,1% campo a campo (mínimo 97%)
 - es, ruído forte: invariantes
-- es, ruído forte: 39,6% campo a campo (mínimo 90%)
-- es, ruído forte: 14393 frases erradas sem pergunta
+- es, ruído forte: 34,4% campo a campo (mínimo 90%)
+- es, ruído forte: 14725 frases erradas sem pergunta
 - afinar es: invariantes
 - regressao es: invariantes
 - regressao es: 0/3
 - fr, sem ruído: invariantes
-- fr, sem ruído: 58,7% campo a campo (mínimo 99%)
+- fr, sem ruído: 50,8% campo a campo (mínimo 99%)
 - fr, ruído leve: invariantes
-- fr, ruído leve: 41,9% campo a campo (mínimo 97%)
+- fr, ruído leve: 36,6% campo a campo (mínimo 97%)
 - fr, ruído forte: invariantes
-- fr, ruído forte: 38,5% campo a campo (mínimo 90%)
-- fr, ruído forte: 14248 frases erradas sem pergunta
+- fr, ruído forte: 33,6% campo a campo (mínimo 90%)
+- fr, ruído forte: 14543 frases erradas sem pergunta
 - afinar fr: invariantes
 - regressao fr: invariantes
 - regressao fr: 0/3
@@ -61,54 +61,54 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
 
 | Língua | Ruído | Campo a campo | Frases certas | Perguntado | Invariantes | Errado com confiança | Sem pergunta |
 |---|---|---|---|---|---|---|---|
-| pt | nenhum | 60,9% | 18,3% | 0,8% | não (4522 perdidos, 1574 a mais, 4855 com valores inventados, 9386 com hora errada, 17 fora dos limites) | 60,3% | 14197 |
-| pt | leve | 44,0% | 13,1% | 1,1% | não (9827 perdidos, 245 a mais, 3564 com valores inventados, 9505 com hora errada, 31 fora dos limites) | 65,8% | 14322 |
-| pt | forte | 38,1% | 10,4% | 1,3% | não (11136 perdidos, 264 a mais, 3066 com valores inventados, 9757 com hora errada, 32 fora dos limites) | 68,0% | 14157 |
-| pt-BR | nenhum | 58,3% | 16,6% | 0,8% | não (4597 perdidos, 1530 a mais, 4779 com valores inventados, 9925 com hora errada, 24 fora dos limites) | 62,6% | 14365 |
-| pt-BR | leve | 42,0% | 11,9% | 1,1% | não (9895 perdidos, 258 a mais, 3506 com valores inventados, 9831 com hora errada, 33 fora dos limites) | 67,5% | 14412 |
-| pt-BR | forte | 37,4% | 9,6% | 1,4% | não (11030 perdidos, 252 a mais, 3141 com valores inventados, 10022 com hora errada, 32 fora dos limites) | 68,7% | 14125 |
-| en | nenhum | 60,1% | 18,8% | 0,4% | não (4165 perdidos, 2971 a mais, 4779 com valores inventados, 9816 com hora errada, 1 fora dos limites) | 62,0% | 14647 |
-| en | leve | 42,4% | 13,5% | 0,7% | não (10085 perdidos, 233 a mais, 3452 com valores inventados, 9687 com hora errada, 3 fora dos limites) | 67,1% | 14845 |
-| en | forte | 38,3% | 11,5% | 0,8% | não (10665 perdidos, 217 a mais, 2843 com valores inventados, 9872 com hora errada, 7 fora dos limites) | 68,4% | 14546 |
-| es | nenhum | 62,0% | 20,8% | 0,7% | não (4849 perdidos, 1559 a mais, 4692 com valores inventados, 8553 com hora errada, 1 fora dos limites) | 58,6% | 13714 |
-| es | leve | 44,1% | 14,2% | 0,9% | não (10169 perdidos, 263 a mais, 3445 com valores inventados, 8922 com hora errada) | 65,5% | 14217 |
-| es | forte | 39,6% | 11,5% | 1,0% | não (11013 perdidos, 197 a mais, 3251 com valores inventados, 9732 com hora errada, 5 fora dos limites) | 69,7% | 14393 |
-| fr | nenhum | 58,7% | 19,6% | 0,7% | não (4912 perdidos, 1608 a mais, 4665 com valores inventados, 8703 com hora errada, 100 fora dos limites) | 60,8% | 13885 |
-| fr | leve | 41,9% | 13,8% | 0,9% | não (10331 perdidos, 236 a mais, 3322 com valores inventados, 8960 com hora errada, 143 fora dos limites) | 66,4% | 14134 |
-| fr | forte | 38,5% | 11,9% | 1,1% | não (10821 perdidos, 172 a mais, 2935 com valores inventados, 9454 com hora errada, 125 fora dos limites) | 67,9% | 14248 |
+| pt | nenhum | 53,8% | 17,4% | 0,8% | não (8942 perdidos, 1397 a mais, 4350 com valores inventados, 7573 com hora errada, 2 fora dos limites) | 49,9% | 14461 |
+| pt | leve | 38,8% | 12,5% | 1,0% | não (13732 perdidos, 31 a mais, 3197 com valores inventados, 7797 com hora errada, 7 fora dos limites) | 55,3% | 14518 |
+| pt | forte | 33,8% | 10,1% | 1,3% | não (14889 perdidos, 60 a mais, 2784 com valores inventados, 7975 com hora errada, 7 fora dos limites) | 57,1% | 14323 |
+| pt-BR | nenhum | 51,7% | 16,2% | 0,8% | não (9114 perdidos, 1321 a mais, 4250 com valores inventados, 7911 com hora errada, 14 fora dos limites) | 51,5% | 14607 |
+| pt-BR | leve | 37,6% | 11,9% | 1,0% | não (13776 perdidos, 18 a mais, 3178 com valores inventados, 7930 com hora errada, 14 fora dos limites) | 55,9% | 14617 |
+| pt-BR | forte | 33,3% | 9,9% | 1,2% | não (14895 perdidos, 53 a mais, 2817 com valores inventados, 8012 com hora errada, 14 fora dos limites) | 57,0% | 14427 |
+| en | nenhum | 48,0% | 15,6% | 0,4% | não (11229 perdidos, 2356 a mais, 3993 com valores inventados, 7457 com hora errada, 2 fora dos limites) | 47,9% | 15384 |
+| en | leve | 34,4% | 11,5% | 0,6% | não (15874 perdidos, 2897 com valores inventados, 7444 com hora errada, 2 fora dos limites) | 51,8% | 15416 |
+| en | forte | 31,3% | 10,0% | 0,8% | não (16257 perdidos, 6 a mais, 2421 com valores inventados, 7572 com hora errada, 8 fora dos limites) | 53,6% | 15123 |
+| es | nenhum | 52,8% | 18,7% | 0,7% | não (9906 perdidos, 1319 a mais, 4060 com valores inventados, 6965 com hora errada, 2 fora dos limites) | 48,4% | 14289 |
+| es | leve | 38,1% | 13,4% | 0,8% | não (14453 perdidos, 2999 com valores inventados, 7297 com hora errada, 1 fora dos limites) | 53,9% | 14593 |
+| es | forte | 34,4% | 10,9% | 1,0% | não (15233 perdidos, 3 a mais, 2887 com valores inventados, 7859 com hora errada, 10 fora dos limites) | 57,5% | 14725 |
+| fr | nenhum | 50,8% | 17,7% | 0,7% | não (9585 perdidos, 1348 a mais, 4078 com valores inventados, 7162 com hora errada, 68 fora dos limites) | 51,2% | 14307 |
+| fr | leve | 36,6% | 13,0% | 0,9% | não (14346 perdidos, 2932 com valores inventados, 7410 com hora errada, 113 fora dos limites) | 55,6% | 14390 |
+| fr | forte | 33,6% | 11,2% | 1,0% | não (14819 perdidos, 5 a mais, 2564 com valores inventados, 7732 com hora errada, 93 fora dos limites) | 56,6% | 14543 |
 
 ### Por tipo de ação (frases com essa ação, todas certas)
 
 | Ação | Sem ruído | Leve | Forte |
 |---|---|---|---|
-| bath | 23,9% | 17,3% | 13,5% |
-| bottle | 8,2% | 4,7% | 2,9% |
-| breast | 7,1% | 4,3% | 2,8% |
-| height | 23,0% | 12,5% | 12,4% |
-| med | 7,5% | 5,2% | 4,3% |
-| nappy | 11,9% | 8,5% | 6,8% |
-| note | 22,9% | 16,2% | 14,2% |
-| pump | 6,2% | 3,2% | 2,1% |
-| sleep | 17,0% | 11,0% | 8,6% |
-| solid | 9,3% | 4,5% | 3,7% |
-| symptom | 22,7% | 16,1% | 13,6% |
-| temp | 19,9% | 10,7% | 10,0% |
-| tummy | 5,5% | 3,1% | 1,6% |
-| weight | 19,8% | 10,5% | 10,8% |
-| woke | 23,2% | 16,8% | 13,4% |
+| bath | 22,3% | 16,4% | 12,6% |
+| bottle | 7,9% | 4,5% | 2,8% |
+| breast | 7,1% | 4,2% | 2,8% |
+| height | 22,3% | 11,5% | 12,5% |
+| med | 7,9% | 5,7% | 4,6% |
+| nappy | 11,3% | 8,2% | 6,7% |
+| note | 21,8% | 15,7% | 13,6% |
+| pump | 5,5% | 2,8% | 1,9% |
+| sleep | 15,6% | 10,0% | 8,1% |
+| solid | 8,9% | 4,5% | 3,9% |
+| symptom | 21,1% | 15,3% | 13,1% |
+| temp | 7,9% | 5,5% | 4,9% |
+| tummy | 5,4% | 3,0% | 1,6% |
+| weight | 20,3% | 15,7% | 14,6% |
+| woke | 21,4% | 15,8% | 12,8% |
 
 ## Conjuntos escritos
 
 | Conjunto | Língua | Frases | Certas | Campo a campo | Errado com confiança | Invariantes |
 |---|---|---|---|---|---|---|
-| afinar | pt | 60 | 20,0% | 69,2% | 48,3% | não (10 perdidos, 18 a mais, 15 com valores inventados, 14 com hora errada) |
-| afinar | pt-BR | 60 | 21,7% | 64,1% | 40,0% | não (14 perdidos, 12 a mais, 15 com valores inventados, 13 com hora errada) |
-| afinar | en | 60 | 21,7% | 59,3% | 41,7% | não (22 perdidos, 8 a mais, 14 com valores inventados, 14 com hora errada) |
-| afinar | es | 60 | 18,3% | 60,2% | 51,7% | não (20 perdidos, 9 a mais, 14 com valores inventados, 14 com hora errada) |
-| afinar | fr | 60 | 25,0% | 53,6% | 50,0% | não (28 perdidos, 4 a mais, 11 com valores inventados, 11 com hora errada) |
+| afinar | pt | 60 | 20,0% | 64,9% | 43,3% | não (17 perdidos, 16 a mais, 14 com valores inventados, 13 com hora errada) |
+| afinar | pt-BR | 60 | 20,0% | 60,4% | 38,3% | não (21 perdidos, 12 a mais, 13 com valores inventados, 12 com hora errada) |
+| afinar | en | 60 | 20,0% | 54,8% | 36,7% | não (30 perdidos, 7 a mais, 13 com valores inventados, 13 com hora errada) |
+| afinar | es | 60 | 18,3% | 56,3% | 41,7% | não (29 perdidos, 6 a mais, 13 com valores inventados, 11 com hora errada) |
+| afinar | fr | 60 | 26,7% | 50,3% | 41,7% | não (35 perdidos, 3 a mais, 11 com valores inventados, 8 com hora errada) |
 | regressao | pt | 18 | 0,0% | 79,1% | 22,2% | não (1 perdidos, 17 com valores inventados, 4 com hora errada) |
 | regressao | pt-BR | 3 | 0,0% | 85,7% | 0,0% | não (3 com valores inventados) |
-| regressao | en | 3 | 0,0% | 81,0% | 33,3% | não (3 com valores inventados, 1 com hora errada) |
+| regressao | en | 3 | 0,0% | 57,1% | 0,0% | não (2 perdidos, 2 com valores inventados) |
 | regressao | es | 3 | 0,0% | 85,7% | 0,0% | não (3 com valores inventados) |
 | regressao | fr | 3 | 0,0% | 85,7% | 0,0% | não (3 com valores inventados) |
 
@@ -116,94 +116,94 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
 
 | Língua | Mediana | Percentil 99 | Máximo |
 |---|---|---|---|
-| pt | 0.4 ms | 10.0 ms | 13.3 ms |
-| pt-BR | 0.5 ms | 13.0 ms | 31.5 ms |
-| en | 0.6 ms | 6.4 ms | 15.9 ms |
-| es | 0.7 ms | 10.2 ms | 14.5 ms |
-| fr | 0.8 ms | 6.2 ms | 7.7 ms |
+| pt | 1.7 ms | 16.5 ms | 43.4 ms |
+| pt-BR | 1.0 ms | 17.2 ms | 19.8 ms |
+| en | 3.0 ms | 14.9 ms | 22.7 ms |
+| es | 1.8 ms | 13.7 ms | 15.6 ms |
+| fr | 2.9 ms | 13.4 ms | 13.6 ms |
 
 ## As 20 piores falhas do gerador
 
-- en · sem ruído: «At 2 fifteen did a poo, it was green and with mucus and then I breastfed at 1:35am, no, at 2 thirty-five on the right 8 minutes, then has a fever of thirty-eight point four 40 minutes ago.»
-  - esperado: `[{"t":"nappy","dirty":true,"color":"green","cons":"mucousy","at":"2:15","h12":true},{"t":"breast","side":"R","min":8,"at":"2:35","h12":true},{"t":"temp","c":38.4,"ago":40}]`
-  - obtido: `[{"t":"nappy","dirty":true},{"t":"note"},{"t":"breast","side":"L","min":1},{"t":"note"},{"t":"note"},{"t":"symptom"}]`
-  - hora de nappy: 14:00; falta color em nappy; falta cons em nappy; hora de breast: 01:35; side de breast: L em vez de R; min de breast: 1 em vez de 8; tipo note em vez de temp; hora de temp: 02:00; falta c em temp; 3 registo(s) a mais
-- en · sem ruído: «Changed a nappy around 5 oh fivepm, also took seventy ml of breast milk then I breastfed on the left, no, on the right.»
-  - esperado: `[{"t":"nappy","at":"17:05"},{"t":"bottle","ml":70,"milk":"breast"},{"t":"breast","side":"R"}]`
-  - obtido: `[{"t":"nappy","wet":true},{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"}]`
-  - hora de nappy: 17:00; tipo note em vez de bottle; hora de bottle: 17:00; falta ml em bottle; falta milk em bottle; hora de breast: 17:00; side de breast: L em vez de R; 2 registo(s) a mais
-- en · sem ruído: «Pooped, poo was hard at 11, no, at just after midnight then length seventy-seven centimetres, had a breastfeed for about a quarter of an hour on both breasts.»
-  - esperado: `[{"t":"nappy","dirty":true,"cons":"hard","at":"0:00"},{"t":"height","cm":77},{"t":"breast","side":"B","min":15}]`
-  - obtido: `[{"t":"nappy","dirty":true},{"t":"nappy","dirty":true},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":60}]`
-  - hora de nappy: 09:21; falta cons em nappy; tipo nappy em vez de height; hora de height: 23:00; falta cm em height; hora de breast: 23:00; side de breast: L em vez de B; min de breast: 60 em vez de 15; 3 registo(s) a mais
-- en · sem ruído: «Nursed a quarter of an hour both sides at 11 forty, then drank 160, I mean, 180 ml formula at 11:55, diaper with poo, it was green and runny.»
-  - esperado: `[{"t":"breast","side":"B","min":15,"at":"11:40","h12":true},{"t":"bottle","ml":180,"milk":"formula","at":"11:55","h12":true},{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]`
-  - obtido: `[{"t":"breast","side":"L","min":60},{"t":"bottle","ml":160,"milk":"formula"},{"t":"note"},{"t":"bottle","ml":180,"milk":"formula"},{"t":"nappy","dirty":true},{"t":"symptom"}]`
-  - hora de breast: 11:00; side de breast: L em vez de B; min de breast: 60 em vez de 15; hora de bottle: 23:00; ml de bottle: 160 em vez de 180; hora de nappy: 11:55; falta color em nappy; falta cons em nappy; 3 registo(s) a mais
+- pt-BR · sem ruído: «Às sete e 45 tirei 90 ml com a bomba das duas e depois mamou e depois faz uma hora mamadeira de 70, quer dizer, 50.»
+  - esperado: `[{"t":"pump","ml":90,"side":"B","at":"7:45","h12":true},{"t":"breast","at":"7:45","h12":true},{"t":"bottle","ml":50,"ago":60}]`
+  - obtido: `[{"t":"pump","ml":45,"side":"B"},{"t":"breast","side":"L","min":10},{"t":"bottle","ml":70,"milk":"formula"},{"t":"note"},{"t":"note"}]`
+  - hora de pump: 09:46; ml de pump: 45 em vez de 90; hora de breast: 09:46; hora de bottle: 09:46; ml de bottle: 70 em vez de 50; 2 registo(s) a mais
+- pt-BR · sem ruído: «Mudei a fralda às 12 e 40 da tarde, não, à 1 e 40. Mamou durante cinco minutos e tirei sessenta ml de leite»
+  - esperado: `[{"t":"nappy","at":"1:40","h12":true},{"t":"breast","min":5},{"t":"pump","ml":60}]`
+  - obtido: `[{"t":"nappy","wet":true},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"note"}]`
+  - hora de nappy: 12:40; hora de breast: 01:40; min de breast: 10 em vez de 5; tipo note em vez de pump; hora de pump: 12:40; falta ml em pump; 2 registo(s) a mais
+- pt-BR · sem ruído: «Pelas três e cinco dei seis ml de tylenol. Troquei a fralda, depois mamadeira de 170, aliás, 140 de leite materno pelas quinze e 35»
+  - esperado: `[{"t":"med","med":"tylenol","dose":"6 ml","at":"3:05","h12":true},{"t":"nappy","at":"3:05","h12":true},{"t":"bottle","ml":140,"milk":"breast","at":"15:35"}]`
+  - obtido: `[{"t":"note"},{"t":"nappy","wet":true},{"t":"bottle","ml":170,"milk":"formula"},{"t":"note"},{"t":"note"}]`
+  - tipo note em vez de med; hora de med: 03:34; falta med em med; falta dose em med; hora de nappy: 03:34; hora de bottle: 03:34; ml de bottle: 170 em vez de 140; milk de bottle: formula em vez de breast; 2 registo(s) a mais
+- fr · sem ruído: «Il a tété à droite, enfin, à gauche il y a peu, aussi couche avec pipi et caca marron dur à 7h05, ensuite a bu 70 ml.»
+  - esperado: `[{"t":"breast","side":"L"},{"t":"nappy","wet":true,"dirty":true,"color":"brown","cons":"hard","at":"7:05","h12":true},{"t":"bottle","ml":70}]`
+  - obtido: `[{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"note"},{"t":"sleep"},{"t":"bottle","ml":70,"milk":"formula"}]`
+  - side de breast: R em vez de L; tipo note em vez de nappy; hora de nappy: 05:06; falta wet em nappy; falta dirty em nappy; falta color em nappy; falta cons em nappy; hora de bottle: 19:05; 2 registo(s) a mais
+- fr · sem ruído: «Tétée vers 4h, je veux dire, à 5h 15 min et puis a bu 90 ml, j'ai changé la couche.»
+  - esperado: `[{"t":"breast","min":15,"at":"5:00","h12":true},{"t":"bottle","ml":90},{"t":"nappy"}]`
+  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"},{"t":"bottle","ml":90,"milk":"formula"},{"t":"nappy","wet":true}]`
+  - hora de breast: 16:00; min de breast: 10 em vez de 15; hora de bottle: 17:15; hora de nappy: 17:15; 2 registo(s) a mais
+- en · sem ruído: «Around six in the evening nappy with poo, poo was black and with mucus, then at 6 thirty in the evening expressed 200 ml and took 170 ml at 6 fifteen in the evening, sorry, around 7 15»
+  - esperado: `[{"t":"nappy","dirty":true,"color":"black","cons":"mucousy","at":"18:00"},{"t":"pump","ml":200,"at":"18:30"},{"t":"bottle","ml":170,"at":"7:15","h12":true}]`
+  - obtido: `[{"t":"nappy","dirty":true},{"t":"nappy","dirty":true},{"t":"pump","ml":200,"side":"B"},{"t":"bottle","ml":170,"milk":"formula"},{"t":"note"},{"t":"note"}]`
+  - hora de nappy: 19:00; falta color em nappy; falta cons em nappy; hora de pump: 18:00; hora de bottle: 18:00; 3 registo(s) a mais
 - en · sem ruído: «At 11 o'clock temp was thirty-seven point four, also at 11:15 fed on the left, then at 11 twenty-five drank 60, actually, 80 millilitres»
   - esperado: `[{"t":"temp","c":37.4,"at":"11:00","h12":true},{"t":"breast","side":"L","at":"11:15","h12":true},{"t":"bottle","ml":80,"at":"11:25","h12":true}]`
   - obtido: `[{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"bottle","ml":60,"milk":"formula"},{"t":"note"},{"t":"note"}]`
   - tipo note em vez de temp; hora de temp: 11:00; falta c em temp; hora de breast: 11:15; hora de bottle: 23:00; ml de bottle: 60 em vez de 80; 2 registo(s) a mais
-- en · sem ruído: «Did a wee and a poo, green and hard at eight, had a 150 ml bottle an hour and a half ago and fed left side, I mean, right side.»
-  - esperado: `[{"t":"nappy","wet":true,"dirty":true,"color":"green","cons":"hard","at":"8:00","h12":true},{"t":"bottle","ml":150,"ago":90},{"t":"breast","side":"R"}]`
-  - obtido: `[{"t":"nappy","wet":true,"dirty":true},{"t":"note"},{"t":"bottle","ml":150,"milk":"formula"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"}]`
-  - hora de nappy: 03:47; falta color em nappy; falta cons em nappy; hora de breast: 02:17; side de breast: L em vez de R; 3 registo(s) a mais
-- en · sem ruído: «At 2 fiftyam pumped 120 ml and then did tummy time around 3 ten, then napped at 2:40am, no, around 3 40 twenty mins»
-  - esperado: `[{"t":"pump","ml":120,"at":"2:50"},{"t":"tummy","at":"3:10","h12":true},{"t":"sleep","min":20,"at":"3:40","h12":true}]`
-  - obtido: `[{"t":"pump","ml":120,"side":"B","min":1},{"t":"tummy","min":0},{"t":"sleep","min":1},{"t":"note"},{"t":"note"}]`
-  - hora de pump: 02:00; hora de tummy: 02:55; hora de sleep: 14:40; min de sleep: 1 em vez de 20; 2 registo(s) a mais
-- fr · sem ruído: «J'ai donné le sein il y a un quart d'heure, aussi a pris un biberon de 40, non, 60 ml à 10h et quart, aussi a fait pipi»
-  - esperado: `[{"t":"breast","ago":15},{"t":"bottle","ml":60,"at":"10:15","h12":true},{"t":"nappy","wet":true}]`
-  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"bottle","ml":40,"milk":"formula"},{"t":"note"},{"t":"bottle","ml":60,"milk":"formula"},{"t":"nappy","wet":true}]`
-  - hora de breast: 17:18; hora de bottle: 17:18; ml de bottle: 40 em vez de 60; hora de nappy: 10:00; 2 registo(s) a mais
-- es · sem ruído: «A las cuatro y 40 tomó un biberón y después mamó en los dos pechos un cuarto de hora. Tiempo boca abajo 3 min sobre las 4 y 25 de la madrugada, mejor dicho, a las 5 y 25.»
-  - esperado: `[{"t":"bottle","at":"4:40","h12":true},{"t":"breast","side":"B","min":15,"at":"4:40","h12":true},{"t":"tummy","min":3,"at":"5:25","h12":true}]`
-  - obtido: `[{"t":"bottle","ml":40,"milk":"formula"},{"t":"breast","side":"L","min":10},{"t":"tummy","min":3},{"t":"note"},{"t":"note"}]`
-  - hora de bottle: 11:40; hora de breast: 11:40; side de breast: L em vez de B; min de breast: 10 em vez de 15; hora de tummy: 04:25; 2 registo(s) a mais
-- fr · sem ruído: «Temps sur le ventre pendant 5 min à 20 heures quarante-cinq, pardon, à 21h45, à 21 heures 55 a bu un biberon, aussi couche avec pipi et caca blanc.»
-  - esperado: `[{"t":"tummy","min":5,"at":"21:45"},{"t":"bottle","at":"21:55"},{"t":"nappy","wet":true,"dirty":true,"color":"white"}]`
-  - obtido: `[{"t":"tummy","min":5},{"t":"note"},{"t":"note"},{"t":"bottle","ml":55,"milk":"formula"},{"t":"sleep"}]`
-  - hora de tummy: 20:00; hora de bottle: 21:00; tipo note em vez de nappy; hora de nappy: 20:00; falta wet em nappy; falta dirty em nappy; falta color em nappy; 2 registo(s) a mais
-- es · sem ruído: «El bebé tomó un biberón de 130 ml sobre las 12 y saqué doscientos ml durante quince minutos, luego le di el pecho del lado derecho sobre las doce, digo, sobre las 13»
-  - esperado: `[{"t":"bottle","ml":130,"at":"12:00","h12":true},{"t":"pump","ml":200,"min":15},{"t":"breast","side":"R","at":"13:00"}]`
-  - obtido: `[{"t":"bottle","ml":130,"milk":"formula"},{"t":"symptom"},{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"note"}]`
-  - hora de bottle: 12:00; tipo symptom em vez de pump; hora de pump: 00:00; falta min em pump; falta ml em pump; hora de breast: 00:00; 2 registo(s) a mais
-- pt-BR · sem ruído: «Fralda com xixi e cocô amarelo com muco pelas 9 e 15 da manhã, não, às 10 e um quarto da manhã, faz 10 minutos dei mama 5 minutos, também tirei 120 ml com a bomba durante 15 min faz 40 minutos»
-  - esperado: `[{"t":"nappy","wet":true,"dirty":true,"color":"yellow","cons":"mucousy","at":"10:15"},{"t":"breast","min":5,"ago":10},{"t":"pump","ml":120,"min":15,"ago":40}]`
-  - obtido: `[{"t":"nappy","wet":true,"dirty":true},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"pump","ml":120,"side":"B","min":15}]`
-  - hora de nappy: 09:15; falta color em nappy; falta cons em nappy; hora de breast: 10:05; min de breast: 10 em vez de 5; hora de pump: 10:15; 2 registo(s) a mais
-- fr · sem ruído: «A bu un biberon de soixante-dix ml à 10h15 et puis couche avec pipi et caca glaireux tout à l'heure, ensuite a tété au sein gauche, non, au sein droit environ 15 min.»
-  - esperado: `[{"t":"bottle","ml":70,"at":"10:15","h12":true},{"t":"nappy","wet":true,"dirty":true,"cons":"mucousy"},{"t":"breast","side":"R","min":15}]`
-  - obtido: `[{"t":"note"},{"t":"sleep"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"breast","side":"R","min":15}]`
-  - tipo note em vez de bottle; falta ml em bottle; tipo sleep em vez de nappy; hora de nappy: 10:15; falta wet em nappy; falta dirty em nappy; falta cons em nappy; hora de breast: 10:15; side de breast: L em vez de R; min de breast: 10 em vez de 15; 2 registo(s) a mais
-- fr · sem ruído: «Il a tété au sein droite, non, au sein gauche, ensuite donné 5 ml de ibuprofène il y a 10 minutes, aussi a pris un biberon de 90 millilitres tout à l'heure.»
-  - esperado: `[{"t":"breast","side":"L"},{"t":"med","med":"ibuprofène","dose":"5 ml","ago":10},{"t":"bottle","ml":90}]`
-  - obtido: `[{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"bottle","ml":90,"milk":"formula"}]`
-  - side de breast: R em vez de L; tipo note em vez de med; hora de med: 13:40; falta med em med; falta dose em med; hora de bottle: 13:30; 2 registo(s) a mais
-- fr · leve: «tiré cent vingt ml temps sur le ventre pendant 10 minutes à 5h10 à cinq heures 40 du matin couche avec caca pâle et dur dur»
-  - esperado: `[{"t":"pump","ml":120},{"t":"tummy","min":10,"at":"5:10","h12":true},{"t":"nappy","dirty":true,"color":"white","cons":"hard","at":"5:40"}]`
-  - obtido: `[{"t":"pump","ml":40,"side":"B","min":10}]`
-  - hora de pump: 05:10; ml de pump: 40 em vez de 120; perdido: tummy; perdido: nappy
+- pt-BR · sem ruído: «Dei mama às seis na maminha esquerda, digo, na maminha direita e depois bolsou às 6 e quinze da manhã, também pesa 9 quilos e 800.»
+  - esperado: `[{"t":"breast","side":"R","at":"6:00","h12":true},{"t":"symptom","at":"6:15"},{"t":"weight","kg":9.8}]`
+  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"weight","kg":9}]`
+  - hora de breast: 10:55; side de breast: L em vez de R; tipo note em vez de symptom; hora de symptom: 10:55; hora de weight: 06:00; kg de weight: 9 em vez de 9.8; 2 registo(s) a mais
+- fr · sem ruído: «Vers 23 heures 30 a mangé un peu de compote et a tété côté droite, je veux dire, côté gauche une demi-heure vers 11h50 du soir, aussi couche avec pipi et caca verdâtre liquide vers 23 heures 50»
+  - esperado: `[{"t":"solid","food":"compote","at":"23:30"},{"t":"breast","side":"L","min":30,"at":"23:50"},{"t":"nappy","wet":true,"dirty":true,"color":"green","cons":"runny","at":"23:50"}]`
+  - obtido: `[{"t":"solid","food":"Vers 23 heures 30 a mangé un peu de compote"},{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"note"},{"t":"sleep"}]`
+  - hora de solid: 23:00; hora de breast: 23:00; side de breast: R em vez de L; min de breast: 10 em vez de 30; tipo note em vez de nappy; hora de nappy: 23:00; falta wet em nappy; falta dirty em nappy; falta color em nappy; falta cons em nappy; 2 registo(s) a mais
+- en · sem ruído: «Took a bottle at twelve 20 and changed a diaper, breastfeed on the right, actually, on the left.»
+  - esperado: `[{"t":"bottle","at":"12:20","h12":true},{"t":"nappy"},{"t":"breast","side":"L"}]`
+  - obtido: `[{"t":"bottle","ml":20,"milk":"formula"},{"t":"nappy","wet":true},{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"note"}]`
+  - hora de bottle: 19:12; side de breast: R em vez de L; 2 registo(s) a mais
+- en · sem ruído: «Changed a diaper at 10 45 at night, sorry, at 11:45, also fed around 11 50 in the evening for about 20 mins, around 11:50 at night took 30 millilitres formula»
+  - esperado: `[{"t":"nappy","at":"11:45","h12":true},{"t":"breast","min":20,"at":"23:50"},{"t":"bottle","ml":30,"milk":"formula","at":"23:50"}]`
+  - obtido: `[{"t":"nappy","wet":true},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":20},{"t":"note"}]`
+  - hora de nappy: 22:00; hora de breast: 23:00; tipo note em vez de bottle; hora de bottle: 22:00; falta ml em bottle; falta milk em bottle; 2 registo(s) a mais
 - es · forte: «a las 9 y veintede la manana saque 180 m l le di teta en el derecho unos diez minutos a las 10 y 5 tambien 5 m l de apiretal»
   - esperado: `[{"t":"pump","ml":180,"at":"9:20"},{"t":"breast","side":"R","min":10,"at":"10:05","h12":true},{"t":"med","med":"Apiretal","dose":"5 ml","at":"9:20"}]`
   - obtido: `[{"t":"pump","ml":10,"side":"R","min":180}]`
   - hora de pump: 09:00; ml de pump: 10 em vez de 180; perdido: breast; perdido: med
-- es · sem ruído: «Tomó un biberón a las ocho y 15 de la tarde, quiero decir, a las 9 y cuarto de la noche después mamó de los dos lados»
-  - esperado: `[{"t":"bottle","at":"21:15"},{"t":"breast","side":"B"}]`
-  - obtido: `[{"t":"bottle","ml":15,"milk":"formula"},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":10}]`
-  - hora de bottle: 02:48; hora de breast: 21:15; side de breast: L em vez de B; 2 registo(s) a mais
-- pt · sem ruído: «Dei de mamar do lado esquerdo, digo, do lado direito e tomou 4 ml de ibuprofeno há 3 horas, tomou o biberão à uma e cinquenta e cinco.»
-  - esperado: `[{"t":"breast","side":"R"},{"t":"med","med":"ibuprofeno","dose":"4 ml","ago":180},{"t":"bottle","at":"1:55","h12":true}]`
-  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"note"}]`
-  - side de breast: L em vez de R; tipo note em vez de med; hora de med: 16:13; falta med em med; falta dose em med; tipo note em vez de bottle; hora de bottle: 16:13; 2 registo(s) a mais
+- pt · sem ruído: «Biberão de 140 há 15 minutos depois extraí cento e sessenta ml da esquerda, também mamou na maminha esquerda, quer dizer, na maminha direita durante vinte min há bocado.»
+  - esperado: `[{"t":"bottle","ml":140,"ago":15},{"t":"pump","ml":160,"side":"L"},{"t":"breast","side":"R","min":20}]`
+  - obtido: `[{"t":"bottle","ml":140,"milk":"formula"},{"t":"note"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"}]`
+  - tipo note em vez de pump; hora de pump: 09:48; falta side em pump; falta ml em pump; hora de breast: 09:48; side de breast: L em vez de R; min de breast: 10 em vez de 20; 2 registo(s) a mais
+- pt · sem ruído: «Às oito e 10 da noite bebeu oitenta ml no biberão. Mamou na maminha esquerda há 5 minutos depois tirei 180 ml de leite da esquerda, aliás, da direita durante dez minutos»
+  - esperado: `[{"t":"bottle","ml":80,"at":"20:10"},{"t":"breast","side":"L","ago":5},{"t":"pump","ml":180,"side":"R","min":10,"at":"20:10"}]`
+  - obtido: `[{"t":"bottle","ml":10,"milk":"formula"},{"t":"breast","side":"L","min":10},{"t":"pump","ml":180,"side":"L"},{"t":"note"},{"t":"note"}]`
+  - hora de bottle: 08:31; ml de bottle: 10 em vez de 80; hora de pump: 08:26; side de pump: L em vez de R; falta min em pump; 2 registo(s) a mais
 - pt · sem ruído: «Mamada pelas 4 e quarenta e cinco e biberão de 190, ou melhor, 220 às 4 e 55 da madrugada»
   - esperado: `[{"t":"breast","at":"4:45","h12":true},{"t":"bottle","ml":220,"at":"4:55"}]`
   - obtido: `[{"t":"breast","side":"L","min":10},{"t":"bottle","ml":190,"milk":"formula"},{"t":"note"},{"t":"note"}]`
   - hora de breast: 04:00; hora de bottle: 04:00; ml de bottle: 190 em vez de 220; 2 registo(s) a mais
-- pt · sem ruído: «Tirei duzentos ml às 15h, depois dei ibuprofeno às 15:35, ou melhor, pelas 16:35 e tomou um biberão de 150 ml às 16 horas»
-  - esperado: `[{"t":"pump","ml":200,"at":"15:50"},{"t":"med","med":"ibuprofeno","at":"16:35"},{"t":"bottle","ml":150,"at":"16:45"}]`
-  - obtido: `[{"t":"note"},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"bottle","ml":150,"milk":"formula"}]`
-  - tipo note em vez de pump; hora de pump: 15:00; falta ml em pump; tipo note em vez de med; hora de med: 15:35; falta med em med; hora de bottle: 16:00; 2 registo(s) a mais
+- pt · sem ruído: «Às 9 e 20 esteve a mamar no peito direito, quer dizer, no peito esquerdo 8 minutos depois ficou de bruços pelas 9 e 35 da manhã depois tirei 110 ml de leite durante dez minutos.»
+  - esperado: `[{"t":"breast","side":"L","min":8,"at":"9:20","h12":true},{"t":"tummy","at":"9:35"},{"t":"pump","ml":110,"min":10,"at":"9:20","h12":true}]`
+  - obtido: `[{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"breast","side":"L","min":8},{"t":"tummy","min":5},{"t":"pump","ml":110,"side":"B"}]`
+  - hora de breast: 09:20; side de breast: R em vez de L; min de breast: 10 em vez de 8; hora de pump: 09:35; falta min em pump; 2 registo(s) a mais
+- es · sem ruído: «Tomó un biberón a las ocho y 15 de la tarde, quiero decir, a las 9 y cuarto de la noche después mamó de los dos lados»
+  - esperado: `[{"t":"bottle","at":"21:15"},{"t":"breast","side":"B"}]`
+  - obtido: `[{"t":"bottle","ml":15,"milk":"formula"},{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":10}]`
+  - hora de bottle: 02:48; hora de breast: 21:15; side de breast: L em vez de B; 2 registo(s) a mais
+- es · sem ruído: «Tomó un biberón de 230, mejor dicho, 200 mililitros a las 10 y media de la noche después le di teta»
+  - esperado: `[{"t":"bottle","ml":200,"at":"22:30"},{"t":"breast"}]`
+  - obtido: `[{"t":"bottle","ml":230,"milk":"formula"},{"t":"note"},{"t":"bottle","ml":200,"milk":"formula"},{"t":"breast","side":"L","min":10}]`
+  - hora de bottle: 03:17; ml de bottle: 230 em vez de 200; hora de breast: 22:30; 2 registo(s) a mais
+- pt-BR · sem ruído: «Comeu sopa de legumes às 12, também amamentei pelas 10 e 50, ou melhor, às onze e 50 da noite durante 20 min depois tomou cinco ml de dipirona às onze e cinquenta.»
+  - esperado: `[{"t":"solid","food":"sopa de legumes","at":"12:00","h12":true},{"t":"breast","min":20,"at":"23:50"},{"t":"med","med":"dipirona","dose":"5 ml","at":"11:50","h12":true}]`
+  - obtido: `[{"t":"solid","food":"Comeu sopa de legumes às 12"},{"t":"breast","side":"L","min":10},{"t":"note"},{"t":"note"},{"t":"note"}]`
+  - hora de solid: 12:00; hora de breast: 22:50; min de breast: 10 em vez de 20; tipo note em vez de med; hora de med: 22:50; falta med em med; falta dose em med; 2 registo(s) a mais
+- pt-BR · sem ruído: «Amamentei às 5 e trinta da tarde. Mamadeira de 100, digo, 120 ml às 17h50»
+  - esperado: `[{"t":"breast","at":"17:30"},{"t":"bottle","ml":120,"at":"17:50"}]`
+  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"bottle","ml":100,"milk":"formula"},{"t":"note"},{"t":"bottle","ml":120,"milk":"formula"}]`
+  - hora de breast: 17:00; hora de bottle: 17:00; ml de bottle: 100 em vez de 120; 2 registo(s) a mais
 
 ## Falhas nos conjuntos escritos (sem os selados)
 
@@ -215,6 +215,10 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
   - esperado: `[{"t":"nappy","dirty":true,"color":"yellow","cons":"soft"}]`
   - obtido: `[{"t":"nappy","dirty":true}]`
   - falta color em nappy; falta cons em nappy
+- pt-BR · afinar: «a temperatura deu 38,5»
+  - esperado: `[{"t":"temp","c":38.5}]`
+  - obtido: `[]`
+  - perdido: temp
 - pt-BR · afinar: «dei 8 gotas de dipirona as 2 da manha»
   - esperado: `[{"t":"med","med":"dipirona","dose":"8 gotas","at":"02:00"}]`
   - obtido: `[{"t":"med","med":"dei 8 gotas de dipirona as 2 da manha"}]`
@@ -317,8 +321,8 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
   - falta cons em nappy
 - pt-BR · afinar: «ele dormiu faz 40 minutos depois de tomar a mamadeira»
   - esperado: `[{"t":"sleep","ago":40},{"t":"bottle"}]`
-  - obtido: `[{"t":"sleep","min":40},{"t":"note"}]`
-  - tipo note em vez de bottle
+  - obtido: `[]`
+  - perdido: sleep; perdido: bottle
 - pt-BR · afinar: «mamou no direito, é... no esquerdo... não, direito mesmo, 15 minutos, e dormiu»
   - esperado: `[{"t":"breast","side":"R","min":15},{"t":"sleep"}]`
   - obtido: `[{"t":"breast","side":"R","min":10},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"note"},{"t":"sleep"}]`
@@ -337,12 +341,12 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
   - hora de bath: 18:00; hora de breast: 18:00
 - pt-BR · afinar: «febre 38 e 7 dei dipirona 10 gotas e as 3 da manha tava 37 e meio»
   - esperado: `[{"t":"temp","c":38.7},{"t":"med","med":"dipirona","dose":"10 gotas"},{"t":"temp","c":37.5,"at":"03:00"}]`
-  - obtido: `[{"t":"temp","c":38}]`
-  - hora de temp: 03:00; c de temp: 38 em vez de 38.7; perdido: med; perdido: temp
+  - obtido: `[]`
+  - perdido: temp; perdido: med; perdido: temp
 - pt-BR · afinar: «A pequena hoje almoçou uma papinha de legumes com frango, depois tirou um cochilo de quarenta minutos, e depois a mãe deu o peito.»
   - esperado: `[{"t":"solid","food":"papinha de legumes com frango"},{"t":"sleep","min":40},{"t":"breast"}]`
-  - obtido: `[{"t":"note"},{"t":"note"},{"t":"breast","side":"L","min":10}]`
-  - tipo note em vez de solid; falta food em solid; tipo note em vez de sleep; falta min em sleep
+  - obtido: `[]`
+  - perdido: solid; perdido: sleep; perdido: breast
 - pt-BR · afinar: «tirei leite 20 minutos na bomba, ele mamou o direito e troquei a fralda»
   - esperado: `[{"t":"pump","min":20},{"t":"breast","side":"R"},{"t":"nappy"}]`
   - obtido: `[{"t":"note"},{"t":"breast","side":"R","min":10},{"t":"nappy","wet":true}]`
@@ -363,7 +367,3 @@ Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as r
   - esperado: `[{"t":"solid","food":"mamão","at":"10:00"},{"t":"nappy","dirty":true,"color":"yellow"},{"t":"sleep","min":30}]`
   - obtido: `[{"t":"nappy","dirty":true},{"t":"sleep","min":30}]`
   - tipo nappy em vez de solid; falta food em solid; tipo sleep em vez de nappy; hora de nappy: 09:30; falta dirty em nappy; falta color em nappy; perdido: sleep
-- pt-BR · afinar: «ontem às 22 mamou nos dois, fez xixi e dormiu»
-  - esperado: `[{"t":"breast","side":"B","yday":true,"at":"22:00"},{"t":"nappy","wet":true,"yday":true,"at":"22:00"},{"t":"sleep","yday":true,"at":"22:00"}]`
-  - obtido: `[{"t":"breast","side":"L","min":10},{"t":"nappy","wet":true},{"t":"sleep"}]`
-  - side de breast: L em vez de B
