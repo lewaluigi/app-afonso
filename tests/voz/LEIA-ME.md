@@ -10,6 +10,7 @@ Uma bateria única para o que se diz ou escreve na barra de baixo da versão de 
   - `--essencial`: só as frases geradas e só os registos perdidos e a mais, que têm de ser zero em todas as línguas e níveis de ruído (cerca de minuto e meio). É o que o trabalho `voz-essencial` corre.
   - `--relatorio ficheiro.md`: o relatório noutro sítio.
   - `--selados`: junta os dois conjuntos selados. Só uma vez, no fim; nunca se afina com eles.
+  - `--selados-novos`: junta os conjuntos selados 3 e 4, escritos mais tarde. Também só uma vez, no fim.
   - `--antes --raiz pasta`: mede outra cópia da app (por exemplo uma versão antiga extraída com `git archive`), para o relatório de antes.
 - `node tests/voz/ponta-a-ponta.test.js [--n 110]`: só o teste de ponta a ponta.
 
@@ -19,7 +20,7 @@ Uma bateria única para o que se diz ou escreve na barra de baixo da versão de 
 - `conjuntos/afinar.js`: 300 frases escritas à parte, usadas para afinar.
 - `conjuntos/regressao.js`: frases que já falharam e foram corrigidas. Têm de passar todas, sempre.
 - `conjuntos/reais.txt` (opcional): falhas reais enviadas por "Percebi mal". Em Mais › Dados › "Enviar registos mal percebidos", copia o texto e cola-o neste ficheiro; as linhas que começam por `{` são lidas por `conjuntos/reais.js`. Têm de passar todas.
-- `conjuntos/selado-1.js` e `selado-2.js`: 300 frases cada, escritas à parte e nunca usadas para afinar.
+- `conjuntos/selado-1.js` e `selado-2.js` (e `selado-3.js` e `selado-4.js`, escritos mais tarde por agentes diferentes): escritos à parte e nunca usados para afinar.
 - `ponta-a-ponta.test.js`: frases pelo botão do microfone do APK simulado (`tests/assistente/apk-falso.js`) até à confirmação e ao Guardar, com o reconhecimento normal, o Gemini Nano (disponível, com menos registos, com JSON inválido) e o Vosk sem internet. Também silêncio, interrupção, Cancelar, Anular, dicas ao reconhecedor, mãos livres e a frase real do Pixel.
 
 O formato do esperado está em `FORMATO.md`; a comparação campo a campo em `avaliar.js`.
