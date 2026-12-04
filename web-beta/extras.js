@@ -26,7 +26,7 @@ function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.no
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} mamada ({a} min)' : '{n} mamadas ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
+  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
   const sl = list('sleep').filter(inP);
   if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(sum(sl, s => (s.end || Date.now()) - s.ts)), n: sl.length }) + '. ' + (run ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(Math.max(...sl.map(s => s.end))) })) + '.']); }
   const np = list('nappy').filter(inP);
@@ -273,10 +273,10 @@ function runCommand(c) {
   const none = msg => { toast(msg); return true; };
   switch (c.a) {
     case 'note': logged(put(ev('note', { text: c.text.slice(0, 500) })), 'Nota guardada'); return true;
-    case 'stopfeed': if (!running('feed')) return none('Não há nenhuma mamada a decorrer'); A.stopfeed(); return true;
+    case 'stopfeed': if (!running('feed')) return none('Não há nenhum peito em curso'); A.stopfeed(); return true;
     case 'repbottle': if (!list('feed').some(f => f.m === 'bottle' && f.ml > 0)) return none('Ainda não há nenhum biberão para repetir'); A.repbottle({}); return true;
     case 'bottle': { const milk = c.milk || LS.get('milk', 'formula'); LS.set('milk', milk); logged(put(ev('feed', { m: 'bottle', ml: c.ml, milk })), `Biberão de ${dc(c.ml)}${UM} ml registado`); return true; }
-    case 'breast': if (running('feed')) return none('Já há uma mamada a decorrer'); A.breast({ v: c.side || nextSide() }); return true;
+    case 'breast': if (running('feed')) return none('Já há um peito em curso'); A.breast({ v: c.side || nextSide() }); return true;
     case 'temp': tempVal = c.c; A.tsave(); return true;
     case 'nappy': A.nappy({ v: c.v }); return true;
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
@@ -382,10 +382,10 @@ function lockNext(s, a) {
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
   if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
-  if (s.f) return [s.f === 'L' ? 'Mamada à esquerda' : 'Mamada à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar mamada', 'Mamada terminada', true], nappy]];
+  if (s.f) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
   if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
-  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Mamada iniciada', true] : ['breastr', 'Mama direita', 'Mamada iniciada', true];
+  const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Peito iniciado', true] : ['breastr', 'Mama direita', 'Peito iniciado', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
 }
 // The whole state machine, built from the current state by following every button.
@@ -666,7 +666,7 @@ Object.assign(EXTRA_ACTIONS, {
 
 // ---------- "what this app does": a short tour ----------
 const ABOUT = [
-  ['feed', 'Registar em 1 ou 2 toques', 'Mamadas com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
+  ['feed', 'Registar em 1 ou 2 toques', 'Peito com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
   ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
   ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
   ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
@@ -729,9 +729,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 67;
+const APP_VER = 68;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [68, ["O registo de mama passa a chamar-se \"Peito\", com um ícone próprio, diferente do biberão"]],
   [67, ["Registo a falar sem perder nem inventar registos: o que a app não tem a certeza de ter percebido aparece na confirmação como \"Não percebi: …\", e um toque transforma-o num registo"]],
   [66, ["Registo a falar mais certeiro: percebe frases do dia a dia nas 5 línguas e, quando uma hora pode ser de duas ações, pergunta de qual é. No APK de testes, o reconhecimento de voz recebe as palavras dos registos como dica"]],
   [65, ["Registar a falar ou a escrever: tudo o que disseste aparece numa confirmação, com o texto ouvido no topo para corrigir. A app pergunta só o que falta (no máximo 3 perguntas) e nunca inventa minutos, ml, lado ou cor. Novo botão «Percebi mal» e modo mãos livres em Mais › Este telemóvel"]],
@@ -757,7 +758,7 @@ const NEWS = [
   [42, ["Recuperação com Google: as frases novas passam a ter pelo menos 12 caracteres; as que já guardaste continuam a funcionar"]],
   [41, ["Um registo com dados estranhos, vindo da sincronização ou de uma importação, já não impede o ecrã Hoje de abrir"]],
   [40, ["Atalho: mantém o dedo no círculo do canto de cima para mudar logo quem está a registar"]],
-  [39, ["Versão Android: o cronómetro da mamada, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
+  [39, ["Versão Android: o cronómetro do peito, do sono e do tempo de bruços aparece nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado"]],
   [38, ["Ficheiros exportados passam a chamar-se bebe-AAAA-MM-DD"]],
   [37, ["Exportar CSV: textos que começam por =, +, - ou @ já não são abertos como fórmulas na folha de cálculo"]],
   [36, ["Sem fotografias: retirado o que restava, incluindo a miniatura nos marcos"]],

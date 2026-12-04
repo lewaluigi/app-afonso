@@ -761,7 +761,7 @@ function lgwNext() {
 // "A hora 10:37 é de qual registo?": the told time, and which record holds it in each reading
 const lgwHolder = (rs, i) => { const r = rs.find(x => x._t) || rs[0]; return r; };
 const lgwQ = a => a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
-// One line about a record, in the app's language: "Mamada · 13:00", for the questions and for reading aloud.
+// One line about a record, in the app's language: "Peito · 13:00", for the questions and for reading aloud.
 function lgLine(r) { const [x, y] = describe(r); return [x, y].filter(Boolean).join(' · ') + ' · ' + hm(r._upd ? r.end : r.ts); }
 // Likely answers from this baby's own records.
 function lgwLikely(a) {
@@ -856,7 +856,7 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length;
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${ic(r.k === 'growth' ? 'growth' : r.k)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
+    const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
     ${t ? `<div class="lgtx"><textarea id="lgtext" rows="2" maxlength="600" aria-label="O que foi dito" data-notr>${esc(t)}</textarea><button class="btn sm" data-a="lgreread">Voltar a ler</button></div>` : ''}
     <div class="card menu lgl">${lgDraft.map(row).join('')}</div>
@@ -869,7 +869,7 @@ function lgSheet() {
 }
 // "Registar" on a part not understood: what it was. A note keeps the words; any other kind opens the usual form
 // with nothing filled in that was not said ("Voltar" puts the part back as it was).
-const LG_UNK_KINDS = [['note', 'Nota'], ['breast', 'Mamada'], ['bottle', 'Biberão'], ['solid', 'Sólidos'], ['nappy', 'Fralda'], ['sleep', 'Sono'], ['tummy', 'Tempo de bruços'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['growth', 'Crescimento'], ['sym', 'Sintoma']];
+const LG_UNK_KINDS = [['note', 'Nota'], ['breast', 'Peito'], ['bottle', 'Biberão'], ['solid', 'Sólidos'], ['nappy', 'Fralda'], ['sleep', 'Sono'], ['tummy', 'Tempo de bruços'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['growth', 'Crescimento'], ['sym', 'Sintoma']];
 let lgUnkEd = null;
 function lgUnkPick(i) {
   const u = lgDraft[i]; if (!u || !u._unk) return;

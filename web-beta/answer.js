@@ -6,7 +6,7 @@
    so every sentence here has its line in lang.js. User text only ever reaches the page through esc(). */
 
 // ---------- words ----------
-const ASK_KIND = { feed: 'Refeições', breast: 'Mamadas', bottle: 'Biberões', solid: 'Sólidos', nappy: 'Fraldas', wet: 'Fraldas com xixi', dirty: 'Fraldas com cocó', sleep: 'Sono', nap: 'Sestas', night: 'Sono da noite', temp: 'Temperatura', med: 'Medicação', pump: 'Extração', tummy: 'Bruços', weight: 'Peso', height: 'Altura', vax: 'Vacinas', appt: 'Consultas', bath: 'Banho', note: 'Notas' };
+const ASK_KIND = { feed: 'Refeições', breast: 'Peito', bottle: 'Biberões', solid: 'Sólidos', nappy: 'Fraldas', wet: 'Fraldas com xixi', dirty: 'Fraldas com cocó', sleep: 'Sono', nap: 'Sestas', night: 'Sono da noite', temp: 'Temperatura', med: 'Medicação', pump: 'Extração', tummy: 'Bruços', weight: 'Peso', height: 'Altura', vax: 'Vacinas', appt: 'Consultas', bath: 'Banho', note: 'Notas' };
 // the kind of record a log button opens
 const ASK_LOGK = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', nappy: 'nappy', wet: 'nappy', dirty: 'nappy', sleep: 'sleep', nap: 'sleep', night: 'sleep', temp: 'temp', med: 'med', pump: 'pump', tummy: 'tummy', note: 'note', bath: 'note' };
 const ASK_COL = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', nappy: 'nappy', wet: 'nappy', dirty: 'nappy', sleep: 'sleep', nap: 'sleep', night: 'sleep', temp: 'temp', med: 'med', pump: 'pump', tummy: 'tummy', weight: 'growth', height: 'growth', vax: 'med', appt: 'note', bath: 'note', note: 'note' };
@@ -28,7 +28,7 @@ function askPeriodLabel(p) {
 const askPick = (arr, seed) => arr[Math.abs([...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % arr.length];
 const askVal = (kind, v, metric) => metric === 'ms' ? dur(v) : metric === 'ml' ? `${Math.round(v)}${UM} ml` : String(Math.round(v * 10) / 10).replace('.', LANG === 'en' ? '.' : ',');
 const askNoun = (kind, n) => {
-  const one = { feed: 'refeição', breast: 'mamada', bottle: 'biberão', solid: 'refeição de sólidos', nappy: 'fralda', wet: 'fralda com xixi', dirty: 'fralda com cocó', nap: 'sesta', sleep: 'sono', night: 'sono', temp: 'medição', med: 'toma', pump: 'extração', tummy: 'período de bruços', bath: 'banho', note: 'nota' }, many = { feed: 'refeições', breast: 'mamadas', bottle: 'biberões', solid: 'refeições de sólidos', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'fraldas com cocó', nap: 'sestas', sleep: 'sonos', night: 'sonos', temp: 'medições', med: 'tomas', pump: 'extrações', tummy: 'períodos de bruços', bath: 'banhos', note: 'notas' };
+  const one = { feed: 'refeição', breast: 'vez ao peito', bottle: 'biberão', solid: 'refeição de sólidos', nappy: 'fralda', wet: 'fralda com xixi', dirty: 'fralda com cocó', nap: 'sesta', sleep: 'sono', night: 'sono', temp: 'medição', med: 'toma', pump: 'extração', tummy: 'período de bruços', bath: 'banho', note: 'nota' }, many = { feed: 'refeições', breast: 'vezes ao peito', bottle: 'biberões', solid: 'refeições de sólidos', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'fraldas com cocó', nap: 'sestas', sleep: 'sonos', night: 'sonos', temp: 'medições', med: 'tomas', pump: 'extrações', tummy: 'períodos de bruços', bath: 'banhos', note: 'notas' };
   return (n === 1 ? one : many)[kind] || '';
 };
 
@@ -78,7 +78,7 @@ function askAnswer(P, over) {
 const askEmpty = (A, k, text) => { A.lead = text || 'Ainda não há registos disto.'; A.ctx.push('Quando registares, a resposta aparece aqui.'); if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' }; A.empty = true; return A; };
 const askDayChart = (D, k, metric) => adDays(D, k, 7, { today: true, metric }).map(d => ({ d0: d.d0, v: d.v, today: d.today }));
 
-const ASK_LASTT = { feed: 'Última refeição', breast: 'Última mamada', bottle: 'Último biberão', solid: 'Últimos sólidos', nappy: 'Última fralda', wet: 'Último xixi', dirty: 'Último cocó', sleep: 'Último sono', nap: 'Última sesta', night: 'Último sono da noite', temp: 'Última temperatura', med: 'Última toma', pump: 'Última extração', tummy: 'Último período de bruços', bath: 'Último banho', note: 'Última nota' };
+const ASK_LASTT = { feed: 'Última refeição', breast: 'Último peito', bottle: 'Último biberão', solid: 'Últimos sólidos', nappy: 'Última fralda', wet: 'Último xixi', dirty: 'Último cocó', sleep: 'Último sono', nap: 'Última sesta', night: 'Último sono da noite', temp: 'Última temperatura', med: 'Última toma', pump: 'Última extração', tummy: 'Último período de bruços', bath: 'Último banho', note: 'Última nota' };
 function askLast(D, k, A) {
   if (k === 'vax' || k === 'appt') return askNext(D, k, A);
   if (k === 'weight' || k === 'height') return askGrowth(D, k, A);
@@ -108,7 +108,7 @@ function askTotal(D, k, R, A) {
   else if (metric === 'ml') { A.big = `${Math.round(t.ml || 0)}${UM} ml`; A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}.` : 'Sem registos neste período.'); }
   else {
     A.big = String(t.n); A.lead = `${ASK_KIND[k]} · ${lab}`;
-    if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(`Mamadas: ${t.breast} (${t.min} min).`); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
+    if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(tx('Peito: {n} vezes ({m} min).', { n: t.breast, m: t.min })); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
     if (k === 'nappy' && t.n) A.ctx.push([t.wet && `Com xixi: ${t.wet}.`, t.dirty && `Com cocó: ${t.dirty}.`].filter(Boolean).join(' '));
     if (k === 'breast' && t.n) A.ctx.push([t.lm && `Esquerda: ${t.lm} min.`, t.rm && `Direita: ${t.rm} min.`].filter(Boolean).join(' '));
     if (k === 'temp' && t.n) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C.`);
@@ -317,7 +317,7 @@ function askSummary(R, A) {
   A.lines = L; A.why = 'É o resumo dos registos deste período.'; A.sugg = ['Quanto dormiu hoje?', 'Quantas fraldas hoje?'];
   return A;
 }
-function askSide(A) { const s = nextSide(), L = list('feed').find(r => r.m === 'breast' && r.end); A.lead = 'Próximo lado'; A.big = sideName(s); A.ctx.push(L ? `A última mamada acabou às ${hm(L.end)}.` : 'Ainda não há mamadas registadas: começa pela que estiver mais cheia.'); A.why = 'Começa pela mama que ficou por último ou que não foi usada na mamada anterior.'; if (!VIEWER()) A.act = { a: 'q', v: 'feed', label: 'Começar mamada' }; return A; }
+function askSide(A) { const s = nextSide(), L = list('feed').find(r => r.m === 'breast' && r.end); A.lead = 'Próximo lado'; A.big = sideName(s); A.ctx.push(L ? `O último peito acabou às ${hm(L.end)}.` : 'Ainda não há registos de peito: começa pela mama que estiver mais cheia.'); A.why = 'Começa pela mama que ficou por último ou que não foi usada na vez anterior.'; if (!VIEWER()) A.act = { a: 'q', v: 'feed', label: 'Começar peito' }; return A; }
 function askStash(A) { const bs = bags(); if (!bs.length) { A.lead = 'A reserva de leite está vazia.'; A.empty = true; return A; } A.lead = 'Leite na reserva'; A.big = `${sum(bs, 'ml')}${UM} ml`; A.ctx.push(bs.length === 1 ? 'Em 1 porção.' : `Em ${bs.length} porções.`); A.ctx.push(`A usar primeiro: ${dc(bs[0].ml)}${UM} ml, até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.`); A.act = { a: 'tab', v: 'health', label: 'Ver a reserva' }; return A; }
 function askAge(A) { A.lead = 'Idade'; A.big = ageText(); if (dobMs() == null) A.act = { a: 'setdob', label: 'Definir a data de nascimento' }; return A; }
 function askMedGiven(D, A) {
@@ -349,7 +349,7 @@ function askClarify(P, A) {
 
 // ---------- suggestions ----------
 function askSugg(k, intent, p) {
-  const name = { feed: 'refeições', breast: 'mamadas', bottle: 'biberões', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'cocós', sleep: 'sono', nap: 'sestas', temp: 'temperatura', tummy: 'bruços', pump: 'extração', med: 'medicação' }[k];
+  const name = { feed: 'refeições', breast: 'vezes ao peito', bottle: 'biberões', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'cocós', sleep: 'sono', nap: 'sestas', temp: 'temperatura', tummy: 'bruços', pump: 'extração', med: 'medicação' }[k];
   const out = [];
   if (intent !== 'total') out.push(k === 'sleep' || k === 'nap' || k === 'tummy' ? 'E hoje, quanto foi?' : 'Quantos hoje?');
   if (intent !== 'trend') out.push('E em média?');
