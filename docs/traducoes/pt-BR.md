@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 O português do Brasil não tem colunas próprias: vem do texto europeu com as regras de `trBR` em `web-beta/i18n.js`.
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1731 textos)
+## Ecrãs, folhas, avisos e resumos (1759 textos)
 
 | Português (Portugal) | Português do Brasil |
 |---|---|
@@ -1638,7 +1638,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Recusou: {a} | Recusou: {a} |
 | Registar a falar com perguntas curtas: depois de "o bebé acabou de comer", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já | Registrar a falar com perguntas curtas: depois de "o bebê acabou de comer", a app pergunta mama ou mamadeira, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Salvar já |
 | Usar o microfone? | Usar o microfone? |
-| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado. | Para registrar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio celular sempre que possível. O som não é salvo. |
+| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | Para registrar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é salvo pela app. |
 | Continuar | Continuar |
 | Dá acesso ao microfone nas definições do telemóvel | Dá acesso ao microfone nas configurações do celular |
 | Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente | Na versão Android, falar use o reconhecimento de voz do próprio Android, no celular sempre que possível: na barra de baixo, nas perguntas do registro e no assistente |
@@ -1739,6 +1739,34 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | desconhecida | desconhecida |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registros, resumos, PDF e diagnóstico do microfone já traduzidos |
 | A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | A língua passa a ser do celular: mudá-la com qualquer bebê aberto muda para todos. Uma escolha antiga por bebê fica a do bebê aberto |
+| Sem internet: a usar a voz {a} | Sem internet: a usar a voz {a} |
+| Com internet: reconhecimento normal do sistema | Com internet: reconhecimento normal do sistema |
+| Sem internet: voz offline de {a} | Sem internet: voz offline de {a} |
+| Sem internet: {a} não instalada, usada a variante {b} | Sem internet: {a} não instalada, usada a variante {b} |
+| Sem internet e sem voz offline desta língua | Sem internet e sem voz offline desta língua |
+| Sem internet: lista de vozes desconhecida, tentativa no telemóvel | Sem internet: lista de vozes desconhecida, tentativa no celular |
+| Sem internet e sem reconhecimento no telemóvel | Sem internet e sem reconhecimento no celular |
+| Normal (sistema) | Normal (sistema) |
+| No telemóvel | No celular |
+| Variante no telemóvel | Variante no celular |
+| Nenhum | Nenhum |
+| Último motor usado | Último motor usado |
+| A descarregar a voz offline de {a}… | A descarregar a voz offline de {a}… |
+| Voz offline de {a} instalada | Voz offline de {a} instalada |
+| A transferência falhou | A transferência falhou |
+| Não disponível para esta língua neste telemóvel | Não disponível para esta língua neste celular |
+| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas configurações do Android. |
+| Voz offline (opcional) | Voz offline (opcional) |
+| Só é usada sem internet. Com internet, o microfone funciona sem ela. | Só é usada sem internet. Com internet, o microfone funciona sem ela. |
+| Procurar atualizações | Procurar atualizações |
+| A procurar atualizações… | A procurar atualizações… |
+| A transferir a versão nova… | A transferir a versão nova… |
+| Não foi possível procurar atualizações. Verifica a internet. | Não foi possível procurar atualizações. Verifica a internet. |
+| A app está atualizada | A app está atualizada |
+| Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado. | Sem internet, o reconhecimento de voz não funciona neste celular. Use o microfone do teclado. |
+| Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Sem internet, o reconhecimento de voz não funciona. Use o microfone do teclado. |
+| O reconhecimento de voz não está disponível em {a} neste telemóvel | O reconhecimento de voz não está disponível em {a} neste celular |
+| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Microfone no APK: com internet use sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet use a voz do celular ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda |
 
 ## Guia (46 temas)
 

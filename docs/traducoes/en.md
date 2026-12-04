@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1731 textos)
+## Ecrãs, folhas, avisos e resumos (1759 textos)
 
 | Português (Portugal) | Inglês (Reino Unido) |
 |---|---|
@@ -1638,7 +1638,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Recusou: {a} | Refused: {a} |
 | Registar a falar com perguntas curtas: depois de "o bebé acabou de comer", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já | Log by voice with short questions: after "the baby just ate", the app asks breast or bottle, the side and how long, or the ml, 3 questions at most, with Skip and Save now |
 | Usar o microfone? | Use the microphone? |
-| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado. | To log and ask by speaking, the app needs the microphone. It only listens while the microphone is on, and what you say is turned into text by Android, on the phone itself whenever possible. The sound is not saved. |
+| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | To log and ask by speaking, the app needs the microphone. It only listens while the microphone is on, and what you say is turned into text by Android's speech recognition (when online, by the system's voice service). The app does not keep the sound. |
 | Continuar | Continue |
 | Dá acesso ao microfone nas definições do telemóvel | Allow the microphone in the phone's settings |
 | Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente | In the test APK, speaking uses Android's own speech recognition, on the phone whenever possible: in the bottom bar, the logging questions and the assistant |
@@ -1739,6 +1739,34 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | desconhecida | unknown |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Translations reviewed: every text appears whole in the chosen language, with no sentences left half in Portuguese. Stool alert colours, entries, summaries, PDF and microphone diagnostics now translated |
 | A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | The language now belongs to the phone: changing it with any baby open changes it for all. An earlier choice per baby becomes the one of the baby that is open |
+| Sem internet: a usar a voz {a} | Offline: using the {a} voice |
+| Com internet: reconhecimento normal do sistema | Online: the system's normal recognition |
+| Sem internet: voz offline de {a} | Offline: {a} offline voice |
+| Sem internet: {a} não instalada, usada a variante {b} | Offline: {a} not installed, using the {b} variant |
+| Sem internet e sem voz offline desta língua | Offline, with no offline voice for this language |
+| Sem internet: lista de vozes desconhecida, tentativa no telemóvel | Offline: voice list unknown, trying on the phone |
+| Sem internet e sem reconhecimento no telemóvel | Offline, with no recognition on the phone |
+| Normal (sistema) | Normal (system) |
+| No telemóvel | On the phone |
+| Variante no telemóvel | Variant on the phone |
+| Nenhum | None |
+| Último motor usado | Last engine used |
+| A descarregar a voz offline de {a}… | Downloading the {a} offline voice… |
+| Voz offline de {a} instalada | {a} offline voice installed |
+| A transferência falhou | The download failed |
+| Não disponível para esta língua neste telemóvel | Not available for this language on this phone |
+| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | Could not download within 2 minutes. Try later or install it in Android settings. |
+| Voz offline (opcional) | Offline voice (optional) |
+| Só é usada sem internet. Com internet, o microfone funciona sem ela. | Only used without internet. Online, the microphone works without it. |
+| Procurar atualizações | Check for updates |
+| A procurar atualizações… | Checking for updates… |
+| A transferir a versão nova… | Downloading the new version… |
+| Não foi possível procurar atualizações. Verifica a internet. | Could not check for updates. Check your internet connection. |
+| A app está atualizada | The app is up to date |
+| Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado. | Without internet, speech recognition does not work on this phone. Use the keyboard's microphone. |
+| Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Without internet, speech recognition does not work. Use the keyboard's microphone. |
+| O reconhecimento de voz não está disponível em {a} neste telemóvel | Speech recognition is not available in {a} on this phone |
+| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Microphone in the APK: when online it always uses Android's normal recognition and never asks to download anything. Offline it uses the phone's voice or another variant of the same language. It never gets stuck. New Check for updates button in More › Help |
 
 ## Guia (46 temas)
 

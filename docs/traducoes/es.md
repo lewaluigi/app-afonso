@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1731 textos)
+## Ecrãs, folhas, avisos e resumos (1759 textos)
 
 | Português (Portugal) | Espanhol (Espanha) |
 |---|---|
@@ -1638,7 +1638,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Recusou: {a} | Rechazó: {a} |
 | Registar a falar com perguntas curtas: depois de "o bebé acabou de comer", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já | Registrar hablando con preguntas cortas: tras "el bebé acaba de comer", la app pregunta pecho o biberón, el lado y el tiempo, o los ml, como máximo 3 preguntas, con Saltar y Guardar ya |
 | Usar o microfone? | ¿Usar el micrófono? |
-| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado. | Para registrar y preguntar hablando, la app necesita el micrófono. Solo escucha mientras el micrófono está activo, y lo que dices lo convierte en texto Android, en el propio móvil siempre que es posible. El sonido no se guarda. |
+| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | Para registrar y preguntar hablando, la app necesita el micrófono. Solo escucha mientras el micrófono está activo, y lo que dices lo convierte en texto el reconocimiento de voz de Android (con internet, el servicio de voz del sistema). La app no guarda el sonido. |
 | Continuar | Continuar |
 | Dá acesso ao microfone nas definições do telemóvel | Da acceso al micrófono en los ajustes del móvil |
 | Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente | En el APK de pruebas, hablar usa el reconocimiento de voz del propio Android, en el móvil siempre que es posible: en la barra de abajo, en las preguntas del registro y en el asistente |
@@ -1739,6 +1739,34 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | desconhecida | desconocida |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Traducciones revisadas: cada texto aparece entero en el idioma elegido, sin frases a medias en portugués. Colores de alerta de las heces, registros, resúmenes, PDF y diagnóstico del micrófono ya traducidos |
 | A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | El idioma pasa a ser del móvil: cambiarlo con cualquier bebé abierto lo cambia para todos. Una elección anterior por bebé pasa a ser la del bebé abierto |
+| Sem internet: a usar a voz {a} | Sin internet: usando la voz {a} |
+| Com internet: reconhecimento normal do sistema | Con internet: reconocimiento normal del sistema |
+| Sem internet: voz offline de {a} | Sin internet: voz sin conexión de {a} |
+| Sem internet: {a} não instalada, usada a variante {b} | Sin internet: {a} no instalada, se usa la variante {b} |
+| Sem internet e sem voz offline desta língua | Sin internet y sin voz sin conexión para este idioma |
+| Sem internet: lista de vozes desconhecida, tentativa no telemóvel | Sin internet: lista de voces desconocida, intento en el móvil |
+| Sem internet e sem reconhecimento no telemóvel | Sin internet y sin reconocimiento en el móvil |
+| Normal (sistema) | Normal (sistema) |
+| No telemóvel | En el móvil |
+| Variante no telemóvel | Variante en el móvil |
+| Nenhum | Ninguno |
+| Último motor usado | Último motor usado |
+| A descarregar a voz offline de {a}… | Descargando la voz sin conexión de {a}… |
+| Voz offline de {a} instalada | Voz sin conexión de {a} instalada |
+| A transferência falhou | La descarga ha fallado |
+| Não disponível para esta língua neste telemóvel | No disponible para este idioma en este móvil |
+| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | No se ha podido descargar en 2 minutos. Inténtalo más tarde o instálala en los ajustes de Android. |
+| Voz offline (opcional) | Voz sin conexión (opcional) |
+| Só é usada sem internet. Com internet, o microfone funciona sem ela. | Solo se usa sin internet. Con internet, el micrófono funciona sin ella. |
+| Procurar atualizações | Buscar actualizaciones |
+| A procurar atualizações… | Buscando actualizaciones… |
+| A transferir a versão nova… | Descargando la versión nueva… |
+| Não foi possível procurar atualizações. Verifica a internet. | No se han podido buscar actualizaciones. Comprueba la conexión. |
+| A app está atualizada | La app está actualizada |
+| Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado. | Sin internet, el reconocimiento de voz no funciona en este móvil. Usa el micrófono del teclado. |
+| Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Sin internet, el reconocimiento de voz no funciona. Usa el micrófono del teclado. |
+| O reconhecimento de voz não está disponível em {a} neste telemóvel | El reconocimiento de voz no está disponible en {a} en este móvil |
+| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Micrófono en el APK: con internet usa siempre el reconocimiento normal de Android y nunca pide descargar nada. Sin internet usa la voz del móvil u otra variante del mismo idioma. Nunca se queda atascado. Nuevo botón Buscar actualizaciones en Más › Ayuda |
 
 ## Guia (46 temas)
 

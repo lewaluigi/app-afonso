@@ -4,7 +4,7 @@ Gerado por `node tests/assistente/gerar-traducoes.js` a partir de `web-beta/lang
 
 As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que a app põe no lugar.
 
-## Ecrãs, folhas, avisos e resumos (1731 textos)
+## Ecrãs, folhas, avisos e resumos (1759 textos)
 
 | Português (Portugal) | Francês (França) |
 |---|---|
@@ -1638,7 +1638,7 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | Recusou: {a} | A refusé : {a} |
 | Registar a falar com perguntas curtas: depois de "o bebé acabou de comer", a app pergunta mama ou biberão, o lado e o tempo, ou os ml, no máximo 3 perguntas, com Saltar e Guardar já | Enregistrer à voix haute avec de courtes questions : après « le bébé vient de manger », l'app demande sein ou biberon, le côté et la durée, ou les ml, 3 questions au plus, avec Passer et Enregistrer maintenant |
 | Usar o microfone? | Utiliser le micro ? |
-| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado. | Pour enregistrer et poser des questions à voix haute, l'app a besoin du micro. Elle n'écoute que lorsque le micro est activé, et ce que vous dites est transformé en texte par Android, sur le téléphone lui-même dès que possible. Le son n'est pas conservé. |
+| Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app. | Pour noter et demander à voix haute, l'app a besoin du micro. Elle n'écoute que lorsque le micro est actif, et ce que vous dites est transformé en texte par la reconnaissance vocale d'Android (en ligne, par le service vocal du système). L'app ne garde pas le son. |
 | Continuar | Continuer |
 | Dá acesso ao microfone nas definições do telemóvel | Autorisez le micro dans les réglages du téléphone |
 | Na versão Android, falar usa o reconhecimento de voz do próprio Android, no telemóvel sempre que possível: na barra de baixo, nas perguntas do registo e no assistente | Dans l'APK de test, parler utilise la reconnaissance vocale d'Android, sur le téléphone dès que possible : dans la barre du bas, les questions d'enregistrement et l'assistant |
@@ -1739,6 +1739,34 @@ As partes entre chavetas ({a}, {n}…) são valores (números, horas, nomes) que
 | desconhecida | inconnue |
 | Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos | Traductions revues : chaque texte apparaît en entier dans la langue choisie, sans phrases à moitié en portugais. Couleurs d'alerte des selles, entrées, résumés, PDF et diagnostic du micro désormais traduits |
 | A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto | La langue appartient désormais au téléphone : la changer avec n'importe quel bébé ouvert la change pour tous. Un ancien choix par bébé devient celui du bébé ouvert |
+| Sem internet: a usar a voz {a} | Hors ligne : voix {a} utilisée |
+| Com internet: reconhecimento normal do sistema | En ligne : reconnaissance normale du système |
+| Sem internet: voz offline de {a} | Hors ligne : voix hors ligne {a} |
+| Sem internet: {a} não instalada, usada a variante {b} | Hors ligne : {a} non installée, variante {b} utilisée |
+| Sem internet e sem voz offline desta língua | Hors ligne, sans voix hors ligne pour cette langue |
+| Sem internet: lista de vozes desconhecida, tentativa no telemóvel | Hors ligne : liste des voix inconnue, essai sur le téléphone |
+| Sem internet e sem reconhecimento no telemóvel | Hors ligne, sans reconnaissance sur le téléphone |
+| Normal (sistema) | Normal (système) |
+| No telemóvel | Sur le téléphone |
+| Variante no telemóvel | Variante sur le téléphone |
+| Nenhum | Aucun |
+| Último motor usado | Dernier moteur utilisé |
+| A descarregar a voz offline de {a}… | Téléchargement de la voix hors ligne {a}… |
+| Voz offline de {a} instalada | Voix hors ligne {a} installée |
+| A transferência falhou | Le téléchargement a échoué |
+| Não disponível para esta língua neste telemóvel | Non disponible pour cette langue sur ce téléphone |
+| Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android. | Téléchargement impossible en 2 minutes. Réessayez plus tard ou installez-la dans les réglages d'Android. |
+| Voz offline (opcional) | Voix hors ligne (facultatif) |
+| Só é usada sem internet. Com internet, o microfone funciona sem ela. | Utilisée seulement sans internet. En ligne, le micro fonctionne sans elle. |
+| Procurar atualizações | Rechercher des mises à jour |
+| A procurar atualizações… | Recherche de mises à jour… |
+| A transferir a versão nova… | Téléchargement de la nouvelle version… |
+| Não foi possível procurar atualizações. Verifica a internet. | Impossible de rechercher des mises à jour. Vérifiez la connexion. |
+| A app está atualizada | L'app est à jour |
+| Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado. | Sans internet, la reconnaissance vocale ne fonctionne pas sur ce téléphone. Utilisez le micro du clavier. |
+| Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado. | Sans internet, la reconnaissance vocale ne fonctionne pas. Utilisez le micro du clavier. |
+| O reconhecimento de voz não está disponível em {a} neste telemóvel | La reconnaissance vocale n'est pas disponible en {a} sur ce téléphone |
+| Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda | Micro dans l'APK : en ligne, il utilise toujours la reconnaissance normale d'Android et ne demande jamais de téléchargement. Hors ligne, il utilise la voix du téléphone ou une autre variante de la même langue. Il ne reste jamais bloqué. Nouveau bouton Rechercher des mises à jour dans Plus › Aide |
 
 ## Guia (46 temas)
 
