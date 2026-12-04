@@ -71,7 +71,7 @@ const LG = {
     noon: /\bmediodia(?:\sy\s(media|cuarto|\d{1,2}))?/, midn: /\bmedianoche(?:\sy\s(media|cuarto|\d{1,2}|pico))?/, now: /\bahora\b/,
     half: /^media$/, quarter: /cuarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\sy\s(media|\d+)(?:\smin\w*)?)?/,
-    wet: /\b(pis|pipi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
+    wet: /\b(pis|pipi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|kaka|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
     breast: /\b(mamo|mamar|pecho|pechos|teta|tetas|amamant\w*|toma de pecho)\b/, left: /\bizquierd/, right: /\bderech/, both: /\b(ambos|ambas|los dos|las dos|los 2|las 2|ambos lados)\b/,
     bottle: /\b(biberon|biberones|bebio|ml|mililitros|formula)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
     solid: /\b(comio|papilla|pure|fruta|yogur|crema|sopa|arroz|platano|pera|manzana|melocoton|aguacate|patata|calabaza|zanahoria|pollo|pescado|huevo|pan|galleta|cereales)\b/, feed: /\b(comer|acaba de comer|comida)\b/,
@@ -98,7 +98,7 @@ const LG = {
     noon: /(?<!apres[- ])\bmidi(?:\set\s(demi|quart))?/, midn: /\bminuit(?:\set\s(demi|quart|quelques))?/, now: /\bmaintenant\b/,
     half: /^demie?$/, quarter: /quart/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?-?(?:heures?|h\b)(?:\set\s(demie?|\d+))?/,
-    wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
+    wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|kaka|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
     breast: /\b(tete|tetee|tetees|tetait|tetaient|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
     bottle: /\b(biberon|biberons|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
     solid: /\b(a mange|mange|puree|compote|fruit|yaourt|soupe|riz|banane|poire|peche|pomme|carotte|potiron|courgette|avocat|pain|biscuit|cereales|poulet|poisson|oeuf)\b/, feed: /\b(manger|repas)\b/,
@@ -203,7 +203,7 @@ function lgVoc(L) {
   for (const w of all) if (w.length >= 4 && lgKindW(L, w)) act.add(w);
   return L._voc = { all, act: [...act], stems };
 }
-const lgKnown = (L, w) => { const V = lgVoc(L); return w.length < 3 || /\d/.test(w) || V.all.has(w) || V.stems.some(s => w.startsWith(s)) || !!lgKindW(L, w) || w.length >= 6 && typeof nluVocab === 'function' && nluVocab().words.has(w); };
+const lgKnown = (L, w) => { const V = lgVoc(L); return w.length < 3 || /\d/.test(w) || V.all.has(w) || V.stems.some(s => w.startsWith(s) && w.length - s.length <= 3) || !!lgKindW(L, w) || w.length >= 6 && typeof nluVocab === 'function' && nluVocab().words.has(w); };
 // "tomoubanho" → "tomou banho", "ac ordou" → "acordou", "acordouordou" → "acordou", "mamô" → "mamou": only words that are not known, and only towards an action word.
 function lgRepair(text, L, again) {
   const V = lgVoc(L), toks = String(text || '').split(/(\s+)/), out = [];
@@ -221,12 +221,12 @@ function lgRepair(text, L, again) {
     { const h = w.length / 2; if (w.length >= 4 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
     if (!v) for (const c of V.act) if (w.length > c.length + 1 && w.startsWith(c)) { const r = w.slice(c.length); if (r.length >= 3 && (c.endsWith(r) || c === r)) { v = c; break; } if (r.length >= 2 && (r.length >= 3 ? lgKnown(L, r) || kn(r) : V.all.has(r))) { v = c + ' ' + r; break; } }
     if (!v) for (let p = 2; p <= w.length - 2; p++) { const a = w.slice(0, p), b = w.slice(p); if (V.all.has(a) && V.all.has(b) && lgKindW(L, a + ' ' + b)) { v = a + ' ' + b; break; } }
-    if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && (a.length >= 3 && (lgKnown(L, a) || kn(a)) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
-    if (!v) for (let p = 4; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
-    if (!v && w.length >= 5 && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) v = near(w);
-    // a small word glued to another: "surle", "tempssur", "estparti", "aussisur", "prisle"
+    if (!v) for (let p = w.length - 4; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p); if (b.length >= 4 && lgKindW(L, b) && V.all.has(b) && (a.length >= 3 && (lgKnown(L, a) || kn(a) || b.length >= 6 && a.length >= 4) || a.length === 2 && V.all.has(a))) { v = a + ' ' + b; break; } }
+    if (!v) for (let p = 3; p <= w.length - 3; p++) { const a = w.slice(0, p), b = w.slice(p); if (lgKindW(L, a) && V.all.has(a) && b.length >= 3) { v = a + ' ' + (lgKnown(L, b) ? b : near(b) || b); break; } }
+    // a small word or a hesitation glued to another: "surle", "tempssur", "estparti", "prisson", "lebah", "etesur"
     if (!v && FUN && !(DOM && DOM.has(w)) && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) for (let p = w.length - 2; p >= 2; p--) { const a = w.slice(0, p), b = w.slice(p);
-      if ((FUN.has(a) || FUN.has(b) || a.length >= 3 && b.length >= 3 && V.all.has(a) && V.all.has(b)) && kn(a) && kn(b)) { v = a + ' ' + b; break; } }
+      if ((FUN.has(a) || FUN.has(b) || (V.all.has(a) || V.all.has(b)) && b.length >= 3) && kn(a) && kn(b)) { v = [a, b].filter(x => !LG_HES.test(x)).join(' '); break; } }
+    if (!v && w.length >= 5 && !(typeof nluVocab === 'function' && nluVocab().words.has(w))) v = near(w);
     if (M.size > 5000) M.clear(); M.set(w, v); return v;
   };
   const words = toks.filter((t, i) => i % 2 === 0);
@@ -382,6 +382,7 @@ const lgMeds = () => { try { return S().meds.filter(x => x.name); } catch (e) { 
 const LG_FITS = { breast: 'breast', bottle: 'bottle', solid: 'solid', feed: 'breast bottle solid', nappy: 'nappy', sleep: 'sleep woke', med: 'med temp sym', temp: 'temp sym med', sym: 'sym temp med', growth: 'weight height', tummy: 'tummy', pump: 'pump', bath: 'bath', note: 'note', woke: 'woke sleep' };
 const lgRecKind = r => r._upd ? 'sleep' : r._k || (r.k === 'feed' ? r.m || 'feed' : r.k);
 // A part of the clause that names another action than the records it gave: "Não percebi: …", never a lost record.
+const LG_HES = /^(hum|ahn|hmm|uh|um|er|euh|bah|ben|eh|ehm)$/;
 const LG_LINK = /^(de|da|do|das|dos|a|o|as|os|ao|com|em|na|no|of|the|with|at|in|on|del|la|el|los|las|con|en|le|les|du|des|au|avec|et|e|y|and|que)$/;
 const LG_AMT = /^(ml|mililitros|millilitres|milliliters|oz|onca|ounces|gotas|drops|gouttes)$/;
 const LG_UNIT = /^(\d.*|ml|mililitros|millilitres|oz|onca|kg|g|gramas|grams|gramos|grammes|cm|lb|lbs|min|minutos|minutes|horas?|hours?|heures?)$/;
@@ -421,7 +422,8 @@ function ledgerParse(text, now, ctx) {
   now = now || Date.now(); ctx = ctx || {};
   const L = lgL(), out = [];
   const fixed = typeof vozFix === 'function' ? vozFix(text, typeof LANG === 'string' ? LANG : 'pt') : String(text || '');
-  const clauses = ctx._clauses || lgClauses(lgRepair(fixed, L), L);
+  const mended = ctx._clauses ? null : lgRepair(fixed, L);
+  const clauses = ctx._clauses || lgClauses(mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, typeof LANG === 'string' ? LANG : 'pt') : mended, L);
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   let sleeping = 'sleep' in ctx ? ctx.sleep : running('sleep'), lead = null;
   clauses.forEach((c, ci) => {
@@ -502,7 +504,7 @@ function ledgerParse(text, now, ctx) {
   }
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
   // "bolsou bolsou pronto é bolsou": the same symptom said again
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'sym' && b.k === 'sym' && !a._t && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => L.sym.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => L.sym.test(' ' + w + ' '))) out.splice(i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if ((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && !a._t && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) out.splice(i - 1, 1); }
   // "tire j'ai tire 190 ml": a word said twice, the first time with nothing; one record
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && !a._t && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
