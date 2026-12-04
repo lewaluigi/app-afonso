@@ -61,9 +61,15 @@ async function page(b, lang) {
   return { p, ctx, errs };
 }
 const live = p => p.evaluate(() => [...recs.values()].filter(r => !r.x).length);
+// the microphone opens the continuous recording (conversa.js): tap, talk, "Parar e perceber"; next: what the
+// recogniser hears after that (the "sim" of hands-free), since the recording takes every phrase given before it
+// a tap on the microphone of the bottom bar (with a sheet over it, the same action, as "Parar e perceber" does)
+const tapMic = p => p.click('#lbar .mic', { timeout: 1500 }).catch(() => p.evaluate(() => EXTRA_ACTIONS.lgmic()));
+const rec = async (p, next, ms) => { await tapMic(p); await p.waitForTimeout(ms || 600); await p.evaluate(n => { if (n) window.__say = n; if (typeof cvRun === 'object' && cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); }, next || null); };
 // wait until the questions or the confirmation are up (or nothing comes)
-const waitSheet = (p, ms) => p.evaluate(ms => new Promise(res => { const t0 = Date.now(); (function poll() { const s = document.body.classList.contains('open') && document.querySelector('#sheet [data-a="lgsave"], #sheet [data-a="lgwsave"]'); if (s || Date.now() - t0 > ms) return res(s ? s.dataset.a : ''); setTimeout(poll, 30); })(); }), ms || 6000);
-const idle = p => p.evaluate(() => new Promise(res => { const t0 = Date.now(); (function poll() { if (typeof micCur === 'undefined' || !micCur || Date.now() - t0 > 4000) return res(); setTimeout(poll, 30); })(); }));
+const waitSheet = (p, ms) => p.evaluate(ms => new Promise(res => { let n = 0; (function poll() { const s = document.body.classList.contains('open') && document.querySelector('#sheet [data-a="lgsave"], #sheet [data-a="lgwsave"]'); if (s || ++n * 30 > ms) return res(s ? s.dataset.a : ''); setTimeout(poll, 30); })(); }), ms || 6000);
+// counted in polls, not with Date.now(): the clock is fixed in some cases
+const idle = p => p.evaluate(() => new Promise(res => { let n = 0; (function poll() { if (typeof micCur === 'undefined' || !micCur || ++n > 130) return res(); setTimeout(poll, 30); })(); }));
 const clean = p => p.evaluate(() => { for (const r of [...recs.values()]) if (!r.x && !/^tst-/.test(r.id)) put({ ...r, x: 1 }, true); if (document.body.classList.contains('open')) closeSheet(); lgW = null; lgDraft = []; lgCtx = null; });
 
 let srv;
@@ -86,11 +92,11 @@ let srv;
       }, [text, sc, answer, f.kinds.includes('woke')]);
       if (sc === 'vosk') await pg.ctx.setOffline(true);
       const c0 = await live(p);
-      await p.click('#lbar .mic');
+      await rec(p);
       let st = await waitSheet(p, 6000);
       if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
       const S = out.byScen[sc] = out.byScen[sc] || { n: 0, ok: 0 }; S.n++; out.n++;
-      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, heard: ($('#lgtext') || {}).value || '', ref: lgPlan(text).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
+      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, heard: ($('#lgtext') || {}).value || '', ref: lgSortPlan(lgPlan(text, Date.now(), { talk: true })).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
       if (sc === 'vosk') await pg.ctx.setOffline(false);
       const bad = [];
       if (st !== 'lgsave') { if (view.ref.length) bad.push('sem confirmação'); }
@@ -121,7 +127,7 @@ let srv;
       await idle(p); await clean(p);
     }
     // ---------- special cases ----------
-    const special = async (what, fn) => { out.n++; let why = ''; try { why = await fn(); } catch (e) { why = String(e.message || e).split('\n')[0]; } if (why) fail(lang, what, '', why); else out.ok++; out.special.push(what); await idle(p); await clean(p); };
+    const special = async (what, fn) => { if (process.env.PROG) console.error(lang, what); out.n++; let why = ''; try { why = await fn(); } catch (e) { why = String(e.message || e).split('\n')[0]; } if (why) fail(lang, what, '', why); else out.ok++; out.special.push(what); await idle(p); await clean(p); };
     const W = { pt: ['o bebé acabou de comer', 'mama', 'esquerda', 'quinze minutos'], 'pt-BR': ['o bebê acabou de comer', 'peito', 'esquerdo', 'quinze minutos'], en: ['the baby just ate', 'breast', 'left', 'fifteen minutes'], es: ['el bebé acaba de comer', 'pecho', 'izquierdo', 'quince minutos'], fr: ['le bébé vient de manger', 'sein', 'gauche', 'quinze minutes'] }[lang];
     const YES = { pt: 'sim', 'pt-BR': 'sim', en: 'yes', es: 'sí', fr: 'oui' }[lang], NO = { pt: 'não', 'pt-BR': 'não', en: 'no', es: 'no', fr: 'non' }[lang];
     await p.evaluate(() => { window.__nano.status = 'unavailable'; });
@@ -134,33 +140,33 @@ let srv;
       if (!vs.length || vs.some(v => v.words)) return 'Vosk com lista de palavras sem a opção ligada';
       await p.evaluate(() => LS.set('voskWords', true)); await pg.ctx.setOffline(true);
       await p.evaluate(t => { window.__vosk.say = [t]; window.__vosk.calls = []; }, { pt: 'fez xixi', 'pt-BR': 'fez xixi', en: 'did a wee', es: 'hizo pis', fr: 'a fait pipi' }[lang]);
-      await p.click('#lbar .mic'); await waitSheet(p, 6000); await pg.ctx.setOffline(false); await p.evaluate(() => LS.set('voskWords', false));
+      await rec(p); await waitSheet(p, 6000); await pg.ctx.setOffline(false); await p.evaluate(() => LS.set('voskWords', false));
       const v2 = await p.evaluate(() => window.__vosk.calls.filter(c => c[0] === 'start').map(c => c[1]));
       const w2 = v2.length && v2[v2.length - 1].words;
       return Array.isArray(w2) && w2.includes(W.split(' ').pop()) ? '' : 'Vosk sem lista de palavras com a opção ligada';
     });
-    await special('silêncio', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'quiet'; }); await p.click('#lbar .mic'); await p.waitForTimeout(12800); const r = await p.evaluate(() => ({ open: document.body.classList.contains('open'), rec: document.querySelector('#lbar').classList.contains('rec'), mic: !!micCur })); await p.evaluate(() => { window.__mode = 'ok'; }); return r.open || r.rec || r.mic ? 'ficou à espera: ' + JSON.stringify(r) : await live(p) !== c0 ? 'guardou' : ''; });
-    await special('interrupção', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'hold'; }); await p.click('#lbar .mic'); await p.waitForTimeout(200); await p.click('#lbar .mic'); await p.waitForTimeout(400); await p.evaluate(() => { window.__mode = 'ok'; }); const open = await p.evaluate(() => document.body.classList.contains('open')); return open ? 'abriu folha' : await live(p) !== c0 ? 'guardou' : ''; });
-    await special('Cancelar', async () => { const c0 = await live(p); await p.evaluate(() => { window.__say = [{ pt: 'fralda com xixi', 'pt-BR': 'fralda com xixi', en: 'wet nappy', es: 'pañal con pis', fr: 'couche avec pipi' }[LANG] || 'fralda com xixi']; }); await p.click('#lbar .mic'); if (await waitSheet(p) !== 'lgsave') return 'sem confirmação'; await p.click('#sheet h3 [data-a="close"]'); await p.waitForTimeout(100); return await live(p) !== c0 ? 'guardou' : ''; });
+    await special('silêncio', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'quiet'; }); await rec(p, null, 1500); await p.waitForTimeout(800); const r = await p.evaluate(() => ({ open: document.body.classList.contains('open'), rec: document.querySelector('#lbar').classList.contains('rec'), mic: !!micCur })); await p.evaluate(() => { window.__mode = 'ok'; }); return r.open || r.rec || r.mic ? 'ficou à espera: ' + JSON.stringify(r) : await live(p) !== c0 ? 'guardou' : ''; });
+    await special('interrupção', async () => { const c0 = await live(p); await p.evaluate(() => { window.__mode = 'hold'; }); await tapMic(p); await p.waitForTimeout(200); await tapMic(p); await p.waitForTimeout(400); await p.evaluate(() => { window.__mode = 'ok'; }); const open = await p.evaluate(() => document.body.classList.contains('open')); return open ? 'abriu folha' : await live(p) !== c0 ? 'guardou' : ''; });
+    await special('Cancelar', async () => { const c0 = await live(p); await p.evaluate(() => { window.__say = [{ pt: 'fralda com xixi', 'pt-BR': 'fralda com xixi', en: 'wet nappy', es: 'pañal con pis', fr: 'couche avec pipi' }[LANG] || 'fralda com xixi']; }); await rec(p); if (await waitSheet(p) !== 'lgsave') return 'sem confirmação'; await p.click('#sheet h3 [data-a="close"]'); await p.waitForTimeout(100); return await live(p) !== c0 ? 'guardou' : ''; });
     await special('mãos livres: sim guarda', async () => {
-      const c0 = await live(p); await p.evaluate(([w, y]) => { LS.set('handsFree', true); window.__ttsLog = []; window.__say = [...w, y]; }, [W, YES]);
-      await p.click('#lbar .mic'); await p.waitForFunction(c0 => [...recs.values()].filter(r => !r.x).length > c0, c0, { timeout: 30000 }).catch(() => { });
+      const c0 = await live(p); await p.evaluate(([w]) => { LS.set('handsFree', true); window.__ttsLog = []; window.__say = [w.slice(1).join(' ')]; }, [W]);
+      await rec(p, [YES]); await p.waitForFunction(c0 => [...recs.values()].filter(r => !r.x).length > c0, c0, { timeout: 30000 }).catch(() => { });
       const r = await p.evaluate(() => ({ rec: recs.get(LS.get('lgLast', [])[0]) || {}, tts: window.__ttsLog.slice() }));
       if (!(r.rec.m === 'breast' && r.rec.lm === 15 && !r.rec.rm)) return 'não guardou a mamada: ' + JSON.stringify({ m: r.rec.m, lm: r.rec.lm, rm: r.rec.rm }) + ' · lido: ' + r.tts.join(' / ');
-      if (r.tts.length < 4) return 'leu só ' + r.tts.length + ' vezes: ' + r.tts.join(' / ');
+      if (!r.tts.some(t => /\?$/.test(t))) return 'não leu o resumo com a pergunta: ' + r.tts.join(' / ');
       return '';
     });
     await special('mãos livres: não, não guarda', async () => {
-      const c0 = await live(p); await p.evaluate(([y]) => { window.__ttsLog = []; window.__say = [{ pt: 'fralda com xixi', 'pt-BR': 'fralda com xixi', en: 'wet nappy', es: 'pañal con pis', fr: 'couche avec pipi' }[LANG], y]; }, [NO]);
-      await p.click('#lbar .mic'); await p.waitForTimeout(9000);
+      const c0 = await live(p); await p.evaluate(([y]) => { window.__ttsLog = []; window.__say = [{ pt: 'fralda com xixi', 'pt-BR': 'fralda com xixi', en: 'wet nappy', es: 'pañal con pis', fr: 'couche avec pipi' }[LANG]]; }, [NO]);
+      await rec(p, [NO]); await p.waitForTimeout(3000);
       const r = await p.evaluate(() => ({ open: !!document.querySelector('#sheet [data-a="lgsave"]') && document.body.classList.contains('open'), tts: window.__ttsLog.slice() }));
       await p.evaluate(() => LS.set('handsFree', false));
       return await live(p) !== c0 ? 'guardou com "não"' : !r.open ? 'a confirmação fechou' : !r.tts.length ? 'não leu o resumo' : '';
     });
     if (lang === 'pt') await special('mãos livres: resumo em frases e "sim" guarda', async () => {
       const t0 = new Date(); t0.setHours(12, 0, 0, 0); await p.clock.setFixedTime(t0);
-      const c0 = await live(p); await p.evaluate(() => { LS.set('handsFree', true); window.__ttsLog = []; window.__say = ['peito esquerdo às 10 15 minutos e fralda com cocó castanho às 11', 'sim']; });
-      await p.click('#lbar .mic'); await p.waitForFunction(c0 => [...recs.values()].filter(r => !r.x).length >= c0 + 2, c0, { timeout: 30000 }).catch(() => { });
+      const c0 = await live(p); await p.evaluate(() => { LS.set('handsFree', true); window.__ttsLog = []; window.__say = ['peito esquerdo às 10 15 minutos e fralda com cocó castanho às 11']; });
+      await rec(p, ['sim']); await p.waitForFunction(c0 => [...recs.values()].filter(r => !r.x).length >= c0 + 2, c0, { timeout: 30000 }).catch(() => { });
       const r = await p.evaluate(() => ({ n: [...recs.values()].filter(r => !r.x).length, tts: window.__ttsLog.slice() }));
       await p.evaluate(() => LS.set('handsFree', false));
       const want = 'Peito à esquerda, 15 minutos às 10:00. Fralda com cocó castanho às 11:00. Guardo?';
@@ -170,7 +176,7 @@ let srv;
     if (lang === 'pt') await special('frase do Pixel', async () => {
       const t0 = new Date(); t0.setHours(15, 30, 0, 0); await p.clock.setFixedTime(t0);
       await p.evaluate(() => { window.__say = ['Mamou na mama esquerda às 13 e fez cocó castanho às 14']; });
-      await p.click('#lbar .mic'); let st = await waitSheet(p); if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p); }
+      await rec(p); let st = await waitSheet(p); if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p); }
       const d = await p.evaluate(() => lgDraft.map(r => ({ k: r.k, m: r.m, s: r.s1 || r.s0, lm: r.lm, d: r.d, col: r.col, h: new Date(r.ts).getHours(), mi: new Date(r.ts).getMinutes() })));
       if (d.length !== 2) return `${d.length} registos: ${JSON.stringify(d)}`;
       const [a, n] = d; if (!(a.k === 'feed' && a.m === 'breast' && (a.s === 'L' || a.lm > 0) && a.h % 12 === 1 && a.mi === 0)) return 'mamada: ' + JSON.stringify(a);
@@ -185,17 +191,18 @@ let srv;
         const d = new Date(); d.setHours(Math.floor(mins / 60), mins % 60, 0, 0); await p.clock.setFixedTime(d);
         const woke = exp.some(e => e.t === 'woke');
         await p.evaluate(([text, how, woke]) => { const id = 'tst-sono', r = recs.get(id); if (woke) put({ id, k: 'sleep', ts: Date.now() - 3 * 3600e3 }, true); else if (r && !r.x) put({ ...r, x: 1 }, true); window.__nano.status = 'unavailable'; LS.set('micEngine', {}); if (how === 'voz') window.__say = [text]; else { const el = $('#lgin'); el.value = text; } $('#toast').classList.remove('on'); }, [text, how, woke]);
-        if (how === 'voz') await p.click('#lbar .mic'); else await p.click('#lbar [data-a="lgsend"]');
+        if (how === 'voz') await rec(p); else await p.click('#lbar [data-a="lgsend"]');
         let st = await waitSheet(p, 6000); const bad = [];
-        const asked = await p.evaluate(() => lgW && lgW.cur ? lgW.cur.f : '');
+        const asked = await p.evaluate(() => lgW && lgW.cur ? lgW.cur.f : lgCtx && lgCtx.talk ? (lgTalkAsks()[0] || {}).f || '' : '');
         if (exp.some(e => e.hq) && asked !== 'when') bad.push('a primeira pergunta não é a da hora: ' + asked);
         if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
         await p.waitForTimeout(how === 'voz' ? 400 : 50);
         const v = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), asks: lgPlan(text, Date.now()).asks, head: ($('#sheet h3') || {}).textContent || '', hq: document.querySelectorAll('#sheet .lghq').length, unk: document.querySelectorAll('#sheet .lgunk').length, toast: $('#toast').classList.contains('on') ? $('#toast').textContent : '', hues: new Set([...document.querySelectorAll('#sheet .lgheard span')].map(x => x.className)).size, heard: ($('#sheet .lgheard') || {}).textContent || '' }), text);
-        const a = avaliar(exp, { recs: v.draft, asks: v.asks }, +d);
+        // by voice the confirmation shows the records in the order of their times: paired by the best match
+        const a = avaliar(exp, { recs: v.draft, asks: v.asks }, +d, how === 'voz' ? { best: true } : undefined);
         if (st !== 'lgsave') bad.push('sem confirmação');
         if (!a.perfect) bad.push(a.errs.join('; ') || 'não perfeito');
-        const n = exp.length; if (!new RegExp(n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`).test(v.head)) bad.push('título: ' + v.head);
+        const n = exp.length; if (!new RegExp(how === 'voz' ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`).test(v.head)) bad.push('título: ' + v.head);
         if (v.unk) bad.push(v.unk + ' partes "Não percebi"');
         if (v.hq !== exp.filter(e => e.hq).length) bad.push(`${v.hq} horas a amarelo em vez de ${exp.filter(e => e.hq).length}`);
         if (/Não ouvi nada/.test(v.toast)) bad.push('"Não ouvi nada" por cima da confirmação');
