@@ -140,7 +140,12 @@ function avaliar(exp, plan, now, how) {
     if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) { res.invented.push(`${e.t}.${f}=${g[f]}`); }
     res.limits.push(...inLimits(rec));
   }
-  res.extra = got.filter((g, k) => !used.has(k) && g.t !== 'unk').length; res.unkSpare = got.filter((g, k) => !used.has(k) && g.t === 'unk').length; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
+  // with how.hqOk (a long text): one more of the same kind shown in yellow as "may be the same one" is not a record too many
+  res.dupSpare = got.filter((g, k) => !used.has(k) && g.t !== 'unk' && how.hqOk && plan.recs[k] && plan.recs[k]._hv && plan.recs[k]._hv.f === 'dup').length;
+  // and one more shown with its time in yellow: counted apart (highlighted, the person sees it is not sure)
+  res.extraHl = got.filter((g, k) => !used.has(k) && g.t !== 'unk' && how.hqOk && plan.recs[k] && !(plan.recs[k]._hv && plan.recs[k]._hv.f === 'dup') && (plan.recs[k]._hq || plan.recs[k]._hv)).length;
+  res.dupSpare += res.extraHl;
+  res.extra = got.filter((g, k) => !used.has(k) && g.t !== 'unk').length - res.dupSpare; res.unkSpare = got.filter((g, k) => !used.has(k) && g.t === 'unk').length; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
   res.confWrong = res.wrong - res.notes > 0; // a wrong value shown as certain (a note means "not understood")
   res.hl = (plan.recs || []).filter(r => r._hq && !r._unk).length;
   res.perfect = res.ok === res.total && !res.extra && !res.invented.length && !res.unkSpare;
