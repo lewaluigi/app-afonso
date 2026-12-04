@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.ModelDownloadListener;
 import android.speech.RecognitionListener;
 import android.speech.RecognitionSupport;
 import android.speech.RecognitionSupportCallback;
@@ -26,15 +27,16 @@ import java.util.concurrent.Executors;
 
 /**
  * Android speech recognition for the web app. The page wraps it in an object shaped like the browser's
- * SpeechRecognition. Events: "ready" (listening), "level" (sound level, for the button), "partial", "result",
- * "error" (with the same names as the browser) and "end". On-device recognition is used when the phone has it;
- * otherwise the system recognizer, asked to prefer offline. Every failure is sent to the page: none is silent.
+ * SpeechRecognition. Events: "ready" (listening), "speech" (sound started), "level" (sound level, for the button),
+ * "partial", "result", "error" (with the same names as the browser), "end", and "download" for the optional offline
+ * voice. The page chooses the engine: "system" (Android's normal recognizer, used whenever there is internet; it
+ * never asks for anything to be downloaded) or "device" (on the phone, only without internet, in a language that is
+ * installed). Every failure is sent to the page: none is silent.
  */
 @CapacitorPlugin(name = "Speech", permissions = { @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }) })
 public class SpeechPlugin extends Plugin {
     private SpeechRecognizer recognizer;
     private boolean onDevice = false;
-    private boolean triedSystem = false;
     private boolean listening = false;
     private long lastLevel = 0;
     private String lang = "pt-PT";
@@ -103,7 +105,11 @@ public class SpeechPlugin extends Plugin {
         });
     }
 
-    /** Asks Android to download the offline voice for a language (Android 13+). */
+    /**
+     * Optional: asks Android to download the offline voice for a language (Android 13+). From Android 14 the real
+     * state comes back as "download" events { state: progress | scheduled | success | error, pct, code }; on Android 13
+     * the page follows it through languages(). The page gives up after 2 minutes; nothing here ever blocks the microphone.
+     */
     @PluginMethod
     public void downloadOffline(PluginCall call) {
         String l = cleanLang(call.getString("lang"));
@@ -116,13 +122,33 @@ public class SpeechPlugin extends Plugin {
                 SpeechRecognizer sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, l);
-                sr.triggerModelDownload(i);
-                destroyLater(sr);
-                call.resolve();
+                JSObject r = new JSObject();
+                if (Build.VERSION.SDK_INT >= 34) {
+                    sr.triggerModelDownload(i, Executors.newSingleThreadExecutor(), new ModelDownloadListener() {
+                        @Override public void onProgress(int pct) { download("progress", pct, 0); }
+                        @Override public void onSuccess() { download("success", 100, 0); destroyLater(sr); }
+                        @Override public void onScheduled() { download("scheduled", -1, 0); destroyLater(sr); }
+                        @Override public void onError(int code) { download("error", -1, code); destroyLater(sr); }
+                    });
+                    r.put("events", true);
+                } else {
+                    sr.triggerModelDownload(i);
+                    destroyLater(sr);
+                    r.put("events", false);
+                }
+                call.resolve(r);
             } catch (Exception e) {
                 call.reject("downloadOffline: " + e, e);
             }
         });
+    }
+
+    private void download(String state, int pct, int code) {
+        JSObject r = new JSObject();
+        r.put("state", state);
+        r.put("pct", pct);
+        r.put("code", code);
+        notifyListeners("download", r);
     }
 
     /** Opens this app's page in Android's settings (to allow the microphone after "don't ask again"). */
@@ -182,16 +208,16 @@ public class SpeechPlugin extends Plugin {
     }
 
     private void begin(PluginCall call) {
-        triedSystem = false;
-        if (!SpeechRecognizer.isRecognitionAvailable(getContext()) && !deviceAvailable()) {
-            error("not-available", "no recognition service on this phone");
+        boolean device = "device".equals(call.getString("engine"));
+        if (device ? !deviceAvailable() : !SpeechRecognizer.isRecognitionAvailable(getContext())) {
+            error("not-available", device ? "no on-device recognition on this phone" : "no recognition service on this phone");
             end();
             call.reject("not-available");
             return;
         }
         getActivity().runOnUiThread(() -> {
             try {
-                listen(deviceAvailable());
+                listen(device);
                 JSObject r = new JSObject();
                 r.put("onDevice", onDevice);
                 call.resolve(r);
@@ -215,7 +241,7 @@ public class SpeechPlugin extends Plugin {
                 r.put("onDevice", onDevice);
                 notifyListeners("ready", r);
             }
-            @Override public void onBeginningOfSpeech() { }
+            @Override public void onBeginningOfSpeech() { notifyListeners("speech", new JSObject()); }
             @Override public void onRmsChanged(float db) {
                 long now = System.currentTimeMillis();
                 if (now - lastLevel < 120) return;
@@ -250,12 +276,7 @@ public class SpeechPlugin extends Plugin {
 
             @Override
             public void onError(int code) {
-                // the on-device recognizer may not know this language: try the system one once, asked to prefer offline
-                boolean langErr = code == 12 || code == 13; // ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE
-                if (onDevice && !triedSystem && (langErr || code == SpeechRecognizer.ERROR_CLIENT || code == 11)) {
-                    triedSystem = true;
-                    try { listen(false); return; } catch (Exception e) { error("not-available", "fallback: " + e); end(); return; }
-                }
+                // no fallback here: the page knows whether there is internet and which voices exist, and decides
                 error(name(code), "android error " + code + (onDevice ? " (on device)" : ""));
                 end();
             }
@@ -264,7 +285,6 @@ public class SpeechPlugin extends Plugin {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, partial);
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         recognizer.startListening(i);
     }
