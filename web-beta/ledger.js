@@ -316,7 +316,9 @@ function lgRepair(text, L, again) {
       if (same) { W.splice(i + n, n); F.splice(i + n, n); i--; } } res = W.join(' '); }
   return res;
 }
-function lgClauses(text, L) {
+const LG_STATIVE = /^(tinha|tem|estava|esta|era|ficou|was|is|had|has|tenia|tiene|estaba|era|avait|etait|est|a|il|elle|on|je|j)$/;
+const LG_AGAIN = / (outra vez|de novo|novamente|again|once more|otra vez|de nuevo|encore|a nouveau|de nouveau) /;
+function lgClauses(text, L, talk) {
   const spaced = String(text || '').replace(/(\w)['’](?=\w)/g, "$1' ").replace(/([,;!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/\n/g, ' ; ');
   const T = spaced.split(/\s+/).filter(Boolean).map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));
   // French "a" is a verb only before a past participle ("a tété", "a bu"); otherwise it is "à"
@@ -411,6 +413,11 @@ function lgClauses(text, L) {
     const tnum = cl => cl.some(x => { const v = parseFloat(x.f.replace(/[,p]/, '.')); return /^\d/.test(x.f) && (v >= 34 && v <= 43 || v >= 93 && v <= 109); });
     const measure = prev && !prev.some(x => x.pre) && kindC(prev) === 'temp' && !tnum(prev) && !kindC(c) && tnum(c);
     const given = prev && !prev.some(x => x.pre) && kindC(prev) === 'med' && !kindC(c) && !hasT(prev) && hasT(c) && /^(donne|donnee|given|dado|dada|tomado|tomada|pris|prise|taken)$/.test(c[0].f) && c.filter(x => x.st).length <= 1;
+    // a long text ("Parar e perceber"): one more of the same kind with a sign of a new action (a full stop, "depois",
+    // "também", "outra vez", a verb of its own) may be another one: both are kept, in yellow, for the person to decide
+    const dup = talk && !again && prev && !prev.some(x => x.pre) && kindC(c) && kindC(prev) === kindC(c) && c[0] && (c[0].thn || c[0].jn || LG_AGAIN.test(fa) || c.some(x => x.st && !LG_STATIVE.test(x.f)));
+    if (dup && (looks2 || same)) { c[0].dup = 2; res.push(c); continue; }
+    if (dup) c[0].dup = 1; // kept apart here; the records are not joined later either
     if ((looks || looks2 || measure || given) && !again) { res[res.length - 1] = prev.concat(c); continue; }
     if ((!action || same) && !again && prev && !prev.some(x => x.pre)) res[res.length - 1] = prev.concat(c);
     else if (!action && !prev) res.push(c.concat([{ w: '', f: '', pre: 1 }]));
@@ -627,7 +634,7 @@ function ledgerParse(text, now, ctx) {
   const guess = typeof VF_GUESS === 'object' ? VF_GUESS.slice() : []; // values rebuilt from garbled words: highlighted
   // the numbers and the known words read again in the mended words
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
-  const clauses = ctx._clauses || lgClauses(lgAfter(L, mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended), L);
+  const clauses = ctx._clauses || lgClauses(lgAfter(L, mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended), L, !!ctx.talk);
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   const repDur = /(^| )(\d+) (min\w*|minutes?|horas?|hours?|heures?) \2 \3( |$)/.test(lgNorm(fixed));
   let sleeping = 'sleep' in ctx ? ctx.sleep : running('sleep'), lead = null, leadQ = 0;
@@ -716,7 +723,8 @@ function ledgerParse(text, now, ctx) {
     // "a sesta de uma hora e meia às 2": a time of the clock or how long it lasted, in doubt
     if (told && !hq && t.end == null && /(^| )(de|des|du) (\d{2,3}) min (as|a|a las|ate|jusqu a|vers) /.test(n0) && (m => m && +m[3] >= 60 && +m[3] % 15 === 0)(/(^| )(de|des|du) (\d{2,3}) min /.exec(n0))) hq = { why: 'noise' };
     if (lead && ci > 0 && c.some(x => x.pd)) lead.far = true;
-    if (ci === 0 && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq };
+    // the time said first in the text, and in a long text the time said first in each sentence, is the one of the actions after it
+    if ((ci === 0 || ctx.talk && c[0] && c[0].pd) && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq };
     // not when the part says "agora"; in a long talk, after a pause (a full stop between two sessions of the continuous
     // recording) the time is still proposed, in yellow
     else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !(L.now && L.now.test(n0)) && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq || (ctx.talk && lead.far ? { why: 'same' } : null); }
@@ -730,7 +738,7 @@ function ledgerParse(text, now, ctx) {
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts, _hq: { why: 'noise' } }) /* it would end later than now: the time said is maybe its end, in doubt */ : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -799,25 +807,27 @@ function ledgerParse(text, now, ctx) {
   }
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
   // "bolsou bolsou pronto é bolsou": the same symptom said again
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if ((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && (!a._t || !b._t) && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) out.splice(a._t ? i : i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if (((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && (!a._t || !b._t) && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) && !(b._dup && (b._dup = 2))) out.splice(a._t ? i : i - 1, 1); }
   // "tire j'ai tire 190 ml": a word said twice, the first time with nothing; one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && (!a._t || b._lead || b.ts === a.ts) && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) out.splice(i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && (!a._t || b._lead || b.ts === a.ts) && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) && !(b._dup && (b._dup = 2))) out.splice(i - 1, 1); }
   // "tem 38,2 de e febre": the word for fever said apart from its number is the same temperature
   // "temperatura … comeu maçã … 39,1": the word for fever said apart from its number, anywhere in the phrase
   { const onlyT = r => r.k === 'sym' && !r._unk && r.text && L.temp.test(lgNorm(r.text)) && !L.sym.test(lgNorm(r.text).replace(L.temp, ' ')), tp = out.filter(r => r.k === 'temp');
     if (tp.length === 1) for (let i = out.length - 1; i >= 0; i--) if (onlyT(out[i])) { const a = out[i]; if (a._t && !tp[0]._t) { tp[0].ts = a.ts; tp[0]._t = 1; } out.splice(i, 1); } }
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i], onlyT = r => r.k === 'sym' && !r._unk && r.text && L.temp.test(lgNorm(r.text)) && !L.sym.test(lgNorm(r.text).replace(L.temp, ' ')); if (onlyT(b) && a.k === 'temp') out.splice(i, 1); else if (onlyT(a) && b.k === 'temp') { if (a._t && !b._t) { b.ts = a.ts; b._t = 1; } out.splice(i - 1, 1); } }
   // "slept an slept an hour": the second time says how long
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a._k === 'sleep' && b.k === 'sleep' && !b._upd) out.splice(i - 1, 1); else if (a.k === 'sleep' && !a._upd && !(a.end > a.ts) && b._k === 'sleep') out.splice(i, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a._k === 'sleep' && b.k === 'sleep' && !b._upd) && !(b._dup && (b._dup = 2))) out.splice(i - 1, 1); else if (a.k === 'sleep' && !a._upd && !(a.end > a.ts) && b._k === 'sleep') out.splice(i, 1); }
   // "he woke like woke at nine": woke once
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (b._k === 'woke' && (a._upd || a._k === 'woke')) { if (b._t && !a._t) { if (a._upd) a.end = b.ts; else a.ts = b.ts; a._t = 1; } out.splice(i, 1); } }
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead) && !(a.w && b.w || a.d && b.d) && !(b._pd && b._t && !b._lead && a.ts !== b.ts) && !(b._pd && b._then)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((b._k === 'woke' && (a._upd || a._k === 'woke')) && !(b._dup && (b._dup = 2))) { if (b._t && !a._t) { if (a._upd) a.end = b.ts; else a.ts = b.ts; a._t = 1; } out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead) && !(a.w && b.w || a.d && b.d) && !(b._pd && b._t && !b._lead && a.ts !== b.ts) && !(b._pd && b._then)) && !(b._dup && (b._dup = 2))) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   // which words went into which record, for the colours of the confirmation: a record joined to another gives it its words
   for (const r of out) r._cs = [r._ci];
   born.forEach((r, k) => { if (out.includes(r)) return; const same = x => lgRecKind(x) === lgRecKind(r) || x.k === r.k;
     const near = born.slice(0, k).reverse().find(x => out.includes(x) && same(x)) || born.slice(k + 1).find(x => out.includes(x) && same(x)); if (near) near._cs.push(r._ci); });
   for (const r of out) delete r._ci;
+  // one more of the same kind that may be the same one (a long text): both shown in yellow, the person decides
+  out.forEach((r, i) => { if (r._dup !== 2) return; const p = out.slice(0, i).reverse().find(x => x.k === r.k && (x.m || '') === (r.m || '') && !x._unk); for (const x of [r, p]) if (x && !x._hv) x._hv = { f: 'dup' }; });
   // "120.000 litros" read as 120 ml, "deixa-me a de escada" as "dez minutos cada": the value is shown in yellow
   for (const g of guess) {
     const r = g.f === 'ml' ? out.find(x => !x._hv && x.ml === g.v) : g.f === 'each' ? out.find(x => !x._hv && x.k === 'feed' && x.m === 'breast' && (x.lm === g.v && x.rm === g.v || x.end - x.ts === 2 * g.v * MIN)) : null;
@@ -842,6 +852,63 @@ function lgAsks(recs) {
   });
   return a;
 }
+// A sentence in pieces at the words that start another action ("depois", "também", "em seguida"), before "e" with the
+// name of a record ("biberão de 90 e biberão de 160"), and before the name of a record when the piece already has a
+// word of the same kind ("tem 38,5 de febre temperatura de 37,5"). "Outra vez" and "de novo" stay with their action and
+// mark it as another one. Not a sentence with a correction in it ("120, não, 150"): the value put right must not come back.
+const LG_CORR_W = { pt: / (nao|quer dizer|alias|ou melhor|digo) /, en: / (no|i mean|sorry|actually) /, es: / (no|digo|mejor dicho|quiero decir) /, fr: / (non|je veux dire|enfin|pardon) / };
+const LG_AGAIN_W = / (outra vez|de novo|novamente|tambem|again|once more|also|otra vez|de nuevo|tambien|encore|de nouveau|a nouveau|aussi) /;
+function lgNetPieces(s, L, lc) {
+  const n = w => lgNorm(w).replace(/[^a-z0-9]/g, ''), W = String(s).split(/\s+/).filter(Boolean), F = W.map(n);
+  if (LG_CORR_W[lc].test(' ' + F.join(' ') + ' ')) return [s];
+  const out = []; let cur = [], kinds = [];
+  const two = (k, a, b) => F[k] === a && F[k + 1] === b;
+  for (let k = 0; k < W.length; k++) {
+    const start = /^(depois|tambem|then|also|despues|luego|tambien|ensuite|puis|aussi)$/.test(F[k]) || two(k, 'em', 'seguida') || two(k, 'a', 'seguir') || two(k, 'after', 'that');
+    const noun = L.nouns.test(F[k]), kw = noun || F[k].length > 2 ? lgKindW(L, F[k]) : null;
+    const and = noun && k > 0 && /^(e|and|y|et)$/.test(F[k - 1]);
+    const again = noun && kw && !/^(no|na|nos|nas|num|numa|do|da|de|em|ao|a|o|um|uma|in|the|a|an|of|from|into|en|el|la|del|al|un|una|au|du|le|les|dans|un|une)$/.test(F[k - 1] || '') && kinds.some(([z, kk]) => kk === kw && (k - z >= 3 || cur.some(w => /\d/.test(w))));
+    if ((start || and || again) && cur.length > 1) { if (and) cur.pop(); out.push(cur.join(' ')); cur = []; kinds = []; }
+    cur.push(W[k]); if (kw) kinds.push([k, kw]);
+  }
+  if (cur.length) out.push(cur.join(' '));
+  // a piece that is only "outra vez" goes back to the one before
+  for (let k = out.length - 1; k > 0; k--) if (!/\p{L}{3,}/u.test(out[k].replace(/outra vez|de novo|again|otra vez|de nuevo|encore|de nouveau/gi, ''))) { out[k - 1] += ' ' + out[k]; out.splice(k, 1); }
+  return out;
+}
+// A long text ("Parar e perceber"): each sentence (the pauses), and each piece of it, is read on its own too. When that
+// finds more records of a kind than the whole text gave (two nappies read as one), the ones missing are added in yellow
+// ("may be the same one"), so nothing said is lost: the person deletes the one too many.
+const LG_SENT_FIELDS = ['m', 'ml', 'milk', 'w', 'd', 'col', 'cons', 'c', 'name', 'dose', 'kg', 'cm', 'food', 's0', 's1'];
+function lgSentNet(text, now, ctx, recs) {
+  const L = lgL(), lc = lgLc(L), lf = x => lgNorm(x || '');
+  const pieces = String(text || '').split(/(?<=[.!?…])\s+/).flatMap(x => lgNetPieces(x, L, lc)).map(x => x.trim()).filter(x => /\p{L}/u.test(x));
+  if (pieces.length < 2 || pieces.length > 150) return;
+  const pool = recs.filter(r => !r._unk), owner = new Map(), sub = { ...ctx, talk: false };
+  const text1 = r => /^(sym|note)$/.test(r.k) ? lf(r.text) : '';
+  const fit = (x, y) => lgRecKind(x) === lgRecKind(y) && !!x._upd === !!y._upd && LG_SENT_FIELDS.every(f => x[f] == null || y[f] == null || x[f] === y[f] || f === 'w' || f === 'd') && (!x.lm && !x.rm || !y.lm && !y.rm || !x.lm === !y.lm && !x.rm === !y.rm) && (!text1(x) || !text1(y) || text1(y).includes(text1(x)) || text1(x).includes(text1(y)));
+  const bare = x => !/^(sym|note)$/.test(x.k) && !LG_SENT_FIELDS.some(f => f !== 'm' && x[f] != null && x[f] !== 0) && !x.lm && !x.rm && !(x.end > x.ts);
+  const all = [];
+  pieces.forEach((s, pi) => { let rs; try { rs = ledgerParse(s, now, sub); } catch (e) { return; } const ag = LG_AGAIN_W.test(' ' + lf(s) + ' '); for (const x of rs) if (!x._unk && !x._upd && x._k !== 'woke') all.push({ x, pi, ag }); });
+  // the records with most said first
+  const info = x => LG_SENT_FIELDS.filter(f => x[f] != null && x[f] !== 0).length + (x.lm || x.rm ? 1 : 0) + (x._t ? 1 : 0);
+  const add = [];
+  for (const { x, pi, ag } of all.sort((a, b) => info(b.x) - info(a.x) || a.pi - b.pi)) {
+    // the best record of the whole text for it: same kind, no value against it, the nearest time first
+    const c = pool.filter(y => !owner.has(y) && fit(x, y)).sort((a, b) => Math.abs(a.ts - x.ts) - Math.abs(b.ts - x.ts))[0];
+    if (c) { owner.set(c, { pi, ag }); continue; }
+    // a kind the whole text has no record of at all is left to the whole text ("Não percebi: …"), never invented here
+    const twin = pool.filter(y => lgRecKind(y) === lgRecKind(x)).sort((a, b) => Math.abs(a.ts - x.ts) - Math.abs(b.ts - x.ts))[0];
+    if (!twin) continue;
+    // "mudei a fralda. tinha xixi e cocó": a record with no value at all is the same one, unless it says it is another ("outra vez")
+    if (bare(x) && !ag) continue;
+    const r = { ...x }; delete r._cs; delete r._ci; r._hv = { f: 'dup' }; r._net = 1;
+    if (!r._t && !r._hq) r._hq = { why: 'nonum' };
+    if (!twin._hv) twin._hv = { f: 'dup' };
+    add.push(r);
+  }
+  recs.push(...add);
+}
 function lgPlan(text, now, ctx) {
   now = now || Date.now();
   const recs = ledgerParse(text, now, ctx), on = typeof ASK_ON !== 'function' || ASK_ON(), whom = [];
@@ -852,6 +919,7 @@ function lgPlan(text, now, ctx) {
     if (D.length && D.length <= 3 && !whom.some(w => w.i === D[0])) whom.push({ i: D[0], j: D[D.length - 1], ids: D, f: 'whom', a: D.map(i => recs[i]), b: D.map(i => r2[i]) });
   }
   delete recs.alts;
+  if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   const asks = on ? lgAsks(recs).filter(a => a.f === 'when').concat(whom, lgAsks(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
   for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
   return { text: String(text || ''), recs, asks };
@@ -1231,7 +1299,7 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = describe(r), hq = [r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
+    const [a, b] = describe(r), hq = [r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${hq ? ' lghq' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   const u = lgDraft.length - n;
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
