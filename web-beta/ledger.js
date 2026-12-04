@@ -1042,13 +1042,23 @@ function lgwNext() {
     <small class="mute" style="display:block;margin-top:.6rem">${tx('{a} de {b}', { a: lgW.n, b: total })}</small>`);
   if (lgCtx && lgCtx.voice) {
     const go = () => setTimeout(() => { if (lgW && lgW.cur === a) EXTRA_ACTIONS.lgwmic(); }, 150);
-    if (lgHands()) lgSay(tr(q) + (ctx ? '. ' + ctx : '')).then(go); else setTimeout(go, 250);
+    if (lgHands()) lgSay(tr(q) + (ctx ? '. ' + lgSpoken(r) : '')).then(go); else setTimeout(go, 250);
   }
 }
 // "A hora 10:37 é de qual registo?": the told time, and which record holds it in each reading
 const lgwHolder = (rs, i) => { const r = rs.find(x => x._t) || rs[0]; return r; };
 const lgwQ = a => a.f === 'when' ? tx(LGW_Q[a.why] || LGW_Q.nonum, { a: hm(lgDraft[a.i]._upd ? lgDraft[a.i].end : lgDraft[a.i].ts) }) : a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
 // One line about a record, in the app's language: "Peito · 13:00", for the questions and for reading aloud.
+// The same as a short sentence to be read aloud: "Peito à esquerda às 10:00", "Fralda com cocó castanho às 11:00".
+function lgSpoken(r) {
+  const at = tx('às {a}', { a: hm(r._upd ? r.end : r.ts) }), low = x => String(x || '').toLowerCase(), m = r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : 0;
+  let s = '';
+  if (r.k === 'feed' && r.m === 'breast') { const sd = r.side || (r.s0 && r.s1 ? (r.s0 !== r.s1 ? 'B' : r.s1) : r.lm > 0 && r.rm > 0 ? 'B' : r.lm > 0 ? 'L' : r.rm > 0 ? 'R' : null); s = sd === 'L' ? tr('Peito à esquerda') : sd === 'R' ? tr('Peito à direita') : sd === 'B' ? tr('Peito dos dois lados') : tr('Peito'); if (m > 0) s += ', ' + tx('{a} minutos', { a: m }); }
+  else if (r.k === 'feed' && r.m === 'bottle') { s = r.ml > 0 ? tx('Biberão de {a} ml', { a: r.ml }) : tr('Biberão'); if (r.milk) s += ', ' + low(tr(r.milk === 'breast' ? 'Leite materno' : 'Fórmula')); }
+  else if (r.k === 'nappy') { s = tr(r.w && r.d ? 'Fralda com xixi e cocó' : r.d ? 'Fralda com cocó' : r.w ? 'Fralda com xixi' : 'Fralda'); const d = [r.col, r.cons].filter(Boolean).map(k => low(tr(lab(k)))); if (d.length) s += (LANG === 'en' ? ', ' : ' ') + d.join(' '); }
+  else { const [x, y] = describe(r); s = [x, y].filter(Boolean).join(', '); }
+  return s + ' ' + at;
+}
 function lgLine(r) { const [x, y] = describe(r); return [x, y].filter(Boolean).join(' · ') + ' · ' + hm(r._upd ? r.end : r.ts); }
 // Likely answers from this baby's own records.
 function lgwLikely(a) {
@@ -1165,7 +1175,7 @@ function lgSheet() {
     ${n ? `<button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>` : ''}
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small><button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
   if (lgHands()) {
-    const said = (!n ? tr('Não percebi nenhum registo') : n === 1 ? tr('Percebi 1 registo') : tr('Percebi {n} registos').replace('{n}', n)) + '. ' + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + hm(r.end) : lgLine(r)).join('. ') + (n ? '. ' + tr('Guardo?') : '');
+    const said = (!n ? tr('Não percebi nenhum registo') + '. ' : '') + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + tx('às {a}', { a: hm(r.end) }) : lgSpoken(r)).join('. ') + (n ? '. ' + tr('Guardo?') : '');
     lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd(text) { const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
   }
 }

@@ -157,6 +157,16 @@ let srv;
       await p.evaluate(() => LS.set('handsFree', false));
       return await live(p) !== c0 ? 'guardou com "não"' : !r.open ? 'a confirmação fechou' : !r.tts.length ? 'não leu o resumo' : '';
     });
+    if (lang === 'pt') await special('mãos livres: resumo em frases e "sim" guarda', async () => {
+      const t0 = new Date(); t0.setHours(12, 0, 0, 0); await p.clock.setFixedTime(t0);
+      const c0 = await live(p); await p.evaluate(() => { LS.set('handsFree', true); window.__ttsLog = []; window.__say = ['peito esquerdo às 10 15 minutos e fralda com cocó castanho às 11', 'sim']; });
+      await p.click('#lbar .mic'); await p.waitForFunction(c0 => [...recs.values()].filter(r => !r.x).length >= c0 + 2, c0, { timeout: 30000 }).catch(() => { });
+      const r = await p.evaluate(() => ({ n: [...recs.values()].filter(r => !r.x).length, tts: window.__ttsLog.slice() }));
+      await p.evaluate(() => LS.set('handsFree', false));
+      const want = 'Peito à esquerda, 15 minutos às 10:00. Fralda com cocó castanho às 11:00. Guardo?';
+      if (!r.tts.includes(want)) return 'resumo lido: ' + r.tts.join(' / ');
+      return r.n < c0 + 2 ? 'não guardou com "sim"' : '';
+    });
     if (lang === 'pt') await special('frase do Pixel', async () => {
       const t0 = new Date(); t0.setHours(15, 30, 0, 0); await p.clock.setFixedTime(t0);
       await p.evaluate(() => { window.__say = ['Mamou na mama esquerda às 13 e fez cocó castanho às 14']; });
