@@ -75,32 +75,69 @@ function micExplain() {
     if (r && r.permission === 'granted' || LS.get('micExplained', false)) return true;
     return new Promise(res => {
       const d = document.createElement('div'); d.className = 'micask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-      d.innerHTML = `<div class="card"><b>Usar o microfone?</b><p>Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo Android, no próprio telemóvel sempre que possível. O som não é guardado.</p><div class="row"><button class="btn" data-x="0">Agora não</button><button class="btn pri" data-x="1">Continuar</button></div></div>`;
+      d.innerHTML = `<div class="card"><b>Usar o microfone?</b><p>Para registar e perguntar a falar, a app precisa do microfone. Só ouve enquanto o microfone está ativo, e o que dizes é transformado em texto pelo reconhecimento de voz do Android (com internet, pelo serviço de voz do sistema). O som não é guardado pela app.</p><div class="row"><button class="btn" data-x="0">Agora não</button><button class="btn pri" data-x="1">Continuar</button></div></div>`;
       trDom(d); document.body.appendChild(d);
       d.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; d.remove(); if (b.dataset.x === '1') LS.set('micExplained', true); micLog(b.dataset.x === '1' ? 'explain-yes' : 'explain-no', ''); res(b.dataset.x === '1'); });
       setTimeout(() => { const b = d.querySelector('.pri'); if (b) b.focus(); }, 30);
     });
   }, e => { micLog('error', 'available: ' + (e && e.message || e)); return true; });
 }
+// Which engine in the APK, decided at each tap. With internet: always Android's normal recognizer in the app's
+// language (it never asks for a download). Without internet: the voice on the phone in the app's language; if that one
+// is not installed, another variant of the same language that is (pt-BR for pt-PT, en-US for en-GB); otherwise none.
+const micNorm = x => String(x || '').replace('_', '-').toLowerCase();
+async function micEngine(lang, offline) {
+  if (!offline) return { engine: 'system', lang, why: 'online' };
+  let l = null; try { l = await speech('languages'); } catch (e) { micLog('error', 'languages: ' + (e && e.message || e)); }
+  if (l && l.known) {
+    const inst = l.installed || [], exact = inst.find(x => micNorm(x) === micNorm(lang)), variant = inst.find(x => micNorm(x).slice(0, 2) === micNorm(lang).slice(0, 2));
+    if (exact) return { engine: 'device', lang: exact, why: 'exact' };
+    if (variant) return { engine: 'device', lang: variant, want: lang, variant: true, why: 'variant' };
+    return { engine: null, lang, why: 'none', inst };
+  }
+  // Android 12, or a phone that does not list its voices: try on the phone in the app's language
+  const a = await speech('available').catch(() => ({}));
+  return a.onDevice ? { engine: 'device', lang, why: 'unknown' } : { engine: null, lang, why: 'nodevice' };
+}
+// Which engine and why, for the diagnosis (in the app's language) and for the event log (raw = in Portuguese).
+const MIC_WHY = { online: 'Com internet: reconhecimento normal do sistema', exact: 'Sem internet: voz offline de {a}', variant: 'Sem internet: {a} não instalada, usada a variante {b}', none: 'Sem internet e sem voz offline desta língua', unknown: 'Sem internet: lista de vozes desconhecida, tentativa no telemóvel', nodevice: 'Sem internet e sem reconhecimento no telemóvel' };
+const MIC_ENG = { system: 'Normal (sistema)', device: 'No telemóvel', variant: 'Variante no telemóvel', none: 'Nenhum' };
+function micEngText(e, raw) {
+  const f = raw ? (k, p) => k.replace(/\{(\w)\}/g, (m, x) => p && p[x] != null ? p[x] : m) : tx;
+  const name = e.engine === 'system' ? MIC_ENG.system : e.engine === 'device' ? (e.variant ? MIC_ENG.variant : MIC_ENG.device) : MIC_ENG.none;
+  return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang })].join(' · ');
+}
+const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', 'en-us': 'English (US)', 'en-gb': 'English (UK)', 'es-es': 'Español (España)', 'es-us': 'Español (EE. UU.)', 'fr-fr': 'Français (France)', 'fr-ca': 'Français (Canada)' })[micNorm(l)] || l;
 class NativeSR {
-  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = null; this._h = []; this._done = false; this._err = null; }
+  constructor() { this.lang = 'pt-PT'; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
   _emit(text, final) { if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
   _fail(e, d) { if (this._err) return; this._err = e; if (this.onerror) this.onerror({ error: e, detail: d }); }
   _finish() { if (this._done) return; this._done = true; for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; if (this.onend) this.onend(); }
   start() {
-    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener('Speech', ev, d => { try { f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
+    const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener('Speech', ev, d => { try { if (!this._done) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
     on('ready', () => { if (this.onstart) this.onstart(); });
+    on('speech', () => { if (this.onspeechstart) this.onspeechstart(); });
     on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
     on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
     on('result', d => { if (d.text) this._emit(d.text, true); });
-    on('error', d => this._fail(d.error || 'aborted', d.detail));
+    on('error', d => this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail));
     on('end', () => this._finish());
-    micExplain().then(go => { if (!go) { this.dismissed = true; return this._finish(); } return speech('start', { lang: this.lang, partial: !!this.interimResults }).then(r => micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema')); })
-      .catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /not-available/.test(m) ? 'not-available' : 'start', m); this._finish(); });
+    micExplain().then(async go => {
+      if (!go) { this.dismissed = true; return this._finish(); }
+      const e = await micEngine(this.lang, navigator.onLine === false);
+      this.engine = e.engine; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
+      if (this._done) return;
+      if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
+      if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
+      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine });
+      micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
+    }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
   stop() { speech('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); }
   abort() { speech('abort').catch(() => { }); this._finish(); }
 }
+// A small, quiet line that does not interrupt (the variant in use, once).
+function micSmall(msg) { let el = $('#micsmall'); if (!el) { el = document.createElement('div'); el.id = 'micsmall'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(micSmall.t); micSmall.t = setTimeout(() => { el.hidden = true; }, 5000); }
 let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
 // o: { btn, box, input (shows the words as they come), interim, alts, onText(text, final, event), onEnd(text, error) }
 function micStart(o) {
@@ -122,11 +159,15 @@ function micStart(o) {
     if (o.input) { if (on) { o.input.dataset.ph = o.input.placeholder; o.input.placeholder = tr('A ouvir… fala agora. Toca outra vez para parar.'); } else if (o.input.dataset.ph != null) { o.input.placeholder = o.input.dataset.ph; delete o.input.dataset.ph; } }
     document.documentElement.toggleAttribute('data-listening', on);
   };
+  let heard = false; // a start of sound, a result or an error: anything that shows the recognizer is working
   r.onstart = () => { started = true; micLog('listening', r.lang); };
+  r.onspeechstart = () => { heard = true; };
   r.onlevel = v => { if (o.btn) o.btn.style.setProperty('--lvl', (+v).toFixed(2)); };
-  r.onresult = e => { lastEv = e; started = true; const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
-  r.onerror = e => { err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
+  r.onresult = e => { lastEv = e; started = true; heard = true; const text = [...e.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(), fin = [...e.results].every(x => x.isFinal); got = text; if (o.input) o.input.value = text; if (o.onText) o.onText(text, fin, e); };
+  r.onerror = e => { heard = true; err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
+  let ended = false;
   r.onend = () => {
+    if (ended) return; ended = true;
     if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
     if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
     if (err && !(stopped && (err === 'aborted' || err === 'no-speech'))) micFail(err);
@@ -136,8 +177,16 @@ function micStart(o) {
   micCur = { r, stop() { stopped = true; micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
-  // nothing at all for 12 seconds (not even "listening"): stop and say so, never fail in silence
-  setTimeout(() => { if (micCur && micCur.r === r && !started && !got && !document.querySelector('.micask')) { err = 'no-start'; micLog('error', 'no-start'); try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } } } }, MIC_WATCH_MS);
+  // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
+  // when cancelled, the button is freed anyway a moment later: no state can stay stuck.
+  const watch = () => {
+    if (!(micCur && micCur.r === r) || heard || got) return;
+    if (document.querySelector('.micask')) return setTimeout(watch, MIC_WATCH_MS); // the question before Android asks: wait for the answer
+    err = started ? 'no-speech' : 'no-start'; micLog('error', err + ' · ' + Math.round(MIC_WATCH_MS / 1000) + ' s sem som, resultado ou erro');
+    try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) { } }
+    setTimeout(() => { if (micCur && micCur.r === r) { micLog('error', 'sem fim depois de cancelar: botão libertado'); r.onend(); } }, 1500);
+  };
+  setTimeout(watch, MIC_WATCH_MS);
   return micCur;
 }
 // A clear message for every failure, with a button that fixes it when that is possible.
@@ -150,8 +199,9 @@ function micFail(code) {
     case 'no-api': msg = 'Este browser não tem reconhecimento de voz. Usa o microfone do teclado.'; act = diag; break;
     case 'not-allowed': case 'service-not-allowed': msg = 'Sem autorização do microfone'; act = apk ? ['Autorizar', () => micLast && micStart(micLast)] : ['Como autorizar', micHowAllow]; break;
     case 'not-allowed-forever': msg = 'Sem autorização do microfone'; act = ['Abrir definições', () => speech('openSettings').catch(() => micHowAllow())]; break;
-    case 'network': msg = off ? 'Sem internet e sem voz offline' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off && apk ? ['Descarregar voz offline', micDownload] : off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
-    case 'language-not-supported': msg = tr('A voz em {a} não está instalada neste telemóvel').replace('{a}', langName); act = apk ? ['Descarregar voz offline', micDownload] : diag; break;
+    case 'offline-none': msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break;
+    case 'network': if (off && apk) { msg = 'Sem internet, o reconhecimento de voz não funciona neste telemóvel. Usa o microfone do teclado.'; break; } msg = off ? 'Sem internet, o reconhecimento de voz não funciona. Usa o microfone do teclado.' : 'Sem ligação ao serviço de voz. Tenta outra vez.'; act = off ? null : ['Tentar outra vez', () => micLast && micStart(micLast)]; break;
+    case 'language-not-supported': msg = tr('O reconhecimento de voz não está disponível em {a} neste telemóvel').replace('{a}', langName); act = diag; break;
     case 'no-speech': msg = 'Não ouvi nada. Toca no microfone e fala.'; break;
     case 'audio-capture': msg = 'O microfone não está disponível. Outra app pode estar a usá-lo.'; act = diag; break;
     case 'busy': msg = 'O reconhecimento de voz está ocupado. Tenta daqui a um momento.'; break;
@@ -166,7 +216,6 @@ function micNotice(msg, act) {
   el.innerHTML = `<span>${esc(tr(msg))}</span>` + (act ? `<button data-a="micfix">${esc(tr(act[0]))}</button>` : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 9000);
 }
-function micDownload() { speech('downloadOffline', { lang: MIC_LANG() }).then(() => toast('A descarregar a voz offline. Pode demorar alguns minutos.'), () => micNotice('Instala a voz offline nas definições do Android: Sistema › Idiomas › Reconhecimento de voz.', null)); }
 function micHowAllow() { openSheet(`<h3>Autorizar o microfone<button class="btn sm" data-a="close">Fechar</button></h3><p>${NATIVE ? 'Nas definições do Android, abre Apps › Bebé › Autorizações › Microfone e escolhe "Permitir apenas durante a utilização da app".' : 'No Chrome, toca no cadeado ao lado do endereço, abre Autorizações e ativa o Microfone. Na app instalada, abre as definições do Android › Apps › Chrome › Autorizações › Microfone.'}</p>`); }
 function parseCommand(raw) {
   raw = vCanon(raw);
@@ -649,9 +698,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 62;
+const APP_VER = 63;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [63, ["Microfone no APK: com internet usa sempre o reconhecimento normal do Android e nunca pede para descarregar nada. Sem internet usa a voz do telemóvel ou outra variante da mesma língua. Nunca fica preso. Novo botão Procurar atualizações em Mais › Ajuda"]],
   [62, ["A língua passa a ser do telemóvel: mudá-la com qualquer bebé aberto muda para todos. Uma escolha antiga por bebé fica a do bebé aberto"]],
   [61, ["Traduções revistas: cada texto aparece inteiro na língua escolhida, sem frases a meio em português. Cores de alerta das fezes, registos, resumos, PDF e diagnóstico do microfone já traduzidos"]],
   [59, ["Atualizações automáticas: a app avisa quando há uma versão nova e atualiza com um toque. No APK, descarrega a versão nova e abre o instalador do Android"]],
@@ -874,6 +924,7 @@ async function micDiagData() {
     out.push(['Reconhecimento de voz do navegador', yes(!!browserSR())]);
     try { const p = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); out.push(['Autorização do microfone (navegador)', p ? ({ granted: 'dada', denied: 'recusada', prompt: 'ainda não pedida' })[p.state] || p.state : 'desconhecida']); } catch (e) { out.push(['Autorização do microfone (navegador)', 'desconhecida']); }
   }
+  const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
   return out;
 }
@@ -881,8 +932,33 @@ function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => {
 async function micDiag() {
   openSheet(`<h3>Diagnóstico do microfone<button class="btn sm" data-a="close">Fechar</button></h3><div id="micdg" class="card"><p class="mute">A verificar…</p></div>
     <div class="row"><button class="btn pri" style="flex:1" data-a="mictest">Testar agora</button><button class="btn" style="flex:1" data-a="miccopy">Copiar diagnóstico</button></div>
-    <p class="mute" id="mictestout" aria-live="polite" style="min-height:1.5rem;margin:.6rem 0 0"></p><h2>Últimos eventos</h2><div id="micev" class="card"></div>`);
-  await micDiagFill();
+    <p class="mute" id="mictestout" aria-live="polite" style="min-height:1.5rem;margin:.6rem 0 0"></p>
+    ${micWhere() === 'apk' ? `<h2>Voz offline (opcional)</h2><div class="card"><p class="mute" style="margin-top:0">Só é usada sem internet. Com internet, o microfone funciona sem ela.</p><button class="btn sm" data-a="micdl">Descarregar voz offline</button><p id="micdl" aria-live="polite" style="margin:.6rem 0 0"></p></div>` : ''}
+    <h2>Últimos eventos</h2><div id="micev" class="card"></div>`);
+  micDlShow(); await micDiagFill();
+}
+// Optional offline voice, only from the diagnosis: the real state, and at most 2 minutes. It never blocks the microphone.
+let MIC_DL_MS = 120000, micDlRun = 0;
+const MIC_DL = { downloading: 'A descarregar a voz offline de {a}…', done: 'Voz offline de {a} instalada', failed: 'A transferência falhou', unavailable: 'Não disponível para esta língua neste telemóvel', timeout: 'Não foi possível descarregar em 2 minutos. Tenta mais tarde ou instala nas definições do Android.' };
+function micDlShow() {
+  const el = $('#micdl'); if (!el) return; const d = LS.get('micDl', null); if (!d) { el.textContent = ''; return; }
+  const s = d.s === 'downloading' && Date.now() - d.t > MIC_DL_MS + 5000 ? 'timeout' : d.s; // a download left over from before: past the limit
+  el.textContent = tx(MIC_DL[s] || s, { a: d.lang }) + (s === 'downloading' && d.pct > 0 ? ' ' + d.pct + '%' : '');
+  el.className = s === 'done' ? '' : s === 'downloading' ? 'mute' : 'warn';
+}
+async function micDownload() {
+  const lang = MIC_LANG(), run = ++micDlRun, t0 = Date.now();
+  const set = (s, pct) => { if (run !== micDlRun) return; LS.set('micDl', { s, lang, t: s === 'downloading' ? t0 : Date.now(), pct }); micDlShow(); };
+  const has = xs => (xs || []).some(x => micNorm(x) === micNorm(lang));
+  let l = null; try { l = await speech('languages'); } catch (e) { }
+  if (l && l.known && has(l.installed)) return set('done');
+  if (l && l.known && !has(l.supported) && !has(l.pending)) { micLog('download', lang + ': não disponível'); return set('unavailable'); }
+  set('downloading'); micLog('download', lang + ': pedida');
+  let h = null, poll = null, timer = null; const stop = () => { clearInterval(poll); clearTimeout(timer); try { h && h.remove(); } catch (e) { } };
+  try { h = window.Capacitor.addListener('Speech', 'download', d => { if (run !== micDlRun) return; if (d.state === 'progress') set('downloading', d.pct); else if (d.state === 'success') { stop(); set('done'); micLog('download', lang + ': concluída'); } else if (d.state === 'error') { stop(); set('failed'); micLog('error', 'download ' + lang + ': ' + d.code); } }); } catch (e) { }
+  timer = setTimeout(() => { stop(); set('timeout'); micLog('error', 'voz offline ' + lang + ': 2 minutos sem concluir'); }, MIC_DL_MS);
+  poll = setInterval(async () => { try { const x = await speech('languages'); if (x && x.known && has(x.installed)) { stop(); set('done'); micLog('download', lang + ': instalada'); } } catch (e) { } }, 3000);
+  try { await speech('downloadOffline', { lang }); } catch (e) { stop(); const m = String(e && e.message || e); set(/unsupported/.test(m) ? 'unavailable' : 'failed'); micLog('error', 'download: ' + m); }
 }
 async function micDiagFill() {
   const rows = await micDiagData(), box = $('#micdg'); if (!box) return;
@@ -893,6 +969,7 @@ async function micDiagFill() {
 Object.assign(EXTRA_ACTIONS, {
   micfix() { const f = micFixFn; micFixFn = null; $('#toast').classList.remove('on'); if (f) f(); },
   micdiag() { micDiag(); },
+  micdl() { micDownload(); },
   mictest() {
     const out = $('#mictestout'), btn = $('#sheet [data-a="mictest"]'); if (out) out.textContent = tr('A ouvir… fala agora. Toca outra vez para parar.');
     micStart({ btn, onText(t) { if (out) out.textContent = t; }, onEnd(t, err) { if (out) out.textContent = t ? tr('Ouvi: {a}').replace('{a}', t) : tr('Sem texto') + (err ? ' (' + err + ')' : ''); micDiagFill(); } });
@@ -903,7 +980,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['micfix', 'micdiag', 'mictest', 'miccopy'].forEach(a => VIEW_OK.add(a));
+['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
@@ -929,22 +1006,37 @@ const appUpd = (m, o) => window.Capacitor.nativePromise('AppUpdate', m, o || {})
 let APKINFO = null;
 const apkVersion = () => APKINFO && APKINFO.versionName || '';
 async function apkCheck(force) {
-  if (!NATIVE || !appUpdOk()) return;
+  if (!NATIVE || !appUpdOk()) return 'none';
   try {
     APKINFO = await appUpd('info');
     const known = LS.get('apkNew', 0);
-    if (!force && Date.now() - LS.get('apkChecked', 0) < 6 * H) { if (known > APKINFO.versionCode) updBar('apk'); return; }
+    if (!force && Date.now() - LS.get('apkChecked', 0) < 6 * H) { if (known > APKINFO.versionCode) { updBar('apk'); return 'new'; } return 'same'; }
     LS.set('apkChecked', Date.now());
     const owner = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
     const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/tags/apk`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', referrerPolicy: 'no-referrer' });
-    if (!r.ok) return;
+    if (!r.ok) return 'fail';
     const j = await r.json(), name = BETA ? 'afonso-beta.apk' : 'afonso.apk', a = (j.assets || []).find(x => x.name === name), v = a && /^v(\d+)$/.exec(a.label || '');
-    if (!v) return;
+    if (!v) return 'fail';
     LS.set('apkNew', +v[1]); LS.set('apkUrl', a.browser_download_url);
-    if (+v[1] > APKINFO.versionCode) updBar('apk');
-  } catch (e) { /* no network or no plugin: try again next time */ }
+    if (+v[1] > APKINFO.versionCode) { updBar('apk'); return 'new'; }
+    return 'same';
+  } catch (e) { return 'fail'; /* no network or no plugin: try again next time */ }
+}
+// "Procurar atualizações" in Mais › Ajuda: the page (new service worker) and, in the APK, the Release, right now.
+async function updCheckNow() {
+  toast('A procurar atualizações…');
+  let web = 'same';
+  try {
+    const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+    if (reg) { await reg.update(); if (reg.installing || reg.waiting) web = 'new'; }
+  } catch (e) { web = 'fail'; }
+  const apk = await apkCheck(true);
+  if (apk === 'new') return; // the bar is showing
+  if (web === 'new') { updBar('web', tr('A transferir a versão nova…')); return; } // the bar to reload follows when it is ready
+  toast(web === 'fail' || apk === 'fail' ? 'Não foi possível procurar atualizações. Verifica a internet.' : 'A app está atualizada');
 }
 Object.assign(EXTRA_ACTIONS, {
+  updcheck() { updCheckNow(); },
   updnow() {
     if (document.body.classList.contains('open')) return toast('Guarda ou fecha o registo aberto e toca outra vez em Atualizar.');
     const el = $('#lgin'); if (el && el.value.trim()) sessionStorage.setItem('lginKeep', el.value);
