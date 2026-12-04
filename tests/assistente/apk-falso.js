@@ -1,0 +1,115 @@
+'use strict';
+/* Um APK de testes simulado, para os testes do Gemini Nano e da voz sem internet (Vosk). Corre dentro da página
+   (page.addInitScript(ANDROID_TESTES, opções)), por isso não usa nada de fora.
+   - Speech (reconhecimento do Android): window.__mode 'ok' | 'network' | 'quiet' | 'hold'; window.__say: frases a ouvir;
+     window.__inst: vozes offline instaladas.
+   - Nano: window.__nano = { status, version, delay (ms), mode: 'gold' | 'json' | 'absurd' | 'type' | 'field' | 'error',
+     answer (texto fixo) }; em 'gold' a resposta vem de window.__nanoAnswer(texto), se existir. calls: pedidos feitos.
+   - VoskSpeech: window.__vosk = { installed, partial, free, wifi, online, dl: 'ok' | 'interrupt' | 'sha' | 'never',
+     mode: 'ok' | 'quiet' | 'hold', say: [frases], calls }.
+   opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech. */
+const ANDROID_TESTES = (o) => {
+  o = o || {};
+  window.__calls = []; window.__say = []; window.__perm = 'granted'; window.__mode = 'ok'; window.__inst = ['pt-PT'];
+  window.__nano = { status: 'available', version: 'gemini-nano-v2', delay: 200, mode: 'gold', answer: null, calls: [] };
+  window.__vosk = { installed: {}, partial: {}, free: 5e9, wifi: true, online: true, dl: 'ok', mode: 'ok', say: [], calls: [], running: null };
+  const L = {}, key = (p, ev) => p + ':' + ev;
+  window.androidBridge = { postMessage() { } };
+  const fire = (p, ev, d, ms) => setTimeout(() => (L[key(p, ev)] || []).forEach(f => f(d || {})), ms);
+  const heads = [{ name: 'Speech', methods: [] }];
+  if (o.nano !== false) heads.push({ name: 'Nano', methods: [] });
+  if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
+  const speech = (m, a) => {
+    if (m === 'available') return Promise.resolve({ available: true, onDevice: true, permission: window.__perm, sdk: 35, bridgeAtStart: true });
+    if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: ['pt-PT', 'en-US'], pending: [], online: [] });
+    if (m === 'abort') { fire('Speech', 'end', {}, 20); return Promise.resolve({}); }
+    if (m === 'stop') { fire('Speech', 'end', {}, 30); return Promise.resolve({}); }
+    if (m === 'start') {
+      const mode = window.__mode;
+      if (a.engine === 'device' && !window.__inst.includes(a.lang)) { fire('Speech', 'error', { error: 'language-not-supported' }, 30); fire('Speech', 'end', {}, 40); return Promise.resolve({ onDevice: true }); }
+      fire('Speech', 'ready', {}, 10);
+      if (mode === 'quiet') return Promise.resolve({});
+      if (mode === 'network') { fire('Speech', 'error', { error: 'network' }, 40); fire('Speech', 'end', {}, 50); return Promise.resolve({}); }
+      fire('Speech', 'speech', {}, 25);
+      if (mode === 'hold') return Promise.resolve({});
+      const t = window.__say.shift() || '';
+      fire('Speech', 'partial', { text: t.split(' ')[0] }, 30); fire('Speech', 'result', { text: t }, 120); fire('Speech', 'end', {}, 140);
+      return Promise.resolve({ onDevice: a.engine === 'device' });
+    }
+    return Promise.resolve({});
+  };
+  const nano = (m, a) => {
+    const N = window.__nano;
+    if (m === 'status') return Promise.resolve({ status: N.status, version: N.status === 'available' ? N.version : undefined, sdk: 35, device: 'Google Pixel (simulado)' });
+    if (m === 'download') {
+      if (N.dl === 'never') return Promise.resolve({ state: 'started' }); // accepted; Android keeps downloading
+      fire('Nano', 'download', { state: 'started', total: 1000, got: 0 }, 20); fire('Nano', 'download', { state: 'progress', total: 1000, got: 400 }, 60);
+      setTimeout(() => { N.status = 'available'; }, 100); fire('Nano', 'download', { state: 'done', total: 1000, got: 1000 }, 110);
+      return Promise.resolve({ state: 'started' });
+    }
+    if (m === 'extract') {
+      N.calls.push(a);
+      if (N.status !== 'available') return Promise.reject(new Error('unavailable'));
+      return new Promise((res, rej) => {
+        const lim = a.timeout || 2500;
+        if (N.delay > lim) return setTimeout(() => rej(new Error('timeout')), lim);
+        setTimeout(() => {
+          const md = N.mode;
+          if (md === 'error') return rej(new Error('BUSY'));
+          const text = md === 'json' ? 'Claro! Aqui está o registo: biberão de 120 ml'
+            : md === 'absurd' ? '{"records":[{"type":"bottle","amount":5000,"unit":"ml"}]}'
+            : md === 'type' ? '{"records":[{"type":"pizza","notes":"x"}]}'
+            : md === 'field' ? '{"records":[{"type":"bottle","amount":120,"unit":"ml","name":"Mãe"}]}'
+            : N.answer != null ? N.answer : window.__nanoAnswer ? window.__nanoAnswer(a.text) : '{"records":[]}';
+          res({ text, ms: N.delay });
+        }, N.delay);
+      });
+    }
+    return Promise.resolve({});
+  };
+  const vosk = (m, a) => {
+    const V = window.__vosk; V.calls.push([m, a]);
+    if (m === 'models') { const inst = {}; for (const l in V.installed) inst[l] = { bytes: V.installed[l], info: '{}' }; return Promise.resolve({ installed: inst, partial: { ...V.partial }, running: V.running, free: V.free, wifi: V.wifi, online: V.online }); }
+    if (m === 'download') {
+      if (!/^https:\/\/github\.com\//.test(a.url) || !/^[0-9a-f]{64}$/.test(a.sha256)) return Promise.reject(new Error('bad-args'));
+      if (V.running) return Promise.reject(new Error('busy'));
+      if (!V.online) return Promise.reject(new Error('offline'));
+      if (a.wifiOnly && !V.wifi) return Promise.reject(new Error('wifi'));
+      const have = V.partial[a.lang] || 0;
+      if (V.free < a.size - have + a.unpacked) return Promise.reject(new Error('space'));
+      V.running = a.lang; const l = a.lang, T = a.size, ev = (d, ms) => fire('VoskSpeech', 'download', { lang: l, total: T, ...d }, ms);
+      if (V.dl === 'never') return Promise.resolve();
+      ev({ state: 'progress', got: Math.max(have, Math.round(T * 0.2)) }, 30);
+      if (V.dl === 'interrupt') { ev({ state: 'progress', got: Math.round(T * 0.4) }, 60); setTimeout(() => { V.partial[l] = Math.round(T * 0.4); V.running = null; }, 80); ev({ state: 'error', got: Math.round(T * 0.4), code: 'network: Connection reset' }, 90); return Promise.resolve(); }
+      ev({ state: 'progress', got: Math.round(T * 0.7) }, 60); ev({ state: 'checking', got: T }, 80);
+      if (V.dl === 'sha') { setTimeout(() => { delete V.partial[l]; V.running = null; }, 90); ev({ state: 'error', got: 0, code: 'sha' }, 100); return Promise.resolve(); }
+      setTimeout(() => { delete V.partial[l]; V.installed[l] = a.unpacked; V.running = null; }, 90); ev({ state: 'done', got: T }, 100);
+      return Promise.resolve();
+    }
+    if (m === 'cancel') { setTimeout(() => { V.partial[a.lang] = V.partial[a.lang] || 1000; V.running = null; }, 10); fire('VoskSpeech', 'download', { lang: a.lang, state: 'error', code: 'cancelled' }, 20); return Promise.resolve(); }
+    if (m === 'remove') { delete V.installed[a.lang]; delete V.partial[a.lang]; return Promise.resolve(); }
+    if (m === 'start') {
+      if (!V.installed[a.lang]) return Promise.reject(new Error('no-model'));
+      fire('VoskSpeech', 'ready', { engine: 'vosk' }, 10);
+      if (V.mode === 'quiet') return Promise.resolve({ engine: 'vosk' });
+      const t = V.say.shift() || '';
+      fire('VoskSpeech', 'speech', {}, 30); fire('VoskSpeech', 'partial', { text: t.split(' ')[0] }, 40);
+      if (V.mode === 'hold') { V.held = t; return Promise.resolve({ engine: 'vosk' }); }
+      fire('VoskSpeech', 'result', { text: t }, 120); fire('VoskSpeech', 'end', {}, 140);
+      return Promise.resolve({ engine: 'vosk' });
+    }
+    if (m === 'stop') { fire('VoskSpeech', 'result', { text: V.held || '' }, 20); fire('VoskSpeech', 'end', {}, 30); V.held = ''; return Promise.resolve(); }
+    if (m === 'abort') { fire('VoskSpeech', 'end', {}, 20); return Promise.resolve(); }
+    return Promise.resolve({});
+  };
+  window.Capacitor = {
+    isNativePlatform: () => true, Plugins: {}, PluginHeaders: heads,
+    addListener(p, ev, cb) { const k = key(p, ev); (L[k] = L[k] || []).push(cb); return { remove() { L[k] = (L[k] || []).filter(x => x !== cb); } }; },
+    nativePromise(p, m, a) {
+      window.__calls.push([p, m, a]);
+      if (!heads.some(h => h.name === p)) return Promise.reject(new Error('no plugin ' + p));
+      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : vosk(m, a || {});
+    }
+  };
+};
+module.exports = { ANDROID_TESTES };

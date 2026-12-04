@@ -148,7 +148,7 @@ const BROWSER = (o) => {
   // 6. the diagnosis
   await p.click('#toast [data-a="micfix"]'); await p.waitForTimeout(500);
   const dg = await p.locator('#sheet').innerText();
-  ok(/APK/.test(dg) && /Plugin de voz \(Speech\)\s*sim/.test(dg) && /Voz offline para pt-PT\s*sim/.test(dg) && /Autorização do microfone \(Android\)/.test(dg) && /Últimos eventos/.test(dg) && /no-start/.test(dg), 'diagnóstico: onde, ponte, autorização, voz offline, eventos');
+  ok(/APK/.test(dg) && /Plugin de voz \(Speech\)\s*sim/.test(dg) && /Voz offline da língua da voz\s*sim/.test(dg) && /Autorização do microfone \(Android\)/.test(dg) && /Últimos eventos/.test(dg) && /no-start/.test(dg), 'diagnóstico: onde, ponte, autorização, voz offline, eventos');
   ok(/Último motor usado\s*Normal \(sistema\) · pt-PT · Com internet: reconhecimento normal do sistema/.test(dg), 'diagnóstico: motor usado e porquê');
   const evs = await p.evaluate(() => LS.get('micLog', []).filter(e => e.ev === 'engine').map(e => e.d));
   ok(evs.length >= 1 && evs.some(x => /^Normal \(sistema\)/.test(x)), 'eventos: o motor de cada tentativa: ' + evs.slice(-3).join(' | '));
@@ -194,7 +194,8 @@ const BROWSER = (o) => {
     await p.waitForTimeout(300);
     ok(await p.locator('#sheet .lgl').count() === 1 && (await p.evaluate(() => window.__bcalls[0])) === 'pt-PT', `${tag}: o que foi dito chega ao registo`);
     await p.evaluate(() => closeSheet());
-    await p.evaluate(() => { window.__bmode = 'not-allowed'; }); await mic(p); await p.waitForTimeout(200);
+    await p.evaluate(() => { window.__bmode = 'not-allowed'; }); await mic(p);
+    await p.waitForFunction(() => /Como autorizar/.test(document.querySelector('#toast').innerText), null, { timeout: 3000 }).catch(() => { });
     ok(/Sem autorização do microfone/.test(await toastTxt(p)) && /Como autorizar/.test(await toastTxt(p)), `${tag}: autorização recusada com ajuda`);
     await p.click('#toast [data-a="micfix"]'); await p.waitForTimeout(200);
     ok(/Chrome/.test(await p.locator('#sheet').innerText()), `${tag}: explica como autorizar`);

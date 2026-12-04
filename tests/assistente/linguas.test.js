@@ -5,7 +5,7 @@
    única palavra de outra língua. Os dicionários vêm dos próprios textos de cada língua (lang.js, kb-*.js, ver.js).
    Uso: node tests/assistente/linguas.test.js [url] [--rapido] [--json ficheiro] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const { demo } = require('./demo.js');
+const { demo } = require('./demo.js'); const { ANDROID_TESTES } = require('./apk-falso.js');
 const args = process.argv.slice(2), url = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:8767/', quick = args.includes('--rapido');
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 const LANGS = ['pt', 'pt-BR', 'en', 'es', 'fr'], AGES = quick ? [122] : [21, 122, 274];
@@ -44,6 +44,8 @@ const COLLECT = () => {
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(([lang, theme]) => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 1); set('lang', lang); set('country', 'PT'); set('theme', theme); set('hideInstall', true); sessionStorage.setItem('s', 1); }, [lang, theme]);
     await p.addInitScript(COLLECT);
+    // the dark-theme pass runs as the test APK (simulated): Gemini Nano, offline voice and the Android-only texts
+    if (theme === 'night') await p.addInitScript(ANDROID_TESTES, {});
     await p.goto(url); await p.waitForTimeout(300);
     const dm = demo(age, Date.now());
     const user = await p.evaluate(([recs, s]) => {
@@ -97,6 +99,27 @@ const COLLECT = () => {
       for (const r of plannedReminders()) window.__seen.push(['Notificação', r.title], ['Notificação', r.body]);
       for (const a of alerts()) window.__seen.push(['Aviso (notificação)', tr(a.t)], ['Aviso (notificação)', emText(tr(a.x))]);
       try { for (const mode of ['timers', 'always', 'feed']) { const sp = lockSpec(lockNow(), mode); JSON.stringify(sp, (k, v) => { if (typeof v === 'string' && /[A-Za-zÀ-ÿ]{3}/.test(v) && !/^[a-z]+$/.test(v)) window.__seen.push(['Ecrã bloqueado · ' + mode, v]); return v; }); } } catch (e) { }
+      // advanced understanding (Gemini Nano) and offline voice (Vosk): in the browser, and every state in the test APK
+      for (const a of ['nanosheet', 'vosksheet']) { try { await A[a]({}); await wait(400); g('Folha · ' + a); } catch (e) { } close(); }
+      if (window.__nano) {
+        const lg = ['aceite', 'descartado', 'tempo esgotado', 'erro', 'ligado'].map((r, i) => ({ t: Date.now() - i * 6e4, r, ms: 300 + i, why: i === 1 ? 'JSON inválido' : '' })); devSet('nanoLog', lg);
+        for (const st of ['downloadable', 'downloading', 'available', 'unavailable']) {
+          window.__nano.status = st; window.__nano.dl = 'never'; await nanoRefresh();
+          go('more', () => { msub = 'phone'; }); g('Mais · phone · Nano ' + st); go('more', () => { msub = 'help'; }); g('Mais · help · Nano ' + st);
+          await A.nanosheet({}); await wait(300); if (st === 'downloadable') { devSet('nanoDl', { s: 'progress', pct: 40, t: Date.now() }); nanoPaint(); } g('Nano · ' + st);
+          if (st === 'available') { for (const [mode, ans] of [['gold', '{"records":[{"type":"temp","temp":38.2}]}'], ['json', null], ['error', null]]) { window.__nano.mode = mode; window.__nano.answer = ans; document.querySelector('#nanotxt').value = 'febre de 38,2'; await A.nanotest(); await wait(400); g('Nano · teste · ' + mode); } window.__nano.mode = 'gold'; window.__nano.delay = 2600; await A.nanotest(); await wait(100); window.__nano.delay = 200; }
+          else { document.querySelector('#nanotxt').value = 'febre de 38,2'; await A.nanotest(); g('Nano · teste · ' + st); }
+          close();
+        }
+        window.__vosk.installed = { pt: 53552717 }; window.__vosk.partial = { en: 15e6 }; window.__vosk.running = null;
+        await A.vosksheet({}); await wait(300); g('Voz sem internet');
+        for (const code of ['wifi', 'space', 'sha', 'offline', 'busy', 'model', 'cancelled', 'net']) { devSet('voskDl', { lang: 'es', s: 'error', code, t: Date.now() }); voskPaint(); g('Voz sem internet · ' + code); }
+        window.__vosk.running = 'fr'; await voskModels(); for (const s2 of ['progress', 'checking']) { devSet('voskDl', { lang: 'fr', s: s2, got: 2e7, total: 42233323, t: Date.now() }); voskPaint(); g('Voz sem internet · ' + s2); }
+        window.__vosk.running = null; close();
+        micFail('offline-none'); await wait(30); g('Microfone · sem internet'); document.querySelector('#toast').classList.remove('on');
+        LS.set('micEngine', { t: Date.now(), engine: 'vosk', lang: 'pt', why: 'vosk-net', bytes: 53552717 }); await A.micdiag({}); await wait(500); g('Diagnóstico · Vosk'); close();
+        LS.set('micEngine', { t: Date.now(), engine: 'vosk', lang: 'pt', why: 'vosk', bytes: 53552717 }); await A.micdiag({}); await wait(500); g('Diagnóstico · Vosk 2'); close();
+      }
       // texts noted by the translator as left untranslated
       for (const m of trMissing) window.__seen.push(['Sem tradução (registo do tradutor)', m]);
     });
