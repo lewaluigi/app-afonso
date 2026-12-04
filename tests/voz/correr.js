@@ -75,10 +75,10 @@ async function run(pg, items, old) {
 }
 const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace('.', ',') + '%' : '—';
 function score(rows) {
-  const s = { n: rows.length, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, ms: [] };
+  const s = { n: rows.length, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, unkPhr: 0, unkUsed: 0, unkSpare: 0, ms: [] };
   for (const r of rows) {
     const a = r.res; s.total += a.total; s.ok += a.ok; s.asked += a.asked; s.lost += a.lost; s.extra += Math.max(0, a.extra); s.invented += a.invented.length ? 1 : 0; s.timeBad += a.timeBad ? 1 : 0; s.limits += a.limits.length ? 1 : 0; s.errs += r.err ? 1 : 0;
-    s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length ? 1 : 0; s.ms.push(r.ms);
+    s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length && !a.unk ? 1 : 0; s.unkPhr += a.unk ? 1 : 0; s.unkUsed += a.unkUsed || 0; s.unkSpare += a.unkSpare || 0; s.ms.push(r.ms);
   }
   s.acc = s.total ? s.ok / s.total : 1;
   s.invOk = !s.lost && !s.extra && !s.invented && !s.timeBad && !s.limits && !s.errs;
@@ -147,6 +147,8 @@ function score(rows) {
   L.push('## Gerador combinatório', '', 'Campo a campo: tipo, hora e cada campo dito, certos à primeira (sem contar as respostas às perguntas). "Perguntado" é um campo que faltava e é perguntado. "Sem pergunta" são frases com algum erro que não acabam numa pergunta.', '');
   L.push('| Língua | Ruído | Campo a campo | Frases certas | Perguntado | Invariantes | Errado com confiança | Sem pergunta |', '|---|---|---|---|---|---|---|---|');
   for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => L.push(`| ${lang} | ${['nenhum', 'leve', 'forte'][lv]} | ${g(s)} | ${pct(s.perfect, s.n)} | ${pct(s.asked, s.total)} | ${inv(s)} | ${pct(s.confWrong, s.n)} | ${s.silent} |`));
+  L.push('', '### Registos perdidos e a mais, e o "Não percebi"', '', 'Perdidos e a mais têm de ser zero (trabalho `voz-essencial`). Uma parte que a app não percebeu aparece na confirmação como "Não percebi: …", com a opção de a transformar em registo: conta como perguntada, não como perdida. "Sem falta" são partes "Não percebi" em frases em que nenhum registo faltava.', '', '| Língua | Ruído | Perdidos | A mais | Frases com "Não percebi" | Registos em "Não percebi" | Sem falta |', '|---|---|---|---|---|---|---|');
+  for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => L.push(`| ${lang} | ${['nenhum', 'leve', 'forte'][lv]} | ${s.lost} | ${s.extra} | ${s.unkPhr} (${pct(s.unkPhr, s.n)}) | ${s.unkUsed} | ${s.unkSpare} |`));
   L.push('', '### Por tipo de ação (frases com essa ação, todas certas)', '', '| Ação | Sem ruído | Leve | Forte |', '|---|---|---|---|');
   for (const [k, x] of Object.entries(byKind).sort()) L.push(`| ${k} | ${x.map(([a, b]) => pct(a, b)).join(' | ')} |`);
   L.push('', '## Conjuntos escritos', '', '| Conjunto | Língua | Frases | Certas | Campo a campo | Errado com confiança | Invariantes |', '|---|---|---|---|---|---|---|');

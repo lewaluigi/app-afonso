@@ -104,12 +104,17 @@ let srv;
         if (!nano || sc === 'nano-json') view.draft.forEach((r, k) => { if (view.ref[k] && !sameRec(r, view.ref[k])) bad.push('diferente das regras: ' + JSON.stringify(canon(r))); });
         if (sc === 'nano' && NANO_OK(f.exp)) { const a = avaliar(f.exp, { recs: view.draft, asks: [] }, Date.now()); if (a.invented.length) bad.push('inventado: ' + a.invented.join(', ')); }
         if (await live(p) !== c0) bad.push('guardado antes de Guardar');
-        await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60);
-        const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean));
-        if (saved.length !== view.draft.length) bad.push(`guardados ${saved.length} de ${view.draft.length}`);
+        // the parts shown as "Não percebi: …" are not saved; with nothing else there is no Guardar
+        const keep = view.draft.filter(r => !r._unk);
+        if (!keep.length) { if (await p.locator('#sheet [data-a="lgsave"]').count()) bad.push('Guardar sem registos'); await clean(p); }
+        else await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60);
+        const saved = keep.length ? await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)) : [];
+        if (await live(p) !== c0 + keep.length - keep.filter(r => r._upd).length && !keep.some(r => r._upd)) bad.push(`registos novos: ${await live(p) - c0} em vez de ${keep.length}`);
+        if (saved.length !== keep.length) bad.push(`guardados ${saved.length} de ${keep.length}`);
+        view.draft = keep;
         saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k])) bad.push('guardado diferente da confirmação: ' + JSON.stringify([canon(r), canon(view.draft[k])])); });
         // Anular, one phrase in ten
-        if (i % 10 === 3) { await p.click('#toast [data-a="lgundo"]').catch(() => bad.push('sem botão Anular')); await p.waitForTimeout(60); if (await live(p) !== c0) bad.push('Anular não desfez'); }
+        if (i % 10 === 3 && keep.length) { await p.click('#toast [data-a="lgundo"]').catch(() => bad.push('sem botão Anular')); await p.waitForTimeout(60); if (await live(p) !== c0) bad.push('Anular não desfez'); }
       }
       if (view.eng !== (sc === 'vosk' ? 'vosk' : 'system')) bad.push('motor ' + view.eng);
       if (bad.length) fail(lang, sc, text, bad.join('; ')); else { S.ok++; out.ok++; }

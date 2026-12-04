@@ -57,6 +57,26 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
     // 7. a detailed sentence needs no questions: the usual confirmation
     await say(T[4]); ok(await p.locator('#sheet .lgl').count() === 1 && await p.locator('#sheet [data-a="lgwans"]').count() === 0, `${tag} frase completa: confirmação normal, sem perguntas`);
     await p.evaluate(() => closeSheet());
+    // 8. a part not understood: "Não percebi: …", never saved unless turned into a record
+    if (lang === 'pt') {
+      let c1 = await count(); await say('mamou 10 minutos na esquerda e depois fez blá blá');
+      ok(await p.locator('#sheet .lgunk').count() === 1 && /Não percebi: «.*blá/.test(await p.locator('#sheet .lgunk').innerText()), `${tag} "Não percebi: …" na confirmação`);
+      ok(/Percebi 1 registo/.test(await head()), `${tag} o cabeçalho conta só os registos: ${await head()}`);
+      await confirm(); ok(await count() === c1 + 1, `${tag} Guardar não guarda a parte não percebida`);
+      c1 = await count(); await say('mamou 10 minutos na esquerda e depois fez blá blá');
+      await p.click('#sheet .lgunk [data-a="lgunk"]'); await p.waitForTimeout(150);
+      await p.click('#sheet [data-a="lgunkk"][data-v$=":note"]'); await p.waitForTimeout(150);
+      ok(await p.locator('#sheet .lgunk').count() === 0 && /Percebi 2 registos/.test(await head()), `${tag} Registar › Nota: passa a registo`);
+      await confirm(); const last = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean).map(r => [r.k, r.text || '']));
+      ok(await count() === c1 + 2 && last.some(([k, t]) => k === 'note' && /blá/.test(t)), `${tag} a nota guarda as palavras ditas: ${JSON.stringify(last)}`);
+      // a nappy: the usual form, nothing filled in; "Voltar" puts the part back
+      await say('blá blá blá'); ok(await p.locator('#sheet [data-a="lgsave"]').count() === 0 && await p.locator('#sheet .lgunk').count() === 1, `${tag} só partes não percebidas: sem botão Guardar`);
+      await p.click('#sheet .lgunk [data-a="lgunk"]'); await p.waitForTimeout(150); await p.click('#sheet [data-a="lgunkk"][data-v$=":nappy"]'); await p.waitForTimeout(150);
+      ok(await p.locator('#sheet [data-a="lgeditok"]').count() === 1, `${tag} Registar › Fralda abre o formulário`);
+      await p.click('#sheet [data-a="lgback"]'); await p.waitForTimeout(150);
+      ok(await p.locator('#sheet .lgunk').count() === 1, `${tag} Voltar repõe a parte não percebida`);
+      await p.evaluate(() => closeSheet());
+    }
     // 8. "Percebi mal" then Guardar: kept on this phone, and the copied text becomes a test of tests/voz (conjuntos/reais.txt)
     if (lang === 'pt') {
       await p.evaluate(() => LS.set('lgMiss', [])); await say('mamou na mama esquerda às 13 e fez cocó castanho às 14');

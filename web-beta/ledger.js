@@ -25,7 +25,7 @@ const LG = {
     temp: /\b(temperatura|febre|graus)\b/, med: /\b(vitaminas?|medic\w*|gotas|remedio|xarope|paracetamol|ben-?u-?ron|benuron|brufen|ibuprofeno|supositorio|dipirona|tylenol|antibiotico|dose)\b/,
     sym: /\b(vomit\w*|bolc\w*|bolsou|golf\w*|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
     tummy: /\b(brucos|barriga para baixo|barriguinha para baixo)\b/, pump: /\b(extrai|extracao|bomba|extrair|tirei leite|tirei \d+ ?ml)\b/, weight: /\b(pesa|pesou|peso|quilos|kg)\b/, len: /\b(mede|mediu|comprimento|centimetros|cm|altura)\b/,
-    bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
+    noteCue: /\b(sorri\w*|riu|riu-se|ri-se|gargalh\w*|bem[- ]disposto|bem[- ]disposta|contente|feliz|palr\w*|passe\w*|agarr\w*|brinc\w*|olh\w*|rebol\w*|sentou|sentou-se|gatinh\w*|dente|dentes|pediatra|consulta|vacina\w*|visita)\b/, bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
     col: { yellow: /\bamarel/, green: /\b(verde|esverdead)/, brown: /\b(castanh|marrom|acastanhad)/, black: /\b(pret|negr)/, red: /\bvermelh/, white: /\b(branc|esbranquic|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*|diarreic\w*)/, soft: /\b(mole|moles|pastos\w*|cremos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*|caroc\w*)/, formed: /\b(formad\w*|consistente|firme|normal)\b/, hard: /\b(dur[oa]s?|bolinhas?|ressequid\w*|seco|seca)\b/, mucousy: /\b(muco|ranhos\w*|catarro)\b/ },
     dose: /(\d+(?:p\d)?|meio|meia)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|saquetas?)\b/,
@@ -52,7 +52,7 @@ const LG = {
     temp: /\b(temperature|temp|fever|degrees)\b/, med: /\b(vitamin\w*|medic\w*|drops|syrup|paracetamol|calpol|ibuprofen|tylenol|nurofen|motrin|dose|suppository)\b/,
     sym: /\b(vomit\w*|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
     tummy: /\b(tummy time|tummy|on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
-    bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
+    noteCue: /\b(smil\w*|laugh\w*|giggl\w*|happy|babbl\w*|walk|grabb?\w*|play\w*|roll\w*|sat up|crawl\w*|tooth|teeth|doctor|checkup|check-up|vaccin\w*|jabs?|visit)\b/, bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
     col: { yellow: /\byellow/, green: /\bgreen/, brown: /\bbrown/, black: /\bblack/, red: /\bred\b/, white: /\b(white|pale|chalky)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(runny|watery|liquid)/, soft: /\b(soft|mushy|pasty)\b/, seedy: /\b(seedy|grainy|curdy)/, formed: /\b(formed|normal|firm)\b/, hard: /\b(hard|pellets?|dry)\b/, mucousy: /\b(mucus\w*|mucous\w*|slimy)\b/ },
     dose: /(\d+(?:p\d)?|half)\s?(ml|millilitres?|drops?|suppositor\w*|tablets?|sachets?)\b/,
@@ -79,7 +79,7 @@ const LG = {
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
     sym: /\b(vomit\w*|regurgit\w*|bocanada|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b(saque|me saque|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
-    bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
+    noteCue: /\b(sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|revision|vacun\w*|visita)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(\d+(?:p\d)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
@@ -106,7 +106,7 @@ const LG = {
     temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|efferalgan|dafalgan|advil|ibuprofene|dose|suppositoire)\b/,
     sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
     tummy: /\b(sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
-    bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
+    noteCue: /\b(souri\w*|ri|rire|content\w*|heureu\w*|gazouill\w*|promen\w*|attrap\w*|jou\w*|roul\w*|dent|dents|pediatre|visite|vaccin\w*)\b/, bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
     col: { yellow: /\bjaune/, green: /\b(vert|verdatre)/, brown: /\bmarron/, black: /\bnoir/, red: /\brouge/, white: /\b(blanc|pale)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(liquide\w*)/, soft: /\b(mou|molle|pateu\w*)\b/, seedy: /\b(grumeleu\w*|grains?)\b/, formed: /\b(moule\w*|normale?s?|forme\w*)\b/, hard: /\b(dur|dure|durs|dures|billes)\b/, mucousy: /\b(glaireu\w*|mucus|glaires?)\b/ },
     dose: /(\d+(?:p\d)?|demi)\s?(ml|millilitres|gouttes?|suppositoires?|comprimes?|sachets?)\b/,
@@ -370,7 +370,10 @@ function ledgerParse(text, now, ctx) {
     }
     else if (L.bath.test(n)) add({ k: 'note', text: raw.slice(0, 300) });
     else if (L.sym.test(n) || L.temp.test(n)) add({ k: 'sym', text: raw.slice(0, 300) });
-    else add({ k: 'note', text: raw.slice(0, 300) });
+    // nothing known in this part: a note only when it says something that happened ("sorriu", "foi passear");
+    // otherwise "Não percebi: …" in the confirmation, for the person to turn into a record or leave out
+    else if (L.noteCue.test(n)) add({ k: 'note', text: raw.slice(0, 300) });
+    else if (raw.replace(/[\s,.;:!?]+/g, '')) add({ k: 'note', text: raw.slice(0, 300), _unk: 1 });
   });
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
@@ -415,7 +418,7 @@ const lgIsQuestion = s => /\?\s*$/.test(s) || /^(quando|quanto|quantas|quantos|q
 function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d === t ? 'Hoje' : d === addDays(t, -1) ? 'Ontem' : dmy(ts)); }
 // What was said and how it was read, kept for "Percebi mal" (on this phone only).
 function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false }; }
-const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd') o[k] = r[k]; return o; });
+const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd' || k === '_unk') o[k] = r[k]; return o; });
 const lgHands = () => !!(lgCtx && lgCtx.voice && LS.get('handsFree', false));
 
 // ---------- the parts of a record that can be asked, compared and set ----------
@@ -674,17 +677,38 @@ function lgYesNo(text) {
 // ---------- the confirmation sheet: every record, the words as heard (to fix and read again), "Percebi mal" ----------
 function lgSheet() {
   if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; }
-  const t = lgCtx && lgCtx.text || '', n = lgDraft.length;
-  openSheet(`<h3>${n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
+  // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
+  const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length;
+  const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
+    const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${ic(r.k === 'growth' ? 'growth' : r.k)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
+  openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
     ${t ? `<div class="lgtx"><textarea id="lgtext" rows="2" maxlength="600" aria-label="O que foi dito" data-notr>${esc(t)}</textarea><button class="btn sm" data-a="lgreread">Voltar a ler</button></div>` : ''}
-    <div class="card menu lgl">${lgDraft.map((r, i) => { const [a, b] = describe(r); return `<div class="lgrow" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${ic(r.k === 'growth' ? 'growth' : r.k)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span></button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; }).join('')}</div>
-    <button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>
-    <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">Toca num registo para o corrigir. Confirma as horas.</small><button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
+    <div class="card menu lgl">${lgDraft.map(row).join('')}</div>
+    ${n ? `<button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>` : ''}
+    <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small><button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
   if (lgHands()) {
-    const said = (n === 1 ? tr('Percebi 1 registo') : tr('Percebi {n} registos').replace('{n}', n)) + '. ' + lgDraft.map(r => r._upd ? tr('Acordou') + ' ' + hm(r.end) : lgLine(r)).join('. ') + '. ' + tr('Guardo?');
-    lgSay(said).then(() => { if (!lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, onEnd(text) { const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
+    const said = (!n ? tr('Não percebi nenhum registo') : n === 1 ? tr('Percebi 1 registo') : tr('Percebi {n} registos').replace('{n}', n)) + '. ' + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + hm(r.end) : lgLine(r)).join('. ') + (n ? '. ' + tr('Guardo?') : '');
+    lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, onEnd(text) { const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
   }
 }
+// "Registar" on a part not understood: what it was. A note keeps the words; any other kind opens the usual form
+// with nothing filled in that was not said ("Voltar" puts the part back as it was).
+const LG_UNK_KINDS = [['note', 'Nota'], ['breast', 'Mamada'], ['bottle', 'Biberão'], ['solid', 'Sólidos'], ['nappy', 'Fralda'], ['sleep', 'Sono'], ['tummy', 'Tempo de bruços'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['growth', 'Crescimento'], ['sym', 'Sintoma']];
+let lgUnkEd = null;
+function lgUnkPick(i) {
+  const u = lgDraft[i]; if (!u || !u._unk) return;
+  openSheet(`<h3>O que foi?<button class="btn sm" data-a="lgback">Voltar</button></h3><p class="mute" style="margin-top:0" data-notr>«${esc(u.text)}»</p>
+    <div class="row lgwopts">${LG_UNK_KINDS.filter(([k]) => k !== 'pump' || S().mods.pump !== false).map(([k, l]) => `<button class="btn" data-a="lgunkk" data-v="${i}:${k}">${l}</button>`).join('')}</div>`);
+}
+function lgUnkAs(i, k) {
+  const u = lgDraft[i]; if (!u || !u._unk) return;
+  const b = { ts: u.ts, _t: u._t }, F = { breast: { k: 'feed', m: 'breast', end: u.ts }, bottle: { k: 'feed', m: 'bottle' }, solid: { k: 'feed', m: 'solid' }, nappy: { k: 'nappy' }, sleep: { k: 'sleep' }, tummy: { k: 'tummy', end: u.ts }, pump: { k: 'pump' }, med: { k: 'med' }, temp: { k: 'temp' }, growth: { k: 'growth' } };
+  if (lgCtx) lgCtx.edited = true;
+  if (k === 'note' || k === 'sym') { lgDraft[i] = { ...b, k, text: u.text }; return lgSheet(); }
+  if (!F[k]) return lgSheet();
+  lgDraft[i] = { ...b, ...F[k] }; lgUnkEd = { i, orig: u }; lgEdit(i);
+}
+
 // Fixing one record of the draft: the usual form, and back to the confirmation. A change here counts as "percebi mal".
 function lgEdit(i) {
   const r = lgDraft[i]; if (!r || r._upd) return;
@@ -708,6 +732,7 @@ function lgMissSave(final) {
 }
 // the fixed records in the test format of tests/voz (FORMATO.md), so a real failure becomes a permanent test
 function lgMissExp(rs) {
+  rs = rs.filter(r => !r._unk);
   const at = ts => { const d = new Date(ts); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, mins = r => r.end > r.ts ? Math.round((r.end - r.ts) / 60e3) : undefined;
   return rs.map(r => {
     let o;
@@ -762,16 +787,18 @@ Object.assign(EXTRA_ACTIONS, {
     if (r.k === 'temp' && !(r.c >= 30 && r.c <= 45)) return toast('Temperatura fora do intervalo (30 a 45 °C)');
     if (r.end && r.ts && r.end < r.ts) return toast('O fim tem de ser depois do início');
     if (r.id === 'lg-draft') delete r.id;
-    r._t = 1; lgDraft[i] = r; if (lgCtx) lgCtx.edited = true; lgSheet();
+    r._t = 1; lgDraft[i] = r; lgUnkEd = null; if (lgCtx) lgCtx.edited = true; lgSheet();
   },
   lgreread() { lgReread(); },
-  lgback() { draft = null; lgSheet(); },
+  lgback() { draft = null; if (lgUnkEd) { lgDraft[lgUnkEd.i] = lgUnkEd.orig; lgUnkEd = null; } lgSheet(); },
+  lgunk(d) { lgUnkPick(+d.v); },
+  lgunkk(d) { const [i, k] = String(d.v).split(':'); lgUnkAs(+i, k); },
   lgwrong() { if (!lgCtx) return; lgCtx.wrong = true; const b = $('#sheet [data-a="lgwrong"]'); if (b) { b.disabled = true; b.textContent = tr('Obrigado'); } toast('Corrige o que estiver mal e guarda. Fica anotado neste telemóvel.'); },
   lgsave() {
     if (micCur) { micLast = null; micCur.stop(); }
     if (lgCtx && (lgCtx.wrong || lgCtx.edited)) lgMissSave(lgDraft);
-    const ids = []; for (const r of lgDraft) { const o = lgClean(r); delete o._upd; if (!o.id) o.id = newId(); if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } put(o); ids.push(o.id); }
-    const n = ids.length, k = lgDraft[0] && lgDraft[0].k; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
+    const ids = []; for (const r of lgDraft) { if (r._unk) continue; const o = lgClean(r); delete o._upd; if (!o.id) o.id = newId(); if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } put(o); ids.push(o.id); }
+    const n = ids.length, k0 = lgDraft.find(r => !r._unk), k = k0 && k0.k; if (!n) return; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
     LS.set('lgLast', ids); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
   },
   lgundo() { for (const id of LS.get('lgLast', [])) { const r = recs.get(id), o = prev.get(id); if (!r) continue; if (o && !o.x) put({ ...o }); else put({ ...r, x: 1 }); } LS.set('lgLast', []); toast('Anulado'); render(); },

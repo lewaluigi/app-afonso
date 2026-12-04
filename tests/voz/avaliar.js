@@ -10,6 +10,7 @@ const BATH = /\b(banho|banhinho|bath|bano|bañ|bain)/i;
 function canon(r) {
   const o = { ts: r.ts, end: r.end };
   if (r._upd) return { t: 'woke', ts: r.end, end: r.end };
+  if (r._unk) return { t: 'unk', ts: r.ts, text: r.text }; // "Não percebi: …": shown for the person to decide
   switch (r.k) {
     case 'feed':
       if (r.m === 'bottle') return { ...o, t: 'bottle', ml: r.ml, milk: r.milk };
@@ -96,11 +97,16 @@ function inLimits(r) {
 function avaliar(exp, plan, now) {
   const got = (plan.recs || []).map(canon), used = new Set(), res = { total: 0, ok: 0, asked: 0, missing: 0, wrong: 0, lost: 0, extra: 0, invented: [], timeBad: 0, typeBad: 0, notes: 0, limits: [], errs: [] };
   const asks = plan.asks || [];
-  const pairs = exp.map(e => { let j = got.findIndex((g, k) => !used.has(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k)); if (j >= 0) used.add(j); return [e, j]; });
+  // records first (same type, then any); a "Não percebi: …" part only for what no record holds
+  const isU = k => got[k].t === 'unk';
+  const pairs = exp.map(e => { let j = got.findIndex((g, k) => !used.has(k) && !isU(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k) && !isU(k)); if (j >= 0) used.add(j); return [e, j]; });
+  for (const p of pairs) if (p[1] < 0) { const k = got.findIndex((g, k) => !used.has(k) && isU(k)); if (k >= 0) { used.add(k); p[1] = k; } }
+  res.unk = got.filter(g => g.t === 'unk').length;
   for (const [e, j] of pairs) {
     const fs = FIELDS.filter(f => e[f] != null && !(f === 'min' && e.from));
     res.total += 2 + fs.length; // type, time, fields
     if (j < 0) { res.lost++; res.missing += 2 + fs.length; res.errs.push(`perdido: ${e.t}`); continue; }
+    if (isU(j)) { res.asked += 2 + fs.length; res.unkUsed = (res.unkUsed || 0) + 1; res.errs.push(`não percebido: ${e.t}`); continue; }
     const g = got[j], rec = plan.recs[j];
     if (g.t !== e.t) { res.typeBad++; if (g.t === 'note') res.notes++; res.wrong += 1; res.errs.push(`tipo ${g.t} em vez de ${e.t}`); } else res.ok++;
     // a time the app was unsure about and asks ("A hora 10:37 é de qual registo?"), with the right reading among the answers
@@ -114,9 +120,9 @@ function avaliar(exp, plan, now) {
     if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) { res.invented.push(`${e.t}.${f}=${g[f]}`); }
     res.limits.push(...inLimits(rec));
   }
-  res.extra = got.length - used.size; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
+  res.extra = got.filter((g, k) => !used.has(k) && g.t !== 'unk').length; res.unkSpare = got.filter((g, k) => !used.has(k) && g.t === 'unk').length; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
   res.confWrong = res.wrong - res.notes > 0; // a wrong value shown as certain (a note means "not understood")
-  res.perfect = res.ok === res.total && !res.extra && !res.invented.length;
+  res.perfect = res.ok === res.total && !res.extra && !res.invented.length && !res.unkSpare;
   return res;
 }
 module.exports = { avaliar, canon, clockAt, doseKey, norm };
