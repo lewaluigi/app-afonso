@@ -6,13 +6,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**']
 permissions:
   contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
     env:
+      KOTLIN: 2.3.0
+      GENAI: 1.0.0-beta5
+      VOSK: 0.3.75
+      JNA: 5.18.1
       APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/
     steps:
       - uses: actions/checkout@v4
@@ -51,14 +55,16 @@ jobs:
           # test version only: timer notification and lock-screen card
           cp android-src-beta/java/*.java "$APP/java/pt/afonso/tracker/"
           cp -r android-src-beta/res/. "$APP/res/"
+          # test APK only: Gemini Nano on the phone (Kotlin) and offline voice with Vosk
+          cp android-src-testes/java/* "$APP/java/pt/afonso/tracker/"
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
           assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n' + old, 1))
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; grep -q "registerPlugin(SpeechPlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" && grep -q "registerPlugin(AppUpdatePlugin.class)" "$APP/java/pt/afonso/tracker/MainActivity.java"
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -78,6 +84,8 @@ jobs:
           # updates from the GitHub Release (AppUpdatePlugin): Android still asks the person before installing
           assert 'REQUEST_INSTALL_PACKAGES' not in s
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>', 1)
+          # offline voice downloads (VoskSpeechPlugin): only on Wi-Fi unless the person chooses otherwise
+          if 'ACCESS_NETWORK_STATE' not in s: s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>', 1)
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
@@ -100,6 +108,26 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode $V/; s/versionName \"[^\"]*\"/versionName \"$AV ($V)\"/" shell/android/app/build.gradle
           # BridgeAtStart uses androidx.webkit (document-start scripts); Capacitor only has it for itself
           printf '\ndependencies {\n    implementation "androidx.webkit:webkit:$androidxWebkitVersion"\n}\n' >> shell/android/app/build.gradle
+          # test APK only: Kotlin for NanoPlugin; ML Kit GenAI Prompt (Gemini Nano through AICore); Vosk (Apache 2.0) with JNA.
+          # Only the ARM libraries go in (phones), to keep the APK small; the voice models are downloaded apart.
+          sed -i -E "s#(classpath 'com.android.tools.build:gradle:[^']+')#\\1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:$KOTLIN'#" shell/android/build.gradle
+          grep -q kotlin-gradle-plugin shell/android/build.gradle || { echo "::error::Kotlin plugin not added"; exit 1; }
+          sed -i "0,/apply plugin: 'com.android.application'/s//apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'/" shell/android/app/build.gradle
+          grep -q "org.jetbrains.kotlin.android" shell/android/app/build.gradle || { echo "::error::Kotlin not applied"; exit 1; }
+          cat >> shell/android/app/build.gradle <<EOF
+
+          dependencies {
+              implementation "com.google.mlkit:genai-prompt:$GENAI"
+              implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+              implementation "com.alphacephei:vosk-android:$VOSK@aar"
+              implementation "net.java.dev.jna:jna:$JNA@aar"
+          }
+          android {
+              defaultConfig { ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+          }
+          kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21 } }
+          EOF
           tail -4 shell/android/app/build.gradle
           grep -E "versionCode|versionName|targetSdk|minSdk" shell/android/app/build.gradle shell/android/variables.gradle || true
           cat >> shell/android/app/build.gradle <<EOF
@@ -127,8 +155,14 @@ jobs:
           }
           EOF
       - name: Build
-        run: cd shell/android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: |
+          cd shell/android && chmod +x gradlew
+          curl -sf https://dl.google.com/android/maven2/com/google/mlkit/group-index.xml | grep -oE '<genai-(prompt|common)[^>]*>' || true
+          ./gradlew assembleRelease --no-daemon
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android|guava:" | sort -u | head -20
       - name: Check signature and release flags
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           APK=shell/android/app/build/outputs/apk/release/app-release.apk
           ls -la "$APK"
@@ -147,7 +181,16 @@ jobs:
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
+          # test APK: Gemini Nano and Vosk compiled in, the Vosk library for ARM phones, and the size it adds
+          for c in Lpt/afonso/tracker/NanoPlugin\; Lpt/afonso/tracker/VoskSpeechPlugin\; Lorg/vosk/android/SpeechService\; Lcom/google/mlkit/genai/prompt/; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" || { echo "::error::$c missing from the APK"; exit 1; }; done
+          unzip -l "$APK" | grep -E "lib/.*\.so" ; unzip -l "$APK" | grep -q "lib/arm64-v8a/libvosk.so" || { echo "::error::libvosk.so (arm64) missing from the APK"; exit 1; }
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q ACCESS_NETWORK_STATE || { echo "::error::network state permission missing"; exit 1; }
+          SIZE=$(stat -c %s "$APK"); BASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | select(.name=="afonso.apk") | .size')
+          echo "APK de testes: $SIZE bytes; APK do live (sem Nano nem Vosk): $BASE bytes; diferença: $(( (SIZE - BASE) / 1048576 )) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -z "$BASE" ] || [ $((SIZE - BASE)) -le 15728640 ] || { echo "::error::the test APK grew more than 15 MB"; exit 1; }
       - name: Publish to Releases
+        # only from main: a build started by hand on another branch is a check, not a release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -156,3 +199,33 @@ jobs:
           # the label carries the versionCode: the installed app compares it with its own to offer the update
           gh release upload apk "afonso-beta.apk#v$VCODE" --clobber
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
+  # Small Vosk voice models (Apache 2.0), downloaded by the app only when the person asks, never inside the APK.
+  # Published once to the "voz-modelos" Release with the licence; the app checks each file's size and SHA-256
+  # (the values are written in web-beta/vosk.js). An asset that is already there is never replaced.
+  modelos:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Models and licence on the Release
+        run: |
+          R=$GITHUB_REPOSITORY
+          gh release view voz-modelos -R $R >/dev/null 2>&1 || gh release create voz-modelos -R $R --target main --title "Modelos de voz sem internet (Vosk)" --notes "Modelos pequenos do Vosk (Alpha Cephei), licença Apache 2.0, para a voz sem internet da versão de testes. Descarregados pela app só quando a pessoa pede, com o tamanho e o SHA-256 verificados. Ver LICENCA-Apache-2.0.txt e LEIA-ME.txt."
+          have=$(gh api "repos/$R/releases/tags/voz-modelos" --jq '.assets[].name')
+          mkdir -p m && cd m
+          echo '[' > modelos.json; sep=''
+          for x in pt:vosk-model-small-pt-0.3 en:vosk-model-small-en-us-0.15 es:vosk-model-small-es-0.42 fr:vosk-model-small-fr-0.22; do
+            l=${x%%:*}; m=${x#*:}
+            if echo "$have" | grep -qx "$m.zip"; then gh release download voz-modelos -R $R -p "$m.zip"; else curl -sfL --retry 3 -o $m.zip https://alphacephei.com/vosk/models/$m.zip; fi
+            unzip -tq $m.zip
+            b=$(stat -c %s $m.zip); h=$(sha256sum $m.zip | cut -d' ' -f1); u=$(unzip -l $m.zip | tail -1 | awk '{print $1}')
+            echo "$l $m $b $h $u" | tee -a "$GITHUB_STEP_SUMMARY"
+            unzip -l $m.zip | awk '{print $4}' | grep -E '^[^/]+/[^/]+/?$' | head -20
+            echo "$sep{\"lang\":\"$l\",\"model\":\"$m\",\"file\":\"$m.zip\",\"bytes\":$b,\"sha256\":\"$h\",\"unpacked\":$u,\"licence\":\"Apache-2.0\"}" >> modelos.json; sep=','
+            echo "$have" | grep -qx "$m.zip" || gh release upload voz-modelos -R $R $m.zip
+          done
+          echo ']' >> modelos.json; cat modelos.json
+          curl -sfL --retry 3 -o LICENCA-Apache-2.0.txt https://www.apache.org/licenses/LICENSE-2.0.txt
+          printf '%s\n' "Modelos de voz sem internet (Vosk)" "" "Os ficheiros vosk-model-small-*.zip são os modelos pequenos publicados pela Alpha Cephei em https://alphacephei.com/vosk/models, sem alterações." "Licença: Apache License 2.0 (texto completo em LICENCA-Apache-2.0.txt), tal como indicado na lista oficial de modelos." "A app descarrega-os só quando a pessoa pede, confirma o tamanho e o SHA-256 (modelos.json) e guarda-os no armazenamento privado do telemóvel." > LEIA-ME.txt
+          for f in LICENCA-Apache-2.0.txt LEIA-ME.txt modelos.json; do echo "$have" | grep -qx "$f" || gh release upload voz-modelos -R $R $f; done
+          gh api "repos/$R/releases/tags/voz-modelos" --jq '.assets[] | [.name, .size, .browser_download_url] | @tsv'
