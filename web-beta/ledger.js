@@ -5,8 +5,8 @@
    missing is asked (at most 3 questions) and everything ends in the confirmation sheet. What is not understood is a note. */
 const LG = {
   pt: {
-    starters: /^(fez|fiz|mamou|mamava|bebeu|tomou|tomei|comeu|almocou|jantou|lanchou|vomitou|bolsou|bolcou|dormiu|adormeceu|acordou|despertou|dei|deu|demos|dei-lhe|deu-se|tirei|extrai|mudei|troquei|pesa|pesou|mede|mediu|chorou|tossiu|teve|tem|tinha|esta|estava|esteve|ficou|foi|sorriu|riu|riu-se|palrou|agarrou|olhou|solucou|amamentei|amamentou|deitei|pus|pegou|cochilou|apanhou|mamaram)$/,
-    nouns: /^(fralda|fraldas|biberao|mamadeira|banho|sesta|soneca|mamada|temperatura|febre|peso|comprimento|graus|bomba|extrator)$/,
+    starters: /^(fez|fiz|mamou|mamava|bebeu|tomou|tomei|comeu|almocou|jantou|lanchou|vomitou|bolsou|bolcou|dormiu|adormeceu|acordou|despertou|dei|deu|demos|dei-lhe|deu-se|tirei|extrai|mudei|troquei|pesa|pesou|mede|mediu|chorou|tossiu|teve|tem|tinha|esta|estava|esteve|ficou|foi|sorriu|riu|riu-se|palrou|agarrou|olhou|solucou|amamentei|amamentou|deitei|pus|pegou|cochilou|apanhou|mamaram|golfou|golfava|tirou|tava|ta)$/,
+    nouns: /^(fralda|fraldas|biberao|mamadeira|banho|sesta|soneca|cochilo|mamada|temperatura|febre|peso|comprimento|graus|bomba|extrator|brucos)$/,
     joiners: /^(e|tambem|entao|mais)$/, then: /^(e depois|depois|a seguir|e a seguir|e tambem|mais tarde|logo a seguir)$/,
     at: /\b(?:as|a|pelas|la para as|por volta das?|perto das?|cerca das?)\s(\d{1,2})(?!\d)(?:\s?[:h]\s?(\d{2})(?!\d)|(?:\s?h\b|\shoras?)?(?:\se\s(\d{1,2}(?![p\d])|meia|um quarto|quarto)(?:\smin\w*)?)?)(?!\s?(?:min|ml|kg|g\b|cm|graus|gotas|quilos|horas? de|anos|meses|dias))/,
     range: /\b(?:das?|desde as?|entre as?)\s(\d{1,2})(?:\s?[:h]\s?(\d{2})?|\shoras?)?(?:\se\s(\d{1,2}|meia|um quarto))?(?:\s(?:da|de)\s(?:manha|tarde|noite|madrugada))?\s(?:as|ate as|ate|a|e as)\s(\d{1,2})(?:\s?[:h]\s?(\d{2})?|\shoras?)?(?:\se\s(\d{1,2}|meia|um quarto))?/,
@@ -16,25 +16,25 @@ const LG = {
     noon: /\bmeio[ -]?dia(?:\se\s(meia|um quarto|\d{1,2}))?/, midn: /\bmeia[ -]?noite(?:\se\s(meia|um quarto|\d{1,2}|pouco))?/, now: /\bagora\b/,
     half: /^(meia|media)$/, quarter: /quarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\se\s(meia|\d+)(?:\smin\w*)?)?/,
-    wet: /\b(xixi|chichi|molhad\w*|urin\w*|xixis)\b/, dirty: /\b(coco|cocos|fezes|suja|caca|evacuou)\b/, nappy: /\b(fraldas?)\b/,
-    breast: /\b(mamou|mamada|mamar|mama|mamas|maminhas?|peitos?|amament\w*|mamava|mamaram)\b/, left: /\besquerd/, right: /\bdireit/,
+    wet: /\b(xixi|chichi|molhad\w*|urin\w*|xixis|xixizinho)\b/, dirty: /\b(coco|cocos|fezes|suja|caca|evacuou|cocozinho)\b/, nappy: /\b(fraldas?)\b/,
+    breast: /\b(mamou|mamada|mamar|mama|mamas|maminhas?|peitos?|peitinhos?|amament\w*|mamava|mamaram)\b/, left: /\besquerd/, right: /\bdireit/,
     both: /\b(ambas|ambos|as duas|os dois|nas duas|nos dois|dos dois|das duas|em ambas|(?<=(?:bomba|mama|mamas|peito|peitos|maminha|maminhas|lado|lados|tirei|mamou|extrai) )d[ao]s 2|(?:n?as|n?os|d[ao]s) 2(?!\s?(?:[:h]|e \d|e meia|e um quarto|horas?\b|da (?:manha|tarde|noite|madrugada)|as \d|ate)))\b/,
     bottle: /\b(biberao|biberoes|mamadeira|bebeu|ml|mililitros|onca|oz)\b/, bm: /\b(leite materno|leite do peito|leite da mae|leite extraido|materno)\b/, fo: /\b(formula|leite adaptado|adaptado|leite artificial|artificial|em po|leite de lata)\b/,
     solid: /\b(comeu|papa|papinha|sopa|sopinha|fruta|pure|iogurte|bolacha|almocou|jantou|lanchou|pera|maca|banana|pessego|abacate|batata|abobora|cenoura|brocolos|arroz|massa|peixe|frango|ovo|pao|ameixa|manga|meloa|cereais)\b/, feed: /\b(comer|alimentou|acabou de comer|refeicao)\b/,
-    slept: /\b(dormiu|sesta|soneca|dormida|cochilou)\b/, asleep: /\b(adormeceu|foi dormir|a dormir|deitei|deitamos|pus a dormir|pegou no sono|caiu no sono|dormindo|ficou a dormir)\b/, woke: /\b(acord\w*|despert\w*)\b/,
+    slept: /\b(dormiu|sesta|soneca|dormida|cochilou|cochilo)\b/, asleep: /\b(adormeceu|foi dormir|a dormir|deitei|deitamos|pus a dormir|pegou no sono|caiu no sono|dormindo|ficou a dormir)\b/, woke: /\b(acord\w*|despert\w*)\b/,
     temp: /\b(temperatura|febre|graus)\b/, med: /\b(vitaminas?|medic\w*|gotas|remedio|xarope|paracetamol|ben-?u-?ron|benuron|brufen|ibuprofeno|supositorio|dipirona|tylenol|antibiotico|dose)\b/,
-    sym: /\b(vomit\w*|bolc\w*|bolsou|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
+    sym: /\b(vomit\w*|bolc\w*|bolsou|golf\w*|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
     tummy: /\b(brucos|barriga para baixo|barriguinha para baixo)\b/, pump: /\b(extrai|extracao|bomba|extrair|tirei leite|tirei \d+ ?ml)\b/, weight: /\b(pesa|pesou|peso|quilos|kg)\b/, len: /\b(mede|mediu|comprimento|centimetros|cm|altura)\b/,
     bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
     col: { yellow: /\bamarel/, green: /\b(verde|esverdead)/, brown: /\b(castanh|marrom|acastanhad)/, black: /\b(pret|negr)/, red: /\bvermelh/, white: /\b(branc|esbranquic|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*|diarreic\w*)/, soft: /\b(mole|moles|pastos\w*|cremos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*|caroc\w*)/, formed: /\b(formad\w*|consistente|firme|normal)\b/, hard: /\b(dur[oa]s?|bolinhas?|ressequid\w*|seco|seca)\b/, mucousy: /\b(muco|ranhos\w*|catarro)\b/ },
     dose: /(\d+(?:p\d)?|meio|meia)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|saquetas?)\b/,
     fillers: /^(o|a|os|as|um|uma|uns|umas|de|do|da|pouco|bocado|bocadinho|um pouco de|bebe|ele|ela|menino|menina|nene|nenem|ja|tambem|e|lhe|se|com|no|na|todo|toda|bem|muito)$/,
-    kgAnd: /(\d+)\s?(?:kg|quilos?)\s?e\s(\d{2,3})\b/
+    kgAnd: /(?<![\dp])(\d+)\s?(?:kg|quilos?)\s?(?:e\s)?(\d{2,3})\b(?!\s?(?:cm|centim))/
   },
   en: {
     starters: /^(did|had|fed|nursed|breastfed|drank|took|ate|threw|vomited|spat|spit|slept|fell|woke|gave|pumped|expressed|changed|has|weighs|weighed|measures|measured|cried|coughed|is|was|went|smiled|laughed|grabbed|babbled|napped|peed|pooped|got)$/,
-    nouns: /^(nappy|diaper|bottle|bath|nap|breastfeed|temperature|temp|fever|weight|length|degrees|tummy)$/,
+    nouns: /^(nappy|diaper|bottle|bath|nap|breastfeed|temperature|temp|fever|weight|length|degrees|tummy|poo|wee)$/,
     joiners: /^(and|also|plus)$/, then: /^(and then|then|after that|afterwards|later|and also)$/,
     at: /\b(?:at|around|about|by)\s(\d{1,2})(?!\d)(?:\s?[:.]\s?(\d{2})|\s(\d{2})(?!\s?(?:min|ml|oz|kg|lb|degrees|hours?)))?()(?!\s?(?:min|ml|oz|kg|lb|degrees|hours?|drops|cm))/,
     range: /\bfrom\s(\d{1,2})(?:\s?[:.]\s?(\d{2})|\s(\d{2}))?(?:\s?(?:am|pm|a m|p m|in the (?:morning|afternoon|evening)|at night))?\s(?:to|until|till|-)\s(\d{1,2})(?:\s?[:.]\s?(\d{2})|\s(\d{2}))?/,
@@ -44,11 +44,11 @@ const LG = {
     noon: /\b(noon|midday)\b()/, midn: /\b(?:just after |a bit after |shortly after )?midnight\b()/, now: /\bnow\b/,
     half: /^half/, quarter: /quarter/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:hours?|hrs?|h\b)(?:\sand\s(a half|\d+)(?:\smin\w*)?)?/,
-    wet: /\b(wee|wees|pee|peed|wet|urin\w*)\b/, dirty: /\b(poo|poos|pooed|pooped|dirty|stool|stools|soiled|bm)\b/, nappy: /\b(nappy|nappies|diaper|diapers)\b/,
+    wet: /\b(wee|wees|pee|peed|wet|urin\w*)\b/, dirty: /\b(poo|poos|pooed|pooped|poopy|dirty|stool|stools|soiled|bm)\b/, nappy: /\b(nappy|nappies|diaper|diapers)\b/,
     breast: /\b(breast|breastfed|breastfeed|breastfeeding|nursed|nursing|fed|feed|boob)\b/, left: /\bleft\b/, right: /\bright\b/, both: /\b(both|each side|2 sides)\b/,
-    bottle: /\b(bottle|bottles|drank|ml|millilitres?|milliliters?|oz|ounces?)\b/, bm: /\b(breast ?milk|expressed milk|expressed breast ?milk|pumped milk)\b/, fo: /\b(formula)\b/,
+    bottle: /\b(bottle|bottles|drank|ml|millilitres?|milliliters?|oz|ounces?|formula)\b/, bm: /\b(breast ?milk|expressed milk|expressed breast ?milk|pumped milk)\b/, fo: /\b(formula)\b/,
     solid: /\b(ate|puree|porridge|fruit|yogh?urt|solids|soup|rice|banana|pear|apple|carrot|mash\w*|peach|mango|avocado|potato|pumpkin|broccoli|squash|biscuit|bread|cereal|oatmeal|egg|chicken|fish|pasta|plum|melon)\b/, feed: /\b(eat|eaten|meal|just ate|feeding)\b/,
-    slept: /\b(slept|nap|napped)\b/, asleep: /\b(fell asleep|asleep|went to sleep|went down|put (?:him|her|baby|the baby) down|sleeping)\b/, woke: /\b(woke|awake|wakes|waking)\b/,
+    slept: /\b(slept|nap|napped)\b/, asleep: /\b(fell asleep|asleep|went to sleep|went back to sleep|dozed off|nodded off|went down|put (?:him|her|baby|the baby) down|sleeping)\b/, woke: /\b(woke|awake|wakes|waking)\b/,
     temp: /\b(temperature|temp|fever|degrees)\b/, med: /\b(vitamin\w*|medic\w*|drops|syrup|paracetamol|calpol|ibuprofen|tylenol|nurofen|motrin|dose|suppository)\b/,
     sym: /\b(vomit\w*|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
     tummy: /\b(tummy time|tummy|on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
@@ -57,11 +57,11 @@ const LG = {
     cons: { runny: /\b(runny|watery|liquid)/, soft: /\b(soft|mushy|pasty)\b/, seedy: /\b(seedy|grainy|curdy)/, formed: /\b(formed|normal|firm)\b/, hard: /\b(hard|pellets?|dry)\b/, mucousy: /\b(mucus\w*|mucous\w*|slimy)\b/ },
     dose: /(\d+(?:p\d)?|half)\s?(ml|millilitres?|drops?|suppositor\w*|tablets?|sachets?)\b/,
     fillers: /^(a|an|the|some|bit|of|a bit of|baby|he|she|his|her|him|also|and|all|whole|lot|lots|little)$/,
-    kgAnd: /(\d+)\s?(?:kg|kilos?)\s?(?:and\s)?(\d{2,3})\b/
+    kgAnd: /(?<![\dp])(\d+)\s?(?:kg|kilos?)\s?(?:and\s)?(\d{2,3})\b(?!\s?(?:cm|centim))/
   },
   es: {
     starters: /^(hizo|hice|mamo|bebio|tomo|comio|vomito|regurgito|durmio|desperto|di|dimos|saque|extraje|cambie|tiene|tuvo|pesa|peso|mide|midio|lloro|tosio|esta|estuvo|se|le|sonrio|agarro|balbuceo|echo|acoste|puse|fuimos)$/,
-    nouns: /^(panal|biberon|bano|siesta|toma|temperatura|fiebre|peso|longitud|grados|tiempo|sacaleches)$/,
+    nouns: /^(panal|biberon|bano|siesta|toma|temperatura|fiebre|peso|longitud|grados|tiempo|sacaleches|dormida|dormido|caquita)$/,
     joiners: /^(y|e|tambien|ademas)$/, then: /^(y despues|despues|y luego|luego|mas tarde|y tambien)$/,
     at: /\b(?:a las?|sobre las?|hacia las?|como a las?|eso de las?|a eso de las?)\s(\d{1,2})(?!\d)(?:\s?[:h]\s?(\d{2})(?!\d)|(?:\s?h\b|\shoras?)?(?:\sy\s(\d{1,2}(?![p\d])|media|cuarto))?)(?!\s?(?:min|ml|kg|g\b|cm|grados|gotas|kilos))/,
     range: /\bde\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?(?:\s(?:de la|por la)\s(?:manana|tarde|noche|madrugada))?\s(?:a|hasta)\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?/,
@@ -71,24 +71,24 @@ const LG = {
     noon: /\bmediodia(?:\sy\s(media|cuarto|\d{1,2}))?/, midn: /\bmedianoche(?:\sy\s(media|cuarto|\d{1,2}|pico))?/, now: /\bahora\b/,
     half: /^media$/, quarter: /cuarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\sy\s(media|\d+)(?:\smin\w*)?)?/,
-    wet: /\b(pis|pipi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
+    wet: /\b(pis|pipi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
     breast: /\b(mamo|mamar|pecho|pechos|teta|tetas|amamant\w*|toma de pecho)\b/, left: /\bizquierd/, right: /\bderech/, both: /\b(ambos|ambas|los dos|las dos|los 2|las 2|ambos lados)\b/,
-    bottle: /\b(biberon|biberones|bebio|ml|mililitros)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
+    bottle: /\b(biberon|biberones|bebio|ml|mililitros|formula)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
     solid: /\b(comio|papilla|pure|fruta|yogur|crema|sopa|arroz|platano|pera|manzana|melocoton|aguacate|patata|calabaza|zanahoria|pollo|pescado|huevo|pan|galleta|cereales)\b/, feed: /\b(comer|acaba de comer|comida)\b/,
     slept: /\b(durmio|siesta)\b/, asleep: /\b(se durmio|a dormir|lo acoste|la acoste|se quedo dormid\w*|dormido|dormida|esta durmiendo)\b/, woke: /\b(despert\w*)\b/,
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
-    sym: /\b(vomit\w*|regurgit\w*|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
+    sym: /\b(vomit\w*|regurgit\w*|bocanada|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b(saque|me saque|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
     bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(\d+(?:p\d)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
     fillers: /^(el|la|los|las|un|una|unos|unas|de|del|poco|un poco de|bebe|nino|nina|ya|tambien|y|le|se|con|en|todo|toda|bien|mucho)$/,
-    kgAnd: /(\d+)\s?(?:kg|kilos?)\s?y\s(\d{2,3})\b/
+    kgAnd: /(?<![\dp])(\d+)\s?(?:kg|kilos?)\s?(?:y\s)?(\d{2,3})\b(?!\s?(?:cm|centim))/
   },
   fr: {
     starters: /^(j|je|il|elle|on|est|etait|fait|tete|bu|pris|mange|vomi|regurgite|dormi|endormi|reveille|reveillee|donne|tire|change|eu|pese|mesure|pleure|tousse|souri|ri|attrape|gazouille|mis|allaite)$/,
-    nouns: /^(couche|biberon|bain|sieste|tetee|temperature|fievre|poids|taille|degres|temps|tire-lait)$/,
+    nouns: /^(couche|biberon|bain|sieste|tetee|temperature|fievre|poids|taille|degres|temps|tire-lait|pipi|caca|dodo|selle|selles|puree|soupe|compote|endormi|endormie|rendormi|rendormie)$/,
     joiners: /^(et|aussi)$/, then: /^(et puis|puis|ensuite|et ensuite|apres|plus tard|et aussi)$/,
     at: /\b(?:a|vers|aux alentours de|autour de)\s(\d{1,2})(?!\d)\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?(?!\s?(?:min|ml))/,
     range: /\bde\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?(?:\s(?:du matin|du soir|de l apres-midi|de l apres midi))?\s(?:a|jusqu a)\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?/,
@@ -98,12 +98,12 @@ const LG = {
     noon: /(?<!apres[- ])\bmidi(?:\set\s(demi|quart))?/, midn: /\bminuit(?:\set\s(demi|quart|quelques))?/, now: /\bmaintenant\b/,
     half: /^demie?$/, quarter: /quart/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?-?(?:heures?|h\b)(?:\set\s(demie?|\d+))?/,
-    wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|selles|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
+    wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
     breast: /\b(tete|tetee|tetees|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
     bottle: /\b(biberon|biberons|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
     solid: /\b(a mange|mange|puree|compote|fruit|yaourt|soupe|riz|banane|poire|peche|pomme|carotte|potiron|courgette|avocat|pain|biscuit|cereales|poulet|poisson|oeuf)\b/, feed: /\b(manger|repas)\b/,
-    slept: /\b(a dormi|dormi|sieste)\b/, asleep: /\b(endormi\w*|couche a|couchee|au lit|parti dormir|dort)\b/, woke: /\b(reveil\w*)\b/,
-    temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|advil|ibuprofene|dose|suppositoire)\b/,
+    slept: /\b(a dormi|dormi|sieste|dodo)\b/, asleep: /\b(endormi\w*|rendormi\w*|assoupi\w*|couche a|couchee|au lit|parti dormir|dort)\b/, woke: /\b(reveil\w*)\b/,
+    temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|efferalgan|dafalgan|advil|ibuprofene|dose|suppositoire)\b/,
     sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
     tummy: /\b(sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
     bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
@@ -111,7 +111,7 @@ const LG = {
     cons: { runny: /\b(liquide\w*)/, soft: /\b(mou|molle|pateu\w*)\b/, seedy: /\b(grumeleu\w*|grains?)\b/, formed: /\b(moule\w*|normale?s?|forme\w*)\b/, hard: /\b(dur|dure|durs|dures|billes)\b/, mucousy: /\b(glaireu\w*|mucus|glaires?)\b/ },
     dose: /(\d+(?:p\d)?|demi)\s?(ml|millilitres|gouttes?|suppositoires?|comprimes?|sachets?)\b/,
     fillers: /^(le|la|les|l|un|une|des|de|du|d|peu|un peu de|bebe|il|elle|a|aussi|et|lui|j|ai|tout|toute|bien|beaucoup)$/,
-    kgAnd: /(\d+)\s?(?:kg|kilos?)\s?(?:et\s)?(\d{2,3})\b/
+    kgAnd: /(?<![\dp])(\d+)\s?(?:kg|kilos?)\s?(?:et\s)?(\d{2,3})\b(?!\s?(?:cm|centim))/
   }
 };
 LG['pt-BR'] = LG.pt;
@@ -198,18 +198,18 @@ function lgClauses(text, L) {
     if (/^[,;.!?]$/.test(t.w)) { close(); continue; }
     // "e depois", "and then", "y luego", "et puis"
     let thenLen = 0; for (const k of [3, 2, 1]) { const ph = T.slice(i, i + k).map(x => x.f).join(' '); if (k <= T.length - i && L.then.test(ph)) { thenLen = k; break; } }
-    if (thenLen && cur.length) { close(); i += thenLen - 1; continue; } else if (thenLen) { i += thenLen - 1; continue; }
+    if (thenLen && cur.length) { close(); if (T[i + thenLen]) T[i + thenLen].thn = 1; i += thenLen - 1; continue; } else if (thenLen) { i += thenLen - 1; continue; }
     const hasStarter = cur.some(x => x.st), sigIdx = cur.map((x, k) => sigAt(cur, k)).lastIndexOf(true);
     let cutHere = false, numTail = -1;
     const copulaKeep = () => { const nx = T[i + 1] ? T[i + 1].f : '', n2 = T[i + 2] ? T[i + 2].f : ''; return /^\d/.test(nx) || [...Object.values(L.col), ...Object.values(L.cons), L.wet, L.dirty].some(re => re.test(' ' + nx + ' ')) || /^(nos|em|at|a|de|en|of|around|about|los|a los)$/.test(nx) && /^\d/.test(n2); };
-    const copula = { pt: /^(esta|estava|esteve|era|ficou)$/, en: /^(is|was)$/, es: /^(esta|estaba|estuvo|era)$/, fr: /^(est|etait)$/ }[L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt'];
+    const copula = { pt: /^(esta|estava|esteve|era|ficou|deu|tava|ta)$/, en: /^(is|was)$/, es: /^(esta|estaba|estuvo|era)$/, fr: /^(est|etait)$/ }[L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt'];
     const kc = () => { const ks = cur.map((x, k) => kindOf(x.f) || k > 0 && kindOf(cur[k - 1].f + ' ' + x.f)).filter(Boolean); return ks; };
     const descIn = !hasStarter && sigIdx < 0 && cur.some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' ')));
     if (t.st && (hasStarter || descIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && cur.length && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1].f) && cur[cur.length - 1].st)) cutHere = true;
     // a noun of another kind of action, with no verb in between: "fralda com xixi biberão de 120 ml"
     const mw = () => !kindOf(t.f) && !!kindOf(T.slice(i, i + 3).map(x => x.f).join(' ')) && !kindOf(T.slice(i + 1, i + 3).map(x => x.f).join(' '));
     const unitNoun = /^(graus|degrees|degres|grados|kg|quilos|kilos|cm)$/.test(t.f) && cur.length && /^(\d|meio|medio|demi|half|um|uma|un|una|une|one)/.test(cur[cur.length - 1].f);
-    if (!cutHere && (!unitNoun || /^(graus|degrees|grados|degres)$/.test(t.f)) && (L.nouns.test(t.f) || L.med.test(' ' + t.f + ' ') || mw()) && cur.length) { let e = cur.length; if (L === LG.en) while (e > 1 && /^(wet|dirty|poopy|soiled|a|an|the|another|and)$/.test(cur[e - 1].f)) e--; const c1 = cur.slice(0, e).filter((x, k) => !/^(ml|mililitros|millilitres|oz)$/.test(x.f) && !(/^(graus|degrees|grados|degres|quilos|kilos|kg|cm)$/.test(x.f) && cur[k - 1] && /^\d/.test(cur[k - 1].f))), k1 = c1.map((x, k) => kindOf(x.f) || k > 0 && kindOf(c1[k - 1].f + ' ' + x.f) || k > 1 && kindOf(c1[k - 2].f + ' ' + c1[k - 1].f + ' ' + x.f)).filter(Boolean).concat(cur.filter((x, k) => k > 0 && /^\d/.test(cur[k - 1].f) && /^(graus|degrees|grados|degres)$/.test(x.f)).length ? ['temp'] : []), mlB = !k1.length && cur.some(x => /^(ml|mililitros|millilitres)$/.test(x.f)), k2 = kindOf(t.f) || kindOf(T.slice(i, i + 4).map(x => x.f).join(' ')); if ((k1.length || mlB && !/^(med|pump|bottle)$/.test(k2) || cur.some(x => x.st) && cur.some((x, k) => k > cur.findIndex(y => y.st) && L.joiners.test(x.f) && !(cur[k - 1] && /^\d/.test(cur[k - 1].f) && cur[k + 1] && /^(\d|meio|meia|medio|media|demi|half|quarto|cuarto|quart)/.test(cur[k + 1].f)))) && k2 && !k1.includes(k2) ) { cutHere = true; if (/^(temp|weight|height)$/.test(k2)) { let q = cur.length, dig = -1; const D = k => cur[k] && /^\d/.test(cur[k].f); while (q && /^(de|of|graus|degrees|grados|degres|c|quilos?|kilos?|kg|cm|centimetros|centimeters|centimetres)$/.test(cur[q - 1].f)) q--; if (D(q - 1)) { dig = q - 1; if (D(dig - 2) && /^(virgula|coma|point|ponto|punto|virgule)$/.test(cur[dig - 1].f)) dig -= 2; } else if (q > 2 && /^(meio|meia|medio|media|demi|half)$/.test(cur[q - 1].f) && /^(e|y|et|and)$/.test(cur[q - 2].f) && D(q - 3)) dig = q - 3; if (dig >= 0) { let k = dig - 1; while (k > 0 && !L.joiners.test(cur[k].f) && !kindOf(cur[k].f) && !cur[k].st) k--; if (k > 0 && L.joiners.test(cur[k].f) && k < dig - 1 && cur.slice(0, k).some(x => kindOf(x.f) || x.st)) dig = k + 1; numTail = dig; } } } }
+    if (!cutHere && (!unitNoun || /^(graus|degrees|grados|degres)$/.test(t.f)) && (L.nouns.test(t.f) || L.med.test(' ' + t.f + ' ') || mw()) && cur.length) { let e = cur.length; if (L === LG.en) while (e > 1 && /^(wet|dirty|poopy|soiled|a|an|the|another|and|soft|runny|watery|hard|seedy|green|yellow|brown|black|big|small|little|huge)$/.test(cur[e - 1].f)) e--; const c1 = cur.slice(0, e).filter((x, k) => !/^(ml|mililitros|millilitres|oz)$/.test(x.f) && !(/^(graus|degrees|grados|degres|quilos|kilos|kg|cm)$/.test(x.f) && cur[k - 1] && /^\d/.test(cur[k - 1].f))), k1 = c1.map((x, k) => kindOf(x.f) || k > 0 && kindOf(c1[k - 1].f + ' ' + x.f) || k > 1 && kindOf(c1[k - 2].f + ' ' + c1[k - 1].f + ' ' + x.f)).filter(Boolean).concat(cur.filter((x, k) => k > 0 && /^\d/.test(cur[k - 1].f) && /^(graus|degrees|grados|degres)$/.test(x.f)).length ? ['temp'] : []), mlB = !k1.length && cur.some(x => /^(ml|mililitros|millilitres)$/.test(x.f)), k2 = kindOf(t.f) || kindOf(T.slice(i, i + 4).map(x => x.f).join(' ')); if ((k1.length || mlB && !/^(med|pump|bottle)$/.test(k2) || cur.some(x => x.st) && cur.some((x, k) => k > cur.findIndex(y => y.st) && L.joiners.test(x.f) && !(cur[k - 1] && /^\d/.test(cur[k - 1].f) && cur[k + 1] && /^(\d|meio|meia|medio|media|demi|half|quarto|cuarto|quart)/.test(cur[k + 1].f)))) && k2 && !k1.includes(k2) ) { cutHere = true; if (/^(temp|weight|height)$/.test(k2)) { let q = cur.length, dig = -1; const D = k => cur[k] && /^\d/.test(cur[k].f); while (q && /^(de|of|graus|degrees|grados|degres|c|quilos?|kilos?|kg|cm|centimetros|centimeters|centimetres)$/.test(cur[q - 1].f)) q--; if (D(q - 1)) { dig = q - 1; if (D(dig - 2) && /^(virgula|coma|point|ponto|punto|virgule)$/.test(cur[dig - 1].f)) dig -= 2; } else if (q > 2 && /^(meio|meia|medio|media|demi|half)$/.test(cur[q - 1].f) && /^(e|y|et|and)$/.test(cur[q - 2].f) && D(q - 3)) dig = q - 3; if (dig >= 0) { let k = dig - 1; while (k > 0 && !L.joiners.test(cur[k].f) && !kindOf(cur[k].f) && !cur[k].st) k--; if (k > 0 && L.joiners.test(cur[k].f) && k < dig - 1 && cur.slice(0, k).some(x => kindOf(x.f) || x.st)) dig = k + 1; numTail = dig; } } } }
     if (cutHere && numTail >= 0) { const next = cur.slice(numTail); cur = cur.slice(0, numTail); while (cur.length && L.joiners.test(cur[cur.length - 1].f)) cur.pop(); close(); cur = next; cur.push(t); continue; }
     if (cutHere) {
       // the joining word, the time and the subject said before the verb belong to the new action
@@ -256,7 +256,12 @@ function lgClauses(text, L) {
     // "peed and pooped, poo was green at 10:20": the description of the same nappy, unless both parts have their own time
     const hasT = cl => cl.some((x, i) => lgTimeAt(L, cl, i));
     const looks2 = !looks && prev && !prev.some(x => x.pre) && kindC(c) === 'nappy' && kindC(prev) === 'nappy' && [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(fa)) && !(hasT(prev) && hasT(c));
-    if (looks || looks2) { res[res.length - 1] = prev.concat(c); continue; }
+    // "la fièvre est descendue à 37,5": the number of the temperature named just before;
+    // "doliprane donné il y a 30 min": only "given" and a time, for the medicine just before
+    const dig = cl => cl.some(x => /^\d/.test(x.f));
+    const measure = prev && !prev.some(x => x.pre) && kindC(prev) === 'temp' && !dig(prev) && !kindC(c) && dig(c);
+    const given = prev && !prev.some(x => x.pre) && kindC(prev) === 'med' && !kindC(c) && !hasT(prev) && hasT(c) && /^(donne|donnee|given|dado|dada|tomado|tomada|pris|prise|taken)$/.test(c[0].f) && c.filter(x => x.st).length <= 1;
+    if (looks || looks2 || measure || given) { res[res.length - 1] = prev.concat(c); continue; }
     if ((!action || same) && prev && !prev.some(x => x.pre)) res[res.length - 1] = prev.concat(c);
     else if (!action && !prev) res.push(c.concat([{ w: '', f: '', pre: 1 }]));
     else if (prev && prev.some(x => x.pre)) res[res.length - 1] = prev.filter(x => !x.pre).concat(c);
@@ -310,7 +315,7 @@ function ledgerParse(text, now, ctx) {
     const left = new Set(n.split(' ')), cw = c.filter(x => left.has(x.f) || !x.f);
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (inh) r._lead = 1; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now) });
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts }) : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -320,13 +325,13 @@ function ledgerParse(text, now, ctx) {
     const vol = () => { const m = /(\d+(?:p\d+)?)\s?(?:ml|mililitros|millilitres)\b/.exec(rest); const v = m ? lgNum(m[1]) : pick(IMPERIAL ? 0.5 : 10, IMPERIAL ? 14 : 400); return v == null ? null : IMPERIAL && !m ? uOut('ml', v) : v; };
     const medHit = lgMeds().find(x => n.includes(lgNorm(x.name).split(' ')[0]));
     const isMed = L.med.test(n) || !!medHit;
-    let tempC = pick(34, 43); { const h = L.plusHalf.exec(rest); if (h && +h[1] >= 34 && +h[1] <= 42) tempC = +h[1] + 0.5; }
+    let tempC = pick(34, 43); { const h = L.plusHalf.exec(rest); if (h && +h[1] >= 34 && +h[1] <= 42) tempC = +h[1] + 0.5; } { const ta = /\b(3[4-9]|4[0-2]) (?:graus |degrees |grados |degres )?(?:e|y|et) (\d)\b(?! ?(min|h|hora|horas|heures?|ml|minutos|minutes))/.exec(rest); if (ta && L.temp.test(n)) tempC = +ta[1] + +ta[2] / 10; }
     if (L.woke.test(n) && !L.asleep.test(n.replace(L.woke, ''))) {
       if (sleeping && ts > sleeping.ts) { out.push({ ...sleeping, end: ts, _upd: 1, _t: told }); sleeping = null; } else add({ k: 'note', text: raw.slice(0, 300) });
     }
     else if (L.temp.test(n) && tempC != null || /^\D*\d\dp\d\D*$/.test(rest) && pick(35, 42) != null && !L.bottle.test(n) && !isMed) add({ k: 'temp', c: tempC != null ? tempC : pick(35, 42) });
     else if (IMPERIAL && L.temp.test(n) && pick(93, 109) != null) add({ k: 'temp', c: uOut('c', pick(93, 109)) });
-    else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL ? uOut('kg', pick(3, 55)) : pick(1.5, 25) }); }
+    else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL ? uOut('kg', pick(3, 55)) : pick(1.5, 25) });  const cmM = /(\d+(?:p\d+)?)\s?(?:cm|centimetros|centimetres|centimeters|centimetres)\b/.exec(rest); if (cmM && +cmM[1] >= 30 && +cmM[1] <= 110) add({ k: 'growth', cm: +cmM[1] }); }
     else if (L.len.test(n) && pick(30, 110) != null && !L.weight.test(n)) add({ k: 'growth', cm: pick(30, 110) });
     else if (isMed && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres)\b/g, ''))) {
       const dm = L.dose.exec(rest), drop = new RegExp(`\\b(${L.dose.source.replace(/\\b$/, '')})\\b|\\b(dose|${L.fillers.source.replace(/^\^\(|\)\$$/g, '')})\\b`);
@@ -365,7 +370,7 @@ function ledgerParse(text, now, ctx) {
     else add({ k: 'note', text: raw.slice(0, 300) });
   });
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   return out;
 }

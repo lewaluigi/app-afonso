@@ -32,7 +32,7 @@ const VF_MAP = {
 };
 // Markers of a correction in the middle of a phrase.
 const VF_CORR = { pt: /^(nao|quer dizer|alias|ou melhor|digo|perdao|desculpa)$/, en: /^(no|i mean|sorry|actually|or rather)$/, es: /^(no|digo|mejor dicho|quiero decir|perdon|bueno)$/, fr: /^(non|je veux dire|enfin|pardon|plutot)$/ };
-const VF_CORR2 = { pt: [['quer', 'dizer'], ['ou', 'melhor']], en: [['i', 'mean'], ['or', 'rather']], es: [['mejor', 'dicho'], ['quiero', 'decir']], fr: [['je', 'veux', 'dire']] };
+const VF_CORR2 = { pt: [['quer', 'dizer'], ['ou', 'melhor']], en: [['i', 'mean'], ['or', 'rather'], ['no', 'wait'], ['wait', 'no']], es: [['mejor', 'dicho'], ['quiero', 'decir']], fr: [['je', 'veux', 'dire']] };
 const VF_SIDE = /^(esquerd\w*|direit\w*|left|right|izquierd\w*|derech\w*|gauche|droite?)$/;
 const VF_PREP = /^(as|a|pelas|at|around|about|las|la|sobre|vers)$/;
 const VF_UNIT = /^(ml|mililitros|millilitres|min|minutos|minutes|horas?|hours?|heures?|graus|degrees|grados|degres|kg|quilos|kilos|cm|gotas|drops|gouttes|g|gramas)$/;
@@ -42,6 +42,8 @@ function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   let s = String(text || '').slice(0, 600).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   s = s.replace(/\b(o['’]? ?clock)(am|pm)\b/gi, '$1 $2');
+  // "did a we", "a we and a poo": the recogniser's "we" for "wee" after an article or "did"
+  if (L === 'en') s = s.replace(/\b(a|did|big|small|little|another) (we|wii)\b(?! (?:are|were|have|had|did|gave|changed|went)\b)/gi, '$1 wee');
   // punctuation as separate words, except inside numbers and clock times (9,8 · 13:15 · 13h15)
   s = s.replace(/([,;:!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/(\d)([,:])(?=\D|$)/g, '$1 $2 ');
   let T = s.split(/\s+/).filter(Boolean).map(w => ({ w, f: VF_FLAT(w) }));
@@ -83,7 +85,7 @@ function vozFix(text, lang) {
   // 7. numbers in words to digits ("cento e vinte" → 120, "trinta e oito vírgula dois" → 38.2); "à uma" is one o'clock
   // "uma gotas", "a drop", "une goutte": one
   for (let i = 0; i < T.length - 1; i++) if (/^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
-  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|las|la|vers)$/.test(T[i].f) && !(L === 'en' && T[i].f === 'a') && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hundred|thousand|cent|mil|cem|cento|ciento|mille)$/.test(T[i + 2].f)) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
+  for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|past|las|la|vers)$/.test(T[i].f) && !(L === 'en' && T[i].f === 'a') && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hundred|thousand|cent|mil|cem|cento|ciento|mille)$/.test(T[i + 2].f)) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
   T = T.flatMap(t => /^[a-z]+(-[a-z]+)+$/.test(t.f) && t.f.split('-').every(x => (NLU_NUM[L] || NLU_NUM.pt).w[x] != null || x === 'et') ? t.f.split('-').map(x => ({ w: x, f: x })) : [t]);
   if (typeof nluNumbers === 'function') {
     const NN = NLU_NUM[L] || NLU_NUM.pt, W = NN.w, isW = f => f != null && W[f] != null, isD = f => f != null && /^\d+$/.test(f);
