@@ -95,8 +95,8 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | Conversas simuladas com sessões cortadas (`conversas.js --n 5000`) | 0 palavras perdidas, 0 a mais, 0 valores fora dos limites, 0 erros |
 | Testes antigos (`tests/assistente`, 16 ficheiros) | Todos passam (app 33/33, atualizar 16/16, conversa 50/50, dados 106/106, guia 112/112, nano 47/47, registo 75/75, respostas 662/662, sw-apk 9/9, vosk 33/33, voz 56/56, …) |
 | Dicionários nas 5 línguas (`linguas.test.js`) | 749 943 textos, 0 com palavras de outra língua |
-| Dados do live (versão 63) abertos na versão nova (`dados-live.test.js`) | 7/7, nada perdido |
-| Atualização automática (`atualizar.test.js`, com a versão nova e com o live de hoje) | 16/16 e 16/16: o live vê o afonso.apk novo e descarrega-o (corrido na versão 81) |
+| Dados do live (versões 63 e 81) abertos na versão nova (`dados-live.test.js`) | 7/7 e 7/7, nada perdido |
+| Atualização automática (`atualizar.test.js`, com a versão nova e com o live de hoje) | 16/16 e 16/16: o live vê o afonso.apk novo e descarrega-o (corrido na versão 83) |
 
 Conversas longas, a parte que não bloqueia (5000 conversas por língua, cerca de 33 000 ações):
 
