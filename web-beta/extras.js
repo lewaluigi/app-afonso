@@ -765,9 +765,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 83;
+const APP_VER = 84;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [84, ["Conversas longas: o estado do bebé (\"esteve rabugento\", \"chorou muito\") fica sempre como nota, com a sua hora. Um valor ou uma hora entre duas ações fica a amarelo com \"Este valor é de qual registo?\". Ações iguais seguidas, cada uma com a sua hora, já não se juntam."]],
   [83, ["Voz: a hora dita no início (\"há 40 minutos esteve contente, fralda com xixi\") vale também para a nota, não só para a ação a seguir."]],
   [82, ["Voz: com duas quantidades na mesma frase, a dose do medicamento é a que está junto dele; a outra fica destacada para confirmar. \"Às uma uma hora\" já não vira uma duração de uma hora."]],
   [81, ["Versão de testes: Gemini Nano e aprender com as correções continuam só aqui; o live passa a ter a gravação a falar."]],
