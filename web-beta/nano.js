@@ -14,7 +14,9 @@ const nanoCall = (m, o) => window.Capacitor.nativePromise('Nano', m, o || {});
 let nanoSt = devGet('nanoSt', null), nanoBusy = false;
 // Supported: the plugin is in the APK and the phone does not say "unavailable" (it may still need the download).
 // Gemini Nano is only in the test version for now (under /beta/): the live app reads with the rules alone
-const NANO_SUPPORTED = () => typeof TEST_ONLY === 'function' && TEST_ONLY() && nanoBridge() && !!nanoSt && nanoSt.status !== 'unavailable';
+// Gemini Nano in the live version: off until it is approved (docs/live/publicar-nano.sh turns it on with the live APK that has it)
+const NANO_LIVE = false;
+const NANO_SUPPORTED = () => (NANO_LIVE || typeof TEST_ONLY === 'function' && TEST_ONLY()) && nanoBridge() && !!nanoSt && nanoSt.status !== 'unavailable';
 const NANO_ON = () => NANO_SUPPORTED() && nanoSt.status === 'available' && devGet('nano', true) !== false;
 async function nanoRefresh() {
   if (!nanoBridge()) return null;
