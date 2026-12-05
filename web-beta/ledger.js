@@ -419,6 +419,10 @@ function lgClauses(text, L, talk) {
     // a long text ("Parar e perceber"): one more of the same kind with a sign of a new action (a full stop, "depois",
     // "também", "outra vez", a verb of its own) may be another one: both are kept, in yellow, for the person to decide
     const dup = talk && !again && prev && !prev.some(x => x.pre) && kindC(c) && kindC(prev) === kindC(c) && c[0] && (c[0].thn || c[0].jn || LG_AGAIN.test(fa) || c.some(x => x.st && !LG_STATIVE.test(x.f)));
+    // a long text: one more of the same kind that has its own time, or names the thing again ("troquei a fralda pelas 7.
+    // fralda com xixi às 22h20", "fez xixi na fralda, fralda com cocó"), is another one; with no sign which, in yellow
+    const nounK = cl => cl.some(x => L.nouns.test(x.f) && kindOf(x.f) === kindC(c));
+    if (talk && !dup && !again && same && !looks && !prev.some(x => x.pre) && (hasT(prev) && hasT(c) || nounK(prev) && nounK(c))) { if (!(hasT(prev) && hasT(c))) c[0].dup = 2; res.push(c); continue; }
     if (dup && (looks2 || same)) { c[0].dup = 2; res.push(c); continue; }
     if (dup) c[0].dup = 1; // kept apart here; the records are not joined later either
     if ((looks || looks2 || measure || given) && !again) { res[res.length - 1] = prev.concat(c); continue; }
