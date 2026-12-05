@@ -79,6 +79,7 @@ Ainda está longe das frases curtas. Ficam por resolver 2 a 4 registos perdidos 
 
 - **docs/live/apk-nano.yml**: é o workflow do APK do live com o Gemini Nano (o plugin da versão de testes). O mínimo de Android não sobe: as bibliotecas do ML Kit ficam marcadas como "overrideLibrary", e a app só usa o Nano quando o telemóvel o suporta. Nos outros telemóveis tudo funciona como hoje, só com as regras. O workflow confirma que o mínimo continua abaixo de Android 8 e que as classes do Nano e do Vosk estão no APK.
 - **.github/workflows/apk-nano-ensaio.yml**: compila esse APK como ensaio, sem publicar nada. O resultado fica como artefacto "afonso-nano-ensaio" na página do workflow.
+- **Ensaio feito no GitHub (5 de dezembro):** o APK compila e está assinado com a chave do live. O mínimo de Android continua em 23, igual ao live de hoje. O Nano e o Vosk estão lá dentro. O APK passa de 7,1 MB para 9,1 MB. Nada foi publicado.
 - **web-beta/nano.js**: `NANO_LIVE = false`. Enquanto estiver assim, o live nunca usa o Nano, mesmo com o APK novo.
 - **Para publicar, só com a tua aprovação:** `sh docs/live/publicar-nano.sh`. O script liga o NANO_LIVE, copia a versão de testes para o live e põe o apk-nano.yml no lugar do apk.yml. Depois faz-se o push para main.
 
