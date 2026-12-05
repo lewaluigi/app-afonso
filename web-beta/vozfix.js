@@ -99,6 +99,8 @@ function vozFix(text, lang) {
   if (L === 'en') s = s.replace(/\bhundred(?: hundred)+\b/gi, 'hundred').replace(/\b(?:just|a bit|shortly|right) after (midnight|noon)\b/gi, '$1');
   // "oitocm", "sietekg": a number in words glued to its unit
   s = s.replace(/\b([a-zà-ÿ]{3,})(cm|kg|ml|min|mins|minutos|minutes|horas|hours|heures)\b/gi, (m, w, u) => NW[VF_FLAT(w.toLowerCase())] != null ? w + ' ' + u : m);
+  // "12 minhá três horas", "10 minutoshá pouco": a unit glued to the "há" of the next time
+  if (L === 'pt') s = s.replace(/\b(min|mins|minutos?|horas?|ml)(h[aá])(?=\s)/gi, '$1 $2');
   // "àsseis e meia", "àum quarto de hora": "às" glued to the hour, "há" heard as "à" glued to "um"
   if (L === 'pt') s = s.replace(/(^|\s)(às|as|às)(uma|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quinze|dezasseis|dezesseis|dezassete|dezessete|dezoito|dezanove|dezenove|vinte|\d)/gi, '$1$2 $3').replace(/(^|\s)[àa](um|uma|uns|umas)(?=\s)/gi, '$1há $2');
   if (L === 'en') s = s.replace(/\bhalf (?=half\b(?! (?:an? |one )?hour))/gi, '').replace(/\b(?:oh|o)(one|two|three|four|five|six|seven|eight|nine)(am|pm)?\b/gi, (m, a, b) => 'oh ' + a + (b ? ' ' + b : '')).replace(/\b(\d{1,2}) (?:oh|o) (\d)\b(?!\d)/g, '$1:0$2');
