@@ -1,16 +1,17 @@
 # PUBLICADO NO LIVE
 
-- **Versão:** 81 no live (site https://lewaluigi.github.io/app-afonso/ e APK do live v114, a substituir o v113). A versão de testes já vai na 83.
-- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk
-- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk
-- Publicado no commit 8e3010d do main (`web/` igual a `web-beta/` da versão 81 e `apk.yml` igual a `docs/live/apk.yml`). Esse push foi feito por outra sessão; nesta confirmei que o conteúdo é igual ao que foi testado e acompanhei os workflows: o APK do live compilou bem (com a verificação de que não leva Gemini Nano) e o site foi publicado. No workflow do site falha só a bateria completa de voz, que não bloqueia e já falhava antes.
-- Todos os testes exigidos estavam verdes na versão 81: voz bloqueantes, testes antigos, dicionários nas 5 línguas, dados da versão 63 abertos sem perdas e atualização automática (o APK v113 vê o v114 e instala-o por cima).
+- **Versão:** 83 no live, publicada a 5 de dezembro de 2026 (commit 6ddb9be), com a tua aprovação. O site do live (https://lewaluigi.github.io/app-afonso/) e a versão de testes estão iguais.
+- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk (v114, a substituir o v113). O APK abre o site, por isso recebe a versão 83 sem ser compilado outra vez.
+- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk (v122).
+- Antes, a 4 de dezembro, a versão 81 tinha ido para o live por outra sessão (commit 8e3010d); foi aí que o APK passou a v114.
+- Testes na versão 83, todos verdes: voz bloqueantes (essencial a zero, ponta a ponta 650/650, invariantes das conversas), todos os testes antigos, dicionários nas 5 línguas (0 textos com palavras de outra língua), dados das versões 63 e 81 abertos na 83 sem perdas (7/7 e 7/7) e atualização automática com o site novo e com o do live anterior (16/16 e 16/16).
+- Workflows acompanhados até ao fim: o site foi publicado. Só falha a bateria completa de voz, que não bloqueia e já falhava antes.
 
 ## Guião de 5 minutos para o live (para ti e para o teu irmão)
 
 Cada um no seu telemóvel, com a app do live (não a de testes).
 
-1. **Atualizar (1 minuto).** Abre a app. Deve aparecer o aviso de atualização; toca em Atualizar e instala. Depois, em Mais › Ajuda, confirma que diz "Versão 81". Os registos antigos continuam lá.
+1. **Atualizar (1 minuto).** Abre a app. Deve aparecer o aviso de atualização; toca em Atualizar e instala. Depois, em Mais › Ajuda, confirma que diz "Versão 83". Os registos antigos continuam lá.
 2. **Gravar a falar (1 minuto).** Toca uma vez no microfone e diz, com pausas: "Biberão de 120 ml às 9 e meia. Depois mudei a fralda, tinha xixi." Não precisas de tocar entre as frases.
 3. **Parar quando quiseres (1 minuto).** Toca em **Parar e perceber**. Aparece uma folha com o que a app percebeu: deve ter o biberão e a fralda.
 4. **Confirmar e corrigir (1 minuto).** O que estiver a amarelo é o que a app não tem a certeza: toca para corrigir (por exemplo, muda a hora). Só fica guardado quando confirmas. Grava outra vez e toca em Cancelar: nada é guardado.
@@ -22,7 +23,7 @@ Se algo falhar, Mais › Ajuda › Diagnóstico do microfone, e envia o que lá 
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** resto da P7, só na versão de testes (versão 83). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 81 (ver o topo).
+**Parte atual:** resto da P7, só na versão de testes (versão 83). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 83 (ver o topo).
 
 ## Versão de testes publicada
 
@@ -83,7 +84,7 @@ Se algo falhar: Mais › Ajuda › Diagnóstico do microfone, e envia-me o que l
 | P2 (extra) | Ações do mesmo tipo seguidas (duas fraldas, dois peitos) ficam separadas; na dúvida aparecem as duas a amarelo ("Pode ser o mesmo registo que o outro a amarelo"). | Feito |
 | P5+P6 | Gemini Nano no texto completo (com o léxico e exemplos confirmados, limite de 4 s) e aprender com as correções. | Feito, só na versão de testes |
 | P7 | Gerador de conversas (5000 por língua), conjuntos selados 5 e 6, ponta a ponta com a gravação contínua. | Feito |
-| P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; publicado no live (versão 81, APK v114) |
+| P8 | "Enviar opinião" em Mais › Ajuda; guião de 5 minutos (docs/GUIAO-5-MINUTOS.md). | Feito; publicado no live (versão 83, APK v114) |
 
 ## Testes (versão 83)
 
