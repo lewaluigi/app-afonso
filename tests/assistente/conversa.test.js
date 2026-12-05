@@ -36,8 +36,10 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
 
 (async () => {
   const b = await chromium.launch();
-  async function page(o, setup) {
+  // afternoon: the times said in the tests ("às 10", "às 9:30") are earlier the same day, whatever the hour the tests run
+  async function page(o, setup, afternoon) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+    if (afternoon) { const d = new Date(); d.setHours(15, 0, 0, 0); await p.clock.install({ time: d }); }
     p.on('pageerror', e => p.errs.push(e.message));
     if (o !== 'browser') await p.addInitScript(ANDROID_TESTES, o || {});
     await p.addInitScript(() => { if (sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('lang', 'pt'); set('hideInstall', true); set('micExplained', true); sessionStorage.setItem('s', 1); });
@@ -115,7 +117,7 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   ok(!p.errs.length, 'Chrome sem erros', p.errs.join(' | '));
 
   // ---- 5. the whole text understood at the end (one sheet): summary, words, records by time, questions, save ----
-  p = await page({ vosk: false }, () => { });
+  p = await page({ vosk: false }, () => { }, true);
   await p.evaluate(() => { window.__nano.status = 'unavailable'; nanoSt = { status: 'unavailable' }; window.__say = ['olha às 10 mamou na esquerda', 'depois fez um cocó castanho', 'há meia hora mamou outra vez na direita uns 15 minutos', 'deu-se também o biberão de 120 às 9:30', 'pronto deixa-me ver', 'e agora mudei a fralda tinha xixi e cocó']; });
   await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(700);
   const sum = await p.locator('#sheet .lgsum').innerText().catch(() => '');
@@ -145,7 +147,7 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   ok(!p.errs.length, 'sem erros na página', p.errs.join(' | '));
 
   // ---- 7. Gemini Nano on the whole text: up to 4 s, the lexicon and up to 8 examples; nothing found by either is lost ----
-  p = await page({ vosk: false }, () => { });
+  p = await page({ vosk: false }, () => { }, true);
   await p.evaluate(() => { nanoSt = { status: 'available' }; window.__nano.status = 'available'; window.__nano.delay = 300; devSet('lgEx', [{ t: 1, lang: 'pt', said: 'mamou na esquerda', text: 'mamou na esquerda às 8', recs: [{ t: 'breast', side: 'L', at: '8:00' }] }]);
     window.__nanoAnswer = () => JSON.stringify({ records: [{ type: 'breast', time: '10:00', side: 'L' }, { type: 'nappy', dirty: true }, { type: 'temp', temp: 37.9 }] });
     window.__say = ['às 10 mamou na esquerda', 'e fez cocó e mediu-se a temperatura que estava normal com trinta e sete e nove']; });
