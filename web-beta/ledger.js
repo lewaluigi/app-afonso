@@ -25,7 +25,7 @@ const LG = {
     temp: /\b(temperatura|febre|graus)\b/, med: /\b(vitaminas?|medic\w*|gotas|remedio|xarope|paracetamol|ben-?u-?ron|benuron|brufen|ibuprofeno|supositorio|dipirona|tylenol|antibiotico|dose)\b/,
     sym: /\b(vomit\w*|bolc\w*|bolsou|golf\w*|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
     tummy: /\b(brucos|barriga para baixo|barriguinha para baixo)\b/, pump: /\b(extrai|extracao|bomba|extrair|tirei leite|tirei \d+ ?ml)\b/, weight: /\b(pesa|pesou|peso|quilos|kg)\b/, len: /\b(mede|mediu|comprimento|centimetros|cm|altura)\b/,
-    noteCue: /\b(sorri\w*|riu|riu-se|ri-se|gargalh\w*|bem[- ]disposto|bem[- ]disposta|contente|feliz|palr\w*|passe\w*|agarr\w*|brinc\w*|olh\w*|rebol\w*|sentou|sentou-se|gatinh\w*|dente|dentes|pediatra|consulta|vacina\w*|visita)\b/, bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
+    noteCue: /\b(sorri\w*|riu|riu-se|ri-se|gargalh\w*|bem[- ]disposto|bem[- ]disposta|contente|feliz|palr\w*|passe\w*|agarr\w*|brinc\w*|olh\w*|rebol\w*|sentou|sentou-se|gatinh\w*|dente|dentes|pediatra|consulta|vacina\w*|visita|rabugent\w*|agitad[oa]s?|calm[oa]s?|irritad[oa]s?|irrequiet[oa]s?|chorao|chorona|choramingas|birrent[oa]s?|resmung\w*|impacient\w*|manhos[oa]s?)\b/, bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
     col: { yellow: /\bamarel/, green: /\b(verde|esverdead)/, brown: /\b(castanh|marrom|acastanhad)/, black: /\b(pret|negr)/, red: /\bvermelh/, white: /\b(branc|esbranquic|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*|diarreic\w*)/, soft: /\b(mole|moles|pastos\w*|cremos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*|caroc\w*)/, formed: /\b(formad\w*|consistente|firme|normal)\b/, hard: /\b(dur[oa]s?|bolinhas?|ressequid\w*|seco|seca)\b/, mucousy: /\b(muco|ranhos\w*|catarro)\b/ },
     dose: /(\d+(?:p\d)?|meio|meia)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|saquetas?)\b/,
@@ -52,7 +52,7 @@ const LG = {
     temp: /\b(temperature|temp|fever|degrees)\b/, med: /\b(vitamin\w*|medic\w*|drops|syrup|paracetamol|calpol|ibuprofen|tylenol|nurofen|motrin|dose|suppository)\b/,
     sym: /\b(vomit\w*|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
     tummy: /\b(tummy time|tummy|on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
-    noteCue: /\b(smil\w*|laugh\w*|giggl\w*|happy|babbl\w*|walk|grabb?\w*|play\w*|roll\w*|sat up|crawl\w*|tooth|teeth|doctor|checkup|check-up|vaccin\w*|jabs?|visit)\b/, bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
+    noteCue: /\b(smil\w*|laugh\w*|giggl\w*|happy|babbl\w*|walk|grabb?\w*|play\w*|roll\w*|sat up|crawl\w*|tooth|teeth|doctor|checkup|check-up|vaccin\w*|jabs?|visit|grump\w*|crank\w*|fuss\w*|calm|unsettled|irritable|cheerful|mood|clingy|whiny|restless)\b/, bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
     col: { yellow: /\byellow/, green: /\bgreen/, brown: /\bbrown/, black: /\bblack/, red: /\bred\b/, white: /\b(white|pale|chalky)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(runny|watery|liquid)/, soft: /\b(soft|mushy|pasty)\b/, seedy: /\b(seedy|grainy|curdy)/, formed: /\b(formed|normal|firm)\b/, hard: /\b(hard|pellets?|dry)\b/, mucousy: /\b(mucus\w*|mucous\w*|slimy)\b/ },
     dose: /(\d+(?:p\d)?|half)\s?(ml|millilitres?|drops?|suppositor\w*|tablets?|sachets?)\b/,
@@ -79,7 +79,7 @@ const LG = {
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
     sym: /\b(vomit\w*|regurgit\w*|bocanada|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b(saque|me saque|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
-    noteCue: /\b(sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|revision|vacun\w*|visita)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
+    noteCue: /\b(sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|revision|vacun\w*|visita|grunon\w*|humor|calmad[oa]s?|inquiet[oa]s?|irritable|irritad[oa]s?|quejic[oa]s?|mimos[oa]s?)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(\d+(?:p\d)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
@@ -106,7 +106,7 @@ const LG = {
     temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|efferalgan|dafalgan|advil|ibuprofene|dose|suppositoire)\b/,
     sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
     tummy: /\b(sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
-    noteCue: /\b(souri\w*|ri|rire|content\w*|heureu\w*|gazouill\w*|promen\w*|attrap\w*|jou\w*|roul\w*|dent|dents|pediatre|visite|vaccin\w*)\b/, bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
+    noteCue: /\b(souri\w*|ri|rire|content\w*|heureu\w*|gazouill\w*|promen\w*|attrap\w*|jou\w*|roul\w*|dent|dents|pediatre|visite|vaccin\w*|grognon\w*|humeur|calme|agite\w*|ronchon\w*|irritable|enerve\w*|chouin\w*)\b/, bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
     col: { yellow: /\bjaune/, green: /\b(vert|verdatre)/, brown: /\bmarron/, black: /\bnoir/, red: /\brouge/, white: /\b(blanc|pale)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(liquide\w*)/, soft: /\b(mou|molle|pateu\w*)\b/, seedy: /\b(grumeleu\w*|grains?)\b/, formed: /\b(moule\w*|normale?s?|forme\w*)\b/, hard: /\b(dur|dure|durs|dures|billes)\b/, mucousy: /\b(glaireu\w*|mucus|glaires?)\b/ },
     dose: /(\d+(?:p\d)?|demi)\s?(ml|millilitres|gouttes?|suppositoires?|comprimes?|sachets?)\b/,
@@ -585,7 +585,7 @@ function lgLeft(c, recs, L, out) {
     // "foi tipo dormir": a filler between the two words
     if (!k && i + 2 < f.length && (L.fillers.test(f[i + 1]) || /^(tipo|like|genre|pues|ahn|hum|uh|um|er|euh|bah)$/.test(f[i + 1])) && !lgKindW(L, f[i + 2])) k = lgKindW(L, f[i] + ' ' + f[i + 2]);
     // what happened besides a symptom only when said well after it ("a vomi il y a une heure ... on est allés se promener")
-    if (!k && L.noteCue.test(f[i]) && (!ks.includes('sym') || i - kind.reduce((m, x, q) => x === 'sym' ? q : m, -9) >= 4)) k = 'note';
+    if (!k && L.noteCue.test(f[i]) && (!ks.includes('sym') || i - kind.reduce((m, x, q) => x === 'sym' ? q : m, -9) >= 4 || f.slice(Math.max(0, i - 3), i).some(w => /^(estava|esteve|ficou|was|got|estaba|estuvo|etait)$/.test(w)))) k = 'note'; // "vomitó, estaba muy inquieto": a state said after a symptom is a note of its own
     kind.push(k);
   }
   let i = kind.findIndex(k => k && !ok(k));
@@ -606,6 +606,8 @@ function lgLeft(c, recs, L, out) {
   if (/^(height|weight|temp)$/.test(kind[i])) { j = i; while (j > 0 && loose(j - 1) && !/^\d/.test(c[j - 1].f || '')) j--; if (j > 0 && /^\d/.test(c[j - 1].f || '') && !kind[j - 1]) { j--; while (j > 0 && loose(j - 1) && !/^\d/.test(c[j - 1].f || '')) j--; } }
   // "on the right breast seven drops of paracetamol": the dose said before the medicine is the medicine's
   if (kind[i] === 'med' && j === i) { let q = i; if (q > 0 && /^(of|de|d|du|del)$/.test(c[q - 1].f || '')) q--; if (q > 1 && /^(gotas?|drops?|gouttes?|ml|mililitros|millilitres|comprimidos?|tablets?|comprimes?)$/.test(c[q - 1].f || '') && /^\d/.test(c[q - 2].f || '')) j = q - 2; }
+  // "estaba de mal humor", "was really cranky", "esteve muito bem-disposto": the words of the state go with the note
+  if (kind[i] === 'note' && j === i) while (j > 0 && /^(estava|esteve|estive|ficou|anda|andou|esta|e|foi|was|is|been|has|got|seemed|very|really|so|quite|a|bit|in|great|good|bad|estaba|estuvo|esta|anduvo|se|puso|muy|bastante|de|mal|buen|bon|mauvaise|bonne|tres|etait|a|ete|est|un|peu|super|muito|bem|todo|toda|bastante|um|pouco)$/.test(c[j - 1].f || '') && !kind[j - 1]) j--;
   // up to the next word of an action the records have
   let e = kind.findIndex((k, q) => q > i && k && k !== 'note' && ok(k)); if (e < 0) e = c.length; else while (e > i + 1 && (loose(e - 1) || !c[e - 1].f)) e--;
   const text = lgNoTime(L, lgWords(c.slice(j, e)).split(' ').filter(Boolean), recs[0].ts).join(' ').replace(/^[,;. ]+|[,;. ]+$/g, '');
@@ -1041,7 +1043,8 @@ function lgIsLog(text, P) {
   const recs = lgPlanOnce(text).recs;
   // "tem febre" with no temperature: the assistant's advice; "tem 39,7 graus" or "há 40 minutos": a log
   if (P.intent === 'alarm') return NLU_CUES.fever[0][0].test(n) ? recs.some(r => r.k === 'temp' && r.c > 0) : recs.length > 0;
-  return recs.some(r => r.k !== 'note');
+  // "estava muito agitado", "was very grumpy": a state said in the past is a note of what happened, not a question
+  return recs.some(r => r.k !== 'note') || recs.some(r => r.k === 'note') && !lgIsQuestion(text) && /\b(estava|esteve|ficou|andou|was|got|estaba|estuvo|se puso|etait|a ete)\b/.test(n);
 }
 // "Did a wee", "Is 66 cm long", "Has a rash": an English report said without a subject, as voice gives it (no "?").
 // "Did she poo today?" keeps its subject and stays a question.

@@ -143,7 +143,7 @@ function packs(R, lang) {
           return { v, sj: 1, f, rec };
         },
         symptom() { return { v: R.pick(['vomitou', 'bolsou', 'tossiu muito', 'chorou muito', 'tem o nariz entupido', 'tem borbulhas', 'teve cólicas', 'soluçou muito', 'está com o nariz a pingar']), sj: 1, f: [], rec: { t: 'symptom' } }; },
-        note() { return { v: R.pick(['sorriu', 'riu-se muito', 'está muito bem-disposto', 'palrou imenso', 'foi passear', 'agarrou o brinquedo', 'olhou para o móbil muito tempo']), sj: 1, f: [], rec: { t: 'note' } }; }
+        note() { return { v: R.pick(['sorriu', 'riu-se muito', 'está muito bem-disposto', 'palrou imenso', 'foi passear', 'agarrou o brinquedo', 'olhou para o móbil muito tempo', 'esteve muito bem-disposto', 'estava rabugento', 'esteve rabugento a tarde toda', 'esteve muito calmo', 'estava muito agitado', 'esteve todo contente']), sj: 1, f: [], rec: { t: 'note' } }; }
       },
       bebe
     };
@@ -242,7 +242,7 @@ function packs(R, lang) {
         bath() { return { v: R.pick(['had a bath', 'bath time', 'gave a bath', 'bath']), sj: 0, f: [], rec: { t: 'bath' } }; },
         tummy() { const rec = { t: 'tummy' }, f = []; const v = R.pick(['tummy time', 'did tummy time', 'had tummy time']); if (R.chance(0.85)) { rec.min = R.pick([3, 5, 5, 10, 10, 15, 20]); f.push(R.pick(['', 'for ']) + durT(rec.min)); } return { v, sj: !/^tummy/.test(v), f, rec }; },
         symptom() { return { v: R.pick(['threw up', 'vomited', 'spat up', 'coughed a lot', 'cried a lot', 'has a rash', 'had colic', 'has hiccups', 'has a runny nose']), sj: 1, f: [], rec: { t: 'symptom' } }; },
-        note() { return { v: R.pick(['smiled', 'laughed a lot', 'went for a walk', 'grabbed the toy', 'was very happy', 'babbled a lot']), sj: 1, f: [], rec: { t: 'note' } }; }
+        note() { return { v: R.pick(['smiled', 'laughed a lot', 'went for a walk', 'grabbed the toy', 'was very happy', 'babbled a lot', 'was very grumpy', 'was really cranky', 'was in a great mood', 'was very calm', 'was very fussy']), sj: 1, f: [], rec: { t: 'note' } }; }
       }
     };
   }
@@ -336,7 +336,7 @@ function packs(R, lang) {
         bath() { return { v: R.pick(['se bañó', 'le di un baño', 'baño', 'tomó un baño']), sj: 0, f: [], rec: { t: 'bath' } }; },
         tummy() { const rec = { t: 'tummy' }, f = []; const v = R.pick(['estuvo boca abajo', 'tiempo boca abajo', 'lo puse boca abajo']); if (R.chance(0.85)) { rec.min = R.pick([3, 5, 5, 10, 10, 15, 20]); f.push(R.pick(['', 'durante ']) + durT(rec.min)); } return { v, sj: /^estuvo/.test(v), f, rec }; },
         symptom() { return { v: R.pick(['vomitó', 'regurgitó', 'tosió mucho', 'lloró mucho', 'tiene mocos', 'tiene granitos', 'tuvo cólicos', 'tiene hipo']), sj: 1, f: [], rec: { t: 'symptom' } }; },
-        note() { return { v: R.pick(['sonrió', 'se rió mucho', 'fuimos de paseo', 'agarró el juguete', 'estuvo muy contento', 'balbuceó mucho']), sj: 1, f: [], rec: { t: 'note' } }; }
+        note() { return { v: R.pick(['sonrió', 'se rió mucho', 'fuimos de paseo', 'agarró el juguete', 'estuvo muy contento', 'balbuceó mucho', 'estuvo muy gruñón', 'estaba de mal humor', 'estuvo de muy buen humor', 'estuvo muy calmado', 'estaba muy inquieto']), sj: 1, f: [], rec: { t: 'note' } }; }
       }
     };
   }
@@ -430,7 +430,7 @@ function packs(R, lang) {
         bath() { return { v: R.pick(['a pris son bain', 'bain', 'je lui ai donné le bain', 'a pris un bain']), sj: 0, f: [], rec: { t: 'bath' } }; },
         tummy() { const rec = { t: 'tummy' }, f = []; const v = R.pick(['sur le ventre', 'a été sur le ventre', 'temps sur le ventre']); if (R.chance(0.85)) { rec.min = R.pick([3, 5, 5, 10, 10, 15, 20]); f.push(R.pick(['', 'pendant ']) + durT(rec.min)); } return { v, sj: /^a /.test(v), f, rec }; },
         symptom() { return { v: R.pick(['a vomi', 'a régurgité', 'a beaucoup toussé', 'a beaucoup pleuré', 'a le nez bouché', 'a des boutons', 'a eu des coliques', 'a le hoquet']), sj: 1, f: [], rec: { t: 'symptom' } }; },
-        note() { return { v: R.pick(['a souri', 'a beaucoup ri', 'on est allés se promener', 'a attrapé le jouet', 'était très content', 'a beaucoup gazouillé']), sj: 1, f: [], rec: { t: 'note' } }; }
+        note() { return { v: R.pick(['a souri', 'a beaucoup ri', 'on est allés se promener', 'a attrapé le jouet', 'était très content', 'a beaucoup gazouillé', 'était grognon', 'était de mauvaise humeur', 'était de très bonne humeur', 'était très calme', 'était très agité']), sj: 1, f: [], rec: { t: 'note' } }; }
       }
     };
   }
