@@ -19,11 +19,89 @@ Cada um no seu telemóvel, com a app do live (não a de testes).
 
 Se algo falhar, Mais › Ajuda › Diagnóstico do microfone, e envia o que lá aparece.
 
+# Ronda das conversas longas (versão 84, só na versão de testes)
+
+O live continua na versão 83. Esta ronda está só em /beta/.
+
+| Parte | O quê | Estado |
+|---|---|---|
+| 1 | Conversas longas ao nível das frases curtas | Melhorou em todas as línguas, mas **não chegou a zero**. Por isso as novas contagens ainda não bloqueiam no voz-essencial. |
+| 2 | Notas sem palavra de ação ("esteve muito bem-disposto", "chorou muito", "estava rabugento") | Feito: ficam sempre como nota, com a hora da frase. Se a hora puder ser de outra ação, fica a amarelo. |
+| 3 | Número entre duas ações | Feito: a hora e o valor ficam com a ação da mesma oração. Quando há duas leituras possíveis, fica a amarelo com "Este valor é de qual registo? Confirma" ou "A hora … pode ser de outro registo: confirma". |
+| 4 | Gerador com ações iguais seguidas e valores parecidos, medido antes e depois, selado 7 novo | Feito. O selado 7 foi escrito às cegas e só foi usado para medir. |
+| 5 | Gemini Nano no APK do live | Preparado e **não publicado** (ver abaixo). |
+
+## Relatório antes e depois: conversas longas
+
+São 5000 conversas por língua, cerca de 34 000 ações. "Antes" é o código da versão 83 com o gerador novo. "Depois" é a versão 84. Os relatórios completos estão em docs/relatorios/conversas-antes.md e docs/relatorios/conversas-depois.md.
+
+| Língua | Perdidos | A mais sem destaque | Valores trocados sem destaque | Hora errada sem amarelo | Inventados | Conversas certas | Horas a amarelo |
+|---|---|---|---|---|---|---|---|
+| pt | 120 → 99 | 21 → 14 | 176 → 82 | 445 → 350 | 236 → 183 | 61,6% → 63,7% | 24,4% → 27,7% |
+| pt-BR | 158 → 135 | 37 → 21 | 230 → 159 | 470 → 326 | 362 → 242 | 61,1% → 63,0% | 24,1% → 27,4% |
+| en | 129 → 73 | 83 → 67 | 231 → 143 | 505 → 359 | 293 → 232 | 47,1% → 49,4% | 23,0% → 27,5% |
+| es | 198 → 98 | 24 → 21 | 204 → 126 | 450 → 322 | 211 → 161 | 49,8% → 53,4% | 23,5% → 27,3% |
+| fr | 179 → 149 | 39 → 22 | 280 → 155 | 506 → 353 | 407 → 253 | 45,9% → 49,1% | 28,8% → 32,7% |
+
+- Nenhuma categoria chegou a zero. Os valores trocados sem destaque baixaram para cerca de metade, e as horas erradas sem amarelo baixaram cerca de 30%.
+- O custo é mais amarelo: as horas a amarelo passam de cerca de 24% para cerca de 28% das ações (33% em francês). É a regra "na dúvida, amarelo".
+- Invariantes: antes havia 1 valor fora dos limites em português ("12 minhá três horas" lido como 192 minutos de peito). Depois está a zero, com 0 palavras perdidas ou a mais entre sessões.
+
+## Relatório antes e depois: bateria essencial (frases curtas, a que bloqueia)
+
+São 20 000 frases por língua e nível de ruído. "Antes" é a versão 83 com as frases de estado novas no gerador. Os relatórios completos estão em docs/relatorios/essencial-antes.md e docs/relatorios/essencial-depois.md.
+
+| Língua | Perdidos (sem / leve / forte) | Hora errada sem ruído |
+|---|---|---|
+| pt | 12 / 13 / 14 → 0 / 0 / 0 | 55 → 0 |
+| pt-BR | 9 / 9 / 7 → 0 / 0 / 0 | 46 → 0 |
+| en | 106 / 109 / 106 → 0 / 0 / 0 | 89 → 0 |
+| es | 185 / 195 / 195 → 0 / 0 / 0 | 113 → 0 |
+| fr | 3 / 12 / 13 → 0 / 0 / 0 | 114 → 0 |
+
+Depois: tudo a zero no que bloqueia (0 perdidos, 0 a mais, 0 inventados e 0 horas erradas sem ruído). Ponta a ponta: 650/650.
+
+## Selado 7 (medido, nunca afinado)
+
+São 125 conversas (25 por língua), escritas às cegas, com ações iguais seguidas e notas sem palavra de ação. Abaixo, "frases certas", com a versão 83 → a versão 84:
+
+| Língua | Certas | Campo a campo | Errado com confiança |
+|---|---|---|---|
+| pt | 40% → 48% | 92,0% → 93,1% | 36% → 32% |
+| pt-BR | 36% → 44% | 87,5% → 89,0% | 36% → 32% |
+| en | 36% → 52% | 86,0% → 90,4% | 44% → 40% |
+| es | 48% → 56% | 87,9% → 89,3% | 32% → 32% |
+| fr | 40% → 52% | 88,6% → 91,5% | 44% → 40% |
+
+Ainda está longe das frases curtas. Ficam por resolver 2 a 4 registos perdidos ou a mais por língua. Não olhei para as frases do selado para não afinar sobre ele.
+
+## Gemini Nano no APK do live (preparado, não publicado)
+
+- **docs/live/apk-nano.yml**: é o workflow do APK do live com o Gemini Nano (o plugin da versão de testes). O mínimo de Android não sobe: as bibliotecas do ML Kit ficam marcadas como "overrideLibrary", e a app só usa o Nano quando o telemóvel o suporta. Nos outros telemóveis tudo funciona como hoje, só com as regras. O workflow confirma que o mínimo continua abaixo de Android 8 e que as classes do Nano e do Vosk estão no APK.
+- **.github/workflows/apk-nano-ensaio.yml**: compila esse APK como ensaio, sem publicar nada. O resultado fica como artefacto "afonso-nano-ensaio" na página do workflow.
+- **web-beta/nano.js**: `NANO_LIVE = false`. Enquanto estiver assim, o live nunca usa o Nano, mesmo com o APK novo.
+- **Para publicar, só com a tua aprovação:** `sh docs/live/publicar-nano.sh`. O script liga o NANO_LIVE, copia a versão de testes para o live e põe o apk-nano.yml no lugar do apk.yml. Depois faz-se o push para main.
+
+## Decisões tomadas sozinho (esta ronda)
+
+1. **Duas leituras do mesmo texto longo:** a app lê também o texto sem as pausas do reconhecedor e com uma pausa depois de cada hora entre duas ações. Se a hora ou o valor mudarem de uma leitura para a outra, fica a amarelo. Tirei a leitura "pausa antes da hora" porque estragava o guião ("bebeu 120 ml às 9:30 mudei a fralda": a hora dita depois de uma ação é dessa ação).
+2. **Ações iguais seguidas, cada uma com a sua hora** (ou cada uma com o nome da coisa, "fralda … fralda"), são duas. Sem sinal claro, ficam as duas a amarelo.
+3. **O estado do bebé com "estava", "was", "estaba" ou "était"** é uma parte própria, com a sua hora. Uma hora dita antes de tudo vale para o estado e para a ação seguinte. Na dúvida, a hora da nota fica a amarelo.
+4. **"Acordou bem-disposto"** é um só registo: o estado fica no texto da nota do acordar. "Deu banho e estava rabugento" continua a dar duas notas.
+5. **"A tarde toda", "all afternoon", "toda la tarde" e "toute la journée"** dizem quanto tempo durou, não a parte do dia. Já não passam a hora para a tarde.
+6. **As novas contagens das conversas longas não bloqueiam** no voz-essencial, porque não chegaram a zero (é a tua regra). O que bloqueia continua igual: o essencial, a ponta a ponta e os invariantes das conversas.
+
+## Problemas em aberto (desta ronda)
+
+- Conversas longas: ainda há entre 0,2% e 0,4% de registos perdidos, cerca de 0,25% a 0,47% de valores trocados sem destaque e cerca de 1% de horas erradas sem amarelo. Tudo aparece na confirmação antes de guardar, mas não está a zero.
+- Inglês e francês têm mais "a amarelo: pode ser o mesmo" (cerca de 1200 em 34 000 ações). É seguro, mas obriga a mais toques.
+- Selado 7: 44% a 56% das conversas inteiras certas.
+
 # Estado do registo por voz (versão de fim de semana)
 
 Atualizado à medida que o trabalho avança. A versão de testes está em https://lewaluigi.github.io/app-afonso/beta/ e o APK de testes em https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk.
 
-**Parte atual:** resto da P7, só na versão de testes (versão 83). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 83 (ver o topo).
+**Parte atual:** ronda das conversas longas, só na versão de testes (versão 84, ver acima). Antes disso: resto da P7 (versão 83). P1, P2, P3+P4, P5+P6 (só testes) e P8 (versão de testes) feitas. Live publicado com a versão 83 (ver o topo).
 
 ## Versão de testes publicada
 
@@ -32,7 +110,7 @@ Atualizado à medida que o trabalho avança. A versão de testes está em https:
 
 ### Guião de 5 minutos (versão de testes)
 
-No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 83".
+No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 84".
 
 #### 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
@@ -130,5 +208,4 @@ Conversas longas, a parte que não bloqueia (5000 conversas por língua, cerca d
 ## Problemas em aberto (não bloqueiam)
 
 - Nas conversas longas ainda há uma pequena parte de valores trocados entre ações seguidas (por exemplo, 60 ml em vez de 100) e horas erradas sem amarelo (cerca de 1 a 2 % das ações, mais em francês). Aparecem na confirmação, onde se corrigem antes de guardar.
-- Uma nota dita sem palavra de ação conhecida ("esteve muito bem-disposto") junto de uma fralda ainda pode não aparecer como nota. A fralda fica certa; a nota escreve-se à mão.
-- Os conjuntos selados 5 e 6 foram corridos uma vez e não foram usados para afinar.
+- Os conjuntos selados 5, 6 e 7 foram corridos só para medir e não foram usados para afinar.
