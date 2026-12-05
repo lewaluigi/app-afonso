@@ -166,6 +166,8 @@ function lgEnClock(n) {
 }
 // The time said in a clause, and where it was (so a time said before the first action counts for the next ones).
 function lgTime(L, n, now, raw) {
+  // "esteve rabugento a tarde toda", "all afternoon", "toute la matinée", "toda la tarde": how long a state lasted, not the part of the day of a time
+  n = String(n).replace(/\b(?:(?:a|na|toda a|durante a|pela) (?:tarde|manha|noite|madrugada) (?:toda|inteira)|toda a (?:tarde|manha|noite|madrugada)|all (?:the )?(?:afternoon|morning|evening|night)(?: long)?|toda la (?:tarde|manana|noche)|la (?:tarde|manana|noche) entera|toute la (?:journee|matinee|soiree|nuit|apres-midi))\b/g, m => m.replace(/tarde|manha|noite|madrugada|afternoon|morning|evening|night|manana|noche|journee|matinee|soiree|nuit|apres-midi/, 'zz')); // (same words, so the places of the words stay)
   const day = L.yest.test(n) ? now - 864e5 : null; let m; const out = { n, at: -1 };
   const cut = (x, i) => { out.at = i != null ? i : n.search(x); out.cl = typeof x === 'string' ? x.length : 0; out.n = out.n.replace(x, ' ').replace(/\s+/g, ' ').trim(); };
   // "extraí das duas às 23h50": "das duas" is both breasts; a range only right after them when it is short ("das 2 às 2 e 10")
