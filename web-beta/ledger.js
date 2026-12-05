@@ -933,10 +933,58 @@ function lgPlan(text, now, ctx) {
     if (D.length && D.length <= 3 && !whom.some(w => w.i === D[0])) whom.push({ i: D[0], j: D[D.length - 1], ids: D, f: 'whom', a: D.map(i => recs[i]), b: D.map(i => r2[i]) });
   }
   delete recs.alts;
+  if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   const asks = on ? lgAsks(recs).filter(a => a.f === 'when').concat(whom, lgAsks(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
   for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
   return { text: String(text || ''), recs, asks };
+}
+
+// A whole recording, read a second time as if the pauses were not there. A time or a value said at a pause can be the
+// action's before it or the one's after it: where the two readings do not agree, the record is shown in yellow
+// ("A hora pode ser de outro registo", "Este valor é de qual registo?"); a record only the second reading finds is
+// added in yellow, to confirm. Nothing is decided in the person's place.
+function lgDoubt(text, now, ctx, recs) {
+  const raw = String(text || '').trim(), L = lgL(), LNG = typeof LANG === 'string' ? LANG : 'pt';
+  const fixed = typeof vozFix === 'function' ? vozFix(raw, LNG) : raw;
+  // the readings: without the pauses; with a pause before each time (it goes with the next action); with a pause after
+  // each time (it goes with the action before)
+  const W = fixed.split(/\s+/).filter(Boolean), T = W.map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));
+  const tEnd = k => { k++; while (k < T.length && LG_TW.test(T[k].f || '') && !lgKindW(L, T[k].f || '') && !/[.,;!?]$/.test(T[k - 1].w)) k++; return k; };
+  const starts = []; for (let k = 1; k < T.length; k++) if (lgTimeAt(L, T, k) && !(T[k].f === 'a' && T[k - 1].f === 'y') && !/[.,;!?]$/.test(T[k - 1].w) && !(starts.length && k < tEnd(starts[starts.length - 1]))) starts.push(k);
+  // only a time between two actions, with no pause and no other time between them, can be either one's
+  const act = k => !!(lgKindW(L, T[k].f || '') || T[k].f && k + 1 < T.length && lgKindW(L, T[k].f + ' ' + T[k + 1].f));
+  const between = k => { let a = false; for (let q = k - 1; q >= 0; q--) { if (act(q)) { a = true; break; } if (/[.,;!?]$/.test(T[q].w) || q < k - 1 && lgTimeAt(L, T, q)) return false; } if (!a) return false;
+    // the next action with a time of its own ("às 10 e fez cocó às 11"): this time is the one's before, not in doubt
+    const e = tEnd(k); if (/[.,;!?]$/.test(T[e - 1].w)) return false; for (let q = e; q < T.length; q++) { if (act(q)) { for (let z = q + 1; z < T.length && !/[.,;!?]$/.test(T[z - 1].w); z++) { if (lgTimeAt(L, T, z)) return false; if (z > q + 1 && act(z) && !act(z - 1)) break; } return true; } if (lgTimeAt(L, T, q) || /[.,;!?]$/.test(T[q].w)) return false; } return false; };
+  for (let n = starts.length - 1; n >= 0; n--) if (!between(starts[n])) starts.splice(n, 1);
+  const cut = (at, before) => W.map((w, k) => before ? (at.has(k + 1) && !/[.,;!?]$/.test(w) ? w + '.' : w) : (at.has(k) && !/[.,;!?]$/.test(w) ? w + '.' : w)).join(' ');
+  // a pause that may cut a sentence in two: the part after it has two times, or no action, or it starts or the part before
+  // ends in the middle of a number or a time ("duzentos. e quarenta ml", "biberão de 80 ml. a las seis tomó 100 ml a las 10")
+  const segs = raw.split(/(?<=[.!?…])\s+/), segT = segs.map(x => x.split(/\s+/).filter(Boolean).map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') })));
+  const nT = c => c.filter((x, k) => lgTimeAt(L, c, k) && !(k && lgTimeAt(L, c, k - 1))).length, hasA = c => c.some((x, k) => lgKindW(L, x.f || '') || k + 1 < c.length && lgKindW(L, x.f + ' ' + c[k + 1].f));
+  const glue = k => { const a = segT[k], b = segT[k + 1]; if (!a.length || !b.length) return false; const la = a[a.length - 1].f, fb = b[0].f;
+    return nT(b) >= 2 || !hasA(b) || /^\d/.test(fb) || /^(e|and|y|et|ml|mililitros|millilitres|min\w*|horas?|hours?|heures?)$/.test(fb) || PREP0.test(la) || /^(de|of|du|del|e|and|y|et)$/.test(la); };
+  const alts = [[segs.map((x, k) => k < segs.length - 1 && glue(k) ? x.replace(/[.!?…]+$/, '') : x).join(' '), 1]];
+  // (a pause before each time, giving it to the next action, is not a reading: the guião's real phrases say the time
+  // said after an action is that action's, "bebeu 120 ml às 9:30 mudei a fralda")
+  if (starts.length) alts.push([cut(new Set(starts.map(k => tEnd(k) - 1).filter(k => k < W.length - 1)), false), 0]);
+  const at = r => r._upd ? r.end : r.ts;
+  const score = (a, b) => { const va = lgVals(a), vb = lgVals(b); let s = Math.abs(at(a) - at(b)) <= MIN ? 2 : 0; for (const f in va) if (vb[f] != null && lgSame(f, va[f], vb[f])) s++; return s; };
+  const A = recs.filter(r => !r._unk);
+  for (const [t2, add] of alts) {
+    if (t2 === raw || typeof window !== 'undefined' && window.LG_DOUBT && !window.LG_DOUBT.includes(alts.findIndex(x => x[0] === t2))) continue; // LG_DOUBT: the readings to use, in the tests
+    let r2; try { r2 = ledgerParse(t2, now, { ...ctx, _alt: 1 }); } catch (e) { continue; }
+    const B = r2.filter(r => !r._unk), used = new Set();
+    for (const a of A) {
+      let best = -1, bs = -1; B.forEach((b, j) => { if (used.has(j) || lgKind(b) !== lgKind(a)) return; const sc = score(a, b); if (sc > bs) { bs = sc; best = j; } });
+      if (best < 0) continue;
+      used.add(best); const b = B[best], va = lgVals(a), vb = lgVals(b);
+      if (Math.abs(at(a) - at(b)) > MIN && !a._hq) a._hq = { why: 'which' };
+      if (!a._hv && Object.keys(va).some(f => f !== 'name' && f !== 'food' && vb[f] != null && !lgSame(f, va[f], vb[f]))) a._hv = { f: 'which' };
+    }
+    if (add) B.forEach((b, j) => { if (!used.has(j)) { const c = { ...b, _hv: { f: 'alt' } }; if (!c._hq) c._hq = { why: 'which' }; recs.push(c); } });
+  }
 }
 
 // ---------- the bar, the follow-up questions and the confirmation sheet ----------
@@ -1135,7 +1183,7 @@ function lgSummary() {
 // ---------- follow-up questions: over the whole draft, in order, at most 3, then the confirmation ----------
 const LGW_Q = { type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi a seguir, por volta das {a}?', before: 'Foi antes, por volta das {a}?', same: 'Também foi às {a}?', start: 'A que horas adormeceu?', noise: 'Não percebi bem a hora. Foi às {a}?' };
 // Why a time is shown in yellow in the confirmation
-const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: a seguir ao anterior, às {a}', before: 'Hora deduzida: antes do anterior, às {a}', same: 'Hora deduzida: a mesma de antes, às {a}', start: 'Falta a hora a que adormeceu', noise: 'Não percebi bem a hora: ficou {a}' };
+const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: a seguir ao anterior, às {a}', before: 'Hora deduzida: antes do anterior, às {a}', same: 'Hora deduzida: a mesma de antes, às {a}', start: 'Falta a hora a que adormeceu', noise: 'Não percebi bem a hora: ficou {a}', which: 'A hora {a} pode ser de outro registo: confirma' };
 // The likely times for an uncertain one: [value, label, time]
 function lgWhenOpts(r, now) {
   now = now || Date.now(); const at = r._upd ? r.end : r.ts, why = r._hq && r._hq.why, r5 = t => Math.round(t / 3e5) * 3e5;
@@ -1314,7 +1362,7 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = describe(r), hq = [r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
+    const [a, b] = describe(r), hq = [r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${r._hq ? ' lghq' : hq ? ' lghv' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   const u = lgDraft.length - n;
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
