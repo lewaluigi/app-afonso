@@ -615,6 +615,9 @@ function lgLeft(c, recs, L, out) {
   // up to the next word of an action the records have
   let e = kind.findIndex((k, q) => q > i && k && k !== 'note' && ok(k)); if (e < 0) e = c.length; else while (e > i + 1 && (loose(e - 1) || !c[e - 1].f)) e--;
   const text = lgNoTime(L, lgWords(c.slice(j, e)).split(' ').filter(Boolean), recs[0].ts).join(' ').replace(/^[,;. ]+|[,;. ]+$/g, '');
+  // "acordou bem-disposto", "se despertó de buen humor": how the baby was, said with an action that is itself a note, goes in that note
+  const nr = kind[i] === 'note' && recs.find(r => r.k === 'note' && r._k && r.text);
+  if (text && nr) { if (!lgNorm(nr.text).includes(lgNorm(text))) nr.text = (nr.text + ' ' + text).slice(0, 300); return; }
   if (text) out.push({ k: 'note', ts: recs[0].ts, text: text.slice(0, 300), _unk: 1, _t: false, _part: [j, e], _act: !!kind[i] && (kind[i] !== 'note' || L.noteCue.test(f[i])) });
 }
 // A time the words do not settle: after reading a part of the phrase, numbers or words of time are left over that no
