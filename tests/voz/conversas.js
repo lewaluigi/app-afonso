@@ -54,8 +54,10 @@ function conversa(R, lang) {
     // one more of the same kind right after ("fralda com xixi. depois fralda com cocó", "mamou na esquerda e também na
     // direita", "fez cocó outra vez"): two records, never joined into one
     const K = f.kinds[f.kinds.length - 1];
-    if (REPEAT.includes(K) && n < 10 && R.chance(0.45)) {
-      let g = null; for (let z = 0; z < 40 && !g; z++) { const x = frase(R, lang); if (x.exp.length === 1 && x.kinds[0] === K && !x.corrected) g = x; }
+    for (let rep = 0; rep < 2 && REPEAT.includes(K) && n < 10 && R.chance(rep ? 0.3 : 0.6); rep++) {
+      // most of the time with a value close to the last one (90 and 100 ml, 10 and 12 minutes, 37,8 and 38,1)
+      const val = e => e && (e.ml != null ? e.ml : e.min != null ? e.min : e.c != null ? e.c : e.dose ? parseFloat(String(e.dose).replace(',', '.')) : null), v0 = val(exp[exp.length - 1]), near = v0 != null && R.chance(0.7);
+      let g = null; for (let z = 0; z < 300 && !g; z++) { const x = frase(R, lang); if (x.exp.length === 1 && x.kinds[0] === K && !x.corrected && (!near || z > 250 || val(x.exp[0]) != null && val(x.exp[0]) !== v0 && Math.abs(val(x.exp[0]) - v0) <= Math.max(0.5, 0.35 * v0))) g = x; }
       if (g) {
         let u = ruido(g.text, lang, R.pick([0, 0, 1, 2]), R).replace(/[.]$/, ''); u = u[0].toLowerCase() + u.slice(1);
         const how = R.pick(['then', 'then', 'again', 'also']);
@@ -115,6 +117,7 @@ async function page(b, url, lang) {
   const ctx = await b.newContext({ locale: lang === 'pt' ? 'pt-PT' : lang, timezoneId: TZ }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(l => { if (sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); localStorage.setItem('btp:lang', JSON.stringify(l)); sessionStorage.setItem('s', 1); }, lang);
+  if (process.env.DOUBT) await p.addInitScript(d => { window.LG_DOUBT = d; }, process.env.DOUBT.split(',').map(Number));
   await p.goto(url); await p.waitForTimeout(400);
   await p.evaluate(() => {
     setS({ name: 'Bebé', dob: new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), meds: [{ id: 'm1', name: 'Vitamina D', at: '09:00' }] }, true); render(true);
@@ -135,7 +138,7 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
   const R0 = {}, bad = [], fails = [], open = [];
   await Promise.all(LANGS.map(async lang => {
     const R = rng(SEED + [...lang].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), pg = await page(b, url, lang);
-    const S = R0[lang] = { n: 0, acts: 0, segs: 0, mid: 0, rep: 0, partOnly: 0, wordsLost: 0, wordsExtra: 0, lost: 0, extra: 0, extraHl: 0, dupHl: 0, invented: 0, timeBad: 0, hl: 0, unk: 0, limits: 0, errs: 0, perfect: 0, mins: 0 };
+    const S = R0[lang] = { n: 0, acts: 0, segs: 0, mid: 0, rep: 0, partOnly: 0, wordsLost: 0, wordsExtra: 0, lost: 0, extra: 0, extraHl: 0, dupHl: 0, invented: 0, valBad: 0, timeBad: 0, hl: 0, unk: 0, limits: 0, errs: 0, perfect: 0, mins: 0 };
     const items = [];
     for (let i = 0; i < N; i++) {
       const c = conversa(R, lang), { segs, ev } = sessoes(R, c.said), text = juntar(ev);
@@ -150,9 +153,9 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
       const part = items.slice(i, i + 250), out = await pg.p.evaluate(a => __talk(a), part.map(({ text, now, sleeping }) => ({ text, now, sleeping })));
       out.forEach((o, k) => {
         const it = part[k], res = avaliar(it.c.exp, o, it.now, { hqOk: true, best: true });
-        S.n++; S.acts += it.c.exp.length; S.lost += res.lost; S.extra += Math.max(0, res.extra); S.extraHl += res.extraHl || 0; S.dupHl += (res.dupSpare || 0) - (res.extraHl || 0); S.invented += res.invented.length; S.timeBad += res.timeBad; S.hl += res.hl; S.unk += res.unk; S.limits += res.limits.length; S.errs += o.err ? 1 : 0;
+        S.n++; S.acts += it.c.exp.length; S.lost += res.lost; S.extra += Math.max(0, res.extra); S.extraHl += res.extraHl || 0; S.dupHl += (res.dupSpare || 0) - (res.extraHl || 0); S.invented += res.invented.length; S.valBad += res.valBad || 0; S.timeBad += res.timeBad; S.hl += res.hl; S.unk += res.unk; S.limits += res.limits.length; S.errs += o.err ? 1 : 0;
         if (res.perfect) S.perfect++;
-        if ((res.lost || res.extra > 0 || res.invented.length || res.timeBad || res.limits.length || o.err) && (fails.length < 400 || res.limits.length || o.err)) fails.push({ lang, kind: 'registos', text: it.text, now: new Date(it.now).toTimeString().slice(0, 5), exp: it.c.exp, got: o.recs.map(r => { const x = {}; for (const f of ['k', 'm', 'ml', 'lm', 'rm', 'w', 'd', 'c', 'name', 'dose', 'kg', 'cm', 'food', '_unk']) if (r[f] != null) x[f] = r[f]; x.t = new Date(r.ts).toTimeString().slice(0, 5); if (r._hq) x.hq = r._hq.why; return x; }), errs: res.errs.concat(o.err || []), limits: res.limits });
+        if ((res.lost || res.extra > 0 || res.invented.length || res.valBad || res.timeBad || res.limits.length || o.err) && (fails.length < 400 || res.limits.length || o.err)) fails.push({ lang, kind: 'registos', text: it.text, now: new Date(it.now).toTimeString().slice(0, 5), exp: it.c.exp, got: o.recs.map(r => { const x = {}; for (const f of ['k', 'm', 'ml', 'lm', 'rm', 'w', 'd', 'c', 'name', 'dose', 'kg', 'cm', 'food', '_unk']) if (r[f] != null) x[f] = r[f]; x.t = new Date(r.ts).toTimeString().slice(0, 5); if (r._hq) x.hq = r._hq.why; return x; }), errs: res.errs.concat(res.invented.map(x => 'inventado: ' + x), o.err || []), limits: res.limits });
       });
     }
     if (pg.errs.length) bad.push(`${lang}: erro na página: ${pg.errs[0]}`);
@@ -160,12 +163,12 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
   }));
   await b.close(); srv.close();
   const L = ['# Gravação contínua simulada', '', `Gerado por \`node tests/voz/conversas.js${process.argv.slice(2).length ? ' ' + process.argv.slice(2).join(' ') : ''}\`: ${N} conversas por língua (1 a 5 minutos, 2 a 10 ações, ${S_REP.n} pares de ações do mesmo tipo seguidas), cortadas em sessões do reconhecedor e juntadas pela app.`, '',
-    '| Língua | Conversas | Ações | Sessões | Sessões só com parcial | Palavras perdidas | Palavras a mais | Registos perdidos | A mais sem destaque | A mais a amarelo ("pode ser o mesmo") | A mais com a hora a amarelo | Inventados | Hora errada sem amarelo | Fora dos limites | Horas a amarelo | Não percebi | Conversas certas |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| Língua | Conversas | Ações | Sessões | Sessões só com parcial | Palavras perdidas | Palavras a mais | Registos perdidos | A mais sem destaque | A mais a amarelo ("pode ser o mesmo") | A mais com a hora a amarelo | Inventados | Valores trocados sem destaque | Hora errada sem amarelo | Fora dos limites | Horas a amarelo | Não percebi | Conversas certas |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const lang of LANGS) {
-    const S = R0[lang]; L.push(`| ${lang} | ${S.n} | ${S.acts} | ${S.segs} | ${S.partOnly} | ${S.wordsLost} | ${S.wordsExtra} | ${S.lost} | ${S.extra} | ${S.dupHl} | ${S.extraHl} | ${S.invented} | ${S.timeBad} | ${S.limits} | ${S.hl} | ${S.unk} | ${(100 * S.perfect / S.n).toFixed(1).replace('.', ',')}% |`);
+    const S = R0[lang]; L.push(`| ${lang} | ${S.n} | ${S.acts} | ${S.segs} | ${S.partOnly} | ${S.wordsLost} | ${S.wordsExtra} | ${S.lost} | ${S.extra} | ${S.dupHl} | ${S.extraHl} | ${S.invented} | ${S.valBad} | ${S.timeBad} | ${S.limits} | ${S.hl} | ${S.unk} | ${(100 * S.perfect / S.n).toFixed(1).replace('.', ',')}% |`);
     // blocking: no word lost or added between sessions, no value out of limits, no error; with --estrito, the records too
-    for (const [k, nm] of [['wordsLost', 'palavras perdidas'], ['wordsExtra', 'palavras a mais'], ['limits', 'valores fora dos limites'], ['errs', 'erros'], ...(STRICT ? [['lost', 'registos perdidos'], ['extra', 'registos a mais'], ['invented', 'valores inventados'], ['timeBad', 'horas erradas sem amarelo']] : [])]) if (S[k]) bad.push(`${lang}: ${S[k]} ${nm}`);
-    for (const [k, nm] of [['lost', 'registos perdidos'], ['extra', 'registos a mais'], ['invented', 'valores inventados'], ['timeBad', 'horas erradas sem amarelo']]) if (!STRICT && S[k]) open.push(`${lang}: ${S[k]} ${nm} em ${S.acts} ações (${(100 * S[k] / S.acts).toFixed(2).replace('.', ',')}%)`);
+    for (const [k, nm] of [['wordsLost', 'palavras perdidas'], ['wordsExtra', 'palavras a mais'], ['limits', 'valores fora dos limites'], ['errs', 'erros'], ...(STRICT ? [['lost', 'registos perdidos'], ['extra', 'registos a mais'], ['invented', 'valores inventados'], ['valBad', 'valores trocados sem destaque'], ['timeBad', 'horas erradas sem amarelo']] : [])]) if (S[k]) bad.push(`${lang}: ${S[k]} ${nm}`);
+    for (const [k, nm] of [['lost', 'registos perdidos'], ['extra', 'registos a mais'], ['invented', 'valores inventados'], ['valBad', 'valores trocados sem destaque'], ['timeBad', 'horas erradas sem amarelo']]) if (!STRICT && S[k]) open.push(`${lang}: ${S[k]} ${nm} em ${S.acts} ações (${(100 * S[k] / S.acts).toFixed(2).replace('.', ',')}%)`);
   }
   L.push('', bad.length ? `**Invariantes por cumprir: ${bad.length}.**` : '**Todos os invariantes que bloqueiam cumpridos** (nenhuma palavra perdida ou a mais entre sessões, valores nos limites, sem erros).', '', ...bad.map(x => '- ' + x));
   if (open.length) L.push('', '### Por resolver (não bloqueia; `--estrito` para bloquear)', '', 'Frases de várias sessões que a app ainda junta ou separa mal. Cada uma aparece na confirmação, onde se corrige antes de guardar.', '', ...open.map(x => '- ' + x));

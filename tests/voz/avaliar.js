@@ -105,7 +105,7 @@ function avaliar(exp, plan, now, how) {
   let preset = null;
   if (how.best) {
     const sc = [];
-    exp.forEach((e, a) => got.forEach((g, k) => { if (g.t !== e.t || isU(k)) return; let v = timeOk(e, g, now) ? 3 : 0; for (const f of FIELDS) if (e[f] != null && g[f] != null && same(f, e[f], g[f])) v += 1; sc.push([v, a, k]); }));
+    exp.forEach((e, a) => got.forEach((g, k) => { if (g.t !== e.t || isU(k)) return; let v = timeOk(e, g, now) ? (plan.recs[k] && plan.recs[k]._hq ? 0.5 : 3) : 0; for (const f of FIELDS) if (e[f] != null && g[f] != null && same(f, e[f], g[f])) v += 1; sc.push([v, a, k]); }));
     sc.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
     preset = new Map(); for (const [, a, k] of sc) if (!preset.has(a) && !used.has(k)) { preset.set(a, k); used.add(k); }
   }
@@ -134,7 +134,7 @@ function avaliar(exp, plan, now, how) {
     else if (timeOk(e, g, now)) res.ok++; else if (how.hqOk && rec && rec._hq) { res.asked++; res.hqOff = (res.hqOff || 0) + 1; } else if (alts.some(x => timeOk(e, canon(x), now) || x._hq && /^(then|rel)$/.test(x._hq.why) && !e.at && e.ago == null && !e.from && !e.yday)) res.asked++; else { res.timeBad++; res.wrong++; res.errs.push(`hora de ${e.t}: ${new Date(e.t === 'woke' ? g.end : g.ts).toTimeString().slice(0, 5)}`); }
     for (const f of fs) {
       if (g[f] == null || g[f] === false) { if (asks.some(a => a.i === j && (a.f === f || a.f === 'what' && (f === 'wet' || f === 'dirty') || a.f === 'type'))) res.asked++; else { res.missing++; res.errs.push(`falta ${f} em ${e.t}`); } continue; }
-      if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); }
+      if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); if (!(rec && rec._hv && rec._hv.f !== 'dup') && !asks.some(a => a.i === j && a.f === f)) { res.valBad = (res.valBad || 0) + 1; res.errs.push(`valor sem destaque: ${f} de ${e.t}`); } }
     }
     // nothing that was not said
     if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) { res.invented.push(`${e.t}.${f}=${g[f]}`); }
