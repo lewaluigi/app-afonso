@@ -348,8 +348,10 @@ function lgClauses(text, L, talk) {
     const copulaKeep = () => { const nx = T[i + 1] ? T[i + 1].f : '', n2 = T[i + 2] ? T[i + 2].f : ''; return /^\d/.test(nx) || [...Object.values(L.col), ...Object.values(L.cons), L.wet, L.dirty].some(re => re.test(' ' + nx + ' ')) || /^(nos|em|at|a|de|en|of|around|about|los|a los)$/.test(nx) && /^\d/.test(n2); };
     const copula = { pt: /^(esta|estava|esteve|era|ficou|deu|tava|ta)$/, en: /^(is|was)$/, es: /^(esta|estaba|estuvo|era)$/, fr: /^(est|etait)$/ }[L === LG.en ? 'en' : L === LG.es ? 'es' : L === LG.fr ? 'fr' : 'pt'];
     const kc = () => { const ks = cur.map((x, k) => kindOf(x.f) || k > 0 && kindOf(cur[k - 1].f + ' ' + x.f)).filter(Boolean); return ks; };
+    // "estaba muy inquieto a las 8 y hizo caca": how the baby was is a part of its own, cut before the next verb
+    const stateIn = cur.some((x, k) => L.noteCue.test(x.f) && cur.slice(Math.max(0, k - 4), k).some(y => /^(estava|esteve|ficou|andou|tava|was|got|seemed|estaba|estuvo|anduvo|etait|ete)$/.test(y.f)));
     const descIn = !hasStarter && sigIdx < 0 && cur.some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' ')));
-    if (t.st && (hasStarter || descIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && cur.length && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1].f) && cur[cur.length - 1].st)) cutHere = true;
+    if (t.st && (hasStarter || descIn || stateIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && cur.length && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1].f) && cur[cur.length - 1].st)) cutHere = true;
     // a noun of another kind of action, with no verb in between: "fralda com xixi biberão de 120 ml"
     const mw = () => !kindOf(t.f) && !!kindOf(T.slice(i, i + 3).map(x => x.f).join(' ')) && !kindOf(T.slice(i + 1, i + 3).map(x => x.f).join(' '));
     const unitNoun = /^(graus|degrees|degres|grados|kg|quilos|kilos|cm)$/.test(t.f) && cur.length && /^(\d|meio|medio|demi|half|um|uma|un|una|une|one)/.test(cur[cur.length - 1].f);
@@ -403,7 +405,9 @@ function lgClauses(text, L, talk) {
     { const prev = res[res.length - 1], ka = c.findIndex(x => kindOf(x.f)); if (prev && !prev.some(x => x.pre) && kindC(prev) === 'nappy' && ka > 0 && c.slice(0, ka).some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' '))) && !c.slice(0, ka).some(x => x.st && !/^(was|is)$/.test(x.f)) && kindC(c.slice(ka)) && kindC(c.slice(ka)) !== 'nappy') { let cut = ka; for (let z = ka - 1; z > 0; z--) if (L.joiners.test(c[z].f) && !c.slice(z + 1, ka).some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' '))) && c.slice(0, z).some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' ')))) { cut = z; break; } res[res.length - 1] = prev.concat(c.slice(0, cut)); c = c.slice(cut < ka ? cut + 1 : ka); if (c[0]) c[0].jn = 1; } }
     const f = c.map(x => x.f).join(' '), fa = ' ' + f.replace(/\b(ml|mililitros|millilitres|oz|kg|cm|g|\d+(?:p\d+)?)\b/g, ' ') + ' ';
     const starter = c.some(x => x.st && !(L === LG.fr && /^(j|je|il|elle|on)$/.test(x.f)) || L === LG.fr && /^(j|je|il|elle|on)$/.test(x.f) && c.some(y => y.st && !/^(j|je|il|elle|on)$/.test(y.f)));
-    const action = starter || KIND_RE.some(re => re.test(fa)) || L.temp.test(f) || L.weight.test(fa) || L.len.test(fa) || L.feed.test(f);
+    // "estaba muy inquieto a las 12, luego tomó Dalsy": how the baby was, with "estava"/"was"/"etait" before it, is a part of its own with its time
+    const state = c.some((x, k) => L.noteCue.test(x.f) && c.slice(Math.max(0, k - 4), k).some(y => /^(estava|esteve|ficou|andou|tava|was|got|seemed|estaba|estuvo|anduvo|etait|ete)$/.test(y.f)));
+    const action = starter || state || KIND_RE.some(re => re.test(fa)) || L.temp.test(f) || L.weight.test(fa) || L.len.test(fa) || L.feed.test(f);
     const prev = res[res.length - 1], same = prev && !starter && kindC(c) && kindC(prev) === kindC(c);
     const looks = !kindC(c) && [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(fa)) && prev && kindC(prev) === 'nappy';
     // "peed and pooped, poo was green at 10:20": the description of the same nappy, unless both parts have their own time
@@ -434,7 +438,7 @@ function lgClauses(text, L, talk) {
     else res.push(c);
   }
   return res.map(c => c.filter(x => !x.pre)).filter(c => c.length).slice(0, 12); };
-  const hasT = cl => cl.some((x, q) => lgTimeAt(L, cl, q)), act = cl => cl.some(x => x.st || kindOf(x.f)) || !!kindC(cl);
+  const hasT = cl => cl.some((x, q) => lgTimeAt(L, cl, q)), act = cl => cl.some((x, k) => x.st || kindOf(x.f) || L.noteCue.test(x.f) && cl.slice(Math.max(0, k - 4), k).some(y => /^(estava|esteve|ficou|andou|tava|was|got|seemed|estaba|estuvo|anduvo|etait|ete)$/.test(y.f))) || !!kindC(cl);
   // (not a time said again right after itself: "às 4 às 4 e 10" stays one time, in doubt)
   const hr = (p, z) => { const d = p.slice(z, z + 4).find(y => /^\d/.test(y.f || '')); return d && parseInt(d.f); };
   const own = (p, q) => p.slice(0, q).some((x, z) => lgTimeAt(L, p, z) && !(PREP0.test(p[z].f) && PREP0.test(p[q].f) && hr(p, z) === hr(p, q) && p.slice(z + 1, q).every(y => !y.f || (LG_TW.test(y.f) || PREP0.test(y.f)) && !L.joiners.test(y.f))) && !(/^(as|ate|to|until|a|hasta)$/.test(p[z].f) && p.slice(Math.max(0, z - 8), z).some((y, n) => /^(das|from|de|desde)$/.test(y.f) && lgTimeAt(L, p, Math.max(0, z - 8) + n))));
@@ -618,9 +622,14 @@ function lgLeft(c, recs, L, out) {
   let e = kind.findIndex((k, q) => q > i && k && k !== 'note' && ok(k)); if (e < 0) e = c.length; else while (e > i + 1 && (loose(e - 1) || !c[e - 1].f)) e--;
   const text = lgNoTime(L, lgWords(c.slice(j, e)).split(' ').filter(Boolean), recs[0].ts).join(' ').replace(/^[,;. ]+|[,;. ]+$/g, '');
   // "acordou bem-disposto", "se despertó de buen humor": how the baby was, said with an action that is itself a note, goes in that note
-  const nr = kind[i] === 'note' && recs.find(r => r.k === 'note' && r._k && r.text);
+  // (only right after that action's word and with no "estava", "was", "estaba", "etait" between: "deu banho e estava rabugento" is a note of its own)
+  let q = j - 1; while (q >= 0 && !kind[q] && (loose(q) || q >= j - 2 && /^(up|out|se|s|me)$/.test(f[q]))) q--;
+  const cop = f.slice(j, i).some(w => /^(estava|esteve|estive|ficou|anda|andou|esta|foi|was|is|been|got|seemed|estaba|estuvo|anduvo|puso|etait|est|ete)$/.test(w));
+  const nr = kind[i] === 'note' && !cop && q >= 0 && kind[q] && recs.find(r => r.k === 'note' && r._k && r.text && lgRecKind(r) === kind[q]);
   if (text && nr) { if (!lgNorm(nr.text).includes(lgNorm(text))) nr.text = (nr.text + ' ' + text).slice(0, 300); return; }
-  if (text) out.push({ k: 'note', ts: recs[0].ts, text: text.slice(0, 300), _unk: 1, _t: false, _part: [j, e], _act: !!kind[i] && (kind[i] !== 'note' || L.noteCue.test(f[i])) });
+  // a time said in the same part could be the note's or the action's: in doubt, the note's time is in yellow
+  const tq = L.noteCue.test(f[i]) && lgTime(L, lgNorm(lgWords(c)), recs[0].ts).ts != null ? { _hq: { why: 'which' } } : {};
+  if (text) out.push(Object.assign({ k: 'note', ts: recs[0].ts, text: text.slice(0, 300), _unk: 1, _t: false, _part: [j, e], _act: !!kind[i] && (kind[i] !== 'note' || L.noteCue.test(f[i])) }, tq));
 }
 // A time the words do not settle: after reading a part of the phrase, numbers or words of time are left over that no
 // value took ("às 3 30", "há tipo quarenta minha"), or the part has two times ("pelas 3 pelas 3 e 45"). The time
@@ -732,7 +741,7 @@ function ledgerParse(text, now, ctx) {
     const t = lgTime(L, n0, now, raw), n = t.n;
     // a time said before the first action counts for the next actions that have none of their own
     const W0 = n0.split(' '), AREs = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp];
-    const firstAct = W0.findIndex((w, k) => L.starters.test(w) && !(L === LG.fr && w === 'a' && W0[k - 1] === 'y') || [w, W0.slice(k, k + 2).join(' '), W0.slice(k, k + 3).join(' ')].some(p => AREs.some(re => re.test(' ' + p + ' ') && !re.test(' ' + p.split(' ').slice(1).join(' ') + ' '))));
+    const firstAct = W0.findIndex((w, k) => /^(estava|esteve|ficou|andou|tava|was|got|seemed|estaba|estuvo|anduvo|etait)$/.test(w) && W0.slice(k + 1, k + 5).some(y => L.noteCue.test(y)) || L.starters.test(w) && !(L === LG.fr && w === 'a' && W0[k - 1] === 'y') || [w, W0.slice(k, k + 2).join(' '), W0.slice(k, k + 3).join(' ')].some(p => AREs.some(re => re.test(' ' + p + ' ') && !re.test(' ' + p.split(' ').slice(1).join(' ') + ' '))));
     const tPos = t.at >= 0 ? n0.slice(0, t.at).split(' ').filter(Boolean).length : -1;
     let told = t.ts != null, ts = told ? Math.min(t.ts, now) : now, inh = false, hq = t.fut ? { why: 'fut' } : t.nonum ? { why: 'nonum' } : null;
     // "tirei 60 ml das duas às 14:50": both breasts and then a time, or from two o'clock: in doubt
@@ -852,6 +861,12 @@ function ledgerParse(text, now, ctx) {
     const r = g.f === 'ml' ? out.find(x => !x._hv && x.ml === g.v) : g.f === 'each' ? out.find(x => !x._hv && x.k === 'feed' && x.m === 'breast' && (x.lm === g.v && x.rm === g.v || x.end - x.ts === 2 * g.v * MIN)) : null;
     if (r) r._hv = { f: g.f, v: g.v };
   }
+  // "estaba muy inquieto a las 12 tomó Dalsy": how the baby was, said in the same part as an action, with one time for
+  // both or a time only one of them took: the note's time may be the other one's, so it is in yellow
+  for (const r of out) { if (r.k !== 'note' || r._k !== 'note' && !(r._unk && r._act) || r._hq || !r.text || !L.noteCue.test(lgNorm(r.text))) continue;
+    const mates = out.filter(x => x !== r && !x._unk && x._cs && r._cs && x._cs.some(q => r._cs.includes(q)));
+    const tw = r._cs.some(q => clauses[q] && lgTime(L, lgNorm(lgWords(clauses[q])), now).ts != null);
+    if (mates.length && tw && mates.some(x => x._t || x.ts === r.ts)) r._hq = { why: 'which' }; }
   out.words = clauses.map(c => c.map(x => x.w));
   return out;
 }
@@ -1101,7 +1116,7 @@ function lgIsLog(text, P) {
   // "tem febre" with no temperature: the assistant's advice; "tem 39,7 graus" or "há 40 minutos": a log
   if (P.intent === 'alarm') return NLU_CUES.fever[0][0].test(n) ? recs.some(r => r.k === 'temp' && r.c > 0) : recs.length > 0;
   // "estava muito agitado", "was very grumpy": a state said in the past is a note of what happened, not a question
-  return recs.some(r => r.k !== 'note') || recs.some(r => r.k === 'note') && !lgIsQuestion(text) && /\b(estava|esteve|ficou|andou|was|got|estaba|estuvo|se puso|etait|a ete)\b/.test(n);
+  return recs.some(r => r.k !== 'note') || recs.some(r => r.k === 'note') && !lgIsQuestion(text) && /\b(estava|esteve|ficou|andou|was|got|estaba|estuvo|se puso|etait|a ete)\b/.test(typeof vozFix === 'function' ? nluFlat(vozFix(text, typeof LANG === 'string' ? LANG : 'pt')) : n);
 }
 // "Did a wee", "Is 66 cm long", "Has a rash": an English report said without a subject, as voice gives it (no "?").
 // "Did she poo today?" keeps its subject and stays a question.
