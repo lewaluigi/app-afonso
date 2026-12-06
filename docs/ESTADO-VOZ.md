@@ -14,6 +14,8 @@ Esta parte não é da Parte B: depois de passar na versão de testes, vai també
 
 **Testes.** `tests/assistente/atualizar.test.js` (32/32), com um service worker verdadeiro: atualização sem folha, com folha aberta (espera e aplica ao fechar), com texto por enviar, a meio de uso; o registo guardado antes continua lá. O instalador é simulado: primeira atualização com confirmação, depois sozinha em segundo plano com Wi-Fi, sem Wi-Fi, com folha aberta, recusa do Android, Android 11 e sem autorização para instalar. Corre no GitHub antes de publicar.
 
+**Live 87.** Depois de os workflows da versão de testes 94 passarem, a mesma parte das atualizações foi para o live (web/extras.js, web/lang.js, o `AppUpdatePlugin` em `android-src/` e a permissão no apk.yml, que falha se ela faltar). A Parte B não foi. O mesmo teste corre também sobre o live (`--pasta web`, 32/32).
+
 ## B8. Inventados a zero, hora entre ações e correções na frase (versão de testes 93)
 
 **O que conta como "inventado" nas conversas longas.** Um campo que um registo tem e que a pessoa não disse para essa ação (por exemplo, "xixi" numa fralda em que só se disse cocó). Os 367 da versão 92 eram, quase todos, outra coisa: valores ditos, mas comparados com o registo errado. Numa conversa com cinco fraldas, o avaliador emparelhava cada registo esperado com o primeiro do mesmo tipo que encontrava, e o xixi de uma fralda aparecia como inventado noutra. Duas mudanças no avaliador (`tests/voz/avaliar.js`, só nas conversas):

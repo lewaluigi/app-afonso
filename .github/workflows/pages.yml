@@ -47,6 +47,8 @@ jobs:
         run: node tests/assistente/hora-entre.test.js
       - name: Updates without asking (site and APK installer, simulated)
         run: node tests/assistente/atualizar.test.js
+      - name: Updates without asking (live)
+        run: node tests/assistente/atualizar.test.js --pasta web
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
