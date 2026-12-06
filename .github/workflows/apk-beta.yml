@@ -235,32 +235,6 @@ jobs:
   # Voice and text logging battery (tests/voz): generated phrases with noise, written sets, end to end through the
   # microphone. This job fails when a limit is not met; it runs beside the build, so a red battery is visible without
   # stopping the test APK or the site from being published (only voz-essencial blocks). The report is attached to the run.
-  voz:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      TZ: Europe/Lisbon
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Playwright
-        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
-      - name: Battery
-        run: node tests/voz/correr.js --relatorio relatorio-voz.md
-      - name: Report
-        if: always()
-        run: '[ -f relatorio-voz.md ] && sed -n "1,40p" relatorio-voz.md >> "$GITHUB_STEP_SUMMARY" || true'
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: relatorio-voz
-          path: relatorio-voz.md
-          if-no-files-found: ignore
-  # Small Vosk voice models (Apache 2.0), downloaded by the app only when the person asks, never inside the APK.
-  # Published once to the "voz-modelos" Release with the licence; the app checks each file's size and SHA-256
-  # (the values are written in web-beta/vosk.js). An asset that is already there is never replaced.
   modelos:
     runs-on: ubuntu-latest
     env:

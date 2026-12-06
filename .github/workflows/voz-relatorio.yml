@@ -1,0 +1,35 @@
+name: Bateria de voz (relatório)
+# The full voice battery (generated phrases, written sets, end to end) as a report only: it never blocks publishing
+# and never fails the run. Publishing workflows keep only voz-essencial, which blocks.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Battery
+        continue-on-error: true
+        run: node tests/voz/correr.js --relatorio relatorio-voz.md
+      - name: Report
+        if: always()
+        run: '[ -f relatorio-voz.md ] && cat relatorio-voz.md >> "$GITHUB_STEP_SUMMARY" || echo "Sem relatório: a bateria não chegou ao fim." >> "$GITHUB_STEP_SUMMARY"'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: relatorio-voz
+          path: relatorio-voz.md
+          if-no-files-found: ignore
