@@ -35,7 +35,9 @@ function nbScore(text, conf, now) {
   for (const m of String(text).toLowerCase().matchAll(NB_CLOCK)) if (+m[2] > 24 || m[3] != null && +m[3] > 59) bad++;
   const hq = recs.filter(r => r._hq).length;
   const c = typeof conf === 'number' && conf >= 0 ? conf : null;
-  const s = 2 * good - 3 * unk - 3 * bad - 1.2 * miss - 0.5 * hq + 2 * known + (c == null ? 0 : 1.5 * c);
+  // how likely the words are in what parents say (frases.js), when the model of the language is there
+  const lm = typeof frScore === 'function' ? frScore(text).avg : 0;
+  const s = 2 * good - 3 * unk - 3 * bad - 1.2 * miss - 0.5 * hq + 2 * known + (c == null ? 0 : 1.5 * c) + (lm ? 1.2 * Math.max(-5, lm) + 3 : 0);
   return { s: Math.round(s * 100) / 100, good, unk, bad, known: Math.round(known * 100) / 100, conf: c };
 }
 // The words of b that are not in a, as ranges of a's words: [{ at, len, alt }]

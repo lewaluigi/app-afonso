@@ -1017,6 +1017,8 @@ const lgIsQuestion = s => /\?\s*$/.test(s) || /^(quando|quanto|quantas|quantos|q
 function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d === t ? 'Hoje' : d === addDays(t, -1) ? 'Ontem' : dmy(ts)); }
 // What was said and how it was read, kept for "Percebi mal" (on this phone only).
 function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false, nb: voice && typeof nbDoubts === 'function' && NB_ON() ? nbDoubts() : null }; }
+// the words the model of phrases repaired (what was heard is the other choice) or would repair (offered): underlined
+function lgRepaired(heard, fx) { if (!lgCtx || !fx || !fx.fixes.length && !(fx.offers || []).length) return; if (fx.fixes.length) lgCtx.heard = heard; lgCtx.nb = (lgCtx.nb || []).concat(fx.fixes.map(f => ({ words: f.to, opts: [f.from], fix: 1 })), (fx.offers || []).map(f => ({ words: f.from, opts: [f.to], offer: 1 }))); const T = lgCtx.text.toLowerCase(); lgCtx.nb.sort((a, b) => T.indexOf(a.words.toLowerCase()) - T.indexOf(b.words.toLowerCase())); }
 const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd' || k === '_unk') o[k] = r[k]; return o; });
 const lgHands = () => !!(lgCtx && lgCtx.voice && LS.get('handsFree', false));
 
@@ -1137,7 +1139,8 @@ function lgSubmit(text, voice) {
   if (to === 'ask') return askOpen(text.slice(0, 300));
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
-  lgBegin(text, voice);
+  const heard = text, fx = voice && typeof frFix === 'function' ? frFix(text) : null; if (fx) text = fx.text; // the model of baby phrases (frases.js)
+  lgBegin(text, voice); lgRepaired(heard, fx);
   const plan = lgPlanCopy(text);
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
@@ -1147,7 +1150,8 @@ function lgSubmit(text, voice) {
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
 function lgTalk(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER()) return;
-  lgBegin(text, true); lgCtx.talk = true;
+  const heard = text, fx = typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
+  lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx);
   const plan = lgPlan(lgCtx.text, Date.now(), { talk: true });
   lgCtx.nlu = lgSnap(plan.recs);
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, lgCtx.text)) { if (typeof cvThinking === 'function') cvThinking(); return lgNano(lgCtx.text, plan); }

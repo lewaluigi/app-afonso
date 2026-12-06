@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**', 'tools/**']
 permissions:
   contents: write
 jobs:
@@ -32,6 +32,8 @@ jobs:
         run: node tests/assistente/mic-extras.test.js
       - name: Several hypotheses of the recogniser (test version)
         run: node tests/assistente/hipoteses.test.js
+      - name: Model of baby phrases (test version; the files are the ones the generator makes)
+        run: node tests/assistente/frases.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'

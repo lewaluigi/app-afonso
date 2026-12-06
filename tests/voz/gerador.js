@@ -560,7 +560,7 @@ function gerar(lang, n, seed) {
   }
   return out;
 }
-module.exports = { gerar, frase, ruido, rng, LANGS: ['pt', 'pt-BR', 'en', 'es', 'fr'] };
+module.exports = { gerar, frase, ruido, rng, HESIT, LANGS: ['pt', 'pt-BR', 'en', 'es', 'fr'] };
 if (require.main === module) {
   const lang = process.argv[2] || 'pt', n = +process.argv[3] || 15;
   for (const f of gerar(lang, n, 2026)) console.log(JSON.stringify(f.exp), '\n  0:', f.nivel[0], '\n  1:', f.nivel[1], '\n  2:', f.nivel[2]);

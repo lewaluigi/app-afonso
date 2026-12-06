@@ -45,6 +45,8 @@ const PAGE = () => {
     // timing: as a new phrase on the phone, without the words already looked up
     if (cold && typeof NLU_VOC !== 'undefined' && NLU_VOC) NLU_VOC.near = null;
     const t0 = performance.now(); let plan, err = null;
+    // spoken text (the generator's phrases): repaired with the model of phrases, as the app does after the microphone
+    if (!old && typeof frFix === 'function') text = frFix(text, now, !!talk).text;
     try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
     catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
     return { recs: plan.recs, asks: plan.asks, ms: performance.now() - t0, err };
@@ -58,6 +60,8 @@ async function page(b, url, lang) {
   await p.goto(url); await p.waitForTimeout(400);
   await p.evaluate(() => { setS({ name: 'Bebé', dob: new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), meds: [{ id: 'm1', name: 'Vitamina D', at: '09:00' }] }, true); render(true); });
   await p.evaluate(PAGE);
+  // the model of baby phrases of this language (frases.js), when the version has it: loaded before measuring
+  await p.evaluate(() => typeof frLoad === 'function' && frLoad()); await p.waitForFunction(() => typeof frModel !== 'function' || !NB_ON() || !!frModel(), null, { timeout: 15000 }).catch(() => { });
   return { p, ctx, errs };
 }
 const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };

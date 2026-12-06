@@ -124,11 +124,15 @@ async function page(b, url, lang) {
     // the whole text, read the way "Parar e perceber" reads it: talk mode, then sorted by time
     window.__talk = items => items.map(({ text, now, sleeping }) => {
       let plan, err = null;
+      // the text as the app reads it after the microphone: repaired with the model of phrases (test version)
+      if (typeof frFix === 'function') text = frFix(text, now, true).text;
       try { plan = lgPlan(text, now, { talk: true, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }); plan = lgSortPlan(plan); }
       catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
       return { recs: plan.recs, asks: plan.asks, err, brief: typeof lgBrief === 'function' && plan.recs.length ? plan.recs.filter(r => !r._unk).length : 0 };
     });
   });
+  // the model of baby phrases of this language (frases.js), when the version has it: loaded before measuring
+  await p.evaluate(() => typeof frLoad === 'function' && frLoad()); await p.waitForFunction(() => typeof frModel !== 'function' || !NB_ON() || !!frModel(), null, { timeout: 15000 }).catch(() => { });
   return { p, ctx, errs };
 }
 const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
