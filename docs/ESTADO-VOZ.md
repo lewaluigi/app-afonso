@@ -1,6 +1,34 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 96) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 96: ações iguais repetidas numa frase curta e "Pode ser o mesmo registo" só com prova
+
+1. **Registo perdido numa frase curta (corrigido).** "biberão de 120 ml às 8 e biberão de 90 ml às 10" dava só um registo (live 86 a 95). Regra geral, em lgClauses: a mesma palavra de ação dita outra vez, seja o nome (biberão, fralda, peito, couche, pañal) ou o verbo (bebeu, tomó), com cada parte a dizer o mesmo tipo de dado (duas quantidades, dois lados ou duas horas), dá registos separados. Vale com "e", depois de uma vírgula e sem nada entre as duas partes ("às oito biberão de noventa às dez"); neste último caso, só se a primeira parte acabar numa hora ou numa quantidade com unidade.
+   Continuam a ser um registo:
+   - partes de uma ação sem repetir a palavra: "xixi e cocó", "pipi et caca", "esquerda e direita";
+   - a palavra repetida depois de "de", "do", "no", "au" ou "del": "a pris le sein 5 minutes au sein gauche", "de la teta izquierda", "mamou no peito esquerdo 10 min e no peito direito 5 min";
+   - um dado de cada tipo: "mama uns 8 min e em ambas as mamas";
+   - correções: "biberão de 120, não, biberão de 90".
+
+   Na gravação contínua, "wee and poo" e "pipi et caca" davam duas fraldas (já no live 95). Agora o "e" antes de um nome só separa quando o nome repete a palavra ou é de outro tipo de ação.
+   Testes:
+   - conjunto `tests/voz/conjuntos/repetidas.js`, com 44 frases nas cinco línguas, escritas e ditadas, com e sem horas. Entra no voz-essencial (bloqueante) a 100%;
+   - `tests/assistente/repetidas.test.js` (138/138): cada frase escrita, ditada (reparada como a do microfone) e na gravação contínua, mais a confirmação na barra.
+2. **"Pode ser o mesmo registo" só sai com prova de que são dois:** valores diferentes e horas ditas diferentes, ou "outra vez", "de novo", "segunda vez" (e o mesmo nas outras línguas). Só "depois", "a seguir" ou "também" já não chega, e só valores ou só horas diferentes também não. "beber 90 ml às 7. depois bebê 100 ml" volta a ter o aviso nos dois. Na gravação contínua, a mesma palavra repetida fica com o aviso até haver prova.
+
+**Conversas longas** (`tests/voz/conversas.js --n 2000`, 67 529 ações, as mesmas):
+
+| | 95 | 96 |
+|---|---|---|
+| Registos perdidos | 138 | 138 |
+| A mais sem destaque | 112 | 98 |
+| A mais com "Pode ser o mesmo registo" | 1052 | 1198 |
+| Valores inventados | 0 | 0 |
+| Valores trocados sem destaque | 414 | 418 |
+| Hora errada sem amarelo | 565 | 558 |
+
+Por resolver, já no live: "mamou 10 minutos na esquerda e 5 na direita" fica com 5 e 5 minutos, e "dei 120 ml de leite materno e 30 ml de leite artificial" dá um biberão e o resto em "Não percebi".
 
 ## Versão 95: correções do teste no Pixel 6 Pro e Parte B no live
 
@@ -20,7 +48,7 @@ Testado no Pixel 6 Pro (sem Gemini Nano) com a versão 94. Funcionou: corrigir a
 - A pergunta "A que horas?" repetia a pergunta "de qual registo?" sobre a mesma hora. Sai.
 - Depois de uma atualização automática, a folha "Novidades" abria por cima do aviso pequeno. Agora fica só o aviso.
 
-**Encontrado ao testar, por resolver (já existia no live 86):** numa frase curta escrita ou ditada de uma vez, a mesma ação dita duas vezes com valores diferentes ("biberão de 120 ml às 8 e biberão de 90 ml às 10", "fralda com xixi às 8, fralda com cocó às 10") dá só um registo. Na gravação contínua não acontece. Experimentei ler também cada parte das frases curtas, mas a bateria essencial passava a ter registos a mais ("pipi et caca" em duas fraldas), por isso ficou de fora.
+**Encontrado ao testar, corrigido na 96 (já existia no live 86):** numa frase curta escrita ou ditada de uma vez, a mesma ação dita duas vezes com valores diferentes ("biberão de 120 ml às 8 e biberão de 90 ml às 10", "fralda com xixi às 8, fralda com cocó às 10") dá só um registo. Na gravação contínua não acontece. Experimentei ler também cada parte das frases curtas, mas a bateria essencial passava a ter registos a mais ("pipi et caca" em duas fraldas), por isso ficou de fora.
 
 **Conversas longas** (`tests/voz/conversas.js --n 2000`, 67 529 ações, as mesmas da 93):
 

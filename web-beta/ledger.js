@@ -988,11 +988,11 @@ function lgSentNet(text, now, ctx, recs) {
   const bare = x => !/^(sym|note)$/.test(x.k) && !LG_SENT_FIELDS.some(f => f !== 'm' && x[f] != null && x[f] !== 0) && !x.lm && !x.rm && !(x.end > x.ts);
   const all = [];
   const unread = []; // per piece: its words no record of the piece took ("Não percebi" of the piece)
-  pieces.forEach((s, pi) => { let rs; try { rs = ledgerParse(s, now, sub); } catch (e) { return; } const ag = LG_AGAIN_PROOF.test(' ' + lf(s) + ' '); unread[pi] = rs.filter(x => x._unk).map(x => lf(x.text)).join(' '); for (const x of rs) if (!x._unk && !x._upd && x._k !== 'woke') all.push({ x, pi, ag }); });
+  pieces.forEach((s, pi) => { let rs; try { rs = ledgerParse(s, now, sub); } catch (e) { return; } const ag = LG_AGAIN_W.test(' ' + lf(s) + ' '), pf = LG_AGAIN_PROOF.test(' ' + lf(s) + ' '); unread[pi] = rs.filter(x => x._unk).map(x => lf(x.text)).join(' '); for (const x of rs) if (!x._unk && !x._upd && x._k !== 'woke') all.push({ x, pi, ag, pf }); });
   // the records with most said first
   const info = x => LG_SENT_FIELDS.filter(f => x[f] != null && x[f] !== 0).length + (x.lm || x.rm ? 1 : 0) + (x._t ? 1 : 0);
   const add = [], used = new Set();
-  for (const { x, pi, ag } of all.sort((a, b) => info(b.x) - info(a.x) || a.pi - b.pi)) {
+  for (const { x, pi, ag, pf } of all.sort((a, b) => info(b.x) - info(a.x) || a.pi - b.pi)) {
     // the best record of the whole text for it: same kind, no value against it, the nearest time first
     const c = pool.filter(y => !owner.has(y) && fit(x, y)).sort((a, b) => Math.abs(a.ts - x.ts) - Math.abs(b.ts - x.ts))[0];
     // the whole text gave it a time its own part does not say, and its part says "depois": the time is the one before's
@@ -1007,9 +1007,10 @@ function lgSentNet(text, now, ctx, recs) {
       if (!ws.length || !recs.some(u => u._unk && !u._net && (t => ws.every(w => t.includes(w)))(lf(u.text).split(/[^a-z0-9]+/)))) continue;
       const r = { ...x }; delete r._cs; delete r._ci; r._net = 1; r._hv = { f: 'alt' }; if (!r._t && !r._hq) r._hq = { why: 'nonum' }; r._pi = pi; used.add(pi); add.push(r); continue;
     }
-    // "mudei a fralda. tinha xixi e cocó": a record with no value at all is the same one, unless it says it is another ("outra vez")
+    // "mudei a fralda. tinha xixi e cocó": a record with no value at all is the same one, unless it says it is another
+    // ("outra vez", "também": kept, in yellow unless "outra vez" proves it)
     if (bare(x) && !ag) continue;
-    const r = { ...x }; delete r._cs; delete r._ci; r._net = 1; r._pi = pi; if (ag) r._ag = 1; used.add(pi);
+    const r = { ...x }; delete r._cs; delete r._ci; r._net = 1; r._pi = pi; if (pf) r._ag = 1; used.add(pi);
     // "beber 90 ml às 7. depois bebe 100 ml": "depois" with no time of its own is after the record said before it
     const prev = !r._t && r._then ? [...pool.filter(y => owner.has(y)).map(y => [owner.get(y).pi, y]), ...add.map(y => [y._pi, y])].filter(([q]) => q < pi).sort((a, b) => b[0] - a[0]).map(([, y]) => y)[0] : null;
     const pt = prev && prev._t ? (prev._upd ? prev.end : prev.end > prev.ts ? prev.end : prev.ts) : null;
