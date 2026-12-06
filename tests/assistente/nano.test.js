@@ -10,13 +10,16 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
 
 (async () => {
   const b = await chromium.launch();
-  async function page(o, setup) {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), p = await ctx.newPage(); p.errs = [];
+  // live: the page served from another address (not 127.0.0.1 or localhost), as on the live site, where the
+  // test-only parts are off; the files are the same web-beta/ ones that publishing copies to web/
+  async function page(o, setup, live) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', serviceWorkers: live ? 'block' : 'allow' }), p = await ctx.newPage(); p.errs = [];
+    if (live) await ctx.route('http://afonso.test/**', async r => { const u = new URL(r.request().url()), f = require('path').join(__dirname, '..', '..', 'web-beta', decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)); try { const body = require('fs').readFileSync(f); const ext = f.split('.').pop(); await r.fulfill({ body, contentType: { html: 'text/html', js: 'application/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' }[ext] || 'application/octet-stream' }); } catch (e) { await r.fulfill({ status: 404, body: '' }); } });
     p.on('pageerror', e => p.errs.push(e.message));
     if (o !== null) await p.addInitScript(ANDROID_TESTES, o || {});
     await p.addInitScript(() => { if (sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); localStorage.setItem('btp:lang', '"pt"'); sessionStorage.setItem('s', 1); });
     if (setup) await p.addInitScript(setup);
-    await p.goto(url); await p.waitForTimeout(300);
+    await p.goto(live ? 'http://afonso.test/' : url); await p.waitForTimeout(300);
     const dm = demo(122, Date.now()); await p.evaluate(([recs, s]) => { setS(s, true); for (const r of recs) put({ ...r }, true); render(true); }, [dm.recs, { name: 'Bebé Teste', dob: dm.settings.dob, meds: dm.settings.meds, carers: ['Avó Teste'] }]);
     await p.waitForTimeout(1500); // the plugin's state is read 1.5 s after opening
     return p;
@@ -147,6 +150,29 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   await p.evaluate(() => { document.body.classList.remove('open'); EXTRA_ACTIONS.nanosheet(); }); await p.waitForTimeout(300);
   ok(/só na app Android/i.test(await sheet(p)), 'navegador: o ecrã diz que é só no APK');
   await p.context().close();
+
+  // ---- 5. The live version: the switch and the button in Mais › Ajuda only on a phone with Gemini Nano; on the
+  // others, everything as before, with no notice and no error ----
+  const help2 = async p => { await p.evaluate(() => { document.body.classList.remove('open'); tab = 'more'; msub = 'help'; render(true); }); return p.evaluate(() => document.querySelector('#view').innerText); };
+  p = await page({}, null, true);
+  const liveOn = await p.evaluate(() => NANO_LIVE), testOnly = await p.evaluate(() => TEST_ONLY());
+  ok(!testOnly, 'live: as partes só de testes estão desligadas');
+  ok(liveOn ? /Compreensão avançada \(Gemini Nano no telemóvel\)/.test(await phone(p)) : !/Compreensão avançada/.test(await phone(p)), `live (NANO_LIVE ${liveOn}): interruptor só com suporte e com o Nano ligado no live`);
+  ok(liveOn ? /Compreensão avançada/.test(await help2(p)) : !/Compreensão avançada/.test(await help2(p)), 'live: botão em Mais › Ajuda só com suporte');
+  if (liveOn) { await p.evaluate(() => { window.__nano.answer = '{"records":[{"type":"nappy","time":null,"minutes_ago":null,"duration_min":null,"side":null,"amount":null,"unit":null,"milk":null,"wet":false,"dirty":true,"color":"yellow","consistency":"soft","temp":null,"temp_unit":null,"medicine":null,"foods":null,"notes":null}]}'; window.__nano.calls = []; });
+    await say(p, 'ficou com a fralda cheia de coisa amarela e mole'); await p.waitForTimeout(600); ok(await calls(p) === 1, 'live com suporte: o Nano é usado'); }
+  ok(!p.errs.length, 'live com suporte: sem erros', p.errs.join(' | '));
+  await p.context().close();
+  for (const [o, set, nm] of [[{}, () => { setTimeout(() => { window.__nano.status = 'unavailable'; }, 0); }, 'telemóvel sem suporte'], [{ nano: false }, null, 'APK sem o plugin'], [null, null, 'navegador']]) {
+    p = await page(o, set, true);
+    ok(!/Compreensão avançada|Gemini Nano/.test(await phone(p)), `live, ${nm}: sem interruptor`);
+    ok(!/Compreensão avançada|Gemini Nano/.test(await help2(p)), `live, ${nm}: sem botão nem aviso em Mais › Ajuda`);
+    await say(p, 'fez um cocó esquisito'); await p.waitForTimeout(300);
+    ok(o === null || o.nano === false || await calls(p) === 0, `live, ${nm}: nunca chamado`);
+    ok(/Percebi|Não percebi|Que |cocó|Fralda/i.test(await sheet(p)), `live, ${nm}: registo como antes`, await sheet(p));
+    ok(!p.errs.length, `live, ${nm}: sem erros`, p.errs.join(' | '));
+    await p.context().close();
+  }
 
   await b.close();
   console.log(`${n - fails}/${n} verificações passaram`);
