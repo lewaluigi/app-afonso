@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'tests/voz/**']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**']
 permissions:
   contents: write
 jobs:
@@ -30,6 +30,8 @@ jobs:
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
       - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
         run: node tests/assistente/mic-extras.test.js
+      - name: Several hypotheses of the recogniser (test version)
+        run: node tests/assistente/hipoteses.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
@@ -81,6 +83,8 @@ jobs:
           cp -r android-src-beta/res/. "$APP/res/"
           # test APK only: Gemini Nano on the phone (Kotlin) and offline voice with Vosk
           cp android-src-testes/java/* "$APP/java/pt/afonso/tracker/"
+          # what is still only in the test version (several hypotheses of the recogniser): over the copy above; the live APK never reads this folder
+          cp android-src-proximo/java/* "$APP/java/pt/afonso/tracker/"
           # test APK only: android-src-testes/java/SpeechPlugin.java replaces the live copy (hints to the recogniser,
           # no masked words, continuous recording). The live APK keeps android-src-beta/java/SpeechPlugin.java as it is.
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin de testes sem $w"; exit 1; }; done
