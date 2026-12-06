@@ -2,6 +2,19 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B5. Voz sem internet (versão de testes 91)
+
+- **Oferta no primeiro uso sem internet.** Quando o microfone começa sem internet e o modelo Vosk da língua não está no telemóvel, aparece uma vez por língua: "Sem internet. Queres a voz sem internet de Português (31 MB)? É descarregada quando a internet voltar." Com «Sim», a transferência começa sozinha assim que a internet volta, com as verificações de sempre (tamanho e SHA-256) e só por Wi-Fi se essa opção estiver ligada. Entretanto, a voz offline do Android continua a ser usada, se existir.
+- **O modelo no texto do Vosk.** O plugin Vosk do APK de testes (`android-src-proximo/java/VoskSpeechPlugin.java`) pede até 5 alternativas ao Vosk. A página escolhe entre elas como faz com o Android: pontuação das várias hipóteses (B1), mais o modelo de frases (B2) e as reparações aprendidas (B3). A confiança do Vosk não é um valor de 0 a 1, por isso não é usada; conta a ordem.
+- O APK do live continua igual, porque esta pasta só entra no APK de testes.
+- Teste `tests/assistente/vosk-oferta.test.js` (11/11, no voz-essencial do site e do APK de testes):
+  - a oferta sem internet, uma vez por língua;
+  - «Sim» sem internet fica combinado, e a transferência começa quando a internet volta;
+  - a versão de testes pede 5 alternativas e escolhe a certa ("biberão" e não "bebé rão");
+  - o live sem oferta e com uma alternativa.
+  - O teste antigo do Vosk continua a 33/33.
+- O teste de ponta a ponta com voz sintética (o Vosk a ouvir de facto) está na B7.
+
 ## B4. Correção por voz na confirmação (versão de testes 90)
 
 - `web-beta/corrigir.js`. Depois do resumo lido em voz alta (mãos livres), ou com o novo botão **«Corrigir a falar»** na confirmação, uma resposta curta corrige o registo. Exemplos:
