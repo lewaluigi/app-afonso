@@ -4,8 +4,8 @@
 // app's lexicon, whole records found, values within their limits, parts not understood and the engine's confidence.
 // The best one is used; where a close second reading says other words, those words are underlined on the
 // confirmation and a tap shows the other readings. The diagnosis keeps the readings of the last sessions.
-// Only in the test version for now (NB_LIVE turns it on in the live one, once approved).
-const NB_LIVE = false;
+// In the test version and, since version 95, in the live one too.
+const NB_LIVE = true;
 const NB_ON = () => NB_LIVE || typeof TEST_ONLY === 'function' && TEST_ONLY();
 const NB_MAX = 5;
 // values said by a parent, never outside these (ml, minutes, °C, kg, cm, dose)

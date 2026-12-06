@@ -3,7 +3,7 @@
    30 correções por língua: 10 tipos (valor, lado, tirar um registo, hora com um registo, hora sem dizer qual com dois
    registos, hora do registo dito, duração, temperatura, conteúdo da fralda, só "não") com 3 variantes cada.
    Quando não se sabe qual registo é, nada muda (nunca adivinha). Também: o botão «Corrigir a falar», a resposta no
-   ecrã e o live sem nada disto.
+   ecrã; desde a versão 95, também no live.
    Uso: node tests/assistente/corrigir.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const W = path.join(__dirname, '..', '..', 'web-beta');
@@ -111,15 +111,15 @@ const init = l => { if (sessionStorage.s) return; const set = (k, v) => localSto
     ok(!errs.length, lang + ': sem erros na página', errs.join(' | '));
     await p.context().close();
   }
-  // the live version (an address that is not the test version's): no button, the answer is not used
+  // the live version (an address that is not the test version's): since version 95, the same as the test version
   {
     const ctx = await b.newContext({ locale: 'pt-PT' });
     await ctx.route('http://afonso.test/**', async r => { const u = new URL(r.request().url()), f = path.join(W, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)); try { await r.fulfill({ body: fs.readFileSync(f), contentType: /\.js$/.test(f) ? 'text/javascript' : /\.css$/.test(f) ? 'text/css' : 'text/html' }); } catch (e) { await r.fulfill({ status: 404, body: '' }); } });
     const p = await ctx.newPage(); await p.addInitScript(init, 'pt'); await p.goto('http://afonso.test/'); await p.waitForTimeout(400);
     await p.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01' }, true); render(true); lgSubmit('biberão de 120 ml de fórmula', true); }); await p.waitForTimeout(200);
     for (let i = 0; i < 6 && !(await p.$('#lgtext')); i++) { const s = await p.$('#sheet [data-a="lgwskip"]'); if (!s) break; await s.click(); await p.waitForTimeout(80); }
-    ok(!(await p.$('#sheet [data-a="vfmic"]')), 'live: sem o botão «Corrigir a falar»');
-    ok(await p.evaluate(() => !vfAnswer('não, eram 90') && lgDraft[0].ml === 120), 'live: a resposta não muda nada');
+    ok(!!(await p.$('#sheet [data-a="vfmic"]')), 'live (desde a 95): com o botão «Corrigir a falar»');
+    ok(await p.evaluate(() => vfAnswer('não, eram 90') && lgDraft[0].ml === 90), 'live (desde a 95): a resposta corrige o valor');
     await ctx.close();
   }
   await b.close(); srv.close();

@@ -4,7 +4,7 @@
      "A hora 08:30 é de qual registo?";
    - duas respostas seguidas no mesmo sentido: esse sentido passa a ser usado sem amarelo (por língua);
    - "dei 3 ml de paracetamol, não, 4 ml", "38,5 o sea 38,9": a correção substitui o valor anterior da mesma ação;
-   - no live, nada disto (sem amarelo novo).
+   - desde a versão 95, o live faz o mesmo.
    Serve a pasta web-beta sozinho. Uso: node tests/assistente/hora-entre.test.js */
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -74,10 +74,10 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   r = await plan(p, 'gave 3 ml of calpol no 4 ml'); ok(r.recs.length === 1 && r.recs[0].dose === '4 ml', 'en: «3 ml of calpol no 4 ml»', JSON.stringify(r));
   await p.context().close();
 
-  // the live: no new yellow, no question
+  // the live: since version 95, the same yellow and question
   p = await page('afonso.test');
   r = await plan(p, T);
-  ok(r.recs[0].t === '08:30' && !r.recs[0].hq && !r.whom, 'live: sem amarelo novo nem pergunta', JSON.stringify(r));
+  ok(r.recs[0].t === '08:30' && r.recs[0].hq === 'which' && r.whom === 1, 'live (desde a 95): a mesma pergunta que na versão de testes', JSON.stringify(r));
   await p.context().close();
 
   await b.close();

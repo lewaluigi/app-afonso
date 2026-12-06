@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**']
+    paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**']
 permissions:
   contents: write
 jobs:
@@ -33,6 +33,20 @@ jobs:
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
       - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
         run: node tests/assistente/mic-extras.test.js
+      - name: Several hypotheses of the recogniser
+        run: node tests/assistente/hipoteses.test.js
+      - name: Model of baby phrases
+        run: node tests/assistente/frases.test.js
+      - name: Learning from the family's corrections
+        run: node tests/assistente/aprender.test.js
+      - name: Correcting by voice on the confirmation
+        run: node tests/assistente/corrigir.test.js
+      - name: Offline voice offered and Vosk alternatives
+        run: node tests/assistente/vosk-oferta.test.js
+      - name: Time between two actions and corrections in the phrase
+        run: node tests/assistente/hora-entre.test.js
+      - name: Fixes from the test on the Pixel (version 94)
+        run: node tests/assistente/pixel-94.test.js
       - name: Updates without asking (site and APK installer, simulated)
         run: node tests/assistente/atualizar.test.js --pasta web
       - name: Report
@@ -87,6 +101,8 @@ jobs:
           # offline voice with Vosk, and android-src-testes/java/SpeechPlugin.java over android-src-beta's copy (hints to the
           # recogniser, no masked words, continuous recording), and Gemini Nano on the phones that have it (NanoPlugin.kt).
           cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java android-src-testes/java/NanoPlugin.kt "$APP/java/pt/afonso/tracker/"
+          # Part B (since version 95): the speech plugin with several hypotheses and Vosk with alternatives, over the copies above
+          cp android-src-proximo/java/SpeechPlugin.java android-src-proximo/java/VoskSpeechPlugin.java "$APP/java/pt/afonso/tracker/"
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin sem $w"; exit 1; }; done
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys

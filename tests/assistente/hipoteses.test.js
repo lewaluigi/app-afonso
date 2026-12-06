@@ -73,10 +73,10 @@ const H = require(path.join(ROOT, 'hipoteses.js'));
   await p.evaluate(() => EXTRA_ACTIONS.cvcancel());
   await p.context().close();
 
-  // ---- 3. the live site (not the test version): one hypothesis, nothing underlined ----
+  // ---- 3. the live site (not the test version): since version 95, several hypotheses too ----
   p = await page('afonso.test');
   await talk(p, [{ text: 'deu biberão de 120 ml de leite materno', alts: ['deu BP de 120 ml de leite materno', 'deu biberão de 120 ml de leite materno'] }]);
-  ok((await p.evaluate(() => window.__starts[0].max)) === 1 && !(await p.locator('#sheet .lgheard u.nbw').count()), 'no live: uma hipótese só, como hoje');
+  ok((await p.evaluate(() => window.__starts[0].max)) > 1, 'no live (desde a 95): várias hipóteses, como na versão de testes');
   await p.context().close();
   await b.close();
   console.log(`Várias hipóteses: ${n - fails}/${n}`);

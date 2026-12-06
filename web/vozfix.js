@@ -32,7 +32,7 @@ const VF_MAP = {
 };
 // Markers of a correction in the middle of a phrase.
 const VF_CORR = { pt: /^(nao|quer dizer|alias|ou melhor|digo|perdao|desculpa)$/, en: /^(no|i mean|sorry|actually|or rather)$/, es: /^(no|digo|mejor dicho|quiero decir|perdon|bueno)$/, fr: /^(non|je veux dire|enfin|pardon|plutot)$/ };
-const VF_CORR2 = { pt: [['quer', 'dizer'], ['ou', 'melhor']], en: [['i', 'mean'], ['or', 'rather'], ['no', 'wait'], ['wait', 'no']], es: [['mejor', 'dicho'], ['quiero', 'decir']], fr: [['je', 'veux', 'dire']] };
+const VF_CORR2 = { pt: [['quer', 'dizer'], ['ou', 'melhor'], ['ou', 'seja']], en: [['i', 'mean'], ['or', 'rather'], ['no', 'wait'], ['wait', 'no']], es: [['mejor', 'dicho'], ['quiero', 'decir'], ['o', 'sea']], fr: [['je', 'veux', 'dire']] };
 const VF_SIDE = /^(esquerd\w*|direit\w*|left|right|izquierd\w*|derech\w*|gauche|droite?)$/;
 const VF_PREP = /^(as|a|pelas|at|around|about|las|la|sobre|vers|al|ao|au)$/;
 // midnight and noon said as words, a time to correct like a number ("à meia-noite e pouco, aliás, à uma")
@@ -74,10 +74,14 @@ function vozFix(text, lang) {
   // French without accents: "je l'ai couche" is "couché" (put to bed), not "couche" (nappy)
   if (L === 'fr') s = s.replace(/\b(l['’ ]ai|l['’ ]a|l['’ ]avons|je l['’ ]?ai) (?:bah |euh |ben )?couch[eé]e?s?(?: couch[eé]e?s?)*\b/gi, "$1 mis au lit");
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
+  // "38,5 o sea 38,9": between two numbers it corrects the first (test version); elsewhere a filler
+  if (L === 'es' && typeof NB_ON === 'function' && NB_ON()) s = s.replace(/(\d(?:[.,]\d+)?(?:\s+[^\s\d]+){0,4}?),?\s+o sea,?\s+(?=(?:de\s+|a las\s+|las\s+)?\d)/gi, (m, a) => /\b(no|digo|perd[oó]n|mejor dicho|quiero decir)\b/i.test(a) ? m : a + ' no ');
   if (L === 'es') s = s.replace(/\bo sea(?=las?\b)/gi, 'o sea ').replace(/\bdela\b/gi, 'de la').replace(/\bo sea(?: sea)*\b,?/gi, ' ').replace(/\bsemedia\b/gi, 'se media').replace(/\b[ah]?a(?:\s+(?:em|eh+|este|pues|um+))*(?:\s+se)+(?:\s+(?:em|eh+|este|pues|um+))*\s+(?=(?:\S+\s+){0,4}?(?:minu\S*|mi|min|horas?|hora|poco|rato|ratito|nada|cuarto|media)\b|\d)/gi, 'hace ');
   // "à meia-hora", "a dez minutos", "à bocado": the dictation's "à"/"a" for "há" before a time already gone
   // "e mamadas 15 min": the recogniser's plural for one feed (not "duas mamadas", "as mamadas")
   if (L === 'pt') s = s.replace(/(^|\s)(?!(?:\d+|duas|tr[eê]s|quatro|cinco|as|das|nas|muitas|v[aá]rias|umas|poucas)\s)(\S+\s+)mamadas\b/gi, '$1$2mamada');
+  // "the ben-u-ron às 9": in Portuguese an "the" on its own before a medicine, a number or a word of a record is "dei"
+  if (L === 'pt') s = s.replace(/(^|[\s,;.!?])the(?=\s+([^\s,;.!?]+))/gi, (m, p, nx) => { const w = VF_FLAT(nx.toLowerCase()); return /^\d/.test(w) || DOM.has(w) || /^(ben-?u-?ron|benuron|brufen|paracetamol|ibuprofeno|tylenol|dipirona|vitamina|xarope|gotas?|supositorio|remedio|medicamento|banho|mama|maminha|peito|biberao|mamadeira|leite|sopa|papa|pure)$/.test(w.replace(/[^a-z0-9-]/g, '')) ? p + 'dei' : m; });
   if (L === 'pt') s = s.replace(/(^|\s)é\s+(?=e\s)/gi, '$1'); // "às 3 é e 30": the hesitation before the "e" of the time
   if (L === 'pt') s = s.replace(/\bmeia-hora\b/gi, 'meia hora').replace(/(^|\s)(a|à|há|ha)(tipo|pronto)(?=\s)/gi, '$1$2 $3');
   // stray capitals from the dictation ("Mamou Na Esquerda À Uma Hora"): a known word in capitals is the same word; single letters ("vitamina D") and unknown words (names) stay
@@ -344,6 +348,14 @@ function vfCorrect(s, L) {
       }
       if (a < 0) continue;
       if (cat === 'side') { const said = new Set(f.slice(i + mlen, j)); while (a > 0 && said.has(f[a - 1]) && f[a - 1] !== ',') a--; }
+      // "dei 3 ml de paracetamol, não, 4 ml": words of the action between the two values stay; only the value is replaced
+      const unitA = VF_UNIT.test(f[a + 1] || '') ? 1 : 0, between = f.slice(a + 1 + unitA, i).filter(w => w !== ',' && /[a-z]/.test(w) && !/^(tipo|like|uh|er|eh|ahn|hum|euh|bah|pues|este|genre|um)$/.test(w));
+      if (cat === 'num' && typeof NB_ON === 'function' && NB_ON() && between.length) {
+        const unitB = VF_UNIT.test(f[j + 1] || '') ? 1 : 0; T[a] = T[j]; if (unitA && unitB) T[a + 1] = T[j + 1];
+        T.splice(i, j + 1 + (unitA && unitB ? 1 : 0) - i); done = true;
+        for (let k = a + 1; k < T.length && k <= i; k++) T[k] = T[k].replace(/,$/, '');
+        continue;
+      }
       T.splice(a, i + mlen - a); done = true;
       while (T[a] === ',') T.splice(a, 1);
     }

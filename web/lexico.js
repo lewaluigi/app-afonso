@@ -11,7 +11,7 @@ const lexFlat = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀
 const lexL2 = lang => String(lang || (typeof LANG === 'string' ? LANG : 'pt')).slice(0, 2);
 // The family's words: medicines, foods and the words put right in confirmed examples (most recent first).
 function lexFamily() {
-  const out = { meds: [], foods: [], learned: [] };
+  const out = { meds: [], foods: [], learned: [], notes: [] };
   try { out.meds = [...new Set((S().meds || []).map(m => String(m.name || '').trim()).filter(Boolean))].slice(0, 20); } catch (e) { }
   try { out.foods = [...new Set(list('feed').filter(r => r.m === 'solid' && r.food).slice(0, 80).map(r => String(r.food).trim().toLowerCase()))].filter(f => f.length <= 40).slice(0, 20); } catch (e) { }
   // the words learned from corrections: only in the test version for now (under /beta/)
@@ -23,6 +23,13 @@ function lexFamily() {
       for (const w of String(x.text).split(/[\s,.;:!?]+/)) { const f = lexFlat(w); if (f.length >= 4 && !/\d/.test(f) && !said.has(f) && !seen.has(f)) { seen.add(f); out.learned.push(w.toLowerCase()); } }
       if (out.learned.length >= 30) break;
     }
+  } catch (e) { }
+  // the family's own words in its notes (said in 2 notes or more) and the repairs learned (aprender.js): with the Part B
+  if (typeof NB_ON === 'function' && NB_ON()) try {
+    const n = new Map();
+    for (const r of list('note').slice(0, 200)) for (const w of new Set(String(r.text || '').toLowerCase().split(/[^\p{L}'-]+/u))) if (w.length >= 4 && w.length <= 30) n.set(w, (n.get(w) || 0) + 1);
+    out.notes = [...n].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([w]) => w);
+    for (const r of typeof lrnGet === 'function' ? lrnGet() : []) if (r.n > 0 && r.l === lexL2() && !out.learned.includes(r.to)) out.learned.push(r.to);
   } catch (e) { }
   return out;
 }
@@ -43,7 +50,7 @@ function vozLexicon(lang) {
   // the guide's search words that are words of records (Portuguese guide)
   const guide = L2 === 'pt' && typeof KB === 'object' ? [...new Set(KB.flatMap(e => String(e.k || '').split(/\s+/)))].filter(w => w.length >= 4 && (dom.has(lexFlat(w)) || voc.all.has(lexFlat(w)))) : [];
   const base = typeof vozBias === 'function' ? vozBias(L2 === lexL2() && typeof LANG === 'string' ? LANG : L2) : [];
-  const family = [...fam.meds, ...fam.foods, ...fam.learned];
+  const family = [...fam.meds, ...fam.foods, ...fam.learned, ...(fam.notes || [])];
   // the hints: the family's words first (no recogniser knows them), then the logging phrases and the kinds
   const bias = [...new Set([...family, ...base, ...kinds].map(s => String(s).trim()).filter(s => s && s.length <= 40))].slice(0, LEX_BIAS_MAX);
   const words = [...new Set([...bias, ...voc.act, ...nlu, ...guide].flatMap(s => String(s).toLowerCase().split(/[\s;]+/)).filter(x => /^[\p{L}'-]{2,30}$/u.test(x)))].sort();

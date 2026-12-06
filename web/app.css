@@ -563,3 +563,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .lgq{margin-top:.6rem}
 .lgqh{display:block;margin-bottom:.3rem}
 .lgqi p{margin:.45rem 0 .3rem}
+/* words with other readings of the recogniser: a tap shows them */
+.lgheard u.nbw{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.nbpop{margin:.5rem 0;padding:.6rem;border-radius:10px;background:var(--card2,rgba(127,127,127,.08))}
+.nbpop .btn{margin:.15rem .1rem}

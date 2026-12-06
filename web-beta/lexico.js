@@ -24,8 +24,8 @@ function lexFamily() {
       if (out.learned.length >= 30) break;
     }
   } catch (e) { }
-  // the family's own words in its notes (said in 2 notes or more) and the repairs learned (aprender.js): test version only
-  if (typeof TEST_ONLY === 'function' && TEST_ONLY()) try {
+  // the family's own words in its notes (said in 2 notes or more) and the repairs learned (aprender.js): with the Part B
+  if (typeof NB_ON === 'function' && NB_ON()) try {
     const n = new Map();
     for (const r of list('note').slice(0, 200)) for (const w of new Set(String(r.text || '').toLowerCase().split(/[^\p{L}'-]+/u))) if (w.length >= 4 && w.length <= 30) n.set(w, (n.get(w) || 0) + 1);
     out.notes = [...n].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([w]) => w);

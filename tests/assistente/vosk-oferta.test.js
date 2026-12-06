@@ -4,7 +4,7 @@
    - com "Sim" sem internet, a transferência fica combinada e começa sozinha quando a internet volta (só por Wi-Fi,
      como sempre);
    - o Vosk dá várias alternativas e a página escolhe com o modelo de frases, como com o Android;
-   - no live, nada disto (sem oferta, uma só alternativa).
+   - desde a versão 95, o live faz o mesmo (oferta e várias alternativas).
    Serve a pasta web-beta sozinho. Uso: node tests/assistente/vosk-oferta.test.js */
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright'); const { demo } = require('./demo.js'); const { ANDROID_TESTES } = require('./apk-falso.js');
@@ -65,15 +65,15 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   ok(!p.errs.length, 'sem erros na página', p.errs.join(' | '));
   await p.context().close();
 
-  // ---- 3. the live version: no offer, one reading ----
+  // ---- 3. the live version: since version 95, the same as the test version ----
   p = await page('afonso.test', () => { setTimeout(() => { window.__vosk.installed = { pt: 53552717 }; }, 0); });
   await p.context().setOffline(true);
   await p.evaluate(() => { window.__vosk.say = ['fralda com xixi']; });
   await mic(p, 900);
-  ok(((await vcalls(p, 'start'))[0] || {}).max === 1, 'live: uma só alternativa');
+  ok(((await vcalls(p, 'start'))[0] || {}).max > 1, 'live (desde a 95): várias alternativas');
   await p.evaluate(() => { window.__vosk.installed = {}; window.__inst = ['pt-PT']; window.__say = ['fralda com xixi']; window.__toastSeen = []; const el = document.querySelector('#toast'); new MutationObserver(() => window.__toastSeen.push(el.innerText)).observe(el, { childList: true, subtree: true, characterData: true }); });
   await mic(p);
-  ok(!(await p.evaluate(() => window.__toastSeen.some(t => /Queres a voz sem internet/.test(t)))) && !(await p.evaluate(() => LS.get('voskAsked', {}).pt)), 'live: sem oferta');
+  ok(await p.evaluate(() => window.__toastSeen.some(t => /Queres a voz sem internet/.test(t)) || !!LS.get('voskAsked', {}).pt), 'live (desde a 95): oferece a voz sem internet');
   await p.context().close();
 
   await b.close();

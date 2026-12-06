@@ -1,6 +1,41 @@
-# PARTE B (SÓ NA VERSÃO DE TESTES): RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
+# PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
+Desde a versão 95, a Parte B está também no live (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 95: correções do teste no Pixel 6 Pro e Parte B no live
+
+Testado no Pixel 6 Pro (sem Gemini Nano) com a versão 94. Funcionou: corrigir a falar (120 → 150), fralda e peito na mesma frase, Ben-u-ron às 9, os extras e a gravação contínua com reinícios. Corrigido, cada ponto com um teste em `tests/assistente/pixel-94.test.js` (39/39, no GitHub antes de publicar):
+
+1. **"Não percebi" de palavras que já deram registo.** Em "beber 90 ml às 7. depois bebê 100 ml", a leitura da frase inteira não percebeu "bebê 100 ml", mas a frase sozinha percebeu e deu o biberão de 100 ml. Agora, cada palavra de um "Não percebi" é procurada nas partes que deram registo; se todas estão lá, o "Não percebi" sai. Se uma parte só é percebida sozinha ("mamou na esquerda às 6. depois bebê 30 ml"), o registo aparece a amarelo para confirmar, no lugar do "Não percebi". Uma parte que nenhuma leitura percebe continua em "Não percebi".
+2. **"Pode ser o mesmo registo".** Só aparece quando nada distingue os dois: não aparece com valores diferentes (90 e 100 ml; uma comida dentro da outra, "riz" e "riz tranquille", conta como a mesma), com duas horas diferentes ditas, ou quando o segundo vem ligado ao primeiro por "depois", "a seguir", "outra vez" ou "também". O "depois" só distingue de um registo dito antes, nunca de um da mesma parte ("depois fez xixi e cocó") nem de um com a mesma hora dita.
+3. **Respostas pré-selecionadas.** Nenhum botão de resposta vem destacado, nas perguntas uma a uma e na confirmação. A resposta da última vez (por exemplo "Leite materno") é o primeiro botão. Guardar sem responder deixa o campo vazio.
+4. **A mesma pergunta para vários registos** é feita uma vez: "Que leite nos dois biberões?" (também lado das mamadas e xixi/cocó das fraldas), com "Escolher em separado".
+5. **"depois" sem hora** a seguir a uma ação com hora: a hora fica a amarelo e a primeira sugestão é "Depois das 07:00", depois +15 e +30 minutos, e só no fim "Agora". Nenhuma duração é inventada (a conversa longa tinha dado uma mamada de 1264 minutos antes desta correção).
+6. **"the" por "dei"**: em português, "the" sozinho antes de um medicamento, de um número ou de uma palavra de registo passa a "dei", na reparação geral (vozfix.js).
+7. **Nomes de medicamentos** com a grafia do léxico ("Ben-u-ron", "Brufen", "Doliprane"…) e com maiúscula ("Paracetamol"). Os medicamentos da lista do bebé ficam como foram escritos.
+8. **Voz sem internet no diagnóstico.** Sem a voz offline da Google instalada, se ela falhou, não está disponível ou o Android não a lista, aparece "Descarregar voz sem internet (32 MB)" do Vosk. Quando a transferência da Google falha, o botão do Vosk aparece logo.
+
+**Encontrado ao testar, já corrigido:**
+- Um "biberão de 120 às 9:30." seguido de outra ação noutra frase ficava a amarelo com "de qual registo?". A regra da hora entre duas ações não passa por cima de um ponto final.
+- A pergunta "A que horas?" repetia a pergunta "de qual registo?" sobre a mesma hora. Sai.
+- Depois de uma atualização automática, a folha "Novidades" abria por cima do aviso pequeno. Agora fica só o aviso.
+
+**Encontrado ao testar, por resolver (já existia no live 86):** numa frase curta escrita ou ditada de uma vez, a mesma ação dita duas vezes com valores diferentes ("biberão de 120 ml às 8 e biberão de 90 ml às 10", "fralda com xixi às 8, fralda com cocó às 10") dá só um registo. Na gravação contínua não acontece. Experimentei ler também cada parte das frases curtas, mas a bateria essencial passava a ter registos a mais ("pipi et caca" em duas fraldas), por isso ficou de fora.
+
+**Conversas longas** (`tests/voz/conversas.js --n 2000`, 67 529 ações, as mesmas da 93):
+
+| | 93 | 95 |
+|---|---|---|
+| Registos perdidos | 137 | 138 |
+| A mais sem destaque | 53 | 112 |
+| Valores inventados | 0 | 0 |
+| Valores trocados sem destaque | 402 | 414 |
+| Hora errada sem amarelo | 654 | 565 |
+| Horas a amarelo | 29,9% | 27,9% |
+
+Os "a mais sem destaque" sobem porque, pela regra do ponto 2, dois registos ligados por "depois", "outra vez" ou "também", ou com valores diferentes, deixam de ter "Pode ser o mesmo registo" mesmo quando o gerador os conta como um só. A maior parte continua com a hora a amarelo. Bateria essencial: tudo a zero.
+
+**Parte B no live.** `NB_LIVE = true` em hipoteses.js; as palavras das notas e as reparações aprendidas no léxico passam também a usar o interruptor da Parte B; web/ é uma cópia de web-beta/; o APK do live copia `android-src-proximo/java/SpeechPlugin.java` e `VoskSpeechPlugin.java` por cima dos de `android-src-testes/` (que não mudou) e corre também os testes da Parte B. Os testes que verificavam "no live, nada disto" passam a verificar que o live faz o mesmo que a versão de testes. Novidades do live: uma lista curta (`LIVE_NEWS_B`) em vez do histórico da versão de testes.
 
 ## Atualizações sem perguntar (versão de testes 94, depois o live)
 

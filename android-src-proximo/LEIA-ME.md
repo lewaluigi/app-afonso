@@ -1,8 +1,7 @@
-# Código Android só da versão de testes
+# Código Android da Parte B
 
-O que está nesta pasta substitui, só no APK de testes (`apk-beta.yml`), os ficheiros com o mesmo nome de `android-src-testes/java/`. O APK do live (`apk.yml`) nunca lê esta pasta, por isso uma alteração aqui não gera um APK novo do live.
+Desde a versão 95, o que está nesta pasta entra nos dois APK, o de testes (`apk-beta.yml`) e o do live (`apk.yml`), por cima dos ficheiros com o mesmo nome de `android-src-testes/java/`.
 
-- `java/SpeechPlugin.java`: o plugin de voz com várias hipóteses do reconhecimento (até 5, com as confianças), para a Parte B.
-- `java/VoskSpeechPlugin.java`: a voz sem internet (Vosk) com até 5 alternativas, escolhidas na página pelo modelo de frases, para a Parte B.
-
-Para passar para o live: copiar estes ficheiros para `android-src-testes/java/` e apagar a pasta.
+- `java/SpeechPlugin.java`: o plugin de voz com várias hipóteses do reconhecimento (até 5, com as confianças).
+- `java/VoskSpeechPlugin.java`: a voz sem internet (Vosk) com até 5 alternativas, escolhidas na página pelo modelo de frases.
+- `java/AppUpdatePlugin.java`: atualizações sem pedir confirmação no Android 12 ou mais recente (igual ao de `android-src/java/`, que é o que o live usa).

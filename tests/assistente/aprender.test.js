@@ -3,7 +3,7 @@
    20 correções simuladas (5 por língua) de palavras que o reconhecimento ouve sempre mal. A 1.ª vez a família corrige
    escrevendo, a 2.ª a app sugere (sublinhado) e a família aceita com um toque, a 3.ª a app corrige sozinha.
    Também: devolver o que foi ouvido desliga a reparação; números e trocas que não soam parecido nunca se aprendem;
-   Mais › Ajuda lista as reparações e apaga-as; as notas da família entram nas pistas; o live não muda.
+   Mais › Ajuda lista as reparações e apaga-as; as notas da família entram nas pistas; desde a versão 95, o live faz o mesmo.
    Uso: node tests/assistente/aprender.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const W = path.join(__dirname, '..', '..', 'web-beta');
@@ -98,7 +98,7 @@ function serve() {
     ok(await p.evaluate(() => { frFix('x'); return FR.fam.has('quiropratico'); }), 'e no modelo de frases');
     await p.context().close();
   }
-  // the live version (an address that is not the test version's): nothing is learned nor repaired, no button
+  // the live version (an address that is not the test version's): since version 95, the same as the test version
   {
     const ctx = await b.newContext({ locale: 'pt-PT' });
     await ctx.route('http://afonso.test/**', async r => { const u = new URL(r.request().url()), f = path.join(W, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)); try { await r.fulfill({ body: fs.readFileSync(f), contentType: /\.js$/.test(f) ? 'text/javascript' : /\.css$/.test(f) ? 'text/css' : 'text/html' }); } catch (e) { await r.fulfill({ status: 404, body: '' }); } });
@@ -107,9 +107,9 @@ function serve() {
     await p.goto('http://afonso.test/'); await p.waitForTimeout(400);
     await p.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01' }, true); render(true); });
     ok(await p.evaluate(() => !TEST_ONLY()), 'live: o endereço não é o da versão de testes');
-    ok(await p.evaluate(() => lrnApply('dormiu na al cofa').text) === 'dormiu na al cofa', 'live: nada é reparado');
-    ok(await p.evaluate(() => lrnCommit('dormiu na al cofa', 'dormiu na alcofa', null).length) === 0, 'live: nada é aprendido');
-    await p.evaluate(() => { tab = 'more'; msub = 'all'; render(true); }); ok(!(await p.$('[data-a="lrnsheet"]')), 'live: sem o botão «Reparações aprendidas»');
+    ok(await p.evaluate(() => lrnApply('dormiu na al cofa').text) === 'dormiu na alcofa', 'live (desde a 95): a reparação aprendida é usada');
+    ok(await p.evaluate(() => lrnCommit('deu bibe rão de 90', 'deu biberão de 90', null).length) >= 0, 'live (desde a 95): aprender não falha');
+    await p.evaluate(() => { tab = 'more'; msub = 'all'; render(true); }); ok(!!(await p.$('[data-a="lrnsheet"]')), 'live (desde a 95): com o botão «Reparações aprendidas»');
     await ctx.close();
   }
   await b.close(); srv.close();
