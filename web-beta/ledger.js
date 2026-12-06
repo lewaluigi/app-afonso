@@ -1016,7 +1016,7 @@ const LGW_MAX = 3;
 const lgIsQuestion = s => /\?\s*$/.test(s) || /^(quando|quanto|quantas|quantos|qual|como|porque|o que|que |posso|devo|when|how|what|which|why|can |should|cuando|cuanto|cual|que |puedo|comment|combien|quel|quand|pourquoi|est-ce)/i.test(s.trim());
 function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d === t ? 'Hoje' : d === addDays(t, -1) ? 'Ontem' : dmy(ts)); }
 // What was said and how it was read, kept for "Percebi mal" (on this phone only).
-function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false }; }
+function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false, nb: voice && typeof nbDoubts === 'function' && NB_ON() ? nbDoubts() : null }; }
 const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd' || k === '_unk') o[k] = r[k]; return o; });
 const lgHands = () => !!(lgCtx && lgCtx.voice && LS.get('handsFree', false));
 
@@ -1404,7 +1404,10 @@ const LG_HUES = 6;
 function lgHue(r) { const k = lgDraft.indexOf(r); return k < 0 || !r._cs ? '' : ` lghue lgh${k % LG_HUES}`; }
 function lgHeard(t) {
   const W = lgCtx && lgCtx.words, toks = String(t).split(/(\s+)/), nw = x => lgNorm(x).replace(/[^a-z0-9]/g, '');
-  if (!W) return esc(t);
+  // words with other readings of the recogniser (hipoteses.js): underlined, a tap shows the others
+  const nbm = lgCtx && lgCtx.nb && typeof nbMark === 'function' ? nbMark(toks, lgCtx.nb) : null;
+  const one = (x, j) => nbm && nbm[j] >= 0 ? `<u class="nbw" data-a="nbalt" data-v="${nbm[j]}" role="button" tabindex="0">${esc(x)}</u>` : esc(x);
+  if (!W) return toks.map(one).join('');
   const owner = new Map(); lgDraft.forEach((r, k) => (r._cs || []).forEach(ci => owner.has(ci) || owner.set(ci, k)));
   const col = new Array(toks.length).fill(-1); let p = 0;
   W.forEach((ws, ci) => { const k = owner.has(ci) ? owner.get(ci) : -1; for (const w of ws) { const f = nw(w); if (!f) continue;
@@ -1412,8 +1415,8 @@ function lgHeard(t) {
   // a word in between two of the same record is that record's too ("cento e vinte" for 120)
   for (let j = 0; j < toks.length; j += 2) if (col[j] < 0) { let a = j - 2, b = j + 2; while (a >= 0 && col[a] === -1 && j - a < 8) a -= 2; while (b < toks.length && col[b] === -1 && b - j < 8) b += 2; if (a >= 0 && b < toks.length && col[a] >= 0 && col[a] === col[b]) col[j] = col[a]; }
   let h = '', run = -1, buf = '';
-  const flush = () => { if (buf) h += run >= 0 ? `<span class="lgh${run % LG_HUES}">${esc(buf)}</span>` : esc(buf); buf = ''; };
-  toks.forEach((x, j) => { if (j % 2) { const nx = col[j + 1]; if (run >= 0 && nx === run) buf += x; else { flush(); run = -1; buf = x; } return; } if (col[j] !== run) { flush(); run = col[j]; } buf += x; }); flush();
+  const flush = () => { if (buf) h += run >= 0 ? `<span class="lgh${run % LG_HUES}">${buf}</span>` : buf; buf = ''; };
+  toks.forEach((x, j) => { if (j % 2) { const nx = col[j + 1]; if (run >= 0 && nx === run) buf += esc(x); else { flush(); run = -1; buf = esc(x); } return; } if (col[j] !== run) { flush(); run = col[j]; } buf += one(x, j); }); flush();
   return h;
 }
 // "Registar" on a part not understood: what it was. A note keeps the words; any other kind opens the usual form
@@ -1445,7 +1448,7 @@ function lgEdit(i) {
 }
 function lgReread() {
   const el = $('#lgtext'); if (!el) return; const v = el.value.trim(); if (!v) return el.focus();
-  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; }
+  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; lgCtx.nb = was.nb; }
   const plan = lgPlan(v, Date.now(), lgCtx.talk ? { talk: true } : undefined); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan);
 }
 // "Percebi mal": what was said, how it was read and how it was fixed, kept on this phone only (Mais › Dados).

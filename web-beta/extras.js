@@ -114,9 +114,9 @@ const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Portugu
 // The extras sent to Android's recogniser (hints, long pauses, no masked words). A phone whose recogniser ends at once
 // with them (error 7 in 1 second, no sound) gets them dropped: the page tries again without them and, when that
 // works, keeps them off on this phone (micNoX). Mais › Ajuda › Diagnóstico shows which ones and can test each one.
-const MIC_X = ['bias', 'silence', 'mask'];
+const MIC_X = ['bias', 'silence', 'mask', 'max'];
 const micNoX = () => LS.get('micNoX', []);
-const micExtras = off => { const no = off === true ? MIC_X : micNoX(); return { bias: !no.includes('bias'), silence: !no.includes('silence'), mask: !no.includes('mask') }; };
+const micExtras = off => { const no = off === true ? MIC_X : micNoX(); return { bias: !no.includes('bias'), silence: !no.includes('silence'), mask: !no.includes('mask'), max: !no.includes('max') }; };
 class NativeSR {
   constructor() { this.lang = 'pt-PT'; this.continuous = false; this.onsegment = null; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
   _emit(text, final) { this._got = true; if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
@@ -134,8 +134,10 @@ class NativeSR {
     });
     on('speech', () => { this._sound = true; if (this.onspeechstart) this.onspeechstart(); });
     on('level', d => { if ((d.level || 0) > 0.5) this._sound = true; if (this.onlevel) this.onlevel(d.level || 0); });
-    on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
-    on('result', d => { if (d.text) this._emit(d.text, true); });
+    // several readings (n-best): the best one by its score (hipoteses.js); the others stay as choices
+    const nb = (d, fin) => { if (plug !== 'Speech' || !d.alts || d.alts.length < 2 || typeof nbPick !== 'function' || !NB_ON()) return d.text; const p = nbPick(d.alts); if (!p) return d.text; if (fin) nbNote(p, true); return p.text; };
+    on('partial', d => { if (this.interimResults && d.text) this._emit(nb(d, false), false); });
+    on('result', d => { if (d.text) this._emit(nb(d, true), true); });
     // continuous mode: Android ended one session after a pause and has started the next one
     on('restart', d => { this._segN = (this._segN || 0) + 1; if (this.onsegment) this.onsegment(d); });
     on('error', d => {
@@ -157,7 +159,7 @@ class NativeSR {
   // the fallback: the same engine and language, with no extra at all
   async _again() {
     this._x = micExtras(true);
-    try { await speech('start', { ...this._args, bias: [], extras: this._x }); micLog('native-start', 'serviço do sistema · sem extras'); }
+    try { await speech('start', { ...this._args, bias: [], extras: this._x, max: 1 }); micLog('native-start', 'serviço do sistema · sem extras'); }
     catch (e) { this._fail('start', String(e && e.message || e)); this._finish(); }
   }
   async _toVosk() {
@@ -187,7 +189,7 @@ class NativeSR {
       this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
       this._x = micExtras(); this._args = { lang: e.lang, partial: !!this.interimResults, engine: e.engine, cont: !!this.continuous };
-      const r = await speech('start', { ...this._args, bias: this._x.bias ? micHints().bias : [], extras: this._x });
+      const r = await speech('start', { ...this._args, bias: this._x.bias ? micHints().bias : [], extras: this._x, max: this._x.max && typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
     }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
@@ -211,7 +213,7 @@ let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
 function micStart(o) {
   o = o || {};
   if (micCur) { micCur.stop('segundo toque'); return null; } // a second tap stops
-  micLast = o;
+  micLast = o; if (typeof nbReset === 'function') nbReset();
   const where = micWhere();
   let C = null;
   if (where === 'apk') C = speechBridge() ? NativeSR : null; // the WebView's own SpeechRecognition does not work in the APK
@@ -801,9 +803,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 86;
+const APP_VER = 87;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [87, ["Versão de testes: o reconhecimento dá várias hipóteses e a app escolhe a melhor. Na confirmação, as palavras com outra leitura possível ficam sublinhadas: toca para escolher."]],
   [86, ["Microfone corrigido em telemóveis onde parava ao fim de 1 segundo: tenta logo outra vez sem extras e lembra-se. A gravação contínua já não para com pausas. Sem voz offline da Google, oferece a voz sem internet."]],
   [85, ["Compreensão avançada (Gemini Nano) também no live, só nos telemóveis que a suportam. Nos outros, tudo fica como antes."]],
   [84, ["Conversas longas: o estado do bebé (\"esteve rabugento\", \"chorou muito\") fica sempre como nota, com a sua hora. Um valor ou uma hora entre duas ações fica a amarelo com \"Este valor é de qual registo?\". Ações iguais seguidas, cada uma com a sua hora, já não se juntam."]],
@@ -1073,7 +1076,8 @@ async function micDiagData() {
   }
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
   if (typeof vozLexicon === 'function') { const X = vozLexicon(); out.push(['Léxico da app', tx('{a} dicas enviadas ao reconhecimento · {b} palavras · {c} da família', { a: X.bias.length, b: X.words.length, c: X.family.length })], ['Dicas enviadas', X.bias.join(', '), true]); }
-  if (typeof cvDiagRows === 'function') out.push(...cvDiagRows()); // the last continuous recording, session by session
+  if (typeof cvDiagRows === 'function') out.push(...cvDiagRows());
+  if (typeof nbDiagRows === 'function' && NB_ON()) out.push(...nbDiagRows()); // the last continuous recording, session by session
   return out;
 }
 function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.ev, x.d]; }); }
@@ -1099,9 +1103,9 @@ async function micGoogleCheck() {
 // Each extra alone for 2 seconds: an error in under 2 seconds, with no sound, means this phone does not take it.
 async function micProbe() {
   const out = $('#micprobe'), say = t => { if (out) out.textContent = t; }, c = window.Capacitor, res = [];
-  const lang = MIC_LANG(), none = { bias: false, silence: false, mask: false };
-  for (const k of [null, ...MIC_X]) {
-    say(tr('A testar {a}…').replace('{a}', k ? tr(({ bias: 'dicas', silence: 'pausas longas', mask: 'sem palavras tapadas' })[k]) : tr('sem extras')));
+  const lang = MIC_LANG(), none = { bias: false, silence: false, mask: false, max: false };
+  for (const k of [null, ...MIC_X.filter(k => k !== 'max' || typeof NB_ON === 'function' && NB_ON())]) {
+    say(tr('A testar {a}…').replace('{a}', k ? tr(({ bias: 'dicas', silence: 'pausas longas', mask: 'sem palavras tapadas', max: 'várias hipóteses' })[k]) : tr('sem extras')));
     const x = { ...none }; if (k) x[k] = true;
     const r = await new Promise(done => {
       const t0 = Date.now(), hs = []; let fin = false, sound = false;
@@ -1110,7 +1114,7 @@ async function micProbe() {
       on('level', d => { if ((d.level || 0) > 0.5) sound = true; }); on('speech', () => { sound = true; });
       on('error', d => { const ms = d.ms != null ? d.ms : Date.now() - t0; end(ms < 2000 && !sound ? { ok: false, why: (d.detail || d.error || '?') } : { ok: true }); });
       const tm = setTimeout(() => end({ ok: true }), 2500);
-      speech('start', { lang, partial: false, engine: 'system', cont: k === 'silence', bias: k === 'bias' ? micHints().bias : [], extras: x }).catch(e => end({ ok: false, why: String(e && e.message || e) }));
+      speech('start', { lang, partial: false, engine: 'system', cont: k === 'silence', bias: k === 'bias' ? micHints().bias : [], extras: x, max: k === 'max' ? NB_MAX : 1 }).catch(e => end({ ok: false, why: String(e && e.message || e) }));
     });
     res.push({ k, ...r }); micLog('probe', (k || 'sem extras') + ': ' + (r.ok ? 'funciona' : 'falha · ' + r.why));
   }
