@@ -37,7 +37,7 @@ async function page(b, extra) {
   ok(await p.locator('#sheet #askout .askans').count() === 1, 'pergunta na barra abre o assistente');
   await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
   await p.fill('#lgin', 'fez xixi às 3 e mamou 15 minutos na esquerda'); await p.press('#lgin', 'Enter'); await p.waitForTimeout(400);
-  ok(await p.locator('#sheet .lgl').count() === 1, 'o que aconteceu vai para o registo, como antes');
+  ok(await p.locator('#sheet .lgl, #sheet [data-a="lgwans"]').count() >= 1, 'o que aconteceu vai para o registo, como antes (a confirmação ou uma pergunta do registo)');
   ok(/Escreve, fala ou pergunta/.test(await p.getAttribute('#lgin', 'placeholder')), 'barra diz "Escreve, fala ou pergunta"');
   await p.evaluate(() => closeSheet());
   // Mais › Dados: the text to copy

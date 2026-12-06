@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 94;
+const APP_VER = 95;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [95, ["Correções do teste no Pixel: o que já deu um registo nunca aparece também em «Não percebi»; «Pode ser o mesmo registo» só quando nada distingue os dois; nenhuma resposta vem escolhida sem ter sido dita; «Que leite nos dois biberões?» numa só pergunta; «depois» sem hora fica «depois das 07:00»; nomes de medicamentos com a grafia certa; sem a voz offline da Google, a voz sem internet. A Parte B passa a estar também no live."]],
   [94, ["Atualizações sem perguntar: a versão nova do site aplica-se sozinha quando abres a app ou voltas a ela, nunca a meio de um registo ou de uma gravação. No Android 12 ou mais recente, depois da primeira atualização feita pela app, as seguintes podem instalar-se sozinhas em Wi-Fi."]],
   [93, ["Registos por voz: nada é guardado sem ter sido dito. Uma correção na mesma frase («3 ml de paracetamol, não, 4 ml») troca só o valor. Uma hora dita depois de um valor fica nessa ação, a amarelo, até a família confirmar o padrão duas vezes."]],
   [92, ["Gravações longas: quando há duas ações parecidas seguidas, ficam as duas a amarelo em vez de se perder uma. Horas de ontem à noite ditas de manhã já não pedem confirmação."]],
@@ -888,13 +889,22 @@ const LIVE_NEWS_VOZ = ["Gravar a falar: toca no microfone em baixo e conta o que
   "A app mostra o que percebeu, por ordem da hora. O que não for certo fica a amarelo: confirma ou corrige",
   "Nada fica guardado sem tocares em Guardar",
   "Algo correu mal? Mais › Ajuda › Enviar opinião"];
+// what came to the live version with version 95 (the test version's Part B), short
+const LIVE_NEWS_B = ['A voz percebe melhor: a app escolhe a mais provável entre várias hipóteses do que ouviu. As palavras com outra leitura ficam sublinhadas: toca para escolher',
+  'Palavras mal ouvidas, coladas ou partidas são corrigidas pelo contexto, e a app aprende com as tuas correções',
+  'Na confirmação podes corrigir a falar: «não, foi às dez», «eram 90», «tira a fralda»',
+  'Uma correção na mesma frase («120, não, 150 ml») troca o valor, e nada é guardado sem ter sido dito',
+  'Sem internet, a app oferece a voz sem internet e descarrega-a quando houver Wi-Fi',
+  'As atualizações aplicam-se sozinhas, nunca a meio de um registo'];
 function newsHtml(from) { return NEWS.filter(n => n[0] > from).map(n => `<ul class="news">${n[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join(''); }
 function newsCheck() {
   const seen = LS.get('ver', 0); if (seen >= APP_VER || DEMO) return; LS.set('ver', APP_VER);
+  // updated by itself: only the small notice "Atualizado para a versão X" (updDone), no sheet over the app
+  if (LS.get('newsQuiet', 0)) { LS.set('newsQuiet', 0); return; }
   if (!seen && !recs.size) return; // new install: nothing to announce
   // first open after the move from the old live version: a short summary instead of the whole test history
   const live = L => `<ul class="news">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : live(LIVE_NEWS_VOZ); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : seen < 86 ? live(LIVE_NEWS_VOZ) : live(LIVE_NEWS_B); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
   return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
@@ -937,7 +947,7 @@ function demoSeed() {
   for (const r of recs.values()) r.u = r.u || r.ts;
 }
 Object.assign(EXTRA_ACTIONS, {
-  news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${newsHtml(0)}`); },
+  news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
   demo() { hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
   demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
@@ -1104,8 +1114,11 @@ async function micGoogleCheck() {
   const el = $('#micoff'); if (!el || typeof voskBridge !== 'function' || !voskBridge() || typeof VOSK === 'undefined' || !VOSK[voskLang()]) return;
   let l = null; try { l = await speech('languages'); } catch (e) { }
   const want = micNorm(MIC_LANG()).slice(0, 2), has = xs => (xs || []).some(x => micNorm(x).startsWith(want));
-  if (l && l.known && (has(l.installed) || has(l.supported) || has(l.pending))) return; // Google has it: its button stays
-  if (!l || !l.known) return;
+  if (l && l.known && has(l.installed)) return; // Google's is on the phone: its button stays
+  // Google's is not on the phone and cannot be had ("Não disponível para esta língua", a failed or stuck download, or Android
+  // does not say): Vosk's instead
+  const d = LS.get('micDl', null), bad = d && micNorm(d.lang || '').startsWith(want) && (d.s === 'unavailable' || d.s === 'failed' || d.s === 'timeout' || d.s === 'downloading' && Date.now() - d.t > MIC_DL_MS + 5000);
+  if (l && l.known && (has(l.supported) || has(l.pending)) && !bad) return;
   el.innerHTML = `<button class="btn sm" data-a="micvosk">${esc(tr('Descarregar voz sem internet ({a} MB)').replace('{a}', Math.round(VOSK[voskLang()].bytes / 1e6)))}</button>`;
 }
 // Each extra alone for 2 seconds: an error in under 2 seconds, with no sound, means this phone does not take it.
@@ -1142,7 +1155,7 @@ function micDlShow() {
 }
 async function micDownload() {
   const lang = MIC_LANG(), run = ++micDlRun, t0 = Date.now();
-  const set = (s, pct) => { if (run !== micDlRun) return; LS.set('micDl', { s, lang, t: s === 'downloading' ? t0 : Date.now(), pct }); micDlShow(); };
+  const set = (s, pct) => { if (run !== micDlRun) return; LS.set('micDl', { s, lang, t: s === 'downloading' ? t0 : Date.now(), pct }); micDlShow(); if (/^(unavailable|failed|timeout)$/.test(s)) micGoogleCheck(); };
   const has = xs => (xs || []).some(x => micNorm(x) === micNorm(lang));
   let l = null; try { l = await speech('languages'); } catch (e) { }
   if (l && l.known && has(l.installed)) return set('done');
@@ -1209,7 +1222,7 @@ function updTry(why) {
   if (busy) { if (LS.get('updWait', '') !== busy) { LS.set('updWait', busy); micLog('update', 'web: à espera (' + busy + ')'); } return false; }
   // only at a quiet moment: on opening or coming back (until the first touch), or right after what was under way ends
   if (!(Date.now() < updWin || why === 'free')) return false;
-  updPending = false; LS.set('updWait', ''); LS.set('updFrom', APP_VER); micLog('update', 'web: aplicada (' + why + ')');
+  updPending = false; LS.set('updWait', ''); LS.set('updFrom', APP_VER); LS.set('newsQuiet', 1); micLog('update', 'web: aplicada (' + why + ')');
   location.reload();
   return true;
 }

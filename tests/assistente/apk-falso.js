@@ -47,6 +47,8 @@ const ANDROID_TESTES = (o) => {
   const speech = (m, a) => {
     if (m === 'available') return Promise.resolve({ available: true, onDevice: true, permission: window.__perm, sdk: 35, bridgeAtStart: true });
     if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: (window.__sup || ['pt-PT', 'en-US']).slice(), pending: [], online: [] });
+    // window.__dlFail: Google's offline voice cannot be downloaded ('unsupported': "Não disponível para esta língua")
+    if (m === 'downloadOffline' && window.__dlFail) return Promise.reject(new Error(window.__dlFail));
     if (m === 'abort') { fire('Speech', 'end', {}, 20); return Promise.resolve({}); }
     if (m === 'stop') { fire('Speech', 'end', {}, 30); return Promise.resolve({}); }
     if (m === 'start') {

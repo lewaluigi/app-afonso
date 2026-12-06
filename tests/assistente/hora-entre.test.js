@@ -55,7 +55,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
 
   // corrections said in the same phrase replace the value before, of the same action
   for (const [t, chk, m] of [
-    ['dei 3 ml de paracetamol, não, 4 ml', x => x.recs.length === 1 && x.recs[0].k === 'med' && x.recs[0].dose === '4 ml' && /paracetamol/.test(x.recs[0].name), 'pt: «3 ml de paracetamol, não, 4 ml»'],
+    ['dei 3 ml de paracetamol, não, 4 ml', x => x.recs.length === 1 && x.recs[0].k === 'med' && x.recs[0].dose === "4 ml" && /paracetamol/i.test(x.recs[0].name), 'pt: «3 ml de paracetamol, não, 4 ml»'],
     ['biberão de 120 ml aliás 150', x => x.recs.length === 1 && x.recs[0].ml === 150, 'pt: «120 ml aliás 150»'],
     ['febre 38,5 ou seja 38,9', x => x.recs.length === 1 && x.recs[0].c === 38.9, 'pt: «38,5 ou seja 38,9»'],
     ['mamou 10 minutos quer dizer 15 minutos na esquerda', x => x.recs.length === 1 && x.recs[0].k === 'feed', 'pt: «10 minutos quer dizer 15»'],

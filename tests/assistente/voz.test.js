@@ -224,7 +224,8 @@ const BROWSER = (o) => {
   // a browser without speech recognition: says so
   const ctx = await b.newContext(), q = await ctx.newPage(); await q.addInitScript(() => { for (const k of ['webkitSpeechRecognition', 'SpeechRecognition']) Object.defineProperty(window, k, { value: undefined, configurable: true }); });
   await q.addInitScript(() => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); localStorage.setItem('bt:lang', '"pt"'); sessionStorage.setItem('s', 1); });
-  await q.goto(url); await q.waitForTimeout(300); await q.click('#lbar [data-a="lgmic"]'); await q.waitForTimeout(200);
+  await q.goto(url); await q.waitForTimeout(300); await q.click('#lbar [data-a="lgmic"]');
+  await q.waitForFunction(() => /não tem reconhecimento de voz/.test(document.querySelector('#toast').innerText), null, { timeout: 2000 }).catch(() => { });
   ok(/não tem reconhecimento de voz/.test(await q.locator('#toast').innerText()), 'navegador sem voz: mensagem clara');
   console.log(`${n - fails}/${n} verificações passaram`); await b.close(); process.exit(fails ? 1 : 0);
 })();

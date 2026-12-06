@@ -80,6 +80,8 @@ function vozFix(text, lang) {
   // "à meia-hora", "a dez minutos", "à bocado": the dictation's "à"/"a" for "há" before a time already gone
   // "e mamadas 15 min": the recogniser's plural for one feed (not "duas mamadas", "as mamadas")
   if (L === 'pt') s = s.replace(/(^|\s)(?!(?:\d+|duas|tr[eê]s|quatro|cinco|as|das|nas|muitas|v[aá]rias|umas|poucas)\s)(\S+\s+)mamadas\b/gi, '$1$2mamada');
+  // "the ben-u-ron às 9": in Portuguese an "the" on its own before a medicine, a number or a word of a record is "dei"
+  if (L === 'pt') s = s.replace(/(^|[\s,;.!?])the(?=\s+([^\s,;.!?]+))/gi, (m, p, nx) => { const w = VF_FLAT(nx.toLowerCase()); return /^\d/.test(w) || DOM.has(w) || /^(ben-?u-?ron|benuron|brufen|paracetamol|ibuprofeno|tylenol|dipirona|vitamina|xarope|gotas?|supositorio|remedio|medicamento|banho|mama|maminha|peito|biberao|mamadeira|leite|sopa|papa|pure)$/.test(w.replace(/[^a-z0-9-]/g, '')) ? p + 'dei' : m; });
   if (L === 'pt') s = s.replace(/(^|\s)é\s+(?=e\s)/gi, '$1'); // "às 3 é e 30": the hesitation before the "e" of the time
   if (L === 'pt') s = s.replace(/\bmeia-hora\b/gi, 'meia hora').replace(/(^|\s)(a|à|há|ha)(tipo|pronto)(?=\s)/gi, '$1$2 $3');
   // stray capitals from the dictation ("Mamou Na Esquerda À Uma Hora"): a known word in capitals is the same word; single letters ("vitamina D") and unknown words (names) stay
