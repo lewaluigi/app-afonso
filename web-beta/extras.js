@@ -169,7 +169,7 @@ class NativeSR {
     speech('abort').catch(() => { });
     await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
     this._listen('VoskSpeech');
-    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous }); micLog('native-start', 'Vosk'); }
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous}); micLog('native-start', 'Vosk'); }
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
@@ -182,7 +182,7 @@ class NativeSR {
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
       if (e.engine === 'vosk') {
         this._listen('VoskSpeech');
-        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous });
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous});
         return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
       }
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
@@ -803,9 +803,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 89;
+const APP_VER = 90;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [90, ["Na versão de testes, podes corrigir a falar na confirmação: «não, foi às dez», «foi na direita», «eram 90» ou «tira a fralda». Funciona no modo mãos livres e com o botão «Corrigir a falar»."]],
   [89, ["Na versão de testes, a app aprende com as tuas correções: depois de corrigires a mesma palavra 2 vezes, passa a corrigi-la sozinha. Vês e apagas o que aprendeu em Mais › Ajuda › Reparações aprendidas."]],
   [88, ["Na versão de testes, um modelo de frases de bebé corrige palavras mal ouvidas, coladas ou partidas pelo contexto. As palavras corrigidas ficam sublinhadas e um toque devolve o que foi ouvido."]],
   [87, ["Versão de testes: o reconhecimento dá várias hipóteses e a app escolhe a melhor. Na confirmação, as palavras com outra leitura possível ficam sublinhadas: toca para escolher."]],
