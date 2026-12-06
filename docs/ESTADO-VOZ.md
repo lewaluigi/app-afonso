@@ -1,17 +1,34 @@
 # PUBLICADO NO LIVE
 
-- **Versão:** 83 no live, publicada a 5 de dezembro de 2026 (commit 6ddb9be), com a tua aprovação. O site do live (https://lewaluigi.github.io/app-afonso/) e a versão de testes estão iguais.
-- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk (v114, a substituir o v113). O APK abre o site, por isso recebe a versão 83 sem ser compilado outra vez.
-- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk (v122).
-- Antes, a 4 de dezembro, a versão 81 tinha ido para o live por outra sessão (commit 8e3010d); foi aí que o APK passou a v114.
-- Testes na versão 83, todos verdes: voz bloqueantes (essencial a zero, ponta a ponta 650/650, invariantes das conversas), todos os testes antigos, dicionários nas 5 línguas (0 textos com palavras de outra língua), dados das versões 63 e 81 abertos na 83 sem perdas (7/7 e 7/7) e atualização automática com o site novo e com o do live anterior (16/16 e 16/16).
-- Workflows acompanhados até ao fim: o site foi publicado. Só falha a bateria completa de voz, que não bloqueia e já falhava antes.
+- **Versão:** 85 no live, publicada a 6 de dezembro de 2026 (commit af3abc1), com a tua aprovação. O site do live e a versão de testes estão iguais.
+- **Gemini Nano no live:** ligado (`NANO_LIVE = true`). Só funciona nos telemóveis que o suportam. Nos outros, a app fica como antes: sem interruptor, sem botão em Mais › Ajuda, sem avisos e sem erros (testado na parte 5 de `nano.test.js`, com o site servido fora do endereço local, como no live).
+- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk, **v115** (versão "85 (115)"), a substituir o v114. Está assinado com a mesma chave e tem um versionCode maior, por isso instala por cima. O Android mínimo continua o mesmo (23). O tamanho passa de 7,1 MB para 9,1 MB.
+- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk (v124).
+- **Testes antes de publicar, todos verdes:**
+  - essencial a zero, ponta a ponta 650/650 e invariantes das conversas;
+  - todos os testes antigos (nano 67/67, app 33/33, voz 56/56, conversa 50/50, registo 75/75, vosk 33/33, guia 112/112, respostas 662/662, dados 106/106, sw-apk 9/9, …);
+  - dicionários nas 5 línguas, com 0 textos com palavras de outra língua;
+  - dados das versões 63, 81 e 83 abertos na 85 sem perdas (7/7, 7/7 e 7/7);
+  - atualização automática com o site novo e com o live 83 (16/16 e 16/16): o afonso.apk atual vê o novo e descarrega-o para instalar.
+- **Workflows:** a bateria completa de voz saiu dos workflows de publicação e passou para "Bateria de voz (relatório)". Corre todas as noites às 3:17 (UTC) e à mão, nunca falha a execução e publica o relatório no resumo e como artefacto. Os workflows de publicação ficam com voz-essencial (bloqueante), deploy e apk; o APK de testes mantém também o trabalho dos modelos de voz. Na publicação da versão 85 ficaram todos verdes, e a primeira execução da bateria também.
+- O workflow de ensaio do APK com Nano foi apagado: o apk.yml do live é agora esse APK.
+
+## O que testar no Pixel (Gemini Nano no live)
+
+1. **Atualizar.** Abre a app do live e instala a atualização. Em Mais › Ajuda deve dizer "Versão 85".
+2. **Ver se o Nano está ativo.** Vai a Mais › Ajuda › **Compreensão avançada**. Deve dizer "Este telemóvel suporta o Gemini Nano: Sim" e "Estado: Disponível". Se disser que o modelo está por descarregar, deixa o telemóvel ligado à rede (o Android descarrega-o sozinho) ou toca em "Descarregar o modelo". O interruptor está em Mais › Este telemóvel › "Compreensão avançada (Gemini Nano no telemóvel)". Em "Últimos usos" aparece cada vez que o Nano foi chamado, aceite ou descartado, e quanto tempo demorou.
+3. **Comparar com e sem o Nano.** Grava cada conversa duas vezes: uma com o interruptor ligado e outra desligado. Toca em Cancelar no fim para não guardar.
+   - Conversa A: "A miúda despachou o biberão todo, uns cento e vinte, e logo a seguir encheu a fralda de cocó amarelado. Depois esteve agarrada à mama esquerda um bom bocado, para aí um quarto de hora."
+     - Esperado: biberão de 120 ml, fralda com cocó amarelo, peito esquerdo 15 minutos.
+   - Conversa B: "Às sete e pouco deu-lhe a febre, trinta e oito e meio, dei-lhe o Ben-u-ron, e lá para as nove já estava fresquinha e adormeceu ao colo."
+     - Esperado: temperatura 38,5 às 7, medicamento Ben-u-ron, sono às 9. Pode aparecer também uma nota.
+   - Compara as duas folhas de confirmação. Com o Nano devem ficar menos coisas em "Não percebi" ou a amarelo. Depois vê em "Últimos usos" se o Nano foi chamado.
 
 ## Guião de 5 minutos para o live (para ti e para o teu irmão)
 
 Cada um no seu telemóvel, com a app do live (não a de testes).
 
-1. **Atualizar (1 minuto).** Abre a app. Deve aparecer o aviso de atualização; toca em Atualizar e instala. Depois, em Mais › Ajuda, confirma que diz "Versão 83". Os registos antigos continuam lá.
+1. **Atualizar (1 minuto).** Abre a app. Deve aparecer o aviso de atualização; toca em Atualizar e instala. Depois, em Mais › Ajuda, confirma que diz "Versão 85". Os registos antigos continuam lá.
 2. **Gravar a falar (1 minuto).** Toca uma vez no microfone e diz, com pausas: "Biberão de 120 ml às 9 e meia. Depois mudei a fralda, tinha xixi." Não precisas de tocar entre as frases.
 3. **Parar quando quiseres (1 minuto).** Toca em **Parar e perceber**. Aparece uma folha com o que a app percebeu: deve ter o biberão e a fralda.
 4. **Confirmar e corrigir (1 minuto).** O que estiver a amarelo é o que a app não tem a certeza: toca para corrigir (por exemplo, muda a hora). Só fica guardado quando confirmas. Grava outra vez e toca em Cancelar: nada é guardado.
@@ -29,7 +46,7 @@ O live continua na versão 83. Esta ronda está só em /beta/.
 | 2 | Notas sem palavra de ação ("esteve muito bem-disposto", "chorou muito", "estava rabugento") | Feito: ficam sempre como nota, com a hora da frase. Se a hora puder ser de outra ação, fica a amarelo. |
 | 3 | Número entre duas ações | Feito: a hora e o valor ficam com a ação da mesma oração. Quando há duas leituras possíveis, fica a amarelo com "Este valor é de qual registo? Confirma" ou "A hora … pode ser de outro registo: confirma". |
 | 4 | Gerador com ações iguais seguidas e valores parecidos, medido antes e depois, selado 7 novo | Feito. O selado 7 foi escrito às cegas e só foi usado para medir. |
-| 5 | Gemini Nano no APK do live | Preparado e **não publicado** (ver abaixo). |
+| 5 | Gemini Nano no APK do live | Publicado a 6 de dezembro, com a tua aprovação (ver o topo). |
 
 ## Relatório antes e depois: conversas longas
 
@@ -75,7 +92,7 @@ São 125 conversas (25 por língua), escritas às cegas, com ações iguais segu
 
 Ainda está longe das frases curtas. Ficam por resolver 2 a 4 registos perdidos ou a mais por língua. Não olhei para as frases do selado para não afinar sobre ele.
 
-## Gemini Nano no APK do live (preparado, não publicado)
+## Gemini Nano no APK do live (publicado a 6 de dezembro, versão 85)
 
 - **docs/live/apk-nano.yml**: é o workflow do APK do live com o Gemini Nano (o plugin da versão de testes). O mínimo de Android não sobe: as bibliotecas do ML Kit ficam marcadas como "overrideLibrary", e a app só usa o Nano quando o telemóvel o suporta. Nos outros telemóveis tudo funciona como hoje, só com as regras. O workflow confirma que o mínimo continua abaixo de Android 8 e que as classes do Nano e do Vosk estão no APK.
 - **.github/workflows/apk-nano-ensaio.yml**: compila esse APK como ensaio, sem publicar nada. O resultado fica como artefacto "afonso-nano-ensaio" na página do workflow.
@@ -111,7 +128,7 @@ Atualizado à medida que o trabalho avança. A versão de testes está em https:
 
 ### Guião de 5 minutos (versão de testes)
 
-No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 84".
+No Pixel, com a APK de testes instalada. Em Mais › Ajuda, confirma que diz "Versão 85".
 
 #### 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
