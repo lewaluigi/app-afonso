@@ -1,6 +1,8 @@
 name: Build Android APK
-# Live version: the same build as apk-beta.yml (the test version), with the live names, without Gemini Nano
-# (only in the test version for now). Release build signed with the fixed key in DEBUG_KEYSTORE_B64 (same key as before, so it updates in place).
+# Live version WITH Gemini Nano (prepared, not published: docs/live/publicar-nano.sh puts it in place of apk.yml).
+# The same build as apk-beta.yml, with the live names. Unlike the test APK, the minimum Android stays the live one:
+# the ML Kit GenAI libraries are allowed below Android 8 (tools:overrideLibrary) and NanoPlugin checks the phone
+# before using them, so a phone without Gemini Nano keeps updating and simply reads with the rules. Release build signed with the fixed key in DEBUG_KEYSTORE_B64 (same key as before, so it updates in place).
 # The APK is a thin shell that opens the GitHub Pages app, so web updates reach it
 # without a rebuild. Rebuild only when this file or the icons change, or by hand.
 on:
@@ -38,6 +40,8 @@ jobs:
     env:
       VOSK: 0.3.75
       JNA: 5.18.1
+      KOTLIN: 2.3.0
+      GENAI: 1.0.0-beta5
       APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
@@ -77,17 +81,17 @@ jobs:
           cp android-src-beta/java/*.java "$APP/java/pt/afonso/tracker/"
           cp -r android-src-beta/res/. "$APP/res/"
           # offline voice with Vosk, and android-src-testes/java/SpeechPlugin.java over android-src-beta's copy (hints to the
-          # recogniser, no masked words, continuous recording). Not Gemini Nano (NanoPlugin.kt): only in the test version for now.
-          cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java "$APP/java/pt/afonso/tracker/"
+          # recogniser, no masked words, continuous recording), and Gemini Nano on the phones that have it (NanoPlugin.kt).
+          cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java android-src-testes/java/NanoPlugin.kt "$APP/java/pt/afonso/tracker/"
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin sem $w"; exit 1; }; done
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
           assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -134,9 +138,16 @@ jobs:
           # Vosk (Apache 2.0) with JNA for the offline voice. Only the 64-bit ARM library goes in (almost every phone today),
           # compressed, to keep the APK small; on other phones the offline voice says it is not available. The voice models
           # are downloaded apart, only when the person asks.
+          # Kotlin for NanoPlugin; ML Kit GenAI Prompt (Gemini Nano through AICore). The minimum Android is not raised.
+          sed -i -E "s#(classpath 'com.android.tools.build:gradle:[^']+')#\\1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:$KOTLIN'#" shell/android/build.gradle
+          grep -q kotlin-gradle-plugin shell/android/build.gradle || { echo "::error::Kotlin plugin not added"; exit 1; }
+          sed -i "0,/apply plugin: 'com.android.application'/s//apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'/" shell/android/app/build.gradle
+          grep -q "org.jetbrains.kotlin.android" shell/android/app/build.gradle || { echo "::error::Kotlin not applied"; exit 1; }
           cat >> shell/android/app/build.gradle <<EOF
 
           dependencies {
+              implementation "com.google.mlkit:genai-prompt:$GENAI"
+              implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
               implementation "com.alphacephei:vosk-android:$VOSK@aar"
               implementation "net.java.dev.jna:jna:$JNA@aar"
           }
@@ -145,6 +156,7 @@ jobs:
               packaging { jniLibs { useLegacyPackaging true } }
               compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
           }
+          kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21 } }
           EOF
           tail -4 shell/android/app/build.gradle
           grep -E "versionCode|versionName|targetSdk|minSdk" shell/android/app/build.gradle shell/android/variables.gradle || true
@@ -174,8 +186,20 @@ jobs:
       - name: Build
         run: |
           cd shell/android && chmod +x gradlew
+          # the libraries that ask for a newer Android than the live minimum are allowed by name (tools:overrideLibrary),
+          # as the manifest merger names them; NanoPlugin only calls them on Android 8 or newer
+          M=app/src/main/AndroidManifest.xml
+          grep -q 'xmlns:tools=' $M || sed -i '0,/<manifest /s//<manifest xmlns:tools="http:\/\/schemas.android.com\/tools" /' $M
+          for n in 1 2 3 4 5 6; do
+            ./gradlew :app:processReleaseMainManifest --no-daemon -q > merge.log 2>&1 && break
+            libs=$(grep -oP 'tools:overrideLibrary="\K[^"]+' merge.log | sort -u | paste -sd, -)
+            [ -n "$libs" ] || { cat merge.log | tail -40; echo "::error::manifest merge failed"; exit 1; }
+            echo "overrideLibrary: $libs"
+            if grep -q '<uses-sdk' $M; then sed -i -E "s#(tools:overrideLibrary=\")#\1$libs,#" $M; else sed -i "0,/<application/s//<uses-sdk tools:overrideLibrary=\"$libs\" \/>\n    <application/" $M; fi
+          done
+          grep -n "uses-sdk\|xmlns:tools" $M || true
           ./gradlew assembleRelease --no-daemon
-          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "vosk|jna" | sort -u | head -20
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android" | sort -u | head -20
       - name: Check signature and release flags
         env:
           GH_TOKEN: ${{ github.token }}
@@ -200,9 +224,9 @@ jobs:
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q LockActionReceiver || { echo "::error::lock-screen card receiver missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q enableOnBackInvokedCallback || { echo "::error::back gesture flag missing from the APK"; exit 1; }
           if "$AAPT" dump badging "$APK" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
-          # Vosk compiled in with its library for ARM phones; Gemini Nano left out (test version only)
-          for c in Lpt/afonso/tracker/NanoPlugin\; Lcom/google/mlkit/genai/prompt/; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" && { echo "::error::$c in the live APK"; exit 1; }; done
-          for c in Lpt/afonso/tracker/VoskSpeechPlugin\; Lorg/vosk/android/SpeechService\;; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" || { echo "::error::$c missing from the APK"; exit 1; }; done
+          # Gemini Nano and Vosk compiled in, and the minimum Android still the live one (no phone left without updates)
+          "$AAPT" dump badging "$APK" | grep -oP "^(min)?[sS]dkVersion:'\K[0-9]+" | { read v || { echo "::error::minSdk not found in the APK"; exit 1; }; echo "minSdk $v"; [ "$v" -lt 26 ] || { echo "::error::minSdk raised to $v"; exit 1; }; }
+          for c in Lpt/afonso/tracker/NanoPlugin\; Lcom/google/mlkit/genai/prompt/ Lpt/afonso/tracker/VoskSpeechPlugin\; Lorg/vosk/android/SpeechService\;; do unzip -p "$APK" 'classes*.dex' | grep -a -q "$c" || { echo "::error::$c missing from the APK"; exit 1; }; done
           unzip -l "$APK" | grep -E "lib/.*\.so" ; unzip -l "$APK" | grep -q "lib/arm64-v8a/libvosk.so" || { echo "::error::libvosk.so (arm64) missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q ACCESS_NETWORK_STATE || { echo "::error::network state permission missing"; exit 1; }
           SIZE=$(stat -c %s "$APK"); BASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | select(.name=="afonso.apk") | .size')
