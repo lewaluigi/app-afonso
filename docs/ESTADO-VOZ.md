@@ -2,6 +2,28 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B3. Aprender com a família (versão de testes 89)
+
+- `web-beta/aprender.js`. Quando corriges uma palavra na confirmação (a escrever ou com um toque numa palavra sublinhada) e guardas, essa troca passa a ser uma reparação deste telemóvel, para esta língua.
+  - 1.ª vez: fica sugerida (sublinhada, um toque aceita).
+  - Depois de 2 confirmações iguais: a app faz a reparação sozinha e sublinha a palavra. Um toque devolve o que foi ouvido, e devolver desliga a reparação.
+  - Só aprende trocas que soam parecido (o que o reconhecimento ouviu mal), incluindo palavras coladas, partidas e acentos. Números e trocas que não soam parecido (por exemplo "fralda" por "biberão") nunca se aprendem.
+  - Se a palavra corrigida já está nas palavras da família, o modelo de frases corrige-a logo à 2.ª vez.
+- **Mais › Ajuda › Reparações aprendidas**: a lista com o que foi ouvido, a correção, o estado (automática, sugerida ou desligada) e um botão para apagar cada uma. Só aparece na versão de testes.
+- **Nomes da família** nas pistas do reconhecimento e no modelo de frases:
+  - medicamentos e alimentos (já estavam nas pistas);
+  - palavras das notas ditas em 2 notas ou mais;
+  - correções aprendidas.
+  O modelo de frases atualiza-se quando estas palavras mudam.
+- Teste `tests/assistente/aprender.test.js` (112/112, no voz-essencial do site e do APK de testes):
+  - 20 correções simuladas, 5 por língua: a 1.ª a escrever, a 2.ª com um toque (ou já certa) e a 3.ª certa sozinha, com os mesmos registos das palavras certas. 20/20;
+  - devolver desliga;
+  - números e trocas que não soam parecido nunca se aprendem;
+  - a lista em Mais › Ajuda e o botão de apagar;
+  - as notas nas pistas e no modelo;
+  - o live sem nada disto.
+- Baterias: a essencial continua a zero, o ponta a ponta a 650/650 e as conversas longas iguais à B2 (as baterias não têm correções da família, por isso nada muda).
+
 ## B2. Modelo de frases de bebé (versão de testes 88)
 
 - `web-beta/frases.js` mais um ficheiro por língua em `web-beta/frases/` (pt, que serve também o pt-BR, en, es e fr). Tamanhos: pt 358 KB, en 246 KB, es 202 KB, fr 159 KB, todos abaixo de 1 MB. Cada língua só é descarregada quando é usada e fica guardada para usar sem internet.
