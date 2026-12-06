@@ -104,7 +104,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
     await p.click('#sheet [data-a="micvosk"]'); await p.waitForTimeout(300);
     ok(/Voz sem internet/.test(await p.evaluate(() => document.querySelector('#sheet').innerText)), 'o botão abre a voz sem internet (Vosk)');
     await p.evaluate(() => EXTRA_ACTIONS.micdiag()); await p.waitForTimeout(800);
-    await p.click('#sheet [data-a="micprobe"]'); await p.waitForTimeout(13000);
+    await p.click('#sheet [data-a="micprobe"]'); await p.waitForTimeout(17000);
     t = await p.evaluate(() => document.querySelector('#sheet').innerText); const noX = await p.evaluate(() => micNoX());
     ok(['bias', 'silence', 'mask'].every(k => noX.includes(k)), 'teste um a um: os 3 extras falham sozinhos e ficam desligados', JSON.stringify(noX));
     ok(/Teste dos extras\s*sem extras: funciona · dicas: falha/.test(t) && /Teste concluído/.test(t), 'o diagnóstico mostra o resultado de cada extra', (t.match(/Teste dos extras[^\n]*\n?[^\n]*/) || [''])[0]);

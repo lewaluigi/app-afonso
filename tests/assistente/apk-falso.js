@@ -28,8 +28,10 @@ const ANDROID_TESTES = (o) => {
       const mode = window.__mode;
       if (a.engine === 'device' && !window.__inst.includes(a.lang)) { fire('Speech', 'error', { error: 'language-not-supported' }, 30); fire('Speech', 'end', {}, 40); return Promise.resolve({ onDevice: true }); }
       // the extras the real plugin would use (hints, long pauses in continuous mode, no masked words)
-      const xo = a.extras || {}, used = ['bias', 'silence', 'mask'].filter(k => xo[k] !== false && (k !== 'bias' || (a.bias || []).length) && (k !== 'silence' || a.cont)).join(',');
-      (window.__starts = window.__starts || []).push({ extras: used, cont: !!a.cont });
+      const xo = a.extras || {}, used = ['bias', 'silence', 'mask'].filter(k => xo[k] !== false && (k !== 'bias' || (a.bias || []).length) && (k !== 'silence' || a.cont)).concat(a.max > 1 ? ['max'] : []).join(',');
+      (window.__starts = window.__starts || []).push({ extras: used, cont: !!a.cont, max: a.max || 1 });
+      // several readings: { text, alts: [texto, …] } gives up to a.max hypotheses (the first is the engine's first)
+      const al = o => o.alts && a.max > 1 ? o.alts.slice(0, a.max).map((t, k) => ({ text: t, conf: o.conf ? o.conf[k] : -1 })) : undefined;
       fire('Speech', 'ready', { extras: used }, 10);
       // 'x7': with any extra, Android's recogniser ends with error 7 after 1 second, with no sound (the Pixel); without
       // extras it works. __x7old: an older plugin, with only the error (the page measures the time itself)
@@ -42,9 +44,9 @@ const ANDROID_TESTES = (o) => {
       if (mode === 'hold') return Promise.resolve({});
       // continuous recording (a.cont): every item of __say is one session of Android's recogniser, then a restart;
       // listening goes on until stop(). { text, final: false }: a session that ends with only its partial result.
-      if (a.cont) { let t = 30, seg = 0; for (const it of window.__say.splice(0)) { const o = typeof it === 'string' ? { text: it } : it, w = o.text.split(' '); for (let k = 1; k <= w.length; k++) fire('Speech', 'partial', { text: w.slice(0, k).join(' ') }, t += 4); if (o.final !== false) fire('Speech', 'result', { text: o.text, seg }, t += 8); fire('Speech', 'restart', { seg, ms: 1200, err: o.final === false ? 'no-speech' : '' }, t += 8); seg++; } return Promise.resolve({ onDevice: a.engine === 'device' }); }
-      const t = window.__say.shift() || '';
-      fire('Speech', 'partial', { text: t.split(' ')[0] }, 30); fire('Speech', 'result', { text: t }, 120); fire('Speech', 'end', {}, 140);
+      if (a.cont) { let t = 30, seg = 0; for (const it of window.__say.splice(0)) { const o = typeof it === 'string' ? { text: it } : it, w = o.text.split(' '); for (let k = 1; k <= w.length; k++) fire('Speech', 'partial', { text: w.slice(0, k).join(' ') }, t += 4); if (o.final !== false) fire('Speech', 'result', { text: o.alts && a.max > 1 ? o.alts[0] : o.text, alts: al(o), seg }, t += 8); fire('Speech', 'restart', { seg, ms: 1200, err: o.final === false ? 'no-speech' : '' }, t += 8); seg++; } return Promise.resolve({ onDevice: a.engine === 'device' }); }
+      const it = window.__say.shift() || '', t = typeof it === 'string' ? it : it.alts && a.max > 1 ? it.alts[0] : it.text;
+      fire('Speech', 'partial', { text: t.split(' ')[0] }, 30); fire('Speech', 'result', { text: t, alts: typeof it === 'string' ? undefined : al(it) }, 120); fire('Speech', 'end', {}, 140);
       return Promise.resolve({ onDevice: a.engine === 'device' });
     }
     return Promise.resolve({});

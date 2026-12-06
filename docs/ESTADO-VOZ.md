@@ -1,3 +1,33 @@
+# PARTE B (SÓ NA VERSÃO DE TESTES): RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
+
+O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
+
+## B1. Várias hipóteses do reconhecimento (versão de testes 87)
+
+- O plugin pede ao Android até 5 hipóteses (`EXTRA_MAX_RESULTS = 5`) e devolve-as com as confianças (`CONFIDENCE_SCORES`, ou -1 quando o Android não as dá), nos resultados finais e nos parciais.
+- Se pedir 5 hipóteses fizer o reconhecimento parar logo, aplica-se a rede de segurança da Parte A: o extra "várias hipóteses" deixa de ser pedido neste telemóvel. Também entra no "Testar extras um a um".
+- Cada hipótese tem uma pontuação (`web-beta/hipoteses.js`):
+  - palavras que a app conhece exatamente;
+  - registos completos encontrados;
+  - valores fora dos limites (ml, minutos, °C, kg, cm, dose) e horas que não existem ("pelas 60");
+  - partes "Não percebi", registos a amarelo e a confiança do motor.
+  - A ordem do motor também conta um pouco.
+- A app usa a melhor. Onde uma hipótese próxima (até 1,5 pontos) diz outra coisa, a palavra fica sublinhada na transcrição da confirmação. Um toque mostra as alternativas e escolher uma volta a ler o texto. A leitura deixada passa a ser a alternativa.
+- O diagnóstico do microfone mostra as hipóteses das últimas sessões, com a pontuação e a escolhida (✓).
+- **Bateria n-best** (`node tests/voz/hipoteses.js`, todas as noites no relatório): frases do gerador com 5 hipóteses com erros realistas. Os erros são palavras coladas e partidas, vogais e consoantes trocadas, palavras curtas perdidas e números parecidos. A certa vem em primeiro só em cerca de 30% das vezes. Primeira medição, 150 frases por língua e dois níveis de ruído:
+
+| Língua | Escolha certa (texto) | Registos certos com a escolha | Registos certos com a 1.ª hipótese |
+|---|---|---|---|
+| pt | 58,3% | 68,7% | 63,0% |
+| pt-BR | 57,7% | 73,7% | 66,0% |
+| en | 59,0% | 70,3% | 63,7% |
+| es | 62,3% | 69,7% | 58,3% |
+| fr | 61,3% | 73,0% | 64,7% |
+| total | 59,7% | 71,1% | 63,1% |
+
+  Quando a escolha não é a certa, a certa fica disponível para escolher com um toque em 98% dos casos. O que falta são sobretudo números parecidos ("biberão de 160" e "de 16"): sem a confiança do motor, só o modelo de frases (B2) os pode separar.
+- Testes: `tests/assistente/hipoteses.test.js` (16/16, no voz-essencial do site e do APK de testes). Cobre a escolha, o sublinhado, as alternativas com um toque, o diagnóstico, o telemóvel que não aceita 5 hipóteses e o live sem nada disto.
+
 # PUBLICADO NO LIVE: VERSÃO 86 (MICROFONE DO PIXEL)
 
 - **Versão:** 86 no live e na versão de testes, publicada a 6 de dezembro de 2026, sem esperar por aprovação (Parte A, urgente).

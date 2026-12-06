@@ -24,12 +24,17 @@ jobs:
       - name: Battery
         continue-on-error: true
         run: node tests/voz/correr.js --relatorio relatorio-voz.md
+      - name: Several hypotheses (n-best)
+        continue-on-error: true
+        run: node tests/voz/hipoteses.js --n 400 --relatorio relatorio-hipoteses.md
       - name: Report
         if: always()
-        run: '[ -f relatorio-voz.md ] && cat relatorio-voz.md >> "$GITHUB_STEP_SUMMARY" || echo "Sem relatório: a bateria não chegou ao fim." >> "$GITHUB_STEP_SUMMARY"'
+        run: '([ -f relatorio-voz.md ] && cat relatorio-voz.md || echo "Sem relatório: a bateria não chegou ao fim.") >> "$GITHUB_STEP_SUMMARY"; [ -f relatorio-hipoteses.md ] && cat relatorio-hipoteses.md >> "$GITHUB_STEP_SUMMARY" || true'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: relatorio-voz
-          path: relatorio-voz.md
+          path: |
+            relatorio-voz.md
+            relatorio-hipoteses.md
           if-no-files-found: ignore
