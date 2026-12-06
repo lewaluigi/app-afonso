@@ -60,6 +60,12 @@ public class SpeechPlugin extends Plugin {
     private long lastLevel = 0;
     private String lang = "pt-PT";
     private boolean partial = true;
+    // The extras sent to the recogniser, each one switchable by the page: some recognisers end at once (error 7 in
+    // 1 second) with one of them. useBias: hints; useSilence: long pauses; useMask: no masking of words.
+    private boolean useBias = true, useSilence = true, useMask = true;
+    private int maxResults = 1;
+    private long sessT = 0;
+    private boolean sound = false;
 
     private boolean deviceAvailable() {
         return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext());
@@ -192,6 +198,12 @@ public class SpeechPlugin extends Plugin {
         cont = c != null && c;
         stopping = false; seg = 0; segT = System.currentTimeMillis();
         bias = new ArrayList<>();
+        JSObject ex = call.getObject("extras");
+        useBias = ex == null || ex.optBoolean("bias", true);
+        useSilence = ex == null || ex.optBoolean("silence", true);
+        useMask = ex == null || ex.optBoolean("mask", true);
+        Integer mr = call.getInt("max");
+        maxResults = mr == null ? 1 : Math.max(1, Math.min(5, mr));
         try { JSArray b = call.getArray("bias"); if (b != null) for (int k = 0; k < b.length() && k < 100; k++) { String x = b.optString(k, ""); if (!x.isEmpty() && x.length() <= 40) bias.add(x); } } catch (Exception e) { bias = new ArrayList<>(); }
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
             requestPermissionForAlias("microphone", call, "micPermission");
@@ -283,6 +295,7 @@ public class SpeechPlugin extends Plugin {
         Intent i = intent();
         if (recognizer == null) { listen(onDevice); return; }
         listening = true;
+        sessT = System.currentTimeMillis(); sound = false;
         recognizer.startListening(i);
     }
 
@@ -319,11 +332,13 @@ public class SpeechPlugin extends Plugin {
             @Override public void onReadyForSpeech(Bundle params) {
                 JSObject r = new JSObject();
                 r.put("onDevice", onDevice);
+                r.put("extras", used());
                 notifyListeners("ready", r);
             }
-            @Override public void onBeginningOfSpeech() { notifyListeners("speech", new JSObject()); }
+            @Override public void onBeginningOfSpeech() { sound = true; notifyListeners("speech", new JSObject()); }
             @Override public void onRmsChanged(float db) {
                 long now = System.currentTimeMillis();
+                if (db > 4) sound = true;
                 if (now - lastLevel < 120) return;
                 lastLevel = now;
                 JSObject r = new JSObject();
@@ -360,6 +375,18 @@ public class SpeechPlugin extends Plugin {
             public void onError(int code) {
                 // continuous: a pause (no match, speech timeout) or a busy or restarting service starts a new session
                 String n = name(code);
+                // the first session ends with an error in under 2 seconds, no sound heard and extras in use: the page tries again at once
+                // without them (it knows which ones and keeps what worked); never a silent loop with the same extras
+                long ms = System.currentTimeMillis() - sessT;
+                String u = used();
+                if (!stopping && !sound && seg == 0 && ms < 2000 && !u.isEmpty() && code != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    JSObject r = new JSObject();
+                    r.put("error", n); r.put("detail", "android error " + code + " · " + ms + " ms · extras " + u);
+                    r.put("early", true); r.put("code", code); r.put("ms", ms); r.put("extras", u);
+                    notifyListeners("error", r);
+                    end();
+                    return;
+                }
                 if ((code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || code == SpeechRecognizer.ERROR_CLIENT || "busy".equals(n)) && again(code == SpeechRecognizer.ERROR_CLIENT ? "client" : n)) return;
                 // no fallback here: the page knows whether there is internet and which voices exist, and decides
                 error(n, "android error " + code + (onDevice ? " (on device)" : ""));
@@ -367,6 +394,7 @@ public class SpeechPlugin extends Plugin {
             }
         });
         if (cont) mute(true);
+        sessT = System.currentTimeMillis(); sound = false;
         recognizer.startListening(intent());
     }
 
@@ -375,17 +403,27 @@ public class SpeechPlugin extends Plugin {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, partial || cont);
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        if (!bias.isEmpty() && Build.VERSION.SDK_INT >= 33) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", bias);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, maxResults);
+        if (useBias && !bias.isEmpty() && Build.VERSION.SDK_INT >= 33) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", bias);
         // words like "mamada" are not hidden with asterisks (Android 13+)
-        if (Build.VERSION.SDK_INT >= 33) i.putExtra("android.speech.extra.MASK_OFFENSIVE_WORDS", false);
-        if (cont) {
+        if (useMask && Build.VERSION.SDK_INT >= 33) i.putExtra("android.speech.extra.MASK_OFFENSIVE_WORDS", false);
+        if (cont && useSilence) {
             // long pauses before a session ends (some recognisers ignore these: the restart covers them)
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 8000L);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L);
         }
         return i;
+    }
+
+    // The extras this session really carries (for the diagnosis and the early-error fallback).
+    private String used() {
+        ArrayList<String> u = new ArrayList<>();
+        if (useBias && !bias.isEmpty() && Build.VERSION.SDK_INT >= 33) u.add("bias");
+        if (useMask && Build.VERSION.SDK_INT >= 33) u.add("mask");
+        if (useSilence && cont) u.add("silence");
+        if (maxResults > 1) u.add("max");
+        return android.text.TextUtils.join(",", u);
     }
 
     private static String cleanLang(String l) {
