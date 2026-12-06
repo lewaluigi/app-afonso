@@ -1018,7 +1018,7 @@ function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d ==
 // What was said and how it was read, kept for "Percebi mal" (on this phone only).
 function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false, nb: voice && typeof nbDoubts === 'function' && NB_ON() ? nbDoubts() : null }; }
 // the words the model of phrases repaired (what was heard is the other choice) or would repair (offered): underlined
-function lgRepaired(heard, fx) { if (!lgCtx || !fx || !fx.fixes.length && !(fx.offers || []).length) return; if (fx.fixes.length) lgCtx.heard = heard; lgCtx.nb = (lgCtx.nb || []).concat(fx.fixes.map(f => ({ words: f.to, opts: [f.from], fix: 1 })), (fx.offers || []).map(f => ({ words: f.from, opts: [f.to], offer: 1 }))); const T = lgCtx.text.toLowerCase(); lgCtx.nb.sort((a, b) => T.indexOf(a.words.toLowerCase()) - T.indexOf(b.words.toLowerCase())); }
+function lgRepaired(heard, fx) { if (!lgCtx || !fx || !fx.fixes.length && !(fx.offers || []).length) return; if (fx.fixes.length) lgCtx.heard = heard; lgCtx.nb = (lgCtx.nb || []).concat(fx.fixes.map(f => ({ words: f.to, opts: [f.from], fix: 1, learned: f.learned })), (fx.offers || []).map(f => ({ words: f.from, opts: [f.to], offer: 1, learned: f.learned }))); const T = lgCtx.text.toLowerCase(); lgCtx.nb.sort((a, b) => T.indexOf(a.words.toLowerCase()) - T.indexOf(b.words.toLowerCase())); }
 const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd' || k === '_unk') o[k] = r[k]; return o; });
 const lgHands = () => !!(lgCtx && lgCtx.voice && LS.get('handsFree', false));
 
@@ -1139,8 +1139,9 @@ function lgSubmit(text, voice) {
   if (to === 'ask') return askOpen(text.slice(0, 300));
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
   if (!me || VIEWER()) return;
-  const heard = text, fx = voice && typeof frFix === 'function' ? frFix(text) : null; if (fx) text = fx.text; // the model of baby phrases (frases.js)
-  lgBegin(text, voice); lgRepaired(heard, fx);
+  // the repairs learned on this phone (aprender.js), then the model of baby phrases (frases.js)
+  const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
+  lgBegin(text, voice); lgRepaired(heard, fx); if (voice) { lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : []; }
   const plan = lgPlanCopy(text);
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
@@ -1150,8 +1151,8 @@ function lgSubmit(text, voice) {
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
 function lgTalk(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER()) return;
-  const heard = text, fx = typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
-  lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx);
+  const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
+  lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];
   const plan = lgPlan(lgCtx.text, Date.now(), { talk: true });
   lgCtx.nlu = lgSnap(plan.recs);
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, lgCtx.text)) { if (typeof cvThinking === 'function') cvThinking(); return lgNano(lgCtx.text, plan); }
@@ -1452,7 +1453,7 @@ function lgEdit(i) {
 }
 function lgReread() {
   const el = $('#lgtext'); if (!el) return; const v = el.value.trim(); if (!v) return el.focus();
-  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; lgCtx.nb = was.nb; }
+  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; lgCtx.nb = was.nb; lgCtx.shown = was.shown; lgCtx.lrnMade = was.lrnMade; }
   const plan = lgPlan(v, Date.now(), lgCtx.talk ? { talk: true } : undefined); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan);
 }
 // "Percebi mal": what was said, how it was read and how it was fixed, kept on this phone only (Mais › Dados).
@@ -1549,6 +1550,7 @@ Object.assign(EXTRA_ACTIONS, {
     if (micCur) { micLast = null; micCur.stop('Guardar'); }
     if (lgCtx && (lgCtx.wrong || lgCtx.edited)) lgMissSave(lgDraft);
     try { lgExSave(lgDraft); } catch (e) { }
+    try { if (lgCtx && lgCtx.shown && typeof lrnCommit === 'function') lrnCommit(lgCtx.shown, lgCtx.text, lgCtx); } catch (e) { }
     const ids = []; for (const r of lgDraft) { if (r._unk) continue; const o = lgClean(r); delete o._upd; if (!o.id) o.id = newId(); if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } put(o); ids.push(o.id); }
     const n = ids.length, k0 = lgDraft.find(r => !r._unk), k = k0 && k0.k; if (!n) return; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
     LS.set('lgLast', ids); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);

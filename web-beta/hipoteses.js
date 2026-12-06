@@ -125,7 +125,6 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
     const was = D.words, now = D.opts[j];
     toks.splice(first, last - first + 1, now); el.value = toks.join('');
     D.opts[j] = was; D.words = now; // the reading left out stays a choice
-    if (typeof lrnSaw === 'function') lrnSaw(was, now, el.value);
     lgReread();
   }
 });

@@ -37,7 +37,7 @@ function frModel(lc) {
   return FR.m[lc] = { uni, bi, tri, N, V: uni.size, surf };
 }
 // the family's words count as seen a few times (lexico.js sets them)
-function frFamily(words) { FR.fam = new Set((words || []).map(w => frTok(w).join(' ')).filter(Boolean)); }
+function frFamily(words) { const f = new Set((words || []).map(w => frTok(w).join(' ')).filter(Boolean)), k = [...f].join('|'); if (FR.famK === k) return; FR.fam = f; FR.famK = k; for (const l in FR_IX) delete FR_IX[l]; }
 const frUni = (M, w) => (M.uni.get(w) || 0) + (FR.fam && FR.fam.has(w) ? 20 : 0);
 // log10 of the probability of w after u v (stupid backoff)
 function frP(M, u, v, w) {
@@ -152,7 +152,7 @@ function frRepair(text, lc, known) {
 // confirmation, a tap takes it. Made by itself, it added records in the long conversations of the tests.
 function frFix(text, now, talk) {
   if (typeof NB_ON !== 'function' || !NB_ON()) return { text, fixes: [], offers: [] };
-  try { if (typeof vozLexicon === 'function' && !FR.fam) frFamily(vozLexicon().family || []); } catch (e) { }
+  try { if (typeof vozLexicon === 'function') frFamily(vozLexicon().family || []); } catch (e) { }
   let r; try { const L = typeof lgL === 'function' ? lgL() : null, k = L && typeof nbKnown === 'function' ? nbKnown(L) : null; r = frRepair(text, undefined, L ? w => (k && k(w)) || typeof lgKnown === 'function' && lgKnown(L, w) : null); } catch (e) { return { text, fixes: [], offers: [] }; }
   if (!r.fixes.length || typeof ledgerParse !== 'function') return { ...r, offers: [] };
   now = now || Date.now();

@@ -34,6 +34,8 @@ jobs:
         run: node tests/assistente/hipoteses.test.js
       - name: Model of baby phrases (test version; the files are the ones the generator makes)
         run: node tests/assistente/frases.test.js
+      - name: Learning from the family's corrections (test version)
+        run: node tests/assistente/aprender.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
