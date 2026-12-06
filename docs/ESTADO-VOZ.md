@@ -2,6 +2,36 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B2. Modelo de frases de bebé (versão de testes 88)
+
+- `web-beta/frases.js` mais um ficheiro por língua em `web-beta/frases/` (pt, que serve também o pt-BR, en, es e fr). Tamanhos: pt 358 KB, en 246 KB, es 202 KB, fr 159 KB, todos abaixo de 1 MB. Cada língua só é descarregada quando é usada e fica guardada para usar sem internet.
+- O modelo é gerado na construção por `tools/modelo-frases.js`, a partir do gerador de frases dos testes (30 000 frases por língua, sem ruído e com ruído leve). É um modelo de n-gramas (palavras sozinhas, pares e trios), em que os números contam pela classe ("um número de 3 algarismos") e não pelo valor. O teste confirma que os ficheiros publicados são os que o gerador produz.
+- Cada palavra tem uma chave de som por língua: consoantes, com as surdas e sonoras juntas e as vogais tiradas. Assim "bibe rão" e "biberão", "fraldacom" e "fralda com", "brussos" e "bruços", "couffain" e "couffin" ficam perto.
+- O que o modelo faz:
+  - repara palavras mal ouvidas, coladas ou partidas, só quando a frase reparada é muito mais provável;
+  - nunca toca em números, palavras com hífen, hesitações ("hum", "tipo"), gaguejos ou frases que já estão certas;
+  - só repara sozinho quando os registos lidos ficam exatamente iguais (horas, valores e tipos). Se a reparação transformasse uma parte "Não percebi" num registo, fica só sugerida: sublinhada, e um toque aceita;
+  - as palavras reparadas ficam sublinhadas na confirmação e um toque devolve o que foi ouvido;
+  - as várias hipóteses (B1) passam a contar também com a probabilidade da frase.
+- As palavras da família (medicamentos, alimentos, palavras corrigidas e, com a B3, as das notas) entram no modelo com peso alto.
+
+**Bateria n-best com o modelo** (150 frases por língua, dois níveis de ruído):
+
+| Língua | Escolha certa (texto) | Registos certos com a escolha | Registos certos com a 1.ª hipótese |
+|---|---|---|---|
+| pt | 61,3% (58,3%) | 69,0% (68,7%) | 63,0% |
+| pt-BR | 60,7% (57,7%) | 74,3% (73,7%) | 66,0% |
+| en | 62,7% (59,0%) | 72,7% (70,3%) | 63,7% |
+| es | 64,0% (62,3%) | 70,0% (69,7%) | 58,3% |
+| fr | 62,7% (61,3%) | 73,3% (73,0%) | 64,7% |
+| total | 62,3% (59,7%) | 71,9% (71,1%) | 63,1% |
+
+Entre parênteses, a B1 sem o modelo. O que falta continua a ser sobretudo números parecidos ("de 170" e "de 180"), que nenhum modelo de frases separa sem a confiança do motor.
+
+**Conversas longas** (2000 por língua): iguais à B1 em tudo (perdidos, a mais, inventados, horas), menos os valores trocados em es, que passaram de 57 para 59. A bateria essencial continua a zero e o ponta a ponta a 650/650.
+
+- Teste: `tests/assistente/frases.test.js` (33/33, no voz-essencial do site e do APK de testes). Cobre o tamanho, o ficheiro igual ao do gerador, os sons de cada língua, as reparações, o que nunca muda, a confirmação com o sublinhado e o toque que devolve o que foi ouvido, e o live sem nada disto.
+
 ## B1. Várias hipóteses do reconhecimento (versão de testes 87)
 
 - O plugin pede ao Android até 5 hipóteses (`EXTRA_MAX_RESULTS = 5`) e devolve-as com as confianças (`CONFIDENCE_SCORES`, ou -1 quando o Android não as dá), nos resultados finais e nos parciais.
