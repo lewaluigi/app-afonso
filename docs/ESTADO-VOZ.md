@@ -2,6 +2,27 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B4. Correção por voz na confirmação (versão de testes 90)
+
+- `web-beta/corrigir.js`. Depois do resumo lido em voz alta (mãos livres), ou com o novo botão **«Corrigir a falar»** na confirmação, uma resposta curta corrige o registo. Exemplos:
+  - «não, foi às dez» ou «a fralda foi às dez e meia» corrigem a hora;
+  - «foi na direita» corrige o lado, e os minutos passam para esse lado;
+  - «eram 90» corrige o valor;
+  - «tira a fralda» tira o registo;
+  - «foram 20 minutos» corrige a duração;
+  - «foi só xixi» corrige o conteúdo da fralda;
+  - «eram 38 e meio» corrige a temperatura.
+- Como funciona, sem listas de frases. A resposta é lida pelas mesmas regras da app, juntando-lhe a palavra de ação do próprio registo ("fralda" + "às dez"). Muda só o que a resposta define e a palavra de ação sozinha não define. As únicas palavras próprias são as pequenas de uma resposta, por língua: "não", "foi", "eram", "tira", "afinal" e equivalentes.
+- Qual registo muda:
+  - o registo nomeado;
+  - se nenhum for nomeado, o único a que a resposta serve;
+  - uma hora vai para o registo com a hora a amarelo, quando há só um.
+  Se servir a dois ou mais e nada disser qual, **não muda nada** (nunca adivinha). A app pede para dizer qual, em voz alta no modo mãos livres.
+- Teste `tests/assistente/corrigir.test.js` (138/138, no voz-essencial do site e do APK de testes):
+  - **30 correções por língua** (pt, en, es, fr), 10 tipos com 3 variantes: valor, lado, tirar, hora, hora sem dizer qual com dois registos (nada muda), hora do registo dito, duração, temperatura, fralda, e só "não" ou "sim" (nada muda). 30/30 em cada língua;
+  - o botão na confirmação e a confirmação atualizada;
+  - o live sem nada disto.
+
 ## B3. Aprender com a família (versão de testes 89)
 
 - `web-beta/aprender.js`. Quando corriges uma palavra na confirmação (a escrever ou com um toque numa palavra sublinhada) e guardas, essa troca passa a ser uma reparação deste telemóvel, para esta língua.
