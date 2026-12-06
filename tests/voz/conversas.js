@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const { frase, ruido, rng, LANGS } = require('./gerador.js'), { avaliar } = require('./avaliar.js');
 const { cvNew, cvHear, cvEnd, cvText, cvWords } = require('../../web-beta/conversa.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const STRICT = process.argv.includes('--estrito'), N = +arg('--n', 5000), SEED = 4242, ROOT = path.join(__dirname, '..', '..', 'web-beta'), OUT = arg('--relatorio', null);
+const STRICT = process.argv.includes('--estrito'), N = +arg('--n', 5000), SEED = 4242, ROOT = path.resolve(arg('--raiz', path.join(__dirname, '..', '..', 'web-beta'))), OUT = arg('--relatorio', null);
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // what people say between the records, that is not a record

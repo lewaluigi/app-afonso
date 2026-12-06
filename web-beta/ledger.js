@@ -339,6 +339,16 @@ function lgClauses(text, L, talk) {
   const sig = f => { let v = SG.get(f); if (v === undefined) { v = KIND_RE.some(re => re.test(' ' + f + ' ')) ; if (SG.size > 20000) SG.clear(); SG.set(f, v); } return v; }, sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];
   const kindOf = f => lgKindW(L, f);
   const out = [], amb = []; let cur = [];
+  // the same action word ("biberão", "fralda", "bebeu") and what tells one action from another: an amount, a side, a time
+  const repStem = f => f.replace(/(oes|aes|es|s|x)$/, ''), repW = (f, g) => !!kindOf(g) && (f === g || repStem(f) === repStem(g) && repStem(g).length >= 3);
+  const NW = typeof NLU_NUM === 'object' && NLU_NUM[lgLc(L)] ? NLU_NUM[lgLc(L)].w : {};
+  const numW = x => !!x && (/^\d/.test(x.f) || NW[x.f] != null || /^(meia|meio|media|medio|quarto|cuarto|quart|demie?|half)$/.test(x.f));
+  const det = (arr, k) => numW(arr[k]) || [L.left, L.right, L.both].some(re => re.test(' ' + arr[k].f + ' ')) || lgTimeAt(L, arr, k);
+  // what a part says: an amount ("n"), a side ("s"), a time ("t"); the numbers inside a time are the time's
+  const dets = arr => { const o = new Set(); for (let k = 0; k < arr.length; k++) { if (lgTimeAt(L, arr, k)) { o.add('t'); k++; while (k < arr.length && (numW(arr[k]) || LG_TW.test(arr[k].f) && !L.joiners.test(arr[k].f) || L.joiners.test(arr[k].f) && numW(arr[k - 1]) && numW(arr[k + 1]))) k++; k--; continue; } if (numW(arr[k])) o.add('n'); else if ([L.left, L.right, L.both].some(re => re.test(' ' + arr[k].f + ' '))) o.add('s'); } return o; };
+  // two parts that each say the same thing (two amounts, two sides, two times) are two actions; one amount and the side
+  // of it ("mama uns 8 min e em ambas as mamas") are one
+  const repTwo = (A, B) => { const a = dets(A); return [...dets(B)].some(x => a.has(x)); };
   const close = () => { if (cur.length) out.push(cur); cur = []; };
   for (let i = 0; i < T.length; i++) {
     const t = T[i];
@@ -357,6 +367,26 @@ function lgClauses(text, L, talk) {
     const stateIn = cur.some((x, k) => L.noteCue.test(x.f) && cur.slice(Math.max(0, k - 4), k).some(y => /^(estava|esteve|ficou|andou|tava|was|got|seemed|estaba|estuvo|anduvo|etait|ete)$/.test(y.f)));
     const descIn = !hasStarter && sigIdx < 0 && cur.some(x => [...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + x.f + ' ')));
     if (t.st && (hasStarter || descIn || stateIn || sigIdx >= 0 && !(copula.test(t.f) && copulaKeep()) && !(kindOf(t.f) && kc().length && kc().every(k => k === kindOf(t.f)))) && !(L === LG.fr && /^(a|j|je|il|elle|on|est|ai|l|lui|m|me|t|s)$/.test(cur[cur.length - 1] ? cur[cur.length - 1].f : '') && !(t.f === 'est' && cur[cur.length - 1].f === 's')) && !(L === LG.es && cur.length && /^(se|le|lo|la|me)$/.test(cur[cur.length - 1].f) && cur[cur.length - 1].st)) cutHere = true;
+    // the same action word said again, each with its own amount, side or time ("biberão de 120 ml às 8 e biberão
+    // de 90 ml às 10", "fralda às 8 e fralda às 10"): another action; parts of one action joined by "e" without the
+    // word again ("xixi e cocó", "esquerda e direita") stay one
+    let rep = false;
+    // (not after "de", "do", "au", "no": "de la teta izquierda", "au sein gauche", "no peito direito" say more of the same one)
+    let pv = i - 1; while (pv > 0 && /^(la|el|le|les|l|o|a|os|as|the|los|las|este|pues|uh|um|euh|eh|hum)$/.test(T[pv].f)) pv--;
+    if (!cutHere && cur.length && kindOf(t.f) && !(T[pv] && /^(leite|leche|lait|de|del|do|da|dos|das|du|des|au|aux|no|na|nos|nas|on|in|of|en|em|con|com|with|from|avec)$/.test(T[pv].f)) && !(T[i + 1] && /^(milk|breastmilk)$/.test(T[i + 1].f))) {
+      const a = cur.findIndex(x => repW(x.f, t.f));
+      if (a >= 0) { let j0 = -1;
+        for (let k = cur.length - 1; k > a; k--) if (L.joiners.test(cur[k].f) && !(numW(cur[k - 1]) && numW(cur[k + 1] || T[i]))) { j0 = k; break; }
+        // only "X e X": a joining word just before the word said again, with at most its time or little words between
+        // ("a pris le sein 5 minutes au sein gauche" is one action, said more fully)
+        // said without "e" ("biberão de 120 às oito biberão de 90 às dez"): the part ends before the little words of the next
+        // and only after a time or an amount with its unit, not a number of the word itself ("le sein les deux seins")
+        let bare = false; if (j0 < 0) { j0 = cur.length; while (j0 > a + 1 && LG_LINK.test(cur[j0 - 1].f) && !L.joiners.test(cur[j0 - 1].f)) j0--; bare = true;
+          const tl = cur.slice(Math.max(a + 1, j0 - 5), j0), ok = tl.some((x, k) => lgTimeAt(L, tl, k) && tl.slice(k + 1).every(y => numW(y) || LG_TW.test(y.f))) || j0 - 2 > a && LG_UNIT.test(cur[j0 - 1].f) && !/^\d/.test(cur[j0 - 1].f) && numW(cur[j0 - 2]);
+          if (!ok) j0 = -2; }
+        if (j0 <= a || cur.slice(j0 + (bare ? 0 : 1)).some((x, k) => !LG_LINK.test(x.f) && !LG_TW.test(x.f) && !PREP0.test(x.f) && !det(cur, j0 + 1 + k)) || LG_CORR_W[lgLc(L)].test(' ' + cur.slice(a + 1).map(x => x.f).join(' ') + ' ')) j0 = -2;
+        if (j0 >= 0) { let e = i + 1; while (e < T.length && !/^[,;.!?]$/.test(T[e].w) && !T[e].st && !(kindOf(T[e].f) && kindOf(T[e].f) !== kindOf(t.f)) && !L.then.test(T[e].f)) e++;
+          if (repTwo(cur.slice(0, j0), cur.slice(j0 + (bare ? 0 : 1)).concat(T.slice(i, e)))) cutHere = rep = true; } } }
     // a noun of another kind of action, with no verb in between: "fralda com xixi biberão de 120 ml"
     const mw = () => !kindOf(t.f) && !!kindOf(T.slice(i, i + 3).map(x => x.f).join(' ')) && !kindOf(T.slice(i + 1, i + 3).map(x => x.f).join(' '));
     const unitNoun = /^(graus|degrees|degres|grados|kg|quilos|kilos|cm)$/.test(t.f) && cur.length && /^(\d|meio|medio|demi|half|um|uma|un|una|une|one)/.test(cur[cur.length - 1].f);
@@ -398,6 +428,7 @@ function lgClauses(text, L, talk) {
       }
     }
     cur.push(t);
+    if (rep) cur[0].rep = 1;
   }
   close();
   // pieces with no action word ("120 ml", "às 14", "castanho e mole") or with more of the same action
@@ -421,7 +452,11 @@ function lgClauses(text, L, talk) {
     const dig = cl => cl.some(x => /^\d/.test(x.f));
     // after a full stop, a nappy that says again what the one before had ("fez cocó. depois fez xixi e cocó") is another nappy
     // and after a full stop and "depois", one more of the same ("fralda com xixi. depois fralda com cocó")
-    const again = prev && kindC(c) && kindC(prev) === kindC(c) && c[0] && c[0].pd && (c[0].thn || kindC(c) !== 'nappy' && (starter || dig(c) || hasT(c)) || kindC(c) === 'nappy' && (() => { const pf = ' ' + prev.map(x => x.f).join(' ') + ' '; return L.dirty.test(pf) && L.dirty.test(fa) || L.wet.test(pf) && L.wet.test(fa); })());
+    // "biberão de 120 ml às 8, biberão de 90 ml às 10": the same word again after a pause, each with its own amount, side or time
+    if (c[0] && !c[0].rep && prev && kindC(c) && kindC(prev) === kindC(c)) { const w = c.findIndex(x => prev.some(y => repW(y.f, x.f))); if (w >= 0 && w <= 3 && c.slice(0, w).every(x => LG_LINK.test(x.f) || L.joiners.test(x.f)) && !LG_CORR_W[lgLc(L)].test(' ' + prev.slice(-3).concat(c.slice(0, w)).map(x => x.f).join(' ') + ' ') && repTwo(prev, c)) c[0].rep = 1; }
+    // in a long text, the same word said again is kept apart, in yellow until something proves it is another one
+    if (talk && c[0] && c[0].rep && prev && !prev.some(x => x.pre)) c[0].dup = 2;
+    const again = prev && kindC(c) && kindC(prev) === kindC(c) && c[0] && (c[0].rep || c[0].pd && (c[0].thn || kindC(c) !== 'nappy' && (starter || dig(c) || hasT(c)) || kindC(c) === 'nappy' && (() => { const pf = ' ' + prev.map(x => x.f).join(' ') + ' '; return L.dirty.test(pf) && L.dirty.test(fa) || L.wet.test(pf) && L.wet.test(fa); })()));
     // "la fièvre est descendue à 37,5": the number of the temperature named just before;
     // "doliprane donné il y a 30 min": only "given" and a time, for the medicine just before
     const tnum = cl => cl.some(x => { const v = parseFloat(x.f.replace(/[,p]/, '.')); return /^\d/.test(x.f) && (v >= 34 && v <= 43 || v >= 93 && v <= 109); });
@@ -791,7 +826,7 @@ function ledgerParse(text, now, ctx) {
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (tail) r._tail = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (tail) r._tail = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts, _hq: { why: 'noise' } }) /* it would end later than now: the time said is maybe its end, in doubt */ : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -916,6 +951,8 @@ function lgAsks(recs) {
 // word of the same kind ("tem 38,5 de febre temperatura de 37,5"). "Outra vez" and "de novo" stay with their action and
 // mark it as another one. Not a sentence with a correction in it ("120, não, 150"): the value put right must not come back.
 const LG_CORR_W = { pt: / (nao|quer dizer|alias|ou melhor|digo) /, en: / (no|i mean|sorry|actually) /, es: / (no|digo|mejor dicho|quiero decir) /, fr: / (non|je veux dire|enfin|pardon) / };
+// what proves one more of the same action, not the same one said twice: "outra vez", "segunda vez", "again"
+const LG_AGAIN_PROOF = / (outra vez|de novo|novamente|mais uma vez|segunda vez|again|once more|second time|another time|otra vez|de nuevo|una vez mas|segunda vez|encore|de nouveau|a nouveau|deuxieme fois|seconde fois) /;
 const LG_AGAIN_W = / (outra vez|de novo|novamente|tambem|again|once more|also|otra vez|de nuevo|tambien|encore|de nouveau|a nouveau|aussi) /;
 function lgNetPieces(s, L, lc) {
   const n = w => lgNorm(w).replace(/[^a-z0-9]/g, ''), W = String(s).split(/\s+/).filter(Boolean), F = W.map(n);
@@ -925,7 +962,9 @@ function lgNetPieces(s, L, lc) {
   for (let k = 0; k < W.length; k++) {
     const start = /^(depois|tambem|then|also|despues|luego|tambien|ensuite|puis|aussi)$/.test(F[k]) || two(k, 'em', 'seguida') || two(k, 'a', 'seguir') || two(k, 'after', 'that');
     const noun = L.nouns.test(F[k]), kw = noun || F[k].length > 2 ? lgKindW(L, F[k]) : null;
-    const and = noun && k > 0 && /^(e|and|y|et)$/.test(F[k - 1]);
+    // "e" before a noun: another action, unless it is one more part of the same one ("wee and poo", "pipi et caca");
+    // the same word again ("fralda com xixi e fralda com cocó") is another one
+    const stem = f => f.replace(/(oes|aes|es|s|x)$/, ''), and = noun && k > 0 && /^(e|and|y|et)$/.test(F[k - 1]) && !(kw && kinds.some(([z, kk]) => kk === kw) && !cur.some(w => (v => v === F[k] || stem(v) === stem(F[k]) && stem(v).length >= 3)(n(w))));
     const again = noun && kw && !/^(no|na|nos|nas|num|numa|do|da|de|em|ao|a|o|um|uma|in|the|a|an|of|from|into|en|el|la|del|al|un|una|au|du|le|les|dans|un|une)$/.test(F[k - 1] || '') && kinds.some(([z, kk]) => kk === kw && (k - z >= 3 || cur.some(w => /\d/.test(w))));
     if ((start || and || again) && cur.length > 1) { if (and) cur.pop(); out.push(cur.join(' ')); cur = []; kinds = []; }
     cur.push(W[k]); if (kw) kinds.push([k, kw]);
@@ -949,7 +988,7 @@ function lgSentNet(text, now, ctx, recs) {
   const bare = x => !/^(sym|note)$/.test(x.k) && !LG_SENT_FIELDS.some(f => f !== 'm' && x[f] != null && x[f] !== 0) && !x.lm && !x.rm && !(x.end > x.ts);
   const all = [];
   const unread = []; // per piece: its words no record of the piece took ("Não percebi" of the piece)
-  pieces.forEach((s, pi) => { let rs; try { rs = ledgerParse(s, now, sub); } catch (e) { return; } const ag = LG_AGAIN_W.test(' ' + lf(s) + ' '); unread[pi] = rs.filter(x => x._unk).map(x => lf(x.text)).join(' '); for (const x of rs) if (!x._unk && !x._upd && x._k !== 'woke') all.push({ x, pi, ag }); });
+  pieces.forEach((s, pi) => { let rs; try { rs = ledgerParse(s, now, sub); } catch (e) { return; } const ag = LG_AGAIN_PROOF.test(' ' + lf(s) + ' '); unread[pi] = rs.filter(x => x._unk).map(x => lf(x.text)).join(' '); for (const x of rs) if (!x._unk && !x._upd && x._k !== 'woke') all.push({ x, pi, ag }); });
   // the records with most said first
   const info = x => LG_SENT_FIELDS.filter(f => x[f] != null && x[f] !== 0).length + (x.lm || x.rm ? 1 : 0) + (x._t ? 1 : 0);
   const add = [], used = new Set();
@@ -978,7 +1017,7 @@ function lgSentNet(text, now, ctx, recs) {
     else if (!r._t && !r._hq) r._hq = { why: 'nonum' };
     // "Pode ser o mesmo registo" only when nothing tells the two apart
     const tw = owner.has(twin) ? owner.get(twin).pi : twin._pi;
-    if (!lgDistinct(r, twin, !!r._then && tw != null && tw < pi)) { r._hv = { f: 'dup' }; if (!twin._hv) twin._hv = { f: 'dup' }; }
+    if (!lgDistinct(r, twin)) { r._hv = { f: 'dup' }; if (!twin._hv) twin._hv = { f: 'dup' }; }
     add.push(r);
   }
   recs.push(...add);
@@ -1005,20 +1044,15 @@ function lgMedSpell(name) {
 // Two records of the same kind that something tells apart: a value said differently (90 vs 100 ml), two different times
 // said, or the second said as another one ("depois", "outra vez", "a seguir"). Only when nothing does may they be one.
 const LG_DIST_FIELDS = ['m', 'ml', 'milk', 'col', 'cons', 'c', 'name', 'dose', 'kg', 'cm', 'food', 's0', 's1'];
-function lgDistinct(a, b, linked) {
+function lgDistinct(a, b) {
   if (!a || !b) return true;
+  // only with proof that they are two: "outra vez", "segunda vez"; or other values and other times, both said
+  // ("90 ml às 7, depois 100 ml" can still be the same bottle said twice: "depois" alone does not tell them apart)
+  if (a._ag || b._ag) return true;
   // words ("riz" and "riz tranquille", "Ben-u-ron" and "ben-u-ron xarope"): one inside the other is the same
   const same = (f, x, y) => /^(food|name|dose)$/.test(f) ? (u => (v => u.includes(v) || v.includes(u))(lgNorm(String(y))))(lgNorm(String(x))) : String(x).toLowerCase() === String(y).toLowerCase();
-  if (LG_DIST_FIELDS.some(f => a[f] != null && b[f] != null && a[f] !== '' && b[f] !== '' && !same(f, a[f], b[f]))) return true;
-  // the same time said for both: "depois" does not tell them apart (the same action said twice)
-  const sameT = a._t && b._t && Math.abs((a._upd ? a.end : a.ts) - (b._upd ? b.end : b.ts)) <= MIN;
-  if (linked && !sameT) return true;
-  const m = r => lgMinOf(r); if (m(a) > 0 && m(b) > 0 && Math.abs(m(a) - m(b)) >= 2) return true;
-  if (a._t && b._t && Math.abs((a._upd ? a.end : a.ts) - (b._upd ? b.end : b.ts)) > 5 * 60e3) return true;
-  // "depois" tells it apart from a record said before it, never from one of its own part ("then peed and pooped") nor
-  // from one said after it
-  const link = (x, y) => !!x._then && !!(x._cs && y._cs) && y._cs[0] < x._cs[0];
-  return !sameT && (link(a, b) || link(b, a) || !!(a._ag || b._ag));
+  const m = r => lgMinOf(r), vals = LG_DIST_FIELDS.some(f => a[f] != null && b[f] != null && a[f] !== '' && b[f] !== '' && !same(f, a[f], b[f])) || m(a) > 0 && m(b) > 0 && Math.abs(m(a) - m(b)) >= 2;
+  return vals && !!(a._t && b._t) && Math.abs((a._upd ? a.end : a.ts) - (b._upd ? b.end : b.ts)) > 5 * 60e3;
 }
 // The last word on "Pode ser o mesmo registo": kept only on a record that some other record of its kind may be
 function lgDupClear(recs) {

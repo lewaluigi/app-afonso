@@ -98,7 +98,9 @@ function score(rows) {
   // the 12 phrases of the script and the two heard on the Pixel, as said and without accents
   const semAc = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const guiao = require('./conjuntos/guiao.js').flatMap(r => [r, [r[0], semAc(r[1]), r[2], r[3], r[4]]]);
-  const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao]];
+  // the same action said two and three times in a short phrase, each with its own amount, side or time (and "xixi e cocó" as one)
+  const repetidas = require('./conjuntos/repetidas.js');
+  const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
   const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
   if (!ESS && fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
   if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
@@ -149,7 +151,7 @@ function score(rows) {
     for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} | ${pct(s.hl, s.recs)} |`); if (s.lost || s.extra || INV[lv] && s.invented || s.errs || HORAS[lv] && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados, ${s.timeBad} com hora errada${s.errs ? `, ${s.errs} com erro` : ""}`); });
     out.push('', '| Conjunto | Língua | Certas |', '|---|---|---|');
     for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} |`); if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
-    for (const f of R.fails.filter(f => f.set === 'regressao' || f.set === 'guiao').slice(0, 20)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
+    for (const f of R.fails.filter(f => f.set === 'regressao' || f.set === 'guiao' || f.set === 'repetidas').slice(0, 20)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
     const txt = ['# Voz essencial: registos perdidos e a mais', '', `Gerado por \`node tests/voz/correr.js ${process.argv.slice(2).join(' ')}\` (${N} frases por língua e nível). Os dois números têm de ser zero.`, '', ...out, '', bad.length ? '**Por cumprir:**' : '**Tudo a zero.**', ...bad.map(x => '- ' + x), ''].join('\n');
     fs.writeFileSync(OUT, txt); console.log(txt);
     // --falhas ficheiro: every phrase not perfect, as JSON, to look at the cases one by one
@@ -168,7 +170,7 @@ function score(rows) {
     const L = R.lang[lang];
     L.lvl.forEach((s, lv) => { if (!s.invOk) bad.push(`${lang}, ${['sem ruído', 'ruído leve', 'ruído forte'][lv]}: invariantes`); if (s.acc < LIM.lvl[lv]) bad.push(`${lang}, ${['sem ruído', 'ruído leve', 'ruído forte'][lv]}: ${pct(s.ok, s.total)} campo a campo (mínimo ${LIM.lvl[lv] * 100}%)`); });
     if (L.lvl[2].silent) bad.push(`${lang}, ruído forte: ${L.lvl[2].silent} frases erradas sem pergunta`);
-    for (const [name] of sets) { const s = (R.sets[name] || {})[lang]; if (!s) continue; if (!s.invOk) bad.push(`${name} ${lang}: invariantes`); if (name === 'regressao' || name === 'reais' || name === 'guiao') { if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); } if (/selado/.test(name) && s.confWrong / s.n >= LIM.selado) bad.push(`${name} ${lang}: errado com confiança ${pct(s.confWrong, s.n)}`); }
+    for (const [name] of sets) { const s = (R.sets[name] || {})[lang]; if (!s) continue; if (!s.invOk) bad.push(`${name} ${lang}: invariantes`); if (name === 'regressao' || name === 'reais' || name === 'guiao' || name === 'repetidas') { if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); } if (/selado/.test(name) && s.confWrong / s.n >= LIM.selado) bad.push(`${name} ${lang}: errado com confiança ${pct(s.confWrong, s.n)}`); }
     if (R.timing[lang].p99 >= LIM.ms) bad.push(`${lang}: ${R.timing[lang].p99.toFixed(1)} ms por frase (percentil 99)`);
   }
   if (e2e && e2e.ok < e2e.n) bad.push(`ponta a ponta: ${e2e.ok}/${e2e.n}`);

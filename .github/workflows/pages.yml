@@ -47,6 +47,8 @@ jobs:
         run: node tests/assistente/hora-entre.test.js
       - name: Fixes from the test on the Pixel (version 94)
         run: node tests/assistente/pixel-94.test.js
+      - name: The same action said again in a short phrase gives one entry per action (version 96)
+        run: node tests/assistente/repetidas.test.js
       - name: Updates without asking (site and APK installer, simulated)
         run: node tests/assistente/atualizar.test.js
       - name: Updates without asking (live)

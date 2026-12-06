@@ -1,7 +1,7 @@
 'use strict';
 /* Regressões do teste no Pixel 6 Pro (versão 94, sem Gemini Nano), uma por ponto:
    1. uma parte das palavras que já deu um registo nunca aparece também em "Não percebi";
-   2. "Pode ser o mesmo registo" só quando nada distingue os dois (valores, horas ditas, "depois", "outra vez");
+   2. "Pode ser o mesmo registo" só sai com prova de que são dois (valores e horas ditas diferentes, ou "outra vez");
    3. nenhuma resposta vem pré-selecionada; a da última vez é o primeiro botão; guardar sem responder deixa o campo vazio;
    4. a mesma pergunta para vários registos é feita uma vez ("Que leite nos dois biberões?"), com "Escolher em separado";
    5. "depois" sem hora, a seguir a uma ação com hora: "depois das 07:00", não "agora";
@@ -40,10 +40,15 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   { const t = 'mamou na esquerda. ficou com a pele toda vermelha nas costas', r = await plan(p, t); ok(r.some(x => x.unk && /pele/.test(x.unk)), '1. uma parte que não deu registo continua em «Não percebi»', JSON.stringify(r)); }
   { const r = await plan(p, 'mamou na esquerda às 6. depois bebê 30 ml'); ok(r.some(x => x.k === 'feed' && x.m === 'breast') && r.some(x => x.ml === 30 && x.hq === 'then'), '1. a parte que a frase inteira não percebeu, mas percebida sozinha: registo a amarelo em vez de «Não percebi»', JSON.stringify(r)); }
 
-  // ---- 2. "Pode ser o mesmo registo" only when nothing tells them apart ----
-  for (const t of [T1, 'biberão de 90 ml às 7. biberão de 90 ml às 9', 'fralda com xixi. outra vez fralda com xixi', 'biberão de 90 ml. a seguir biberão de 90 ml', 'biberão de 90 ml. depois biberão de 90 ml']) {
+  // ---- 2. "Pode ser o mesmo registo" taken away only with proof that they are two (desde a 96): other values and other
+  // times, both said, or "outra vez"/"segunda vez"; "depois" alone is not enough ----
+  for (const t of ['biberão de 90 ml às 7. biberão de 100 ml às 9', 'bebeu 90 ml às 7. depois bebeu 100 ml às 9', 'fralda com xixi. outra vez fralda com xixi', 'bebeu 90 ml às 7. bebeu outra vez 100 ml', 'biberão de 90 ml. pela segunda vez biberão de 90 ml', 'biberão de 120 ml às 8 e biberão de 90 ml às 10']) {
     const r = await plan(p, t);
-    ok(!r.some(x => x.dup), '2. «' + t + '»: sem «Pode ser o mesmo registo»', JSON.stringify(r));
+    ok(r.filter(x => x.k === 'feed' || x.k === 'nappy').length === 2 && !r.some(x => x.dup), '2. «' + t + '»: prova de que são dois, sem «Pode ser o mesmo registo»', JSON.stringify(r));
+  }
+  for (const t of [T1, 'biberão de 90 ml às 7. biberão de 90 ml às 9', 'biberão de 90 ml. a seguir biberão de 90 ml', 'biberão de 90 ml. depois biberão de 90 ml', 'biberão de 90 ml. depois biberão de 100 ml', 'fralda às 8 e fralda às 10']) {
+    const r = await plan(p, t);
+    ok(r.filter(x => x.k === 'feed' || x.k === 'nappy').length === 2 && r.filter(x => x.dup).length === 2, '2. «' + t + '»: sem prova, os dois ficam com «Pode ser o mesmo registo»', JSON.stringify(r));
   }
   { const r = await plan(p, 'mudei a fralda. tinha xixi e cocó'); ok(r.filter(x => x.k === 'nappy').length < 2 || r.filter(x => x.dup).length === 2, '2. nada os distingue: o aviso continua nos dois', JSON.stringify(r)); }
 
