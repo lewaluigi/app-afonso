@@ -38,6 +38,8 @@ jobs:
         run: node tests/assistente/aprender.test.js
       - name: Correcting by voice on the confirmation (test version)
         run: node tests/assistente/corrigir.test.js
+      - name: Offline voice offered and Vosk alternatives (test version)
+        run: node tests/assistente/vosk-oferta.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'

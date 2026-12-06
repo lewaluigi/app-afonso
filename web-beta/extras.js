@@ -135,7 +135,7 @@ class NativeSR {
     on('speech', () => { this._sound = true; if (this.onspeechstart) this.onspeechstart(); });
     on('level', d => { if ((d.level || 0) > 0.5) this._sound = true; if (this.onlevel) this.onlevel(d.level || 0); });
     // several readings (n-best): the best one by its score (hipoteses.js); the others stay as choices
-    const nb = (d, fin) => { if (plug !== 'Speech' || !d.alts || d.alts.length < 2 || typeof nbPick !== 'function' || !NB_ON()) return d.text; const p = nbPick(d.alts); if (!p) return d.text; if (fin) nbNote(p, true); return p.text; };
+    const nb = (d, fin) => { if (!/^(Speech|VoskSpeech)$/.test(plug) || !d.alts || d.alts.length < 2 || typeof nbPick !== 'function' || !NB_ON()) return d.text; const p = nbPick(d.alts); if (!p) return d.text; if (fin) nbNote(p, true); return p.text; };
     on('partial', d => { if (this.interimResults && d.text) this._emit(nb(d, false), false); });
     on('result', d => { if (d.text) this._emit(nb(d, true), true); });
     // continuous mode: Android ended one session after a pause and has started the next one
@@ -169,7 +169,7 @@ class NativeSR {
     speech('abort').catch(() => { });
     await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
     this._listen('VoskSpeech');
-    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous}); micLog('native-start', 'Vosk'); }
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 }); micLog('native-start', 'Vosk'); }
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
@@ -177,12 +177,13 @@ class NativeSR {
     micExplain().then(async go => {
       if (!go) { this.dismissed = true; return this._finish(); }
       const e = await micEngine(this.lang, navigator.onLine === false);
+      if (navigator.onLine === false && e.engine !== 'vosk' && typeof voskOffer === 'function') voskOffer(this.lang); // the first time without internet: the offline voice is offered
       this.engine = e.engine; micLog('engine', micEngText(e, true)); LS.set('micEngine', { t: Date.now(), ...e });
       if (this._done) return;
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
       if (e.engine === 'vosk') {
         this._listen('VoskSpeech');
-        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous});
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 });
         return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
       }
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
@@ -803,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 90;
+const APP_VER = 91;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [91, ["Na versão de testes, a primeira vez que usas o microfone sem internet, a app oferece a voz sem internet e descarrega-a quando a internet voltar. A voz sem internet dá várias hipóteses e a app escolhe a mais provável."]],
   [90, ["Na versão de testes, podes corrigir a falar na confirmação: «não, foi às dez», «foi na direita», «eram 90» ou «tira a fralda». Funciona no modo mãos livres e com o botão «Corrigir a falar»."]],
   [89, ["Na versão de testes, a app aprende com as tuas correções: depois de corrigires a mesma palavra 2 vezes, passa a corrigi-la sozinha. Vês e apagas o que aprendeu em Mais › Ajuda › Reparações aprendidas."]],
   [88, ["Na versão de testes, um modelo de frases de bebé corrige palavras mal ouvidas, coladas ou partidas pelo contexto. As palavras corrigidas ficam sublinhadas e um toque devolve o que foi ouvido."]],

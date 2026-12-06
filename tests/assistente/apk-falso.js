@@ -105,12 +105,14 @@ const ANDROID_TESTES = (o) => {
       if (!V.installed[a.lang]) return Promise.reject(new Error('no-model'));
       fire('VoskSpeech', 'ready', { engine: 'vosk' }, 10);
       if (V.mode === 'quiet') return Promise.resolve({ engine: 'vosk' });
-      const t = V.say.shift() || '';
+      // several readings: { text, alts: [texto, …] } gives up to a.max alternatives (the first is Vosk's first)
+      const one = it => typeof it === 'string' ? { text: it } : it, alv = o => o.alts && a.max > 1 ? o.alts.slice(0, a.max).map(x => ({ text: x, conf: -1 })) : undefined, txt = o => o.alts && a.max > 1 ? o.alts[0] : o.text;
+      const o0 = one(V.say.shift() || ''), t = txt(o0);
       fire('VoskSpeech', 'speech', {}, 30); fire('VoskSpeech', 'partial', { text: t.split(' ')[0] }, 40);
       if (V.mode === 'hold') { V.held = t; return Promise.resolve({ engine: 'vosk' }); }
       // continuous (a.cont): every sentence ends with a pause and Vosk goes on listening until stop()
-      if (a.cont) { let ms = 120, seg = 0; for (const x of [t].concat(V.say.splice(0))) { if (!x) continue; fire('VoskSpeech', 'result', { text: x, seg }, ms); fire('VoskSpeech', 'restart', { seg, ms: 900, err: '' }, ms + 5); ms += 40; seg++; } return Promise.resolve({ engine: 'vosk' }); }
-      fire('VoskSpeech', 'result', { text: t }, 120); fire('VoskSpeech', 'end', {}, 140);
+      if (a.cont) { let ms = 120, seg = 0; for (const o of [o0].concat(V.say.splice(0).map(one))) { if (!o.text) continue; fire('VoskSpeech', 'result', { text: txt(o), alts: alv(o), seg }, ms); fire('VoskSpeech', 'restart', { seg, ms: 900, err: '' }, ms + 5); ms += 40; seg++; } return Promise.resolve({ engine: 'vosk' }); }
+      fire('VoskSpeech', 'result', { text: t, alts: alv(o0) }, 120); fire('VoskSpeech', 'end', {}, 140);
       return Promise.resolve({ engine: 'vosk' });
     }
     if (m === 'stop') { fire('VoskSpeech', 'result', { text: V.held || '' }, 20); fire('VoskSpeech', 'end', {}, 30); V.held = ''; return Promise.resolve(); }

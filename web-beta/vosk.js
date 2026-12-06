@@ -79,7 +79,30 @@ async function voskGet(l) {
   }
   await voskModels(); voskPaint();
 }
+// ---------- the first use without internet (test version): the offline voice is offered ----------
+// Once per language, when the microphone starts without internet and this language's model is not on the phone: a
+// note with "Sim, quando houver internet". The download then starts by itself as soon as the phone is online again
+// (only on Wi-Fi unless that option is off), with the usual checks.
+async function voskOffer(lang) {
+  const l = voskLang(lang); if (!VOSK[l] || !voskBridge() || typeof NB_ON !== 'function' || !NB_ON()) return false;
+  const asked = LS.get('voskAsked', {}); if (asked[l]) return false;
+  if (await voskHas(l)) return false;
+  asked[l] = Date.now(); LS.set('voskAsked', asked); micLog('vosk', l + ': oferecida sem internet');
+  const el = $('#toast'); if (!el) return true;
+  el.innerHTML = `<span>${esc(tx('Sem internet. Queres a voz sem internet de {a} ({b} MB)? É descarregada quando a internet voltar.', { a: VOSK_NAMES[l], b: MB(VOSK[l].bytes) }))}</span><button data-a="voskwant" data-v="${l}">${esc(tr('Sim'))}</button>`;
+  el.classList.add('on'); clearTimeout(typeof toastT !== 'undefined' ? toastT : 0); setTimeout(() => el.classList.remove('on'), 12000);
+  return true;
+}
+// the languages the family said yes to: downloaded when the phone is online
+function voskWanted() {
+  if (navigator.onLine === false || !voskBridge()) return;
+  const W = LS.get('voskWant', {});
+  voskModels().then(m => { for (const l in W) if (VOSK[l] && !(m && m.installed && m.installed[l]) && !(m && m.running === l)) { micLog('vosk', l + ': internet de volta, a descarregar'); voskGet(l); } });
+}
+window.addEventListener('online', () => voskWanted());
+setTimeout(voskWanted, 4000);
 Object.assign(EXTRA_ACTIONS, {
+  voskwant(d) { const W = LS.get('voskWant', {}); W[d.v] = Date.now(); LS.set('voskWant', W); const el = $('#toast'); if (el) el.classList.remove('on'); if (navigator.onLine === false) toast('Combinado: é descarregada quando a internet voltar.'); else voskWanted(); },
   vosksheet() { voskSheet(); },
   voskget(d) { voskGet(d.v); },
   async voskstop(d) { try { await vosk('cancel', { lang: d.v }); } catch (e) { } setTimeout(() => voskModels().then(voskPaint), 600); },
