@@ -28,6 +28,8 @@ jobs:
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
       - name: Continuous recording (no word lost between sessions)
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
+      - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
+        run: node tests/assistente/mic-extras.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'

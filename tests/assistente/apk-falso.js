@@ -1,7 +1,7 @@
 'use strict';
 /* Um APK de testes simulado, para os testes do Gemini Nano e da voz sem internet (Vosk). Corre dentro da página
    (page.addInitScript(ANDROID_TESTES, opções)), por isso não usa nada de fora.
-   - Speech (reconhecimento do Android): window.__mode 'ok' | 'network' | 'quiet' | 'hold'; window.__say: frases a ouvir;
+   - Speech (reconhecimento do Android): window.__mode 'ok' | 'network' | 'quiet' | 'hold' | 'x7' | 'e7'; window.__say: frases a ouvir;
      window.__inst: vozes offline instaladas.
    - Nano: window.__nano = { status, version, delay (ms), mode: 'gold' | 'json' | 'absurd' | 'type' | 'field' | 'error',
      answer (texto fixo) }; em 'gold' a resposta vem de window.__nanoAnswer(texto), se existir. calls: pedidos feitos.
@@ -21,13 +21,21 @@ const ANDROID_TESTES = (o) => {
   if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
   const speech = (m, a) => {
     if (m === 'available') return Promise.resolve({ available: true, onDevice: true, permission: window.__perm, sdk: 35, bridgeAtStart: true });
-    if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: ['pt-PT', 'en-US'], pending: [], online: [] });
+    if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: (window.__sup || ['pt-PT', 'en-US']).slice(), pending: [], online: [] });
     if (m === 'abort') { fire('Speech', 'end', {}, 20); return Promise.resolve({}); }
     if (m === 'stop') { fire('Speech', 'end', {}, 30); return Promise.resolve({}); }
     if (m === 'start') {
       const mode = window.__mode;
       if (a.engine === 'device' && !window.__inst.includes(a.lang)) { fire('Speech', 'error', { error: 'language-not-supported' }, 30); fire('Speech', 'end', {}, 40); return Promise.resolve({ onDevice: true }); }
-      fire('Speech', 'ready', {}, 10);
+      // the extras the real plugin would use (hints, long pauses in continuous mode, no masked words)
+      const xo = a.extras || {}, used = ['bias', 'silence', 'mask'].filter(k => xo[k] !== false && (k !== 'bias' || (a.bias || []).length) && (k !== 'silence' || a.cont)).join(',');
+      (window.__starts = window.__starts || []).push({ extras: used, cont: !!a.cont });
+      fire('Speech', 'ready', { extras: used }, 10);
+      // 'x7': with any extra, Android's recogniser ends with error 7 after 1 second, with no sound (the Pixel); without
+      // extras it works. __x7old: an older plugin, with only the error (the page measures the time itself)
+      if (mode === 'x7' && used) { fire('Speech', 'error', window.__x7old ? { error: 'no-speech', detail: 'android error 7' } : { error: 'no-speech', detail: 'android error 7 · 1000 ms · extras ' + used, early: true, code: 7, ms: 1000, extras: used }, 1000); fire('Speech', 'end', {}, 1010); return Promise.resolve({}); }
+      // 'e7': every session ends at once with error 7 or 6 and nothing heard (the page starts it again)
+      if (mode === 'e7') { const n = window.__e7 = (window.__e7 || 0) + 1; fire('Speech', 'error', { error: 'no-speech', detail: 'android error ' + (n % 2 ? 7 : 6) }, 300); fire('Speech', 'end', {}, 310); return Promise.resolve({}); }
       if (mode === 'quiet') return Promise.resolve({});
       if (mode === 'network') { fire('Speech', 'error', { error: 'network' }, 40); fire('Speech', 'end', {}, 50); return Promise.resolve({}); }
       fire('Speech', 'speech', {}, 25);
