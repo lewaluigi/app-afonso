@@ -27,9 +27,23 @@ jobs:
       - name: Several hypotheses (n-best)
         continue-on-error: true
         run: node tests/voz/hipoteses.js --n 400 --relatorio relatorio-hipoteses.md
+      # Vosk end to end with a synthetic voice (espeak-ng with MBROLA voices, with and without noise): the small models
+      # the test APK downloads, from this repository's "voz-modelos" Release
+      - name: Synthetic voice and Vosk models
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng mbrola mbrola-pt1 mbrola-br1 mbrola-us1 mbrola-es1 mbrola-fr1 ffmpeg
+          python3 -m pip install -q vosk
+          mkdir -p vosk-modelos && cd vosk-modelos
+          for x in "pt vosk-model-small-pt-0.3" "en vosk-model-small-en-us-0.15" "es vosk-model-small-es-0.42" "fr vosk-model-small-fr-0.22"; do
+            set -- $x; curl -sSfL -o "$1.zip" "https://github.com/${{ github.repository }}/releases/download/voz-modelos/$2.zip" && unzip -q "$1.zip" && mv "$2" "$1" && rm "$1.zip"
+          done
+      - name: Vosk end to end (synthetic voice)
+        continue-on-error: true
+        run: node tests/voz/vosk-audio.js --modelos vosk-modelos --n 40 --relatorio relatorio-vosk.md
       - name: Report
         if: always()
-        run: '([ -f relatorio-voz.md ] && cat relatorio-voz.md || echo "Sem relatório: a bateria não chegou ao fim.") >> "$GITHUB_STEP_SUMMARY"; [ -f relatorio-hipoteses.md ] && cat relatorio-hipoteses.md >> "$GITHUB_STEP_SUMMARY" || true'
+        run: '([ -f relatorio-voz.md ] && cat relatorio-voz.md || echo "Sem relatório: a bateria não chegou ao fim.") >> "$GITHUB_STEP_SUMMARY"; [ -f relatorio-hipoteses.md ] && cat relatorio-hipoteses.md >> "$GITHUB_STEP_SUMMARY"; [ -f relatorio-vosk.md ] && cat relatorio-vosk.md >> "$GITHUB_STEP_SUMMARY" || true'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -37,4 +51,5 @@ jobs:
           path: |
             relatorio-voz.md
             relatorio-hipoteses.md
+            relatorio-vosk.md
           if-no-files-found: ignore
