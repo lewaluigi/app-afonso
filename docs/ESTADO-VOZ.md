@@ -2,6 +2,13 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B7. Testes da Parte B
+
+- **Vosk de ponta a ponta com voz sintética** (`tests/voz/vosk-audio.js` e `tools/vosk-audio.py`): frases do gerador ditas pelo espeak-ng com vozes MBROLA, sem e com ruído rosa, ouvidas pelos modelos Vosk do APK de testes com 5 alternativas. Corre todas as noites no relatório (voz-relatorio.yml), não no envio, por isso os emails de "Run failed" continuam a zero. Falha se o modelo de frases piorar os registos.
+- **Selado 8:** 100 frases escritas às cegas por outro agente, com os erros do reconhecimento. Corrido uma vez (`correr.js --selado-8`), sem afinar.
+- **Já existentes da Parte B:** 20 correções de aprendizagem simuladas (certas à 3.ª vez), 30 correções por voz por língua, bateria n-best. Continuam a bloquear: bateria essencial a zero e ponta a ponta a 100%.
+- **Relatório antes e depois, "sem Nano" e "com Nano":** `tests/voz/ANTES-DEPOIS-B.md`. Em resumo, sem Nano: registos certos com várias hipóteses de 63,1% para 71,9%; Vosk com voz sintética de 35,6% para 42,8%; conversas longas com 221 para 139 perdidos; selado 8 igual (60 a 75% de frases certas). Com Nano, o simulado não consegue medir o ganho: só no Pixel.
+
 ## B6. Conversas longas (versão de testes 92)
 
 - **Duas ações parecidas seguidas depois de uma pausa** (a pausa entre duas sessões do reconhecimento contínuo): já não se juntam numa só. Ficam as duas, ambas a amarelo com "pode ser o mesmo", e a pessoa apaga uma na confirmação se for repetida.

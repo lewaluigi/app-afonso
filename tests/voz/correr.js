@@ -1,6 +1,6 @@
 'use strict';
 /* Bateria do registo por voz e texto, num só comando:
-     node tests/voz/correr.js [--n 20000] [--essencial] [--selados] [--selados-novos] [--selados-fds] [--selado-7] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
+     node tests/voz/correr.js [--n 20000] [--essencial] [--selados] [--selados-novos] [--selados-fds] [--selado-7] [--selado-8] [--sem-ponta] [--antes --raiz pasta-antiga] [--relatorio ficheiro]
    - gerador combinatório (por língua, sem ruído, ruído leve e forte), com semente fixa;
    - conjunto de afinação, regressão permanente (com as falhas reais de "Percebi mal") e, com --selados, os conjuntos selados;
    - invariantes em todas as frases; tempo por frase com o processador 4 vezes mais lento;
@@ -108,6 +108,8 @@ function score(rows) {
   // --selado-7: whole recordings with actions of the same kind in a row and notes with no action word, written blind; run once
   const TALK = new Set(['selado-5', 'selado-7']);
   if (!ESS && has('--selado-7')) sets.push(['selado-7', require('./conjuntos/selado-7.js')]);
+  // --selado-8 (Parte B): phrases as the recognizer returns them, with its mistakes, written blind; run once
+  if (!ESS && has('--selado-8')) sets.push(['selado-8', require('./conjuntos/selado-8.js')]);
   if (!ESS && has('--selados-fds')) sets.push(['selado-5', require('./conjuntos/selado-5.js')], ['selado-6', require('./conjuntos/selado-6.js')]);
   const byKind = {};
   await Promise.all(LANGS.map(async lang => {
