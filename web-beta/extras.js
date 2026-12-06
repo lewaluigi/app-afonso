@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 92;
+const APP_VER = 93;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [93, ["Registos por voz: nada é guardado sem ter sido dito. Uma correção na mesma frase («3 ml de paracetamol, não, 4 ml») troca só o valor. Uma hora dita depois de um valor fica nessa ação, a amarelo, até a família confirmar o padrão duas vezes."]],
   [92, ["Gravações longas: quando há duas ações parecidas seguidas, ficam as duas a amarelo em vez de se perder uma. Horas de ontem à noite ditas de manhã já não pedem confirmação."]],
   [91, ["Na versão de testes, a primeira vez que usas o microfone sem internet, a app oferece a voz sem internet e descarrega-a quando a internet voltar. A voz sem internet dá várias hipóteses e a app escolhe a mais provável."]],
   [90, ["Na versão de testes, podes corrigir a falar na confirmação: «não, foi às dez», «foi na direita», «eram 90» ou «tira a fralda». Funciona no modo mãos livres e com o botão «Corrigir a falar»."]],

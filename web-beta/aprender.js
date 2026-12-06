@@ -11,6 +11,10 @@ const lrnOn = () => typeof NB_ON === 'function' && NB_ON();
 const lrnL2 = () => String(typeof LANG === 'string' ? LANG : 'pt').slice(0, 2);
 const lrnGet = () => (typeof LS === 'object' ? LS.get('lrnRules', []) : []);
 const lrnSet = L => { if (typeof LS === 'object') LS.set('lrnRules', L.slice(-LRN_MAX)); };
+// A time between two actions: the family's last answers, per language ('prev' = the action before, 'next' = the one after).
+// Two answers the same way in a row and that way is used without asking.
+const lrnTimeVote = v => { if (!lrnOn() || typeof LS !== 'object') return; const all = LS.get('lrnTime', {}), l = typeof LANG === 'string' ? LANG : 'pt'; all[l] = (all[l] || []).concat(v).slice(-4); LS.set('lrnTime', all); };
+const lrnTimeSide = () => { if (!lrnOn() || typeof LS !== 'object') return null; const v = LS.get('lrnTime', {})[typeof LANG === 'string' ? LANG : 'pt'] || []; return v.length >= 2 && v[v.length - 1] === v[v.length - 2] ? v[v.length - 1] : null; };
 const lrnClean = t => String(t || '').toLowerCase().replace(/[.,;:!?«»"]/g, ' ').replace(/\s+/g, ' ').trim();
 const lrnFlat = t => lrnClean(t).normalize('NFD').replace(/[̀-ͯ]/g, '');
 const lrnEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

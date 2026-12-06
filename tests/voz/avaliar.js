@@ -106,8 +106,25 @@ function avaliar(exp, plan, now, how) {
   if (how.best) {
     const sc = [];
     exp.forEach((e, a) => got.forEach((g, k) => { if (g.t !== e.t || isU(k)) return; let v = timeOk(e, g, now) ? (plan.recs[k] && plan.recs[k]._hq ? 0.5 : 3) : 0; for (const f of FIELDS) if (e[f] != null && g[f] != null && same(f, e[f], g[f])) v += 1; sc.push([v, a, k]); }));
-    sc.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
-    preset = new Map(); for (const [, a, k] of sc) if (!preset.has(a) && !used.has(k)) { preset.set(a, k); used.add(k); }
+    // a field the record has and the expected one has not counts against the pair
+    for (const x of sc) { const e = exp[x[1]], g = got[x[2]]; for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null) x[0] -= 1; }
+    preset = new Map();
+    // per type, the pairing with the best total (not one pair at a time): two nappies are not compared crosswise
+    for (const t of new Set(exp.map(e => e.t))) {
+      const A = exp.map((e, a) => a).filter(a => exp[a].t === t), K = got.map((g, k) => k).filter(k => got[k].t === t && !isU(k));
+      if (!A.length || !K.length) continue;
+      const S = new Map(sc.filter(x => exp[x[1]].t === t).map(x => [x[1] + ':' + x[2], x[0]]));
+      if (K.length <= 12) {
+        const memo = new Map();
+        const best = (i, mask) => { if (i === A.length) return [0, []]; const key = i + ':' + mask; if (memo.has(key)) return memo.get(key);
+          let r = best(i + 1, mask); r = [r[0] - 1e-3, [-1, ...r[1]]]; // leaving one unpaired costs a little
+          K.forEach((k, j) => { if (mask & (1 << j)) return; const v = best(i + 1, mask | (1 << j)), tot = v[0] + S.get(A[i] + ':' + k) + 10; if (tot > r[0]) r = [tot, [k, ...v[1]]]; });
+          memo.set(key, r); return r; };
+        best(0, 0)[1].forEach((k, i) => { if (k >= 0) { preset.set(A[i], k); used.add(k); } });
+      } else {
+        sc.filter(x => exp[x[1]].t === t).sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]).forEach(([, a, k]) => { if (!preset.has(a) && !used.has(k)) { preset.set(a, k); used.add(k); } });
+      }
+    }
   }
   const pairs = exp.map((e, a) => { if (preset && preset.has(a)) return [e, preset.get(a)]; let j = got.findIndex((g, k) => !used.has(k) && !isU(k) && g.t === e.t); if (j < 0) j = got.findIndex((g, k) => !used.has(k) && !isU(k)); if (j >= 0) used.add(j); return [e, j]; });
   for (const p of pairs) if (p[1] < 0) { const k = got.findIndex((g, k) => !used.has(k) && isU(k)); if (k >= 0) { used.add(k); p[1] = k; } }
@@ -137,7 +154,12 @@ function avaliar(exp, plan, now, how) {
       if (same(f, e[f], g[f])) res.ok++; else { res.wrong++; res.errs.push(`${f} de ${e.t}: ${g[f]} em vez de ${e[f]}`); if (!(rec && rec._hv && rec._hv.f !== 'dup') && !asks.some(a => a.i === j && a.f === f)) { res.valBad = (res.valBad || 0) + 1; res.errs.push(`valor sem destaque: ${f} de ${e.t}`); } }
     }
     // nothing that was not said
-    if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) { res.invented.push(`${e.t}.${f}=${g[f]}`); }
+    // in a whole conversation (how.best), a value said for another action (of any kind) is a value swapped, not
+    // invented: it was said, but it is on the wrong record (counted with the swapped values, unless shown in yellow)
+    if (g.t === e.t) for (const f of FIELDS) if (g[f] != null && g[f] !== false && e[f] == null && !(f === 'min' && (e.from || e.t === 'sleep' && false))) {
+      if (how.best && exp.some(o => o !== e && o[f] != null && same(f, o[f], g[f]))) { res.moved = (res.moved || 0) + 1; res.errs.push(`${f} de outra ação em ${e.t}: ${g[f]}`); if (!(rec && rec._hv && rec._hv.f !== 'dup')) res.valBad = (res.valBad || 0) + 1; }
+      else res.invented.push(`${e.t}.${f}=${g[f]}`);
+    }
     res.limits.push(...inLimits(rec));
   }
   // with how.hqOk (a long text): one more of the same kind shown in yellow as "may be the same one" is not a record too many

@@ -2,6 +2,45 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B8. Inventados a zero, hora entre ações e correções na frase (versão de testes 93)
+
+**O que conta como "inventado" nas conversas longas.** Um campo que um registo tem e que a pessoa não disse para essa ação (por exemplo, "xixi" numa fralda em que só se disse cocó). Os 367 da versão 92 eram, quase todos, outra coisa: valores ditos, mas comparados com o registo errado. Numa conversa com cinco fraldas, o avaliador emparelhava cada registo esperado com o primeiro do mesmo tipo que encontrava, e o xixi de uma fralda aparecia como inventado noutra. Duas mudanças no avaliador (`tests/voz/avaliar.js`, só nas conversas):
+- o emparelhamento passa a ser o melhor no conjunto, por tipo (não registo a registo);
+- um valor dito na conversa, mas para outra ação, conta como **valor trocado** (está no registo errado), não como inventado. Inventado fica só o que não foi dito em lado nenhum.
+
+Com esta contagem, a versão 92 tinha 19 inventados verdadeiros. As causas, corrigidas com regras gerais (só na versão de testes):
+- **Uma pausa a partir uma hora relativa:** "há. três horas tirei 80 ml", "nursed an hour. and a half ago". A pausa entre sessões do reconhecimento não separa "há / hace / il y a / faz" do número, nem "an hour" de "and a half ago". Antes, "três horas" virava a duração da ação.
+- **Uma pausa a partir um número:** "há 40. minutos", "two hundred. and forty ml", "à 1. e 10", "120 m. l". O número fica com a unidade e com o resto.
+- **"Há 2 horas" nunca é uma duração**, só quando foi.
+- **"Das 2 às duas e 10"** é uma hora, não "as duas mamas". Um intervalo curto (até 2 horas) é sempre um intervalo, e o lado nunca é adivinhado dele.
+
+Resultado: **0 inventados nas cinco línguas**, em 2000 conversas por língua. Nada é guardado sem ter sido dito.
+
+**Hora entre duas ações** ("febre 36,8 às 8 e meia, comeu puré"). A hora dita no fim de uma ação, depois do valor, fica nessa ação (a febre), mas a amarelo e com a pergunta "A hora 08:30 é de qual registo?". Cada resposta conta. Quando as duas últimas respostas vão no mesmo sentido (por língua), esse sentido passa a ser usado sem amarelo e sem pergunta. Hora dita antes da ação ("às 8 e meia comeu puré") não pergunta. No live, nada muda.
+
+**Correções na mesma frase** ("não", "aliás", "quer dizer", "ou seja", "o sea", "I mean", "enfin"): substituem sempre o valor anterior da mesma ação.
+- "Dei 3 ml de paracetamol, não, 4 ml": antes dava um biberão de 4 ml, porque se apagava tudo até ao "não". Agora troca só o valor: paracetamol, 4 ml.
+- "Fiebre 38,5 o sea 38,9": antes ficava 38,5, porque "o sea" era só enchimento. Entre dois números, passa a ser correção.
+- Teste novo `tests/assistente/hora-entre.test.js` (19/19, no voz-essencial).
+
+**Conversas longas, 2000 por língua (67 529 ações), versão 92 → 93, as duas medidas com a contagem nova:**
+
+| Língua | Perdidos | A mais sem destaque | Inventados | Valores trocados sem destaque | Hora errada sem amarelo | Horas a amarelo |
+|---|---|---|---|---|---|---|
+| pt | 17 → 16 | 5 → 5 | 3 → 0 | 65 → 58 | 133 → 125 | 24,4% → 28,7% |
+| pt-BR | 35 → 34 | 7 → 7 | 6 → 0 | 110 → 103 | 133 → 123 | 24,1% → 28,9% |
+| en | 13 → 13 | 27 → 27 | 7 → 0 | 94 → 85 | 151 → 131 | 26,6% → 30,5% |
+| es | 28 → 28 | 9 → 7 | 2 → 0 | 75 → 70 | 121 → 127 | 25,2% → 29,3% |
+| fr | 46 → 46 | 9 → 7 | 1 → 0 | 90 → 86 | 142 → 148 | 28,2% → 32,2% |
+| total | 139 → 137 | 57 → 53 | 19 → 0 | 434 → 402 | 680 → 654 | 25,7% → 29,9% |
+
+Com a contagem antiga, a versão 92 tinha 367 inventados e 300 trocados. A diferença passou de uma coluna para a outra; não desapareceu.
+
+**O que ainda não está bem:**
+- As horas a amarelo subiram de 25,7% para 29,9%, por causa da pergunta da hora entre duas ações. Descem à medida que a família responde: depois de duas respostas iguais, a pergunta deixa de aparecer. Nos testes ninguém responde, por isso o número não desce.
+- Os valores trocados (402) são sobretudo valores ditos na ação certa mas que ficaram noutra do mesmo tipo seguida ("biberão de 120, depois outro de 150"). A regra das correções resolve só os casos com "não / aliás / quer dizer"; os outros continuam.
+- O selado 8 não foi usado para afinar.
+
 ## B7. Testes da Parte B
 
 - **Vosk de ponta a ponta com voz sintética** (`tests/voz/vosk-audio.js` e `tools/vosk-audio.py`): frases do gerador ditas pelo espeak-ng com vozes MBROLA, sem e com ruído rosa, ouvidas pelos modelos Vosk do APK de testes com 5 alternativas. Corre todas as noites no relatório (voz-relatorio.yml), não no envio, por isso os emails de "Run failed" continuam a zero. Falha se o modelo de frases piorar os registos.
