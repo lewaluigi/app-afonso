@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 93;
+const APP_VER = 94;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [94, ["Atualizações sem perguntar: a versão nova do site aplica-se sozinha quando abres a app ou voltas a ela, nunca a meio de um registo ou de uma gravação. No Android 12 ou mais recente, depois da primeira atualização feita pela app, as seguintes podem instalar-se sozinhas em Wi-Fi."]],
   [93, ["Registos por voz: nada é guardado sem ter sido dito. Uma correção na mesma frase («3 ml de paracetamol, não, 4 ml») troca só o valor. Uma hora dita depois de um valor fica nessa ação, a amarelo, até a família confirmar o padrão duas vezes."]],
   [92, ["Gravações longas: quando há duas ações parecidas seguidas, ficam as duas a amarelo em vez de se perder uma. Horas de ontem à noite ditas de manhã já não pedem confirmação."]],
   [91, ["Na versão de testes, a primeira vez que usas o microfone sem internet, a app oferece a voz sem internet e descarrega-a quando a internet voltar. A voz sem internet dá várias hipóteses e a app escolhe a mais provável."]],
@@ -1189,14 +1190,50 @@ function updBar(kind, text) {
   el.innerHTML = text ? `<span>${esc(text)}</span>` : kind === 'apk' ? `<span>Atualização disponível</span><button class="btn sm pri" data-a="apkupd">Atualizar</button>` : `<span>Há uma versão nova.</span><button class="btn sm pri" data-a="updnow">Atualizar</button>`;
   trDom(el); el.hidden = false;
 }
+// The page updates itself: a new version (a new service worker) is applied with a reload when the app opens or comes
+// back to the screen, never while something is under way: an open sheet (a record being confirmed or edited), the
+// microphone or the continuous recording, or text typed and not sent. Then it waits until that is over. Every record
+// is already stored on the phone before a sheet closes, so nothing is lost. After the reload, one small notice.
+let updPending = false, updWin = 0;
+function updBusy() {
+  // a sheet with something to keep: a record being confirmed or edited, or fields to fill in (reading ones do not count)
+  if (document.body.classList.contains('open') && ((typeof draft !== 'undefined' && draft) || (typeof lgDraft !== 'undefined' && lgDraft && lgDraft.length) || $('#sheet input, #sheet textarea, #sheet select') || $('#sheet [data-a="lgsave"]'))) return 'folha';
+  if (typeof micCur !== 'undefined' && micCur) return 'microfone';
+  if (typeof cvRun !== 'undefined' && cvRun) return 'gravação';
+  const el = $('#lgin'); if (el && el.value.trim()) return 'texto';
+  return '';
+}
+function updTry(why) {
+  if (!updPending) return false;
+  const busy = updBusy();
+  if (busy) { if (LS.get('updWait', '') !== busy) { LS.set('updWait', busy); micLog('update', 'web: à espera (' + busy + ')'); } return false; }
+  // only at a quiet moment: on opening or coming back (until the first touch), or right after what was under way ends
+  if (!(Date.now() < updWin || why === 'free')) return false;
+  updPending = false; LS.set('updWait', ''); LS.set('updFrom', APP_VER); micLog('update', 'web: aplicada (' + why + ')');
+  location.reload();
+  return true;
+}
 function updWatch() {
+  // after an update: "Atualizado para a versão X" with "O que há de novo"
+  const from = LS.get('updFrom', 0);
+  if (from && from !== APP_VER) { LS.set('updFrom', 0); setTimeout(() => updDone(), 600); } else if (from) LS.set('updFrom', 0);
   if (!('serviceWorker' in navigator)) return;
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updBar('web'); });
+  const open = () => { updWin = Date.now() + 20000; };
+  open();
+  ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { updWin = 0; }, { capture: true, passive: true }));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; updPending = true; micLog('update', 'web: versão nova pronta'); updTry('nova'); });
   const check = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { });
   setTimeout(check, 3000); // on opening
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { check(); apkCheck(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { open(); if (!updTry('voltou')) check(); apkCheck(); } else apkQuiet(); });
+  // waiting for what was under way to end: checked every 2 seconds, only while a version is waiting
+  setInterval(() => { if (updPending && !updBusy()) updTry(LS.get('updWait', '') ? 'free' : 'espera'); }, 2000);
   setTimeout(() => apkCheck(), 5000);
+}
+function updDone() {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(tx('Atualizado para a versão {a}', { a: APP_VER }))}</span><button data-a="news">${esc(tr('O que há de novo'))}</button>`;
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000);
 }
 const appUpdOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'AppUpdate')); };
 const appUpd = (m, o) => window.Capacitor.nativePromise('AppUpdate', m, o || {});
@@ -1206,6 +1243,7 @@ async function apkCheck(force) {
   if (!NATIVE || !appUpdOk()) return 'none';
   try {
     APKINFO = await appUpd('info');
+    apkPathLog();
     const known = LS.get('apkNew', 0);
     if (!force && Date.now() - LS.get('apkChecked', 0) < 6 * H) { if (known > APKINFO.versionCode) { updBar('apk'); return 'new'; } return 'same'; }
     LS.set('apkChecked', Date.now());
@@ -1219,6 +1257,32 @@ async function apkCheck(force) {
     return 'same';
   } catch (e) { return 'fail'; /* no network or no plugin: try again next time */ }
 }
+// The way the last APK update went, written to the diagnosis once (Mais › Ajuda › Diagnóstico do microfone):
+// installed without asking, with Android's confirmation, or refused (then the bar "Atualização disponível" stays).
+function apkPathLog() {
+  const p = APKINFO && APKINFO.path; if (!p) return;
+  const up = APKINFO.versionCode > (APKINFO.pathFrom || 0);
+  const said = p === 'silent-asked' ? (up ? 'apk: instalada sozinha, sem pedir' : 'apk: o Android não instalou sozinho') : p === 'confirm' || p === 'confirm-later' ? (up ? 'apk: instalada com a confirmação do Android' : 'apk: o Android pediu confirmação') : 'apk: recusada (' + p.replace(/^failed: ?/, '') + ')';
+  micLog('update', said + ' · v' + (APKINFO.pathFrom || '?') + ' → v' + APKINFO.versionCode);
+  // the first update made by the app is the one that lets Android update the next ones without asking
+  if (up && /^(silent-asked|confirm)$/.test(p)) LS.set('apkByApp', 1);
+  if (p === 'silent-asked' && !up || /^failed/.test(p)) LS.set('apkSilentNo', Date.now());
+  appUpd('clearPath').catch(() => { });
+}
+// In the background (the app left the screen), on Wi-Fi, Android 12 or later, once the app has installed one update
+// itself: the new APK installs without asking, if Android allows it. Never during a recording or an open record.
+async function apkQuiet() {
+  try {
+    if (!NATIVE || !appUpdOk() || !APKINFO || !(APKINFO.sdk >= 31) || !LS.get('apkByApp', 0)) return;
+    if (Date.now() - LS.get('apkSilentNo', 0) < 24 * H || updBusy()) return;
+    const url = LS.get('apkUrl', ''), v = LS.get('apkNew', 0); if (!url || !(v > APKINFO.versionCode)) return;
+    // the same version is asked for once (leaving the screen again, or the page reloading, does not ask twice)
+    const asked = LS.get('apkAsked', {}); if (asked.v === v && Date.now() - asked.t < 10 * 60e3) return;
+    micLog('update', 'apk: a instalar em segundo plano (Wi-Fi)');
+    await appUpd('install', { url, wifiOnly: true });
+    LS.set('apkAsked', { v, t: Date.now() });
+  } catch (e) { micLog('update', 'apk: em segundo plano não (' + String(e && e.message || e).slice(0, 60) + ')'); }
+}
 // "Procurar atualizações" in Mais › Ajuda: the page (new service worker) and, in the APK, the Release, right now.
 async function updCheckNow() {
   toast('A procurar atualizações…');
@@ -1229,7 +1293,7 @@ async function updCheckNow() {
   } catch (e) { web = 'fail'; }
   const apk = await apkCheck(true);
   if (apk === 'new') return; // the bar is showing
-  if (web === 'new') { updBar('web', tr('A transferir a versão nova…')); return; } // the bar to reload follows when it is ready
+  if (web === 'new') { updWin = Date.now() + 20000; toast('A transferir a versão nova…'); return; } // applied by itself when it is ready
   toast(web === 'fail' || apk === 'fail' ? 'Não foi possível procurar atualizações. Verifica a internet.' : 'A app está atualizada');
 }
 Object.assign(EXTRA_ACTIONS, {
@@ -1247,6 +1311,13 @@ Object.assign(EXTRA_ACTIONS, {
     const url = LS.get('apkUrl', ''); if (!url) return apkCheck(true);
     const h = window.Capacitor.addListener('AppUpdate', 'progress', d => updBar('apk', tr('A descarregar a atualização… {n}%').replace('{n}', d.pct >= 0 ? d.pct : '…')));
     updBar('apk', tr('A descarregar a atualização… {n}%').replace('{n}', 0));
+    // Android 12 and later: through PackageInstaller, so that the next updates may install alone (an older APK
+    // without it answers with an error, and Android's installer opens as before)
+    if (APKINFO.sdk >= 31) {
+      try { await appUpd('install', { url }); micLog('update', 'apk: instalação pedida pela app'); updBar('apk', tr('A instalar…')); return; }
+      catch (e) { micLog('update', 'apk: PackageInstaller não (' + String(e && e.message || e).slice(0, 60) + '), instalador do Android'); }
+      finally { try { h.remove(); } catch (e) { } }
+    }
     try { await appUpd('downloadAndInstall', { url }); updBar('apk'); }
     catch (e) { updBar('apk'); toast(/needs-permission/.test(String(e && e.message || e)) ? 'Autoriza esta app a instalar atualizações e toca outra vez em Atualizar.' : 'Não foi possível descarregar a atualização. Tenta outra vez.'); }
     finally { try { h.remove(); } catch (e) { } }

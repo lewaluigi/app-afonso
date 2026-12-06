@@ -40,6 +40,10 @@ jobs:
         run: node tests/assistente/corrigir.test.js
       - name: Offline voice offered and Vosk alternatives (test version)
         run: node tests/assistente/vosk-oferta.test.js
+      - name: Time between two actions and corrections in the phrase (test version)
+        run: node tests/assistente/hora-entre.test.js
+      - name: Updates without asking (site and APK installer, simulated)
+        run: node tests/assistente/atualizar.test.js
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
@@ -123,6 +127,8 @@ jobs:
           # updates from the GitHub Release (AppUpdatePlugin): Android still asks the person before installing
           assert 'REQUEST_INSTALL_PACKAGES' not in s
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>', 1)
+          # test APK: updates that Android may install without asking (Android 12+, after the first update made by the app)
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />\n</manifest>', 1)
           # offline voice downloads (VoskSpeechPlugin): only on Wi-Fi unless the person chooses otherwise
           if 'ACCESS_NETWORK_STATE' not in s: s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>', 1)
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
@@ -222,6 +228,7 @@ jobs:
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }
           # the native classes the page relies on must be compiled into the APK (speech, lock-screen card, bridge on every page)
+          "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q UPDATE_PACKAGES_WITHOUT_USER_ACTION || { echo "::error::permission for updates without asking missing from the test APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::install permission (updates) missing from the APK"; exit 1; }
           for c in SpeechPlugin LockCardPlugin BridgeAtStart AppUpdatePlugin; do unzip -p "$APK" 'classes*.dex' | grep -a -q "Lpt/afonso/tracker/$c;" || { echo "::error::$c missing from the APK"; exit 1; }; done
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q "android.speech.RecognitionService" || { echo "::error::speech service query missing from the APK"; exit 1; }

@@ -7,7 +7,10 @@
      answer (texto fixo) }; em 'gold' a resposta vem de window.__nanoAnswer(texto), se existir. calls: pedidos feitos.
    - VoskSpeech: window.__vosk = { installed, partial, free, wifi, online, dl: 'ok' | 'interrupt' | 'sha' | 'never',
      mode: 'ok' | 'quiet' | 'hold', say: [frases], calls }.
-   opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech. */
+   - AppUpdate (atualizações): window.__upd = { versionCode, sdk, canInstall, wifi, path, pathFrom,
+     install: 'silent' | 'confirm' | 'refuse', calls }. 'silent': o Android instala sem pedir (a app reinicia com a
+     versão nova: path 'silent-asked'); 'confirm': o Android pede confirmação (path 'confirm'); 'refuse': recusa.
+   opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech; { upd: true } com o AppUpdate. */
 const ANDROID_TESTES = (o) => {
   o = o || {};
   window.__calls = []; window.__say = []; window.__perm = 'granted'; window.__mode = 'ok'; window.__inst = ['pt-PT'];
@@ -19,6 +22,28 @@ const ANDROID_TESTES = (o) => {
   const heads = [{ name: 'Speech', methods: [] }];
   if (o.nano !== false) heads.push({ name: 'Nano', methods: [] });
   if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
+  if (o.upd) heads.push({ name: 'AppUpdate', methods: [] });
+  // AppUpdate keeps its state across reloads like the real SharedPreferences (sessionStorage stands in for them)
+  const U0 = { versionCode: 120, sdk: 34, canInstall: true, wifi: true, path: '', pathFrom: 0, install: 'confirm', calls: [] };
+  try { window.__upd = Object.assign(U0, JSON.parse(sessionStorage.getItem('__upd') || '{}')); } catch (e) { window.__upd = U0; }
+  const usave = () => sessionStorage.setItem('__upd', JSON.stringify(window.__upd));
+  const upd = (m, a) => {
+    const U = window.__upd; U.calls.push([m, a]); usave();
+    if (m === 'info') return Promise.resolve({ versionCode: U.versionCode, versionName: '1.' + U.versionCode, packageName: 'pt.afonso.tracker', canInstall: U.canInstall, sdk: U.sdk, wifi: U.wifi, path: U.path, pathFrom: U.pathFrom, pathAt: 0 });
+    if (m === 'clearPath') { U.path = ''; U.pathFrom = 0; usave(); return Promise.resolve({}); }
+    if (m === 'downloadAndInstall') return U.canInstall ? Promise.resolve({}) : Promise.reject(new Error('needs-permission'));
+    if (m === 'install') {
+      if (U.sdk < 31) return Promise.reject(new Error('old-android'));
+      if (!U.canInstall) return Promise.reject(new Error('needs-permission'));
+      if (a.wifiOnly && !U.wifi) return Promise.reject(new Error('not-wifi'));
+      U.pathFrom = U.versionCode;
+      if (U.install === 'refuse') { U.path = 'failed: INSTALL_FAILED_USER_RESTRICTED'; usave(); return Promise.reject(new Error('install: refused')); }
+      U.path = U.install === 'silent' ? 'silent-asked' : 'confirm';
+      U.versionCode = U.next || U.versionCode + 1; usave(); // installed (with or without the person's confirmation)
+      return Promise.resolve({ path: 'silent-asked' });
+    }
+    return Promise.resolve({});
+  };
   const speech = (m, a) => {
     if (m === 'available') return Promise.resolve({ available: true, onDevice: true, permission: window.__perm, sdk: 35, bridgeAtStart: true });
     if (m === 'languages') return Promise.resolve({ known: true, installed: window.__inst.slice(), supported: (window.__sup || ['pt-PT', 'en-US']).slice(), pending: [], online: [] });
@@ -125,7 +150,7 @@ const ANDROID_TESTES = (o) => {
     nativePromise(p, m, a) {
       window.__calls.push([p, m, a]);
       if (!heads.some(h => h.name === p)) return Promise.reject(new Error('no plugin ' + p));
-      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : vosk(m, a || {});
+      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : p === 'AppUpdate' ? upd(m, a || {}) : vosk(m, a || {});
     }
   };
 };

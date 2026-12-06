@@ -2,6 +2,18 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## Atualizações sem perguntar (versão de testes 94, depois o live)
+
+Esta parte não é da Parte B: depois de passar na versão de testes, vai também para o live.
+
+**Site.** Deixa de aparecer "Há uma versão nova. Atualizar". Quando o service worker tem a versão nova pronta, a app aplica-a sozinha ao abrir ou ao voltar ao ecrã, nos primeiros 20 segundos e antes de a pessoa tocar em alguma coisa. Se houver uma folha aberta com algo por guardar (campos, rascunho ou confirmação), o microfone ligado, uma gravação a decorrer ou texto escrito por enviar, espera e tenta de 2 em 2 segundos até ficar livre. Depois de atualizar mostra só o aviso pequeno "Atualizado para a versão X" com "O que há de novo". Os registos ficam no armazenamento do telemóvel, por isso o recarregar não perde nada.
+
+**APK.** Novo `AppUpdatePlugin` (em `android-src-proximo/` na versão de testes) com o PackageInstaller: `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` e a permissão `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (o workflow falha se a permissão não estiver no APK). No Android 12 ou mais recente, o botão "Atualizar" instala pela app; a primeira vez o Android pede confirmação. A partir daí, quando a app vai para segundo plano em Wi-Fi e sem nada a decorrer, instala sozinha. Em Android mais antigo, ou se o Android recusar, fica o aviso "Atualização disponível" e a transferência de antes, e não tenta em segundo plano durante 24 horas.
+
+**Diagnóstico.** Mais › Ajuda › Diagnóstico do microfone regista o caminho usado: "web: versão nova pronta", "web: à espera (folha)", "web: aplicada", "apk: instalação pedida pela app", "apk: o Android pediu confirmação", "apk: instalada sozinha, sem pedir", "apk: recusada (…)", com a versão de antes e a de depois.
+
+**Testes.** `tests/assistente/atualizar.test.js` (32/32), com um service worker verdadeiro: atualização sem folha, com folha aberta (espera e aplica ao fechar), com texto por enviar, a meio de uso; o registo guardado antes continua lá. O instalador é simulado: primeira atualização com confirmação, depois sozinha em segundo plano com Wi-Fi, sem Wi-Fi, com folha aberta, recusa do Android, Android 11 e sem autorização para instalar. Corre no GitHub antes de publicar.
+
 ## B8. Inventados a zero, hora entre ações e correções na frase (versão de testes 93)
 
 **O que conta como "inventado" nas conversas longas.** Um campo que um registo tem e que a pessoa não disse para essa ação (por exemplo, "xixi" numa fralda em que só se disse cocó). Os 367 da versão 92 eram, quase todos, outra coisa: valores ditos, mas comparados com o registo errado. Numa conversa com cinco fraldas, o avaliador emparelhava cada registo esperado com o primeiro do mesmo tipo que encontrava, e o xixi de uma fralda aparecia como inventado noutra. Duas mudanças no avaliador (`tests/voz/avaliar.js`, só nas conversas):
