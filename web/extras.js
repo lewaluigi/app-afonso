@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 95;
+const APP_VER = 96;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [96, ["Frases curtas com a mesma ação dita duas ou três vezes (por exemplo, dois biberões com valores ou horas diferentes) dão um registo por ação; «xixi e cocó» continua a ser uma só fralda. Na gravação contínua, «Pode ser o mesmo registo» só desaparece quando valores e horas ditas são diferentes, ou com «outra vez»."]],
   [95, ["Correções do teste no Pixel: o que já deu um registo nunca aparece também em «Não percebi»; «Pode ser o mesmo registo» só quando nada distingue os dois; nenhuma resposta vem escolhida sem ter sido dita; «Que leite nos dois biberões?» numa só pergunta; «depois» sem hora fica «depois das 07:00»; nomes de medicamentos com a grafia certa; sem a voz offline da Google, a voz sem internet. A Parte B passa a estar também no live."]],
   [94, ["Atualizações sem perguntar: a versão nova do site aplica-se sozinha quando abres a app ou voltas a ela, nunca a meio de um registo ou de uma gravação. No Android 12 ou mais recente, depois da primeira atualização feita pela app, as seguintes podem instalar-se sozinhas em Wi-Fi."]],
   [93, ["Registos por voz: nada é guardado sem ter sido dito. Uma correção na mesma frase («3 ml de paracetamol, não, 4 ml») troca só o valor. Uma hora dita depois de um valor fica nessa ação, a amarelo, até a família confirmar o padrão duas vezes."]],
@@ -902,9 +903,10 @@ function newsCheck() {
   // updated by itself: only the small notice "Atualizado para a versão X" (updDone), no sheet over the app
   if (LS.get('newsQuiet', 0)) { LS.set('newsQuiet', 0); return; }
   if (!seen && !recs.size) return; // new install: nothing to announce
-  // first open after the move from the old live version: a short summary instead of the whole test history
+  // first open after the move from the old live version: a short summary instead of the whole test history; from 95 on,
+  // the news of the versions since the last one seen, as in the test version
   const live = L => `<ul class="news">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : seen < 86 ? live(LIVE_NEWS_VOZ) : live(LIVE_NEWS_B); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
+  const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : seen < 86 ? live(LIVE_NEWS_VOZ) : seen < 95 ? live(LIVE_NEWS_B) : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
   return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
