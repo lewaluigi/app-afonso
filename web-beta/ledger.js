@@ -118,6 +118,8 @@ LG['pt-BR'] = LG.pt;
 const lgL = () => LG[typeof LANG === 'string' && LG[LANG] ? LANG : 'pt'];
 const lgNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(\d)[.,](\d)/g, '$1p$2').replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim();
 const lgNum = t => t == null ? null : parseFloat(String(t).replace('p', '.'));
+// A time moved to yesterday is asked about only when it lands more than 12 hours back (test version; the live always asks)
+const lgFarBack = (t, now) => !(typeof NB_ON === 'function' && NB_ON()) || now - t > 12 * 3600e3;
 // A clock reading ("3", "3 e 20", "15h30") to the most recent such moment that is not in the future.
 function lgClock(L, n, h, m, w, now, day) {
   lgClock.fut = false; h = +h; let mi = m != null && m !== '' ? +m : 0;
@@ -131,7 +133,7 @@ function lgClock(L, n, h, m, w, now, day) {
   let t;
   if (day != null) t = mk(h); // "ontem às 3": that day
   else if (!fixed) { const c = [h % 12, h % 12 + 12].flatMap(hh => [mk(hh), mk(hh) - 864e5]).filter(x => x <= now + 5 * 60e3); t = Math.max(...c); }
-  else { t = mk(h); if (t > now + 5 * 60e3) { t -= 864e5; lgClock.fut = true; } } // "às 15" said at 12:09: yesterday, and the confirmation asks
+  else { t = mk(h); if (t > now + 5 * 60e3) { t -= 864e5; lgClock.fut = lgFarBack(t, now); } } // "às 15" said at 12:09: yesterday, and the confirmation asks ("às 23:35" said at 2:18 is plainly last night)
   return t;
 }
 // "das 7 e 5 às 8 e 35": of all the readings (morning or afternoon, today or yesterday), the shortest span that has ended.
@@ -158,7 +160,7 @@ function lgRange(L, n, m, now, day) {
 // Noon and midnight: no morning or afternoon to choose.
 function lgFixed(h, w, now, day) {
   const L = lgL(), mi = !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, d = new Date(day != null ? day : now); d.setHours(h, mi, 0, 0);
-  let t = d.getTime(); lgFixed.fut = false; if (day == null && t > now + 5 * 60e3) { t -= 864e5; lgFixed.fut = true; } return t;
+  let t = d.getTime(); lgFixed.fut = false; if (day == null && t > now + 5 * 60e3) { t -= 864e5; lgFixed.fut = lgFarBack(t, now); } return t;
 }
 // English clock words to digits: "half past 3" → "3:30", "quarter to 4" → "3:45", "3 oh 5" → "3:05", "3pm" → "3 pm".
 function lgEnClock(n) {
@@ -835,19 +837,19 @@ function ledgerParse(text, now, ctx) {
   }
   // "mudei a fralda, tinha xixi e cocó": the pieces of one nappy are one record
   // "bolsou bolsou pronto é bolsou": the same symptom said again
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if (((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && (!a._t || !b._t) && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) && !(b._dup && (b._dup = 2))) out.splice(a._t ? i : i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; const re = a.k === 'sym' ? L.sym : L.noteCue; if (((a.k === 'sym' && b.k === 'sym' || a._k === 'note' && b._k === 'note') && (!a._t || !b._t) && !a._unk && !b._unk && a.text && b.text && lgNorm(a.text).split(' ').find(w => re.test(' ' + w + ' ')) === lgNorm(b.text).split(' ').find(w => re.test(' ' + w + ' '))) && !(b._dup && (b._dup = 2)) && !lgKeep2(ctx, b, a)) out.splice(a._t ? i : i - 1, 1); }
   // "tire j'ai tire 190 ml": a word said twice, the first time with nothing; one record
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && (!a._t || b._lead || b.ts === a.ts) && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) && !(b._dup && (b._dup = 2))) out.splice(i - 1, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === b.k && (a.m === b.m || a.k === 'feed' && !a.m) && /^(feed|pump|med|tummy|sleep)$/.test(a.k) && !a._unk && !b._unk && !a._upd && !b._upd && (!a._t || b._lead || b.ts === a.ts) && Object.keys(a).every(k => k[0] === '_' || /^(k|m|ts|end)$/.test(k)) && !(a.end > a.ts)) && !(b._dup && (b._dup = 2)) && !lgKeep2(ctx, b, a)) out.splice(i - 1, 1); }
   // "tem 38,2 de e febre": the word for fever said apart from its number is the same temperature
   // "temperatura … comeu maçã … 39,1": the word for fever said apart from its number, anywhere in the phrase
   { const onlyT = r => r.k === 'sym' && !r._unk && r.text && L.temp.test(lgNorm(r.text)) && !L.sym.test(lgNorm(r.text).replace(L.temp, ' ')), tp = out.filter(r => r.k === 'temp');
     if (tp.length === 1) for (let i = out.length - 1; i >= 0; i--) if (onlyT(out[i])) { const a = out[i]; if (a._t && !tp[0]._t) { tp[0].ts = a.ts; tp[0]._t = 1; } out.splice(i, 1); } }
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i], onlyT = r => r.k === 'sym' && !r._unk && r.text && L.temp.test(lgNorm(r.text)) && !L.sym.test(lgNorm(r.text).replace(L.temp, ' ')); if (onlyT(b) && a.k === 'temp') out.splice(i, 1); else if (onlyT(a) && b.k === 'temp') { if (a._t && !b._t) { b.ts = a.ts; b._t = 1; } out.splice(i - 1, 1); } }
   // "slept an slept an hour": the second time says how long
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a._k === 'sleep' && b.k === 'sleep' && !b._upd) && !(b._dup && (b._dup = 2))) out.splice(i - 1, 1); else if (a.k === 'sleep' && !a._upd && !(a.end > a.ts) && b._k === 'sleep') out.splice(i, 1); }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a._k === 'sleep' && b.k === 'sleep' && !b._upd) && !(b._dup && (b._dup = 2)) && !lgKeep2(ctx, b, a)) out.splice(i - 1, 1); else if (a.k === 'sleep' && !a._upd && !(a.end > a.ts) && b._k === 'sleep') out.splice(i, 1); }
   // "he woke like woke at nine": woke once
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((b._k === 'woke' && (a._upd || a._k === 'woke')) && !(b._dup && (b._dup = 2))) { if (b._t && !a._t) { if (a._upd) a.end = b.ts; else a.ts = b.ts; a._t = 1; } out.splice(i, 1); } }
-  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead) && !(a.w && b.w || a.d && b.d) && !(b._pd && b._t && !b._lead && a.ts !== b.ts) && !(b._pd && b._then)) && !(b._dup && (b._dup = 2))) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((b._k === 'woke' && (a._upd || a._k === 'woke')) && !(b._dup && (b._dup = 2)) && !lgKeep2(ctx, b, a)) { if (b._t && !a._t) { if (a._upd) a.end = b.ts; else a.ts = b.ts; a._t = 1; } out.splice(i, 1); } }
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if ((a.k === 'nappy' && b.k === 'nappy' && (!b._t || !a._t || a._lead || a.ts === b.ts) && !(b._then && !b._t && a._t && !a._lead) && !(a.w && b.w || a.d && b.d) && !(b._pd && b._t && !b._lead && a.ts !== b.ts) && !(b._pd && b._then)) && !(b._dup && (b._dup = 2)) && !lgKeep2(ctx, b, a)) { a.w = a.w || b.w; a.d = a.d || b.d; a.col = a.col || b.col; a.cons = a.cons || b.cons; if ((!a._t || a._lead) && b._t && !b._lead) { a.ts = b.ts; a._t = 1; delete a._lead; } for (const k of ['col', 'cons']) if (!a[k]) delete a[k]; out.splice(i, 1); } }
   for (const r of out) if (r.end != null && r.end < r.ts) r.end = r.ts;
   // which words went into which record, for the colours of the confirmation: a record joined to another gives it its words
   for (const r of out) r._cs = [r._ci];
@@ -1035,6 +1037,9 @@ function lgVals(r) {
   if (r.k === 'med' && r.name) v.name = r.name;
   return v;
 }
+// In a long talk, two mentions of the same kind in different sentences are never joined in silence: both stay, in
+// yellow ("pode ser o mesmo"), and the person decides. Nothing said is lost.
+const lgKeep2 = (ctx, b, a) => !!(ctx && ctx.talk && b._pd && (b._dup = 2) && (a._hv = a._hv || { f: 'dup' }));
 function lgSame(f, a, b) {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= ({ min: 1, ml: 2, c: 0.05, kg: 0.05, cm: 0.5 }[f] || 0);
   const x = lgNorm(a), y = lgNorm(b); return x === y || !!x && !!y && (x.startsWith(y.split(' ')[0]) || y.startsWith(x.split(' ')[0]));

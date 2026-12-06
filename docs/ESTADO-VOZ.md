@@ -2,6 +2,27 @@
 
 O live fica na versão 86 até confirmares. O que está aqui só existe em /beta/ e no APK de testes. O código Android só de testes está em `android-src-proximo/`, que o APK do live nunca lê. Assim, os envios da Parte B não geram um APK novo do live.
 
+## B6. Conversas longas (versão de testes 92)
+
+- **Duas ações parecidas seguidas depois de uma pausa** (a pausa entre duas sessões do reconhecimento contínuo): já não se juntam numa só. Ficam as duas, ambas a amarelo com "pode ser o mesmo", e a pessoa apaga uma na confirmação se for repetida.
+- **Hora "no futuro" passada para ontem:** só fica a amarelo quando cai mais de 12 horas atrás. "Às 23:35" dito às 2 da manhã é ontem à noite sem perguntar; "às 15" dito ao meio-dia continua a perguntar. No live, pergunta sempre.
+
+Conversas longas, 2000 por língua (67 529 ações), antes da Parte B → agora:
+
+| Língua | Perdidos | A mais sem destaque | Inventados | Valores trocados sem destaque | Hora errada sem amarelo | Horas a amarelo |
+|---|---|---|---|---|---|---|
+| pt | 31 → 17 | 5 → 5 | 67 → 47 | 39 → 39 | 130 → 133 | 27,6% → 24,4% |
+| pt-BR | 57 → 35 | 6 → 7 | 97 → 90 | 76 → 79 | 122 → 126 | 27,3% → 24,1% |
+| en | 30 → 13 | 29 → 29 | 92 → 80 | 66 → 69 | 144 → 145 | 28,4% → 26,6% |
+| es | 46 → 28 | 9 → 9 | 59 → 54 | 57 → 59 | 113 → 118 | 27,8% → 25,2% |
+| fr | 57 → 46 | 9 → 10 | 101 → 96 | 55 → 54 | 131 → 132 | 31,7% → 28,2% |
+| total | 221 → 139 | 58 → 60 | 416 → 367 | 293 → 300 | 640 → 654 | 28,6% → 25,7% |
+
+**O que não consegui (e não bloqueia):**
+- Não cheguei a zero em nenhuma destas colunas, por isso não passaram a bloquear no voz-essencial. Continuam a bloquear, como antes, as palavras perdidas ou a mais entre sessões, os valores fora dos limites e os erros.
+- Horas a amarelo ficaram em 25,7%, não abaixo de 15%. Medi o que acontece se o amarelo "a mesma hora de antes" sair: as horas erradas sem amarelo passam de cerca de 130 para cerca de 200 por língua. Esse amarelo está a apanhar erros verdadeiros; tirá-lo só para baixar o número esconderia horas erradas.
+- O que falta é sobretudo a hora dita entre duas ações ("febre 36,8 às 8 e meia, comeu puré"), em que até uma pessoa hesita a qual pertence, e números parecidos entre ações seguidas.
+
 ## B5. Voz sem internet (versão de testes 91)
 
 - **Oferta no primeiro uso sem internet.** Quando o microfone começa sem internet e o modelo Vosk da língua não está no telemóvel, aparece uma vez por língua: "Sem internet. Queres a voz sem internet de Português (31 MB)? É descarregada quando a internet voltar." Com «Sim», a transferência começa sozinha assim que a internet volta, com as verificações de sempre (tamanho e SHA-256) e só por Wi-Fi se essa opção estiver ligada. Entretanto, a voz offline do Android continua a ser usada, se existir.
