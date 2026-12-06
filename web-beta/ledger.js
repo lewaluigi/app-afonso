@@ -1242,7 +1242,7 @@ function lgwPending() {
 }
 function lgwNext() {
   if (!lgW) return;
-  if (micCur) { micLast = null; micCur.stop(); } // an answer was tapped: stop listening for the previous question
+  if (micCur) { micLast = null; micCur.stop('resposta tocada'); } // an answer was tapped: stop listening for the previous question
   const pend = lgwPending();
   if (!pend.length || lgW.n >= LGW_MAX) { lgW = null; return lgSheet(); }
   const a = pend[0]; lgW.cur = a; lgW.seen.add(lgwKey(a)); lgW.n++;
@@ -1539,7 +1539,7 @@ Object.assign(EXTRA_ACTIONS, {
   lgunkk(d) { const [i, k] = String(d.v).split(':'); lgUnkAs(+i, k); },
   lgwrong() { if (!lgCtx) return; lgCtx.wrong = true; const b = $('#sheet [data-a="lgwrong"]'); if (b) { b.disabled = true; b.textContent = tr('Obrigado'); } toast('Corrige o que estiver mal e guarda. Fica anotado neste telemóvel.'); },
   lgsave() {
-    if (micCur) { micLast = null; micCur.stop(); }
+    if (micCur) { micLast = null; micCur.stop('Guardar'); }
     if (lgCtx && (lgCtx.wrong || lgCtx.edited)) lgMissSave(lgDraft);
     try { lgExSave(lgDraft); } catch (e) { }
     const ids = []; for (const r of lgDraft) { if (r._unk) continue; const o = lgClean(r); delete o._upd; if (!o.id) o.id = newId(); if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } put(o); ids.push(o.id); }
@@ -1562,7 +1562,7 @@ Object.assign(EXTRA_ACTIONS, {
   lgwtime() { const el = $('#lgwtime'); if (!lgW || !lgW.cur || !el || !/^\d\d:\d\d$/.test(el.value)) return el && el.focus(); lgwApply(lgW.cur, 't:' + el.value); lgwNext(); },
   lgwskip() { if (!lgW || !lgW.cur) return; const t = $('#lgwtext'); if (t && t.value.trim()) lgwApply(lgW.cur, t.value.trim()); lgwNext(); },
   // "Guardar já": no more questions, straight to the confirmation (still nothing saved)
-  lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim() && lgW.cur) lgwApply(lgW.cur, t.value.trim()); if (micCur) { micLast = null; micCur.stop(); } lgW = null; lgSheet(); },
+  lgwsave() { if (!lgW) return; const t = $('#lgwtext'); if (t && t.value.trim() && lgW.cur) lgwApply(lgW.cur, t.value.trim()); if (micCur) { micLast = null; micCur.stop('Guardar'); } lgW = null; lgSheet(); },
   lgwmic() {
     if (!lgW || !lgW.cur) return;
     const a = lgW.cur, heard = $('#sheet .lgwheard');
