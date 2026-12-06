@@ -1,4 +1,19 @@
-# PUBLICADO NO LIVE
+# PUBLICADO NO LIVE: VERSÃO 86 (MICROFONE DO PIXEL)
+
+- **Versão:** 86 no live e na versão de testes, publicada a 6 de dezembro de 2026, sem esperar por aprovação (Parte A, urgente).
+- **APK do live:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso.apk, **v116** (versão "86 (116)"). Instala por cima do v115.
+- **APK de testes:** https://github.com/lewaluigi/app-afonso/releases/download/apk/afonso-beta.apk (v125).
+- **O problema:** no Pixel (Android API 37, com internet, voz offline só em en-US), o reconhecimento do sistema acabava com erro 7 cerca de 1 segundo depois de começar, sem tempo para falar. Desde a versão 73 entraram três extras no pedido ao Android: as dicas (`EXTRA_BIASING_STRINGS`), as palavras não tapadas (`EXTRA_MASK_OFFENSIVE_WORDS`) e os tempos de silêncio longos. O registo do Pixel mostrava também uma paragem pedida pela página antes do erro, sem motivo conhecido.
+- **O que mudou:**
+  1. **Extras ligáveis um a um.** O plugin só manda os extras que a página pede e diz no início de cada sessão quais foram usados. Em Mais › Ajuda › Diagnóstico do microfone, "Testar extras um a um" experimenta cada extra sozinho durante 2 segundos, em silêncio, e desliga neste telemóvel os que fazem o reconhecimento parar logo. "Voltar a usar todos" repõe tudo.
+  2. **Rede de segurança.** Se a primeira sessão acabar com erro (7, 6, 5, 11 ou outro) em menos de 2 segundos, sem som e com extras, a app tenta logo outra vez sem extras e regista "fallback" no diagnóstico. Se isso funcionar, regista "fallback-ok" e este telemóvel deixa de usar esses extras.
+  3. **Gravação contínua.** Os erros 7 e 6 nunca a terminam: a gravação recomeça e só acaba com Parar, Cancelar ou aos 5 minutos. O diagnóstico mostra cada reinício ("restart sessão N") e o total de reinícios. Cada paragem regista o motivo ("Parar e perceber", "Cancelar", "folha fechada", "5 minutos", "segundo toque", "nova gravação"). Assim, se voltar a aparecer um "stop" sem razão, o diagnóstico diz de onde veio.
+  4. **Voz sem internet.** Quando o Android não tem a voz offline da Google para a língua da app, o diagnóstico já não mostra "Descarregar voz offline": mostra "Descarregar voz sem internet (32 MB)", que abre o Vosk.
+  5. **Teste novo** (`tests/assistente/mic-extras.test.js`, 38/38, no voz-essencial das três publicações). O APK simulado devolve erro 7 ao fim de 1 segundo com extras e funciona sem eles, com o plugin novo e com um plugin antigo. Também testa escutas simples, erros 7 e 6 seguidos na gravação contínua, um telemóvel em que os extras funcionam (nada muda), o diagnóstico e as traduções.
+- **Testes antes de publicar, todos verdes:** voz-essencial a zero; ponta a ponta 650/650; conversa 50/50, vosk 33/33, voz 56/56, app 33/33, nano 67/67, registo 75/75, respostas 662/662, guia 112/112, dados 106/106, sw-apk 9/9, língua 17/17; dicionários nas 5 línguas com 0 textos de outra língua; dados das versões 63, 81 e 83 abertos na 86 (7/7 cada); atualização automática 16/16.
+- **No Pixel:** atualiza, abre Mais › Ajuda › Diagnóstico do microfone e toca em "Testar agora". Se aparecer "fallback" e depois "fallback-ok" nos eventos, a causa eram os extras, e a linha "Extras desligados neste telemóvel" diz quais. Podes também tocar em "Testar extras um a um" para ver cada um.
+
+# ANTES: VERSÃO 85
 
 - **Versão:** 85 no live, publicada a 6 de dezembro de 2026 (commit af3abc1), com a tua aprovação. O site do live e a versão de testes estão iguais.
 - **Gemini Nano no live:** ligado (`NANO_LIVE = true`). Só funciona nos telemóveis que o suportam. Nos outros, a app fica como antes: sem interruptor, sem botão em Mais › Ajuda, sem avisos e sem erros (testado na parte 5 de `nano.test.js`, com o site servido fora do endereço local, como no live).
