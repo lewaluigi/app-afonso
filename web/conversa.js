@@ -57,7 +57,7 @@ function cvAwake(on) {
 function cvOpen() {
   if (cvRun) return EXTRA_ACTIONS.cvstop(); // the microphone tapped again: stop and understand
   if (!me || VIEWER()) return;
-  if (micCur) { micLast = null; micCur.stop(); }
+  if (micCur) { micLast = null; micCur.stop('nova gravação'); }
   const bars = 28;
   openSheet(`<h3>A ouvir<button class="btn sm" data-a="cvcancel">Cancelar</button></h3>
     <div class="cvtop"><span class="cvdot" aria-hidden="true"></span><b class="cvtime" data-notr>0:00</b><div class="cvwave" aria-hidden="true">${'<i></i>'.repeat(bars)}</div></div>
@@ -80,9 +80,13 @@ function cvOpen() {
     if (tm) tm.textContent = cvMs(el);
     if (!run.lvSeen) push(run.lv[run.lv.length - 1] * 0.6);
     // the sheet was closed another way (back, outside): nothing is kept
-    if (!run.mode && (!document.body.classList.contains('open') || !$('#cvtext'))) { run.mode = 'cancel'; if (micCur) micCur.stop(); return; }
+    // (only when the sheet is really closed, twice in a row: another sheet over it, or a moment of the screen
+    // changing, never ends the recording)
+    const shut = !document.body.classList.contains('open');
+    if (!run.mode && shut && run.shut) { run.mode = 'cancel'; if (micCur) micCur.stop('folha fechada'); return; }
+    run.shut = shut;
     if (!run.warned && el >= cvWarnAt()) { run.warned = true; if (warn) { warn.textContent = tr('Faltam 30 segundos. A gravação para aos 5 minutos.'); warn.hidden = false; } if (typeof haptic === 'function') haptic(); }
-    if (!run.mode && el >= cvMax()) { run.mode = 'go'; run.limit = true; if (micCur) micCur.stop(); }
+    if (!run.mode && el >= cvMax()) { run.mode = 'go'; run.limit = true; if (micCur) micCur.stop('5 minutos'); }
   }, 250);
 }
 function cvVisible() {
@@ -115,7 +119,7 @@ function cvDiagRows() {
     ...d.segs.slice(0, 30).map(x => [tx('Sessão {a}', { a: x.n }), [cvMs(x.ms), w(x.words), x.partial ? tr('só resultado parcial') : '', x.err || ''].filter(Boolean).join(' · '), true])];
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
-  cvstop() { if (!cvRun || cvRun.mode) return; cvRun.mode = 'go'; const b = $('#sheet [data-a="cvstop"]'); if (b) { b.disabled = true; b.textContent = tr('A perceber…'); } if (micCur) micCur.stop(); else cvDone(cvRun, cvRun.text || '', ''); },
-  cvcancel() { if (!cvRun) return closeSheet(); cvRun.mode = 'cancel'; if (micCur) micCur.stop(); else cvDone(cvRun, '', ''); }
+  cvstop() { if (!cvRun || cvRun.mode) return; cvRun.mode = 'go'; const b = $('#sheet [data-a="cvstop"]'); if (b) { b.disabled = true; b.textContent = tr('A perceber…'); } if (micCur) micCur.stop('Parar e perceber'); else cvDone(cvRun, cvRun.text || '', ''); },
+  cvcancel() { if (!cvRun) return closeSheet(); cvRun.mode = 'cancel'; if (micCur) micCur.stop('Cancelar'); else cvDone(cvRun, '', ''); }
 });
 if (typeof module === 'object' && module.exports) module.exports = { cvNew, cvHear, cvEnd, cvText, cvOverlap, cvWords };

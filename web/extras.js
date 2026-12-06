@@ -111,6 +111,12 @@ function micEngText(e, raw) {
   return [f(name), e.lang, f(MIC_WHY[e.why] || e.why || '', { a: e.why === 'variant' ? e.want : e.lang, b: e.lang, c: e.bytes ? Math.max(1, Math.round(e.bytes / 1048576)) : '?' })].join(' · ');
 }
 const micVariantName = l => ({ 'pt-br': 'Português (Brasil)', 'pt-pt': 'Português (Portugal)', 'en-us': 'English (US)', 'en-gb': 'English (UK)', 'es-es': 'Español (España)', 'es-us': 'Español (EE. UU.)', 'fr-fr': 'Français (France)', 'fr-ca': 'Français (Canada)' })[micNorm(l)] || l;
+// The extras sent to Android's recogniser (hints, long pauses, no masked words). A phone whose recogniser ends at once
+// with them (error 7 in 1 second, no sound) gets them dropped: the page tries again without them and, when that
+// works, keeps them off on this phone (micNoX). Mais › Ajuda › Diagnóstico shows which ones and can test each one.
+const MIC_X = ['bias', 'silence', 'mask'];
+const micNoX = () => LS.get('micNoX', []);
+const micExtras = off => { const no = off === true ? MIC_X : micNoX(); return { bias: !no.includes('bias'), silence: !no.includes('silence'), mask: !no.includes('mask') }; };
 class NativeSR {
   constructor() { this.lang = 'pt-PT'; this.continuous = false; this.onsegment = null; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onlevel = this.onspeechstart = null; this._h = []; this._done = false; this._err = null; }
   _emit(text, final) { this._got = true; if (!this.onresult) return; const res = [{ transcript: text, confidence: 1 }]; res.isFinal = final; this.onresult({ results: [res], resultIndex: 0 }); }
@@ -120,19 +126,39 @@ class NativeSR {
   _listen(plug) {
     for (const h of this._h) { try { h.remove(); } catch (e) { } } this._h = []; this.plug = plug;
     const c = window.Capacitor, on = (ev, f) => this._h.push(c.addListener(plug, ev, d => { try { if (!this._done && this.plug === plug) f(d || {}); } catch (e) { micLog('error', ev + ': ' + e.message); } }));
-    on('ready', () => { if (this.onstart) this.onstart(); });
-    on('speech', () => { if (this.onspeechstart) this.onspeechstart(); });
-    on('level', d => { if (this.onlevel) this.onlevel(d.level || 0); });
+    on('ready', d => {
+      this._t0 = Date.now(); this._sound = false;
+      if (plug === 'Speech' && d.extras != null) { LS.set('micX', d.extras); if (this._xLog !== d.extras) { this._xLog = d.extras; micLog('extras', d.extras || 'nenhum'); } }
+      if (this._fb && !this._fb.checking) { const fb = this._fb; fb.checking = true; setTimeout(() => { if (this._fb !== fb || fb.failed) return; const keep = [...new Set(micNoX().concat(fb.drop))]; LS.set('micNoX', keep); micLog('fallback-ok', 'sem extras funciona: este telemóvel deixa de usar ' + fb.drop.join(', ')); this._fb = null; }, 2100); }
+      if (this.onstart) this.onstart();
+    });
+    on('speech', () => { this._sound = true; if (this.onspeechstart) this.onspeechstart(); });
+    on('level', d => { if ((d.level || 0) > 0.5) this._sound = true; if (this.onlevel) this.onlevel(d.level || 0); });
     on('partial', d => { if (this.interimResults && d.text) this._emit(d.text, false); });
     on('result', d => { if (d.text) this._emit(d.text, true); });
     // continuous mode: Android ended one session after a pause and has started the next one
-    on('restart', d => { if (this.onsegment) this.onsegment(d); });
+    on('restart', d => { this._segN = (this._segN || 0) + 1; if (this.onsegment) this.onsegment(d); });
     on('error', d => {
+      // the first session, before any restart: an error in under 2 seconds, with no sound and extras in use (the plugin says so, or the page sees it with an
+      // older plugin): once, straight away, the same session again without any extra, before anything is shown
+      const ms = d.ms != null ? d.ms : Date.now() - (this._t0 || Date.now()), used = d.extras != null ? String(d.extras).split(',').filter(Boolean) : MIC_X.filter(k => this._x && this._x[k]);
+      const early = plug === 'Speech' && this._n === 1 && !this._segN && !this._stopped && !this._got && !this._sound && (d.early || ms < 2000 && !/^(not-allowed|not-allowed-forever|language-not-supported)$/.test(d.error || '')) && used.length;
+      if (early && !this._fb) { this._fb = { drop: used.filter(k => MIC_X.includes(k)), code: d.code || d.detail || d.error }; this._retry = true; micLog('fallback', `${d.error}${d.detail ? ' · ' + d.detail : ''} · ${ms} ms sem som com ${used.join(', ')}: outra vez sem extras`); return; }
+      if (this._fb) this._fb.failed = true;
       // with internet the normal recognizer failed for lack of network: straight to Vosk when its model is there
       if (this.engine === 'system' && d.error === 'network' && !this._got && this._vk) return this._toVosk();
       this._fail(this.engine === 'device' && navigator.onLine === false && /language|not-available/.test(d.error || '') ? 'offline-none' : d.error || 'aborted', d.detail);
     });
-    on('end', () => { if (!this._switching) this._finish(); });
+    on('end', () => {
+      if (this._retry) { this._retry = false; this._again(); return; }
+      if (!this._switching) this._finish();
+    });
+  }
+  // the fallback: the same engine and language, with no extra at all
+  async _again() {
+    this._x = micExtras(true);
+    try { await speech('start', { ...this._args, bias: [], extras: this._x }); micLog('native-start', 'serviço do sistema · sem extras'); }
+    catch (e) { this._fail('start', String(e && e.message || e)); this._finish(); }
   }
   async _toVosk() {
     this._switching = true; const vk = this._vk; this._vk = null;
@@ -145,7 +171,7 @@ class NativeSR {
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
-    this._done = false; this._err = null; // started again after an end (continuous recording with an older plugin)
+    this._done = false; this._err = null; this._stopped = false; this._retry = false; this._n = (this._n || 0) + 1; // only the first start may fall back // started again after an end (continuous recording with an older plugin)
     micExplain().then(async go => {
       if (!go) { this.dismissed = true; return this._finish(); }
       const e = await micEngine(this.lang, navigator.onLine === false);
@@ -160,12 +186,13 @@ class NativeSR {
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
       this._listen('Speech');
       if (e.variant && LS.get('micVariantSaid', '') !== e.lang) { LS.set('micVariantSaid', e.lang); micSmall(tr('Sem internet: a usar a voz {a}').replace('{a}', micVariantName(e.lang))); }
-      const r = await speech('start', { lang: e.lang, partial: !!this.interimResults, engine: e.engine, bias: micHints().bias, cont: !!this.continuous });
+      this._x = micExtras(); this._args = { lang: e.lang, partial: !!this.interimResults, engine: e.engine, cont: !!this.continuous };
+      const r = await speech('start', { ...this._args, bias: this._x.bias ? micHints().bias : [], extras: this._x });
       micLog('native-start', r && r.onDevice ? 'no telemóvel' : 'serviço do sistema');
     }).catch(e => { const m = String(e && e.message || e); this._fail(/forever/.test(m) ? 'not-allowed-forever' : /not-allowed/.test(m) ? 'not-allowed' : /no-model/.test(m) ? 'offline-none' : /not-available/.test(m) ? (navigator.onLine === false ? 'offline-none' : 'not-available') : 'start', m); this._finish(); });
   }
   _plug() { return this.plug === 'VoskSpeech' ? vosk : speech; }
-  stop() { if (!this.plug) return this._finish(); this._plug()('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); } // stopped before it started: nothing to wait for
+  stop() { this._stopped = true; if (!this.plug) return this._finish(); this._plug()('stop').catch(e => { this._fail('aborted', 'stop: ' + e); this._finish(); }); } // stopped before it started: nothing to wait for
   abort() { if (this.plug) this._plug()('abort').catch(() => { }); this._finish(); }
 }
 // Hints for the recogniser: the logging phrases of this language and the medicines saved here (vozfix.js).
@@ -183,7 +210,7 @@ let micCur = null, micLast = null, micFixFn = null, MIC_WATCH_MS = 12000;
 // lasting error ends it. onLevel(0..1) for the sound wave.
 function micStart(o) {
   o = o || {};
-  if (micCur) { micCur.stop(); return null; } // a second tap stops
+  if (micCur) { micCur.stop('segundo toque'); return null; } // a second tap stops
   micLast = o;
   const where = micWhere();
   let C = null;
@@ -215,15 +242,24 @@ function micStart(o) {
   r.onerror = e => { heard = true; err = e.error || 'aborted'; micLog('error', err + (e.detail ? ' · ' + e.detail : '')); };
   // continuous: one session ended after a pause and the next one has started (Android, Vosk)
   r.onsegment = d => { heard = true; started = true; cvEnd(cv, d && d.err || ''); got = cvText(cv, true); micLog('restart', `sessão ${cv.diag.length} · ${Math.round((d && d.ms || 0) / 100) / 10} s${d && d.err ? ' · ' + d.err : ''}`); };
-  let ended = false;
+  let ended = false, gapT = 0, cvNA = 0;
   const FATAL = /^(no-start|not-allowed|not-allowed-forever|service-not-allowed|audio-capture|network|language-not-supported|offline-none|not-available)$/;
   r.onend = () => {
     if (ended) return;
     if (cont) {
       // the browser's recogniser ends after a pause too: listen again, unless stopped or a lasting error
       // (or an Android plugin without the continuous mode); never a loop of empty sessions
+      // an error 7 or 6 (nothing heard), a busy or restarting service: never the end of the recording, only a pause
+      // that grows when the sessions keep ending at once; it ends with Parar, Cancelar or the 5 minutes
       const now = Date.now(), empty = !cv.cur && now - cv.ts < 1500; cvFast = empty ? cvFast + 1 : 0;
-      if (!stopped && !r.dismissed && !(err && FATAL.test(err)) && cvFast <= 5 && micCur && micCur.r === r) { cvEnd(cv, err || ''); err = null; try { r.start(); return; } catch (e) { micLog('error', 'restart: ' + e.message); } }
+      const lasting = err && FATAL.test(err) && !(err === 'not-available' && ++cvNA <= 3);
+      if (!stopped && !r.dismissed && !lasting && micCur && micCur.r === r) {
+        cvEnd(cv, err || ''); micLog('restart', `sessão ${cv.diag.length} · ${err || 'fim da sessão'} · recomeça${cvFast > 1 ? ' em ' + Math.min(2000, 250 * cvFast) + ' ms' : ''}`); err = null;
+        const go = () => { gapT = 0; if (stopped || !(micCur && micCur.r === r)) return r.onend(); try { r.start(); } catch (e) { micLog('error', 'restart: ' + e.message); stopped = true; r.onend(); } };
+        const wait = cvFast > 1 ? Math.min(2000, 250 * cvFast) : 0;
+        if (wait) gapT = setTimeout(go, wait); else go();
+        return;
+      }
       cvEnd(cv, err && !stopped ? err : ''); got = cvText(cv);
       if (stopped) err = null;
     }
@@ -239,7 +275,7 @@ function micStart(o) {
     if (o.onEnd) o.onEnd(got, err, lastEv);
   };
   let watchT = 0;
-  micCur = { r, cv, stop() { stopped = true; clearTimeout(watchT); micLog('stop', ''); try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  micCur = { r, cv, t0: Date.now(), stop(why) { stopped = true; clearTimeout(watchT); micLog('stop', why || ''); if (gapT) { clearTimeout(gapT); gapT = 0; return r.onend(); } try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
   // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
@@ -765,9 +801,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 85;
+const APP_VER = 86;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [86, ["Microfone corrigido em telemóveis onde parava ao fim de 1 segundo: tenta logo outra vez sem extras e lembra-se. A gravação contínua já não para com pausas. Sem voz offline da Google, oferece a voz sem internet."]],
   [85, ["Compreensão avançada (Gemini Nano) também no live, só nos telemóveis que a suportam. Nos outros, tudo fica como antes."]],
   [84, ["Conversas longas: o estado do bebé (\"esteve rabugento\", \"chorou muito\") fica sempre como nota, com a sua hora. Um valor ou uma hora entre duas ações fica a amarelo com \"Este valor é de qual registo?\". Ações iguais seguidas, cada uma com a sua hora, já não se juntam."]],
   [83, ["Voz: a hora dita no início (\"há 40 minutos esteve contente, fralda com xixi\") vale também para a nota, não só para a ação a seguir."]],
@@ -1026,6 +1063,14 @@ async function micDiagData() {
     if (typeof nanoBridge === 'function' && nanoBridge()) { const st = nanoSt || {}; out.push(['Gemini Nano', (NANO_STATE[st.status] || '?') + (st.version ? ' · ' + st.version : '')]); }
   }
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
+  if (where === 'apk') {
+    const XN = { bias: 'dicas', silence: 'pausas longas', mask: 'sem palavras tapadas', max: 'várias hipóteses' }, xs = v => String(v || '').split(',').filter(Boolean).map(k => XN[k] || k).join(', ') || 'nenhum';
+    const last = LS.get('micX', null), fb = LS.get('micLog', []).filter(x => /^fallback/.test(x.ev)).pop(), pr = LS.get('micProbe', null);
+    out.push(['Extras do reconhecimento usados', last == null ? 'ainda nenhuma gravação' : xs(last)]);
+    out.push(['Extras desligados neste telemóvel', xs(micNoX().join(','))]);
+    if (fb) out.push(['Última rede de segurança', fb.d, true]);
+    if (pr) out.push(['Teste dos extras', pr.map(x => (XN[x.k] || tr('sem extras')) + ': ' + (x.ok ? tr('funciona') : tr('falha') + ' (' + x.why + ')')).join(' · '), true]);
+  }
   out.push(['Explicação do microfone aceite na app', yes(LS.get('micExplained', false))]);
   if (typeof vozLexicon === 'function') { const X = vozLexicon(); out.push(['Léxico da app', tx('{a} dicas enviadas ao reconhecimento · {b} palavras · {c} da família', { a: X.bias.length, b: X.words.length, c: X.family.length })], ['Dicas enviadas', X.bias.join(', '), true]); }
   if (typeof cvDiagRows === 'function') out.push(...cvDiagRows()); // the last continuous recording, session by session
@@ -1036,9 +1081,43 @@ async function micDiag() {
   openSheet(`<h3>Diagnóstico do microfone<button class="btn sm" data-a="close">Fechar</button></h3><div id="micdg" class="card"><p class="mute">A verificar…</p></div>
     <div class="row"><button class="btn pri" style="flex:1" data-a="mictest">Testar agora</button><button class="btn" style="flex:1" data-a="miccopy">Copiar diagnóstico</button></div>
     <p class="mute" id="mictestout" aria-live="polite" style="min-height:1.5rem;margin:.6rem 0 0"></p>
-    ${micWhere() === 'apk' ? `<h2>Voz offline (opcional)</h2><div class="card"><p class="mute" style="margin-top:0">Só é usada sem internet. Com internet, o microfone funciona sem ela.</p><button class="btn sm" data-a="micdl">Descarregar voz offline</button><p id="micdl" aria-live="polite" style="margin:.6rem 0 0"></p></div>` : ''}
+    ${micWhere() === 'apk' ? `<h2>Voz offline (opcional)</h2><div class="card"><p class="mute" style="margin-top:0">Só é usada sem internet. Com internet, o microfone funciona sem ela.</p>${micGoogleOff()}<p id="micdl" aria-live="polite" style="margin:.6rem 0 0"></p></div>` : ''}
+    ${micWhere() === 'apk' && speechBridge() ? `<h2>Extras do reconhecimento</h2><div class="card"><p class="mute" style="margin-top:0">Testa cada extra sozinho durante 2 segundos, em silêncio. Os que fazem o reconhecimento parar logo deixam de ser usados neste telemóvel.</p><div class="row"><button class="btn sm" style="flex:1" data-a="micprobe">Testar extras um a um</button><button class="btn sm" style="flex:1" data-a="micxreset">Voltar a usar todos</button></div><p class="mute" id="micprobe" aria-live="polite" style="margin:.6rem 0 0"></p></div>` : ''}
     <h2>Últimos eventos</h2><div id="micev" class="card"></div>`);
-  micDlShow(); await micDiagFill();
+  micDlShow(); await micDiagFill(); micGoogleCheck();
+}
+// The offline voice: Google's when Android has it for the app's language, otherwise Vosk (its own download).
+function micGoogleOff() { return `<span id="micoff"><button class="btn sm" data-a="micdl">Descarregar voz offline</button></span>`; }
+async function micGoogleCheck() {
+  const el = $('#micoff'); if (!el || typeof voskBridge !== 'function' || !voskBridge() || typeof VOSK === 'undefined' || !VOSK[voskLang()]) return;
+  let l = null; try { l = await speech('languages'); } catch (e) { }
+  const want = micNorm(MIC_LANG()).slice(0, 2), has = xs => (xs || []).some(x => micNorm(x).startsWith(want));
+  if (l && l.known && (has(l.installed) || has(l.supported) || has(l.pending))) return; // Google has it: its button stays
+  if (!l || !l.known) return;
+  el.innerHTML = `<button class="btn sm" data-a="micvosk">${esc(tr('Descarregar voz sem internet ({a} MB)').replace('{a}', Math.round(VOSK[voskLang()].bytes / 1e6)))}</button>`;
+}
+// Each extra alone for 2 seconds: an error in under 2 seconds, with no sound, means this phone does not take it.
+async function micProbe() {
+  const out = $('#micprobe'), say = t => { if (out) out.textContent = t; }, c = window.Capacitor, res = [];
+  const lang = MIC_LANG(), none = { bias: false, silence: false, mask: false };
+  for (const k of [null, ...MIC_X]) {
+    say(tr('A testar {a}…').replace('{a}', k ? tr(({ bias: 'dicas', silence: 'pausas longas', mask: 'sem palavras tapadas' })[k]) : tr('sem extras')));
+    const x = { ...none }; if (k) x[k] = true;
+    const r = await new Promise(done => {
+      const t0 = Date.now(), hs = []; let fin = false, sound = false;
+      const end = v => { if (fin) return; fin = true; clearTimeout(tm); for (const h of hs) { try { h.remove(); } catch (e) { } } speech('abort').catch(() => { }); setTimeout(() => done(v), 400); };
+      const on = (ev, f) => { try { hs.push(c.addListener('Speech', ev, d => f(d || {}))); } catch (e) { } };
+      on('level', d => { if ((d.level || 0) > 0.5) sound = true; }); on('speech', () => { sound = true; });
+      on('error', d => { const ms = d.ms != null ? d.ms : Date.now() - t0; end(ms < 2000 && !sound ? { ok: false, why: (d.detail || d.error || '?') } : { ok: true }); });
+      const tm = setTimeout(() => end({ ok: true }), 2500);
+      speech('start', { lang, partial: false, engine: 'system', cont: k === 'silence', bias: k === 'bias' ? micHints().bias : [], extras: x }).catch(e => end({ ok: false, why: String(e && e.message || e) }));
+    });
+    res.push({ k, ...r }); micLog('probe', (k || 'sem extras') + ': ' + (r.ok ? 'funciona' : 'falha · ' + r.why));
+  }
+  const base = res[0].ok, no = new Set(micNoX());
+  if (base) for (const x of res.slice(1)) { if (x.ok) no.delete(x.k); else no.add(x.k); } // only when the bare recogniser works is a failure the extra's fault
+  LS.set('micNoX', [...no]); LS.set('micProbe', res);
+  say(base ? tr('Teste concluído.') : tr('O reconhecimento falha mesmo sem extras: o problema não está nos extras.')); micDiagFill();
 }
 // Optional offline voice, only from the diagnosis: the real state, and at most 2 minutes. It never blocks the microphone.
 let MIC_DL_MS = 120000, micDlRun = 0;
@@ -1074,6 +1153,9 @@ Object.assign(EXTRA_ACTIONS, {
   micfix() { const f = micFixFn; micFixFn = null; $('#toast').classList.remove('on'); if (f) f(); },
   micdiag() { micDiag(); },
   micdl() { micDownload(); },
+  micvosk() { voskSheet(); },
+  micprobe() { micProbe(); },
+  micxreset() { LS.set('micNoX', []); LS.set('micProbe', null); micLog('extras', 'todos outra vez'); const o = $('#micprobe'); if (o) o.textContent = tr('Todos os extras voltam a ser usados.'); micDiagFill(); },
   mictest() {
     const out = $('#mictestout'), btn = $('#sheet [data-a="mictest"]'); if (out) out.textContent = tr('A ouvir… fala agora. Toca outra vez para parar.');
     micStart({ btn, onText(t) { if (out) out.textContent = t; }, onEnd(t, err) { if (out) out.textContent = t ? tr('Ouvi: {a}').replace('{a}', t) : tr('Sem texto') + (err ? ' (' + err + ')' : ''); micDiagFill(); } });
@@ -1084,7 +1166,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
+['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
