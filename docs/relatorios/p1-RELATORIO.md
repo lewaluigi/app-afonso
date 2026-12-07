@@ -176,7 +176,14 @@ O erro 9 passava antes de mudar o gerador (a ordem impossível nunca aparecia) e
   - 4.5 sementes novas ainda falham: **continua** (corridas seladas 4 a 8, acima);
   - 4.7 pormenores do `retry()`: feitos (sem espera numa dependência que não existe; registo das dependências visível).
   - **Não feito:** a recomendação de acrescentar ao gerador de pares «outra vez» entre as duas doses e uma segunda dose sem «ml». Ao fechar encontrei uma frase que continua a falhar: «dei 5 ml de ben-u-ron às 8 e outra dose às 14» dá uma só dose, a amarelo, e a das 14 perde-se.
-- Terceira (commit `80a4a9c`): `p1-verificacao-independente-3.md`, sem edições.
+- Terceira (commit `80a4a9c`): `p1-verificacao-independente-3.md`, sem edições. O que encontrou, por gravidade:
+  - **pior do que eu tinha dito:** com outra semente (9191), as conversas longas dão fr 30,6 % de horas a amarelo (acima do limite de 30 %) e 6 valores inventados (pt 1, pt-BR 1, en 1, fr 3; por exemplo «temperature trente-neuf virgule huit et a bu un biberon» dá um biberão de 39,8 ml). O «≤ 30 %» e o «zero inventados» só estão provados na semente 4242, que foi a usada para afinar. Os 6 inventados vêm de frases com ruído do gerador («temperat ure», «heuresheures», «m l»); pela tua regra 2, não acrescento reparações para eles;
+  - **o ponto 2 não cumpria:** a frase exata da nota, «120 ml de leite materno e 30 ml de leite artificial», sem verbo antes, perdia os 30 ml em pt, pt-BR, es e fr (ficava uma nota «Não percebi»). O gerador de pares punha sempre um verbo antes, por isso o teste nunca a viu. Corrigido depois do fecho (ver ESTADO-VOZ.md, versão 99);
+  - variantes sem «ml» («tomou 120 de leite materno e 30 ml…», «120 de leite materno e 30 de leite artificial») continuam a falhar: um só biberão ou uma nota. Não há transcrições reais com esta forma (`reais.txt` não existe), por isso não acrescentei regras;
+  - ponto 3 em parte: «teve 38,2 às 14h e 38,9 às 18h» dá uma nota; em es, «otros 2,5 ml a las 14» vira biberão;
+  - o meu relatório, no commit que reviu (`80a4a9c`), ainda descrevia o `092320a`: o relatório atualizado só entrou no commit seguinte (`f030fc7`), que já tem os números das horas erradas (333 → 464);
+  - o ponta a ponta e o `tempo.test` falham por vezes com a máquina carregada (649/650) e passam sozinhos;
+  - sem batota encontrada (nenhum resultado esperado mudado nem casos especiais para frases de teste), mas com sobreajuste: regras feitas para falhas dos selados 4 e 5, o erro 9 alterado, e o último commit afinado à semente 4242.
 
 ## Testado no GitHub
 

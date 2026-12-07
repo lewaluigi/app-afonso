@@ -26,6 +26,10 @@ Relatório completo, com todos os comandos e saídas: `docs/relatorios/p1-RELATO
 
 Estes três primeiros números não chegaram a zero, por isso as conversas longas continuam a não bloquear o voz-essencial. A causa principal dos perdidos são palavras repetidas pelo reconhecedor («fralda fralda»), que tanto podem ser uma ação dita duas vezes como duas ações. Os trocados e as horas erradas sem aviso vêm sobretudo de um valor ou de uma hora dita junto à pausa entre duas sessões do reconhecedor: pôr tudo isso a amarelo passava os 30 %.
 
+**Verificação independente (terceira, commit `80a4a9c`, `docs/relatorios/p1-verificacao-independente-3.md`):**
+- **Correção ao que escrevi no ponto 1:** «120 ml de leite materno e 30 ml de leite artificial» dita sem verbo antes perdia os 30 ml (pt, pt-BR, es e fr). Só funcionava com «dei», «bebeu» e afins. Corrigido na versão 99.
+- **Outra semente (9191):** fr com 30,6 % de horas a amarelo (acima do limite) e 6 valores inventados (pt, pt-BR, en e fr), todos em frases com ruído forte do gerador. Os 30 % e os zero inventados só estão provados na semente 4242.
+
 **Ainda falha (simulado):**
 - frases com ruído forte do gerador em sementes novas (corridas seladas 7 e 8: 6 frases em 10 800, nas 5 línguas e 3 níveis de ruído). Por decisão tua, não acrescento regras para ruído que só existe no gerador;
 - «dei 5 ml de ben-u-ron às 8 e outra dose às 14» dá uma só dose, a amarelo.
