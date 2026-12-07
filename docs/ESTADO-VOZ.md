@@ -1,6 +1,10 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 97) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 98) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 98: facilidade de uso (Parte 2), sem mudanças na voz
+
+Relatório: `docs/relatorios/p2-RELATORIO.md`. Publicada na versão de testes (commit `e504d90`) e no live (commit `c51182e`). A voz não mudou: o essencial ficou a zero e as conversas longas deram os mesmos números da versão 97. As folhas fecham a deslizar para baixo, os números aceitam vírgula, há atalhos de hora («Agora mesmo», «Há 5/10/15/30 min»), as escolhas anteriores aparecem como sugestão sem virem selecionadas, a luz do ecrã pode ficar acesa com um cronómetro a contar (opcional) e o Guardar fica sempre à vista. A verificação independente encontrou cinco imprecisões no relatório e dois erros de propósito que o teste não apanhava; estão corrigidos e explicados no fim do relatório.
 
 ## Versão 97: pares de valores na mesma frase (Parte 1)
 

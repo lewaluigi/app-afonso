@@ -10,7 +10,11 @@
    - AppUpdate (atualizações): window.__upd = { versionCode, sdk, canInstall, wifi, path, pathFrom,
      install: 'silent' | 'confirm' | 'refuse', calls }. 'silent': o Android instala sem pedir (a app reinicia com a
      versão nova: path 'silent-asked'); 'confirm': o Android pede confirmação (path 'confirm'); 'refuse': recusa.
-   opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech; { upd: true } com o AppUpdate. */
+   - BackupFolder (cópias de segurança numa pasta escolhida): window.__bk = { files: { nome: texto }, access, pick:
+     'ok' | 'cancelled' | 'no-access', name, calls }. Como o plugin verdadeiro, só lista, lê e apaga ficheiros
+     "bebe-copia-*.json"; access false é a pasta sem acesso (permissão retirada ou pasta apagada).
+   opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech; { upd: true } com o AppUpdate;
+   { bk: true } com o BackupFolder. */
 const ANDROID_TESTES = (o) => {
   o = o || {};
   window.__calls = []; window.__say = []; window.__perm = 'granted'; window.__mode = 'ok'; window.__inst = ['pt-PT'];
@@ -23,6 +27,24 @@ const ANDROID_TESTES = (o) => {
   if (o.nano !== false) heads.push({ name: 'Nano', methods: [] });
   if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
   if (o.upd) heads.push({ name: 'AppUpdate', methods: [] });
+  if (o.bk) heads.push({ name: 'BackupFolder', methods: [] });
+  window.__bk = { files: {}, access: true, pick: 'ok', name: 'Cópias do bebé', chosen: false, calls: [] };
+  const bkOwn = n => typeof n === 'string' && n.startsWith('bebe-copia-') && n.endsWith('.json') && !n.includes('/') && n.length < 120;
+  const bk = (m, a) => {
+    const B = window.__bk; B.calls.push([m, a && a.name || '']);
+    const no = e => Promise.reject(new Error(e));
+    if (m === 'pick') { if (B.pick !== 'ok') return no(B.pick); B.chosen = true; B.access = true; return Promise.resolve({ ok: true, name: B.name }); }
+    if (m === 'status') return Promise.resolve({ chosen: B.chosen, ok: B.chosen && B.access, name: B.name });
+    if (m === 'forget') { B.chosen = false; return Promise.resolve(); }
+    if (['write', 'read', 'remove'].includes(m) && !bkOwn(a.name)) return no('bad-name');
+    if (!B.chosen) return no('no-folder');
+    if (!B.access) return no('no-access');
+    if (m === 'write') { B.files[a.name] = a.data; return Promise.resolve({ ok: true }); }
+    if (m === 'list') return Promise.resolve({ files: Object.keys(B.files).filter(bkOwn).map(n => ({ name: n, size: B.files[n].length, modified: 0 })) });
+    if (m === 'read') return a.name in B.files ? Promise.resolve({ data: B.files[a.name] }) : no('not-found');
+    if (m === 'remove') { delete B.files[a.name]; return Promise.resolve(); }
+    return Promise.resolve({});
+  };
   // AppUpdate keeps its state across reloads like the real SharedPreferences (sessionStorage stands in for them)
   const U0 = { versionCode: 120, sdk: 34, canInstall: true, wifi: true, path: '', pathFrom: 0, install: 'confirm', calls: [] };
   try { window.__upd = Object.assign(U0, JSON.parse(sessionStorage.getItem('__upd') || '{}')); } catch (e) { window.__upd = U0; }
@@ -152,7 +174,7 @@ const ANDROID_TESTES = (o) => {
     nativePromise(p, m, a) {
       window.__calls.push([p, m, a]);
       if (!heads.some(h => h.name === p)) return Promise.reject(new Error('no plugin ' + p));
-      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : p === 'AppUpdate' ? upd(m, a || {}) : vosk(m, a || {});
+      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : p === 'AppUpdate' ? upd(m, a || {}) : p === 'BackupFolder' ? bk(m, a || {}) : vosk(m, a || {});
     }
   };
 };

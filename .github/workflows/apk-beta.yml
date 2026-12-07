@@ -122,9 +122,9 @@ jobs:
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
           assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n        registerPlugin(BackupFolderPlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin BackupFolderPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()

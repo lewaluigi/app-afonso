@@ -12,10 +12,11 @@
    também com registos perdidos, a mais, inventados ou horas erradas sem amarelo. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const { frase, ruido, rng, LANGS } = require('./gerador.js'), { avaliar } = require('./avaliar.js');
+const G0 = require('./gerador.js'), { frase, ruido, rng } = G0, LANGS = process.argv.includes('--linguas') ? process.argv[process.argv.indexOf('--linguas') + 1].split(',') : G0.LANGS, // (--linguas fr: only some, to look at one)
+  { avaliar } = require('./avaliar.js');
 const { cvNew, cvHear, cvEnd, cvText, cvWords } = require('../../web-beta/conversa.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const STRICT = process.argv.includes('--estrito'), N = +arg('--n', 5000), SEED = 4242, ROOT = path.resolve(arg('--raiz', path.join(__dirname, '..', '..', 'web-beta'))), OUT = arg('--relatorio', null);
+const STRICT = process.argv.includes('--estrito'), N = +arg('--n', 5000), SEED = +arg('--semente', 4242), ROOT = path.resolve(arg('--raiz', path.join(__dirname, '..', '..', 'web-beta'))), OUT = arg('--relatorio', null);
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // what people say between the records, that is not a record
@@ -157,6 +158,7 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
       const part = items.slice(i, i + 250), out = await pg.p.evaluate(a => __talk(a), part.map(({ text, now, sleeping }) => ({ text, now, sleeping })));
       out.forEach((o, k) => {
         const it = part[k], res = avaliar(it.c.exp, o, it.now, { hqOk: true, best: true });
+        if (process.argv.includes('--motivos')) { S.why = S.why || {}; for (const r of o.recs) if (r._hq && !r._unk) S.why[r._hq.why] = (S.why[r._hq.why] || 0) + 1; if (process.env.MOTEX) { S.ex = S.ex || []; if (S.ex.length < 40 && o.recs.some(r => r._hq && r._hq.why === process.env.MOTEX && !r._unk)) S.ex.push({ text: it.text, now: it.now, recs: o.recs.filter(r => !r._unk).map(r => ({ k: r.k, m: r.m, t: new Date(r.ts).toTimeString().slice(0, 5), hq: r._hq && r._hq.why })) }); } } // (--motivos: the yellow times counted by reason)
         S.n++; S.acts += it.c.exp.length; S.lost += res.lost; S.extra += Math.max(0, res.extra); S.extraHl += res.extraHl || 0; S.dupHl += (res.dupSpare || 0) - (res.extraHl || 0); S.invented += res.invented.length; S.valBad += res.valBad || 0; S.timeBad += res.timeBad; S.hl += res.hl; S.unk += res.unk; S.limits += res.limits.length; S.errs += o.err ? 1 : 0;
         if (res.perfect) S.perfect++;
         if ((res.lost || res.extra > 0 || res.invented.length || res.valBad || res.timeBad || res.limits.length || o.err) && (fails.length < +(process.env.MAXF || 400) || res.limits.length || o.err)) fails.push({ lang, kind: 'registos', text: it.text, now: new Date(it.now).toTimeString().slice(0, 5), exp: it.c.exp, got: o.recs.map(r => { const x = {}; for (const f of ['k', 'm', 'ml', 'lm', 'rm', 'w', 'd', 'c', 'name', 'dose', 'kg', 'cm', 'food', '_unk']) if (r[f] != null) x[f] = r[f]; x.t = new Date(r.ts).toTimeString().slice(0, 5); if (r._hq) x.hq = r._hq.why; if (r._hv) x.hv = r._hv.f; return x; }), extra: res.extra, errs: res.errs.concat(res.invented.map(x => 'inventado: ' + x), o.err || []), limits: res.limits });
@@ -179,6 +181,7 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
   if (fails.length) L.push('', '## Primeiras falhas', '', ...fails.slice(0, 30).map(f => f.kind === 'palavras' ? `- ${f.lang} · palavras: dito «${f.said}» · junto «${f.text}»` : `- ${f.lang} · ${f.now}: «${f.text}»\n  - esperado: \`${JSON.stringify(f.exp)}\`\n  - obtido: \`${JSON.stringify(f.got)}\`\n  - ${f.errs.join('; ')}`));
   const txt = L.join('\n') + '\n';
   if (OUT) fs.writeFileSync(OUT, txt);
+  if (process.argv.includes('--motivos')) for (const lang of LANGS) { console.log('motivos ' + lang + ': ' + JSON.stringify(R0[lang].why || {})); if (process.env.MOTEX) fs.writeFileSync(process.env.MOTEX_F || 'motex.json', JSON.stringify(R0[lang].ex || [], null, 1)); }
   if (process.env.FAILS) fs.writeFileSync(process.env.FAILS, JSON.stringify(fails, null, 1));
   console.log(txt.split('\n## Primeiras falhas')[0]);
   console.log(bad.length ? `✗ ${bad.length} invariantes por cumprir` : '✓ Todos os invariantes cumpridos');

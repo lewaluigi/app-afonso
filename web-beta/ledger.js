@@ -366,6 +366,11 @@ function lgSideMins(L, c) {
   if (!m) { const it = durs.map(d => ({ ...d, t: 'd' })).concat(sides.map(x => ({ ...x, t: 's' }))).sort((a, b) => a.k - b.k); if (it[0].t === it[2].t && it[1].t === it[3].t && it[0].t !== it[1].t) { m = {}; for (const q of [0, 2]) { const d = it[q].t === 'd' ? it[q] : it[q + 1], x = it[q].t === 's' ? it[q] : it[q + 1]; m[x.s] = d.v; } } else return null; }
   return m.L != null && m.R != null ? { lm: m.L, rm: m.R, first: sides[0].s } : null;
 }
+// a lone number next to these is ml; the unit words and the prepositions of a time
+const LG_ML_CUE = /^(biberao|biberoes|biberon|biberones|biberons|mamadeira|mamadeiras|bottle|bottles|leite|leche|lait|milk|bebeu|bebe|bebi|beber|bebio|drank|drink|bu|bois|tomou|tomei|tomo|took|formula|formule|extracao|extraccion|extraction|extraido|extraida|expressed)$/;
+const LG_ML_UNIT = /^(ml|mls|mililitros?|millilitres?|milliliters?|oz|onzas?|onces?|ounces?|g|gr|gramas?|grams?|gramos?|grammes?|kg|quilos?|kilos?|cm|mm|min|mins|minutos?|minutes?|h|hr|hrs|horas?|hours?|heures?|segundos?|seconds?|secondes?|graus?|degrees?|grados?|degres?|gotas?|drops?|gouttes?|comprimidos?|tablets?|pills?|colher\w*|spoons?|cuchara\w*|cuillere\w*|dias?|days?|jours?|semanas?|weeks?|semaines?|meses|mes|months?|mois|anos?|years?|ans?|vezes|times|veces|fois|por|percent|pour|cento)$/;
+const LG_ML_OTHER = /^(febre|fever|fiebre|fievre|temperatura|temperature|temp|graus|degrees|grados|degres|peso|pesa|pesava|weight|weighs|poids|pese|kg|quilos?|kilos?|altura|comprimento|height|length|longitud|taille|mede|mesure|cm|dose|doses|gotas?|drops?|gouttes?)$/;
+const LG_ML_TIMEP = /^(as|a|pelas|pela|ate|at|around|about|by|vers|las|la|hacia|sobre|des|desde|from|das|until|till|to|until|depuis|jusqu|entre|between|past|after|quarter|half|apres)$/; // ("quarter past 12", "half past 12": the number is the hour)
 function lgClauses(text, L, talk) {
   const spaced = String(text || '').replace(/(\w)['’](?=\w)/g, "$1' ").replace(/([,;!?])(?!\d)/g, ' $1 ').replace(/\.(?!\d)/g, ' . ').replace(/\n/g, ' ; ');
   const T = spaced.split(/\s+/).filter(Boolean).map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));
@@ -378,6 +383,45 @@ function lgClauses(text, L, talk) {
     let s0 = k; while (s0 > 0 && !T[s0].st && !/^[.;!?]$/.test(T[s0 - 1].w)) s0--;
     if (L.pump.test(' ' + T.slice(s0, k).map(y => y.f).join(' ') + ' ')) x.f = L === LG.en ? 'side' : L === LG.fr ? 'cote' : 'lado'; });
   // both depend only on the words and the language: each answer is kept with the language's word lists
+  // two bottles in one breath, each number said with no unit and followed by its milk ("120 de leite materno e 30 de
+  // leite artificial"): from 10 to 300 it is ml (see below why one bottle alone is left out). Not a time
+  // ("às três", "pelas 8 e 120"), not how long ago, not with a unit of its own, not near a medicine.
+  for (let k = T.length - 1; k >= 0; k--) {
+    const x = T[k]; if (!/^\d{2,3}$/.test(x.w.replace(/[,;.!?]$/, '')) || +x.f < 10 || +x.f > 300) continue;
+    const nx = T[k + 1] && T[k + 1].f, nx2 = T[k + 2] && T[k + 2].f;
+    // only two bottles in one breath, each number followed by its milk ("120 de leite materno e 30 de leite artificial",
+    // "120 breast milk and 30 formula"): one bottle alone ("biberão de 120", "bebeu cento e vinte de fórmula") is
+    // already read without the rule, and the rule would only change how the rest of the phrase is split
+    const milkAfter = i => T.slice(i + 1, i + 5).some(y => /^(leite|leche|lait|milk|formula|formule)$/.test(y.f));
+    if (!milkAfter(k)) continue;
+    { let pair = false; for (let j = Math.max(0, k - 8); j < Math.min(T.length, k + 9); j++) if (j !== k && /^\d/.test(T[j].f) && milkAfter(j) && T.slice(Math.min(j, k) + 1, Math.max(j, k)).some(y => /^(e|and|y|et)$/.test(y.f))) pair = true; if (!pair) continue; }
+    if (nx && LG_ML_UNIT.test(nx) || nx && /^(e|and|y|et)$/.test(nx) && nx2 && /^(meia|meio|half|media|medio|demie?|quarto|quart|cuarto)$/.test(nx2)) continue;
+    let q = k - 1; while (q >= 0 && (/^\d/.test(T[q].f) || /^(e|and|y|et|h|hr|hrs|horas?|hours?|heures?|o|oclock)$/.test(T[q].f))) q--; // ("à 6 heures 20", "às 8 horas e 20": the minutes of a time)
+    if (q >= 0 && (q < k - 1 ? /^\d/.test(T[q + 1].f) : 1) && LG_ML_TIMEP.test(T[q].f)) continue;
+    if (q >= 0 && /^(ha|faz|hace|ago|il|y|depuis)$/.test(T[q].f)) continue;
+    if (q < k - 1 && T.slice(q + 1, k).some(y => /^(h|hr|hrs|horas?|hours?|heures?)$/.test(y.f))) continue;
+    { let p = k - 1; while (p >= 0 && /^[.,;:]$/.test(T[p].w)) p--; if (p >= 0 && /^(h|hr|hrs|horas?|hours?|heures?)$/.test(T[p].f)) continue; } // ("à 20 heures. 40": never after the word of the hour)
+    // the minutes of a time said with a pause or a hesitation before them ("às oito ahn. e e 20", "around 8 twenty")
+    { let p = k - 1; while (p >= 0 && (/^[.,;:]$/.test(T[p].w) || /^(e|and|y|et|ahn|hum|eh|uh|um|er|euh|bah|ben|genre|tipo|like|este|pues|h|horas?|hours?|heures?)$/.test(T[p].f))) p--; if (p >= 0 && p < k - 1 && /^\d{1,2}$/.test(T[p].f) && +T[p].f <= 24 && +x.f <= 59) continue; }
+    // a number taken back ("cento e dez quer dizer e oitenta", "120, no, 90"): the correction keeps the one said after it
+    if (LG_CORR_W[lgLc(L)] && LG_CORR_W[lgLc(L)].test(' ' + T.slice(k + 1, k + 4).map(y => y.f).join(' ') + ' ')) continue;
+    // the action already has an amount in ml said ("40 a pris un biberon de 170 millilitres")
+    // (a number followed by its milk, with an amount with ml past an "e"/"and", is another bottle: "bebeu 120 de leite
+    // materno e 30 ml de leite artificial"; without the milk right after it, it stays out: "biberão de 50 ou é melhor 30 ml")
+    { const milk = T.slice(k + 1, k + 4).some(y => /^(leite|leche|lait|milk|formula|formule)$/.test(y.f));
+      let has = false; for (let j = Math.max(0, k - 8); j < Math.min(T.length - 1, k + 9); j++) if (j !== k && /^\d/.test(T[j].f) && !T[j + 1].mlAdd && /^(ml|mls|mililitros?|millilitres?|milliliters?)$/.test(T[j + 1].f) && !(milk && T.slice(Math.min(j, k) + 1, Math.max(j, k)).some(y => /^(e|and|y|et)$/.test(y.f)))) has = true; if (has) continue; }
+    // the nearest word of an action decides: it has to be one of the bottle, of milk or of drinking ("tem 39 de febre e
+    // tomou paracetamol", "mamadeira de 50 e 39 de temperatura": the fever's)
+    let cue = false, bad = false; const stop = [false, false];
+    for (let n = 1; n <= 4 && !cue && !bad; n++) for (const [d, si] of [[-1, 0], [1, 1]]) {
+      const j = k + d * n; if (stop[si] || j < 0 || j >= T.length) continue;
+      if (/^[.;!?]$/.test(T[j].w)) { stop[si] = true; continue; }
+      // ("leite do peito", "breast milk", "lait du sein": the breast word is the milk's)
+      if (LG_ML_CUE.test(T[j].f) || T[j + 1] && /^(milk)$/.test(T[j + 1].f) || T[j - 2] && /^(do|de|da|du|del)$/.test(T[j - 1].f) && /^(leite|leche|lait|milk)$/.test(T[j - 2].f)) cue = true;
+      else if (L.med.test(' ' + T[j].f + ' ') || LG_ML_OTHER.test(T[j].f) || (kd => kd && !/^(feed|bottle|pump)$/.test(kd))(lgKindW(L, T[j].f))) bad = true;
+    }
+    if (cue && !bad) T.splice(k + 1, 0, { w: 'ml', f: 'ml', mlAdd: 1 });
+  }
   const SG = L._sig || (L._sig = new Map());
   const sig = f => { let v = SG.get(f); if (v === undefined) { v = KIND_RE.some(re => re.test(' ' + f + ' ')) ; if (SG.size > 20000) SG.clear(); SG.set(f, v); } return v; }, sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];
   const kindOf = f => lgKindW(L, f);
@@ -518,7 +562,8 @@ function lgClauses(text, L, talk) {
     if ((looks || looks2 || measure || given) && !again) { c[0].mj = 1; res[res.length - 1] = prev.concat(c); continue; }
     if ((!action || same) && !again && prev && !prev.some(x => x.pre)) { c[0].mj = 1; res[res.length - 1] = prev.concat(c); }
     else if (!action && !prev) res.push(c.concat([{ w: '', f: '', pre: 1 }]));
-    else if (prev && prev.some(x => x.pre)) res[res.length - 1] = prev.filter(x => !x.pre).concat(c);
+    // (marked where they meet: "120 ml de leite materno e 30 ml de leite artificial", with no word of the action, is two values)
+    else if (prev && prev.some(x => x.pre)) { if (c[0]) c[0].pj = 1; res[res.length - 1] = prev.filter(x => !x.pre).concat(c); }
     else res.push(c);
   }
   return valSplit(res.map(c => c.filter(x => !x.pre)).filter(c => c.length)).slice(0, 12); };
@@ -534,7 +579,7 @@ function lgClauses(text, L, talk) {
       let c = c0, k0 = (k => k === 'breast' && lgSlots(L, c).set.has('a:vol') ? 'bottle' : k)(kindC(c)) || (lgSlots(L, c).set.has('a:vol') && /\b(leite|leche|lait|milk|formula|formule)\b/.test(c.map(x => x.f).join(' ')) ? 'bottle' : null);
       while (c && /^(bottle|temp|nappy|solid|med|pump)$/.test(k0 || '')) {
         // at an "e" (dropped), or where two pieces were joined (kept: "e depois 37,2", "materno 30 ml")
-        const sl = lgSlots(L, c), cut = (() => { for (let j = c.length - 1; j > 0; j--) { const jn = L.joiners.test(c[j].f) && j < c.length - 1, tc = !jn && sl.time[j - 1] && /^\d/.test(c[j - 1].f) && /^\d/.test(c[j].f) && c[j + 1] && /^(ml|mls|mililitros?|millilitres?|milliliters?|gotas|gouttes|drops|graus|grados|degres|degrees|g|gramas|gramos|grammes|grams|kg)$/.test(c[j + 1].f); if (!(jn || c[j].mj || tc) || sl.time[j] || c[j].syn) continue; // (tc: a value with its unit right after the clock time of the part before, the "e" not heard: "às 13 34 ml de dipirona")
+        const sl = lgSlots(L, c), cut = (() => { for (let j = c.length - 1; j > 0; j--) { const jn = L.joiners.test(c[j].f) && j < c.length - 1, tc = !jn && sl.time[j - 1] && /^\d/.test(c[j - 1].f) && /^\d/.test(c[j].f) && c[j + 1] && /^(ml|mls|mililitros?|millilitres?|milliliters?|gotas|gouttes|drops|graus|grados|degres|degrees|g|gramas|gramos|grammes|grams|kg)$/.test(c[j + 1].f); if (!(jn || c[j].mj || c[j].pj || tc) || sl.time[j] || c[j].syn) continue; // (tc: a value with its unit right after the clock time of the part before, the "e" not heard: "às 13 34 ml de dipirona")
           // (not inside an hour and its minutes the time words of which were not heard: "umas doze e 40")
           if (jn && !sl.time[j - 1] && /^\d{1,2}$/.test(c[j - 1].f) && +c[j - 1].f <= 23 && !(c[j + 2] && (PREP0.test(c[j + 2].f) || /^(graus|degrees|grados|degres)$/.test(c[j + 2].f))) && c[j + 1] && /^\d{1,2}$/.test(c[j + 1].f) && +c[j + 1].f < 60 && !(c[j + 2] && LG_U.some(([, re]) => re.test(c[j + 2].f)))) continue;
           const A = c.slice(0, j), B = c.slice(jn ? j + 1 : j); if (kindC(B) && kindC(B) !== k0 || B.some(x => x.st) || LG_CORR_W[lgLc(L)].test(' ' + B.map(x => x.f).join(' ') + ' ')) continue;
@@ -1056,7 +1101,10 @@ function lgNetPieces(s, L, lc) {
     // "e" before a noun: another action, unless it is one more part of the same one ("wee and poo", "pipi et caca");
     // the same word again ("fralda com xixi e fralda com cocó") is another one
     const stem = f => f.replace(/(oes|aes|es|s|x)$/, ''), and = noun && k > 0 && /^(e|and|y|et)$/.test(F[k - 1]) && !(kw && kinds.some(([z, kk]) => kk === kw) && !cur.some(w => (v => v === F[k] || stem(v) === stem(F[k]) && stem(v).length >= 3)(n(w))));
-    const again = noun && kw && !/^(no|na|nos|nas|num|numa|do|da|de|em|ao|a|o|um|uma|in|the|a|an|of|from|into|en|el|la|del|al|un|una|au|du|le|les|dans|un|une)$/.test(F[k - 1] || '') && kinds.some(([z, kk]) => kk === kw && (k - z >= 3 || cur.some(w => /\d/.test(w))));
+    // (what is in the nappy, after "e"/"et"/"and", is one more part of it: "couche avec pipi et caca", "nappy with wee and poo";
+    // any other word after "e" can still be another one: "breastfed 10 minutes and breastfeed 8 min again")
+    const again = noun && kw && !/^(no|na|nos|nas|num|numa|do|da|de|em|ao|a|o|um|uma|in|the|a|an|of|from|into|en|el|la|del|al|un|una|au|du|le|les|dans|un|une)$/.test(F[k - 1] || '') &&
+      !(/^(e|and|y|et)$/.test(F[k - 1] || '') && /^(xixis?|cocos?|wees?|pees?|poos?|poops?|pipis?|cacas?|pis|popo|chichis?|caquitas?)$/.test(F[k])) && kinds.some(([z, kk]) => kk === kw && (k - z >= 3 || cur.some(w => /\d/.test(w))));
     if ((start || and || again) && cur.length > 1) { if (and) cur.pop(); out.push(cur.join(' ')); cur = []; kinds = []; }
     cur.push(W[k]); if (kw) kinds.push([k, kw]);
   }

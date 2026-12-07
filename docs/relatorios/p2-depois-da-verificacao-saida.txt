@@ -1,0 +1,83 @@
+# facil.test.js reforçado, contra a versão 99 (sem erros)
+
+800/800 verificações passaram
+
+# Erro B do verificador: um puxão volta a contar como toque
+  ✗ [pt · claro · letra 100%] um puxão não conta como toque
+  ✗ [pt · claro · letra 200%] um puxão não conta como toque
+  ✗ [pt · escuro · letra 100%] um puxão não conta como toque
+  ✗ [pt · escuro · letra 200%] um puxão não conta como toque
+  ✗ [pt-BR · claro · letra 100%] um puxão não conta como toque
+  ✗ [pt-BR · claro · letra 200%] um puxão não conta como toque
+  ✗ [pt-BR · escuro · letra 100%] um puxão não conta como toque
+  ✗ [pt-BR · escuro · letra 200%] um puxão não conta como toque
+  ✗ [en · claro · letra 100%] um puxão não conta como toque
+  ✗ [en · claro · letra 200%] um puxão não conta como toque
+  ✗ [en · escuro · letra 100%] um puxão não conta como toque
+  ✗ [en · escuro · letra 200%] um puxão não conta como toque
+  ✗ [es · claro · letra 100%] um puxão não conta como toque
+  ✗ [es · claro · letra 200%] um puxão não conta como toque
+  ✗ [es · escuro · letra 100%] um puxão não conta como toque
+  ✗ [es · escuro · letra 200%] um puxão não conta como toque
+  ✗ [fr · claro · letra 100%] um puxão não conta como toque
+  ✗ [fr · claro · letra 200%] um puxão não conta como toque
+  ✗ [fr · escuro · letra 100%] um puxão não conta como toque
+  ✗ [fr · escuro · letra 200%] um puxão não conta como toque
+
+780/800 verificações passaram
+exit=1
+
+# Erro D do verificador: o lado sugerido é o mesmo da última vez
+  ✗ [pt · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt-BR · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt-BR · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt-BR · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt-BR · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [en · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [en · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [en · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [en · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [es · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [es · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [es · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [es · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [fr · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [fr · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [fr · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [fr · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+
+780/800 verificações passaram
+exit=1
+
+# facil.test.js com a verificação do lembrete de refeição, contra a versão 99 (sem erros)
+
+820/820 verificações passaram
+exit=0
+
+# Erro E: o lembrete de refeição volta ao campo numérico antigo
+  ✗ [pt · claro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt · claro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt · escuro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt · escuro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt-BR · claro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt-BR · claro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt-BR · escuro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [pt-BR · escuro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [en · claro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",2.5])
+  ✗ [en · claro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",2.5])
+  ✗ [en · escuro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",2.5])
+  ✗ [en · escuro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",2.5])
+  ✗ [es · claro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [es · claro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [es · escuro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [es · escuro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [fr · claro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [fr · claro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [fr · escuro · letra 100%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+  ✗ [fr · escuro · letra 200%] lembrete de refeição com 2,5 horas (["number:decimal",""])
+
+800/820 verificações passaram
+exit=1

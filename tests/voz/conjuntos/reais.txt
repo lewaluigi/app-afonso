@@ -1,0 +1,30 @@
+# Frases reais ditas no Pixel, com o que a app tem de guardar. Entram no trabalho voz-essencial (bloqueante):
+# cada uma tem de dar exatamente o esperado. Uma linha JSON por frase: l = língua, f = o texto que o telemóvel
+# transcreveu, e = o esperado, h = hora do dia em que foi dita (minutos desde a meia-noite), o = de onde veio,
+# c = a correção dita a seguir na confirmação (opcional).
+# Para acrescentar uma falha real: em Mais › Dados, "Enviar registos mal percebidos", e colar aqui a linha que
+# começa por {"l": (sai quando a pessoa corrige o registo em "Percebi mal" e guarda).
+{"l":"pt","f":"Mamou na mama esquerda às 10 e fez cocó castanho às 11","e":[{"t":"breast","side":"L","at":"10:00","h12":true},{"t":"nappy","dirty":true,"color":"brown","at":"11:00","h12":true}],"h":732,"o":"guião 1"}
+{"l":"pt","f":"Mamou 15 minutos na direita há meia hora","e":[{"t":"breast","side":"R","min":15,"ago":30}],"h":732,"o":"guião 2"}
+{"l":"pt","f":"Bebeu 120 ml de leite em pó às 9 e meia","e":[{"t":"bottle","ml":120,"milk":"formula","at":"9:30","h12":true}],"h":732,"o":"guião 3"}
+{"l":"pt","f":"Mudei a fralda, tinha xixi e cocó amarelo","e":[{"t":"nappy","wet":true,"dirty":true,"color":"yellow"}],"h":732,"o":"guião 4"}
+{"l":"pt","f":"Adormeceu às 11 e um quarto","e":[{"t":"sleep","at":"11:15","h12":true}],"h":732,"o":"guião 5"}
+{"l":"pt","f":"Acordou agora","e":[{"t":"woke"}],"h":732,"o":"guião 6"}
+{"l":"pt","f":"Tem 37,8 de febre","e":[{"t":"temp","c":37.8}],"h":732,"o":"guião 7"}
+{"l":"pt","f":"Dei a vitamina D às 8","e":[{"t":"med","med":"vitamina d","at":"8:00","h12":true}],"h":732,"o":"guião 8"}
+{"l":"pt","f":"Mamou na esquerda, não, na direita, às 10","e":[{"t":"breast","side":"R","at":"10:00","h12":true}],"h":732,"o":"guião 9"}
+{"l":"pt","f":"Bolsou um bocadinho depois de mamar","e":[{"t":"symptom","hq":true}],"h":732,"o":"guião 10"}
+{"l":"pt","f":"Fez xixi às 3 da tarde","e":[{"t":"nappy","wet":true,"at":"15:00","hq":true}],"h":732,"o":"guião 11"}
+{"l":"pt","f":"Deu de mamar dos dois lados, dez minutos cada, às 7 da manhã, depois mudei a fralda só com xixi e dormiu até às 9","e":[{"t":"breast","side":"B","min":20,"at":"7:00"},{"t":"nappy","wet":true,"at":"7:20","hq":true},{"t":"sleep","at":"9:00","h12":true,"hq":true}],"h":732,"o":"guião 12"}
+{"l":"pt","f":"foi feito … cocó castanho tranquilo às 3:00 da tarde e a vomitou um pouco às 20:00","e":[{"t":"nappy","dirty":true,"color":"brown","at":"15:00","hq":true},{"t":"symptom","at":"20:00","hq":true}],"h":729,"o":"transcrita 1"}
+{"l":"pt","f":"mamou na mama esquerda às 10:00 e fez cocó castanho Às mamou 15 minutos na direita à meia-hora bebeu 120 ml de leite em pó às 9:30 mudei a fralda tinha xixi e cocó amarelo adormeceu às 11:15","e":[{"t":"breast","side":"L","at":"10:00","h12":true},{"t":"nappy","dirty":true,"color":"brown","hq":true},{"t":"breast","side":"R","min":15,"ago":30},{"t":"bottle","ml":120,"milk":"formula","at":"9:30","h12":true},{"t":"nappy","wet":true,"dirty":true,"color":"yellow"},{"t":"sleep","at":"11:15","h12":true}],"h":732,"o":"transcrita 2"}
+{"l":"pt","f":"mamou na mama esquerda às 10:00 e fez cocó castanho Às mamou 15 minutos na direita à meia-hora BP 120.000 litros de leite em pó às 9:30 mudei a fralda tinha xixi e cocó amarelo","e":[{"t":"breast","side":"L","at":"10:00","h12":true},{"t":"nappy","dirty":true,"color":"brown","hq":true},{"t":"breast","side":"R","min":15,"ago":30},{"t":"bottle","ml":120,"milk":"formula","at":"9:30","h12":true,"hv":true},{"t":"nappy","wet":true,"dirty":true,"color":"yellow"}],"h":1047,"o":"caso A"}
+{"l":"pt","f":"tem 38,8 de febre dei a vitamina d'az 8 na mão na esquerda não na direita às 10:00","e":[{"t":"temp","c":38.8},{"t":"med","med":"vitamina d","at":"8:00","h12":true},{"t":"breast","side":"R","at":"10:00","h12":true}],"h":1048,"o":"caso B"}
+{"l":"pt","f":"fissi às 3:00 da tarde deu-te uma m**** dos dois lados deixa-me a de escada às 7:00 da manhã depois mudei a fralda só com xixi e dormiu às 9:00","e":[{"t":"nappy","wet":true,"at":"15:00"},{"t":"breast","side":"B","min":20,"at":"7:00","hv":true},{"t":"nappy","wet":true,"at":"7:20","hq":true},{"t":"sleep","at":"9:00","h12":true,"hq":true}],"h":1048,"o":"caso C"}
+{"l":"pt","talk":true,"f":"beber 90 ml às 7. depois bebê 100 ml","e":[{"t":"bottle","ml":90,"at":"7:00","h12":true},{"t":"bottle","ml":100}],"h":600,"o":"Pixel 94"}
+{"l":"pt","f":"the ben-u-ron às 9:00","e":[{"t":"med","med":"ben-u-ron","at":"9:00","h12":true}],"h":600,"o":"Pixel 94"}
+{"l":"pt","f":"fralda com xixi e cocó amarelo mamou 15 minutos não há uma esquerda","e":[{"t":"nappy","wet":true,"dirty":true,"color":"yellow"},{"t":"breast","side":"L","min":15}],"h":600,"o":"Pixel 94"}
+{"l":"pt","f":"biberão de 120 ml de leite materno às 8:30","e":[{"t":"bottle","ml":150,"milk":"breast","at":"8:30","h12":true}],"h":600,"o":"Pixel 94, corrigido por voz","c":"não foram 150"}
+{"l":"pt","f":"bebeu cento e vinte de fórmula às três","e":[{"t":"bottle","ml":120,"milk":"formula","at":"3:00","h12":true}],"h":732,"o":"dita pelo Pai"}
+{"l":"pt","f":"despachou o biberão todo, uns cento e vinte","e":[{"t":"bottle","ml":120}],"h":732,"o":"dita pelo Pai"}
+{"l":"pt","f":"biberão de 120","e":[{"t":"bottle","ml":120}],"h":732,"o":"dita pelo Pai"}

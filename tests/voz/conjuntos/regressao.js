@@ -45,5 +45,21 @@ module.exports = [
   ['pt', 'soluçou muito àstrês é e 30', [{ t: 'symptom', at: '3:30', h12: true }]],
   ['pt', 'tomou e um biberao de 110 ml de leite tipo do do peito', [{ t: 'bottle', ml: 110, milk: 'breast' }]],
   ['es', 'durmió 30 minu tos tos', [{ t: 'sleep', min: 30 }]],
-  ['en', 'around 8 thirty peed and poopedand nurse 40 minutes ago from the left', [{ t: 'nappy', wet: true, dirty: true, at: '8:30', h12: true }, { t: 'breast', side: 'L', ago: 40 }]]
+  ['en', 'around 8 thirty peed and poopedand nurse 40 minutes ago from the left', [{ t: 'nappy', wet: true, dirty: true, at: '8:30', h12: true }, { t: 'breast', side: 'L', ago: 40 }]],
+  // versão 99: os números sem "ml" junto do leite ("bebeu cento e vinte de fórmula"), também com os dois leites na mesma frase
+  ...[['pt', 'bebeu 120 de leite materno e 30 de leite artificial', 120, 'breast', 30, 'formula'],
+    ['pt', 'dei 90 de leite em pó e 40 ml de leite do peito', 90, 'formula', 40, 'breast'],
+    ['pt', 'biberão de 120 de leite materno e 30 de fórmula', 120, 'breast', 30, 'formula'],
+    ['pt-BR', 'tomou 150 de leite materno e 60 de fórmula', 150, 'breast', 60, 'formula'],
+    ['en', 'drank 120 of breast milk and 30 of formula', 120, 'breast', 30, 'formula'],
+    ['en', 'bottle of 120 breast milk and 30 formula', 120, 'breast', 30, 'formula'],
+    ['en', 'gave 100 of formula and 50 ml of expressed milk', 100, 'formula', 50, 'breast'],
+    ['es', 'tomó 120 de leche materna y 30 de fórmula', 120, 'breast', 30, 'formula'],
+    ['es', 'le di 90 de leche artificial y 60 ml de leche extraída', 90, 'formula', 60, 'breast'],
+    ['fr', 'a bu 120 de lait maternel et 30 de lait infantile', 120, 'breast', 30, 'formula'],
+    ['fr', 'il a bu 90 de lait en poudre et 60 ml de lait tiré', 90, 'formula', 60, 'breast']
+  ].map(([l, f, a, ma, b, mb]) => [l, f, [{ t: 'bottle', ml: a, milk: ma }, { t: 'bottle', ml: b, milk: mb }]]),
+  ['pt', 'bebeu 120 ml de leite materno e 30 de leite artificial', [{ t: 'bottle', ml: 120, milk: 'breast' }, { t: 'bottle', ml: 30, milk: 'formula' }]],
+  ['pt', 'mamou 10 minutos na mama esquerda e bebeu 30 de fórmula', [{ t: 'breast', side: 'L', min: 10 }, { t: 'bottle', ml: 30, milk: 'formula' }]],
+  ['en', 'At quarter past 12 drank a bottle of breast milk', [{ t: 'bottle', milk: 'breast', at: '12:15', h12: true }]]
 ];

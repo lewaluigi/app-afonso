@@ -98,14 +98,18 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     ok(await p.evaluate(() => list('temp').length) === nt, `${tag} 50 °C recusado`);
     await p.fill('#tv', lang === 'en' ? '37.4' : '37,4'); await p.click('#sheet [data-a="tsave"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => (list('temp')[0] || {}).c) === 37.4, `${tag} 37,4 °C guardado`);
+    // the meal reminder (Mais › Lembretes) takes a comma too (it kept the old number field in version 98)
+    { const g = await p.evaluate(async v => { tab = 'more'; msub = 'remind'; render(true); await new Promise(r => setTimeout(r, 200)); const e = document.querySelector('#view input[data-s="gapH"]'); if (!e) return 'sem campo'; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 100)); const r = [e.type + ':' + e.inputMode, S().gapH]; setS({ gapH: 4 }, true); tab = 'home'; render(true); return r; }, lang === 'en' ? '2.5' : '2,5');
+      ok(Array.isArray(g) && g[0] === 'text:decimal' && g[1] === 2.5, `${tag} lembrete de refeição com 2,5 horas (${JSON.stringify(g)})`); }
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
     // ---- suggestions are written, never selected
-    await p.evaluate(() => { LS.set('milk', 'breast'); put(ev('feed', { m: 'bottle', ml: 95, milk: 'breast' }), true); put(ev('nappy', { w: false, d: true }), true); });
+    await p.evaluate(() => { LS.set('milk', 'breast'); put(ev('feed', { m: 'bottle', ml: 95, milk: 'breast' }), true); put(ev('nappy', { w: false, d: true }), true); put({ ...ev('feed', { m: 'breast', lm: 6, rm: 0, s0: 'L', s1: 'L' }), ts: Date.now() - 60e3, end: Date.now() - 30e3 }, true); });
     await p.evaluate(() => A.q({ v: 'feed' })); await p.waitForTimeout(350);
-    const fs = await p.evaluate(() => ({ milkOn: document.querySelectorAll('#sheet [data-n="milk"] .on').length, milkVal: document.querySelector('#sheet [data-n="milk"]').dataset.val, milkSug: [...document.querySelectorAll('#sheet [data-n="milk"] button')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtSug: [...document.querySelectorAll('#sheet .btn.amt')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtOn: document.querySelectorAll('#sheet .btn.amt.on').length, side: [...document.querySelectorAll('#sheet [data-a="breast"]')].filter(b => b.querySelector('em')).length, mlIn: (e => e && e.type + ':' + e.inputMode)(document.querySelector('#ml-custom')), text: document.querySelector('#sheet').innerText }));
+    const fs = await p.evaluate(() => ({ milkOn: document.querySelectorAll('#sheet [data-n="milk"] .on').length, milkVal: document.querySelector('#sheet [data-n="milk"]').dataset.val, milkSug: [...document.querySelectorAll('#sheet [data-n="milk"] button')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtSug: [...document.querySelectorAll('#sheet .btn.amt')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtOn: document.querySelectorAll('#sheet .btn.amt.on').length, side: [...document.querySelectorAll('#sheet [data-a="breast"]')].filter(b => b.querySelector('em')).map(b => b.dataset.v).join(), sideOn: document.querySelectorAll('#sheet [data-a="breast"].on').length, mlIn: (e => e && e.type + ':' + e.inputMode)(document.querySelector('#ml-custom')), text: document.querySelector('#sheet').innerText }));
     ok(fs.milkOn === 0 && fs.milkVal === '' && fs.milkSug.join() === 'breast', `${tag} leite sugerido e não selecionado (${JSON.stringify([fs.milkOn, fs.milkVal, fs.milkSug])})`);
     ok(fs.amtSug.join() === '95' && fs.amtOn === 0, `${tag} último volume (95 ml) sugerido e não selecionado (${fs.amtSug})`);
-    ok(fs.side === 1, `${tag} lado seguinte sugerido`);
+    // the last feed was the left breast only, so the right one is suggested, and no side comes selected
+    ok(fs.side === 'R' && fs.sideOn === 0, `${tag} lado seguinte (direita) sugerido e não selecionado (${fs.side} ${fs.sideOn})`);
     ok(fs.mlIn === 'text:decimal', `${tag} outra quantidade com teclado decimal (${fs.mlIn})`);
     if (lang !== 'pt' && lang !== 'pt-BR') ok(!ptLeft(lang, fs.text).length, `${tag} folha do biberão sem português (${ptLeft(lang, fs.text)})`);
     ok(await noOverflow(p), `${tag} folha do biberão sem deslocamento para o lado`);
@@ -122,6 +126,14 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     if (!box) { ok(false, `${tag} puxão curto não fecha (a folha não tem linha visível)`); ok(false, `${tag} deslizar para baixo fecha a folha (a folha não tem linha visível)`); }
     else { await pull(p, box.x, box.y, 40); ok(await open(p), `${tag} puxão curto não fecha`);
       await pull(p, box.x, box.y, 220); ok(!(await open(p)), `${tag} deslizar para baixo fecha a folha`); }
+    const nn0 = await p.evaluate(() => list('nappy').length);
+    await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
+    // a short pull that starts on a button: the click the browser may send at the end of it does not register anything
+    const bw = await spot(p, '#sheet [data-a="nappy"][data-v="w"]');
+    if (!bw) ok(false, `${tag} um puxão não conta como toque (sem botão visível)`);
+    else { await pull(p, bw.x, bw.y, 40); await p.evaluate(() => document.querySelector('#sheet [data-a="nappy"][data-v="w"]').click()); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => list('nappy').length) === nn0 && await open(p), `${tag} um puxão não conta como toque`); }
+    await p.evaluate(() => closeSheet()); await p.waitForTimeout(450);
     const nn = await p.evaluate(() => list('nappy').length);
     await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
     await p.tap('#sheet [data-a="nappy"][data-v="w"]'); await p.waitForTimeout(300);

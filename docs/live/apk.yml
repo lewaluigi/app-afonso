@@ -117,16 +117,16 @@ jobs:
           # recogniser, no masked words, continuous recording), and Gemini Nano on the phones that have it (NanoPlugin.kt).
           cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java android-src-testes/java/NanoPlugin.kt "$APP/java/pt/afonso/tracker/"
           # Part B (since version 95): the speech plugin with several hypotheses and Vosk with alternatives, over the copies above
-          cp android-src-proximo/java/SpeechPlugin.java android-src-proximo/java/VoskSpeechPlugin.java "$APP/java/pt/afonso/tracker/"
+          cp android-src-proximo/java/SpeechPlugin.java android-src-proximo/java/VoskSpeechPlugin.java android-src-proximo/java/BackupFolderPlugin.java "$APP/java/pt/afonso/tracker/"
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin sem $w"; exit 1; }; done
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
           assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n' + old, 1))
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(AppUpdatePlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n        registerPlugin(BackupFolderPlugin.class);\n' + old, 1))
           PY
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin AppUpdatePlugin NanoPlugin VoskSpeechPlugin BackupFolderPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()

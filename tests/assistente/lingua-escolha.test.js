@@ -20,9 +20,10 @@ const check = (name, cond, extra) => { if (cond) ok++; else { bad++; console.log
   // choose French by hand in Mais › Língua (the select reloads the app)
   await p.evaluate(() => { tab = 'more'; msub = 'lang'; render(true); });
   await Promise.all([p.waitForNavigation(), p.evaluate(() => { const s = document.querySelector('select[data-lc2="lang"]'); s.value = 'fr'; s.dispatchEvent(new Event('change', { bubbles: true })); })]);
-  await p.waitForTimeout(400);
+  // wait for the first screen after the reload (a fixed 400 ms was not always enough on a busy machine)
+  await p.waitForFunction(() => document.querySelector('#nav') && document.querySelector('#nav').textContent.length > 0, null, { timeout: 10000 }).catch(() => { });
   check('escolha manual aplicada', await p.evaluate(() => [LANG, document.documentElement.lang].join()) === 'fr,fr');
-  check('texto do ecrã em francês', /Aujourd'hui/.test(await p.evaluate(() => document.querySelector('#nav').textContent)));
+  { const nav = await p.evaluate(() => document.querySelector('#nav').textContent); check('texto do ecrã em francês', /Aujourd'hui/.test(nav), nav); }
 
   // restart: a new page in the same storage
   await p.close(); const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message));

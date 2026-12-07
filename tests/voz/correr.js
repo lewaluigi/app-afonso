@@ -41,13 +41,13 @@ const PAGE = () => {
   // the bar sends questions, alarms and chat to the assistant: a log sent there is lost
   window.__route = text => { if (typeof lgRoute === 'function') return lgRoute(text); if (typeof ASK_ON === 'function' && ASK_ON()) { const P = nluParse(text, null, {}); if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return 'ask'; } return lgIsQuestion(text) ? 'askold' : 'log'; };
   window.__sleep = on => { const id = 'tst-sono'; const r = recs.get(id); if (on && (!r || r.end || r.x)) put({ id, k: 'sleep', ts: Date.now() - 20 * 3600e3 }, true); if (!on && r && !r.x) put({ ...r, x: 1 }, true); };
-  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping, talk }) => {
+  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping, talk, corr }) => {
     // timing: as a new phrase on the phone, without the words already looked up
     if (cold && typeof NLU_VOC !== 'undefined' && NLU_VOC) NLU_VOC.near = null;
     const t0 = performance.now(); let plan, err = null;
     // spoken text (the generator's phrases): repaired with the model of phrases, as the app does after the microphone
     if (!old && typeof frFix === 'function') text = frFix(text, now, !!talk).text;
-    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; }
+    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; if (corr && !old && typeof vfRead === 'function') { const D = plan.recs.slice(); if (!vfApply(vfRead(corr, D, now), D)) throw new Error('a correção «' + corr + '» não mudou nada'); plan = { ...plan, recs: D }; } }
     catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
     return { recs: plan.recs, asks: plan.asks, ms: performance.now() - t0, err };
   });
@@ -100,7 +100,9 @@ function score(rows) {
   const guiao = require('./conjuntos/guiao.js').flatMap(r => [r, [r[0], semAc(r[1]), r[2], r[3], r[4]]]);
   // the same action said two and three times in a short phrase, each with its own amount, side or time (and "xixi e cocó" as one)
   const repetidas = require('./conjuntos/repetidas.js');
-  const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
+  // the real phrases said on the Pixel (conjuntos/reais.txt, with the ones sent by "Percebi mal"): blocking, every one exact
+  const reaisF = path.join(__dirname, 'conjuntos', 'reais.txt'), reaisS = fs.existsSync(reaisF) ? require('./conjuntos/reais.js').ler(fs.readFileSync(reaisF, 'utf8')) : [];
+  const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas], ['reais', reaisS]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
   // two values with two attributes in one phrase (minutes per side, two milks, two temperatures or doses with times...):
   // generated with a fixed seed, 20 per kind and language, at the three noise levels
   const { pares, ambiguas } = require('./pares.js'), PSEEDS = arg('--pares-sementes') ? arg('--pares-sementes').split(',').map(Number) : [SEED, SEED + 7]; // (--pares-sementes: other seeds, a sealed run)
@@ -108,8 +110,7 @@ function score(rows) {
   for (let lv = 0; lv < 3; lv++) sets.push(['pares-' + lv, LANGS.flatMap(lang => PSEEDS.flatMap(sd => pares(lang, 140, sd)).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
   // (the hour then a number then ml, either meaning: nothing wrong without yellow)
   for (let lv = 0; lv < 3; lv++) sets.push(['ambiguas-' + lv, LANGS.flatMap(lang => PSEEDS.flatMap(sd => ambiguas(lang, 40, sd)).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
-  const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
-  if (!ESS && fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
+  if (!ESS) sets.push(['reais', reaisS]);
   if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
   // --selados-novos: the two sealed sets written later (3 and 4), run once at the end, never used to tune
   if (!ESS && has('--selados-novos')) sets.push(['selado-3', require('./conjuntos/selado-3.js')], ['selado-4', require('./conjuntos/selado-4.js')]);
@@ -137,8 +138,8 @@ function score(rows) {
     // 2. written sets
     for (const [name, rows0] of sets) {
       const mine = rows0.filter(r => r[0] === lang); if (!mine.length) continue;
-      const talk = TALK.has(name), items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), talk, i }));
-      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now, talk ? { best: true, hqOk: true } : /^pares-/.test(name) ? { order: true } : undefined) }));
+      const talk0 = TALK.has(name), items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), talk: talk0 || !!(r[4] && r[4].talk), corr: r[4] && r[4].corr, i }));
+      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now, r.item.talk ? { best: true, hqOk: true } : /^pares-/.test(name) ? { order: true } : undefined) }));
       (R.sets[name] = R.sets[name] || {})[lang] = score(rows);
       for (const r of rows) if (!r.res.perfect || r.err) R.fails.push({ set: name, lang, text: r.item.text, exp: r.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err });
     }
