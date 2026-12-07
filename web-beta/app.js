@@ -17,6 +17,9 @@ const toLocal = t => { if (!t) return ''; const d = new Date(t); return d.getFul
 const sum = (a, f) => a.reduce((n, x) => n + (+(typeof f === 'function' ? f(x) : x[f]) || 0), 0);
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const r1 = n => Math.round(n * 10) / 10;
+// a number typed with a comma or a point ("3,5", "3.5"); NaN when it is not a number
+const pNum = v => { const t = String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(',', '.'); return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN; };
+const nShow = v => v == null || v === '' || isNaN(v) ? '' : dc(v);
 const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return LANG === 'en' ? v : v.replace('.', ','); };
 const LS = {
   pre: LS_PRE,
@@ -362,8 +365,15 @@ const NATIVE = !!(window.androidBridge || window.Capacitor && window.Capacitor.i
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
+let wakeL = null, wakeP = false;
+function wakeTick() {
+  if (!('wakeLock' in navigator)) return;
+  const want = LS.get('awake', false) === true && !document.hidden && !!(running('feed') || running('sleep') || running('tummy'));
+  if (want && !wakeL && !wakeP) { wakeP = true; navigator.wakeLock.request('screen').then(l => { wakeL = l; l.addEventListener('release', () => { if (wakeL === l) wakeL = null; }); }).catch(() => { }).finally(() => { wakeP = false; }); }
+  else if (!want && wakeL) { const l = wakeL; wakeL = null; l.release().catch(() => { }); }
+}
 function tick() {
-  const now = Date.now();
+  const now = Date.now(); wakeTick();
   document.querySelectorAll('[data-t0]').forEach(e => { e.textContent = clock(now - +e.dataset.t0 + (+e.dataset.base || 0)); });
   document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; e.textContent = ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms); e.classList.toggle('now', ms < MIN); });
 }
@@ -628,7 +638,7 @@ function vMore() {
 function vMoreAll() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const tg = (label, key, on, hint) => `<label class="tog"><span>${label}${hint ? `<br><small>${hint}</small>` : ''}</span><input type="checkbox" role="switch" data-s="${key}" ${on ? 'checked' : ''}></label>`;
-  const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span${IMPERIAL && U.to[key] ? ' data-u' : ''}>${label}</span><input type="${type}" data-s="${key}" value="${esc(uIn(key, val))}" ${IMPERIAL && U.to[key] ? extra.replace(/step="[^"]*"/, 'step="any"') : extra}></label>`;
+  const inp = (label, key, val, type = 'text', extra = '') => `<label class="f"><span${IMPERIAL && U.to[key] ? ' data-u' : ''}>${label}</span><input type="${type}" data-s="${key}" value="${esc(/data-num/.test(extra) ? (val == null || val === '' ? '' : nShow(uIn(key, val))) : uIn(key, val))}" ${IMPERIAL && U.to[key] ? extra.replace(/step="[^"]*"/, 'step="any"') : extra}></label>`;
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
   return (DEMO ? demoBar() : '') + aboutCard() + moreLinks() + langCountryHtml() + `<h2>Este telemóvel</h2><div class="card">
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
@@ -639,6 +649,7 @@ function vMoreAll() {
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
     <label class="tog" style="margin-bottom:.6rem"><span>Assistente novo (experimental)<br><small>Perguntas sobre o bebé e a app, respondidas neste telemóvel</small></span><input type="checkbox" role="switch" data-lc="askNew" ${ASK_ON() ? 'checked' : ''}></label>
     ${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() ? `<label class="tog" style="margin-bottom:.6rem"><span>Compreensão avançada (Gemini Nano no telemóvel)<br><small>Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado.</small></span><input type="checkbox" role="switch" data-dev="nano" ${devGet('nano', true) !== false ? 'checked' : ''}></label>` : ''}
+    ${'wakeLock' in navigator ? `<label class="tog" style="margin-bottom:.6rem"><span>Manter a luz do telemóvel acesa enquanto um cronómetro conta<br><small>Só enquanto a app está aberta e há um cronómetro de peito, sono ou tempo de bruços. Gasta mais bateria.</small></span><input type="checkbox" role="switch" data-lc="awake" ${LS.get('awake', false) === true ? 'checked' : ''}></label>` : ''}
     <label class="tog" style="margin-bottom:.6rem"><span>Mãos livres ao registar a falar<br><small>As perguntas e o resumo são lidos em voz alta e respondes a falar. No fim, diz "sim" para guardar.</small></span><input type="checkbox" role="switch" data-lc="handsFree" ${LS.get('handsFree', false) ? 'checked' : ''}></label>
     ${ASK_ON() ? `<label class="tog" style="margin-bottom:.6rem"><span>Avisos do assistente no ecrã Hoje<br><small>Quando algo foge muito do habitual deste bebé, como muitas horas sem fralda molhada</small></span><input type="checkbox" role="switch" data-lc="askAlerts" ${LS.get('askAlerts', true) !== false ? 'checked' : ''}></label>` : ''}
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
@@ -647,7 +658,7 @@ function vMoreAll() {
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
-    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'number', 'step="0.01" inputmode="decimal"')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'number', 'step="0.1" inputmode="decimal"')}</div></div>
+    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div></div>
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'number', 'step="0.5" min="1" inputmode="decimal"')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
@@ -691,8 +702,8 @@ function fields(r) {
 function fieldHtml(x, r) {
   const v = r[x.n];
   switch (x.t) {
-    case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>`;
-    case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="number" inputmode="decimal" step="${IMPERIAL && U.to[x.n] ? 'any' : x.o || 1}" name="${x.n}" value="${uIn(x.n, v) ?? ''}"></label>`;
+    case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>${x.n === 'ts' ? `<div class="chips tago" role="group">${[0, 5, 10, 15, 30].map(m => `<button data-a="tago" data-v="${m}" data-n="${x.n}">${m ? tx('Há {a} min', { a: m }) : 'Agora mesmo'}</button>`).join('')}</div>` : ''}`;
+    case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" name="${x.n}" value="${nShow(uIn(x.n, v))}"></label>`;
     case 'tx': return `<label class="f"><span>${x.l}</span><input type="text" name="${x.n}" value="${esc(v)}"></label>`;
     case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}">${esc(v)}</textarea></label>`;
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
@@ -706,7 +717,7 @@ function editSheet(r, isNew) {
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
-    <div class="row" style="margin-top:14px"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
+    <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
 }
 function readDraft() {
   const sh = $('#sheet'), len0 = draft.end > draft.ts ? draft.end - draft.ts : 0, s10 = draft.s1;
@@ -715,7 +726,7 @@ function readDraft() {
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
     else if (x.t === 'dt') { if (el.value) draft[x.n] = new Date(el.value).getTime(); else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
-    else if (x.t === 'num') { if (el.value === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, parseFloat(el.value)); }
+    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
@@ -736,22 +747,24 @@ function stopFeed(r, at, quiet) {
   const o = { ...r, end: now, lm: side('L'), rm: side('R'), s0: segs[0].s, s1: segs[segs.length - 1].s }; delete o.segs; return put(o, quiet);
 }
 function feedSheet() {
-  const ns = nextSide(), milk = LS.get('milk', 'formula'), rf = running('feed'), s = S();
+  const ns = nextSide(), milk = LS.get('milk', null), rf = running('feed'), s = S(), lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0), lml = lb ? lb.ml : null;
+  const sug = '<em>sugerido</em>', amts = IMPERIAL ? [1, 2, 3, 4, 5, 6].map(n => uOut('ml', n)) : [30, 60, 90, 120, 150];
+  if (lml && !amts.some(a => Math.abs(a - lml) < 0.5)) amts.unshift(lml);
   openSheet(`<h3>Alimentar<button class="btn sm" data-a="close">Fechar</button></h3>
     ${rf ? '<p class="mute">Peito em curso. Para-o no ecrã Hoje.</p>' : `<h4>Mama: toca num lado para iniciar o cronómetro</h4><div class="row">${['L', 'R'].map(x => `<button class="btn xl" style="--c:var(--feed)" data-a="breast" data-v="${x}">${sideName(x)}${ns === x ? '<em>sugerido</em>' : ''}</button>`).join('')}</div>`}
-    <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="${milk}" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" class="${milk === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="row">${IMPERIAL ? [1, 2, 3, 4, 5, 6].map(n => `<button class="btn amt" data-a="bottle" data-v="${uOut('ml', n)}" aria-label="${n} oz" data-notr>${n}</button>`).join('') : [30, 60, 90, 120, 150].map(n => `<button class="btn amt" data-a="bottle" data-v="${n}" aria-label="${n} mililitros">${n}</button>`).join('')}</div>
-    <div class="row" style="margin-top:.6rem"><input type="number" id="ml-custom" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u${IMPERIAL ? ' step="any" inputmode="decimal"' : ''}><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
+    <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" aria-pressed="false">${l}${milk === k ? sug : ''}</button>`).join('')}</div>
+    <div class="row">${amts.map(n => { const v = IMPERIAL ? uNum(uIn('ml', n)) : dc(n); return `<button class="btn amt${lml && Math.abs(n - lml) < 0.5 ? ' sug' : ''}" data-a="bottle" data-v="${n}" aria-label="${IMPERIAL ? v + ' oz' : tx('{a} mililitros', { a: v })}" data-notr>${v}${lml && Math.abs(n - lml) < 0.5 ? `<em>${tr('sugerido')}</em>` : ''}</button>`; }).join('')}</div>
+    <div class="row" style="margin-top:.6rem"><input type="text" id="ml-custom" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
     <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
 }
 let tempVal = 37;
 const tShow = c => IMPERIAL ? uNum(c * 1.8 + 32) : dc(c, 1);
 function tempSheet() {
   tempVal = 37;
-  openSheet(`<h3>Temperatura<button class="btn sm" data-a="close">Fechar</button></h3><div class="big-num"><span id="tv" data-notr>${tShow(37)}</span> ${IMPERIAL ? '°F' : '°C'}</div>
+  openSheet(`<h3>Temperatura<button class="btn sm" data-a="close">Fechar</button></h3><div class="big-num"><input id="tv" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Temperatura" data-notr value="${tShow(37)}"> ${IMPERIAL ? '°F' : '°C'}</div>
     <div class="step"><button data-a="tstep" data-v="-0.1" aria-label="Menos 0,1">−</button><button data-a="tstep" data-v="0.1" aria-label="Mais 0,1">+</button></div>
     <div class="chips" style="justify-content:center;margin-bottom:14px">${[36.5, 37, 37.5, 38, 38.5, 39].map(n => `<button data-a="tset" data-v="${n}" data-notr>${tShow(n)}</button>`).join('')}</div>
-    <button class="btn pri wide" data-a="tsave">Guardar</button>`);
+    <div class="savebar"><button class="btn pri wide" data-a="tsave">Guardar</button></div>`);
 }
 function medSheet() {
   openSheet(`<h3>Medicação<button class="btn sm" data-a="close">Fechar</button></h3>${medList().map(m => `<button class="btn xl wide" style="--c:var(--med);margin-bottom:8px" data-a="given" data-v="${esc(m.m.id)}">${esc(m.m.name)}: dado agora${m.last && m.last.ts >= day0(Date.now()) ? `<em>já dado hoje às ${hm(m.last.ts)}</em>` : ''}</button>`).join('')}
@@ -832,7 +845,8 @@ const A = {
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
       return logged(n, k === 'sleep' ? 'Sono iniciado' : 'Tempo de bruços iniciado', el);
     }
-    if (k === 'nappy') return openSheet(`<h3>Fralda<button class="btn sm" data-a="close">Fechar</button></h3><div class="row">${[['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Ambos']].map(([v, l]) => `<button class="btn xl" style="--c:var(--nappy)" data-a="nappy" data-v="${v}">${l}</button>`).join('')}</div><p class="mute" style="margin-top:12px">Depois de registar, toca em Editar para juntar cor e consistência.</p><button class="btn sm" data-a="stoolcard">Cores das fezes: o que é normal</button>`);
+    if (k === 'nappy') { const ln = list('nappy').find(r => r.w || r.d), lt = ln ? ln.w && ln.d ? 'wd' : ln.d ? 'd' : 'w' : null; // the last type, suggested and not selected
+      return openSheet(`<h3>Fralda<button class="btn sm" data-a="close">Fechar</button></h3><div class="row">${[['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Ambos']].map(([v, l]) => `<button class="btn xl" style="--c:var(--nappy)" data-a="nappy" data-v="${v}">${l}${lt === v ? '<em>sugerido</em>' : ''}</button>`).join('')}</div><p class="mute" style="margin-top:12px">Depois de registar, toca em Editar para juntar cor e consistência.</p><button class="btn sm" data-a="stoolcard">Cores das fezes: o que é normal</button>`); }
     if (k === 'temp') return tempSheet();
     if (k === 'med') return medSheet();
     if (k === 'pump') return editSheet(ev('pump', { side: 'B', dur: 15, stash: S().mods.stash, loc: 'fridge' }), true);
@@ -842,15 +856,18 @@ const A = {
   switch() { const r = running('feed'); if (!r) return; const now = Date.now(), segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; cur.b = now; segs.push({ s: cur.s === 'L' ? 'R' : 'L', a: now }); put({ ...r, segs }); haptic(); },
   stopfeed() { const r = running('feed'); if (r) { const o = stopFeed(r); logged(o, 'Mamou ' + Math.round(o.lm + o.rm) + ' min'); } },
   bottle(d) {
-    const ml = d.v === 'custom' ? uOut('ml', parseFloat($('#ml-custom').value)) : +d.v; if (!(ml > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml');
-    const milk = $('#sheet [data-n=milk]').dataset.val || 'formula'; LS.set('milk', milk);
+    const ml = d.v === 'custom' ? uOut('ml', pNum($('#ml-custom').value)) : +d.v; if (!(ml > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml');
+    const milk = $('#sheet [data-n=milk]').dataset.val || LS.get('milk', null) || 'formula'; LS.set('milk', milk); // nothing chosen: the suggested milk (the last one)
     const n = put(ev('feed', { m: 'bottle', ml, milk })); document.body.classList.remove('open'); logged(n, `Biberão de ${dc(ml)}${UM} ml registado`);
   },
   repbottle(d, el) { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return; const n = put(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })); logged(n, `Biberão de ${dc(lb.ml)}${UM} ml registado`, el); },
   nappy(d) { const n = put(ev('nappy', { w: d.v !== 'd', d: d.v !== 'w' })); document.body.classList.remove('open'); logged(n, tx('{a} registada', { a: describe(n)[0] })); },
-  tstep(d) { tempVal = IMPERIAL ? +((Math.round((tempVal * 1.8 + 32) * 10 + Math.sign(+d.v)) / 10 - 32) / 1.8).toFixed(2) : r1(tempVal + +d.v); $('#tv').textContent = tShow(tempVal); },
-  tset(d) { tempVal = +d.v; $('#tv').textContent = tShow(tempVal); },
+  tstep(d) { tempVal = IMPERIAL ? +((Math.round((tempVal * 1.8 + 32) * 10 + Math.sign(+d.v)) / 10 - 32) / 1.8).toFixed(2) : r1(tempVal + +d.v); $('#tv').value = tShow(tempVal); },
+  tset(d) { tempVal = +d.v; $('#tv').value = tShow(tempVal); },
   tsave() {
+    const tv = pNum($('#tv').value); if (isNaN(tv)) return toast('Há um número que não percebi');
+    tempVal = IMPERIAL ? +((tv - 32) / 1.8).toFixed(2) : tv;
+    if (!(tempVal >= 30 && tempVal <= 45)) return toast('Temperatura fora do intervalo (30 a 45 °C)');
     const n = put(ev('temp', { c: tempVal })), a = ageDays(); haptic();
     if (tempVal >= 38 && (a == null || a < 91)) openSheet(`<h3 style="color:var(--red)">Temperatura ${dc(tempVal, 1)}${UM} °C<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert red"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.</div>${urgentHtml()}`);
     else { document.body.classList.remove('open'); toast(`Temperatura ${dc(tempVal, 1)}${UM} °C registada`, n.id, true); }
@@ -866,7 +883,8 @@ const A = {
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; const o = prev.get(d.id); $('#toast').classList.remove('on'); if (o && !o.x) { put({ ...o }); toast('Anulado'); } else { put({ ...r, x: 1 }); toast('Removido'); } },
-  chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => c.classList.remove('on')); if (!on || d.keep) { el.classList.add('on'); box.dataset.val = d.v; } else box.dataset.val = ''; },
+  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
+  chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draft;
     if (['mile', 'appt'].includes(r.k) && !r.title || r.k === 'q' && !r.text) return toast('Falta o título');
@@ -874,6 +892,7 @@ const A = {
     if (EVENT_KINDS.includes(r.k) && r.ts > Date.now() + 5 * MIN) return toast('A hora está no futuro');
     if (r.k === 'temp' && !(r.c >= 30 && r.c <= 45)) return toast('Temperatura fora do intervalo (30 a 45 °C)');
     if (['ml', 'lm', 'rm', 'dur', 'kg', 'cm', 'hc'].some(n => r[n] < 0 && r.k !== 'stash')) return toast('Os valores não podem ser negativos');
+    if (fields(r).some(x => x.t === 'num' && Number.isNaN(r[x.n]))) return toast('Há um número que não percebi');
     if (r.k === 'feed' && r.m === 'bottle' && !(r.ml > 0)) return toast('Indica a quantidade em ml');
     if (r.k === 'feed' && r.m === 'solid' && !r.food) return toast('Indica o alimento');
     if (r.k === 'med' && !r.name) return toast('Indica o nome');
@@ -921,9 +940,10 @@ document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
   if (d.lc === 'lockCard' || d.lc === 'timerNotif') return lockToggle(d.lc, el.checked);
-  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'askNew' || d.lc === 'askAlerts') render(true); return; }
+  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts') render(true); return; }
   if (d.s) {
-    const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value.trim();
+    const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
+    if (Number.isNaN(v)) return toast('Há um número que não percebi');
     if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
     if (d.s === 'cal') render(true);
     renderHdr();
@@ -1043,6 +1063,23 @@ addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY >
   addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
   const end = () => { if (y0 == null) return; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 110) closeSheet(); };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // a finger pulling down anywhere on the sheet while it is scrolled to the top closes it (not in a field being typed in)
+  let ty = null, tdy = 0, tx0 = 0, moved = false, pulled = 0;
+  sh.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || !document.body.classList.contains('open') || sh.scrollTop > 0 || e.target.closest('input, textarea, select, .grab, h3')) { ty = null; return; }
+    ty = e.touches[0].clientY; tx0 = e.touches[0].clientX; tdy = 0; moved = false;
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (ty == null) return; const t = e.touches[0], dy = t.clientY - ty, dx = Math.abs(t.clientX - tx0);
+    if (!moved && (dy <= 0 || dx > dy)) { if (dy < 0 || dx > 12) ty = null; return; } // up or sideways: an ordinary scroll
+    if (!moved && dy < 8) { if (sh.scrollTop <= 0 && e.cancelable) e.preventDefault(); return; } // down at the top: keep the gesture for the sheet
+    if (sh.scrollTop > 0) { ty = null; sh.style.transform = ''; return; }
+    if (!moved) { moved = true; sh.style.transition = 'none'; }
+    e.preventDefault(); tdy = Math.max(0, dy); sh.style.transform = `translateY(${tdy}px)`;
+  }, { passive: false });
+  const tend = () => { if (ty == null && !moved) return; ty = null; if (!moved) return; moved = false; sh.style.transition = ''; sh.style.transform = ''; if (tdy > 110) closeSheet(); pulled = Date.now(); };
+  sh.addEventListener('touchend', tend); sh.addEventListener('touchcancel', tend);
+  sh.addEventListener('click', e => { if (Date.now() - pulled < 400 && sh.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true); // a pull is not a tap
 }
 setInterval(() => { applyTheme(); render(); checkNotify(); }, 30000);
 setInterval(() => { if (!document.hidden) syncNow(); }, 45000);

@@ -210,7 +210,7 @@ textarea{min-height:5.5rem;resize:vertical}
 /* ---------- sheet, scrim, toast ---------- */
 #scrim{position:fixed;inset:0;z-index:8;background:rgba(10,8,20,.38);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* the sheet springs up in 300 ms and drops back in 240 ms; the second shadow fills the gap left by the overshoot */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;container-type:inline-size;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;container-type:inline-size;overscroll-behavior:contain;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
   padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;
   transition:transform .24s cubic-bezier(.4,0,1,1),visibility .24s;box-shadow:0 -10px 40px rgba(0,0,0,.12),0 3rem 0 var(--bg)}
 body.open #scrim{opacity:1;pointer-events:auto}
@@ -567,3 +567,17 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .lgheard u.nbw{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
 .nbpop{margin:.5rem 0;padding:.6rem;border-radius:10px;background:var(--card2,rgba(127,127,127,.08))}
 .nbpop .btn{margin:.15rem .1rem}
+
+/* ---------- easier to use (version 98) ---------- */
+/* what the app suggests (the next side, the last amount, milk and nappy) is written under the choice, never selected */
+.btn.amt{flex-direction:column;gap:0}
+.btn.amt em,.seg button em{display:block;font-size:var(--t-cap);font-style:normal;font-weight:600;line-height:1.1;opacity:.9}
+.seg button{flex-direction:column;display:inline-flex;align-items:center;justify-content:center}
+/* "agora mesmo, há 5, 10, 15, 30 min" under the start time */
+#sheet .chips.tago{margin:calc(-1 * var(--s2)) 0 var(--s3);gap:var(--s1)}
+#sheet .chips.tago button{min-height:2.75rem;padding:0 var(--s3);font-size:var(--t-sub)}
+/* the temperature can be typed */
+.big-num input{font:inherit;color:inherit;width:4.2ch;text-align:center;background:transparent;border:0;border-bottom:3px solid var(--btn);border-radius:0;padding:0;margin:0;min-height:0}
+.big-num input:focus{outline:none;border-bottom-color:var(--sleep)}
+/* Guardar stays at the bottom of the sheet, above the keyboard */
+#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * var(--s4)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
