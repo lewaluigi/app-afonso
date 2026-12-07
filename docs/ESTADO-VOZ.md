@@ -1,6 +1,34 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 96) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 97) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 97: pares de valores na mesma frase (Parte 1)
+
+Relatório completo, com todos os comandos e saídas: `docs/relatorios/p1-RELATORIO.md`.
+
+1. **Dois valores na mesma frase, cada um no seu sítio:** «mamou 10 minutos na esquerda e 5 na direita» (10 e 5), «120 ml de leite materno e 30 ml de leite artificial» (dois biberões), duas temperaturas, dois medicamentos com doses e horas, dois sólidos com gramas, a bomba por lado. Nas 5 línguas.
+2. **Os sólidos guardam as gramas** (campo novo e opcional; os dados antigos não mudam).
+3. **Dúvidas a amarelo:** «às nove e quarenta e quatro ml» (4 ml às 9:40 ou 44 ml às 9:00), duas horas em ordem impossível, uma ação sem hora seguida de outra igual com hora.
+4. **APK:** cache do Gradle e até 5 tentativas com espera nos erros de rede (npm, Gradle, Playwright).
+
+**Horas a amarelo nas conversas longas, limite de 30 %:** 26,6 % a 29,7 % por língua (96: 26,3 % a 29,5 %). Para ficar abaixo do limite saiu a regra «hora junto a uma pausa», e a hora herdada de outra ação só fica a amarelo quando vem de longe (depois de uma pausa, ou a mais de uma parte).
+
+**O que ficou por chegar a zero nas conversas longas** (2000 conversas por língua, 67 529 ações, `tests/voz/conversas.js --n 2000`):
+
+| | 96 | 97 |
+|---|---|---|
+| Registos perdidos | 138 | 133 |
+| A mais sem destaque | 98 | 104 (pior) |
+| Valores trocados sem destaque | 418 | 401 |
+| Hora errada sem amarelo | 558 | 464 |
+| Inventados | 0 | 0 |
+| Horas a amarelo | 27,7 % | 28,0 % |
+
+Estes três primeiros números não chegaram a zero, por isso as conversas longas continuam a não bloquear o voz-essencial. A causa principal dos perdidos são palavras repetidas pelo reconhecedor («fralda fralda»), que tanto podem ser uma ação dita duas vezes como duas ações. Os trocados e as horas erradas sem aviso vêm sobretudo de um valor ou de uma hora dita junto à pausa entre duas sessões do reconhecedor: pôr tudo isso a amarelo passava os 30 %.
+
+**Ainda falha (simulado):**
+- frases com ruído forte do gerador em sementes novas (corridas seladas 7 e 8: 6 frases em 10 800, nas 5 línguas e 3 níveis de ruído). Por decisão tua, não acrescento regras para ruído que só existe no gerador;
+- «dei 5 ml de ben-u-ron às 8 e outra dose às 14» dá uma só dose, a amarelo.
 
 ## Versão 96: ações iguais repetidas numa frase curta e "Pode ser o mesmo registo" só com prova
 

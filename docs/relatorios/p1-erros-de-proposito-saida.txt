@@ -1,58 +1,58 @@
 erro 1: exit=1
 **Por cumprir:**
-- pares-0 pt: 242/280
-- pares-0 pt-BR: 246/280
+- pares-0 pt: 245/280
+- pares-0 pt-BR: 242/280
 - pares-0 en: 244/280
-- pares-0 es: 245/280
-- pares-0 fr: 243/280
-- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 76 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 0 perdidos, 0 a mais, 0 inventados, 68 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-0 es: 243/280
+- pares-0 fr: 244/280
+- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 70 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 0 perdidos, 0 a mais, 0 inventados, 76 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 - pares-1 en: 0 perdidos, 0 a mais, 0 inventados, 72 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 2: exit=1
 **Por cumprir:**
-- pares-0 pt: 47/280
-- pares-0 pt-BR: 49/280
+- pares-0 pt: 49/280
+- pares-0 pt-BR: 44/280
 - pares-0 en: 55/280
-- pares-0 es: 52/280
+- pares-0 es: 51/280
 - pares-0 fr: 42/280
-- pares-1 pt: 156 perdidos, 0 a mais, 0 inventados, 79 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 156 perdidos, 0 a mais, 0 inventados, 88 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 en: 157 perdidos, 0 a mais, 0 inventados, 92 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt: 157 perdidos, 0 a mais, 0 inventados, 89 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 169 perdidos, 0 a mais, 0 inventados, 86 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 en: 153 perdidos, 0 a mais, 0 inventados, 93 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 3: exit=1
 **Por cumprir:**
-- pares-0 pt: 244/280
-- pares-0 pt-BR: 244/280
-- pares-0 en: 243/280
-- pares-0 es: 233/280
-- pares-0 fr: 242/280
-- pares-1 pt: 36 perdidos, 0 a mais, 0 inventados, 24 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 36 perdidos, 0 a mais, 0 inventados, 25 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 en: 37 perdidos, 0 a mais, 0 inventados, 26 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-0 pt: 243/280
+- pares-0 pt-BR: 231/280
+- pares-0 en: 247/280
+- pares-0 es: 240/280
+- pares-0 fr: 237/280
+- pares-1 pt: 37 perdidos, 0 a mais, 0 inventados, 29 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 49 perdidos, 0 a mais, 0 inventados, 36 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 en: 33 perdidos, 0 a mais, 0 inventados, 26 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 4: exit=1
 **Por cumprir:**
-- pares-0 pt: 255/280
-- pares-0 pt-BR: 253/280
-- pares-0 es: 260/280
-- pares-0 fr: 266/280
-- pares-1 pt: 7 perdidos, 4 a mais, 0 inventados, 21 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 14 perdidos, 4 a mais, 0 inventados, 23 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 es: 13 perdidos, 5 a mais, 0 inventados, 15 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 fr: 6 perdidos, 8 a mais, 0 inventados, 6 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-0 pt: 256/280
+- pares-0 pt-BR: 254/280
+- pares-0 es: 262/280
+- pares-0 fr: 268/280
+- pares-1 pt: 15 perdidos, 2 a mais, 0 inventados, 22 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 15 perdidos, 3 a mais, 0 inventados, 23 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 es: 6 perdidos, 10 a mais, 0 inventados, 8 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 fr: 7 perdidos, 3 a mais, 0 inventados, 9 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 5: exit=1
 **Por cumprir:**
 - pares-0 es: 260/280
-- pares-1 es: 0 perdidos, 3 a mais, 0 inventados, 3 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-2 es: 0 perdidos, 3 a mais, 0 inventados, 3 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 es: 0 perdidos, 1 a mais, 0 inventados, 1 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-2 es: 0 perdidos, 1 a mais, 0 inventados, 1 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 6: exit=1
 **Por cumprir:**
-- pares-0 pt: 273/280
-- pares-0 pt-BR: 268/280
-- pares-0 en: 269/280
-- pares-0 es: 271/280
-- pares-0 fr: 272/280
-- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 7 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 0 perdidos, 0 a mais, 0 inventados, 12 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 en: 0 perdidos, 0 a mais, 0 inventados, 11 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-0 pt: 267/280
+- pares-0 pt-BR: 272/280
+- pares-0 en: 272/280
+- pares-0 es: 270/280
+- pares-0 fr: 271/280
+- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 13 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 0 perdidos, 0 a mais, 0 inventados, 8 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 en: 0 perdidos, 0 a mais, 0 inventados, 8 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 7: exit=1
 **Por cumprir:**
 - ambiguas-0 pt: 0 perdidos, 0 a mais, 0 inventados, 36 trocados sem aviso, 36 horas erradas sem aviso, 0 fora dos limites, 0 com erro
@@ -65,11 +65,16 @@ erro 7: exit=1
 - ambiguas-1 en: 0 perdidos, 0 a mais, 0 inventados, 38 trocados sem aviso, 37 horas erradas sem aviso, 0 fora dos limites, 0 com erro
 erro 8: exit=1
 **Por cumprir:**
-- pares-0 pt: 279/280
-- pares-0 pt-BR: 279/280
-- pares-0 fr: 278/280
-- pares-1 pt: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 1 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 pt-BR: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 1 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-1 fr: 2 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-2 pt: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 1 horas erradas sem aviso, 0 fora dos limites, 0 com erro
-- pares-2 pt-BR: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 1 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-0 en: 279/280
+- pares-1 en: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-2 en: 1 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 0 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+erro 9: exit=1
+**Por cumprir:**
+- pares-0 pt: 276/280
+- pares-0 pt-BR: 273/280
+- pares-0 en: 269/280
+- pares-0 es: 272/280
+- pares-0 fr: 264/280
+- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 4 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 pt-BR: 0 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 7 horas erradas sem aviso, 0 fora dos limites, 0 com erro
+- pares-1 en: 0 perdidos, 0 a mais, 0 inventados, 0 trocados sem aviso, 11 horas erradas sem aviso, 0 fora dos limites, 0 com erro

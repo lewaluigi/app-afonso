@@ -4,21 +4,21 @@ Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home
 
 | Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |
 |---|---|---|---|---|---|---|---|
-| pt | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,1% |
-| pt | leve | 20000 | 0 | 0 | 0 | 2 | 13,7% |
-| pt | forte | 20000 | 0 | 0 | 1 | 25 | 14,0% |
-| pt-BR | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,0% |
-| pt-BR | leve | 20000 | 0 | 0 | 1 | 8 | 13,6% |
-| pt-BR | forte | 20000 | 0 | 0 | 2 | 20 | 13,8% |
-| en | nenhum | 20000 | 0 | 0 | 0 | 0 | 12,0% |
-| en | leve | 20000 | 0 | 0 | 0 | 2 | 11,8% |
-| en | forte | 20000 | 0 | 0 | 0 | 12 | 12,1% |
-| es | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,0% |
-| es | leve | 20000 | 0 | 0 | 0 | 4 | 13,5% |
-| es | forte | 20000 | 0 | 0 | 0 | 20 | 13,7% |
-| fr | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,3% |
-| fr | leve | 20000 | 0 | 0 | 0 | 3 | 13,9% |
-| fr | forte | 20000 | 0 | 0 | 0 | 25 | 14,0% |
+| pt | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,8% |
+| pt | leve | 20000 | 0 | 0 | 0 | 3 | 14,5% |
+| pt | forte | 20000 | 0 | 0 | 1 | 25 | 14,7% |
+| pt-BR | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,6% |
+| pt-BR | leve | 20000 | 0 | 0 | 1 | 9 | 14,3% |
+| pt-BR | forte | 20000 | 0 | 0 | 2 | 22 | 14,5% |
+| en | nenhum | 20000 | 0 | 0 | 0 | 0 | 12,8% |
+| en | leve | 20000 | 0 | 0 | 0 | 4 | 12,7% |
+| en | forte | 20000 | 0 | 0 | 0 | 19 | 12,9% |
+| es | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,7% |
+| es | leve | 20000 | 0 | 0 | 0 | 5 | 14,3% |
+| es | forte | 20000 | 0 | 0 | 0 | 22 | 14,5% |
+| fr | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,9% |
+| fr | leve | 20000 | 0 | 0 | 0 | 3 | 14,6% |
+| fr | forte | 20000 | 0 | 0 | 0 | 24 | 14,7% |
 
 | Conjunto | Língua | Certas | Perdidos | A mais | Inventados | Trocados sem aviso | Hora errada sem aviso |
 |---|---|---|---|---|---|---|---|
@@ -38,14 +38,14 @@ Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home
 | pares-0 | en | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-0 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-0 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-1 | pt | 280/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-1 | pt | 279/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-1 | pt-BR | 280/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-1 | en | 279/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-1 | en | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-1 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-1 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-2 | pt | 280/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-2 | pt | 277/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | pt-BR | 277/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-2 | en | 279/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-2 | en | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | ambiguas-0 | pt | 44/80 | 0 | 0 | 0 | 0 | 0 |
@@ -60,8 +60,8 @@ Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home
 | ambiguas-1 | fr | 40/80 | 0 | 0 | 0 | 0 | 0 |
 | ambiguas-2 | pt | 44/80 | 0 | 0 | 0 | 0 | 0 |
 | ambiguas-2 | pt-BR | 38/80 | 0 | 0 | 0 | 0 | 0 |
-| ambiguas-2 | en | 37/80 | 0 | 0 | 0 | 0 | 0 |
-| ambiguas-2 | es | 44/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | en | 39/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | es | 45/80 | 0 | 0 | 0 | 0 | 0 |
 | ambiguas-2 | fr | 40/80 | 0 | 0 | 0 | 0 | 0 |
 
 **Tudo a zero.**
