@@ -10,5 +10,5 @@ if k == 4: sub(L, "if (L.pump.test(' ' + T.slice(s0, k).map(y => y.f).join(' ') 
 if k == 5: sub(N, "if (/^[a-z]{4,}$/.test(k)) words.add(k);", "")
 # erros acrescentados depois da primeira verificação independente
 if k == 6: sub(L, "let head = own ? pre.filter(", "let head = false ? pre.filter(")
-if k == 7: sub(root + '/web-beta/vozfix.js', "T[k + 2] = { w: String(u), f: String(u) }; VF_GUESS.push({ f: 'ml', v: u }); }", "T[k + 2] = { w: String(u), f: String(u) }; }")
+if k == 7: sub(root + '/web-beta/vozfix.js', "VF_GUESS.push({ f: 'ml', v: t + u }, { f: 'ml', v: u }, { f: 'tm', v: [H, 0] }, { f: 'tm', v: [H, t] }, { f: 'tm', v: [H, t + u] }); return m; });", "return m; });"); sub(root + '/web-beta/vozfix.js', "VF_GUESS.push({ f: 'ml', v: u }, { f: 'tm', v: [h, t] }); }", "}")
 if k == 8: sub(L, "!(/^(graus|degrees|degres|grados)$/.test(t.f) && /^\\d/.test(cur[cur.length - 1].f)) && ", "")
