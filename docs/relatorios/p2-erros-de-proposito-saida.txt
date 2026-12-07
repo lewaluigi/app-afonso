@@ -1,0 +1,41 @@
+erro 1: aplicado
+erro 1: exit=1 724/780 verificações passaram
+   ✗ [en · claro · letra 100%] "há 15 min" e 7,5 min à esquerda guardados (nada)
+   ✗ [en · claro · letra 100%] 6,25 kg e 61.5 cm guardados (5.7 / 62.8)
+   ✗ [en · claro · letra 200%] "há 15 min" e 7,5 min à esquerda guardados (nada)
+   ✗ [en · claro · letra 200%] 6,25 kg e 61.5 cm guardados (5.7 / 62.8)
+erro 2: aplicado
+erro 2: exit=1 760/780 verificações passaram
+   ✗ [en · claro · letra 100%] leite sugerido e não selecionado ([1,"breast",["breast"]])
+   ✗ [en · claro · letra 200%] leite sugerido e não selecionado ([1,"breast",["breast"]])
+   ✗ [en · escuro · letra 100%] leite sugerido e não selecionado ([1,"breast",["breast"]])
+   ✗ [en · escuro · letra 200%] leite sugerido e não selecionado ([1,"breast",["breast"]])
+erro 3: aplicado
+erro 3: exit=1 Node.js v22.23.5
+erro 4: aplicado
+erro 4: exit=1 749/780 verificações passaram
+   ✗ [en · claro · letra 100%] puxão curto não fecha
+   ✗ [en · claro · letra 200%] parado o cronómetro, liberta o ecrã (request:screen)
+   ✗ [en · claro · letra 200%] puxão curto não fecha
+   ✗ [en · escuro · letra 100%] parado o cronómetro, liberta o ecrã (request:screen)
+erro 5: aplicado (parado pelo limite de tempo, sem resultado)
+--- segunda volta (3, 5, 6), com o facil.test a contar falhas em vez de parar
+erro 3: aplicado
+erro 3: exit=1 650/780 verificações passaram
+   ✗ [en · claro · letra 100%] com a folha deslocada, puxar não fecha (sem barra de Guardar)
+   ✗ [en · claro · letra 100%] parado o cronómetro, liberta o ecrã (request:screen)
+   ✗ [en · claro · letra 100%] teclado aberto (breast), folha no topo: Guardar visível
+   ✗ [en · claro · letra 100%] teclado aberto (growth), folha no topo: Guardar visível
+erro 5: aplicado
+erro 5: exit=1 740/780 verificações passaram
+   ✗ [en · claro · letra 100%] parado o cronómetro, liberta o ecrã (request:screen)
+   ✗ [en · claro · letra 100%] sem a opção, não pede o ecrã ligado
+   ✗ [en · claro · letra 200%] parado o cronómetro, liberta o ecrã (request:screen)
+   ✗ [en · claro · letra 200%] sem a opção, não pede o ecrã ligado
+erro 6: aplicado
+erro 6: exit=1 740/780 verificações passaram
+   ✗ [en · claro · letra 100%] "há 15 min" e 7,5 min à esquerda guardados (nada)
+   ✗ [en · claro · letra 100%] parado o cronómetro, liberta o ecrã (request:screen)
+   ✗ [en · claro · letra 200%] "há 15 min" e 7,5 min à esquerda guardados (nada)
+   ✗ [en · claro · letra 200%] parado o cronómetro, liberta o ecrã (request:screen)
+FIM2

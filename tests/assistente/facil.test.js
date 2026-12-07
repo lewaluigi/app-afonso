@@ -118,8 +118,10 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     ok(ns.join() === 'w,d*,wd', `${tag} última fralda (cocó) sugerida e não selecionada (${ns})`);
     // ---- the sheet closes when pulled down from its middle, not with a short pull, and a tap still works
     const box = await spot(p, '#sheet .row');
-    await pull(p, box.x, box.y, 40); ok(await open(p), `${tag} puxão curto não fecha`);
-    await pull(p, box.x, box.y, 220); ok(!(await open(p)), `${tag} deslizar para baixo fecha a folha`);
+    // (no row to pull from counts as a failure, not as a crash of the whole test)
+    if (!box) { ok(false, `${tag} puxão curto não fecha (a folha não tem linha visível)`); ok(false, `${tag} deslizar para baixo fecha a folha (a folha não tem linha visível)`); }
+    else { await pull(p, box.x, box.y, 40); ok(await open(p), `${tag} puxão curto não fecha`);
+      await pull(p, box.x, box.y, 220); ok(!(await open(p)), `${tag} deslizar para baixo fecha a folha`); }
     const nn = await p.evaluate(() => list('nappy').length);
     await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
     await p.tap('#sheet [data-a="nappy"][data-v="w"]'); await p.waitForTimeout(300);
@@ -128,7 +130,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     await p.setViewportSize({ width: 390, height: 560 }); await p.evaluate(() => A.new({ v: 'pump' })); await p.waitForTimeout(350);
     const scrolled = await p.evaluate(() => { const sh = document.querySelector('#sheet'); sh.scrollTop = 120; return sh.scrollTop; });
     ok(scrolled >= 60, `${tag} a folha da extração desloca-se (${scrolled})`);
-    if (scrolled >= 60) { const bx = await spot(p, '#sheet .savebar'); await pull(p, bx.x, bx.y - 60, 200); ok(await open(p), `${tag} com a folha deslocada, puxar não fecha`); }
+    if (scrolled >= 60) { const bx = await spot(p, '#sheet .savebar'); if (!bx) ok(false, `${tag} com a folha deslocada, puxar não fecha (sem barra de Guardar)`); else { await pull(p, bx.x, bx.y - 60, 200); ok(await open(p), `${tag} com a folha deslocada, puxar não fecha`); } }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(250);
     // ---- back still closes
@@ -154,7 +156,9 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     ok(tg && !tg.on, `${tag} opção do ecrã ligado em Este telemóvel, desligada de início`);
     if (tg && lang !== 'pt' && lang !== 'pt-BR') ok(!ptLeft(lang, tg.text).length, `${tag} opção traduzida (${tg.text.slice(0, 60)})`);
     if (tg && lang === 'pt-BR') ok(/celular/.test(tg.text) && !/telemóvel/.test(tg.text), `${tag} opção em português do Brasil (${tg.text.slice(0, 60)})`);
-    await p.evaluate(() => { const r = running('feed'); if (r) stopFeed(r, Date.now(), true); A.breast({ v: 'L' }); }); await p.waitForTimeout(1500);
+    // only the breast timer counts: the demo data can have a nap still going at this hour of the day (then the screen
+    // rightly stays on after the breast stops), so a sleep or tummy time still running is ended first
+    await p.evaluate(() => { for (const k of ['sleep', 'tummy']) { const r = running(k); if (r) put({ ...r, end: Date.now() }, true); } const r = running('feed'); if (r) stopFeed(r, Date.now(), true); A.breast({ v: 'L' }); }); await p.waitForTimeout(1500);
     ok(!(await p.evaluate(() => __wake.length)), `${tag} sem a opção, não pede o ecrã ligado`);
     await p.evaluate(() => { tab = 'more'; msub = 'phone'; render(true); }); await p.waitForTimeout(250);
     if (tg) { await p.locator('input[data-lc="awake"]').scrollIntoViewIfNeeded(); await p.locator('input[data-lc="awake"]').check(); await p.waitForTimeout(1500); }
@@ -167,4 +171,4 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
   await b.close();
   console.log(`\n${n - fails}/${n} verificações passaram`);
   process.exit(fails ? 1 : 0);
-})();
+})().catch(e => { console.error(e); process.exit(2); });
