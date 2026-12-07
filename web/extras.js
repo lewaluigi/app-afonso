@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 99;
+const APP_VER = 100;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
   [99, ["Cópia de segurança cifrada, sem conta Google: em Mais › Dados e privacidade escolhes uma palavra-passe e, na app Android, uma pasta do telemóvel. A app faz uma cópia por dia e a cada 20 registos, e guarda as 7 mais recentes. No browser, a cópia é um ficheiro descarregado, com um lembrete por semana. Repor nunca duplica registos. Na voz, dois biberões ditos na mesma frase sem «ml» («120 de leite materno e 30 de leite artificial») ficam os dois guardados."]],
   [98, ["Mais fácil de usar: as folhas fecham a deslizar para baixo; o teclado dos números tem vírgula; junto à hora há «agora mesmo» e «há 5, 10, 15 ou 30 min»; o último lado, volume, leite e tipo de fralda aparecem como sugestão, sem ficarem escolhidos; o botão Guardar fica sempre à vista; e, em Mais › Este telemóvel, podes manter o ecrã ligado enquanto um cronómetro conta."]],
   [97, ["Dois valores na mesma frase ficam cada um no seu sítio: «mamou 10 minutos na esquerda e 5 na direita», «120 ml de leite materno e 30 ml de leite artificial», duas temperaturas ou dois medicamentos com as suas horas. Os sólidos guardam as gramas. Quando a hora e a quantidade se podem ouvir de duas maneiras («às nove e quarenta e quatro ml»), ficam a amarelo para confirmares."]],
@@ -1196,7 +1197,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
+['srvdiag', 'srvcopy', 'micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.

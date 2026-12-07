@@ -17,7 +17,12 @@ async function cloudDec(d) { const b = cunb64(d); return JSON.parse(new TextDeco
 async function cloudRpc(fn, body, tok) {
   const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
   const r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) });
-  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { } throw new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : 'Servidor ' + r.status); }
+  if (!r.ok) {
+    let m = '', c = ''; try { const j = await r.json(); m = j.message || ''; c = j.code || ''; } catch (e) { }
+    // PGRST202: the function is not on the server (schema older than the app); 42501: no permission to call it
+    const e = new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : c === 'PGRST202' ? 'O servidor precisa de ser atualizado (Mais › Ajuda › Diagnóstico do servidor)' : c === '42501' ? 'O servidor recusou o pedido (Mais › Ajuda › Diagnóstico do servidor)' : 'Servidor ' + r.status);
+    e.status = r.status; e.code = c; throw e;
+  }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 const cSent = b => LS.get('cs:' + b, {});
@@ -246,5 +251,63 @@ Object.assign(CLOUD_ACTIONS, {
     try { const b = cunb64(gBlob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await gKey(p), b.subarray(12)));
       document.body.classList.remove('open'); if (await cloudJoin('AF2.' + sec)) LS.set('gSaved', gTok.email || 'Google'); else toast('Frase incorreta'); }
     catch (e) { toast(navigator.onLine ? 'Frase incorreta' : 'Sem rede'); }
+  }
+});
+
+// ---------- Mais › Ajuda › Diagnóstico do servidor (version 100) ----------
+// Asks the server which schema it has (schema_version() in supabase/schema.sql) and shows what is missing, by
+// feature. It never blocks anything: the records stay on this phone and every feature that does not need the server
+// keeps working. Nothing about the family or the records is sent or shown.
+const SCHEMA_WANT = 1;
+const SRV_FEATS = [['Sincronização da família', ['fam_create', 'rec_pull', 'rec_push', 'fam_delete']], ['Recuperação com nome e frase', ['vault_put', 'vault_get', 'vault_del']], ['Recuperação com Google', ['gvault_put', 'gvault_get', 'gvault_del']], ['Ligação para o pediatra', ['share_put', 'share_get', 'share_del']]];
+let srvLast = null;
+// { net: 'ok' | 'offline' | 'error', status, v, fns, denied, old } ; never throws
+async function srvCheck() {
+  if (!cloudOn()) return { net: 'off' };
+  if (!navigator.onLine) return { net: 'offline' };
+  try {
+    const j = await cloudRpc('schema_version', {});
+    if (!j || typeof j !== 'object' || !Array.isArray(j.fns)) return { net: 'ok', v: null, fns: [], denied: [], bad: true };
+    return { net: 'ok', v: +j.v || 0, fns: j.fns.map(String), denied: Array.isArray(j.denied) ? j.denied.map(String) : [] };
+  } catch (e) {
+    if (e.code === 'PGRST202' || e.status === 404) return { net: 'ok', old: true, fns: [], denied: [] };
+    // an answer that came but is not JSON (a page of a proxy, of a portal): the server is reachable, the answer is not understood
+    if (e instanceof SyntaxError) return { net: 'ok', v: null, fns: [], denied: [], bad: true };
+    return e.status ? { net: 'error', status: e.status } : { net: 'offline' };
+  }
+}
+// rows of [label, text, ok?] for the screen and for the copy
+function srvRows(c) {
+  const R = [];
+  if (c.net === 'off') return [[tr('Servidor'), tr('Esta versão não usa servidor.'), true]];
+  if (c.net === 'offline') return [[tr('Ligação'), tr('Sem ligação ao servidor. Os registos ficam neste telemóvel e sincronizam depois.'), false]];
+  if (c.net === 'error') return [[tr('Ligação'), tx('O servidor respondeu com o erro {a}. Tenta mais tarde.', { a: c.status }), false]];
+  R.push([tr('Ligação'), tr('O servidor responde.'), true]);
+  if (c.old) { R.push([tr('Esquema'), tr('O servidor tem um esquema antigo, sem versão: não dá para saber o que falta.'), false]); return R; }
+  if (c.bad) { R.push([tr('Esquema'), tr('A resposta do servidor não se percebe.'), false]); return R; }
+  R.push([tr('Esquema'), tx('Versão {a} (esta app espera a {b}).', { a: c.v, b: SCHEMA_WANT }), c.v >= SCHEMA_WANT]);
+  for (const [name, fs] of SRV_FEATS) {
+    const miss = fs.filter(f => !c.fns.includes(f)), den = fs.filter(f => c.fns.includes(f) && c.denied.includes(f));
+    R.push([tr(name), miss.length ? tx('Falta no servidor: {a}', { a: miss.join(', ') }) : den.length ? tx('Sem permissão para: {a}', { a: den.join(', ') }) : tr('Pronto.'), !miss.length && !den.length]);
+  }
+  return R;
+}
+const srvNeedsFix = c => c.net === 'ok' && (c.old || c.bad || c.v < SCHEMA_WANT || srvRows(c).some(r => !r[2]));
+function srvHtml(c) {
+  const rows = srvRows(c);
+  return `<div class="card">${rows.map(([k, v, okk]) => `<p style="margin:.3rem 0"><b>${esc(k)}:</b> <span${okk ? '' : ' style="color:var(--amber)"'}>${okk ? '✓ ' : '⚠ '}${esc(v)}</span></p>`).join('')}</div>
+    ${srvNeedsFix(c) ? `<div class="alert amber"><b>${tr('O servidor precisa de ser atualizado.')}</b>${tr('Quem gere o servidor corre o ficheiro supabase/schema.sql no SQL Editor do Supabase. Pode ser repetido sem perder dados.')}</div>` : ''}
+    <p class="mute">${tr('A app continua a funcionar neste telemóvel: os registos ficam guardados aqui e o que precisa do servidor volta quando ele estiver pronto.')}</p>`;
+}
+Object.assign(CLOUD_ACTIONS, {
+  async srvdiag() {
+    openSheet(`<h3>${tr('Diagnóstico do servidor')}<button class="btn sm" data-a="close">Fechar</button></h3><div id="srvdg"><p class="mute">${tr('A verificar…')}</p></div><button class="btn wide" data-a="srvcopy">${tr('Copiar diagnóstico')}</button>`);
+    srvLast = await srvCheck();
+    const el = $('#srvdg'); if (el) { el.innerHTML = srvHtml(srvLast); trDom(el); }
+  },
+  async srvcopy() {
+    const c = srvLast || await srvCheck();
+    const txt = ['Diagnóstico do servidor · ' + new Date().toISOString(), 'App ' + APP_VER + ' · esquema esperado ' + SCHEMA_WANT, ...srvRows(c).map(([k, v, okk]) => `${okk ? 'ok' : '!!'} ${k}: ${v}`), 'Funções: ' + (c.fns || []).join(', '), 'Recusadas: ' + (c.denied || []).join(', ')].join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>${tr('Diagnóstico do servidor')}<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="12" data-notr>${esc(txt)}</textarea>`); }
   }
 });
