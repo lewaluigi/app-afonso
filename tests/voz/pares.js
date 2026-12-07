@@ -2,7 +2,7 @@
 /* Frases com dois valores e dois atributos na mesma frase: cada valor fica com o atributo mais próximo.
    Mama com minutos por lado, dois leites com quantidades, duas temperaturas com horas, duas doses com horas,
    dois sólidos com gramas, bomba por lado, cocó de duas cores com horas. Valores, ordem dos atributos, modelos e
-   horas sorteados com semente fixa; três níveis de ruído (o mesmo ruído do gerador). Nas 5 línguas.
+   horas sorteados com semente fixa (duas sementes no trabalho voz-essencial); três níveis de ruído (o mesmo ruído do gerador). Nas 5 línguas.
    Entra no trabalho voz-essencial (bloqueante). */
 const { rng, ruido, packs } = require('./gerador.js'), { words, decimal } = require('./numeros.js');
 
@@ -71,16 +71,18 @@ function frasePar(R, lang, kind) {
     text = R.pick([`${R.pick(pre)} ${D(a)} ${c1.txt} ${et} ${D(b)} ${c2.txt}`, `${R.pick(pre)} ${D(a)}${gr} ${c1.txt} ${et} ${D(b)}${gr} ${c2.txt}`]);
     exp = [{ t: 'temp', c: a, ...at(c1) }, { t: 'temp', c: b, ...at(c2) }];
   } else if (kind === 'med') {
-    const name = R.pick(MED[br ? 'br' : lg]), [a, b] = two(() => R.pick([2, 2.5, 3, 4, 5, 6]), () => R.pick([2, 2.5, 3, 4, 5, 6])), et = { pt: 'e', en: 'and', es: 'y', fr: 'et' }[lg];
+    const [name, name2] = (n => R.chance(0.5) ? n.slice(0, 2) : [n[0], n[0]])(R.shuffle(MED[br ? 'br' : lg])), [a, b] = two(() => R.pick([2, 2.5, 3, 4, 5, 6]), () => R.pick([2, 2.5, 3, 4, 5, 6])), et = { pt: 'e', en: 'and', es: 'y', fr: 'et' }[lg];
     const v = { pt: ['dei', 'dei-lhe', 'tomou'], en: ['gave', 'gave him', 'had'], es: ['le di', 'di', 'tomó'], fr: ['je lui ai donné', 'donné', 'a pris'] }[lg], de = { pt: 'de', en: 'of', es: 'de', fr: 'de' }[lg];
-    text = R.pick([`${R.pick(v)} ${D(a)} ml ${de} ${name} ${c1.txt} ${et} ${D(b)} ml ${c2.txt}`, `${name} ${D(a)} ml ${c1.txt} ${et} ${D(b)} ml ${c2.txt}`]);
-    exp = [{ t: 'med', med: name, dose: `${a} ml`, ...at(c1) }, { t: 'med', med: name, dose: `${b} ml`, ...at(c2) }];
+    // the same medicine twice, or two medicines each with its dose and time
+    text = name2 !== name ? R.pick([`${R.pick(v)} ${D(a)} ml ${de} ${name} ${c1.txt} ${et} ${D(b)} ml ${de} ${name2} ${c2.txt}`, `${name} ${D(a)} ml ${c1.txt} ${et} ${name2} ${D(b)} ml ${c2.txt}`])
+      : R.pick([`${R.pick(v)} ${D(a)} ml ${de} ${name} ${c1.txt} ${et} ${D(b)} ml ${c2.txt}`, `${name} ${D(a)} ml ${c1.txt} ${et} ${D(b)} ml ${c2.txt}`]);
+    exp = [{ t: 'med', med: name, dose: `${a} ml`, ...at(c1) }, { t: 'med', med: name2, dose: `${b} ml`, ...at(c2) }];
   } else if (kind === 'solid') {
     const [f1, f2] = R.shuffle(FOOD[lg]).slice(0, 2), [a, b] = two(() => R.int(3, 20) * 10, () => R.int(2, 15) * 10), et = { pt: 'e', en: 'and', es: 'y', fr: 'et' }[lg];
     const v = { pt: ['comeu'], en: ['ate', 'had'], es: ['comió'], fr: ['a mangé'] }[lg], de = { pt: 'de', en: 'of', es: 'de', fr: 'de' }[lg], gw = { pt: 'gramas', en: 'grams', es: 'gramos', fr: 'grammes' }[lg];
     const g = R.pick(['g', gw]);
     text = `${R.pick(v)} ${a} ${g} ${de} ${f1} ${et} ${b} ${g} ${de} ${f2}`;
-    exp = [{ t: 'solid', food: f1 }, { t: 'solid', food: f2 }];
+    exp = [{ t: 'solid', food: f1, g: a }, { t: 'solid', food: f2, g: b }];
   } else if (kind === 'pump') {
     const [a, b] = two(() => R.int(3, 15) * 10, () => R.int(3, 15) * 10), P = PSIDE[lg], et = { pt: 'e', en: 'and', es: 'y', fr: 'et' }[lg];
     const v = { pt: ['tirei', 'extraí'], en: ['pumped', 'expressed'], es: ['me saqué', 'extraje'], fr: ["j'ai tiré", "j'ai exprimé"] }[lg];
@@ -105,4 +107,19 @@ function pares(lang, n, seed) {
   }
   return out;
 }
-module.exports = { pares, KINDS };
+// The hour then a number in words then ml: "às nove e quarenta e quatro ml" is 4 ml at 9:40 or 44 ml at 9. The meaning is
+// drawn at random; the app may read either, but a value or a time that is not the one meant must be shown in yellow.
+function ambiguas(lang, n, seed) {
+  const R = rng(seed + 29 + [...lang].reduce((a, c) => a * 31 + c.charCodeAt(0), 11)), out = [], lg = lang === 'pt-BR' ? 'pt' : lang, br = lang === 'pt-BR';
+  for (let i = 0; i < n; i++) {
+    const h = R.int(7, 11), t = R.pick([20, 30, 40, 50]), u = R.int(1, 9), split = R.chance(0.5), med = R.chance(0.5), name = R.pick(MED[br ? 'br' : lg]);
+    const w = x => words(x, lang), at = split ? `${h}:${t}` : `${h}:00`, amount = split ? u : t + u;
+    const clock = { pt: `às ${w(h)} e ${w(t)} e ${w(u)}`, en: `at ${w(h)} ${R.chance(0.5) ? w(t) + '-' + w(u) : w(t) + ' ' + w(u)}`, es: `a las ${w(h)} y ${w(t)} y ${w(u)}`, fr: `à ${w(h)} heures ${w(t)}-${w(u)}` }[lg];
+    const head = med ? { pt: `dei ${name}`, en: `gave ${name}`, es: `le di ${name}`, fr: `donné ${name}` }[lg] : { pt: br ? 'mamadeira' : 'biberão', en: 'bottle', es: 'biberón', fr: 'biberon' }[lg];
+    const text = `${head} ${clock} ml`, exp = [med ? { t: 'med', med: name, dose: `${amount} ml`, at, h12: true } : { t: 'bottle', ml: amount, at, h12: true }];
+    const tod = h * 60 + t + R.int(30, 180);
+    out.push({ text, exp, kinds: exp.map(e => e.t), kind: 'ambigua', tod, nivel: [text, ruido(text, lang, 1, R), ruido(text, lang, 2, R)] });
+  }
+  return out;
+}
+module.exports = { pares, ambiguas, KINDS };

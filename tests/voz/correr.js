@@ -103,8 +103,11 @@ function score(rows) {
   const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
   // two values with two attributes in one phrase (minutes per side, two milks, two temperatures or doses with times...):
   // generated with a fixed seed, 20 per kind and language, at the three noise levels
-  const { pares } = require('./pares.js');
-  for (let lv = 0; lv < 3; lv++) sets.push(['pares-' + lv, LANGS.flatMap(lang => pares(lang, 140, SEED).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
+  const { pares, ambiguas } = require('./pares.js'), PSEEDS = arg('--pares-sementes') ? arg('--pares-sementes').split(',').map(Number) : [SEED, SEED + 7]; // (--pares-sementes: other seeds, a sealed run)
+  // (two seeds: the one used while writing the code and one more, SEED + 7, so the 100 % is not that of one sample)
+  for (let lv = 0; lv < 3; lv++) sets.push(['pares-' + lv, LANGS.flatMap(lang => PSEEDS.flatMap(sd => pares(lang, 140, sd)).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
+  // (the hour then a number then ml, either meaning: nothing wrong without yellow)
+  for (let lv = 0; lv < 3; lv++) sets.push(['ambiguas-' + lv, LANGS.flatMap(lang => PSEEDS.flatMap(sd => ambiguas(lang, 40, sd)).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
   const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
   if (!ESS && fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
   if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
@@ -156,7 +159,7 @@ function score(rows) {
     out.push('', '| Conjunto | Língua | Certas | Perdidos | A mais | Inventados | Trocados sem aviso | Hora errada sem aviso |', '|---|---|---|---|---|---|---|---|');
     for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.valBad || 0} | ${s.timeBad} |`); // the pairs with noise (levels 1 and 2): what the essential job asks of every noisy phrase, nothing lost, added,
       // invented, swapped or at a wrong time without being shown in yellow (a question or a yellow value is allowed)
-      if (/^pares-[12]$/.test(name)) { if (s.lost || s.extra || s.invented || s.timeBad || s.valBad) bad.push(`${name} ${lang}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} inventados, ${s.valBad} trocados sem aviso, ${s.timeBad} horas erradas sem aviso`); }
+      if (/^pares-[12]$|^ambiguas-/.test(name)) { if (s.lost || s.extra || s.invented || s.timeBad || s.valBad || s.limits || s.errs) bad.push(`${name} ${lang}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} inventados, ${s.valBad} trocados sem aviso, ${s.timeBad} horas erradas sem aviso, ${s.limits} fora dos limites, ${s.errs} com erro`); }
       else if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
     if (arg('--falhas-conj')) fs.writeFileSync(arg('--falhas-conj'), JSON.stringify(R.fails.map(f => ({ set: f.set, lang: f.lang, text: f.text, exp: f.exp, got: f.got, asks: f.asks, errs: f.res.errs }))));
     for (const f of R.fails.filter(f => f.set !== 'página').slice(0, 30)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);

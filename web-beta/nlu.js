@@ -67,6 +67,8 @@ function nluNumbers(toks, lang) {
       // "cuarenta treinta min", "trinta cinco min": tens never add tens, and in pt/es units join tens only with "e"/"y"
       if (last >= 20 && last < 100 && last % 10 === 0 && (w >= 10 || k === j && (lang === 'pt' || lang === 'es'))) break;
       if (last < 10 && w < 10) break;
+      // (French: "et" joins the tens only to "un" and "onze", "vingt et un", "soixante et onze"; "vingt et deux" is two numbers)
+      if (lang === 'fr' && k > j && toks[j] === 'et' && !/^(un|une|onze)$/.test(toks[k])) break;
       if (last > 10 && last < 20 || last === 10 && (lang !== 'fr' || w < 7)) break; // "twelve ten" is a clock time, not 22; "dix deux" is not 12
       cur += w; last = w; j = k + 1; words++;
     }

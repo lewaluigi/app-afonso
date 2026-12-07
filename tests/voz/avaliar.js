@@ -5,7 +5,7 @@ const MIN = 60e3, DAY = 864e5;
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.,]/g, ' ').replace(/\s+/g, ' ').trim();
 const FIELDS = ['side', 'min', 'ml', 'milk', 'wet', 'dirty', 'color', 'cons', 'c', 'med', 'dose', 'food', 'kg', 'cm'];
 // minutes on each side of the breast: checked only when the phrase gives them ("10 na esquerda e 5 na direita")
-const SIDE_MIN = ['lm', 'rm'];
+const SIDE_MIN = ['lm', 'rm', 'g'];
 const BATH = /\b(banho|banhinho|bath|bano|bañ|bain)/i;
 
 // A record of the app as the same shape as the expected ones.
@@ -16,7 +16,7 @@ function canon(r) {
   switch (r.k) {
     case 'feed':
       if (r.m === 'bottle') return { ...o, t: 'bottle', ml: r.ml, milk: r.milk };
-      if (r.m === 'solid') return { ...o, t: 'solid', food: r.food };
+      if (r.m === 'solid') return { ...o, t: 'solid', food: r.food, ...(r.g != null ? { g: r.g } : {}) };
       {
         const l = r.lm || 0, rr = r.rm || 0, m = Math.round(l + rr) || (r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : 0);
         const side = l > 0 && rr > 0 ? 'B' : l > 0 ? 'L' : rr > 0 ? 'R' : r.s0 && r.s1 && r.s0 !== r.s1 ? 'B' : r.s1 || r.s0 || undefined;
@@ -40,16 +40,19 @@ function doseKey(s) {
   const n = (s.match(/\d+(?:\.\d+)?/) || [])[0], u = /\bml|mililit|millilit/.test(s) ? 'ml' : /gota|drop|goutte/.test(s) ? 'gotas' : /supos|suppos/.test(s) ? 'sup' : /comprim|tablet|pastill/.test(s) ? 'comp' : '';
   return n ? n + ' ' + u : s;
 }
+const MEDS = ['paracetamol', 'paracetamole', 'benuron', 'brufen', 'ibuprofeno', 'ibuprofen', 'ibuprofene', 'tylenol', 'dipirona', 'calpol', 'apiretal', 'dalsy', 'doliprane', 'advil', 'nurofen', 'motrin', 'dafalgan', 'efferalgan'];
 const close = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= tol;
 function same(f, e, g) {
   switch (f) {
     case 'min': case 'lm': case 'rm': return close(g, e, 1.01);
-    case 'ml': return close(g, e, 2);
+    case 'ml': case 'g': return close(g, e, 2);
     case 'c': return close(g, e, 0.06);
     case 'kg': return close(g, e, 0.051);
     case 'cm': return close(g, e, 0.6);
     case 'wet': case 'dirty': return !!g === !!e;
-    case 'med': { const a = norm(g), b = norm(e); if (!a) return false; const w = b.split(' ')[0].replace(/-/g, ''); return a.replace(/[- ]/g, '').includes(w) || b.replace(/[- ]/g, '').includes(a.split(' ')[0].replace(/-/g, '')); }
+    case 'med': { const a = norm(g), b = norm(e); if (!a) return false;
+      // (the name of another medicine joined to it, "Brufen Ben-u-ron", is a wrong name)
+      const flat = x => x.replace(/[- ]/g, ''); if (MEDS.some(m => flat(a).includes(m) && !flat(b).includes(m) && !m.includes(flat(b)))) return false; const w = b.split(' ')[0].replace(/-/g, ''); return a.replace(/[- ]/g, '').includes(w) || b.replace(/[- ]/g, '').includes(a.split(' ')[0].replace(/-/g, '')); }
     case 'food': { const a = norm(g), b = norm(e); return !!a && (a.includes(b.split(' ')[0]) || b.includes(a.split(' ')[0])); }
     case 'dose': return !!g && doseKey(g) === doseKey(e);
     default: return g === e;
