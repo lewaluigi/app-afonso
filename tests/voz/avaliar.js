@@ -4,6 +4,8 @@
 const MIN = 60e3, DAY = 864e5;
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.,]/g, ' ').replace(/\s+/g, ' ').trim();
 const FIELDS = ['side', 'min', 'ml', 'milk', 'wet', 'dirty', 'color', 'cons', 'c', 'med', 'dose', 'food', 'kg', 'cm'];
+// minutes on each side of the breast: checked only when the phrase gives them ("10 na esquerda e 5 na direita")
+const SIDE_MIN = ['lm', 'rm'];
 const BATH = /\b(banho|banhinho|bath|bano|bañ|bain)/i;
 
 // A record of the app as the same shape as the expected ones.
@@ -18,7 +20,7 @@ function canon(r) {
       {
         const l = r.lm || 0, rr = r.rm || 0, m = Math.round(l + rr) || (r.end > r.ts ? Math.round((r.end - r.ts) / MIN) : 0);
         const side = l > 0 && rr > 0 ? 'B' : l > 0 ? 'L' : rr > 0 ? 'R' : r.s0 && r.s1 && r.s0 !== r.s1 ? 'B' : r.s1 || r.s0 || undefined;
-        return { ...o, t: 'breast', side, min: m > 0 ? m : undefined };
+        return { ...o, t: 'breast', side, min: m > 0 ? m : undefined, lm: l > 0 ? l : undefined, rm: rr > 0 ? rr : undefined };
       }
     case 'pump': return { ...o, t: 'pump', ml: r.ml, side: r.side, min: r.dur };
     case 'nappy': return { ...o, t: 'nappy', wet: r.w ? true : undefined, dirty: r.d ? true : undefined, color: r.col, cons: r.cons };
@@ -41,7 +43,7 @@ function doseKey(s) {
 const close = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= tol;
 function same(f, e, g) {
   switch (f) {
-    case 'min': return close(g, e, 1.01);
+    case 'min': case 'lm': case 'rm': return close(g, e, 1.01);
     case 'ml': return close(g, e, 2);
     case 'c': return close(g, e, 0.06);
     case 'kg': return close(g, e, 0.051);
@@ -130,7 +132,7 @@ function avaliar(exp, plan, now, how) {
   for (const p of pairs) if (p[1] < 0) { const k = got.findIndex((g, k) => !used.has(k) && isU(k)); if (k >= 0) { used.add(k); p[1] = k; } }
   res.unk = got.filter(g => g.t === 'unk').length;
   for (const [e, j] of pairs) {
-    const fs = FIELDS.filter(f => e[f] != null && !(f === 'min' && e.from));
+    const fs = FIELDS.concat(SIDE_MIN).filter(f => e[f] != null && !(f === 'min' && e.from));
     res.total += 2 + fs.length; // type, time, fields
     if (j < 0) { res.lost++; res.missing += 2 + fs.length; res.errs.push(`perdido: ${e.t}`); continue; }
     if (isU(j)) { res.asked += 2 + fs.length; res.unkUsed = (res.unkUsed || 0) + 1; res.errs.push(`não percebido: ${e.t}`); continue; }

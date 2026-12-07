@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 24
       - name: Playwright
-        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+        run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && break; [ $n -lt 5 ] || exit 1; sleep $((n * 30)); done
       - name: Lost and added records
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
       - name: Continuous recording (no word lost between sessions)
@@ -72,11 +72,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # the Gradle downloads kept between builds: fewer requests to Maven, so fewer "429 Too Many Requests"
+      - name: Gradle cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-apk.yml-${{ hashFiles('.github/workflows/apk.yml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-apk.yml-
+            gradle-${{ runner.os }}-
       - name: Create Capacitor shell
         run: |
+          # a network error (npm, Maven: 429, 5xx, reset) waits and tries again, up to 5 times
+          retry() { local n s; for n in 1 2 3 4 5; do "$@" > "$RUNNER_TEMP/try.log" 2>&1; s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
           mkdir shell && cd shell
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
+          retry npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
           mkdir www && cp -r ../web/. www/
           cat > capacitor.config.json <<EOF
           {
@@ -209,21 +222,24 @@ jobs:
           EOF
       - name: Build
         run: |
+          retry() { local n s; for n in 1 2 3 4 5; do "$@" > "$RUNNER_TEMP/try.log" 2>&1; s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
           cd shell/android && chmod +x gradlew
+          # Gradle itself also waits and tries again on a refused download
+          printf '\norg.gradle.internal.repository.max.retries=8\norg.gradle.internal.repository.initial.backoff=2000\nsystemProp.org.gradle.internal.http.connectionTimeout=120000\nsystemProp.org.gradle.internal.http.socketTimeout=120000\n' >> gradle.properties
           # the libraries that ask for a newer Android than the live minimum are allowed by name (tools:overrideLibrary),
           # as the manifest merger names them; NanoPlugin only calls them on Android 8 or newer
           M=app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools=' $M || sed -i '0,/<manifest /s//<manifest xmlns:tools="http:\/\/schemas.android.com\/tools" /' $M
           for n in 1 2 3 4 5 6; do
-            ./gradlew :app:processReleaseMainManifest --no-daemon -q > merge.log 2>&1 && break
+            retry ./gradlew :app:processReleaseMainManifest --no-daemon -q > merge.log 2>&1 && break
             libs=$(grep -oP 'tools:overrideLibrary="\K[^"]+' merge.log | sort -u | paste -sd, -)
             [ -n "$libs" ] || { cat merge.log | tail -40; echo "::error::manifest merge failed"; exit 1; }
             echo "overrideLibrary: $libs"
             if grep -q '<uses-sdk' $M; then sed -i -E "s#(tools:overrideLibrary=\")#\1$libs,#" $M; else sed -i "0,/<application/s//<uses-sdk tools:overrideLibrary=\"$libs\" \/>\n    <application/" $M; fi
           done
           grep -n "uses-sdk\|xmlns:tools" $M || true
-          ./gradlew assembleRelease --no-daemon
-          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android" | sort -u | head -20
+          retry ./gradlew assembleRelease --no-daemon
+          retry ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android" | sort -u | head -20
       - name: Check signature and release flags
         env:
           GH_TOKEN: ${{ github.token }}

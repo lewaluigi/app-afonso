@@ -82,7 +82,7 @@ function score(rows) {
   const s = { n: rows.length, recs: 0, hl: 0, hqOff: 0, total: 0, ok: 0, asked: 0, lost: 0, extra: 0, invented: 0, timeBad: 0, limits: 0, errs: 0, confWrong: 0, perfect: 0, silent: 0, unkPhr: 0, unkUsed: 0, unkSpare: 0, ms: [] };
   for (const r of rows) {
     const a = r.res; s.recs += (r.exp || r.f && r.f.exp || []).length; s.hl += a.hl || 0; s.hqOff += a.hqOff || 0; s.total += a.total; s.ok += a.ok; s.asked += a.asked; s.lost += a.lost; s.extra += Math.max(0, a.extra); s.invented += a.invented.length ? 1 : 0; s.timeBad += a.timeBad ? 1 : 0; s.limits += a.limits.length ? 1 : 0; s.errs += r.err ? 1 : 0;
-    s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length && !a.unk ? 1 : 0; s.unkPhr += a.unk ? 1 : 0; s.unkUsed += a.unkUsed || 0; s.unkSpare += a.unkSpare || 0; s.ms.push(r.ms);
+    s.confWrong += a.confWrong ? 1 : 0; s.perfect += a.perfect ? 1 : 0; s.silent += !a.perfect && !(r.asks || []).length && !a.unk ? 1 : 0; s.unkPhr += a.unk ? 1 : 0; s.unkUsed += a.unkUsed || 0; s.unkSpare += a.unkSpare || 0; s.valBad = (s.valBad || 0) + (a.valBad || 0); s.ms.push(r.ms);
   }
   s.acc = s.total ? s.ok / s.total : 1;
   s.invOk = !s.lost && !s.extra && !s.invented && !s.timeBad && !s.limits && !s.errs;
@@ -101,6 +101,10 @@ function score(rows) {
   // the same action said two and three times in a short phrase, each with its own amount, side or time (and "xixi e cocó" as one)
   const repetidas = require('./conjuntos/repetidas.js');
   const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
+  // two values with two attributes in one phrase (minutes per side, two milks, two temperatures or doses with times...):
+  // generated with a fixed seed, 20 per kind and language, at the three noise levels
+  const { pares } = require('./pares.js');
+  for (let lv = 0; lv < 3; lv++) sets.push(['pares-' + lv, LANGS.flatMap(lang => pares(lang, 140, SEED).map(f => [lang, f.nivel[lv], f.exp, f.tod]))]);
   const reais = path.join(__dirname, 'conjuntos', 'reais.txt');
   if (!ESS && fs.existsSync(reais)) sets.push(['reais', require('./conjuntos/reais.js').ler(fs.readFileSync(reais, 'utf8'))]);
   if (!ESS && has('--selados')) sets.push(['selado-1', require('./conjuntos/selado-1.js')], ['selado-2', require('./conjuntos/selado-2.js')]);
@@ -149,9 +153,13 @@ function score(rows) {
   if (ESS) {
     const out = ['| Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |', '|---|---|---|---|---|---|---|---|'], bad = [];
     for (const lang of LANGS) R.lang[lang].lvl.forEach((s, lv) => { const nv = ['nenhum', 'leve', 'forte'][lv]; out.push(`| ${lang} | ${nv} | ${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.timeBad} | ${pct(s.hl, s.recs)} |`); if (s.lost || s.extra || INV[lv] && s.invented || s.errs || HORAS[lv] && s.timeBad) bad.push(`${lang}, ruído ${nv}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} com valores inventados, ${s.timeBad} com hora errada${s.errs ? `, ${s.errs} com erro` : ""}`); });
-    out.push('', '| Conjunto | Língua | Certas |', '|---|---|---|');
-    for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} |`); if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
-    for (const f of R.fails.filter(f => f.set === 'regressao' || f.set === 'guiao' || f.set === 'repetidas').slice(0, 20)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
+    out.push('', '| Conjunto | Língua | Certas | Perdidos | A mais | Inventados | Trocados sem aviso | Hora errada sem aviso |', '|---|---|---|---|---|---|---|---|');
+    for (const [name] of sets) for (const lang of LANGS) { const s = (R.sets[name] || {})[lang]; if (!s) continue; out.push(`| ${name} | ${lang} | ${s.perfect}/${s.n} | ${s.lost} | ${s.extra} | ${s.invented} | ${s.valBad || 0} | ${s.timeBad} |`); // the pairs with noise (levels 1 and 2): what the essential job asks of every noisy phrase, nothing lost, added,
+      // invented, swapped or at a wrong time without being shown in yellow (a question or a yellow value is allowed)
+      if (/^pares-[12]$/.test(name)) { if (s.lost || s.extra || s.invented || s.timeBad || s.valBad) bad.push(`${name} ${lang}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} inventados, ${s.valBad} trocados sem aviso, ${s.timeBad} horas erradas sem aviso`); }
+      else if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
+    if (arg('--falhas-conj')) fs.writeFileSync(arg('--falhas-conj'), JSON.stringify(R.fails.map(f => ({ set: f.set, lang: f.lang, text: f.text, exp: f.exp, got: f.got, asks: f.asks, errs: f.res.errs }))));
+    for (const f of R.fails.filter(f => f.set !== 'página').slice(0, 30)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
     const txt = ['# Voz essencial: registos perdidos e a mais', '', `Gerado por \`node tests/voz/correr.js ${process.argv.slice(2).join(' ')}\` (${N} frases por língua e nível). Os dois números têm de ser zero.`, '', ...out, '', bad.length ? '**Por cumprir:**' : '**Tudo a zero.**', ...bad.map(x => '- ' + x), ''].join('\n');
     fs.writeFileSync(OUT, txt); console.log(txt);
     // --falhas ficheiro: every phrase not perfect, as JSON, to look at the cases one by one

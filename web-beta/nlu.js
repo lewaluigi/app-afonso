@@ -591,7 +591,8 @@ function nluVocab() {
   for (const re of [NLU_Q, NLU_FOLLOW, NLU_WHY, NLU_DAILY, NLU_ART, NLU_UNIT_NEXT]) read(re, false);
   for (const l in NLU_LANG_HINTS) read(NLU_LANG_HINTS[l], false);
   for (const l in NLU_NUM) for (const w in NLU_NUM[l].w) { words.add(w); if (w.length >= 4) domain.add(w); }
-  for (const l in NLU_SHORT) for (const k in NLU_SHORT[l]) for (const w of String(NLU_SHORT[l][k]).split(' ')) if (w) words.add(w);
+  // (and the written forms themselves: "gramos" is grams, never "grados")
+  for (const l in NLU_SHORT) for (const k in NLU_SHORT[l]) { if (/^[a-z]{4,}$/.test(k)) words.add(k); for (const w of String(NLU_SHORT[l][k]).split(' ')) if (w) words.add(w); }
   for (const l in NLU_COMMON) for (const w of NLU_COMMON[l]) words.add(w);
   for (const st of stems) if (st.length >= 5) domain.add(st); // stems are targets too: "mamda" is near "mamad(a)"
   const byLen = new Map(); for (const w of domain) { const k = w.length; if (!byLen.has(k)) byLen.set(k, []); byLen.get(k).push(w); }
