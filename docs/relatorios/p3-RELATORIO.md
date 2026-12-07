@@ -65,7 +65,15 @@ Depois de tirar a regra «tipo» (ver «Voz»), repeti o essencial (tudo a zero)
 
 ### Testado no GitHub
 
-⟨GITHUB⟩
+Commit `1b6e4cc` publicado na versão de testes (main):
+
+| Workflow | Resultado | Execução |
+|---|---|---|
+| Build Android APK (testes): voz-essencial (bloqueia), modelos e APK | sucesso nos 3 | https://github.com/lewaluigi/app-afonso/actions/runs/47873634013 |
+| Build Android APK (o do live, porque o `apk.yml` mudou com o plugin da pasta) | sucesso | https://github.com/lewaluigi/app-afonso/actions/runs/47873634029 |
+| Deploy web app | sucesso | https://github.com/lewaluigi/app-afonso/actions/runs/47873634026 |
+
+Nos Releases (`apk`): `afonso-beta.apk` atualizado às 17:21 e `afonso.apk` às 17:17 (UTC) de 7 de dezembro.
 
 ### Não testado num telemóvel real
 
