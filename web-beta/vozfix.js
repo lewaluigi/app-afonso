@@ -103,6 +103,8 @@ function vozFix(text, lang) {
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const m = /^(em|eh|um|uh|er|euh|ahn|hum|bah|ben|este|pues|tipo|genre)([a-zà-ÿ]{2,})$/i.exec(w); return m && NW[VF_FLAT(m[2].toLowerCase())] != null && !known(VF_FLAT(w.toLowerCase())) ? m[2] : w; });
   // "unun", "cincocinco": a number word said twice without a pause
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const m = /^([a-zà-ÿ]{2,})\1$/i.exec(w); return m && NW[VF_FLAT(m[1].toLowerCase())] != null && !known(VF_FLAT(w.toLowerCase())) ? m[1] : w; });
+  // "ahnml": a hesitation glued before ml; "m er er m l": ml said with hesitations in the middle
+  s = s.replace(/\b(ahn|hum|eh|uh|um|er|euh|tipo|genre|este|pues|bah|ben)(ml|mls)\b/gi, (m, a, u) => NW[a.toLowerCase()] != null ? a + ' ' + u : ' ' + u).replace(/\bm(?:\s+(?:er|uh|um|ahn|hum|euh|genre|tipo|este|pues|eh|bah|ben))+\s+(?:m\s+)?l\b/gi, 'm l');
   // "uher", "benhum", "ahnhum": two hesitations glued together by the recogniser
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const f = VF_FLAT(w.toLowerCase()); return f.length >= 4 && /^(?:uh|um|er|erm|hmm|ahn|hum|eh|euh|heu|bah|ben|em)+$/.test(f) && !known(f) ? ' ' : w; }).replace(/ {2,}/g, ' ');
   // "11:five", "13:quinze": the minutes said in words after the colon
