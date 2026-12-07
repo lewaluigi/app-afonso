@@ -1,0 +1,5 @@
+essencial exit=0
+conversas exit=0
+conversa.test exit=0 50/50 verificações passaram
+dados-live 42fba0d exit=0 versão nova 97 · 7/7 verificações passaram
+dados-live ddafda2 exit=0 versão nova 97 · 7/7 verificações passaram

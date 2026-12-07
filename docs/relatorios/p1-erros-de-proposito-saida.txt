@@ -1,0 +1,37 @@
+erro 1: exit=1
+**Por cumprir:**
+- pares-0 pt: 124/140
+- pares-0 pt-BR: 122/140
+- pares-0 en: 120/140
+- pares-0 es: 122/140
+- pares-0 fr: 121/140
+- pares-1 pt: 0 perdidos, 0 a mais, 0 inventados, 32 trocados sem aviso, 0 horas erradas sem aviso
+erro 2: exit=1
+**Por cumprir:**
+- pares-0 pt: 26/140
+- pares-0 pt-BR: 25/140
+- pares-0 en: 34/140
+- pares-0 es: 27/140
+- pares-0 fr: 25/140
+- pares-1 pt: 81 perdidos, 0 a mais, 0 inventados, 40 trocados sem aviso, 0 horas erradas sem aviso
+erro 3: exit=1
+**Por cumprir:**
+- pares-0 pt: 115/140
+- pares-0 pt-BR: 117/140
+- pares-0 en: 121/140
+- pares-0 es: 115/140
+- pares-0 fr: 119/140
+- pares-1 pt: 25 perdidos, 0 a mais, 0 inventados, 21 trocados sem aviso, 0 horas erradas sem aviso
+erro 4: exit=1
+**Por cumprir:**
+- pares-0 pt: 127/140
+- pares-0 pt-BR: 128/140
+- pares-0 es: 133/140
+- pares-0 fr: 134/140
+- pares-1 pt: 8 perdidos, 2 a mais, 0 inventados, 11 trocados sem aviso, 0 horas erradas sem aviso
+- pares-1 pt-BR: 4 perdidos, 3 a mais, 0 inventados, 9 trocados sem aviso, 0 horas erradas sem aviso
+erro 5: exit=1
+**Por cumprir:**
+- pares-0 es: 129/140
+- pares-1 es: 0 perdidos, 1 a mais, 0 inventados, 1 trocados sem aviso, 0 horas erradas sem aviso
+- pares-2 es: 0 perdidos, 1 a mais, 0 inventados, 1 trocados sem aviso, 0 horas erradas sem aviso
