@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 96;
+const APP_VER = 97;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [97, ["Dois valores na mesma frase ficam cada um no seu sítio: «mamou 10 minutos na esquerda e 5 na direita», «120 ml de leite materno e 30 ml de leite artificial», duas temperaturas ou doses com as suas horas."]],
   [96, ["Frases curtas com a mesma ação dita duas ou três vezes (por exemplo, dois biberões com valores ou horas diferentes) dão um registo por ação; «xixi e cocó» continua a ser uma só fralda. Na gravação contínua, «Pode ser o mesmo registo» só desaparece quando valores e horas ditas são diferentes, ou com «outra vez»."]],
   [95, ["Correções do teste no Pixel: o que já deu um registo nunca aparece também em «Não percebi»; «Pode ser o mesmo registo» só quando nada distingue os dois; nenhuma resposta vem escolhida sem ter sido dita; «Que leite nos dois biberões?» numa só pergunta; «depois» sem hora fica «depois das 07:00»; nomes de medicamentos com a grafia certa; sem a voz offline da Google, a voz sem internet. A Parte B passa a estar também no live."]],
   [94, ["Atualizações sem perguntar: a versão nova do site aplica-se sozinha quando abres a app ou voltas a ela, nunca a meio de um registo ou de uma gravação. No Android 12 ou mais recente, depois da primeira atualização feita pela app, as seguintes podem instalar-se sozinhas em Wi-Fi."]],

@@ -342,7 +342,7 @@ function lgSlots(L, P, unit) {
       if (un) { set.add('a:' + un[0]); u = u || un[0]; at(k); }
       else if (v >= 34 && v <= 43 && /[,p.]/.test(x.f) || P[k + 1] && /^(graus|degrees|grados|degres|c)$/.test(P[k + 1].f)) { set.add('c'); u = u || 'c'; at(k); }
       // a whole degree with the word of a temperature, or after one ("febre de 39 às 9 e 38 às 11")
-      else if (v >= 35 && v <= 42 && !/[,p.]/.test(x.f) && !(P[k + 1] && num(P[k + 1])) && (unit === 'c' || P.some(y => L.temp.test(' ' + y.f + ' ')))) { set.add('c'); u = u || 'c'; at(k); }
+      else if (v >= 35 && v <= 42 && !/[,p.]/.test(x.f) && !(P[k + 1] && num(P[k + 1])) && !(P[k - 1] && L.joiners.test(P[k - 1].f) && num(P[k - 2])) && (unit === 'c' || P.some(y => L.temp.test(' ' + y.f + ' ')))) { set.add('c'); u = u || 'c'; at(k); }
       // a bare number takes the unit of the part before only with something of its own: a side or a kind of milk
       // ("120 ml de materno e 30 de fórmula", "70 ml da esquerda e 50 da direita"); never "das duas" (both sides)
       // (not the minutes of a clock time: "5 y 40", "40 de la tarde")
@@ -535,6 +535,8 @@ function lgClauses(text, L, talk) {
       while (c && /^(bottle|temp|nappy|solid|med|pump)$/.test(k0 || '')) {
         // at an "e" (dropped), or where two pieces were joined (kept: "e depois 37,2", "materno 30 ml")
         const sl = lgSlots(L, c), cut = (() => { for (let j = c.length - 1; j > 0; j--) { const jn = L.joiners.test(c[j].f) && j < c.length - 1; if (!(jn || c[j].mj) || sl.time[j] || c[j].syn) continue;
+          // (not inside an hour and its minutes the time words of which were not heard: "umas doze e 40")
+          if (jn && !sl.time[j - 1] && /^\d{1,2}$/.test(c[j - 1].f) && +c[j - 1].f <= 23 && !(c[j + 2] && (PREP0.test(c[j + 2].f) || /^(graus|degrees|grados|degres)$/.test(c[j + 2].f))) && c[j + 1] && /^\d{1,2}$/.test(c[j + 1].f) && +c[j + 1].f < 60 && !(c[j + 2] && LG_U.some(([, re]) => re.test(c[j + 2].f)))) continue;
           const A = c.slice(0, j), B = c.slice(jn ? j + 1 : j); if (kindC(B) && kindC(B) !== k0 || B.some(x => x.st) || LG_CORR_W[lgLc(L)].test(' ' + B.map(x => x.f).join(' ') + ' ')) continue;
           const a = lgSlots(L, A), b = lgSlots(L, B, a.unit);
           const share = [...b.set].filter(x => a.set.has(x) && (x !== 'col' || a.set.has('t') && b.set.has('t')));
@@ -887,7 +889,7 @@ function ledgerParse(text, now, ctx) {
     if ((ci === 0 || ctx.talk && c[0] && c[0].pd) && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq };
     // not when the part says "agora"; in a long talk, after a pause (a full stop between two sessions of the continuous
     // recording) the time is still proposed, in yellow
-    else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !(L.now && L.now.test(n0)) && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq || (ctx.talk && lead.far ? { why: 'same' } : null); }
+    else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !(L.now && L.now.test(n0)) && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq || (ctx.talk ? { why: 'same' } : null); } // (in a long talk a time taken from the action before is always shown in yellow: it may be that one's only)
     // "bolsou depois de mamar": right after that action (in this phrase, or the last one saved); the confirmation asks
     if (t.rel) { const prev = [...out].reverse().find(x => !x._unk && lgRecKind(x) === t.rel) || lgLastSaved(t.rel); ts = prev ? Math.min(prev.end > prev.ts ? prev.end : prev.ts, now) : now; hq = { why: 'rel', k: t.rel }; }
     // "às 7 mamou, depois mudei a fralda": no time of its own, right after the one before; the confirmation asks
@@ -898,7 +900,8 @@ function ledgerParse(text, now, ctx) {
     const d = lgDur(L, n), rest = d.rest, nums = [...rest.matchAll(/\d+(?:p\d+)?/g)].map(x => parseFloat(x[0].replace('p', '.'))), pick = (lo, hi) => nums.find(v => v >= lo && v <= hi);
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (tail) r._tail = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
+    const head = told && !inh && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct;
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (tail) r._tail = 1; if (head) r._head = 1; if (L.now && L.now.test(n0)) r._now = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts, _hq: { why: 'noise' } }) /* it would end later than now: the time said is maybe its end, in doubt */ : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -1162,6 +1165,7 @@ function lgPlan(text, now, ctx) {
   }
   delete recs.alts;
   lgBetween(recs, now, whom);
+  if (ctx && ctx.talk) lgEdgeDoubt(recs);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   lgDupClear(recs);
@@ -1176,6 +1180,16 @@ function lgPlan(text, now, ctx) {
 // action's before it or the one's after it: where the two readings do not agree, the record is shown in yellow
 // ("A hora pode ser de outro registo", "Este valor é de qual registo?"); a record only the second reading finds is
 // added in yellow, to confirm. Nothing is decided in the person's place.
+// In a long talk, a time said at the end of one action and right before another with no time of its own ("tem 36,8
+// graus sobre las ocho y media. comió puré"), or at the start of one right after another with none, can be either
+// one's: both are shown in yellow, to confirm (the pause between sessions does not say which)
+function lgEdgeDoubt(recs) {
+  const own = r => r._t && !r._lead && !r._unk, none = r => !r._t && !r._now && !r._unk; // ("agora" is a time said)
+  const cio = r => r._ci != null ? r._ci : r._cs ? r._cs[0] : null, by = ci => recs.filter(r => cio(r) === ci && !r._unk);
+  for (const r of recs) { if (cio(r) == null || r._unk || !own(r)) continue;
+    const nb = r._tail ? by(cio(r) + 1).filter(x => x._pd) : r._head && r._pd ? by(cio(r) - 1) : [];
+    if (nb.length && nb.every(none)) { if (!r._hq) r._hq = { why: 'which' }; for (const x of nb) if (!x._hq) x._hq = { why: 'which' }; } }
+}
 function lgDoubt(text, now, ctx, recs) {
   const raw = String(text || '').trim(), L = lgL(), LNG = typeof LANG === 'string' ? LANG : 'pt';
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgAgoJoin(raw), LNG) : raw);
