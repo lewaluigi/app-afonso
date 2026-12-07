@@ -1,6 +1,6 @@
 # Guião de 5 minutos: versão de testes (85)
 
-Versão 97
+Versão 98
 
 ## 1. Gravação contínua (1 minuto)
 Toca uma vez no microfone e fala com pausas, sem parar a gravação:
