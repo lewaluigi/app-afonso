@@ -2,6 +2,12 @@
 
 Desde a versão 95, a Parte B está também no live (agora na 99) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
 
+## Versão 100: versão do esquema e diagnóstico do servidor (Parte 4), sem mudanças na voz
+
+Relatório: `docs/relatorios/p4-RELATORIO.md`. `supabase/schema.sql` ganhou a função `schema_version()`, e Mais › Ajuda › Diagnóstico do servidor mostra, por funcionalidade, o que falta no servidor e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ele. Falta correres o `supabase/schema.sql` no SQL Editor do Supabase.
+
+**Login com Google para outras pessoas:** enquanto a app da Google estiver em modo de teste na consola da Google, só as contas lá juntadas como testadores conseguem usar a recuperação com Google; para qualquer pessoa, é preciso publicar o ecrã de consentimento na consola da Google (só tu o podes fazer).
+
 ## Versão 99: cópia de segurança cifrada (Parte 3) e números sem ml com os dois leites
 
 Relatório: `docs/relatorios/p3-RELATORIO.md`.

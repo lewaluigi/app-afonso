@@ -1,0 +1,22 @@
+erro 1: aplicado
+erro 1: exit=1 Diagnóstico do servidor: 64/65
+  ✗ semPermissao: sem permissão mostrado: Ligação: ✓ O servidor responde.Esquema: ✓ Versão 1 (esta app espera a 1).Sincronização da família: ✓ Pronto.Recuperação com nome e frase: ✓ Pronto.Recuperação com Google: ✓ Pronto.Ligação para o pediatra: ✓ Pronto.
+erro 2: aplicado
+erro 2: exit=1 Diagnóstico do servidor: 64/65
+  ✗ antigo: diz que é antigo e o que correr: Ligação: ⚠ O servidor respondeu com o erro 404. Tenta mais tarde.
+erro 3: aplicado
+erro 3: exit=1 Diagnóstico do servidor: 64/65
+  ✗ jsonEstranho: JSON sem a lista de funções, assinalado: Ligação: ✓ O servidor responde.Esquema: ✓ Versão 1 (esta app espera a 1).Sincronização da família: ✓ Pronto.Recuperação com nome e frase: ✓ Pronto.Recuperação com Google: ✓ Pronto.Ligação para o pediatra: ✓ Pronto.
+erro 4: aplicado
+erro 4: exit=1 Diagnóstico do servidor: 64/65
+  ✗ versaoVelha: versão antiga, assinalada: Ligação: ✓ O servidor responde.Esquema: ✓ Versão 0 (esta app espera a 1).Sincronização da família: ✓ Pronto.Recuperação com nome e frase: ✓ Pronto.Recuperação com Google: ✓ Pronto.Ligação para o pediatra: ✓ Pronto.
+erro 5: aplicado
+erro 5: exit=1 Esquema do servidor (Postgres local): 7/11
+  ✗ schema_version() como anon: : esperado «1 13 0», veio «»
+  ✗ sem share_get: a lista mostra que falta: esperado «share_del,share_put», veio «»
+  ✗ rec_push sem permissão para anon: aparece em denied: esperado «["rec_push"]», veio «»
+  ✗ correr schema.sql outra vez repõe o que faltava: esperado «t|0», veio «»
+erro 6: aplicado
+erro 6: exit=1 Esquema do servidor (Postgres local): 10/11
+  ✗ rec_push sem permissão para anon: aparece em denied: esperado «["rec_push"]», veio «[]»
+FIM
