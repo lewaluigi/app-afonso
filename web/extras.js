@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 97;
+const APP_VER = 98;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [98, ["Mais fácil de usar: as folhas fecham a deslizar para baixo; o teclado dos números tem vírgula; junto à hora há «agora mesmo» e «há 5, 10, 15 ou 30 min»; o último lado, volume, leite e tipo de fralda aparecem como sugestão, sem ficarem escolhidos; o botão Guardar fica sempre à vista; e, em Mais › Este telemóvel, podes manter o ecrã ligado enquanto um cronómetro conta."]],
   [97, ["Dois valores na mesma frase ficam cada um no seu sítio: «mamou 10 minutos na esquerda e 5 na direita», «120 ml de leite materno e 30 ml de leite artificial», duas temperaturas ou dois medicamentos com as suas horas. Os sólidos guardam as gramas. Quando a hora e a quantidade se podem ouvir de duas maneiras («às nove e quarenta e quatro ml»), ficam a amarelo para confirmares."]],
   [96, ["Frases curtas com a mesma ação dita duas ou três vezes (por exemplo, dois biberões com valores ou horas diferentes) dão um registo por ação; «xixi e cocó» continua a ser uma só fralda. Na gravação contínua, «Pode ser o mesmo registo» só desaparece quando valores e horas ditas são diferentes, ou com «outra vez»."]],
   [95, ["Correções do teste no Pixel: o que já deu um registo nunca aparece também em «Não percebi»; «Pode ser o mesmo registo» só quando nada distingue os dois; nenhuma resposta vem escolhida sem ter sido dita; «Que leite nos dois biberões?» numa só pergunta; «depois» sem hora fica «depois das 07:00»; nomes de medicamentos com a grafia certa; sem a voz offline da Google, a voz sem internet. A Parte B passa a estar também no live."]],
