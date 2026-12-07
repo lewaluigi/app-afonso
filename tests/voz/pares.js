@@ -44,7 +44,9 @@ function frasePar(R, lang, kind) {
   const two = (a, b) => { let x = a(); for (let i = 0; i < 20; i++) { const y = b(); if (y !== x) return [x, y]; } return [x, x + 1]; };
   // two clock times, the second later, between 7:00 and 21:00 (and "now" a little after the second)
   const h1 = R.int(7, 17), m1 = R.pick([0, 0, 15, 30, 45, 10, 20, 40]), gap = R.pick([60, 90, 120, 180, 240]), t2 = h1 * 60 + m1 + gap;
-  const c1 = L.clock(h1, m1), c2 = L.clock(Math.floor(t2 / 60), t2 % 60), tod = Math.min(1439, t2 + R.int(5, 150));
+  const c1 = L.clock(h1, m1), c2 = L.clock(Math.floor(t2 / 60), t2 % 60), tod0 = Math.min(1439, t2 + R.int(5, 150)), late = (h1 + 12) * 60 + m1 + R.int(5, 50), tod = R.chance(0.3) && late <= 1439 && late > t2 + 150 ? late : tod0;
+  // (three times in ten, "now" is just after the first time said again 12 hours later: "às 8 e às 11" said at 20:30, where
+  // the latest reading of each time puts the second before the first)
   const at = c => ({ at: c.at, ...(c.h12 ? { h12: true } : {}) });
   const s1 = R.pick(['L', 'R']), s2 = s1 === 'L' ? 'R' : 'L';
   let text, exp;

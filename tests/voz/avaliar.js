@@ -173,9 +173,17 @@ function avaliar(exp, plan, now, how) {
   res.extraHl = got.filter((g, k) => !used.has(k) && g.t !== 'unk' && how.hqOk && plan.recs[k] && !(plan.recs[k]._hv && plan.recs[k]._hv.f === 'dup') && (plan.recs[k]._hq || plan.recs[k]._hv)).length;
   res.dupSpare += res.extraHl;
   res.extra = got.filter((g, k) => !used.has(k) && g.t !== 'unk').length - res.dupSpare; res.unkSpare = got.filter((g, k) => !used.has(k) && g.t === 'unk').length; if (res.extra > 0) res.errs.push(`${res.extra} registo(s) a mais`);
+  // with how.order (two actions said in the order they happened, each with its time): the second shown before the
+  // first, with neither time in yellow, is a wrong time ("38,5 às 8 e 37,9 às 11" said at 20:30 is not 20:00 and 11:00)
+  if (how.order) for (let a = 1; a < pairs.length; a++) {
+    const [e0, j0] = pairs[a - 1], [e1, j1] = pairs[a];
+    if (!e0.at || !e1.at || j0 < 0 || j1 < 0 || isU(j0) || isU(j1)) continue;
+    const r0 = plan.recs[j0], r1 = plan.recs[j1];
+    if (r1.ts < r0.ts && !r0._hq && !r1._hq) { res.timeBad++; res.wrong++; res.errs.push(`horas de ${e0.t} e ${e1.t} em ordem inversa sem destaque`); }
+  }
   res.confWrong = res.wrong - res.notes > 0; // a wrong value shown as certain (a note means "not understood")
   res.hl = (plan.recs || []).filter(r => r._hq && !r._unk).length;
-  res.perfect = res.ok === res.total && !res.extra && !res.invented.length && !res.unkSpare;
+  res.perfect = res.ok === res.total && !res.extra && !res.invented.length && !res.unkSpare && !res.timeBad;
   return res;
 }
 module.exports = { avaliar, canon, clockAt, doseKey, norm };

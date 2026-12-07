@@ -138,7 +138,7 @@ function score(rows) {
     for (const [name, rows0] of sets) {
       const mine = rows0.filter(r => r[0] === lang); if (!mine.length) continue;
       const talk = TALK.has(name), items = mine.map((r, i) => ({ text: r[1], now: nowOf(r[3] != null ? r[3] : hash(r[1]) % 1440), sleeping: r[2].some(e => e.t === 'woke'), talk, i }));
-      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now, talk ? { best: true, hqOk: true } : undefined) }));
+      const rows = (await run(pg, items, old)).map(r => ({ ...r, exp: mine[r.item.i][2], res: avaliar(mine[r.item.i][2], r, r.item.now, talk ? { best: true, hqOk: true } : /^pares-/.test(name) ? { order: true } : undefined) }));
       (R.sets[name] = R.sets[name] || {})[lang] = score(rows);
       for (const r of rows) if (!r.res.perfect || r.err) R.fails.push({ set: name, lang, text: r.item.text, exp: r.exp, got: r.recs, asks: r.asks, res: r.res, err: r.err });
     }

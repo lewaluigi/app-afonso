@@ -86,7 +86,7 @@ jobs:
       - name: Create Capacitor shell
         run: |
           # a network error (npm, Maven: 429, 5xx, reset) waits and tries again, up to 5 times
-          retry() { local n s; for n in 1 2 3 4 5; do s=0; "$@" > "$RUNNER_TEMP/try.log" 2>&1 || s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
+          retry() { local n s; for n in 1 2 3 4 5; do s=0; "$@" > "$RUNNER_TEMP/try.log" 2>&1 || s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'Could not find [a-z0-9._-]+:[a-z0-9._-]+:|No matching variant|No version of' "$RUNNER_TEMP/try.log" && return $s; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
           mkdir shell && cd shell
           npm init -y >/dev/null
           retry npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
@@ -222,7 +222,7 @@ jobs:
           EOF
       - name: Build
         run: |
-          retry() { local n s; for n in 1 2 3 4 5; do s=0; "$@" > "$RUNNER_TEMP/try.log" 2>&1 || s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
+          retry() { local n s; for n in 1 2 3 4 5; do s=0; "$@" > "$RUNNER_TEMP/try.log" 2>&1 || s=$?; cat "$RUNNER_TEMP/try.log"; [ $s -eq 0 ] && return 0; grep -qiE 'Could not find [a-z0-9._-]+:[a-z0-9._-]+:|No matching variant|No version of' "$RUNNER_TEMP/try.log" && return $s; grep -qiE 'status code (429|50[234])|Too Many Requests|Could not (resolve|GET|HEAD|download)|Connection (reset|refused|timed out)|Read timed out|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Remote host terminated|Gateway Time-?out' "$RUNNER_TEMP/try.log" || return $s; [ $n -lt 5 ] && { echo "::warning::network error (attempt $n of 5), trying again in $((n * 60)) s"; sleep $((n * 60)); }; done; return 1; }
           cd shell/android && chmod +x gradlew
           # Gradle itself also waits and tries again on a refused download
           printf '\norg.gradle.internal.repository.max.retries=8\norg.gradle.internal.repository.initial.backoff=2000\nsystemProp.org.gradle.internal.http.connectionTimeout=120000\nsystemProp.org.gradle.internal.http.socketTimeout=120000\n' >> gradle.properties
@@ -239,7 +239,7 @@ jobs:
           done
           grep -n "uses-sdk\|xmlns:tools" $M || true
           retry ./gradlew assembleRelease --no-daemon
-          retry ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android" | sort -u | head -20
+          retry ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q > "$RUNNER_TEMP/deps.txt" || { cat "$RUNNER_TEMP/deps.txt"; exit 1; }; grep -E "genai|vosk|jna|kotlin-stdlib:|coroutines-android" "$RUNNER_TEMP/deps.txt" | sort -u | head -20 || true
       - name: Check signature and release flags
         env:
           GH_TOKEN: ${{ github.token }}

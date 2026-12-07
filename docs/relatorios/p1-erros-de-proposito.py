@@ -12,3 +12,5 @@ if k == 5: sub(N, "if (/^[a-z]{4,}$/.test(k)) words.add(k);", "")
 if k == 6: sub(L, "let head = own ? pre.filter(", "let head = false ? pre.filter(")
 if k == 7: sub(root + '/web-beta/vozfix.js', "VF_GUESS.push({ f: 'ml', v: t + u }, { f: 'ml', v: u }, { f: 'tm', v: [H, 0] }, { f: 'tm', v: [H, t] }, { f: 'tm', v: [H, t + u] }); return m; });", "return m; });"); sub(root + '/web-beta/vozfix.js', "VF_GUESS.push({ f: 'ml', v: u }, { f: 'tm', v: [h, t] }); }", "}")
 if k == 8: sub(L, "!(/^(graus|degrees|degres|grados)$/.test(t.f) && /^\\d/.test(cur[cur.length - 1].f)) && ", "")
+# erro acrescentado depois da segunda verificação independente: duas horas em ordem inversa sem destaque
+if k == 9: sub(L, "if (!p || !(r._vs || p._cs && r._cs && r._cs[0] === p._cs[p._cs.length - 1] + 1) || r._unk || p._unk || !r._t || !p._t || r._lead || p._lead || !(r.ts < p.ts)) return;", "return;")
