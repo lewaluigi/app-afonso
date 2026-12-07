@@ -261,18 +261,26 @@ Object.assign(CLOUD_ACTIONS, {
 const SCHEMA_WANT = 1;
 const SRV_FEATS = [['Sincronização da família', ['fam_create', 'rec_pull', 'rec_push', 'fam_delete']], ['Recuperação com nome e frase', ['vault_put', 'vault_get', 'vault_del']], ['Recuperação com Google', ['gvault_put', 'gvault_get', 'gvault_del']], ['Ligação para o pediatra', ['share_put', 'share_get', 'share_del']]];
 let srvLast = null;
-// { net: 'ok' | 'offline' | 'error', status, v, fns, denied, old } ; never throws
+// { net: 'ok' | 'offline' | 'slow' | 'error', status, v, fns, denied, old, bad, refused } ; never throws
+const SRV_WAIT = 10e3; // (versão 101) a slow network does not leave the sheet in "A verificar…" for ever
 async function srvCheck() {
   if (!cloudOn()) return { net: 'off' };
   if (!navigator.onLine) return { net: 'offline' };
+  const bad = { net: 'ok', v: null, fns: [], denied: [], bad: true };
   try {
-    const j = await cloudRpc('schema_version', {});
-    if (!j || typeof j !== 'object' || !Array.isArray(j.fns)) return { net: 'ok', v: null, fns: [], denied: [], bad: true };
-    return { net: 'ok', v: +j.v || 0, fns: j.fns.map(String), denied: Array.isArray(j.denied) ? j.denied.map(String) : [] };
+    let t; const j = await Promise.race([cloudRpc('schema_version', {}), new Promise((_, no) => { t = setTimeout(() => no({ slow: true }), SRV_WAIT); })]).finally(() => clearTimeout(t));
+    // every field with its type: anything else is an answer not understood, never "Pronto."
+    const strs = a => Array.isArray(a) && a.every(x => typeof x === 'string');
+    if (!j || typeof j !== 'object' || typeof j.v !== 'number' || !strs(j.fns) || !strs(j.denied)) return bad;
+    return { net: 'ok', v: j.v, fns: j.fns, denied: j.denied };
   } catch (e) {
-    if (e.code === 'PGRST202' || e.status === 404) return { net: 'ok', old: true, fns: [], denied: [] };
+    if (e && e.slow) return { net: 'slow' };
+    // only PostgREST saying the function does not exist is an old schema; any other 404 (a page of a proxy) is an error
+    if (e.code === 'PGRST202') return { net: 'ok', old: true, fns: [], denied: [] };
+    // the server answered but does not let the app ask: the schema has to be run again
+    if (e.code === '42501' || e.status === 401 || e.status === 403) return { net: 'ok', refused: true, fns: [], denied: [] };
     // an answer that came but is not JSON (a page of a proxy, of a portal): the server is reachable, the answer is not understood
-    if (e instanceof SyntaxError) return { net: 'ok', v: null, fns: [], denied: [], bad: true };
+    if (e instanceof SyntaxError) return bad;
     return e.status ? { net: 'error', status: e.status } : { net: 'offline' };
   }
 }
@@ -281,9 +289,11 @@ function srvRows(c) {
   const R = [];
   if (c.net === 'off') return [[tr('Servidor'), tr('Esta versão não usa servidor.'), true]];
   if (c.net === 'offline') return [[tr('Ligação'), tr('Sem ligação ao servidor. Os registos ficam neste telemóvel e sincronizam depois.'), false]];
+  if (c.net === 'slow') return [[tr('Ligação'), tr('O servidor não respondeu a tempo. Tenta mais tarde.'), false]];
   if (c.net === 'error') return [[tr('Ligação'), tx('O servidor respondeu com o erro {a}. Tenta mais tarde.', { a: c.status }), false]];
   R.push([tr('Ligação'), tr('O servidor responde.'), true]);
   if (c.old) { R.push([tr('Esquema'), tr('O servidor tem um esquema antigo, sem versão: não dá para saber o que falta.'), false]); return R; }
+  if (c.refused) { R.push([tr('Esquema'), tr('O servidor não deixa a app perguntar a versão do esquema.'), false]); return R; }
   if (c.bad) { R.push([tr('Esquema'), tr('A resposta do servidor não se percebe.'), false]); return R; }
   R.push([tr('Esquema'), tx('Versão {a} (esta app espera a {b}).', { a: c.v, b: SCHEMA_WANT }), c.v >= SCHEMA_WANT]);
   for (const [name, fs] of SRV_FEATS) {
@@ -292,7 +302,7 @@ function srvRows(c) {
   }
   return R;
 }
-const srvNeedsFix = c => c.net === 'ok' && (c.old || c.bad || c.v < SCHEMA_WANT || srvRows(c).some(r => !r[2]));
+const srvNeedsFix = c => c.net === 'ok' && (c.old || c.bad || c.refused || c.v < SCHEMA_WANT || srvRows(c).some(r => !r[2]));
 function srvHtml(c) {
   const rows = srvRows(c);
   return `<div class="card">${rows.map(([k, v, okk]) => `<p style="margin:.3rem 0"><b>${esc(k)}:</b> <span${okk ? '' : ' style="color:var(--amber)"'}>${okk ? '✓ ' : '⚠ '}${esc(v)}</span></p>`).join('')}</div>

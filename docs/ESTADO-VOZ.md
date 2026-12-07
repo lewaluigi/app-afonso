@@ -1,6 +1,15 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 99) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 101) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 101: Play Store preparada (Parte 5), correções da cópia de segurança e menos regras na voz
+
+Relatório: `docs/relatorios/p5-RELATORIO.md`. Passos que só tu podes fazer: `docs/PLAY_STORE.md`.
+
+1. **Voz: três proteções a menos** na regra dos dois biberões sem ml (a palavra de medicamento ou febre à mesma distância, o número corrigido a seguir e um número ao pé de uma quantidade já dita com ml). Como pediste: já não mudavam nenhum resultado. Sem elas, o essencial fica a zero e as conversas longas dão exatamente os mesmos números da versão 100 nas duas sementes.
+2. **Cópia de segurança com vários bebés:** cada bebé tem os seus ficheiros na pasta (`bebe-copia-…` e `bebe-copia-b2-…`); «ficam 7» e a lista para repor só veem as do próprio bebé; a pasta é a mesma para todos e «Desligar» num bebé não a larga para os outros.
+3. **No browser, a chave das cópias desaparecida** é dita logo em Hoje.
+4. **`reais.txt` não pode encolher:** uma linha mal escrita ou menos de 24 frases fazem falhar o voz-essencial.
 
 ## Versão 100: versão do esquema e diagnóstico do servidor (Parte 4), sem mudanças na voz
 

@@ -1,0 +1,48 @@
+erro A aplicado
+erro A: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ A: cabeçalho do ficheiro
+erro B aplicado
+erro B: exit=2 }
+  ✗ C: a primeira cópia é descarregada: null
+  ✗ C: o ficheiro descarregado está cifrado
+  ✗ C: palavra-passe com 8 caracteres aceite; modo descarregar, com data
+  ✗ C: lembrete há 7 dias: volta
+erro C aplicado
+erro C: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ C: lembrete há 6,9 dias: ainda nada
+erro D aplicado
+erro D: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ C: a palavra-passe não fica em lado nenhum do browser
+erro E aplicado
+erro E: exit=2 }
+  ✗ A: 8 dias sem cópia: aviso em Hoje
+  ✗ C: lembrete há 7 dias: volta
+  ✗ C: lembrete semanal em Hoje
+erro F aplicado
+erro F: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ A: 16 minutos depois da falha: tenta outra vez
+erro G aplicado
+erro G: exit=1 Cópia de segurança cifrada: 141/146
+  ✗ A: repor por cima: só 1 registo reposto (o perdido): 3 registos repostos521 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ A: o apagado depois da cópia continua apagado
+  ✗ A: repor duas vezes não muda nada: 1 registos repostos523 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ A: registo mais antigo neste telemóvel: fica a versão da cópia, com o mesmo id e sem duplicar ({"n":526,"same":1} · 2 registos repostos522 já estavam iguais ou mais recentes neste telemóve
+erro H aplicado
+erro H: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ A: a chave guardada não se pode ler
+erro I aplicado
+erro I: exit=1 Cópia de segurança cifrada: 142/146
+  ✗ A: ao 20.º registo novo, cópia automática
+  ✗ A: 20 registos editados também contam
+  ✗ A: há 23 horas: ainda sem cópia
+  ✗ A: há 25 horas: cópia diária
+erro J aplicado
+erro J: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ A: desligar apaga a chave e larga a pasta
+erro K: exit=1 Cópia de segurança cifrada: 144/146
+  ✗ E: as cópias do primeiro bebé ficam todas (9)
+  ✗ E: «ficam 7» no segundo bebé não apaga cópias do primeiro
+erro L: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ E: desligar no segundo bebé não larga a pasta do primeiro
+erro M: exit=1 Cópia de segurança cifrada: 145/146
+  ✗ C: sem a chave no browser: aviso em Hoje

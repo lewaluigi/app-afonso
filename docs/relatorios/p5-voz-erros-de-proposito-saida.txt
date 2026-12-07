@@ -1,0 +1,32 @@
+erro 1: aplicado
+erro 1: exit=1
+**Por cumprir:**
+- regressao pt: 29/32
+- regressao pt-BR: 3/4
+- regressao en: 5/8
+- regressao es: 4/6
+- regressao fr: 3/5
+erro 3: aplicado
+erro 3: exit=1
+«Se tomó 180, digo, 160 ml a las 11 y 45 de leche materna y también sobre las 12 y 5 de la tarde le di el pecho de la teta izquierda y después se durmió» (es, nível 0)
+   esperado [{"t":"bottle","ml":160,"milk":"breast","at":"11:45","h12":true},{"t":"breast","side":"L","at":"12:05"},{"t":"sleep"}]
+   obtido [{"k":"feed","ts":1796630640000,"m":"bottle","ml":160,"_t":false,"_cs":[0]},{"k":"note","ts":1796630640000,"text":"se tomó 160 ml a las 11 ml","_unk":1,"_t":false,"_cs":[0]},{"k":"feed","ts":1796630640000,"m":"bottle","ml":45,"milk":"breast","_t":false,"_vs":1,"_cs":[1]},{"k":"feed","ts":1796558700000,"m":"breast","s0":"L","s1":"L","end":1796558700000,"_t":true,"_clk":1,"_fx":1,"_head":1,"_hq":{"why":"fut"},"_cs":[2]},{"k":"sleep","ts":1796558700000,"_t":false,"_hq":{"why":"then"},"_then":1,"_cs":[3]}]
+«Mide 82 centímetros después durmió a las 16:25 45 minutos después biberón de 70 ml sobre las 16 y 45 de leche de fórmula.» (es, nível 0)
+   esperado [{"t":"height","cm":82},{"t":"sleep","min":45,"at":"16:25"},{"t":"bottle","ml":70,"milk":"formula","at":"16:45"}]
+   obtido [{"k":"growth","ts":1796685780000,"cm":82,"_t":false,"_cs":[0]},{"k":"sleep","ts":1796660700000,"end":1796663400000,"_t":true,"_clk":1,"_fx":1,"_then":1,"_cs":[1]},{"k":"feed","ts":1796659200000,"m":"bottle","ml":70,"_t":true,"_clk":1,"_fx":1,"_tail":1,"_then":1,"_cs":[2],"_hq":{"why":"which"}},{"k":"feed","ts":1796685780000,"m":"bottle","ml":45,"milk":"formula","_t":false,"_cs":[3]}]
+erro 6: aplicado
+erro 6: exit=1
+**Por cumprir:**
+- regressao pt: 29/32
+- regressao pt-BR: 3/4
+- regressao en: 5/8
+- regressao es: 4/6
+- regressao fr: 3/5
+erro 7: aplicado
+erro 7: exit=0
+| ambiguas-2 | pt | 44/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | pt-BR | 38/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | en | 39/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | es | 45/80 | 0 | 0 | 0 | 0 | 0 |
+| ambiguas-2 | fr | 40/80 | 0 | 0 | 0 | 0 | 0 |
+**Tudo a zero.**

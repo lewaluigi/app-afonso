@@ -102,6 +102,8 @@ function score(rows) {
   const repetidas = require('./conjuntos/repetidas.js');
   // the real phrases said on the Pixel (conjuntos/reais.txt, with the ones sent by "Percebi mal"): blocking, every one exact
   const reaisF = path.join(__dirname, 'conjuntos', 'reais.txt'), reaisS = fs.existsSync(reaisF) ? require('./conjuntos/reais.js').ler(fs.readFileSync(reaisF, 'utf8')) : [];
+  // the set only grows: without the file, or with fewer phrases than the 24 of version 99, the essential run fails
+  if (ESS && reaisS.length < 24) { console.error(`reais.txt: ${reaisS.length} frases, eram pelo menos 24 (versão 99). O conjunto das frases reais não pode encolher.`); process.exit(2); }
   const sets = ESS ? [['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas], ['reais', reaisS]] : [['afinar', require('./conjuntos/afinar.js')], ['regressao', require('./conjuntos/regressao.js')], ['guiao', guiao], ['repetidas', repetidas]];
   // two values with two attributes in one phrase (minutes per side, two milks, two temperatures or doses with times...):
   // generated with a fixed seed, 20 per kind and language, at the three noise levels

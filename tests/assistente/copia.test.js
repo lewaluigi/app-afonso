@@ -5,6 +5,7 @@
    - Browser: a cópia é um ficheiro descarregado; lembrete no máximo uma vez por semana.
    - Repor: palavra-passe errada, ficheiro danificado, ficheiro que não é uma cópia, repor por cima de dados que já existem
      (sem duplicar, fica a versão mais recente, os apagados continuam apagados), repor num telemóvel limpo.
+   - Dois bebés no mesmo telemóvel (versão 101): uma pasta para a app, cada bebé com as suas cópias.
    - As 5 línguas: nenhum texto novo fica em português em en, es e fr; no Brasil "senha".
    O relógio, as sementes e os dados de demonstração não são mudados: o "há 25 horas" e o "há 8 dias" são a data da
    última cópia guardada (LS 'bk'), como ficaria depois de o telemóvel estar parado esse tempo.
@@ -12,7 +13,7 @@
 const { chromium } = require('playwright'); const { demo } = require('./demo.js'); const { ANDROID_TESTES } = require('./apk-falso.js');
 const url = process.argv[2] || 'http://127.0.0.1:8767/';
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
-const PASS = 'cegonha-azul-9', LANGS = ['pt', 'pt-BR', 'en', 'es', 'fr'];
+const PASS = 'cegonha-azul-9', PASS8 = 'azul-123', LANGS = ['pt', 'pt-BR', 'en', 'es', 'fr'];
 const PT_NEW = ['Cópia de segurança cifrada', 'Palavra-passe', 'Repor uma cópia', 'Escolher pasta', 'Ativar e descarregar', 'Junta os registos', 'Guarda-a num sítio', 'Última cópia', 'Escolher ficheiro'];
 
 async function page(b, { lang = 'pt', apk = true, big = false } = {}) {
@@ -75,7 +76,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const f0 = await p.evaluate(n => window.__bk.files[n], fl[0]);
     // nothing readable in the file: not the records, not the passphrase, not the names
     const J = JSON.parse(f0);
-    ok(J.app === 'bebe-copia' && J.v === 1 && J.kdf.it >= 100000 && J.n === before.n, 'A: cabeçalho do ficheiro');
+    ok(J.app === 'bebe-copia' && J.v === 1 && J.kdf.it === 250000 && J.kdf.alg === 'PBKDF2-SHA256' && J.n === before.n, 'A: cabeçalho do ficheiro');
     // (the encrypted parts are base64 and may hold "Pai" by chance: the check is on everything else, and on the base64 alphabet)
     const plain = JSON.stringify({ ...J, chk: 0, data: 0 }), b64 = x => /^[A-Za-z0-9+/=]+$/.test(x);
     ok(!/Mãe|Pai|nappy|bottle|"ts"|Bebé|cegonha|recs/.test(plain) && b64(J.data.ct) && b64(J.data.iv) && b64(J.chk.ct) && J.data.ct.length > 1000, 'A: o ficheiro não tem nada legível: ' + plain.slice(0, 160));
@@ -132,6 +133,10 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(await p.evaluate(() => !document.querySelector('#bkwarn-slot .bkwarn [data-a="bklater"]')), 'A: no APK, o aviso de falha não se pode esconder');
     const calls0 = await p.evaluate(() => window.__bk.calls.length); await auto(p);
     ok(await p.evaluate(() => window.__bk.calls.length) === calls0, 'A: depois de falhar, espera 15 minutos antes de tentar outra vez');
+    await setBk(p, { errAt: Date.now() - 14 * 60e3 }); await auto(p);
+    ok(await p.evaluate(() => window.__bk.calls.length) === calls0, 'A: 14 minutos depois da falha: ainda não tenta');
+    await setBk(p, { errAt: Date.now() - 16 * 60e3 }); await auto(p);
+    ok(await p.evaluate(() => window.__bk.calls.length) > calls0, 'A: 16 minutos depois da falha: tenta outra vez');
     await act(p, 'bkopen');
     ok(/já não tem acesso à pasta/.test(await p.textContent('#bk-st')), 'A: a folha diz que perdeu o acesso à pasta');
     await act(p, 'bklist');
@@ -249,14 +254,17 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const p = await page(b, { apk: false });
     await act(p, 'bkopen');
     ok(/Ativar e descarregar/.test(await p.textContent('[data-a="bkon"]')), 'C: no browser, o botão é descarregar');
-    await p.fill('#bk-p1', PASS); await p.fill('#bk-p2', PASS);
+    await p.fill('#bk-p1', PASS8); await p.fill('#bk-p2', PASS8);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('[data-a="bkon"]')]);
     ok(dl && /^bebe-copia-\d{4}-\d\d-\d\d-\d{4}\.json$/.test(dl.suggestedFilename()), 'C: a primeira cópia é descarregada: ' + (dl && dl.suggestedFilename()));
     const txt = dl ? require('fs').readFileSync(await dl.path(), 'utf8') : '';
     ok(!!(await p.evaluate(t => bkParse(t), txt)) && !/Mãe|nappy/.test(txt), 'C: o ficheiro descarregado está cifrado');
     await p.waitForTimeout(300);
     let st = await bkSt(p);
-    ok(st.mode === 'download' && st.at > 0 && st.nag > 0, 'C: modo descarregar, com data');
+    ok(st.mode === 'download' && st.at > 0 && st.nag > 0, 'C: palavra-passe com 8 caracteres aceite; modo descarregar, com data');
+    // the passphrase is nowhere in this browser: localStorage, sessionStorage, IndexedDB
+    { const dump = await p.evaluate(async () => { const db = await bkIdb(); const all = await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => ok([]); }); return JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(all) + JSON.stringify(all.map(v => Object.keys(v))); });
+      ok(!dump.includes(PASS8) && !dump.includes('azul-12'), 'C: a palavra-passe não fica em lado nenhum do browser'); }
     // no automatic downloads
     await setBk(p, { at: Date.now() - 3 * 864e5 }); let auto0 = 0; p.on('download', () => auto0++);
     await auto(p); await p.waitForTimeout(400);
@@ -265,6 +273,10 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     // 8 days without a copy, reminder 3 days ago: nothing; reminder 8 days ago: the warning, which can wait a week
     await setBk(p, { at: Date.now() - 8 * 864e5, nag: Date.now() - 3 * 864e5 }); await p.evaluate(() => { tab = 'home'; render(true); });
     ok(await p.evaluate(() => !document.querySelector('#bkwarn-slot .bkwarn')), 'C: lembrete há 3 dias: nada');
+    await setBk(p, { nag: Date.now() - 6.9 * 864e5 }); await p.evaluate(() => render(true));
+    ok(await p.evaluate(() => !document.querySelector('#bkwarn-slot .bkwarn')), 'C: lembrete há 6,9 dias: ainda nada');
+    await setBk(p, { nag: Date.now() - 7 * 864e5 - 6e4 }); await p.evaluate(() => render(true));
+    ok(/há 8 dias/.test(await p.evaluate(() => (document.querySelector('#bkwarn-slot') || {}).textContent || '')), 'C: lembrete há 7 dias: volta');
     await setBk(p, { nag: Date.now() - 8 * 864e5 }); await p.evaluate(() => render(true));
     ok(/há 8 dias/.test(await p.evaluate(() => (document.querySelector('#bkwarn-slot') || {}).textContent || '')), 'C: lembrete semanal em Hoje');
     await p.click('#bkwarn-slot [data-a="bklater"]');
@@ -281,7 +293,49 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     // the key stays: a copy made here opens here without asking
     await act(p, 'bkopen'); await p.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(txt) }); await p.waitForTimeout(1200);
     ok(/^0 registos repostos/.test(await out(p)), 'C: repor a própria cópia no mesmo browser: nada duplicado: ' + await out(p));
+    // the key gone from this browser (site data cleared): said in Hoje when the app opens, even with the reminder hidden
+    await act(p, 'close');
+    await p.evaluate(() => bkKeyPut(null)); await setBk(p, { nag: Date.now(), at: Date.now() - 864e5 });
+    await p.evaluate(() => { bkKeyChecked = false; tab = 'home'; render(true); }); await auto(p);
+    ok(/chave das cópias cifradas já não está/.test(await p.evaluate(() => (document.querySelector('#bkwarn-slot') || {}).textContent || '')), 'C: sem a chave no browser: aviso em Hoje');
+    ok(await p.evaluate(() => !document.querySelector('#bkwarn-slot [data-a="bklater"]')), 'C: sem a chave: o aviso não se esconde com ×');
     ok(p.errs.length === 0, 'C: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+
+  // ---------- E. two babies on the same phone: one folder for the app, each baby with its own copies ----------
+  {
+    const p = await page(b);
+    const old1 = ['bebe-copia-2026-01-01-1200.json', 'bebe-copia-2026-01-02-1200.json', 'bebe-copia-2026-01-03-1200.json', 'bebe-copia-2026-01-04-1200.json', 'bebe-copia-2026-01-05-1200.json', 'bebe-copia-2026-01-06-1200.json', 'bebe-copia-2026-01-07-1200.json', 'bebe-copia-2026-01-08-1200.json'];
+    await turnOn(p);
+    await p.evaluate(o => { for (const n of o) window.__bk.files[n] = '{}'; }, old1);
+    const mine1 = (await files(p)).filter(f => /^bebe-copia-\d{4}-/.test(f));
+    // the second baby (profile 2): the page reopens with it, the folder's files stay
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
+    await p.evaluate(() => localStorage.setItem('btp:cur', '2')); await p.reload(); await p.waitForTimeout(500);
+    await p.evaluate(f => { window.__bk.files = JSON.parse(f); window.__bk.name = 'Outra pasta'; }, keep);
+    ok(await p.evaluate(() => PROFILE) === '2', 'E: segundo bebé aberto');
+    await p.evaluate(() => { setS({ name: 'Bebé 2', dob: new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - i * 36e5, w: 1 }, true); render(true); });
+    await turnOn(p);
+    let fl = await files(p); const b2 = fl.filter(f => /^bebe-copia-b2-\d{4}-/.test(f));
+    ok(b2.length === 1, 'E: a cópia do segundo bebé tem o nome dele (bebe-copia-b2-…): ' + b2);
+    ok(mine1.every(f => fl.includes(f)), 'E: as cópias do primeiro bebé ficam todas (' + mine1.length + ')');
+    ok(JSON.parse(await p.evaluate(() => localStorage.getItem('bt:bk'))).folder === 'Outra pasta', 'E: a pasta nova passa a ser a do primeiro bebé também');
+    await act(p, 'bkopen');
+    ok(/mesma para todos os bebés/.test(await p.textContent('#bk-st')), 'E: a folha diz que a pasta é a mesma para todos os bebés');
+    // 8 old copies of the second baby: 7 kept, and still none of the first baby's touched
+    await p.evaluate(() => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2026-02-0' + d + '-1200.json'] = '{}'; });
+    await act(p, 'bknow'); await p.waitForTimeout(800); fl = await files(p);
+    ok(fl.filter(f => /^bebe-copia-b2-/.test(f)).length === 7, 'E: ficam 7 cópias do segundo bebé: ' + fl.filter(f => /^bebe-copia-b2-/.test(f)).length);
+    ok(mine1.every(f => fl.includes(f)), 'E: «ficam 7» no segundo bebé não apaga cópias do primeiro');
+    await act(p, 'bklist');
+    ok(await p.evaluate(() => document.querySelectorAll('#bk-out [data-a="bkread"]').length) === 7, 'E: a lista para repor só mostra as cópias deste bebé');
+    // turning it off for the second baby keeps the folder of the first
+    const f0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length);
+    await act(p, 'bkoff');
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === f0, 'E: desligar no segundo bebé não larga a pasta do primeiro');
+    ok(JSON.parse(await p.evaluate(() => localStorage.getItem('bt:bk'))).mode === 'folder', 'E: o primeiro bebé continua com as cópias ligadas');
+    ok(p.errs.length === 0, 'E: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();
   }
 

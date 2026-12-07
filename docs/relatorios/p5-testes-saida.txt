@@ -1,0 +1,44 @@
+# Versão 101, bateria completa (2026-12-07 UTC), servida de web-beta/ na porta 8791
+app.test.js: exit=0 33/33 verificações passaram 
+aprender.test.js: exit=0 Aprender com a família: 112/112 
+atualizar.test.js: exit=0 Atualizações sem perguntar (web-beta): 32/32 
+conversa.test.js: exit=0 50/50 verificações passaram 
+copia.test.js: exit=0 Cópia de segurança cifrada: 146/146 
+corrigir.test.js: exit=0   es: 30/30 correções por voz certas   fr: 30/30 correções por voz certas Correção por voz: 138/138 
+dados.test.js: exit=0 [122 dias] 462 registos · 13.9 h de sono/dia · 7.0 refeições/dia · intervalo 3.3 h · deitar 20:24 · 0.82 ms [274 dias] 403 registos · 12.7 h de sono/dia · 7.0 refeições/dia · intervalo 4.0 h · deitar 20:10 · 0.43 ms 106/106 testes passaram 
+facil.test.js: exit=0  820/820 verificações passaram 
+frases.test.js: exit=0 Modelo de frases: 33/33 
+guia.test.js: exit=0 112/112 verificações passaram 
+hipoteses.test.js: exit=0 Várias hipóteses: 16/16 
+hora-entre.test.js: exit=0 Hora entre duas ações e correções na frase (versão de testes): 19/19 
+lingua-escolha.test.js: exit=0 17/17 verificações passaram 
+linguas.test.js: exit=0 [fr · 274 dias · claro] 44086 textos · 0 com palavras de outra língua  959969 textos verificados · 0 com palavras de outra língua 
+mic-extras.test.js: exit=0 Microfone e extras do Android: 38/38 
+nano-frases.test.js: exit=0 Total    72/100           77/100 Nano chamado em 76 frases (nlu.js sem certeza ou com pormenor em falta): 62 aceites, 14 descartadas (falhas de propósito: JSON inválido, absurdo, tipo desconhecido, demora). Sem falhas: nada piorou e nenhuma resposta errada passou. 
+nano.test.js: exit=0 67/67 verificações passaram 
+nlu.test.js: exit=0 es       95.2%    4.8%       0.0%            3/3 fr       95.2%    4.8%       0.0%            3/3 total    96.2%    3.8%       0.0%   (318 frases; certo + esclarecimento 100.0%; esclarecimentos com a opção certa: 12/12)   tempo máximo: 43.69 ms 
+pixel-94.test.js: exit=0 Regressões do Pixel (versão 94): 46/46 
+registo.test.js: exit=0 75/75 verificações passaram 
+repetidas.test.js: exit=0 Ações iguais repetidas numa frase: 138/138 
+respostas.test.js: exit=0 662/662 verificações passaram 
+servidor.test.js: exit=0 Diagnóstico do servidor: 109/109 
+sw-apk.test.js: exit=0 9/9 verificações passaram 
+tempo.test.js: exit=0 processador 4x mais lento · primeira pergunta (constrói o vocabulário): 179 ms · mediana 22 ms · máximo 57 ms 
+vosk-oferta.test.js: exit=0 Voz sem internet (versão de testes): 11/11 
+vosk.test.js: exit=0 33/33 verificações passaram 
+voz.test.js: exit=0 56/56 verificações passaram 
+ponta-a-ponta.test.js: exit=0 casos especiais por língua: dicas ao reconhecedor, silêncio, interrupção, Cancelar, mãos livres: sim guarda, mãos livres: não, não guarda, mãos livres: resumo em frases e "sim" guarda, frase do Pixel, guião (voz e texto, com e sem acentos)  650/650 de ponta a ponta 
+--- dados-live 100 (15163dd)
+versão nova 101 · 7/7 verificações passaram
+exit=0
+--- dados-live 99 (9898bc3)
+versão nova 101 · 7/7 verificações passaram
+exit=0
+
+--- verificar.py (Play Store)
+Play Store: 51/51
+exit=0
+
+--- esquema.sh (Postgres 16 local)
+Esquema do servidor (Postgres local): 15/15
+exit=0

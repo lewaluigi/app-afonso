@@ -1,0 +1,26 @@
+erro 1: aplicado
+erro 1: exit=1 Play Store: 50/51
+  ✗ não acrescenta as permissões de atualização própria
+erro 2: aplicado
+erro 2: exit=1 Play Store: 49/51
+  ✗ aab-play.yml igual ao que gerar-aab.py gera a partir do apk.yml
+  ✗ targetSdk 36 por omissão
+erro 3: aplicado
+erro 3: exit=1 Play Store: 50/51
+  ✗ só corre à mão: ['push', 'workflow_dispatch']
+erro 4: aplicado
+erro 4: exit=1 Play Store: 49/51
+  ✗ textos dentro dos limites: pt-PT 14 73 1316 OK | pt-BR 14 67 1336 OK | en 27 59 1336 OK | es 15 66 1369 OK | fr 15 91 1494 DEMASIADO LONGO
+  ✗ docs/PLAY_STORE.md tem os textos atuais de tools/textos-play.py
+erro 5: aplicado
+erro 5: exit=1 Play Store: 50/51
+  ✗ usa só a chave que já está nos secrets: {'UPLOAD_KEYSTORE_B64'}
+erro 6: aplicado
+erro 6: exit=1 Play Store: 50/51
+  ✗ tira o AppUpdatePlugin
+erro 7: aplicado
+erro 7: exit=1 Play Store: 26/51
+  ✗ docs/play/capturas/pt/1-hoje.png: PNG 1080 x 1920, veio (1080, 1800)
+  ✗ docs/play/capturas/pt/2-historico.png: PNG 1080 x 1920, veio (1080, 1800)
+  ✗ docs/play/capturas/pt/3-crescimento.png: PNG 1080 x 1920, veio (1080, 1800)
+  ✗ docs/play/capturas/pt/4-refeicao.png: PNG 1080 x 1920, veio (1080, 1800)

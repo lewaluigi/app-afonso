@@ -166,18 +166,19 @@ grant execute on function public.share_put(text, text, text), public.share_get(t
 -- o que falta: funções que não existem ou que a app não pode chamar. Não lê nem mostra dados de ninguém.
 -- Sempre que este ficheiro mudar o que a app precisa, sobe o número abaixo e o SCHEMA_WANT em web-beta/cloud.js.
 create or replace function public.schema_version() returns json
-language sql security definer set search_path = public stable as $$
-  with want(f, who) as (values
-    ('fam_create', 'anon'), ('rec_pull', 'anon'), ('rec_push', 'anon'), ('fam_delete', 'anon'),
-    ('vault_put', 'anon'), ('vault_get', 'anon'), ('vault_del', 'anon'),
-    ('gvault_put', 'authenticated'), ('gvault_get', 'authenticated'), ('gvault_del', 'authenticated'),
-    ('share_put', 'anon'), ('share_get', 'anon'), ('share_del', 'anon')),
-  have as (select w.f, w.who, p.oid from want w left join pg_proc p on p.proname = w.f
-    and p.pronamespace = 'public'::regnamespace)
-  select json_build_object(
+language sql security definer set search_path = public, pg_temp stable as $$
+  -- each function by its full signature (a share_get(int) in place of share_get(text) counts as missing), only in public
+  with want(f, sig, who) as (values
+    ('fam_create', 'public.fam_create(text,text)', 'anon'), ('rec_pull', 'public.rec_pull(text,bigint)', 'anon'),
+    ('rec_push', 'public.rec_push(text,text,jsonb)', 'anon'), ('fam_delete', 'public.fam_delete(text,text)', 'anon'),
+    ('vault_put', 'public.vault_put(text,text)', 'anon'), ('vault_get', 'public.vault_get(text)', 'anon'), ('vault_del', 'public.vault_del(text)', 'anon'),
+    ('gvault_put', 'public.gvault_put(text)', 'authenticated'), ('gvault_get', 'public.gvault_get()', 'authenticated'), ('gvault_del', 'public.gvault_del()', 'authenticated'),
+    ('share_put', 'public.share_put(text,text,text)', 'anon'), ('share_get', 'public.share_get(text)', 'anon'), ('share_del', 'public.share_del(text,text)', 'anon')),
+  have as (select w.f, w.who, pg_catalog.to_regprocedure(w.sig) as oid from want w)
+  select pg_catalog.json_build_object(
     'v', 1,
-    'fns', coalesce((select json_agg(distinct f) from have where oid is not null), '[]'::json),
-    'denied', coalesce((select json_agg(distinct f) from have where oid is not null and not has_function_privilege(who, oid, 'EXECUTE')), '[]'::json));
+    'fns', coalesce((select pg_catalog.json_agg(distinct f) from have where oid is not null), '[]'::json),
+    'denied', coalesce((select pg_catalog.json_agg(distinct f) from have where oid is not null and not pg_catalog.has_function_privilege(who, oid, 'EXECUTE')), '[]'::json));
 $$;
 revoke all on function public.schema_version() from public;
 grant execute on function public.schema_version() to anon, authenticated;

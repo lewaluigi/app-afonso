@@ -1,0 +1,34 @@
+erro A: aplicado
+erro A: exit=1 Diagnóstico do servidor: 107/109
+  ✗ certo: o texto copiado não tem dados da família
+  ✗ semShare: o texto copiado não tem dados da família
+erro B: aplicado
+erro B: exit=1 Diagnóstico do servidor: 108/109
+  ✗ offline: telemóvel sem rede: sem ligação, não esquema antigo: Ligação: ✓ O servidor responde.Esquema: ⚠ O servidor tem um esquema antigo, sem versão: não dá para saber o que falta.
+erro C: aplicado
+erro C: exit=1 Diagnóstico do servidor: 108/109
+  ✗ semFamDelete: falta fam_delete, assinalado: Ligação: ✓ O servidor responde.Esquema: ✓ Versão 1 (esta app espera a 1).Sincronização da família: ✓ Pronto.Recuperação com nome e frase
+erro D: aplicado
+erro D: exit=1 Diagnóstico do servidor: 106/109
+  ✗ en: textos por traduzir: Pronto.
+  ✗ es: textos por traduzir: Pronto.
+  ✗ fr: textos por traduzir: Pronto.
+erro E: aplicado
+erro E: exit=1 Esquema do servidor (Postgres local): 14/15
+  ✗ correr schema.sql outra vez não apaga registos: esperado «1», veio «0»
+erro G: aplicado
+erro G: exit=1 Diagnóstico do servidor: 108/109
+  ✗ html404: um 404 que não é do PostgREST não é esquema antigo: Ligação: ⚠ Sem ligação ao servidor. Os registos ficam neste telemóvel e sincronizam depois.
+erro H: aplicado
+erro H: exit=1 Diagnóstico do servidor: 105/109
+  ✗ certo: tudo pronto: Ligação: ✓ O servidor responde.Esquema: ⚠ Versão 1 (esta app espera a 2).Sincronização da família: ✓ Pronto.Recuperação com nome e frase: ✓ Pronto.Recuperaç�
+  ✗ certo: o diagnóstico copia-se: Diagnóstico do servidor · 2026-12-07T18:15:16.203Z
+  ✗ semShare: o diagnóstico copia-se: Diagnóstico do servidor · 2026-12-07T18:15:22.265Z
+erro I: aplicado
+erro I: exit=1 Diagnóstico do servidor: 108/109
+  ✗ semPermissao: sem permissão mostrado: Ligação: ✓ O servidor responde.Esquema: ✓ Versão 1 (esta app espera a 1).Sincronização da família: ✓ Pronto.Recuperação com nome e frase: ✓
+FIM
+erro F: aplicado (adaptado; ver o cabeçalho do script)
+erro F: exit=1 Esquema do servidor (Postgres local): 13/15
+  ✗ share_get(int) em vez de share_get(text): falta: esperado «f», veio «t»
+  ✗ share_get noutro esquema: falta: esperado «f», veio «t»

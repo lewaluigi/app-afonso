@@ -26,6 +26,15 @@ q -c "revoke execute on function rec_push(text, text, jsonb) from anon"
 ok "$(q -c "set role anon; select schema_version()->'denied'")" '["rec_push"]' "rec_push sem permissão para anon: aparece em denied"
 q -f "$D/supabase/schema.sql" > /dev/null 2>&1
 ok "$(q -c "set role anon; select (schema_version()->'fns')::text like '%share_get%', json_array_length(schema_version()->'denied')")" "t|0" "correr schema.sql outra vez repõe o que faltava"
+# running it again keeps the data: the family and its record are still there (versão 101)
+ok "$(q -c "set role anon; select count(*) from rec_pull(repeat('a',40), 0)")" 1 "correr schema.sql outra vez não apaga registos"
+# a function with the same name but other arguments, or in another schema, is not the app's: it counts as missing (versão 101)
+q -c "drop function share_get(text)" -c "create function share_get(p int) returns int language sql as 'select 1'" -c "grant execute on function share_get(int) to anon"
+ok "$(q -c "set role anon; select (schema_version()->'fns')::text like '%share_get%'")" f "share_get(int) em vez de share_get(text): falta"
+q -c "drop function share_get(int)" -c "create schema outro" -c "create function outro.share_get(p text) returns text language sql as 'select p'" -c "grant usage on schema outro to anon" -c "grant execute on function outro.share_get(text) to anon"
+ok "$(q -c "set role anon; select (schema_version()->'fns')::text like '%share_get%'")" f "share_get noutro esquema: falta"
+q -f "$D/supabase/schema.sql" > /dev/null 2>&1
+ok "$(q -c "set role anon; select (schema_version()->'fns')::text like '%share_get%'")" t "correr schema.sql repõe share_get"
 # an old database, from before schema_version(): the function does not exist (the app sees the 404 of PostgREST)
 q -c "drop function schema_version()"
 ok "$(q -c "set role anon; select schema_version()" 2>&1 | grep -c 'does not exist')" 1 "esquema antigo: schema_version() não existe"

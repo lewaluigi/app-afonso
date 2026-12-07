@@ -75,3 +75,18 @@ Critérios verdes: `servidor.test.js` 65/65, `esquema.sh` 11/11, bateria complet
 - O comportamento contra o Supabase real (ver «Não testado»).
 - O diagnóstico só vê as funções que a app usa e as permissões delas. Não verifica as tabelas por dentro nem as regras de segurança das linhas.
 - Se o Supabase mudar o formato das respostas de erro, o diagnóstico pode passar a mostrar «O servidor respondeu com o erro 404» em vez de «esquema antigo». Continua a não bloquear nada.
+
+## Depois da verificação independente
+
+A verificação independente está copiada sem edições em `p4-verificacao-independente.md`. Reproduziu o 65/65 e o 11/11 e não encontrou batota ativa, mas os testes só apanharam 1 dos 8 erros novos que ela inventou. A versão 100 já estava publicada (pediste para não esperar); tudo isto foi corrigido na versão 101.
+
+**Imprecisões deste relatório:** são 10 casos de servidor, não 9; o diagnóstico procurava as funções pelo nome, não pela assinatura; qualquer 404 (mesmo uma página de um proxy) aparecia como «esquema antigo»; não havia tempo limite; as afirmações «a cópia não tem dados da família» e «o ficheiro repete-se sem perder dados» eram verdade mas nenhum teste as verificava.
+
+**Corrigido na versão 101:**
+- `schema_version()` procura cada função pela assinatura completa e só no esquema `public` (`to_regprocedure`), com `pg_temp` no fim do `search_path`.
+- Só o código `PGRST202` do PostgREST conta como esquema antigo; outro 404 é um erro do servidor.
+- 401 ou 403 ao perguntar a versão: «O servidor não deixa a app perguntar a versão do esquema», com o que correr (antes: «erro 401, tenta mais tarde»).
+- Campos com o tipo errado (`denied` como texto, `fns` como lista de objetos): «A resposta do servidor não se percebe», nunca «Pronto.».
+- Ao fim de 10 segundos sem resposta: «O servidor não respondeu a tempo».
+
+**Testes reforçados:** `servidor.test.js` passou de 65 para 109 verificações (casos novos: sem `fam_delete`, telemóvel sem rede, 401, 403, 404 que não é do PostgREST, `denied` como texto, `fns` como objetos, rede lenta; o texto copiado sem dados da família; «Pronto.» traduzido; o caso «certo» também tem de dizer que a app continua a funcionar). `esquema.sh` passou de 11 para 15 (os registos ficam depois de repetir o ficheiro; `share_get(int)` e `outro.share_get(text)` contam como em falta). Os 9 erros do verificador (A a I, `p5-servidor-erros-de-proposito.py`) são agora todos apanhados. Saída em `p5-servidor-erros-de-proposito-saida.txt`.
