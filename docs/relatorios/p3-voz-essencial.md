@@ -1,6 +1,6 @@
 # Voz essencial: registos perdidos e a mais
 
-Gerado por `node tests/voz/correr.js --essencial --falhas /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v99ess-falhas.json --falhas-conj /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v99ess-conj.json --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v99ess.md` (20000 frases por língua e nível). Os dois números têm de ser zero.
+Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v99ess3.md` (20000 frases por língua e nível). Os dois números têm de ser zero.
 
 | Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |
 |---|---|---|---|---|---|---|---|

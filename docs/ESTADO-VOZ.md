@@ -1,6 +1,30 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 98) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 99) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 99: cópia de segurança cifrada (Parte 3) e números sem ml com os dois leites
+
+Relatório: `docs/relatorios/p3-RELATORIO.md`.
+
+1. **Dois biberões na mesma frase sem «ml»** («bebeu 120 de leite materno e 30 de leite artificial», «bottle of 120 breast milk and 30 formula») ficam os dois guardados, com e sem ml em qualquer um dos dois. As tuas frases com um biberão só («bebeu cento e vinte de fórmula às três», «despachou o biberão todo, uns cento e vinte», «biberão de 120») já davam 120 ml na versão 98.
+2. **Francês: «couche avec pipi et caca» é uma fralda só** (era partida em duas). Com a semente 9191, o francês passou de 30,6 % para 29,5 % de horas a amarelo.
+3. **Frases reais do Pixel bloqueiam:** `tests/voz/conjuntos/reais.txt` (24 frases) entra no voz-essencial e tem de dar todas certas. O texto de «Enviar registos mal percebidos» traz a linha pronta a colar nesse ficheiro.
+4. Nenhuma regra nova para ruído que só existe no gerador. Uma que tinha acrescentado durante o ciclo («tipo» antes de uma hora, vinda de uma frase gerada) saiu antes de fechar: não mudava nenhum número.
+
+**Conversas longas** (2000 por língua, 67 529 ações, semente 4242):
+
+| | 97 e 98 | 99 |
+|---|---|---|
+| Registos perdidos | 133 | 136 (pior, só no francês) |
+| A mais sem destaque | 104 | 102 |
+| Valores trocados sem destaque | 401 | 402 (pior, só no francês) |
+| Hora errada sem amarelo | 464 | 466 (pior, só no francês) |
+| Inventados | 0 | 0 |
+| Horas a amarelo | 28,0 % | 27,8 % (máximo por língua: 29,3 %, inglês) |
+
+As pioras do francês vêm da fralda que deixou de ser partida: a fralda a mais que a versão 98 inventava tapava, no avaliador, um registo que já faltava. Explicado frase a frase no relatório. Com a semente 9191, o máximo é o francês com 29,5 %.
+
+**Ainda falha (simulado):** uma palavra de medicamento na mesma frase que dois biberões («deu ben-u-ron e 120 de leite materno e 30 de fórmula») junta tudo num medicamento, como já acontecia na versão 98.
 
 ## Versão 98: facilidade de uso (Parte 2), sem mudanças na voz
 

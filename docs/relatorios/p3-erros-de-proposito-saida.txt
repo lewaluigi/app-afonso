@@ -1,0 +1,43 @@
+erro 1: aplicado
+erro 1: exit=2 }
+   ✗ A: apagadas as mais antigas, fica a nova: bebe-copia-2026-01-01-1200.json bebe-copia-2026-01-02-1200.json bebe-copia-2026-01-03-1200.json bebe-copia-2026-01
+   ✗ A: o registo perdido volta igual
+   ✗ A: registo mais antigo neste telemóvel: fica a versão da cópia, com o mesmo id e sem duplicar ({"note":"versão antiga","n":522,"same":1} · Este ficheir
+   ✗ A: repor duas vezes não muda nada: Este ficheiro não é uma cópia da app ou está danificado.Nada foi mudado.
+erro 2: aplicado
+erro 2: exit=1 Cópia de segurança cifrada: 125/128
+   ✗ A: o apagado depois da cópia continua apagado
+   ✗ A: o editado depois da cópia fica com a versão mais recente
+   ✗ A: repor por cima: só 1 registo reposto (o perdido): 3 registos repostos518 já estavam iguais ou mais recentes neste telemóvel.
+erro 3: aplicado
+erro 3: exit=1 Cópia de segurança cifrada: 127/128
+   ✗ A: registo mais antigo neste telemóvel: fica a versão da cópia, com o mesmo id e sem duplicar ({"note":"versão antiga","n":524,"same":1} · 1 registos r
+erro 4: aplicado
+erro 4: exit=1 Cópia de segurança cifrada: 126/128
+   ✗ B: depois do erro, pode tentar outra vez
+   ✗ B: palavra-passe errada: avisa e nada muda
+erro 5: aplicado
+erro 5: exit=1 Cópia de segurança cifrada: 123/128
+   ✗ A: a data da última cópia muda
+   ✗ A: a folha diz que perdeu o acesso à pasta
+   ✗ A: aviso discreto em Hoje quando falha
+   ✗ A: há 25 horas: cópia diária
+erro 6: aplicado
+erro 6: exit=1 Cópia de segurança cifrada: 127/128
+   ✗ A: a palavra-passe não fica guardada
+erro 7: aplicado
+erro 7: exit=1 Cópia de segurança cifrada: 124/128
+   ✗ A: a folha diz que perdeu o acesso à pasta
+   ✗ A: aviso discreto em Hoje quando falha
+   ✗ A: depois de falhar, espera 15 minutos antes de tentar outra vez
+   ✗ A: sem acesso, o erro fica guardado: ""
+erro 8: aplicado
+erro 8: exit=1 Cópia de segurança cifrada: 125/128
+   ✗ C: continua escondido depois de voltar a Hoje
+   ✗ C: lembrete há 3 dias: nada
+   ✗ C: × esconde o lembrete por uma semana
+erro 9: aplicado
+erro 9: exit=1 Cópia de segurança cifrada: 126/128
+   ✗ A: sem a chave: a folha diz o que fazer
+   ✗ A: sem a chave: aviso em Hoje (no-key)
+FIM

@@ -1,0 +1,99 @@
+## erro 1
+erro 1: aplicado
+**Por cumprir:**
+- regressao pt: 29/32
+- regressao pt-BR: 3/4
+- regressao en: 5/8
+- regressao es: 4/6
+- regressao fr: 3/5
+
+exit=1
+exit=1
+✗ regressao «a bu 120 de lait maternel et 30 de lait infantile»: perdido: bottle
+✗ regressao «il a bu 90 de lait en poudre et 60 ml de lait tiré»: ml de bottle: 60 em vez de 90; valor sem destaque: ml de bottle; milk de bottle: breast em vez de formula; valor sem destaque: milk de bottle; perdido: bottle
+✗ ambiguas-0 «biberon à onze heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à onze heures quarante-deux ml»: ml de bottle: 42 em vez de 2
+✗ ambiguas-0 «biberon à neuf heures vingt-sept ml»: ml de bottle: 27 em vez de 7
+✗ ambiguas-0 «biberon à neuf heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à dix heures quarante-sept ml»: ml de bottle: 47 em vez de 7
+✗ ambiguas-0 «donné ibuprofène à sept heures quarante-huit ml»: dose de med: 48 ml em vez de 8 ml
+
+## erro 2
+erro 2: aplicado
+**Tudo a zero.**
+
+exit=0
+exit=0
+
+## erro 3
+erro 3: aplicado
+**Por cumprir:**
+- pt, ruído nenhum: 0 perdidos, 9 a mais, 3 com valores inventados, 3 com hora errada
+- pt, ruído leve: 0 perdidos, 8 a mais, 3 com valores inventados, 6 com hora errada
+- pt, ruído forte: 0 perdidos, 8 a mais, 4 com valores inventados, 28 com hora errada
+- pt-BR, ruído nenhum: 0 perdidos, 9 a mais, 6 com valores inventados, 5 com hora errada
+- pt-BR, ruído leve: 0 perdidos, 9 a mais, 7 com valores inventados, 14 com hora errada
+- pt-BR, ruído forte: 0 perdidos, 9 a mais, 8 com valores inventados, 27 com hora errada
+- es, ruído nenhum: 0 perdidos, 2 a mais, 2 com valores inventados, 1 com hora errada
+- es, ruído leve: 0 perdidos, 2 a mais, 2 com valores inventados, 6 com hora errada
+- es, ruído forte: 0 perdidos, 2 a mais, 2 com valores inventados, 23 com hora errada
+
+«El niño bebió un biberón a las 21 y veinte de leche extraída después mamó del lado izquierdo unos 20 min, a las nueve y 40 de la noche comió arroz» (es, nível 0)
+exit=1
+✗ ambiguas-0 «biberon à onze heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à onze heures quarante-deux ml»: ml de bottle: 42 em vez de 2
+✗ ambiguas-0 «biberon à neuf heures vingt-sept ml»: ml de bottle: 27 em vez de 7
+✗ ambiguas-0 «biberon à neuf heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à dix heures quarante-sept ml»: ml de bottle: 47 em vez de 7
+✗ ambiguas-0 «donné ibuprofène à sept heures quarante-huit ml»: dose de med: 48 ml em vez de 8 ml
+✗ ambiguas-0 «biberon à sept heures quarante-deux ml»: ml de bottle: 42 em vez de 2
+✗ ambiguas-0 «biberon à onze heures vingt-six ml»: ml de bottle: 26 em vez de 6
+
+## erro 4
+erro 4: aplicado
+**Tudo a zero.**
+
+exit=0
+exit=0
+
+## erro 5
+erro 5: aplicado
+**Tudo a zero.**
+
+exit=0
+exit=0
+
+## erro 6
+erro 6: aplicado
+**Por cumprir:**
+- regressao pt: 29/32
+- regressao pt-BR: 3/4
+- regressao en: 5/8
+- regressao es: 4/6
+- regressao fr: 3/5
+
+exit=1
+exit=1
+✗ regressao «a bu 120 de lait maternel et 30 de lait infantile»: perdido: bottle
+✗ regressao «il a bu 90 de lait en poudre et 60 ml de lait tiré»: ml de bottle: 60 em vez de 90; valor sem destaque: ml de bottle; milk de bottle: breast em vez de formula; valor sem destaque: milk de bottle; perdido: bottle
+✗ ambiguas-0 «biberon à onze heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à onze heures quarante-deux ml»: ml de bottle: 42 em vez de 2
+✗ ambiguas-0 «biberon à neuf heures vingt-sept ml»: ml de bottle: 27 em vez de 7
+✗ ambiguas-0 «biberon à neuf heures quarante-cinq ml»: ml de bottle: 45 em vez de 5
+✗ ambiguas-0 «biberon à dix heures quarante-sept ml»: ml de bottle: 47 em vez de 7
+✗ ambiguas-0 «donné ibuprofène à sept heures quarante-huit ml»: dose de med: 48 ml em vez de 8 ml
+
+## erro 7
+erro 7: aplicado
+**Tudo a zero.**
+
+exit=0
+exit=0
+
+## erro 7 nas conversas longas (semente 4242)
+| Língua | Conversas | Ações | Sessões | Sessões só com parcial | Palavras perdidas | Palavras a mais | Registos perdidos | A mais sem destaque | A mais a amarelo ("pode ser o mesmo") | A mais com a hora a amarelo | Inventados | Valores trocados sem destaque | Hora errada sem amarelo | Fora dos limites | Horas a amarelo | Não percebi | Conversas certas |
+| pt | 2000 | 13559 | 9188 | 1643 | 0 | 0 | 13 | 10 | 90 | 28 | 0 | 61 | 84 | 0 | 3649 | 59 | 67,3% |
+| pt-BR | 2000 | 13451 | 9166 | 1622 | 0 | 0 | 29 | 19 | 184 | 30 | 0 | 106 | 89 | 0 | 3579 | 74 | 65,3% |
+| en | 2000 | 13505 | 9214 | 1606 | 0 | 0 | 12 | 38 | 458 | 85 | 0 | 84 | 104 | 0 | 3951 | 405 | 51,0% |
+| es | 2000 | 13468 | 9238 | 1706 | 0 | 0 | 26 | 16 | 126 | 31 | 0 | 72 | 80 | 0 | 3734 | 457 | 56,9% |
+| fr | 2000 | 13546 | 9349 | 1618 | 0 | 0 | 51 | 19 | 219 | 50 | 0 | 78 | 109 | 0 | 3869 | 437 | 52,5% |

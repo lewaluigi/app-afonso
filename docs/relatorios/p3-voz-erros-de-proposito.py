@@ -19,10 +19,10 @@ elif k == 4:  # o número corrigido a seguir («cento e dez quer dizer oitenta»
     sub(L, "if (LG_CORR_W[lgLc(L)] && LG_CORR_W[lgLc(L)].test(' ' + T.slice(k + 1, k + 4).map(y => y.f).join(' ') + ' ')) continue;", "")
 elif k == 5:  # um número ao pé de uma quantidade dita com ml também ganha ml
     sub(L, "if (has) continue; }", "}")
-elif k == 6:  # «tipo» antes de «pelas 13h» volta a ficar na frase
-    sub(V, "T[i + 1] && (VF_TPREP[L] || VF_TPREP.pt).includes(T[i + 1].f) &&", "false && T[i + 1] && (VF_TPREP[L] || VF_TPREP.pt).includes(T[i + 1].f) &&")
+elif k == 6:  # o leite tem de vir logo a seguir ao número: «120 de leite materno e 30 de leite artificial» deixa de ter ml
+    sub(L, "const milkAfter = i => T.slice(i + 1, i + 5).some(", "const milkAfter = i => T.slice(i + 1, i + 2).some(")
 elif k == 7:  # a regra volta a ser larga: aplica-se a um biberão sozinho, sem um segundo leite na frase
-    sub(L, "if (j !== k && /^\\d/.test(T[j].f) && milkAfter(j) && T.slice(Math.min(j, k) + 1, Math.max(j, k)).some(y => /^(e|and|y|et)$/.test(y.f))) pair = true; if (!pair) continue; }", "}")
+    sub(L, "pair = true; if (!pair) continue; }", "pair = true; }")
 else:
     sys.exit('erro desconhecido')
 print(f'erro {k}: aplicado')
