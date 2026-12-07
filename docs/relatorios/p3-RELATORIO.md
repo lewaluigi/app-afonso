@@ -142,7 +142,7 @@ Pediste para corrigir o francês acima de 30 % de horas a amarelo com a semente 
 
 ## Resultado final
 
-⟨FINAL⟩
+Critérios verdes no código publicado: `copia.test.js` 128/128, bateria completa com exit 0, voz essencial a zero (com `reais.txt` 24/24), conversas longas abaixo de 30 % de horas a amarelo nas duas sementes, os 9 erros da cópia de segurança apanhados. Dos 7 erros da voz, 4 não são apanhados pelo que bloqueia (ver «Erros de propósito»). A verificação independente encontrou problemas, listados abaixo, que ficam para a versão seguinte.
 
 ## O que não está garantido
 
@@ -150,3 +150,20 @@ Pediste para corrigir o francês acima de 30 % de horas a amarelo com a semente 
 - **Perder a palavra-passe é perder as cópias.** É de propósito (ninguém mais as consegue abrir), mas não há forma de a recuperar.
 - **As cópias ficam no telemóvel.** Se o telemóvel se perder, perdem-se com ele, a não ser que a pasta escolhida seja sincronizada por outra app (por exemplo uma pasta de um serviço de ficheiros). A app não envia as cópias para lado nenhum.
 - **A regra dos números sem ml** pode ainda enganar-se numa construção que não vi (por exemplo um número de peso dito sem «peso» nem «kg» ao pé de «leite»).
+
+## Depois da verificação independente
+
+A verificação independente está copiada sem edições em `p3-verificacao-independente.md`. Reproduziu o 128/128 e o essencial a zero (com `reais.txt` 24/24) e não encontrou batota, mas encontrou problemas. Publiquei a versão 99 no live sem os corrigir, como pediste; ficam para a versão seguinte.
+
+**Imprecisões deste relatório:**
+- No mesmo telemóvel, repor não pede a palavra-passe: usa a chave guardada. Só noutro telemóvel (ou noutro browser) a pede.
+- Um ficheiro com a parte de verificação danificada diz «Palavra-passe errada», não «danificado».
+- A bateria completa correu no commit `1fb9e3d`, antes de tirar a regra «tipo»; depois disso repeti o essencial e os testes da voz.
+- O lembrete semanal só foi testado aos 3 e aos 8 dias.
+
+**Problemas na app:**
+1. **Vários bebés no mesmo telemóvel:** a pasta é uma só para a app toda. Escolher outra pasta num perfil tira o acesso à do outro, «ficam 7» numa pasta partilhada apaga as cópias do outro bebé, e «Desligar» num perfil larga a pasta dos dois.
+2. **No browser, o aviso «sem a chave» não aparece em Hoje.**
+3. **O `reais.txt` pode encolher sem aviso** se o ficheiro faltar ou uma linha estiver mal escrita.
+
+**Erros de propósito do verificador que o teste não apanha** (5 em 10): 100 000 voltas em vez de 250 000, mínimo de 12 caracteres, lembrete ao fim de 3,5 dias, palavra-passe em `sessionStorage`, espera de 24 h depois de uma falha. Os números que o relatório anuncia não estavam presos no teste.
