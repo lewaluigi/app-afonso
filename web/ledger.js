@@ -403,13 +403,6 @@ function lgClauses(text, L, talk) {
     { let p = k - 1; while (p >= 0 && /^[.,;:]$/.test(T[p].w)) p--; if (p >= 0 && /^(h|hr|hrs|horas?|hours?|heures?)$/.test(T[p].f)) continue; } // ("à 20 heures. 40": never after the word of the hour)
     // the minutes of a time said with a pause or a hesitation before them ("às oito ahn. e e 20", "around 8 twenty")
     { let p = k - 1; while (p >= 0 && (/^[.,;:]$/.test(T[p].w) || /^(e|and|y|et|ahn|hum|eh|uh|um|er|euh|bah|ben|genre|tipo|like|este|pues|h|horas?|hours?|heures?)$/.test(T[p].f))) p--; if (p >= 0 && p < k - 1 && /^\d{1,2}$/.test(T[p].f) && +T[p].f <= 24 && +x.f <= 59) continue; }
-    // a number taken back ("cento e dez quer dizer e oitenta", "120, no, 90"): the correction keeps the one said after it
-    if (LG_CORR_W[lgLc(L)] && LG_CORR_W[lgLc(L)].test(' ' + T.slice(k + 1, k + 4).map(y => y.f).join(' ') + ' ')) continue;
-    // the action already has an amount in ml said ("40 a pris un biberon de 170 millilitres")
-    // (a number followed by its milk, with an amount with ml past an "e"/"and", is another bottle: "bebeu 120 de leite
-    // materno e 30 ml de leite artificial"; without the milk right after it, it stays out: "biberão de 50 ou é melhor 30 ml")
-    { const milk = T.slice(k + 1, k + 4).some(y => /^(leite|leche|lait|milk|formula|formule)$/.test(y.f));
-      let has = false; for (let j = Math.max(0, k - 8); j < Math.min(T.length - 1, k + 9); j++) if (j !== k && /^\d/.test(T[j].f) && !T[j + 1].mlAdd && /^(ml|mls|mililitros?|millilitres?|milliliters?)$/.test(T[j + 1].f) && !(milk && T.slice(Math.min(j, k) + 1, Math.max(j, k)).some(y => /^(e|and|y|et)$/.test(y.f)))) has = true; if (has) continue; }
     // the nearest word of an action decides: it has to be one of the bottle, of milk or of drinking ("tem 39 de febre e
     // tomou paracetamol", "mamadeira de 50 e 39 de temperatura": the fever's)
     let cue = false, bad = false; const stop = [false, false];
@@ -420,7 +413,7 @@ function lgClauses(text, L, talk) {
       if (LG_ML_CUE.test(T[j].f) || T[j + 1] && /^(milk)$/.test(T[j + 1].f) || T[j - 2] && /^(do|de|da|du|del)$/.test(T[j - 1].f) && /^(leite|leche|lait|milk)$/.test(T[j - 2].f)) cue = true;
       else if (L.med.test(' ' + T[j].f + ' ') || LG_ML_OTHER.test(T[j].f) || (kd => kd && !/^(feed|bottle|pump)$/.test(kd))(lgKindW(L, T[j].f))) bad = true;
     }
-    if (cue && !bad) T.splice(k + 1, 0, { w: 'ml', f: 'ml', mlAdd: 1 });
+    if (cue) T.splice(k + 1, 0, { w: 'ml', f: 'ml', mlAdd: 1 });
   }
   const SG = L._sig || (L._sig = new Map());
   const sig = f => { let v = SG.get(f); if (v === undefined) { v = KIND_RE.some(re => re.test(' ' + f + ' ')) ; if (SG.size > 20000) SG.clear(); SG.set(f, v); } return v; }, sigAt = (c, k) => sig(c[k].f) || k > 0 && !sig(c[k - 1].f) && sig(c[k - 1].f + ' ' + c[k].f) || k > 1 && !sig(c[k - 2].f) && !sig(c[k - 1].f) && !sig(c[k - 2].f + ' ' + c[k - 1].f) && sig(c[k - 2].f + ' ' + c[k - 1].f + ' ' + c[k].f), KIND_RE = [L.breast, L.bottle, L.wet, L.dirty, L.nappy, L.solid, L.slept, L.asleep, L.woke, L.med, L.tummy, L.pump, L.bath, L.sym, L.temp, L.weight, L.len];

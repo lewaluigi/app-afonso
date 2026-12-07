@@ -58,7 +58,18 @@ Na bateria final, o `tempo.test.js` passou à primeira; não foi preciso repeti-
 
 ### Testado no GitHub
 
-Por preencher depois de publicar (os links ficam no commit seguinte).
+| Execução | Resultado |
+|---|---|
+| Build Android APK (testes), push do `b770196`: https://github.com/lewaluigi/app-afonso/actions/runs/47900722761 | falhou ao arrancar (`startup_failure`, sem nenhum trabalho criado) |
+| Deploy web app, push do `b770196` | não chegou a aparecer |
+| Build Android AAB, 1.ª vez: https://github.com/lewaluigi/app-afonso/actions/runs/47900611938 | falhou ao arrancar (`startup_failure`) |
+| Deploy web app, à mão: https://github.com/lewaluigi/app-afonso/actions/runs/47900873600 | sucesso (voz-essencial e deploy) |
+| Build Android APK (testes), à mão: https://github.com/lewaluigi/app-afonso/actions/runs/47901111694 | sucesso (modelos, voz-essencial, apk); `afonso-beta.apk` nos Releases às 19:54 UTC |
+| Build Android AAB, à mão, targetSdk 36: https://github.com/lewaluigi/app-afonso/actions/runs/47901131091 | sucesso: AAB de 9,4 MB, minSdk 23, targetSdk e compileSdk 36, versionCode 1002, sem as permissões de atualização própria, artefacto `bebe-aab-100-1002` até 21 de dezembro |
+
+As três falhas ao arrancar não deixaram registo nenhum; voltei a lançar os mesmos workflows, sem mudar nada, e arrancaram. Leio isto como um problema passageiro do GitHub, mas não o consigo provar.
+
+**O AAB está assinado com um certificado de depuração** (`CN=Android Debug, O=Android, C=US`, lido no registo da execução). A Play Store recusa-o: é preciso a chave de envio (passos em `docs/PLAY_STORE.md`). O AAB diz «versão 100» porque abre o live, que nessa altura estava na 100.
 
 ### Não testado
 
@@ -149,3 +160,13 @@ O AAB e a verificação independente desta parte estão em «Testado no GitHub»
 - **As respostas dos formulários da Play Console** (segurança dos dados, app de saúde): são propostas.
 - **Vários bebés com a pasta real do Android** e o seletor de pastas: só com o plugin falso.
 - **O diagnóstico contra o Supabase real**: continua testado com o servidor imitado e com um Postgres local.
+
+## Depois da verificação independente
+
+O relatório da verificação está em `p5-verificacao-independente.md`, copiado sem mudanças. Os testes desta parte passaram também na cópia limpa, mas **dos 8 erros de propósito do verificador só 2 foram apanhados**: o `verificar.py` só procura textos e tamanhos, e o `esquema.sh` não testa o apagar da família.
+
+Confirmei eu próprio os dois problemas mais graves:
+- **A sincronização por repositório GitHub ainda se pode ligar** (Mais › Sincronização › Avançado) e envia os registos sem cifra. A página de privacidade diz que tudo o que sai do telemóvel sai cifrado.
+- **A conta criada pela recuperação com Google não se pode apagar** a partir da app, e a Play Store exige isso.
+
+Nenhum destes problemas foi introduzido pela 101: o live 100 também os tem. A 101 foi publicada no live com eles, como nas Partes 3 e 4, e ficam para a versão 102, com os testes que não os apanharam.

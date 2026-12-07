@@ -4,24 +4,42 @@
 <style>body{font:17px/1.55 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1.5rem 1.2rem 4rem;color:#1c1c1e;background:#f5f5f7}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:2rem}.d{background:#fff3cd;border-radius:12px;padding:.8rem 1rem}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}.d{background:#3a3000}}a{color:inherit}</style></head><body>
 <h1>Política de privacidade</h1>
 <p class="d"><b>Rascunho.</b> Falta indicar o responsável e o contacto, e rever com apoio jurídico antes de publicar a app numa loja.</p>
-<p>Última atualização: novembro de 2026.</p>
+<p>Última atualização: dezembro de 2026.</p>
+
 <h2>Resumo</h2>
-<p>A app guarda os registos no teu telemóvel. Não tem publicidade, não mede a utilização e não envia os teus dados a quem a desenvolve.</p>
+<p>A app guarda os registos no teu telemóvel. Não tem publicidade, não mede a utilização e não envia os teus dados a quem a desenvolve. O que sai do telemóvel por tua escolha (a sincronização da família, a recuperação de acesso e a ligação para o pediatra) sai cifrado no telemóvel, e o servidor não o consegue ler.</p>
+
 <h2>Que dados existem</h2>
-<p>Os que tu escreves: nome ou alcunha do bebé, data de nascimento, refeições, sono, fraldas, temperaturas, medicação, sintomas, notas, medições, marcos e perguntas para as consultas. Alguns são dados de saúde de uma criança.</p>
+<p>Os que tu escreves ou dizes: nome ou alcunha do bebé, data de nascimento, refeições, sono, fraldas, temperaturas, medicação, sintomas, notas, medições, marcos e perguntas para as consultas. Alguns são dados de saúde de uma criança.</p>
+
 <h2>Onde ficam</h2>
-<p>No armazenamento da app, no teu telemóvel. Se ligares a sincronização, uma cópia vai para um repositório privado numa conta tua do GitHub, com a chave de acesso que tu criaste. Quem desenvolve a app não tem acesso a esse repositório.</p>
+<p>No armazenamento da app, no teu telemóvel.</p>
+<p><b>Cópia de segurança cifrada (opcional).</b> Se a ligares, a app faz cópias de todos os registos, cifradas com uma palavra-passe escolhida por ti. Na app Android, as cópias ficam numa pasta do telemóvel que tu escolhes; no browser, são ficheiros que descarregas. As cópias não são enviadas para nenhum servidor. A palavra-passe não fica guardada: sem ela, ninguém consegue abrir as cópias, nem a app.</p>
+
 <h2>Com quem são partilhados</h2>
-<p>Com ninguém, por iniciativa da app. Tu decides a quem dás o código de configuração ou o convite só de leitura. Quem tiver esse código consegue ler os registos.</p>
-<p>Se criares uma ligação para o pediatra, um resumo dos últimos 7 dias é cifrado no teu telemóvel e guardado no servidor da app durante 7 dias. A chave para o ler vai só na ligação, por isso o servidor não consegue ler o resumo. Podes anular a ligação antes do prazo.</p>
+<p>Com ninguém, por iniciativa da app.</p>
+<p><b>Sincronização da família (opcional).</b> Se criares uma família para partilhar os registos com outro telemóvel, cada registo é cifrado no teu telemóvel antes de ser enviado. O servidor da app guarda só esse texto cifrado, sem nomes nem contas, e não o consegue ler. Quem tiver o convite da família consegue ler os registos: tu decides a quem o dás. Podes apagar a família do servidor em Mais › Família e partilha.</p>
+<p><b>Recuperação de acesso (opcional).</b> Para recuperares a família num telemóvel novo, podes guardar o acesso com um nome e uma frase, ou com a tua conta Google e uma frase. Em ambos os casos, o acesso é cifrado no telemóvel com a frase, que nunca sai do telemóvel. Com a conta Google, o servidor fica a saber o endereço de email da conta, para a identificar.</p>
+<p><b>Ligação para o pediatra (opcional).</b> Se criares uma ligação para o pediatra, um resumo dos últimos 7 dias é cifrado no teu telemóvel e guardado no servidor da app durante 7 dias. A chave para o ler vai só na ligação, por isso o servidor não consegue ler o resumo. Podes anular a ligação antes do prazo.</p>
+<p><b>Opinião e registos mal percebidos.</b> Só saem do telemóvel se tu os enviares ou copiares, pela app que escolheres.</p>
+
 <h2>Serviços de terceiros</h2>
-<p>O GitHub, se ligares a sincronização. O serviço de reconhecimento de voz do teu browser ou sistema, se usares o registo por voz: o áudio é tratado por esse serviço. Na versão Android de testes há duas opções que ficam no telemóvel: a voz sem internet (Vosk), em que o som é transformado em texto no próprio telemóvel depois de descarregares o modelo da tua língua a partir do GitHub, e a compreensão avançada (Gemini Nano, do Android), que lê no telemóvel o texto de um registo; em nenhuma das duas o som ou o texto saem do telemóvel. A localização só é pedida se tocares em "Mostrar as minhas coordenadas", fica no ecrã e não é guardada nem enviada.</p>
+<p><b>Supabase</b>, o servidor usado pela sincronização da família, pela recuperação de acesso e pela ligação para o pediatra, só quando usas essas funções. Recebe dados cifrados e, na recuperação com Google, o endereço de email da conta.</p>
+<p><b>Google</b>, se escolheres recuperar o acesso com a conta Google: o início de sessão é feito na página da Google.</p>
+<p><b>Reconhecimento de voz do sistema ou do browser</b>, se usares o registo por voz: o áudio é tratado por esse serviço, de acordo com as regras de quem o fornece.</p>
+<p><b>Voz sem internet (Vosk) e compreensão avançada (Gemini Nano, do Android)</b>, na app Android, se as ligares: funcionam no próprio telemóvel e o som e o texto não saem dele. O modelo de voz da tua língua é descarregado do GitHub quando o pedes.</p>
+<p><b>GitHub</b>, onde está a app: a página da app é carregada a partir dele, e a app Android procura lá as atualizações. Quem usa ainda a sincronização antiga por repositório GitHub envia os registos para um repositório privado na sua própria conta.</p>
+<p>A localização só é pedida se tocares em «Mostrar as minhas coordenadas», no ecrã de emergência. Fica no ecrã e não é guardada nem enviada.</p>
+
 <h2>Os teus direitos</h2>
-<p>Podes exportar tudo em Definições → Dados, e apagar tudo ao remover a app e o teu repositório. Como os dados não chegam a quem desenvolve a app, não há cópias do nosso lado para corrigir ou apagar.</p>
+<p>Podes exportar tudo em Mais › Dados e privacidade, apagar a família do servidor em Mais › Família e partilha, e apagar tudo o resto ao remover a app. Como os dados no servidor estão cifrados e não identificam ninguém, quem desenvolve a app não os consegue ler, corrigir ou entregar.</p>
+
 <h2>Crianças</h2>
 <p>A app destina-se a adultos que cuidam de um bebé.</p>
+
 <h2>Aviso de saúde</h2>
 <p>A app dá orientações gerais e não substitui aconselhamento médico. Numa emergência, liga para o número de emergência do país onde estás.</p>
+
 <h2>Contacto</h2>
 <p>Por indicar.</p>
 </body></html>

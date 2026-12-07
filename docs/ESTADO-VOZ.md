@@ -10,6 +10,7 @@ Relatório: `docs/relatorios/p5-RELATORIO.md`. Passos que só tu podes fazer: `d
 2. **Cópia de segurança com vários bebés:** cada bebé tem os seus ficheiros na pasta (`bebe-copia-…` e `bebe-copia-b2-…`); «ficam 7» e a lista para repor só veem as do próprio bebé; a pasta é a mesma para todos e «Desligar» num bebé não a larga para os outros.
 3. **No browser, a chave das cópias desaparecida** é dita logo em Hoje.
 4. **`reais.txt` não pode encolher:** uma linha mal escrita ou menos de 24 frases fazem falhar o voz-essencial.
+5. **Ainda não está pronta para a Play Store** (verificação independente, `docs/relatorios/p5-verificacao-independente.md`): a chave dos secrets é de depuração (a Play Store recusa o AAB), a conta da recuperação com Google não se apaga a partir da app, a sincronização antiga por GitHub ainda se liga e vai sem cifra, e a página de privacidade diz coisas que não são verdade sobre apagar os dados. Ficam para a versão 102.
 
 ## Versão 100: versão do esquema e diagnóstico do servidor (Parte 4), sem mudanças na voz
 

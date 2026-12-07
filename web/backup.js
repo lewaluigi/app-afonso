@@ -15,6 +15,13 @@ const bkB64 = u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i 
 const bkU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const bkEnc = s => new TextEncoder().encode(s), bkDec = b => new TextDecoder().decode(b);
 const BK_CHECK = 'bebe-copia-ok';
+// each baby profile has its own file names in the folder ("bebe-copia-2026-…" for the first, "bebe-copia-b2-2026-…" for
+// the second), so keeping 7 and the list to restore only ever touch this baby's copies
+const BK_MINE = BK_PRE + (PROFILE && !DEMO ? 'b' + PROFILE + '-' : ''), BK_MINE_RE = new RegExp('^' + BK_MINE + '\\d{4}-\\d\\d-\\d\\d-\\d{4}\\.json$');
+// the Android folder is one for the whole app (the plugin keeps one): the other profiles that use it
+const bkOthers = () => { if (DEMO) return []; const out = []; for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) { if (p === PROFILE) continue; const k = LS_BASE + p + ':bk'; try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.mode === 'folder') out.push(k); } catch (e) { } } return out; };
+// a new folder chosen in one profile is the folder of all of them
+const bkOthersFolder = name => { for (const k of bkOthers()) try { const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, folder: name, err: '', errAt: 0 })); } catch (e) { } };
 // the folder of the Android app (plugin BackupFolder); null in a browser or in an APK without it
 const bkFolderOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'BackupFolder')); };
 const bkFolder = (m, o) => window.Capacitor.nativePromise('BackupFolder', m, o || {});
@@ -33,7 +40,7 @@ async function bkSeal(key, text) { const iv = crypto.getRandomValues(new Uint8Ar
 async function bkOpen(key, box) { return bkDec(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bkU8(box.iv) }, key, bkU8(box.ct))); }
 
 // ---------- making a copy ----------
-const bkName = t => { const d = new Date(t); return BK_PRE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
+const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
   const made = Date.now(), all = [...recs.values()];
   const body = JSON.stringify({ made, ver: APP_VER, recs: all });
@@ -59,7 +66,7 @@ async function bkRun(why) {
       catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return { ok: false, err: bkErr(e) }; }
       bkSet({ at: c.made, n: c.n, err: '', errAt: 0 });
       try { // keep the 7 newest copies
-        const l = (await bkFolder('list')).files || [], mine = l.map(f => f.name).filter(n => n.startsWith(BK_PRE) && n.endsWith('.json')).sort();
+        const l = (await bkFolder('list')).files || [], mine = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort();
         for (const n of mine.slice(0, Math.max(0, mine.length - BK_KEEP))) await bkFolder('remove', { name: n });
       } catch (e) { }
     } else {
@@ -70,8 +77,11 @@ async function bkRun(why) {
   } finally { bkBusy = false; }
 }
 // automatic copies (Android folder only): once a day, and after every 20 records changed
+let bkKeyChecked = false;
 async function bkAuto() {
-  const st = bkState(); if (st.mode !== 'folder' || bkBusy) return;
+  const st = bkState(); if (!st.mode || bkBusy) return;
+  // in a browser there are no automatic copies, but the key gone (site data cleared) is said at once, not at the next copy
+  if (st.mode !== 'folder') { if (!bkKeyChecked) { bkKeyChecked = true; if (!(await bkKeyGet())) { bkSet({ err: 'no-key', errAt: Date.now() }); renderBkWarn(); } } return; }
   const due = !st.at || Date.now() - st.at >= BK_DAY || bkChanged() >= BK_EVERY;
   if (!due || st.errAt && Date.now() - st.errAt < 15 * 60e3) return; // after a failure, wait 15 min before trying again
   const r = await bkRun('auto'); if (!r.ok && r.err !== 'busy') renderBkWarn();
@@ -116,7 +126,7 @@ function bkStatusHtml() {
   const st = bkState(), d = bkDays();
   if (!st.mode) return `<p class="mute">${tr('Ainda não há cópias cifradas.')}</p>`;
   const where = st.mode === 'folder' ? tx('Na pasta «{a}» deste telemóvel, uma vez por dia e a cada 20 registos. Ficam as 7 mais recentes.', { a: esc(st.folder || '?') }) : tr('Neste browser, a cópia é um ficheiro descarregado. A app lembra-te uma vez por semana.');
-  return `<p>${st.at ? tx('Última cópia: {a}', { a: bkWhen(st.at) }) : tr('Ainda sem nenhuma cópia.')}${d != null && d >= 7 ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: d })}</b>` : ''}</p><small>${where}</small>${st.err === 'no-key' ? `<div class="alert amber" style="margin-top:.6rem">${tr('A chave das cópias cifradas já não está neste telemóvel. Volta a ligar as cópias.')}</div>` : st.err ? `<div class="alert amber" style="margin-top:.6rem"><b>${tr('A última cópia automática falhou.')}</b>${tr(/no-access|no-folder/.test(st.err) ? 'A app já não tem acesso à pasta. Escolhe a pasta outra vez.' : 'Tenta outra vez ou escolhe outra pasta.')}</div>` : ''}`;
+  return `<p>${st.at ? tx('Última cópia: {a}', { a: bkWhen(st.at) }) : tr('Ainda sem nenhuma cópia.')}${d != null && d >= 7 ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: d })}</b>` : ''}</p><small>${where}${st.mode === 'folder' && bkOthers().length ? ' ' + tr('A pasta é a mesma para todos os bebés deste telemóvel.') : ''}</small>${st.err === 'no-key' ? `<div class="alert amber" style="margin-top:.6rem">${tr('A chave das cópias cifradas já não está neste telemóvel. Volta a ligar as cópias.')}</div>` : st.err ? `<div class="alert amber" style="margin-top:.6rem"><b>${tr('A última cópia automática falhou.')}</b>${tr(/no-access|no-folder/.test(st.err) ? 'A app já não tem acesso à pasta. Escolhe a pasta outra vez.' : 'Tenta outra vez ou escolhe outra pasta.')}</div>` : ''}`;
 }
 function bkSheet() {
   const st = bkState(), folder = bkFolderOk();
@@ -159,8 +169,8 @@ function bkWarnHtml() {
   const st = bkState(); if (!st.mode || VIEWER()) return '';
   const d = bkDays(), nokey = st.err === 'no-key', fail = st.mode === 'folder' && st.err || nokey;
   if (!(fail || d == null || d >= 7)) return '';
-  if (st.mode === 'download' && st.nag && Date.now() - st.nag < 7 * BK_DAY) return '';
-  return `<div class="bkwarn" role="status"><span>${nokey ? tr('A chave das cópias cifradas já não está neste telemóvel. Volta a ligar as cópias.') : fail ? tr('A cópia de segurança automática falhou.') : d == null ? tr('Ainda não há nenhuma cópia de segurança.') : tx('Última cópia de segurança há {a} dias.', { a: d })}</span><button class="btn sm" data-a="bkopen">${tr('Ver')}</button>${st.mode === 'download' ? `<button class="btn sm" data-a="bklater" aria-label="Lembrar daqui a uma semana">×</button>` : ''}</div>`;
+  if (!nokey && st.mode === 'download' && st.nag && Date.now() - st.nag < 7 * BK_DAY) return '';
+  return `<div class="bkwarn" role="status"><span>${nokey ? tr('A chave das cópias cifradas já não está neste telemóvel. Volta a ligar as cópias.') : fail ? tr('A cópia de segurança automática falhou.') : d == null ? tr('Ainda não há nenhuma cópia de segurança.') : tx('Última cópia de segurança há {a} dias.', { a: d })}</span><button class="btn sm" data-a="bkopen">${tr('Ver')}</button>${st.mode === 'download' && !nokey ? `<button class="btn sm" data-a="bklater" aria-label="Lembrar daqui a uma semana">×</button>` : ''}</div>`;
 }
 function renderBkWarn() { const h = $('#bkwarn-slot'); if (h) { h.innerHTML = bkWarnHtml(); trDom(h); } }
 
@@ -172,21 +182,21 @@ const BK_ACTIONS = {
     if (p1.length < BK_MIN) return toast('A palavra-passe tem de ter 8 ou mais caracteres');
     if (p1 !== p2v) return toast('As duas palavras-passe não são iguais');
     let mode = 'download', folder = '';
-    if (bkFolderOk()) { try { const r = await bkFolder('pick'); mode = 'folder'; folder = r && r.name || ''; } catch (e) { return toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } }
+    if (bkFolderOk()) { try { const r = await bkFolder('pick'); mode = 'folder'; folder = r && r.name || ''; bkOthersFolder(folder); } catch (e) { return toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } }
     const salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkDerive(p1, salt, BK_IT);
     try { await bkKeyPut({ key, salt: bkB64(salt), it: BK_IT }); } catch (e) { return toast('Este browser não deixa guardar a chave'); }
     bkSet({ mode, folder, at: 0, err: '', errAt: 0 });
     const r = await bkRun('now'); bkSheet(); toast(r.ok ? 'Cópia feita' : 'A cópia falhou');
   },
   async bknow() { const r = await bkRun('now'); bkSheet(); toast(r.ok ? 'Cópia feita' : 'A cópia falhou'); renderBkWarn(); },
-  async bkpick() { try { const r = await bkFolder('pick'); bkSet({ folder: r && r.name || '', err: '', errAt: 0 }); const x = await bkRun('now'); toast(x.ok ? 'Cópia feita' : 'A cópia falhou'); } catch (e) { toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } bkSheet(); renderBkWarn(); },
+  async bkpick() { try { const r = await bkFolder('pick'); bkSet({ folder: r && r.name || '', err: '', errAt: 0 }); bkOthersFolder(r && r.name || ''); const x = await bkRun('now'); toast(x.ok ? 'Cópia feita' : 'A cópia falhou'); } catch (e) { toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } bkSheet(); renderBkWarn(); },
   async bklist() {
-    let l; try { l = ((await bkFolder('list')).files || []).filter(f => f.name.startsWith(BK_PRE)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
-    bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_PRE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
+    let l; try { l = ((await bkFolder('list')).files || []).filter(f => BK_MINE_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
+    bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
   },
   async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
   async bkrestore() { const p = $('#bk-rp').value; if (!bkFileF) return; await bkTry(bkFileF, p); },
-  async bkoff() { try { await bkKeyPut(null); } catch (e) { } if (bkFolderOk() && bkState().mode === 'folder') bkFolder('forget').catch(() => { }); LS.set('bk', {}); bkSheet(); renderBkWarn(); toast('Cópias cifradas desligadas'); },
+  async bkoff() { try { await bkKeyPut(null); } catch (e) { } if (bkFolderOk() && bkState().mode === 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); LS.set('bk', {}); bkSheet(); renderBkWarn(); toast('Cópias cifradas desligadas'); },
 };
 document.addEventListener('change', async e => { if (e.target && e.target.id === 'bk-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await bkFromText(await f.text()); e.target.value = ''; } });
 Object.assign(EXTRA_ACTIONS, BK_ACTIONS);
