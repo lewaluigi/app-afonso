@@ -891,10 +891,10 @@ function ledgerParse(text, now, ctx) {
     if (told && !hq && t.end == null && /(^| )(de|des|du) (\d{2,3}) min (as|a|a las|ate|jusqu a|vers) /.test(n0) && (m => m && +m[3] >= 60 && +m[3] % 15 === 0)(/(^| )(de|des|du) (\d{2,3}) min /.exec(n0))) hq = { why: 'noise' };
     if (lead && ci > 0 && c.some(x => x.pd)) lead.far = true;
     // the time said first in the text, and in a long text the time said first in each sentence, is the one of the actions after it
-    if ((ci === 0 || ctx.talk && c[0] && c[0].pd) && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq };
+    if ((ci === 0 || ctx.talk && c[0] && c[0].pd) && told && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct) lead = { ts, hq, ci };
     // not when the part says "agora"; in a long talk, after a pause (a full stop between two sessions of the continuous
     // recording) the time is still proposed, in yellow
-    else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !(L.now && L.now.test(n0)) && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq || (ctx.talk ? { why: 'same' } : null); } // (in a long talk a time taken from the action before is always shown in yellow: it may be that one's only)
+    else if (ci > 0 && !told && !t.vague && !t.nonum && !t.rel && lead && !(L.now && L.now.test(n0)) && !((L.weight.test(n) || L.len.test(n)) && /\d/.test(n))) { told = true; ts = lead.ts; inh = true; hq = lead.hq || (ctx.talk && (lead.far || ci - lead.ci > 1) ? { why: 'same' } : null); } // (in a long talk a time taken from an action after a pause, or more than one part before, is shown in yellow: it may be that one's only)
     // "bolsou depois de mamar": right after that action (in this phrase, or the last one saved); the confirmation asks
     if (t.rel) { const prev = [...out].reverse().find(x => !x._unk && lgRecKind(x) === t.rel) || lgLastSaved(t.rel); ts = prev ? Math.min(prev.end > prev.ts ? prev.end : prev.ts, now) : now; hq = { why: 'rel', k: t.rel }; }
     // "às 7 mamou, depois mudei a fralda": no time of its own, right after the one before; the confirmation asks
@@ -1179,7 +1179,6 @@ function lgPlan(text, now, ctx) {
   }
   delete recs.alts;
   lgBetween(recs, now, whom);
-  if (ctx && ctx.talk) lgEdgeDoubt(recs);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   lgDupClear(recs);
@@ -1194,16 +1193,6 @@ function lgPlan(text, now, ctx) {
 // action's before it or the one's after it: where the two readings do not agree, the record is shown in yellow
 // ("A hora pode ser de outro registo", "Este valor é de qual registo?"); a record only the second reading finds is
 // added in yellow, to confirm. Nothing is decided in the person's place.
-// In a long talk, a time said at the end of one action and right before another with no time of its own ("tem 36,8
-// graus sobre las ocho y media. comió puré"), or at the start of one right after another with none, can be either
-// one's: both are shown in yellow, to confirm (the pause between sessions does not say which)
-function lgEdgeDoubt(recs) {
-  const own = r => r._t && !r._lead && !r._unk, none = r => !r._t && !r._now && !r._unk; // ("agora" is a time said)
-  const cio = r => r._ci != null ? r._ci : r._cs ? r._cs[0] : null, by = ci => recs.filter(r => cio(r) === ci && !r._unk);
-  for (const r of recs) { if (cio(r) == null || r._unk || !own(r)) continue;
-    const nb = r._tail ? by(cio(r) + 1).filter(x => x._pd) : r._head && r._pd ? by(cio(r) - 1) : [];
-    if (nb.length && nb.every(none)) { if (!r._hq) r._hq = { why: 'which' }; for (const x of nb) if (!x._hq) x._hq = { why: 'which' }; } }
-}
 function lgDoubt(text, now, ctx, recs) {
   const raw = String(text || '').trim(), L = lgL(), LNG = typeof LANG === 'string' ? LANG : 'pt';
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgAgoJoin(raw), LNG) : raw);
