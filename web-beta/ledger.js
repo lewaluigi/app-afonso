@@ -184,7 +184,7 @@ function lgTime(L, n, now, raw) {
     const t = lgClock(L, s, m[1], m[2], m[3], now, day);
     if (t != null) {
       const fut = lgClock.fut, before = s.slice(0, m.index).trim().split(' ').pop();
-      cut(m[0], m.index); out.ts = t; if (fut) out.fut = 1; if (lgClock.fixed) out.fx = 1;
+      cut(m[0], m.index); out.ts = t; if (fut) out.fut = 1; out.clk = 1; if (lgClock.fixed) out.fx = 1;
       if (LG_UNTIL.test(before || '')) { out.until = 1; out.n = out.n.replace(new RegExp('\\b' + before + '\\b'), ' ').replace(/\s+/g, ' ').trim(); } // "dormiu até às 9": the end
       return out;
     }
@@ -906,7 +906,7 @@ function ledgerParse(text, now, ctx) {
     const end = t.end != null ? t.end : null, dur = end != null ? end - ts : d.ms;
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
     const head = told && !inh && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct;
-    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (t.fx && told && !inh) r._fx = 1; if (tail) r._tail = 1; if (head) r._head = 1; if (L.now && L.now.test(n0)) r._now = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].vs) r._vs = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
+    const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (t.clk && told && !inh) { r._clk = 1; if (t.fx) r._fx = 1; } if (tail) r._tail = 1; if (head) r._head = 1; if (L.now && L.now.test(n0)) r._now = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].vs) r._vs = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0) return told ? (ts + min * 60e3 > now + 60e3 ? add({ ...o, ts: ts - min * 60e3, end: ts, _hq: { why: 'noise' } }) /* it would end later than now: the time said is maybe its end, in doubt */ : add({ ...o, ts, end: ts + min * 60e3 })) : add({ ...o, ts: now - min * 60e3, end: now });
@@ -1002,10 +1002,10 @@ function ledgerParse(text, now, ctx) {
   out.forEach((r, i) => { if (r._dup !== 2) return; const p = out.slice(0, i).reverse().find(x => x.k === r.k && (x.m || '') === (r.m || '') && !x._unk); for (const x of [r, p]) if (x && !x._hv) x._hv = { f: 'dup' }; });
   // two values of one phrase, each with its time, the second time before the first ("38,5 às 8 e 37,9 às 11" said at
   // 20:00): one of the two times was not read as it was meant, both are shown in yellow
-  out.forEach((r, i) => { const p = out[i - 1]; if (!p || !(r._vs || p._cs && r._cs && r._cs[0] === p._cs[p._cs.length - 1] + 1 && !(p._fx && r._fx)) || r._unk || p._unk || !r._t || !p._t || r._lead || p._lead || !(r.ts < p.ts)) return; for (const x of [p, r]) if (!x._hq) x._hq = { why: 'which' }; });
+  out.forEach((r, i) => { const p = out[i - 1]; if (!p || !(r._vs || !ctx.talk && !r._pd && p._cs && r._cs && r._cs[0] === p._cs[p._cs.length - 1] + 1 && p._clk && r._clk && !(p._fx && r._fx)) || r._unk || p._unk || !r._t || !p._t || r._lead || p._lead || !(r.ts < p.ts)) return; for (const x of [p, r]) if (!x._hq) x._hq = { why: 'which' }; });
   // "120 ml de materno e 30 ml de fórmula às 10": the time said at the end may be for both values of the phrase or for the
   // last only; the first takes it, in yellow, rather than now without a word
-  out.forEach((r, i) => { const p = out[i - 1]; if (!(r._vs || r._tail) || !p || r._unk || p._unk || !r._t || p._t || p._now || r._lead || p.k !== r.k || (p.m || '') !== (r.m || '') || !(r._vs || p._cs && r._cs && r._cs[0] === p._cs[p._cs.length - 1] + 1)) return; const dt = r.ts - p.ts; p.ts = r.ts; if (p.end > 0) p.end += dt; p._t = true; if (!p._hq) p._hq = { why: 'same' }; });
+  out.forEach((r, i) => { const p = out[i - 1]; if (!(r._vs || r._tail) || !p || r._unk || p._unk || !r._t || p._t || p._now || r._lead || p.k !== r.k || (p.m || '') !== (r.m || '') || !(r._vs || !ctx.talk && !r._pd && p._cs && r._cs && r._cs[0] === p._cs[p._cs.length - 1] + 1)) return; const dt = r.ts - p.ts; p.ts = r.ts; if (p.end > 0) p.end += dt; p._t = true; if (!p._hq) p._hq = { why: 'same' }; });
   // "120.000 litros" read as 120 ml, "deixa-me a de escada" as "dez minutos cada": the value is shown in yellow
   for (const g of guess) {
     const r = g.f === 'ml' ? out.find(x => !x._hv && (x.ml === g.v || x.k === 'med' && Math.abs(parseFloat(String(x.dose || '').replace(',', '.')) - g.v) < 0.01)) : g.f === 'each' ? out.find(x => !x._hv && x.k === 'feed' && x.m === 'breast' && (x.lm === g.v && x.rm === g.v || x.end - x.ts === 2 * g.v * MIN)) : null;

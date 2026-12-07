@@ -76,7 +76,7 @@ function vozFix(text, lang) {
   // Spanish: "a se poco", "a se 40 minutos" is "hace"; "o sea" is a filler
   // "38,5 o sea 38,9": between two numbers it corrects the first (test version); elsewhere a filler
   // (not after "y": "a las 10 y o sea 5 ml" is the next action, with a filler; nor a time then an amount)
-  if (L === 'es') s = s.replace(/(^|\s)o(?:\s+o)+\s+sea\b/gi, '$1o sea'); // "o o sea": the "o" said twice
+  if (L === 'es') s = s.replace(/\bpues\s*sea\b/gi, 'sea').replace(/(^|\s)o(?:\s+o)+\s+sea\b/gi, '$1o sea'); // "o o sea": the "o" said twice
   if (L === 'es' && typeof NB_ON === 'function' && NB_ON()) s = s.replace(/(\d(?:[.,]\d+)?(?:\s+[^\s\d]+){0,4}?),?\s+o sea,?\s+(?=(?:de\s+|a las\s+|las\s+)?\d)/gi, (m, a, off, all) => /\b(no|digo|perd[oó]n|mejor dicho|quiero decir)\b/i.test(a) || /\b(y|a|las|la|alas|de|sobre|hacia)$/i.test(a.trim()) || /\by\s+[a-zà-ÿ-]{3,}$/i.test(a.trim()) && !/\by\s+(?:media|cuarto|grados|ml|gotas)$/i.test(a.trim()) || /^\d[\d.,]*\s+(?:grados|ml|mls|gotas|g|gramos|kg)\b/i.test(a) && /^(?:a las|las)\s+\d/i.test(all.slice(off + m.length)) || /^(?:de\s+|a las\s+|las\s+)?[\d.,]+\s*(?:ml|mls|gotas|g|gramos|kg)\b/i.test(all.slice(off + m.length)) && !/^\d[\d.,]*\s*(?:ml|mls|gotas|g|gramos|kg)\b/i.test(a) ? m : a + ' no ');
   if (L === 'es') s = s.replace(/\bo sea(?=(?:las?|media|cuarto)\b)/gi, 'o sea ').replace(/\bo sea([a-zà-ÿ]{3,})\b/gi, (m, w) => known(VF_FLAT(w.toLowerCase())) ? 'o sea ' + w : m).replace(/\bdela\b/gi, 'de la').replace(/\bo sea(?: sea)*\b,?/gi, ' ').replace(/\bsemedia\b/gi, 'se media').replace(/\b[ah]?a(?:\s+(?:em|eh+|este|pues|um+))*(?:\s+se)+(?:\s+(?:em|eh+|este|pues|um+))*\s+(?=(?:\S+\s+){0,4}?(?:minu\S*|mi|min|horas?|hora|poco|rato|ratito|nada|cuarto|media)\b|\d)/gi, 'hace ');
   // "à meia-hora", "a dez minutos", "à bocado": the dictation's "à"/"a" for "há" before a time already gone
@@ -94,13 +94,15 @@ function vozFix(text, lang) {
   s = s.replace(/\b(ou|quer|i|o|je veux)\s+(?:(?:tipo|hum|ahn|é|uh|um|er|like|este|pues|euh|genre)\s+)+(melhor|dizer|mean|sea|dire)\b/gi, '$1 $2');
   // "néàs 17h", "likeat 7": a filler glued to the word before the time
   { const G = { pt: ['né|ne|tipo|hum|ahn|eh|pronto', 'às|as|pelas|pela'], en: ['like|um|uh|er|so', 'at|around|about'], es: ['este|pues|eh', 'a las|las|sobre'], fr: ['genre|euh|ben|bah', 'à|vers'] }[L === 'pt-BR' ? 'pt' : L];
-    if (G) s = s.replace(new RegExp('(^|\\s)(' + G[0] + ')(' + G[1] + ')(?=\\s+[\\da-zà-ÿ])', 'gi'), '$1$2 $3'); }
+    if (G) s = s.replace(new RegExp('(^|\\s)(' + G[0] + ')(' + G[1] + ')(?=\\s+[\\da-zà-ÿ])', 'gi'), '$1$2 $3').replace(new RegExp('(^|\\s)(' + G[1] + ')(' + G[0] + ')(?=\\s+\\d)', 'gi'), '$1$2 $3'); } // ("asne 17h": the filler after it)
   // "vinte tipo e uma": a filler inside a number in words
   s = s.replace(/([a-zà-ÿ]+)\s+(?:tipo|ahn|hum|né|ne|eh|uh|um|er|euh|genre|este|pues)\s+(e|y|et|and)\s+([a-zà-ÿ]+)/gi, (m, a, j, b) => NW[VF_FLAT(a.toLowerCase())] >= 20 && NW[VF_FLAT(b.replace(/h\d*$/i, '').toLowerCase())] != null && NW[VF_FLAT(b.replace(/h\d*$/i, '').toLowerCase())] < 10 ? a + ' ' + j + ' ' + b : m);
   // "onzeahn", "umml", "quarantegenre": a number in words glued to a filler or to "ml"
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const m = /^([a-zà-ÿ]+?)(ahn|hum|eh|tipo|né|ne|uh|um|er|euh|genre|este|pues|ml|mil)$/i.exec(w); return m && NW[VF_FLAT(m[1].toLowerCase())] != null && !known(VF_FLAT(w.toLowerCase())) ? m[1] + ' ' + m[2] : w; });
   // "emun ml", "ahntrinta": a hesitation glued before a number
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const m = /^(em|eh|um|uh|er|euh|ahn|hum|bah|ben|este|pues|tipo|genre)([a-zà-ÿ]{2,})$/i.exec(w); return m && NW[VF_FLAT(m[2].toLowerCase())] != null && !known(VF_FLAT(w.toLowerCase())) ? m[2] : w; });
+  // "unun", "cincocinco": a number word said twice without a pause
+  s = s.replace(/[a-zà-ÿ]+/gi, w => { const m = /^([a-zà-ÿ]{2,})\1$/i.exec(w); return m && NW[VF_FLAT(m[1].toLowerCase())] != null && !known(VF_FLAT(w.toLowerCase())) ? m[1] : w; });
   // "uher", "benhum", "ahnhum": two hesitations glued together by the recogniser
   s = s.replace(/[a-zà-ÿ]+/gi, w => { const f = VF_FLAT(w.toLowerCase()); return f.length >= 4 && /^(?:uh|um|er|erm|hmm|ahn|hum|eh|euh|heu|bah|ben|em)+$/.test(f) && !known(f) ? ' ' : w; }).replace(/ {2,}/g, ' ');
   // "11:five", "13:quinze": the minutes said in words after the colon
@@ -108,7 +110,7 @@ function vozFix(text, lang) {
   s = s.replace(/\b(\d{1,2})(?::|h ?)([a-zà-ÿ]+(?:[- ](?:(?:e|y|et|and) )?(?!(?:e|y|et|and)\b)[a-zà-ÿ]+)?)\b(?!\s*(?:ml|mls|m l|mil|mililitros?|millilitres?|milliliters?|gotas|gouttes|drops|g|gr|gramas|gramos|grammes|grams|kg|graus|grados|degres|degrees|onzas?|oz|v[ií]rgula|coma|virgule|point|ponto|punto)\b)/gi, (m, h, w, off, all) => { const ws = w.toLowerCase().split(/[- ]/).filter(x => !/^(e|y|et|and)$/.test(x)), val = a => a.reduce((t, x) => t == null || NW[VF_FLAT(x)] == null ? null : t + NW[VF_FLAT(x)], 0); let v = val(ws), rest = ''; const n0 = NW[VF_FLAT(ws[0])], joined = /[- ](?:e|y|et|and) /i.test(w) || /-/.test(w); if (v != null && ws.length > 1 && (!(n0 >= 20 && n0 % 10 === 0 && NW[VF_FLAT(ws[1])] < 10 || joined && n0 >= 20) || NW[VF_FLAT(ws[1])] >= 10)) v = null; // ("twenty and thirty" is not 50) if (v == null && ws.length > 1) { v = val(ws.slice(0, 1)); rest = w.slice(ws[0].length); } // (the tens of an amount said after the time, "às 13h e trinta e nove graus", "vers 11h et trente-sept degrés": not minutes)
     // ("15h e trinta e oito vírgula seis", "11h et trente-neuf virgule trois": the tens start a decimal value, not the minutes)
     const lw = w.toLowerCase().split(/[- ]/).pop(), after0 = all.slice(off + m.length), after = after0.replace(/^(?:\s+(?:bah|ben|euh|heu|genre|hum|tipo|ahn|eh|uh|um|er|este|pues|like|n[eé]))+(?=\s)/i, '').replace(new RegExp('^\\s+' + lw + '\\b', 'i'), '');
-    if (/^(?:-[a-zà-ÿ]+|\s+(?:e|y|et|and)\s+[a-zà-ÿ]+)?\s+(?:v[ií]rgula|coma|virgule|point|ponto|punto)\b/i.test(after)) return m;
+    if (/^(?:-[a-zà-ÿ]+|\s+(?:e|y|et|and)\s+[a-zà-ÿ]+)?(?:\s+(?:bah|ben|euh|heu|genre|hum|tipo|ahn|eh|uh|um|er|este|pues|like|n[eé]))*\s+(?:v[ií]rgula|coma|virgule|point|ponto|punto)\b/i.test(after)) return m;
     if (after !== after0 && /^\s*(?:ml|mls|m l|emele|mil|mililitros?|millilitres?|gotas|gouttes|drops|graus|grados|degr[eé]s|degrees)\b/i.test(after)) return m; // ("13:trinta e quatro quatro ml": the last number said twice is the amount)
     const un = after.match(/^(?:\s+(?:e|y|et|and)\s+|-)([a-zà-ÿ]+)(?:\s+(?:v[ií]rgula|coma|virgule|point|ponto|punto)\s+[a-zà-ÿ\d]+)?\s+(?:graus|grados|degr[eé]s|degrees|ml|mls|mililitros?|millilitres?|gotas|gouttes|drops)\b/i);
     if (v != null && !rest && v >= 20 && v % 10 === 0 && un && NW[VF_FLAT(un[1].toLowerCase())] != null && NW[VF_FLAT(un[1].toLowerCase())] < 10) return m;
@@ -192,9 +194,9 @@ function vozFix(text, lang) {
   // 3. known misrecognitions and two-word ones
   const M = VF_MAP[L] || {};
   for (let i = 0; i < T.length; i++) {
-    const f = T[i].f, nx = T[i + 1] && T[i + 1].f, pv0 = T[i - 1] && T[i - 1].f, FL = VF_TFILL[L] || VF_TFILL.pt, pv = pv0 && f === 'mil' && FL.test(pv0) ? (q => { while (q > 0 && FL.test(T[q].f)) q--; return /^\d+([.,]\d+)?$/.test(T[q].f) || NW[T[q].f] != null ? T[q].f : pv0; })(i - 1) : pv0; // ("2,5 genre mil", "cinco tipo tipo mil": fillers between)
+    const f = T[i].f, nx = T[i + 1] && T[i + 1].f, pv0 = T[i - 1] && T[i - 1].f, FL = VF_TFILL[L] || VF_TFILL.pt, pv = pv0 && f === 'mil' && FL.test(pv0) ? (q => { while (q > 0 && FL.test(T[q].f)) q--; return /^\d+([.,]\d+)?$/.test(T[q].f) || /^\d{1,2}:\d\d$/.test(T[q].f) || NW[T[q].f] != null || /^[a-z]+(-[a-z]+)+$/.test(T[q].f) && T[q].f.split('-').every(x => NW[x] != null) ? T[q].f : pv0; })(i - 1) : pv0; // ("2,5 genre mil", "cinco tipo tipo mil": fillers between)
     if (M[f] && !(L === 'fr' && /^saint?$/.test(f) && !/^(au|le|du)$/.test(pv || ''))) { put(i, 1, M[f]); continue; }
-    if (f === 'mil' && pv && (/^\d+$/.test(pv) || /^\d+[.,]\d+$/.test(pv) || NW[pv] != null && (!nx || !/^(e|y|et|and)$/.test(nx) && NW[nx] == null || /^(e|y|et|and)$/.test(nx) && !T[i + 2]) || /^[a-z]+(-[a-z]+)+$/.test(pv) && pv.split('-').every(x => NW[x] != null)) && !(nx && /^\d/.test(nx))) { put(i, 1, 'ml'); continue; }
+    if (f === 'mil' && pv && (/^\d+$/.test(pv) || /^\d{1,2}:\d\d$/.test(pv) || /^\d+[.,]\d+$/.test(pv) || NW[pv] != null && (!nx || !/^(e|y|et|and)$/.test(nx) && NW[nx] == null || /^(e|y|et|and)$/.test(nx) && !T[i + 2]) || /^[a-z]+(-[a-z]+)+$/.test(pv) && pv.split('-').every(x => NW[x] != null)) && !(nx && /^\d/.test(nx))) { put(i, 1, 'ml'); continue; }
     if (L === 'fr' && /^couch[ée]e?s?$/i.test(T[i].w) && /é/i.test(T[i].w)) { if (pv === 'lit' && T[i - 1].fix) { T.splice(i, 1); i--; continue; } put(i, 1, 'mis au lit'); i += 2; continue; }
     if (L === 'fr' && f === 'il' && nx === 'ya') { put(i, 2, 'il y a'); continue; }
     if (L === 'es' && f === 'a' && nx === 'se' && T[i + 2] && /^(\d|un|una|media|dos|tres|unos)/.test(T[i + 2].f)) { put(i, 2, 'hace'); continue; }
@@ -324,14 +326,14 @@ function vozFix(text, lang) {
   // "12 12 minutes": a number said twice before its unit (not a clock time "às 12 12")
   o = o.replace(/(\S+ )?(\S+ )(\d+) \3 (?=(?:minutes?|mins?|min|minutos?|ml|mililitros?|gotas|drops|gouttes|grados|graus|degrees|degr[eé]s)\b)/gi, (m, a, b, n) => /^(at|around|about|as|às|pelas|las|vers|a|à) $/i.test(b) && !/^(for|durante|pendant|during) $/i.test(a || '') || /^(\d\S*|h|heures?|horas?) $/i.test(b) ? m : /^(e|y|et|and) $/i.test(b) ? (VF_GUESS.push({ f: 'ml', v: +n }), (a || '') + b + n + ' ') : (a || '') + b + n + ' ');
   // (after "e": "and 6 6 ml" is 6 said twice, or the minutes of the time before and then 6: the value is shown in yellow)
-  if (L === 'pt') o = o.replace(/\b(ml|gotas) de (?:e|é) /gi, '$1 de ').replace(/(\S) é (?=(?:há|ha|às|as|pelas|pela)(?:\s|$))/gi, '$1 ').replace(/(\d) é (?=(?:fez|tomou|bebeu|comeu|mamou|dormiu|adormeceu|acordou|esteve|teve|ficou|deu|dei|tirei|extra[ií]|mudei|troquei|vomitou|bolsou|chorou|tossiu|almo[cç]ou|jantou)\b)/gi, '$1 ');
+  if (L === 'pt') o = o.replace(/(\s)é(?:\s+é)*\s+e(?=\s)/gi, '$1e').replace(/\b(ml|gotas) de (?:e|é) /gi, '$1 de ').replace(/(\S) é (?=(?:há|ha|às|as|pelas|pela)(?:\s|$))/gi, '$1 ').replace(/(\d) é (?=(?:fez|tomou|bebeu|comeu|mamou|dormiu|adormeceu|acordou|esteve|teve|ficou|deu|dei|tirei|extra[ií]|mudei|troquei|vomitou|bolsou|chorou|tossiu|almo[cç]ou|jantou)\b)/gi, '$1 ');
   // "4 ml e ahn de ibuprofeno": the hesitation left between a quantity and "de" once the "ahn" is gone
   if (L === 'pt') o = o.replace(/(\d(?:[.,]\d+)?(?: ?(?:ml|gotas|graus))?) (?:e|é) (de|ml|mililitros?|graus)\b(?! (?:seguida|novo|manh|tarde|noite|madrugada))/gi, '$1 $2');
   // 9. a correction in the middle keeps the second value
   // the hour then an amount: "às 9 e 32 ml", "at 9 32 ml", "à 9 heures 32 ml", "às 9 e 30 e 2 ml" is 32 ml at 9 or 2 ml at 9:30
   // (said in words, the two readings sound the same): whichever was read, its amount and its time are shown in yellow
   // (the words between are only numbers, joining words and the words of the hour, repeated or not: "at 9 9 34 ml", "26 6 ml")
-  o.replace(/(?:^|\s)(?:[àa]s?|pelas?|at|around|about|las|vers){1,2}\s+(\d{1,2})((?:[\s:-]+(?:\d{1,2}|e|é|y|et|and|o|h|heures?|hours?|[àa]s?|at|las|(?:tipo|ahn|hum|ne|né|eh|like|um|uh|er|euh|genre|ben|bah|este|pues|em)+))*?)[\s-]+(?:ml[a-z]*|gotas|gouttes|drops)\b/gi, (m, h, mid) => {
+  o.replace(/(?:^|\s)(?:(?:[àa]s?|pelas?|at|around|about|las|vers){1,2}\s+(?:(?:tipo|ahn|hum|ne|né|eh|like|um|uh|er|euh|genre|ben|bah|este|pues|em|o|sea)\s+)*){1,2}(\d{1,2})((?:[\s:-]+(?:\d{1,2}|e|é|y|et|and|o|h|heures?|hours?|[àa]s?|at|las|(?:tipo|ahn|hum|ne|né|eh|like|um|uh|er|euh|genre|ben|bah|este|pues|em)+))*?)[\s-]+(?:ml[a-z]*|gotas|gouttes|drops)\b/gi, (m, h, mid) => {
     const H = +h, D = mid.split(/[\s:-]+/).filter(x => /^\d+$/.test(x)).map(Number); while (D[0] === H) D.shift(); if (!(H >= 1 && H <= 23) || !D.length) return m;
     const T = D.find(x => x > 20 && x < 60 && x % 10) || D.find(x => x >= 20 && x < 60), U = D[D.length - 1]; if (T == null) return m;
     const t = Math.floor(T / 10) * 10, u = T % 10 || (U < 10 ? U : 0); if (!u) return m;
@@ -343,7 +345,7 @@ function vozFix(text, lang) {
   // (an "o sea" that did not correct anything is a filler: "y dalsy o sea 2,5 ml")
   let oc = vfCorrect(o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2'), L);
   // "às 13: 34 ml": a colon left without its minutes
-  oc = oc.replace(/\b(\d{1,2}):(?=\s|$)/g, '$1');
+  oc = oc.replace(/\b(\d{1,2}):\s+([0-5]\d)\b(?!\s*(?:ml|mls|mililitros?|millilitres?|gotas|gouttes|drops|graus|grados|degr[eé]s|degrees|g|gramas|gramos|grammes|grams|kg)\b)/gi, '$1:$2').replace(/\b(\d{1,2}):(?=\s|$)/g, '$1'); // ("22: 50" is 22:50)
   return L === 'es' ? oc.replace(/\s+o sea\b/gi, '') : oc;
 }
 // Dictation errors that change the sound of a word, from the real phones: the general shape, never a list of sentences.
