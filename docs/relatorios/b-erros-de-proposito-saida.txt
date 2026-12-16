@@ -1,0 +1,44 @@
+# Erros de propósito da Parte B. 16/12/2026, versão 103.
+# Comando: bash b-erros.sh <repositório> <saída> (para cada erro: cópia limpa da árvore, python3 docs/relatorios/b-erros-de-proposito.py <erro> <cópia>, e o teste indicado). exit diferente de 0 = apanhado.
+
+erro B1: aplicado · teste: migrar
+erro B1: exit=2     at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/be/tests/assistente/migrar.test.js:160:35
+  ✗ B: a folha diz 551 registos enviados e confirmados: Passar para a família cifradaFecharFeito: este telemóvel está na família cifrada351 registos enviados cifrados e confirmados no servidor. O GitHub foi desligado
+  ✗ B: no servidor: 351 registos (esperados 551)
+  ✗ B: no telemóvel: 351 registos, os mesmos da união (antes 351 no telemóvel e 401 no repositório, 201 comuns)
+  ✗ B: registos visíveis (não apagados): 340, esperados 530
+erro B2: aplicado · teste: migrar
+erro B2: exit=1 Sincronização antiga por GitHub e migração: 87/90
+  ✗ D2: o servidor perde um registo sem avisar: a confirmação apanha
+  ✗ D2: diz quantos faltam: Passar para a família cifradaFecharFeito: este telemóvel está na família cifrada151 registos enviados cifrados e confirmados no servidor. O GitHub foi desligado
+  ✗ D2: continua no GitHub e a família incompleta foi apagada
+erro B3: aplicado · teste: migrar
+erro B3: exit=2     at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/be/tests/assistente/migrar.test.js:253:15
+  ✗ D1: continua ligado ao GitHub
+  ✗ D1: «Tentar de novo», já com o servidor bom, chega ao fim
+  ✗ D1: e o servidor fica com todos: undefined
+  ✗ D2: continua no GitHub e a família incompleta foi apagada
+erro B4: aplicado · teste: migrar
+erro B4: exit=2 }
+  ✗ B: Hoje mostra o aviso «sem cifra» com o botão
+erro B5: aplicado · teste: migrar
+erro B5: exit=1 Sincronização antiga por GitHub e migração: 89/90
+  ✗ B: nada enviado duas vezes: 1102 envios para 551 registos
+erro B6: aplicado · teste: migrar
+erro B6: exit=1 Sincronização antiga por GitHub e migração: 87/90
+  ✗ D1: a família a meio foi apagada do servidor (não ficam restos)
+  ✗ D1: e o servidor fica com todos: 100
+  ✗ D2: continua no GitHub e a família incompleta foi apagada
+erro B7: aplicado · teste: migrar
+erro B7: exit=1 Sincronização antiga por GitHub e migração: 86/90
+  ✗ A: um código AF1 (do outro telemóvel) já não liga: Ligado
+  ✗ A: um código AV1 (só ver) já não liga: Esse código é da sincronização antiga por GitHub, que já não pode ser ligada. Pede um convite da família cifrada.
+  ✗ A: o token do código não ficou guardado
+  ✗ A: sem aviso em Hoje para quem não usa
+erro B8: aplicado · teste: migrar
+erro B8: exit=1 Sincronização antiga por GitHub e migração: 89/90
+  ✗ B: o GitHub foi desligado e o token já não está no telemóvel
+erro B9: aplicado · teste: verificar
+erro B9: exit=1 Play Store: 95/96
+  ✗ web-beta/privacidade.html: a sincronização antiga já não pode ser ligada e há um botão para sair dela
+FIM
