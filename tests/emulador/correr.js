@@ -18,8 +18,11 @@ const adb = (args, o = {}) => execFileSync('adb', args, { encoding: o.bin ? 'buf
 const sh = (c, o) => { try { return adb(['shell', c], o).trim(); } catch (e) { return ((e.stdout || '') + (e.stderr || '')).toString().trim() || 'ERRO: ' + e.message; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name + '.png'; try { fs.writeFileSync(path.join(OUT, f), adb(['exec-out', 'screencap', '-p'], { bin: true })); } catch (e) { log('captura falhou', e.message); } return f; };
+// a small copy of a screenshot inside the log, for who can read the log but not the artifacts
+const peek = f => { try { const b = execFileSync('convert', [path.join(OUT, f), '-resize', '300x', '-quality', '35', 'jpg:-'], { maxBuffer: 8 << 20 }); console.log(`PEEK ${f} ${b.toString('base64')}`); } catch (e) { log('sem cópia pequena de', f, e.message.slice(0, 80)); } };
+const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { launch(); await sleep(3000); } };
 const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
-const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + shot('erro')); } };
+const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
 
 // ---------- Android (UIAutomator pelo adb) ----------
 function ui(tag) {
@@ -30,11 +33,16 @@ function ui(tag) {
 // The notification shade never goes idle while a chronometer counts in it (one accessibility event per second), and
 // "uiautomator dump" gives up without an idle second. So the system UI is paused for the time of the dump (root on the emulator).
 async function uiFrozen(tag) {
-  for (const ms of [3500, 4500, 5500]) {
+  // first the plain ways, with what they answer (kept in the log)
+  for (const cmd of ['uiautomator dump /sdcard/ui.xml', 'uiautomator dump --windows /sdcard/ui.xml']) {
+    sh('rm -f /sdcard/ui.xml'); const out = sh(cmd + ' 2>&1', { timeout: 40000 }), xml = sh('cat /sdcard/ui.xml'); log('leitura do ecrã:', cmd.replace(' /sdcard/ui.xml', ''), '→', out.slice(0, 160), '·', (xml.match(/<node /g) || []).length, 'nós');
+    if (/<hierarchy/.test(xml) && (xml.match(/<node /g) || []).length > 3) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); return parse(xml); }
+  }
+  for (const ms of [3500, 5500]) {
     const pid = sh('pidof com.android.systemui'); sh('rm -f /sdcard/ui.xml'); sh(`kill -STOP ${pid}`);
     const c = spawn('adb', ['shell', 'uiautomator dump /sdcard/ui.xml'], { stdio: 'ignore' }); const done = new Promise(r => c.on('exit', r));
     await sleep(ms); sh(`kill -CONT ${pid}`); await Promise.race([done, sleep(20000)]); try { c.kill(); } catch (e) { }
-    const xml = sh('cat /sdcard/ui.xml'); if (/<hierarchy/.test(xml)) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); sh('cp /sdcard/ui.xml /sdcard/ui-frozen.xml'); return parse(xml); }
+    const xml = sh('cat /sdcard/ui.xml'); log('leitura do ecrã com a barra do sistema em pausa', ms, 'ms →', (xml.match(/<node /g) || []).length, 'nós', xml.slice(0, 80)); if (/<hierarchy/.test(xml)) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); sh('cp /sdcard/ui.xml /sdcard/ui-frozen.xml'); return parse(xml); }
   }
   return [];
 }
@@ -175,12 +183,13 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
 
   // ---------- 3. botão de voltar do Android ----------
   await part('3. voltar', async () => {
+    await front(); await getPage();
     const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }));
     const back = async () => { sh('input keyevent KEYCODE_BACK'); await sleep(900); };
     await page.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; msub = ''; render(true); }); await sleep(500);
     await tapEl('#nav [data-a="tab"][data-v="more"], [data-a="tab"][data-v="more"]');
     await tapEl('[data-a="msub"][data-v="family"]');
-    await tapEl('[data-a="bkopen"]');
+    await tapEl('[data-a="recget"]');
     let s = await st(); shot('voltar-folha-aberta');
     ok('3. (preparação) Mais › Família e partilha com uma folha aberta', s.tab === 'more' && s.msub === 'family' && s.open, JSON.stringify(s));
     await back(); s = await st(); ok('3. voltar numa folha: fecha a folha e fica na subpágina', !s.open && s.tab === 'more' && s.msub === 'family' && inFront(), JSON.stringify(s));
@@ -207,11 +216,11 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('4. com o peito a contar, o Android mostra a notificação do cronómetro', n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'sem notificação desta app: ' + sh('dumpsys notification | grep -c NotificationRecord'));
     ok('4. a notificação tem os três botões', labels.every(l => n.includes(l)), labels.map(l => l + (n.includes(l) ? ' ✓' : ' ✗')).join(', '));
     sh('input keyevent KEYCODE_HOME'); await sleep(1500);
-    sh('cmd statusbar expand-notifications'); await sleep(2500); shot('notificacao');
+    sh('cmd statusbar expand-notifications'); await sleep(2500); peek(shot('notificacao'));
     let nodes = await uiFrozen('notificacao'), btn = find(nodes, reStop);
-    if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } shot('notificacao-aberta'); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
+    if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } peek(shot('notificacao-aberta')); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
     if (!ok(`4. o botão «${STOP}» vê-se na notificação`, !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text || x['content-desc']).filter(Boolean).slice(0, 40).join(' | '))) { sh('cmd statusbar collapse'); return; }
-    tap(btn); await sleep(2500); shot('notificacao-depois-do-toque');
+    tap(btn); await sleep(2500); peek(shot('notificacao-depois-do-toque'));
     n = notif();
     ok('4. depois do toque, a notificação deixa de mostrar o peito a contar', !n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'notificação retirada');
     const q = await page.evaluate(() => window.Capacitor.nativePromise('LockCard', 'pending', {}).then(r => r.items));
@@ -225,6 +234,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
 
   // ---------- 5. seletor de pastas da cópia de segurança, com dois bebés ----------
   await part('5. pasta', async () => {
+    await front(); await getPage();
     const DIR = '/sdcard/Documents/BebeCopias'; sh(`mkdir -p ${DIR}`); sh(`rm -f ${DIR}/*`);
     const ls = () => sh(`ls ${DIR}`).split(/\s+/).filter(x => /^bebe-copia-.*\.json$/.test(x));
     const docsUi = () => /documentsui|com\.android\.documentsui|DocumentsActivity|PickActivity/i.test(resumed());
@@ -246,8 +256,8 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const state = () => page.evaluate(() => ({ bk: LS.get('bk', {}), prof: PROFILE, out: (document.querySelector('#bk-out') || {}).textContent || '', toast: document.querySelector('#toast').textContent }));
     const turnOn = async tag => {
       await page.evaluate(() => { document.body.classList.remove('open'); A.bkopen(); }); await sleep(700);
-      await page.fill('#bk-p1', PASS); await page.fill('#bk-p2', PASS); shot(`${tag}-ligar`);
-      await page.click('[data-a="bkon"]'); await sleep(2500);
+      await page.evaluate(p => { for (const i of ['#bk-p1', '#bk-p2']) { const e = document.querySelector(i); e.value = p; e.dispatchEvent(new Event('input', { bubbles: true })); } }, PASS); shot(`${tag}-ligar`);
+      await tapEl('[data-a="bkon"]'); await sleep(2500);
       const opened = docsUi(); const picked = opened ? await pick(tag) : null; await sleep(3500); if (!inFront()) { launch(); await sleep(2000); }
       return { opened, picked };
     };
