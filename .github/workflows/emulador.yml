@@ -1,0 +1,96 @@
+name: Android emulator (the APK on a real Android image)
+# Parte C. Installs the APK on an Android emulator (KVM) and checks what no other test sees: install over the
+# published APK keeping the data, the Capacitor bridge and plugins in the WebView (also with the page served by the
+# service worker cache), the Android back button, the timer notification and its buttons, and the Android folder
+# picker for the backups with two babies. Screenshots of every step are kept as artifacts.
+# Called by the APK workflows before they publish; by hand, it tests the published APKs.
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Which APK: testes (afonso-beta.apk) or live (afonso.apk)'
+        type: choice
+        options: [testes, live]
+        default: testes
+  workflow_call:
+    inputs:
+      apk:
+        type: string
+        required: true
+      artefacto:
+        description: 'artifact of this run with the new APK (app-release.apk); empty: only the published one'
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  imagens:
+    runs-on: ubuntu-latest
+    outputs:
+      apis: ${{ steps.pick.outputs.apis }}
+    steps:
+      - name: Newest Android image available
+        id: pick
+        run: |
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          "$SDKM" --list 2>/dev/null | grep -oE 'system-images;android-[0-9]+;google_apis;x86_64' | sort -u | tr '\n' ' '
+          NEW=$("$SDKM" --list 2>/dev/null | grep -oP 'system-images;android-\K[0-9]+(?=;google_apis;x86_64)' | sort -n | tail -1)
+          [ -n "$NEW" ] || NEW=35
+          echo "apis=[23, $NEW]" >> "$GITHUB_OUTPUT"; echo "Android 6 (API 23) and the newest image: API $NEW" | tee -a "$GITHUB_STEP_SUMMARY"
+  emulador:
+    needs: imagens
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(needs.imagens.outputs.apis) }}
+    env:
+      TZ: Europe/Lisbon
+      GH_TOKEN: ${{ github.token }}
+      KIND: ${{ inputs.apk }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright (only the library: it talks to the WebView on the emulator)
+        run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: The published APK
+        run: |
+          if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso-beta.apk; P=pt.afonso.tracker.beta; fi
+          mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+          echo "PKG=$P" >> "$GITHUB_ENV"; echo "OLD=apks/$F" >> "$GITHUB_ENV"; ls -la apks
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1); "$AAPT" dump badging "apks/$F" | grep -E "^package|sdkVersion|native-code" || true
+          unzip -l "apks/$F" | grep -E "lib/.*\.so" || echo "no native libraries"
+      - name: The new APK (built by this run)
+        if: inputs.artefacto != ''
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.artefacto }}
+          path: novo
+      - name: New APK path
+        if: inputs.artefacto != ''
+        run: ls -la novo; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node tests/emulador/correr.js --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} --saida "emulador-saida"
+      - name: Screenshots and result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulador-${{ inputs.apk }}-api${{ matrix.api }}
+          path: emulador-saida
+          if-no-files-found: warn

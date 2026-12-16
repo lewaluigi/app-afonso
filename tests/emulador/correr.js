@@ -1,0 +1,256 @@
+'use strict';
+/* Parte C: o APK num Android a sério (emulador com KVM no GitHub Actions).
+   O que os outros testes não veem: a instalação, a ponte do Capacitor dentro do WebView (também com a página vinda da
+   cache do service worker), o botão de voltar do Android, a notificação do cronómetro e os seus botões, e o seletor de
+   pastas do Android (Storage Access Framework) para as cópias de segurança.
+   A página é a que o APK abre (GitHub Pages); nada aqui a substitui. O teste fala com o WebView pela depuração remota,
+   que as imagens "userdebug" do emulador ligam em todas as apps, e com o Android pelo adb (toques, teclas, capturas).
+   Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] --saida <pasta> */
+const { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
+const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), OUT = arg('saida', 'emulador-saida');
+const PASS = 'copia-do-emulador-1';
+fs.mkdirSync(OUT, { recursive: true });
+const res = []; let shotN = 0, page = null, device = null;
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const adb = (args, o = {}) => execFileSync('adb', args, { encoding: o.bin ? 'buffer' : 'utf8', timeout: o.timeout || 60000, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
+const sh = (c, o) => { try { return adb(['shell', c], o).trim(); } catch (e) { return ((e.stdout || '') + (e.stderr || '')).toString().trim() || 'ERRO: ' + e.message; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name + '.png'; try { fs.writeFileSync(path.join(OUT, f), adb(['exec-out', 'screencap', '-p'], { bin: true })); } catch (e) { log('captura falhou', e.message); } return f; };
+const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + shot('erro')); } };
+
+// ---------- Android (UIAutomator pelo adb) ----------
+function ui(tag) {
+  let xml = ''; for (let i = 0; i < 3 && !/<hierarchy/.test(xml); i++) { sh('uiautomator dump /sdcard/ui.xml'); xml = sh('cat /sdcard/ui.xml'); }
+  if (tag) fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml);
+  const nodes = []; const re = /<node ([^>]*?)\/?>/g; let m;
+  while ((m = re.exec(xml))) { const a = {}; m[1].replace(/([\w-]+)="([^"]*)"/g, (x, k, v) => { a[k] = v.replace(/&amp;/g, '&').replace(/&#10;/g, ' ').replace(/&quot;/g, '"'); }); const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds || ''); if (b) { a.x = (+b[1] + +b[3]) >> 1; a.y = (+b[2] + +b[4]) >> 1; nodes.push(a); } }
+  return nodes;
+}
+const find = (nodes, re, key = 'text') => nodes.find(n => re.test(n[key] || ''));
+const tap = n => sh(`input tap ${n.x} ${n.y}`);
+const resumed = () => { const t = sh('dumpsys activity activities | grep -E "ResumedActivity|mFocusedApp" | head -4'); return t; };
+const inFront = () => resumed().includes(PKG + '/');
+const launch = () => sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+const prop = k => sh('getprop ' + k);
+const vcode = () => (/versionCode=(\d+)/.exec(sh(`dumpsys package ${PKG} | grep versionCode`)) || [])[1] || '?';
+
+// ---------- a página dentro do WebView ----------
+async function getPage(timeout = 90000) {
+  const t0 = Date.now(); let last = '';
+  while (Date.now() - t0 < timeout) {
+    try {
+      const wv = await device.webView({ pkg: PKG }, { timeout: 15000 }); const p = await wv.page();
+      await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined', null, { timeout: 30000 });
+      page = p; return p;
+    } catch (e) { last = e.message; await sleep(2000); }
+  }
+  throw new Error('a página da app não ficou pronta no WebView: ' + last.slice(0, 200));
+}
+const restart = async () => { sh(`am force-stop ${PKG}`); await sleep(1000); launch(); await sleep(3000); return getPage(); };
+const bridge = p => p.evaluate(async () => {
+  const c = window.Capacitor, names = c && Array.isArray(c.PluginHeaders) ? c.PluginHeaders.map(x => x.name) : [];
+  const call = (pl, m) => Promise.race([c.nativePromise(pl, m, {}).then(r => 'ok ' + JSON.stringify(r).slice(0, 80), e => 'recusou: ' + (e && e.message || e)), new Promise(r => setTimeout(() => r('sem resposta em 8 s'), 8000))]);
+  const o = { cap: !!c, native: !!(c && c.isNativePlatform && c.isNativePlatform()), docStart: window.__capDocStart === 1, NATIVE: typeof NATIVE !== 'undefined' && NATIVE, names, online: navigator.onLine, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller), ver: typeof APP_VER !== 'undefined' ? APP_VER : 0, ua: navigator.userAgent, calls: {} };
+  if (c && c.nativePromise) for (const [pl, m] of [['LockCard', 'pending'], ['BackupFolder', 'status'], ['AppUpdate', 'info'], ['Speech', 'available'], ['VoskSpeech', 'models'], ['Nano', 'status']]) if (names.includes(pl)) o.calls[pl] = await call(pl, m);
+  return o;
+});
+const WANT = ['Speech', 'LockCard', 'AppUpdate', 'VoskSpeech', 'BackupFolder', 'Nano', 'LocalNotifications'];
+function bridgeOk(tag, b) {
+  ok(`${tag}: a ponte do Capacitor está na página (window.Capacitor nativo)`, b.cap && b.native && b.NATIVE, JSON.stringify({ cap: b.cap, native: b.native, NATIVE: b.NATIVE, docStart: b.docStart }));
+  const miss = WANT.filter(n => !b.names.includes(n));
+  ok(`${tag}: plugins presentes (voz, ecrã bloqueado, atualização, Vosk, pasta das cópias, Nano, notificações)`, !miss.length, miss.length ? 'faltam: ' + miss : b.names.join(', '));
+  const bad = Object.entries(b.calls).filter(([k, v]) => !/^ok /.test(v));
+  ok(`${tag}: cada plugin responde do lado do Android`, Object.keys(b.calls).length >= 5 && !bad.length, JSON.stringify(b.calls).slice(0, 500));
+}
+const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u > 0).map(r => r.id + ':' + r.u).sort(); return { n: a.length, ev: [...recs.values()].filter(r => r.ts && !r.x).length, name: S().name, h: a.join(',').length + ':' + a.slice(0, 3).join(',') + ':' + a.slice(-3).join(','), me }; });
+
+(async () => {
+  const info = { sdk: prop('ro.build.version.sdk'), release: prop('ro.build.version.release'), abis: prop('ro.product.cpu.abilist'), type: prop('ro.build.type'), model: prop('ro.product.model'), webview: sh('dumpsys webviewupdate | grep -iE "Current WebView package" | head -1') };
+  log('dispositivo', JSON.stringify(info));
+  const SDK = +info.sdk || 0;
+  sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
+
+  // ---------- 1. instalar o APK publicado ----------
+  let installed = false;
+  await part('1. instalar', async () => {
+    let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+    installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').slice(-2).join(' | '));
+    if (!installed) return;
+    info.vOld = vcode();
+    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    launch(); await sleep(8000); shot('aberta');
+    ok('1. a app abre e fica à frente', inFront(), resumed());
+    const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
+    ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
+  });
+  if (!installed) return finish(info);
+
+  const { _android } = require('playwright');
+  let pageOk = false;
+  await part('1b. chegar à página', async () => {
+    [device] = await _android.devices(); if (!device) throw new Error('o Playwright não vê o emulador');
+    device.setDefaultTimeout(60000);
+    try { await getPage(120000); pageOk = true; } catch (e) { shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
+  });
+  if (!pageOk) return finish(info);
+
+  // ---------- 1c. criar dados ----------
+  let before = null;
+  await part('1c. dados', async () => {
+    await page.evaluate(() => { localStorage.setItem('btp:lang', '"pt"'); LS.set('me', 'Pai'); LS.set('ver', 9999); LS.set('hideInstall', true); });
+    await page.reload(); await getPage();
+    await page.evaluate(() => { setS({ name: 'Emu', dob: new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 12; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - (i + 1) * 36e5, w: 1 }, true); document.body.classList.remove('open'); render(true); });
+    before = await sig(page); shot('dados-criados');
+    ok('1. dados criados na app instalada (12 fraldas e o nome do bebé)', before.ev === 12 && before.name === 'Emu', JSON.stringify(before));
+  });
+
+  // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker ----------
+  await part('2. ponte', async () => {
+    const b = await bridge(page); info.ua = b.ua; info.appVer = b.ver; log('ponte (rede)', JSON.stringify(b).slice(0, 900));
+    bridgeOk('2. página da rede', b);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); 
+    if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) { await page.reload(); await getPage(); }
+    const sw = await page.evaluate(async () => ({ ctl: !!navigator.serviceWorker.controller, caches: await caches.keys() }));
+    ok('2. o service worker controla a página e tem a cache feita', sw.ctl && sw.caches.length > 0, JSON.stringify(sw));
+    // sem rede: a página só pode vir da cache do service worker
+    sh('cmd connectivity airplane-mode enable'); sh('svc wifi disable'); sh('svc data disable'); await sleep(4000);
+    const ping = sh('ping -c 1 -W 2 8.8.8.8 | tail -2');
+    await restart(); await sleep(1500); shot('sem-rede');
+    const off = await bridge(page); log('ponte (cache)', JSON.stringify(off).slice(0, 900));
+    ok('2. sem rede, a app abre na mesma (página vinda da cache do service worker)', off.online === false && off.sw, `navigator.onLine=${off.online}, service worker=${off.sw}, ping: ${ping.slice(0, 80)}`);
+    bridgeOk('2. página da cache', off);
+    ok('2. página da cache: a ponte vem do script de início de documento (BridgeAtStart)', off.docStart, 'window.__capDocStart=' + off.docStart);
+    const s = await sig(page);
+    ok('2. sem rede, os dados estão lá', before && s.h === before.h && s.name === 'Emu', JSON.stringify(s));
+    sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable');
+    for (let i = 0; i < 20; i++) { await sleep(2000); if (/1 received|1 packets received/.test(sh('ping -c 1 -W 2 8.8.8.8'))) break; }
+  });
+  sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable');
+
+  // ---------- 1d. instalar o APK novo por cima ----------
+  await part('1d. por cima', async () => {
+    const apk = NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+    info.vNew = vcode();
+    ok(NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
+    if (NEW) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
+    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
+    const s = await sig(page);
+    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
+    bridgeOk('1. depois de instalar por cima', await bridge(page));
+  });
+
+  // ---------- 3. botão de voltar do Android ----------
+  await part('3. voltar', async () => {
+    const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }));
+    const back = async () => { sh('input keyevent KEYCODE_BACK'); await sleep(900); };
+    await page.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; msub = ''; render(true); }); await sleep(500);
+    await page.click('[data-a="tab"][data-v="more"]'); await sleep(500);
+    await page.click('[data-a="msub"][data-v="family"]'); await sleep(500);
+    await page.click('[data-a="bkopen"]'); await sleep(700);
+    let s = await st(); shot('voltar-folha-aberta');
+    ok('3. (preparação) Mais › Família e partilha com uma folha aberta', s.tab === 'more' && s.msub === 'family' && s.open, JSON.stringify(s));
+    await back(); s = await st(); ok('3. voltar numa folha: fecha a folha e fica na subpágina', !s.open && s.tab === 'more' && s.msub === 'family' && inFront(), JSON.stringify(s));
+    await back(); s = await st(); shot('voltar-mais'); ok('3. voltar numa subpágina: vai para Mais', !s.open && s.tab === 'more' && s.msub === '' && inFront(), JSON.stringify(s));
+    await back(); s = await st(); ok('3. voltar em Mais: vai para Hoje', s.tab === 'home' && inFront(), JSON.stringify(s));
+    sh('input keyevent KEYCODE_BACK'); await sleep(400); s = await st(); shot('voltar-hoje');
+    ok('3. voltar em Hoje: a app não fecha logo, avisa «Carrega outra vez para sair»', inFront() && /outra vez para sair/.test(s.toast), JSON.stringify(s));
+    sh('input keyevent KEYCODE_BACK'); await sleep(1500); shot('voltar-saiu');
+    ok('3. segundo voltar em Hoje: a app sai para o ecrã principal', !inFront(), resumed());
+    launch(); await sleep(3000); await getPage();
+    ok('3. ao voltar a abrir, a app está em Hoje com os dados', (await st()).tab === 'home' && (await sig(page)).ev === 12, JSON.stringify(await sig(page)));
+  });
+
+  // ---------- 4. notificação do cronómetro e os seus botões ----------
+  await part('4. notificação', async () => {
+    if (!inFront()) { launch(); await sleep(3000); } await getPage();
+    const notif = () => { const all = sh('dumpsys notification --noredact', { timeout: 30000 }); const i = all.indexOf('NotificationRecord(', all.indexOf('pkg=' + PKG) - 400); const blk = i >= 0 ? all.slice(i, i + 6000).split(/\n\s*NotificationRecord\(/)[0] : ''; return blk.includes(PKG) ? blk : ''; };
+    await page.evaluate(async () => { LS.set('timerNotif', true); put(ev('feed', { m: 'breast', segs: [{ s: 'L', a: Date.now() - 65000 }], ts: Date.now() - 65000 }), true); render(true); await lockUpdate(); });
+    await sleep(2500); let n = notif();
+    const labels = ['Mudar para a direita', 'Parar peito', 'Fralda'];
+    ok('4. com o peito a contar, o Android mostra a notificação do cronómetro', /Peito à esquerda/.test(n), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'sem notificação desta app: ' + sh('dumpsys notification | grep -c NotificationRecord'));
+    ok('4. a notificação tem os três botões', labels.every(l => n.includes(l)), labels.map(l => l + (n.includes(l) ? ' ✓' : ' ✗')).join(', '));
+    sh('cmd statusbar expand-notifications'); await sleep(2000); shot('notificacao');
+    let nodes = ui('notificacao'), btn = find(nodes, /^parar peito$/i);
+    if (!btn) { const t = find(nodes, /Peito à esquerda/); if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1200); } const ex = find(ui(), /expand|expandir/i, 'content-desc'); if (!find(ui(), /^parar peito$/i) && ex) { tap(ex); await sleep(1200); } shot('notificacao-aberta'); nodes = ui('notificacao-aberta'); btn = find(nodes, /^parar peito$/i); }
+    if (!ok('4. o botão «Parar peito» vê-se na notificação', !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text).filter(Boolean).slice(0, 30).join(' | '))) { sh('cmd statusbar collapse'); return; }
+    tap(btn); await sleep(2500); shot('notificacao-depois-do-toque');
+    n = notif();
+    ok('4. depois do toque, a notificação deixa de mostrar o peito a contar', !/Peito à esquerda/.test(n), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'notificação retirada');
+    const q = await page.evaluate(() => window.Capacitor.nativePromise('LockCard', 'pending', {}).then(r => r.items));
+    sh('cmd statusbar collapse'); await sleep(800); if (!inFront()) { launch(); await sleep(2500); }
+    await page.evaluate(() => lockUpdate()); await sleep(1500);
+    const f = await page.evaluate(() => { const r = list('feed').find(x => x.m === 'breast'); return { running: !!running('feed'), end: !!(r && r.end), secs: r && r.end ? Math.round((r.end - r.ts) / 1000) : 0 }; });
+    ok('4. o toque feito na notificação entra no diário: o peito ficou parado, com a hora do toque', !f.running && f.end && f.secs >= 60 && f.secs < 600, JSON.stringify(f) + ' · fila do Android: ' + String(q).slice(0, 160));
+    shot('depois-da-notificacao');
+  });
+  sh('cmd statusbar collapse');
+
+  // ---------- 5. seletor de pastas da cópia de segurança, com dois bebés ----------
+  await part('5. pasta', async () => {
+    const DIR = '/sdcard/Documents/BebeCopias'; sh(`mkdir -p ${DIR}`); sh(`rm -f ${DIR}/*`);
+    const ls = () => sh(`ls ${DIR}`).split(/\s+/).filter(x => /^bebe-copia-.*\.json$/.test(x));
+    const docsUi = () => /documentsui|com\.android\.documentsui|DocumentsActivity|PickActivity/i.test(resumed());
+    // escolher a pasta no seletor do Android, como uma pessoa: raiz do telemóvel › Documents › BebeCopias › usar esta pasta › permitir
+    async function pick(tag) {
+      for (let i = 0; i < 14; i++) {
+        await sleep(1500); const f = shot(`${tag}-seletor-${i}`), nodes = ui(`${tag}-seletor-${i}`), texts = nodes.map(x => x.text).filter(Boolean);
+        const allow = find(nodes, /^(allow|permitir)$/i); if (allow) { tap(allow); await sleep(1500); if (!docsUi()) return true; continue; }
+        if (!docsUi() && inFront()) return true;
+        const use = find(nodes, /^(use this folder|usar esta pasta)$/i), inside = nodes.some(x => x.text === 'BebeCopias' && +(/\[\d+,(\d+)\]/.exec(x.bounds) || [0, 9999])[1] < 400);
+        if (use && inside && use.enabled !== 'false') { tap(use); continue; }
+        const dir = find(nodes, /^BebeCopias$/); if (dir && !inside) { tap(dir); continue; }
+        const docs = nodes.find(x => x.text === 'Documents' && x['resource-id'] !== 'android:id/title' || x.text === 'Documents'); if (docs && !inside) { tap(docs); continue; }
+        const roots = find(nodes, /show roots|mostrar raízes/i, 'content-desc'); if (roots) { tap(roots); await sleep(1200); const r = ui(`${tag}-raizes-${i}`).find(x => /sdk_|Android SDK|emulator|gphone|Internal/i.test(x.text || '') && !/Recent|Download/i.test(x.text)); if (r) { tap(r); continue; } }
+        log('seletor: sem passo a dar', f, texts.slice(0, 25).join(' | '));
+      }
+      return false;
+    }
+    const state = () => page.evaluate(() => ({ bk: LS.get('bk', {}), prof: PROFILE, out: (document.querySelector('#bk-out') || {}).textContent || '', toast: document.querySelector('#toast').textContent }));
+    const turnOn = async tag => {
+      await page.evaluate(() => { document.body.classList.remove('open'); A.bkopen(); }); await sleep(700);
+      await page.fill('#bk-p1', PASS); await page.fill('#bk-p2', PASS); shot(`${tag}-ligar`);
+      await page.click('[data-a="bkon"]'); await sleep(2500);
+      const opened = docsUi(); const picked = opened ? await pick(tag) : null; await sleep(3500); if (!inFront()) { launch(); await sleep(2000); }
+      return { opened, picked };
+    };
+    const a = await turnOn('bebe1'); let s = await state(); shot('bebe1-copias-ligadas');
+    ok('5. primeiro bebé: «Escolher pasta e ativar» abre o seletor de pastas do Android', a.opened, resumed());
+    ok('5. primeiro bebé: a pasta foi escolhida no seletor (Documents › BebeCopias) e a permissão dada', a.picked === true && s.bk.mode === 'folder' && /BebeCopias/.test(s.bk.folder || ''), JSON.stringify(s.bk) + ' · ' + s.toast);
+    let files = ls();
+    ok('5. primeiro bebé: a cópia cifrada está na pasta', files.length === 1 && /^bebe-copia-\d{4}-/.test(files[0]), files.join(', ') || 'pasta vazia');
+    const head = files[0] ? sh(`head -c 300 ${DIR}/${files[0]}`) : '';
+    ok('5. o ficheiro não tem o nome do bebé nem registos às claras', !!head && !/Emu|nappy|"recs"/.test(sh(`cat ${DIR}/${files[0] || 'x'}`)), head.slice(0, 120));
+    // segundo bebé, pela app
+    await page.evaluate(() => { document.body.classList.remove('open'); A.babyadd(); }); await sleep(4000); await getPage();
+    await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; setS({ name: 'Bia', dob: new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - (i + 1) * 36e5, w: 1 }, true); document.body.classList.remove('open'); render(true); });
+    s = await state(); ok('5. segundo bebé criado pela app', s.prof === '2', 'perfil ' + s.prof);
+    const b2 = await turnOn('bebe2'); s = await state(); shot('bebe2-copias-ligadas'); files = ls();
+    ok('5. segundo bebé: as cópias ficam ligadas na mesma pasta' + (b2.opened ? ' (o seletor voltou a abrir)' : ' (sem voltar a pedir a pasta)'), s.bk.mode === 'folder' && /BebeCopias/.test(s.bk.folder || '') && b2.picked !== false, JSON.stringify(s.bk) + ' · ' + s.toast);
+    const f1 = files.filter(x => /^bebe-copia-\d{4}-/.test(x)), f2 = files.filter(x => /^bebe-copia-b2-/.test(x));
+    ok('5. na pasta ficam as cópias dos dois bebés, cada uma com o seu nome, sem apagar a do outro', f1.length === 1 && f2.length === 1, files.join(', '));
+    await page.evaluate(() => A.bklist()); await sleep(2500); shot('bebe2-lista');
+    const l2 = await page.evaluate(() => [...document.querySelectorAll('#bk-out [data-a="bkread"]')].map(x => x.dataset.v));
+    ok('5. a lista do segundo bebé só mostra as cópias dele', l2.length === 1 && /^bebe-copia-b2-/.test(l2[0]), l2.join(', ') || (await state()).out.slice(0, 120));
+    // depois de fechar e abrir a app, a permissão da pasta continua
+    await restart(); const stt = await page.evaluate(() => window.Capacitor.nativePromise('BackupFolder', 'status', {}));
+    ok('5. depois de fechar e abrir a app, a pasta continua acessível', stt && stt.ok === true && /BebeCopias/.test(stt.name || ''), JSON.stringify(stt));
+  });
+
+  finish(info);
+})().catch(e => { ok('o teste correu até ao fim', false, e && e.stack || e); finish({}); });
+
+function finish(info) {
+  try { shot('fim'); } catch (e) { }
+  const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`);
+  ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
+  try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb(['logcat', '-d', '-v', 'time'], { timeout: 60000 }).split('\n').filter(l => /Capacitor|BridgeAtStart|AndroidRuntime|chromium|afonso|LockCard|DocumentsUI/i.test(l)).slice(-4000).join('\n')); } catch (e) { }
+  const bad = res.filter(r => !r.ok && !r.info), inf = res.filter(r => !r.ok && r.info);
+  const md = [`# Emulador Android: ${PKG}`, '', `- Android ${info.release || '?'} (API ${info.sdk || '?'}), ${info.model || '?'}, ${info.abis || '?'}, imagem ${info.type || '?'}`, `- ${info.webview || ''}`, `- WebView: ${(/Chrome\/[\d.]+/.exec(info.ua || '') || ['?'])[0]} · versão da app na página: ${info.appVer || '?'}`, `- APK publicado: versionCode ${info.vOld || '?'}${NEW ? ' · APK novo: versionCode ' + (info.vNew || '?') : ' · sem APK novo (reinstalado o mesmo)'}`, `- Data: ${new Date().toISOString()} · commit ${process.env.GITHUB_SHA || '?'}`, '', `**${res.length - bad.length - inf.length} de ${res.length} verificações passaram**${bad.length ? `, ${bad.length} falharam` : ''}${inf.length ? `, ${inf.length} não se puderam verificar neste Android` : ''}.`, '', '| | Verificação | Detalhe |', '|---|---|---|', ...res.map(r => `| ${r.ok ? '✓' : r.info ? 'ℹ' : '✗'} | ${r.step} | ${r.detail.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} |`)].join('\n');
+  fs.writeFileSync(path.join(OUT, 'resultado.md'), md + '\n'); fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ info, res }, null, 1));
+  console.log('\n' + md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n\n');
+  process.exit(bad.length ? 1 : 0);
+}
