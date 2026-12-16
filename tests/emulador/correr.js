@@ -46,6 +46,12 @@ async function uiFrozen(tag) {
   }
   return [];
 }
+// The same through Playwright's Android driver (UIAutomator 2 on the device): it also waits for an idle screen, but
+// goes on when the wait times out, so it reads the shade while the chronometer counts. Gives the centre of the node.
+async function uiPw(text, timeout = 45000) {
+  try { await device.wait({ text }, { timeout }); const i = await device.info({ text }); log('leitura pelo driver do Playwright:', String(text), '→', JSON.stringify({ text: i.text, bounds: i.bounds, clickable: i.clickable })); return { text: i.text, x: Math.round(i.bounds.x + i.bounds.width / 2), y: Math.round(i.bounds.y + i.bounds.height / 2) }; }
+  catch (e) { log('leitura pelo driver do Playwright:', String(text), '→ não encontrado ·', String(e && e.message || e).split('\n')[0].slice(0, 200)); return null; }
+}
 function parse(xml) { const nodes = []; const re = /<node ([^>]*?)\/?>/g; let m; while ((m = re.exec(xml))) { const a = {}; m[1].replace(/([\w-]+)="([^"]*)"/g, (x, k, v) => { a[k] = v.replace(/&amp;/g, '&').replace(/&#10;/g, ' ').replace(/&quot;/g, '"'); }); const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds || ''); if (b) { a.x = (+b[1] + +b[3]) >> 1; a.y = (+b[2] + +b[4]) >> 1; nodes.push(a); } } return nodes; }
 // A real finger tap on an element of the page: the place of the WebView on the screen is measured once with a tap on a
 // transparent cover (so it touches nothing), then every tap goes through the Android input system.
@@ -195,10 +201,17 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     await back(); s = await st(); ok('3. voltar numa folha: fecha a folha e fica na subpágina', !s.open && s.tab === 'more' && s.msub === 'family' && inFront(), JSON.stringify(s));
     await back(); s = await st(); shot('voltar-mais'); ok('3. voltar numa subpágina: vai para Mais', !s.open && s.tab === 'more' && s.msub === '' && inFront(), JSON.stringify(s));
     await back(); s = await st(); ok('3. voltar em Mais: vai para Hoje', s.tab === 'home' && inFront(), JSON.stringify(s));
-    sh('input keyevent KEYCODE_BACK'); await sleep(400); s = await st(); shot('voltar-hoje');
-    ok('3. voltar em Hoje: a app não fecha logo, avisa «Carrega outra vez para sair»', inFront() && /outra vez para sair/.test(s.toast), JSON.stringify(s));
-    sh('input keyevent KEYCODE_BACK'); await sleep(1500); shot('voltar-saiu');
-    ok('3. segundo voltar em Hoje: a app sai para o ecrã principal', !inFront(), resumed());
+    const EXIT = await page.evaluate(() => tr('Carrega outra vez para sair'));
+    sh('input keyevent KEYCODE_BACK'); await sleep(300); s = await st();
+    ok(`3. voltar em Hoje: a app não fecha logo, avisa «${EXIT}» (na língua do telemóvel)`, inFront() && s.toast === EXIT && s.tab === 'home', JSON.stringify(s));
+    shot('voltar-hoje'); await sleep(2600);
+    // passed the 2 seconds, one press alone does not close the app: it warns again
+    sh('input keyevent KEYCODE_BACK'); await sleep(300); s = await st();
+    ok('3. passados 2 segundos, um só voltar não fecha a app: volta a avisar', inFront() && s.toast === EXIT, JSON.stringify(s));
+    await sleep(2600);
+    // two presses in a row (one command, so that both fall inside the 2 seconds)
+    sh('input keyevent KEYCODE_BACK KEYCODE_BACK'); await sleep(1800); shot('voltar-saiu');
+    ok('3. dois voltar seguidos em Hoje: a app sai para o ecrã principal', !inFront(), resumed());
     launch(); await sleep(3000); await getPage();
     ok('3. ao voltar a abrir, a app está em Hoje com os dados', (await st()).tab === 'home' && (await sig(page)).ev === 12, JSON.stringify(await sig(page)));
   });
@@ -217,7 +230,9 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('4. a notificação tem os três botões', labels.every(l => n.includes(l)), labels.map(l => l + (n.includes(l) ? ' ✓' : ' ✗')).join(', '));
     sh('input keyevent KEYCODE_HOME'); await sleep(1500);
     sh('cmd statusbar expand-notifications'); await sleep(2500); peek(shot('notificacao'));
-    let nodes = await uiFrozen('notificacao'), btn = find(nodes, reStop);
+    let nodes = [], btn = await uiPw(reStop, 30000);
+    if (!btn) { const t = await uiPw(new RegExp(esc(TITLE)), 30000); if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); peek(shot('notificacao-aberta')); btn = await uiPw(reStop, 30000); } }
+    if (!btn) { nodes = await uiFrozen('notificacao'); btn = find(nodes, reStop); }
     if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } peek(shot('notificacao-aberta')); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
     if (!ok(`4. o botão «${STOP}» vê-se na notificação`, !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text || x['content-desc']).filter(Boolean).slice(0, 40).join(' | '))) { sh('cmd statusbar collapse'); return; }
     tap(btn); await sleep(2500); peek(shot('notificacao-depois-do-toque'));
