@@ -11,7 +11,8 @@ Relatório: `docs/relatorios/a-RELATORIO.md`. A voz não mudou: a tabela do voz-
 3. **Página de privacidade reescrita**: o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra, e como apagar. O responsável e o contacto estão «POR PREENCHER».
 4. **Uma cópia de outro bebé já não entra em silêncio**: a app para, mostra os dois nomes e só repõe com «Repor mesmo assim»; o nome e a data de nascimento do bebé atual não mudam.
 5. **Remover um bebé apaga a chave das cópias dele.**
-6. Play Store parada, como pediste. A chave não foi tocada.
+6. **Depois da verificação independente** (que reprovou a primeira volta: `docs/relatorios/a-verificacao-independente.md`): o «Importar JSON» faz a mesma pergunta que o repor; gémeos e ficheiros sem nome ou data já não passam por «o mesmo bebé»; repor ou importar «mesmo assim» só acrescenta (o que o bebé já tem não muda); apagar outra conta Google não faz o telemóvel esquecer a conta guardada; a privacidade diz também a cópia automática do Android, as exportações sem cifra, a cópia diária da sincronização antiga e que «Enviar sugestão» é público. A região do servidor ficou «POR PREENCHER».
+7. Play Store parada, como pediste. A chave não foi tocada.
 
 ## Versão 101: Play Store preparada (Parte 5), correções da cópia de segurança e menos regras na voz
 

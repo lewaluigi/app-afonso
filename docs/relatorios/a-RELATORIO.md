@@ -4,9 +4,13 @@ Versão 102 · 16 de dezembro de 2026 · ramo `ccr-19acc4e3-t9x3ul`, no commit q
 
 ## O que piorou (primeiro)
 
+0. **A primeira verificação independente desta parte reprovou-a, e a 102 não foi publicada nesse estado.** Encontrou um problema alto (o «Importar JSON» misturava dois bebés sem aviso), vários médios e 9 erros de propósito que os meus testes não apanhavam. Está tudo em `a-verificacao-independente.md`, sem edições, e o que fiz a cada ponto está em «Depois da primeira verificação independente», abaixo. A segunda verificação está em `a-verificacao-independente-2.md`.
+
 1. **O esquema do servidor passou à versão 2.** Apagar a conta Google precisa de uma função nova no servidor (`gaccount_del()`). Já a correste no Supabase real (commit `a06a9d2`), e o diagnóstico pela app confirmou «versão 2, tudo pronto» antes de a 102 ir para o live (`a-diagnostico-real-v2.md`). Quem tiver um servidor ainda na versão 1 vê no Diagnóstico «Versão 1 (esta app espera a 2)» e o botão de apagar a conta responde que o servidor precisa de ser atualizado; o resto funciona.
 2. **A página de privacidade mostra «POR PREENCHER» a amarelo** no responsável e no contacto, como pediste. Está assim no live até os preencheres.
-3. **Um 403 sem código do Postgres deixou de mandar correr o `schema.sql`** e passou a dizer que o servidor recusou a chave da app. É mais certo, mas é uma mensagem que mudou (ver «Testes que mudaram»).
+3. **Repor ou importar «mesmo assim» os registos de outro bebé passou a só acrescentar.** Antes, um registo com o mesmo identificador (há identificadores fixos: as consultas do plano de vacinas, os marcos) era trocado pelo da cópia se este fosse mais recente. Agora o que o bebé já tem nunca muda numa reposição forçada. Quem queria mesmo «a versão da cópia» nesses registos deixa de a ter.
+4. **«Ficam as 7 cópias mais recentes» só apaga cópias feitas com a chave atual do bebé.** Ficheiros com o mesmo nome feitos com outra chave (um bebé removido, uma palavra-passe antiga) deixam de ser apagados pela app e vão ficando na pasta até os apagares à mão.
+5. **Um 403 sem código do Postgres deixou de mandar correr o `schema.sql`** e passou a dizer que o servidor recusou a chave da app. É mais certo, mas é uma mensagem que mudou (ver «Testes que mudaram»).
 
 Nenhum número da voz mudou: a Parte A não toca na voz, e a tabela do voz-essencial é igual, linha a linha, à da 101 (`a-voz-essencial.md`).
 
@@ -38,6 +42,27 @@ Reescrita. Saíram as duas frases que não eram verdade («apagar tudo o resto a
 - **Verificação do AAB** (`tools/gerar-aab.py`, `aab-play.yml` regenerado): como no APK, verifica o minSdk abaixo de 26, as classes do ML Kit e do Vosk e a `libvosk.so`. O input passa por `env`. Não mexi na chave. O workflow regenerado ainda não voltou a correr no GitHub (ver «Testado no GitHub»).
 - **`tests/play/verificar.py`** e **`tests/servidor/esquema.sh`** reforçados (ver abaixo).
 
+### 4b. Depois da primeira verificação independente
+
+| O que o verificador encontrou | O que fiz |
+|---|---|
+| **Alto:** «Importar JSON» juntava o ficheiro de outro bebé sem perguntar | O importar faz agora a mesma pergunta que o repor: aviso com os dois nomes, «Não importar» e «Importar mesmo assim»; nada entra antes |
+| Gémeos (mesma data) e ficheiros sem nome ou sem data passavam por «o mesmo bebé» | Sem o identificador, só é o mesmo bebé com o nome **e** a data conhecidos e iguais dos dois lados |
+| «Repor mesmo assim» podia trocar o nome (sem definições) e registos de identificador fixo | A reposição forçada só acrescenta |
+| Apagar outra conta Google fazia o telemóvel esquecer a conta que guarda o acesso da família | Aviso antes («esta não é a conta guardada»), e o telemóvel só esquece a conta que foi mesmo apagada |
+| Sessão expirada deixava o botão preso | Diz «A sessão expirou» e volta a pedir o início de sessão |
+| O texto «Conta apagada» ficava por traduzir | Traduzido, com o email |
+| Privacidade: «apagar um a um», cópia automática do Android, conta criada ao iniciar sessão, prazos, exportações, resumo do pediatra, cópia diária do GitHub, «Enviar sugestão», região | Tudo escrito na página. A região do servidor ficou «POR PREENCHER» (não a sei) |
+| Os botões de apagar não apareciam num telemóvel ligado ao GitHub | Aparecem |
+| A rotação das 7 apagava cópias de um bebé removido com o mesmo número | Só apaga as da chave atual |
+| 9 erros de propósito não apanhados | Testes novos; os 9 (W1 a W9) são agora apanhados (ver «Erros de propósito») |
+| Imprecisões deste relatório | Corrigidas: o `esquema.sh` já tinha 33 verificações no commit `a06a9d2` (não foi nesta volta que passou de 15 a 33); o nome do ficheiro da verificação; a secção do GitHub |
+
+**Não corrigido, de propósito:**
+- `gvault.uid` sem chave estrangeira para `auth.users` (um token ainda válido noutro telemóvel pode deixar uma linha órfã depois de a conta ser apagada). Corrigir pede SQL novo no servidor real; fica para quando houver outra razão para mexer no esquema.
+- `android:allowBackup` continua ligado no APK. Desligá-lo tirava a quem muda de telemóvel a reposição automática do Android, que é uma rede de segurança. A página de privacidade diz agora que essa cópia existe e como se desliga, e o teste do emulador (Parte C) confirma que o APK corresponde ao que a página diz. Se preferires desligar, é uma linha no workflow.
+- O `esquema.sh` continua a provar a imitação local do `auth` do Supabase, não o Supabase.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -49,15 +74,15 @@ Reescrita. Saíram as duas frases que não eram verdade («apagar tudo o resto a
 
 | Teste | Resultado | Saída |
 |---|---|---|
-| `tests/assistente/copia.test.js` | 181/181, exit 0 | `a-testes-saida.txt` |
-| `tests/assistente/servidor.test.js` | 137/137, exit 0 | `a-testes-saida.txt` |
-| `tests/servidor/esquema.sh` (Postgres 16 local) | 33/33, exit 0 | `a-testes-saida.txt` |
-| `tests/play/verificar.py` | 83/83, exit 0 | `a-testes-saida.txt` |
+| `tests/assistente/copia.test.js` | 212/212, exit 0 | `a-testes-saida.txt` |
+| `tests/assistente/servidor.test.js` | 152/152, exit 0 | `a-testes-saida.txt` |
+| `tests/servidor/esquema.sh` (Postgres 16 local) | 35/35, exit 0 | `a-testes-saida.txt` |
+| `tests/play/verificar.py` | 92/92, exit 0 | `a-testes-saida.txt` |
 | Os outros 27 testes de `tests/assistente/` e `tests/voz/ponta-a-ponta.test.js` | todos com exit 0 | `a-testes-saida.txt` |
 | `dados-live.test.js` contra o live 101 (`6c48a05`) e o live 100 (`15163dd`) | 7/7 e 7/7 | `a-testes-saida.txt` |
 | Voz essencial | tudo a zero, exit 0; igual à 101 | `a-voz-essencial.md` |
 
-Na bateria, o `copia.test.js` falhou numa verificação nova (177/178): o erro era do teste, não da app (ver «Testes que mudaram», ponto 1). Corrigido o teste, correu sozinho com 178/178; depois do reforço por causa do erro N2 (ver «Erros de propósito»), 181/181.
+Estes números são os da bateria corrida depois de todas as correções (a saída guardada tem a data e o commit). Antes da primeira verificação independente eram 181, 137, 33 e 83.
 
 ### Testado no GitHub
 
@@ -71,43 +96,58 @@ Preenchido depois de publicar (os links dos workflows ficam aqui).
 
 ## Testes que mudaram
 
-1. **`copia.test.js`: 146 → 181.** Secção F nova (35 verificações): repor a cópia de outro bebé (nova e antiga), «Não repor», «Repor mesmo assim», o nome que não muda, sem duplicar, o mesmo bebé sem aviso, bebé removido, perfil vazio, IndexedDB a falhar e o aviso em inglês, espanhol e francês. **Corrigi duas vezes a lista de palavras do próprio teste**: para saber se o aviso ficou por traduzir, o teste procurava palavras portuguesas no texto, e eu tinha posto «bebé» e depois «parece», que em espanhol se escrevem da mesma forma. O texto da app estava certo; ficaram palavras que só existem em português («telemóvel», «Repor», «registos», «mudado», «mesmo assim», «Não »). Nenhuma verificação antiga mudou.
-2. **`servidor.test.js`: 109 → 137.**
+1. **`copia.test.js`: 146 → 212.** (181 antes da verificação independente; a secção G, com 31 verificações, veio depois: importar JSON pelo campo de ficheiro verdadeiro, gémeos, ficheiros que não dizem de quem são, reposição forçada que só acrescenta, rotação que só apaga as cópias da chave atual.) **Uma preparação antiga mudou:** as cópias velhas que o teste punha na pasta para ver a rotação eram ficheiros `{}`; como a app passou a apagar só cópias feitas com a chave do bebé, o teste põe agora cópias verdadeiras feitas com essa chave. Os resultados esperados (ficam 7, saem as mais antigas) não mudaram. Secção F nova (35 verificações): repor a cópia de outro bebé (nova e antiga), «Não repor», «Repor mesmo assim», o nome que não muda, sem duplicar, o mesmo bebé sem aviso, bebé removido, perfil vazio, IndexedDB a falhar e o aviso em inglês, espanhol e francês. **Corrigi duas vezes a lista de palavras do próprio teste**: para saber se o aviso ficou por traduzir, o teste procurava palavras portuguesas no texto, e eu tinha posto «bebé» e depois «parece», que em espanhol se escrevem da mesma forma. O texto da app estava certo; ficaram palavras que só existem em português («telemóvel», «Repor», «registos», «mudado», «mesmo assim», «Não »). Nenhuma verificação antiga mudou.
+2. **`servidor.test.js`: 109 → 152.** (137 antes da verificação; depois: o servidor a falhar com 500, a recusar com 42501 e com a sessão expirada nunca dá «Conta apagada»; outra conta que não a guardada; a confirmação com o email certo e traduzida; `vault_del` a falhar; os botões num telemóvel ligado ao GitHub.)
    - Antes: a resposta certa era `v: 1` com 13 funções, e o teste esperava «Versão 1 (esta app espera a 1)». Depois: `v: 2` com 14 funções e «Versão 2 (esta app espera a 2)», porque o esquema mudou mesmo. Caso novo `esquema1`: um servidor ainda na versão 1 tem de mostrar «Versão 1 (esta app espera a 2)» e «Falta no servidor: gaccount_del».
    - Antes: um 403 sem código tinha de dizer «não deixa a app perguntar a versão» e mandar correr o `schema.sql`. Depois: tem de dizer «recusou a chave da app» e **não** mandar correr o `schema.sql` (o verificador mostrou que uma chave inválida dava o conselho errado). O 401 com o código `42501` (permissão recusada na função) continua como antes. Caso novo `r401chave` (401 «Invalid API key»).
    - Casos novos: apagar a conta Google de ponta a ponta (sem sessão, ida ao Google, volta, confirmação, servidor sem a função, apagada), apagar o acesso com nome e frase (par errado não apaga), os botões sem família e os textos nas outras línguas.
-3. **`esquema.sh`: 15 → 33.** Antes esperava `1 13 0` (versão, funções, recusadas); depois `2 14 0`. Casos novos: `gaccount_del` (anon não pode, sem sessão recusa, apaga a conta e o acesso de quem chama e só de quem chama), `gvault_del`, `fam_delete` (chave errada recusada; com a certa saem a família e os registos, a outra família fica), `vault_put/get/del`, `share_put/get/del` e a ligação expirada.
-4. **`verificar.py`: 51 → 83.** Antes: procurava mensagens soltas no workflow, só os limites dos textos, só o tamanho das capturas e palavras soltas na privacidade. Depois: cada verificação do bundle como o comando exato dentro do passo «Check the bundle»; os textos nas 5 línguas, cada um com palavras da sua língua e sem palavras só de outra; nenhuma captura repetida; a privacidade por secções (o que tem de dizer e o que já não pode dizer) e os botões de que fala a existirem na app. Uma verificação antiga mudou: procurava «Cópia de segurança cifrada» com maiúscula, e a página nova escreve «cópia de segurança cifrada» a meio da frase.
+3. **`esquema.sh`: 15 → 35.** (33 já no commit `a06a9d2`, que foi o que correste no servidor; as 2 de agora: todas as funções «security definer» fixam o `search_path`, e nenhuma função da app corre sem «security definer».) Antes esperava `1 13 0` (versão, funções, recusadas); depois `2 14 0`. Casos novos: `gaccount_del` (anon não pode, sem sessão recusa, apaga a conta e o acesso de quem chama e só de quem chama), `gvault_del`, `fam_delete` (chave errada recusada; com a certa saem a família e os registos, a outra família fica), `vault_put/get/del`, `share_put/get/del` e a ligação expirada.
+4. **`verificar.py`: 51 → 92.** (83 antes da verificação; depois: nenhum passo do workflow do AAB é condicional nem pode falhar em silêncio, o prazo da ligação para o pediatra é o do código e o do servidor, e as frases novas da privacidade.) Antes: procurava mensagens soltas no workflow, só os limites dos textos, só o tamanho das capturas e palavras soltas na privacidade. Depois: cada verificação do bundle como o comando exato dentro do passo «Check the bundle»; os textos nas 5 línguas, cada um com palavras da sua língua e sem palavras só de outra; nenhuma captura repetida; a privacidade por secções (o que tem de dizer e o que já não pode dizer) e os botões de que fala a existirem na app. Uma verificação antiga mudou: procurava «Cópia de segurança cifrada» com maiúscula, e a página nova escreve «cópia de segurança cifrada» a meio da frase.
 
 ## Erros de propósito
 
-Quinze, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída em `a-erros-de-proposito-saida.txt`). V1 a V5 e V8 são os que a verificação independente da Parte 5 fez e os testes da 101 **não** apanhavam.
+Vinte e oito, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída em `a-erros-de-proposito-saida.txt`). V1 a V5 e V8 são os da verificação independente da Parte 5; N1 a N9 os meus da primeira volta; W1 a W9 os que a verificação independente desta parte fez e os meus testes **não** apanhavam; W10 a W13 estragam as correções feitas depois dela.
 
 | Erro | O que estraga | Apanhado por |
 |---|---|---|
-| V1 | o bundle deixa de ser verificado quanto às duas permissões de atualização | `verificar.py` 82/83 |
-| V2 | o AAB sobe o minSdk para 26 | `verificar.py` 81/83 |
-| V3 | os textos em francês são os de pt-PT | `verificar.py` 80/83 |
-| V4 | a captura francesa trocada pela inglesa | `verificar.py` 82/83 |
-| V5 | a privacidade deixa de dizer que, com o Google, o servidor guarda o email | `verificar.py` 82/83 |
-| V8 | `schema.sql` sem `on delete cascade` nos registos | `esquema.sh` 31/33 |
+| V1 | o bundle deixa de ser verificado quanto às duas permissões de atualização | `verificar.py` 88/89 |
+| V2 | o AAB sobe o minSdk para 26 | `verificar.py` 87/89 |
+| V3 | os textos em francês são os de pt-PT | `verificar.py` 86/89 |
+| V4 | a captura francesa trocada pela inglesa | `verificar.py` 88/89 |
+| V5 | a privacidade deixa de dizer que, com o Google, o servidor guarda o email | `verificar.py` 88/89 |
+| V8 | `schema.sql` sem `on delete cascade` nos registos | `esquema.sh` 33/35 |
 | N1 | a cópia de outro bebé entra em silêncio | `copia.test.js`, 3 falhas |
-| N2 | confirmar troca o nome e a data de nascimento pelos do outro bebé | **não apanhado à primeira** (178/178); depois de reforçado, `copia.test.js` 179/181 |
+| N2 | confirmar troca o nome e a data de nascimento pelos do outro bebé | `copia.test.js` 210/212 (na primeira volta **não** foi apanhado à primeira) |
 | N3 | remover um bebé deixa a chave das cópias dele | `copia.test.js`, 2 falhas |
-| N4 | uma cópia antiga de outro bebé entra sem aviso | `copia.test.js`, 3 falhas |
-| N5 | `gaccount_del` apaga o acesso mas deixa a conta (o email) | `esquema.sh` 32/33 |
-| N6 | qualquer pessoa pode chamar `gaccount_del` | `esquema.sh` 32/33 |
-| N7 | a app diz «Conta apagada» mesmo com o servidor a recusar | `servidor.test.js`, 1 falha |
-| N8 | um par nome e frase errado parece apagado | `servidor.test.js`, 1 falha |
-| N9 | a privacidade volta a prometer que remover a app apaga tudo | `verificar.py` 82/83 |
+| N4 | uma cópia antiga de outro bebé entra sem aviso | `copia.test.js` |
+| N5 | `gaccount_del` apaga o acesso mas deixa a conta (o email) | `esquema.sh` 34/35 |
+| N6 | qualquer pessoa pode chamar `gaccount_del` | `esquema.sh` 34/35 |
+| N7 | a app diz «Conta apagada» mesmo com o servidor a recusar | `servidor.test.js` |
+| N8 | um par nome e frase errado parece apagado | `servidor.test.js` |
+| N9 | a privacidade volta a prometer que remover a app apaga tudo | `verificar.py` 88/89 |
+| W1 | gémeos: a mesma data de nascimento chega para ser «o mesmo bebé» | `copia.test.js` 209/212 |
+| W2 | um ficheiro que não diz de que bebé é entra sem aviso | `copia.test.js`, 2 falhas |
+| W3 | o servidor falha (500) e a app diz «Conta apagada» | `servidor.test.js` |
+| W4 | `gaccount_del` sem `search_path` fixo | `esquema.sh` 34/35 |
+| W5 | a privacidade diz 24 horas para a ligação do pediatra | `verificar.py` 88/89 |
+| W6 | a linha «Conta apagada» sai do `lang.js` | `servidor.test.js` 149/152 |
+| W7 | o passo «Check the bundle» fica com `if: false` | `verificar.py` 88/89 |
+| W8 | a confirmação mostra a conta guardada e não a que foi apagada | `servidor.test.js` 148/152 |
+| W9 | `vault_del` a falhar é ignorado: «Acesso apagado» | `servidor.test.js` 151/152 |
+| W10 | «Importar JSON» junta o ficheiro de outro bebé sem perguntar | `copia.test.js`, 3 falhas |
+| W11 | a reposição forçada troca registos que o bebé já tinha | **não apanhado à primeira** (212/212); depois de reforçado, `copia.test.js` 209/212 |
+| W12 | a rotação apaga qualquer ficheiro com o nome das cópias do bebé | `copia.test.js` 211/212 |
+| W13 | apagar outra conta faz o telemóvel esquecer a conta guardada | `servidor.test.js` 148/152 |
 
-**O N2 escapou à primeira.** O teste dizia verificar que o nome não muda, mas a cópia usada era mais antiga do que o nome do segundo bebé, e aí o nome ficava de qualquer forma (ganha o mais recente). Acrescentei o caso perigoso, com 3 verificações (178 → 181): os dados do primeiro bebé mudados depois dos do segundo. Com ele, o erro é apanhado. A app não mudou.
+(Os V e os N foram corridos quando o `verificar.py` tinha 89 verificações; passou a 92 logo a seguir, com as últimas frases da privacidade.)
 
-Nos erros N1, N3, N4, N7 e N8 o teste acaba com exit 2 em vez de 1: depois das falhas, um passo seguinte do próprio teste rebenta por não encontrar o que esperava. Conta como apanhado (as falhas estão na saída), mas a contagem final não aparece.
+**O W11 escapou à primeira**, como o N2 na volta anterior e pela mesma razão: o teste novo punha no segundo bebé um registo «mais antigo» do que o do ficheiro, mas os registos de exemplo não trazem data de alteração, e por isso o do bebé ganhava de qualquer forma. O teste passou a alterar primeiro dois registos do primeiro bebé (ficam mais recentes no ficheiro e na cópia) e a exigir que os do segundo bebé fiquem exatamente como estavam. A app não mudou.
+
+Em alguns erros o teste acaba com exit 2 em vez de 1: depois das falhas, um passo seguinte do próprio teste rebenta por não encontrar o que esperava. Conta como apanhado (as falhas estão na saída), mas a contagem final não aparece.
 
 ## Verificação independente
 
-Em `a-verificacao-independente.md`, sem edições.
+A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda, feita por outro agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md`. As duas sem edições.
 
 ## O que não está garantido
 
@@ -115,4 +155,6 @@ Em `a-verificacao-independente.md`, sem edições.
 - A app não consegue apagar um acesso com nome e frase sem o nome e a frase: nem quem gere o servidor o encontra.
 - Uma captura da ficha trocada por outra imagem diferente das 25 não é apanhada (só as repetidas). As capturas não foram refeitas.
 - Cópias feitas antes da 101 por um segundo bebé têm o nome das do primeiro (`bebe-copia-AAAA-…`): aparecem na lista do primeiro bebé e contam para as 7 dele. Ao repor, o aviso de outro bebé aparece; os nomes dos ficheiros antigos não mudam.
-- Dois bebés com o mesmo nome e a mesma data de nascimento, em cópias antigas, não se distinguem.
+- Dois bebés com o mesmo nome e a mesma data de nascimento, em cópias antigas ou em ficheiros exportados, não se distinguem.
+- Um ficheiro exportado (JSON) do próprio bebé, importado depois de lhe mudares o nome ou a data, faz aparecer o aviso de «outro bebé»: o ficheiro não leva o identificador do bebé. É um aviso a mais, não uma mistura.
+- `allowBackup`, a chave estrangeira do `gvault` e o que o Supabase guarda nos seus próprios registos (ver «Não corrigido, de propósito»).

@@ -1,50 +1,52 @@
-# Erros de propósito da Parte A · versão 102 · 16 de dezembro de 2026
-# comando: bash a-erros.sh <cópia> <saída> (aplica docs/relatorios/a-erros-de-proposito.py <erro> numa cópia limpa e corre o teste indicado)
+# Erros de propósito da Parte A, depois da verificação independente. 16/12/2026, versão 102.
+# Comando: ERROS="V1 … W13" bash a-erros.sh <repositório> <saída> (para cada erro: cópia limpa da árvore, python3 docs/relatorios/a-erros-de-proposito.py <erro> <cópia>, e o teste indicado)
+# exit diferente de 0 = apanhado. O W11 NÃO foi apanhado à primeira (exit=0, 212/212); o teste foi reforçado e o erro repetido (bloco no fim).
 
-## Primeira volta (copia.test.js com 178 verificações): o N2 NÃO foi apanhado
 erro V1: aplicado · teste: verificar
-erro V1: exit=1 Play Store: 82/83
+erro V1: exit=1 Play Store: 88/89
   ✗ o passo «Check the bundle» verifica as duas permissões de atualização ausentes
 erro V2: aplicado · teste: verificar
-erro V2: exit=1 Play Store: 81/83
+erro V2: exit=1 Play Store: 87/89
   ✗ o workflow não mexe no minSdk
   ✗ muda o compileSdk e o targetSdk para o pedido
 erro V3: aplicado · teste: verificar
-erro V3: exit=1 Play Store: 80/83
+erro V3: exit=1 Play Store: 86/89
   ✗ textos fr: na língua certa (têm ['couches', 'sommeil', 'téléphone'])
   ✗ textos fr: sem palavras só de outra língua
   ✗ descrições diferentes nas 5 línguas
 erro V4: aplicado · teste: verificar
-erro V4: exit=1 Play Store: 82/83
+erro V4: exit=1 Play Store: 88/89
   ✗ nenhuma captura repetida: [['docs/play/capturas/en/1-hoje.png', 'docs/play/capturas/fr/1-hoje.png']]
 erro V5: aplicado · teste: verificar
-erro V5: exit=1 Play Store: 82/83
+erro V5: exit=1 Play Store: 88/89
   ✗ web-beta/privacidade.html: a conta Google identifica a pessoa (email, nome, identificador)
 erro V8: aplicado · teste: esquema
-erro V8: exit=1 Esquema do servidor (Postgres local): 31/33
+erro V8: exit=1 Esquema do servidor (Postgres local): 33/35
   ✗ fam_delete: com a chave certa, corre: esperado «0», veio «1»
   ✗ fam_delete: a família e os registos dela saem do servidor: esperado «0|0», veio «1|1»
 erro N1: aplicado · teste: copia
 erro N1: exit=2 }
-  ✗ F: cópia nova do primeiro bebé no segundo: aviso com os dois nomes: 451 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
-  ✗ F: cópia nova: nada foi misturado antes de confirmar (43 → 494)
+  ✗ F: cópia nova do primeiro bebé no segundo: aviso com os dois nomes: 453 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ F: cópia nova: nada foi misturado antes de confirmar (43 → 496)
   ✗ F: cópia nova: botões «Não repor» e «Repor mesmo assim»
 erro N2: aplicado · teste: copia
-erro N2: exit=0 Cópia de segurança cifrada: 178/178
+erro N2: exit=1 Cópia de segurança cifrada: 210/212
+  ✗ F: mesmo com a cópia mais recente, o nome e a data de nascimento do segundo bebé não mudam: Bebé,2026-10-17
+  ✗ F: perfil vazio: a cópia entra sem aviso, com o nome do bebé: 459 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
 erro N3: aplicado · teste: copia
 erro N3: exit=2 }
   ✗ F: remover o bebé apaga a chave das cópias dele
-  ✗ F: o bebé novo não abre as cópias do removido sem a palavra-passe: 457 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ F: o bebé novo não abre as cópias do removido sem a palavra-passe: 459 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
 erro N4: aplicado · teste: copia
 erro N4: exit=2 }
-  ✗ F: cópia antiga (sem o bebé lá dentro) do primeiro bebé no segundo: aviso com os dois nomes: 451 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
-  ✗ F: cópia antiga (sem o bebé lá dentro): nada foi misturado antes de confirmar (43 → 494)
+  ✗ F: cópia antiga (sem o bebé lá dentro) do primeiro bebé no segundo: aviso com os dois nomes: 453 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ F: cópia antiga (sem o bebé lá dentro): nada foi misturado antes de confirmar (43 → 496)
   ✗ F: cópia antiga (sem o bebé lá dentro): botões «Não repor» e «Repor mesmo assim»
 erro N5: aplicado · teste: esquema
-erro N5: exit=1 Esquema do servidor (Postgres local): 32/33
+erro N5: exit=1 Esquema do servidor (Postgres local): 34/35
   ✗ gaccount_del: apaga a conta, o acesso guardado e as identidades de quem chama: esperado «0|0|0», veio «1|0|1»
 erro N6: aplicado · teste: esquema
-erro N6: exit=1 Esquema do servidor (Postgres local): 32/33
+erro N6: exit=1 Esquema do servidor (Postgres local): 34/35
   ✗ gaccount_del: anon não pode chamar: esperado «1», veio «0»
 erro N7: aplicado · teste: servidor
 erro N7: exit=2 }
@@ -53,13 +55,65 @@ erro N8: aplicado · teste: servidor
 erro N8: exit=2 }
   ✗ apagar nome e frase: par errado não apaga nada
 erro N9: aplicado · teste: verificar
-erro N9: exit=1 Play Store: 82/83
+erro N9: exit=1 Play Store: 88/89
   ✗ web-beta/privacidade.html: remover a app não apaga o que está no servidor
+erro W1: aplicado · teste: copia
+erro W1: exit=1 Cópia de segurança cifrada: 209/212
+  ✗ G: gémeos (mesma data, nomes diferentes): avisa
+  ✗ G: o ficheiro não tem o nome: avisa
+  ✗ G: este bebé ainda sem nome: avisa
+erro W2: aplicado · teste: copia
+erro W2: exit=2 }
+  ✗ G: ficheiro só com registos, sem dizer de que bebé é: avisa
+  ✗ G: ficheiro que não diz de que bebé é: aviso, e nada entra antes de confirmar: 
+erro W3: aplicado · teste: servidor
+erro W3: exit=2 }
+  ✗ apagar conta: o servidor falha (500): não diz «Conta apagada», e fica tudo para tentar de novo: A apagar…
+erro W4: aplicado · teste: esquema
+erro W4: exit=1 Esquema do servidor (Postgres local): 34/35
+  ✗ todas as funções «security definer» fixam o search_path: esperado «t|0», veio «t|1»
+erro W5: aplicado · teste: verificar
+erro W5: exit=1 Play Store: 88/89
+  ✗ web-beta/privacidade.html: a ligação para o pediatra dura o que o código e o servidor dizem (7 dias na app, 7 no servidor)
+erro W6: aplicado · teste: servidor
+erro W6: exit=1 Diagnóstico do servidor: 149/152
+  ✗ en: conta apagada: a confirmação está traduzida e diz os emails: por traduzir Conta apagada · Conta apagadaCloseThe account mae@example.com and the recovery access saved in it were deleted from the server.This family's a
+  ✗ es: conta apagada: a confirmação está traduzida e diz os emails: por traduzir Conta apagada · Conta apagadaCerrarLa cuenta mae@example.com y el acceso de recuperación guardado en ella se borraron del servidor.El acceso 
+  ✗ fr: conta apagada: a confirmação está traduzida e diz os emails: por traduzir Conta apagada · Conta apagadaFermerLe compte mae@example.com et l'accès de récupération qui y était enregistré ont été supprimés du se
+erro W7: aplicado · teste: verificar
+erro W7: exit=1 Play Store: 88/89
+  ✗ nenhum passo é condicional nem pode falhar em silêncio: ['Check the bundle']
+erro W8: aplicado · teste: servidor
+erro W8: exit=1 Diagnóstico do servidor: 148/152
+  ✗ apagar conta: a confirmação diz a conta que foi mesmo apagada: A conta mae@example.com e o acesso de recuperação guardado nela foram apagados do servidor.
+  ✗ en: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Account deletedCloseThe account pai@example.com and the recovery access saved in it were deleted from the server.This family's access is st
+  ✗ es: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Cuenta borradaCerrarLa cuenta pai@example.com y el acceso de recuperación guardado en ella se borraron del servidor.El acceso de esta fami
+  ✗ fr: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Compte suppriméFermerLe compte pai@example.com et l'accès de récupération qui y était enregistré ont été supprimés du serveur.L'ac
+erro W9: aplicado · teste: servidor
+erro W9: exit=1 Diagnóstico do servidor: 151/152
+  ✗ apagar nome e frase: o servidor falha ao apagar: não diz «apagado» e o telemóvel não o esquece: Acesso apagado do servidor
+erro W10: aplicado · teste: copia
+erro W10: exit=2 }
+  ✗ G: importar o JSON de outro bebé: aviso com os dois nomes: 
+  ✗ G: importar o JSON de outro bebé: nada entra antes de confirmar
+  ✗ G: botões «Não importar» e «Importar mesmo assim»
+erro W11: aplicado · teste: copia
+erro W11: exit=0 Cópia de segurança cifrada: 212/212
+erro W12: aplicado · teste: copia
+erro W12: exit=1 Cópia de segurança cifrada: 211/212
+  ✗ G: cópias com o mesmo nome mas de outra chave (de um bebé removido) ou ilegíveis nunca são apagadas pela rotação: 0 de 4
+erro W13: aplicado · teste: servidor
+erro W13: exit=1 Diagnóstico do servidor: 148/152
+  ✗ apagar conta: a conta que guarda o acesso desta família continua registada no telemóvel: 
+  ✗ en: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Account deletedCloseThe account mae@example.com and the recovery access saved in it were deleted from the server.This family's access is st
+  ✗ es: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Cuenta borradaCerrarLa cuenta mae@example.com y el acceso de recuperación guardado en ella se borraron del servidor.El acceso de esta fami
+  ✗ fr: conta apagada: a confirmação está traduzida e diz os emails: por traduzir  · Compte suppriméFermerLe compte mae@example.com et l'accès de récupération qui y était enregistré ont été supprimés du serveur.L'ac
 FIM
 
-## Segunda volta do N2, depois de reforçar o teste (181 verificações)
-erro N2: aplicado · teste: copia
-erro N2: exit=1 Cópia de segurança cifrada: 179/181
-  ✗ F: mesmo com a cópia mais recente, o nome e a data de nascimento do segundo bebé não mudam: Bebé,2026-10-17
-  ✗ F: perfil vazio: a cópia entra sem aviso, com o nome do bebé: 457 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+# ---- W11 repetido depois de reforçar tests/assistente/copia.test.js
+erro W11: aplicado · teste: copia
+erro W11: exit=1 Cópia de segurança cifrada: 209/212
+  ✗ G: os registos com identificador fixo que este bebé já tinha (consultas do plano, a nota) ficam exatamente como estavam
+  ✗ G: um registo que este bebé já tinha (mesmo identificador, e mais antigo do que o do ficheiro) não é trocado pelo do ficheiro: do primeiro bebé
+  ✗ G: «Repor mesmo assim» também só acrescenta: os registos que já cá estavam ficam como estavam
 FIM
