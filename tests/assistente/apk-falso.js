@@ -12,7 +12,8 @@
      versão nova: path 'silent-asked'); 'confirm': o Android pede confirmação (path 'confirm'); 'refuse': recusa.
    - BackupFolder (cópias de segurança numa pasta escolhida): window.__bk = { files: { nome: texto }, access, pick:
      'ok' | 'cancelled' | 'no-access', name, calls }. Como o plugin verdadeiro, só lista, lê e apaga ficheiros
-     "bebe-copia-*.json"; access false é a pasta sem acesso (permissão retirada ou pasta apagada).
+     "bebe-copia-*.json"; access false é a pasta sem acesso (permissão retirada ou pasta apagada); readFail: [nomes] faz
+     falhar uma vez a leitura desses ficheiros (um erro passageiro da pasta).
    opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech; { upd: true } com o AppUpdate;
    { bk: true } com o BackupFolder. */
 const ANDROID_TESTES = (o) => {
@@ -41,7 +42,7 @@ const ANDROID_TESTES = (o) => {
     if (!B.access) return no('no-access');
     if (m === 'write') { B.files[a.name] = a.data; return Promise.resolve({ ok: true }); }
     if (m === 'list') return Promise.resolve({ files: Object.keys(B.files).filter(bkOwn).map(n => ({ name: n, size: B.files[n].length, modified: 0 })) });
-    if (m === 'read') return a.name in B.files ? Promise.resolve({ data: B.files[a.name] }) : no('not-found');
+    if (m === 'read') { if (B.readFail && B.readFail.includes(a.name)) { B.readFail = B.readFail.filter(x => x !== a.name); return no('io'); } return a.name in B.files ? Promise.resolve({ data: B.files[a.name] }) : no('not-found'); }
     if (m === 'remove') { delete B.files[a.name]; return Promise.resolve(); }
     return Promise.resolve({});
   };

@@ -21,7 +21,7 @@ const BK_MINE = BK_PRE + (PROFILE && !DEMO ? 'b' + PROFILE + '-' : ''), BK_MINE_
 // the Android folder is one for the whole app (the plugin keeps one): the other profiles that use it
 const bkOthers = () => { if (DEMO) return []; const out = []; for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) { if (p === PROFILE) continue; const k = LS_BASE + p + ':bk'; try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.mode === 'folder') out.push(k); } catch (e) { } } return out; };
 // a new folder chosen in one profile is the folder of all of them
-const bkOthersFolder = name => { for (const k of bkOthers()) try { const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, folder: name, err: '', errAt: 0 })); } catch (e) { } };
+const bkOthersFolder = (name, pk) => { for (const k of bkOthers()) try { const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, folder: name, pk, err: '', errAt: 0 })); } catch (e) { } };
 // the folder of the Android app (plugin BackupFolder); null in a browser or in an APK without it
 const bkFolderOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'BackupFolder')); };
 const bkFolder = (m, o) => window.Capacitor.nativePromise('BackupFolder', m, o || {});
@@ -47,7 +47,7 @@ async function bkOpen(key, box) { return bkDec(await crypto.subtle.decrypt({ nam
 // A copy of one baby is never merged into another without a clear warning (bkOther).
 const bkBabyId = () => { let v = LS.get('bkBaby', ''); if (!/^[0-9a-f]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); LS.set('bkBaby', v); } return v; };
 const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim().slice(0, 40) : '', dob: st && typeof st.dob === 'string' ? st.dob : '' });
-const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
+const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; if (Array.isArray(st.meds) && JSON.stringify(st.meds) !== JSON.stringify(DEF.meds)) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
 // null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
 function bkOther(body) {
   const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
@@ -96,16 +96,16 @@ async function bkRun(why) {
       catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return { ok: false, err: bkErr(e) }; }
       bkSet({ at: c.made, n: c.n, err: '', errAt: 0 });
       try { // keep the 7 newest copies
-        const l = (await bkFolder('list')).files || [], names = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort().reverse(), seen = LS.get('bkOwn', {}), keep = {};
+        const l = (await bkFolder('list')).files || [], names = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort().reverse(), own = LS.get('bkOwn', null), seen = own && own.n && own.pk === st.pk ? own.n : {}, keep = {};
         seen[c.name] = k.salt; let kept = 0;
         for (const n of names) {
-          if (!(n in seen)) { let s = ''; try { const f = bkParse((await bkFolder('read', { name: n })).data); s = f ? f.kdf.salt : ''; } catch (e) { } seen[n] = s; }
+          if (!(n in seen)) { let s = ''; try { const f = bkParse((await bkFolder('read', { name: n })).data); s = f ? f.kdf.salt : ''; } catch (e) { continue; } seen[n] = s; }
           keep[n] = seen[n];
           if (seen[n] !== k.salt) continue; // never a file this key did not make
           if (n === c.name || kept < BK_KEEP) { kept++; continue; }
           await bkFolder('remove', { name: n }); delete keep[n];
         }
-        LS.set('bkOwn', keep);
+        LS.set('bkOwn', { pk: st.pk, n: keep });
       } catch (e) { }
     } else {
       download(c.name, c.text, 'application/json');
@@ -225,15 +225,15 @@ const BK_ACTIONS = {
     const p1 = $('#bk-p1').value, p2v = $('#bk-p2').value;
     if (p1.length < BK_MIN) return toast('A palavra-passe tem de ter 8 ou mais caracteres');
     if (p1 !== p2v) return toast('As duas palavras-passe não são iguais');
-    let mode = 'download', folder = '';
-    if (bkFolderOk()) { try { const r = await bkFolder('pick'); mode = 'folder'; folder = r && r.name || ''; bkOthersFolder(folder); } catch (e) { return toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } }
+    let mode = 'download', folder = '', pk = Date.now();
+    if (bkFolderOk()) { try { const r = await bkFolder('pick'); mode = 'folder'; folder = r && r.name || ''; bkOthersFolder(folder, pk); } catch (e) { return toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } }
     const salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkDerive(p1, salt, BK_IT);
     try { await bkKeyPut({ key, salt: bkB64(salt), it: BK_IT }); } catch (e) { return toast('Este browser não deixa guardar a chave'); }
-    bkSet({ mode, folder, at: 0, err: '', errAt: 0 });
+    bkSet({ mode, folder, pk, at: 0, err: '', errAt: 0 });
     const r = await bkRun('now'); bkSheet(); toast(r.ok ? 'Cópia feita' : 'A cópia falhou');
   },
   async bknow() { const r = await bkRun('now'); bkSheet(); toast(r.ok ? 'Cópia feita' : 'A cópia falhou'); renderBkWarn(); },
-  async bkpick() { try { const r = await bkFolder('pick'); bkSet({ folder: r && r.name || '', err: '', errAt: 0 }); bkOthersFolder(r && r.name || ''); const x = await bkRun('now'); toast(x.ok ? 'Cópia feita' : 'A cópia falhou'); } catch (e) { toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } bkSheet(); renderBkWarn(); },
+  async bkpick() { try { const r = await bkFolder('pick'), pk = Date.now(); bkSet({ folder: r && r.name || '', pk, err: '', errAt: 0 }); bkOthersFolder(r && r.name || '', pk); const x = await bkRun('now'); toast(x.ok ? 'Cópia feita' : 'A cópia falhou'); } catch (e) { toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } bkSheet(); renderBkWarn(); },
   async bklist() {
     let l; try { l = ((await bkFolder('list')).files || []).filter(f => BK_MINE_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
     bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);

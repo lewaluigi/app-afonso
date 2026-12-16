@@ -245,6 +245,17 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       vaultFor = await mk('mae-da-bia', 'quatro palavras ao acaso', mySec);
       s = await del('mae-da-bia', 'quatro palavras ao acaso');
       ok(s.saved === 0 && /Acesso apagado do servidor/.test(s.toast) && !/outra família/.test(s.toast), 'apagar nome e frase: o acesso apagado era o desta família: o telemóvel esquece-o: ' + JSON.stringify(s));
+      // an access that does not open with that name and phrase (damaged): nothing is known of it, so this family's access is kept
+      vaultFor = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='; s = await del('qualquer-nome', 'quatro palavras ao acaso');
+      ok(calls.includes('vault_del') && s.saved === 5 && /continua guardado/.test(s.toast) && !/Era de outra família/.test(s.toast), 'apagar nome e frase: um acesso que não se abre: o desta família continua registado, sem dizer de quem era: ' + JSON.stringify(s));
+      // recovering with a name and phrase on a phone with a baby: «Não entrar» leaves nothing saved; «Entrar mesmo assim» saves it
+      vaultFor = await mk('mae-da-bia', 'quatro palavras ao acaso', mySec);
+      const rget = async () => { await p.evaluate(() => { document.body.classList.remove('open'); syncCfg = null; LS.set('sync', null); LS.set('recSaved', 0); setS({ name: 'Rita', dob: '2026-05-05' }, true); CLOUD_ACTIONS.recget(); }); await p.waitForTimeout(200); await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso'); await p.click('#sheet [data-a="recgetok"]'); await p.waitForTimeout(3000); };
+      await rget(); ok(await p.evaluate(() => !!document.querySelector('#sheet #join-warn')), 'recuperar com nome e frase num telemóvel com um bebé: aparece o aviso');
+      await p.click('#sheet .row [data-a="close"]'); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => !syncCfg && LS.get('recSaved', 0) === 0), 'recuperar e «Não entrar»: o telemóvel não fica a dizer que tem o acesso guardado');
+      await rget(); await p.click('#sheet [data-a="joinok"]'); await p.waitForTimeout(1500);
+      ok(await p.evaluate(() => !!syncCfg && LS.get('recSaved', 0) > 0), 'recuperar e «Entrar mesmo assim»: entra e o acesso fica registado');
       // the same account written with other capitals is the same account
       await p.evaluate(() => { document.body.classList.remove('open'); LS.set('gSaved', 'Mae@Example.com'); gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS.gdel(); }); await p.waitForTimeout(250);
       ok(await p.evaluate(() => !document.querySelector('#sheet #g-other')), 'apagar conta: a mesma conta com outras maiúsculas não é «outra conta»');
@@ -257,6 +268,17 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       // the read-only mode also has the two delete buttons
       await p.evaluate(() => { document.body.classList.remove('open'); LS.set('viewer', true); tab = 'more'; msub = 'phone'; render(true); });
       ok(await p.evaluate(() => VIEWER() && !!document.querySelector('#view [data-a="gdel"]') && !!document.querySelector('#view [data-a="recdel"]')), 'apagar: os botões também aparecem no modo só de leitura');
+      // ... and they work there: a real tap opens each sheet, and the delete goes to the server
+      await p.evaluate(() => { document.querySelector('#view details').open = true; }); await p.click('#view [data-a="recdel"]'); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => document.body.classList.contains('open') && !!document.querySelector('#sheet #rec-user')), 'apagar (só de leitura): tocar em «Apagar o acesso com nome e frase» abre a folha');
+      const nd = calls.filter(c => c === 'vault_del').length; vaultFor = await mk('outra-familia', 'quatro palavras da outra', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+      await p.fill('#rec-user', 'outra-familia'); await p.fill('#rec-pass', 'quatro palavras da outra'); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(3000);
+      ok(calls.filter(c => c === 'vault_del').length === nd + 1, 'apagar (só de leitura): o toque em «Apagar» chega ao servidor');
+      await p.evaluate(() => { document.body.classList.remove('open'); gTok = null; render(true); document.querySelector('#view details').open = true; }); await p.click('#view [data-a="gdel"]'); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => document.body.classList.contains('open') && !!document.querySelector('#sheet [data-a="gdelgo"]')), 'apagar (só de leitura): tocar em «Apagar a conta Google do servidor» abre a folha');
+      await p.evaluate(() => { document.body.classList.remove('open'); gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; render(true); document.querySelector('#view details').open = true; }); await p.click('#view [data-a="gdel"]'); await p.waitForTimeout(300);
+      await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(800);
+      ok(calls.includes('gaccount_del'), 'apagar (só de leitura): «Apagar a conta do servidor» chega ao servidor');
       ok(p.errs.length === 0, 'apagar (segunda verificação): sem erros na página: ' + p.errs.join(' | '));
       await p.context().close();
     }
@@ -280,6 +302,36 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       await q.evaluate(c => cloudJoin(c), inv2); await q.waitForTimeout(800);
       ok(await q.evaluate(() => !!syncCfg && !document.body.classList.contains('open')), 'entrar na família: telemóvel sem bebé nenhum: entra sem pergunta');
       await q.context().close();
+    }
+    // (terceira verificação independente) the QR or the link (#j=...), the date in the warning, and a confirmation that counts for one join only
+    {
+      const p = await page(b, 'pt', CASES.certo);
+      const inv = await p.evaluate(() => 'AF2.' + syncCfg.sec);
+      const prep = () => p.evaluate(() => { document.body.classList.remove('open'); syncCfg = null; LS.set('sync', null); for (const r of [...recs.values()]) if (r.id !== 'settings') recs.delete(r.id); cache = {}; setS({ name: 'Rita', dob: '2026-05-05' }, true); render(true); });
+      await prep(); const n0 = await p.evaluate(() => recs.size);
+      await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
+      ok(/Rita \(2026-05-05\)/.test(await p.textContent('#sheet')), 'entrar na família: o aviso diz o nome e a data de nascimento do bebé deste telemóvel');
+      const link = async () => { await prep(); return p.evaluate(c => { location.hash = '#j=' + c; return joinFromLink(); }, inv); };
+      ok(await link() && await p.evaluate(() => !!document.querySelector('#sheet #join-warn')) && /Rita \(2026-05-05\)/.test(await p.textContent('#sheet')), 'entrar pela ligação ou pelo QR: o mesmo aviso, com o nome e a data: ' + (await p.textContent('#sheet')).slice(0, 200));
+      ok(await p.evaluate(() => !syncCfg && S().name === 'Rita') && await p.evaluate(() => recs.size) === n0 && await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="linkjoin"]')].map(e => e.textContent).join()) === 'Entrar mesmo assim', 'entrar pela ligação: nada muda antes de confirmar, e o botão diz «Entrar mesmo assim»');
+      await p.click('#sheet .row [data-a="close"]'); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => !syncCfg), 'entrar pela ligação: «Não entrar» não liga a família');
+      await link(); await p.click('#sheet [data-a="linkjoin"]'); await p.waitForTimeout(1500);
+      ok(await p.evaluate(() => !!syncCfg && syncCfg.cloud === 1), 'entrar pela ligação: «Entrar mesmo assim» liga a família');
+      await p.evaluate(() => { LS.set('me', ''); me = ''; }); await link();
+      ok(await p.evaluate(() => !!document.querySelector('#sheet #join-warn') && document.querySelectorAll('#sheet [data-a="linkjoin"][data-v]').length === 2 && !!document.querySelector('#sheet [data-a="close"].wide')), 'entrar pela ligação sem saber quem regista: o aviso, Pai e Mãe para entrar mesmo assim, e «Não entrar»');
+      await p.evaluate(() => { LS.set('me', 'Mãe'); me = 'Mãe'; });
+      // «Entrar mesmo assim» without network: the next join (even of another family) asks again
+      await prep(); await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
+      await p.route(/rpc\/rec_pull/, r => r.abort()); await p.click('#sheet [data-a="joinok"]'); await p.waitForTimeout(1200); await p.unroute(/rpc\/rec_pull/);
+      ok(await p.evaluate(() => !syncCfg) && /Sem ligação/.test(await p.evaluate(() => document.querySelector('#toast').textContent)), 'entrar mesmo assim sem rede: diz que não há ligação e não entra');
+      await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
+      ok(await p.evaluate(() => !syncCfg && !!document.querySelector('#sheet #join-warn')), 'depois de uma falha de rede, a entrada seguinte volta a mostrar o aviso (a confirmação vale só uma vez)');
+      await p.click('#sheet [data-a="joinok"]'); await p.waitForTimeout(1200); await p.evaluate(() => { syncCfg = null; LS.set('sync', null); });
+      await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
+      ok(await p.evaluate(() => !syncCfg && !!document.querySelector('#sheet #join-warn')), 'depois de entrar mesmo assim, uma entrada seguinte volta a mostrar o aviso');
+      ok(p.errs.length === 0, 'entrar (terceira verificação): sem erros na página: ' + p.errs.join(' | '));
+      await p.context().close();
     }
     // a phone on the old GitHub sync also has the two delete buttons
     {
@@ -306,6 +358,13 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       await r.evaluate(c => cloudJoin(c), inv); await r.waitForTimeout(800); const t5 = await r.textContent('#sheet'), left5 = ['telemóvel', 'Ao entrar', 'família', 'mesmo assim', 'Não entrar', 'outro bebé'].filter(w => t5.includes(w));
       ok(/Rita/.test(t5) && !left5.length, `${lang}: aviso de entrar na família traduzido: por traduzir ${left5} · ${t5.slice(0, 200)}`);
       ok(/mae@example\.com/.test(t2) && /pai@example\.com/.test(t2) && !left2.length, `${lang}: conta apagada: a confirmação está traduzida e diz os emails: por traduzir ${left2} · ${t2.slice(0, 220)}`);
+      await r.evaluate(async () => { document.body.classList.remove('open'); gTok = { t: 't', uid: 'u', email: 'nova@example.com' }; await gLoad(); }); await r.waitForTimeout(300); const t6 = await r.textContent('#sheet');
+      await r.evaluate(() => { document.body.classList.remove('open'); gTok = { t: 't', uid: 'u', email: 'nova@example.com' }; gSaveSheet(); }); const t7 = await r.textContent('#sheet');
+      await r.evaluate(c => { document.body.classList.remove('open'); syncCfg = null; LS.set('sync', null); location.hash = '#j=' + c; joinFromLink(); }, inv); await r.waitForTimeout(300); const t8 = await r.textContent('#sheet');
+      const all = [t3, t4, t5, t6, t7, t8].join(' '), left6 = [lang === 'es' ? '' : 'Nada guardado', 'criou', 'desistires', 'podes apagá', 'início de sessão', 'telemóvel', 'Não entrar'].filter(w => w && all.includes(w)); // «Nada guardado» is also Spanish
+      ok(!left6.length, `${lang}: «Nada guardado», «Guardar acesso com Google» e o aviso pela ligação traduzidos: por traduzir ${left6}`);
+      const tu = lang === 'fr' ? (all.match(/(^|[\s«(])(tu|toi|ton|ta|tes|t'|te)(?=[\s,.!?»)])|-toi\b|\btu as\b/gi) || []) : [], es = lang === 'es' ? (all.match(/teléfono|anotaci[oó]n/gi) || []) : [];
+      ok(!tu.length && !es.length, `${lang}: as folhas novas usam o mesmo tratamento e as mesmas palavras que o resto da app («vous», «móvil», «registros»): ${tu.concat(es).join(', ')}`);
       await r.context().close();
     }
   }

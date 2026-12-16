@@ -530,7 +530,11 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
       ['só com o nome e a data, ainda sem registos', () => setS({ name: 'Rita', dob: '2026-05-05' }, true)],
       ['com registos mas sem as definições guardadas', () => { put({ id: newId(), k: 'nappy', ts: Date.now() - 36e5, w: 1 }, true); recs.delete('settings'); cache = {}; persist('core'); }],
       ['só com o peso ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bw: 3.2, u: Date.now() }); cache = {}; persist('core'); }],
-      ['só com uma consulta do plano marcada como feita', () => { const a = [...recs.values()].find(r => r.k === 'appt' && !r.u); recs.set(a.id, { ...a, done: Date.now(), u: Date.now() }); cache = {}; persist(bucketOf(a)); }]];
+      ['só com uma consulta do plano marcada como feita', () => { const a = [...recs.values()].find(r => r.k === 'appt' && !r.u); recs.set(a.id, { ...a, done: Date.now(), u: Date.now() }); cache = {}; persist(bucketOf(a)); }],
+      ['só com o sexo', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', sex: 'f', u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com o comprimento ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bl: 49, u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com um marco marcado', () => { const m = [...recs.values()].find(r => r.k === 'mile' && !r.u); recs.set(m.id, { ...m, done: true, ts: Date.now() - 864e5, u: Date.now() }); cache = {}; persist(bucketOf(m)); }],
+      ['só com a medicação configurada', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', meds: [{ id: 'ferro', name: 'Ferro', everyH: 24, at: '10:00', on: true }], u: Date.now() }); cache = {}; persist('core'); }]];
     for (const [what, prep] of cases) {
       const id = await fresh(); await p.evaluate(prep); const s0 = await snap(p);
       const o = await restore();
@@ -546,6 +550,41 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     o = await restore();
     ok(/registos repostos/.test(o) && !/outro bebé/.test(o) && /^[0-9a-f]{16}$/.test(idc), 'H: o perfil que recebeu a cópia ficou com o identificador dela: mudado o nome, a mesma cópia entra sem aviso: ' + o.slice(0, 100));
     ok(p.errs.length === 0, 'H: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // ---------- I. (versão 102, terceira verificação independente) a rotação: a cópia nova, ficheiros ilegíveis, leituras que falham, outra pasta ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const reads = () => p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length);
+    const mine = await p.evaluate(() => Object.entries(window.__bk.files).find(e => /^bebe-copia-\d{4}-/.test(e[0]))[1]);
+    const foreign = JSON.stringify({ ...JSON.parse(mine), kdf: { ...JSON.parse(mine).kdf, salt: 'QUFBQUFBQUFBQUFBQUFBQQ==' } });
+    const own = () => p.evaluate(() => Object.keys(window.__bk.files).filter(f => /^bebe-copia-\d{4}-/.test(f)).sort());
+    const reset = (fs, cacheToo) => p.evaluate(([fs, c]) => { window.__bk.files = fs; if (c) LS.set('bkOwn', null); }, [fs, cacheToo]);
+    // 7 copies of this key dated in the future (a clock that was wrong): the copy just made is kept, and the app says so
+    const fut = {}; for (let d = 1; d <= 7; d++) fut['bebe-copia-2031-01-0' + d + '-1200.json'] = mine;
+    await reset(fut, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    let newest = await p.evaluate(() => bkName(LS.get('bk', {}).at)), fl = await own();
+    ok(fl.includes(newest) && fl.length === 8 && /Cópia feita/.test(await toastTxt(p)), `I: 7 cópias deste bebé com data no futuro: a cópia acabada de fazer fica (${fl.includes(newest)}), ${fl.length} ficheiros`);
+    // files that are not copies (damaged, empty) are read once, not at every copy
+    const bad = { 'bebe-copia-2020-01-01-1200.json': '{}', 'bebe-copia-2020-01-02-1200.json': 'nada' };
+    await reset({ ...bad }, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    let r0 = await reads(); await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok(await reads() - r0 === 0 && (await own()).filter(f => f in bad).length === 2, 'I: ficheiros que não são cópias: lidos uma vez, nunca apagados, não voltam a ser lidos em cada cópia: ' + (await reads() - r0));
+    // a read that fails once (a passing error of the folder): that file is not marked as "not mine" forever; it is read again and rotates
+    const seven = {}; for (let d = 1; d <= 7; d++) seven['bebe-copia-2026-01-0' + d + '-1200.json'] = mine;
+    await reset(seven, true); await p.evaluate(() => { window.__bk.readFail = ['bebe-copia-2026-01-01-1200.json']; });
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok((await own()).includes('bebe-copia-2026-01-01-1200.json') && !('bebe-copia-2026-01-01-1200.json' in ((await p.evaluate(() => LS.get('bkOwn', {}))).n || {})), 'I: leitura que falha: o ficheiro fica e não é lembrado como sendo de outra chave');
+    await act(p, 'bknow'); await p.waitForTimeout(900); fl = await own();
+    ok(!fl.includes('bebe-copia-2026-01-01-1200.json') && fl.length === 7, `I: na cópia seguinte é lido outra vez e sai na rotação: ficam ${fl.length}`);
+    // another folder picked with files of the same names, made with another password: the app's memory of the old folder does not count
+    const old7 = {}; for (let d = 1; d <= 7; d++) old7['bebe-copia-2026-02-0' + d + '-1200.json'] = mine;
+    await reset(old7, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    const others = {}; for (let d = 1; d <= 7; d++) others['bebe-copia-2026-02-0' + d + '-1200.json'] = foreign;
+    await reset(others, false); await act(p, 'bkpick'); await p.waitForTimeout(1200); fl = await own();
+    ok(Object.keys(others).every(f => fl.includes(f)), 'I: outra pasta com ficheiros de outra chave com os mesmos nomes: nenhum é apagado: ' + Object.keys(others).filter(f => !fl.includes(f)).join(', '));
+    ok(p.errs.length === 0, 'I: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();
   }
   // the warning in the other languages: nothing left in Portuguese

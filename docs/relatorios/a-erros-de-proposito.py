@@ -104,5 +104,53 @@ elif k == 'X13': # a record a person changed (u > 0, e.g. an appointment marked 
     sub(B, "if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true;", "if (r.id !== 'settings' && r.ts && !r.x) return true;"); test = 'copia'
 elif k == 'X14': # the read-only mode without the delete buttons
     sub('web-beta/extras.js', "${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;", "</div>`;"); test = 'servidor'
+# ---- T1 a T17: os erros da terceira verificação independente (o mesmo script dela, adaptado ao código de agora);
+# U1 a U6: um por cada correção feita depois dela
+elif k == 'T1': # after one «Entrar mesmo assim», the warning never comes back
+    sub(C, "const ok = cloudJoin.ok; cloudJoin.ok = false;", "const ok = cloudJoin.ok;"); test = 'servidor'
+elif k == 'T2': # the warning no longer says this baby's birth date
+    sub(C, "who = esc(cur.name || tr('Bebé')) + (cur.dob ? ' (' + esc(cur.dob) + ')' : '');", "who = esc(cur.name || tr('Bebé'));"); test = 'servidor'
+elif k == 'T3': # the sex no longer counts as data
+    sub(B, "if (b.name || b.dob || st.bw || st.bl || st.sex) return true;", "if (b.name || b.dob || st.bw || st.bl) return true;"); test = 'copia'
+elif k == 'T4': # the birth length no longer counts
+    sub(B, "if (b.name || b.dob || st.bw || st.bl || st.sex) return true;", "if (b.name || b.dob || st.bw || st.sex) return true;"); test = 'copia'
+elif k == 'T5': # only changed appointments count (a milestone marked as reached does not)
+    sub(B, "((r.ts && !r.x) || r.u > 0)", "((r.ts && !r.x) || (r.k === 'appt' && r.u > 0))"); test = 'copia'
+elif k == 'T6': # an access that does not open counts as this family's
+    sub(C, "const mine = !!(syncCfg && syncCfg.sec && sec === syncCfg.sec);", "const mine = !!(syncCfg && syncCfg.sec && (sec === null || sec === syncCfg.sec));"); test = 'servidor'
+elif k == 'T7': # «Nada guardado» without the button to delete the account
+    sub(C, '<button class="btn red wide" data-a="gdel">Apagar a conta Google do servidor</button>`);', '`);'); test = 'servidor'
+elif k == 'T8': # the copy just made can be removed (own copies dated in the future)
+    sub(B, "if (n === c.name || kept < BK_KEEP) { kept++; continue; }", "if (kept < BK_KEEP) { kept++; continue; }"); test = 'copia'
+elif k == 'T9': # files that are not copies are read again at every copy
+    sub(B, "if (!(n in seen)) {", "if (!seen[n]) {"); test = 'copia'
+elif k == 'T10': # the list of whose files are whose is never kept
+    sub(B, "LS.set('bkOwn', { pk: st.pk, n: keep });", "LS.set('bkOwn', {});"); test = 'copia'
+elif k == 'T11': # the read-only mode without the delete buttons
+    sub('web-beta/extras.js', "${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;", "</div>`;"); test = 'servidor'
+elif k == 'T12': # the privacy page no longer says the server sees the order the records arrived in
+    sub(P, ", a ordem por que os registos chegaram e quantos registos há", " e quantos registos há"); test = 'verificar'
+elif k == 'T13': # nor that the phrase protection is only as strong as the phrase
+    sub(P, " Esta proteção vale o que vale a frase: uma frase curta ou fácil de adivinhar pode ser descoberta por tentativas por quem tiver acesso ao servidor.", ""); test = 'verificar'
+elif k == 'T14': # removing the app said to delete everything
+    sub(P, "apaga o que está no telemóvel, mas não a cópia automática do Android, se existir.", "apaga tudo o que está no telemóvel."); test = 'verificar'
+elif k == 'T15': # French back to «tu»
+    sub('web-beta/lang.js', "Si vous ne comptez pas l'utiliser, vous pouvez le supprimer", "Si tu ne comptes pas l'utiliser, tu peux le supprimer"); test = 'servidor'
+elif k == 'T16': # the new sentence of «Guardar acesso com Google» left untranslated
+    sub('web-beta/lang.js', "[\"O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.\",", "[\"O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha (x).\","); test = 'servidor'
+elif k == 'T17': # Spanish back to «teléfono»
+    sub('web-beta/lang.js', "\"Este móvil ya tiene datos de un bebé.\"", "\"Este teléfono ya tiene datos de un bebé.\""); test = 'servidor'
+elif k == 'U1': # the QR or the link without the new warning
+    sub(C, "warn = !view && bkHasData();", "warn = false;"); test = 'servidor'
+elif k == 'U2': # recovering marks the access as saved before the person decides
+    sub(C, "if (!await cloudJoin('AF2.' + sec, false, () => LS.set('recSaved', Date.now()))) toast('Nome ou frase incorretos'); }", "LS.set('recSaved', Date.now()); if (!await cloudJoin('AF2.' + sec)) toast('Nome ou frase incorretos'); }"); test = 'servidor'
+elif k == 'U3': # the read-only mode shows the delete buttons but ignores the taps
+    sub('web-beta/extras.js', "['gdel', 'gdelgo', 'gdelok', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a));", ""); test = 'servidor'
+elif k == 'U4': # a read that fails once marks the file as another key's for good
+    sub(B, "s = f ? f.kdf.salt : ''; } catch (e) { continue; }", "s = f ? f.kdf.salt : ''; } catch (e) { }"); test = 'copia'
+elif k == 'U5': # another folder picked: the memory of the old folder still counts
+    sub(B, "seen = own && own.n && own.pk === st.pk ? own.n : {}", "seen = own && own.n ? own.n : {}"); test = 'copia'
+elif k == 'U6': # medication set up by the person does not count as data
+    sub(B, " if (Array.isArray(st.meds) && JSON.stringify(st.meds) !== JSON.stringify(DEF.meds)) return true;", ""); test = 'copia'
 else: sys.exit('erro desconhecido')
 print(f'erro {k}: aplicado · teste: {test}')

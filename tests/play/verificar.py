@@ -124,6 +124,11 @@ for d in ['web-beta']:
     ok(re.search(r'fica também, <b>sem cifra</b>, uma cópia por dia', sec('github')) and not re.search(r'cifrad[ao][^.]*cópia por dia|cópia por dia[^.]*cifrad', sec('github')), f'{d}/privacidade.html: a cópia diária do GitHub é dita sem cifra')
     ok('<b>sem cifra</b>, o código secreto da família' in sec('telemovel') and 'A cópia automática do Android' in sec('apagar'), f'{d}/privacidade.html: o que pode ir na cópia automática do Android e como se apaga')
     ok(re.search(r'10 ligações mais recentes', sec('pediatra')) and re.search(r"\.slice\(0, 10\)\); return item;", open(d + '/extras.js').read()), f'{d}/privacidade.html: só as 10 ligações mais recentes se podem apagar antes do prazo (como no código)')
+    # (terceira verificação independente) what the server sees, how strong the phrase protection is, and that removing the app is not everything
+    ok('a ordem por que os registos chegaram' in sec('servidor') and re.search(r'bigserial|seq\b|order by', open('supabase/schema.sql').read(), re.I), f'{d}/privacidade.html: o servidor vê a ordem por que os registos chegaram')
+    ok(re.search(r'Esta proteção vale o que vale a frase: uma frase curta ou fácil de adivinhar pode ser descoberta', h), f'{d}/privacidade.html: a cifra do acesso de recuperação depende da força da frase')
+    rem = re.findall(r'[^.<>]*\bRemover a app\b[^.<>]*', h)
+    ok(rem and all('mas não a cópia automática do Android' in x for x in rem), f'{d}/privacidade.html: cada frase sobre remover a app diz que a cópia automática do Android fica: {rem}')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')

@@ -108,7 +108,7 @@ const CLOUD_ACTIONS = {
     if (!syncCfg || !syncCfg.cloud) return;
     if (d.v === 'view' || !syncCfg.sec) { await copy(`AV2.${syncCfg.fam}.${syncCfg.enc}`); toast('Convite só para ver copiado'); } else { await copy('AF2.' + syncCfg.sec); toast('Convite para registar copiado'); }
   },
-  async joinok() { const c = cloudJoin.code; cloudJoin.code = ''; if (!c) return; cloudJoin.ok = true; document.body.classList.remove('open'); await cloudJoin(c); },
+  async joinok() { const c = cloudJoin.code, then = cloudJoin.then; cloudJoin.code = ''; cloudJoin.then = null; if (!c) return; cloudJoin.ok = true; document.body.classList.remove('open'); await cloudJoin(c, false, then); },
   async linkjoin(d) {
     const code = pendingJoin; pendingJoin = ''; if (!code) return; const view = /^AV2\./.test(code);
     if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
@@ -120,22 +120,27 @@ const CLOUD_ACTIONS = {
     catch (e) { toast('Não foi possível apagar: ' + (navigator.onLine ? e.message : 'sem ligação')); }
   }
 };
+// The warning shown before joining a family when this phone already has something of a baby.
+function joinWarnHtml() {
+  const cur = bkBabyOf(recs.get('settings')), who = esc(cur.name || tr('Bebé')) + (cur.dob ? ' (' + esc(cur.dob) + ')' : '');
+  return `<div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Ao entrar, os registos de {a} juntam-se aos da família e passam a ser partilhados com todas as pessoas dela. O nome e a data de nascimento passam a ser os da família.', { a: who })}</span></div><p class="mute">${tr('Se a família for de outro bebé, os registos dos dois ficam juntos e não se separam depois. Nesse caso, adiciona primeiro um bebé novo (toca no nome do bebé, em Hoje, e depois em «+ Adicionar bebé») e entra na família nesse bebé.')}</p>`;
+}
 // Join with a code. Returns true when the code was a family code (valid or not), so the caller stops there.
-async function cloudJoin(code, asViewer) {
+// onJoin runs only once this phone is really in the family (not when the warning stops it, nor on an error).
+async function cloudJoin(code, asViewer, onJoin) {
+  const ok = cloudJoin.ok; cloudJoin.ok = false; // a confirmation counts for this one call only, whatever happens next
   const c = cloudParse(code); if (!c) return false;
   if (!cloudOn()) { toast('Esse código não é válido'); return true; }
   const cfg = c.sec ? await cloudFromSecret(c.sec) : { cloud: 1, repo: 'família', fam: c.fam, enc: c.enc };
   if (asViewer) delete cfg.wk, delete cfg.sec;
   try { await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: 1e15 }); } catch (e) { toast('Sem ligação ao servidor'); return true; }
   if (!asViewer && !cfg.wk) { toast('Esse convite é só para ver'); return true; }
-  if (!asViewer && !cloudJoin.ok && bkHasData()) {
-    const cur = bkBabyOf(recs.get('settings')), who = esc(cur.name || tr('Bebé')) + (cur.dob ? ' (' + esc(cur.dob) + ')' : '');
-    cloudJoin.code = code; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3><div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Ao entrar, os registos de {a} juntam-se aos da família e passam a ser partilhados com todas as pessoas dela. O nome e a data de nascimento passam a ser os da família.', { a: who })}</span></div><p class="mute">${tr('Se a família for de outro bebé, os registos dos dois ficam juntos e não se separam depois. Nesse caso, adiciona primeiro um bebé novo (toca no nome do bebé, em Hoje, e depois em «+ Adicionar bebé») e entra na família nesse bebé.')}</p><div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok">Entrar mesmo assim</button></div>`); return true;
+  if (!asViewer && !ok && bkHasData()) {
+    cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok">Entrar mesmo assim</button></div>`); return true;
   }
-  cloudJoin.ok = false;
   // The family's baby profile wins over whatever was typed on this phone before joining.
   const st = recs.get('settings'); if (st) { st.u = 1; persist('core'); }
-  cloudAttach(cfg);
+  cloudAttach(cfg); if (onJoin) onJoin();
   if (asViewer) { dirty.clear(); LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); }
   else toast('Ligado');
   render(true); syncNow(true); return true;
@@ -172,7 +177,7 @@ Object.assign(CLOUD_ACTIONS, {
     toast('A procurar…');
     try { const k = await recKeys(u, p), blob = await cloudRpc('vault_get', { p_id: k.id }); if (!blob) return toast('Nome ou frase incorretos');
       const b = cunb64(blob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12)));
-      document.body.classList.remove('open'); if (!await cloudJoin('AF2.' + sec)) toast('Nome ou frase incorretos'); else LS.set('recSaved', Date.now()); }
+      document.body.classList.remove('open'); if (!await cloudJoin('AF2.' + sec, false, () => LS.set('recSaved', Date.now()))) toast('Nome ou frase incorretos'); }
     catch (e) { toast(navigator.onLine ? 'Nome ou frase incorretos' : 'Sem rede'); }
   }
 });
@@ -184,11 +189,11 @@ function joinFromLink() {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   if (DEMO || !cloudOn() || !cloudParse(m[1])) return false;
   if (syncCfg) { toast('Este telemóvel já está ligado a uma família'); return false; }
-  pendingJoin = m[1]; const view = /^AV2\./.test(m[1]);
+  pendingJoin = m[1]; const view = /^AV2\./.test(m[1]), warn = !view && bkHasData();
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
-    ${!view && [...recs.values()].some(r => r.ts && !r.x) ? '<div class="alert amber"><b>Este telemóvel já tem registos</b>Ao entrar, esses registos passam a ser partilhados com todas as pessoas dessa família.</div>' : ''}
-    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>' : `<div class="f"><span>Quem está a registar?</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>`}`);
+    ${warn ? joinWarnHtml() : ''}
+    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>${warn ? '<button class="btn wide" data-a="close">Não entrar</button>' : ''}`}`);
   return true;
 }
 
@@ -274,7 +279,7 @@ Object.assign(CLOUD_ACTIONS, {
       let sec = null; try { const b = cunb64(blob); sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12))); } catch (e) { }
       await cloudRpc('vault_del', { p_id: k.id });
       const mine = !!(syncCfg && syncCfg.sec && sec === syncCfg.sec); if (mine) LS.set('recSaved', 0);
-      document.body.classList.remove('open'); render(true); toast(mine || !syncCfg || !syncCfg.sec ? 'Acesso apagado do servidor' : 'Acesso apagado do servidor. Era de outra família: o acesso desta continua guardado'); }
+      document.body.classList.remove('open'); render(true); toast(mine || !syncCfg || !syncCfg.sec ? 'Acesso apagado do servidor' : sec === null ? 'Acesso apagado do servidor. O acesso desta família continua guardado' : 'Acesso apagado do servidor. Era de outra família: o acesso desta continua guardado'); }
     catch (e) { toast(navigator.onLine ? 'Não foi possível apagar: tenta de novo' : 'Sem rede'); }
   },
   gsave() { if (!syncCfg || !syncCfg.sec) return; if (gTok) gSaveSheet(); else gStart('save'); },
@@ -292,7 +297,7 @@ Object.assign(CLOUD_ACTIONS, {
     const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_OLD) return toast('Frase incorreta');
     toast('A procurar…');
     try { const b = cunb64(gBlob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await gKey(p), b.subarray(12)));
-      document.body.classList.remove('open'); if (await cloudJoin('AF2.' + sec)) LS.set('gSaved', gTok.email || 'Google'); else toast('Frase incorreta'); }
+      document.body.classList.remove('open'); const em = gTok.email || 'Google'; if (!await cloudJoin('AF2.' + sec, false, () => LS.set('gSaved', em))) toast('Frase incorreta'); }
     catch (e) { toast(navigator.onLine ? 'Frase incorreta' : 'Sem rede'); }
   }
 });
