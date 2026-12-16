@@ -21,39 +21,66 @@ on:
         description: 'artifact of this run with the new APK (app-release.apk); empty: only the published one'
         type: string
         default: ''
+      variante:
+        description: 'artifact of this run with the x86_64 variant for the Android 6 emulator (app-emulador.apk)'
+        type: string
+        default: ''
+  # after the web app is deployed: only when a service worker changed (the page the installed APK will now get)
+  workflow_run:
+    workflows: ['Deploy web app']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   imagens:
     runs-on: ubuntu-latest
     outputs:
-      apis: ${{ steps.pick.outputs.apis }}
+      matriz: ${{ steps.pick.outputs.matriz }}
     env:
+      GH_TOKEN: ${{ github.token }}
       KIND: ${{ inputs.apk }}
+      RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+      RUN_CONCL: ${{ github.event.workflow_run.conclusion }}
     steps:
-      - name: Newest Android image available
+      - name: Which APKs and which Android images
         id: pick
         run: |
+          R=$GITHUB_REPOSITORY; KINDS="$KIND"
+          if [ -z "$KINDS" ]; then
+            # started by the deploy of the web app: test only if a service worker changed since the deploy before this one
+            [ "$RUN_CONCL" = success ] || { echo "matriz=[]" >> "$GITHUB_OUTPUT"; echo "The deploy did not succeed ($RUN_CONCL): nothing to test" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            PREV=$(gh api "repos/$R/actions/workflows/pages.yml/runs?status=success&branch=main&per_page=10" --jq "[.workflow_runs[].head_sha | select(. != \"$RUN_HEAD\")][0] // \"\"")
+            FILES=$(gh api "repos/$R/compare/$PREV...$RUN_HEAD" --jq '.files[].filename' || echo "web-beta/sw.js web/sw.js")
+            echo "deploy $PREV -> $RUN_HEAD"
+            ! echo "$FILES" | grep -qx 'web-beta/sw.js' || KINDS="$KINDS testes"
+            ! echo "$FILES" | grep -qx 'web/sw.js' || KINDS="$KINDS live"
+            [ -n "$KINDS" ] || { echo "matriz=[]" >> "$GITHUB_OUTPUT"; echo "No service worker changed in this deploy: the emulator does not run" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fi
           SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
-          "$SDKM" --list 2>/dev/null | grep -oE 'system-images;android-[0-9]+;google_apis;x86_64' | sort -u | tr '\n' ' '
           NEW=$("$SDKM" --list 2>/dev/null | grep -oP 'system-images;android-\K[0-9]+(?=;google_apis;x86_64)' | sort -n | tail -1)
           [ -n "$NEW" ] || NEW=35
-          # live APK: Android 6 (its minSdk) and the newest image. Test APK: its minSdk is Android 8 and it only carries
-          # arm64 libraries, which the x86 emulator runs from Android 11 on: the newest image only.
-          if [ "$KIND" = live ]; then A="[23, $NEW]"; else A="[$NEW]"; fi
-          echo "apis=$A" >> "$GITHUB_OUTPUT"; echo "APK $KIND on Android API $A" | tee -a "$GITHUB_STEP_SUMMARY"
+          # live APK: Android 6 (its minSdk) and the newest image. Test APK: its minSdk is Android 8: the newest image only.
+          M=""
+          for K in $KINDS; do
+            if [ "$K" = live ]; then M="$M{\"apk\":\"live\",\"api\":23},{\"apk\":\"live\",\"api\":$NEW},"; else M="$M{\"apk\":\"testes\",\"api\":$NEW},"; fi
+          done
+          echo "matriz=[${M%,}]" >> "$GITHUB_OUTPUT"; echo "Emulator: [${M%,}]" | tee -a "$GITHUB_STEP_SUMMARY"
   emulador:
     needs: imagens
+    if: needs.imagens.outputs.matriz != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(needs.imagens.outputs.apis) }}
+        include: ${{ fromJSON(needs.imagens.outputs.matriz) }}
+    name: emulador (${{ matrix.apk }}, API ${{ matrix.api }})
     env:
       TZ: Europe/Lisbon
       GH_TOKEN: ${{ github.token }}
-      KIND: ${{ inputs.apk }}
+      KIND: ${{ matrix.apk }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -85,6 +112,20 @@ jobs:
       - name: New APK path
         if: inputs.artefacto != ''
         run: ls -la novo; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
+      - name: The x86_64 variant for Android 6 (built by this run)
+        if: inputs.variante != '' && matrix.api < 30
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.variante }}
+          path: variante
+      - name: The x86_64 variant for Android 6 (the one kept with the last live APK)
+        if: inputs.variante == '' && matrix.apk == 'live' && matrix.api < 30
+        run: |
+          gh release download emulador -R "$GITHUB_REPOSITORY" -p afonso-emulador-x86.apk -D variante --clobber || echo "::notice::no variant kept yet, on this image only the install is tried"
+      - name: Variant path
+        if: matrix.api < 30
+        run: |
+          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -95,11 +136,11 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node tests/emulador/correr.js --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} --saida "emulador-saida"
+          script: node tests/emulador/correr.js --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"} --saida "emulador-saida"
       - name: Screenshots and result
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: emulador-${{ inputs.apk }}-api${{ matrix.api }}
+          name: emulador-${{ matrix.apk }}-api${{ matrix.api }}
           path: emulador-saida
           if-no-files-found: warn

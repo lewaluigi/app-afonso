@@ -5,11 +5,13 @@
    pastas do Android (Storage Access Framework) para as cópias de segurança.
    A página é a que o APK abre (GitHub Pages); nada aqui a substitui. O teste fala com o WebView pela depuração remota,
    que as imagens "userdebug" do emulador ligam em todas as apps, e com o Android pelo adb (toques, teclas, capturas).
-   Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] --saida <pasta> */
+   Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] [--variante <apk x86_64>] --saida <pasta>
+   --variante: o mesmo código com as bibliotecas x86_64 juntas, só para a imagem do Android 6 (x86, sem tradução de ARM),
+   onde o APK publicado (só arm64) não instala. Nunca é o APK que vai para os telemóveis. */
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), OUT = arg('saida', 'emulador-saida');
+const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), VAR = arg('variante', ''), OUT = arg('saida', 'emulador-saida');
 const PASS = 'copia-do-emulador-1';
 fs.mkdirSync(OUT, { recursive: true });
 const res = []; let shotN = 0, page = null, device = null;
@@ -25,7 +27,11 @@ const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!
 const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
 
 // ---------- Android (UIAutomator pelo adb) ----------
+// Only one UIAutomator client at a time: while Playwright's driver is alive "uiautomator dump" reads nothing.
+let pwDriver = false;
+const dropPw = () => { if (!pwDriver) return; for (const k of ['com.microsoft.playwright.androiddriver', 'com.microsoft.playwright.androiddriver.test']) sh('am force-stop ' + k); pwDriver = false; log('driver do Playwright parado, para o uiautomator do adb voltar a ler o ecrã'); };
 function ui(tag) {
+  dropPw();
   let xml = ''; for (let i = 0; i < 3 && !/<hierarchy/.test(xml); i++) { sh('uiautomator dump /sdcard/ui.xml'); xml = sh('cat /sdcard/ui.xml'); }
   if (tag) fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml);
   return parse(xml);
@@ -33,6 +39,7 @@ function ui(tag) {
 // The notification shade never goes idle while a chronometer counts in it (one accessibility event per second), and
 // "uiautomator dump" gives up without an idle second. So the system UI is paused for the time of the dump (root on the emulator).
 async function uiFrozen(tag) {
+  dropPw();
   // first the plain ways, with what they answer (kept in the log)
   for (const cmd of ['uiautomator dump /sdcard/ui.xml', 'uiautomator dump --windows /sdcard/ui.xml']) {
     sh('rm -f /sdcard/ui.xml'); const out = sh(cmd + ' 2>&1', { timeout: 40000 }), xml = sh('cat /sdcard/ui.xml'); log('leitura do ecrã:', cmd.replace(' /sdcard/ui.xml', ''), '→', out.slice(0, 160), '·', (xml.match(/<node /g) || []).length, 'nós');
@@ -49,6 +56,7 @@ async function uiFrozen(tag) {
 // The same through Playwright's Android driver (UIAutomator 2 on the device): it also waits for an idle screen, but
 // goes on when the wait times out, so it reads the shade while the chronometer counts. Gives the centre of the node.
 async function uiPw(text, timeout = 45000) {
+  pwDriver = true;
   try { await device.wait({ text }, { timeout }); const i = await device.info({ text }); log('leitura pelo driver do Playwright:', String(text), '→', JSON.stringify({ text: i.text, bounds: i.bounds, clickable: i.clickable })); return { text: i.text, x: Math.round(i.bounds.x + i.bounds.width / 2), y: Math.round(i.bounds.y + i.bounds.height / 2) }; }
   catch (e) { log('leitura pelo driver do Playwright:', String(text), '→ não encontrado ·', String(e && e.message || e).split('\n')[0].slice(0, 200)); return null; }
 }
@@ -122,11 +130,15 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
 
   // ---------- 1. instalar o APK publicado ----------
-  let installed = false;
+  let installed = false, usedVar = false;
   await part('1. instalar', async () => {
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
     installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi);
+    if (!installed && noAbi && VAR) {
+      try { out = adb(['install', '-r', VAR], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+      installed = usedVar = ok(`1. a variante x86_64 do mesmo código instala neste Android (API ${SDK}): o minSdk e o manifesto servem`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '));
+    }
     if (!installed) return;
     info.vOld = vcode();
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -144,7 +156,21 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     device.setDefaultTimeout(60000);
     try { await getPage(120000); pageOk = true; } catch (e) { shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
   });
-  if (!pageOk) return finish(info);
+  if (!pageOk) {
+    // Old WebView (the Android 6 image ships one that cannot be updated on the emulator): what can still be checked from outside
+    await part('1e. sem página', async () => {
+      const wv = sh('dumpsys package com.google.android.webview | grep -m1 versionName') + ' ' + sh('dumpsys package com.android.webview | grep -m1 versionName'); info.webview = (info.webview + ' ' + wv).trim();
+      const cap = sh('logcat -d | grep -E "Capacitor|chromium" | tail -25'); log('logcat (Capacitor, chromium):\n' + cap);
+      ok('1. a parte Android da app arranca (o Capacitor regista os plugins no logcat)', /Capacitor/.test(cap), cap.split('\n').slice(0, 3).join(' | ').slice(0, 300));
+      peek(shot('o-que-se-ve'));
+      let out; try { out = adb(['install', '-r', usedVar ? VAR : NEW || OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+      ok('1. reinstalar por cima funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]);
+      launch(); await sleep(8000); peek(shot('depois-de-reinstalar'));
+      ok('1. a app volta a abrir e fica à frente', inFront(), resumed());
+      ok('ℹ neste Android o resto (ponte na página, voltar, notificação, pasta) NÃO foi testado: o teste não consegue falar com este WebView', false, info.webview, true);
+    });
+    return finish(info);
+  }
 
   // ---------- 1c. criar dados ----------
   let before = null;
@@ -181,10 +207,10 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
 
   // ---------- 1d. instalar o APK novo por cima ----------
   await part('1d. por cima', async () => {
-    const apk = NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+    const apk = usedVar ? VAR : NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     info.vNew = vcode();
-    ok(NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
-    if (NEW) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
+    ok(usedVar ? '1. reinstalar a variante por cima (neste Android o APK publicado não instala: não é o teste «novo por cima do publicado»)' : NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
+    if (NEW && !usedVar) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
     launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
     const s = await sig(page);
