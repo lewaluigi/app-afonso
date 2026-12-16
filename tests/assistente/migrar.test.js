@@ -187,7 +187,7 @@ const af1 = 'AF1.' + Buffer.from(JSON.stringify({ repo: REPO, token: TOKEN })).t
     const h = await family(p), fam = [...w1.fams.values()][0], before = fam.rows.size;
     ok(/id="gh-warn"/.test(h) && /id="sy-code"/.test(h), 'C: o segundo telemóvel (ainda no GitHub) vê o aviso e pode colar um convite da família');
     await p.fill('#sy-code', invite); await p.click('[data-a="usecode"]'); await p.waitForTimeout(600);
-    ok(/Partilhar os registos deste telemóvel/.test((await st(p)).sheet), 'C: pergunta antes de partilhar os registos que já tem');
+    ok(/Entrar nesta família\?/.test((await st(p)).sheet) && /id="join-warn"|Este telemóvel já tem dados de um bebé/.test((await st(p)).sheet), 'C: pergunta antes de partilhar os registos que já tem (o aviso de entrar numa família da versão 102)');
     await p.click('#sheet [data-a="joinok"]'); await p.waitForTimeout(1500); await idle(p); await p.waitForTimeout(500); await idle(p);
     const s = await st(p);
     ok(s.sync && s.sync.cloud === 1 && !s.ls.includes(TOKEN), 'C: o segundo telemóvel passou para a família e esqueceu o token');
