@@ -280,7 +280,7 @@ Respostas propostas para o formulário «Segurança dos dados» da Play Console,
 | Informações pessoais › Endereço de email | Sim | Não | Sim | Gestão da conta | Só na recuperação com a conta Google (o Supabase guarda o email da conta). |
 | Informações pessoais › Nome | Sim | Não | Sim | Gestão da conta | Só na recuperação com a conta Google: o Supabase Auth guarda normalmente o nome e a fotografia do perfil que a Google entrega. Não o confirmei no projeto real: vê em Authentication › Users. |
 | Informações pessoais › IDs de utilizador | Sim | Não | Sim | Gestão da conta | O identificador da conta Google, nas mesmas condições. |
-| Ficheiros e documentos / registos sem cifra | Sim | Não | Sim | Funcionalidade da app | Só para quem ainda tem a sincronização antiga por repositório GitHub: os registos vão **sem cifra** para um repositório privado na conta GitHub da própria pessoa. |
+| Ficheiros e documentos / registos sem cifra | Sim | Não | Sim | Funcionalidade da app | Só para quem ainda tem a sincronização antiga por repositório GitHub, que desde a versão 103 já não pode ser ligada: os registos vão **sem cifra** para um repositório privado na conta GitHub da própria pessoa, até carregar em «Passar para a família cifrada». |
 | Áudio › Gravações de voz | Não | Não | | | O áudio vai para o reconhecimento de voz do Android ou do browser, não para a app. A voz sem internet (Vosk) fica no telemóvel. |
 | Localização | Não | Não | | | As coordenadas só aparecem no ecrã de emergência e não saem do telemóvel. |
 

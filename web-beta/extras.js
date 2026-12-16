@@ -666,13 +666,15 @@ const TEST_ONLY = () => BETA || /^(127\.0\.0\.1|localhost)$/.test(location.hostn
 
 // ---------- read-only mode for relatives ----------
 const VIEWER = () => LS.get('viewer', false) === true;
+// (version 103) a visitor still on the old GitHub sync: told that it is not encrypted and whom to ask for a new invite
+const ghViewWarnHtml = () => syncCfg && !syncCfg.cloud ? `<div class="alert amber" style="margin-top:.6rem"><b>A sincronização por GitHub envia os registos sem cifra</b>Pede a quem te convidou um convite novo, da família cifrada.</div>` : '';
 const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
 function viewerHome() {
   const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
-  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${ghViewWarnHtml()}${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
     ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
@@ -683,7 +685,7 @@ function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
-    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
 // ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
@@ -707,27 +709,13 @@ async function backupRestore(day) {
   cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
 }
 function backupInviteHtml() {
-  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>
-  <h2>Convidar alguém só para ver</h2><div class="card"><p>Para avós ou familiares: veem o estado do dia e o histórico, sem poder registar nem alterar.</p>
-    <label class="f"><span>Token só de leitura (fine-grained, Contents: Read-only, só para ${esc(syncCfg.repo)})</span><input type="password" id="view-token" autocomplete="off"></label>
-    <button class="btn sm pri" data-a="viewcode">Criar código de convite</button>
-    <small style="display:block;margin-top:.6rem">Usa um token diferente do vosso, criado só com leitura: quem tiver o código consegue ler os registos. Para retirar o acesso, apaga esse token no GitHub.</small></div>`;
+  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>`;
 }
 Object.assign(EXTRA_ACTIONS, {
-  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV1…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
+  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV2…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
   async viewjoin() {
     if (await cloudJoin($('#view-code').value, true)) return;
-    let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
-    if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
-  },
-  async viewcode() {
-    const token = $('#view-token').value.trim(); if (!token) return toast('Cola o token só de leitura');
-    try {
-      const r = await gh('', {}, { repo: syncCfg.repo, token }); if (!r.ok) return toast(r.status === 401 ? 'O GitHub rejeitou esse token' : 'Esse token não tem acesso ao repositório');
-      const j = await r.json(); if (j.permissions && j.permissions.push) return toast('Esse token também pode escrever. Cria um só com leitura (Contents: Read-only).');
-    } catch (e) { return toast('Sem ligação ao GitHub'); }
-    $('#view-token').value = ''; await copy('AV1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ repo: syncCfg.repo, token })))));
-    toast('Código de convite copiado. Envia-o por um canal privado.');
+    toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
   viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
@@ -804,9 +792,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 102;
+const APP_VER = 103;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],

@@ -132,5 +132,11 @@ for d in ['web-beta']:
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')
+    # versão 103: the old GitHub sync cannot be connected any more, and the page says what moving does and does not do
+    ok('já não pode ser ligada' in sec('github') and 'Passar para a família cifrada' in sec('github'), f'{d}/privacidade.html: a sincronização antiga já não pode ser ligada e há um botão para sair dela')
+    ok(re.search(r'<b>não apaga</b> o repositório', sec('github')) and 'Delete this repository' in sec('apagar'), f'{d}/privacidade.html: passar para a família não apaga o repositório, e como o apagar')
+    js = open(d + '/app.js').read() + open(d + '/extras.js').read()
+    ok(not re.search(r'sy-token|sy-repo|view-token|tryConnect|copycode|viewcode', js), f'{d}: a app já não tem o formulário nem as funções para ligar um repositório')
+    ok('data-a="ghmove">Passar para a família cifrada' in js and 'ghmovego' in app, f'{d}: a app tem o botão de que a privacidade fala')
 print(f'Play Store: {n - fails}/{n}')
 sys.exit(1 if fails else 0)

@@ -39,8 +39,9 @@
 <p>Se criares uma ligação para o pediatra, um resumo dos últimos 7 dias (o mesmo texto do «Resumo semanal» da app, com o nome do bebé, mais as últimas medições, até 12) é cifrado no teu telemóvel e guardado no servidor. A chave para o ler vai só na ligação, por isso o servidor não o consegue ler; quem tiver a ligação consegue. Ao fim de 7 dias o servidor deixa de entregar o resumo, e apaga-o da próxima vez que alguém criar ou abrir uma ligação. Podes apagar a ligação antes do prazo, no telemóvel que a criou; esse telemóvel lembra-se só das 10 ligações mais recentes, e as mais antigas deixam de se poder apagar antes do prazo.</p>
 
 <h2 id="github">Sincronização antiga por repositório GitHub</h2>
-<p>Quem ligou a sincronização antiga envia os registos <b>sem cifra</b> para um repositório privado na sua própria conta GitHub. O GitHub e quem tiver acesso a esse repositório conseguem lê-los. A sincronização da família, descrita acima, é cifrada e substitui esta.</p>
-<p>Nesse repositório fica também, <b>sem cifra</b>, uma cópia por dia de todos os registos (as 14 mais recentes) e o histórico de alterações do próprio GitHub. A chave de acesso ao repositório fica guardada no telemóvel e vai dentro do «código de configuração» que se passa aos outros telemóveis: quem tiver esse código lê e altera o repositório.</p>
+<p>Esta sincronização já não pode ser ligada. Quem a ligou em versões anteriores continua a enviar os registos <b>sem cifra</b> para um repositório privado na sua própria conta GitHub, até passar para a família: o GitHub e quem tiver acesso a esse repositório, ou ao token, conseguem lê-los. A app mostra esse aviso em Hoje e em Mais › Família e partilha, com o botão «Passar para a família cifrada», que envia todos os registos cifrados para a família, confirma no servidor que estão lá todos e só então desliga o GitHub do telemóvel.</p>
+<p>Nesse repositório fica também, <b>sem cifra</b>, uma cópia por dia de todos os registos (as 14 mais recentes) e o histórico de alterações do próprio GitHub. A chave de acesso ao repositório fica guardada no telemóvel e ia dentro do «código de configuração» que se passava aos outros telemóveis: quem tiver esse código lê e altera o repositório. Ao passar para a família, a chave é apagada do telemóvel.</p>
+<p>Passar para a família <b>não apaga</b> o repositório: os registos antigos continuam lá, sem cifra, até o apagares no GitHub. A app não o consegue apagar.</p>
 
 <h2>Outros serviços</h2>
 <p><b>Reconhecimento de voz do sistema ou do browser</b>, se usares o registo por voz: o áudio é tratado por esse serviço, de acordo com as regras de quem o fornece.</p>
@@ -60,7 +61,7 @@
 <tr><td>O acesso com nome e frase</td><td>No mesmo sítio, «Apagar o acesso com nome e frase», com o nome e a frase. Sem eles, ninguém o consegue encontrar para apagar (nem quem gere o servidor); sem a frase, também ninguém o consegue abrir.</td></tr>
 <tr><td>As cópias de segurança</td><td>São ficheiros teus: apaga-os na pasta que escolheste ou onde os descarregaste.</td></tr>
 <tr><td>A ligação para o pediatra</td><td>No resumo dos últimos 7 dias, «Ligação para o pediatra» › «Apagar», no telemóvel que a criou (as 10 mais recentes). Sem isso, deixa de funcionar ao fim de 7 dias.</td></tr>
-<tr><td>O repositório da sincronização antiga</td><td>Na tua conta GitHub.</td></tr>
+<tr><td>O repositório da sincronização antiga</td><td>Na tua conta GitHub: no repositório, Settings › Delete this repository. Apaga também o token. A app não o consegue fazer por ti.</td></tr>
 </table>
 
 <h2>Os teus direitos</h2>

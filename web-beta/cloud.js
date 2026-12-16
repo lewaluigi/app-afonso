@@ -11,9 +11,9 @@ const cunb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const csha = s => crypto.subtle.digest('SHA-256', cu8(s));
 async function cloudFromSecret(sec) { return { cloud: 1, repo: 'família', fam: chex(await csha('fam:' + sec)).slice(0, 40), wk: chex(await csha('write:' + sec)), enc: cb64(await csha('enc:' + sec)), sec }; }
 let cKey = null, cKeyFor = '';
-async function cloudKey() { if (cKeyFor !== syncCfg.enc) { cKey = await crypto.subtle.importKey('raw', cunb64(syncCfg.enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKeyFor = syncCfg.enc; } return cKey; }
-async function cloudEnc(r) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cloudKey(), cu8(JSON.stringify(r)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }
-async function cloudDec(d) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(), b.subarray(12)))); }
+async function cloudKey(cfg = syncCfg) { if (cKeyFor !== cfg.enc) { cKey = await crypto.subtle.importKey('raw', cunb64(cfg.enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKeyFor = cfg.enc; } return cKey; }
+async function cloudEnc(r, cfg) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cloudKey(cfg), cu8(JSON.stringify(r)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }
+async function cloudDec(d, cfg) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(cfg), b.subarray(12)))); }
 async function cloudRpc(fn, body, tok) {
   const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
   const r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) });
@@ -78,7 +78,7 @@ function cloudCardHtml() {
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
     ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gsave">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small style="display:block;margin-top:.4rem">Acesso guardado na conta Google <span data-notr>${esc(LS.get('gSaved', ''))}</span>.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
     <small style="display:block;margin-top:.6rem">Os registos saem deste telemóvel cifrados: o servidor não os consegue ler. Quem tiver o convite consegue, por isso envia-o por um canal privado.</small>
-    <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="famdelete">Apagar a família do servidor</button></div>${cloudEraseHtml()}`;
+    <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="famdelete">Apagar a família do servidor</button></div>${ghWasHtml()}${cloudEraseHtml()}`;
   return `<p>Os dados estão guardados só neste telemóvel. Cria uma família para os partilhar com outro telemóvel, sem contas.</p>
     <button class="btn pri wide" data-a="famnew">Criar família</button>
     <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm pri" data-a="usecode">Entrar na família</button><div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gget">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>${cloudEraseHtml()}`;
@@ -139,6 +139,7 @@ async function cloudJoin(code, asViewer, onJoin) {
     cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok">Entrar mesmo assim</button></div>`); return true;
   }
   // The family's baby profile wins over whatever was typed on this phone before joining.
+  if (ghOld()) { try { await ghPullAll(); } catch (e) { } ghLeave(); } // leaving the old GitHub sync for a family that already exists: one last read, then the token leaves the phone
   const st = recs.get('settings'); if (st) { st.u = 1; persist('core'); }
   cloudAttach(cfg); if (onJoin) onJoin();
   if (asViewer) { dirty.clear(); LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); }
@@ -188,7 +189,7 @@ function joinFromLink() {
   const m = /^#j=(A[FV]2\.[\w.-]{40,120})$/.exec(location.hash); if (!m) return false;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   if (DEMO || !cloudOn() || !cloudParse(m[1])) return false;
-  if (syncCfg) { toast('Este telemóvel já está ligado a uma família'); return false; }
+  if (syncCfg && syncCfg.cloud) { toast('Este telemóvel já está ligado a uma família'); return false; }
   pendingJoin = m[1]; const view = /^AV2\./.test(m[1]), warn = !view && bkHasData();
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
@@ -371,4 +372,72 @@ Object.assign(CLOUD_ACTIONS, {
     const txt = ['Diagnóstico do servidor · ' + new Date().toISOString(), 'App ' + APP_VER + ' · esquema esperado ' + SCHEMA_WANT, ...srvRows(c).map(([k, v, okk]) => `${okk ? 'ok' : '!!'} ${k}: ${v}`), 'Funções: ' + (c.fns || []).join(', '), 'Recusadas: ' + (c.denied || []).join(', ')].join('\n');
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>${tr('Diagnóstico do servidor')}<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="12" data-notr>${esc(txt)}</textarea>`); }
   }
+});
+
+// ---------- leaving the old GitHub sync (version 103) ----------
+// The old sync sends the records in clear to a private repository. It can no longer be connected; who still has it
+// moves here: read the repository one last time, create a family, send every record encrypted, check on the server
+// that all of them are there, and only then forget the repository and its token. Any failure leaves everything as it was.
+const ghOld = () => !!(syncCfg && !syncCfg.cloud);
+async function ghPullAll() {
+  const r = await gh('/contents/data'); let files = [];
+  if (r.ok) files = await r.json(); else if (r.status !== 404) throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
+  for (const fl of files) if (/\.json$/.test(fl.name)) await pull(fl.name.slice(0, -5));
+  cache = {};
+}
+function ghLeave() { if (ghOld()) LS.set('ghWas', syncCfg.repo); shas = {}; LS.set('shas', {}); }
+function ghWasHtml() {
+  const w = LS.get('ghWas', ''); if (!w) return '';
+  return `<div class="alert amber" id="gh-was" style="margin-top:.9rem"><b>O repositório antigo ainda tem os registos sem cifra</b><span data-t>${tx('Este telemóvel já não usa o repositório {a}, mas os registos continuam lá, na tua conta GitHub. A app não o consegue apagar: apaga-o no GitHub (Settings › Delete this repository) e apaga também o token.', { a: esc(w) })}</span><div class="row"><button class="btn sm" data-a="ghwasok">Já apaguei</button></div></div>`;
+}
+const ghLocalN = () => [...recs.values()].filter(r => r.u > 0).length;
+function ghMoveSheet(st, msg) {
+  const head = `<h3>Passar para a família cifrada<button class="btn sm" data-a="close">Fechar</button></h3>`;
+  if (st === 'gh') return openSheet(`${head}<div class="alert amber"><b>Não foi possível ler o repositório do GitHub</b><span data-t>${tx('Erro: {a}. Nada foi mudado.', { a: esc(tr(msg || '?')) })}</span></div><p class="mute">Sem essa leitura, o que outro telemóvel enviou e este ainda não recebeu fica de fora da família.</p><button class="btn pri wide" data-a="ghmovego">Tentar de novo</button><button class="btn wide" style="margin-top:.5rem" data-a="ghmovego" data-v="local">Passar só com os registos deste telemóvel</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
+  if (st === 'fail') return openSheet(`${head}<div class="alert red"><b>Não foi possível passar</b><span data-t>${tx('Erro: {a}. Nada foi mudado: este telemóvel continua ligado ao GitHub.', { a: esc(tr(msg || '?')) })}</span></div><button class="btn pri wide" data-a="ghmovego">Tentar de novo</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
+  if (st === 'done') return openSheet(`${head}<div class="alert info" id="ghm-done"><b>Feito: este telemóvel está na família cifrada</b><span data-t>${tx('{a} registos enviados cifrados e confirmados no servidor. O GitHub foi desligado deste telemóvel.', { a: msg })}</span></div>${ghWasHtml()}<p>Os outros telemóveis têm de entrar na família com um convite novo:</p><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>`);
+  openSheet(`${head}<p><span data-t>${tx('Este telemóvel tem {a} registos.', { a: ghLocalN() })}</span> <span>A app faz isto, por esta ordem:</span></p><ol style="margin:.3rem 0 .8rem 1.2rem;line-height:1.5"><li>Lê uma última vez o repositório do GitHub.</li><li>Cria a família e envia todos os registos cifrados.</li><li>Confirma no servidor que estão lá todos.</li><li>Só então desliga o GitHub deste telemóvel.</li></ol><p class="mute">Se alguma coisa falhar, fica tudo como está.</p><button class="btn pri wide" data-a="ghmovego">Passar agora</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
+}
+async function ghMove(localOnly) {
+  if (!ghOld() || VIEWER() || ghMove.busy) return;
+  if (!cloudOn()) return toast('A família cifrada não está disponível neste telemóvel');
+  if (!navigator.onLine) return toast('Sem rede');
+  ghMove.busy = true; const say = t => { const m = $('#ghm-msg'); if (m) m.textContent = tr(t); };
+  for (let i = 0; i < 150 && syncSt.busy; i++) await new Promise(r => setTimeout(r, 100)); // a sync with GitHub in flight ends first
+  syncSt.busy = true; const free = () => { ghMove.busy = false; syncSt.busy = false; };
+  let cfg = null, made = false, all, since = 0;
+  try {
+    if (!localOnly) { say('A ler o repositório do GitHub…'); try { await ghPullAll(); } catch (e) { free(); return ghMoveSheet('gh', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação'); } }
+    all = [...recs.values()].filter(r => r.u > 0); const want = new Map(all.map(r => [r.id, r.u]));
+    cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32))));
+    say('A criar a família…'); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); made = true;
+    say('A enviar os registos cifrados…');
+    for (let i = 0; i < all.length; i += 50) {
+      const rows = []; for (const r of all.slice(i, i + 50)) rows.push({ id: r.id, u: r.u, d: await cloudEnc(r, cfg) });
+      await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows });
+    }
+    say('A confirmar no servidor…');
+    const got = new Map();
+    for (let page = 0; page < 400; page++) {
+      const rows = await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since }); if (!rows || !rows.length) break;
+      for (const row of rows) { since = Math.max(since, row.seq); const r = await cloudDec(row.d, cfg); if (!r || r.id !== row.id) throw new Error('registo trocado no servidor'); got.set(r.id, r.u); }
+      if (rows.length < 500) break;
+    }
+    const good = [...want].filter(([id, u]) => got.get(id) === u).length;
+    if (got.size !== want.size || good !== want.size) throw new Error(tx('o servidor tem {a} de {b} registos', { a: good, b: want.size }));
+  } catch (e) {
+    if (made) try { await cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }); } catch (e2) { }
+    cKeyFor = ''; free(); return ghMoveSheet('fail', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação ao servidor');
+  }
+  // every record is on the server: only now does the repository (and its token) leave this phone
+  ghLeave(); cloudAttach(cfg);
+  const by = {}; for (const r of all) { const b = bucketOf(r); (by[b] = by[b] || {})[r.id] = r.u; }
+  for (const b in by) LS.set('cs:' + b, by[b]);
+  LS.set('csince', since); syncSt.err = ''; free();
+  render(true); ghMoveSheet('done', all.length); syncNow();
+}
+Object.assign(CLOUD_ACTIONS, {
+  ghmove() { if (!ghOld() || VIEWER()) return; ghMoveSheet(); },
+  ghmovego(d) { return ghMove(d.v === 'local'); },
+  ghwasok() { LS.set('ghWas', ''); document.body.classList.remove('open'); render(true); }
 });
