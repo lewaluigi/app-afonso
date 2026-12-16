@@ -11,27 +11,30 @@
 const { chromium } = require('playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8767/';
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
-const ALL = ['fam_create', 'rec_pull', 'rec_push', 'fam_delete', 'vault_put', 'vault_get', 'vault_del', 'gvault_put', 'gvault_get', 'gvault_del', 'share_put', 'share_get', 'share_del'];
+const ALL = ['fam_create', 'rec_pull', 'rec_push', 'fam_delete', 'vault_put', 'vault_get', 'vault_del', 'gvault_put', 'gvault_get', 'gvault_del', 'gaccount_del', 'share_put', 'share_get', 'share_del'];
 const CASES = {
-  certo: { sv: { v: 1, fns: ALL, denied: [] } },
+  certo: { sv: { v: 2, fns: ALL, denied: [] } },
   antigo: { sv: 404 },
-  semShare: { sv: { v: 1, fns: ALL.filter(f => f !== 'share_get'), denied: [] } },
-  semPermissao: { sv: { v: 1, fns: ALL, denied: ['rec_push'] }, push: 401 },
+  semShare: { sv: { v: 2, fns: ALL.filter(f => f !== 'share_get'), denied: [] } },
+  semPermissao: { sv: { v: 2, fns: ALL, denied: ['rec_push'] }, push: 401 },
   versaoVelha: { sv: { v: 0, fns: ALL, denied: [] } },
   semRede: { sv: 'abort' },
   erro500: { sv: 500 },
   estranho: { sv: '<html>' },
   jsonEstranho: { sv: { ok: true } },
-  semSync: { sv: { v: 1, fns: ALL, denied: [] }, pull: 404 },
+  semSync: { sv: { v: 2, fns: ALL, denied: [] }, pull: 404 },
   // versão 101, depois da verificação independente da Parte 4
-  semFamDelete: { sv: { v: 1, fns: ALL.filter(f => f !== 'fam_delete'), denied: [] } },
-  offline: { sv: { v: 1, fns: ALL, denied: [] }, offline: true },
+  semFamDelete: { sv: { v: 2, fns: ALL.filter(f => f !== 'fam_delete'), denied: [] } },
+  offline: { sv: { v: 2, fns: ALL, denied: [] }, offline: true },
   r401: { sv: 401 },
   r403: { sv: 403 },
   html404: { sv: 'html404' },
-  deniedTexto: { sv: { v: 1, fns: ALL, denied: 'rec_push' } },
-  fnsObjetos: { sv: { v: 1, fns: ALL.map(f => ({ name: f })), denied: [] } },
+  deniedTexto: { sv: { v: 2, fns: ALL, denied: 'rec_push' } },
+  fnsObjetos: { sv: { v: 2, fns: ALL.map(f => ({ name: f })), denied: [] } },
   lento: { sv: 'slow' },
+  // versão 102: the schema is now version 2 (gaccount_del, to delete the Google account)
+  esquema1: { sv: { v: 1, fns: ALL.filter(f => f !== 'gaccount_del'), denied: [] } },
+  r401chave: { sv: 'key401' },
 };
 async function page(b, lang, cs) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: lang, timezoneId: 'Europe/Lisbon' });
@@ -45,8 +48,9 @@ async function page(b, lang, cs) {
       if (v === 404) return miss(); if (v === 500) return json(500, { message: 'boom' });
       if (v === 401) return json(401, { code: '42501', message: 'permission denied for function schema_version' });
       if (v === 403) return json(403, { message: 'Forbidden' });
+      if (v === 'key401') return json(401, { message: 'Invalid API key', hint: 'Double check your Supabase `anon` or `service_role` API key.' });
       if (v === 'html404') return r.fulfill({ status: 404, contentType: 'text/html', body: '<html><body>Not Found</body></html>' });
-      if (v === 'slow') { await new Promise(ok => setTimeout(ok, 12e3)); return json(200, { v: 1, fns: ALL, denied: [] }).catch(() => {}); }
+      if (v === 'slow') { await new Promise(ok => setTimeout(ok, 12e3)); return json(200, { v: 2, fns: ALL, denied: [] }).catch(() => {}); }
       if (typeof v === 'string') return r.fulfill({ status: 200, contentType: 'text/html', body: v });
       return json(200, v);
     }
@@ -79,18 +83,21 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     const t0 = Date.now(), t = await diag(p), took = Date.now() - t0;
     if (cs.offline) await p.context().setOffline(false);
     const fix = /precisa de ser atualizado/.test(t);
-    if (name === 'certo') ok(/O servidor responde/.test(t) && /Versão 1 \(esta app espera a 1\)/.test(t) && (t.match(/Pronto\./g) || []).length === 4 && !fix, `${name}: tudo pronto: ${t}`);
+    if (name === 'certo') ok(/O servidor responde/.test(t) && /Versão 2 \(esta app espera a 2\)/.test(t) && (t.match(/Pronto\./g) || []).length === 4 && !fix, `${name}: tudo pronto: ${t}`);
     if (name === 'antigo') ok(/esquema antigo, sem versão/.test(t) && fix && /supabase\/schema\.sql/.test(t), `${name}: diz que é antigo e o que correr: ${t}`);
     if (name === 'semShare') ok(/Ligação para o pediatra: ⚠ Falta no servidor: share_get/.test(t) && (t.match(/Pronto\./g) || []).length === 3 && fix, `${name}: só o pediatra em falta: ${t}`);
     if (name === 'semPermissao') ok(/Sincronização da família: ⚠ Sem permissão para: rec_push/.test(t) && fix, `${name}: sem permissão mostrado: ${t}`);
-    if (name === 'versaoVelha') ok(/Esquema: ⚠ Versão 0 \(esta app espera a 1\)/.test(t) && fix, `${name}: versão antiga, assinalada: ${t}`);
+    if (name === 'versaoVelha') ok(/Esquema: ⚠ Versão 0 \(esta app espera a 2\)/.test(t) && fix, `${name}: versão antiga, assinalada: ${t}`);
     if (name === 'semRede') ok(/Sem ligação ao servidor/.test(t) && !fix, `${name}: sem rede, sem pedir para atualizar: ${t}`);
     if (name === 'erro500') ok(/erro 500/.test(t) && !fix, `${name}: erro 500: ${t}`);
     if (name === 'jsonEstranho') ok(/Esquema: ⚠ A resposta do servidor não se percebe/.test(t) && fix && !/Pronto\./.test(t), `${name}: JSON sem a lista de funções, assinalado: ${t}`);
     if (name === 'estranho') ok(/Esquema: ⚠ A resposta do servidor não se percebe/.test(t) && fix && !/Pronto\./.test(t), `${name}: resposta estranha, assinalada: ${t}`);
     if (name === 'semFamDelete') ok(/Sincronização da família: ⚠ Falta no servidor: fam_delete/.test(t) && fix, `${name}: falta fam_delete, assinalado: ${t}`);
     if (name === 'offline') ok(/Sem ligação ao servidor/.test(t) && !/antigo/.test(t) && !fix, `${name}: telemóvel sem rede: sem ligação, não esquema antigo: ${t}`);
-    if (name === 'r401' || name === 'r403') ok(/não deixa a app perguntar a versão/.test(t) && fix && /supabase\/schema\.sql/.test(t) && !/Sem ligação/.test(t), `${name}: recusado: diz o que correr: ${t}`);
+    if (name === 'r401') ok(/não deixa a app perguntar a versão/.test(t) && fix && /supabase\/schema\.sql/.test(t) && !/Sem ligação/.test(t), `${name}: recusado (42501): diz o que correr: ${t}`);
+    // versão 102: a 401 or 403 that is not "permission denied for function" is the gateway refusing the app's key: the schema is not the cure
+    if (name === 'r403' || name === 'r401chave') ok(/recusou a chave da app/.test(t) && !fix && !/supabase\/schema\.sql/.test(t) && !/Sem ligação|Pronto\./.test(t), `${name}: chave recusada: não manda correr o schema.sql: ${t}`);
+    if (name === 'esquema1') ok(/Esquema: ⚠ Versão 1 \(esta app espera a 2\)/.test(t) && /Recuperação com Google: ⚠ Falta no servidor: gaccount_del/.test(t) && (t.match(/Pronto\./g) || []).length === 3 && fix, `${name}: servidor ainda na versão 1: diz o que falta e o que correr: ${t}`);
     if (name === 'html404') ok(/erro 404/.test(t) && !/antigo/.test(t) && !fix, `${name}: um 404 que não é do PostgREST não é esquema antigo: ${t}`);
     if (name === 'deniedTexto' || name === 'fnsObjetos') ok(/A resposta do servidor não se percebe/.test(t) && !/Pronto\.|Falta no servidor/.test(t) && fix, `${name}: tipos errados, assinalado: ${t}`);
     if (name === 'lento') ok(/não respondeu a tempo/.test(t) && took < 13e3 && !fix, `${name}: rede lenta: diz que não respondeu a tempo (${took} ms): ${t}`);
@@ -99,7 +106,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     if (name === 'certo' || name === 'semShare') {
       await p.evaluate(() => { window.__clip = null; navigator.clipboard.writeText = x => { window.__clip = x; return Promise.resolve(); }; });
       await p.evaluate(() => EXTRA_ACTIONS.srvcopy()); const c = await p.evaluate(() => window.__clip) || '';
-      ok(/Diagnóstico do servidor/.test(c) && /esquema esperado 1/.test(c) && /Funções: fam_create/.test(c), `${name}: o diagnóstico copia-se: ${c.slice(0, 120)}`);
+      ok(/Diagnóstico do servidor/.test(c) && /esquema esperado 2/.test(c) && /Funções: fam_create/.test(c), `${name}: o diagnóstico copia-se: ${c.slice(0, 120)}`);
       ok(!['a'.repeat(40), 'b'.repeat(64), 'A'.repeat(43), 'c'.repeat(43), 'familia-do-teste', 'Mãe', 'nappy'].some(w => c.includes(w)), `${name}: o texto copiado não tem dados da família`);
     }
     // the app keeps working: a record is saved and stays, whatever the server does
@@ -115,6 +122,66 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     ok(await p.evaluate(() => recs.size) === before + 1, `${name}: o registo fica depois de reabrir`);
     ok(p.errs.length === 0, `${name}: sem erros na página: ${p.errs.join(' | ')}`);
     await p.context().close();
+  }
+  // ---------- versão 102: deleting from the app what stays on the server besides the family ----------
+  {
+    const p = await page(b, 'pt', CASES.certo), calls = [];
+    await p.context().unroute(/supabase\.co\//);
+    let acc = 200, vault = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=';
+    await p.context().route(/supabase\.co\//, async r => {
+      const u = r.request().url(), fn = (u.match(/rpc\/(\w+)/) || [])[1] || (/auth\/v1\/authorize/.test(u) ? 'authorize' : /auth\/v1\/token/.test(u) ? 'token' : '?');
+      calls.push([fn, r.request().postData() || '', r.request().headers().authorization || '', u]);
+      const json = (st, body) => r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(body) });
+      if (fn === 'authorize') return r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Google</body></html>' });
+      if (fn === 'token') return json(200, { access_token: 'tok-123', user: { id: '11111111-2222-3333-4444-555555555555', email: 'mae@example.com' } });
+      if (fn === 'gaccount_del') return acc === 200 ? json(200, null) : json(404, { code: 'PGRST202', message: 'Could not find the function public.gaccount_del without parameters in the schema cache' });
+      if (fn === 'vault_get') return json(200, vault); if (fn === 'rec_pull') return json(200, []); if (fn === 'rec_push') return json(200, 1);
+      return json(200, null);
+    });
+    await p.evaluate(() => { LS.set('gSaved', 'mae@example.com'); LS.set('recSaved', 0); tab = 'more'; msub = 'family'; render(true); });
+    const btns = await p.evaluate(() => [...document.querySelectorAll('#view [data-a="gdel"], #view [data-a="recdel"]')].map(e => e.textContent.trim()));
+    ok(btns.includes('Apagar a conta Google do servidor') && btns.includes('Apagar o acesso com nome e frase'), 'apagar: os dois botões em Mais › Família e partilha: ' + btns);
+    // without a session: the app asks to sign in with Google first, and comes back to the confirmation
+    await p.evaluate(() => CLOUD_ACTIONS.gdel()); await p.waitForTimeout(200);
+    ok(/inicia sessão com a mesma conta Google/.test(await p.textContent('#sheet')) && !calls.some(c => c[0] === 'gaccount_del'), 'apagar conta: sem sessão, pede primeiro o início de sessão');
+    await p.click('#sheet [data-a="gdelgo"]'); await p.waitForTimeout(900);
+    const au = calls.find(c => c[0] === 'authorize');
+    ok(au && /provider=google/.test(au[3]) && /code_challenge=/.test(au[3]), 'apagar conta: vai ao início de sessão do Google (PKCE)');
+    await p.goto(url + '?code=abc123'); await p.waitForTimeout(1200);
+    let sh = await p.textContent('#sheet');
+    ok(/Apagar a conta Google do servidor\?/.test(sh) && /mae@example\.com/.test(sh) && /a própria conta/.test(sh), 'apagar conta: de volta do Google, a confirmação diz a conta e o que é apagado: ' + sh.slice(0, 160));
+    ok(!calls.some(c => c[0] === 'gaccount_del'), 'apagar conta: nada é apagado antes de confirmar');
+    // the server still on schema 1 (no gaccount_del): said clearly, nothing marked as deleted
+    acc = 404; await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700);
+    ok(/precisa de ser atualizado/.test(await p.evaluate(() => document.querySelector('#toast').textContent)) && await p.evaluate(() => LS.get('gSaved', '')) === 'mae@example.com', 'apagar conta: servidor sem a função: diz que precisa de ser atualizado e não marca como apagada');
+    acc = 200; await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700);
+    const dc = calls.filter(c => c[0] === 'gaccount_del').pop(); sh = await p.textContent('#sheet');
+    ok(dc && dc[2] === 'Bearer tok-123', 'apagar conta: gaccount_del chamado com a sessão da pessoa: ' + (dc && dc[2]));
+    ok(/Conta apagada/.test(sh) && /mae@example\.com/.test(sh) && /sem acesso de recuperação/.test(sh), 'apagar conta: confirmação, com o aviso de que a família ficou sem recuperação: ' + sh.slice(0, 200));
+    ok(await p.evaluate(() => LS.get('gSaved', '')) === '' && await p.evaluate(() => gTok) === null, 'apagar conta: o telemóvel esquece a conta e a sessão');
+    ok(await p.evaluate(() => !!syncCfg && recs.size > 0), 'apagar conta: a família e os registos deste telemóvel não mudam');
+    // the access with a name and a phrase: only with both; a wrong pair deletes nothing
+    await p.evaluate(() => { document.body.classList.remove('open'); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200);
+    vault = null; await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso'); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
+    ok(/Nome ou frase incorretos/.test(await p.evaluate(() => document.querySelector('#toast').textContent)) && !calls.some(c => c[0] === 'vault_del'), 'apagar nome e frase: par errado não apaga nada');
+    vault = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='; await p.evaluate(() => LS.set('recSaved', 5)); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
+    const vd = calls.find(c => c[0] === 'vault_del'), vg = calls.filter(c => c[0] === 'vault_get').pop();
+    ok(vd && /"p_id":"[0-9a-f]{64}"/.test(vd[1]) && JSON.parse(vd[1]).p_id === JSON.parse(vg[1]).p_id && !/mae-da-bia|quatro palavras/.test(vd[1]), 'apagar nome e frase: vault_del com o identificador calculado, sem o nome nem a frase: ' + (vd && vd[1].slice(0, 40)));
+    ok(await p.evaluate(() => LS.get('recSaved', 1)) === 0 && /Acesso apagado do servidor/.test(await p.evaluate(() => document.querySelector('#toast').textContent)), 'apagar nome e frase: confirmado');
+    ok(p.errs.length === 0, 'apagar: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+    // without a family on this phone the buttons are there too (someone who lost the phone and wants the account gone)
+    const q = await page(b, 'pt', CASES.certo); await q.evaluate(() => { syncCfg = null; LS.set('sync', null); tab = 'more'; msub = 'family'; render(true); });
+    ok(await q.evaluate(() => !!document.querySelector('#view [data-a="gdel"]') && !!document.querySelector('#view [data-a="recdel"]')), 'apagar: os botões também aparecem sem família neste telemóvel');
+    await q.context().close();
+    // the texts in the other languages
+    for (const lang of ['en', 'es', 'fr']) {
+      const r = await page(b, lang, CASES.certo);
+      await r.evaluate(() => { gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; tab = 'more'; msub = 'family'; render(true); CLOUD_ACTIONS.gdel(); }); await r.waitForTimeout(300);
+      const t = await r.textContent('#sheet') + ' ' + await r.evaluate(() => (document.querySelector('#view details') || {}).textContent || '');
+      const left = ['Apagar', 'Conta', 'do servidor', 'telemóvel', 'recuperação', 'sessão'].filter(w => t.includes(w)); ok(!left.length, `${lang}: apagar a conta: textos por traduzir: ${left} · ${t.slice(0, 200)}`);
+      await r.context().close();
+    }
   }
   // the 5 languages: nothing left in Portuguese, the copy works
   for (const lang of ['pt-BR', 'en', 'es', 'fr']) {

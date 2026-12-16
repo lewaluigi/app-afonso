@@ -804,9 +804,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 101;
+const APP_VER = 102;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
   [99, ["Cópia de segurança cifrada, sem conta Google: em Mais › Dados e privacidade escolhes uma palavra-passe e, na app Android, uma pasta do telemóvel. A app faz uma cópia por dia e a cada 20 registos, e guarda as 7 mais recentes. No browser, a cópia é um ficheiro descarregado, com um lembrete por semana. Repor nunca duplica registos. Na voz, dois biberões ditos na mesma frase sem «ml» («120 de leite materno e 30 de leite artificial») ficam os dois guardados."]],
@@ -987,7 +988,11 @@ Object.assign(EXTRA_ACTIONS, {
   babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
   babydelok(d) {
     const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
+    // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
+    // Android folder is let go when no other baby uses it
+    let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
     try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key'); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
     profSave(ids.filter(x => x !== d.v)); toast('Removido'); EXTRA_ACTIONS.babies();
   }
 });

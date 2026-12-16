@@ -35,6 +35,7 @@ O ficheiro `aab-play.yml` é gerado a partir de `apk.yml` com `python3 tools/ger
 - o `targetSdkVersion` pedido;
 - a ausência das duas permissões de atualização e da classe `AppUpdatePlugin`;
 - a presença do microfone, do widget, do cartão no ecrã bloqueado, do gesto de voltar e das classes da voz, do Gemini Nano, do Vosk e da cópia de segurança;
+- desde a versão 102, como no APK: o minSdk abaixo de 26, as classes do ML Kit e do Vosk e a biblioteca `libvosk.so` (arm64);
 - que não é uma versão de depuração (`debuggable`);
 - que a assinatura é a da chave dos secrets, e o dono do certificado.
 
@@ -71,9 +72,9 @@ Verificados com `python3 tools/textos-play.py` (título até 30 caracteres, desc
 
 **Título** (14 de 30 caracteres): Diário do bebé
 
-**Descrição curta** (73 de 80): Regista peito, biberões, sono e fraldas a falar. Sem contas nem anúncios.
+**Descrição curta** (71 de 80): Regista peito, biberões, sono e fraldas a falar. Sem conta obrigatória.
 
-**Descrição completa** (1316 de 4000):
+**Descrição completa** (1327 de 4000):
 
 ```text
 O Diário do bebé ajuda quem cuida de um bebé a registar o dia sem largar o bebé.
@@ -95,7 +96,7 @@ NO DIA A DIA
 
 PRIVACIDADE
 • Os registos ficam no teu telemóvel
-• Sem contas, sem publicidade e sem medição de utilização
+• Sem conta obrigatória, sem publicidade e sem medição de utilização
 • Partilha opcional com a família, cifrada no telemóvel: o servidor não a consegue ler
 • Cópia de segurança cifrada numa pasta tua, todos os dias
 
@@ -108,9 +109,9 @@ A app dá orientações gerais e não substitui aconselhamento médico.
 
 **Título** (14 de 30 caracteres): Diário do bebê
 
-**Descrição curta** (67 de 80): Registre mamadas, sono e fraldas falando. Sem contas, sem anúncios.
+**Descrição curta** (78 de 80): Registre mamadas, sono e fraldas falando. Sem conta obrigatória, sem anúncios.
 
-**Descrição completa** (1336 de 4000):
+**Descrição completa** (1347 de 4000):
 
 ```text
 O Diário do bebê ajuda quem cuida de um bebê a registrar o dia sem soltar o bebê.
@@ -132,7 +133,7 @@ NO DIA A DIA
 
 PRIVACIDADE
 • Os registros ficam no seu celular
-• Sem contas, sem publicidade e sem medição de uso
+• Sem conta obrigatória, sem publicidade e sem medição de uso
 • Compartilhamento opcional com a família, criptografado no celular: o servidor não consegue ler
 • Backup criptografado numa pasta sua, todos os dias
 
@@ -145,9 +146,9 @@ O app dá orientações gerais e não substitui aconselhamento médico.
 
 **Título** (27 de 30 caracteres): Baby diary: feeds and sleep
 
-**Descrição curta** (59 de 80): Log feeds, sleep and nappies by voice. No accounts, no ads.
+**Descrição curta** (65 de 80): Log feeds, sleep and nappies by voice. No account needed, no ads.
 
-**Descrição completa** (1336 de 4000):
+**Descrição completa** (1342 de 4000):
 
 ```text
 Baby diary helps whoever looks after a baby log the day without putting the baby down.
@@ -169,7 +170,7 @@ EVERY DAY
 
 PRIVACY
 • Your entries stay on your phone
-• No accounts, no ads and no usage tracking
+• No account needed, no ads and no usage tracking
 • Optional family sharing, encrypted on the phone: the server cannot read it
 • Encrypted backup to a folder you choose, every day
 
@@ -182,9 +183,9 @@ The app gives general guidance and does not replace medical advice.
 
 **Título** (15 de 30 caracteres): Diario del bebé
 
-**Descrição curta** (66 de 80): Registra tomas, sueño y pañales hablando. Sin cuentas ni anuncios.
+**Descrição curta** (77 de 80): Registra tomas, sueño y pañales hablando. Sin cuenta obligatoria ni anuncios.
 
-**Descrição completa** (1369 de 4000):
+**Descrição completa** (1380 de 4000):
 
 ```text
 El Diario del bebé ayuda a quien cuida de un bebé a registrar el día sin soltar al bebé.
@@ -206,7 +207,7 @@ EN EL DÍA A DÍA
 
 PRIVACIDAD
 • Los registros se quedan en tu móvil
-• Sin cuentas, sin publicidad y sin medición de uso
+• Sin cuenta obligatoria, sin publicidad y sin medición de uso
 • Compartir con la familia es opcional y va cifrado en el móvil: el servidor no puede leerlo
 • Copia de seguridad cifrada en una carpeta tuya, todos los días
 
@@ -219,9 +220,9 @@ La app da orientaciones generales y no sustituye el consejo médico.
 
 **Título** (15 de 30 caracteres): Journal de bébé
 
-**Descrição curta** (69 de 80): Notez tétées, sommeil et couches à la voix. Sans compte ni publicité.
+**Descrição curta** (68 de 80): Notez tétées, sommeil et couches à la voix. Sans compte obligatoire.
 
-**Descrição completa** (1494 de 4000):
+**Descrição completa** (1506 de 4000):
 
 ```text
 Journal de bébé aide la personne qui s'occupe d'un bébé à noter la journée sans poser le bébé.
@@ -243,7 +244,7 @@ AU QUOTIDIEN
 
 CONFIDENTIALITÉ
 • Vos entrées restent sur votre téléphone
-• Sans compte, sans publicité et sans mesure d'utilisation
+• Sans compte obligatoire, sans publicité et sans mesure d'utilisation
 • Partage facultatif avec la famille, chiffré sur le téléphone : le serveur ne peut pas le lire
 • Sauvegarde chiffrée dans un dossier de votre choix, chaque jour
 
@@ -277,11 +278,16 @@ Respostas propostas para o formulário «Segurança dos dados» da Play Console,
 | --- | --- | --- | --- | --- | --- |
 | Saúde e fitness › Informações de saúde | Sim | Não | Sim | Funcionalidade da app | Só com a sincronização da família ou a ligação para o pediatra. Cifrado no telemóvel; o servidor não o consegue ler. |
 | Informações pessoais › Endereço de email | Sim | Não | Sim | Gestão da conta | Só na recuperação com a conta Google (o Supabase guarda o email da conta). |
+| Informações pessoais › Nome | Sim | Não | Sim | Gestão da conta | Só na recuperação com a conta Google: o Supabase Auth guarda normalmente o nome e a fotografia do perfil que a Google entrega. Não o confirmei no projeto real: vê em Authentication › Users. |
+| Informações pessoais › IDs de utilizador | Sim | Não | Sim | Gestão da conta | O identificador da conta Google, nas mesmas condições. |
+| Ficheiros e documentos / registos sem cifra | Sim | Não | Sim | Funcionalidade da app | Só para quem ainda tem a sincronização antiga por repositório GitHub: os registos vão **sem cifra** para um repositório privado na conta GitHub da própria pessoa. |
 | Áudio › Gravações de voz | Não | Não | | | O áudio vai para o reconhecimento de voz do Android ou do browser, não para a app. A voz sem internet (Vosk) fica no telemóvel. |
 | Localização | Não | Não | | | As coordenadas só aparecem no ecrã de emergência e não saem do telemóvel. |
 
 - **Os dados são encriptados em trânsito?** Sim (HTTPS), e os registos também são cifrados no telemóvel antes de saírem.
-- **As pessoas podem pedir a eliminação dos dados?** Os registos sim: «Apagar a família do servidor», em Mais › Família e partilha. O acesso de recuperação guardado (com nome e frase, ou com Google) **não tem hoje um botão para o apagar na app**: o servidor tem as funções `vault_del` e `gvault_del`, mas a app não as usa. A Play Store pede uma forma de apagar os dados: ou se acrescenta esse botão, ou se indica um contacto para pedidos de eliminação.
+- **As pessoas podem pedir a eliminação dos dados?** Sim, na app (desde a versão 102), em Mais › Família e partilha: «Apagar a família do servidor» (os registos cifrados), «Apagar a conta Google do servidor» (a conta, o email e o acesso guardado nela) e «Apagar o acesso com nome e frase». A conta Google apaga-se com a função `gaccount_del()` do `supabase/schema.sql` (versão 2 do esquema).
+- **Eliminação de contas (política da Play Store).** A app deixa criar uma conta (a da recuperação com Google), por isso a Play Store pede um caminho na app e um endereço web. Na app: o botão acima. Na web: a página de privacidade, secção «Como apagar» (`…/privacidade.html#apagar`), que explica o caminho pela app aberta no browser e indica o contacto. **O contacto está por preencher.**
+- **O servidor vê metadados.** O identificador de cada registo inclui a hora a que foi criado, e a hora da última alteração vai às claras. A página de privacidade diz isto.
 - **Publicidade, análise de utilização, partilha com terceiros:** não.
 
 Dúvida que não consigo resolver: a Play Store trata de forma diferente os dados cifrados de ponta a ponta. Como só a família tem a chave, pode ser que a sincronização nem conte como «recolha». A proposta acima é a mais conservadora (declarar). Se quiseres declarar menos, confirma primeiro nas regras da Play Console.
@@ -300,7 +306,10 @@ A Play Console pede a declaração de apps de saúde. Respostas propostas:
 
 - Página: `https://lewaluigi.github.io/app-afonso/privacidade.html` (é a que vai na ficha da Play Store).
 - Revista nesta versão para dizer o que a app faz hoje: sincronização da família cifrada, recuperação com nome e frase ou com Google, ligação para o pediatra, cópia de segurança cifrada e os serviços de terceiros (Supabase, Google, reconhecimento de voz, GitHub).
-- **Continua a ser um rascunho:** falta o responsável pelo tratamento dos dados e um contacto, e convém uma revisão jurídica. A Play Store exige um contacto.
+- **Reescrita na versão 102** depois da verificação independente: o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra, o que a conta Google guarda, os metadados que o servidor vê, a sincronização antiga sem cifra e como apagar cada coisa.
+- Só existe em português; a ficha está em 5 línguas.
+- **Continua a ser um rascunho:** o responsável e o contacto estão marcados na página como «POR PREENCHER», e convém uma revisão jurídica. A Play Store exige um contacto.
+- A página que vai na ficha é a do live: só fica igual a esta depois de a versão ser publicada no live.
 
 ## A chave de assinatura: passos
 

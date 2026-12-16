@@ -1,6 +1,17 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 101) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 102) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 102: apagar a conta Google, privacidade com rigor e cópia de outro bebé com aviso (Parte A), sem mudanças na voz
+
+Relatório: `docs/relatorios/a-RELATORIO.md`. A voz não mudou: a tabela do voz-essencial é igual à da 101.
+
+1. **Esquema do servidor na versão 2** (`gaccount_del()`). Já corrido no Supabase real; o Diagnóstico do servidor, pela app, diz «Versão 2», tudo pronto (`docs/relatorios/a-diagnostico-real-v2.md`).
+2. **Apagar do servidor a conta Google e o acesso com nome e frase**, em Mais › Família e partilha, com ou sem família no telemóvel. Apagar uma conta Google real ainda não foi testado.
+3. **Página de privacidade reescrita**: o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra, e como apagar. O responsável e o contacto estão «POR PREENCHER».
+4. **Uma cópia de outro bebé já não entra em silêncio**: a app para, mostra os dois nomes e só repõe com «Repor mesmo assim»; o nome e a data de nascimento do bebé atual não mudam.
+5. **Remover um bebé apaga a chave das cópias dele.**
+6. Play Store parada, como pediste. A chave não foi tocada.
 
 ## Versão 101: Play Store preparada (Parte 5), correções da cópia de segurança e menos regras na voz
 

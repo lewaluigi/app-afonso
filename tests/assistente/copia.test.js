@@ -339,6 +339,125 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await p.context().close();
   }
 
+  // ---------- F. (versão 102) a copy of one baby is never merged into another without a clear warning ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const f1 = (await files(p)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop(), t1 = await p.evaluate(n => window.__bk.files[n], f1), n1 = (await snap(p)).n;
+    const hdr = JSON.parse(t1);
+    ok(!/Bebé|dob|baby/.test(JSON.stringify({ ...hdr, data: 0, chk: 0 })), 'F: o nome e a data de nascimento do bebé não vão às claras no ficheiro');
+    // a copy made before version 102: no "baby" inside, only the records
+    const legacy = await p.evaluate(async () => { const k = await bkKeyGet(), made = Date.now(), all = [...recs.values()]; return JSON.stringify({ app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, JSON.stringify({ made, ver: 101, recs: all })) }); });
+    // the same baby: its own copy, and an old copy with the same name and birth date, restore without any warning
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), legacy); await p.waitForTimeout(900);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)), 'F: cópia antiga do mesmo bebé (mesmo nome e data): repõe sem aviso: ' + await out(p));
+    // renamed after the copy: still the same baby (the id kept with the profile)
+    await p.evaluate(() => { setS({ name: 'Zé' }, true); render(true); });
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(900);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)), 'F: o bebé mudou de nome depois da cópia: continua a ser o mesmo, sem aviso: ' + await out(p));
+    await p.evaluate(() => { setS({ name: 'Bebé' }, true); render(true); });
+    // ---- the second baby: another name, another birth date, 5 records
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
+    const go = async id => { await p.evaluate(id => localStorage.setItem('btp:cur', id), id); await p.reload(); await p.waitForTimeout(500); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); };
+    // the second baby is added the way the app does it (Bebés › Adicionar bebé)
+    const ids1 = await p.evaluate(() => [...recs.keys()].filter(k => k !== 'settings'));
+    await act(p, 'babyadd'); await p.waitForTimeout(800); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    ok(await p.evaluate(() => PROFILE) === '2', 'F: segundo bebé criado pela app');
+    await p.evaluate(() => { setS({ name: 'Bia', dob: new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - i * 36e5, w: 1 }, true); render(true); });
+    const s2 = await snap(p);
+    for (const [what, text] of [['cópia nova', t1], ['cópia antiga (sem o bebé lá dentro)', legacy]]) {
+      await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), text); await p.waitForTimeout(500);
+      await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+      const o = await out(p), s3 = await snap(p);
+      ok(/parece ser de outro bebé/.test(o) && /Bebé/.test(o) && /Bia/.test(o) && /Nada foi mudado/.test(o), `F: ${what} do primeiro bebé no segundo: aviso com os dois nomes: ${o.slice(0, 200)}`);
+      ok(s3.h === s2.h, `F: ${what}: nada foi misturado antes de confirmar (${s2.n} → ${s3.n})`);
+      ok(await p.evaluate(() => !!document.querySelector('#bk-out [data-a="bkcancel"]') && !!document.querySelector('#bk-out [data-a="bkforce"]')), `F: ${what}: botões «Não repor» e «Repor mesmo assim»`);
+      await p.click('#bk-out [data-a="bkcancel"]'); await p.waitForTimeout(300);
+      ok((await snap(p)).h === s2.h && /Nada foi mudado/.test(await out(p)), `F: ${what}: «Não repor» não muda nada`);
+      ok(await p.evaluate(() => !document.querySelector('#bk-out [data-a="bkforce"]')), `F: ${what}: depois de «Não repor» já não há «Repor mesmo assim»`);
+    }
+    // the warning is in the phone's language
+    // confirming: the records come in, the name and birth date of this baby do not change, nothing is duplicated
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    const s4 = await snap(p), nm = await p.evaluate(() => [S().name, S().dob]);
+    const miss = await p.evaluate(ids => ids.filter(i => !recs.has(i)).length, ids1), mine = await p.evaluate(() => [...recs.values()].filter(r => r.k === 'nappy' && r.w === 1 && Date.now() - r.ts < 5 * 36e5).length);
+    ok(miss === 0 && s4.n > s2.n && ids1.length > 100, `F: «Repor mesmo assim»: entram todos os ${ids1.length} registos da cópia (faltam ${miss}): ${s2.n} → ${s4.n}`);
+    ok(mine >= 5, 'F: os registos que o segundo bebé já tinha continuam lá: ' + mine);
+    ok(nm[0] === 'Bia' && nm[1] === await p.evaluate(() => new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10)), 'F: o nome e a data de nascimento do segundo bebé não mudam: ' + nm);
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/parece ser de outro bebé/.test(await out(p)), 'F: repor outra vez a cópia do outro bebé volta a avisar');
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    ok((await snap(p)).n === s4.n, 'F: repor duas vezes não duplica');
+    // the dangerous order: the first baby's details were changed AFTER the second baby got its name (the copy's "settings" is the newer one)
+    await go(''); await p.evaluate(() => { setS({ name: 'Bebé', dob: S().dob }, true); render(true); });
+    const late = await p.evaluate(async () => { const k = await bkKeyGet(), made = Date.now(), all = [...recs.values()]; return JSON.stringify({ app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, JSON.stringify({ made, ver: 102, baby: { id: bkBabyId(), name: S().name, dob: S().dob }, recs: all })) }); });
+    const u1 = await p.evaluate(() => recs.get('settings').u);
+    await go('2');
+    ok(await p.evaluate(u => recs.get('settings').u < u, u1), 'F: (preparação) os dados do primeiro bebé foram mudados depois dos do segundo');
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), late); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/parece ser de outro bebé/.test(await out(p)), 'F: cópia mais recente do outro bebé: avisa');
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    const nm2 = await p.evaluate(() => [S().name, S().dob]);
+    ok(nm2[0] === 'Bia' && nm2[1] === nm[1], 'F: mesmo com a cópia mais recente, o nome e a data de nascimento do segundo bebé não mudam: ' + nm2);
+    // ---- removing a baby takes the key of its copies with it (a new baby with the same number does not inherit it)
+    await turnOn(p);
+    const b2file = (await files(p)).filter(f => /^bebe-copia-b2-/.test(f)).pop(), b2text = await p.evaluate(n => window.__bk.files[n], b2file);
+    const hasKey = id => p.evaluate(id => new Promise(ok => { const q = indexedDB.open('bebe-copia', 1); q.onsuccess = () => { const g = q.result.transaction('k').objectStore('k').get(id); g.onsuccess = () => ok(!!g.result); g.onerror = () => ok(null); }; q.onerror = () => ok(null); }), id);
+    ok(await hasKey('bt2:key') === true, 'F: o segundo bebé tem a chave das cópias dele');
+    await go('');
+    const fg0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length);
+    await act(p, 'babydelok', '2'); await p.waitForTimeout(600);
+    ok(await hasKey('bt2:key') === false, 'F: remover o bebé apaga a chave das cópias dele');
+    ok(await hasKey('bt:key') === true, 'F: a chave do primeiro bebé fica');
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === fg0, 'F: a pasta não é largada: o primeiro bebé ainda a usa');
+    await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    ok(await p.evaluate(() => PROFILE) === '2' && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: bebé novo com o mesmo número, vazio');
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), b2text); await p.waitForTimeout(900);
+    ok(/Palavra-passe desta cópia/.test(await out(p)) && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: o bebé novo não abre as cópias do removido sem a palavra-passe: ' + (await out(p)).slice(0, 120));
+    // a profile still empty takes a copy without a warning (a new phone, the same baby) and keeps the copy's baby id
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)) && await p.evaluate(() => S().name) === 'Bia', 'F: perfil vazio: a cópia entra sem aviso, com o nome do bebé: ' + (await out(p)).slice(0, 120));
+    ok(p.errs.length === 0, 'F: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // the warning in the other languages: nothing left in Portuguese
+  for (const lang of ['en', 'es', 'fr']) {
+    const p = await page(b, { lang });
+    await turnOn(p);
+    const f1 = (await files(p)).pop(), t1 = await p.evaluate(n => window.__bk.files[n], f1);
+    await p.evaluate(() => { LS.set('bkBaby', '0'.repeat(16)); setS({ name: 'Bia', dob: '2026-01-02' }, true); render(true); });
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(900);
+    const o = await out(p), left = ['cópia', 'telemóvel', 'Repor', 'registos', 'mudado', 'mesmo assim', 'Não '] .filter(w => o.includes(w));
+    ok(/Bia/.test(o) && await p.evaluate(() => !!document.querySelector('#bk-out [data-a="bkforce"]')) && !left.length, `F ${lang}: aviso de outro bebé traduzido: por traduzir ${left} · ${o.slice(0, 160)}`);
+    await p.context().close();
+  }
+  // the last baby that used the folder is removed: the folder is let go
+  {
+    const p = await page(b);
+    await act(p, 'babyadd'); await p.waitForTimeout(800);
+    await p.evaluate(() => { setS({ name: 'Bia' }, true); put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }, true); render(true); });
+    await turnOn(p);
+    await p.evaluate(() => localStorage.setItem('btp:cur', '')); await p.reload(); await p.waitForTimeout(500);
+    const fg0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length);
+    await act(p, 'babydelok', '2'); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === fg0 + 1, 'F: removido o único bebé que usava a pasta: a pasta é largada');
+    await p.context().close();
+  }
+  // IndexedDB failing is not "the key is gone" (a false alarm in a private window)
+  {
+    const p = await page(b, { apk: false });
+    await act(p, 'bkopen'); await p.fill('#bk-p1', PASS8); await p.fill('#bk-p2', PASS8);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-a="bkon"]')]); await dl.path(); await p.waitForTimeout(400);
+    await p.evaluate(() => { const o = indexedDB.open.bind(indexedDB); indexedDB.open = function () { const q = {}; setTimeout(() => q.onerror && q.onerror(new Event('error')), 0); return q; }; bkKeyChecked = false; });
+    await auto(p); await p.waitForTimeout(400);
+    ok((await bkSt(p)).err !== 'no-key' && !/chave das cópias/.test(await p.evaluate(() => (document.querySelector('#bkwarn-slot') || {}).textContent || '')), 'F: o IndexedDB a falhar não é dito como «a chave já não está neste telemóvel»');
+    await p.context().close();
+  }
+
   // ---------- D. the 5 languages, light and 200 % font: texts, Guardar visible ----------
   for (const lang of LANGS) for (const big of [false, true]) {
     const p = await page(b, { lang, big });

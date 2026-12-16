@@ -28,9 +28,12 @@ const bkFolder = (m, o) => window.Capacitor.nativePromise('BackupFolder', m, o |
 const bkErr = e => String(e && (e.message || e.code || e) || '');
 
 // ---------- the key, kept in IndexedDB (one per baby profile) ----------
+// bkKeyGet: the key; null when there is none; undefined when IndexedDB itself failed (not the same as a lost key)
 const BK_DB = 'bebe-copia', BK_ST = 'k', bkId = () => LS_PRE + 'key';
 function bkIdb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
-async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } }
+// the key of another profile (a baby removed from this phone): deleted with it
+async function bkKeyDrop(id) { try { const db = await bkIdb(); await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { } }
 async function bkKeyPut(v) { const db = await bkIdb(); await new Promise((ok, no) => { const t = db.transaction(BK_ST, 'readwrite'); v ? t.objectStore(BK_ST).put(v, bkId()) : t.objectStore(BK_ST).delete(bkId()); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 async function bkDerive(pass, salt, it) {
   const base = await crypto.subtle.importKey('raw', bkEnc(pass), 'PBKDF2', false, ['deriveKey']);
@@ -40,10 +43,25 @@ async function bkSeal(key, text) { const iv = crypto.getRandomValues(new Uint8Ar
 async function bkOpen(key, box) { return bkDec(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bkU8(box.iv) }, key, bkU8(box.ct))); }
 
 // ---------- making a copy ----------
+// which baby a copy is of (version 102): a random id kept with this profile, plus the name and birth date at the time.
+// A copy of one baby is never merged into another without a clear warning (bkOther).
+const bkBabyId = () => { let v = LS.get('bkBaby', ''); if (!/^[0-9a-f]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); LS.set('bkBaby', v); } return v; };
+const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim().slice(0, 40) : '', dob: st && typeof st.dob === 'string' ? st.dob : '' });
+const bkHasData = () => { const b = bkBabyOf(recs.get('settings')); if (b.name || b.dob) return true; for (const r of recs.values()) if (r.ts && !r.x) return true; return false; };
+// null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
+function bkOther(body) {
+  const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
+  if (!bkHasData()) { if (/^[0-9a-f]{16}$/.test(f.id)) LS.set('bkBaby', f.id); return null; }
+  if (f.id && f.id === LS.get('bkBaby', '')) return null;
+  const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC');
+  if (f.dob && c.dob) return f.dob === c.dob && (!f.name || !c.name || nm(f.name) === nm(c.name)) ? null : f;
+  if (f.name && c.name && nm(f.name) === nm(c.name)) return null;
+  return f;
+}
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
   const made = Date.now(), all = [...recs.values()];
-  const body = JSON.stringify({ made, ver: APP_VER, recs: all });
+  const body = JSON.stringify({ made, ver: APP_VER, baby: { id: bkBabyId(), ...bkBabyOf(recs.get('settings')) }, recs: all });
   const file = { app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, body) };
   return { name: bkName(made), text: JSON.stringify(file), made, n: all.length };
 }
@@ -56,7 +74,7 @@ let bkBusy = false;
 async function bkRun(why) {
   if (bkBusy || VIEWER()) return { ok: false, err: 'busy' };
   // the key kept in this browser is gone (site data cleared, another browser profile): said, not silent
-  const k = await bkKeyGet(); if (!k) { if (bkState().mode) bkSet({ err: 'no-key', errAt: Date.now() }); return { ok: false, err: 'no-key' }; }
+  const k = await bkKeyGet(); if (!k) { if (k === null && bkState().mode) bkSet({ err: 'no-key', errAt: Date.now() }); return { ok: false, err: k === null ? 'no-key' : 'no-idb' }; }
   bkBusy = true;
   try {
     const c = await bkMake(k), st = bkState();
@@ -81,7 +99,7 @@ let bkKeyChecked = false;
 async function bkAuto() {
   const st = bkState(); if (!st.mode || bkBusy) return;
   // in a browser there are no automatic copies, but the key gone (site data cleared) is said at once, not at the next copy
-  if (st.mode !== 'folder') { if (!bkKeyChecked) { bkKeyChecked = true; if (!(await bkKeyGet())) { bkSet({ err: 'no-key', errAt: Date.now() }); renderBkWarn(); } } return; }
+  if (st.mode !== 'folder') { if (!bkKeyChecked) { bkKeyChecked = true; if ((await bkKeyGet()) === null) { bkSet({ err: 'no-key', errAt: Date.now() }); renderBkWarn(); } } return; }
   const due = !st.at || Date.now() - st.at >= BK_DAY || bkChanged() >= BK_EVERY;
   if (!due || st.errAt && Date.now() - st.errAt < 15 * 60e3) return; // after a failure, wait 15 min before trying again
   const r = await bkRun('auto'); if (!r.ok && r.err !== 'busy') renderBkWarn();
@@ -106,10 +124,11 @@ async function bkUnlock(f, pass) {
   return body;
 }
 // records matched by id: a record not here is added; of two versions of the same record the newer (u) stays
-function bkMerge(arr) {
+function bkMerge(arr, keepProfile) {
   let add = 0, upd = 0, same = 0; const touched = new Set();
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
+    if (keepProfile && r.id === 'settings' && recs.get('settings')) { same++; continue; } // another baby's copy never renames this one
     const l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
     if (l && (l.u || 0) >= (r.u || 0)) { same++; continue; }
@@ -133,7 +152,7 @@ function bkSheet() {
   openSheet(`<h3>${tr('Cópia de segurança cifrada')}<button class="btn sm" data-a="close">Fechar</button></h3>
     <div id="bk-st">${bkStatusHtml()}</div>
     ${st.mode ? `<div class="row" style="margin:.8rem 0"><button class="btn pri" data-a="bknow">${st.mode === 'folder' ? tr('Fazer cópia agora') : tr('Descarregar cópia agora')}</button>${st.mode === 'folder' ? `<button class="btn" data-a="bkpick">${tr('Mudar de pasta')}</button>` : ''}</div>` : `
-    <p>${tr('Cada cópia leva todos os registos, cifrados com uma palavra-passe tua. Sem ela, ninguém abre a cópia: nem a app.')}</p>
+    <p>${tr('Cada cópia leva todos os registos, cifrados com uma palavra-passe tua. Sem ela, a cópia não se abre noutro telemóvel. Este telemóvel guarda a chave e abre as suas cópias sem a pedir.')}</p>
     <label class="f"><span>${tr('Palavra-passe (8 ou mais caracteres)')}</span><input type="password" id="bk-p1" autocomplete="new-password" minlength="8"></label>
     <label class="f"><span>${tr('Repete a palavra-passe')}</span><input type="password" id="bk-p2" autocomplete="new-password" minlength="8"></label>
     <small style="display:block;margin-bottom:.6rem">${tr('Guarda-a num sítio seguro. Se a esqueceres, as cópias não se podem abrir.')}</small>
@@ -150,12 +169,18 @@ function bkAskPass(f) {
   bkFileF = f;
   bkOut(`<p>${tx('Cópia de {a}, com {b} registos.', { a: bkWhen(f.made), b: f.n != null ? f.n : '?' })}</p><label class="f"><span>${tr('Palavra-passe desta cópia')}</span><input type="password" id="bk-rp" autocomplete="current-password"></label><button class="btn pri" data-a="bkrestore">${tr('Repor')}</button>`);
 }
-async function bkTry(f, pass) {
-  const b = await bkUnlock(f, pass);
+let bkPend = null;
+async function bkTry(f, pass, force) {
+  const b = force === true && bkPend ? bkPend : await bkUnlock(f, pass);
   if (b === 'need') return bkAskPass(f);
   if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
   if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
-  const m = bkMerge(b.recs); bkFileF = null; render(true);
+  const o = force === true ? null : bkOther(b);
+  if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
+    bkPend = b; const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (' + esc(x.dob) + ')' : '') : '';
+    return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx('A cópia é de {a}.', { a: who(o) }) : tr('A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr('Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome e a data de nascimento deste bebé não mudam.')}</p><div class="row"><button class="btn" data-a="bkcancel">${tr('Não repor')}</button><button class="btn" style="color:var(--red)" data-a="bkforce">${tr('Repor mesmo assim')}</button></div>`);
+  }
+  const m = bkMerge(b.recs, force === true); bkFileF = null; bkPend = null; render(true);
   bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}</div>`);
   toast(tx('{a} registos repostos', { a: m.add + m.upd }));
 }
@@ -195,6 +220,8 @@ const BK_ACTIONS = {
     bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
   },
   async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
+  bkcancel() { bkPend = null; bkFileF = null; bkOut(`<p class="mute" id="bk-msg">${tr('Nada foi mudado.')}</p>`); },
+  async bkforce() { if (bkPend) await bkTry(null, null, true); },
   async bkrestore() { const p = $('#bk-rp').value; if (!bkFileF) return; await bkTry(bkFileF, p); },
   async bkoff() { try { await bkKeyPut(null); } catch (e) { } if (bkFolderOk() && bkState().mode === 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); LS.set('bk', {}); bkSheet(); renderBkWarn(); toast('Cópias cifradas desligadas'); },
 };
