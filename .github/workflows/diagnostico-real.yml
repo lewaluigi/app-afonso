@@ -1,0 +1,34 @@
+name: Diagnóstico do servidor real (manual)
+# Opens the app in a browser and asks the real Supabase project for schema_version() through
+# Mais › Ajuda › Diagnóstico do servidor. Read-only: no family, no records, nothing written.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Diagnosis against the real server, test version and live
+        run: |
+          (cd web-beta && python3 -m http.server 8801 >/dev/null 2>&1 &) ; (cd web && python3 -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2
+          rc=0
+          node tests/servidor/diagnostico-real.js http://127.0.0.1:8801/ saida/testes || rc=1
+          node tests/servidor/diagnostico-real.js http://127.0.0.1:8802/ saida/live || rc=1
+          cat saida/testes/diagnostico-real.md saida/live/diagnostico-real.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: diagnostico-real
+          path: saida/
+          retention-days: 30
