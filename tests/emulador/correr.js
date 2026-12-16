@@ -87,7 +87,12 @@ async function getPage(timeout = 90000) {
       const wv = await device.webView({ pkg: PKG }, { timeout: 15000 }); const p = await wv.page();
       await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined', null, { timeout: 30000 });
       page = p; return p;
-    } catch (e) { last = e.message; await sleep(2000); }
+    } catch (e) {
+      last = e.message; await sleep(2000);
+      // after the app really exits (back twice on Hoje) the activity gets a new WebView on the same process: the old
+      // connection is dead and Playwright keeps it by socket name, so the device is connected again
+      if (/has been closed|Target closed|not connected/i.test(last)) { try { await device.close(); } catch (x) { } try { [device] = await require('playwright')._android.devices(); device.setDefaultTimeout(60000); log('ligação ao emulador refeita'); } catch (x) { last += ' · religar: ' + x.message; } }
+    }
   }
   throw new Error('a página da app não ficou pronta no WebView: ' + last.slice(0, 200));
 }
