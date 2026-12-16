@@ -185,7 +185,21 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('1. dados criados na app instalada (12 fraldas e o nome do bebé)', before.ev === 12 && before.name === 'Emu', JSON.stringify(before));
   });
 
-  // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker ----------
+  // ---------- 1d. instalar o APK novo por cima ----------
+  await part('1d. por cima', async () => {
+    const apk = usedVar ? VAR : NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+    info.vNew = vcode();
+    ok(usedVar ? '1. reinstalar a variante por cima (neste Android o APK publicado não instala: não é o teste «novo por cima do publicado»)' : NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
+    if (NEW && !usedVar) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
+    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
+    const s = await sig(page);
+    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
+    bridgeOk('1. depois de instalar por cima', await bridge(page));
+  });
+
+  // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker (já com o APK novo:
+  // é o APK novo que tem de pôr a ponte no início de cada página) ----------
   await part('2. ponte', async () => {
     const b = await bridge(page); info.ua = b.ua; info.appVer = b.ver; log('ponte (rede)', JSON.stringify(b).slice(0, 900));
     bridgeOk('2. página da rede', b);
@@ -208,23 +222,11 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   });
   sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable');
 
-  // ---------- 1d. instalar o APK novo por cima ----------
-  await part('1d. por cima', async () => {
-    const apk = usedVar ? VAR : NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
-    info.vNew = vcode();
-    ok(usedVar ? '1. reinstalar a variante por cima (neste Android o APK publicado não instala: não é o teste «novo por cima do publicado»)' : NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
-    if (NEW && !usedVar) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
-    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-    launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
-    const s = await sig(page);
-    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
-    bridgeOk('1. depois de instalar por cima', await bridge(page));
-  });
-
   // ---------- 3. botão de voltar do Android ----------
   await part('3. voltar', async () => {
     await front(); await getPage();
-    const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }));
+    const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }))
+      .catch(e => ({ fechou: true, emFrente: inFront(), erro: String(e.message).slice(0, 80) })); // the app closed: the page is gone
     const back = async () => { sh('input keyevent KEYCODE_BACK'); await sleep(900); };
     await page.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; msub = ''; render(true); }); await sleep(500);
     await tapEl('#nav [data-a="tab"][data-v="more"], [data-a="tab"][data-v="more"]');
