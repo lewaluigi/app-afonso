@@ -6,7 +6,7 @@
    A página é a que o APK abre (GitHub Pages); nada aqui a substitui. O teste fala com o WebView pela depuração remota,
    que as imagens "userdebug" do emulador ligam em todas as apps, e com o Android pelo adb (toques, teclas, capturas).
    Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] --saida <pasta> */
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), OUT = arg('saida', 'emulador-saida');
@@ -25,9 +25,37 @@ const part = async (name, f) => { log('==== ' + name); try { await f(); } catch 
 function ui(tag) {
   let xml = ''; for (let i = 0; i < 3 && !/<hierarchy/.test(xml); i++) { sh('uiautomator dump /sdcard/ui.xml'); xml = sh('cat /sdcard/ui.xml'); }
   if (tag) fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml);
-  const nodes = []; const re = /<node ([^>]*?)\/?>/g; let m;
-  while ((m = re.exec(xml))) { const a = {}; m[1].replace(/([\w-]+)="([^"]*)"/g, (x, k, v) => { a[k] = v.replace(/&amp;/g, '&').replace(/&#10;/g, ' ').replace(/&quot;/g, '"'); }); const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds || ''); if (b) { a.x = (+b[1] + +b[3]) >> 1; a.y = (+b[2] + +b[4]) >> 1; nodes.push(a); } }
-  return nodes;
+  return parse(xml);
+}
+// The notification shade never goes idle while a chronometer counts in it (one accessibility event per second), and
+// "uiautomator dump" gives up without an idle second. So the system UI is paused for the time of the dump (root on the emulator).
+async function uiFrozen(tag) {
+  for (const ms of [3500, 4500, 5500]) {
+    const pid = sh('pidof com.android.systemui'); sh('rm -f /sdcard/ui.xml'); sh(`kill -STOP ${pid}`);
+    const c = spawn('adb', ['shell', 'uiautomator dump /sdcard/ui.xml'], { stdio: 'ignore' }); const done = new Promise(r => c.on('exit', r));
+    await sleep(ms); sh(`kill -CONT ${pid}`); await Promise.race([done, sleep(20000)]); try { c.kill(); } catch (e) { }
+    const xml = sh('cat /sdcard/ui.xml'); if (/<hierarchy/.test(xml)) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); sh('cp /sdcard/ui.xml /sdcard/ui-frozen.xml'); return parse(xml); }
+  }
+  return [];
+}
+function parse(xml) { const nodes = []; const re = /<node ([^>]*?)\/?>/g; let m; while ((m = re.exec(xml))) { const a = {}; m[1].replace(/([\w-]+)="([^"]*)"/g, (x, k, v) => { a[k] = v.replace(/&amp;/g, '&').replace(/&#10;/g, ' ').replace(/&quot;/g, '"'); }); const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds || ''); if (b) { a.x = (+b[1] + +b[3]) >> 1; a.y = (+b[2] + +b[4]) >> 1; nodes.push(a); } } return nodes; }
+// A real finger tap on an element of the page: the place of the WebView on the screen is measured once with a tap on a
+// transparent cover (so it touches nothing), then every tap goes through the Android input system.
+let cal = null;
+async function calibrate() {
+  const [w, h] = (/(\d+)x(\d+)/.exec(sh('wm size')) || [0, 1080, 2400]).slice(1).map(Number), sx = w >> 1, sy = Math.round(h * 0.45);
+  await page.evaluate(() => { const d = document.createElement('div'); d.id = '__cal'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:transparent'; d.addEventListener('pointerdown', e => { window.__calAt = [e.clientX, e.clientY, devicePixelRatio]; e.preventDefault(); e.stopPropagation(); }, true); for (const t of ['click', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) d.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); }, true); document.body.appendChild(d); window.__calAt = null; });
+  sh(`input tap ${sx} ${sy}`); await sleep(700);
+  const at = await page.evaluate(() => { const v = window.__calAt; const d = document.getElementById('__cal'); if (d) d.remove(); return v; });
+  if (!at) throw new Error('a página não recebeu o toque de calibração');
+  cal = { dpr: at[2], ox: sx - at[0] * at[2], oy: sy - at[1] * at[2] }; log('calibração do toque', JSON.stringify(cal), `ecrã ${w}x${h}`);
+}
+async function tapEl(sel) {
+  if (!cal) await calibrate();
+  const r = await page.evaluate(sel => { const e = [...document.querySelectorAll(sel)].find(x => x.offsetParent !== null || x.getClientRects().length); if (!e) return { err: 'não existe ou não se vê: ' + sel }; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, top = document.elementFromPoint(x, y); return { x, y, on: top && (e === top || e.contains(top) || top.contains(e)), top: top ? top.tagName + '#' + top.id + '.' + top.className + '[' + (top.dataset && top.dataset.a || '') + ']' : 'nada', cls: document.body.className, sheet: document.body.classList.contains('open') ? document.querySelector('#sheet').textContent.slice(0, 120) : '' }; }, sel);
+  if (r.err) throw new Error(r.err);
+  if (!r.on) throw new Error(`«${sel}» está tapado por ${r.top} (body: ${r.cls}; folha: ${r.sheet})`);
+  sh(`input tap ${Math.round(cal.ox + r.x * cal.dpr)} ${Math.round(cal.oy + r.y * cal.dpr)}`); await sleep(800);
 }
 const find = (nodes, re, key = 'text') => nodes.find(n => re.test(n[key] || ''));
 const tap = n => sh(`input tap ${n.x} ${n.y}`);
@@ -71,13 +99,15 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   const info = { sdk: prop('ro.build.version.sdk'), release: prop('ro.build.version.release'), abis: prop('ro.product.cpu.abilist'), type: prop('ro.build.type'), model: prop('ro.product.model'), webview: sh('dumpsys webviewupdate | grep -iE "Current WebView package" | head -1') };
   log('dispositivo', JSON.stringify(info));
   const SDK = +info.sdk || 0;
+  if (/userdebug|eng/.test(info.type)) { try { adb(['root']); } catch (e) { } await sleep(3000); try { adb(['wait-for-device'], { timeout: 60000 }); } catch (e) { } log('root:', sh('id -u')); }
   sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
 
   // ---------- 1. instalar o APK publicado ----------
   let installed = false;
   await part('1. instalar', async () => {
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
-    installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').slice(-2).join(' | '));
+    const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
+    installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi);
     if (!installed) return;
     info.vOld = vcode();
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -148,9 +178,9 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }));
     const back = async () => { sh('input keyevent KEYCODE_BACK'); await sleep(900); };
     await page.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; msub = ''; render(true); }); await sleep(500);
-    await page.click('[data-a="tab"][data-v="more"]'); await sleep(500);
-    await page.click('[data-a="msub"][data-v="family"]'); await sleep(500);
-    await page.click('[data-a="bkopen"]'); await sleep(700);
+    await tapEl('#nav [data-a="tab"][data-v="more"], [data-a="tab"][data-v="more"]');
+    await tapEl('[data-a="msub"][data-v="family"]');
+    await tapEl('[data-a="bkopen"]');
     let s = await st(); shot('voltar-folha-aberta');
     ok('3. (preparação) Mais › Família e partilha com uma folha aberta', s.tab === 'more' && s.msub === 'family' && s.open, JSON.stringify(s));
     await back(); s = await st(); ok('3. voltar numa folha: fecha a folha e fica na subpágina', !s.open && s.tab === 'more' && s.msub === 'family' && inFront(), JSON.stringify(s));
@@ -170,16 +200,20 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const notif = () => { const all = sh('dumpsys notification --noredact', { timeout: 30000 }); const i = all.indexOf('NotificationRecord(', all.indexOf('pkg=' + PKG) - 400); const blk = i >= 0 ? all.slice(i, i + 6000).split(/\n\s*NotificationRecord\(/)[0] : ''; return blk.includes(PKG) ? blk : ''; };
     await page.evaluate(async () => { LS.set('timerNotif', true); put(ev('feed', { m: 'breast', segs: [{ s: 'L', a: Date.now() - 65000 }], ts: Date.now() - 65000 }), true); render(true); await lockUpdate(); });
     await sleep(2500); let n = notif();
-    const labels = ['Mudar para a direita', 'Parar peito', 'Fralda'];
-    ok('4. com o peito a contar, o Android mostra a notificação do cronómetro', /Peito à esquerda/.test(n), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'sem notificação desta app: ' + sh('dumpsys notification | grep -c NotificationRecord'));
+    const spec = await page.evaluate(() => { const c = lockSpec().cards.c0; return { title: c.title, labels: c.actions.map(a => a.label), ids: c.actions.map(a => a.id) }; });
+    const labels = spec.labels, TITLE = spec.title, STOP = labels[spec.ids.indexOf('stopfeed')], esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), reStop = new RegExp('^' + esc(STOP) + '$', 'i');
+    log('cartão pedido pela página', JSON.stringify(spec));
+    ok('4. (preparação) a página pede o cartão do peito com os botões trocar, parar e fralda', spec.ids.join() === 'switch,stopfeed,nappy', JSON.stringify(spec));
+    ok('4. com o peito a contar, o Android mostra a notificação do cronómetro', n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'sem notificação desta app: ' + sh('dumpsys notification | grep -c NotificationRecord'));
     ok('4. a notificação tem os três botões', labels.every(l => n.includes(l)), labels.map(l => l + (n.includes(l) ? ' ✓' : ' ✗')).join(', '));
-    sh('cmd statusbar expand-notifications'); await sleep(2000); shot('notificacao');
-    let nodes = ui('notificacao'), btn = find(nodes, /^parar peito$/i);
-    if (!btn) { const t = find(nodes, /Peito à esquerda/); if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1200); } const ex = find(ui(), /expand|expandir/i, 'content-desc'); if (!find(ui(), /^parar peito$/i) && ex) { tap(ex); await sleep(1200); } shot('notificacao-aberta'); nodes = ui('notificacao-aberta'); btn = find(nodes, /^parar peito$/i); }
-    if (!ok('4. o botão «Parar peito» vê-se na notificação', !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text).filter(Boolean).slice(0, 30).join(' | '))) { sh('cmd statusbar collapse'); return; }
+    sh('input keyevent KEYCODE_HOME'); await sleep(1500);
+    sh('cmd statusbar expand-notifications'); await sleep(2500); shot('notificacao');
+    let nodes = await uiFrozen('notificacao'), btn = find(nodes, reStop);
+    if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } shot('notificacao-aberta'); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
+    if (!ok(`4. o botão «${STOP}» vê-se na notificação`, !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text || x['content-desc']).filter(Boolean).slice(0, 40).join(' | '))) { sh('cmd statusbar collapse'); return; }
     tap(btn); await sleep(2500); shot('notificacao-depois-do-toque');
     n = notif();
-    ok('4. depois do toque, a notificação deixa de mostrar o peito a contar', !/Peito à esquerda/.test(n), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'notificação retirada');
+    ok('4. depois do toque, a notificação deixa de mostrar o peito a contar', !n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'notificação retirada');
     const q = await page.evaluate(() => window.Capacitor.nativePromise('LockCard', 'pending', {}).then(r => r.items));
     sh('cmd statusbar collapse'); await sleep(800); if (!inFront()) { launch(); await sleep(2500); }
     await page.evaluate(() => lockUpdate()); await sleep(1500);

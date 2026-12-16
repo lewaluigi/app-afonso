@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       apis: ${{ steps.pick.outputs.apis }}
+    env:
+      KIND: ${{ inputs.apk }}
     steps:
       - name: Newest Android image available
         id: pick
@@ -36,7 +38,10 @@ jobs:
           "$SDKM" --list 2>/dev/null | grep -oE 'system-images;android-[0-9]+;google_apis;x86_64' | sort -u | tr '\n' ' '
           NEW=$("$SDKM" --list 2>/dev/null | grep -oP 'system-images;android-\K[0-9]+(?=;google_apis;x86_64)' | sort -n | tail -1)
           [ -n "$NEW" ] || NEW=35
-          echo "apis=[23, $NEW]" >> "$GITHUB_OUTPUT"; echo "Android 6 (API 23) and the newest image: API $NEW" | tee -a "$GITHUB_STEP_SUMMARY"
+          # live APK: Android 6 (its minSdk) and the newest image. Test APK: its minSdk is Android 8 and it only carries
+          # arm64 libraries, which the x86 emulator runs from Android 11 on: the newest image only.
+          if [ "$KIND" = live ]; then A="[23, $NEW]"; else A="[$NEW]"; fi
+          echo "apis=$A" >> "$GITHUB_OUTPUT"; echo "APK $KIND on Android API $A" | tee -a "$GITHUB_STEP_SUMMARY"
   emulador:
     needs: imagens
     runs-on: ubuntu-latest
