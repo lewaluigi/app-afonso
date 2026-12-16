@@ -534,6 +534,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
       ['só com o sexo', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', sex: 'f', u: Date.now() }); cache = {}; persist('core'); }],
       ['só com o comprimento ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bl: 49, u: Date.now() }); cache = {}; persist('core'); }],
       ['só com um marco marcado', () => { const m = [...recs.values()].find(r => r.k === 'mile' && !r.u); recs.set(m.id, { ...m, done: true, ts: Date.now() - 864e5, u: Date.now() }); cache = {}; persist(bucketOf(m)); }],
+      ['só com uma nota num marco ainda não alcançado (alterado, sem hora)', () => { const m = [...recs.values()].find(r => r.k === 'mile' && !r.u); recs.set(m.id, { ...m, note: 'quase', u: Date.now() }); cache = {}; persist(bucketOf(m)); }],
       ['só com a medicação configurada', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', meds: [{ id: 'ferro', name: 'Ferro', everyH: 24, at: '10:00', on: true }], u: Date.now() }); cache = {}; persist('core'); }]];
     for (const [what, prep] of cases) {
       const id = await fresh(); await p.evaluate(prep); const s0 = await snap(p);
@@ -582,7 +583,8 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const old7 = {}; for (let d = 1; d <= 7; d++) old7['bebe-copia-2026-02-0' + d + '-1200.json'] = mine;
     await reset(old7, true); await act(p, 'bknow'); await p.waitForTimeout(900);
     const others = {}; for (let d = 1; d <= 7; d++) others['bebe-copia-2026-02-0' + d + '-1200.json'] = foreign;
-    await reset(others, false); await act(p, 'bkpick'); await p.waitForTimeout(1200); fl = await own();
+    const newer = {}; for (let d = 1; d <= 7; d++) newer['bebe-copia-2026-11-0' + d + '-1200.json'] = mine; // with these, the 7 to keep are full and anything counted as "mine" beyond them goes
+    await reset({ ...others, ...newer }, false); await act(p, 'bkpick'); await p.waitForTimeout(1200); fl = await own();
     ok(Object.keys(others).every(f => fl.includes(f)), 'I: outra pasta com ficheiros de outra chave com os mesmos nomes: nenhum é apagado: ' + Object.keys(others).filter(f => !fl.includes(f)).join(', '));
     ok(p.errs.length === 0, 'I: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();

@@ -363,7 +363,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       await r.evaluate(c => { document.body.classList.remove('open'); syncCfg = null; LS.set('sync', null); location.hash = '#j=' + c; joinFromLink(); }, inv); await r.waitForTimeout(300); const t8 = await r.textContent('#sheet');
       const all = [t3, t4, t5, t6, t7, t8].join(' '), left6 = [lang === 'es' ? '' : 'Nada guardado', 'criou', 'desistires', 'podes apagá', 'início de sessão', 'telemóvel', 'Não entrar'].filter(w => w && all.includes(w)); // «Nada guardado» is also Spanish
       ok(!left6.length, `${lang}: «Nada guardado», «Guardar acesso com Google» e o aviso pela ligação traduzidos: por traduzir ${left6}`);
-      const tu = lang === 'fr' ? (all.match(/(^|[\s«(])(tu|toi|ton|ta|tes|t'|te)(?=[\s,.!?»)])|-toi\b|\btu as\b/gi) || []) : [], es = lang === 'es' ? (all.match(/teléfono|anotaci[oó]n/gi) || []) : [];
+      const tu = lang === 'fr' ? (all.match(/(^|[\s«(])(tu|toi|ton|ta|tes|te)(?=[\s,.!?»)])|(^|[\s«(])t'(?=\w)|-toi\b|\btu as\b/gi) || []) : [], es = lang === 'es' ? (all.match(/teléfono|anotaci[oó]n/gi) || []) : [];
       ok(!tu.length && !es.length, `${lang}: as folhas novas usam o mesmo tratamento e as mesmas palavras que o resto da app («vous», «móvil», «registros»): ${tu.concat(es).join(', ')}`);
       await r.context().close();
     }

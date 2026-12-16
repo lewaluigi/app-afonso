@@ -167,3 +167,86 @@ erro X14: aplicado · teste: servidor
 erro X14: exit=1 Diagnóstico do servidor: 174/175
   ✗ apagar: os botões também aparecem no modo só de leitura
 FIM
+
+# Terceiro bloco, depois da terceira verificação independente. 16/12/2026, versão 102. Comando: ERROS="T1 … T17 U1 … U6" bash a-erros.sh <repositório> <saída>.
+# O T5 e o U5 NÃO foram apanhados à primeira (exit=0). Os testes foram reforçados e os dois repetidos (bloco no fim).
+
+erro T1: aplicado · teste: servidor
+erro T1: exit=2 }
+erro T2: aplicado · teste: servidor
+erro T2: exit=1 Diagnóstico do servidor: 197/199
+  ✗ entrar na família: o aviso diz o nome e a data de nascimento do bebé deste telemóvel
+  ✗ entrar pela ligação ou pelo QR: o mesmo aviso, com o nome e a data: Entrar nesta família?Agora não
+erro T3: aplicado · teste: copia
+erro T3: exit=1 Cópia de segurança cifrada: 231/232
+  ✗ H: bebé só com o sexo (perfil 2): a cópia de outro bebé faz parar, nada muda: 460 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+erro T4: aplicado · teste: copia
+erro T4: exit=1 Cópia de segurança cifrada: 231/232
+  ✗ H: bebé só com o comprimento ao nascer (perfil 2): a cópia de outro bebé faz parar, nada muda: 460 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+erro T5: aplicado · teste: copia
+erro T5: exit=0 Cópia de segurança cifrada: 232/232
+erro T6: aplicado · teste: servidor
+erro T6: exit=1 Diagnóstico do servidor: 198/199
+  ✗ apagar nome e frase: um acesso que não se abre: o desta família continua registado, sem dizer de quem era: {"saved":0,"toast":"Acesso apagado do servidor"}
+erro T7: aplicado · teste: servidor
+erro T7: exit=1 Diagnóstico do servidor: 198/199
+  ✗ recuperar com Google sem nada guardado: diz que a conta foi criada e tem o botão para a apagar
+erro T8: aplicado · teste: copia
+erro T8: exit=1 Cópia de segurança cifrada: 231/232
+  ✗ I: 7 cópias deste bebé com data no futuro: a cópia acabada de fazer fica (false), 7 ficheiros
+erro T9: aplicado · teste: copia
+erro T9: exit=1 Cópia de segurança cifrada: 232/233
+  ✗ I: ficheiros que não são cópias: lidos uma vez, nunca apagados, não voltam a ser lidos em cada cópia: 2
+erro T10: aplicado · teste: copia
+erro T10: exit=1 Cópia de segurança cifrada: 231/233
+  ✗ G: cada ficheiro da pasta é lido uma vez só (a app lembra-se de quem é cada um)
+  ✗ I: ficheiros que não são cópias: lidos uma vez, nunca apagados, não voltam a ser lidos em cada cópia: 2
+erro T11: aplicado · teste: servidor
+erro T11: exit=2 }
+  ✗ apagar: os botões também aparecem no modo só de leitura
+erro T12: aplicado · teste: verificar
+erro T12: exit=1 Play Store: 97/98
+  ✗ web-beta/privacidade.html: o servidor vê a ordem por que os registos chegaram
+erro T13: aplicado · teste: verificar
+erro T13: exit=1 Play Store: 97/98
+  ✗ web-beta/privacidade.html: a cifra do acesso de recuperação depende da força da frase
+erro T14: aplicado · teste: verificar
+erro T14: exit=1 Play Store: 97/98
+  ✗ web-beta/privacidade.html: cada frase sobre remover a app diz que a cópia automática do Android fica: ['Remover a app (ou limpar os dados da página no browser) apaga tudo o que está no telemóvel']
+erro T15: aplicado · teste: servidor
+erro T15: exit=1 Diagnóstico do servidor: 198/199
+  ✗ fr: as folhas novas usam o mesmo tratamento e as mesmas palavras que o resto da app («vous», «móvil», «registros»):  tu,  tu
+erro T16: aplicado · teste: servidor
+erro T16: exit=1 Diagnóstico do servidor: 196/199
+  ✗ en: «Nada guardado», «Guardar acesso com Google» e o aviso pela ligação traduzidos: por traduzir criou,desistires,podes apagá,início de sessão
+  ✗ es: «Nada guardado», «Guardar acesso com Google» e o aviso pela ligação traduzidos: por traduzir criou,desistires,podes apagá,início de sessão
+  ✗ fr: «Nada guardado», «Guardar acesso com Google» e o aviso pela ligação traduzidos: por traduzir criou,desistires,podes apagá,início de sessão
+erro T17: aplicado · teste: servidor
+erro T17: exit=1 Diagnóstico do servidor: 198/199
+  ✗ es: as folhas novas usam o mesmo tratamento e as mesmas palavras que o resto da app («vous», «móvil», «registros»): teléfono, teléfono
+erro U1: aplicado · teste: servidor
+erro U1: exit=2 }
+  ✗ entrar pela ligação ou pelo QR: o mesmo aviso, com o nome e a data: Entrar nesta família?Agora não
+  ✗ entrar pela ligação: nada muda antes de confirmar, e o botão diz «Entrar mesmo assim»
+erro U2: aplicado · teste: servidor
+erro U2: exit=1 Diagnóstico do servidor: 198/199
+  ✗ recuperar e «Não entrar»: o telemóvel não fica a dizer que tem o acesso guardado
+erro U3: aplicado · teste: servidor
+erro U3: exit=2 }
+  ✗ apagar (só de leitura): tocar em «Apagar o acesso com nome e frase» abre a folha
+erro U4: aplicado · teste: copia
+erro U4: exit=1 Cópia de segurança cifrada: 231/233
+  ✗ I: leitura que falha: o ficheiro fica e não é lembrado como sendo de outra chave
+  ✗ I: na cópia seguinte é lido outra vez e sai na rotação: ficam 8
+erro U5: aplicado · teste: copia
+erro U5: exit=0 Cópia de segurança cifrada: 233/233
+erro U6: aplicado · teste: copia
+erro U6: exit=1 Cópia de segurança cifrada: 232/233
+  ✗ H: bebé só com a medicação configurada (perfil 2): a cópia de outro bebé faz parar, nada muda: 460 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+FIM
+
+# Repetidos depois de reforçar copia.test.js (caso «nota num marco ainda não alcançado» e pasta nova com 7 cópias próprias mais recentes):
+T5 ·   ✗ H: bebé só com uma nota num marco ainda não alcançado (alterado, sem hora) (perfil 2): a cópia de outro bebé faz parar, nada muda: 461 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+erro T5: exit=1 Cópia de segurança cifrada: 232/233
+erro U5: exit=1 Cópia de segurança cifrada: 232/233 (a saída deste ensaio foi escrita por cima pelo ensaio seguinte, sem erro, que deu 233/233; as duas linhas foram copiadas do ecrã, a segunda cortada)
+  ✗ I: outra pasta com ficheiros de outra chave com os mesmos nomes: nenhum é apagado: bebe-copia-2026-02-02-1200.json, …
