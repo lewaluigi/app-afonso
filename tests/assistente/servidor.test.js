@@ -164,7 +164,9 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     await p.evaluate(() => { document.body.classList.remove('open'); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200);
     vault = null; await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso'); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
     ok(/Nome ou frase incorretos/.test(await p.evaluate(() => document.querySelector('#toast').textContent)) && !calls.some(c => c[0] === 'vault_del'), 'apagar nome e frase: par errado não apaga nada');
-    vault = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='; await p.evaluate(() => LS.set('recSaved', 5)); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
+    // (a real access of this family, made the way the app makes it: since the second verification the app only forgets
+    // this family's saved access when the deleted one decrypts to this family's secret)
+    vault = await p.evaluate(async () => { const k = await recKeys('mae-da-bia', 'quatro palavras ao acaso'), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, new TextEncoder().encode(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }); await p.evaluate(() => LS.set('recSaved', 5)); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
     const vd = calls.find(c => c[0] === 'vault_del'), vg = calls.filter(c => c[0] === 'vault_get').pop();
     ok(vd && /"p_id":"[0-9a-f]{64}"/.test(vd[1]) && JSON.parse(vd[1]).p_id === JSON.parse(vg[1]).p_id && !/mae-da-bia|quatro palavras/.test(vd[1]), 'apagar nome e frase: vault_del com o identificador calculado, sem o nome nem a frase: ' + (vd && vd[1].slice(0, 40)));
     ok(await p.evaluate(() => LS.get('recSaved', 1)) === 0 && /Acesso apagado do servidor/.test(await p.evaluate(() => document.querySelector('#toast').textContent)), 'apagar nome e frase: confirmado');
@@ -220,6 +222,65 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       ok(p.errs.length === 0, 'apagar (falhas): sem erros na página: ' + p.errs.join(' | '));
       await p.context().close();
     }
+    // ---- (segunda verificação independente) the other access, upper case, the sheets that say an account was made, the read-only mode
+    {
+      const p = await page(b, 'pt', CASES.certo), calls = [];
+      await p.context().unroute(/supabase\.co\//);
+      let vaultFor = null;
+      await p.context().route(/supabase\.co\//, async r => {
+        const u = r.request().url(), fn = (u.match(/rpc\/(\w+)/) || [])[1] || '?'; calls.push(fn);
+        const json = (st, body) => r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(body) });
+        if (fn === 'vault_get') return json(200, vaultFor); if (fn === 'vault_del') return json(200, null); if (fn === 'gvault_get') return json(200, null);
+        if (fn === 'rec_pull') return json(200, []); if (fn === 'rec_push') return json(200, 1);
+        return json(200, null);
+      });
+      // a real access for a family, made the way the app makes it (recKeys + AES-GCM over the family secret)
+      const mk = (u, pw, sec) => p.evaluate(async ([u, pw, sec]) => { const k = await recKeys(u, pw), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, new TextEncoder().encode(sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }, [u, pw, sec]);
+      const mySec = await p.evaluate(() => syncCfg && syncCfg.sec);
+      ok(!!mySec, 'nome e frase: (preparação) este telemóvel está numa família com segredo');
+      const del = async (u, pw) => { await p.evaluate(() => { document.body.classList.remove('open'); LS.set('recSaved', 5); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200); await p.fill('#rec-user', u); await p.fill('#rec-pass', pw); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(3000); return { saved: await p.evaluate(() => LS.get('recSaved', 0)), toast: await p.evaluate(() => document.querySelector('#toast').textContent) }; };
+      vaultFor = await mk('outra-familia', 'quatro palavras da outra', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+      let s = await del('outra-familia', 'quatro palavras da outra');
+      ok(calls.includes('vault_del') && s.saved === 5 && /Era de outra família/.test(s.toast), 'apagar nome e frase: o acesso apagado era de outra família: o desta continua registado no telemóvel: ' + JSON.stringify(s));
+      vaultFor = await mk('mae-da-bia', 'quatro palavras ao acaso', mySec);
+      s = await del('mae-da-bia', 'quatro palavras ao acaso');
+      ok(s.saved === 0 && /Acesso apagado do servidor/.test(s.toast) && !/outra família/.test(s.toast), 'apagar nome e frase: o acesso apagado era o desta família: o telemóvel esquece-o: ' + JSON.stringify(s));
+      // the same account written with other capitals is the same account
+      await p.evaluate(() => { document.body.classList.remove('open'); LS.set('gSaved', 'Mae@Example.com'); gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS.gdel(); }); await p.waitForTimeout(250);
+      ok(await p.evaluate(() => !document.querySelector('#sheet #g-other')), 'apagar conta: a mesma conta com outras maiúsculas não é «outra conta»');
+      ok(/Iniciar sessão cria a conta no servidor/.test(await p.evaluate(() => { document.body.classList.remove('open'); gTok = null; CLOUD_ACTIONS.gdel(); return document.querySelector('#sheet').textContent; })), 'apagar conta: a folha diz que iniciar sessão cria a conta no servidor');
+      // "Recuperar com Google" with nothing saved: says that an account was made, with the button to delete it
+      await p.evaluate(async () => { document.body.classList.remove('open'); gTok = { t: 't', uid: 'u', email: 'nova@example.com' }; await gLoad(); }); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => !!document.querySelector('#sheet #g-made') && !!document.querySelector('#sheet [data-a="gdel"]')), 'recuperar com Google sem nada guardado: diz que a conta foi criada e tem o botão para a apagar');
+      await p.evaluate(() => { document.body.classList.remove('open'); gTok = { t: 't', uid: 'u', email: 'nova@example.com' }; gSaveSheet(); });
+      ok(/já criou a conta no servidor/.test(await p.textContent('#sheet')), 'guardar com Google: a folha diz que a conta já foi criada');
+      // the read-only mode also has the two delete buttons
+      await p.evaluate(() => { document.body.classList.remove('open'); LS.set('viewer', true); tab = 'more'; msub = 'phone'; render(true); });
+      ok(await p.evaluate(() => VIEWER() && !!document.querySelector('#view [data-a="gdel"]') && !!document.querySelector('#view [data-a="recdel"]')), 'apagar: os botões também aparecem no modo só de leitura');
+      ok(p.errs.length === 0, 'apagar (segunda verificação): sem erros na página: ' + p.errs.join(' | '));
+      await p.context().close();
+    }
+    // joining a family with a baby already on this phone: the sheet says so, by name, before anything changes; a baby with only a name and a date counts
+    {
+      const p = await page(b, 'pt', CASES.certo);
+      const inv = await p.evaluate(() => 'AF2.' + syncCfg.sec);
+      await p.evaluate(() => { syncCfg = null; LS.set('sync', null); for (const r of [...recs.values()]) if (r.id !== 'settings') recs.delete(r.id); cache = {}; setS({ name: 'Rita', dob: '2026-05-05' }, true); render(true); });
+      const n0 = await p.evaluate(() => recs.size);
+      await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
+      const sh = await p.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').textContent : '');
+      ok(/Este telemóvel já tem dados de um bebé/.test(sh) && /Rita/.test(sh) && /outro bebé/.test(sh) && /nome e a data de nascimento passam a ser os da família/.test(sh), 'entrar na família: bebé só com nome e data: aviso com o nome antes de entrar: ' + sh.slice(0, 220));
+      ok(await p.evaluate(() => !syncCfg && S().name === 'Rita') && await p.evaluate(() => recs.size) === n0, 'entrar na família: nada muda antes de confirmar');
+      await p.click('#sheet [data-a="close"]'); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => !syncCfg), 'entrar na família: «Não entrar» não liga a família');
+      await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800); await p.click('#sheet [data-a="joinok"]'); await p.waitForTimeout(1200);
+      ok(await p.evaluate(() => !!syncCfg && syncCfg.cloud === 1), 'entrar na família: «Entrar mesmo assim» liga a família');
+      await p.context().close();
+      const q = await page(b, 'pt', CASES.certo); const inv2 = await q.evaluate(() => 'AF2.' + syncCfg.sec);
+      await q.evaluate(() => { syncCfg = null; LS.set('sync', null); for (const r of [...recs.values()]) recs.delete(r.id); cache = {}; persist('core'); render(true); });
+      await q.evaluate(c => cloudJoin(c), inv2); await q.waitForTimeout(800);
+      ok(await q.evaluate(() => !!syncCfg && !document.body.classList.contains('open')), 'entrar na família: telemóvel sem bebé nenhum: entra sem pergunta');
+      await q.context().close();
+    }
     // a phone on the old GitHub sync also has the two delete buttons
     {
       const p = await page(b, 'pt', CASES.certo);
@@ -236,6 +297,14 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       await r.context().route(/supabase\.co\/rest\/v1\/rpc\/gaccount_del/, x => x.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
       await r.evaluate(() => LS.set('gSaved', 'pai@example.com')); await r.click('#sheet [data-a="gdelok"]'); await r.waitForTimeout(700);
       const t2 = await r.textContent('#sheet'), left2 = ['Conta apagada', 'A conta', 'foram apagados', 'do servidor', 'continua guardado', 'Fechar'].filter(w => t2.includes(w));
+      await r.evaluate(() => { document.body.classList.remove('open'); LS.set('gSaved', 'pai@example.com'); gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS.gdel(); }); await r.waitForTimeout(300);
+      const t3 = await r.textContent('#sheet'), left3 = ['Não é a conta', 'telemóvel', 'guardou', 'Se continuares', 'Iniciar sessão', 'cria a conta'].filter(w => t3.includes(w));
+      ok(await r.evaluate(() => !!document.querySelector('#sheet #g-other')) && !left3.length, `${lang}: aviso de outra conta traduzido: por traduzir ${left3} · ${t3.slice(0, 200)}`);
+      await r.evaluate(() => { document.body.classList.remove('open'); gTok = null; CLOUD_ACTIONS.gdel(); }); const t4 = await r.textContent('#sheet');
+      ok(!['Iniciar sessão cria', 'desistires'].some(w => t4.includes(w)) && t4.length > 40, `${lang}: «iniciar sessão cria a conta» traduzido: ${t4.slice(0, 200)}`);
+      const inv = await r.evaluate(() => 'AF2.' + syncCfg.sec); await r.evaluate(() => { document.body.classList.remove('open'); syncCfg = null; setS({ name: 'Rita', dob: '2026-05-05' }, true); });
+      await r.evaluate(c => cloudJoin(c), inv); await r.waitForTimeout(800); const t5 = await r.textContent('#sheet'), left5 = ['telemóvel', 'Ao entrar', 'família', 'mesmo assim', 'Não entrar', 'outro bebé'].filter(w => t5.includes(w));
+      ok(/Rita/.test(t5) && !left5.length, `${lang}: aviso de entrar na família traduzido: por traduzir ${left5} · ${t5.slice(0, 200)}`);
       ok(/mae@example\.com/.test(t2) && /pai@example\.com/.test(t2) && !left2.length, `${lang}: conta apagada: a confirmação está traduzida e diz os emails: por traduzir ${left2} · ${t2.slice(0, 220)}`);
       await r.context().close();
     }

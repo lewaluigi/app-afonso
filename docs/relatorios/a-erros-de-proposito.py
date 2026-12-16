@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Parte A (versão 102): erros introduzidos de propósito numa CÓPIA do repositório, um de cada vez, para ver se os
 # testes os apanham. V1 a V5 e V8 são os erros da verificação independente da Parte 5 que os testes da 101 não
-# apanhavam; N1 a N9 são novos; W1 a W13 vieram depois da verificação independente da Parte A.
+# apanhavam; N1 a N9 são novos; W1 a W13 vieram depois da primeira verificação independente da Parte A; X1 a X14 depois da segunda.
 # Uso: python3 a-erros-de-proposito.py <erro> <pasta da cópia>     (diz no fim que teste correr)
 import re, shutil, subprocess, sys
 k, root = sys.argv[1], sys.argv[2]
@@ -74,5 +74,35 @@ elif k == 'W12': # keep-7 removes any file with this baby's file name, whoever m
     sub(B, "own = !!f && f.kdf.salt === k.salt;", "own = true;"); test = 'copia'
 elif k == 'W13': # deleting another Google account makes the phone forget the one that holds this family's access
     sub(C, "if (!other) LS.set('gSaved', '');", "LS.set('gSaved', '');"); test = 'servidor'
+# ---- X1 a X14: os 9 erros da segunda verificação independente que os testes não apanhavam (X1 a X9, os mesmos
+# que o verificador fez, adaptados ao código de agora) e um por cada correção feita depois dela (X10 a X14)
+elif k == 'X1': # a baby with a name and a birth date but no records counts as an empty profile
+    sub(B, "if (b.name || b.dob || st.bw || st.bl || st.sex) return true;", "if (st.bw || st.bl || st.sex) return true;"); test = 'copia'
+elif k == 'X2': # a baby with records but no saved settings counts as an empty profile
+    sub(B, "  if (!bkHasData()) { if", "  if (!bkHasData() || !recs.get('settings')) { if"); test = 'copia'
+elif k == 'X3': # the empty profile no longer takes the copy's baby id
+    sub(B, "if (/^[0-9a-f]{16}$/.test(f.id)) LS.set('bkBaby', f.id); return null; }", "return null; }"); test = 'copia'
+elif k == 'X4': # "the same baby" decided by the first two letters of the name
+    sub(B, "nm(f.name) === nm(c.name) ? null : f;", "nm(f.name).slice(0, 2) === nm(c.name).slice(0, 2) ? null : f;"); test = 'copia'
+elif k == 'X5': # Google accounts compared with their capitals
+    sub(C, "return !!s && s.toLowerCase() !== String(em || '').toLowerCase(); };", "return !!s && s !== String(em || ''); };"); test = 'servidor'
+elif k == 'X6': # the "not the saved account" warning left untranslated
+    sub('web-beta/lang.js', '["Não é a conta onde este telemóvel guardou o acesso"', '["Não é a conta onde este telemovel guardou o acesso"'); test = 'servidor'
+elif k == 'X7': # the delete sheet no longer says that signing in creates the account
+    sub(C, '<p class="mute">Iniciar sessão cria a conta no servidor, se ainda não existir. Se desistires a meio, ela fica lá até a apagares aqui.</p>', ''); test = 'servidor'
+elif k == 'X8': # the privacy page says again that records are deleted one by one in the app
+    sub(P, "Apagar um a um na app esconde o registo e marca-o como apagado, mas o conteúdo só sai de vez dessa forma.", "Ou um a um, na app, em cada registo.")
+elif k == 'X9': # the daily copy on GitHub said to be encrypted
+    sub(P, "Nesse repositório fica também, <b>sem cifra</b>, uma cópia por dia", "Nesse repositório fica também, cifrada, uma cópia por dia")
+elif k == 'X10': # deleting a name-and-phrase access forgets this family's access even when it was another family's
+    sub(C, "if (mine) LS.set('recSaved', 0);", "LS.set('recSaved', 0);"); test = 'servidor'
+elif k == 'X11': # joining a family asks only when there are timed records (a baby with a name and a date goes in silently)
+    sub(C, "  if (!asViewer && !cloudJoin.ok && bkHasData()) {", "  if (!asViewer && !cloudJoin.ok && [...recs.values()].some(r => r.ts && !r.x)) {"); test = 'servidor'
+elif k == 'X12': # keep-7 counts the files of another key: fewer than 7 own copies stay
+    sub(B, "          if (seen[n] !== k.salt) continue; // never a file this key did not make", "          if (seen[n] !== k.salt) { kept++; continue; } // never a file this key did not make"); test = 'copia'
+elif k == 'X13': # a record a person changed (u > 0, e.g. an appointment marked done) does not count as data
+    sub(B, "if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true;", "if (r.id !== 'settings' && r.ts && !r.x) return true;"); test = 'copia'
+elif k == 'X14': # the read-only mode without the delete buttons
+    sub('web-beta/extras.js', "${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;", "</div>`;"); test = 'servidor'
 else: sys.exit('erro desconhecido')
 print(f'erro {k}: aplicado · teste: {test}')

@@ -47,7 +47,7 @@ async function bkOpen(key, box) { return bkDec(await crypto.subtle.decrypt({ nam
 // A copy of one baby is never merged into another without a clear warning (bkOther).
 const bkBabyId = () => { let v = LS.get('bkBaby', ''); if (!/^[0-9a-f]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); LS.set('bkBaby', v); } return v; };
 const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim().slice(0, 40) : '', dob: st && typeof st.dob === 'string' ? st.dob : '' });
-const bkHasData = () => { const b = bkBabyOf(recs.get('settings')); if (b.name || b.dob) return true; for (const r of recs.values()) if (r.ts && !r.x) return true; return false; };
+const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
 // null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
 function bkOther(body) {
   const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
@@ -96,8 +96,16 @@ async function bkRun(why) {
       catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return { ok: false, err: bkErr(e) }; }
       bkSet({ at: c.made, n: c.n, err: '', errAt: 0 });
       try { // keep the 7 newest copies
-        const l = (await bkFolder('list')).files || [], mine = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort();
-        for (const n of mine.slice(0, Math.max(0, mine.length - BK_KEEP))) { let own = false; try { const f = bkParse((await bkFolder('read', { name: n })).data); own = !!f && f.kdf.salt === k.salt; } catch (e) { } if (own) await bkFolder('remove', { name: n }); } // never a file this key did not make
+        const l = (await bkFolder('list')).files || [], names = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort().reverse(), seen = LS.get('bkOwn', {}), keep = {};
+        seen[c.name] = k.salt; let kept = 0;
+        for (const n of names) {
+          if (!(n in seen)) { let s = ''; try { const f = bkParse((await bkFolder('read', { name: n })).data); s = f ? f.kdf.salt : ''; } catch (e) { } seen[n] = s; }
+          keep[n] = seen[n];
+          if (seen[n] !== k.salt) continue; // never a file this key did not make
+          if (n === c.name || kept < BK_KEEP) { kept++; continue; }
+          await bkFolder('remove', { name: n }); delete keep[n];
+        }
+        LS.set('bkOwn', keep);
       } catch (e) { }
     } else {
       download(c.name, c.text, 'application/json');

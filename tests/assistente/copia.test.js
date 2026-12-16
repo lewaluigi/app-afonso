@@ -475,6 +475,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(await other(['Bia', dob2], ['Rui', dob2]) === 'outro', 'G: gémeos (mesma data, nomes diferentes): avisa');
     ok(await other(['Bia', dob2], ['Bia', dob1]) === 'outro', 'G: mesmo nome, datas diferentes: avisa');
     ok(await other(['Bia', dob2], ['', dob2]) === 'outro', 'G: o ficheiro não tem o nome: avisa');
+    ok(await other(['Bia', dob2], ['Bina', dob2]) === 'outro' && await other(['Bia', dob2], ['Bianca', dob2]) === 'outro', 'G: nomes parecidos (Bia, Bina, Bianca) e a mesma data: avisa');
     ok(await other(['Bia', dob2], ['Bia', '']) === 'outro', 'G: o ficheiro não tem a data: avisa');
     ok(await other(['', dob2], ['Bia', dob2]) === 'outro', 'G: este bebé ainda sem nome: avisa');
     ok(await other(['Bia', ''], ['Bia', '']) === 'outro', 'G: nenhum dos dois tem data: avisa');
@@ -495,7 +496,14 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await act(p, 'bknow'); await p.waitForTimeout(900);
     const fl = await files(p), old = fl.filter(f => /^bebe-copia-b2-2024-/.test(f)), cur = fl.filter(f => /^bebe-copia-b2-202[56]-/.test(f));
     ok(old.length === 4, 'G: cópias com o mesmo nome mas de outra chave (de um bebé removido) ou ilegíveis nunca são apagadas pela rotação: ' + old.length + ' de 4');
-    ok(cur.length <= 7 + 0 && cur.length >= 3 && !fl.includes('bebe-copia-b2-2025-02-01-1200.json'), 'G: as cópias deste bebé continuam a rodar (as mais antigas saem): ' + cur.length);
+    ok(cur.length === 7 && !fl.includes('bebe-copia-b2-2025-02-01-1200.json'), 'G: as cópias deste bebé continuam a rodar (as mais antigas saem): ' + cur.length);
+    // copies of another key with NEWER names (a removed baby, a date set in the future): this baby still keeps its 7, and the copy just made is never removed
+    await p.evaluate(old => { for (let d = 1; d <= 7; d++) window.__bk.files['bebe-copia-b2-2030-01-0' + d + '-1200.json'] = old; }, t1);
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    const fl2 = await files(p), mine2 = fl2.filter(f => /^bebe-copia-b2-202[56]-/.test(f)), newest = await p.evaluate(() => bkName(LS.get('bk', {}).at));
+    ok(mine2.length === 7 && fl2.includes(newest) && fl2.filter(f => /^bebe-copia-b2-2030-/.test(f)).length === 7, `G: cópias de outra chave com nomes mais recentes: ficam 7 deste bebé (${mine2.length}), a nova (${fl2.includes(newest)}) e as 7 da outra chave`);
+    const r0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length); await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length) - r0 <= 1, 'G: cada ficheiro da pasta é lido uma vez só (a app lembra-se de quem é cada um)');
     ok(p.errs.length === 0, 'G: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();
   }
@@ -509,6 +517,35 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(700);
     const t = await p.evaluate(() => document.querySelector('#toast').textContent);
     ok(/\d/.test(t) && !/registos importados/.test(t), `G ${lang}: aviso final traduzido: ${t}`);
+    await p.context().close();
+  }
+  // ---------- H. (versão 102, segunda verificação independente) a fronteira do "perfil vazio" ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files)), t1 = JSON.parse(keep)[Object.keys(JSON.parse(keep)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop()];
+    const fresh = async () => { await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400); await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); return p.evaluate(() => PROFILE); };
+    const restore = async () => { await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500); if (await p.$('#bk-rp')) { await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500); } return out(p); };
+    const cases = [
+      ['só com o nome e a data, ainda sem registos', () => setS({ name: 'Rita', dob: '2026-05-05' }, true)],
+      ['com registos mas sem as definições guardadas', () => { put({ id: newId(), k: 'nappy', ts: Date.now() - 36e5, w: 1 }, true); recs.delete('settings'); cache = {}; persist('core'); }],
+      ['só com o peso ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bw: 3.2, u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com uma consulta do plano marcada como feita', () => { const a = [...recs.values()].find(r => r.k === 'appt' && !r.u); recs.set(a.id, { ...a, done: Date.now(), u: Date.now() }); cache = {}; persist(bucketOf(a)); }]];
+    for (const [what, prep] of cases) {
+      const id = await fresh(); await p.evaluate(prep); const s0 = await snap(p);
+      const o = await restore();
+      ok(/parece ser de outro bebé/.test(o) && (await snap(p)).h === s0.h, `H: bebé ${what} (perfil ${id}): a cópia de outro bebé faz parar, nada muda: ${o.slice(0, 120)}`);
+      await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400);
+      await act(p, 'babydelok', id); await p.waitForTimeout(500);
+    }
+    // a profile that is really empty takes the copy, and from then on it IS that baby: renamed later, the same copy still comes in without a warning
+    await fresh(); let o = await restore();
+    ok(/registos repostos/.test(o) && !/outro bebé/.test(o), 'H: perfil vazio: a cópia entra sem aviso: ' + o.slice(0, 100));
+    const idc = await p.evaluate(() => LS.get('bkBaby', ''));
+    await p.evaluate(() => { setS({ name: 'Outro nome' }, true); render(true); });
+    o = await restore();
+    ok(/registos repostos/.test(o) && !/outro bebé/.test(o) && /^[0-9a-f]{16}$/.test(idc), 'H: o perfil que recebeu a cópia ficou com o identificador dela: mudado o nome, a mesma cópia entra sem aviso: ' + o.slice(0, 100));
+    ok(p.errs.length === 0, 'H: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();
   }
   // the warning in the other languages: nothing left in Portuguese

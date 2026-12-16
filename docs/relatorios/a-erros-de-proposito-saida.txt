@@ -117,3 +117,53 @@ erro W11: exit=1 Cópia de segurança cifrada: 209/212
   ✗ G: um registo que este bebé já tinha (mesmo identificador, e mais antigo do que o do ficheiro) não é trocado pelo do ficheiro: do primeiro bebé
   ✗ G: «Repor mesmo assim» também só acrescenta: os registos que já cá estavam ficam como estavam
 FIM
+
+# Segundo bloco, depois da segunda verificação independente. 16/12/2026, versão 102. Comando: ERROS="X1 X2 … X14" bash a-erros.sh <repositório> <saída>. Todos apanhados à primeira (exit 1; o X11 com exit 2, o teste parou depois das falhas).
+
+erro X1: aplicado · teste: copia
+erro X1: exit=1 Cópia de segurança cifrada: 221/222
+  ✗ H: bebé só com o nome e a data, ainda sem registos (perfil 2): a cópia de outro bebé faz parar, nada muda: 458 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+erro X2: aplicado · teste: copia
+erro X2: exit=1 Cópia de segurança cifrada: 220/222
+  ✗ H: bebé com registos mas sem as definições guardadas (perfil 2): a cópia de outro bebé faz parar, nada muda: 459 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+  ✗ H: bebé só com uma consulta do plano marcada como feita (perfil 2): a cópia de outro bebé faz parar, nada muda: 459 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+erro X3: aplicado · teste: copia
+erro X3: exit=1 Cópia de segurança cifrada: 221/222
+  ✗ H: o perfil que recebeu a cópia ficou com o identificador dela: mudado o nome, a mesma cópia entra sem aviso: Esta cópia parece ser de outro bebé.A cópia é de Bebé (2026-10-17). Este telemóvel está em Outro nom
+erro X4: aplicado · teste: copia
+erro X4: exit=1 Cópia de segurança cifrada: 221/222
+  ✗ G: nomes parecidos (Bia, Bina, Bianca) e a mesma data: avisa
+erro X5: aplicado · teste: servidor
+erro X5: exit=1 Diagnóstico do servidor: 174/175
+  ✗ apagar conta: a mesma conta com outras maiúsculas não é «outra conta»
+erro X6: aplicado · teste: servidor
+erro X6: exit=1 Diagnóstico do servidor: 172/175
+  ✗ en: aviso de outra conta traduzido: por traduzir Não é a conta,telemóvel,guardou · Delete the Google account from the server?Close
+  ✗ es: aviso de outra conta traduzido: por traduzir Não é a conta,telemóvel,guardou · ¿Borrar la cuenta de Google del servidor?Cerrar
+  ✗ fr: aviso de outra conta traduzido: por traduzir Não é a conta,telemóvel,guardou · Supprimer le compte Google du serveur ?Fermer
+erro X7: aplicado · teste: servidor
+erro X7: exit=1 Diagnóstico do servidor: 174/175
+  ✗ apagar conta: a folha diz que iniciar sessão cria a conta no servidor
+erro X8: aplicado · teste: verificar
+erro X8: exit=1 Play Store: 94/95
+  ✗ web-beta/privacidade.html: «um a um» só aparece para dizer que não tira o conteúdo de vez: [' Ou um a um, na app, em cada registo']
+erro X9: aplicado · teste: verificar
+erro X9: exit=1 Play Store: 94/95
+  ✗ web-beta/privacidade.html: a cópia diária do GitHub é dita sem cifra
+erro X10: aplicado · teste: servidor
+erro X10: exit=1 Diagnóstico do servidor: 174/175
+  ✗ apagar nome e frase: o acesso apagado era de outra família: o desta continua registado no telemóvel: {"saved":0,"toast":"Acesso apagado do servidor. Era de outra família: o acesso desta continua guardado"}
+erro X11: aplicado · teste: servidor
+erro X11: exit=2 }
+  ✗ entrar na família: bebé só com nome e data: aviso com o nome antes de entrar: 
+  ✗ entrar na família: nada muda antes de confirmar
+erro X12: aplicado · teste: copia
+erro X12: exit=1 Cópia de segurança cifrada: 221/222
+  ✗ G: cópias de outra chave com nomes mais recentes: ficam 7 deste bebé (1), a nova (true) e as 7 da outra chave
+erro X13: aplicado · teste: copia
+erro X13: exit=1 Cópia de segurança cifrada: 221/222
+  ✗ H: bebé só com uma consulta do plano marcada como feita (perfil 2): a cópia de outro bebé faz parar, nada muda: 459 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+erro X14: aplicado · teste: servidor
+erro X14: exit=1 Diagnóstico do servidor: 174/175
+  ✗ apagar: os botões também aparecem no modo só de leitura
+FIM

@@ -119,7 +119,11 @@ for d in ['web-beta']:
     ok('uma cópia por dia de todos os registos' in sec('github') and 'código de configuração' in sec('github') and 'backups/${day}.json' in open(d + '/extras.js').read() and '.slice(14)' in open(d + '/extras.js').read(), f'{d}/privacidade.html: a sincronização antiga também guarda uma cópia diária sem cifra (14, como no código) e a chave vai no código de configuração')
     ok(re.search(r'«Enviar sugestão»</b> abre a página pública', h) and 'github.com/lewaluigi/app-afonso/issues/' in open(d + '/extras.js').read(), f'{d}/privacidade.html: «Enviar sugestão» é público')
     ok(h.count('POR PREENCHER') >= 4 and 'Região onde o servidor está: <mark>POR PREENCHER</mark>' in sec('servidor'), f'{d}/privacidade.html: a região do servidor fica marcada para preencher')
-    ok(not re.search(r'apag[áa]-los um a um|apagar um a um', h), f'{d}/privacidade.html: não diz que apagar registos um a um os tira de vez')
+    um = re.findall(r'[^.<>]*\bum a um\b[^.<>]*', h, re.I)
+    ok(len(um) == 1 and 'esconde o registo e marca-o como apagado, mas o conteúdo só sai de vez dessa forma' in sec('apagar') and um[0].strip().startswith('Apagar um a um na app esconde'), f'{d}/privacidade.html: «um a um» só aparece para dizer que não tira o conteúdo de vez: ' + str(um))
+    ok(re.search(r'fica também, <b>sem cifra</b>, uma cópia por dia', sec('github')) and not re.search(r'cifrad[ao][^.]*cópia por dia|cópia por dia[^.]*cifrad', sec('github')), f'{d}/privacidade.html: a cópia diária do GitHub é dita sem cifra')
+    ok('<b>sem cifra</b>, o código secreto da família' in sec('telemovel') and 'A cópia automática do Android' in sec('apagar'), f'{d}/privacidade.html: o que pode ir na cópia automática do Android e como se apaga')
+    ok(re.search(r'10 ligações mais recentes', sec('pediatra')) and re.search(r"\.slice\(0, 10\)\); return item;", open(d + '/extras.js').read()), f'{d}/privacidade.html: só as 10 ligações mais recentes se podem apagar antes do prazo (como no código)')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')
