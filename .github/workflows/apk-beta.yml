@@ -4,11 +4,18 @@ name: Build Android APK (testes)
 # without a rebuild. Rebuild only when this file or the icons change, or by hand.
 on:
   workflow_dispatch:
+    inputs:
+      erro:
+        description: 'Erro de propósito, para provar que o emulador o apanha (o APK NÃO é publicado)'
+        type: choice
+        options: ['', 'E1 voltar fecha a app', 'E2 ponte sem script de início', 'E3 botão da notificação não faz nada', 'E4 pasta sem permissão guardada', 'E5 versionCode mais baixo']
+        default: ''
   push:
     branches: [main]
     paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**', 'tools/**']
 permissions:
   contents: write
+  actions: read
 jobs:
   # Records lost or added by the voice and text logging (tests/voz/correr.js --essencial): both must be zero in every
   # language and noise level. Unlike the full battery below, this job blocks: the test APK waits for it.
@@ -60,6 +67,7 @@ jobs:
       VOSK: 0.3.75
       JNA: 5.18.1
       APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/
+      ERRO: ${{ inputs.erro }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -117,6 +125,16 @@ jobs:
           # test APK only: android-src-testes/java/SpeechPlugin.java replaces the live copy (hints to the recogniser,
           # no masked words, continuous recording). The live APK keeps android-src-beta/java/SpeechPlugin.java as it is.
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin de testes sem $w"; exit 1; }; done
+          # Deliberate errors (only by hand, with the input "erro"; such a build is never published): each one is a fault that
+          # only shows on a real Android, to prove that the emulator job stops the release.
+          J="$APP/java/pt/afonso/tracker"
+          case "$ERRO" in
+            E1*) sed -i 's/if (wv != null \&\& wv.canGoBack()) {/if (false) {/' "$J/MainActivity.java"; grep -q 'if (false) {' "$J/MainActivity.java" || { echo "::error::E1 not applied"; exit 1; };;
+            E2*) sed -i 's/bridgeAtStart = BridgeAtStart.install(bridge);/bridgeAtStart = false;/' "$J/MainActivity.java"; grep -q 'bridgeAtStart = false;' "$J/MainActivity.java" || { echo "::error::E2 not applied"; exit 1; };;
+            E3*) sed -i 's/LockCard.onTap(context, intent.getStringExtra(LockCard.EXTRA_ID));/if (true) return;/' "$J/LockActionReceiver.java"; grep -q 'if (true) return;' "$J/LockActionReceiver.java" || { echo "::error::E3 not applied"; exit 1; };;
+            E4*) sed -i 's/getContext().getContentResolver().takePersistableUriPermission(t, [^;]*;/t.toString();/' "$J/BackupFolderPlugin.java"; ! grep -q 'takePersistableUriPermission(t,' "$J/BackupFolderPlugin.java" || { echo "::error::E4 not applied"; exit 1; };;
+          esac
+          [ -z "$ERRO" ] || echo "::warning::Deliberate error in this build: $ERRO. It must fail in the emulator and is never published."
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -163,6 +181,7 @@ jobs:
           echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/afonso.keystore"
           echo "KEYSTORE=$RUNNER_TEMP/afonso.keystore" >> "$GITHUB_ENV"
           V=$((100 + ${{ github.run_number }}))
+          case "$ERRO" in E5*) V=1;; esac
           # versionCode rises with every build (Android refuses to install over a higher one); the name carries the app version
           AV=$(grep -oP 'const APP_VER = \K[0-9]+' web-beta/extras.js)
           [ -n "$AV" ] || { echo "::error::APP_VER not found"; exit 1; }
@@ -262,17 +281,42 @@ jobs:
           SIZE=$(stat -c %s "$APK"); BASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | select(.name=="afonso.apk") | .size')
           echo "APK de testes: $SIZE bytes; APK do live (sem Nano nem Vosk): $BASE bytes; diferença: $(( (SIZE - BASE) / 1048576 )) MB" | tee -a "$GITHUB_STEP_SUMMARY"
           [ -z "$BASE" ] || [ $((SIZE - BASE)) -le 15728640 ] || { echo "::error::the test APK grew more than 15 MB"; exit 1; }
+      - name: Keep the APK for the emulator and for publishing
+        run: mkdir -p out && cp shell/android/app/build/outputs/apk/release/app-release.apk out/app-release.apk && echo "$VCODE" > out/vcode.txt && ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-novo
+          path: out
+          retention-days: 3
+  # The APK on a real Android image (emulator): install over the published one keeping the data, bridge and plugins,
+  # back button, timer notification, backup folder picker. Publishing waits for it.
+  emulador:
+    needs: apk
+    uses: ./.github/workflows/emulador.yml
+    with:
+      apk: testes
+      artefacto: apk-novo
+  publicar:
+    needs: [apk, emulador]
+    # only from main: a build started by hand on another branch is a check, not a release
+    if: github.ref == 'refs/heads/main' && inputs.erro == ''
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk-novo
+          path: out
       - name: Publish to Releases
-        # only from main: a build started by hand on another branch is a check, not a release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          cp shell/android/app/build/outputs/apk/release/app-release.apk afonso-beta.apk
-          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Android APK" --notes "Latest build of the Android app."
+          VCODE=$(cat out/vcode.txt); [ -n "$VCODE" ] || { echo "::error::versionCode not found"; exit 1; }
+          cp out/app-release.apk afonso-beta.apk
+          R=$GITHUB_REPOSITORY
+          gh release view apk -R $R >/dev/null 2>&1 || gh release create apk -R $R --title "Android APK" --notes "Latest build of the Android app."
           # the label carries the versionCode: the installed app compares it with its own to offer the update
-          gh release upload apk "afonso-beta.apk#v$VCODE" --clobber
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
+          gh release upload apk -R $R "afonso-beta.apk#v$VCODE" --clobber
+          gh api "repos/$R/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
   # Voice and text logging battery (tests/voz): generated phrases with noise, written sets, end to end through the
   # microphone. This job fails when a limit is not met; it runs beside the build, so a red battery is visible without
   # stopping the test APK or the site from being published (only voz-essencial blocks). The report is attached to the run.

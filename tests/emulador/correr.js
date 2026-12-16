@@ -146,6 +146,9 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
+    // the privacy page says that Android's own automatic backup may include this app's data: true while the APK allows it
+    const flags = sh(`dumpsys package ${PKG} | grep -m1 -E "^ +flags=\\["`);
+    ok('1. o APK deixa o Android incluí-lo na cópia automática do telemóvel (allowBackup), como diz a página de privacidade', /ALLOW_BACKUP/.test(flags), flags.trim().slice(0, 200));
   });
   if (!installed) return finish(info);
 
