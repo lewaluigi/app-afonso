@@ -121,6 +121,18 @@ create or replace function public.gvault_del() returns void
 language sql security definer set search_path = public as $$
   delete from gvault where gvault.uid = auth.uid();
 $$;
+-- Apagar a conta criada pelo início de sessão com o Google (versão 2 do esquema): o acesso guardado e o próprio
+-- utilizador do Supabase Auth (o email e o que o Google entregou). Só apaga a conta de quem chama.
+create or replace function public.gaccount_del() returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'not_signed_in'; end if;
+  delete from public.gvault where uid = me;
+  delete from auth.users where id = me;
+end $$;
+revoke all on function public.gaccount_del() from public, anon;
+grant execute on function public.gaccount_del() to authenticated;
 revoke all on function public.gvault_put(text), public.gvault_get(), public.gvault_del() from public, anon;
 grant execute on function public.gvault_put(text), public.gvault_get(), public.gvault_del() to authenticated;
 
@@ -172,11 +184,11 @@ language sql security definer set search_path = public, pg_temp stable as $$
     ('fam_create', 'public.fam_create(text,text)', 'anon'), ('rec_pull', 'public.rec_pull(text,bigint)', 'anon'),
     ('rec_push', 'public.rec_push(text,text,jsonb)', 'anon'), ('fam_delete', 'public.fam_delete(text,text)', 'anon'),
     ('vault_put', 'public.vault_put(text,text)', 'anon'), ('vault_get', 'public.vault_get(text)', 'anon'), ('vault_del', 'public.vault_del(text)', 'anon'),
-    ('gvault_put', 'public.gvault_put(text)', 'authenticated'), ('gvault_get', 'public.gvault_get()', 'authenticated'), ('gvault_del', 'public.gvault_del()', 'authenticated'),
+    ('gvault_put', 'public.gvault_put(text)', 'authenticated'), ('gvault_get', 'public.gvault_get()', 'authenticated'), ('gvault_del', 'public.gvault_del()', 'authenticated'), ('gaccount_del', 'public.gaccount_del()', 'authenticated'),
     ('share_put', 'public.share_put(text,text,text)', 'anon'), ('share_get', 'public.share_get(text)', 'anon'), ('share_del', 'public.share_del(text,text)', 'anon')),
   have as (select w.f, w.who, pg_catalog.to_regprocedure(w.sig) as oid from want w)
   select pg_catalog.json_build_object(
-    'v', 1,
+    'v', 2,
     'fns', coalesce((select pg_catalog.json_agg(distinct f) from have where oid is not null), '[]'::json),
     'denied', coalesce((select pg_catalog.json_agg(distinct f) from have where oid is not null and not pg_catalog.has_function_privilege(who, oid, 'EXECUTE')), '[]'::json));
 $$;

@@ -3,6 +3,11 @@ name: Diagnóstico do servidor real (manual)
 # Mais › Ajuda › Diagnóstico do servidor. Read-only: no family, no records, nothing written.
 on:
   workflow_dispatch:
+    inputs:
+      esquema:
+        description: 'Versão do esquema que o servidor tem de ter (vazio: a que a app espera, ou mais)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -11,6 +16,7 @@ jobs:
     timeout-minutes: 10
     env:
       TZ: Europe/Lisbon
+      ESQUEMA: ${{ inputs.esquema }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,8 +28,8 @@ jobs:
         run: |
           (cd web-beta && python3 -m http.server 8801 >/dev/null 2>&1 &) ; (cd web && python3 -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2
           rc=0
-          node tests/servidor/diagnostico-real.js http://127.0.0.1:8801/ saida/testes || rc=1
-          node tests/servidor/diagnostico-real.js http://127.0.0.1:8802/ saida/live || rc=1
+          node tests/servidor/diagnostico-real.js http://127.0.0.1:8801/ saida/testes "$ESQUEMA" || rc=1
+          node tests/servidor/diagnostico-real.js http://127.0.0.1:8802/ saida/live "$ESQUEMA" || rc=1
           cat saida/testes/diagnostico-real.md saida/live/diagnostico-real.md >> "$GITHUB_STEP_SUMMARY"
           exit $rc
       - uses: actions/upload-artifact@v7
