@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Playwright (only the library: it talks to the WebView on the emulator)
+      - name: Playwright library (it talks to the WebView on the emulator)
         run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
       - name: KVM
         run: |
