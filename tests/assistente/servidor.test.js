@@ -174,12 +174,69 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     const q = await page(b, 'pt', CASES.certo); await q.evaluate(() => { syncCfg = null; LS.set('sync', null); tab = 'more'; msub = 'family'; render(true); });
     ok(await q.evaluate(() => !!document.querySelector('#view [data-a="gdel"]') && !!document.querySelector('#view [data-a="recdel"]')), 'apagar: os botões também aparecem sem família neste telemóvel');
     await q.context().close();
+    // ---- (depois da verificação independente) failures are never said as "deleted", the right account is named, another account's access is kept
+    {
+      const p = await page(b, 'pt', CASES.certo), calls = [];
+      await p.context().unroute(/supabase\.co\//);
+      let acc = [200, null], vdel = 200;
+      await p.context().route(/supabase\.co\//, async r => {
+        const u = r.request().url(), fn = (u.match(/rpc\/(\w+)/) || [])[1] || '?'; calls.push([fn, r.request().headers().authorization || '']);
+        const json = (st, body) => r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(body) });
+        if (fn === 'gaccount_del') return json(acc[0], acc[1]);
+        if (fn === 'vault_get') return json(200, 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='); if (fn === 'vault_del') return json(vdel, vdel === 200 ? null : { code: 'XX000', message: 'boom' });
+        if (fn === 'rec_pull') return json(200, []); if (fn === 'rec_push') return json(200, 1);
+        return json(200, null);
+      });
+      const open = async (email, saved) => { await p.evaluate(([email, saved]) => { document.body.classList.remove('open'); LS.set('gSaved', saved); gTok = { t: 'tok-9', uid: 'u', email }; tab = 'more'; msub = 'family'; render(true); CLOUD_ACTIONS.gdel(); }, [email, saved]); await p.waitForTimeout(250); };
+      const st = () => p.evaluate(() => ({ sheet: document.body.classList.contains('open') ? document.querySelector('#sheet').textContent : '', toast: document.querySelector('#toast').textContent, saved: LS.get('gSaved', ''), tok: !!gTok }));
+      // the server fails (500): not deleted, said so, everything kept to try again
+      await open('mae@example.com', 'mae@example.com'); acc = [500, { code: 'XX000', message: 'internal error' }];
+      await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); let s = await st();
+      ok(!/Conta apagada/.test(s.sheet) && /Não foi possível apagar/.test(s.toast) && s.saved === 'mae@example.com' && s.tok, 'apagar conta: o servidor falha (500): não diz «Conta apagada», e fica tudo para tentar de novo: ' + s.toast);
+      // the server refuses (42501): the same
+      acc = [403, { code: '42501', message: 'permission denied for function gaccount_del' }];
+      await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
+      ok(!/Conta apagada/.test(s.sheet) && s.saved === 'mae@example.com', 'apagar conta: o servidor recusa (42501): não diz «Conta apagada»: ' + s.toast);
+      // the session expired (401): says so and asks to sign in again, nothing marked as deleted
+      acc = [401, { code: 'PGRST301', message: 'JWT expired' }];
+      await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
+      ok(/A sessão expirou/.test(s.toast) && !s.tok && s.saved === 'mae@example.com' && /inicia sessão com a mesma conta Google/.test(s.sheet) && !/Conta apagada/.test(s.sheet), 'apagar conta: sessão expirada: diz, pede novo início de sessão e não marca como apagada: ' + s.toast);
+      // signed in with ANOTHER account than the one that holds this family's access: warned before, and the phone keeps what it knows
+      await open('outra@example.com', 'mae@example.com'); s = await st();
+      ok(await p.evaluate(() => !!document.querySelector('#sheet #g-other')) && /outra@example\.com/.test(s.sheet) && /mae@example\.com/.test(s.sheet), 'apagar conta: outra conta que não a guardada: aviso com as duas contas: ' + s.sheet.slice(0, 220));
+      acc = [200, null]; await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
+      const gone = await p.evaluate(() => (document.querySelector('#sheet #g-gone') || {}).textContent || '');
+      ok(/Conta apagada/.test(s.sheet) && /outra@example\.com/.test(gone) && !/mae@example\.com/.test(gone), 'apagar conta: a confirmação diz a conta que foi mesmo apagada: ' + gone);
+      ok(s.saved === 'mae@example.com' && /continua guardado em mae@example\.com/.test(s.sheet) && !/sem acesso de recuperação/.test(s.sheet), 'apagar conta: a conta que guarda o acesso desta família continua registada no telemóvel: ' + s.saved);
+      ok(calls.filter(c => c[0] === 'gaccount_del').every(c => c[1] === 'Bearer tok-9'), 'apagar conta: sempre com a sessão de quem pediu');
+      // the same account: the success sheet names it
+      await open('mae@example.com', 'mae@example.com'); ok(await p.evaluate(() => !document.querySelector('#sheet #g-other')), 'apagar conta: a mesma conta: sem o aviso de outra conta');
+      await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700);
+      ok(/mae@example\.com/.test(await p.evaluate(() => (document.querySelector('#sheet #g-gone') || {}).textContent || '')) && (await st()).saved === '', 'apagar conta: a mesma conta: confirmação com o email certo e o telemóvel esquece-a');
+      // name and phrase: the server fails on the delete itself: not said as deleted
+      await p.evaluate(() => { document.body.classList.remove('open'); LS.set('recSaved', 5); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200);
+      vdel = 500; await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso'); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500); s = await st();
+      ok(calls.some(c => c[0] === 'vault_del') && !/Acesso apagado/.test(s.toast) && /Não foi possível apagar/.test(s.toast) && await p.evaluate(() => LS.get('recSaved', 0)) === 5, 'apagar nome e frase: o servidor falha ao apagar: não diz «apagado» e o telemóvel não o esquece: ' + s.toast);
+      ok(p.errs.length === 0, 'apagar (falhas): sem erros na página: ' + p.errs.join(' | '));
+      await p.context().close();
+    }
+    // a phone on the old GitHub sync also has the two delete buttons
+    {
+      const p = await page(b, 'pt', CASES.certo);
+      await p.evaluate(() => { syncCfg = { owner: 'o', repo: 'r', token: 'x', key: null }; tab = 'more'; msub = 'family'; render(true); });
+      ok(await p.evaluate(() => !!document.querySelector('#view [data-a="gdel"]') && !!document.querySelector('#view [data-a="recdel"]')), 'apagar: os botões também aparecem num telemóvel ligado pela sincronização antiga');
+      await p.context().close();
+    }
     // the texts in the other languages
     for (const lang of ['en', 'es', 'fr']) {
       const r = await page(b, lang, CASES.certo);
       await r.evaluate(() => { gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; tab = 'more'; msub = 'family'; render(true); CLOUD_ACTIONS.gdel(); }); await r.waitForTimeout(300);
       const t = await r.textContent('#sheet') + ' ' + await r.evaluate(() => (document.querySelector('#view details') || {}).textContent || '');
       const left = ['Apagar', 'Conta', 'do servidor', 'telemóvel', 'recuperação', 'sessão'].filter(w => t.includes(w)); ok(!left.length, `${lang}: apagar a conta: textos por traduzir: ${left} · ${t.slice(0, 200)}`);
+      await r.context().route(/supabase\.co\/rest\/v1\/rpc\/gaccount_del/, x => x.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
+      await r.evaluate(() => LS.set('gSaved', 'pai@example.com')); await r.click('#sheet [data-a="gdelok"]'); await r.waitForTimeout(700);
+      const t2 = await r.textContent('#sheet'), left2 = ['Conta apagada', 'A conta', 'foram apagados', 'do servidor', 'continua guardado', 'Fechar'].filter(w => t2.includes(w));
+      ok(/mae@example\.com/.test(t2) && /pai@example\.com/.test(t2) && !left2.length, `${lang}: conta apagada: a confirmação está traduzida e diz os emails: por traduzir ${left2} · ${t2.slice(0, 220)}`);
       await r.context().close();
     }
   }

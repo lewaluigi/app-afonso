@@ -242,23 +242,27 @@ async function gLoad() {
   openSheet(`<h3>Recuperar com Google<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Indica a frase que escolheste ao guardar.</p>${gPassHtml(false)}<button class="btn pri wide" data-a="ggetok">Recuperar</button>`);
 }
 // deleting the account made by the Google sign-in: the saved access and the user itself (email, name, Google id)
+const gOtherAcc = em => { const s = LS.get('gSaved', ''); return !!s && s.toLowerCase() !== String(em || '').toLowerCase(); };
 function gDelSheet() {
   openSheet(`<h3>Apagar a conta Google do servidor?<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p>Conta: <b data-notr>${esc(gTok.email)}</b></p>
+    <p>Conta: <b data-notr>${esc(gTok.email)}</b></p>${gOtherAcc(gTok.email) ? `<div class="alert amber" id="g-other"><b>Não é a conta onde este telemóvel guardou o acesso</b><span data-t>${tx('O acesso desta família está guardado em {a}. Se continuares, é apagada a conta {b}, e a outra fica como está.', { a: esc(LS.get('gSaved', '')), b: esc(gTok.email) })}</span></div>` : ''}
     <p>É apagado do servidor o acesso de recuperação guardado nesta conta e a própria conta (o email e o que o Google entregou quando iniciaste sessão). Deixa de ser possível recuperar a família com o Google.</p>
     <p class="mute">Os registos deste telemóvel e a família não mudam. A tua conta Google continua a existir no Google; lá, em «Apps e serviços de terceiros», podes tirar a ligação a esta app.</p>
     <button class="btn red wide" data-a="gdelok">Apagar a conta do servidor</button>`);
 }
 Object.assign(CLOUD_ACTIONS, {
   gdel() { if (!cloudOn()) return; if (gTok) return gDelSheet();
-    openSheet(`<h3>Apagar a conta Google do servidor<button class="btn sm" data-a="close">Fechar</button></h3><p>Para apagar a conta, o servidor tem de saber que és tu: inicia sessão com a mesma conta Google. A seguir, a app pede-te para confirmar.</p><button class="btn pri wide" data-a="gdelgo">Iniciar sessão com o Google</button>`); },
+    openSheet(`<h3>Apagar a conta Google do servidor<button class="btn sm" data-a="close">Fechar</button></h3><p>Para apagar a conta, o servidor tem de saber que és tu: inicia sessão com a mesma conta Google. A seguir, a app pede-te para confirmar.</p><p class="mute">Iniciar sessão cria a conta no servidor, se ainda não existir. Se desistires a meio, ela fica lá até a apagares aqui.</p><button class="btn pri wide" data-a="gdelgo">Iniciar sessão com o Google</button>`); },
   gdelgo() { gStart('del'); },
   async gdelok() {
     if (!gTok) return; toast('A apagar…');
     try { await cloudRpc('gaccount_del', {}, gTok.t); }
-    catch (e) { return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
-    const em = gTok.email; gTok = null; gBlob = null; LS.set('gSaved', ''); render(true);
-    openSheet(`<h3>Conta apagada<button class="btn sm" data-a="close">Fechar</button></h3><p>A conta <b data-notr>${esc(em)}</b> e o acesso de recuperação guardado nela foram apagados do servidor.</p>${syncCfg && syncCfg.sec && !LS.get('recSaved', 0) ? '<p class="mute">Esta família ficou sem acesso de recuperação: se perderes o telemóvel e os convites, não há forma de voltar aos registos.</p>' : ''}`);
+    catch (e) {
+      if (e.status === 401 && e.code !== '42501') { gTok = null; toast('A sessão expirou: inicia sessão outra vez'); return CLOUD_ACTIONS.gdel(); } // an expired session no longer leaves the button stuck
+      return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede'));
+    }
+    const em = gTok.email, other = gOtherAcc(em); gTok = null; gBlob = null; if (!other) LS.set('gSaved', ''); render(true);
+    openSheet(`<h3>Conta apagada<button class="btn sm" data-a="close">Fechar</button></h3><p data-t id="g-gone">${tx('A conta {a} e o acesso de recuperação guardado nela foram apagados do servidor.', { a: `<b data-notr>${esc(em)}</b>` })}</p>${other ? `<p class="mute" data-t>${tx('O acesso desta família continua guardado em {a}, que não foi apagada.', { a: esc(LS.get('gSaved', '')) })}</p>` : syncCfg && syncCfg.sec && !LS.get('recSaved', 0) ? '<p class="mute">Esta família ficou sem acesso de recuperação: se perderes o telemóvel e os convites, não há forma de voltar aos registos.</p>' : ''}`);
   },
   // the access saved with a name and a phrase: only who knows both can delete it (the server knows neither)
   recdel() { openSheet(`<h3>Apagar o acesso com nome e frase<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Indica o nome e a frase que guardaste. O acesso é apagado do servidor e deixa de servir para recuperar a família.</p>${recFormHtml('get')}<button class="btn red wide" data-a="recdelok">Apagar do servidor</button>`); },

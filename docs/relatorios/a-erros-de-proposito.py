@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Parte A (versão 102): erros introduzidos de propósito numa CÓPIA do repositório, um de cada vez, para ver se os
 # testes os apanham. V1 a V5 e V8 são os erros da verificação independente da Parte 5 que os testes da 101 não
-# apanhavam; N1 a N9 são novos.
+# apanhavam; N1 a N9 são novos; W1 a W13 vieram depois da verificação independente da Parte A.
 # Uso: python3 a-erros-de-proposito.py <erro> <pasta da cópia>     (diz no fim que teste correr)
 import re, shutil, subprocess, sys
 k, root = sys.argv[1], sys.argv[2]
@@ -36,16 +36,43 @@ elif k == 'N2': # confirming replaces this baby's name and birth date with the o
 elif k == 'N3': # removing a baby leaves the key of its copies behind
     sub('web-beta/extras.js', "bkKeyDrop(pre + 'key');", ""); test = 'copia'
 elif k == 'N4': # only the baby id counts: an old copy (no id inside) of another baby goes in without a warning
-    sub(B, "  if (f.dob && c.dob) return", "  if (!f.id) return null;\n  if (f.dob && c.dob) return"); test = 'copia'
+    sub(B, "  const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC');", "  if (!f.id) return null;\n  const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC');"); test = 'copia'
 elif k == 'N5': # gaccount_del deletes the saved access but leaves the account (the email) on the server
     sub(Q, "  delete from auth.users where id = me;\n", ""); test = 'esquema'
 elif k == 'N6': # anyone can call gaccount_del
     sub(Q, "revoke all on function public.gaccount_del() from public, anon;\ngrant execute on function public.gaccount_del() to authenticated;", "grant execute on function public.gaccount_del() to anon, authenticated;"); test = 'esquema'
 elif k == 'N7': # the app says "Conta apagada" even when the server refused
-    sub(C, "    catch (e) { return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }\n    const em = gTok.email;", "    catch (e) { }\n    const em = gTok.email;"); test = 'servidor'
+    sub(C, "      return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede'));\n    }", "    }"); test = 'servidor'
 elif k == 'N8': # the name-and-phrase access is "deleted" without checking that it exists (a wrong pair looks deleted)
     sub(C, "if (!await cloudRpc('vault_get', { p_id: k.id })) return toast('Nome ou frase incorretos');\n", "await cloudRpc('vault_get', { p_id: k.id });\n"); test = 'servidor'
 elif k == 'N9': # the privacy page promises again that removing the app deletes everything
     sub(P, '<b>Não apaga</b> o que está no servidor, os ficheiros das cópias de segurança nem as ligações para o pediatra já criadas: cada um apaga-se como se explica em «Como apagar».', 'Apaga também tudo o resto.')
+# ---- W1 a W9: os erros da verificação independente da Parte A que os testes ainda não apanhavam; W10 a W13: as correções feitas depois dela
+elif k == 'W1': # twins: the same birth date is enough to be "the same baby"
+    sub(B, "  return f.name && c.name && f.dob && c.dob && f.dob === c.dob && nm(f.name) === nm(c.name) ? null : f;", "  return f.dob && c.dob && f.dob === c.dob ? null : f;"); test = 'copia'
+elif k == 'W2': # a copy or file that does not say whose it is goes in without a warning
+    sub(B, "  return f.name && c.name && f.dob && c.dob && f.dob === c.dob && nm(f.name) === nm(c.name) ? null : f;", "  return f.name && c.name && f.dob && c.dob && f.dob === c.dob && nm(f.name) === nm(c.name) ? null : f.name || f.dob ? f : null;"); test = 'copia'
+elif k == 'W3': # a server failure (500) on gaccount_del is shown as "Conta apagada"
+    sub(C, "      return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede'));\n    }", "      if (e.code === 'PGRST202' || e.code === '42501') return toast(e.message);\n    }"); test = 'servidor'
+elif k == 'W4': # gaccount_del without a fixed search_path
+    sub(Q, "create or replace function public.gaccount_del() returns void\nlanguage plpgsql security definer set search_path = public, pg_temp as $$", "create or replace function public.gaccount_del() returns void\nlanguage plpgsql security definer as $$"); test = 'esquema'
+elif k == 'W5': # the privacy page says the paediatrician link lasts 24 hours
+    sub(P, "Ao fim de 7 dias o servidor deixa de entregar o resumo, e apaga-o da próxima vez que alguém criar ou abrir uma ligação.", "Ao fim de 24 horas o servidor apaga o resumo.")
+elif k == 'W6': # the "Conta apagada" row is gone from lang.js
+    sub('web-beta/lang.js', '["Conta apagada", "Account deleted", "Cuenta borrada", "Compte supprimé"],\n', ''); test = 'servidor'
+elif k == 'W7': # the step that checks the bundle is switched off
+    sub(G, "src = src[:i] + r'''      - name: Check the bundle\n", "src = src[:i] + r'''      - name: Check the bundle\n        if: false\n"); regen()
+elif k == 'W8': # the success sheet names the saved account, not the one that was deleted
+    sub(C, "const em = gTok.email, other = gOtherAcc(em);", "const em = LS.get('gSaved', '') || gTok.email, other = gOtherAcc(gTok.email);"); test = 'servidor'
+elif k == 'W9': # a failed vault_del is ignored: "Acesso apagado" all the same
+    sub(C, "await cloudRpc('vault_del', { p_id: k.id }); LS.set('recSaved', 0);", "cloudRpc('vault_del', { p_id: k.id }).catch(() => { }); LS.set('recSaved', 0);"); test = 'servidor'
+elif k == 'W10': # "Importar JSON" mixes another baby's file without asking
+    sub(B, "  const o = force === true ? null : bkOther({ recs: arr.filter(r => r && typeof r === 'object') });", "  const o = null;"); test = 'copia'
+elif k == 'W11': # a forced restore replaces records this baby already has
+    sub(B, "if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { same++; continue; }", "if (keepProfile && r.id === 'settings') { same++; continue; }"); test = 'copia'
+elif k == 'W12': # keep-7 removes any file with this baby's file name, whoever made it
+    sub(B, "own = !!f && f.kdf.salt === k.salt;", "own = true;"); test = 'copia'
+elif k == 'W13': # deleting another Google account makes the phone forget the one that holds this family's access
+    sub(C, "if (!other) LS.set('gSaved', '');", "LS.set('gSaved', '');"); test = 'servidor'
 else: sys.exit('erro desconhecido')
 print(f'erro {k}: aplicado · teste: {test}')

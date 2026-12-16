@@ -90,7 +90,8 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(/Última cópia: \d\d\/\d\d\/\d{4} \d\d:\d\d/.test(await p.textContent('#bk-st')), 'A: a folha mostra a data da última cópia');
 
     // keep the 7 newest: 9 older copies already there and a file of someone else
-    await p.evaluate(() => { for (let d = 1; d <= 9; d++) window.__bk.files['bebe-copia-2026-01-0' + d + '-1200.json'] = '{}'; window.__bk.files['notas-da-mae.json'] = 'x'; });
+    // (older copies of this baby are real copies made with the same key: the app only removes what it can tell is its own)
+    await p.evaluate(t => { for (let d = 1; d <= 9; d++) window.__bk.files['bebe-copia-2026-01-0' + d + '-1200.json'] = t; window.__bk.files['notas-da-mae.json'] = 'x'; }, f0);
     const pre = (await files(p)).filter(x => x.startsWith('bebe-copia-'));
     await act(p, 'bknow'); await p.waitForTimeout(800);
     fl = await files(p);
@@ -308,7 +309,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const p = await page(b);
     const old1 = ['bebe-copia-2026-01-01-1200.json', 'bebe-copia-2026-01-02-1200.json', 'bebe-copia-2026-01-03-1200.json', 'bebe-copia-2026-01-04-1200.json', 'bebe-copia-2026-01-05-1200.json', 'bebe-copia-2026-01-06-1200.json', 'bebe-copia-2026-01-07-1200.json', 'bebe-copia-2026-01-08-1200.json'];
     await turnOn(p);
-    await p.evaluate(o => { for (const n of o) window.__bk.files[n] = '{}'; }, old1);
+    await p.evaluate(o => { const t = Object.entries(window.__bk.files).find(e => /^bebe-copia-\d{4}-/.test(e[0]))[1]; for (const n of o) window.__bk.files[n] = t; }, old1);
     const mine1 = (await files(p)).filter(f => /^bebe-copia-\d{4}-/.test(f));
     // the second baby (profile 2): the page reopens with it, the folder's files stay
     const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
@@ -324,7 +325,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await act(p, 'bkopen');
     ok(/mesma para todos os bebés/.test(await p.textContent('#bk-st')), 'E: a folha diz que a pasta é a mesma para todos os bebés');
     // 8 old copies of the second baby: 7 kept, and still none of the first baby's touched
-    await p.evaluate(() => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2026-02-0' + d + '-1200.json'] = '{}'; });
+    await p.evaluate(() => { const t = Object.entries(window.__bk.files).find(e => /^bebe-copia-b2-\d{4}-/.test(e[0]))[1]; for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2026-02-0' + d + '-1200.json'] = t; });
     await act(p, 'bknow'); await p.waitForTimeout(800); fl = await files(p);
     ok(fl.filter(f => /^bebe-copia-b2-/.test(f)).length === 7, 'E: ficam 7 cópias do segundo bebé: ' + fl.filter(f => /^bebe-copia-b2-/.test(f)).length);
     ok(mine1.every(f => fl.includes(f)), 'E: «ficam 7» no segundo bebé não apaga cópias do primeiro');
@@ -422,6 +423,92 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
     ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)) && await p.evaluate(() => S().name) === 'Bia', 'F: perfil vazio: a cópia entra sem aviso, com o nome do bebé: ' + (await out(p)).slice(0, 120));
     ok(p.errs.length === 0, 'F: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // ---------- G. (versão 102, depois da verificação independente) "Importar JSON", gémeos, cópias que não dizem de quem são ----------
+  {
+    const p = await page(b);
+    // two records of the first baby edited just now: in its file and in its copy they are the NEWER version of those ids
+    await p.evaluate(() => { for (const id of [...recs.keys()].filter(k => k !== 'settings').slice(0, 2)) { const r = { ...recs.get(id), t: 'do primeiro bebé', u: Date.now() }; recs.set(id, r); persist(bucketOf(r)); } cache = {}; });
+    await turnOn(p);
+    const dob1 = await p.evaluate(() => S().dob), n1 = (await snap(p)).n;
+    // what "Exportar JSON" gives for the first baby (the same text the button makes)
+    const exp1 = await p.evaluate(() => JSON.stringify([...recs.values()], null, 1)), ids1 = await p.evaluate(() => [...recs.keys()].filter(k => k !== 'settings'));
+    const pick = async (text, name = 'bebe-01-01-2026.json') => { await p.evaluate(() => { tab = 'more'; msub = 'data'; document.body.classList.remove('open'); render(true); }); await p.setInputFiles('input[data-c="import"]', { name, mimeType: 'application/json', buffer: Buffer.from(text) }); await p.waitForTimeout(700); };
+    const sheet = () => p.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').textContent : '');
+    // the same baby: its own export comes back without any warning
+    await pick(exp1);
+    ok(!/outro bebé/.test(await sheet()) && /registos importados/.test(await toastTxt(p)) && (await snap(p)).n === n1, 'G: importar o JSON do próprio bebé: sem aviso, nada duplicado: ' + await toastTxt(p));
+    // the second baby, with a record that has the same id as one of the first baby's (fixed ids exist: milestones, settings)
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
+    await act(p, 'babyadd'); await p.waitForTimeout(800); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    const dob2 = await p.evaluate(() => new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10));
+    await p.evaluate(([dob, id]) => { setS({ name: 'Bia', dob }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - i * 36e5, w: 1 }, true); recs.set(id, { id, k: 'note', ts: Date.now() - 5e5, t: 'nota da Bia', u: 5 }); persist(bucketOf(recs.get(id))); render(true); }, [dob2, ids1[0]]);
+    const s2 = await snap(p);
+    // (a new baby starts with the appointments of the vaccination plan, which have the same fixed ids in every baby)
+    const union = await p.evaluate(ids => new Set([...recs.keys(), ...ids]).size, ids1), shared = await p.evaluate(ids => ids.filter(i => recs.has(i)).map(i => JSON.stringify(recs.get(i))).join('\n'), ids1);
+    await pick(exp1);
+    let sh = await sheet();
+    ok(/Este ficheiro parece ser de outro bebé/.test(sh) && /Bebé/.test(sh) && /Bia/.test(sh) && /Nada foi mudado/.test(sh), 'G: importar o JSON de outro bebé: aviso com os dois nomes: ' + sh.slice(0, 200));
+    ok((await snap(p)).h === s2.h, 'G: importar o JSON de outro bebé: nada entra antes de confirmar');
+    ok(await p.evaluate(() => !!document.querySelector('#imp-out [data-a="impcancel"]') && !!document.querySelector('#imp-out [data-a="impforce"]')), 'G: botões «Não importar» e «Importar mesmo assim»');
+    await p.click('#imp-out [data-a="impcancel"]'); await p.waitForTimeout(300);
+    ok((await snap(p)).h === s2.h && await sheet() === '' && /Nada foi mudado/.test(await toastTxt(p)), 'G: «Não importar» não muda nada');
+    ok(await p.evaluate(() => { A.impforce ? A.impforce({}) : EXTRA_ACTIONS.impforce({}); return true; }) && (await snap(p)).h === s2.h, 'G: depois de «Não importar», o «Importar mesmo assim» antigo já não faz nada');
+    await pick(exp1); await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(900);
+    const s3 = await snap(p), st = await p.evaluate(id => [S().name, S().dob, recs.get(id).t], ids1[0]);
+    ok(s3.n === union && s3.n > s2.n + 400 && await p.evaluate(ids => ids.every(i => recs.has(i)), ids1) && /registos importados/.test(await toastTxt(p)), `G: «Importar mesmo assim»: entram os registos do ficheiro que este bebé não tinha (${s2.n} → ${s3.n}, esperado ${union}; o ficheiro tem ${ids1.length})`);
+    ok(await p.evaluate(ids => ids.filter(i => i).map(i => JSON.stringify(recs.get(i))).join('\n'), await p.evaluate(ids => ids, ids1.filter(i => shared.includes('"id":"' + i + '"')))) === shared, 'G: os registos com identificador fixo que este bebé já tinha (consultas do plano, a nota) ficam exatamente como estavam');
+    ok(st[0] === 'Bia' && st[1] === dob2, 'G: o nome e a data de nascimento deste bebé não mudam: ' + st);
+    ok(st[2] === 'nota da Bia' && JSON.parse(exp1).find(r => r.id === ids1[0]).u > 5, 'G: um registo que este bebé já tinha (mesmo identificador, e mais antigo do que o do ficheiro) não é trocado pelo do ficheiro: ' + st[2]);
+    await pick(exp1); await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(900);
+    ok((await snap(p)).h === s3.h, 'G: importar duas vezes não duplica nem muda nada');
+    // the same through the encrypted copy: a forced restore never changes a record this baby already has
+    const f1 = Object.keys(JSON.parse(keep)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop(), t1 = JSON.parse(keep)[f1];
+    await p.evaluate(id => { const r = { ...recs.get(id), t: 'mudada pela Bia', u: 6 }; recs.set(id, r); persist(bucketOf(r)); }, ids1[1]);
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500); await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    ok(await p.evaluate(id => recs.get(id).t, ids1[1]) === 'mudada pela Bia' && await p.evaluate(id => recs.get(id).t, ids1[0]) === 'nota da Bia', 'G: «Repor mesmo assim» também só acrescenta: os registos que já cá estavam ficam como estavam');
+    // ---- without the baby's id, "the same baby" needs the name AND the birth date, known on both sides
+    const other = (cur, file) => p.evaluate(([cur, file]) => { const keepS = recs.get('settings'); recs.set('settings', { ...keepS, name: cur[0], dob: cur[1] }); cache = {}; const o = bkOther({ recs: [{ id: 'settings', name: file[0], dob: file[1] }].filter(() => file !== null && (file[0] !== null)) }); recs.set('settings', keepS); cache = {}; return o === null ? 'mesmo' : 'outro'; }, [cur, file]);
+    ok(await other(['Bia', dob2], ['bia ', dob2]) === 'mesmo', 'G: mesmo nome (maiúsculas e espaços à parte) e mesma data: é o mesmo bebé');
+    ok(await other(['Bia', dob2], ['Rui', dob2]) === 'outro', 'G: gémeos (mesma data, nomes diferentes): avisa');
+    ok(await other(['Bia', dob2], ['Bia', dob1]) === 'outro', 'G: mesmo nome, datas diferentes: avisa');
+    ok(await other(['Bia', dob2], ['', dob2]) === 'outro', 'G: o ficheiro não tem o nome: avisa');
+    ok(await other(['Bia', dob2], ['Bia', '']) === 'outro', 'G: o ficheiro não tem a data: avisa');
+    ok(await other(['', dob2], ['Bia', dob2]) === 'outro', 'G: este bebé ainda sem nome: avisa');
+    ok(await other(['Bia', ''], ['Bia', '']) === 'outro', 'G: nenhum dos dois tem data: avisa');
+    ok(await other(['Bia', dob2], [null, null]) === 'outro', 'G: ficheiro só com registos, sem dizer de que bebé é: avisa');
+    // the real path for a file that does not say whose it is: a list of records only
+    const s4 = await snap(p);
+    await pick(JSON.stringify([{ id: 'zz' + Date.now().toString(36), k: 'nappy', ts: Date.now() - 1e6, w: 1, u: 3 }]));
+    sh = await sheet();
+    ok(/O ficheiro não diz de que bebé é/.test(sh) && /Bia/.test(sh) && (await snap(p)).h === s4.h, 'G: ficheiro que não diz de que bebé é: aviso, e nada entra antes de confirmar: ' + sh.slice(0, 160));
+    await p.click('#imp-out [data-a="impcancel"]'); await p.waitForTimeout(200);
+    // a file that is not a list of records
+    await pick('{"a":1}');
+    ok(/Não foi possível importar o ficheiro/.test(await toastTxt(p)) && (await snap(p)).h === s4.h, 'G: ficheiro que não é uma lista de registos: recusado, nada muda');
+    // ---- keep 7: only this baby's own copies (made with its key) are removed
+    await turnOn(p);
+    const mineText = await p.evaluate(() => Object.entries(window.__bk.files).find(e => /^bebe-copia-b2-\d{4}-/.test(e[0]))[1]);
+    await p.evaluate(([mine, old]) => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2025-02-0' + d + '-1200.json'] = mine; for (let d = 1; d <= 3; d++) window.__bk.files['bebe-copia-b2-2024-03-0' + d + '-1200.json'] = old; window.__bk.files['bebe-copia-b2-2024-04-01-1200.json'] = '{}'; }, [mineText, t1]);
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    const fl = await files(p), old = fl.filter(f => /^bebe-copia-b2-2024-/.test(f)), cur = fl.filter(f => /^bebe-copia-b2-202[56]-/.test(f));
+    ok(old.length === 4, 'G: cópias com o mesmo nome mas de outra chave (de um bebé removido) ou ilegíveis nunca são apagadas pela rotação: ' + old.length + ' de 4');
+    ok(cur.length <= 7 + 0 && cur.length >= 3 && !fl.includes('bebe-copia-b2-2025-02-01-1200.json'), 'G: as cópias deste bebé continuam a rodar (as mais antigas saem): ' + cur.length);
+    ok(p.errs.length === 0, 'G: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  for (const lang of ['en', 'es', 'fr']) {
+    const p = await page(b, { lang });
+    const exp = await p.evaluate(() => JSON.stringify([...recs.values()]));
+    await p.evaluate(() => { setS({ name: 'Bia', dob: '2026-01-02' }, true); tab = 'more'; msub = 'data'; render(true); });
+    await p.setInputFiles('input[data-c="import"]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(exp) }); await p.waitForTimeout(700);
+    const o = await p.evaluate(() => document.querySelector('#sheet').textContent), left = ['ficheiro', 'telemóvel', 'Importar mesmo', 'registos', 'mudado', 'mesmo assim', 'Não ', 'Fechar'].filter(w => o.includes(w));
+    ok(/Bia/.test(o) && await p.evaluate(() => !!document.querySelector('#imp-out [data-a="impforce"]')) && !left.length, `G ${lang}: aviso do importar traduzido: por traduzir ${left} · ${o.slice(0, 200)}`);
+    await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(700);
+    const t = await p.evaluate(() => document.querySelector('#toast').textContent);
+    ok(/\d/.test(t) && !/registos importados/.test(t), `G ${lang}: aviso final traduzido: ${t}`);
     await p.context().close();
   }
   // the warning in the other languages: nothing left in Portuguese

@@ -55,6 +55,11 @@ ok('sed -i -E "s/compileSdkVersion = [0-9]+/compileSdkVersion = $T/; s/targetSdk
 secrets = set(re.findall(r'secrets\.([A-Z0-9_]+)', src))
 ok(secrets == {'DEBUG_KEYSTORE_B64'}, 'usa só a chave que já está nos secrets: ' + str(secrets))
 ok(not re.search(r'keytool -genkey|genkeypair', src), 'não cria chaves')
+# (depois da verificação independente) no step, least of all the checks of the bundle, can be switched off or allowed to fail
+bad = [st.get('name') or st.get('uses') for st in y['jobs']['aab']['steps'] if 'if' in st or st.get('continue-on-error')]
+ok(not bad and not y['jobs']['aab'].get('if') and not y['jobs']['aab'].get('continue-on-error'), 'nenhum passo é condicional nem pode falhar em silêncio: ' + str(bad))
+chk = [st for st in y['jobs']['aab']['steps'] if st.get('name') == 'Check the bundle']
+ok(len(chk) == 1 and all(x in chk[0].get('run', '') for x in ['must not be in the Play bundle', 'targetSdk is not $TSDK', 'bundle is debuggable']) and y['jobs']['aab']['steps'].index(chk[0]) < [i for i, st in enumerate(y['jobs']['aab']['steps']) if 'upload-artifact' in str(st.get('uses'))][0], 'as verificações do bundle estão no passo «Check the bundle», antes de guardar o artefacto')
 ok('CN=Android Debug' in src, 'avisa se o certificado for de depuração')
 # 5. the listing texts
 t = subprocess.run([sys.executable, 'tools/textos-play.py'], capture_output=True, text=True)
@@ -105,6 +110,16 @@ for d in ['web-beta']:
     ok(all(x in sec('apagar') for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase']), f'{d}/privacidade.html: como apagar a família, a conta Google e o acesso com nome e frase')
     ok(not re.search(r'não identificam ninguém|tudo o resto ao remover a app|nem a app', h), f'{d}/privacidade.html: sem as frases que não eram verdade')
     ok(h.count('POR PREENCHER') >= 3 and re.search(r'<h2>Responsável</h2>\s*<p><mark>POR PREENCHER', h) and re.search(r'<h2>Contacto</h2>\s*<p><mark>POR PREENCHER', h), f'{d}/privacidade.html: responsável e contacto marcados para preencher')
+    # (depois da verificação independente) what the page says matches the code
+    days = re.search(r'const SHARE_DAYS = (\d+);', open(d + '/extras.js').read()).group(1)
+    sqld = re.search(r"declare e timestamptz := now\(\) \+ interval '(\d+) days';", open('supabase/schema.sql').read()).group(1)
+    ok(days == sqld == '7' and f'Ao fim de {days} dias o servidor deixa de entregar o resumo' in sec('pediatra') and f'deixa de funcionar ao fim de {days} dias' in sec('apagar') and not re.search(r'\d+ horas|\b(?!7 dias)\d+ dias', sec('pediatra')), f'{d}/privacidade.html: a ligação para o pediatra dura o que o código e o servidor dizem ({days} dias na app, {sqld} no servidor)')
+    ok('Apagar um registo não apaga logo o conteúdo' in sec('telemovel') and 'Cópia automática do Android.' in sec('telemovel') and re.search(r'Exportar</b>[^<]*cria ficheiros <b>sem cifra</b>', sec('telemovel')), f'{d}/privacidade.html: registos apagados, cópia automática do Android e exportações sem cifra')
+    ok(re.search(r'cria uma conta no servidor logo nesse momento, mesmo que depois desistas', sec('servidor')) and 'Durante quanto tempo.' in sec('servidor') and 'não desaparecem sozinhos' in sec('servidor'), f'{d}/privacidade.html: a conta Google é criada ao iniciar sessão; quanto tempo ficam os dados no servidor')
+    ok('uma cópia por dia de todos os registos' in sec('github') and 'código de configuração' in sec('github') and 'backups/${day}.json' in open(d + '/extras.js').read() and '.slice(14)' in open(d + '/extras.js').read(), f'{d}/privacidade.html: a sincronização antiga também guarda uma cópia diária sem cifra (14, como no código) e a chave vai no código de configuração')
+    ok(re.search(r'«Enviar sugestão»</b> abre a página pública', h) and 'github.com/lewaluigi/app-afonso/issues/' in open(d + '/extras.js').read(), f'{d}/privacidade.html: «Enviar sugestão» é público')
+    ok(h.count('POR PREENCHER') >= 4 and 'Região onde o servidor está: <mark>POR PREENCHER</mark>' in sec('servidor'), f'{d}/privacidade.html: a região do servidor fica marcada para preencher')
+    ok(not re.search(r'apag[áa]-los um a um|apagar um a um', h), f'{d}/privacidade.html: não diz que apagar registos um a um os tira de vez')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')

@@ -54,9 +54,21 @@ function bkOther(body) {
   if (!bkHasData()) { if (/^[0-9a-f]{16}$/.test(f.id)) LS.set('bkBaby', f.id); return null; }
   if (f.id && f.id === LS.get('bkBaby', '')) return null;
   const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC');
-  if (f.dob && c.dob) return f.dob === c.dob && (!f.name || !c.name || nm(f.name) === nm(c.name)) ? null : f;
-  if (f.name && c.name && nm(f.name) === nm(c.name)) return null;
-  return f;
+  // without the id (older copies, exported files, another phone): the same baby only when the name and the birth date are
+  // known on both sides and equal. Twins share the date; a missing name or date is not proof of anything.
+  return f.name && c.name && f.dob && c.dob && f.dob === c.dob && nm(f.name) === nm(c.name) ? null : f;
+}
+function bkOtherHtml(o, kind) {
+  const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (' + esc(x.dob) + ')' : '') : '', imp = kind === 'imp';
+  return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
+}
+// "Importar JSON" (a file exported without encryption) asks the same question before mixing two babies
+let impPend = null;
+function importRecs(arr, force) {
+  if (!Array.isArray(arr)) throw new Error('not a list');
+  const o = force === true ? null : bkOther({ recs: arr.filter(r => r && typeof r === 'object') });
+  if (o) { impPend = arr; return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="impcancel">${tr('Fechar')}</button></h3><div id="imp-out">${bkOtherHtml(o, 'imp')}</div>`); }
+  impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true); render(true); toast((m.add + m.upd) + ' registos importados');
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
@@ -85,7 +97,7 @@ async function bkRun(why) {
       bkSet({ at: c.made, n: c.n, err: '', errAt: 0 });
       try { // keep the 7 newest copies
         const l = (await bkFolder('list')).files || [], mine = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort();
-        for (const n of mine.slice(0, Math.max(0, mine.length - BK_KEEP))) await bkFolder('remove', { name: n });
+        for (const n of mine.slice(0, Math.max(0, mine.length - BK_KEEP))) { let own = false; try { const f = bkParse((await bkFolder('read', { name: n })).data); own = !!f && f.kdf.salt === k.salt; } catch (e) { } if (own) await bkFolder('remove', { name: n }); } // never a file this key did not make
       } catch (e) { }
     } else {
       download(c.name, c.text, 'application/json');
@@ -128,7 +140,7 @@ function bkMerge(arr, keepProfile) {
   let add = 0, upd = 0, same = 0; const touched = new Set();
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
-    if (keepProfile && r.id === 'settings' && recs.get('settings')) { same++; continue; } // another baby's copy never renames this one
+    if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
     const l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
     if (l && (l.u || 0) >= (r.u || 0)) { same++; continue; }
@@ -177,8 +189,7 @@ async function bkTry(f, pass, force) {
   if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
   const o = force === true ? null : bkOther(b);
   if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
-    bkPend = b; const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (' + esc(x.dob) + ')' : '') : '';
-    return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx('A cópia é de {a}.', { a: who(o) }) : tr('A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr('Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome e a data de nascimento deste bebé não mudam.')}</p><div class="row"><button class="btn" data-a="bkcancel">${tr('Não repor')}</button><button class="btn" style="color:var(--red)" data-a="bkforce">${tr('Repor mesmo assim')}</button></div>`);
+    bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
   }
   const m = bkMerge(b.recs, force === true); bkFileF = null; bkPend = null; render(true);
   bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}</div>`);
@@ -220,6 +231,8 @@ const BK_ACTIONS = {
     bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
   },
   async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
+  impcancel() { impPend = null; document.body.classList.remove('open'); toast('Nada foi mudado.'); },
+  impforce() { const a = impPend; if (!a) return; document.body.classList.remove('open'); importRecs(a, true); },
   bkcancel() { bkPend = null; bkFileF = null; bkOut(`<p class="mute" id="bk-msg">${tr('Nada foi mudado.')}</p>`); },
   async bkforce() { if (bkPend) await bkTry(null, null, true); },
   async bkrestore() { const p = $('#bk-rp').value; if (!bkFileF) return; await bkTry(bkFileF, p); },
