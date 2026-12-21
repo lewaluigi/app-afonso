@@ -6,11 +6,12 @@ const [OLD, NEW] = process.argv.slice(2); if (!OLD || !NEW) { console.log('uso: 
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'live-')); fs.cpSync(OLD, DIR, { recursive: true });
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
-const srv = http.createServer((q, r) => { let f = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(d); }); }).listen(8793);
+const PORTA = +process.env.PORTA || 8793;
+const srv = http.createServer((q, r) => { let f = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(d); }); }).listen(PORTA);
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { if (sessionStorage.getItem('s')) return; localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); localStorage.setItem('bt:lang', '"pt"'); sessionStorage.setItem('s', 1); });
-  await p.goto('http://127.0.0.1:8793/'); await p.waitForTimeout(800);
+  await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForTimeout(800);
   // what a family has after a few days, written through the old version's own functions
   const before = await p.evaluate(() => {
     const H = 36e5, now = Date.now();

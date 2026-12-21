@@ -19,8 +19,8 @@ const srv = http.createServer((q, r) => {
     if (page && apk) d = Buffer.from(String(d).replace('<head>', `<head>\n<script>window.__fromNet=1;${FAKE}</script>`));
     setTimeout(() => { r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(d); }, page ? slow : 0);
   });
-}).listen(8794);
-const url = 'http://127.0.0.1:8794/';
+}).listen(+process.env.PORTA || 8794);
+const url = `http://127.0.0.1:${+process.env.PORTA || 8794}/`;
 (async () => {
   const b = await chromium.launch();
   for (const docStart of [true, false]) {
