@@ -6,6 +6,7 @@ module.exports = ({ add, app, A, V }) => {
   // dados: cópias, sincronização, versões antigas
   app('copia', 'copia'); app('sincronizacao', 'servidor');
   app('dados', 'dados');
+  for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
   app('linguas', 'lingua-escolha'); app('linguas', 'linguas', { longo: true });
