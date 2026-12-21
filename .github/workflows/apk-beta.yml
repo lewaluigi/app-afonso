@@ -8,7 +8,7 @@ on:
       erro:
         description: 'Erro de propósito, para provar que o emulador o apanha (o APK NÃO é publicado)'
         type: choice
-        options: ['', 'E1 voltar fecha a app', 'E2 ponte sem script de início', 'E3 botão da notificação não faz nada', 'E4 pasta sem permissão guardada', 'E5 versionCode mais baixo']
+        options: ['', 'E1 voltar fecha a app', 'E2 ponte sem script de início', 'E3 botão da notificação não faz nada', 'E4 pasta sem permissão guardada', 'E5 versionCode mais baixo', 'E6 o emulador nunca arranca', 'E7 o emulador só arranca à segunda e o voltar fecha a app']
         default: ''
   push:
     branches: [main]
@@ -35,6 +35,8 @@ jobs:
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
       - name: Continuous recording (no word lost between sessions)
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
+      - name: Emulator attempts (a failure of the app blocks, an emulator that does not start does not)
+        run: node tests/emulador/arranque.test.js
       - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
         run: node tests/assistente/mic-extras.test.js
       - name: Several hypotheses of the recogniser (test version)
@@ -129,12 +131,12 @@ jobs:
           # only shows on a real Android, to prove that the emulator job stops the release.
           J="$APP/java/pt/afonso/tracker"
           case "$ERRO" in
-            E1*) sed -i 's/if (wv != null \&\& wv.canGoBack()) {/if (false) {/' "$J/MainActivity.java"; grep -q 'if (false) {' "$J/MainActivity.java" || { echo "::error::E1 not applied"; exit 1; };;
+            E1*|E7*) sed -i 's/if (wv != null \&\& wv.canGoBack()) {/if (false) {/' "$J/MainActivity.java"; grep -q 'if (false) {' "$J/MainActivity.java" || { echo "::error::E1 not applied"; exit 1; };;
             E2*) sed -i 's/bridgeAtStart = BridgeAtStart.install(bridge);/bridgeAtStart = false;/' "$J/MainActivity.java"; grep -q 'bridgeAtStart = false;' "$J/MainActivity.java" || { echo "::error::E2 not applied"; exit 1; };;
             E3*) sed -i 's/LockCard.onTap(context, intent.getStringExtra(LockCard.EXTRA_ID));/if (true) return;/' "$J/LockActionReceiver.java"; grep -q 'if (true) return;' "$J/LockActionReceiver.java" || { echo "::error::E3 not applied"; exit 1; };;
             E4*) sed -i 's/getContext().getContentResolver().takePersistableUriPermission(t, [^;]*;/t.toString();/' "$J/BackupFolderPlugin.java"; ! grep -q 'takePersistableUriPermission(t,' "$J/BackupFolderPlugin.java" || { echo "::error::E4 not applied"; exit 1; };;
           esac
-          [ -z "$ERRO" ] || echo "::warning::Deliberate error in this build: $ERRO. It must fail in the emulator and is never published."
+          [ -z "$ERRO" ] || echo "::warning::Deliberate error in this build: $ERRO. It is never published."
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -296,8 +298,15 @@ jobs:
     with:
       apk: testes
       artefacto: apk-novo
-  publicar:
+      simular: ${{ startsWith(inputs.erro, 'E6') && 'nunca arranca' || startsWith(inputs.erro, 'E7') && 'só arranca à segunda' || '' }}
+  # reached only when nothing blocks: shows, in the runs with a deliberate error, whether the publication would go on
+  porta:
     needs: [apk, emulador]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Nothing blocks the publication of this APK"
+  publicar:
+    needs: [apk, emulador, porta]
     # only from main: a build started by hand on another branch is a check, not a release
     if: github.ref == 'refs/heads/main' && inputs.erro == ''
     runs-on: ubuntu-latest

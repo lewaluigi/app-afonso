@@ -23,7 +23,9 @@ const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name +
 // a small copy of a screenshot inside the log, for who can read the log but not the artifacts
 const peek = f => { try { const b = execFileSync('convert', [path.join(OUT, f), '-resize', '300x', '-quality', '35', 'jpg:-'], { maxBuffer: 8 << 20 }); console.log(`PEEK ${f} ${b.toString('base64')}`); } catch (e) { log('sem cópia pequena de', f, e.message.slice(0, 80)); } };
 const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { launch(); await sleep(3000); } };
-const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+// a failed check is written down at once, but only while the emulator answers: a dead emulator is not a failure of the app (tentativa.sh)
+const alive = () => { try { return adb(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
+const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
 
 // ---------- Android (UIAutomator pelo adb) ----------

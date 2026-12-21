@@ -12,6 +12,11 @@ on:
         type: choice
         options: [testes, live]
         default: testes
+      simular:
+        description: 'Falha de propósito do emulador, para provar o que bloqueia e o que não bloqueia'
+        type: choice
+        options: ['', 'nunca arranca', 'só arranca à segunda']
+        default: ''
   workflow_call:
     inputs:
       apk:
@@ -23,6 +28,10 @@ on:
         default: ''
       variante:
         description: 'artifact of this run with the x86_64 variant for the Android 6 emulator (app-emulador.apk)'
+        type: string
+        default: ''
+      simular:
+        description: 'deliberate emulator failure (never used when publishing)'
         type: string
         default: ''
   # after the web app is deployed: only when a service worker changed (the page the installed APK will now get)
@@ -71,7 +80,7 @@ jobs:
     needs: imagens
     if: needs.imagens.outputs.matriz != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -86,9 +95,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # what comes from outside (npm, the driver, the published APK) may fail: then there is no test to run, as when the
+      # emulator does not start. Only a failed check of the app blocks. The APK built by this run is ours: without it, it fails.
       - name: Playwright library (it talks to the WebView on the emulator)
+        id: pw
+        continue-on-error: true
         run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
       - name: Playwright's Android driver (reads the screen outside the WebView) and a tool for the small copies of the screenshots
+        id: driver
+        continue-on-error: true
         run: |
           for n in 1 2 3 4 5; do npx playwright install android && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
           command -v convert >/dev/null || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick >/dev/null; } || echo "::warning::no imagemagick: the log will have no small copies"
@@ -97,6 +112,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: The published APK
+        id: publicado
+        continue-on-error: true
         run: |
           if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso-beta.apk; P=pt.afonso.tracker.beta; fi
           mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
@@ -126,7 +143,25 @@ jobs:
         if: matrix.api < 30
         run: |
           V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
-      - name: Emulator
+      - name: Emulator settings
+        id: cfg
+        env:
+          SIMULAR: ${{ inputs.simular }}
+          PRONTO: ${{ steps.pw.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.outcome == 'success' }}
+        run: |
+          # cold start, never a snapshot; the deliberate failure asks for an AVD that does not exist, the way a broken image fails
+          O="-no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=1200
+          for n in 1 2 3; do o="$O"; t=$T
+            case "$SIMULAR" in 'nunca arranca') o="$BAD"; t=120;; 'só arranca à segunda') [ $n != 1 ] || { o="$BAD"; t=120; };; esac
+            echo "o$n=$o" >> "$GITHUB_OUTPUT"; echo "t$n=$t" >> "$GITHUB_OUTPUT"; done
+          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
+          [ -z "$SIMULAR" ] || echo "::warning::Deliberate emulator failure in this run: $SIMULAR"
+          adb start-server || true
+      - name: Emulator, attempt 1 of 3
+        id: t1
+        if: steps.cfg.outputs.pronto == 'true'
+        continue-on-error: true
+        timeout-minutes: 65
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -134,9 +169,54 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node tests/emulador/correr.js --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"} --saida "emulador-saida"
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t1 }}
+          emulator-options: ${{ steps.cfg.outputs.o1 }}
+          script: bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 1
+        id: f1
+        if: steps.cfg.outputs.pronto == 'true'
+        run: bash tests/emulador/tentativa.sh fechar 1
+      - name: Emulator, attempt 2 of 3
+        id: t2
+        if: steps.f1.outputs.repetir == 'sim'
+        continue-on-error: true
+        timeout-minutes: 65
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t2 }}
+          emulator-options: ${{ steps.cfg.outputs.o2 }}
+          script: bash tests/emulador/tentativa.sh correr 2 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 2
+        id: f2
+        if: steps.f1.outputs.repetir == 'sim'
+        run: bash tests/emulador/tentativa.sh fechar 2
+      - name: Emulator, attempt 3 of 3
+        id: t3
+        if: steps.f2.outputs.repetir == 'sim'
+        continue-on-error: true
+        timeout-minutes: 65
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t3 }}
+          emulator-options: ${{ steps.cfg.outputs.o3 }}
+          script: bash tests/emulador/tentativa.sh correr 3 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 3
+        id: f3
+        if: steps.f2.outputs.repetir == 'sim'
+        run: bash tests/emulador/tentativa.sh fechar 3
       - name: Screenshots and result
         if: always()
         uses: actions/upload-artifact@v7
@@ -144,3 +224,6 @@ jobs:
           name: emulador-${{ matrix.apk }}-api${{ matrix.api }}
           path: emulador-saida
           if-no-files-found: warn
+      # last: the only step that decides. A failed check of the app blocks; an emulator that never started does not.
+      - name: Verdict
+        run: bash tests/emulador/tentativa.sh veredicto
