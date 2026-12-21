@@ -17,7 +17,7 @@ jobs:
   # language and noise level. Unlike the full battery below, this job blocks: publishing the site waits for it.
   voz-essencial:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       TZ: Europe/Lisbon
     steps:
@@ -51,6 +51,11 @@ jobs:
         run: node tests/assistente/repetidas.test.js
       - name: Updates without asking (site and APK installer, simulated)
         run: node tests/assistente/atualizar.test.js
+      - name: Encrypted backup, server diagnosis and old GitHub sync (the servers are imitated; nothing leaves the runner)
+        run: |
+          (cd web-beta && python3 -m http.server 8767 >/dev/null 2>&1 &) ; sleep 2
+          node tests/assistente/copia.test.js
+          node tests/assistente/servidor.test.js
       - name: Updates without asking (live)
         run: node tests/assistente/atualizar.test.js --pasta web
       - name: Report

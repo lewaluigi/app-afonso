@@ -90,7 +90,8 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(/Última cópia: \d\d\/\d\d\/\d{4} \d\d:\d\d/.test(await p.textContent('#bk-st')), 'A: a folha mostra a data da última cópia');
 
     // keep the 7 newest: 9 older copies already there and a file of someone else
-    await p.evaluate(() => { for (let d = 1; d <= 9; d++) window.__bk.files['bebe-copia-2026-01-0' + d + '-1200.json'] = '{}'; window.__bk.files['notas-da-mae.json'] = 'x'; });
+    // (older copies of this baby are real copies made with the same key: the app only removes what it can tell is its own)
+    await p.evaluate(t => { for (let d = 1; d <= 9; d++) window.__bk.files['bebe-copia-2026-01-0' + d + '-1200.json'] = t; window.__bk.files['notas-da-mae.json'] = 'x'; }, f0);
     const pre = (await files(p)).filter(x => x.startsWith('bebe-copia-'));
     await act(p, 'bknow'); await p.waitForTimeout(800);
     fl = await files(p);
@@ -308,7 +309,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const p = await page(b);
     const old1 = ['bebe-copia-2026-01-01-1200.json', 'bebe-copia-2026-01-02-1200.json', 'bebe-copia-2026-01-03-1200.json', 'bebe-copia-2026-01-04-1200.json', 'bebe-copia-2026-01-05-1200.json', 'bebe-copia-2026-01-06-1200.json', 'bebe-copia-2026-01-07-1200.json', 'bebe-copia-2026-01-08-1200.json'];
     await turnOn(p);
-    await p.evaluate(o => { for (const n of o) window.__bk.files[n] = '{}'; }, old1);
+    await p.evaluate(o => { const t = Object.entries(window.__bk.files).find(e => /^bebe-copia-\d{4}-/.test(e[0]))[1]; for (const n of o) window.__bk.files[n] = t; }, old1);
     const mine1 = (await files(p)).filter(f => /^bebe-copia-\d{4}-/.test(f));
     // the second baby (profile 2): the page reopens with it, the folder's files stay
     const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
@@ -324,7 +325,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     await act(p, 'bkopen');
     ok(/mesma para todos os bebés/.test(await p.textContent('#bk-st')), 'E: a folha diz que a pasta é a mesma para todos os bebés');
     // 8 old copies of the second baby: 7 kept, and still none of the first baby's touched
-    await p.evaluate(() => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2026-02-0' + d + '-1200.json'] = '{}'; });
+    await p.evaluate(() => { const t = Object.entries(window.__bk.files).find(e => /^bebe-copia-b2-\d{4}-/.test(e[0]))[1]; for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2026-02-0' + d + '-1200.json'] = t; });
     await act(p, 'bknow'); await p.waitForTimeout(800); fl = await files(p);
     ok(fl.filter(f => /^bebe-copia-b2-/.test(f)).length === 7, 'E: ficam 7 cópias do segundo bebé: ' + fl.filter(f => /^bebe-copia-b2-/.test(f)).length);
     ok(mine1.every(f => fl.includes(f)), 'E: «ficam 7» no segundo bebé não apaga cópias do primeiro');
@@ -336,6 +337,289 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === f0, 'E: desligar no segundo bebé não larga a pasta do primeiro');
     ok(JSON.parse(await p.evaluate(() => localStorage.getItem('bt:bk'))).mode === 'folder', 'E: o primeiro bebé continua com as cópias ligadas');
     ok(p.errs.length === 0, 'E: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+
+  // ---------- F. (versão 102) a copy of one baby is never merged into another without a clear warning ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const f1 = (await files(p)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop(), t1 = await p.evaluate(n => window.__bk.files[n], f1), n1 = (await snap(p)).n;
+    const hdr = JSON.parse(t1);
+    ok(!/Bebé|dob|baby/.test(JSON.stringify({ ...hdr, data: 0, chk: 0 })), 'F: o nome e a data de nascimento do bebé não vão às claras no ficheiro');
+    // a copy made before version 102: no "baby" inside, only the records
+    const legacy = await p.evaluate(async () => { const k = await bkKeyGet(), made = Date.now(), all = [...recs.values()]; return JSON.stringify({ app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, JSON.stringify({ made, ver: 101, recs: all })) }); });
+    // the same baby: its own copy, and an old copy with the same name and birth date, restore without any warning
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), legacy); await p.waitForTimeout(900);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)), 'F: cópia antiga do mesmo bebé (mesmo nome e data): repõe sem aviso: ' + await out(p));
+    // renamed after the copy: still the same baby (the id kept with the profile)
+    await p.evaluate(() => { setS({ name: 'Zé' }, true); render(true); });
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(900);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)), 'F: o bebé mudou de nome depois da cópia: continua a ser o mesmo, sem aviso: ' + await out(p));
+    await p.evaluate(() => { setS({ name: 'Bebé' }, true); render(true); });
+    // ---- the second baby: another name, another birth date, 5 records
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
+    const go = async id => { await p.evaluate(id => localStorage.setItem('btp:cur', id), id); await p.reload(); await p.waitForTimeout(500); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); };
+    // the second baby is added the way the app does it (Bebés › Adicionar bebé)
+    const ids1 = await p.evaluate(() => [...recs.keys()].filter(k => k !== 'settings'));
+    await act(p, 'babyadd'); await p.waitForTimeout(800); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    ok(await p.evaluate(() => PROFILE) === '2', 'F: segundo bebé criado pela app');
+    await p.evaluate(() => { setS({ name: 'Bia', dob: new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - i * 36e5, w: 1 }, true); render(true); });
+    const s2 = await snap(p);
+    for (const [what, text] of [['cópia nova', t1], ['cópia antiga (sem o bebé lá dentro)', legacy]]) {
+      await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), text); await p.waitForTimeout(500);
+      await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+      const o = await out(p), s3 = await snap(p);
+      ok(/parece ser de outro bebé/.test(o) && /Bebé/.test(o) && /Bia/.test(o) && /Nada foi mudado/.test(o), `F: ${what} do primeiro bebé no segundo: aviso com os dois nomes: ${o.slice(0, 200)}`);
+      ok(s3.h === s2.h, `F: ${what}: nada foi misturado antes de confirmar (${s2.n} → ${s3.n})`);
+      ok(await p.evaluate(() => !!document.querySelector('#bk-out [data-a="bkcancel"]') && !!document.querySelector('#bk-out [data-a="bkforce"]')), `F: ${what}: botões «Não repor» e «Repor mesmo assim»`);
+      await p.click('#bk-out [data-a="bkcancel"]'); await p.waitForTimeout(300);
+      ok((await snap(p)).h === s2.h && /Nada foi mudado/.test(await out(p)), `F: ${what}: «Não repor» não muda nada`);
+      ok(await p.evaluate(() => !document.querySelector('#bk-out [data-a="bkforce"]')), `F: ${what}: depois de «Não repor» já não há «Repor mesmo assim»`);
+    }
+    // the warning is in the phone's language
+    // confirming: the records come in, the name and birth date of this baby do not change, nothing is duplicated
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    const s4 = await snap(p), nm = await p.evaluate(() => [S().name, S().dob]);
+    const miss = await p.evaluate(ids => ids.filter(i => !recs.has(i)).length, ids1), mine = await p.evaluate(() => [...recs.values()].filter(r => r.k === 'nappy' && r.w === 1 && Date.now() - r.ts < 5 * 36e5).length);
+    ok(miss === 0 && s4.n > s2.n && ids1.length > 100, `F: «Repor mesmo assim»: entram todos os ${ids1.length} registos da cópia (faltam ${miss}): ${s2.n} → ${s4.n}`);
+    ok(mine >= 5, 'F: os registos que o segundo bebé já tinha continuam lá: ' + mine);
+    ok(nm[0] === 'Bia' && nm[1] === await p.evaluate(() => new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10)), 'F: o nome e a data de nascimento do segundo bebé não mudam: ' + nm);
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/parece ser de outro bebé/.test(await out(p)), 'F: repor outra vez a cópia do outro bebé volta a avisar');
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    ok((await snap(p)).n === s4.n, 'F: repor duas vezes não duplica');
+    // the dangerous order: the first baby's details were changed AFTER the second baby got its name (the copy's "settings" is the newer one)
+    await go(''); await p.evaluate(() => { setS({ name: 'Bebé', dob: S().dob }, true); render(true); });
+    const late = await p.evaluate(async () => { const k = await bkKeyGet(), made = Date.now(), all = [...recs.values()]; return JSON.stringify({ app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, JSON.stringify({ made, ver: 102, baby: { id: bkBabyId(), name: S().name, dob: S().dob }, recs: all })) }); });
+    const u1 = await p.evaluate(() => recs.get('settings').u);
+    await go('2');
+    ok(await p.evaluate(u => recs.get('settings').u < u, u1), 'F: (preparação) os dados do primeiro bebé foram mudados depois dos do segundo');
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), late); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/parece ser de outro bebé/.test(await out(p)), 'F: cópia mais recente do outro bebé: avisa');
+    await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    const nm2 = await p.evaluate(() => [S().name, S().dob]);
+    ok(nm2[0] === 'Bia' && nm2[1] === nm[1], 'F: mesmo com a cópia mais recente, o nome e a data de nascimento do segundo bebé não mudam: ' + nm2);
+    // ---- removing a baby takes the key of its copies with it (a new baby with the same number does not inherit it)
+    await turnOn(p);
+    const b2file = (await files(p)).filter(f => /^bebe-copia-b2-/.test(f)).pop(), b2text = await p.evaluate(n => window.__bk.files[n], b2file);
+    const hasKey = id => p.evaluate(id => new Promise(ok => { const q = indexedDB.open('bebe-copia', 1); q.onsuccess = () => { const g = q.result.transaction('k').objectStore('k').get(id); g.onsuccess = () => ok(!!g.result); g.onerror = () => ok(null); }; q.onerror = () => ok(null); }), id);
+    ok(await hasKey('bt2:key') === true, 'F: o segundo bebé tem a chave das cópias dele');
+    await go('');
+    const fg0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length);
+    await act(p, 'babydelok', '2'); await p.waitForTimeout(600);
+    ok(await hasKey('bt2:key') === false, 'F: remover o bebé apaga a chave das cópias dele');
+    ok(await hasKey('bt:key') === true, 'F: a chave do primeiro bebé fica');
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === fg0, 'F: a pasta não é largada: o primeiro bebé ainda a usa');
+    await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    ok(await p.evaluate(() => PROFILE) === '2' && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: bebé novo com o mesmo número, vazio');
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), b2text); await p.waitForTimeout(900);
+    ok(/Palavra-passe desta cópia/.test(await out(p)) && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: o bebé novo não abre as cópias do removido sem a palavra-passe: ' + (await out(p)).slice(0, 120));
+    // a profile still empty takes a copy without a warning (a new phone, the same baby) and keeps the copy's baby id
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500);
+    ok(/registos repostos/.test(await out(p)) && !/outro bebé/.test(await out(p)) && await p.evaluate(() => S().name) === 'Bia', 'F: perfil vazio: a cópia entra sem aviso, com o nome do bebé: ' + (await out(p)).slice(0, 120));
+    ok(p.errs.length === 0, 'F: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // ---------- G. (versão 102, depois da verificação independente) "Importar JSON", gémeos, cópias que não dizem de quem são ----------
+  {
+    const p = await page(b);
+    // two records of the first baby edited just now: in its file and in its copy they are the NEWER version of those ids
+    await p.evaluate(() => { for (const id of [...recs.keys()].filter(k => k !== 'settings').slice(0, 2)) { const r = { ...recs.get(id), t: 'do primeiro bebé', u: Date.now() }; recs.set(id, r); persist(bucketOf(r)); } cache = {}; });
+    await turnOn(p);
+    const dob1 = await p.evaluate(() => S().dob), n1 = (await snap(p)).n;
+    // what "Exportar JSON" gives for the first baby (the same text the button makes)
+    const exp1 = await p.evaluate(() => JSON.stringify([...recs.values()], null, 1)), ids1 = await p.evaluate(() => [...recs.keys()].filter(k => k !== 'settings'));
+    const pick = async (text, name = 'bebe-01-01-2026.json') => { await p.evaluate(() => { tab = 'more'; msub = 'data'; document.body.classList.remove('open'); render(true); }); await p.setInputFiles('input[data-c="import"]', { name, mimeType: 'application/json', buffer: Buffer.from(text) }); await p.waitForTimeout(700); };
+    const sheet = () => p.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').textContent : '');
+    // the same baby: its own export comes back without any warning
+    await pick(exp1);
+    ok(!/outro bebé/.test(await sheet()) && /registos importados/.test(await toastTxt(p)) && (await snap(p)).n === n1, 'G: importar o JSON do próprio bebé: sem aviso, nada duplicado: ' + await toastTxt(p));
+    // the second baby, with a record that has the same id as one of the first baby's (fixed ids exist: milestones, settings)
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files));
+    await act(p, 'babyadd'); await p.waitForTimeout(800); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    const dob2 = await p.evaluate(() => new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10));
+    await p.evaluate(([dob, id]) => { setS({ name: 'Bia', dob }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - i * 36e5, w: 1 }, true); recs.set(id, { id, k: 'note', ts: Date.now() - 5e5, t: 'nota da Bia', u: 5 }); persist(bucketOf(recs.get(id))); render(true); }, [dob2, ids1[0]]);
+    const s2 = await snap(p);
+    // (a new baby starts with the appointments of the vaccination plan, which have the same fixed ids in every baby)
+    const union = await p.evaluate(ids => new Set([...recs.keys(), ...ids]).size, ids1), shared = await p.evaluate(ids => ids.filter(i => recs.has(i)).map(i => JSON.stringify(recs.get(i))).join('\n'), ids1);
+    await pick(exp1);
+    let sh = await sheet();
+    ok(/Este ficheiro parece ser de outro bebé/.test(sh) && /Bebé/.test(sh) && /Bia/.test(sh) && /Nada foi mudado/.test(sh), 'G: importar o JSON de outro bebé: aviso com os dois nomes: ' + sh.slice(0, 200));
+    ok((await snap(p)).h === s2.h, 'G: importar o JSON de outro bebé: nada entra antes de confirmar');
+    ok(await p.evaluate(() => !!document.querySelector('#imp-out [data-a="impcancel"]') && !!document.querySelector('#imp-out [data-a="impforce"]')), 'G: botões «Não importar» e «Importar mesmo assim»');
+    await p.click('#imp-out [data-a="impcancel"]'); await p.waitForTimeout(300);
+    ok((await snap(p)).h === s2.h && await sheet() === '' && /Nada foi mudado/.test(await toastTxt(p)), 'G: «Não importar» não muda nada');
+    ok(await p.evaluate(() => { A.impforce ? A.impforce({}) : EXTRA_ACTIONS.impforce({}); return true; }) && (await snap(p)).h === s2.h, 'G: depois de «Não importar», o «Importar mesmo assim» antigo já não faz nada');
+    await pick(exp1); await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(900);
+    const s3 = await snap(p), st = await p.evaluate(id => [S().name, S().dob, recs.get(id).t], ids1[0]);
+    ok(s3.n === union && s3.n > s2.n + 400 && await p.evaluate(ids => ids.every(i => recs.has(i)), ids1) && /registos importados/.test(await toastTxt(p)), `G: «Importar mesmo assim»: entram os registos do ficheiro que este bebé não tinha (${s2.n} → ${s3.n}, esperado ${union}; o ficheiro tem ${ids1.length})`);
+    ok(await p.evaluate(ids => ids.filter(i => i).map(i => JSON.stringify(recs.get(i))).join('\n'), await p.evaluate(ids => ids, ids1.filter(i => shared.includes('"id":"' + i + '"')))) === shared, 'G: os registos com identificador fixo que este bebé já tinha (consultas do plano, a nota) ficam exatamente como estavam');
+    ok(st[0] === 'Bia' && st[1] === dob2, 'G: o nome e a data de nascimento deste bebé não mudam: ' + st);
+    ok(st[2] === 'nota da Bia' && JSON.parse(exp1).find(r => r.id === ids1[0]).u > 5, 'G: um registo que este bebé já tinha (mesmo identificador, e mais antigo do que o do ficheiro) não é trocado pelo do ficheiro: ' + st[2]);
+    await pick(exp1); await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(900);
+    ok((await snap(p)).h === s3.h, 'G: importar duas vezes não duplica nem muda nada');
+    // the same through the encrypted copy: a forced restore never changes a record this baby already has
+    const f1 = Object.keys(JSON.parse(keep)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop(), t1 = JSON.parse(keep)[f1];
+    await p.evaluate(id => { const r = { ...recs.get(id), t: 'mudada pela Bia', u: 6 }; recs.set(id, r); persist(bucketOf(r)); }, ids1[1]);
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500);
+    await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500); await p.click('#bk-out [data-a="bkforce"]'); await p.waitForTimeout(1200);
+    ok(await p.evaluate(id => recs.get(id).t, ids1[1]) === 'mudada pela Bia' && await p.evaluate(id => recs.get(id).t, ids1[0]) === 'nota da Bia', 'G: «Repor mesmo assim» também só acrescenta: os registos que já cá estavam ficam como estavam');
+    // ---- without the baby's id, "the same baby" needs the name AND the birth date, known on both sides
+    const other = (cur, file) => p.evaluate(([cur, file]) => { const keepS = recs.get('settings'); recs.set('settings', { ...keepS, name: cur[0], dob: cur[1] }); cache = {}; const o = bkOther({ recs: [{ id: 'settings', name: file[0], dob: file[1] }].filter(() => file !== null && (file[0] !== null)) }); recs.set('settings', keepS); cache = {}; return o === null ? 'mesmo' : 'outro'; }, [cur, file]);
+    ok(await other(['Bia', dob2], ['bia ', dob2]) === 'mesmo', 'G: mesmo nome (maiúsculas e espaços à parte) e mesma data: é o mesmo bebé');
+    ok(await other(['Bia', dob2], ['Rui', dob2]) === 'outro', 'G: gémeos (mesma data, nomes diferentes): avisa');
+    ok(await other(['Bia', dob2], ['Bia', dob1]) === 'outro', 'G: mesmo nome, datas diferentes: avisa');
+    ok(await other(['Bia', dob2], ['', dob2]) === 'outro', 'G: o ficheiro não tem o nome: avisa');
+    ok(await other(['Bia', dob2], ['Bina', dob2]) === 'outro' && await other(['Bia', dob2], ['Bianca', dob2]) === 'outro', 'G: nomes parecidos (Bia, Bina, Bianca) e a mesma data: avisa');
+    ok(await other(['Bia', dob2], ['Bia', '']) === 'outro', 'G: o ficheiro não tem a data: avisa');
+    ok(await other(['', dob2], ['Bia', dob2]) === 'outro', 'G: este bebé ainda sem nome: avisa');
+    ok(await other(['Bia', ''], ['Bia', '']) === 'outro', 'G: nenhum dos dois tem data: avisa');
+    ok(await other(['Bia', dob2], [null, null]) === 'outro', 'G: ficheiro só com registos, sem dizer de que bebé é: avisa');
+    // the real path for a file that does not say whose it is: a list of records only
+    const s4 = await snap(p);
+    await pick(JSON.stringify([{ id: 'zz' + Date.now().toString(36), k: 'nappy', ts: Date.now() - 1e6, w: 1, u: 3 }]));
+    sh = await sheet();
+    ok(/O ficheiro não diz de que bebé é/.test(sh) && /Bia/.test(sh) && (await snap(p)).h === s4.h, 'G: ficheiro que não diz de que bebé é: aviso, e nada entra antes de confirmar: ' + sh.slice(0, 160));
+    await p.click('#imp-out [data-a="impcancel"]'); await p.waitForTimeout(200);
+    // a file that is not a list of records
+    await pick('{"a":1}');
+    ok(/Não foi possível importar o ficheiro/.test(await toastTxt(p)) && (await snap(p)).h === s4.h, 'G: ficheiro que não é uma lista de registos: recusado, nada muda');
+    // ---- keep 7: only this baby's own copies (made with its key) are removed
+    await turnOn(p);
+    const mineText = await p.evaluate(() => Object.entries(window.__bk.files).find(e => /^bebe-copia-b2-\d{4}-/.test(e[0]))[1]);
+    await p.evaluate(([mine, old]) => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2025-02-0' + d + '-1200.json'] = mine; for (let d = 1; d <= 3; d++) window.__bk.files['bebe-copia-b2-2024-03-0' + d + '-1200.json'] = old; window.__bk.files['bebe-copia-b2-2024-04-01-1200.json'] = '{}'; }, [mineText, t1]);
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    const fl = await files(p), old = fl.filter(f => /^bebe-copia-b2-2024-/.test(f)), cur = fl.filter(f => /^bebe-copia-b2-202[56]-/.test(f));
+    ok(old.length === 4, 'G: cópias com o mesmo nome mas de outra chave (de um bebé removido) ou ilegíveis nunca são apagadas pela rotação: ' + old.length + ' de 4');
+    ok(cur.length === 7 && !fl.includes('bebe-copia-b2-2025-02-01-1200.json'), 'G: as cópias deste bebé continuam a rodar (as mais antigas saem): ' + cur.length);
+    // copies of another key with NEWER names (a removed baby, a date set in the future): this baby still keeps its 7, and the copy just made is never removed
+    await p.evaluate(old => { for (let d = 1; d <= 7; d++) window.__bk.files['bebe-copia-b2-2030-01-0' + d + '-1200.json'] = old; }, t1);
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    const fl2 = await files(p), mine2 = fl2.filter(f => /^bebe-copia-b2-202[56]-/.test(f)), newest = await p.evaluate(() => bkName(LS.get('bk', {}).at));
+    ok(mine2.length === 7 && fl2.includes(newest) && fl2.filter(f => /^bebe-copia-b2-2030-/.test(f)).length === 7, `G: cópias de outra chave com nomes mais recentes: ficam 7 deste bebé (${mine2.length}), a nova (${fl2.includes(newest)}) e as 7 da outra chave`);
+    const r0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length); await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length) - r0 <= 1, 'G: cada ficheiro da pasta é lido uma vez só (a app lembra-se de quem é cada um)');
+    ok(p.errs.length === 0, 'G: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  for (const lang of ['en', 'es', 'fr']) {
+    const p = await page(b, { lang });
+    const exp = await p.evaluate(() => JSON.stringify([...recs.values()]));
+    await p.evaluate(() => { setS({ name: 'Bia', dob: '2026-01-02' }, true); tab = 'more'; msub = 'data'; render(true); });
+    await p.setInputFiles('input[data-c="import"]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(exp) }); await p.waitForTimeout(700);
+    const o = await p.evaluate(() => document.querySelector('#sheet').textContent), left = ['ficheiro', 'telemóvel', 'Importar mesmo', 'registos', 'mudado', 'mesmo assim', 'Não ', 'Fechar'].filter(w => o.includes(w));
+    ok(/Bia/.test(o) && await p.evaluate(() => !!document.querySelector('#imp-out [data-a="impforce"]')) && !left.length, `G ${lang}: aviso do importar traduzido: por traduzir ${left} · ${o.slice(0, 200)}`);
+    await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(700);
+    const t = await p.evaluate(() => document.querySelector('#toast').textContent);
+    ok(/\d/.test(t) && !/registos importados/.test(t), `G ${lang}: aviso final traduzido: ${t}`);
+    await p.context().close();
+  }
+  // ---------- H. (versão 102, segunda verificação independente) a fronteira do "perfil vazio" ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const keep = await p.evaluate(() => JSON.stringify(window.__bk.files)), t1 = JSON.parse(keep)[Object.keys(JSON.parse(keep)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop()];
+    const fresh = async () => { await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400); await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); return p.evaluate(() => PROFILE); };
+    const restore = async () => { await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500); if (await p.$('#bk-rp')) { await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500); } return out(p); };
+    const cases = [
+      ['só com o nome e a data, ainda sem registos', () => setS({ name: 'Rita', dob: '2026-05-05' }, true)],
+      ['com registos mas sem as definições guardadas', () => { put({ id: newId(), k: 'nappy', ts: Date.now() - 36e5, w: 1 }, true); recs.delete('settings'); cache = {}; persist('core'); }],
+      ['só com o peso ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bw: 3.2, u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com uma consulta do plano marcada como feita', () => { const a = [...recs.values()].find(r => r.k === 'appt' && !r.u); recs.set(a.id, { ...a, done: Date.now(), u: Date.now() }); cache = {}; persist(bucketOf(a)); }],
+      ['só com o sexo', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', sex: 'f', u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com o comprimento ao nascer', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', bl: 49, u: Date.now() }); cache = {}; persist('core'); }],
+      ['só com um marco marcado', () => { const m = [...recs.values()].find(r => r.k === 'mile' && !r.u); recs.set(m.id, { ...m, done: true, ts: Date.now() - 864e5, u: Date.now() }); cache = {}; persist(bucketOf(m)); }],
+      ['só com uma nota num marco ainda não alcançado (alterado, sem hora)', () => { const m = [...recs.values()].find(r => r.k === 'mile' && !r.u); recs.set(m.id, { ...m, note: 'quase', u: Date.now() }); cache = {}; persist(bucketOf(m)); }],
+      ['só com a medicação configurada', () => { const st = recs.get('settings') || { id: 'settings' }; recs.set('settings', { ...st, id: 'settings', meds: [{ id: 'ferro', name: 'Ferro', everyH: 24, at: '10:00', on: true }], u: Date.now() }); cache = {}; persist('core'); }]];
+    for (const [what, prep] of cases) {
+      const id = await fresh(); await p.evaluate(prep); const s0 = await snap(p);
+      const o = await restore();
+      ok(/parece ser de outro bebé/.test(o) && (await snap(p)).h === s0.h, `H: bebé ${what} (perfil ${id}): a cópia de outro bebé faz parar, nada muda: ${o.slice(0, 120)}`);
+      await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400);
+      await act(p, 'babydelok', id); await p.waitForTimeout(500);
+    }
+    // a profile that is really empty takes the copy, and from then on it IS that baby: renamed later, the same copy still comes in without a warning
+    await fresh(); let o = await restore();
+    ok(/registos repostos/.test(o) && !/outro bebé/.test(o), 'H: perfil vazio: a cópia entra sem aviso: ' + o.slice(0, 100));
+    const idc = await p.evaluate(() => LS.get('bkBaby', ''));
+    await p.evaluate(() => { setS({ name: 'Outro nome' }, true); render(true); });
+    o = await restore();
+    ok(/registos repostos/.test(o) && !/outro bebé/.test(o) && /^[0-9a-f]{16}$/.test(idc), 'H: o perfil que recebeu a cópia ficou com o identificador dela: mudado o nome, a mesma cópia entra sem aviso: ' + o.slice(0, 100));
+    ok(p.errs.length === 0, 'H: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // ---------- I. (versão 102, terceira verificação independente) a rotação: a cópia nova, ficheiros ilegíveis, leituras que falham, outra pasta ----------
+  {
+    const p = await page(b);
+    await turnOn(p);
+    const reads = () => p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length);
+    const mine = await p.evaluate(() => Object.entries(window.__bk.files).find(e => /^bebe-copia-\d{4}-/.test(e[0]))[1]);
+    const foreign = JSON.stringify({ ...JSON.parse(mine), kdf: { ...JSON.parse(mine).kdf, salt: 'QUFBQUFBQUFBQUFBQUFBQQ==' } });
+    const own = () => p.evaluate(() => Object.keys(window.__bk.files).filter(f => /^bebe-copia-\d{4}-/.test(f)).sort());
+    const reset = (fs, cacheToo) => p.evaluate(([fs, c]) => { window.__bk.files = fs; if (c) LS.set('bkOwn', null); }, [fs, cacheToo]);
+    // 7 copies of this key dated in the future (a clock that was wrong): the copy just made is kept, and the app says so
+    const fut = {}; for (let d = 1; d <= 7; d++) fut['bebe-copia-2031-01-0' + d + '-1200.json'] = mine;
+    await reset(fut, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    let newest = await p.evaluate(() => bkName(LS.get('bk', {}).at)), fl = await own();
+    ok(fl.includes(newest) && fl.length === 8 && /Cópia feita/.test(await toastTxt(p)), `I: 7 cópias deste bebé com data no futuro: a cópia acabada de fazer fica (${fl.includes(newest)}), ${fl.length} ficheiros`);
+    // files that are not copies (damaged, empty) are read once, not at every copy
+    const bad = { 'bebe-copia-2020-01-01-1200.json': '{}', 'bebe-copia-2020-01-02-1200.json': 'nada' };
+    await reset({ ...bad }, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    let r0 = await reads(); await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok(await reads() - r0 === 0 && (await own()).filter(f => f in bad).length === 2, 'I: ficheiros que não são cópias: lidos uma vez, nunca apagados, não voltam a ser lidos em cada cópia: ' + (await reads() - r0));
+    // a read that fails once (a passing error of the folder): that file is not marked as "not mine" forever; it is read again and rotates
+    const seven = {}; for (let d = 1; d <= 7; d++) seven['bebe-copia-2026-01-0' + d + '-1200.json'] = mine;
+    await reset(seven, true); await p.evaluate(() => { window.__bk.readFail = ['bebe-copia-2026-01-01-1200.json']; });
+    await act(p, 'bknow'); await p.waitForTimeout(900);
+    ok((await own()).includes('bebe-copia-2026-01-01-1200.json') && !('bebe-copia-2026-01-01-1200.json' in ((await p.evaluate(() => LS.get('bkOwn', {}))).n || {})), 'I: leitura que falha: o ficheiro fica e não é lembrado como sendo de outra chave');
+    await act(p, 'bknow'); await p.waitForTimeout(900); fl = await own();
+    ok(!fl.includes('bebe-copia-2026-01-01-1200.json') && fl.length === 7, `I: na cópia seguinte é lido outra vez e sai na rotação: ficam ${fl.length}`);
+    // another folder picked with files of the same names, made with another password: the app's memory of the old folder does not count
+    const old7 = {}; for (let d = 1; d <= 7; d++) old7['bebe-copia-2026-02-0' + d + '-1200.json'] = mine;
+    await reset(old7, true); await act(p, 'bknow'); await p.waitForTimeout(900);
+    const others = {}; for (let d = 1; d <= 7; d++) others['bebe-copia-2026-02-0' + d + '-1200.json'] = foreign;
+    const newer = {}; for (let d = 1; d <= 7; d++) newer['bebe-copia-2026-11-0' + d + '-1200.json'] = mine; // with these, the 7 to keep are full and anything counted as "mine" beyond them goes
+    await reset({ ...others, ...newer }, false); await act(p, 'bkpick'); await p.waitForTimeout(1200); fl = await own();
+    ok(Object.keys(others).every(f => fl.includes(f)), 'I: outra pasta com ficheiros de outra chave com os mesmos nomes: nenhum é apagado: ' + Object.keys(others).filter(f => !fl.includes(f)).join(', '));
+    ok(p.errs.length === 0, 'I: sem erros na página: ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+  // the warning in the other languages: nothing left in Portuguese
+  for (const lang of ['en', 'es', 'fr']) {
+    const p = await page(b, { lang });
+    await turnOn(p);
+    const f1 = (await files(p)).pop(), t1 = await p.evaluate(n => window.__bk.files[n], f1);
+    await p.evaluate(() => { LS.set('bkBaby', '0'.repeat(16)); setS({ name: 'Bia', dob: '2026-01-02' }, true); render(true); });
+    await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(900);
+    const o = await out(p), left = ['cópia', 'telemóvel', 'Repor', 'registos', 'mudado', 'mesmo assim', 'Não '] .filter(w => o.includes(w));
+    ok(/Bia/.test(o) && await p.evaluate(() => !!document.querySelector('#bk-out [data-a="bkforce"]')) && !left.length, `F ${lang}: aviso de outro bebé traduzido: por traduzir ${left} · ${o.slice(0, 160)}`);
+    await p.context().close();
+  }
+  // the last baby that used the folder is removed: the folder is let go
+  {
+    const p = await page(b);
+    await act(p, 'babyadd'); await p.waitForTimeout(800);
+    await p.evaluate(() => { setS({ name: 'Bia' }, true); put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }, true); render(true); });
+    await turnOn(p);
+    await p.evaluate(() => localStorage.setItem('btp:cur', '')); await p.reload(); await p.waitForTimeout(500);
+    const fg0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length);
+    await act(p, 'babydelok', '2'); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === fg0 + 1, 'F: removido o único bebé que usava a pasta: a pasta é largada');
+    await p.context().close();
+  }
+  // IndexedDB failing is not "the key is gone" (a false alarm in a private window)
+  {
+    const p = await page(b, { apk: false });
+    await act(p, 'bkopen'); await p.fill('#bk-p1', PASS8); await p.fill('#bk-p2', PASS8);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-a="bkon"]')]); await dl.path(); await p.waitForTimeout(400);
+    await p.evaluate(() => { const o = indexedDB.open.bind(indexedDB); indexedDB.open = function () { const q = {}; setTimeout(() => q.onerror && q.onerror(new Event('error')), 0); return q; }; bkKeyChecked = false; });
+    await auto(p); await p.waitForTimeout(400);
+    ok((await bkSt(p)).err !== 'no-key' && !/chave das cópias/.test(await p.evaluate(() => (document.querySelector('#bkwarn-slot') || {}).textContent || '')), 'F: o IndexedDB a falhar não é dito como «a chave já não está neste telemóvel»');
     await p.context().close();
   }
 

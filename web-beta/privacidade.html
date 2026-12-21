@@ -1,38 +1,70 @@
 <!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Política de privacidade · Diário do bebé</title>
-<style>body{font:17px/1.55 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1.5rem 1.2rem 4rem;color:#1c1c1e;background:#f5f5f7}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:2rem}.d{background:#fff3cd;border-radius:12px;padding:.8rem 1rem}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}.d{background:#3a3000}}a{color:inherit}</style></head><body>
+<style>body{font:17px/1.55 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1.5rem 1.2rem 4rem;color:#1c1c1e;background:#f5f5f7}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:2rem}.d{background:#fff3cd;border-radius:12px;padding:.8rem 1rem}mark{background:#ffe08a;color:#1c1c1e;padding:0 .25rem;border-radius:4px}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border:1px solid #c7c7cc;padding:.4rem .5rem;text-align:left;vertical-align:top}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}.d{background:#3a3000}}a{color:inherit}</style></head><body>
 <h1>Política de privacidade</h1>
-<p class="d"><b>Rascunho.</b> Falta indicar o responsável e o contacto, e rever com apoio jurídico antes de publicar a app numa loja.</p>
+<p class="d"><b>Rascunho.</b> Faltam o responsável e o contacto (marcados abaixo como <mark>POR PREENCHER</mark>) e uma revisão com apoio jurídico antes de publicar a app numa loja.</p>
 <p>Última atualização: dezembro de 2026.</p>
 
 <h2>Resumo</h2>
-<p>A app guarda os registos no teu telemóvel. Não tem publicidade, não mede a utilização e não envia os teus dados a quem a desenvolve. O que sai do telemóvel por tua escolha (a sincronização da família, a recuperação de acesso e a ligação para o pediatra) sai cifrado no telemóvel, e o servidor não o consegue ler.</p>
+<p>A app guarda os registos no teu telemóvel. Não tem publicidade, não mede a utilização e não envia os teus dados a quem a desenvolve. A app não envia nada para fora do telemóvel sem o ligares tu (o próprio Android pode ter uma cópia automática: ver «O que fica no telemóvel»). A sincronização da família, a recuperação de acesso e a ligação para o pediatra saem cifradas no telemóvel, e o servidor não consegue ler o conteúdo. Há duas exceções, explicadas abaixo: a recuperação com Google identifica a tua conta Google, e a sincronização antiga por repositório GitHub envia os registos sem cifra.</p>
+
+<h2>Responsável</h2>
+<p><mark>POR PREENCHER: nome e morada do responsável pelo tratamento dos dados.</mark></p>
 
 <h2>Que dados existem</h2>
 <p>Os que tu escreves ou dizes: nome ou alcunha do bebé, data de nascimento, refeições, sono, fraldas, temperaturas, medicação, sintomas, notas, medições, marcos e perguntas para as consultas. Alguns são dados de saúde de uma criança.</p>
 
-<h2>Onde ficam</h2>
-<p>No armazenamento da app, no teu telemóvel.</p>
-<p><b>Cópia de segurança cifrada (opcional).</b> Se a ligares, a app faz cópias de todos os registos, cifradas com uma palavra-passe escolhida por ti. Na app Android, as cópias ficam numa pasta do telemóvel que tu escolhes; no browser, são ficheiros que descarregas. As cópias não são enviadas para nenhum servidor. A palavra-passe não fica guardada: sem ela, ninguém consegue abrir as cópias, nem a app.</p>
+<h2 id="telemovel">O que fica no telemóvel</h2>
+<p>Todos os registos, as definições e o que a app aprendeu com as tuas correções ficam no armazenamento da app, no teu telemóvel (ou no browser, se usares a app numa página). Se usares a cópia de segurança cifrada, fica também a chave das cópias, de uma forma que a app usa mas não consegue mostrar nem exportar.</p>
+<p>Dentro dos registos vai também o nome de quem registou (por exemplo «Pai» ou «Mãe», ou os nomes que lá puseres). Se usaste a recuperação com Google, o telemóvel guarda o endereço de email dessa conta, para o mostrar.</p>
+<p><b>Apagar um registo não apaga logo o conteúdo.</b> O registo fica marcado como apagado e deixa de aparecer, mas o que lá estava escrito continua guardado no telemóvel (e, cifrado, na família e nas cópias de segurança), para que os outros telemóveis da família saibam que foi apagado. Só sai de vez do telemóvel quando removes a app ou limpas os dados (salvo o que estiver na cópia automática do Android, abaixo), e do servidor quando apagas a família.</p>
+<p><b>Exportar</b> (JSON, CSV ou resumo) cria ficheiros <b>sem cifra</b>: quem os abrir lê tudo. Ficam onde os guardares ou para onde os partilhares.</p>
+<p><b>Cópia automática do Android.</b> Na app Android, se o telemóvel tiver ligada a cópia de segurança do Android (conta Google), o Android pode incluir os dados desta app nessa cópia, fora do controlo da app. Essa cópia pode conter os registos <b>sem cifra</b>, o código secreto da família e, para quem usa a sincronização antiga, a chave do repositório GitHub. Fica na tua conta Google e pode voltar ao telemóvel se reinstalares a app. Desliga-se nas definições do telemóvel, e a cópia que lá estiver apaga-se nas definições da conta Google (Google Drive › Cópias de segurança).</p>
+<p>Remover a app (ou limpar os dados da página no browser) apaga o que está no telemóvel, mas não a cópia automática do Android, se existir. <b>Não apaga</b> o que está no servidor, os ficheiros das cópias de segurança nem as ligações para o pediatra já criadas: cada um apaga-se como se explica em «Como apagar».</p>
 
-<h2>Com quem são partilhados</h2>
-<p>Com ninguém, por iniciativa da app.</p>
-<p><b>Sincronização da família (opcional).</b> Se criares uma família para partilhar os registos com outro telemóvel, cada registo é cifrado no teu telemóvel antes de ser enviado. O servidor da app guarda só esse texto cifrado, sem nomes nem contas, e não o consegue ler. Quem tiver o convite da família consegue ler os registos: tu decides a quem o dás. Podes apagar a família do servidor em Mais › Família e partilha.</p>
-<p><b>Recuperação de acesso (opcional).</b> Para recuperares a família num telemóvel novo, podes guardar o acesso com um nome e uma frase, ou com a tua conta Google e uma frase. Em ambos os casos, o acesso é cifrado no telemóvel com a frase, que nunca sai do telemóvel. Com a conta Google, o servidor fica a saber o endereço de email da conta, para a identificar.</p>
-<p><b>Ligação para o pediatra (opcional).</b> Se criares uma ligação para o pediatra, um resumo dos últimos 7 dias é cifrado no teu telemóvel e guardado no servidor da app durante 7 dias. A chave para o ler vai só na ligação, por isso o servidor não consegue ler o resumo. Podes anular a ligação antes do prazo.</p>
-<p><b>Opinião e registos mal percebidos.</b> Só saem do telemóvel se tu os enviares ou copiares, pela app que escolheres.</p>
+<h2 id="servidor">O que fica no servidor</h2>
+<p>Só existe alguma coisa no servidor (Supabase) se ligares uma destas funções. Região onde o servidor está: <mark>POR PREENCHER</mark>. Como qualquer servidor, regista o endereço IP e a hora dos pedidos que recebe.</p>
+<p><b>Sincronização da família (opcional).</b> Cada registo é cifrado no teu telemóvel antes de ser enviado, e o servidor não o consegue ler. Sem cifra, o servidor guarda apenas: um identificador da família (ao acaso, sem nomes) e a data em que foi criada, o identificador de cada registo (que inclui a hora a que foi criado), a hora da última alteração de cada registo, a ordem por que os registos chegaram e quantos registos há. O servidor fica, por isso, a saber a que horas a família regista e altera coisas, mas não o quê. Como qualquer servidor, vê também o endereço IP de onde vêm os pedidos. Quem tiver o convite da família consegue ler os registos: tu decides a quem o dás.</p>
+<p><b>Recuperação com nome e frase (opcional).</b> O acesso à família é cifrado no telemóvel com a frase. O servidor guarda esse acesso cifrado e a data, com um identificador calculado a partir do nome e da frase; não fica a saber nem o nome nem a frase. Esta proteção vale o que vale a frase: uma frase curta ou fácil de adivinhar pode ser descoberta por tentativas por quem tiver acesso ao servidor.</p>
+<p><b>Recuperação com Google (opcional).</b> O início de sessão é feito na página da Google e cria uma conta no servidor logo nesse momento, mesmo que depois desistas de guardar o acesso: nesse caso a conta fica lá até a apagares (ver «Como apagar»). Essa conta <b>identifica-te</b>: o servidor guarda o endereço de email e, normalmente, também o nome, a fotografia do perfil e o identificador da conta Google, que a Google entrega no início de sessão, além das datas de início de sessão. Ligado a essa conta fica o acesso à família, cifrado no telemóvel com uma frase tua, que o servidor não consegue ler (também aqui, desde que a frase não seja fácil de adivinhar).</p>
 
-<h2>Serviços de terceiros</h2>
-<p><b>Supabase</b>, o servidor usado pela sincronização da família, pela recuperação de acesso e pela ligação para o pediatra, só quando usas essas funções. Recebe dados cifrados e, na recuperação com Google, o endereço de email da conta.</p>
-<p><b>Google</b>, se escolheres recuperar o acesso com a conta Google: o início de sessão é feito na página da Google.</p>
+<p><b>Durante quanto tempo.</b> A família, os acessos de recuperação e a conta Google ficam no servidor até alguém os apagar: não desaparecem sozinhos, nem quando removes a app. Só a ligação para o pediatra tem prazo (7 dias).</p>
+
+<h2 id="copia">O que fica na cópia de segurança</h2>
+<p>A cópia de segurança cifrada é opcional. Cada cópia é um ficheiro com todos os registos do bebé, cifrados com uma palavra-passe escolhida por ti. Sem cifra, o ficheiro mostra só a data da cópia e o número de registos. Na app Android, as cópias ficam numa pasta do telemóvel que tu escolhes; no browser, são ficheiros que descarregas. A app não envia as cópias para lado nenhum; se a pasta que escolheres for sincronizada por outro serviço (por exemplo, uma pasta de uma nuvem), esse serviço fica com os ficheiros cifrados.</p>
+<p>A palavra-passe não fica guardada. O telemóvel que fez as cópias guarda a chave e abre-as sem pedir a palavra-passe; noutro telemóvel, ou depois de desligares as cópias, só se abrem com a palavra-passe.</p>
+
+<h2 id="pediatra">O que fica na ligação para o pediatra</h2>
+<p>Se criares uma ligação para o pediatra, um resumo dos últimos 7 dias (o mesmo texto do «Resumo semanal» da app, com o nome do bebé, mais as últimas medições, até 12) é cifrado no teu telemóvel e guardado no servidor. A chave para o ler vai só na ligação, por isso o servidor não o consegue ler; quem tiver a ligação consegue. Ao fim de 7 dias o servidor deixa de entregar o resumo, e apaga-o da próxima vez que alguém criar ou abrir uma ligação. Podes apagar a ligação antes do prazo, no telemóvel que a criou; esse telemóvel lembra-se só das 10 ligações mais recentes, e as mais antigas deixam de se poder apagar antes do prazo.</p>
+
+<h2 id="github">Sincronização antiga por repositório GitHub</h2>
+<p>Quem ligou a sincronização antiga envia os registos <b>sem cifra</b> para um repositório privado na sua própria conta GitHub. O GitHub e quem tiver acesso a esse repositório conseguem lê-los. A sincronização da família, descrita acima, é cifrada e substitui esta.</p>
+<p>Nesse repositório fica também, <b>sem cifra</b>, uma cópia por dia de todos os registos (as 14 mais recentes) e o histórico de alterações do próprio GitHub. A chave de acesso ao repositório fica guardada no telemóvel e vai dentro do «código de configuração» que se passa aos outros telemóveis: quem tiver esse código lê e altera o repositório.</p>
+
+<h2>Outros serviços</h2>
 <p><b>Reconhecimento de voz do sistema ou do browser</b>, se usares o registo por voz: o áudio é tratado por esse serviço, de acordo com as regras de quem o fornece.</p>
 <p><b>Voz sem internet (Vosk) e compreensão avançada (Gemini Nano, do Android)</b>, na app Android, se as ligares: funcionam no próprio telemóvel e o som e o texto não saem dele. O modelo de voz da tua língua é descarregado do GitHub quando o pedes.</p>
-<p><b>GitHub</b>, onde está a app: a página da app é carregada a partir dele, e a app Android procura lá as atualizações. Quem usa ainda a sincronização antiga por repositório GitHub envia os registos para um repositório privado na sua própria conta.</p>
+<p><b>GitHub</b>, onde está a app: a página da app é carregada a partir dele, e a app Android instalada fora da loja procura lá as atualizações. O GitHub vê o endereço IP desses pedidos.</p>
+<p><b>Opinião e registos mal percebidos.</b> Só saem do telemóvel se tu os enviares ou copiares, pela app que escolheres.</p>
+<p><b>«Enviar sugestão»</b> abre a página pública de pedidos da app no GitHub: o que lá escreveres fica <b>público</b>, com o nome da tua conta GitHub. Não escrevas lá dados do bebé.</p>
 <p>A localização só é pedida se tocares em «Mostrar as minhas coordenadas», no ecrã de emergência. Fica no ecrã e não é guardada nem enviada.</p>
 
+<h2 id="apagar">Como apagar</h2>
+<table>
+<tr><th>O quê</th><th>Como se apaga</th></tr>
+<tr><td>Os registos no telemóvel</td><td>Todos, ao remover a app (ou ao limpar os dados da página no browser). Apagar um a um na app esconde o registo e marca-o como apagado, mas o conteúdo só sai de vez dessa forma.</td></tr>
+<tr><td>A cópia automática do Android</td><td>Nas definições da conta Google (Google Drive › Cópias de segurança), ou desligando a cópia de segurança nas definições do telemóvel.</td></tr>
+<tr><td>A família no servidor</td><td>Mais › Família e partilha › «Apagar a família do servidor». Apaga os registos cifrados de todos os telemóveis da família no servidor; os registos de cada telemóvel mantêm-se.</td></tr>
+<tr><td>A conta criada com o Google</td><td>Mais › Família e partilha › «Apagar acessos de recuperação do servidor» › «Apagar a conta Google do servidor». Apaga a conta (email e o que a Google entregou) e o acesso guardado nela. Também o podes fazer sem a app instalada: abre a app no browser, no mesmo endereço desta página, e segue o mesmo caminho. Em alternativa, pede-o pelo contacto abaixo.</td></tr>
+<tr><td>O acesso com nome e frase</td><td>No mesmo sítio, «Apagar o acesso com nome e frase», com o nome e a frase. Sem eles, ninguém o consegue encontrar para apagar (nem quem gere o servidor); sem a frase, também ninguém o consegue abrir.</td></tr>
+<tr><td>As cópias de segurança</td><td>São ficheiros teus: apaga-os na pasta que escolheste ou onde os descarregaste.</td></tr>
+<tr><td>A ligação para o pediatra</td><td>No resumo dos últimos 7 dias, «Ligação para o pediatra» › «Apagar», no telemóvel que a criou (as 10 mais recentes). Sem isso, deixa de funcionar ao fim de 7 dias.</td></tr>
+<tr><td>O repositório da sincronização antiga</td><td>Na tua conta GitHub.</td></tr>
+</table>
+
 <h2>Os teus direitos</h2>
-<p>Podes exportar tudo em Mais › Dados e privacidade, apagar a família do servidor em Mais › Família e partilha, e apagar tudo o resto ao remover a app. Como os dados no servidor estão cifrados e não identificam ninguém, quem desenvolve a app não os consegue ler, corrigir ou entregar.</p>
+<p>Podes exportar tudo em Mais › Dados e privacidade. Quem desenvolve a app não consegue ler, corrigir nem entregar os registos, porque estão cifrados com chaves que só existem nos telemóveis da família. A conta criada com o Google é a exceção: identifica-te, e podes pedir o acesso a esses dados ou apagá-los pelo contacto abaixo ou pelo caminho indicado em «Como apagar».</p>
 
 <h2>Crianças</h2>
 <p>A app destina-se a adultos que cuidam de um bebé.</p>
@@ -41,5 +73,5 @@
 <p>A app dá orientações gerais e não substitui aconselhamento médico. Numa emergência, liga para o número de emergência do país onde estás.</p>
 
 <h2>Contacto</h2>
-<p>Por indicar.</p>
+<p><mark>POR PREENCHER: endereço de email para pedidos sobre privacidade e para pedir a eliminação da conta.</mark></p>
 </body></html>

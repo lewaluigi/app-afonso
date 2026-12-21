@@ -72,6 +72,9 @@ ok "$(q -c "set role anon; select share_get('$SID') is null")" t "share: expirad
 ok "$(q -c "select count(*) from share where id = '$SID'")" 0 "share: a expirada é apagada quando alguém abre uma ligação"
 q -c "set role anon; select share_put('$SID', repeat('r', 40), '$SDEL'); select share_del('$SID', '$SDEL')" >/dev/null
 ok "$(q -c "select count(*) from share where id = '$SID'")" 0 "share_del: com a chave certa apaga"
+# every function that runs with the owner's rights fixes its search_path (else a caller could put its own objects in front)
+ok "$(q -c "select count(*) > 10, count(*) filter (where not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef")" "t|0" "todas as funções «security definer» fixam o search_path"
+ok "$(q -c "select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and not p.prosecdef and p.proname not like 'schema_version'" )" "" "nenhuma função da app corre sem «security definer» (as tabelas não se leem de fora)"
 # an old database, from before schema_version(): the function does not exist (the app sees the 404 of PostgREST)
 q -c "drop function schema_version()"
 ok "$(q -c "set role anon; select schema_version()" 2>&1 | grep -c 'does not exist')" 1 "esquema antigo: schema_version() não existe"

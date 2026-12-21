@@ -1,6 +1,19 @@
 # PARTE B: RECONHECIMENTO E COMPREENSÃO SEM GEMINI NANO
 
-Desde a versão 95, a Parte B está também no live (agora na 101) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+Desde a versão 95, a Parte B está também no live (agora na 102) (web/ igual a web-beta/, `NB_LIVE = true`), com as atualizações sem perguntar. O código Android da Parte B está em `android-src-proximo/`, que os dois APK leem.
+
+## Versão 102: apagar a conta Google, privacidade com rigor e cópia de outro bebé com aviso (Parte A), sem mudanças na voz
+
+Relatório: `docs/relatorios/a-RELATORIO.md`. A voz não mudou: a tabela do voz-essencial é igual à da 101.
+
+1. **Esquema do servidor na versão 2** (`gaccount_del()`). Já corrido no Supabase real; o Diagnóstico do servidor, pela app, diz «Versão 2», tudo pronto (`docs/relatorios/a-diagnostico-real-v2.md`).
+2. **Apagar do servidor a conta Google e o acesso com nome e frase**, em Mais › Família e partilha, com ou sem família no telemóvel. Apagar uma conta Google real ainda não foi testado.
+3. **Página de privacidade reescrita**: o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra, e como apagar. O responsável e o contacto estão «POR PREENCHER».
+4. **Uma cópia de outro bebé já não entra em silêncio**: a app para, mostra os dois nomes e só repõe com «Repor mesmo assim»; o nome e a data de nascimento do bebé atual não mudam.
+5. **Remover um bebé apaga a chave das cópias dele.**
+6. **Depois da verificação independente** (que reprovou a primeira volta: `docs/relatorios/a-verificacao-independente.md`): o «Importar JSON» faz a mesma pergunta que o repor; gémeos e ficheiros sem nome ou data já não passam por «o mesmo bebé»; repor ou importar «mesmo assim» só acrescenta (o que o bebé já tem não muda); apagar outra conta Google não faz o telemóvel esquecer a conta guardada; a privacidade diz também a cópia automática do Android, as exportações sem cifra, a cópia diária da sincronização antiga e que «Enviar sugestão» é público. A região do servidor ficou «POR PREENCHER».
+7. **Depois da segunda verificação independente** (aprovou com reservas: `docs/relatorios/a-verificacao-independente-2.md`): entrar numa família avisa sempre que o bebé já tem alguma coisa, diz de que bebé é e só entra com «Entrar mesmo assim»; apagar o acesso com nome e frase de outra família já não faz esquecer o desta; o perfil vazio conta também o sexo, o peso e as consultas alteradas; a rotação deixa sempre as 7 cópias próprias e lê cada ficheiro uma vez; os botões de apagar aparecem também no modo só de leitura; a privacidade diz o que vai na cópia do Android e como a apagar. Depois da terceira (também com reservas: `docs/relatorios/a-verificacao-independente-3.md`): o mesmo aviso ao entrar pela ligação ou pelo QR; a confirmação vale uma vez só, mesmo com uma falha de rede pelo meio; os botões de apagar respondem no modo só de leitura; «Não entrar» depois de recuperar não deixa o acesso marcado; a rotação recomeça a lista ao mudar de pasta e volta a ler um ficheiro que falhou; a medicação configurada conta como dados. Fica por resolver na 102: a sincronização antiga por GitHub ainda junta dois bebés sem aviso (resolvido na Parte B, 103).
+8. Play Store parada, como pediste. A chave não foi tocada.
 
 ## Versão 101: Play Store preparada (Parte 5), correções da cópia de segurança e menos regras na voz
 

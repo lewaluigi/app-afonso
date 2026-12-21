@@ -1,7 +1,7 @@
 # Textos da ficha da Play Store, nas 5 línguas. Limites: título 30, descrição curta 80, descrição completa 4000.
 T = {
 'pt-PT': ('Diário do bebé',
- 'Regista peito, biberões, sono e fraldas a falar. Sem contas nem anúncios.',
+ 'Regista peito, biberões, sono e fraldas a falar. Sem conta obrigatória.',
  """O Diário do bebé ajuda quem cuida de um bebé a registar o dia sem largar o bebé.
 
 Fala ou toca: «biberão de 120 ml às 10», «fralda com cocó», «dormiu das 2 às 4». A app percebe a frase, mostra o que vai guardar e pede confirmação. O que não percebeu fica a amarelo, para corrigires.
@@ -21,7 +21,7 @@ NO DIA A DIA
 
 PRIVACIDADE
 • Os registos ficam no teu telemóvel
-• Sem contas, sem publicidade e sem medição de utilização
+• Sem conta obrigatória, sem publicidade e sem medição de utilização
 • Partilha opcional com a família, cifrada no telemóvel: o servidor não a consegue ler
 • Cópia de segurança cifrada numa pasta tua, todos os dias
 
@@ -29,7 +29,7 @@ Funciona em português, português do Brasil, inglês, espanhol e francês.
 
 A app dá orientações gerais e não substitui aconselhamento médico."""),
 'pt-BR': ('Diário do bebê',
- 'Registre mamadas, sono e fraldas falando. Sem contas, sem anúncios.',
+ 'Registre mamadas, sono e fraldas falando. Sem conta obrigatória, sem anúncios.',
  """O Diário do bebê ajuda quem cuida de um bebê a registrar o dia sem soltar o bebê.
 
 Fale ou toque: "mamadeira de 120 ml às 10", "fralda com cocô", "dormiu das 2 às 4". O app entende a frase, mostra o que vai salvar e pede confirmação. O que não entendeu fica em amarelo, para você corrigir.
@@ -49,7 +49,7 @@ NO DIA A DIA
 
 PRIVACIDADE
 • Os registros ficam no seu celular
-• Sem contas, sem publicidade e sem medição de uso
+• Sem conta obrigatória, sem publicidade e sem medição de uso
 • Compartilhamento opcional com a família, criptografado no celular: o servidor não consegue ler
 • Backup criptografado numa pasta sua, todos os dias
 
@@ -57,7 +57,7 @@ Funciona em português de Portugal, português do Brasil, inglês, espanhol e fr
 
 O app dá orientações gerais e não substitui aconselhamento médico."""),
 'en': ('Baby diary: feeds and sleep',
- 'Log feeds, sleep and nappies by voice. No accounts, no ads.',
+ 'Log feeds, sleep and nappies by voice. No account needed, no ads.',
  """Baby diary helps whoever looks after a baby log the day without putting the baby down.
 
 Speak or tap: "bottle of 120 ml at 10", "dirty nappy", "slept from 2 to 4". The app understands the phrase, shows what it will save and asks you to confirm. Anything it did not understand is shown in yellow, so you can fix it.
@@ -77,7 +77,7 @@ EVERY DAY
 
 PRIVACY
 • Your entries stay on your phone
-• No accounts, no ads and no usage tracking
+• No account needed, no ads and no usage tracking
 • Optional family sharing, encrypted on the phone: the server cannot read it
 • Encrypted backup to a folder you choose, every day
 
@@ -85,7 +85,7 @@ Available in Portuguese (Portugal and Brazil), English, Spanish and French.
 
 The app gives general guidance and does not replace medical advice."""),
 'es': ('Diario del bebé',
- 'Registra tomas, sueño y pañales hablando. Sin cuentas ni anuncios.',
+ 'Registra tomas, sueño y pañales hablando. Sin cuenta obligatoria ni anuncios.',
  """El Diario del bebé ayuda a quien cuida de un bebé a registrar el día sin soltar al bebé.
 
 Habla o toca: «biberón de 120 ml a las 10», «pañal con caca», «durmió de 2 a 4». La app entiende la frase, muestra lo que va a guardar y pide confirmación. Lo que no entendió queda en amarillo, para que lo corrijas.
@@ -105,7 +105,7 @@ EN EL DÍA A DÍA
 
 PRIVACIDAD
 • Los registros se quedan en tu móvil
-• Sin cuentas, sin publicidad y sin medición de uso
+• Sin cuenta obligatoria, sin publicidad y sin medición de uso
 • Compartir con la familia es opcional y va cifrado en el móvil: el servidor no puede leerlo
 • Copia de seguridad cifrada en una carpeta tuya, todos los días
 
@@ -113,7 +113,7 @@ Disponible en portugués (Portugal y Brasil), inglés, español y francés.
 
 La app da orientaciones generales y no sustituye el consejo médico."""),
 'fr': ('Journal de bébé',
- 'Notez tétées, sommeil et couches à la voix. Sans compte ni publicité.',
+ 'Notez tétées, sommeil et couches à la voix. Sans compte obligatoire.',
  """Journal de bébé aide la personne qui s'occupe d'un bébé à noter la journée sans poser le bébé.
 
 Parlez ou touchez : « biberon de 120 ml à 10 h », « couche sale », « a dormi de 2 h à 4 h ». L'app comprend la phrase, montre ce qu'elle va enregistrer et demande de confirmer. Ce qu'elle n'a pas compris est en jaune, pour que vous le corrigiez.
@@ -133,7 +133,7 @@ AU QUOTIDIEN
 
 CONFIDENTIALITÉ
 • Vos entrées restent sur votre téléphone
-• Sans compte, sans publicité et sans mesure d'utilisation
+• Sans compte obligatoire, sans publicité et sans mesure d'utilisation
 • Partage facultatif avec la famille, chiffré sur le téléphone : le serveur ne peut pas le lire
 • Sauvegarde chiffrée dans un dossier de votre choix, chaque jour
 
