@@ -12,6 +12,11 @@ on:
         type: choice
         options: [testes, live]
         default: testes
+      simular:
+        description: 'Falha de propósito do emulador, para provar o que bloqueia e o que não bloqueia'
+        type: choice
+        options: ['', 'nunca arranca', 'só arranca à segunda']
+        default: ''
   workflow_call:
     inputs:
       apk:
@@ -21,51 +26,94 @@ on:
         description: 'artifact of this run with the new APK (app-release.apk); empty: only the published one'
         type: string
         default: ''
+      variante:
+        description: 'artifact of this run with the x86_64 variant for the Android 6 emulator (app-emulador.apk)'
+        type: string
+        default: ''
+      simular:
+        description: 'deliberate emulator failure (never used when publishing)'
+        type: string
+        default: ''
+  # after the web app is deployed: only when a service worker changed (the page the installed APK will now get)
+  workflow_run:
+    workflows: ['Deploy web app']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   imagens:
     runs-on: ubuntu-latest
     outputs:
-      apis: ${{ steps.pick.outputs.apis }}
+      matriz: ${{ steps.pick.outputs.matriz }}
     env:
+      GH_TOKEN: ${{ github.token }}
       KIND: ${{ inputs.apk }}
+      RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+      RUN_CONCL: ${{ github.event.workflow_run.conclusion }}
     steps:
-      - name: Newest Android image available
+      - name: Which APKs and which Android images
         id: pick
         run: |
+          R=$GITHUB_REPOSITORY; KINDS="$KIND"
+          if [ -z "$KINDS" ]; then
+            # started by the deploy of the web app: test only if a service worker changed since the deploy before this one
+            [ "$RUN_CONCL" = success ] || { echo "matriz=[]" >> "$GITHUB_OUTPUT"; echo "The deploy did not succeed ($RUN_CONCL): nothing to test" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            PREV=$(gh api "repos/$R/actions/workflows/pages.yml/runs?status=success&branch=main&per_page=10" --jq "[.workflow_runs[].head_sha | select(. != \"$RUN_HEAD\")][0] // \"\"")
+            FILES=$(gh api "repos/$R/compare/$PREV...$RUN_HEAD" --jq '.files[].filename' || echo "web-beta/sw.js web/sw.js")
+            echo "deploy $PREV -> $RUN_HEAD"
+            ! echo "$FILES" | grep -qx 'web-beta/sw.js' || KINDS="$KINDS testes"
+            ! echo "$FILES" | grep -qx 'web/sw.js' || KINDS="$KINDS live"
+            [ -n "$KINDS" ] || { echo "matriz=[]" >> "$GITHUB_OUTPUT"; echo "No service worker changed in this deploy: the emulator does not run" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fi
           SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
-          "$SDKM" --list 2>/dev/null | grep -oE 'system-images;android-[0-9]+;google_apis;x86_64' | sort -u | tr '\n' ' '
           NEW=$("$SDKM" --list 2>/dev/null | grep -oP 'system-images;android-\K[0-9]+(?=;google_apis;x86_64)' | sort -n | tail -1)
           [ -n "$NEW" ] || NEW=35
-          # live APK: Android 6 (its minSdk) and the newest image. Test APK: its minSdk is Android 8 and it only carries
-          # arm64 libraries, which the x86 emulator runs from Android 11 on: the newest image only.
-          if [ "$KIND" = live ]; then A="[23, $NEW]"; else A="[$NEW]"; fi
-          echo "apis=$A" >> "$GITHUB_OUTPUT"; echo "APK $KIND on Android API $A" | tee -a "$GITHUB_STEP_SUMMARY"
+          # live APK: Android 6 (its minSdk) and the newest image. Test APK: its minSdk is Android 8: the newest image only.
+          M=""
+          for K in $KINDS; do
+            if [ "$K" = live ]; then M="$M{\"apk\":\"live\",\"api\":23},{\"apk\":\"live\",\"api\":$NEW},"; else M="$M{\"apk\":\"testes\",\"api\":$NEW},"; fi
+          done
+          echo "matriz=[${M%,}]" >> "$GITHUB_OUTPUT"; echo "Emulator: [${M%,}]" | tee -a "$GITHUB_STEP_SUMMARY"
   emulador:
     needs: imagens
+    if: needs.imagens.outputs.matriz != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(needs.imagens.outputs.apis) }}
+        include: ${{ fromJSON(needs.imagens.outputs.matriz) }}
+    name: emulador (${{ matrix.apk }}, API ${{ matrix.api }})
     env:
       TZ: Europe/Lisbon
       GH_TOKEN: ${{ github.token }}
-      KIND: ${{ inputs.apk }}
+      KIND: ${{ matrix.apk }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # what comes from outside (npm, the driver, the published APK) may fail: then there is no test to run, as when the
+      # emulator does not start. Only a failed check of the app blocks. The APK built by this run is ours: without it, it fails.
       - name: Playwright library (it talks to the WebView on the emulator)
+        id: pw
+        continue-on-error: true
         run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+      - name: Playwright's Android driver (reads the screen outside the WebView) and a tool for the small copies of the screenshots
+        id: driver
+        continue-on-error: true
+        run: |
+          for n in 1 2 3 4 5; do npx playwright install android && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+          command -v convert >/dev/null || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick >/dev/null; } || echo "::warning::no imagemagick: the log will have no small copies"
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: The published APK
+        id: publicado
+        continue-on-error: true
         run: |
           if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso-beta.apk; P=pt.afonso.tracker.beta; fi
           mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
@@ -81,7 +129,39 @@ jobs:
       - name: New APK path
         if: inputs.artefacto != ''
         run: ls -la novo; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
-      - name: Emulator
+      - name: The x86_64 variant for Android 6 (built by this run)
+        if: inputs.variante != '' && matrix.api < 30
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.variante }}
+          path: variante
+      - name: The x86_64 variant for Android 6 (the one kept with the last live APK)
+        if: inputs.variante == '' && matrix.apk == 'live' && matrix.api < 30
+        run: |
+          gh release download emulador -R "$GITHUB_REPOSITORY" -p afonso-emulador-x86.apk -D variante --clobber || echo "::notice::no variant kept yet, on this image only the install is tried"
+      - name: Variant path
+        if: matrix.api < 30
+        run: |
+          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
+      - name: Emulator settings
+        id: cfg
+        env:
+          SIMULAR: ${{ inputs.simular }}
+          PRONTO: ${{ steps.pw.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.outcome == 'success' }}
+        run: |
+          # cold start, never a snapshot; the deliberate failure asks for an AVD that does not exist, the way a broken image fails
+          O="-no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=1200
+          for n in 1 2 3; do o="$O"; t=$T
+            case "$SIMULAR" in 'nunca arranca') o="$BAD"; t=120;; 'só arranca à segunda') [ $n != 1 ] || { o="$BAD"; t=120; };; esac
+            echo "o$n=$o" >> "$GITHUB_OUTPUT"; echo "t$n=$t" >> "$GITHUB_OUTPUT"; done
+          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
+          [ -z "$SIMULAR" ] || echo "::warning::Deliberate emulator failure in this run: $SIMULAR"
+          adb start-server || true
+      - name: Emulator, attempt 1 of 3
+        id: t1
+        if: steps.cfg.outputs.pronto == 'true'
+        continue-on-error: true
+        timeout-minutes: 65
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -89,13 +169,61 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node tests/emulador/correr.js --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} --saida "emulador-saida"
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t1 }}
+          emulator-options: ${{ steps.cfg.outputs.o1 }}
+          script: bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 1
+        id: f1
+        if: steps.cfg.outputs.pronto == 'true'
+        run: bash tests/emulador/tentativa.sh fechar 1
+      - name: Emulator, attempt 2 of 3
+        id: t2
+        if: steps.f1.outputs.repetir == 'sim'
+        continue-on-error: true
+        timeout-minutes: 65
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t2 }}
+          emulator-options: ${{ steps.cfg.outputs.o2 }}
+          script: bash tests/emulador/tentativa.sh correr 2 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 2
+        id: f2
+        if: steps.f1.outputs.repetir == 'sim'
+        run: bash tests/emulador/tentativa.sh fechar 2
+      - name: Emulator, attempt 3 of 3
+        id: t3
+        if: steps.f2.outputs.repetir == 'sim'
+        continue-on-error: true
+        timeout-minutes: 65
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: true
+          emulator-boot-timeout: ${{ steps.cfg.outputs.t3 }}
+          emulator-options: ${{ steps.cfg.outputs.o3 }}
+          script: bash tests/emulador/tentativa.sh correr 3 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+      - name: After attempt 3
+        id: f3
+        if: steps.f2.outputs.repetir == 'sim'
+        run: bash tests/emulador/tentativa.sh fechar 3
       - name: Screenshots and result
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: emulador-${{ inputs.apk }}-api${{ matrix.api }}
+          name: emulador-${{ matrix.apk }}-api${{ matrix.api }}
           path: emulador-saida
           if-no-files-found: warn
+      # last: the only step that decides. A failed check of the app blocks; an emulator that never started does not.
+      - name: Verdict
+        run: bash tests/emulador/tentativa.sh veredicto

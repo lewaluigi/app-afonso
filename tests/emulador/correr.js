@@ -5,11 +5,13 @@
    pastas do Android (Storage Access Framework) para as cópias de segurança.
    A página é a que o APK abre (GitHub Pages); nada aqui a substitui. O teste fala com o WebView pela depuração remota,
    que as imagens "userdebug" do emulador ligam em todas as apps, e com o Android pelo adb (toques, teclas, capturas).
-   Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] --saida <pasta> */
+   Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] [--variante <apk x86_64>] --saida <pasta>
+   --variante: o mesmo código com as bibliotecas x86_64 juntas, só para a imagem do Android 6 (x86, sem tradução de ARM),
+   onde o APK publicado (só arm64) não instala. Nunca é o APK que vai para os telemóveis. */
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), OUT = arg('saida', 'emulador-saida');
+const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), VAR = arg('variante', ''), OUT = arg('saida', 'emulador-saida');
 const PASS = 'copia-do-emulador-1';
 fs.mkdirSync(OUT, { recursive: true });
 const res = []; let shotN = 0, page = null, device = null;
@@ -18,11 +20,20 @@ const adb = (args, o = {}) => execFileSync('adb', args, { encoding: o.bin ? 'buf
 const sh = (c, o) => { try { return adb(['shell', c], o).trim(); } catch (e) { return ((e.stdout || '') + (e.stderr || '')).toString().trim() || 'ERRO: ' + e.message; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name + '.png'; try { fs.writeFileSync(path.join(OUT, f), adb(['exec-out', 'screencap', '-p'], { bin: true })); } catch (e) { log('captura falhou', e.message); } return f; };
-const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
-const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + shot('erro')); } };
+// a small copy of a screenshot inside the log, for who can read the log but not the artifacts
+const peek = f => { try { const b = execFileSync('convert', [path.join(OUT, f), '-resize', '300x', '-quality', '35', 'jpg:-'], { maxBuffer: 8 << 20 }); console.log(`PEEK ${f} ${b.toString('base64')}`); } catch (e) { log('sem cópia pequena de', f, e.message.slice(0, 80)); } };
+const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { launch(); await sleep(3000); } };
+// a failed check is written down at once, but only while the emulator answers: a dead emulator is not a failure of the app (tentativa.sh)
+const alive = () => { try { return adb(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
+const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
 
 // ---------- Android (UIAutomator pelo adb) ----------
+// Only one UIAutomator client at a time: while Playwright's driver is alive "uiautomator dump" reads nothing.
+let pwDriver = false;
+const dropPw = () => { if (!pwDriver) return; for (const k of ['com.microsoft.playwright.androiddriver', 'com.microsoft.playwright.androiddriver.test']) sh('am force-stop ' + k); pwDriver = false; log('driver do Playwright parado, para o uiautomator do adb voltar a ler o ecrã'); };
 function ui(tag) {
+  dropPw();
   let xml = ''; for (let i = 0; i < 3 && !/<hierarchy/.test(xml); i++) { sh('uiautomator dump /sdcard/ui.xml'); xml = sh('cat /sdcard/ui.xml'); }
   if (tag) fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml);
   return parse(xml);
@@ -30,13 +41,26 @@ function ui(tag) {
 // The notification shade never goes idle while a chronometer counts in it (one accessibility event per second), and
 // "uiautomator dump" gives up without an idle second. So the system UI is paused for the time of the dump (root on the emulator).
 async function uiFrozen(tag) {
-  for (const ms of [3500, 4500, 5500]) {
+  dropPw();
+  // first the plain ways, with what they answer (kept in the log)
+  for (const cmd of ['uiautomator dump /sdcard/ui.xml', 'uiautomator dump --windows /sdcard/ui.xml']) {
+    sh('rm -f /sdcard/ui.xml'); const out = sh(cmd + ' 2>&1', { timeout: 40000 }), xml = sh('cat /sdcard/ui.xml'); log('leitura do ecrã:', cmd.replace(' /sdcard/ui.xml', ''), '→', out.slice(0, 160), '·', (xml.match(/<node /g) || []).length, 'nós');
+    if (/<hierarchy/.test(xml) && (xml.match(/<node /g) || []).length > 3) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); return parse(xml); }
+  }
+  for (const ms of [3500, 5500]) {
     const pid = sh('pidof com.android.systemui'); sh('rm -f /sdcard/ui.xml'); sh(`kill -STOP ${pid}`);
     const c = spawn('adb', ['shell', 'uiautomator dump /sdcard/ui.xml'], { stdio: 'ignore' }); const done = new Promise(r => c.on('exit', r));
     await sleep(ms); sh(`kill -CONT ${pid}`); await Promise.race([done, sleep(20000)]); try { c.kill(); } catch (e) { }
-    const xml = sh('cat /sdcard/ui.xml'); if (/<hierarchy/.test(xml)) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); sh('cp /sdcard/ui.xml /sdcard/ui-frozen.xml'); return parse(xml); }
+    const xml = sh('cat /sdcard/ui.xml'); log('leitura do ecrã com a barra do sistema em pausa', ms, 'ms →', (xml.match(/<node /g) || []).length, 'nós', xml.slice(0, 80)); if (/<hierarchy/.test(xml)) { fs.writeFileSync(path.join(OUT, String(shotN).padStart(2, '0') + '-' + tag + '.xml'), xml); sh('cp /sdcard/ui.xml /sdcard/ui-frozen.xml'); return parse(xml); }
   }
   return [];
+}
+// The same through Playwright's Android driver (UIAutomator 2 on the device): it also waits for an idle screen, but
+// goes on when the wait times out, so it reads the shade while the chronometer counts. Gives the centre of the node.
+async function uiPw(text, timeout = 45000) {
+  pwDriver = true;
+  try { await device.wait({ text }, { timeout }); const i = await device.info({ text }); log('leitura pelo driver do Playwright:', String(text), '→', JSON.stringify({ text: i.text, bounds: i.bounds, clickable: i.clickable })); return { text: i.text, x: Math.round(i.bounds.x + i.bounds.width / 2), y: Math.round(i.bounds.y + i.bounds.height / 2) }; }
+  catch (e) { log('leitura pelo driver do Playwright:', String(text), '→ não encontrado ·', String(e && e.message || e).split('\n')[0].slice(0, 200)); return null; }
 }
 function parse(xml) { const nodes = []; const re = /<node ([^>]*?)\/?>/g; let m; while ((m = re.exec(xml))) { const a = {}; m[1].replace(/([\w-]+)="([^"]*)"/g, (x, k, v) => { a[k] = v.replace(/&amp;/g, '&').replace(/&#10;/g, ' ').replace(/&quot;/g, '"'); }); const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds || ''); if (b) { a.x = (+b[1] + +b[3]) >> 1; a.y = (+b[2] + +b[4]) >> 1; nodes.push(a); } } return nodes; }
 // A real finger tap on an element of the page: the place of the WebView on the screen is measured once with a tap on a
@@ -73,7 +97,12 @@ async function getPage(timeout = 90000) {
       const wv = await device.webView({ pkg: PKG }, { timeout: 15000 }); const p = await wv.page();
       await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined', null, { timeout: 30000 });
       page = p; return p;
-    } catch (e) { last = e.message; await sleep(2000); }
+    } catch (e) {
+      last = e.message; await sleep(2000);
+      // after the app really exits (back twice on Hoje) the activity gets a new WebView on the same process: the old
+      // connection is dead and Playwright keeps it by socket name, so the device is connected again
+      if (/has been closed|Target closed|not connected/i.test(last)) { try { await device.close(); } catch (x) { } try { [device] = await require('playwright')._android.devices(); device.setDefaultTimeout(60000); log('ligação ao emulador refeita'); } catch (x) { last += ' · religar: ' + x.message; } }
+    }
   }
   throw new Error('a página da app não ficou pronta no WebView: ' + last.slice(0, 200));
 }
@@ -103,11 +132,15 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
 
   // ---------- 1. instalar o APK publicado ----------
-  let installed = false;
+  let installed = false, usedVar = false;
   await part('1. instalar', async () => {
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
     installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi);
+    if (!installed && noAbi && VAR) {
+      try { out = adb(['install', '-r', VAR], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+      installed = usedVar = ok(`1. a variante x86_64 do mesmo código instala neste Android (API ${SDK}): o minSdk e o manifesto servem`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '));
+    }
     if (!installed) return;
     info.vOld = vcode();
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -115,6 +148,9 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
+    // the privacy page says that Android's own automatic backup may include this app's data: true while the APK allows it
+    const flags = sh(`dumpsys package ${PKG} | grep -m1 -E "^ +flags=\\["`);
+    ok('1. o APK deixa o Android incluí-lo na cópia automática do telemóvel (allowBackup), como diz a página de privacidade', /ALLOW_BACKUP/.test(flags), flags.trim().slice(0, 200));
   });
   if (!installed) return finish(info);
 
@@ -125,7 +161,21 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     device.setDefaultTimeout(60000);
     try { await getPage(120000); pageOk = true; } catch (e) { shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
   });
-  if (!pageOk) return finish(info);
+  if (!pageOk) {
+    // Old WebView (the Android 6 image ships one that cannot be updated on the emulator): what can still be checked from outside
+    await part('1e. sem página', async () => {
+      const wv = sh('dumpsys package com.google.android.webview | grep -m1 versionName') + ' ' + sh('dumpsys package com.android.webview | grep -m1 versionName'); info.webview = (info.webview + ' ' + wv).trim();
+      const cap = sh('logcat -d | grep -E "Capacitor|chromium" | tail -25'); log('logcat (Capacitor, chromium):\n' + cap);
+      ok('1. a parte Android da app arranca (o Capacitor regista os plugins no logcat)', /Capacitor/.test(cap), cap.split('\n').slice(0, 3).join(' | ').slice(0, 300));
+      peek(shot('o-que-se-ve'));
+      let out; try { out = adb(['install', '-r', usedVar ? VAR : NEW || OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+      ok('1. reinstalar por cima funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]);
+      launch(); await sleep(8000); peek(shot('depois-de-reinstalar'));
+      ok('1. a app volta a abrir e fica à frente', inFront(), resumed());
+      ok('ℹ neste Android o resto (ponte na página, voltar, notificação, pasta) NÃO foi testado: o teste não consegue falar com este WebView', false, info.webview, true);
+    });
+    return finish(info);
+  }
 
   // ---------- 1c. criar dados ----------
   let before = null;
@@ -137,7 +187,21 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('1. dados criados na app instalada (12 fraldas e o nome do bebé)', before.ev === 12 && before.name === 'Emu', JSON.stringify(before));
   });
 
-  // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker ----------
+  // ---------- 1d. instalar o APK novo por cima ----------
+  await part('1d. por cima', async () => {
+    const apk = usedVar ? VAR : NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
+    info.vNew = vcode();
+    ok(usedVar ? '1. reinstalar a variante por cima (neste Android o APK publicado não instala: não é o teste «novo por cima do publicado»)' : NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
+    if (NEW && !usedVar) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
+    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
+    const s = await sig(page);
+    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
+    bridgeOk('1. depois de instalar por cima', await bridge(page));
+  });
+
+  // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker (já com o APK novo:
+  // é o APK novo que tem de pôr a ponte no início de cada página) ----------
   await part('2. ponte', async () => {
     const b = await bridge(page); info.ua = b.ua; info.appVer = b.ver; log('ponte (rede)', JSON.stringify(b).slice(0, 900));
     bridgeOk('2. página da rede', b);
@@ -160,36 +224,32 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   });
   sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable');
 
-  // ---------- 1d. instalar o APK novo por cima ----------
-  await part('1d. por cima', async () => {
-    const apk = NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
-    info.vNew = vcode();
-    ok(NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
-    if (NEW) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
-    if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-    launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
-    const s = await sig(page);
-    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
-    bridgeOk('1. depois de instalar por cima', await bridge(page));
-  });
-
   // ---------- 3. botão de voltar do Android ----------
   await part('3. voltar', async () => {
-    const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }));
+    await front(); await getPage();
+    const st = () => page.evaluate(() => ({ tab, msub, open: document.body.classList.contains('open'), toast: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '' }))
+      .catch(e => ({ fechou: true, emFrente: inFront(), erro: String(e.message).slice(0, 80) })); // the app closed: the page is gone
     const back = async () => { sh('input keyevent KEYCODE_BACK'); await sleep(900); };
     await page.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; msub = ''; render(true); }); await sleep(500);
     await tapEl('#nav [data-a="tab"][data-v="more"], [data-a="tab"][data-v="more"]');
     await tapEl('[data-a="msub"][data-v="family"]');
-    await tapEl('[data-a="bkopen"]');
+    await tapEl('[data-a="recget"]');
     let s = await st(); shot('voltar-folha-aberta');
     ok('3. (preparação) Mais › Família e partilha com uma folha aberta', s.tab === 'more' && s.msub === 'family' && s.open, JSON.stringify(s));
     await back(); s = await st(); ok('3. voltar numa folha: fecha a folha e fica na subpágina', !s.open && s.tab === 'more' && s.msub === 'family' && inFront(), JSON.stringify(s));
     await back(); s = await st(); shot('voltar-mais'); ok('3. voltar numa subpágina: vai para Mais', !s.open && s.tab === 'more' && s.msub === '' && inFront(), JSON.stringify(s));
     await back(); s = await st(); ok('3. voltar em Mais: vai para Hoje', s.tab === 'home' && inFront(), JSON.stringify(s));
-    sh('input keyevent KEYCODE_BACK'); await sleep(400); s = await st(); shot('voltar-hoje');
-    ok('3. voltar em Hoje: a app não fecha logo, avisa «Carrega outra vez para sair»', inFront() && /outra vez para sair/.test(s.toast), JSON.stringify(s));
-    sh('input keyevent KEYCODE_BACK'); await sleep(1500); shot('voltar-saiu');
-    ok('3. segundo voltar em Hoje: a app sai para o ecrã principal', !inFront(), resumed());
+    const EXIT = await page.evaluate(() => tr('Carrega outra vez para sair'));
+    sh('input keyevent KEYCODE_BACK'); await sleep(300); s = await st();
+    ok(`3. voltar em Hoje: a app não fecha logo, avisa «${EXIT}» (na língua do telemóvel)`, inFront() && s.toast === EXIT && s.tab === 'home', JSON.stringify(s));
+    shot('voltar-hoje'); await sleep(2600);
+    // passed the 2 seconds, one press alone does not close the app: it warns again
+    sh('input keyevent KEYCODE_BACK'); await sleep(300); s = await st();
+    ok('3. passados 2 segundos, um só voltar não fecha a app: volta a avisar', inFront() && s.toast === EXIT, JSON.stringify(s));
+    await sleep(2600);
+    // two presses in a row (one command, so that both fall inside the 2 seconds)
+    sh('input keyevent KEYCODE_BACK KEYCODE_BACK'); await sleep(1800); shot('voltar-saiu');
+    ok('3. dois voltar seguidos em Hoje: a app sai para o ecrã principal', !inFront(), resumed());
     launch(); await sleep(3000); await getPage();
     ok('3. ao voltar a abrir, a app está em Hoje com os dados', (await st()).tab === 'home' && (await sig(page)).ev === 12, JSON.stringify(await sig(page)));
   });
@@ -207,11 +267,13 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('4. com o peito a contar, o Android mostra a notificação do cronómetro', n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'sem notificação desta app: ' + sh('dumpsys notification | grep -c NotificationRecord'));
     ok('4. a notificação tem os três botões', labels.every(l => n.includes(l)), labels.map(l => l + (n.includes(l) ? ' ✓' : ' ✗')).join(', '));
     sh('input keyevent KEYCODE_HOME'); await sleep(1500);
-    sh('cmd statusbar expand-notifications'); await sleep(2500); shot('notificacao');
-    let nodes = await uiFrozen('notificacao'), btn = find(nodes, reStop);
-    if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } shot('notificacao-aberta'); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
+    sh('cmd statusbar expand-notifications'); await sleep(2500); peek(shot('notificacao'));
+    let nodes = [], btn = await uiPw(reStop, 30000);
+    if (!btn) { const t = await uiPw(new RegExp(esc(TITLE)), 30000); if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); peek(shot('notificacao-aberta')); btn = await uiPw(reStop, 30000); } }
+    if (!btn) { nodes = await uiFrozen('notificacao'); btn = find(nodes, reStop); }
+    if (!btn) { const t = find(nodes, new RegExp(esc(TITLE))); const ex = nodes.find(x => /expand|expandir/i.test(x['content-desc'] || '') && t && Math.abs(x.y - t.y) < 200) || find(nodes, /expand|expandir/i, 'content-desc'); if (ex) { tap(ex); await sleep(1500); } else if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); } peek(shot('notificacao-aberta')); nodes = await uiFrozen('notificacao-aberta'); btn = find(nodes, reStop); }
     if (!ok(`4. o botão «${STOP}» vê-se na notificação`, !!btn, btn ? `em ${btn.x},${btn.y}` : 'textos no ecrã: ' + nodes.map(x => x.text || x['content-desc']).filter(Boolean).slice(0, 40).join(' | '))) { sh('cmd statusbar collapse'); return; }
-    tap(btn); await sleep(2500); shot('notificacao-depois-do-toque');
+    tap(btn); await sleep(2500); peek(shot('notificacao-depois-do-toque'));
     n = notif();
     ok('4. depois do toque, a notificação deixa de mostrar o peito a contar', !n.includes(TITLE), n ? (n.match(/android\.title=[^\n]*/) || [''])[0] : 'notificação retirada');
     const q = await page.evaluate(() => window.Capacitor.nativePromise('LockCard', 'pending', {}).then(r => r.items));
@@ -225,6 +287,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
 
   // ---------- 5. seletor de pastas da cópia de segurança, com dois bebés ----------
   await part('5. pasta', async () => {
+    await front(); await getPage();
     const DIR = '/sdcard/Documents/BebeCopias'; sh(`mkdir -p ${DIR}`); sh(`rm -f ${DIR}/*`);
     const ls = () => sh(`ls ${DIR}`).split(/\s+/).filter(x => /^bebe-copia-.*\.json$/.test(x));
     const docsUi = () => /documentsui|com\.android\.documentsui|DocumentsActivity|PickActivity/i.test(resumed());
@@ -246,8 +309,8 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const state = () => page.evaluate(() => ({ bk: LS.get('bk', {}), prof: PROFILE, out: (document.querySelector('#bk-out') || {}).textContent || '', toast: document.querySelector('#toast').textContent }));
     const turnOn = async tag => {
       await page.evaluate(() => { document.body.classList.remove('open'); A.bkopen(); }); await sleep(700);
-      await page.fill('#bk-p1', PASS); await page.fill('#bk-p2', PASS); shot(`${tag}-ligar`);
-      await page.click('[data-a="bkon"]'); await sleep(2500);
+      await page.evaluate(p => { for (const i of ['#bk-p1', '#bk-p2']) { const e = document.querySelector(i); e.value = p; e.dispatchEvent(new Event('input', { bubbles: true })); } }, PASS); shot(`${tag}-ligar`);
+      await tapEl('[data-a="bkon"]'); await sleep(2500);
       const opened = docsUi(); const picked = opened ? await pick(tag) : null; await sleep(3500); if (!inFront()) { launch(); await sleep(2000); }
       return { opened, picked };
     };
