@@ -283,7 +283,7 @@ function askAlarm(P, A) {
 const ASK_HELP = {
   share: ['Para usar a app em dois telemóveis', 'Em Mais › Família e partilha, liga a sincronização e mostra o código ou o QR no outro telemóvel. Os registos passam a aparecer nos dois.', 'family'],
   carer: ['Para mudar quem regista', 'Em Mais › Este telemóvel, escolhe quem regista neste telemóvel.', 'phone'],
-  export: ['Para levar um resumo ao médico', 'No Diário, separador Semana, toca em «PDF para o pediatra». Também podes exportar os dados em Mais › Dados e privacidade.', null],
+  export: ['Para levar um resumo ao médico', 'No Diário, separador Gráficos, toca em «PDF para o pediatra». Também podes exportar os dados em Mais › Dados e privacidade.', null],
   delete: ['Para corrigir ou apagar um registo', 'Toca no registo na lista para corrigir. Desliza-o para a esquerda para apagar. Logo a seguir a guardar, o aviso em baixo também tem «Anular».', null],
   install: ['Para instalar a app', 'No Android, abre o menu do Chrome e escolhe «Instalar app». No iPhone, no Safari, toca em Partilhar e depois em «Adicionar ao ecrã principal».', null],
   remind: ['Para os lembretes', 'Em Mais › Lembretes e medicação, escolhe a medicação, a hora e o intervalo entre refeições, e ativa as notificações.', 'remind'],
