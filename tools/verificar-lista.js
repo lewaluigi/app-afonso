@@ -8,12 +8,13 @@ module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); app('sincronizacao', 'servidor');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); app('sincronizacao', 'servidor');
   app('dados', 'dados');
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
   for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
+  add('dados', 'dados102d-1', ['node', A('dados102d'), 'cheioERecebe,maisDeDoze,maisDeDozeBotoes,doisBebesJuntar,mataNaJuncao']); add('dados', 'dados102d-2', ['node', A('dados102d'), 'volume,regressoFamilia,copia102na101,muitosSemRede']);
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
