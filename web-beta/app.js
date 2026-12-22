@@ -1147,7 +1147,8 @@ if (!googleReturn() && !joinFromLink()) { if (!me) (recs.get('settings') ? A.who
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab
 }
 setInterval(tick, 1000);
-addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY > 28), { passive: true });
+// two limits, further apart than what the header shrinks, whatever the text size: shrinking the header moves the page a few pixels back, and with a single limit it went on and off without end
+addEventListener('scroll', () => { const c = $('#hdr').classList; c.toggle('compact', scrollY > (c.contains('compact') ? 8 : 8 + 3 * parseFloat(getComputedStyle(document.documentElement).fontSize))); }, { passive: true });
 {
   const sh = $('#sheet'); let y0 = null, dy = 0;
   sh.addEventListener('pointerdown', e => {

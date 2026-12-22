@@ -57,6 +57,6 @@ const last = t => (t.trim().split('\n').filter(l => /\d+\s*\/\s*\d+|zero|0 com|�
   console.log(`\n${res.length - bad.length} de ${res.length} partes passaram em ${Math.round((Date.now() - t0) / 1000)} s`);
   if (!bad.length) { console.log('TUDO CERTO'); process.exit(0); }
   console.log('\nO QUE FALHOU');
-  for (const r of bad) { console.log(`\n✗ ${r.p.nome} (zona ${r.p.zona}): ${r.kind}, exit ${r.code}\n  para repetir: ${r.p.cmd.join(' ').replace('{url}', '<endereço da app>')}\n  saída inteira: ${r.file}`); const l = r.txt.split('\n').filter(x => /✗|Error|error:/.test(x)).slice(0, 12); console.log((l.length ? l : r.txt.trim().split('\n').slice(-8)).map(x => '    ' + x.trim().slice(0, 220)).join('\n')); }
+  for (const r of bad) { console.log(`\n✗ ${r.p.nome} (zona ${r.p.zona}): ${r.kind}, exit ${r.code}\n  para repetir: ${r.p.cmd.join(' ').replace('{url}', '<endereço da app>')}\n  saída inteira: ${r.file}`); const l = r.txt.split('\n').filter(x => /✗|Error|error:|Timeout|waiting for|^\s+at .*\.test\.js|exceeded/.test(x)).slice(0, 14); /* with the line of the test: an error that does not come back alone can only be explained from here */ console.log((l.length ? l : r.txt.trim().split('\n').slice(-8)).map(x => '    ' + x.trim().slice(0, 220)).join('\n')); }
   process.exit(1);
 })();
