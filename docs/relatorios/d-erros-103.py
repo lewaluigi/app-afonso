@@ -4,6 +4,8 @@ import subprocess, tempfile, sys, os, concurrent.futures as cf
 S, A, B, C, X = [f'web-beta/{n}.js' for n in ['salvar', 'app', 'backup', 'cloud', 'extras']]
 T = lambda c: 'node tests/assistente/salvar.test.js ' + c
 Q = lambda c: 'node tests/assistente/soaqui.test.js ' + c
+R = lambda c: 'node tests/assistente/salvar2/perdas.js ' + c
+V = lambda c: f'node tests/assistente/salvar2/{c}.js'
 P, W, K = 'tests/play/verificar.py', '.github/workflows/apk-beta.yml', 'python3 tests/play/verificar.py'
 E = [
  ('D1 o editor apaga ao primeiro toque', A, 'data-a="delask">Apagar', 'data-a="del">Apagar', T('apagar')),
@@ -24,6 +26,18 @@ E = [
  ('D16 abrir a app manda um pedido para fora', A, "function render(", "setTimeout(() => fetch('https://api.github.com/?n=' + recs.size).catch(() => {}), 50); function render(", Q('origem')),
  ('D17 boas-vindas sem recuperar dados', X, "Já usei a app: recuperar dados", "Já usei a app", Q('primeiro')),
  ('D18 o APK volta a deixar o Android copiar', W, 'android:allowBackup="false" android:fullBackupContent', 'android:allowBackup="true" android:fullBackupContent', K),
+ ('D19 o perfil de antes de entrar na família volta por cima', C, "LS.set('svFam', Date.now());", "", R('segundo_telemovel')),
+ ('D20 se as cópias não abrem à primeira, não volta a tentar', S, "if (SV.noidb && !SV.again)", "if (false)", R('idb_volta')),
+ ('D21 originais estragados apagados por número', S, "const cand = (force", "for (const m of L.filter(m => m.why === 'estragado').slice(5)) drop.add(m.key); const cand = (force", R('oito_meses')),
+ ('D22 remove o bebé mesmo sem cópia', X, "if (!g.ok && d.force !== '1')", "if (false)", R('remover_sem_copia')),
+ ('D23 registos que não se leem desaparecem calados', S, "SV.rej += no.length; SV.rejB.push(b);", "", R('registos_invalidos')),
+ ('D24 lista de bebés estragada esconde os outros', X, "localStorage.getItem(LS_BASE + x + ':buckets') != null", "false", R('lista_bebes')),
+ ('D25 repor do GitHub sem cópia antes', X, "  svCopy('importar'); // what is here now", "  // what is here now", R('github_repor')),
+ ('D26 um ficheiro qualquer apaga o aviso', S, "hit = !B.size ||", "hit = true ||", R('aviso_apagado')),
+ ('D27 relógio adiantado apaga a cópia do bebé removido', S, "old(m) && now - m.due > SV_DAY", "old(m)", R('relogio_bebe_removido')),
+ ('D28 «Ficar só» ainda envia', S, "try { await ghPullAll(); } catch (e) { bad = true; }", "syncSt.busy = false; await syncNow();", R('ficar_so')),
+ ('D29 ecrã em branco a meio de uma atualização', A, "location.reload();\n    } catch (e) { say(); }", "} catch (e) { }", V('atualizar-partida')),
+ ('D30 voltar atrás em «Apagar?» fecha o editor', A, "if ($('#sheet #del-ask') &&", "if (false &&", V('voltar')),
 ]
 LIVE = tempfile.mkdtemp()
 for v, c in {63: 'a0b32f2', 81: '8e3010d', 83: '6ddb9be', 101: '6c48a05', 102: '81bf9bf'}.items():

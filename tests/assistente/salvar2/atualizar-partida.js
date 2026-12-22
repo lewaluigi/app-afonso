@@ -4,7 +4,7 @@
    Uso: node tests/assistente/salvar2/atualizar-partida.js   PARA=<pasta da app> */
 const L = require('./lib-ecras.js'), http = require('http'), fs = require('fs'), path = require('path');
 const T = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
-const velha = (() => { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v102-')); require('child_process').execSync(`git archive 81bf9bf web | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../../..') }); return path.join(d, 'web'); })();
+const velha = process.env.LIVE && fs.existsSync(path.join(process.env.LIVE, 'v102/web')) ? path.join(process.env.LIVE, 'v102/web') : (() => { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v102-')); require('child_process').execSync(`git archive 81bf9bf web | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../../..') }); return path.join(d, 'web'); })();
 const nova = process.env.PARA || path.join(L.RAIZ, 'web-beta');
 (async () => {
   const b = await L.chromium.launch();
