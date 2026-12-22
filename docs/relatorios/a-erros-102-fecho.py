@@ -14,6 +14,7 @@ E = [
  ('C11 fora do ecrã também conta como lido', C, "&& gSeen()) seen", ") seen", G),
  ('C12 as frases ficam presas depois', C, "gBusy = false; lock(false);", "gBusy = false;", G),
  ('C13 o aviso tem de estar à vista no momento do toque (letra grande)', C, "said = gSaid", "said = gSeen() ? gSaid : ''", G),
+ ('C14 perguntar outra vez recomeça a contagem', C, "if (gEyeTag === tag) return;", "", G),
  ('C8 o aviso não vem para o ecrã', C, "d.scrollIntoView({ block: 'center' }); }", "}", G),
  ('C9 a frase pode mudar a meio do envio', C, "gBusy = true; lock(true);", "gBusy = true;", G),
  ('C10 o resultado tardio tapa a folha nova', C, "if (document.body.classList.contains('open') && !here()) return toast(", "if (false) return toast(", G),

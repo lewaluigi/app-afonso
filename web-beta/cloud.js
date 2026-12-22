@@ -385,18 +385,18 @@ function gSaveSheet() {
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button><p class="mute" style="margin-top:.6rem">${tr('O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.')}</p>${gSwap('save')}`);
   // one account holds one access: said before it replaces another one (another baby, or saved on another phone). Asked
   // again on every Guardar: another phone can save there meanwhile (gLook)
-  gSaid = ''; clearInterval(gEye); gLook().catch(() => { });
+  gSaid = ''; gEyeTag = ''; clearInterval(gEye); gLook().catch(() => { });
 }
 // what the sheet already said the account holds (account and end of the blob). Only what was on the sheet BEFORE the tap
 // on Guardar, for long enough to be seen (GREAD), counts as read: an answer that arrives after the tap stops the save, whichever request brought it
-let gSaid = '', gBusy = false, gEye = 0; // (gTry, kept on the phone: sent from here with no answer, so it can be this family's own access)
+let gSaid = '', gBusy = false, gEye = 0, gEyeTag = ''; // (gTry, kept on the phone: sent from here with no answer, so it can be this family's own access)
 const GREAD = 700, gTag = (em, b) => em + ' ' + b.slice(-24);
 // the warning is on the screen: most of it, above the keyboard too
 const gSeen = () => { const w = $('#g-exists'); if (!w) return false; const r = w.getBoundingClientRect(), s = $('#sheet').getBoundingClientRect(), v = window.visualViewport, top = Math.max(0, s.top, v ? v.offsetTop : 0), bot = Math.min(s.bottom, v ? v.offsetTop + v.height : innerHeight); return Math.min(r.bottom, bot) - Math.max(r.top, top) >= Math.min(r.height, bot - top) * .6; };
 // Read: it was on the screen for GREAD in all. With large text the warning and the button do not fit together, so what
 // counts is that it was seen, not that it still is when Guardar is tapped.
 function gWatch(tag) {
-  clearInterval(gEye); gSaid = ''; const w = $('#g-exists'); let seen = 0, last = Date.now();
+  if (gEyeTag === tag) return; /* the same warning, asked again: the time already read counts */ clearInterval(gEye); gSaid = ''; gEyeTag = tag; const w = $('#g-exists'); let seen = 0, last = Date.now();
   gEye = setInterval(() => {
     const now = Date.now(), dt = Math.min(now - last, 200); last = now; if (!w || !w.isConnected) return clearInterval(gEye);
     if (!document.hidden && document.body.classList.contains('open') && gSeen()) seen += dt; if (seen >= GREAD) { gSaid = tag; clearInterval(gEye); }
