@@ -311,6 +311,37 @@ Aprovou com reservas (`a-verificacao-independente-4.md`, sem edições). Não en
 | A privacidade não dizia que o texto ditado fica no telemóvel | Diz, com os números, e o `verificar.py` confere-os com o código |
 | Frases desatualizadas neste relatório e no da Parte C | Corrigidas |
 
+### 4q. O que o ensaio ao acaso encontrou no GitHub (commit 2e8781c)
+
+**Uma perda de dados verdadeira, criada pela junção de alterações da própria 102.** No «Verificar tudo» (execução [51015890314](https://github.com/lewaluigi/app-afonso/actions/runs/51015890314)) falhou só o `adversarial7`, na parte em que vários telemóveis mudam os mesmos registos por uma ordem ao acaso. Aqui passava. Não relancei para ver se dava verde: reproduzi-o com um simulador novo (`dados12/e12-simulador.js`), que corre o código verdadeiro da sincronização com 2, 3 e 4 telemóveis e entregas ao acaso.
+
+| Causa | Correção |
+|---|---|
+| Dois telemóveis que juntavam alterações ao mesmo tempo podiam criar versões diferentes com o mesmo número; um deles julgava que a sua mudança já lá estava e deitava-a fora | O número da versão leva, nas casas decimais, um resumo do conteúdo: versões diferentes têm números diferentes |
+| Sem saber qual era a última versão comum, a app decidia à mesma quem tinha mudado o quê | Nesse caso não dá nenhuma mudança por incluída |
+| Um valor que já estava noutra versão comum contava como mudança nova | Compara com todas as versões comuns |
+
+Em números, com o mesmo simulador: antes, 118 perdas em 8526 rondas; depois, 0 em 32 500. Erros de propósito, tirando uma correção de cada vez: sem as decimais falham 66 sementes; sem a segunda ou sem a terceira falha a cena fixa de cada uma. A 101 não junta alterações (fica só a última), por isso perde mais do que isto. No live nunca esteve.
+
+### 4r. Depois da quinta verificação independente (instância nova, commit 2e8781c)
+
+Disse «live: ainda não» (`a-verificacao-independente-5.md`, sem edições). Tinha razão, e o ponto 1 era uma perda nova, feita por uma correção minha.
+
+| O que encontrou | O que mudou |
+|---|---|
+| **Grave:** num telemóvel reposto da cópia automática do Android, os toques no ecrã bloqueado perdiam-se em silêncio (o número do toque repetia-se) | O identificador do toque começa pelo instante e leva uma soma da fila, do número, da hora e do botão. A mesma fila lida duas vezes continua a não duplicar |
+| O identificador do registo dizia ao servidor de que telemóvel vinha e que foi feito no ecrã bloqueado | O telemóvel já não se reconhece (a soma muda em cada toque). As letras «lc» no meio ainda dizem que foi um toque no ecrã bloqueado |
+| O parágrafo da privacidade sobre o texto não era todo verdade | Reescrito: também o texto escrito, também as frases só corrigidas, a cópia automática do Android, e as frases confirmadas que ficam ao remover um bebé |
+| Sem espaço, mudar de língua, «Atualizar» e a demonstração deitavam fora o registo que só estava no ecrã | A app não sai da página e mostra o aviso |
+| Apagar um registo grande demais não chegava aos outros telemóveis, e o aviso ficava para sempre | Ao apagar, segue só a marca de apagado |
+| Uma mamada em curso podia ser parada com 0 minutos | «Parar» só vale para uma mamada começada antes do toque |
+| «Adicionar bebé» recusado por falta de espaço deixava bebés vazios | Verifica o espaço antes |
+| 7 dos 20 erros de propósito dele não eram apanhados | Os ensaios dele estão em `dados12/e13-verificacao.js` (14, dos quais 8 falham no código anterior) e o `e9-grande.js` ganhou 3. Repetidos os 7: todos apanhados. O M11 passou numa de quatro corridas, porque a app volta a ler a fila a cada 20 segundos e às vezes chega antes do ensaio |
+
+### 4s. Um telemóvel quase cheio (GitHub, commit 192e45f)
+
+O «Verificar tudo» [51027443994](https://github.com/lewaluigi/app-afonso/actions/runs/51027443994) falhou só no `dados102e-cheio`: uma nota voltou ao valor antigo, em 420 ações com um telemóvel sem espaço. A versão que serve para juntar alterações não cabia no telemóvel, ficava só em memória e perdia-se ao fechar a app. O defeito já existia antes (a semente 8 falha também no `2e8781c`); o ensaio é que só corria as sementes 1 a 6. A app passou a reservar 16 KB para isso, criados a cada sincronização. Sementes 1 a 14: todas certas. O ensaio corre agora 12. Num telemóvel cheio com muitas dezenas de mudanças por enviar, a reserva pode não chegar.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -445,7 +476,7 @@ Sessenta e cinco, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída
 
 ## Verificação independente
 
-A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). Todas sem edições.
+A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). Todas sem edições.
 
 ## O que não está garantido
 
