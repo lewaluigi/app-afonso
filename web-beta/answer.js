@@ -379,9 +379,11 @@ function askStarters() {
 // ---------- on screen ----------
 function askChart(A) {
   if (!A.chart || A.chart.every(d => !d.v)) return '';
-  const max = Math.max(...A.chart.map(d => d.v || 0)) || 1, W = 7 * 26, Hh = 54;
-  const bars = A.chart.map((d, i) => { const h = d.v == null ? 0 : Math.max(2, Math.round(d.v / max * 40)); return `<rect x="${i * 26 + 4}" y="${44 - h}" width="18" height="${h}" rx="3" class="${d.today ? 'on' : ''}"/><text x="${i * 26 + 13}" y="${Hh - 1}" text-anchor="middle">${new Date(d.d0).getDate()}</text>`; }).join('');
-  return `<svg class="askchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc('Últimos 7 dias')}">${bars}</svg>`;
+  // the same look as the charts of the Diary: the value over each bar, weekday and day below, today lighter (not over yet)
+  const M = A.metric, big = d => M === 'ms' ? dc(r1(d.v / H)) + 'h' : M === 'ml' ? String(Math.round(d.v)) : dc(r1(d.v)), max = Math.max(...A.chart.map(d => d.v || 0)) || 1, sl = 44, W = 7 * sl, Hh = 112;
+  const g = A.chart.map((d, i) => { const x = i * sl + 9, y = 78 - (d.v || 0) / max * 58; return (d.v ? grBar(x, sl - 18, 78, Math.min(y, 76), d.today ? 'f1 now' : 'f1') + `<text class="v" x="${i * sl + sl / 2}" y="${(Math.min(y, 76) - 5).toFixed(1)}" text-anchor="middle">${big(d)}</text>` : `<text x="${i * sl + sl / 2}" y="73" text-anchor="middle">–</text>`) + `<text x="${i * sl + sl / 2}" y="93" text-anchor="middle">${grWk(d.d0)}</text><text x="${i * sl + sl / 2}" y="106" text-anchor="middle">${new Date(d.d0).getDate()}</text>`; }).join('');
+  const say = tr('Últimos 7 dias') + ': ' + A.chart.map(d => `${grDay(d.d0)} ${d.v ? askVal(null, d.v, M) : tr('sem registos')}`).join(', ');
+  return `<svg class="gr askchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(say)}"><line class="ax" x1="0" x2="${W}" y1="78" y2="78"/>${g}</svg>`;
 }
 function askInterpHtml(A) {
   const I = A.interp; if (!I || !I.kind) return '';

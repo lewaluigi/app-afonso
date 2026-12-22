@@ -551,9 +551,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
 .asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
 .asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
-.askchart{width:100%;max-width:16rem;height:auto;margin-top:var(--s1)}
-.askchart rect{fill:var(--c,var(--mute));opacity:.45}.askchart rect.on{opacity:1}
-.askchart text{fill:var(--mute);font-size:.5rem}
+.askchart{max-width:22rem;margin-top:var(--s1)}
 .askopts{flex-wrap:wrap;gap:var(--s2)}.askopts .btn{flex:1 1 auto}
 .asksugg{margin-top:var(--s1)}
 .askspeak{align-self:flex-start}
