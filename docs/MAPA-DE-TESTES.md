@@ -65,6 +65,7 @@ No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
 | `tester-f4` | as 200 frases do quarto tester às cegas, com a mesma regra |
 | `tester-f5`, `tester-f5b` | as 200 frases do quinto tester às cegas e 150 frases simples, com a mesma regra |
 | `tester-f6` | as 200 frases do sexto tester às cegas, com a mesma regra |
+| `conversa-casos` | frases de conversas longas em que a app juntava duas ações numa só: «outra vez», ações repetidas com hora própria, temperaturas seguidas |
 | `adversarial-voz` | nomes fora das «Palavras não percebidas», várias hipóteses que não apagam registos, conversa do dia a dia que não dá registos |
 | `conversas` (com `--tudo`) | conversas longas: registos perdidos e horas a amarelo |
 | `hipoteses`, `frases`, `aprender`, `corrigir` | várias hipóteses, modelo de frases, correções da família |
