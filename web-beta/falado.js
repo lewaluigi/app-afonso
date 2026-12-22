@@ -128,6 +128,9 @@ function ptFala(text) {
   R(`(?<=^ *|[,.;?!] *)(?:a|as) fraldas? (?:estava|estavam|esta|vinha|veio) (?:bem |toda |sempre |quase )*secas?(?= *(?:$|[,.;]))`, mark);
   R(`\\b(dormiu (?:das?|desde as?) ${FALA_HM} (?:ate )?(?:as|a|ao) (${FALA_HM})) e (?:quando|assim que|mal) acordou,? (?=comeu|bebeu|mamou|fez|tomou|papou|lanchou)`, '$1. por volta das $2 ');
   R('\\b((?:jantou|almocou|lanchou|comeu)(?: [^,.;?!]*)?), (?:comeu|papou) (?:tudo|tudinho|tudo tudo)(?:,| e era| era)+ (?=\\p{L})', '$1 ');
+  // an hour closes what was said; another thing with its own hour begins: "dei mama às 18h20 e mamada às onze e quarenta"
+  { const H = `(?:as|a|ao|pelas|pelo) ${FALA_HM}(?: da (?:manha|tarde|noite|madrugada))?`, O = '(?:(?:uma |outra |um |outro )?(?:mamada|biberao|fralda|banho|sesta|xixi|coco)\\b)';
+    R(`\\b(${H}),? e (?!(?:xixi|coco)\\b)(?=${O}[^,.;?!]{0,30}? ${H})`, '$1. '); R(`\\b(${H}),? (?=ha (?:tipo |cerca de |uns |umas |mais ou menos )*(?:\\d+|\\p{L}+) (?:minutos|horas?) ${O})`, '$1. '); }
   // two bottles, each with its own hour: "bebeu 90 às duas e 120 às quatro"
   R(`\\b((?:bebeu|mamou|tomou|papou|dei(?:-lhe)?|biberao de)) ((?:${FALA_AMT})(?: ?ml)?) ((?:as|a|ao) ${FALA_HM}${FALA_PER}),? e (?=(?:(?:${FALA_AMT}))(?: ?ml)? (?:as|a|ao) ${FALA_HM}\\b)`, '$1 $2 $3. bebeu ');
   R(`\\b(?:costuma|costumava|normalmente|costumam) (?:ele |ela )?(?:beber|bebe|mamar|mama|comer|come|tomar|toma) (?:${FALA_AMT})(?: ?ml)?(?=,? (?:mas|e|so que) )`, mark);
