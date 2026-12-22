@@ -727,3 +727,73 @@ Ficheiro: .github/workflows/apk-beta.yml
 Ficheiro: docs/live/apk.yml
 -    needs: [voz-essencial, scripts-do-emulador]
 +    needs: scripts-do-emulador
+
+## V1. timeout sem -k
+Ficheiro: tests/emulador/tentativa.sh
+-    timeout -k 30 "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
++    timeout "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
+
+## V2. esta imagem não corre o APK antes das falhas
+Ficheiro: tests/emulador/correr.js
+-  process.exit(bad.length ? 1 : cannot ? NOT_TESTED : all === 'partial' ? PARTIAL : all === true ? 0 : 1);
++  process.exit(cannot ? NOT_TESTED : bad.length ? 1 : all === 'partial' ? PARTIAL : all === true ? 0 : 1);
+
+## V3. erro com cara de ligação é logo emulador perdido
+Ficheiro: tests/emulador/correr.js
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { lost(String(e.message)); } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
+
+## V4. o mínimo de verificações deixa de contar
+Ficheiro: tests/emulador/correr.js
+-  const curtas = all === true ? Object.keys(MIN).filter(p => (did[p] || 0) < MIN[p]) : []; if (curtas.length) { ok('cada parte fez as suas verificações', false, curtas.map(p => `${p}: ${did[p] || 0} de ${MIN[p]}`).join(', ')); all = false; }
++  const curtas = false ? Object.keys(MIN).filter(p => (did[p] || 0) < MIN[p]) : []; if (curtas.length) { ok('cada parte fez as suas verificações', false, curtas.map(p => `${p}: ${did[p] || 0} de ${MIN[p]}`).join(', ')); all = false; }
+
+## V5. o ficheiro às claras é ignorado
+Ficheiro: tests/emulador/correr.js
+-    ok('5. o ficheiro não tem o nome do bebé nem registos às claras', !!head && !aClaro.length, aClaro.join(' | ') || head.slice(0, 120));
++    ok('5. o ficheiro não tem o nome do bebé nem registos às claras', !!head, aClaro.join(' | ') || head.slice(0, 120));
+
+## V6. dados perdidos na atualização são só informação
+Ficheiro: tests/emulador/correr.js
+-    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
++    ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s), true);
+
+## V7. sem lista de imagens, matriz vazia
+Ficheiro: .github/workflows/emulador.yml
+-          [ -n "$NEW" ] || NEW=35
++          [ -n "$NEW" ] || { echo "matriz=[]" >> "$GITHUB_OUTPUT"; exit 0; }
+
+## V8. KIND fixo em testes
+Ficheiro: .github/workflows/emulador.yml
+-      KIND: ${{ matrix.apk }}
++      KIND: testes
+
+## V9. as falhas nativas deixam de ser procuradas
+Ficheiro: tests/emulador/correr.js
+-  const nativa = sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
++  const nativa = ''; sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
+
+## V10. o publicado que não instala volta a impedir o novo
+Ficheiro: tests/emulador/correr.js
+-    if (!installed && !noAbi && NEW) installed = useNew();
++    if (!installed && !noAbi && NEW && false) installed = useNew();
+
+## V11. a página que não abre é só informação até à API 35
+Ficheiro: tests/emulador/correr.js
+-      shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
++      shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 36); }
+
+## V12. sem internet conta como falha da app
+Ficheiro: tests/emulador/correr.js
+-      if (SDK >= 26 && (semRede || emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
++      if (SDK >= 26 && (emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
+
+## V13. o site em baixo conta como falha da app
+Ficheiro: tests/emulador/correr.js
+-      if (SDK >= 26 && (semRede || emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
++      if (SDK >= 26 && (semRede)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
+
+## V14. a queda por falta de rede fica marcada como app aberta
+Ficheiro: tests/emulador/correr.js
+-      if (SDK >= 26 && (semRede || emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
++      if (SDK >= 26 && (semRede || emBaixo)) { try {  } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
