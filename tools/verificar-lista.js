@@ -6,6 +6,8 @@ module.exports = ({ add, app, A, V }) => {
   // dados: cópias, sincronização, versões antigas
   app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
   app('dados', 'dados');
+  // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
+  for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');

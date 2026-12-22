@@ -962,7 +962,7 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
-  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
@@ -1008,13 +1008,13 @@ const b64e = s => { const u = new TextEncoder().encode(s); let o = ''; for (let 
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 function gh(path, opt = {}, cfg = syncCfg) {
   if (!cfg || cfg.cloud || !cfg.token) return Promise.reject(new Error('GitHub desligado')); // never a request to GitHub without a repository connected
-  return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, { cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+  return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, { cache: 'no-store', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(60e3) } : {}), ...opt, headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
 }
 // (version 103) there is no way to connect a repository any more: the function that did it is gone, and so are the forms and the AF1/AV1 codes
 const GH_GONE = 'Esse código é da sincronização antiga por GitHub, que já não pode ser ligada. Pede um convite da família cifrada.';
 function mergeIn(arr, b) {
   const remote = new Set(); let changed = false, localNewer = false;
-  if (!Array.isArray(arr)) throw new Error('Ficheiro de dados inválido');
+  if (!Array.isArray(arr)) throw new SyntaxError('Ficheiro de dados inválido');
   for (const r0 of arr) {
     const r = clean(r0); if (!r) continue; remote.add(r.id);
     const l = recs.get(r.id);
@@ -1036,11 +1036,12 @@ async function pull(b) {
   const ch = mergeIn(JSON.parse(txt), b); shas[b] = j.sha; return ch;
 }
 async function push(b, tries = 0) {
-  const v = dirty.get(b), body = '[\n' + bucketRecs(b).map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
+  const run = syncSt.run, v = dirty.get(b), body = '[\n' + bucketRecs(b).map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
   const r = await gh(`/contents/data/${b}.json`, { method: 'PUT', body: JSON.stringify({ message: `sync ${b} (${me || 'app'})`, content: b64e(body), ...(shas[b] ? { sha: shas[b] } : {}) }) });
   if (r.status === 409 || r.status === 422) { if (tries > 3) throw new Error('Conflito, vou tentar de novo'); await pull(b); return push(b, tries + 1); }
   if (!r.ok) throw new Error(r.status === 401 ? 'Token rejeitado' : r.status === 403 ? 'Token sem permissão de escrita' : 'GitHub ' + r.status);
-  shas[b] = (await r.json()).content.sha;
+  const sha = (await r.json()).content.sha; if (syncSt.run !== run) return; // meanwhile this phone left GitHub: what is still to send goes to the family
+  shas[b] = sha;
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
@@ -1048,15 +1049,17 @@ async function syncNow(manual) {
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
-  syncSt.busy = true; let changed = false;
+  syncSt.busy = true; const run = syncSt.run = {}; let changed = false;
   try {
     const r = await gh('/contents/data'); let files = [];
     if (r.ok) files = await r.json(); else if (r.status !== 404) throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
     for (const fl of files) { if (!/\.json$/.test(fl.name)) continue; const b = fl.name.slice(0, -5); if (shas[b] !== fl.sha) changed = await pull(b) || changed; }
+    if (syncSt.run !== run) return;
     if (VIEWER()) dirty.clear(); else { for (const b of [...dirty.keys()]) await push(b); try { await backupMaybe(); } catch (e) { } }
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  } catch (e) { if (syncSt.run !== run) return; syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  if (syncSt.run !== run) return;
   syncSt.busy = false; LS.set('shas', shas); LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
   render();
