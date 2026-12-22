@@ -32,7 +32,7 @@ const H = require(path.join(ROOT, 'hipoteses.js'));
     return p;
   }
   const sheet = p => p.evaluate(() => document.querySelector('#sheet').innerText);
-  const talk = async (p, say) => { await p.evaluate(s => { window.__say = s; }, say); await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.evaluate(() => EXTRA_ACTIONS.cvstop()); await p.waitForTimeout(1200); };
+  const talk = async (p, say) => { await p.evaluate(s => { window.__say = s; }, say); await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.waitForFunction(() => !window.__pend, null, { timeout: 20000 }); await p.evaluate(() => EXTRA_ACTIONS.cvstop()); await p.waitForTimeout(1200); };
 
   // ---- 1. the engine's first reading is worse: the best one is used, the other one stays a choice ----
   let p = await page();

@@ -9,7 +9,7 @@ if (!DEMO) try { for (const k of Object.keys(localStorage)) if (k.startsWith('bt
 // Each baby is a separate profile with its own storage prefix (bt:, bt2:, bt3:...), records and family.
 const LS_BASE = /\/beta\//.test(location.pathname) ? 'btb' : 'bt';
 let PROFILE = ''; try { PROFILE = localStorage.getItem(LS_BASE + 'p:cur') || ''; } catch (e) { } if (!/^[2-9]$/.test(PROFILE)) PROFILE = '';
-try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); if (PROFILE && Array.isArray(l) && !l.includes(PROFILE)) PROFILE = ''; } catch (e) { } // a baby that was removed is never opened again
+try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); if (Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE)) PROFILE = l[0]; } catch (e) { } // a baby that was removed, the first one too, is never opened again: the first of the list is
 const LS_PRE = DEMO ? 'btd:' : LS_BASE + PROFILE + ':';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
@@ -54,6 +54,7 @@ const BR = [[/\bA decorrer\b/g, 'Em andamento'], [/\bA perceber…/g, 'Entendend
   [/\bDesliza\b/g, 'Deslize'], [/\bdesliza\b/g, 'deslize'], [/\bescreve ou dita\b/g, 'escreva ou dite'], [/\bescreve ou fala\b/g, 'escreva ou fale'], [/\btoca n(o|a|um|uma)\b/g, 'toque n$1'], [/\bToca n(o|a|um|uma)\b/g, 'Toque n$1'],
   [/\bmostra o\b/g, 'mostre o', 1], [/\bensinaste\b/g, 'ensinou'], [/\bregistou\b/g, 'registrou'], [/\bpalavras-passe\b/g, 'senhas'], [/\bpalavra-passe\b/g, 'senha'], [/\bPalavra-passe\b/g, 'Senha'], [/\bRepete a senha\b/g, 'Repita a senha'], [/\bGuarda-a num sítio\b/g, 'Guarde-a num lugar'], [/\bSe a esqueceres\b/g, 'Se você a esquecer'], [/\bEscolhe a pasta\b/g, 'Escolha a pasta'], [/\bTenta outra vez ou escolhe\b/g, 'Tente de novo ou escolha'], [/\bExperimenta uma\b/g, 'Tente uma'], [/\blembra-te\b/g, 'lembra você'], [/\bsenha tua\b/g, 'senha sua'], [/\bgémeos\b/g, 'gêmeos'], [/\bGémeos\b/g, 'Gêmeos'], [/\bAnular\b/g, 'Desfazer'],
   [/\bGuardar\b/g, 'Salvar'], [/\bguardad(o|os|a|as)\b/g, 'salv$1'], [/\bTens\b/g, 'Você tem'], [/\btiveres\b/g, 'tiver'], [/\bpodes\b/g, 'pode'], [/\bQueres\b/g, 'Quer'], [/\bqueres\b/g, 'quer'], [/\bpercebeste\b/g, 'entendeu'], [/\bfizeste\b/g, 'fez'], [/\bestiveste\b/g, 'esteve'], [/(^|[.!?…]\s+)A (?!partir|seguir)([a-zç]+?)(ar|er|ir)(?![a-zà-ÿ-])/g, (m, p, r, e) => p + r[0].toUpperCase() + r.slice(1) + (e === 'ar' ? 'ando' : e === 'er' ? 'endo' : 'indo')]];
+BR.push([/\b(de|e|da|a) compartilha\b/g, '$1 compartilhamento'], [/\bprecisa de ser\b/g, 'precisa ser'], [/\b([Dd])esistir a meio\b/g, '$1esistir no meio'], [/\bbate certo\b/g, 'confere']);
 BR.push([/\bse desistires\b/gi, m => m[0] + 'e você desistir'], [/(^|[\s(«])([Ss]e|o que|O que) (a |o )?(continu|apag|import)ares\b/g, (m, p, w, o, v) => p + w + ' você ' + (o || '') + v + 'ar'], [/\brepuseres\b/g, 'você repuser'], [/\baté a apagares aqui\b/g, 'até você a apagar aqui'], [/\bjá guardaste\b/g, 'você já salvou'], [/\bFamília e compartilha\b/g, 'Família e compartilhamento'], [/\b(guard|escolh)(aste|este)\b/g, (m, v) => v === 'guard' ? 'você salvou' : 'você escolheu'], [/\bSe não (?:você tem|tens) a certeza\b/g, 'Se você não tiver certeza'], [/\bsincroniza primeiro\b/g, 'sincronize primeiro'], [/\b([Bb])ebés(?![a-zà-ÿ])/g, '$1ebês'], [/\bpartilhad(o|os|a|as)\b/g, 'compartilhad$1']);
 // The rest of the "tu" forms. An order ("escolhe") only changes where an order can be: at the start of a sentence, or
 // after a comma, a colon, "e" or "ou"; "a app escolhe" and "não escolhe" stay. tools: tests/assistente/brasil.test.js
@@ -115,8 +116,8 @@ function tr(s) {
 function tx(key, p) {
   let s = key;
   if (LANG !== 'pt' && LANG !== 'pt-BR') { if (!trExact) trBuild(); const v = (I18N[LANG] || {})[key]; if (v != null) s = v; else trMissing.add(key); }
-  if (p) s = s.replace(/\{([a-z]\w*)\}/g, (m, k) => p[k] != null ? String(p[k]) : m);
-  return LANG === 'pt-BR' ? trBR(s) : s;
+  if (LANG === 'pt-BR') s = trBR(s); // the sentence, never what goes in it: a name or an email stays as it was written
+  return p ? s.replace(/\{([a-z]\w*)\}/g, (m, k) => p[k] != null ? String(p[k]) : m) : s;
 }
 // Words that only Portuguese texts use (built on first need): a piece made of them was left untranslated.
 let trPtOnly = null;

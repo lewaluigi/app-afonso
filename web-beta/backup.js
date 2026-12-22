@@ -80,10 +80,10 @@ function bkOther(body) {
 }
 const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : x; // as in the rest of the app
 function bkOtherHtml(o, kind) {
-  const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (<span class="nw">' + esc(babyWhen(x.dob)) + '</span>)' : '') : '', imp = kind === 'imp';
-  if (o.wait) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) + ' ' : ''}${tr('Este telemóvel está numa família e os registos dela ainda não chegaram todos. O que repuseres vai também para a família. Se não tens a certeza de que é o mesmo bebé, sincroniza primeiro.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
-  if (o.maybe) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
-  return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
+  const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? nameHtml(x.name || 'Bebé') + (x.dob ? ' (<span class="nw">' + esc(babyWhen(x.dob)) + '</span>)' : '') : '', imp = kind === 'imp';
+  if (o.wait) return `<div class="alert amber" id="bk-msg" data-t><b>${tr('É o mesmo bebé?')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) + ' ' : ''}${tr('Este telemóvel está numa família e os registos dela ainda não chegaram todos. O que repuseres vai também para a família. Se não tens a certeza de que é o mesmo bebé, sincroniza primeiro.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
+  if (o.maybe) return `<div class="alert amber" id="bk-msg" data-t><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
+  return `<div class="alert amber" id="bk-msg" data-t><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) || nameHtml(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
 }
 // "Importar JSON" (a file exported without encryption) asks the same question before mixing two babies
 let impPend = null;
@@ -173,7 +173,7 @@ async function bkUnlock(f, pass) {
 }
 // records matched by id: a record not here is added; of two versions of the same record the newer (u) stays
 // all or nothing: when the phone has no room, everything goes back to what it was ({ full: true })
-const bkFullHtml = () => `<div class="alert amber" id="bk-msg"><b>${tr('Não há espaço neste telemóvel para estes registos.')}</b>${tr('Nada foi mudado. Liberta espaço e tenta outra vez.')}</div>`;
+const bkFullHtml = () => `<div class="alert amber" id="bk-msg" data-t><b>${tr('Não há espaço neste telemóvel para estes registos.')}</b>${tr('Nada foi mudado. Liberta espaço e tenta outra vez.')}</div>`;
 const bkLeft = m => m.left ? ' ' + tx(m.left === 1 ? '{a} ficou de fora: é um registo que este bebé já tem com outros dados, como uma vacina ou um marco.' : '{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
 const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos', { a: n }), bkGot = n => tx(n === 1 ? '{a} registo importado' : '{a} registos importados', { a: n });
 function bkMerge(arr, keepProfile, fill) {
@@ -235,7 +235,7 @@ async function bkTry(f, pass, force, sameBaby) {
   if (at && ($('#bk-out') !== at || !document.body.classList.contains('open'))) return; // the sheet was closed meanwhile: nothing goes in
   if (b === 'need') return bkAskPass(f);
   if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
-  if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
+  if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
   const o = force === true ? null : bkOther(b);
   if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
     bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
@@ -250,7 +250,7 @@ async function bkTry(f, pass, force, sameBaby) {
 }
 async function bkFromText(text) {
   const f = bkParse(text);
-  if (!f) return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b>${tr('Nada foi mudado.')}</div>`);
+  if (!f) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b>${tr('Nada foi mudado.')}</div>`);
   return bkTry(f, null);
 }
 // a discreet warning in Hoje: 7 days or more without a copy, or the automatic copy failing (once a week in a browser)
@@ -280,10 +280,10 @@ const BK_ACTIONS = {
   async bknow() { const r = await bkRun('now'); bkSheet(); toast(r.ok ? 'Cópia feita' : 'A cópia falhou'); renderBkWarn(); },
   async bkpick() { try { const r = await bkFolder('pick'), pk = Date.now(); bkSet({ folder: r && r.name || '', pk, err: '', errAt: 0 }); bkOthersFolder(r && r.name || '', pk); const x = await bkRun('now'); toast(x.ok ? 'Cópia feita' : 'A cópia falhou'); } catch (e) { toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } bkSheet(); renderBkWarn(); },
   async bklist() {
-    let l; try { l = ((await bkFolder('list')).files || []).filter(f => BK_MINE_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
+    let l; try { l = ((await bkFolder('list')).files || []).filter(f => BK_MINE_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
     bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
   },
-  async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
+  async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
   impcancel() { impPend = null; document.body.classList.remove('open'); toast('Nada foi mudado.'); },
   impforce() { const a = impPend; if (!a) return; document.body.classList.remove('open'); importRecs(a, true); },
   bkcancel() { bkPend = null; bkFileF = null; bkOut(`<p class="mute" id="bk-msg">${tr('Nada foi mudado.')}</p>`); },
@@ -293,7 +293,7 @@ const BK_ACTIONS = {
   async bkrestore() { const p = $('#bk-rp').value; if (!bkFileF) return; await bkTry(bkFileF, p); },
   async bkoff() { try { await bkKeyPut(null); } catch (e) { } if (bkFolderOk() && bkState().mode === 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); LS.set('bk', {}); bkSheet(); renderBkWarn(); toast('Cópias cifradas desligadas'); },
 };
-document.addEventListener('change', async e => { if (e.target && e.target.id === 'bk-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await bkFromText(await f.text()); e.target.value = ''; } });
+document.addEventListener('change', async e => { if (e.target && e.target.id === 'bk-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await bkFromText(await f.text()); e.target.value = ''; } });
 once(BK_ACTIONS); Object.assign(EXTRA_ACTIONS, BK_ACTIONS);
 setInterval(() => { bkAuto().catch(() => { }); }, 60000); setTimeout(() => { bkAuto().catch(() => { }); }, 5000);
 document.addEventListener('visibilitychange', () => { bkAuto().catch(() => { }); });
