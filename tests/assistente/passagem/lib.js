@@ -44,7 +44,8 @@ async function routes(ctx, w, who = '') {
     const fn = (r.request().url().match(/rpc\/(\w+)/) || [])[1] || '?', txt = r.request().postData() || '{}', a = JSON.parse(txt);
     return go(r, { who, api: 'sb', op: fn, n: a.p_rows && a.p_rows.length, fam: a.p_fam, t: Date.now() }, () => {
       const ex = m => [400, { code: 'P0001', message: m }], fam = w.fams.get(a.p_fam);
-      const claro = x => { try { return /"k"|"ts"/.test(Buffer.from(x.d, 'base64url').toString()); } catch (e) { return false; } };
+      // (three bytes, «"k"», turn up by chance in one of some 60 000 encrypted records: the name with its colon does not, and what is in clear can be read almost whole)
+      const claro = x => { const b = Buffer.from(x.d, 'base64url'), t = b.toString('latin1'), lidos = b.filter(c => c > 31 && c < 127).length / b.length; if (process.env.ACASO && /"k"|"ts"/.test(t)) console.log('    acaso:', fn, x.id, 'bytes que se leem', lidos.toFixed(2), 'de', b.length); return /"(?:k|ts|id|u)":/.test(t) || lidos > .8; };
       if (/\\?"(k|ts|name|by|token)\\?":/.test(txt) || txt.includes(TOKEN) || (a.p_rows || []).some(x => Object.keys(x).sort().join() !== 'd,id,u' || !/^[\w-]+$/.test(x.d) || claro(x))) w.leak.push(fn);
       if (fn === 'fam_create') { if (fam) return [409, { code: '23505', message: 'duplicate key' }]; w.fams.set(a.p_fam, { wk: s256(a.p_wkey), rows: new Map() }); return [204, null]; }
       if (fn === 'rec_pull') return [200, fam ? [...fam.rows.values()].filter(x => x.seq > (a.p_since || 0)).sort((x, y) => x.seq - y.seq).slice(0, 500) : []];
