@@ -668,7 +668,11 @@ const GH_LOCK = () => 'ghmove:' + (typeof PROFILE === 'string' ? PROFILE : '');
 async function ghMove(localOnly, skipBig, mine) {
   if (ghMove.busy) return;
   if (!navigator.locks) return ghMoveDo(localOnly, skipBig, mine);
-  return navigator.locks.request(GH_LOCK(), { ifAvailable: true }, l => { if (!l) return void toast('Já está a passar noutra janela desta app'); LS.set('ghLock', 0); return ghMoveDo(localOnly, skipBig, mine); });
+  // the window of an app killed half way keeps its lock for an instant after the app is opened again: wait a little before
+  // saying that another window is at it (a tap that did nothing looked like the app being stuck)
+  if (ghMove.wait) return; ghMove.wait = true; const m = $('#ghm-msg'); const c = new AbortController(), T = setTimeout(() => c.abort(), 6000);
+  try { return await navigator.locks.request(GH_LOCK(), { signal: c.signal }, () => { clearTimeout(T); ghMove.wait = false; LS.set('ghLock', 0); adopt(); if (m && !document.body.classList.contains('open')) return; /* closed while it waited */ if (!ghOld()) return void render(true); return ghMoveDo(localOnly, skipBig, mine); }); }
+  catch (e) { if (!c.signal.aborted) throw e; toast('Já está a passar noutra janela desta app'); } finally { clearTimeout(T); ghMove.wait = false; }
 }
 async function ghMoveDo(localOnly, skipBig, mine) {
   if (!ghOld() || VIEWER() || ghMove.busy) return;
