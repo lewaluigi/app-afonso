@@ -46,9 +46,10 @@ Duas janelas da mesma app partilham o `localStorage`. Por isso, antes de escreve
 Outras coisas que convém saber antes de mexer na sincronização:
 
 - **`anc` tem no máximo 60 versões** por registo. As definições, as vacinas, os medicamentos e os cuidadores seguem o mesmo caminho dos registos do dia a dia.
-- **Telemóvel sem espaço:** o que não coube em `edBase` fica em memória (`edMem`), e os baldes por gravar ficam em `unsaved` até haver espaço (`saveAgain`). O que o servidor mandou e não coube volta a ser pedido, e o que estava por enviar não se dá por enviado.
+- **O número de uma versão não é só a hora.** Em `anc`, cada número é `u` com um resumo do conteúdo nas casas decimais (`verNew`), porque dois telemóveis podem fazer versões diferentes com o mesmo `u`. Compara versões sempre com `verOf`, nunca com `u`. Antes de mexer aqui, corre `dados12-simulador` e `adversarial7`.
+- **Telemóvel sem espaço:** o que não coube em `edBase` fica em memória (`edMem`), e os baldes por gravar ficam em `unsaved` até haver espaço (`saveAgain`). A app guarda 16 KB de reserva (`edRoom`) para o `edBase` caber mesmo assim. O que o servidor mandou e não coube volta a ser pedido, e o que estava por enviar não se dá por enviado. Sair da página (língua, atualização, outro bebé) passa por `stuck()`.
 - **Um registo com mais de 120 000 letras depois de cifrado (`REC_MAX`)** não vai para o servidor, e a app di-lo. Nunca sai em silêncio.
-- **Ecrã bloqueado:** os toques ficam numa fila do lado do Android e entram quando a app abre. Uma ação repetida não dá dois registos, e a de um bebé removido não passa para outro.
+- **Ecrã bloqueado:** os toques ficam numa fila do lado do Android e entram quando a app abre. Uma ação repetida não dá dois registos, e a de um bebé removido não passa para outro. O identificador de cada toque leva a hora (`tapId`): o número do toque pode repetir-se num telemóvel reposto da cópia do Android.
 - **Passagem do GitHub antigo:** quem passa deixa uma nota no repositório (`GH_MARK`), para o segundo telemóvel não fazer outra família. Se a passagem falha, a nota sai. Uma resposta 404 nunca conta como «não há registos».
 
 ## O que nunca pode mudar
