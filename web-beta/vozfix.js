@@ -289,7 +289,10 @@ function vozFix(text, lang) {
   // "uma gotas", "a drop", "une goutte": one
   // ("vinte e uma gotas" is twenty-one, never "20 e 1 gotas": the "one" that ends a bigger number stays with it)
   const tens = q => T[q] && (NW[T[q].f] >= 20 && NW[T[q].f] < 100 && NW[T[q].f] % 10 === 0 || /^[2-9]0$/.test(T[q].f)), ends = q => q > 0 && (tens(q - 1) || q > 1 && /^(e|y|et|and)$/.test(T[q - 1].f) && tens(q - 2));
-  for (let i = 0; i < T.length - 1; i++) if (!ends(i) && /^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
+  // ("noventa e uma gota de vitamina d", in the singular: 90 of what came before, and one drop. In yellow: it may be 91)
+  const one = i => /^(gota|drop|goutte|comprimido|tablet|comprime|supositorio|suppositoire|suppository)$/.test(T[i + 1].f);
+  for (let i = 0; i < T.length - 1; i++) if (ends(i) && one(i) && /^(uma|um|una|un|une|one)$/.test(T[i].f)) { VF_GUESS.push({ f: 'ml', v: 1 }); }
+  for (let i = 0; i < T.length - 1; i++) if ((!ends(i) || one(i)) && /^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
   for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|past|las|la|vers)$/.test(T[i].f) && !(L === 'en' && T[i].f === 'a') && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hundred|thousand|cent|mil|cem|cento|ciento|mille)$/.test(T[i + 2].f)) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
   T = T.flatMap(t => /^[a-z]+(-[a-z]+)+$/.test(t.f) && t.f.split('-').every(x => (NLU_NUM[L] || NLU_NUM.pt).w[x] != null || x === 'et') ? t.f.split('-').map(x => ({ w: x, f: x })) : [t]);
   if (typeof nluNumbers === 'function') {

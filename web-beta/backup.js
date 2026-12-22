@@ -33,7 +33,13 @@ const BK_DB = 'bebe-copia', BK_ST = 'k', bkId = () => LS_PRE + 'key';
 function bkIdb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } }
 // the key of another profile (a baby removed from this phone): deleted with it
-async function bkKeyDrop(id) { try { const db = await bkIdb(); return await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); }); } catch (e) { return !window.indexedDB; } } // false: the key is still there
+// A key that could not be deleted (the browser's storage failing) is tried again at each start; until then its number is
+// not given to another baby. Returns true when the key is gone.
+const bkDropGet = () => { try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:kdrop')); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
+const bkDropSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:kdrop', JSON.stringify([...new Set(l)])) : localStorage.removeItem(LS_BASE + 'p:kdrop'); } catch (e) { } };
+async function bkKeyDrop(id) { bkDropSet([...bkDropGet(), id]); const k = await bkKeyDel(id); if (k) bkDropSet(bkDropGet().filter(x => x !== id)); return k; }
+setTimeout(() => { if (!DEMO) for (const id of bkDropGet()) bkKeyDrop(id); }, 1500);
+async function bkKeyDel(id) { try { const db = await bkIdb(); return await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); }); } catch (e) { return !window.indexedDB; } } // false: the key is still there
 async function bkKeyPut(v) { const db = await bkIdb(); await new Promise((ok, no) => { const t = db.transaction(BK_ST, 'readwrite'); v ? t.objectStore(BK_ST).put(v, bkId()) : t.objectStore(BK_ST).delete(bkId()); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 async function bkDerive(pass, salt, it) {
   const base = await crypto.subtle.importKey('raw', bkEnc(pass), 'PBKDF2', false, ['deriveKey']);
@@ -49,10 +55,13 @@ const bkBabyId = () => { let v = LS.get('bkBaby', ''); if (!/^[0-9a-f]{16}$/.tes
 const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim().slice(0, 40) : '', dob: st && typeof st.dob === 'string' ? st.dob : '' });
 const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; if (Array.isArray(st.meds) && JSON.stringify(st.meds) !== JSON.stringify(DEF.meds)) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
 const bkBabyIds = () => { const o = []; for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) if (p !== PROFILE) try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':bkBaby') || '""'); if (v) o.push(v); } catch (e) { } return o; }; // the other babies of this phone
+// in a family whose records have not all arrived yet: this profile only looks empty
+const bkFamWait = () => !!(syncCfg && syncCfg.cloud && !LS.get('cfull', 0));
 // null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
 function bkOther(body) {
   const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
-  if (!bkHasData()) { if (/^[0-9a-f]{16}$/.test(f.id)) LS.set('bkBaby', f.id); return null; }
+  // (the identity of the copy's baby is only taken once its records are in: see bkTry)
+  if (!bkHasData()) return bkFamWait() ? { ...f, maybe: true, wait: true } : null;
   const mine = LS.get('bkBaby', '');
   if (f.id && (f.id === mine || LS.get('bkSame', []).includes(f.id))) return null;
   const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC'), real = x => x && nm(x) !== nm(DEF.name);
@@ -72,6 +81,7 @@ function bkOther(body) {
 const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : x; // as in the rest of the app
 function bkOtherHtml(o, kind) {
   const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (<span class="nw">' + esc(babyWhen(x.dob)) + '</span>)' : '') : '', imp = kind === 'imp';
+  if (o.wait) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) + ' ' : ''}${tr('Este telemóvel está numa família e os registos dela ainda não chegaram todos. O que repuseres vai também para a família. Se não tens a certeza de que é o mesmo bebé, sincroniza primeiro.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
   if (o.maybe) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('Este telemóvel está em {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
   return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
 }
@@ -228,8 +238,9 @@ async function bkTry(f, pass, force, sameBaby) {
     bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
   }
   const id = b.baby && typeof b.baby.id === 'string' ? b.baby.id : ''; if (sameBaby === true && id) LS.set('bkSame', [...new Set([...LS.get('bkSame', []), id])].slice(-20));
-  const other = force === true && sameBaby !== true, mine = LS.get('bkBaby', ''), m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
-  if (!m.full && !other && !mine && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
+  const other = force === true && sameBaby !== true, was = bkHasData(), mine = LS.get('bkBaby', ''), m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
+  if (!m.full && !other && (!mine || !was) && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
+  if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
   bkFileF = null; bkPend = null; render(true);
   if (m.full) return bkOut(bkFullHtml());
   bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}${bkLeft(m)}</div>`);
