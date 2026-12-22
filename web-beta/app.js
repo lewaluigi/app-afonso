@@ -142,7 +142,7 @@ function persist(b, quiet) { // false when the phone has no room and the records
   const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
   return ok;
 }
-function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (typeof edMem !== 'undefined' && edMem) edBaseSet(edBase()); if (was && !unsaved.size) render(); } // room was made meanwhile
+function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (was && !unsaved.size) render(); } // room was made meanwhile
 // The times of a record only make sense together. Two people changed different ones: each keeps its own when the result
 // makes sense (the end of a breastfeed follows its start and its minutes), or else they all come from the same one.
 const TIMEF = ['ts', 'end', 'segs', 'lm', 'rm', 's0', 's1', 'dur'];
@@ -162,16 +162,16 @@ const prev = new Map(); // the last change made here to each record: what it was
 // Undo: only what that change did. What came from another phone meanwhile stays.
 function undoRec(id) {
   const cur = recs.get(id), p = prev.get(id); if (!cur) return null; if (!p || !p.was || p.was.x) { put({ ...cur, x: 1 }); return false; }
-  const o = { ...cur }; for (const k of new Set([...Object.keys(p.was), ...Object.keys(p.now)])) if (!['u', 'anc'].includes(k) && !TIMEF.includes(k) && !sameV(p.was[k], p.now[k]) && (sameV(cur[k], p.now[k]) || k === 'x')) { if (p.was[k] === undefined) delete o[k]; else o[k] = p.was[k]; }
+  const o = { ...cur }; for (const k of new Set([...Object.keys(p.was), ...Object.keys(p.now)])) if (!['u', 'vt'].includes(k) && !TIMEF.includes(k) && !sameV(p.was[k], p.now[k]) && (sameV(cur[k], p.now[k]) || k === 'x')) { if (p.was[k] === undefined) delete o[k]; else o[k] = p.was[k]; }
   put(timeMix(o, p.now, p.was, cur, false)); return true;
 }
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
   if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
-  const old = recs.get(r.id); const was = old ? { ...old } : null, anc = old ? (typeof ancOf === 'function' && ancOf(old) || [old.u || 0]) : [];
+  const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); if (typeof edNote === 'function') edNote(old, r, anc); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
@@ -254,7 +254,8 @@ function clean(r) {
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
   for (const n of TXTF) if (n in r && typeof r[n] !== 'string') { if (typeof r[n] === 'number' && isFinite(r[n]) || typeof r[n] === 'boolean') r[n] = String(r[n]); else delete r[n]; }
-  if ('anc' in r && !(Array.isArray(r.anc) && r.anc.length <= ANC_MAX && r.anc.every(n => typeof n === 'number' && isFinite(n)))) delete r.anc; // the versions it was made over (cloud.js)
+  delete r.anc; // (a list of versions kept for a few days before 102)
+  if ('vt' in r && !(typeof r.vt === 'object' && r.vt && !Array.isArray(r.vt) && Object.keys(r.vt).length <= 400 && Object.values(r.vt).every(n => typeof n === 'number' && n >= 0 && n <= (r.u || 0)))) delete r.vt; // when each value was last changed (cloud.js)
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
@@ -267,7 +268,6 @@ function load() {
 }
 
 // ---------- derived ----------
-const ANC_MAX = 60; // how many earlier versions a record says it was made over (cloud.js)
 const running = k => list(k).find(r => !r.end && (k !== 'feed' || r.m === 'breast' && r.segs));
 function nextSide() {
   const f = list('feed').find(r => r.m === 'breast' && r.end && (r.s1 || r.lm > 0 || r.rm > 0));
