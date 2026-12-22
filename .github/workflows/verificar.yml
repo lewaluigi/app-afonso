@@ -1,0 +1,53 @@
+name: Verificar tudo
+# O mesmo comando que se corre no computador (tools/verificar.js), uma zona por máquina. Corre no ramo de trabalho e à mão;
+# não publica nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ccr-*']
+    paths-ignore: ['docs/relatorios/**']
+permissions:
+  contents: read
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  zona:
+    strategy:
+      fail-fast: false
+      matrix:
+        zona: [base, copia, sincronizacao, dados, assistente, linguas, voz, atualizacao, publicacao]
+    name: ${{ matrix.zona }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && break; [ $n -lt 5 ] || exit 1; sleep $((n * 30)); done
+      - name: node tools/verificar.js --tudo --zona ${{ matrix.zona }}
+        run: |
+          set -o pipefail
+          node tools/verificar.js --tudo --zona ${{ matrix.zona }} --saida "$RUNNER_TEMP/saidas" | tee "$RUNNER_TEMP/resumo.txt"
+      - name: Resumo
+        if: always()
+        run: |
+          (echo '```'; cat "$RUNNER_TEMP/resumo.txt"; echo '```') >> "$GITHUB_STEP_SUMMARY"
+          for f in "$RUNNER_TEMP"/saidas/*.txt; do echo "::group::$(basename "$f")"; grep -E '✗|passaram|[0-9]+/[0-9]+$' "$f" | tail -40; echo '::endgroup::'; done
+  # Os erros de propósito dos scripts do emulador: cada um tem de fazer falhar o teste.
+  erros-do-emulador:
+    name: erros de propósito do emulador
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: TRABALHOS=4 python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes.txt docs/relatorios/c-mutacoes-2.txt

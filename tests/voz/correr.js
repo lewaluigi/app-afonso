@@ -166,7 +166,11 @@ if (require.main === module) (async () => {
       if (/^pares-[12]$|^ambiguas-/.test(name)) { if (s.lost || s.extra || s.invented || s.timeBad || s.valBad || s.limits || s.errs) bad.push(`${name} ${lang}: ${s.lost} perdidos, ${s.extra} a mais, ${s.invented} inventados, ${s.valBad} trocados sem aviso, ${s.timeBad} horas erradas sem aviso, ${s.limits} fora dos limites, ${s.errs} com erro`); }
       else if (s.perfect < s.n) bad.push(`${name} ${lang}: ${s.perfect}/${s.n}`); }
     if (arg('--falhas-conj')) fs.writeFileSync(arg('--falhas-conj'), JSON.stringify(R.fails.map(f => ({ set: f.set, lang: f.lang, text: f.text, exp: f.exp, got: f.got, asks: f.asks, errs: f.res.errs }))));
-    for (const f of R.fails.filter(f => f.set !== 'página').slice(0, 30)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
+    // what blocks and what is only the other reading of an ambiguous phrase, shown in yellow, are not the same thing: a
+    // green run printed 30 lines with "✗" and looked like a failure (22/12)
+    const soft = f => /^pares-[12]$|^ambiguas-/.test(f.set), blocks = f => { if (!soft(f)) return true; const s = score([f]); return !!(s.lost || s.extra || s.invented || s.timeBad || s.valBad || s.limits || s.errs); }, FF = R.fails.filter(f => f.set !== 'página');
+    for (const f of FF.filter(blocks).slice(0, 30)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
+    const amb = FF.filter(f => !blocks(f)); if (amb.length) console.log(`≈ ${amb.length} frases com ruído ou com duas leituras possíveis ficaram com a outra leitura, a amarelo e com pergunta (permitido, não conta como falha). Exemplos:`); for (const f of amb.slice(0, 5)) console.log(`  ≈ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
     const txt = ['# Voz essencial: registos perdidos e a mais', '', `Gerado por \`node tests/voz/correr.js ${process.argv.slice(2).join(' ')}\` (${N} frases por língua e nível). Os dois números têm de ser zero.`, '', ...out, '', bad.length ? '**Por cumprir:**' : '**Tudo a zero.**', ...bad.map(x => '- ' + x), ''].join('\n');
     fs.writeFileSync(OUT, txt); console.log(txt);
     // --falhas ficheiro: every phrase not perfect, as JSON, to look at the cases one by one
