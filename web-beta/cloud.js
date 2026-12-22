@@ -574,7 +574,7 @@ async function ghPullAll() {
   const r = await gh('/contents/data'), repo = syncCfg.repo; let files = [];
   if (r.ok) files = await r.json(); else if (r.status === 404) await ghSeen(); else throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub' + ' ' + r.status);
   const bad = []; let err = null, left = 0;
-  for (const fl of files) if (/\.json$/.test(fl.name)) try { if (await pull(fl.name.slice(0, -5)) === null) throw ghErr(404); } catch (e) { if (e instanceof SyntaxError) bad.push(fl.name); else { err = err || e; if (++left > 2) break; } } // one bad file does not leave the others behind
+  for (const fl of files) if (/\.json$/.test(fl.name)) try { if (await pull(fl.name.slice(0, -5)) === null) throw ghStatus(404); } catch (e) { if (e instanceof SyntaxError) bad.push(fl.name); else { err = err || e; if (++left > 2) break; } } // one bad file does not leave the others behind
   cache = {}; render();
   if (err) throw err;
   if (bad.length) throw Object.assign(new Error(tx('ficheiros danificados no repositório: {a}', { a: bad.join(', ') })), { damaged: 1 });
@@ -601,11 +601,11 @@ function ghWasHtml() {
 // (a date and a random number, nothing of the baby), and the second one is told to ask for an invite. GitHub refuses to
 // create the same file twice, so of two at the same time only one goes on.
 const GH_MARK = '/contents/passou-para-a-familia-cifrada.json';
-const ghErr = n => new Error('GitHub' + ' ' + n); // the same in every language
+const ghStatus = n => new Error('GitHub' + ' ' + n); // the same in every language
 async function ghClaim() { // '' when this phone may go on, or when the other one began
   const mine = LS.get('ghMark', null), id = mine || chex(crypto.getRandomValues(new Uint8Array(8)));
   if (!mine) LS.set('ghMark', id); // noted before asking: an answer that is lost leaves it known as ours
-  const see = async () => { const r = await gh(GH_MARK); if (r.status === 404) return null; if (!r.ok) throw ghErr(r.status); const j = await r.json(); try { return { ...JSON.parse(b64d(j.content)), sha: j.sha }; } catch (e) { return { sha: j.sha }; } };
+  const see = async () => { const r = await gh(GH_MARK); if (r.status === 404) return null; if (!r.ok) throw ghStatus(r.status); const j = await r.json(); try { return { ...JSON.parse(b64d(j.content)), sha: j.sha }; } catch (e) { return { sha: j.sha }; } };
   let m = await see(); if (m) return m.id === id ? '' : { at: +m.at || 0 };
   const r = await gh(GH_MARK, { method: 'PUT', body: JSON.stringify({ message: 'passagem para a família cifrada', content: b64e(JSON.stringify({ id, at: Date.now() })) }) });
   if (r.status === 409 || r.status === 422) { m = await see(); return m && m.id !== id ? { at: +m.at || 0 } : ''; }
