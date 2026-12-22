@@ -25,7 +25,9 @@ T.outrobebe = async srv => { // a família é de outro bebé (nenhum registo em 
 };
 T.aomesmotempo = async srv => {
   const w = L.world(), { a, b } = await two(srv, w); await b.pg.evaluate(() => { A.nappy({ v: 'w' }); }); await a.pg.evaluate(() => { A.nappy({ v: 'd' }); });
-  const r = await Promise.all([L.move(a.pg), L.move(b.pg)]); await L.idle(a.pg); await L.idle(b.pg); console.log('   resultados', r, 'famílias', w.fams.size); const want = L.real(L.union(await L.disk(a.pg), await L.disk(b.pg))), sec = (await L.ls(a.pg, 'sync')).sec;
+  const r = await Promise.all([L.move(a.pg), L.move(b.pg)]); await L.idle(a.pg); await L.idle(b.pg); L.ok(r.filter(x => /outro/.test(JSON.stringify(x))).length === 1 && w.fams.size === 1, 'ao mesmo tempo: um passa e o outro é avisado');
+  for (const [t, x] of [[a, r[0]], [b, r[1]]]) if (/outro/.test(JSON.stringify(x))) { await t.pg.click('#sheet [data-v$="mine"]'); await t.pg.waitForSelector('#ghm-done', { timeout: 60e3 }); await L.idle(t.pg); } // insiste, e fica na outra família: o resto do ensaio junta as duas
+  console.log('   resultados', r, 'famílias', w.fams.size); const want = L.real(L.union(await L.disk(a.pg), await L.disk(b.pg))), sec = (await L.ls(a.pg, 'sync')).sec;
   await b.pg.evaluate(() => { document.body.classList.remove('open'); A.unsync(); }); await join(b, sec); await sync(a.pg); await all3(w, sec, want, a, b, 'ao mesmo tempo, B desliga e entra na do A'); console.log('   famílias que ficam no servidor: ' + w.fams.size); await a.close(); await b.close();
 };
 T.githubembaixo = async srv => { // um terceiro telemóvel enviou registos para o GitHub depois de o A passar; o B entra com o GitHub em baixo

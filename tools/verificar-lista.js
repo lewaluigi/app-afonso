@@ -12,6 +12,7 @@ module.exports = ({ add, app, A, V }) => {
   app('dados', 'dados');
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
+  for (const [n, f, x] of [['sem-acesso', '04-casos', 'token404'], ['por-ler', '06-mais', 'semLerApagar'], ['outro-bebe', '06-mais', 'outroBebe'], ['token-expirado', '08-token-expirado'], ['outro-ja-passou', '09-outro-ja-passou']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem2/' + f + '.js', ...(x ? [x] : [])]);
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
@@ -19,7 +20,7 @@ module.exports = ({ add, app, A, V }) => {
   add('dados', 'dados102d-1', ['node', A('dados102d'), 'cheioERecebe,maisDeDoze,maisDeDozeBotoes,doisBebesJuntar,mataNaJuncao']); add('dados', 'dados102d-2', ['node', A('dados102d'), 'volume,regressoFamilia,copia102na101,muitosSemRede']);
   add('dados', 'dados102e', ['node', A('dados102e'), 'presoEFecha,semVersao,juntaCheia,adobro,cem,desligaVolta']); // o quinto (à mão: donos, cheiaEnvia, quaseCheio e quemRegista, com limites conhecidos no relatório)
   add('dados', 'dados102e-cheio', ['node', A('dados102e'), 'donos', 'SO102=1', 'CASO=1', 'SEM=1-6']);
-  for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
+  for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');

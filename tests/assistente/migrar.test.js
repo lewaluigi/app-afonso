@@ -56,6 +56,10 @@ async function routes(ctx, w) {
     const f = /^\/contents\/data\/([\w-]+)\.json$/.exec(path);
     if (f && q.method() === 'GET') { const fl = w.files.get(f[1]); return fl ? json(200, { sha: fl.sha, content: Buffer.from(fl.txt).toString('base64') }) : json(404, {}); }
     if (f && q.method() === 'PUT') { w.ghPuts++; const body = JSON.parse(q.postData()), fl = w.files.get(f[1]); if (fl && body.sha !== fl.sha) return json(409, {}); const sha = 's' + (++w.shaN); w.files.set(f[1], { sha, txt: Buffer.from(body.content, 'base64').toString() }); return json(200, { content: { sha } }); }
+    if (/^\/contents\/passou-/.test(path)) { const M = w.mark; // the note that one phone already moved
+      if (q.method() === 'GET') return M ? json(200, { sha: M.sha, content: M.c }) : json(404, {});
+      if (q.method() === 'PUT') { if (M) return json(422, {}); w.mark = { sha: 'm' + (++w.shaN), c: JSON.parse(q.postData()).content }; return json(201, { content: { sha: w.mark.sha } }); }
+      if (M && JSON.parse(q.postData()).sha === M.sha) { w.mark = null; return json(200, {}); } return json(409, {}); }
     if (/^\/contents\/backups/.test(path)) return q.method() === 'PUT' ? (w.ghPuts++, json(201, { content: { sha: 'b' } })) : json(404, {});
     return json(404, {});
   });
