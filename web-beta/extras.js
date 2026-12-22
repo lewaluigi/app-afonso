@@ -1208,7 +1208,7 @@ Object.assign(EXTRA_ACTIONS, {
   micdiag() { micDiag(); },
   npopen() { npSheet(); },
   async npcopy() { try { await navigator.clipboard.writeText(npText()); toast('Copiado'); } catch (e) { openSheet(`<h3>Palavras não percebidas<button class="btn sm" data-a="npopen">Voltar</button></h3><textarea readonly rows="14" data-notr>${esc(npText())}</textarea>`); } },
-  npclear() { try { localStorage.removeItem(NP_KEY); } catch (e) { } npSheet(); toast('Lista esvaziada'); },
+  npclear() { try { localStorage.removeItem(NP_KEY); } catch (e) { } cxDrop('VOZ-114'); npSheet(); toast('Lista esvaziada'); },
   cxopen() { cxSel = ''; cxSheet(); },
   cxsel(d) { cxSel = d.v || ''; cxPaint(); },
   async cxcopy() { try { await navigator.clipboard.writeText(cxText(cxSel)); toast('Copiado'); } catch (e) { openSheet(`<h3>Caixa negra<button class="btn sm" data-a="cxopen">Voltar</button></h3><textarea readonly rows="14" data-notr>${esc(cxText(cxSel))}</textarea>`); } },
