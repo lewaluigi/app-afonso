@@ -1,0 +1,21 @@
+$ python3 docs/relatorios/a-erros-motor.py
+Tue Dec 22 10:42:56 UTC 2026
+✓ M1 quem junta fica sempre com o que veio: apanhado · dois: ✗ dois: 150 sementes, 263 rodadas, 1408 mudanças, 150 sementes más {"# devia ser # e é a":114,"# devia ser # e é #":36}
+✓ M2 a hora de cada valor não passa ao juntar: apanhado · base: ✗ base: 150 sementes, 550 rodadas, 2755 mudanças, 147 sementes más {"# devia ser # e é #":147}
+✓ M3 uma mudança não diz a hora do valor: apanhado · dois: ✗ dois: 150 sementes, 480 rodadas, 2529 mudanças, 150 sementes más {"# devia ser # e é #":150}
+✓ M4 gravar sem mudar nada conta como mudar tudo: apanhado · rico: ✗ rico: 150 sementes, 1660 rodadas, 8319 mudanças, 14 sementes más {"# devia ser # e é a":11,"carers/Avó # devia ser # e é undefined":1,"meds/m# devia
+✓ M5 o que se tira não deixa hora: apanhado · rico: ✗ rico: 150 sementes, 1730 rodadas, 8838 mudanças, 18 sementes más {"carers/Avó # devia ser undefined e é #":10,"meds/m# devia ser undefined e é M#":5
+✓ M6 apagar não conta como a última ação: apanhado · acoes: ✗ uma mudança diz a sua hora e conta como a última ação · {"_":1797600000000,"ml":1797600000009,"$":1797600000009}
+✓ M7 a lista de outra versão é aceite: apanhado · copia: ✗ uma lista que é de outra versão não vale: conta a do registo inteiro · {"r":{"id":"0aaaaaaaaa1","k":"feed","m":"bottle","ts":1797600000000,"ml":70,"
+✓ M8 valores empatados decididos por cada telemóvel: apanhado · empate: ✗ o mesmo valor mudado no mesmo instante: os dois telemóveis escolhem o mesmo · {"r":{"id":"0aaaaaaaaa1","k":"feed","m":"bottle","ts":1797600000000,"m
+✓ M9 a versão junta não sobe: apanhado · dois: ✗ dois: 150 sementes, 521 rodadas, 2690 mudanças, 150 sementes más {"telemóveis diferentes: [{\"by\":\"T#\",\"#\":\"":150}
+✓ M10 as mudanças por enviar perdem para uma versão antiga da app: apanhado · porEnviar: ✗ uma versão antiga da app escreve por cima: o que falta enviar daqui fica · {"id":"0aaaaaaaaa1","k":"feed","m":"bottle","ts":1797600000000,"ml":120,"
+✓ M11 os medicamentos contam como um só: apanhado · rico: ✗ rico: 150 sementes, 656 rodadas, 3316 mudanças, 145 sementes más {"meds/m# devia ser undefined e é M#":7,"meds/m# devia ser M# e é undefined":115,"m
+✓ M12 os módulos contam como um só: apanhado · rico: ✗ rico: 150 sementes, 599 rodadas, 3033 mudanças, 144 sementes más {"mods/a# devia ser # e é undefined":120,"mods/a# devia ser # e é #":24}
+✓ M13 os cuidadores contam como um só: apanhado · rico: ✗ rico: 150 sementes, 621 rodadas, 3143 mudanças, 145 sementes más {"carers/Avó # devia ser # e é undefined":125,"carers/Avó # devia ser undefined e é
+✓ M14 as horas de uma mamada não se acertam: apanhado · horas: ✗ um muda os minutos, o outro o começo: o fim acerta com os dois · {"r":{"id":"0aaaaaaaaa1","k":"feed","m":"breast","ts":1797598200000,"by":"Mãe","end
+✓ M15 o fim antes do começo fica: apanhado · horas: ✗ o fim antes do começo nunca fica · {"r":{"id":"0aaaaaaaaa1","k":"sleep","m":{},"ts":1797601800000,"by":"Mãe","end":1797600600000,"u":1797600000211,"
+✓ M16 o que se junta não é enviado: apanhado · dois: ✗ dois: 150 sementes, 1191 rodadas, 6173 mudanças, 102 sementes más {"telemóveis diferentes: [{\"by\":\"T#\",\"#\":\"":102}
+✓ M17 um apagado grande tira o resto do registo no outro: apanhado · grande: ✗ um apagado que veio sem o resto não tira nada do que este telemóvel sabe · {"id":"0aaaaaaaaa1","k":"feed","m":"bottle","ts":1797600000000,"x":1,"by"
+✓ M18 entrar com o Google sem espaço sai da app: apanhado · google: ✗ sem espaço, entrar com o Google: a app não sai e o registo que só está no ecrã fica · {"porGuardar":1,"saiu":"https://ikjufcfmplksmegqtsje.supabase.
+18/18 erros de propósito apanhados
