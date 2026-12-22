@@ -2,6 +2,7 @@
 /* Regras do código que se verificam sem abrir a app (menos de 5 segundos):
      versao      APP_VER igual à versão do sw.js, com novidades escritas; se a app mudou, a versão subiu; web/ igual a web-beta/ no live
      ficheiros   tudo o que o index.html carrega existe e está na lista do sw.js
+     sintaxe     cada ficheiro lê-se sem erro, e nenhum nome é declarado em dois ficheiros da página
      html        nenhum dado escrito pela família entra em HTML sem esc()
      tokens      cores, tamanhos de letra, cantos e espaços só com as variáveis de app.css
      textos      cada frase mostrada tem tradução em lang.js; sem travessões duplos
@@ -41,6 +42,11 @@ function lex(s) {
 const LEX = {}; const lx = f => LEX[f] || (LEX[f] = lex(fs.readFileSync(path.join(W, f), 'utf8')));
 
 const RULES = {
+  sintaxe() { // a name declared twice, in one file or in two of the same page, leaves the whole file out and the app does not open
+    const vm = require('vm'), seen = new Map();
+    for (const f of JS) { checks++; try { new vm.Script(fs.readFileSync(path.join(W, f), 'utf8'), { filename: f }); } catch (e) { fail('sintaxe', 'web-beta/' + (e.stack || '').split('\n')[0], e.message); } }
+    for (const [, f] of rd('web-beta/index.html').matchAll(/<script src="([^"?]+)/g)) for (const m of fs.readFileSync(path.join(W, f), 'utf8').matchAll(/^(?:const|let|class|(?:async )?function\*?) +([\w$]+)/gm)) { checks++; if (seen.has(m[1]) && seen.get(m[1]) !== f) fail('sintaxe', 'web-beta/' + f, `«${m[1]}» já está declarado em ${seen.get(m[1])}`); seen.set(m[1], f); }
+  },
   versao() {
     const v = verOf(rd('web-beta/extras.js')), sw = rd('web-beta/sw.js'), vs = +(/const V = [^\n]*?(\d+)'/.exec(sw) || [])[1]; checks++;
     if (!v) return fail('versao', 'web-beta/extras.js', 'não encontro APP_VER');

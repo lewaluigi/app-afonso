@@ -18,6 +18,8 @@ E = [
   ('H13 exceção que já não é precisa', 'excecoes', 'tools/regras-excecoes.json', ('[\n', '[\n{"regra":"html","ficheiro":"app.js","texto":"nada disto existe","razao":"x"},\n'), None),
   ('H15 parte nova da verificação sem explicação', 'mapa', 'tools/verificar-lista.js', ("add('publicacao', 'regras'", "add('publicacao', 'novidade', ['node']); add('publicacao', 'regras'"), None),
   ('H16 guião com a versão errada', 'mapa', 'docs/GUIAO-5-MINUTOS.md', ('Versão 1', 'Versão 9'), None),
+  ('H17 a mesma constante declarada duas vezes num ficheiro', 'sintaxe', 'web-beta/cloud.js', None, "\nconst verOf = 1;\n"),
+  ('H18 a mesma constante em dois ficheiros da página', 'sintaxe', 'web-beta/qr.js', None, "\nconst LS = 1;\n"),
   ('H14 nameHtml() deixa de escapar o nome', 'html', 'web-beta/app.js', ("'<span data-notr>' + esc(n) +", "'<span data-notr>' + n +"), None),
 ]
 T = tempfile.mkdtemp(prefix='regras-'); ok = 0
