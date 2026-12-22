@@ -342,6 +342,28 @@ Disse «live: ainda não» (`a-verificacao-independente-5.md`, sem edições). T
 
 O «Verificar tudo» [51027443994](https://github.com/lewaluigi/app-afonso/actions/runs/51027443994) falhou só no `dados102e-cheio`: uma nota voltou ao valor antigo, em 420 ações com um telemóvel sem espaço. A versão que serve para juntar alterações não cabia no telemóvel, ficava só em memória e perdia-se ao fechar a app. O defeito já existia antes (a semente 8 falha também no `2e8781c`); o ensaio é que só corria as sementes 1 a 6. A app passou a reservar 16 KB para isso, criados a cada sincronização. Sementes 1 a 14: todas certas. O ensaio corre agora 12. Num telemóvel cheio com muitas dezenas de mudanças por enviar, a reserva pode não chegar.
 
+### 4t. Depois da sexta verificação independente (instância nova, commit 192e45f): o motor da junção foi trocado
+
+Aprovou com reservas (`a-verificacao-independente-6.md`), mas ainda conseguiu perder mudanças em quatro cenas raras. Todas tinham a mesma raiz: para saber quem já conhecia o quê, a app guardava listas de versões anteriores, com limites (8 versões, 60 antepassados, 10 minutos, um resumo com 4095 valores). Em vez de mais um remendo, a lista saiu.
+
+**Como é agora.** Cada valor de um registo leva a hora da sua última mudança (`vt`). Ao juntar, fica o mais recente de cada valor. O resultado é o mesmo em qualquer ordem e com qualquer número de telemóveis, e não há limite de tempo sem rede nem de mudanças seguidas. Apagar ou mudar conta sempre como a última ação. Medicamentos, cuidadores e módulos contam um a um. Já não é preciso guardar versões antigas nem a reserva de 16 KB (4s).
+
+| Ponto da verificação | Agora |
+|---|---|
+| 1. Três telemóveis e uma leitura demorada (novo em 192e45f) | resolvido, ensaio `cego` |
+| 2. Oito mudanças seguidas sem rede | resolvido, ensaio `oito` |
+| 3. Entrar com o Google sem espaço | a app não sai; ensaio `google` |
+| 4. Duas versões com o mesmo número | já não há resumo |
+| 5. Janela de 10 minutos | já não há janela |
+| 6. A cena «mama» não protegia o «Parar» | ensaio `parar` |
+| 7. `espera-site.sh` compara o número da versão | fica assim: cada publicação sobe o número. Só um segundo envio da mesma versão é que não espera |
+
+**Ensaios.** O motor ao calhas do próprio verificador entrou no repositório (`dados12/e14-motor.js`) com dois cenários novos: medicamentos, cuidadores e módulos mudados ao mesmo tempo (`rico`), e horas (`tempos`). Os dois apanharam erros no motor novo antes de ele sair daqui: gravar sem mudar nada contava como mudar tudo, e um cuidador ou medicamento retirado podia voltar. Corrigidos. Depois disso, `rico` com 1501 sementes e `tempos` com 2481: 0 perdas. Outros 17 cenários, com 500 a 1578 sementes cada (22/12/2026, `node e14-motor.js <cenário> 1-4000`): 0 perdas. As cenas na app verdadeira estão em `dados12/e15-campos.js`.
+
+**O que não muda.** Com um telemóvel ainda na 101 ao lado, as mudanças feitas ao mesmo tempo no mesmo registo continuam a perder-se: a 101 envia o registo inteiro. Atualizar os dois no mesmo dia.
+
+**Erros de propósito:** 18 no motor novo, 18 apanhados (`python3 docs/relatorios/a-erros-motor.py`, saída em `a-erros-motor-saida.txt`). Os que mexiam no código retirado (A33, A34, A39, A42, A46, A48 a A51) saíram de `a-erros-que-passavam.py`.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -476,7 +498,7 @@ Sessenta e cinco, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída
 
 ## Verificação independente
 
-A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). Todas sem edições.
+A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). A sexta, `a-verificacao-independente-6.md`, ao que mudou depois da quinta: aprovou com reservas (secção 4t). Todas sem edições.
 
 ## O que não está garantido
 
