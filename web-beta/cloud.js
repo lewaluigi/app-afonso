@@ -69,7 +69,7 @@ const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).ma
 // sent: the version of this phone's that the server has already (undefined: not known)
 function edMerge(mine, came, sent) {
   const V = vtVals(mine, came), a = { ...vtOf(mine) }, b = vtOf(came), u = Math.max(mine.u || 0, came.u || 0) + 1, js = x => x === undefined ? '' : JSON.stringify(x);
-  if (!(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these
+  if (isObj(mine.vt) && mine.vt.$ === mine.u && !(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these (one of version 101 here says nothing of each value: the last change wins, as there)
   const w = new Map(); let nM = 0, nC = 0; // w: 1 mine, -1 the other's, 0 the same value
   const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 };
   for (const [p, [x, y]] of V) {
