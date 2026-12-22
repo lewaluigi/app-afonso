@@ -70,6 +70,9 @@ M = [
  ('A46 (novo)', C, "isObj(m[k]) && isObj(c[k])", "0", 'adv7:modulos'),
  ('A47 (novo)', A, "for (const b of [...unsaved]) persist(b, true);", "", 'adv7:cheio'),
  ('A48 (novo)', [C, C], ["got = [];\n", "const bases = edBase(); // read after"], ["got = [], b0 = edBase();\n", "const bases = b0; // read after"], 'adv7:duranteReceber,duranteReceber2'),
+ ('A49 (novo)', C, "true) ? null : { f: syncCfg.fam, m };", "true) ? null : null;", 'adve:semVersao'),
+ ('A50 (novo)', C, "if (l) held.add(id);", "", 'adve:donos SO102=1 CASO=1 SEM=3'),
+ ('A51 (novo)', C, "const bases = edBase(); // read after", "const bases = edOld(edBase()); // read after", 'dc:simCerto'),
  ('L1', L, "const medHit = meds.find(x => n.includes(lgNorm(x.name))) || meds.find(x => !vitL(n) || !vitL(lgNorm(x.name)) || vitL(n) === vitL(lgNorm(x.name)));", "const medHit = meds[0];", 'voz'),
  ('L2', L, "meds.find(x => n.includes(lgNorm(x.name))) || ", "", 'voz'),
  ('L3', L, "(vit ? vit[1] : nm || raw)", "(nm || raw)", 'voz'),
@@ -96,7 +99,7 @@ def one(m):
             s = open(w + '/' + f).read()
             if s.count(a) < 1: return id, 'NÃO APLICADO', a[:80]
             open(w + '/' + f, 'w').write(s.replace(a, b))
-        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/adversarial7.test.js', t[5:]] if t.startswith('adv7:') else ['node', 'tests/assistente/adversarial6.test.js', t[5:]] if t.startswith('adv6:') else ['node', 'tests/assistente/dados102b.test.js', t[6:]] if t.startswith('d102b:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/adversarial7.test.js', t[5:]] if t.startswith('adv7:') else ['node', 'tests/assistente/dados102c.test.js', t[3:]] if t.startswith('dc:') else ['node', 'tests/assistente/dados102e.test.js', *t[5:].split()] if t.startswith('adve:') else ['node', 'tests/assistente/adversarial6.test.js', t[5:]] if t.startswith('adv6:') else ['node', 'tests/assistente/dados102b.test.js', t[6:]] if t.startswith('d102b:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
         bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x]
         return id, 'apanhado' if bad and r.returncode else 'PASSOU', (bad or [''])[0][:170]
     finally: shutil.rmtree(d, ignore_errors=True)

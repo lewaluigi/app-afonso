@@ -7,6 +7,7 @@ NP, NB, CX = ['node', 'tests/assistente/npal.test.js'], ['node', 'tests/assisten
 TF1, ADV = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f1.txt', '--certas', 'tests/voz/conjuntos/tester-f1-certas.json'], ['node', 'tests/assistente/adversarial-voz.test.js']
 T2 = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f2.txt', '--certas', 'tests/voz/conjuntos/tester-f2-certas.json']
 T2B = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f2b.txt', '--certas', 'tests/voz/conjuntos/tester-f2b-certas.json']
+T3, T3B = [['node', 'tests/voz/falado.js', '--conjunto', f'tests/voz/conjuntos/{x}.txt', '--certas', f'tests/voz/conjuntos/{x}-certas.json'] for x in ('tester-f3', 'tester-f3b')]
 M = [
  ('a fala de casa deixa de ser passada a português corrente', 'falado.js', "function ptFala(text) {", "function ptFala(text) { return text;", FAL),
  ('os diminutivos deixam de contar (leitinho, fraldinha)', 'falado.js', "FALA_DIM.get(falaFlat(m)) || m", "m", TF1),
@@ -36,6 +37,14 @@ M = [
  ('«há duas horas e meia» perde a meia hora', 'falado.js', "(/meia/i.test(x) ? 30 :", "(/meia/i.test(x) ? 0 :", T2),
  ('«dois e meio ml» volta a dar meio ml', 'falado.js', "`${v},5 ${u}`", "`0,5 ${u}`", T2),
  ('xixi e cocó a horas diferentes voltam a ser uma só fralda', 'falado.js', "`fralda com ${a} ${t}. fralda com ${b} ${u}`", "m", T2B),
+ ('uma febre dita com alguém da família volta a ser calada', 'falado.js', "&& falaRe(QUENTE).test(m) ? m : mark(m);", "&& falaRe(QUENTE).test(m) ? mark(m) : mark(m);", T3B),
+ ('a marca interna volta a aparecer quando a frase começa por ela', 'falado.js', "z_(?=[\\p{L}\\p{N}])/giu;", "z_(?=[\\p{L}\\p{N}])/gu;", ADV),
+ ('«fui dar», «teve de lhe dar» deixam de contar como feito', 'falado.js', "const PRE = '", "const PRE = 'zzzz', PRE0 = '", T3B),
+ ('«vou dar o biberão cento e vinte» volta a ser calado', 'falado.js', "const plano = m => ", "const plano = m => true ? mark(m) : ", T3B),
+ ('«adormeci a menina» volta a ser do adulto', 'falado.js', "R(`\\\\b(acordei|adormeci|deitei|embalei) (?=", "R(`\\\\b(acordeix) (?=", T3B),
+ ('beber chá volta a ser um biberão', 'ledger.js', "if (L === LG.pt && /\\b(bebeu|bebido|beber)", "if (false && /\\b(bebeu|bebido|beber)", T3B),
+ ('«o termómetro está a marcar» deixa de ser a temperatura', 'falado.js', "\\\\bo termometro (?:esta ", "\\\\bo termometrox (?:esta ", T3B),
+ ('uma queda deixa de ficar anotada', 'ledger.js', "noteCue: /\\b(caiu|", "noteCue: /\\b(caiux|", T3),
 ]
 def run(a):
     i, (n, f, x, y, cmd, *mais) = a
