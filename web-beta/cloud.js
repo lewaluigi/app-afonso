@@ -42,8 +42,13 @@ const cSent = b => LS.get('cs:' + b, {});
 // as it is; if not, what was changed here since the last version both had is put over it. The versions replaced here are
 // kept until 10 minutes after sending (both phones may ask before either sends). A record changed by a version of the app
 // that does not write anc is only mixed with what was not sent yet. Deleting is never mixed: the last action stays.
-const edBase = () => { const b = LS.get('edBase', null); return b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}; };
-const edBaseSet = m => { if (Object.keys(m).length) LS.set('edBase', { f: syncCfg.fam, m }); else if (LS.get('edBase', null)) LS.set('edBase', null); };
+// With no room on the phone they stay in memory, and are written when there is room again (saveAgain in app.js).
+let edMem = null;
+const edBase = () => {
+  const of = b => b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}, m = of(LS.get('edBase', null)), k = of(edMem && JSON.parse(JSON.stringify(edMem))); // (a copy: what is not kept in the end must not stay in it)
+  for (const id in k) { if (!m[id]) m[id] = k[id]; else for (const r of k[id].l || []) if (!m[id].l.some(x => x.u === r.u)) m[id].l.push(r); } return m;
+};
+const edBaseSet = m => { if (Object.keys(m).length) edMem = LS.set('edBase', { f: syncCfg.fam, m }, true) ? null : { f: syncCfg.fam, m }; else { edMem = null; if (LS.get('edBase', null)) LS.set('edBase', null, true); } };
 const edOld = m => { for (const id in m) if (m[id].p && Date.now() - m[id].p > 10 * 60e3) delete m[id]; return m; };
 const ancOf = r => Array.isArray(r.anc) && r.anc[0] === r.u ? r.anc : null; // (copied from another version: not this one's)
 const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => x.u === r.u)) { e.l.push(r); if (e.l.length > 8) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
@@ -87,7 +92,8 @@ async function cloudSync(manual) {
     // page kept only in memory when the network failed was lost at the next start (up to 101). The first sync of this
     // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
     // read again, for a record that was still being written on the server when a later one was read.
-    let since = LS.get('csince', 0), full = false; const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
+    let since = LS.get('csince', 0), full = false; const held = new Set(); // held: changed by another phone too, and there was no room to join the two: it waits here instead of going over the other
+     const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map(), got = [];
@@ -107,7 +113,7 @@ async function cloudSync(manual) {
         if (!l || (r.u || 0) > (l.u || 0) || l.u === cu && !same) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1); else if (l && !same && !VIEWER() && l.u > 0 && (bases[r.id] || Object.keys(bases).length < 200)) { edKeep(bases, clean({ ...l })); bases[r.id].p = Date.now(); } } // (a third phone may still send one made over the version this one had)
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
-      if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
+      if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } for (const [id, l] of was) if (l) held.add(id); full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
       edBaseSet(bases);
       LS.set('csince', Math.max(since, last)); if (rows.length < 500) break;
     }
@@ -117,14 +123,14 @@ async function cloudSync(manual) {
     if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
-      const v = dirty.get(b), sent = cSent(b), todo = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u);
+      const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u), todo = all.filter(r => !held.has(r.id));
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
         for (const r of part) { const c = { ...r }; rows.push({ id: c.id, u: c.u, d: stay(await cloudEnc(c)) }); };
         stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
         const bases = edBase(); for (const w of rows) { sent[w.id] = w.u; if (bases[w.id] && (recs.get(w.id) || w).u === w.u) bases[w.id].p = Date.now(); } LS.set('cs:' + b, sent); edBaseSet(bases);
       }
-      if (dirty.get(b) === v) dirty.delete(b);
+      if (dirty.get(b) === v && todo.length === all.length) dirty.delete(b);
     }
     if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
@@ -136,7 +142,7 @@ async function cloudSync(manual) {
 }
 function cloudAttach(cfg) {
   if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
-  syncCfg = cfg; LS.set('sync', cfg); LS.set('csince', 0); LS.set('cfull', 0); LS.set('edBase', null); // coming in: what the family has is what counts
+  syncCfg = cfg; LS.set('sync', cfg); LS.set('csince', 0); LS.set('cfull', 0); LS.set('edBase', null); edMem = null; // coming in: what the family has is what counts
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
 }
