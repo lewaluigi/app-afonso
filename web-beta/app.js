@@ -142,7 +142,7 @@ function persist(b, quiet) { // false when the phone has no room and the records
   const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
   return ok;
 }
-function saveAgain() { if (!unsaved.size) return; for (const b of [...unsaved]) persist(b, true); if (!unsaved.size) render(); } // room was made meanwhile
+function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (typeof edMem !== 'undefined' && edMem) edBaseSet(edBase()); if (was && !unsaved.size) render(); } // room was made meanwhile
 // The times of a record only make sense together. Two people changed different ones: each keeps its own when the result
 // makes sense (the end of a breastfeed follows its start and its minutes), or else they all come from the same one.
 const TIMEF = ['ts', 'end', 'segs', 'lm', 'rm', 's0', 's1', 'dur'];
