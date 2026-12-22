@@ -478,11 +478,11 @@ function lockSpec(now = lockNow(), mode = lockMode()) {
 }
 // Logs one tap from the lock screen at the time it was made. False when it no longer applies
 // (for example, the feed was already stopped on the other phone).
-function lockApply(a, ts) {
+function lockApply(a, ts, id) { // id: always the same for the same tap, so that reading it twice does not log it twice
   if (!me || VIEWER()) return false;
   const now = Date.now(); ts = Math.min(Number(ts) || now, now);
-  if (now - ts > 3 * DAY) return false;
-  const at = r => ({ ...r, ts });
+  if (now - ts > 60 * DAY) return false; // (the card says it goes in when the app opens: a phone can stay days without opening it)
+  const at = r => ({ ...r, ts, id: id || r.id }); if (id && recs.has(id)) return false;
   switch (a) {
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
@@ -496,16 +496,24 @@ function lockApply(a, ts) {
   return false;
 }
 // Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
+let lockTop = 0; // the last tap read since the app opened, written or not
 async function lockDrain(lc) {
+  if (!me) return 0; // nobody chosen yet: the taps wait on the phone
   let got;
   try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
   // taps on the card of another baby profile wait for that profile to open
-  if (got.owner && got.owner !== LS_PRE) return 0;
+  if (got.owner && got.owner !== LS_PRE) {
+    // of a baby removed from this phone: let go, or they would keep the phone from showing the card of the one that stayed
+    const m = /^(.*?)([2-9]?):$/.exec(got.owner); if (m && !profIds().includes(m[2])) { try { await lc.ack({ upTo: Math.max(0, ...(Array.isArray(got.items) ? got.items : []).map(x => Number(x && x.n) || 0)) }); await lc.hide(); } catch (e) { } LS.set('lockShown', false); }
+    return 0;
+  }
   const items = Array.isArray(got.items) ? got.items : [];
   // a new epoch means the phone's queue started again (app data cleared): count from zero
-  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); }
-  const seen = LS.get('lockSeq', 0); let top = seen, n = 0;
-  for (const it of items.filter(x => x && Number(x.n) > seen && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts)) n++; top = Math.max(top, Number(it.n)); }
+  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); lockTop = 0; }
+  const seen = LS.get('lockSeq', 0), read = Math.max(seen, lockTop), tag = 'lc' + String(got.epoch || '').replace(/[^a-z0-9]/gi, '').slice(0, 12) + '-'; let top = read, n = 0;
+  for (const it of items.filter(x => x && Number(x.n) > read && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts, got.epoch ? tag + it.n : '')) n++; top = Math.max(top, Number(it.n)); }
+  lockTop = top; if (n) saveAgain();
+  if (unsaved.size && top > seen) { if (n) render(); return n; } // no room: they stay on the phone's list too, until they are written here (the red warning is on the screen)
   if (top > seen) LS.set('lockSeq', top);
   if (items.length) try { await lc.ack({ upTo: top }); } catch (e) { }
   if (n) { render(); toast(n === 1 ? 'Registado no ecrã bloqueado' : `${n} registos feitos no ecrã bloqueado`); }
@@ -520,7 +528,8 @@ async function lockUpdate() {
   try {
     await lockDrain(lc);
     const mode = lockMode(), now = lockNow();
-    if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
+    if (!me) { } // the taps wait for somebody to be chosen, and the card stays as it is
+    else if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
     else {
       for (let i = 0; i < 3; i++) {
         const r = await lc.show({ card: JSON.stringify(lockSpec(lockNow(), mode)), seen: LS.get('lockSeq', 0) });
@@ -980,7 +989,9 @@ const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:go
 const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
 const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
-const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+// Records only on the screen, because the phone has no room: the app does not leave the page by itself, it shows the warning
+const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
+const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
 // a new baby on this phone, opened at once; extra: values its profile starts with
 function babyNew(extra) {
@@ -1008,7 +1019,7 @@ Object.assign(EXTRA_ACTIONS, {
     profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
     setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
-    toast('Removido'); EXTRA_ACTIONS.babies();
+    toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
 ['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
@@ -1250,6 +1261,7 @@ function updBusy() {
   if (typeof micCur !== 'undefined' && micCur) return 'microfone';
   if (typeof cvRun !== 'undefined' && cvRun) return 'gravação';
   const el = $('#lgin'); if (el && el.value.trim()) return 'texto';
+  if (unsaved.size) { saveAgain(); if (unsaved.size) return 'espaço'; } // what is only on the screen would be lost
   return '';
 }
 function updTry(why) {
