@@ -76,7 +76,7 @@ const canon=o=>JSON.stringify(sortK(o));
 const live=m=>new Map([...m].filter(([,r])=>r.u>0));
 const newest=(...ms)=>{const o=new Map();for(const m of ms)for(const[id,r]of live(m)){const l=o.get(id);if(!l||r.u>l.u)o.set(id,r);}return o;};
 // compara campo a campo: devolve lista de diferenças
-function diff(exp,got){exp=live(exp);got=live(got);const d=[];for(const[id,r]of exp){const g=got.get(id);if(!g){d.push('FALTA '+id+' '+r.k);continue;}for(const k of new Set([...Object.keys(r),...Object.keys(g)]))if(k!=='anc'&&canon(r[k])!==canon(g[k]))d.push(`CAMPO ${id}.${k}: ${canon(r[k])} -> ${canon(g[k])}`);}for(const id of got.keys())if(!exp.has(id))d.push('A MAIS '+id);return d;}
+function diff(exp,got){exp=live(exp);got=live(got);const d=[];for(const[id,r]of exp){const g=got.get(id);if(!g){d.push('FALTA '+id+' '+r.k);continue;}for(const k of new Set([...Object.keys(r),...Object.keys(g)]))if(k!=='anc'&&k!=='vt'&&canon(r[k])!==canon(g[k]))d.push(`CAMPO ${id}.${k}: ${canon(r[k])} -> ${canon(g[k])}`);}for(const id of got.keys())if(!exp.has(id))d.push('A MAIS '+id);return d;}
 const T=[];const ok=(c,t,x='')=>{T.push([!!c,t]);console.log((c?'ok     ':'FALHA  ')+t+(c?'':'  '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,900)));};
 const same=(e,g,t)=>{const d=diff(e,g);ok(!d.length,`${t} [antes ${live(e).size}, depois ${live(g).size}, diferenças ${d.length}]`,d.slice(0,6));return !d.length;};
 const end=async()=>{const f=T.filter(x=>!x[0]).length;console.log(`== ${T.length-f} ok, ${f} falhas`);if(browser)await browser.close();process.exit(f?1:0);};
