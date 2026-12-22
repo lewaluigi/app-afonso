@@ -1,6 +1,7 @@
 'use strict';
 /* Translations: [Portuguese, English, Spanish, French]. {a} {b} {c} mark the parts that vary. */
 const TR = [
+["Ver","See","Ver","Voir"],["{n} palavras","{n} words","{n} palabras","{n} mots"],["Não foi possível obter a localização. Diz a morada ao operador","The location could not be found. Tell the operator the address","No se ha podido obtener la ubicación. Di la dirección al operador","La position est introuvable. Donnez l'adresse à l'opérateur"],
 // --- kinds, labels, small words
 ["Refeição","Feed","Toma","Repas"],["Sono","Sleep","Sueño","Sommeil"],["Fralda","Nappy","Pañal","Couche"],["Extração","Pumping","Extracción","Tirage"],["Medicação","Medication","Medicación","Traitement"],["Temperatura","Temperature","Temperatura","Température"],["Nota","Note","Nota","Note"],["Sintoma","Symptom","Síntoma","Symptôme"],["Tempo de bruços","Tummy time","Tiempo boca abajo","Temps sur le ventre"],["Reserva de leite","Milk stash","Reserva de leche","Réserve de lait"],["Crescimento","Growth","Crecimiento","Croissance"],["Marco","Milestone","Hito","Étape"],["Consulta","Appointment","Consulta","Consultation"],["Pergunta","Question","Pregunta","Question"],
 ["berço","cot","cuna","lit"],["carrinho","pram","carrito","poussette"],["colo","arms","brazos","bras"],["carro","car","coche","voiture"],["outro","other","otro","autre"],["Berço","Cot","Cuna","Lit"],["Carrinho","Pram","Carrito","Poussette"],["Colo","Arms","Brazos","Bras"],["Carro","Car","Coche","Voiture"],["Outro","Other","Otro","Autre"],
