@@ -90,7 +90,8 @@ function score(rows) {
   return s;
 }
 
-(async () => {
+module.exports = { serve, page, run, score, nowOf, hash, pct };
+if (require.main === module) (async () => {
   const old = has('--antes'), srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch(), T0 = Date.now(), R = { lang: {}, sets: {}, worst: [], fails: [], timing: {} };
   // --essencial: only the generated phrases, and only records lost or added (the blocking job in GitHub Actions)

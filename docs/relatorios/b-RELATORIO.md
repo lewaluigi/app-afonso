@@ -43,6 +43,22 @@ No fim: «Feito: este telemóvel está na família cifrada», quantos registos f
 
 **Duas janelas e app fechada a meio (22/12).** Só uma janela passa de cada vez: a outra diz «Já está a passar noutra janela desta app». O que se registar em qualquer das duas durante a passagem também chega à família. Se a app for fechada a meio, continua no GitHub, e a família incompleta é apagada do servidor quando a app volta a abrir. Provado nos blocos G1 (551 mais 6 registos novos, todos no servidor) e G2 (551) do `migrar.test.js`.
 
+**O que o tester de dados encontrou (22/12, `b-tester-dados.md`) e como ficou.** A passagem de um telemóvel não perdia nem duplicava nada (até 6000 registos e 65 falhas provocadas), mas havia duas falhas graves e sete menores:
+
+| Falha | Agora |
+|---|---|
+| **Grave.** O segundo telemóvel, ao entrar por convite, perdia as definições mais recentes (medicamentos, pessoas, intervalos) | Se a família já tem registos deste mesmo bebé, ganham as definições mais recentes, como na sincronização normal. Se for outro bebé, ganham as da família |
+| **Grave.** Telemóvel sem espaço: dizia «Feito», mas continuava no GitHub e enviava às claras | A família é anotada primeiro. Se não couber, diz «Armazenamento cheio», continua no GitHub e a família é apagada do servidor |
+| Entrar por convite com o GitHub em baixo não avisava | Para, avisa, e deixa tentar de novo ou entrar só com os registos do telemóvel |
+| Um ficheiro danificado deixava por ler os meses sãos | Lê todos os que estão bons e diz quais estão danificados |
+| Um envio lento para o GitHub podia reter um registo novo | A resposta atrasada já não conta, e cada pedido ao GitHub tem um limite de 60 s |
+| «Desligar» a meio não era respeitado | É |
+| Uma família falhada podia ficar esquecida no servidor | Todas as que falharam são apagadas na vez seguinte |
+| Um registo com uma imagem antiga muito grande impedia a passagem para sempre | A app diz a data e pergunta; se a pessoa aceitar, só esse fica apenas no telemóvel |
+| Uma janela ainda aberta na versão 101 faz um envio às claras depois de a outra passar | **Continua.** A versão antiga não se consegue mudar; acaba quando essa janela se atualiza |
+
+Os ensaios dele passaram a fazer parte da bateria (`tests/assistente/passagem/`, zona `passagem`). Mudei três: o do GitHub em baixo, o do ficheiro danificado por convite e o da imagem grande esperavam o fim da passagem, e agora a app para e avisa.
+
 ### 4. Privacidade
 
 A secção «Sincronização antiga por GitHub» diz que já não pode ser ligada, que quem a tem continua a enviar sem cifra até passar, o que acontece ao token, e que passar não apaga o repositório. A linha de «Como apagar» diz como apagar o repositório e o token no GitHub.
@@ -91,7 +107,6 @@ Preenchido depois de publicar.
 
 - **Num telemóvel real** com um repositório GitHub verdadeiro: nada. O GitHub e o servidor são imitados no teste.
 - **Um repositório grande** (anos de registos): o teste usa 401 registos. A leitura do repositório é a mesma da sincronização normal, ficheiro a ficheiro.
-- **Dois telemóveis a passar ao mesmo tempo**: cada um cria a sua família; o teste só cobre um a passar e o outro a entrar com o convite.
 
 ## Testes que mudaram
 
@@ -101,9 +116,28 @@ Preenchido depois de publicar.
 
 ## Erros de propósito
 
-Nove, numa cópia, um de cada vez (`b-erros-de-proposito.py`, saída em `b-erros-de-proposito-saida.txt`), corridos de novo depois de juntar a 103 por cima da 102 final.
+Dezoito, numa cópia, um de cada vez (`b-erros-de-proposito.py`, saída em `b-erros-de-proposito-saida.txt`).
 
-TABELA_ERROS
+| Erro | Resultado |
+|---|---|
+| B1 o repositório não é lido uma última vez | apanhado |
+| B2 a confirmação no servidor é saltada | apanhado |
+| B3 uma falha a meio desliga na mesma o GitHub | apanhado |
+| B4 o aviso «sem cifra» desaparece de Hoje | apanhado |
+| B5 o que já foi enviado não fica anotado | apanhado |
+| B6 a família a meio não é apagada | apanhado |
+| B7 um código antigo volta a ligar o GitHub | apanhado |
+| B8 o token fica no telemóvel | apanhado |
+| B9 a página de privacidade diz que ainda se pode ligar | apanhado |
+| B10 telemóvel cheio: a família não fica anotada e a app segue | apanhado |
+| B11 o perfil do segundo telemóvel perde sempre | apanhado |
+| B12 o perfil deste telemóvel ganha mesmo a uma família de outro bebé | apanhado, depois de juntar o ensaio «outrobebe» (antes passava) |
+| B13 entrar por convite engole o erro do GitHub | apanhado |
+| B14 um ficheiro danificado deixa os outros por ler | apanhado |
+| B15 uma resposta atrasada do GitHub apaga o que está por enviar | apanhado |
+| B16 «Desligar» a meio não conta | apanhado |
+| B17 a segunda família a meio tapa a primeira | apanhado |
+| B18 registo grande demais sai sem aviso | apanhado |
 
 ## Verificação independente
 
@@ -113,4 +147,6 @@ TABELA_ERROS
 
 - O que está em «Não testado».
 - Os registos antigos continuam no repositório do GitHub até a pessoa o apagar.
+- Dois telemóveis que passem ao mesmo tempo criam duas famílias: um deles tem de desligar e entrar na outra. Nada se perde.
+- Se o Android fechar a app a meio, é preciso esperar até 90 segundos para tentar de novo.
 - Um telemóvel que fique no GitHub e nunca passe continua a enviar sem cifra, com o aviso; a app não o desliga sozinha.

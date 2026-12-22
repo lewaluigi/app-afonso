@@ -75,6 +75,7 @@ A caixa negra guarda no telemóvel os últimos 500 acontecimentos técnicos. Est
 | SYNC-005 | Registo da família que não se consegue abrir | Um ou mais registos recebidos não se abriram com a chave desta família (n: quantos). Nada foi apagado. | Quase sempre um telemóvel com outra chave. Entrar outra vez na família com o convite. |
 | SYNC-006 | Falhou a sincronização por GitHub | Falhou a sincronização antiga por GitHub (HTTP 401: o token acabou). | Passar para a família cifrada em Mais › Família e partilha. |
 | SYNC-007 | Outra falha na sincronização | Uma falha que não é da rede nem do servidor: guardar, cifrar ou ler no telemóvel. | Ver «linha». Se houver DAD-001 ao lado, falta espaço. |
+| SYNC-008 | Falhou a passagem do GitHub para a família | O repositório não se deixou ler («ler»: token recusado, sem rede ou ficheiro danificado) ou o envio não ficou confirmado («passar»). Nada muda no telemóvel. | Tentar de novo com rede. Se for um ficheiro danificado, usar «Passar só com os registos deste telemóvel»: os ficheiros sãos já foram lidos. |
 | SYNC-101 | Sincronização feita | Uma sincronização pedida à mão, ou a primeira que corre bem depois de falhas. | Nada: é informação. |
 | SYNC-102 | Diagnóstico do servidor | Alguém abriu o Diagnóstico do servidor. Fica o resultado (ok, offline, slow, key, error) e a versão do esquema. | Nada: é informação. |
 
