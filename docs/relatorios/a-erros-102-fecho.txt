@@ -56,3 +56,44 @@ P12 uma ação de terceiros publica · apanhado · ✗ .github/workflows/apk-bet
 P10 repetição antiga falhada não conta · apanhado · ✗ não publica: repetiram uma execução antiga e essa repetição, a mais recente, falhou · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:
 
 25 de 26 apanhados
+
+
+Terceira volta, 36 erros, commit 4472909 (o publicado nos testes):
+C1 vale o aviso que chegou depois do toque · apanhado · ✗ T-102a, toque 60 ms depois de o aviso aparecer: ainda não o leu, não grava · {"puts":1,"quando":72.39999999850988}
+C2 não reconhece o próprio acesso · apanhado · ✗ T-102a, atualizar o próprio acesso: sem aviso, e grava ao primeiro toque · {"s":{"titulo":"Guardar acesso com Google","aviso":true,"toast":"A preparar…"},"s2":{"titulo"
+C3 não reconhece o envio sem resposta · apanhado · ✗ T-102a, a resposta ao envio perdeu-se: o próprio acesso não é dado como de outra família · {"s":{"titulo":"Guardar acesso com Google","aviso":true,"toast":"Não foi poss
+C4 pergunta falhada conta como conta vazia · apanhado · ✗ T-102a, não se conseguiu perguntar à conta: não grava e diz porquê · {"s":{"titulo":"Acesso guardado","aviso":false,"toast":"A preparar…"},"puts":1}
+C5 não guarda a marca do acesso enviado · apanhado · ✗ T-102a, atualizar o próprio acesso: sem aviso, e grava ao primeiro toque · {"s":{"titulo":"Guardar acesso com Google","aviso":true,"toast":"A preparar…"},"s2":{"titulo"
+C6 mudar de família não apaga a marca · apanhado · ✗ T-102a, mudou de família neste telemóvel: o acesso da família anterior na conta já é «de outra» · {"s":{"titulo":"Guardar acesso com Google","aviso":false,"toast":"Sinc
+C7 o aviso não precisa de tempo no ecrã · apanhado · ✗ T-102a, aviso visto só um instante e depois fora do ecrã: não conta como lido, não grava · {"puts":1,"visto":250.30000000447035}
+C11 fora do ecrã também conta como lido · apanhado · ✗ T-102a, aviso visto só um instante e depois fora do ecrã: não conta como lido, não grava · {"puts":1,"visto":250.30000000447035}
+C12 as frases ficam presas depois · apanhado · ✗ T-102a, depois de um Guardar parado, as frases podem mudar-se outra vez · undefined
+C13 o aviso tem de estar à vista no momento do toque (letra grande) · apanhado · ✗ T-102a, 390x844 com letra a 200%: o aviso lido em cima, desce-se até ao botão e grava · 0
+C14 perguntar outra vez recomeça a contagem · apanhado · ✗ T-102a, tocar em Guardar antes de tempo não recomeça a contagem da leitura · undefined
+C15 meio instante chega para contar como lido · apanhado · ✗ T-102a, aviso visto só um instante e depois fora do ecrã: não conta como lido, não grava · {"puts":1,"visto":268.30000000447035}
+C16 o tempo continua a contar depois de o aviso sair do ecrã · apanhado · ✗ T-102a, aviso visto só um instante e depois fora do ecrã: não conta como lido, não grava · {"puts":1,"visto":276.5}
+C17 a contagem usa o relógio do telemóvel · apanhado · ✗ T-102a, o relógio do telemóvel recua com o aviso aberto: lido o aviso, grava · 0
+C18 a conta trocada a meio não trava · apanhado · ✗ T-102a, conta trocada a meio: não grava em nenhuma · 1
+C19 conta em segundo plano · apanhado · ✗ T-102a, app em segundo plano: não conta como lido, não grava · {"puts":1,"visto":0.10000000149011612}
+C20 a página parada conta como leitura · apanhado · ✗ T-102a, página parada: não conta como lido, não grava · {"puts":1,"visto":340.59999999403954}
+C21 um 401 atrasado apaga a sessão nova · apanhado · ✗ T-102a, um «sessão expirada» atrasado não apaga a sessão nova · undefined
+C22 a folha nova não recomeça a contagem · apanhado · ✗ T-102a, folha reaberta: lido o aviso nela, grava · 0
+C23 com letra enorme o título fica fora · apanhado · ✗ T-102a, 320x568 com letra a 200%: o título do aviso fica à vista · [-167,71,523]
+C8 o aviso não vem para o ecrã · apanhado · ✗ T-102a, ecrã baixo: o aviso é posto à vista quando chega, com o título dele no ecrã · {"inicio":-159,"folha":221,"alto":171,"lido":false}
+C9 a frase pode mudar a meio do envio · apanhado · ✗ T-102a, a frase não muda a meio do envio, e numa folha reaberta a app diz que ficou a anterior · {"preso":false,"s":{"titulo":"Guardar acesso com Google","aviso":false,
+C10 o resultado tardio tapa a folha nova · apanhado · ✗ T-102a, a frase não muda a meio do envio, e numa folha reaberta a app diz que ficou a anterior · {"preso":true,"s":{"titulo":"Acesso guardado","aviso":false,"toast":"A 
+P1 verde de outro commit serve · apanhado · ✗ não publica: verde só noutro commit (o filtro do GitHub não chega) · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P2 vale a execução mais antiga · apanhado · ✗ não publica: a mais recente falhou, uma antiga passou · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P3 só «failure» trava · apanhado · ✗ não publica: acabou em cancelled · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P4 pergunta por outro workflow · apanhado · ✗ pergunta pelo «Verificar tudo» deste commit, e não por outro workflow · ["/repos/a/b/actions/workflows/keepalive.yml/runs?head_sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+P5 site sem porta · apanhado · ✗ .github/workflows/pages.yml: «deploy» espera pela porta · ["voz-essencial"]
+P6 live com always() · apanhado · ✗ docs/live/apk.yml: «publicar» espera pela porta · ["apk","emulador","verificado"]
+P7 outro trabalho publica, com aspas · apanhado · ✗ .github/workflows/apk-beta.yml: nenhum outro trabalho publica · ["apk"]
+P8 verificação sempre verde · apanhado · ✗ verificar.yml: nada o deixa verde com uma falha
+P9 sai uma zona da verificação · apanhado · ✗ verificar.yml corre todas as zonas · [{"zona":["base","sincronizacao","dados","assistente","linguas","voz","atualizacao","publicacao"]},["assistente","atualizacao","bas
+P11 a porta com if: false · apanhado · ✗ porta.yml corre a porta para o commit em causa e nada a desliga · {"name":"Verificar tudo verde neste commit","runs-on":"ubuntu-latest","timeout-minutes":100,"steps":[{
+P12 uma ação de terceiros publica · apanhado · ✗ .github/workflows/apk-beta.yml: só ações conhecidas (uma de terceiros podia publicar) · ["softprops/action-gh-release@v2"]
+P13 uma ação de terceiros noutro workflow · apanhado · ✗ .github/workflows/keepalive.yml: só ações conhecidas (uma de terceiros podia publicar) · ["softprops/action-gh-release@v2"]
+P10 repetição antiga falhada não conta · apanhado · ✗ não publica: repetiram uma execução antiga e essa repetição, a mais recente, falhou · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:
+
+36 de 36 apanhados
