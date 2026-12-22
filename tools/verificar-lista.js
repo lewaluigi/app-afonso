@@ -19,8 +19,8 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
   add('dados', 'dados102d-1', ['node', A('dados102d'), 'cheioERecebe,maisDeDoze,maisDeDozeBotoes,doisBebesJuntar,mataNaJuncao']); add('dados', 'dados102d-2', ['node', A('dados102d'), 'volume,regressoFamilia,copia102na101,muitosSemRede']);
   add('dados', 'dados102e', ['node', A('dados102e'), 'presoEFecha,semVersao,juntaCheia,adobro,cem,desligaVolta']); // o quinto (à mão: donos, cheiaEnvia, quaseCheio e quemRegista, com limites conhecidos no relatório)
-  add('dados', 'dados102e-cheio', ['node', A('dados102e'), 'donos', 'SO102=1', 'CASO=1', 'SEM=1-6']);
-  for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
+  add('dados', 'dados102e-cheio', ['node', A('dados102e'), 'donos', 'SO102=1', 'CASO=1', 'SEM=1-6']); add('dados', 'dados102e-cheio2', ['node', A('dados102e'), 'donos', 'SO102=1', 'CASO=1', 'SEM=7-12']);
+  for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima', 'e12-simulador', 'e13-verificacao']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');

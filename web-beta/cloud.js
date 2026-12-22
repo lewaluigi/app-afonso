@@ -46,25 +46,45 @@ const cSent = b => LS.get('cs:' + b, {});
 let edMem = null;
 const edBase = () => {
   const of = b => b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}, m = of(LS.get('edBase', null)), k = of(edMem && JSON.parse(JSON.stringify(edMem))); // (a copy: what is not kept in the end must not stay in it)
-  for (const id in k) { if (!m[id]) m[id] = k[id]; else for (const r of k[id].l || []) if (!m[id].l.some(x => x.u === r.u)) m[id].l.push(r); } return m;
+  for (const id in k) { if (!m[id]) m[id] = k[id]; else for (const r of k[id].l || []) if (!m[id].l.some(x => verOf(x) === verOf(r))) m[id].l.push(r); } return m;
 };
-const edBaseSet = m => { if (Object.keys(m).length) edMem = LS.set('edBase', { f: syncCfg.fam, m }, true) ? null : { f: syncCfg.fam, m }; else { edMem = null; if (LS.get('edBase', null)) LS.set('edBase', null, true); } };
+// A little room kept aside for them: a phone that fills up can still note what a change was made over. Without that, after
+// closing the app, a change not sent yet could give way to an older value from another phone.
+const ED_ROOM = 16000;
+const edRoom = () => { if (!edMem && !unsaved.size && syncCfg && syncCfg.cloud && !VIEWER() && localStorage.getItem(LS_PRE + 'edRoom') == null) LS.set('edRoom', 'x'.repeat(ED_ROOM), true); }; // after each sync
+const edBaseSet = m => {
+  if (!Object.keys(m).length) { edMem = null; if (LS.get('edBase', null)) LS.set('edBase', null, true); return; }
+  const v = { f: syncCfg.fam, m }, room = LS_PRE + 'edRoom', has = localStorage.getItem(room) != null; let ok = LS.set('edBase', v, true);
+  if (!ok && has) { localStorage.removeItem(room); ok = LS.set('edBase', v, true); }
+  edMem = ok ? null : v;
+};
 const edOld = m => { for (const id in m) if (m[id].p && Date.now() - m[id].p > 10 * 60e3) delete m[id]; return m; };
-const ancOf = r => Array.isArray(r.anc) && r.anc[0] === r.u ? r.anc : null; // (copied from another version: not this one's)
-const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => x.u === r.u)) { e.l.push(r); if (e.l.length > 8) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
+// Each version has its own number: u, and in the decimals (exact in a number of this size) a sum of what it says. With u alone
+// two versions made at the same time on two phones could share the number (joining takes the largest u plus one): a phone
+// found «its» version in the list of the other, took it as already counted, and lost its change.
+const verNew = r => { const o = { ...r }; delete o.anc; const t = JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (r.u || 0) + (1 + ((h ^ h >>> 15) >>> 0) % 4095) / 4096; };
+const ancOf = r => Array.isArray(r.anc) && Math.floor(r.anc[0]) === r.u ? r.anc : null; // (copied from another version: not this one's)
+const verOf = r => (ancOf(r) || [r.u || 0])[0];
+const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => verOf(x) === verOf(r))) { e.l.push(r); if (e.l.length > 8) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
 function edNote(old, r, anc) { // a change made here: r replaces old
   if (!syncCfg || !syncCfg.cloud || VIEWER()) { delete r.anc; return; }
-  r.anc = [r.u, ...(old ? anc : [])].slice(0, ANC_MAX); if (!old || old === r) return;
+  r.anc = [verNew(r), ...(old ? anc : [])].slice(0, ANC_MAX); if (!old || old === r) return;
   const m = edBase(); if (m[r.id] || Object.keys(m).length < 200) { edKeep(m, clean({ ...old })); edBaseSet(m); }
 }
 const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-function edMerge(base, mine, came, sure) { // sure: base is a version both had. Returns the record with both changes, came, or null: mine stays
+function edMerge(base, mine, came, sure, exact, also) { // sure: base is a version both had; exact: the last one both had; also: other versions both had, made beside that one. Returns the record with both changes, came, or null: mine stays
   const plain = r => { const o = clean({ ...r }); delete o.anc; return o; }, m = plain(mine), c = plain(came), o = { ...c }, tie = mine.u === came.u;
   const late = tie ? JSON.stringify(m) > JSON.stringify(c) : (mine.u || 0) > (came.u || 0); // (the same instant: both phones choose the same one)
   const chg = r => new Set([...new Set([...Object.keys(base), ...Object.keys(r)])].filter(k => !['u', 'by', 'id', 'k', 'anc'].includes(k) && !sameV(r[k], base[k])));
-  const u = Math.max(mine.u || 0, came.u || 0) + 1, anc = [u, ...[...new Set([...(sure && ancOf(mine) || [mine.u]), ...(ancOf(came) || [came.u])])].sort((a, b) => b - a)].slice(0, ANC_MAX), done = r => clean({ ...r, u, anc }) || came;
-  const A = chg(m), B = chg(c); if (A.has('x') || B.has('x')) return !late ? came : tie ? done(m) : null;
+  const u = Math.max(mine.u || 0, came.u || 0) + 1, aM = sure && ancOf(mine) || [verOf(mine)], aC = ancOf(came) || [verOf(came)], done = r => { const anc = [...new Set(blind ? (late ? ancOf(mine) || aM : aC) : [...aM, ...aC])].sort((a, b) => b - a); const x = clean({ ...r, u }); if (!x) return came; delete x.anc; x.anc = [verNew(x), ...anc].slice(0, ANC_MAX); return x; };
+  const A = chg(m), B = chg(c); let blind = false; if (A.has('x') || B.has('x')) return !late ? came : tie ? done(m) : null;
+  // The same thing changed on both sides, and this phone has not seen the last version they shared: the later one stays, but
+  // the other may be the one made over it. So it does not claim to have counted the other, and whoever wrote that puts it back.
+  blind = sure && !exact && [...A].some(k => B.has(k) && !sameV(m[k], c[k]));
+  // A value that was in one of those other versions is not a new change of that side: the other side changed it knowing it
+  const old = (r, k) => (also || []).some(x => sameV(x[k], r[k]));
+  for (const k of [...A]) if (B.has(k) && !sameV(m[k], c[k]) && !['meds', 'carers'].includes(k) && !TIMEF.includes(k)) { const a = old(m, k), b = old(c, k); if (a && !b) A.delete(k); else if (b && !a) B.delete(k); }
   if (!A.size) return late ? done(o) : came;
   const take = k => { if (m[k] === undefined) delete o[k]; else o[k] = m[k]; };
   for (const k of A) {
@@ -102,12 +122,12 @@ async function cloudSync(manual) {
       for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); continue; } stay(); if (r && r.id === row.id) got.push(r); } // the server cannot swap one record for another
       const bases = edBase(); // read after all is deciphered: from here to the writing nothing else runs
       for (let r of got) {
-        const l = recs.get(r.id), b = bucketOf(r), cu = r.u, plain = x => { const o = clean({ ...x }); delete o.anc; return o; }, same = !!l && l.u === cu && sameV(plain(l), plain(r)); let mixed = false;
+        const l = recs.get(r.id), b = bucketOf(r), cu = r.u, plain = x => { const o = clean({ ...x }); delete o.anc; return o; }, same = !!l && l.u === cu && (sameV(plain(l), plain(r)) || !!ancOf(l) && !!ancOf(r) && verOf(l) === verOf(r)); let mixed = false;
         if (l && !same && !VIEWER()) {
           const ra = ancOf(r), la = ancOf(l), sent = cSent(bucketOf(l))[r.id], open = sent !== l.u, L = (bases[r.id] || {}).l || []; // open: changed here and not sent yet
-          if (l.u !== cu && la && la.includes(cu)) continue; // this phone's was made over it
-          if (!(ra && l.u !== cu && (ra.includes(l.u) || !open && ra.length >= ANC_MAX && l.u < ra[ra.length - 1])) && L.length && (ra || open || l.u === cu)) { // made without knowing this phone's
-            const both = ra && L.filter(x => x.u !== l.u && ra.includes(x.u)).pop(), base = both || !ra && L.find(x => x.u === sent) || L[0], g = edMerge(base, l, r, !!both); // (not sure: it does not claim to hold what came before, and whoever wrote that puts it back)
+          if (l.u !== cu && la && la.includes(verOf(r))) continue; // this phone's was made over it
+          if (!(ra && l.u !== cu && (ra.includes(verOf(l)) || !open && ra.length >= ANC_MAX && l.u < ra[ra.length - 1])) && L.length && (ra || open || l.u === cu)) { // made without knowing this phone's
+            const C = ra ? L.filter(x => verOf(x) !== verOf(l) && ra.includes(verOf(x))).sort((a, b) => verOf(a) - verOf(b)) : [], both = C[C.length - 1], base = both || !ra && L.find(x => x.u === sent) || L[0], g = edMerge(base, l, r, !!both, !!both && verOf(both) === Math.max(...(la || [verOf(l)]).filter(v => ra.includes(v))), C.slice(0, -1).filter(x => !(la || []).length || la.includes(verOf(x))).filter(x => !C.some(y => y !== x && (ancOf(y) || []).includes(verOf(x))))); // (not sure: it does not claim to hold what came before, and whoever wrote that puts it back)
             if (!g) continue; if (g !== r) { edKeep(bases, clean({ ...l })); edKeep(bases, r); r = g; mixed = true; }
           }
         }
@@ -129,7 +149,7 @@ async function cloudSync(manual) {
       const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u), todo = all.filter(r => !held.has(r.id));
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
-        for (const r of part) { const c = { ...r }; const d = stay(await cloudEnc(c)); if (d.length > REC_MAX) big.add(c.id); else { big.delete(c.id); rows.push({ id: c.id, u: c.u, d }); } }
+        for (const r of part) { const c = { ...r }; let d = stay(await cloudEnc(c)); if (d.length > REC_MAX && r.x) { const s = { x: 1 }; for (const k of ['id', 'k', 'ts', 'u', 'by', 'anc']) if (r[k] !== undefined) s[k] = r[k]; d = stay(await cloudEnc(s)); } /* deleted: only that goes, or the others would never know */ if (d.length > REC_MAX) big.add(c.id); else { big.delete(c.id); rows.push({ id: c.id, u: c.u, d }); } }
         if (rows.length) stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
         const bases = edBase(); for (const w of rows) { sent[w.id] = w.u; if (bases[w.id] && (recs.get(w.id) || w).u === w.u) bases[w.id].p = Date.now(); } LS.set('cs:' + b, sent); edBaseSet(bases);
       }
@@ -137,7 +157,7 @@ async function cloudSync(manual) {
     }
     { const L = [...big].filter(id => recs.has(id)).slice(0, 200); if (L.join() !== LS.get('recBig', []).join()) LS.set('recBig', L); }
     if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
-    syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
+    edRoom(); syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
   } catch (e) { if (!left()) { syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
