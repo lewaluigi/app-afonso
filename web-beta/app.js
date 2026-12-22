@@ -24,7 +24,7 @@ const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return
 const LS = {
   pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
+  set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) { toast('Armazenamento cheio: exporta os dados'); return false; } } // false: not written
 };
 // A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
 const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
@@ -90,15 +90,16 @@ function bucketOf(r) {
   return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1);
 }
 const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((a, c) => a.id < c.id ? -1 : 1);
-function persist(b) {
-  LS.set('b:' + b, bucketRecs(b));
-  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); LS.set('buckets', bs); }
+function persist(b) { // false when the phone has no room and the records of this bucket were not written
+  let ok = LS.set('b:' + b, bucketRecs(b));
+  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs) && ok; }
+  return ok;
 }
 const prev = new Map();
 function put(r, quiet) {
   if (VIEWER()) return r;
   const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
-  r.u = Date.now(); if (!r.by) r.by = me;
+  r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
   const b = bucketOf(r); persist(b); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
@@ -921,7 +922,7 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
-  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
@@ -980,7 +981,8 @@ function mergeIn(arr, b) {
     if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); changed = true; } else if ((l.u || 0) > (r.u || 0)) localNewer = true;
   }
   for (const l of recs.values()) if (!remote.has(l.id) && bucketOf(l) === b) { localNewer = true; break; }
-  if (changed) { cache = {}; persist(b); }
+  if (changed) cache = {};
+  if (!persist(b)) throw new Error('Armazenamento cheio: exporta os dados'); // the file counts as read only when it is written here
   if (localNewer && !dirty.has(b)) dirty.set(b, 1);
   return changed;
 }

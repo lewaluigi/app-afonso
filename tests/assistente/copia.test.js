@@ -30,7 +30,13 @@ async function page(b, { lang = 'pt', apk = true, big = false } = {}) {
   await p.evaluate(([recs, s, big]) => { setS(s, true); for (const r of recs) put({ ...r }, true); if (big) document.documentElement.style.fontSize = '200%'; render(true); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds, solids: true }, big]);
   return p;
 }
-const act = (p, a, v) => p.evaluate(([a, v]) => (EXTRA_ACTIONS[a] || A[a])({ v }), [a, v]);
+// changing baby loads the page again: wait for the new page, not for a fixed time (a busy machine needs longer)
+const act = async (p, a, v) => {
+  const loads = /^baby(add|go)$/.test(a); if (loads) await p.evaluate(() => { window.__antes = 1; });
+  const r = await p.evaluate(([a, v]) => (EXTRA_ACTIONS[a] || A[a])({ v }), [a, v]);
+  if (loads) { for (let i = 0; i < 200; i++) { if (await p.evaluate(() => !window.__antes && document.readyState === 'complete' && typeof hLeave === 'function').catch(() => false)) return; await p.waitForTimeout(100); } throw new Error(a + ': a página não voltou a carregar'); }
+  return r;
+};
 const toastTxt = p => p.evaluate(() => document.querySelector('#toast').textContent);
 const out = p => p.evaluate(() => { const o = document.querySelector('#bk-out'); return o ? o.textContent : ''; });
 const snap = p => p.evaluate(() => { const a = [...recs.values()].map(r => JSON.stringify(r)).sort(); return { n: a.length, h: a.join('\n') }; });

@@ -217,6 +217,8 @@ body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
 #sheet .grab{width:2.4rem;height:.32rem;border-radius:.2rem;background:var(--mute);opacity:.35;margin:0 auto .2rem;padding:var(--s2) 0;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
 #sheet h3{font-size:var(--t-h1);font-weight:800;margin:0 0 var(--s3);display:flex;justify-content:space-between;align-items:center;gap:var(--s2);touch-action:none}
+#sheet h3{overflow-wrap:break-word}#sheet h3>.btn{flex:none}
+@container (max-width: 17rem){#sheet h3{flex-wrap:wrap}}
 #sheet h4{margin:var(--s4) var(--s1) var(--s2);font-size:var(--t-sub);color:var(--mute);font-weight:650}
 #sheet p{margin-bottom:var(--s3)}
 #toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(5.4rem + env(safe-area-inset-bottom));z-index:12;max-width:33.5rem;margin:auto;min-height:3.4rem;
@@ -585,3 +587,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* ---------- encrypted backup (version 99) ---------- */
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
 .bkwarn span{flex:1}
+
+/* a title that opens something is a full touch target; a date never breaks in the middle */
+summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
+.nw{white-space:nowrap}

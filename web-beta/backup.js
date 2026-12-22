@@ -33,7 +33,7 @@ const BK_DB = 'bebe-copia', BK_ST = 'k', bkId = () => LS_PRE + 'key';
 function bkIdb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } }
 // the key of another profile (a baby removed from this phone): deleted with it
-async function bkKeyDrop(id) { try { const db = await bkIdb(); await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { } }
+async function bkKeyDrop(id) { try { const db = await bkIdb(); return await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); }); } catch (e) { return !window.indexedDB; } } // false: the key is still there
 async function bkKeyPut(v) { const db = await bkIdb(); await new Promise((ok, no) => { const t = db.transaction(BK_ST, 'readwrite'); v ? t.objectStore(BK_ST).put(v, bkId()) : t.objectStore(BK_ST).delete(bkId()); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 async function bkDerive(pass, salt, it) {
   const base = await crypto.subtle.importKey('raw', bkEnc(pass), 'PBKDF2', false, ['deriveKey']);
@@ -48,27 +48,39 @@ async function bkOpen(key, box) { return bkDec(await crypto.subtle.decrypt({ nam
 const bkBabyId = () => { let v = LS.get('bkBaby', ''); if (!/^[0-9a-f]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); LS.set('bkBaby', v); } return v; };
 const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim().slice(0, 40) : '', dob: st && typeof st.dob === 'string' ? st.dob : '' });
 const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; if (Array.isArray(st.meds) && JSON.stringify(st.meds) !== JSON.stringify(DEF.meds)) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
+const bkBabyIds = () => { const o = []; for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) if (p !== PROFILE) try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':bkBaby') || '""'); if (v) o.push(v); } catch (e) { } return o; }; // the other babies of this phone
 // null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
 function bkOther(body) {
   const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
   if (!bkHasData()) { if (/^[0-9a-f]{16}$/.test(f.id)) LS.set('bkBaby', f.id); return null; }
-  if (f.id && f.id === LS.get('bkBaby', '')) return null;
-  const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC');
-  // without the id (older copies, exported files, another phone): the same baby only when the name and the birth date are
-  // known on both sides and equal. Twins share the date; a missing name or date is not proof of anything.
-  return f.name && c.name && f.dob && c.dob && f.dob === c.dob && nm(f.name) === nm(c.name) ? null : f;
+  const mine = LS.get('bkBaby', '');
+  if (f.id && (f.id === mine || LS.get('bkSame', []).includes(f.id))) return null;
+  const c = bkBabyOf(recs.get('settings')), nm = x => x.toLowerCase().normalize('NFKC'), real = x => x && nm(x) !== nm(DEF.name);
+  // the id of another baby of this phone is an answer: not the same
+  if (f.id && bkBabyIds().includes(f.id)) return f;
+  // without a known id: the same baby only when the name and the birth date are known on both sides and equal. What is
+  // known agreeing, without being a proof (a date still to fill in, the name every baby starts with, a copy of another
+  // phone: it may be a twin), is asked. Anything that differs is another baby.
+  const sn = real(f.name) && real(c.name) ? nm(f.name) === nm(c.name) : null, sd = f.dob && c.dob ? f.dob === c.dob : null;
+  if (sn === false || sd === false || !sn && !sd) return f;
+  return sn && sd && !(f.id && mine) ? null : { ...f, maybe: true };
 }
+const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : x; // as in the rest of the app
 function bkOtherHtml(o, kind) {
-  const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (' + esc(x.dob) + ')' : '') : '', imp = kind === 'imp';
+  const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (<span class="nw">' + esc(babyWhen(x.dob)) + '</span>)' : '') : '', imp = kind === 'imp';
+  if (o.maybe) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('Este telemóvel está em {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
   return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
 }
 // "Importar JSON" (a file exported without encryption) asks the same question before mixing two babies
 let impPend = null;
-function importRecs(arr, force) {
+function importRecs(arr, force, same) {
   if (!Array.isArray(arr)) throw new Error('not a list');
   const o = force === true ? null : bkOther({ recs: arr.filter(r => r && typeof r === 'object') });
   if (o) { impPend = arr; return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="impcancel">${tr('Fechar')}</button></h3><div id="imp-out">${bkOtherHtml(o, 'imp')}</div>`); }
-  impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true); render(true); toast((m.add + m.upd) + ' registos importados');
+  impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true && same !== true, (force !== true || same === true) && !LS.get('bkBaby', '')); render(true);
+  if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
+  toast((m.add + m.upd) + ' registos importados');
+  if (m.left) openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${tx('{a} registos importados', { a: m.add + m.upd })}</b>${bkLeft(m)}</div>`);
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
@@ -129,8 +141,9 @@ async function bkAuto() {
 // what a file holds, checked before anything is asked: null when it is not a copy of this app or is damaged
 function bkParse(text) {
   let f; try { f = JSON.parse(text); } catch (e) { return null; }
-  const s64 = x => typeof x === 'string' && /^[A-Za-z0-9+/=]+$/.test(x), box = b => b && s64(b.iv) && s64(b.ct);
+  const s64 = x => typeof x === 'string' && x.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(x), box = b => b && s64(b.iv) && s64(b.ct);
   if (!f || f.app !== 'bebe-copia' || f.v !== 1 || !f.kdf || f.kdf.alg !== 'PBKDF2-SHA256' || !(f.kdf.it >= 1000 && f.kdf.it <= 5e6) || !s64(f.kdf.salt) || !box(f.chk) || !box(f.data)) return null;
+  if (!Number.isInteger(f.n) || f.n < 0) f.n = null; if (!Number.isFinite(f.made)) f.made = 0; // shown on the sheet: only numbers get there
   return f;
 }
 // 'wrong' (passphrase), 'damaged', or { recs }
@@ -138,24 +151,35 @@ async function bkUnlock(f, pass) {
   const k0 = await bkKeyGet();
   const key = pass != null ? await bkDerive(pass, bkU8(f.kdf.salt), f.kdf.it) : k0 && k0.salt === f.kdf.salt ? k0.key : null;
   if (!key) return 'need';
-  try { if (await bkOpen(key, f.chk) !== BK_CHECK) return 'wrong'; } catch (e) { return 'wrong'; }
-  let body; try { body = JSON.parse(await bkOpen(key, f.data)); } catch (e) { return 'damaged'; }
+  // the passphrase is right when either sealed part opens with it: a damaged check does not mean a wrong passphrase
+  let right = false, body = null; try { right = await bkOpen(key, f.chk) === BK_CHECK; } catch (e) { }
+  try { body = JSON.parse(await bkOpen(key, f.data)); } catch (e) { return right ? 'damaged' : 'wrong'; }
   if (!body || !Array.isArray(body.recs)) return 'damaged';
   return body;
 }
 // records matched by id: a record not here is added; of two versions of the same record the newer (u) stays
-function bkMerge(arr, keepProfile) {
-  let add = 0, upd = 0, same = 0; const touched = new Set();
+// all or nothing: when the phone has no room, everything goes back to what it was ({ full: true })
+const bkFullHtml = () => `<div class="alert amber" id="bk-msg"><b>${tr('Não há espaço neste telemóvel para estes registos.')}</b>${tr('Nada foi mudado. Liberta espaço e tenta outra vez.')}</div>`;
+const bkLeft = m => m.left ? ' ' + tx('{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
+function bkMerge(arr, keepProfile, fill) {
+  let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
-    if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
+    if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
     const l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
-    if (l && (l.u || 0) >= (r.u || 0)) { same++; continue; }
-    recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
+    if (l && (l.u || 0) >= (r.u || 0)) {
+      // the profile filled in at the welcome screens is newer than the copy, but knows less: what was never set here comes from the copy
+      const empty = (v, k) => v == null || v === '' || Array.isArray(v) && !v.length || JSON.stringify(v) === JSON.stringify(DEF[k]), miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
+      if (!miss.length) { same++; continue; }
+      was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
+    }
+    was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }
-  cache = {}; touched.forEach(b => { persist(b); touch(b); });
-  return { add, upd, same };
+  cache = {}; let ok = true; for (const b of touched) if (!persist(b)) { ok = false; break; }
+  if (!ok) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
+  touched.forEach(b => touch(b));
+  return { add, upd, same, left };
 }
 
 // ---------- screens ----------
@@ -183,14 +207,14 @@ function bkSheet() {
     <div id="bk-out" style="margin-top:.8rem"></div>
     ${st.mode ? `<button class="btn sm" style="margin-top:1.2rem;color:var(--red)" data-a="bkoff">${tr('Desligar as cópias cifradas')}</button>` : ''}`);
 }
-function bkOut(html) { const o = $('#bk-out'); if (o) { o.innerHTML = html; trDom(o); } }
+function bkOut(html) { const o = $('#bk-out'); if (o) { o.innerHTML = html; trDom(o); if (html && o.scrollIntoView) o.scrollIntoView({ block: 'end', behavior: 'auto' }); } } // what comes next is at the bottom of a long sheet: brought into view
 let bkFileF = null;
 function bkAskPass(f) {
   bkFileF = f;
   bkOut(`<p>${tx('Cópia de {a}, com {b} registos.', { a: bkWhen(f.made), b: f.n != null ? f.n : '?' })}</p><label class="f"><span>${tr('Palavra-passe desta cópia')}</span><input type="password" id="bk-rp" autocomplete="current-password"></label><button class="btn pri" data-a="bkrestore">${tr('Repor')}</button>`);
 }
 let bkPend = null;
-async function bkTry(f, pass, force) {
+async function bkTry(f, pass, force, sameBaby) {
   const b = force === true && bkPend ? bkPend : await bkUnlock(f, pass);
   if (b === 'need') return bkAskPass(f);
   if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
@@ -199,8 +223,12 @@ async function bkTry(f, pass, force) {
   if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
     bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
   }
-  const m = bkMerge(b.recs, force === true); bkFileF = null; bkPend = null; render(true);
-  bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}</div>`);
+  const id = b.baby && typeof b.baby.id === 'string' ? b.baby.id : ''; if (sameBaby === true && id) LS.set('bkSame', [...new Set([...LS.get('bkSame', []), id])].slice(-20));
+  const other = force === true && sameBaby !== true, mine = LS.get('bkBaby', ''), m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
+  if (!m.full && !other && !mine && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
+  bkFileF = null; bkPend = null; render(true);
+  if (m.full) return bkOut(bkFullHtml());
+  bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}${bkLeft(m)}</div>`);
   toast(tx('{a} registos repostos', { a: m.add + m.upd }));
 }
 async function bkFromText(text) {
@@ -242,11 +270,13 @@ const BK_ACTIONS = {
   impcancel() { impPend = null; document.body.classList.remove('open'); toast('Nada foi mudado.'); },
   impforce() { const a = impPend; if (!a) return; document.body.classList.remove('open'); importRecs(a, true); },
   bkcancel() { bkPend = null; bkFileF = null; bkOut(`<p class="mute" id="bk-msg">${tr('Nada foi mudado.')}</p>`); },
+  impsame() { const a = impPend; if (!a) return; document.body.classList.remove('open'); importRecs(a, true, true); },
+  async bksame() { if (bkPend) await bkTry(null, null, true, true); },
   async bkforce() { if (bkPend) await bkTry(null, null, true); },
   async bkrestore() { const p = $('#bk-rp').value; if (!bkFileF) return; await bkTry(bkFileF, p); },
   async bkoff() { try { await bkKeyPut(null); } catch (e) { } if (bkFolderOk() && bkState().mode === 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); LS.set('bk', {}); bkSheet(); renderBkWarn(); toast('Cópias cifradas desligadas'); },
 };
 document.addEventListener('change', async e => { if (e.target && e.target.id === 'bk-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await bkFromText(await f.text()); e.target.value = ''; } });
-Object.assign(EXTRA_ACTIONS, BK_ACTIONS);
+once(BK_ACTIONS); Object.assign(EXTRA_ACTIONS, BK_ACTIONS);
 setInterval(() => { bkAuto().catch(() => { }); }, 60000); setTimeout(() => { bkAuto().catch(() => { }); }, 5000);
 document.addEventListener('visibilitychange', () => { bkAuto().catch(() => { }); });
