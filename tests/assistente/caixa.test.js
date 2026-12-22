@@ -90,6 +90,7 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
     ok(tem(L, 'VOZ-104', d => /palavras$/.test(d.x)), 'do que foi dito fica o número de palavras', JSON.stringify(L.filter(x => /^VOZ-1/.test(x.c)).map(x => x.d)));
     // entre aspas pode vir qualquer coisa, também o que a app não conhece: sai sempre
     const asp = await p.evaluate(() => ['"desconhecida"', '“desconhecida”', '«desconhecida»', '`desconhecida`', "'desconhecida'", '"desconhecida sem fim'].map(q => cxTxt('Falhou ' + q))); ok(asp.every(x => x === 'Falhou …'), 'o que vem entre aspas sai, seja o que for', asp.join(' | '));
+    const dep = await p.evaluate(() => ['"desconhecida"', '“desconhecida”', '«desconhecida»', '`desconhecida`', "'desconhecida'"].map(q => cxTxt('Falhou ' + q + ' ao gravar'))); ok(dep.every(x => x === 'Falhou … ao gravar'), 'e o que vem depois das aspas fica, para se perceber o erro', dep.join(' | '));
     // o que os antigos deixaram
     await p.evaluate(s => { localStorage.setItem('bt:micLog', JSON.stringify([{ t: 1, ev: 'end', d: 'texto: ' + s.dito }])); }, SEGREDO); await p.reload(); await p.waitForTimeout(400); ok(await p.evaluate(() => localStorage.getItem('bt:micLog')) === null, 'a lista antiga do microfone, que tinha texto ditado, é apagada');
     await p.context().close();
