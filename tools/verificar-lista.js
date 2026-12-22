@@ -43,4 +43,7 @@ module.exports = ({ add, app, A, V }) => {
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);
   add('publicacao', 'play', ['python3', 'tests/play/verificar.py']);
+  // o essencial: o que corre sem opções, em menos de 10 minutos. Pelo menos um teste de cada zona, e tudo o que protege os dados e a publicação
+  return { ESSENCIAL: ['app', 'registo', 'facil', 'tempo', 'nlu', 'npal', 'copia', 'dois-bebes', 'servidor', 'mutacoes', 'esquema', 'dados', 'versao-63', 'versao-81', 'versao-83', 'versao-101', 'dados102-familia', 'dados12-motor', 'dados12-campos', 'passagem-contagens',
+    'lingua-escolha', 'brasil', 'caixa', 'graficos', 'frases', 'voz', 'conversa', 'conversa-casos', 'pixel-94', 'falado-pt', 'atualizar', 'sw-apk', 'regras', 'emulador-arranque', 'ficheiro-cifrado', 'play'] };
 };

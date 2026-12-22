@@ -31,9 +31,9 @@ jobs:
         run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Lost and added records
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
-      # Everything else, with the same command used on a computer (tools/verificar.js; what each part protects: docs/MAPA-DE-TESTES.md)
-      - name: Verificar tudo
-        run: node tools/verificar.js --tudo --sem voz-essencial --saida saidas
+      # The essential of every zone, with the same command used on a computer (everything, one machine per zone: verificar.yml; what each part protects: docs/MAPA-DE-TESTES.md)
+      - name: Verificar o essencial
+        run: node tools/verificar.js --saida saidas
       - name: Updates without asking (live)
         run: node tests/assistente/atualizar.test.js --pasta web
       - name: Report

@@ -6,8 +6,8 @@ Que teste protege cada parte da app, e como correr só o que interessa. A lista 
 
 | Para | Comando |
 |---|---|
-| O essencial, antes de cada envio | `node tools/verificar.js` |
-| Tudo, antes de publicar | `node tools/verificar.js --tudo` |
+| O essencial de cada zona, antes de cada envio (menos de 10 minutos numa máquina livre) | `node tools/verificar.js` |
+| Tudo, antes de publicar (mais de uma hora numa máquina só) | `node tools/verificar.js --tudo`, ou enviar o ramo e deixar o GitHub fazer, uma máquina por zona |
 | Só uma ou várias zonas | `node tools/verificar.js --zona dados,copia` |
 | Ver as zonas e as partes | `node tools/verificar.js --lista` |
 | Máquina ocupada | acrescentar `--trabalhos 1` |
@@ -16,7 +16,7 @@ Que teste protege cada parte da app, e como correr só o que interessa. A lista 
 
 Uma parte que falha corre outra vez, sozinha, no fim. Se passar, aparece como **instável**, e isso também se investiga: já houve uma falha «instável» que era a app a mudar de resposta quando o telemóvel estava lento.
 
-No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
+No GitHub, o workflow `verificar.yml` corre tudo, uma máquina por zona, em cada envio do ramo de trabalho e do `main`. Os workflows que publicam (`pages.yml`, `apk-beta.yml`, `apk.yml`) correm o essencial pelo mesmo comando, mais o `voz-essencial` completo. **Só se envia para o `main` um commit que já passou em tudo no ramo.** As partes essenciais têm ° em `--lista`.
 
 ## Zonas
 

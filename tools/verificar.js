@@ -1,8 +1,8 @@
 'use strict';
 /* Um só comando para verificar a app antes de publicar. Corre as partes em paralelo e diz claramente o que falhou.
-     node tools/verificar.js                    o essencial (o que os workflows exigem e os testes de cada zona)
-     node tools/verificar.js --tudo             mais as baterias longas (voz completa por língua, línguas, conversas longas)
-     node tools/verificar.js --zona voz,copia   só estas zonas (lista com --lista; o que cada uma protege: docs/MAPA-DE-TESTES.md)
+     node tools/verificar.js                    o essencial: pelo menos um teste de cada zona, em menos de 10 minutos
+     node tools/verificar.js --zona voz,copia   todos os testes destas zonas (--lista mostra-as; o que cada uma protege: docs/MAPA-DE-TESTES.md)
+     node tools/verificar.js --tudo             todos, com as baterias longas (mais de uma hora; no GitHub, uma máquina por zona: verificar.yml)
      --raiz <pasta do repositório>  --saida <pasta com as saídas inteiras>  --trabalhos <n>
      --sem <parte,parte>  sem estas partes, quando já correm noutro passo (fica escrito no resumo)
    Uma parte que falhe volta a correr sozinha no fim, só para saber se a falha é da app ou da máquina cheia: mesmo que
@@ -18,15 +18,16 @@ const add = (zona, nome, cmd, o = {}) => P.push({ zona, nome, cmd, t: 30, ...o }
 const app = (zona, f, o = {}) => add(zona, f, ['node', A(f), '{url}'], o);
 module.exports = { P };
 // o que cada zona corre
-require('./verificar-lista.js')({ add, app, A, V, ROOT, TUDO });
+const { ESSENCIAL } = require('./verificar-lista.js')({ add, app, A, V, ROOT, TUDO });
+for (const n of ESSENCIAL) { const p = P.find(x => x.nome === n); if (!p) throw new Error('essencial desconhecido: ' + n); p.ess = 1; }
 if (require.main !== module) return;
 
 const zonas = [...new Set(P.map(p => p.zona))];
-if (has('--lista')) { for (const z of zonas) console.log(z.padEnd(14) + P.filter(p => p.zona === z).map(p => p.nome + (p.longo ? '*' : '')).join(', ')); console.log('* só com --tudo'); process.exit(0); }
+if (has('--lista')) { for (const z of zonas) console.log(z.padEnd(14) + P.filter(p => p.zona === z).map(p => p.nome + (p.longo ? '*' : p.ess ? '°' : '')).join(', ')); console.log('° essencial: corre sem opções   * só com --tudo'); process.exit(0); }
 const Z = arg('--zona') ? arg('--zona').split(',') : null;
 if (Z && Z.some(z => !zonas.includes(z))) { console.error('Zona desconhecida. Existem: ' + zonas.join(', ')); process.exit(2); }
 const SEM = (arg('--sem') || '').split(',').filter(Boolean); if (SEM.some(n => !P.some(p => p.nome === n))) { console.error('Parte desconhecida em --sem: ' + SEM.join(', ')); process.exit(2); }
-const run = P.filter(p => !SEM.includes(p.nome) && (Z ? Z.includes(p.zona) : true) && (TUDO || !p.longo)).sort((a, b) => b.t - a.t);
+const run = P.filter(p => !SEM.includes(p.nome) && (Z ? Z.includes(p.zona) : true) && (TUDO || !p.longo && (Z || p.ess))).sort((a, b) => b.t - a.t);
 if (!run.length) { console.error('Nada para correr (as zonas pedidas só têm partes longas: junta --tudo).'); process.exit(2); }
 
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };

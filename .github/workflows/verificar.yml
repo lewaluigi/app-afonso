@@ -1,10 +1,10 @@
 name: Verificar tudo
-# O mesmo comando que se corre no computador (tools/verificar.js), uma zona por máquina. Corre no ramo de trabalho e à mão;
+# O mesmo comando que se corre no computador (tools/verificar.js), uma zona por máquina. Corre no ramo de trabalho, no main e à mão;
 # não publica nada.
 on:
   workflow_dispatch:
   push:
-    branches: ['ccr-*']
+    branches: ['ccr-*', main]
     paths-ignore: ['docs/relatorios/**']
 permissions:
   contents: read
