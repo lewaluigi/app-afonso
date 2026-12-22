@@ -52,9 +52,9 @@ function handoverHtml() {
 // ---------- sync warning ----------
 function syncWarnHtml() {
   if (!syncCfg || !syncSt.err) return '';
-  const rejected = /Token/.test(syncSt.err), since = Math.max(syncSt.last || 0, 0), stale = Date.now() - (syncSt.errSince || Date.now()) > 15 * MIN;
+  const rejected = /token/i.test(syncSt.err), since = Math.max(syncSt.last || 0, 0), stale = Date.now() - (syncSt.errSince || Date.now()) > 15 * MIN;
   if (!rejected && !stale) return '';
-  return `<div class="alert amber" role="alert" data-seen="syncwarn"><b>A sincronização está parada</b>${rejected ? 'O GitHub recusou o token: expirou, foi apagado ou perdeu o acesso ao repositório. Cria um novo token e volta a ligar nas Definições.' : `Sem sincronizar${since ? ' há ' + left(Date.now() - since) : ''} (${esc(syncSt.err)}).`} Os registos continuam guardados neste telemóvel, mas não chegam ao outro.
+  return `<div class="alert amber" role="alert" data-seen="syncwarn"><b>A sincronização está parada</b>${rejected ? 'O GitHub recusou o token: expirou, foi apagado ou perdeu o acesso ao repositório. Já não se liga outra vez ao GitHub: passa para a família cifrada em Mais › Família e partilha. Os registos deste telemóvel seguem todos.' : `Sem sincronizar${since ? ' há ' + left(Date.now() - since) : ''} (${esc(syncSt.err)}).`} Os registos continuam guardados neste telemóvel, mas não chegam ao outro.
     <div class="row"><button class="btn sm pri" data-a="syncnow">Tentar agora</button><button class="btn sm" data-a="tab" data-v="more">Definições</button></div></div>`;
 }
 

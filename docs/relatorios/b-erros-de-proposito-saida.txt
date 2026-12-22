@@ -18,3 +18,11 @@
 | B18 registo grande demais sai sem aviso | apanhado | ✗   registo com imagem de 95 KB: done; em falta no servidor: 1 |
 
 18/18 apanhados (17 na primeira volta; B12 depois de reforçar o teste)
+| B19 um repositório sem acesso conta como vazio | apanhado | FALHA  404 (token sem acesso ao repositório / repositório mudou de nome): não diz "Feito" quando faltam registos do repositório; faltam 73 de 223, dito ao utilizador: fal |
+| B20 a app manda apagar um repositório que não leu | PASSOU |  |
+| B21 as vacinas de origem contam como o mesmo bebé | apanhado | FALHA  GitHub de outro bebé entra na família (103): o perfil da família fica, como diz o aviso  {"nome":"Bebé Teste","dob":"2026-10-08"} |
+| B22 o segundo telemóvel não é avisado de que o outro já passou | apanhado | FALHA  os dois ao mesmo tempo: uma família (2) e um aviso (0) |
+| B23 os dois ao mesmo tempo fazem duas famílias | PASSOU |  |
+| B24 a nota fica no repositório quando a passagem falha | apanhado | FALHA  e a nota sai do repositório |
+
+4/6 apanhados

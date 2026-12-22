@@ -59,6 +59,21 @@ No fim: «Feito: este telemóvel está na família cifrada», quantos registos f
 
 Os ensaios dele passaram a fazer parte da bateria (`tests/assistente/passagem/`, zona `passagem`). Mudei três: o do GitHub em baixo, o do ficheiro danificado por convite e o da imagem grande esperavam o fim da passagem, e agora a app para e avisa.
 
+#### Segundo tester de dados (22/12, instância nova)
+
+Escreveu de raiz os seus ensaios. Quando a app consegue ler o repositório, nada se perdeu nem se duplicou (1303 → 1303, 4300 registos em 7 meses, falha ou morte em cada pedido). Encontrou seis falhas à volta da passagem, todas corrigidas:
+
+| Falha | Correção |
+|---|---|
+| **Alta.** O GitHub responde 404 quando o token perde o acesso. A app tomava isso por «repositório vazio», dizia «Feito» e deixava registos para trás | Com 404 a app pergunta pelo próprio repositório. Se não o vê, para e avisa, também na sincronização normal |
+| **Alta.** Se os dois pais carregassem em «Passar», ficavam duas famílias separadas, sem aviso | O primeiro deixa no repositório uma nota (data e número ao acaso, nada do bebé). O segundo é avisado e convidado a pedir o convite. De dois ao mesmo tempo só um segue. Os textos dizem que só um telemóvel passa |
+| **Média.** Depois de «Passar só com os registos deste telemóvel», a app mandava apagar um repositório que não tinha lido | Diz «Não apagues já o repositório antigo» e porquê |
+| **Média.** O aviso de token recusado mandava voltar a ligar, o que já não existe | Manda passar para a família cifrada |
+| **Média-baixa.** As vacinas e os marcos de origem, iguais em todos os bebés, faziam a app tomar outro bebé pelo mesmo | Esses registos deixam de contar para reconhecer o bebé |
+| **Baixa.** Depois de a app morrer a meio, a passagem ficava bloqueada até 90 segundos | O bloqueio é do navegador e desaparece com a janela |
+
+Com um token só de leitura a nota não pode ser deixada: aí só o texto da folha avisa. Os ensaios ficam em `tests/assistente/passagem2/`. Escritos por mim, a partir dos dele: `09-outro-ja-passou.js`.
+
 ### 4. Privacidade
 
 A secção «Sincronização antiga por GitHub» diz que já não pode ser ligada, que quem a tem continua a enviar sem cifra até passar, o que acontece ao token, e que passar não apaga o repositório. A linha de «Como apagar» diz como apagar o repositório e o token no GitHub.
