@@ -24,7 +24,8 @@ const PASS = 'cegonha-azul-9';
     if (!o.novo) { await p.evaluate(() => { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); s('me', 'Mãe'); s('ver', 9999); s('hideInstall', true); localStorage.setItem('btp:lang', '"pt"'); }); await p.reload(); }
     await pronto(p); return p;
   };
-  const pronto = async p => { await p.waitForTimeout(300); await p.evaluate(async () => { if (typeof SV !== 'undefined') { await SV.ready; await svBusy; } }); await p.waitForTimeout(200); };
+  // the page of the app is there with its scripts (a reload may still be on its way when the navigation is announced)
+  const pronto = async p => { await p.waitForTimeout(300); await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof S === 'function'); await p.evaluate(async () => { if (typeof SV !== 'undefined') { await SV.ready; await svBusy; } }); await p.waitForTimeout(200); };
   const abre = async p => { await p.reload(); await pronto(p); };
   const mem = p => p.evaluate(() => [...recs.values()].map(r => ({ ...r }))), disk = (p, pre = 'bt:') => p.evaluate(pre => JSON.parse(localStorage.getItem(pre + 'buckets') || '[]').flatMap(b => JSON.parse(localStorage.getItem(pre + 'b:' + b) || '[]')), pre);
   const uns = L => L.filter(r => r.u > 0), vivos = L => L.filter(r => r.u > 0 && !r.x && r.id !== 'settings');
@@ -85,7 +86,12 @@ const PASS = 'cegonha-azul-9';
         const t = await txt(p), fv = cmp(vivos(D), vivos(agora)).faltam; ok(`${modo}: não arranca em silêncio, propõe recuperar com data, bebé e número`, /Recuperar dados/.test(t) && /Bia/.test(t) && /\d+ registos/.test(t) && new RegExp('recupera ' + fv + '\\b').test(t), [fv, d, t.slice(0, 300)]);
         if (modo !== 'mês em falta') { const q = await p.evaluate(async () => { const m = (await svMetas()).filter(x => x.why === 'estragado'); return Promise.all(m.map(x => svText(x.key))); }); ok(`${modo}: o original ficou guardado igual`, q.length === 1 && raw && Object.values(raw).includes(q[0]), q.map(x => x.length)); ok(`${modo}: o que ainda se lê já está na app`, agora.length > D.length * 0.75 && d.faltam > 0, d); }
         await toca(p, 'svget'); await p.waitForTimeout(500); const e = cmp(D, uns(await mem(p))); ok(`${modo}: recuperar deixa tudo como estava, sem duplicar`, igual(e), e); await toca(p, 'svback'); await abre(p); const f = cmp(D, uns(await disk(p))); ok(`${modo}: no disco também, e já não volta a perguntar`, igual(f) && await txt(p) === '' && !/Faltam/.test(await warn(p)), [f, await txt(p)]); semErros(p, modo); await p.context().close();
-      } },
+      }
+      // sem cópia nenhuma: um mês desaparecido também não passa em silêncio
+      const p = await phone(); await fill(p, 200, 'm'); await p.evaluate(async () => { LS.set('svVer', APP_VER); await svDrop((await svMetas()).map(m => m.key)); const b = LS.get('buckets', []).find(x => /^\d/.test(x)); localStorage.removeItem('bt:b:' + b); }); await abre(p); ok('mês em falta e sem cópias: a app di-lo na mesma', /Faltam registos/.test(await txt(p)), (await txt(p)).slice(0, 200)); await p.context().close();
+      // uma cópia interna estragada nunca é proposta nem reposta: vale a anterior, que está boa
+      const q = await phone(); await fill(q, 120, 'k'); const K = uns(await mem(q)); await copia(q, 'importar'); await q.evaluate(() => put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }, true)); await copia(q); const x = await q.evaluate(async () => { const m = (await svMetas())[0], t = await svText(m.key); await svTx('readwrite', (a, b) => { b.put(t.replace(/"ml":120/g, '"ml":999'), m.key); }); return m.key; });
+      ok('cópia interna mudada por fora: não se lê como boa', await q.evaluate(async k => (await svRead((await svMetas()).find(m => m.key === k))) === null, x)); await q.evaluate(() => localStorage.clear()); await abre(q); await toca(q, 'svget'); const d = cmp(K, uns(await mem(q))); ok('e recupera-se da anterior, que está boa', igual(d), d); semErros(q, 'cópia estragada'); },
     async apagado() { // localStorage apagado por inteiro
       const p = await phone(); await fill(p, 400, 'z'); const D = uns(await mem(p)); await copia(p); await p.evaluate(() => localStorage.clear()); await abre(p); const t = await txt(p); ok('localStorage apagado: propõe a cópia, não fica nas boas-vindas', /Recuperar dados/.test(t) && /Bia/.test(t) && !/Bem-vindo/.test(t), t.slice(0, 200));
       await toca(p, 'svget'); const d = cmp(D, uns(await mem(p))); ok('localStorage apagado: tudo volta, igual', igual(d), d); await toca(p, 'svback'); ok('a seguir pergunta quem regista', /Quem está a registar|Pai/.test(await txt(p)), (await txt(p)).slice(0, 80)); semErros(p, 'apagado');

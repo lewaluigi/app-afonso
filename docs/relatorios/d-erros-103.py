@@ -21,7 +21,7 @@ E = [
  ('D13 um mês em falta não é notado', S, "if (s == null) { SV.miss.push(b); out.set(b, []); continue; }", "if (s == null) { out.set(b, []); continue; }", T('estragado')),
  ('D14 o bebé removido não deixa cópia', X, "svGone(", "(() => {})(", T('remover')),
  ('D15 criar família sem dizer o que sai', C, 'data-a="famask">Criar', 'data-a="famnew">Criar', Q('avisos')),
- ('D16 abrir a app manda um pedido para fora', A, "function render(", "setTimeout(() => fetch('https://exemplo.pt/?n=' + recs.size).catch(() => {}), 50); function render(", Q('origem')),
+ ('D16 abrir a app manda um pedido para fora', A, "function render(", "setTimeout(() => fetch('https://api.github.com/?n=' + recs.size).catch(() => {}), 50); function render(", Q('origem')),
  ('D17 boas-vindas sem recuperar dados', X, "Já usei a app: recuperar dados", "Já usei a app", Q('primeiro')),
  ('D18 o APK volta a deixar o Android copiar', W, 'android:allowBackup="false" android:fullBackupContent', 'android:allowBackup="true" android:fullBackupContent', K),
 ]
@@ -38,8 +38,8 @@ def run(e):
         open(f'{d}/{f}', 'w', encoding='utf-8').write(s.replace(a, b))
         try: r = subprocess.run(cmd.split(), cwd=d, capture_output=True, text=True, timeout=500, env={**os.environ, 'LIVE': LIVE}); t, rc = r.stdout, r.returncode
         except subprocess.TimeoutExpired as x: t, rc = (x.stdout or b'').decode(), 'tempo'
-        bad = [l for l in t.split('\n') if l.startswith('✗')]
-        return n, 'apanhado' if rc and bad else 'PASSOU SEM SER APANHADO', (bad or [''])[0][:200]
+        bad = [l for l in t.split('\n') if l.strip().startswith('✗')]
+        return n, 'apanhado' if rc and bad else 'PASSOU SEM SER APANHADO', (bad or [''])[0].strip()[:200]
 only = sys.argv[1:]; TODOS = [e for e in E if not only or e[0].split()[0] in only]
 with cf.ThreadPoolExecutor(int(os.environ.get('N', 3))) as ex: R = list(ex.map(run, TODOS))
 for r in R: print(' · '.join(r))
