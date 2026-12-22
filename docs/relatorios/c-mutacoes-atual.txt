@@ -1,0 +1,729 @@
+Erros de propósito dos scripts do emulador, contra o código atual. Os que o tester escreveu contra código que entretanto
+mudou foram reescritos com o mesmo erro (letra b, c ou d); os originais, sem edições, estão em c-mutacoes.txt e c-mutacoes-2.txt.
+Reescritos: 1. falha com emulador vivo dada como queda · 2. falhas.txt ignorado em correr · 3. código de saída perdido (C=0) · 8. indisponível bloqueia · 10. última tentativa manda no veredicto (sem break)  [sem efeito prático: depois de passou ou falhou não há mais tentativas] · 14. limite do teste por omissão 35m -> 35s · 15. limite do teste por omissão 35m -> 90m (maior que o passo) · 21. veredicto continue-on-error · 22. continue-on-error no job inteiro · 32. NEW escrito com outro nome no GITHUB_ENV · 38. continue-on-error no download do APK novo · 50. emulador só corre à mão, saltado no push · 56. live com simular · 59. alive compara com número (sempre falso) · 65. correr.js sai sempre com 0 · 66. exceção de uma parte engolida · 2.6. estado a-testar escrito antes de saber se o emulador responde · 2.7. fechar só mata o timeout, não o grupo (o node fica vivo) · 2.8. veredicto: nao-testado contado como passou · 2.9. LINK sem «cannot connect to daemon» nem «failed to start/check daemon» (o erro original, porta 5037) · 2.10. LINK largo demais: qualquer «error» ou «timeout» conta como ligação perdida · 2.18. adb start-server falhado faz falhar as definições (sem || true) · 2.21. APK novo em falta passa em silêncio (testa-se o publicado) · 2.27. a construção não espera por voz-essencial, onde corre este teste
+
+## 4. veredicto falhou sai com 0
+Ficheiro: tests/emulador/tentativa.sh
+-      falhou) M="Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas:$T)"; L=error; C=1;;
++      falhou) M="Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas:$T)"; L=error; C=0;;
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [falha, passa, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [rebenta, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [falha-e-cai, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [parado-com-falha, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [preso, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [nada, falha] → 2 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:nao-arrancou 2:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-2"]}
+✗ [nada, nada, falha] → 3 tentativa(s), falhou, bloqueia · {"corridas":3,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:nao-arrancou 2:nao-arrancou 3:falhou)\n","esperas":[30,60],"testes":["p emulador-saida/tentativa-3"]}
+✗ [cai, cai, cai] → 3 tentativa(s), falhou, bloqueia · {"corridas":3,"bloqueia":false,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:caiu 2:caiu 3:caiu)\n","esperas":[30,60],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2","p emulador-saida/tentativa-3"]}
+28/36
+Apanhado: sim
+
+## 5. 3 quedas a meio dadas como indisponível
+Ficheiro: tests/emulador/tentativa.sh
+-    [ $Q -lt $MAX ] || F=falhou
++    true
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [cai, cai, cai] → 3 tentativa(s), falhou, bloqueia · {"corridas":3,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 3 tentativas (tentativas: 1:caiu 2:caiu 3:caiu). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30,60],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"
+35/36
+Apanhado: sim
+
+## 6. falha também repetida
+Ficheiro: tests/emulador/tentativa.sh
+-    case "$E" in nao-arrancou|caiu) [ "$N" -ge $MAX ] || R=sim;; esac
++    case "$E" in nao-arrancou|caiu|falhou) [ "$N" -ge $MAX ] || R=sim;; esac
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [falha, passa, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+✗ uma falha da app não é repetida até passar · 
+✗ [rebenta, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+✗ [falha-e-cai, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+✗ [parado-com-falha, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+✗ [preso, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:falhou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+✗ [nada, falha] → 2 tentativa(s), falhou, bloqueia · {"corridas":3,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:nao-arrancou 2:falhou)\n","esperas":[30,60],"testes":["p emulador-saida/tentativa-2"]}
+29/36
+Apanhado: sim
+
+## 7. queda não repetida
+Ficheiro: tests/emulador/tentativa.sh
+-    case "$E" in nao-arrancou|caiu) [ "$N" -ge $MAX ] || R=sim;; esac
++    case "$E" in nao-arrancou) [ "$N" -ge $MAX ] || R=sim;; esac
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [cai, passa] → 2 tentativa(s), passou, não bloqueia · {"corridas":1,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 3 tentativas (tentativas: 1:caiu 2:nao-arrancou 3:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [parado, passa] → 2 tentativa(s), passou, não bloqueia · {"corridas":1,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 3 tentativas (tentativas: 1:caiu 2:nao-arrancou 3:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [cai, nada, nada] → 3 tentativa(s), indisponivel, não bloqueia · {"corridas":1,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 3 tentativas (tentativas: 1:caiu 2:nao-arrancou 3:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+✗ [cai, cai, cai] → 3 tentativa(s), falhou, bloqueia · {"corridas":1,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 3 tentativas (tentativas: 1:caiu 2:nao-arrancou 3:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[],"testes":["p emulador-saida/tentativa-1"]}
+32/36
+Apanhado: sim
+
+## 9. passo cortado ignora falhas.txt em fechar
+Ficheiro: tests/emulador/tentativa.sh
+-    if [ "$E" = a-testar ]; then if [ -s "$BASE/tentativa-$N/falhas.txt" ]; then E=falhou; else E=caiu; fi; echo $E > "$BASE/tentativa-$N/estado"; fi
++    if [ "$E" = a-testar ]; then if [ -s "$BASE/tentativa-$N/falhas.txt" ]; then E=caiu; else E=caiu; fi; echo $E > "$BASE/tentativa-$N/estado"; fi
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [parado-com-falha, passa] → 1 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":false,"estado":"passou","txt":"::notice title=Emulador::Emulador: a app passou (tentativas: 1:caiu 2:passou)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+35/36
+Apanhado: sim
+
+## 11. MAX=2
+Ficheiro: tests/emulador/tentativa.sh
+-BASE=emulador-saida; MAX=3; ESPERA=${ESPERA:-30}
++BASE=emulador-saida; MAX=2; ESPERA=${ESPERA:-30}
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ [nada, nada, nada] → 3 tentativa(s), indisponivel, não bloqueia · {"corridas":2,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 2 tentativas (tentativas: 1:nao-arrancou 2:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30],"testes":[]}
+✗ entre tentativas espera cada vez mais · 30
+✗ [mudo, mudo, mudo] → 3 tentativa(s), indisponivel, não bloqueia · {"corridas":2,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 2 tentativas (tentativas: 1:nao-arrancou 2:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30],"testes":[]}
+✗ [nada, nada, passa] → 3 tentativa(s), passou, não bloqueia · {"corridas":2,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 2 tentativas (tentativas: 1:nao-arrancou 2:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30],"testes":[]}
+✗ [nada, nada, falha] → 3 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 2 tentativas (tentativas: 1:nao-arrancou 2:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30],"testes":[]}
+✗ [cai, nada, nada] → 3 tentativa(s), indisponivel, não bloqueia · {"corridas":2,"bloqueia":false,"estado":"indisponivel","txt":"::warning title=Emulador::Emulador indisponível: não arrancou ou caiu nas 2 tentativas (tentativas: 1:caiu 2:nao-arrancou). O APK NÃO foi testado no emulador e a publicação não fica bloqueada\n","esperas":[30],"testes":["p emulador-saida/tentativa-1"]}
+✗ [cai, cai, cai] → 3 tentativa(s), falhou, bloqueia · {"corridas":2,"bloqueia":true,"estado":"falhou","txt":"::error title=Emulador::Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas: 1:caiu 2:caiu)\n","esperas":[30],"testes":["p emulador-saida/tentativa-1","p emulador-saida/tentativa-2"]}
+29/36
+Apanhado: sim
+
+## 12. espera constante
+Ficheiro: tests/emulador/tentativa.sh
+-      sleep $((ESPERA * N)); timeout 60 adb start-server || true
++      sleep $((ESPERA)); timeout 60 adb start-server || true
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ entre tentativas espera cada vez mais · 30,30
+35/36
+Apanhado: sim
+
+## 13. espera por omissão 30 -> 0
+Ficheiro: tests/emulador/tentativa.sh
+-BASE=emulador-saida; MAX=3; ESPERA=${ESPERA:-30}
++BASE=emulador-saida; MAX=3; ESPERA=${ESPERA:-0}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 16. vivo só pergunta uma vez (adb hesita: falha vira queda)
+Ficheiro: tests/emulador/tentativa.sh
+-vivo() { local i; for i in 1 2 3 4 5; do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
++vivo() { local i; for i in 5; do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 17. não mata o emulador preso entre tentativas
+Ficheiro: tests/emulador/tentativa.sh
+-      timeout 20 adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; timeout 20 adb kill-server >/dev/null 2>&1
++      timeout 20 adb kill-server >/dev/null 2>&1
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 18. não reinicia o adb entre tentativas (a causa original, porta 5037)
+Ficheiro: tests/emulador/tentativa.sh
+-      timeout 20 adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; timeout 20 adb kill-server >/dev/null 2>&1
++      timeout 20 adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; true
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 19. veredicto não escreve no resumo
+Ficheiro: tests/emulador/tentativa.sh
+-    echo "::$L title=Emulador::$M"; echo "$M" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "estado=$F" >> "${GITHUB_OUTPUT:-/dev/null}"; exit $C;;
++    echo "::$L title=Emulador::$M"; echo "estado=$F" >> "${GITHUB_OUTPUT:-/dev/null}"; exit $C;;
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 20. veredicto || true
+Ficheiro: .github/workflows/emulador.yml
+-        run: bash tests/emulador/tentativa.sh veredicto
++        run: bash tests/emulador/tentativa.sh veredicto || true
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ emulador.yml: o último passo é o veredicto e nada o desliga · 
+35/36
+Apanhado: sim
+
+## 23. tentativa 2 sem continue-on-error
+Ficheiro: .github/workflows/emulador.yml
+-        continue-on-error: true
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ emulador.yml, tentativa 2: arranca do zero, a falha não acaba o job, e corre tentativa.sh · 
+35/36
+Apanhado: sim
+
+## 24. com snapshot
+Ficheiro: .github/workflows/emulador.yml
+-          O="-no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=1200
++          O="-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=1200
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ emulador.yml: sem snapshot e com mais tempo para arrancar · # cold start, never a snapshot; the deliberate failure asks for an AVD that does not exist, the way a broken image fails
+35/36
+Apanhado: sim
+
+## 25. tempo de arranque 600
+Ficheiro: .github/workflows/emulador.yml
+-          O="-no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=1200
++          O="-no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"; BAD="$O -avd nao-existe"; T=600
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ emulador.yml: sem snapshot e com mais tempo para arrancar · # cold start, never a snapshot; the deliberate failure asks for an AVD that does not exist, the way a broken image fails
+35/36
+Apanhado: sim
+
+## 26. tempo de arranque não ligado na tentativa 1
+Ficheiro: .github/workflows/emulador.yml
+-          emulator-boot-timeout: ${{ steps.cfg.outputs.t1 }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 27. opções (sem snapshot) não ligadas na tentativa 1
+Ficheiro: .github/workflows/emulador.yml
+-          emulator-options: ${{ steps.cfg.outputs.o1 }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 28. tentativa 3 lê uma saída que não existe (o9): sem opções
+Ficheiro: .github/workflows/emulador.yml
+-          emulator-options: ${{ steps.cfg.outputs.o3 }}
++          emulator-options: ${{ steps.cfg.outputs.o9 }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 29. ciclo das opções só até 2 (tentativa 3 sem opções nem tempo)
+Ficheiro: .github/workflows/emulador.yml
+-          for n in 1 2 3; do o="$O"; t=$T
++          for n in 1 2; do o="$O"; t=$T
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 30. APK novo não chega ao teste na tentativa 1 (testa o publicado)
+Ficheiro: .github/workflows/emulador.yml
+-          script: bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
++          script: bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${VAR:+--variante "$VAR"}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 31. APK novo não chega ao teste na tentativa 3
+Ficheiro: .github/workflows/emulador.yml
+-          script: bash tests/emulador/tentativa.sh correr 3 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
++          script: bash tests/emulador/tentativa.sh correr 3 --pkg "$PKG" --antigo "$OLD" ${VAR:+--variante "$VAR"}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 33. script passa a "true || bash tentativa.sh correr 1": o teste nunca corre
+Ficheiro: .github/workflows/emulador.yml
+-          script: bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
++          script: true || bash tests/emulador/tentativa.sh correr 1 --pkg "$PKG" --antigo "$OLD" ${NEW:+--novo "$NEW"} ${VAR:+--variante "$VAR"}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 34. PRONTO sempre falso: nunca testa, sempre indisponível
+Ficheiro: .github/workflows/emulador.yml
+-          PRONTO: ${{ steps.pw.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.outcome == 'success' }}
++          PRONTO: ${{ steps.pwx.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.outcome == 'success' }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 35. PRONTO usa conclusion (com continue-on-error é sempre success)
+Ficheiro: .github/workflows/emulador.yml
+-          PRONTO: ${{ steps.pw.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.outcome == 'success' }}
++          PRONTO: ${{ steps.pw.outcome == 'success' && steps.driver.outcome == 'success' && steps.publicado.conclusion == 'success' }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 36. pronto nunca escrito na saída
+Ficheiro: .github/workflows/emulador.yml
+-          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
++          echo "prontos=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 37. simulação sempre ligada
+Ficheiro: .github/workflows/emulador.yml
+-            case "$SIMULAR" in 'nunca arranca') o="$BAD"; t=120;; 'só arranca à segunda') [ $n != 1 ] || { o="$BAD"; t=120; };; esac
++            case "$SIMULAR" in ''|'nunca arranca') o="$BAD"; t=120;; 'só arranca à segunda') [ $n != 1 ] || { o="$BAD"; t=120; };; esac
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 39. matriz fica vazia para "testes": nenhum emulador corre
+Ficheiro: .github/workflows/emulador.yml
+-            if [ "$K" = live ]; then M="$M{\"apk\":\"live\",\"api\":23},{\"apk\":\"live\",\"api\":$NEW},"; else M="$M{\"apk\":\"testes\",\"api\":$NEW},"; fi
++            if [ "$K" = live ]; then M="$M{\"apk\":\"live\",\"api\":23},{\"apk\":\"live\",\"api\":$NEW},"; else M="$M"; fi
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 40. condição do job emulador invertida (só corre com matriz vazia)
+Ficheiro: .github/workflows/emulador.yml
+-    if: needs.imagens.outputs.matriz != '[]'
++    if: needs.imagens.outputs.matriz == '[]'
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 41. driver sem continue-on-error (falha externa volta a bloquear)
+Ficheiro: .github/workflows/emulador.yml
+-        continue-on-error: true
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 42. emulador fora dos needs de publicar e porta
+Ficheiro: .github/workflows/apk-beta.yml
+-    needs: [apk, emulador]
++    needs: [apk]
+-    needs: [apk, emulador, porta]
++    needs: [apk, porta]
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ .github/workflows/apk-beta.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 43. publicar só needs emulador retirado
+Ficheiro: .github/workflows/apk-beta.yml
+-    needs: [apk, emulador, porta]
++    needs: [apk, porta]
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ .github/workflows/apk-beta.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 44. publicar com !cancelled()
+Ficheiro: .github/workflows/apk-beta.yml
+-    if: github.ref == 'refs/heads/main' && inputs.erro == ''
++    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.erro == '' }}
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ .github/workflows/apk-beta.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 45. publicar com erro de propósito
+Ficheiro: .github/workflows/apk-beta.yml
+-    if: github.ref == 'refs/heads/main' && inputs.erro == ''
++    if: github.ref == 'refs/heads/main' 
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ apk-beta.yml: um APK com erro de propósito nunca é publicado · 
+35/36
+Apanhado: sim
+
+## 46. publicar com erro de propósito (|| em vez de &&)
+Ficheiro: .github/workflows/apk-beta.yml
+-    if: github.ref == 'refs/heads/main' && inputs.erro == ''
++    if: github.ref == 'refs/heads/main' || inputs.erro == ''
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 47. simular ligado no push normal
+Ficheiro: .github/workflows/apk-beta.yml
+-      simular: ${{ startsWith(inputs.erro, 'E6') && 'nunca arranca' || startsWith(inputs.erro, 'E7') && 'só arranca à segunda' || '' }}
++      simular: ${{ startsWith(inputs.erro, 'E6') && 'nunca arranca' || startsWith(inputs.erro, 'E7') && 'só arranca à segunda' || 'nunca arranca' }}
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 48. emulador recebe apk: live
+Ficheiro: .github/workflows/apk-beta.yml
+-      apk: testes
++      apk: live
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 49. artefacto não passado: testa o APK publicado, não o novo
+Ficheiro: .github/workflows/apk-beta.yml
+-      artefacto: apk-novo
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 51. live sem emulador nos needs
+Ficheiro: docs/live/apk.yml
+-    needs: [apk, emulador]
++    needs: [apk]
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ docs/live/apk.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 52. live publicar always()
+Ficheiro: docs/live/apk.yml
+-    if: github.ref == 'refs/heads/main'
++    if: always() && github.ref == 'refs/heads/main'
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ docs/live/apk.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 53. live publicar success() || true
+Ficheiro: docs/live/apk.yml
+-    if: github.ref == 'refs/heads/main'
++    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+Comando: node tests/emulador/arranque.test.js (saída 1)
+✗ docs/live/apk.yml: a publicação espera pelo emulador e não passa por cima dele · 
+35/36
+Apanhado: sim
+
+## 54. live sem artefacto: testa o publicado
+Ficheiro: docs/live/apk.yml
+-      artefacto: apk-novo
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 55. live testa apk: testes
+Ficheiro: docs/live/apk.yml
+-      apk: live
++      apk: testes
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 57. falhas.txt nunca escrito
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 58. condição trocada (escreve quando passa)
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 60. escreve sem confirmar o emulador vivo (queda vira falha da app)
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (!cond && !info) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 61. só informativo também conta como falha
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (!cond && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 62. nome do ficheiro diferente
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falha.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 63. escreve na pasta por omissão, não em --saida
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join('emulador-saida', 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 64. linha vazia/ficheiro vazio
+Ficheiro: tests/emulador/correr.js
+-const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
++const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), ''); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
+Comando: node tests/emulador/arranque.test.js (saída 0)
+36/36
+Apanhado: NÃO
+
+## 2.1. adb que não responde: getprop sem limite de tempo
+Ficheiro: tests/emulador/tentativa.sh
+-vivo() { local i; for i in 1 2 3 4 5; do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
++vivo() { local i; for i in 1 2 3 4 5; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
+Comando: node tests/emulador/arranque.test.js
+Efeito provado (adb que não responde): o original desiste, com o erro fica preso.
+
+## 2.2. fechar: start-server falhado faz falhar o passo (sem || true)
+Ficheiro: tests/emulador/tentativa.sh
+-      sleep $((ESPERA * N)); timeout 60 adb start-server || true
++      sleep $((ESPERA * N)); timeout 60 adb start-server
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: com start-server falhado, «fechar 1» sai 0 no original e 1 com o erro; o passo falha, o job falha e a publicação fica bloqueada por culpa do emulador.
+
+## 2.3. fechar: emu kill e kill-server sem limite de tempo
+Ficheiro: tests/emulador/tentativa.sh
+-      timeout 20 adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; timeout 20 adb kill-server >/dev/null 2>&1
++      adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; adb kill-server >/dev/null 2>&1
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: com o adb preso, o original acaba e com o erro fica preso (só o limite do job o corta, e isso bloqueia).
+
+## 2.4. saída 3 (ligação perdida) deixa de ser queda
+Ficheiro: tests/emulador/tentativa.sh
+-    elif [ $C = 3 ]; then E=caiu
+Comando: node tests/emulador/arranque.test.js
+
+## 2.5. passou sem exigir completo: true
+Ficheiro: tests/emulador/tentativa.sh
+-    elif [ $C = 0 ] && grep -q '"completo": true' "$D/resultado.json" 2>/dev/null; then E=passou
++    elif [ $C = 0 ]; then E=passou
+Comando: node tests/emulador/arranque.test.js
+
+## 2.11. repetição da ligação sem espera (5 ms em vez de 5 s)
+Ficheiro: tests/emulador/correr.js
+-    log(`ligação ao emulador falhou (${t.slice(0, 100)}), nova tentativa ${i}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, +process.env.ESPERA_ADB || 5000);
++    log(`ligação ao emulador falhou (${t.slice(0, 100)}), nova tentativa ${i}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, +process.env.ESPERA_ADB || 5);
+Comando: node tests/emulador/arranque.test.js
+Falta: verificar o valor por omissão da espera (5000), hoje sempre substituído por ESPERA_ADB=20.
+
+## 2.12. só uma repetição da ligação em vez de quatro
+Ficheiro: tests/emulador/correr.js
+-    if (i >= 5) { if (o.soft) throw e; lost(t.slice(0, 200)); }
++    if (i >= 2) { if (o.soft) throw e; lost(t.slice(0, 200)); }
+Comando: node tests/emulador/arranque.test.js
+Falta: contar as tentativas quando a ligação não volta (install -r deve aparecer 5 vezes).
+
+## 2.13. exceção fora das partes não é falha e dá completo
+Ficheiro: tests/emulador/correr.js
+-})().catch(e => { ok('o teste correu até ao fim', false, e && e.stack || e); finish({}); });
++})().catch(e => { log('erro', e && e.stack || e); finish({}, true); });
+Comando: node tests/emulador/arranque.test.js
+Efeito provado (exceção fora das partes): original saída 1, completo false, falhas.txt escrito; com o erro saída 0, completo true, sem falhas.txt, ou seja «passou».
+
+## 2.14. fim normal sem completo: true (nunca passa, bloqueia sempre)
+Ficheiro: tests/emulador/correr.js
+-  finish(info, true);
++  finish(info);
+Comando: node tests/emulador/arranque.test.js
+Efeito: um teste todo certo nunca dá «passou», bloqueia sempre.
+
+## 2.15. app não instalada dá completo: true
+Ficheiro: tests/emulador/correr.js
+-  if (!installed) return finish(info, false, cannot);
++  if (!installed) return finish(info, true, cannot);
+Comando: node tests/emulador/arranque.test.js
+
+## 2.16. falha fatal no logcat (verificação final) passa a informativa
+Ficheiro: tests/emulador/correr.js
+-  ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
++  ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma', true);
+Comando: node tests/emulador/arranque.test.js
+Falta: adb a fingir que devolve uma linha fatal no logcat; exigir essa verificação em falhas.txt.
+
+## 2.17. alive sem limite curto: 20 s passa a 1 ms (nunca escreve falhas.txt)
+Ficheiro: tests/emulador/correr.js
+-const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
++const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 1 }).trim() === '1'; } catch (e) { return false; } };
+Comando: node tests/emulador/arranque.test.js
+
+## 2.19. npm falhado 5 vezes dá passo certo (pronto=true sem Playwright)
+Ficheiro: .github/workflows/emulador.yml
+-        run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
++        run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; sleep $((n * 20)); done
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: npm sempre a falhar, original sai 1, com o erro sai 0; PRONTO fica true e a falta do Playwright vira falha da app.
+
+## 2.20. APK publicado não descarregado dá passo certo
+Ficheiro: .github/workflows/emulador.yml
+-          mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
++          mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; sleep $((n * 20)); done
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: gh sempre a falhar, original sai 1, com o erro sai 0; PRONTO fica true.
+
+## 2.22. APK novo só descarregado para o live
+Ficheiro: .github/workflows/emulador.yml
+-        if: inputs.artefacto != ''
++        if: inputs.artefacto != '' && matrix.apk == 'live'
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): na versão de testes o passo seguinte falha, publicação sempre bloqueada; junto com o erro 21 passaria em silêncio.
+
+## 2.23. a variante nunca chega ao teste (Android 6 fica «não testado», sem bloquear)
+Ficheiro: .github/workflows/emulador.yml
+-          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
++          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VARIANTE=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): a API 23 do live dá sempre «nao-testado», que não bloqueia.
+
+## 2.24. a versão publicada de testes aponta para o APK do live
+Ficheiro: .github/workflows/emulador.yml
+-          if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso-beta.apk; P=pt.afonso.tracker.beta; fi
++          if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso.apk; P=pt.afonso.tracker; fi
+Comando: node tests/emulador/arranque.test.js
+Falta: correr o passo publicado com gh a fingir, para testes e live, e comparar PKG e OLD.
+
+## 2.25. tentativa 2 com limite do passo de 360 min (mais do que o job)
+Ficheiro: .github/workflows/emulador.yml
+-        timeout-minutes: 65
++        timeout-minutes: 360
+Comando: node tests/emulador/arranque.test.js
+
+## 2.26. o teste das tentativas deixa de bloquear na publicação
+Ficheiro: .github/workflows/apk-beta.yml
+-        run: node tests/emulador/arranque.test.js
++        run: node tests/emulador/arranque.test.js || true
+Comando: node tests/emulador/arranque.test.js
+Falta: comparar o texto exato do passo em voz-essencial, sem «|| true» nem continue-on-error.
+
+## 2.28. publica uma cópia que não é o APK testado (vem do que está publicado)
+Ficheiro: .github/workflows/apk-beta.yml
+-          cp out/app-release.apk afonso-beta.apk
++          gh release download apk -R $GITHUB_REPOSITORY -p afonso-beta.apk --clobber
+Comando: node tests/emulador/arranque.test.js
+Falta: verificar que publicar descarrega o artefacto apk-novo e copia out/app-release.apk (o mesmo que o emulador recebeu).
+
+## 2.29. live: publicar não espera pelo emulador
+Ficheiro: docs/live/apk.yml
+-    needs: [apk, emulador]
++    needs: apk
+Comando: node tests/emulador/arranque.test.js
+
+## 2.30. live: a publicação leva a variante do emulador para os telemóveis
+Ficheiro: docs/live/apk.yml
+-          name: apk-novo
++          name: apk-emulador-x86
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): em produção o passo «Publish» falharia por não haver vcode.txt em out-x86; por isso bloqueia, não chega aos telemóveis.
+
+## 1b. falha com o emulador vivo dada como queda
+Ficheiro: tests/emulador/tentativa.sh
+-    elif vivo; then E=falhou
++    elif false; then E=falhou
+
+## 2b. falhas.txt ignorado em correr
+Ficheiro: tests/emulador/tentativa.sh
+-    if [ -s "$D/falhas.txt" ]; then E=falhou
++    if false && [ -s "$D/falhas.txt" ]; then E=falhou
+
+## 3b. código de saída perdido
+Ficheiro: tests/emulador/tentativa.sh
+-    timeout -k 30 "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
++    timeout -k 30 "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=0
+
+## 8b. indisponível bloqueia
+Ficheiro: tests/emulador/tentativa.sh
+-        F=indisponivel; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; L=warning; C=0;;
++        F=indisponivel; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; L=warning; C=1;;
+
+## 10b. sem break depois de passou ou falhou
+Ficheiro: tests/emulador/tentativa.sh
+-      case "$E" in passou|falhou|nao-testado|parcial) F=$E; break;; caiu|a-testar) [ ! -e "$BASE/tentativa-$N/app-aberta" ] || Q=$((Q + 1));; esac; done
++      case "$E" in passou|falhou|nao-testado|parcial) F=$E;; caiu|a-testar) [ ! -e "$BASE/tentativa-$N/app-aberta" ] || Q=$((Q + 1));; esac; done
+
+## 14b. limite do teste 35s
+Ficheiro: tests/emulador/tentativa.sh
+-    timeout -k 30 "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
++    timeout -k 30 "${LIMITE:-35s}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
+
+## 15b. limite do teste 90m, maior que o passo
+Ficheiro: tests/emulador/tentativa.sh
+-    timeout -k 30 "${LIMITE:-35m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
++    timeout -k 30 "${LIMITE:-90m}" node tests/emulador/correr.js "$@" --saida "$D" & T=$!; echo "$$ $T" > "$D/pids"; wait $T; C=$?
+
+## 21b. veredicto com continue-on-error
+Ficheiro: .github/workflows/emulador.yml
+-      - name: Verdict
++      - name: Verdict
++        continue-on-error: true
+
+## 22b. continue-on-error no trabalho inteiro
+Ficheiro: .github/workflows/emulador.yml
+-    name: emulador (${{ matrix.apk }}, API ${{ matrix.api }})
++    name: emulador (${{ matrix.apk }}, API ${{ matrix.api }})
++    continue-on-error: true
+
+## 32b. NEW escrito com outro nome
+Ficheiro: .github/workflows/emulador.yml
+-          ls -la novo; echo "NEW=$F" >> "$GITHUB_ENV"
++          ls -la novo; echo "NOVO=$F" >> "$GITHUB_ENV"
+
+## 38b. continue-on-error no APK novo
+Ficheiro: .github/workflows/emulador.yml
+-      - name: The new APK (built by this run)
++      - name: The new APK (built by this run)
++        continue-on-error: true
+
+## 50b. o emulador só corre à mão
+Ficheiro: .github/workflows/apk-beta.yml
+-  emulador:
+-    needs: apk
++  emulador:
++    if: github.event_name == 'workflow_dispatch'
++    needs: apk
+
+## 56b. live com simular
+Ficheiro: docs/live/apk.yml
+-      variante: apk-emulador-x86
++      variante: apk-emulador-x86
++      simular: nunca arranca
+
+## 59b. alive compara com número
+Ficheiro: tests/emulador/correr.js
+-const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
++const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === 1; } catch (e) { return false; } };
+
+## 65b. correr.js sai sempre com 0
+Ficheiro: tests/emulador/correr.js
+-  process.exit(bad.length ? 1 : cannot ? NOT_TESTED : all === 'partial' ? PARTIAL : all === true ? 0 : 1);
++  process.exit(bad.length ? 0 : cannot ? NOT_TESTED : all === 'partial' ? PARTIAL : all === true ? 0 : 1);
+
+## 66b. exceção de uma parte engolida
+Ficheiro: tests/emulador/correr.js
+-const part = async (name, f) => { log('==== ' + name); went.push(name); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
++const part = async (name, f) => { log('==== ' + name); went.push(name); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', true, (e && e.message || e) + ' · captura ' + s); } };
+
+## 2.6b. estado a-testar escrito antes de saber se o emulador responde
+Ficheiro: tests/emulador/tentativa.sh
+-    N=$2; shift 2; D="$BASE/tentativa-$N"; mkdir -p "$D"
++    N=$2; shift 2; D="$BASE/tentativa-$N"; mkdir -p "$D"
++    echo a-testar > "$D/estado"
+
+## 2.7b. fechar mata só o timeout, não o grupo
+Ficheiro: tests/emulador/tentativa.sh
+-      ! cat "/proc/$T/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q "correr.js" || kill -9 -- "-$T" 2>/dev/null
++      ! cat "/proc/$T/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q "correr.js" || kill -9 "$T" 2>/dev/null
+
+## 2.8b. nao-testado contado como passou
+Ficheiro: tests/emulador/tentativa.sh
+-      case "$E" in passou|falhou|nao-testado|parcial) F=$E; break;; caiu|a-testar) [ ! -e "$BASE/tentativa-$N/app-aberta" ] || Q=$((Q + 1));; esac; done
++      case "$E" in nao-testado) F=passou; break;; passou|falhou|parcial) F=$E; break;; caiu|a-testar) [ ! -e "$BASE/tentativa-$N/app-aberta" ] || Q=$((Q + 1));; esac; done
+
+## 2.9b. LINK sem «cannot connect to daemon»
+Ficheiro: tests/emulador/correr.js
+-const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+
+## 2.9c. LINK sem «unable to connect to daemon», o erro da porta 5037
+Ficheiro: tests/emulador/correr.js
+-const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+
+## 2.9d. LINK sem ECONNREFUSED
+Ficheiro: tests/emulador/correr.js
+-const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+
+## 2.10b. LINK largo demais
+Ficheiro: tests/emulador/correr.js
+-const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /ECONNREFUSED 127\.0\.0\.1:5037|connect ECONNREFUSED|device offline|error|timeout|INSTALL_FAILED|no devices\/emulators found|unable to connect to (the )?(adb )?daemon|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+
+## 2.18b. adb start-server que falha estraga as definições
+Ficheiro: .github/workflows/emulador.yml
+-          timeout 60 adb start-server || true
++          timeout 60 adb start-server
+
+## 2.21b. APK novo em falta passa em silêncio
+Ficheiro: .github/workflows/emulador.yml
+-          F=$(ls novo/*.apk 2>/dev/null | head -1); [ -n "$F" ] || { echo "::error::the new APK is not in the artifact"; exit 1; }
++          F=$(ls novo/*.apk 2>/dev/null | head -1); [ -n "$F" ] || { echo "::error::the new APK is not in the artifact"; true; }
+
+## 2.27b. a construção não espera pelos testes
+Ficheiro: .github/workflows/apk-beta.yml
+-    needs: [voz-essencial, scripts-do-emulador]
++    needs: voz-essencial
+
+## 2.27c. a construção não espera pela voz
+Ficheiro: docs/live/apk.yml
+-    needs: [voz-essencial, scripts-do-emulador]
++    needs: scripts-do-emulador

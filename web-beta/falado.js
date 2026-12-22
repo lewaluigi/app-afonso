@@ -102,7 +102,14 @@ function ptFala(text) {
   R('\\b(?:pegou|caiu|ferrou|entrou|embalou) (?:logo |outra vez |de novo )?(?:no|num|a) sono\\b(?: profundo)?', 'adormeceu'); R('\\bfoi(?:-se)? (?:la )?(?:para o|ao|a) sono\\b', 'adormeceu'); R('\\bfech(?:ou|ar) os olhinhos\\b', 'adormeceu');
   R('\\b(?:banho|fralda|coco|xixi|sesta|febre) nao (?:houve|fez|tem|teve|ha|quis|deu)\\b', mark);
   // what the one speaking feels or thinks of it, in a part of its own ("estou assustado", "não gosto nada disto")
-  R('(?<=[,.;] *)(?:(?:e |mas |ai |que )?(?:eu )?(?:ja )?(?:estou|estamos|fiquei|ficamos|nao gosto|nao gostei|nao sei|sei la|nao percebo|gracas a|louvado|coitad\\p{L}+|que (?:alivio|susto|bom|chatice|rico|lindo)|valha-me|ai jesus|tenho (?:medo|sono)|estou-me)\\b[^,.;\\d]*)(?=[,.;]|$)', m => falaRe('\\b(?:mam|beb[ei]|biber|fralda|xixi|coco|dorm|leite|banho|febre|bomba|dar|dei|mudar)').test(m) ? m : mark(m));
+  R('(?<=[,.;] *)(?:(?:e |mas |ai |que )?(?:eu )?(?:ja )?(?:estou|estamos|fiquei|ficamos|nao gosto|nao gostei|nao sei|sei la|nao percebo|gracas a|louvado|coitad\\p{L}+(?= *(?:[,.;]|$))|que (?:alivio|susto|bom|chatice|rico|lindo)|valha-me|ai jesus|tenho (?:medo|sono)|estou-me)\\b[^,.;\\d]*)(?=[,.;]|$)', m => falaRe('\\b(?:mam|beb[ei]|biber|fralda|xixi|coco|dorm|leite|banho|febre|bomba|dar|dei|mudar)').test(m) ? m : mark(m));
+  R('\\bagora (?:e )?(?:para a |vai para a |vamos para a )?cama\\b(?= *(?:[,.;]|$))', 'adormeceu'); R('\\b(?:o )?sono foi (as|a|ao)\\b', 'adormeceu $1');
+  // "sujou-se até às orelhas", "passa pouco", "nem deu para nada", "o resto foi para o cano": said of it, not another record
+  R('(?<=[,.;] *)(?:e )?(?:sujou-se|sujou tudo|lambuzou-se|(?:ja )?passa pouco|nem deu para (?:a )?nada|o resto foi|largou logo|que nem um|ficou (?:so )?um|ficou tod[oa]) ?[^,.;\\d]*(?=[,.;]|$)', m => falaRe('\\b(?:mam(?!a )|beb[ei]|xixi|coco|dorm|febre|chor|vomit|bols|calm|irrit|agitad|rabug)').test(m) ? m : mark(m));
+  // "à esquerda e largou a chorar", "desde que bebeu": how it ended is not a second action
+  R(`\\b(dormiu,? (?:nao,? |espera,? |alias,? )+)?(mamou) primeiro e so depois dormiu\\b`, 'mamou e dormiu');
+  // "acordou às duas, às quatro e às seis" with a comment before; "ele deitou às dez, acordou às onze"
+  R(`\\b(?:deitou-se|deitou|adormeceu) (as ${FALA_HM}${FALA_PER}),? (?:e )?(?:acordou|levantou-se|despertou) (as ${FALA_HM}${FALA_PER})`, (m, a, b) => `dormiu d${a} ${b}`);
   const DOER = '(?:mamou|mamaram|bebeu|comeu|dormiu|acordou|adormeceu|fez|houve|tomou|bolsou|vomitou|arrotou|quis|mamada|mudei|dei|jantou|almocou|lanchou)';
   R(`\\b(?:ainda )?(nao|nem|nunca) (?:lhe |me |o |a )?${DOER}\\b(?: (?:nada|(?:a |o )?(?:fralda|banho|biberao|sopa|coco|xixi|papa|jantar|almoco|lanche)))?`, (m, a, at, all) => falaRe('^(?:ainda|nem|nunca)').test(m) || falaRe('^ *(?:nada|[,.;]|hoje|desde|ha)').test(all.slice(at + m.length)) || falaRe('(?:nada|houve)$').test(m) ? mark(m) : m);
   R('\\b(comeu|bebeu|quis|mamou) (\\p{L}+) nao, ', (m, a, b) => mark(`${a} ${b}`) + ' z_não, ');

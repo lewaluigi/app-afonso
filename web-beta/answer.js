@@ -254,6 +254,12 @@ function askGuide(P, A) {
   return A;
 }
 
+// what was told together with the danger sign ("cocó com sangue") is offered to be logged too: the advice never eats a record
+function askAlarmLog(P, A) {
+  if (P.q || !P.raw || VIEWER() || typeof lgPlanOnce !== 'function' || lgIsQuestion(P.raw)) return A;
+  if (lgPlanOnce(P.raw).recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
+  return A;
+}
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
@@ -262,7 +268,7 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
-    A.sugg = []; return A;
+    A.sugg = []; return askAlarmLog(P, A);
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
   if (c.health) A.ctx.push(tx('Aconselhamento: {a}.', { a: c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') }));
@@ -271,7 +277,7 @@ function askAlarm(P, A) {
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Quando a pergunta fala de um sinal de alarme, a resposta começa sempre pelo contacto de emergência.';
   A.sugg = ['Quando procurar ajuda urgente?', 'O que dizer ao telefone?'];
-  return A;
+  return askAlarmLog(P, A);
 }
 
 const ASK_HELP = {
