@@ -26,11 +26,13 @@ As execuções vermelhas de 16/12 eram erros de propósito da versão 101, que t
 ## Testado localmente
 | Comando | Resultado |
 |---|---|
-| `node tests/emulador/arranque.test.js` | 135/135 |
-| `node tests/emulador/claro.test.js` | 12/12 |
-| `python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes-atual.txt` | RESULTADO_MUT |
+| `node tests/emulador/arranque.test.js` | 156/156 |
+| `node tests/emulador/claro.test.js` | 16/16 |
+| `python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes-atual.txt` | 99 de 99 no GitHub ([50943061683](https://github.com/lewaluigi/app-afonso/actions/runs/50943061683), trabalho «erros de propósito do emulador»), mais 14 de 14 localmente (V1 a V14, escritos depois da verificação independente) |
 
 Quatro erros de propósito passaram na primeira volta, e os testes foram reforçados: espera entre ligações reduzida a 5 ms (2.11), veredicto que não para no primeiro resultado (10b), estado escrito antes de o emulador responder (2.6b) e teste que fica vivo depois de cortado (2.7b, só no Ubuntu do GitHub).
+
+Depois da verificação independente ([c-verificacao-independente.md](c-verificacao-independente.md), sem edições) foram feitas as cinco melhorias que ela pedia: número mínimo de verificações por parte, falhas nativas lidas do registo do Android, um APK publicado que não instala deixa de contar como falha do novo, a falta de rede é dita como tal, e o teste da lista de imagens. O código mudou depois dela, por isso as provas no GitHub foram repetidas (ver a tabela).
 
 ## Testado no GitHub
 | O quê | Execução | Resultado |
@@ -38,7 +40,12 @@ Quatro erros de propósito passaram na primeira volta, e os testes foram reforç
 | APK do live, API 23 e 36 (c158214) | [50938090614](https://github.com/lewaluigi/app-afonso/actions/runs/50938090614) | verde |
 | APK do live, API 23 e 36 (748665b) | [50930879591](https://github.com/lewaluigi/app-afonso/actions/runs/50930879591) | verde |
 | Emulador que nunca arranca (8b538e0) | [50928157741](https://github.com/lewaluigi/app-afonso/actions/runs/50928157741) | verde, com «Emulador indisponível» |
-TABELA_GH
+| APK de testes, tudo normal (0e389f0) | [50943058068](https://github.com/lewaluigi/app-afonso/actions/runs/50943058068) | verde, emulador incluído |
+| APK do live, API 23 e 36 (0e389f0) | [50943069993](https://github.com/lewaluigi/app-afonso/actions/runs/50943069993) | verde |
+| Erro de propósito E1: voltar fecha a app (0e389f0) | [50943061190](https://github.com/lewaluigi/app-afonso/actions/runs/50943061190) | **vermelho, como tem de ser**: 38 de 42, bloqueou |
+| Erro de propósito E6: o emulador nunca arranca (0e389f0) | [50943064241](https://github.com/lewaluigi/app-afonso/actions/runs/50943064241) | verde, com «Emulador indisponível» |
+LINHA_E7
+TABELA_FIM
 
 ## Não testado num telemóvel real
 Tudo. O emulador não substitui o Pixel.

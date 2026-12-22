@@ -101,7 +101,7 @@ function diskIn(b) {
   const raw = rawOf(b); if (raw == null || raw === onDisk.get(b)) return false; onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
-  if (came) { cache = {}; if (syncCfg && !VIEWER()) dirty.set(b, 1); } // sent already or not: cs: knows
+  if (came) { cache = {}; if (syncCfg && !VIEWER()) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); } } // sent already or not: cs: knows. Counted, like touch(): a sync that is sending this bucket right now does not take it as all sent
   return came;
 }
 // The family changed in the other window (joined, left or swapped): what this one has in memory is of the family before.
@@ -172,6 +172,10 @@ function S() { const s = recs.get('settings') || {}; return { ...DEF, ...s, mods
 function setS(patch, quiet) { put({ ...(recs.get('settings') || { id: 'settings', k: 'settings' }), ...patch }, quiet); }
 const dobMs = () => { const d = S().dob; return d ? new Date(d + 'T00:00').getTime() : null; };
 const ageDays = () => { const d = dobMs(); return d == null || d > Date.now() ? null : Math.floor((Date.now() - d) / DAY); };
+// a name the person wrote is never translated nor put into Brazilian spelling; only the default one is
+const nameHtml = n => n && n !== 'Bebé' ? '<span data-notr>' + esc(n) + '</span>' : esc(tr(n));
+// the page exists only in Portuguese: said before opening it in another language
+const privLink = () => `<a class="lnk" href="privacidade.html" target="_blank" rel="noopener">${LANG === 'pt' || LANG === 'pt-BR' ? 'Política de privacidade' : tr('Política de privacidade (em português)')}</a>`;
 function ageText() {
   const a = ageDays(); if (a == null) return S().dob ? 'Previsto para ' + dmy(dobMs()) : 'Data de nascimento por definir';
   if (a < 14) return a + (a === 1 ? ' dia' : ' dias');
@@ -370,7 +374,7 @@ function renderHdr() {
   const s = S(); document.title = s.name;
   const sy = syncCfg ? (syncSt.err ? 'err' : dirty.size || syncSt.busy ? 'pend' : 'ok') : '';
   const TT = { hist: 'Diário', health: 'Bebé', more: 'Mais' }, big = TT[tab];
-  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : esc(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? esc(s.name) + ' · ' + esc(ageText()) : esc(ageText())}</small></div>
+  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : nameHtml(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>' : esc(ageText())}</small></div>
     ${sy === 'err' || sy === 'pend' ? `<button class="pill sync ${sy}" data-a="syncnow"><i class="dot ${sy}" aria-hidden="true"></i>${sy === 'err' ? 'Erro ao sincronizar' : 'Por enviar'}</button>` : ''}
     <button class="pill av${tab === 'more' ? ' on' : ''}" data-a="tab" data-v="more" aria-label="${me ? 'Mais e definições. A registar: ' + esc(me) : 'Mais e definições'}">${esc(me ? me[0] : '?')}</button>`);
 }
@@ -670,7 +674,7 @@ function vMore() {
   if (msub === 'all') return full;
   const g = MORE_GROUPS.find(x => x[0] === msub);
   if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
-  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: esc(s.name) + ' · ' + esc(ageText()), phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
+  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>', phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
   return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--sleep)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
 }
 function vMoreAll() {
@@ -707,7 +711,7 @@ function vMoreAll() {
   <h2>Dados</h2><div class="card"><button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem"><span data-t>${tx('{a} registos guardados neste telemóvel', { a: [...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length })}.</span></small></div>
   <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
-  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
+  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
 }
 
 // ---------- editor ----------
