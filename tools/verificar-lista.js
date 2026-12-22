@@ -4,12 +4,12 @@ module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
   app('dados', 'dados');
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
-  app('linguas', 'lingua-escolha'); app('linguas', 'linguas', { longo: true });
+  app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   app('app', 'caixa');
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);

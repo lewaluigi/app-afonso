@@ -23,7 +23,8 @@ const ANDROID_TESTES = (o) => {
   window.__vosk = { installed: {}, partial: {}, free: 5e9, wifi: true, online: true, dl: 'ok', mode: 'ok', say: [], calls: [], running: null };
   const L = {}, key = (p, ev) => p + ':' + ev;
   window.androidBridge = { postMessage() { } };
-  const fire = (p, ev, d, ms) => setTimeout(() => (L[key(p, ev)] || []).forEach(f => f(d || {})), ms);
+  window.__pend = 0; // what the fake phone still has to say: whoever taps "Parar" as a person does waits for it
+  const fire = (p, ev, d, ms) => { window.__pend++; setTimeout(() => { window.__pend--; (L[key(p, ev)] || []).forEach(f => f(d || {})); }, ms); };
   const heads = [{ name: 'Speech', methods: [] }];
   if (o.nano !== false) heads.push({ name: 'Nano', methods: [] });
   if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
