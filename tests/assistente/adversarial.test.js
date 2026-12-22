@@ -85,7 +85,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
         await p.reload(); await p.waitForTimeout(600); ok('duas janelas' + (fam ? ' com família' : '') + ': o que uma apagou não volta pela outra', x && await ids(p) === 'bia1,j2,j3,j4,j5,j6,j7,j8', await ids(p));
         if (fam) { const s = new Set(p.recs.map(r => r.id)); ok('duas janelas com família: tudo chega ao servidor, uma vez', ['bia1', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7', 'j8'].every(i => s.has(i)) && s.size === p.recs.length, [...s]); }
         else { // the baby erased in one window: the other must not write it back
-          await q.evaluate(() => { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); }); await p.waitForTimeout(1200);
+          await q.evaluate(() => { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); }); await p.waitForTimeout(1200); await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined'); // the page starts again: on a slow machine it may still be opening
           ok('apagar o bebé numa janela: a outra recomeça e não o volta a escrever', await p.evaluate(() => !recs.has('j2') && !Object.keys(localStorage).some(k => k.startsWith(LS.pre + 'b:') && localStorage[k].includes('"j2"'))), await ids(p)); }
         ok('duas janelas' + (fam ? ' com família' : '') + ': sem erros', !p.errs.length, p.errs); await p.context().close(); } },
     async verAparte() { // the view-only family opened apart with no network, and something typed meanwhile
