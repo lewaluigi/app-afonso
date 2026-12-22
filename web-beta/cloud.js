@@ -48,7 +48,16 @@ const edBase = () => {
   const of = b => b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}, m = of(LS.get('edBase', null)), k = of(edMem && JSON.parse(JSON.stringify(edMem))); // (a copy: what is not kept in the end must not stay in it)
   for (const id in k) { if (!m[id]) m[id] = k[id]; else for (const r of k[id].l || []) if (!m[id].l.some(x => verOf(x) === verOf(r))) m[id].l.push(r); } return m;
 };
-const edBaseSet = m => { if (Object.keys(m).length) edMem = LS.set('edBase', { f: syncCfg.fam, m }, true) ? null : { f: syncCfg.fam, m }; else { edMem = null; if (LS.get('edBase', null)) LS.set('edBase', null, true); } };
+// A little room kept aside for them: a phone that fills up can still note what a change was made over. Without that, after
+// closing the app, a change not sent yet could give way to an older value from another phone.
+const ED_ROOM = 16000;
+const edRoom = () => { if (!edMem && !unsaved.size && syncCfg && syncCfg.cloud && !VIEWER() && localStorage.getItem(LS_PRE + 'edRoom') == null) LS.set('edRoom', 'x'.repeat(ED_ROOM), true); }; // after each sync
+const edBaseSet = m => {
+  if (!Object.keys(m).length) { edMem = null; if (LS.get('edBase', null)) LS.set('edBase', null, true); return; }
+  const v = { f: syncCfg.fam, m }, room = LS_PRE + 'edRoom', has = localStorage.getItem(room) != null; let ok = LS.set('edBase', v, true);
+  if (!ok && has) { localStorage.removeItem(room); ok = LS.set('edBase', v, true); }
+  edMem = ok ? null : v;
+};
 const edOld = m => { for (const id in m) if (m[id].p && Date.now() - m[id].p > 10 * 60e3) delete m[id]; return m; };
 // Each version has its own number: u, and in the decimals (exact in a number of this size) a sum of what it says. With u alone
 // two versions made at the same time on two phones could share the number (joining takes the largest u plus one): a phone
@@ -148,7 +157,7 @@ async function cloudSync(manual) {
     }
     { const L = [...big].filter(id => recs.has(id)).slice(0, 200); if (L.join() !== LS.get('recBig', []).join()) LS.set('recBig', L); }
     if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
-    syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
+    edRoom(); syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
   } catch (e) { if (!left()) { syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);

@@ -338,6 +338,10 @@ Disse «live: ainda não» (`a-verificacao-independente-5.md`, sem edições). T
 | «Adicionar bebé» recusado por falta de espaço deixava bebés vazios | Verifica o espaço antes |
 | 7 dos 20 erros de propósito dele não eram apanhados | Os ensaios dele estão em `dados12/e13-verificacao.js` (14, dos quais 8 falham no código anterior) e o `e9-grande.js` ganhou 3. Repetidos os 7: todos apanhados. O M11 passou numa de quatro corridas, porque a app volta a ler a fila a cada 20 segundos e às vezes chega antes do ensaio |
 
+### 4s. Um telemóvel quase cheio (GitHub, commit 192e45f)
+
+O «Verificar tudo» [51027443994](https://github.com/lewaluigi/app-afonso/actions/runs/51027443994) falhou só no `dados102e-cheio`: uma nota voltou ao valor antigo, em 420 ações com um telemóvel sem espaço. A versão que serve para juntar alterações não cabia no telemóvel, ficava só em memória e perdia-se ao fechar a app. O defeito já existia antes (a semente 8 falha também no `2e8781c`); o ensaio é que só corria as sementes 1 a 6. A app passou a reservar 16 KB para isso, criados a cada sincronização. Sementes 1 a 14: todas certas. O ensaio corre agora 12. Num telemóvel cheio com muitas dezenas de mudanças por enviar, a reserva pode não chegar.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
