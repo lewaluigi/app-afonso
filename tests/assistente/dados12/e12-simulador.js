@@ -14,12 +14,12 @@ let agora = 0;
 function mundo(n, R) {
   const sv = { r: new Map(), seq: 0, recebidos: 0 }, fila = [], T = [];
   for (let i = 0; i < n; i++) {
-    const guardado = {}, LS = { get: (k, d) => k in guardado ? JSON.parse(guardado[k]) : d, set: (k, v) => { guardado[k] = JSON.stringify(v); return true; } };
+    const guardado = {}, LS = { get: (k, d) => k in guardado ? JSON.parse(guardado[k]) : d, set: (k, v) => { guardado[k] = JSON.stringify(v); return true; } }; // (localStorage: a reserva de espaço do edBase)
     const cloudRpc = (fn, a) => new Promise(ok => fila.push(() => { let res; // o pedido chega ao servidor; a resposta entra na fila e chega mais tarde
       if (fn === 'rec_pull') res = [...sv.r.values()].filter(x => x.seq > a.p_since).sort((x, y) => x.seq - y.seq).slice(0, 500).map(x => ({ ...x }));
       else { for (const x of a.p_rows) { sv.recebidos++; const e = sv.r.get(x.id), entra = !e || x.u > e.u; if (entra) sv.r.set(x.id, { ...x, seq: ++sv.seq }); if (log) log(`servidor <- ${i} ${x.d.slice(0, 200)} ${entra ? 'aceite' : 'RECUSADO'}`); } res = sv.seq; }
       fila.push(() => ok(res)); }));
-    const c = vm.createContext({ LS, ANC_MAX, recs: new Map(), dirty: new Map(), syncCfg: { fam: 'f', cloud: 1, wk: 'w', sec: 's' }, syncSt: { busy: false }, cache: {}, unsaved: new Set(), prev: new Map(), navigator: { onLine: true }, VIEWER: () => false, DEF: { meds: [] }, me: 'T' + i, fullAt: 0,
+    const c = vm.createContext({ LS, LS_PRE: '', localStorage: { getItem: k => guardado[k] ?? null, removeItem: k => { delete guardado[k]; } }, ANC_MAX, recs: new Map(), dirty: new Map(), syncCfg: { fam: 'f', cloud: 1, wk: 'w', sec: 's' }, syncSt: { busy: false }, cache: {}, unsaved: new Set(), prev: new Map(), navigator: { onLine: true }, VIEWER: () => false, DEF: { meds: [] }, me: 'T' + i, fullAt: 0,
       clean: r => JSON.parse(JSON.stringify(r)), persist: () => true, render() { }, toast() { }, tr: x => x, tx: x => x, adopt() { }, scheduleNativeSoon() { }, setTimeout: () => 0, clearTimeout() { }, cloudRpc, cloudEnc: async r => JSON.stringify(r), cloudDec: async d => JSON.parse(d), bucketOf: () => 'b', sameV: (a, b) => JSON.stringify(a) === JSON.stringify(b), console,
       Date: class extends Date { static now() { return ++agora; } } });
     vm.runInContext('const bucketRecs = b => [...recs.values()]; function touch(b) { dirty.set(b, (dirty.get(b) || 0) + 1); }\n' + codigo + '\nglobalThis.api = { cloudSync, put, recs, erro: () => syncSt.err };', c); T.push(c.api);
