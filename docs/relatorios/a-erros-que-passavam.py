@@ -35,6 +35,16 @@ M = [
  ('A11 (novo)', A, "lost = now != null && now !== e.newValue && diskIn(b, e.newValue);", "lost = false;", 'corrida'),
  ('A12 (novo)', A, "lost = now != null && now !== e.newValue", "lost = now !== e.newValue", 'corrida'),
  ('A13 (novo)', A, "if (held() || Date.now() - heldBy < 15e3) return;", "if (held()) return;", 'desfeito'),
+ ('A14 (novo)', A, "map(b => diskIn(b))", "map(diskIn)", 'd102:janelaImporta,misturaCalada'),
+ ('A15 (novo)', B, "undoSay([...undone]);", "", 'd102:janelasCheio'),
+ ('A17 (novo)', C, "if (id && id !== k.id && !recOthers(id).length)", "if (id && id !== k.id)", 'acessoDoOutro'),
+ ('A18 (novo)', A, "if (VIEWER()) return r; adopt();", "if (VIEWER()) return r;", 'trocaCalada'),
+ ('A19 (novo)', B, "!ids.some(i => mixed.has(i)) && ", "", 'adv5:reporDuasVezes'),
+ ('A20 (novo)', C, "toast('Ainda à espera do servidor. Tenta outra vez daqui a pouco.');", ";", 'adv5:botaoPreso'),
+ ('A16 (as três proteções)', [E, E, A], ["const pre = LS_BASE + id + ':'; try {", "setTimeout(() => { if (!profIds()", "profGone()) { location.reload(); return r; }"], ["const pre = LS_BASE + id + ':'; if (id === PROFILE) return; try {", "if (0) setTimeout(() => { if (!profIds()", "false) { }"], 'd102:bebes,bebeParado'),
+ ('A21 (as duas perguntas)', [C, C], ["try { if (await gHolds())", "gAsk = ''; gHolds()"], ["try { if ((old || !was) && await gHolds())", "gAsk = ''; if (gOtherAcc(gTok.email) || !LS.get('gSaved', '')) gHolds()"], 'adv5:atualizarGoogle'),
+ ('A22 (novo)', E, "LS.off = true;", "", 'adv5:sairASincronizar'),
+ ('A23 (novo)', C, "if (syncCfg !== had && famKey(syncCfg) !== famKey(had))", "if (0)", 'adv5:criarAMeio'),
  ('L1', L, "const medHit = meds.find(x => n.includes(lgNorm(x.name))) || meds.find(x => !vitL(n) || !vitL(lgNorm(x.name)) || vitL(n) === vitL(lgNorm(x.name)));", "const medHit = meds[0];", 'voz'),
  ('L2', L, "meds.find(x => n.includes(lgNorm(x.name))) || ", "", 'voz'),
  ('L3', L, "(vit ? vit[1] : nm || raw)", "(nm || raw)", 'voz'),
@@ -57,10 +67,11 @@ def one(m):
     id, f, a, b, t = m; d = tempfile.mkdtemp(prefix='erro-'); w = d + '/r'
     try:
         shutil.copytree(R, w, ignore=shutil.ignore_patterns('.git', 'node_modules', 'relatorios', 'web' if t != 'play' else 'nada'))
-        s = open(w + '/' + f).read()
-        if s.count(a) < 1: return id, 'NÃO APLICADO', a[:80]
-        open(w + '/' + f, 'w').write(s.replace(a, b))
-        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
+        for f, a, b in (zip(f, a, b) if isinstance(f, list) else [(f, a, b)]):
+            s = open(w + '/' + f).read()
+            if s.count(a) < 1: return id, 'NÃO APLICADO', a[:80]
+            open(w + '/' + f, 'w').write(s.replace(a, b))
+        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
         bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x]
         return id, 'apanhado' if bad and r.returncode else 'PASSOU', (bad or [''])[0][:170]
     finally: shutil.rmtree(d, ignore_errors=True)

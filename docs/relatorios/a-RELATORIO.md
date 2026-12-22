@@ -159,6 +159,36 @@ Veredicto dele: não publicar ainda. Corrigi os onze pontos e juntei o ensaio de
 
 **Defeito meu, apanhado pelo GitHub** ([execução 50956892288](https://github.com/lewaluigi/app-afonso/actions/runs/50956892288), commit 3167015): a correção das duas janelas (4f) deixava entrar na outra janela uma cópia que não coube e já tinha sido desfeita. Os avisos escritos enquanto uma cópia está a entrar deixaram de contar; o disco é lido quando ela acaba. Ensaio novo que o prova sempre, e o erro correspondente (A13) é apanhado.
 
+### 4h. Depois do sétimo tester de dados (instância nova, commit ab47107)
+
+Com uma só janela aberta: nenhum registo perdido nem duplicado em nenhum cenário (contagens no próprio ensaio). Com **duas janelas do mesmo browser** encontrou três falhas, todas corrigidas. O ensaio dele entrou nos testes de sempre (`tests/assistente/dados102.test.js`, 84/84; antes, 72 de 84). No ensaio só mudei o sítio de onde saem as versões antigas (agora da história do repositório).
+
+| O que encontrou | O que fiz |
+|---|---|
+| **Grave, defeito meu desta ronda:** depois de uma importação, a outra janela não ficava a saber. A cópia feita nela saía incompleta (141 de 544 registos) e dois bebés podiam misturar-se sem pergunta | Lê o disco quando a importação acaba |
+| Importação que não coube, com a outra janela a registar sem parar: «Nada foi mudado», mas ficavam 353 registos | O que foi desfeito é dito às outras janelas, que o tiram e não o voltam a ler |
+| Bebé removido enquanto a outra janela registava nele: ficavam restos invisíveis no telemóvel | O bebé sai primeiro da lista; cada janela apaga o que tenha escrito depois |
+
+Limitação herdada da 101: com um telemóvel de relógio adiantado e outro ainda na 101, uma correção feita na 101 não chega à família. Desaparece quando esse telemóvel passa à 102. Convém atualizar os telemóveis da família no mesmo dia.
+
+### 4i. Depois do sétimo tester adversarial (instância nova, commit ab47107)
+
+Veredicto dele: não publicar ainda. Corrigi os nove pontos e juntei o ensaio dele sem mudar o esperado (`tests/assistente/adversarial5.test.js`, 13/32 antes, 32/32 depois).
+
+| O que encontrou | O que fiz |
+|---|---|
+| **Grave:** repor pela segunda vez a cópia de outro bebé, com um dos dois sem nome, mudava em silêncio o perfil e as vacinas do bebé atual | Os registos que entraram com «Repor mesmo assim» já não contam como prova de ser o mesmo bebé |
+| Botões mudos enquanto o servidor não responde (**regressão** em «Recuperar família») | A app diz que ainda está à espera |
+| Bebé com dados estragados não se conseguia remover (**regressão**) | Remove-se |
+| Conta Google sem email com o acesso do outro bebé: não avisava | Avisa |
+| Já do live: servidor em baixo ao recuperar dava «Nome ou frase incorretos» | Diz que não conseguiu perguntar ao servidor |
+| Já do live: «Atualizar acesso na conta Google» substituía em silêncio o acesso de outra família guardado por outro telemóvel | Pergunta sempre que o que lá está não é o que este telemóvel guardou |
+| Já do live: acesso marcado na família errada, família esquecida ao criar outra a meio de entrar, registos que voltavam ao sair de «só ver» a meio de uma sincronização | Corrigidos |
+
+Dois erros de propósito dele escapavam aos testes: juntei `acessoDoOutro` e `trocaCalada` a `mutacoes.test.js`. Dez erros novos (A14 a A23, em `a-erros-que-passavam.py`): todos apanhados. Dois (A16 e A21) têm proteções a dobrar e só falham quando se tiram todas.
+
+**Defeito meu, apanhado pelo teste antigo das cópias antes de sair daqui:** a proteção do bebé removido recarregava a página, sem guardar, se a lista de bebés não existisse no telemóvel. Só atua com uma lista válida (ensaio novo `semLista`).
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
