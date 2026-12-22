@@ -97,8 +97,8 @@ const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((
 // bucket: when the storage has something else, another window wrote it, and those records come in (the newest of each)
 // before anything is written over them. Up to 101 the last window to write erased what the other had logged.
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
-function diskIn(b) {
-  const raw = rawOf(b); if (raw == null || raw === onDisk.get(b)) return false; onDisk.set(b, raw);
+function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
+  const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
   if (came) { cache = {}; if (syncCfg && !VIEWER()) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); } } // sent already or not: cs: knows. Counted, like touch(): a sync that is sending this bucket right now does not take it as all sent
@@ -114,16 +114,18 @@ function adopt() {
 // while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
 const hold = on => { try { on ? localStorage.setItem(LS.pre + 'hold', JSON.stringify(Date.now())) : localStorage.removeItem(LS.pre + 'hold'); } catch (e) { } };
 const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.now() - t) < 15e3; };
+let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && PROFILE && !DEMO && !profIds().includes(PROFILE)) return location.reload(); // this baby was removed in the other window
-  if (e.key === LS.pre + 'hold') { if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
-  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held()) return;
-  const b = e.key.slice(LS.pre.length + 2); diskIn.has = null; const came = diskIn(b);
-  if (diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
+  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
+  const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
+  diskIn.has = null; const came = diskIn(b) || lost;
+  if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
   if (came) { scheduleNativeSoon(); render(); }
 });
 function persist(b) { // false when the phone has no room and the records of this bucket were not written
@@ -709,7 +711,7 @@ function vMoreAll() {
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() : ghCardHtml() + (cloudOn() ? cloudEraseHtml() : '')}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card"><button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
-    <small style="display:block;margin-top:.5rem"><span data-t>${tx('{a} registos guardados neste telemóvel', { a: [...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length })}.</span></small></div>
+    <small style="display:block;margin-top:.5rem"><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
   <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
 }
@@ -963,7 +965,7 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
-  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
@@ -1009,13 +1011,13 @@ const b64e = s => { const u = new TextEncoder().encode(s); let o = ''; for (let 
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 function gh(path, opt = {}, cfg = syncCfg) {
   if (!cfg || cfg.cloud || !cfg.token) return Promise.reject(new Error('GitHub desligado')); // never a request to GitHub without a repository connected
-  return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, { cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+  return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, { cache: 'no-store', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(60e3) } : {}), ...opt, headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
 }
 // (version 103) there is no way to connect a repository any more: the function that did it is gone, and so are the forms and the AF1/AV1 codes
 const GH_GONE = 'Esse código é da sincronização antiga por GitHub, que já não pode ser ligada. Pede um convite da família cifrada.';
 function mergeIn(arr, b) {
   const remote = new Set(); let changed = false, localNewer = false;
-  if (!Array.isArray(arr)) throw new Error('Ficheiro de dados inválido');
+  if (!Array.isArray(arr)) throw new SyntaxError('Ficheiro de dados inválido');
   for (const r0 of arr) {
     const r = clean(r0); if (!r) continue; remote.add(r.id);
     const l = recs.get(r.id);
@@ -1037,11 +1039,12 @@ async function pull(b) {
   const ch = mergeIn(JSON.parse(txt), b); shas[b] = j.sha; return ch;
 }
 async function push(b, tries = 0) {
-  const v = dirty.get(b), body = '[\n' + bucketRecs(b).map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
+  const run = syncSt.run, v = dirty.get(b), body = '[\n' + bucketRecs(b).map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
   const r = await gh(`/contents/data/${b}.json`, { method: 'PUT', body: JSON.stringify({ message: `sync ${b} (${me || 'app'})`, content: b64e(body), ...(shas[b] ? { sha: shas[b] } : {}) }) });
   if (r.status === 409 || r.status === 422) { if (tries > 3) throw new Error('Conflito, vou tentar de novo'); await pull(b); return push(b, tries + 1); }
   if (!r.ok) throw new Error(r.status === 401 ? 'Token rejeitado' : r.status === 403 ? 'Token sem permissão de escrita' : 'GitHub ' + r.status);
-  shas[b] = (await r.json()).content.sha;
+  const sha = (await r.json()).content.sha; if (syncSt.run !== run) return; // meanwhile this phone left GitHub: what is still to send goes to the family
+  shas[b] = sha;
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
@@ -1049,15 +1052,17 @@ async function syncNow(manual) {
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
-  syncSt.busy = true; let changed = false;
+  syncSt.busy = true; const run = syncSt.run = {}; let changed = false;
   try {
     const r = await gh('/contents/data'); let files = [];
     if (r.ok) files = await r.json(); else if (r.status !== 404) throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
     for (const fl of files) { if (!/\.json$/.test(fl.name)) continue; const b = fl.name.slice(0, -5); if (shas[b] !== fl.sha) changed = await pull(b) || changed; }
+    if (syncSt.run !== run) return;
     if (VIEWER()) dirty.clear(); else { for (const b of [...dirty.keys()]) await push(b); try { await backupMaybe(); } catch (e) { } }
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { cxE('SYNC-006', e, { http: e && e.status }); syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  } catch (e) { if (syncSt.run !== run) return; cxE('SYNC-006', e, { http: e && e.status }); syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  if (syncSt.run !== run) return;
   syncSt.busy = false; LS.set('shas', shas); LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
   render();

@@ -720,7 +720,9 @@ Object.assign(EXTRA_ACTIONS, {
     toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
+  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    const l = profIds().filter(x => x !== PROFILE); if (PROFILE && !DEMO && l.length) { profSave(l); return profGo(l[0]); } // opened beside another baby: back to that one
+    hLeave(() => location.reload()); },
   async backups() {
     openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
     try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = tr(ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'); l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); trDom(l); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
@@ -954,7 +956,7 @@ Object.assign(EXTRA_ACTIONS, {
 ['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
 
 if (DEMO) for (const k of ['famnew', 'joinok', 'linkjoin', 'recsaveok', 'recgetok', 'recdelok', 'gdelok']) CLOUD_ACTIONS[k] = () => toast('Não disponível na demonstração');
-once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
+CLOUD_ACTIONS.srvdiag.once = true; /* closed and opened again: asks again */ once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
 
 // ---------- more than one baby ----------
 function profIds() { let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } return Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) ? l : ['']; }
@@ -999,7 +1001,7 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 ['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
-['gdel', 'gdelgo', 'gdelok', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
+['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------
 // Colour swatches only, no diagnosis. Same rule as the alerts: red, black after the first days and white or very pale need a doctor.
