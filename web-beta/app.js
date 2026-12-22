@@ -111,14 +111,15 @@ function adopt() {
 // while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
 const hold = on => { try { on ? localStorage.setItem(LS.pre + 'hold', JSON.stringify(Date.now())) : localStorage.removeItem(LS.pre + 'hold'); } catch (e) { } };
 const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.now() - t) < 15e3; };
+let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && PROFILE && !DEMO && !profIds().includes(PROFILE)) return location.reload(); // this baby was removed in the other window
-  if (e.key === LS.pre + 'hold') { if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
-  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held()) return;
+  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
   const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
   diskIn.has = null; const came = diskIn(b) || lost;
   if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back

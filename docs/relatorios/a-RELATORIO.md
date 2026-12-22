@@ -140,6 +140,25 @@ Dois ensaios do `servidor.test.js` procuravam o erro de apagar a conta no aviso 
 
 **Fica por apanhar:** B8 (o aviso «ainda não chegaram todos» depender da primeira página e não da última). Só muda alguma coisa se a primeira página da família não trouxer o perfil do bebé.
 
+### 4g. Depois do sexto tester adversarial (instância nova, commit f805104)
+
+Veredicto dele: não publicar ainda. Corrigi os onze pontos e juntei o ensaio dele sem mudar o esperado (`tests/assistente/adversarial4.test.js`, 4/18 antes, 18/18 depois).
+
+| O que encontrou | O que fiz |
+|---|---|
+| Dois ensaios do servidor à procura do erro no sítio antigo (tinham ficado para trás) | Leem a folha; o caso da recusa (42501) verifica também a frase |
+| «Usar outra conta Google» não fazia nada no modo só ver | Faz |
+| Android: uma cópia lida devagar da pasta era reposta depois de a pessoa sair da folha | A cópia só entra se a folha onde foi pedida ainda estiver aberta |
+| «Diagnóstico do servidor» deixava de responder depois de fechado a meio (**regressão da 102**) | Pode ser pedido outra vez |
+| Ficheiro com o mesmo registo duas vezes, sem espaço: «Nada foi mudado», mas o registo ficava | Tudo é reposto |
+| Conta Google sem email: avisos errados | Corrigido |
+| Já do live: a conta Google podia já guardar o acesso de outra família e, sem resposta do servidor, era substituído em silêncio | «Guardar» pergunta primeiro ao servidor; sem resposta não guarda |
+| Já do live: ao passar o acesso para outra conta Google, não dizia que o da primeira continua no servidor | Diz, e como o apagar |
+| Já do live: sessão Google expirada em «Recuperar com Google» não tinha saída | Pede para iniciar sessão outra vez |
+| Já do live: resposta de erro que nunca acaba prendia o pedido; erros do servidor por traduzir; sair de uma família «só ver» aberta à parte ficava no ecrã de boas-vindas | Corrigidos |
+
+**Defeito meu, apanhado pelo GitHub** ([execução 50956892288](https://github.com/lewaluigi/app-afonso/actions/runs/50956892288), commit 3167015): a correção das duas janelas (4f) deixava entrar na outra janela uma cópia que não coube e já tinha sido desfeita. Os avisos escritos enquanto uma cópia está a entrar deixaram de contar; o disco é lido quando ela acaba. Ensaio novo que o prova sempre, e o erro correspondente (A13) é apanhado.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.

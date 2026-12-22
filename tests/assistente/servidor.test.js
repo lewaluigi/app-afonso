@@ -198,7 +198,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       // the server refuses (42501): the same
       acc = [403, { code: '42501', message: 'permission denied for function gaccount_del' }];
       await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
-      ok(!/Conta apagada/.test(s.sheet) && s.saved === 'mae@example.com', 'apagar conta: o servidor recusa (42501): não diz «Conta apagada»: ' + s.toast);
+      ok(!/Conta apagada/.test(s.sheet) && /recusou o pedido/.test(s.sheet) && s.saved === 'mae@example.com', 'apagar conta: o servidor recusa (42501): não diz «Conta apagada»: ' + s.toast);
       // the session expired (401): says so and asks to sign in again, nothing marked as deleted
       acc = [401, { code: 'PGRST301', message: 'JWT expired' }];
       await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();

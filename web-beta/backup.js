@@ -187,9 +187,9 @@ function bkMerge(arr, keepProfile, fill) {
       // the profile filled in at the welcome screens is newer than the copy, but knows less: what was never set here comes from the copy
       const empty = (v, k) => v == null || v === '' || Array.isArray(v) && !v.length || JSON.stringify(v) === JSON.stringify(DEF[k]), miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
       if (!miss.length) { same++; continue; }
-      was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
+      was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
     }
-    was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
+    was.has(r.id) || was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }
   cache = {}; let ok = true; if (touched.size) hold(true);
   for (const b of touched) if (!persist(b)) { ok = false; break; }
@@ -232,7 +232,7 @@ function bkAskPass(f) {
 let bkPend = null;
 async function bkTry(f, pass, force, sameBaby) {
   const at = $('#bk-out'), b = force === true && bkPend ? bkPend : await bkUnlock(f, pass);
-  if (at && ($('#bk-out') !== at || !document.body.classList.contains('open'))) return; // the sheet was closed meanwhile: nothing goes in
+  if (!at || $('#bk-out') !== at || !document.body.classList.contains('open')) return; // the sheet was closed meanwhile: nothing goes in
   if (b === 'need') return bkAskPass(f);
   if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
   if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
@@ -283,7 +283,7 @@ const BK_ACTIONS = {
     let l; try { l = ((await bkFolder('list')).files || []).filter(f => BK_MINE_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1); } catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); }
     bkOut(l.length ? `<div class="chips">${l.map(f => `<button data-a="bkread" data-v="${esc(f.name)}" data-notr>${esc(f.name.slice(BK_MINE.length, -5))}</button>`).join('')}</div>` : `<p class="mute">${tr('Ainda não há cópias nesta pasta.')}</p>`);
   },
-  async bkread(d) { try { const r = await bkFolder('read', { name: d.v }); await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
+  async bkread(d) { const at = $('#bk-out'); try { const r = await bkFolder('read', { name: d.v }); if (!at || $('#bk-out') !== at || !document.body.classList.contains('open')) return; /* the sheet was left while the folder was being read */ await bkFromText(r.data); } catch (e) { bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('A app já não tem acesso à pasta. Escolhe a pasta outra vez.')}</b></div>`); } },
   impcancel() { impPend = null; document.body.classList.remove('open'); toast('Nada foi mudado.'); },
   impforce() { const a = impPend; if (!a) return; document.body.classList.remove('open'); importRecs(a, true); },
   bkcancel() { bkPend = null; bkFileF = null; bkOut(`<p class="mute" id="bk-msg">${tr('Nada foi mudado.')}</p>`); },
