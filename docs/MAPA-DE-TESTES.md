@@ -60,6 +60,7 @@ No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
 | `ponta-a-ponta` | do botão do microfone ao Guardar, com o APK simulado |
 | `falado-pt` | 300 frases de pais e avós: as que já saem certas não podem voltar atrás (`falado-pt-certas.json`, que só cresce, com `--atualizar`) |
 | `tester-f1` | 150 frases escritas às cegas por um tester: as que já saem certas não podem voltar atrás (`tester-f1-certas.json`) |
+| `tester-f2`, `tester-f2b` | as 210 frases e a segunda sonda do segundo tester às cegas, com a mesma regra |
 | `adversarial-voz` | nomes fora das «Palavras não percebidas», várias hipóteses que não apagam registos, conversa do dia a dia que não dá registos |
 | `conversas` (com `--tudo`) | conversas longas: registos perdidos e horas a amarelo |
 | `hipoteses`, `frases`, `aprender`, `corrigir` | várias hipóteses, modelo de frases, correções da família |
