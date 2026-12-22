@@ -71,6 +71,23 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
     async chaveNova() { // a key turned on after a deletion that failed: the next start must not delete it
       const p = await mk(); await baby(p); await p.evaluate(async () => { bkDropSet([bkId()]); await bkKeyPut({ salt: 'novo' }); }); await p.reload(); await p.waitForTimeout(3000);
       ok('uma chave ligada depois de uma remoção por acabar não é apagada no arranque seguinte', await p.evaluate(async () => { const k = await bkKeyGet(); return !!k && k.salt === 'novo' && !bkDropGet().length; })); await p.context().close(); },
+    async janelas() { // two windows of the same browser: up to 101 the last one to write erased what the other had logged
+      for (const fam of [false, true]) {
+        const p = await mk(); await baby(p); if (fam) { await p.evaluate(async s => { cloudAttach(await cloudFromSecret(s)); await cloudSync(); }, 'e'.repeat(43)); }
+        const q = await p.context().newPage(); await q.goto(url); await q.waitForTimeout(500);
+        const n = (w, id) => w.evaluate(id => { put({ id, k: 'nappy', ts: Date.now(), w: 1 }); }, id), ids = w => w.evaluate(() => [...recs.values()].filter(r => r.k === 'nappy' && !r.del).map(r => r.id).sort().join());
+        for (const id of ['j1', 'j2', 'j3']) await n(p, id); await n(q, 'j4'); await n(p, 'j5'); await p.waitForTimeout(300); const t = 'bia1,j1,j2,j3,j4,j5';
+        ok('duas janelas' + (fam ? ' com família' : '') + ': cada uma mostra o que a outra registou', await ids(p) === t && await ids(q) === t, [await ids(p), await ids(q)]);
+        // the event has not arrived: the write itself must look at the disk first
+        const r = await p.evaluate(() => { const b = bucketOf(recs.get('j1')), L = LS.get('b:' + b); L.push({ id: 'j6', k: 'nappy', ts: Date.now(), w: 1, u: Date.now() }); L.find(x => x.id === 'j2').w = 0; L.find(x => x.id === 'j2').u += 1e4; localStorage.setItem(LS.pre + 'b:' + b, JSON.stringify(L)); put({ id: 'j7', k: 'nappy', ts: Date.now(), w: 1 }, true); const D = LS.get('b:' + b); return [D.map(x => x.id).sort().join(), D.find(x => x.id === 'j2').w]; });
+        ok('duas janelas' + (fam ? ' com família' : '') + ': escrever antes de saber da outra não apaga nada e fica a versão mais nova', r[0] === t + ',j6,j7' && !r[1], r);
+        await q.evaluate(() => { const r = { ...recs.get('j1'), del: 1 }; put(r); }); await p.waitForTimeout(300); await n(p, 'j8'); await p.waitForTimeout(300); const x = await q.evaluate(() => recs.get('j1').del); if (fam) { await p.evaluate(() => syncNow(true)); await p.waitForTimeout(600); }
+        await p.reload(); await p.waitForTimeout(600); ok('duas janelas' + (fam ? ' com família' : '') + ': o que uma apagou não volta pela outra', x && await ids(p) === 'bia1,j2,j3,j4,j5,j6,j7,j8', await ids(p));
+        if (fam) { const s = new Set(p.recs.map(r => r.id)); ok('duas janelas com família: tudo chega ao servidor, uma vez', ['bia1', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7', 'j8'].every(i => s.has(i)) && s.size === p.recs.length, [...s]); }
+        else { // the baby erased in one window: the other must not write it back
+          await q.evaluate(() => { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); }); await p.waitForTimeout(1200);
+          ok('apagar o bebé numa janela: a outra recomeça e não o volta a escrever', await p.evaluate(() => !recs.has('j2') && !Object.keys(localStorage).some(k => k.startsWith(LS.pre + 'b:') && localStorage[k].includes('"j2"'))), await ids(p)); }
+        ok('duas janelas' + (fam ? ' com família' : '') + ': sem erros', !p.errs.length, p.errs); await p.context().close(); } },
     async verAparte() { // the view-only family opened apart with no network, and something typed meanwhile
       const p = await mk(); await baby(p); const V = await famOf(p, 'd'), u = Date.now() - 1e6; await seed(p, V, [{ id: 'rui1', k: 'nappy', ts: u, w: 1, u }], 10);
       await p.evaluate(c => cloudJoin(c, true), `AV2.${V.fam}.${V.enc}`); p.down = () => true; await p.click('#sheet [data-a="viewapart"]'); await p.waitForTimeout(2500);
