@@ -11,7 +11,7 @@ const cunb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const csha = s => crypto.subtle.digest('SHA-256', cu8(s));
 async function cloudFromSecret(sec) { return { cloud: 1, repo: 'família', fam: chex(await csha('fam:' + sec)).slice(0, 40), wk: chex(await csha('write:' + sec)), enc: cb64(await csha('enc:' + sec)), sec }; }
 let cKey = null, cKeyFor = '';
-async function cloudKey(cfg = syncCfg) { if (cKeyFor !== cfg.enc) { cKey = await crypto.subtle.importKey('raw', cunb64(cfg.enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKeyFor = cfg.enc; } return cKey; }
+async function cloudKey(cfg = syncCfg) { const enc = cfg.enc; if (cKeyFor === enc) return cKey; const k = await crypto.subtle.importKey('raw', cunb64(enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKey = k; cKeyFor = enc; return k; } // (the family can change meanwhile)
 async function cloudEnc(r, cfg) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cloudKey(cfg), cu8(JSON.stringify(r)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }
 async function cloudDec(d, cfg) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(cfg), b.subarray(12)))); }
 // one tap at a time: a second tap on a button whose request is still running does nothing (two families made, a delete
@@ -36,6 +36,34 @@ async function cloudRpc(fn, body, tok) {
   return t ? JSON.parse(t) : null;
 }
 const cSent = b => LS.get('cs:' + b, {});
+// Two phones that change different things of the same record before they hear of each other kept only the last one. A
+// record that both had is noted when it is changed here (until it is sent), and what this phone changed is put over what
+// came. In the settings every medicine counts by itself. Deleting is never mixed: the last action stays.
+// Both may ask before either sends, so the note stays 10 minutes after sending: what the other wrote before this one was
+// sent (r.u < p) cannot have taken it into account.
+const edBase = () => { const b = LS.get('edBase', null); return b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}; };
+const edBaseSet = m => { if (Object.keys(m).length) LS.set('edBase', { f: syncCfg.fam, m }); else if (LS.get('edBase', null)) LS.set('edBase', null); };
+function edNote(old) { // called before a change made here
+  if (!syncCfg || !syncCfg.cloud || VIEWER() || !old || cSent(bucketOf(old))[old.id] !== old.u) return;
+  const m = edBase(); if (Object.keys(m).length < 200) { m[old.id] = { r: clean({ ...old }) }; edBaseSet(m); }
+}
+const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
+const TIMEF = ['ts', 'end', 'segs', 'lm', 'rm', 's0', 's1', 'dur']; // these only make sense together
+function edMerge(base, mine, came) {
+  const m = clean({ ...mine }), late = (mine.u || 0) > (came.u || 0), o = { ...came }, chg = r => new Set([...new Set([...Object.keys(base), ...Object.keys(r)])].filter(k => !['u', 'by', 'id', 'k'].includes(k) && !sameV(r[k], base[k])));
+  const A = chg(m), B = chg(came); if (A.has('x') || B.has('x') || !A.size) return late ? null : came;
+  const tA = TIMEF.some(k => A.has(k)), tB = TIMEF.some(k => B.has(k)); let any = false; const take = k => { if (m[k] === undefined) delete o[k]; else o[k] = m[k]; any = true; };
+  if (tA && (!tB || late)) TIMEF.forEach(take);
+  for (const k of A) {
+    if (TIMEF.includes(k)) continue;
+    if (k === 'meds' && Array.isArray(m[k]) && Array.isArray(came[k])) {
+      const P = byIds(base[k] || DEF.meds), M = byIds(m[k]), C = byIds(came[k]), out = []; // (never set: the list the app starts with)
+      for (const id of new Set([...C.keys(), ...M.keys()])) { const b = P.get(id), x = M.get(id), y = C.get(id), mc = !sameV(x, b), cc = !sameV(y, b), v = mc && cc ? (late ? x || y : y || x) : mc ? x : y; if (v) out.push(v); }
+      o[k] = out; any = true;
+    } else if (!B.has(k) || late) take(k); // both changed the same thing: the last one stays
+  }
+  if (!any) return came; const r = clean({ ...o, u: Math.max(mine.u || 0, came.u || 0) + 1 }); return r || came;
+}
 async function cloudSync(manual) {
   if (syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
@@ -50,18 +78,24 @@ async function cloudSync(manual) {
     let since = LS.get('csince', 0); const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
-      const touched = new Map(), was = new Map();
+      const touched = new Map(), was = new Map(), bases = edBase();
       for (const row of rows) {
         since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); continue; } stay();
         if (!r || r.id !== row.id) continue; // the server cannot swap one record for another
-        const l = recs.get(r.id), b = bucketOf(r);
-        if (!l || (r.u || 0) > (l.u || 0)) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = r.u; }
+        const l = recs.get(r.id), b = bucketOf(r), cu = r.u, open = !!l && !VIEWER() && cSent(bucketOf(l))[r.id] !== l.u, nb = !VIEWER() && l && bases[r.id], base = nb && (open || cu === l.u || nb.p && cu <= nb.p) ? nb.r : null; // open: changed here and not sent yet
+        if (base && base.u !== cu) { const g = edMerge(base, l, r); if (g && g !== r) { bases[r.id] = { r }; r = g; } }
+        // the same instant on two phones (a clock that was ahead): the server keeps the first, and so does this one
+        if (!l || (r.u || 0) > (l.u || 0) || (open || base) && r.u === l.u && !sameV(clean({ ...l }), r)) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (r.u !== cu) dirty.set(bucketOf(r), (dirty.get(bucketOf(r)) || 0) + 1); else delete bases[r.id]; }
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
       if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } throw new Error('Armazenamento cheio: exporta os dados'); } // out of memory too, or the next try would take them as already here
+      edBaseSet(bases);
       LS.set('csince', Math.max(since, last)); if (rows.length < 500) break;
     }
     cloudSync.over = Date.now(); if (all) LS.set('cfull', 1);
+    const old = edBase(), n0 = Object.keys(old).length; for (const id in old) if (old[id].p && Date.now() - old[id].p > 10 * 60e3) delete old[id]; if (Object.keys(old).length !== n0) edBaseSet(old);
+    // once per start: what was written here and never marked as waiting (the app was killed in between) is sent too
+    if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
       const v = dirty.get(b), sent = cSent(b), todo = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u);
@@ -69,13 +103,13 @@ async function cloudSync(manual) {
         const part = todo.slice(i, i + 50), rows = [];
         for (const r of part) rows.push({ id: r.id, u: r.u, d: stay(await cloudEnc(r)) });
         stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
-        for (const r of part) sent[r.id] = r.u; LS.set('cs:' + b, sent);
+        const bases = edBase(); for (const r of part) { sent[r.id] = r.u; if (bases[r.id]) (recs.get(r.id) || r).u === r.u ? bases[r.id].p = Date.now() : bases[r.id] = { r }; } LS.set('cs:' + b, sent); edBaseSet(bases);
       }
       if (dirty.get(b) === v) dirty.delete(b);
     }
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { if (!left()) { syncSt.err = e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
+  } catch (e) { if (!left()) { syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
   render(); if (left() && syncCfg) setTimeout(syncNow, 0);
@@ -173,6 +207,9 @@ async function cloudJoin(code, asViewer, onJoin) {
     cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok" style="background:var(--red)">Entrar mesmo assim</button></div>`); return true;
   }
   if (asViewer && bkHasData() && !(VIEWER() && ghOld())) { viewApart(code); return true; }
+  // an empty answer is also what a family that was deleted gives: only a write says whether it is there (nothing is sent)
+  if (!asViewer) { try { await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: [] }); } catch (e) { toast(e.forbidden ? 'Esta família já não existe no servidor' : 'Sem ligação ao servidor'); return true; }
+    if (syncCfg !== had && famKey(syncCfg) !== famKey(had)) { toast('Este telemóvel já está ligado a uma família'); return true; } }
   // The family's baby profile wins over whatever was typed on this phone before joining.
   // Leaving the old GitHub sync for a family that already exists: one last read (a failure is told, not swallowed), and
   // when the family has records of this same baby, this phone's profile is not older by definition: the newest one wins.
@@ -286,12 +323,13 @@ function googleReturn() {
   gExchange(code, p); return true;
 }
 async function gExchange(code, p) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15e3); // a server that never answers is an answer too
   try {
-    const r = await fetch(`${CLOUD.url}/auth/v1/token?grant_type=pkce`, { method: 'POST', cache: 'no-store', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: p.ver }) });
+    const r = await fetch(`${CLOUD.url}/auth/v1/token?grant_type=pkce`, { method: 'POST', cache: 'no-store', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: p.ver }), signal: ac.signal });
     if (!r.ok) throw new Error('token ' + r.status);
     const j = await r.json(); if (!j.access_token || !j.user || !j.user.id) throw new Error('token');
     gTok = { t: j.access_token, uid: j.user.id, email: j.user.email || '' };
-  } catch (e) { return toast('Não foi possível concluir o início de sessão com o Google'); }
+  } catch (e) { return toast('Não foi possível concluir o início de sessão com o Google'); } finally { clearTimeout(tm); }
   tab = 'more'; msub = 'family'; render(true);
   if (p.after === 'save') { if (syncCfg && syncCfg.sec) gSaveSheet(); }
   else if (p.after === 'del') gDelSheet();
@@ -315,7 +353,7 @@ let gAsk = ''; // the account whose answer is already on the sheet
 async function gHolds() { // true: it holds an access, and the sheet did not say it yet
   const em = gTok.email || 'Google'; if (gAsk === em) return false; const b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em || gAsk === em) return false;
   if (b && b.slice(-24) === LS.get('gMine', '')) { gAsk = em; return false; } // the one this phone saved there
-  { const e = $('#g-pass'); if (e && $('#sheet [data-a="gsaveok"]')) gAsk = em; if (b && gAsk) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr('Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); return true; } }
+  { const e = $('#g-pass'); if (e && $('#sheet [data-a="gsaveok"]')) gAsk = em; if (b && gAsk) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); return true; } }
   return false;
 }
 // the mark "saved in this account" of the other babies of this phone (the account is one for all)
@@ -393,7 +431,7 @@ Object.assign(CLOUD_ACTIONS, {
     const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_OLD) return toast('Frase incorreta');
     toast('A procurar…');
     try { const b = cunb64(gBlob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await gKey(p), b.subarray(12)));
-      document.body.classList.remove('open'); const em = gTok.email || 'Google'; if (!await cloudJoin('AF2.' + sec, false, () => LS.set('gSaved', em))) toast('Frase incorreta'); }
+      document.body.classList.remove('open'); const em = gTok.email || 'Google', mine = gBlob.slice(-24); if (!await cloudJoin('AF2.' + sec, false, () => { LS.set('gSaved', em); LS.set('gMine', mine); })) toast('Frase incorreta'); }
     catch (e) { toast(navigator.onLine ? 'Frase incorreta' : 'Sem rede'); }
   }
 });
