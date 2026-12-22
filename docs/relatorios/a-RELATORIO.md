@@ -254,6 +254,46 @@ Fica também por resolver um caso raro: um telemóvel para a mamada e o outro, s
 
 Dez erros novos (A39 a A48) e o A34 refeito: 11 de 11 apanhados, dois só depois de reforçar o ensaio ou o erro (`a-erros-A39-A48.txt`).
 
+### 4m. Depois do décimo grupo de testers (instâncias novas, commit 65f845f) e da verificação no GitHub
+
+**O pior primeiro: ao corrigir o que estes testers encontraram, criei uma perda, e foi a verificação no GitHub que a apanhou.** Um telemóvel que enviou uma mudança e esteve mais de 10 minutos sem sincronizar deitava fora a versão de que precisava para juntar a sua mudança com a do outro. O campo voltava ao valor antigo. Commit com o defeito: `a992bf9`; ensaio que falhou: `dados102c` (semente 6 com relógios certos), execução 50986943702; correção: `46d2074`. Nunca foi publicado.
+
+| O que encontraram | O que fiz |
+|---|---|
+| **Já do live:** telemóvel sem espaço que recebia registos deixava de enviar os seus | Envia primeiro o que só existe nele e só depois diz que não há espaço |
+| **Defeito meu da 102:** com três telemóveis, uma mudança podia perder-se quando o envio de um ficava preso | A versão substituída fica guardada até o telemóvel ter recebido tudo |
+| **Limite meu da 102:** depois de 12 mudanças seguidas do mesmo registo, um valor antigo podia voltar | Cada registo guarda as últimas 60 versões |
+| Voltar a entrar na mesma família juntava com versões antigas | Ao entrar, conta o que a família tem |
+| Sono começado nos dois telemóveis quase ao mesmo tempo: parar um deixava o outro a decorrer | Parar acaba também o que começou até 10 minutos antes ou depois |
+| Quem regista: um nome acrescentado em cada telemóvel, ficava só um | Ficam os dois |
+| Interface (instância 10), sem nada grave nem médio: concordância em francês, dois nomes para o telemóvel em francês, três frases da pt-BR, sinais de pontuação sozinhos numa linha em francês, palavras partidas sem hífen nos avisos, texto colado às margens dos botões com letra a 200%, mensagem passageira por cima do aviso de falta de espaço, região do servidor em falta na faixa da privacidade | Corrigidos |
+
+Fica por fazer, da interface: a 390 px, com um erro de sincronização, um nome comprido no cabeçalho aparece com reticências. Já era assim antes e agora há mais 9 px.
+
+Os ensaios destes testers entraram como `adversarial8.test.js` e `dados102d.test.js`. Mudei quatro testes meus ou deles, sem mexer no resultado esperado: o `adversarial6` lê também a folha, porque a explicação da família apagada passou para lá; o `adversarial7` vai buscar a versão 101 ao histórico do git quando a pasta não existe; e duas cenas do `dados102` com duas janelas a escrever 500 registos esperam até 30 segundos que o disco acabe, em vez de um tempo fixo, porque falhavam só com a máquina muito carregada.
+
+Capturas novas: `docs/relatorios/capturas/a102b-*.png`.
+
+### 4n. Depois do décimo primeiro tester de dados (instância nova, commit a992bf9)
+
+O tester não encontrou nada que impedisse a publicação. Encontrou três falhas pequenas e limites, quase todos com um telemóvel sem espaço livre.
+
+| O que encontrou | O que fiz |
+|---|---|
+| **Defeito meu da 102:** a versão de que a junção precisa era deitada fora cedo demais (é o mesmo defeito da secção 4m) | Corrigido em `46d2074` |
+| Nota escrita com o telemóvel sem espaço, e os ml mudados no outro telemóvel: a nota perdia-se quando o espaço voltava | A versão de partida fica em memória até haver espaço |
+| Telemóvel sem espaço que não conseguia juntar as duas mudanças enviava a sua por cima da do outro | Esse registo espera, sem ser enviado, até haver espaço |
+
+Limites que ficam, medidos por ele ou por mim:
+
+- **Telemóvel sem espaço, com três telemóveis a mudar os mesmos registos e a app fechada pelo meio:** em 20 sementes de 70 ações cada, 3 campos voltaram a um valor antigo (sementes 1 a 20 do ensaio `donos`, antes destas correções eram 5 só nas sementes 1 a 9). Nenhum registo se perdeu nem se duplicou. A app avisa que não há espaço.
+- **Mais de 200 registos mudados nos dois telemóveis sem rede:** dos que passam desse número fica só a última mudança de cada um. No ensaio dele, com 260 registos, foram 60.
+- Quem regista: cabem 4 nomes; um quinto acrescentado noutro telemóvel não aparece.
+- Um telemóvel cheio volta a enviar o que já tinha enviado. Não perde nem duplica, mas gasta mais rede.
+- Um sono começado nos dois telemóveis com mais de 10 minutos de diferença conta duas vezes no total do dia, até um ser apagado.
+
+O ensaio dele entrou como `dados102e.test.js`, e com a app cheia como `dados102e-cheio`. As cenas `cheiaEnvia` e `quaseCheio` falham pelos limites acima e correm-se à mão. Três erros de propósito novos (A49 a A51): 3 de 3 apanhados. Na primeira tentativa os três tinham passado, porque os apontei à cena errada: a cena `juntaCheia` passa mesmo sem estas correções.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
