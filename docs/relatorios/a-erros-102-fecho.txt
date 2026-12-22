@@ -1,0 +1,22 @@
+C1 vale o aviso que chegou depois do toque · apanhado · ✗ T-102a, conta Google com outra família, a primeira resposta chega depois do toque: o primeiro toque avisa e não grava, o segundo grava · {"gravouNoPrimeiro":1,"avisos":
+C2 não reconhece o próprio acesso · PASSOU SEM SER APANHADO · 
+C3 não reconhece o envio sem resposta · apanhado · ✗ T-102a, a resposta ao envio perdeu-se: o próprio acesso não é dado como de outra família · {"s":{"titulo":"Guardar acesso com Google","aviso":true,"toast":"Não foi poss
+C4 pergunta falhada conta como conta vazia · apanhado · ✗ T-102a, não se conseguiu perguntar à conta: não grava e diz porquê · {"s":{"titulo":"Acesso guardado","aviso":false,"toast":"A preparar…"},"puts":1}
+C5 não guarda a marca do acesso enviado · PASSOU SEM SER APANHADO · 
+C6 mudar de família não apaga a marca · apanhado · ✗ T-102a, mudou de família neste telemóvel: o acesso da família anterior na conta já é «de outra» · {"s":{"titulo":"Guardar acesso com Google","aviso":false,"toast":"Sinc
+C7 o aviso não precisa de tempo no ecrã nem o segundo toque espera · apanhado · ✗ T-102a, toques seguidos sem tempo para ler o aviso: não grava · {"s":{"titulo":"Acesso guardado","aviso":false,"toast":"A preparar…"},"puts":1}
+C8 o aviso não vem para o ecrã · apanhado · ✗ T-102a, ecrã baixo: o aviso é posto à vista quando chega, e fora do ecrã não conta como lido · {"vis":false,"puts":0}
+C9 a frase pode mudar a meio do envio · apanhado · ✗ T-102a, a frase não muda a meio do envio, e numa folha reaberta a app diz que ficou a anterior · {"preso":false,"s":{"titulo":"Guardar acesso com Google","aviso":false,
+C10 o resultado tardio tapa a folha nova · apanhado · ✗ T-102a, a frase não muda a meio do envio, e numa folha reaberta a app diz que ficou a anterior · {"preso":true,"s":{"titulo":"Acesso guardado","aviso":false,"toast":"A 
+P1 verde de outro commit serve · apanhado · ✗ não publica: verde só noutro commit (o filtro do GitHub não chega) · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P2 vale a execução mais antiga · apanhado · ✗ não publica: a mais recente falhou, uma antiga passou · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P3 só «failure» trava · apanhado · ✗ não publica: acabou em cancelled · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: u","pedidos":1}
+P4 pergunta por outro workflow · apanhado · ✗ pergunta pelo «Verificar tudo» deste commit, e não por outro workflow · ["/repos/a/b/actions/workflows/keepalive.yml/runs?head_sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+P5 site sem porta · apanhado · ✗ .github/workflows/pages.yml: «deploy» espera pela porta · ["voz-essencial"]
+P6 live com always() · apanhado · ✗ docs/live/apk.yml: «publicar» espera pela porta · ["apk","emulador","verificado"]
+P7 outro trabalho publica, com aspas · apanhado · ✗ .github/workflows/apk-beta.yml: nenhum outro trabalho publica · ["apk"]
+P8 verificação sempre verde · apanhado · ✗ verificar.yml: nada o deixa verde com uma falha
+P9 sai uma zona da verificação · apanhado · ✗ verificar.yml corre todas as zonas · [{"zona":["base","sincronizacao","dados","assistente","linguas","voz","atualizacao","publicacao"]},["assistente","atualizacao","bas
+P10 repetição antiga falhada não conta · apanhado · ✗ não publica: repetiram uma execução antiga e essa repetição, a mais recente, falhou · {"code":0,"t":"«Verificar tudo» verde em aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:
+
+18 de 20 apanhados
