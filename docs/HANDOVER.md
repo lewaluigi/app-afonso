@@ -33,9 +33,11 @@ Quem a usa hoje: o dono do repositório e a família do irmão, com um bebé rea
 
 O APK abre o site publicado (com a cópia do service worker sem internet). Mudanças só na parte web chegam aos telemóveis sem reinstalar; mudanças nativas precisam de APK novo, que a app instala sozinha (atualização própria).
 
+**Antes de mexer:** [ARQUITETURA.md](ARQUITETURA.md) (módulos, invariantes e zonas sensíveis), [DESIGN.md](DESIGN.md) (aspeto e tom), [MAPA-DE-TESTES.md](MAPA-DE-TESTES.md) (que teste protege o quê) e [ERROS.md](ERROS.md) (códigos da caixa negra). A lista curta «antes de mexer em X, lê Y e corre Z» está no [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 ## 4. Como se publica
 
-1. Alterar `web-beta/`, correr os testes, publicar na versão de testes (push para `main`).
+1. Alterar `web-beta/`, correr `node tools/verificar.js --tudo`, publicar na versão de testes (push para `main`).
 2. Quando tudo estiver verde: `web/` igual a `web-beta/`, `apk.yml` alinhado com `apk-beta.yml` (com os nomes do live), push.
 3. Acompanhar os workflows até ao fim e confirmar os APK nos Releases (`afonso.apk` e `afonso-beta.apk`).
 4. Testar a abertura dos dados das versões anteriores do live na nova (`tests/assistente/dados-live.test.js`).

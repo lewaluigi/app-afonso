@@ -27,7 +27,24 @@ Em cada alteração a ficheiros da app, sobe o número de `V` em `sw.js`. Sem is
 | `assist.js` | Sugestões e respostas do assistente |
 | `extras.js` | Reserva de leite, voz, PDF, cópias, modo só de leitura, cartão de emergência |
 | `app.js` | Dados, sincronização, ecrãs e ações |
+| restantes | Lista completa em [ARQUITETURA](docs/ARQUITETURA.md) |
 | `sw.js` | Funcionamento sem rede |
+
+## Antes de mexer em X, lê Y e corre Z
+
+| Vais mexer em | Lê primeiro | Corre antes e depois |
+|---|---|---|
+| Registos, `clean()`, armazenamento | [ARQUITETURA](docs/ARQUITETURA.md), «O caminho de um registo» | `node tools/verificar.js --zona base,dados,copia` |
+| Família, cifra, convites, servidor | ARQUITETURA, «Zonas sensíveis» | `--zona sincronizacao,copia` |
+| Cópia, repor, vários bebés | ARQUITETURA, «Zonas sensíveis» | `--zona copia,dados` |
+| Voz | [ESTADO-VOZ](docs/ESTADO-VOZ.md) | `--zona voz` |
+| Ecrãs, cores, gráficos | [DESIGN](docs/DESIGN.md) | `--zona base,app,publicacao` e capturas |
+| Textos | [DESIGN](docs/DESIGN.md), «Tom dos textos» | `--zona linguas,publicacao` |
+| `sw.js`, atualização | ARQUITETURA, «Zonas sensíveis» | `--zona atualizacao,publicacao` |
+| Android nativo, workflows | [HANDOVER](docs/HANDOVER.md), secção 4 | workflow do emulador e `--zona publicacao` |
+| Erros e avisos técnicos | [ERROS](docs/ERROS.md) | `--zona app` |
+
+Que teste protege o quê: [MAPA-DE-TESTES](docs/MAPA-DE-TESTES.md). Antes de publicar: `node tools/verificar.js --tudo`.
 
 ## Regras de construção
 
@@ -66,7 +83,7 @@ Em cada alteração a ficheiros da app, sobe o número de `V` em `sw.js`. Sem is
 
 ## Antes de pedir revisão
 
-- [ ] `node --check` passa em todos os ficheiros `.js`
+- [ ] `node tools/verificar.js` passa
 - [ ] Experimentei em modo claro e noturno, a 320 px e a 390 px
 - [ ] Experimentei sem rede
 - [ ] Vi pelo menos uma língua além do português
