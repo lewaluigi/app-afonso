@@ -1,0 +1,12 @@
+const {boot,SHOT}=require('./lib');(async()=>{const {b,c,p,err,ext}=await boot('st2.json');
+let store=null;const calls=[];
+await c.route(/supabase\.co\//,async r=>{const fn=r.request().url().split('/rpc/')[1];calls.push(fn);const body=JSON.parse(r.request().postData()||'{}');
+ const j=x=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:JSON.stringify(x)});
+ if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+ if(fn==='share_put'){store={blob:body.p_blob,exp:new Date(Date.now()+7*864e5).toISOString()};return j(store.exp)} if(fn==='share_get')return j(store);return j(null)});
+await p.tap('#nav [data-v=hist]');await p.tap('[data-a=hsub][data-v=week]');await p.tap('[data-a=sharelink]');await p.tap('[data-a=sharemake]');await p.waitForTimeout(1500);
+await p.screenshot({path:SHOT+'ligacao-criada.jpg',type:'jpeg',quality:80});
+const url=await p.evaluate(()=>shareUrl(shareList()[0]));
+const q=await c.newPage();await q.goto(url);await q.waitForTimeout(1500);
+console.log(calls,(await q.innerText('body')));await q.screenshot({path:SHOT+'ligacao-pediatra.jpg',type:'jpeg',quality:80,fullPage:true});
+await q.pdf({path:'ver.pdf',format:'A4'});console.log(err);await b.close()})();
