@@ -1,0 +1,32 @@
+D1 o editor apaga ao primeiro toque · apanhado · ✗ T-01 editor: um só toque em «Apagar» não apaga o registo
+D2 deslizar apaga sem perguntar · apanhado · ✗ T-01 deslizar pergunta e ainda não apaga · ""
+D3 a lista dos apagados mostra mais de 30 dias · apanhado · ✗ apagados recentemente: mostra o apagado agora e não o de há 31 dias · 2
+D4 um estado vazio faz cópia · apanhado · ✗ app nova e vazia: nenhuma cópia interna · 1
+D5 uma cópia com menos registos substitui a completa · apanhado · ✗ uma cópia com menos registos não apaga a completa · [24]
+D6 uma cópia estragada passa por boa · apanhado · ✗ cópia interna mudada por fora: não se lê como boa
+D7 o original estragado não é guardado · apanhado · ✗ cortado: o original ficou guardado igual · []
+D8 sem espaço para o original, escreve por cima dele · apanhado · ✗ cheio e sem cópias internas: o mês estragado não é tocado
+D9 arranca vazia em silêncio · apanhado · ✗ cortado: não arranca em silêncio, propõe recuperar com data, bebé e número · [45,{"antes":504,"depois":458,"faltam":46,"aMais":0,"duplicados":0,"mudados":0},""]
+D10 sem cópia antes de atualizar · apanhado · ✗ cena versoes: page.evaluate: TypeError: Cannot read properties of undefined (reading 'key') · ["page.evaluate: TypeError: Cannot read properties of undefined (reading 'key')","    at svRead (http://
+D11 sem cópia antes de importar · apanhado · ✗ antes de importar ficou uma cópia do que havia
+D12 telemóvel cheio sem aviso · apanhado · ✗ telemóvel cheio: a cópia diz que falhou, a boa fica e há aviso em Hoje · [{"ok":false,"err":"full"},""]
+D13 um mês em falta não é notado · apanhado · ✗ mês em falta e sem cópias: a app di-lo na mesma · ""
+D14 o bebé removido não deixa cópia · apanhado · ✗ cena remover: page.evaluate: TypeError: Cannot read properties of undefined (reading 'ok') · ["page.evaluate: TypeError: Cannot read properties of undefined (reading 'ok')","    at Object.babydelok 
+D15 criar família sem dizer o que sai · apanhado · ✗ cena avisos: page.evaluate: Error: sem botão famask · ["page.evaluate: Error: sem botão famask","    at eval (eval at evaluate (:311:30), <anonymous>:1:107)","    at UtilityScript.evaluate (<anonymo
+D16 abrir a app manda um pedido para fora · apanhado · ✗ browser: de origem, nenhum pedido para fora · ["GET https://api.github.com/?n=37","GET https://api.github.com/?n=47"]
+D17 boas-vindas sem recuperar dados · apanhado · ✗ boas-vindas: há «Já usei a app: recuperar dados»
+D18 o APK volta a deixar o Android copiar · apanhado · ✗ os dois workflows do APK desligam a cópia do Android e confirmam-no no APK final
+D19 o perfil de antes de entrar na família volta por cima · apanhado · ✗ só com o perfil preenchido: reabrir não diz «Faltam registos» (nada falta) · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 20:02\nBebe Bia (
+D20 se as cópias não abrem à primeira, não volta a tentar · apanhado · ✗ quando abrem, a app propõe o que falta, sem ser reaberta · ""
+D21 originais estragados apagados por número · apanhado · ✗ depois da cópia diária: todos os originais continuam guardados · {"meses":11,"guardados":5,"perdidos":6}
+D22 remove o bebé mesmo sem cópia · apanhado · ✗ remover bebé (idb fechada): os 91 registos ficam 30 dias em Recuperar dados · {"prometido":true,"copias":[],"noLocalStorage":0,"toast":"A chave das cópias deste bebé ainda não foi apagada: a app ten
+D23 registos que não se leem desaparecem calados · apanhado · ✗ registos que não se leem dentro de um mês legível: a app di-lo · {"d":{"antes":304,"depois":274,"faltam":30,"aMais":0,"duplicados":0,"mudados":0},"txt":"","rej":0}
+D24 lista de bebés estragada esconde os outros · apanhado · ✗ lista de bebés (falta): o segundo bebé, que está inteiro no telemóvel, continua na app · {"ids":[""],"chaves":[],"noTelemovel":130,"t":"Recuperar dados\nFaltam registos neste telemóvel.\nA app encon
+D25 repor do GitHub sem cópia antes · apanhado · ✗ repor uma cópia do GitHub: o que ela substitui (77 ml → 120 ml) fica numa cópia «Antes de importar ou repor» · []
+D26 um ficheiro qualquer apaga o aviso · apanhado · ✗ importar um ficheiro que não traz nada do que falta não apaga o aviso · [""," se continuar. | Vitamina D: está na hora\nÚltima toma 20/12/2026 19:52\nMarcar como dado | "]
+D27 relógio adiantado apaga a cópia do bebé removido · apanhado · ✗ relógio adiantado uma vez: a cópia do bebé removido hoje continua · [["diaria",33]]
+D28 «Ficar só» ainda envia · apanhado · ✗ ficar só neste telemóvel: nada é enviado depois de confirmar · ["PUT https://api.github.com/repos/x/y/contents/data/2026-12.json"]
+D29 ecrã em branco a meio de uma atualização · apanhado · ✗ ?code=abc: na abertura a seguir à atualização os registos estão no ecrã · [{"v":103,"n":-1,"t":""},["half an update: the page is loaded again","LS is not defined"]]
+D30 voltar atrás em «Apagar?» fecha o editor · apanhado · ✗ editor › Apagar: Escape cancela só a pergunta e mantém o que estava escrito · {"open":false,"t":"Editar: Biberão","foco":"BODY","tab":"home","msub":"","url":"/"}
+
+30 de 30 apanhados
