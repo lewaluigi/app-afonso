@@ -36,33 +36,42 @@ async function cloudRpc(fn, body, tok) {
   return t ? JSON.parse(t) : null;
 }
 const cSent = b => LS.get('cs:' + b, {});
-// Two phones that change different things of the same record before they hear of each other kept only the last one. A
-// record that both had is noted when it is changed here (until it is sent), and what this phone changed is put over what
-// came. In the settings every medicine counts by itself. Deleting is never mixed: the last action stays.
-// Both may ask before either sends, so the note stays 10 minutes after sending: what the other wrote before this one was
-// sent (r.u < p) cannot have taken it into account.
+// Two phones that change different things of the same record before they hear of each other: both changes stay.
+// Every change made in a family says on which versions it was made (anc: its own u, then the ones before). That, and not
+// the hour of two clocks, tells whether what comes already took this phone's change into account: if it did, it is taken
+// as it is; if not, what was changed here since the last version both had is put over it. The versions replaced here are
+// kept until 10 minutes after sending (both phones may ask before either sends). A record changed by a version of the app
+// that does not write anc is only mixed with what was not sent yet. Deleting is never mixed: the last action stays.
 const edBase = () => { const b = LS.get('edBase', null); return b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}; };
 const edBaseSet = m => { if (Object.keys(m).length) LS.set('edBase', { f: syncCfg.fam, m }); else if (LS.get('edBase', null)) LS.set('edBase', null); };
-function edNote(old) { // called before a change made here
-  if (!syncCfg || !syncCfg.cloud || VIEWER() || !old || cSent(bucketOf(old))[old.id] !== old.u) return;
-  const m = edBase(); if (Object.keys(m).length < 200) { m[old.id] = { r: clean({ ...old }) }; edBaseSet(m); }
+const ancOf = r => Array.isArray(r.anc) && r.anc[0] === r.u ? r.anc : null; // (copied from another version: not this one's)
+const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => x.u === r.u)) { e.l.push(r); if (e.l.length > 5) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
+function edNote(old, r, anc) { // a change made here: r replaces old
+  if (!syncCfg || !syncCfg.cloud || VIEWER()) { delete r.anc; return; }
+  r.anc = [r.u, ...(old ? anc : [])].slice(0, 12); if (!old || old === r) return;
+  const m = edBase(); if (m[r.id] || Object.keys(m).length < 200) { edKeep(m, clean({ ...old })); edBaseSet(m); }
 }
 const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
-const TIMEF = ['ts', 'end', 'segs', 'lm', 'rm', 's0', 's1', 'dur']; // these only make sense together
-function edMerge(base, mine, came) {
-  const m = clean({ ...mine }), late = (mine.u || 0) > (came.u || 0), o = { ...came }, chg = r => new Set([...new Set([...Object.keys(base), ...Object.keys(r)])].filter(k => !['u', 'by', 'id', 'k'].includes(k) && !sameV(r[k], base[k])));
-  const A = chg(m), B = chg(came); if (A.has('x') || B.has('x') || !A.size) return late ? null : came;
-  const tA = TIMEF.some(k => A.has(k)), tB = TIMEF.some(k => B.has(k)); let any = false; const take = k => { if (m[k] === undefined) delete o[k]; else o[k] = m[k]; any = true; };
-  if (tA && (!tB || late)) TIMEF.forEach(take);
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function edMerge(base, mine, came) { // the record with both changes, came, or null: mine stays
+  const plain = r => { const o = clean({ ...r }); delete o.anc; return o; }, m = plain(mine), c = plain(came), o = { ...c }, tie = mine.u === came.u;
+  const late = tie ? JSON.stringify(m) > JSON.stringify(c) : (mine.u || 0) > (came.u || 0); // (the same instant: both phones choose the same one)
+  const chg = r => new Set([...new Set([...Object.keys(base), ...Object.keys(r)])].filter(k => !['u', 'by', 'id', 'k', 'anc'].includes(k) && !sameV(r[k], base[k])));
+  const u = Math.max(mine.u || 0, came.u || 0) + 1, anc = [u, ...[...new Set([...(ancOf(mine) || [mine.u]), ...(ancOf(came) || [came.u])])].sort((a, b) => b - a)].slice(0, 12), done = r => clean({ ...r, u, anc }) || came;
+  const A = chg(m), B = chg(c); if (A.has('x') || B.has('x')) return !late ? came : tie ? done(m) : null;
+  if (!A.size) return late ? done(o) : came;
+  const take = k => { if (m[k] === undefined) delete o[k]; else o[k] = m[k]; };
   for (const k of A) {
     if (TIMEF.includes(k)) continue;
-    if (k === 'meds' && Array.isArray(m[k]) && Array.isArray(came[k])) {
-      const P = byIds(base[k] || DEF.meds), M = byIds(m[k]), C = byIds(came[k]), out = []; // (never set: the list the app starts with)
+    if (k === 'meds' && Array.isArray(m[k]) && Array.isArray(c[k])) { // every medicine counts by itself (never set: the list the app starts with)
+      const P = byIds(base[k] || DEF.meds), M = byIds(m[k]), C = byIds(c[k]), out = [];
       for (const id of new Set([...C.keys(), ...M.keys()])) { const b = P.get(id), x = M.get(id), y = C.get(id), mc = !sameV(x, b), cc = !sameV(y, b), v = mc && cc ? (late ? x || y : y || x) : mc ? x : y; if (v) out.push(v); }
-      o[k] = out; any = true;
-    } else if (!B.has(k) || late) take(k); // both changed the same thing: the last one stays
+      o[k] = out;
+    } else if (isObj(m[k]) && isObj(c[k])) { const b = isObj(base[k]) ? base[k] : DEF[k] || {}; for (const n in m[k]) if (!sameV(m[k][n], b[n]) && (late || sameV(c[k][n], b[n]))) o[k] = { ...o[k], [n]: m[k][n] }; }
+    else if (!B.has(k) || late) take(k); // both changed the same thing: the last one stays
   }
-  if (!any) return came; const r = clean({ ...o, u: Math.max(mine.u || 0, came.u || 0) + 1 }); return r || came;
+  timeMix(o, base, m, c, late);
+  return done(o);
 }
 async function cloudSync(manual) {
   if (syncSt.busy) return;
@@ -78,14 +87,21 @@ async function cloudSync(manual) {
     let since = LS.get('csince', 0); const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
-      const touched = new Map(), was = new Map(), bases = edBase();
-      for (const row of rows) {
-        since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); continue; } stay();
-        if (!r || r.id !== row.id) continue; // the server cannot swap one record for another
-        const l = recs.get(r.id), b = bucketOf(r), cu = r.u, open = !!l && !VIEWER() && cSent(bucketOf(l))[r.id] !== l.u, nb = !VIEWER() && l && bases[r.id], base = nb && (open || cu === l.u || nb.p && cu <= nb.p) ? nb.r : null; // open: changed here and not sent yet
-        if (base && base.u !== cu) { const g = edMerge(base, l, r); if (g && g !== r) { bases[r.id] = { r }; r = g; } }
+      const touched = new Map(), was = new Map(), got = [];
+      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); continue; } stay(); if (r && r.id === row.id) got.push(r); } // the server cannot swap one record for another
+      const bases = edBase(); // read after all is deciphered: from here to the writing nothing else runs
+      for (let r of got) {
+        const l = recs.get(r.id), b = bucketOf(r), cu = r.u, plain = x => { const o = clean({ ...x }); delete o.anc; return o; }, same = !!l && l.u === cu && sameV(plain(l), plain(r)); let mixed = false;
+        if (l && !same && !VIEWER()) {
+          const ra = ancOf(r), la = ancOf(l), sent = cSent(bucketOf(l))[r.id], open = sent !== l.u, L = (bases[r.id] || {}).l || []; // open: changed here and not sent yet
+          if (l.u !== cu && la && la.includes(cu)) continue; // this phone's was made over it
+          if (!(ra && l.u !== cu && ra.includes(l.u)) && L.length && (ra || open || l.u === cu)) { // made without knowing this phone's
+            const base = ra ? L.filter(x => x.u !== l.u && ra.includes(x.u)).pop() || L[0] : L.find(x => x.u === sent) || L[0], g = edMerge(base, l, r);
+            if (!g) continue; if (g !== r) { edKeep(bases, clean({ ...l })); edKeep(bases, r); r = g; mixed = true; }
+          }
+        }
         // the same instant on two phones (a clock that was ahead): the server keeps the first, and so does this one
-        if (!l || (r.u || 0) > (l.u || 0) || (open || base) && r.u === l.u && !sameV(clean({ ...l }), r)) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (r.u !== cu) dirty.set(bucketOf(r), (dirty.get(bucketOf(r)) || 0) + 1); else delete bases[r.id]; }
+        if (!l || (r.u || 0) > (l.u || 0) || l.u === cu && !same) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1); else delete bases[r.id]; }
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
       if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } throw new Error('Armazenamento cheio: exporta os dados'); } // out of memory too, or the next try would take them as already here
@@ -101,9 +117,9 @@ async function cloudSync(manual) {
       const v = dirty.get(b), sent = cSent(b), todo = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u);
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
-        for (const r of part) rows.push({ id: r.id, u: r.u, d: stay(await cloudEnc(r)) });
+        for (const r of part) { const c = { ...r }; rows.push({ id: c.id, u: c.u, d: stay(await cloudEnc(c)) }); };
         stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
-        const bases = edBase(); for (const r of part) { sent[r.id] = r.u; if (bases[r.id]) (recs.get(r.id) || r).u === r.u ? bases[r.id].p = Date.now() : bases[r.id] = { r }; } LS.set('cs:' + b, sent); edBaseSet(bases);
+        const bases = edBase(); for (const w of rows) { sent[w.id] = w.u; if (bases[w.id] && (recs.get(w.id) || w).u === w.u) bases[w.id].p = Date.now(); } LS.set('cs:' + b, sent); edBaseSet(bases);
       }
       if (dirty.get(b) === v) dirty.delete(b);
     }
@@ -130,6 +146,7 @@ function cloudParse(code) {
   return null;
 }
 function cloudCardHtml() {
+  if (syncCfg && syncCfg.cloud && syncSt.err === 'Esta família já não existe no servidor') return `<div class="alert amber" id="fam-gone"><b>Esta família já não existe no servidor</b>Os registos continuam neste telemóvel, mas já não são partilhados com ninguém. Para os voltar a partilhar, toca em «Desligar este telemóvel» e cria outra família.</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="syncnow">Tentar de novo</button></div>${cloudEraseHtml()}`;
   if (syncCfg && syncCfg.cloud) return `<p><b>Ligado à família</b></p><small data-t>${syncSt.err ? tx('Erro: {a}', { a: esc(tr(syncSt.err)) }) : syncSt.last ? tx('Última sincronização: {a} {b}', { a: dmy(syncSt.last), b: hm(syncSt.last) }) : tr('Ainda não sincronizou')}${dirty.size ? ' · ' + tr('alterações por enviar') : ''}</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
     ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gsave">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small data-t style="display:block;margin-top:.4rem">${tx('Acesso guardado na conta Google {a}', { a: `<span data-notr>${esc(LS.get('gSaved', ''))}</span>` })}.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
@@ -183,7 +200,7 @@ const CLOUD_ACTIONS = {
 // The warning shown before joining a family when this phone already has something of a baby.
 function joinWarnHtml() {
   const cur = bkBabyOf(recs.get('settings')), who = nameHtml(cur.name || 'Bebé') + (cur.dob ? ' <span class="nw">(' + esc(babyWhen(cur.dob)) + ')</span>' : '');
-  return `<div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Ao entrar, os registos de {a} juntam-se aos da família e passam a ser partilhados com todas as pessoas dela. O nome e a data de nascimento passam a ser os da família.', { a: who })}</span></div><p class="mute">${tr('Se a família for de outro bebé, os registos dos dois ficam juntos e não se separam depois. Nesse caso, adiciona primeiro um bebé novo (toca no nome do bebé, em Hoje, e depois em «+ Adicionar bebé») e entra na família nesse bebé.')}</p>`;
+  return `<div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Ao entrar, os registos de {a} juntam-se aos da família e passam a ser partilhados com todas as pessoas dela. O nome e a data de nascimento passam a ser os da família, e também a lista de medicamentos e as pessoas que registam.', { a: who })}</span></div><p class="mute">${tr('Se a família for de outro bebé, os registos dos dois ficam juntos e não se separam depois. Nesse caso, adiciona primeiro um bebé novo (toca no nome do bebé, em Hoje, e depois em «+ Adicionar bebé») e entra na família nesse bebé.')}</p>`;
 }
 // "Só ver" on a phone that already has a baby: leaving the read-only mode deletes what is on the profile, so the two are
 // never put together. The other family opens as another baby of this phone.
@@ -194,6 +211,10 @@ function viewApart(code) {
 }
 // Join with a code. Returns true when the code was a family code (valid or not), so the caller stops there.
 // onJoin runs only once this phone is really in the family (not when the warning stops it, nor on an error).
+// the family was deleted: stays on the screen until it is read, and says what can still be done
+function goneSheet() {
+  toastOff(); openSheet(`<h3>Esta família já não existe no servidor<button class="btn sm" data-a="close">Fechar</button></h3><p>Foi apagada, por isso não há registos para trazer. Este telemóvel não mudou nada.</p><p>Se outro telemóvel ainda tiver os registos, cria lá uma família nova e entra com o convite. Se tiveres uma cópia de segurança, podes repô-la.</p><div class="row"><button class="btn" data-a="bkopen">Cópia de segurança cifrada</button></div>`);
+}
 async function cloudJoin(code, asViewer, onJoin) {
   const ok = cloudJoin.ok, noGh = cloudJoin.noGh; cloudJoin.ok = cloudJoin.noGh = false; // a confirmation counts for this one call only, whatever happens next
   const c = cloudParse(code); if (!c) return false;
@@ -204,11 +225,11 @@ async function cloudJoin(code, asViewer, onJoin) {
   if (syncCfg !== had && famKey(syncCfg) !== famKey(had)) { toast('Este telemóvel já está ligado a uma família'); return true; } // made or joined while the server was answering
   if (!asViewer && !cfg.wk) { toast('Esse convite é só para ver'); return true; }
   if (!asViewer && !ok && bkHasData()) {
-    cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok" style="background:var(--red)">Entrar mesmo assim</button></div>`); return true;
+    cloudJoin.code = code; cloudJoin.then = onJoin || null; toastOff(); openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok" style="background:var(--red)">Entrar mesmo assim</button></div>`); return true;
   }
   if (asViewer && bkHasData() && !(VIEWER() && ghOld())) { viewApart(code); return true; }
   // an empty answer is also what a family that was deleted gives: only a write says whether it is there (nothing is sent)
-  if (!asViewer) { try { await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: [] }); } catch (e) { toast(e.forbidden ? 'Esta família já não existe no servidor' : 'Sem ligação ao servidor'); return true; }
+  if (!asViewer) { try { await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: [] }); } catch (e) { if (e.forbidden) goneSheet(); else toast('Sem ligação ao servidor'); return true; }
     if (syncCfg !== had && famKey(syncCfg) !== famKey(had)) { toast('Este telemóvel já está ligado a uma família'); return true; } }
   // The family's baby profile wins over whatever was typed on this phone before joining.
   // Leaving the old GitHub sync for a family that already exists: one last read (a failure is told, not swallowed), and

@@ -55,11 +55,21 @@ M = [
  ('A31 (novo)', C, "LS.set('gMine', mine); }", "}", 'adv6:recuperadoComGoogle'),
  ('A32 (novo)', A, "const cur = !draftNew && draft0 && recs.get(draft.id);", "const cur = null;", 'd102b:folhaAberta,hora'),
  ('A33 (novo)', C, "if (g && g !== r) {", "if (0) {", 'd102b:definicoes,mesmoRegisto'),
- ('A34 (novo)', C, "(open || cu === l.u || nb.p && cu <= nb.p)", "open", 'd102b:mesmoRegisto,relogioEmpate'),
+ ('A34 (novo)', C, "L.length && (ra || open || l.u === cu)", "L.length && open", 'd102b:mesmoRegisto,relogioEmpate'),
  ('A35 (novo)', A, "if (!persist(b)) fullAt = Date.now();", "persist(b);", 'd102b:cheioToques'),
  ('A36 (as duas proteções)', [B, C], ["if (syncCfg && touched.size) {", "if (cloudSync.seen !== cfg && "], ["if (0) {", "if (0 && "], 'd102b:mataImportaFamilia,mataRegisto'),
  ('A37 (novo)', E, "L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe);", "", 'd102b:mataRemove'),
  ('A38 (novo)', A, ' maxlength="4000">', '>', 'd102b:notaLonga'),
+ ('A39 (novo)', C, "!(ra && l.u !== cu && ra.includes(l.u)) && ", "", 'adv7:caboRedeLenta,semFim,caboValor,caboLigar'),
+ ('A40 (novo)', A, "if (breast && t.end && sumOf(t) > 0) t.end = t.ts + sumOf(t) * MIN;", "", 'adv7:peitoAberto'),
+ ('A41 (novo)', E, "if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); ", "", 'adv7:chaveMorta'),
+ ('A42 (as duas proteções)', [C, A], ["L.length && (ra || open || l.u === cu)", "if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r);"], ["false", "put(r);"], 'adv7:semMudar'),
+ ('A43 (novo)', A, "meds.find(x => x.id === d.mid)", "meds[+d.i]", 'adv7:linhaDoMedicamento'),
+ ('A44 (novo)', A, "if (late || !B.includes(k)) {", "if (0) {", 'adv7:sonoCorreFim,peitoAberto'),
+ ('A45 (novo)', A, "!TIMEF.includes(k) && !sameV(p.was[k], p.now[k]) && (sameV(cur[k], p.now[k]) || k === 'x')", "!TIMEF.includes(k)", 'adv7:anularDepois'),
+ ('A46 (novo)', C, "isObj(m[k]) && isObj(c[k])", "0", 'adv7:modulos'),
+ ('A47 (novo)', A, "for (const b of [...unsaved]) persist(b, true);", "", 'adv7:cheio'),
+ ('A48 (novo)', [C, C], ["got = [];\n", "const bases = edBase(); // read after"], ["got = [], b0 = edBase();\n", "const bases = b0; // read after"], 'adv7:duranteReceber,duranteReceber2'),
  ('L1', L, "const medHit = meds.find(x => n.includes(lgNorm(x.name))) || meds.find(x => !vitL(n) || !vitL(lgNorm(x.name)) || vitL(n) === vitL(lgNorm(x.name)));", "const medHit = meds[0];", 'voz'),
  ('L2', L, "meds.find(x => n.includes(lgNorm(x.name))) || ", "", 'voz'),
  ('L3', L, "(vit ? vit[1] : nm || raw)", "(nm || raw)", 'voz'),
@@ -86,7 +96,7 @@ def one(m):
             s = open(w + '/' + f).read()
             if s.count(a) < 1: return id, 'NÃO APLICADO', a[:80]
             open(w + '/' + f, 'w').write(s.replace(a, b))
-        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/adversarial6.test.js', t[5:]] if t.startswith('adv6:') else ['node', 'tests/assistente/dados102b.test.js', t[6:]] if t.startswith('d102b:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/adversarial7.test.js', t[5:]] if t.startswith('adv7:') else ['node', 'tests/assistente/adversarial6.test.js', t[5:]] if t.startswith('adv6:') else ['node', 'tests/assistente/dados102b.test.js', t[6:]] if t.startswith('d102b:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
         bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x]
         return id, 'apanhado' if bad and r.returncode else 'PASSOU', (bad or [''])[0][:170]
     finally: shutil.rmtree(d, ignore_errors=True)
