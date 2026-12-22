@@ -1,0 +1,334 @@
+# F. Antes: frases faladas em português europeu
+
+Medido antes de mudar qualquer regra de voz (código da 104, igual ao da 101 na voz). Conjunto escrito por um agente que não viu a app.
+
+Comando: `node tests/voz/falado.js --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/f-antes.md --json /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/f-antes.json` · 2026-12-22 00:29 UTC · versão 104 · conjunto falado-pt.txt
+
+| Medida | Valor |
+|---|---|
+| Frases | 300 |
+| Registos esperados | 350 |
+| Palavras de registo (p) | 1104 |
+| Palavras de registo por usar | 217 (19,7%) |
+| Frases em que tudo saiu certo | 115 (38,3%) |
+| Registos perdidos | 31 |
+| Registos a mais | 28 |
+| Valores inventados | 1 |
+| Horas erradas sem aviso | 15 |
+| Partes «Não percebi» | 89 |
+| Conversa sem registo que deu um registo | 5 de 30 |
+
+## Palavras de registo por usar
+
+- trinta (11)
+- cinco (9)
+- dez (8)
+- oito (8)
+- vinte (8)
+- cento (7)
+- fraldinha (5)
+- leitinho (5)
+- sete (5)
+- tres (5)
+- leite (4)
+- nove (4)
+- onze (4)
+- seis (4)
+- arrotou (3)
+- assadura (2)
+- centimetros (2)
+- cinquenta (2)
+- deitou (2)
+- direita (2)
+- dorme (2)
+- esquerdo (2)
+- gotinhas (2)
+- mamando (2)
+- mede (2)
+- metade (2)
+- minutos (2)
+- mudei-lhe (2)
+- oitenta (2)
+- pesa (2)
+- quarenta (2)
+- sono (2)
+- vermelho (2)
+- acordou (1)
+- adaptado (1)
+- adormecer (1)
+- almocinho (1)
+- amarelo (1)
+- assado (1)
+- axila (1)
+- banheira (1)
+- barriguinha (1)
+- batata (1)
+- beber (1)
+- borbulhinhas (1)
+- borrado (1)
+- borrego (1)
+- branco (1)
+- brotoeja (1)
+- bufas (1)
+- cagao (1)
+- cagou (1)
+- cagou-se (1)
+- caiu-lhe (1)
+- caldinho (1)
+- carinha (1)
+- carne (1)
+- chorando (1)
+- colheres (1)
+- colherzinha (1)
+- comidinha (1)
+- constipado (1)
+- dedo (1)
+- dedos (1)
+- deitadinho (1)
+- deitamo-lo (1)
+- deitou-se (1)
+- dentinhos (1)
+- despachou (1)
+- duzentos (1)
+- emborcou (1)
+- ensopado (1)
+- esbranquicado (1)
+- esmagado (1)
+- espirrar (1)
+- esquerda (1)
+- ferrou (1)
+- figuinho (1)
+- funda (1)
+- halibut (1)
+- horinha (1)
+- horinhas (1)
+- lavei-lhe (1)
+- lavei-o (1)
+- levantou-se (1)
+- mamalhao (1)
+- materno (1)
+- medi-lhe (1)
+- meio-dia (1)
+- mijo (1)
+- mijou-me (1)
+- mijou-se (1)
+- moleirinha (1)
+- morango (1)
+- mostarda (1)
+- mudar (1)
+- mudei-a (1)
+- mudou (1)
+- nasceram (1)
+- novecentos (1)
+- noventa (1)
+- pegou (1)
+- peitos (1)
+- pesamo-la (1)
+- peso (1)
+- probiotico (1)
+- provou (1)
+- quatro (1)
+- quilos (1)
+- rabinho (1)
+- ranho (1)
+- ranhoca (1)
+- sacou (1)
+- sangue (1)
+- setenta (1)
+- sujou (1)
+- termometro (1)
+- time (1)
+- trocamos (1)
+- tummy (1)
+- umbigo (1)
+- umbiguinho (1)
+- unhinhas (1)
+- viva (1)
+
+## Frases que não saíram certas
+
+- «ó filha o menino cagou-se todo, tive de mudar a fraldinha, era amarelo»: não percebido: nappy · por usar: cagou-se, mudar, fraldinha, amarelo
+- «botou fora o biberão, vomitou aquilo tudo carago»: 1 registo(s) a mais
+- «mamou na direita, hã, um quarto de hora, e já ferrou no sono outra vez»: hora de breast: 03:05; perdido: sleep · por usar: ferrou
+- «ele mijou-me a camisola toda quando lhe mudei a fralda»:  · por usar: mijou-me
+- «dei-lhe banhinho às sete da tarde e a seguir emborcou cento e cinquenta»: perdido: bottle
+- «ai carago que o dia não rende nada»: 
+- «portanto fralda só com xixi, há coisa de meia hora»: hora de nappy: 14:20
+- «trinta e oito e dois, dei-lhe ben-u-ron, dois mililitros e meio»: tipo med em vez de temp; falta c em temp; perdido: med · por usar: trinta, oito
+- «ó amor a que horas é que ela acordou, lembras-te»: 1 registo(s) a mais
+- «mamou dez minutos de cada lado às dez para as onze»: min de breast: 10 em vez de 20; valor sem destaque: min de breast
+- «estou sem saldo, liga-me tu quando puderes»: 
+- «dei-lhe uma colherzinha de açorda, só pra provar»: tipo woke em vez de solid; falta food em solid · por usar: colherzinha
+- «biberãozinho das quatro e meia, metade ficou lá»:  · por usar: metade
+- «adormeceu na mama há bocadinho»: 
+- «tanto calor que faz aqui, valha-me Deus»: 
+- «mó filho arrotou que parecia um homem»: não percebido: note · por usar: arrotou
+- «sopa de peixe, comeu quase tudo, ficou só um dedinho no prato»: 1 registo(s) a mais
+- «banho tomado, creme posto, biberão de cento e oitenta bebido, e já dorme»: perdido: sleep · por usar: dorme
+- «tirei com a bomba dos dois peitos, cento e dez ao todo»:  · por usar: peitos
+- «tás a rir do avô, tás, seu malandro»: 
+- «hã, trinta e sete e quatro, medi agora no ouvido»: não percebido: temp · por usar: trinta, sete, quatro
+- «tem uma assadura no rabinho, coitadinho do pequeno»: não percebido: symptom · por usar: assadura
+- «botei o menino na cama às cinco e um quarto e ele pegou logo no sono»: não percebido: sleep · por usar: cinco, pegou, sono
+- «mamou só cinco minutos, estava com preguiça, no lado esquerdo»:  · por usar: esquerdo
+- «mudei-lhe a fralda há dez minutinhos, só mijo»:  · por usar: mudei-lhe, mijo
+- «deu duas bufas e ficou aliviado das cólicas»:  · por usar: bufas
+- «a vizinha perguntou outra vez se podia ver o menino»: 
+- «leitinho materno do frigorífico, oitenta»: não percebido: bottle · por usar: leitinho, materno, oitenta
+- «espera filho, já vai, ora, fralda molhada e cocó com grumos»: 
+- «hoje são cinco e novecentos na balança da farmácia»: tipo solid em vez de weight; falta kg em weight · por usar: cinco, novecentos
+- «a moleirinha está um bocado funda, não gosto nada disto»: perdido: symptom · por usar: moleirinha, funda
+- «lavei-lhe o cuzinho, tinha-se borrado até às costas»: não percebido: nappy · por usar: lavei-lhe, borrado
+- «dei-lhe um dedo de leite no biberão, o resto foi pró cano»:  · por usar: dedo
+- «caiu-lhe o umbiguinho hoje»: perdido: note · por usar: caiu-lhe, umbiguinho
+- «comeu migas não, comeu sopa de grão, uma colherada só»: food de solid: migas não em vez de sopa de grão; valor sem destaque: food de solid; 1 registo(s) a mais
+- «ó mãe traz o casaco que está a arrefecer»: 
+- «passou para a mama direita, isto às três menos dez»: 
+- «dei banhinho na bacia e cagou lá dentro, má nada»: tipo breast em vez de nappy; falta dirty em nappy
+- «oh moce cala-te que ela está a ouvir tudo»: 
+- «tirei leite ao meio-dia, cinquenta de cada lado»: falta side em pump; ml de pump: 50 em vez de 100; valor sem destaque: ml de pump
+- «mamou às cinco, às sete e às oito e meia»: perdido: breast; perdido: breast · por usar: sete, oito
+- «está chorando há mais de uma hora, isto são cólicas»: hora de symptom: 22:50 · por usar: chorando
+- «trocámos a fralda, tava limpinha, só um xixizinho de nada»: 1 registo(s) a mais · por usar: trocamos
+- «soro no nariz, estava cheio de ranhoca»: tipo symptom em vez de med; falta med em med; não percebido: symptom · por usar: ranhoca
+- «dorme como um anjinho desde as oito»: não percebido: sleep · por usar: dorme, oito
+- «tirei leite, deu cento e trinta das duas mamas, às quatro da tarde»: hora de pump: 16:30; falta side em pump; 1 registo(s) a mais · por usar: cento, trinta
+- «ranhoca verde e tosse, a noite toda nisto»: perdido: symptom
+- «já mamou, já arrotou, já sujou a fralda, agora cama»: tipo nappy em vez de note; perdido: nappy; perdido: sleep · por usar: arrotou, sujou
+- «está lá alguém, estou, estou, não ouço nada»: 
+- «banho não houve, só limpei com toalhitas quando mudei a fralda de xixi»: 1 registo(s) a mais
+- «supositório de ben-u-ron às duas e meia, tinha trinta e nove»: falta dose em med; não percebido: temp · por usar: trinta, nove
+- «biberão, leite de lata, cento e vinte, só bebeu setenta»: ml de bottle: 120 em vez de 70; valor sem destaque: ml de bottle; 1 registo(s) a mais
+- «não te esqueças de comprar fraldas do tamanho três»: 1 registo(s) a mais
+- «hã, ele adormeceu, deixa ver, eram onze e quarenta»:  · por usar: onze, quarenta
+- «cento e vinte às cinco, cento e vinte às oito menos um quarto»: não percebido: bottle; perdido: bottle · por usar: cento, vinte, cinco, oito
+- «comeu a maçã cozida e nem fez careta»: 
+- «não não, estava a falar com o cão»: 
+- «tá mamando agora, lado esquerdo»: não percebido: breast · por usar: mamando, esquerdo
+- «mudei a gaiata, cocó mole amarelo torrado, eram seis»: 
+- «tão pequenino e já com dois dentinhos, nasceram hoje»: não percebido: note · por usar: dentinhos, nasceram
+- «vossemecê já viu a conta da luz deste mês»: 
+- «então bebeu o quê, cento e dez, às dez cinquenta»: 
+- «caldinho de carne, três colheres e virou a cara»: não percebido: solid · por usar: caldinho, carne, tres, colheres
+- «xixi às duas, xixi às três menos um quarto»: 
+- «mamou ontem às onze da noite e depois só às seis da manhã»: perdido: breast · por usar: seis
+- «fraldinha às onze, vinha seca, e o sono foi às onze e um quarto»: não percebido: nappy; não percebido: sleep · por usar: fraldinha, onze, sono
+- «biberão às dez da noite, não, minto, às dez e vinte»: inventado: bottle.ml=10 · por usar: vinte
+- «logo à noite dou-lhe banho, agora não que está frio»: 1 registo(s) a mais
+- «deixa-te estar sossegada que o homem do gás já vem»: 
+- «o meu netinho comeu uma pratada de canja que consolou»: food de solid: meu netinho uma pratada can ja que consolou em vez de canja; valor sem destaque: food de solid
+- «cagou outra vez, p*** da fralda não aguenta, eram duas e meia da manhã»:  · por usar: cagou
+- «vitamina D dada, a gota do costume»: falta dose em med
+- «botei-lhe a mão na testa, tá quentinho, trinta e sete e seis no termómetro»: não percebido: temp · por usar: trinta, sete, seis, termometro
+- «sacou leite às dez e meia da noite, noventa e cinco»: não percebido: pump · por usar: sacou, leite, dez, noventa, cinco
+- «biberão cento e cinquenta mas ficaram trinta no fundo»: ml de bottle: 150 em vez de 120; valor sem destaque: ml de bottle
+- «dei-lhe banho e ela fez cocó na água, foi uma festa»: 
+- «mamou à esquerda dez, à direita vinte, isto às dez da noite»:  · por usar: dez, vinte
+- «o petiz vomitou o biberão das oito»: 1 registo(s) a mais
+- «papou arrozinho de pescada com as mãos»: food de solid: papou arroz inho pescada com mãos em vez de arrozinho de pescada; valor sem destaque: food de solid
+- «fralda limpa, digo, mudei a fralda, tinha cocó castanho claro»: falta color em nappy; 1 registo(s) a mais
+- «manda mensagem à avó a dizer que chegámos bem»: 
+- «trinta e oito graus há vinte minutos, dei paracetamol logo a seguir»: hora de med sem destaque
+- «ela dormiu a noite inteirinha, das dez às seis e meia»:  · por usar: dez
+- «a menina tem o rabinho todo assado»: não percebido: symptom · por usar: rabinho, assado
+- «leite adaptado, duzentos e dez, despachou num instante»: não percebido: bottle · por usar: leite, adaptado, duzentos, dez, despachou
+- «fraldinha com um ranho esverdeado no cocó»: falta cons em nappy · por usar: fraldinha, ranho
+- «leite cento e trinta e cinco às oito e um quarto, e tá dormindo»: tipo sleep em vez de bottle; falta ml em bottle; perdido: sleep · por usar: cento, trinta, cinco
+- «está mamando há vinte minutos na direita»: não percebido: breast · por usar: mamando, vinte, minutos, direita
+- «o rapaz arreou uma bosta que cheirava até à rua»: tipo solid em vez de nappy; falta dirty em nappy
+- «constipado, coitadinho, a espirrar desde que se levantou»: não percebido: symptom · por usar: constipado, espirrar
+- «mudei a fralda às cinco e às sete, as duas com xixi»: perdido: nappy · por usar: sete
+- «almocinho, peixinho cozido com batata, à uma da tarde»: tipo breast em vez de solid; falta food em solid · por usar: almocinho, batata
+- «bomba, esquerda quarenta, direita sessenta»: ml de pump: 40 em vez de 100; valor sem destaque: ml de pump
+- «ele bebeu uns cem, cento e vinte, por aí»: valor de bottle sem destaque; ml de bottle: 100 em vez de 120; valor sem destaque: ml de bottle · por usar: cento
+- «mamou à uma e cinco, peito direito, e ficou logo a dormir»: hora de sleep sem destaque
+- «cólicas outra vez, berrou das nove às onze da noite»: hora de symptom: 21:00
+- «dormiu três quartos de hora na rede»: falta min em sleep · por usar: tres
+- «tenho de ir ver das vacas antes que anoiteça»: 
+- «mamadinha às dez, lado do coração»: 
+- «tossiu tanto que vomitou o lanche»: 1 registo(s) a mais
+- «seis quilos setecentos e vinte, foi hoje na consulta»: 1 registo(s) a mais
+- «deitou-se às duas e levantou-se às duas e vinte, nem deu pra nada»: não percebido: sleep · por usar: deitou-se, levantou-se, vinte
+- «deve ser da beterraba de ontem mas o cocó hoje veio vermelho»: 
+- «isto não apanha rede nenhuma cá em cima»: 
+- «merendou às cinco menos um quarto, pera raspadinha»: 
+- «cocó mostarda, granulado, tudo nos conformes»: falta color em nappy · por usar: mostarda
+- «mamou vinte minutos, ou foram vinte e cinco, foram vinte e cinco»: min de breast: 20 em vez de 25; valor sem destaque: min de breast · por usar: vinte, cinco
+- «bomba durante vinte minutos, deu oitenta»:  · por usar: oitenta
+- «anda cá ao avô, anda, que lindo que tu és»: 
+- «brufen, dois vírgula cinco mililitros, às nove menos cinco»:  · por usar: nove
+- «mijou-se pelas pernas abaixo quando lhe tirava a fralda»:  · por usar: mijou-se
+- «o umbigo está vermelho à volta e deita um cheirinho»: não percebido: symptom · por usar: umbigo, vermelho
+- «olha, trinta e sete certos, axila»: não percebido: temp · por usar: trinta, sete, axila
+- «fomos ao parque de carrinho e ela adormeceu no caminho»: tipo symptom em vez de note
+- «bebeu cento e dez às sete, tava cheia de fome»: 
+- «mamou às onze e meia da noite, passa pouco»: hora de breast sem destaque
+- «olha, pus Halibut porque o rabinho estava vermelho»: não percebido: med; perdido: symptom · por usar: halibut, vermelho
+- «biberãozinho cinquenta às cinco e outros cinquenta às seis»: perdido: bottle · por usar: cinquenta
+- «são cinco e vinte da manhã, mamou agora dos dois lados»:  · por usar: cinco, vinte
+- «boa quantidade de xixi, fralda a pingar, há cinco minutos»: 
+- «vomitou já duas vezes, às três e às cinco»: perdido: symptom
+- «já se virou sozinha de barriga pra cima, a gaiata»: tipo solid em vez de note
+- «a comidinha dele foi ensopado de borrego passado»: não percebido: solid · por usar: comidinha, ensopado, borrego
+- «deitámo-lo há duas horinhas e nada de acordar»: tipo woke em vez de sleep · por usar: deitamo-lo, horinhas
+- «cento e noventa, cento e noventa mililitros, bebeu tudo, bruto»: 1 registo(s) a mais
+- «fraldinha da uma e cinquenta, só chichi»:  · por usar: fraldinha
+- «trinta e oito e três às seis da manhã, ben-u-ron às seis e dez»: tipo med em vez de temp; falta c em temp; perdido: med · por usar: trinta, oito, tres, seis, dez
+- «o pequeno tá com soluços desde que bebeu o biberão»: hora de symptom sem destaque; 1 registo(s) a mais
+- «puré de maçã com bolacha, um pratinho cheio»: 1 registo(s) a mais
+- «dormiu no colinho da avó das duas às três menos um quarto»: 
+- «mamou, mamou, mamou, este mamalhão, meia hora de cada lado»: min de breast: 30 em vez de 60; valor sem destaque: min de breast · por usar: mamalhao
+- «desculpa, já não me lembro do que ia dizer»: 
+- «biberão às quatro e picos, não foi cheio, metade»:  · por usar: metade
+- «seis quilos e meio, sessenta e quatro centímetros»: kg de weight: 6 em vez de 6.5; valor sem destaque: kg de weight
+- «chorou, chorou, foi o fim do mundo, eram os dentes»: 1 registo(s) a mais
+- «ora bem, às seis e dez tomou o biberão, cento e trinta, arrotou e fez cocó»: tipo nappy em vez de note; perdido: nappy · por usar: arrotou
+- «tem a carinha cheia de brotoeja, é do calor»: não percebido: symptom · por usar: carinha, brotoeja
+- «leite, cento e quarenta, oito e um quarto»: não percebido: bottle · por usar: leite, cento, quarenta, oito
+- «cortei-lhe as unhinhas enquanto dormia»: tipo sleep em vez de note · por usar: unhinhas
+- «já te disse que a chave está debaixo do vaso»: 
+- «mudei o cagão, cocó verde, um cheiro que ai Jesus»:  · por usar: cagao
+- «probiótico, cinco gotinhas, em jejum»: não percebido: med · por usar: probiotico, cinco, gotinhas
+- «tummy time, barriguinha pra baixo, três minutos e já chorava»: não percebido: tummy · por usar: tummy, time, barriguinha, tres, minutos
+- «ó rapariga, traz-me lá os óculos se fazes favor»: 1 registo(s) a mais
+- «cocó branco, assim esbranquiçado, vou ligar ao pediatra»: 1 registo(s) a mais · por usar: branco, esbranquicado
+- «vacinas dos quatro meses levadas, chorou um bocadinho»: 1 registo(s) a mais
+- «fralda, fralda, xixi, onze e cinquenta»:  · por usar: onze, cinquenta
+- «tá com o nariz entupido, não consegue mamar em condições»: 1 registo(s) a mais
+- «dei-lhe a provar morango, foi ontem ao lanche»: não percebido: solid · por usar: morango
+- «estive a tirar leite às oito e só saíram trinta»: não percebido: pump · por usar: leite, oito, trinta
+- «sim, amor, já fechei as janelas todas»: 
+- «ceou uma papinha e abalou prá cama às oito e meia»: hora de solid: 20:30; perdido: sleep
+- «mama direita, sei lá, um quarto de horinha»:  · por usar: horinha
+- «cento e setenta, tudo, até à última gota, ao meio-dia e meia»: não percebido: bottle · por usar: cento, setenta, meio-dia
+- «ainda não mamou, está quase na hora»: 1 registo(s) a mais
+- «trinta e nove e um, e já lhe tinha dado brufen às quatro»: tipo med em vez de temp; falta c em temp; perdido: med · por usar: trinta, nove
+- «figuinho esmagado, provou ao colo da avó, ficou todo lambuzado»: não percebido: solid · por usar: figuinho, esmagado, provou
+- «mamou há três quartos de hora, a esquerda ficou vazia»:  · por usar: tres, esquerda
+- «tá uma assadura viva, mudei e tinha cocó líquido»: tipo nappy em vez de symptom; não percebido: nappy · por usar: assadura, viva
+- «dormiu, espera, mamou primeiro e só depois dormiu»: 1 registo(s) a mais
+- «bem, vou desligar que tenho a panela ao lume»: 
+- «leitinho do peito, mas no biberão, setenta e cinco, faz agora uma hora»: hora de bottle: 12:15; 1 registo(s) a mais · por usar: leitinho
+- «xarope prá tosse, uma colherzinha, às nove da noite»: falta dose em med
+- «cocó com sangue, um fiozinho vermelho, estou assustado»: perdido: nappy · por usar: sangue
+- «sopa de agrião e meia papaia, já tá consolado»: 
+- «peito, biberão de sessenta, fralda com xixi, e sono às nove menos dez»: perdido: sleep · por usar: nove
+- «mudei a fralda às onze e vinte, xixi, e mamou na esquerda ao meio-dia menos um quarto»: 
+- «a poncha está no armário de cima, serve-te»: 
+- «anda cá meu amor, vamos ao soninho, pronto, já fechou os olhinhos, são sete e meia»: perdido: sleep
+- «às três da tarde mudei a fralda com xixi, bebeu cento e dez, bolsou, arrotou, e às quatro e tal adormeceu»: tipo sleep em vez de note; hora de note: 16:00; perdido: sleep
+- «trinta e sete e meio, não, espera, trinta e oito certos, e dei-lhe ben-u-ron, cinco, ou melhor, quatro mililitros»: tipo med em vez de temp; falta c em temp; não percebido: med · por usar: trinta, oito
+- «hoje acordou às sete e picos e está rabugento que não se atura»: 
+- «acordou às cinco da manhã, mamou, e às seis voltou a adormecer»: hora de breast: 06:00; perdido: sleep · por usar: adormecer
+- «o moce acordou agora mesmo, tá todo despenteado»: 
+- «acordei-o às oito, lavei-o na banheira, e mamou que nem um desalmado»: tipo breast em vez de bath; perdido: breast · por usar: lavei-o, banheira
+- «acordou eram seis e tal, trinta e oito e meio de febre»:  · por usar: seis
+- «acordou às três e vinte da manhã com fome, dei cento e cinco»: não percebido: bottle · por usar: cento, cinco
+- «acordou bem-disposta às sete e três quartos»: 1 registo(s) a mais
+- «acordou com a cara cheia de borbulhinhas»: perdido: symptom · por usar: borbulhinhas
+- «bebé acordado desde as oito menos dez»:  · por usar: dez
+- «acordou às nove, mudou a fralda, mamou, e lá foi pro sono de novo»: não percebido: sleep · por usar: mudou
+- «dormiu mal, acordou às duas, às quatro e às seis»: tipo note em vez de woke; hora de woke: Inval; perdido: woke
+- «ele deitou às dez menos vinte, acordou às onze menos dez»: tipo woke em vez de sleep; perdido: woke · por usar: deitou, dez, vinte, onze
+- «ela acordou da sesta há coisa de dez minutos»: hora de woke: 14:15; 1 registo(s) a mais · por usar: acordou
+- «deu um peidinho e acordou assustado, o pobre»: 1 registo(s) a mais
