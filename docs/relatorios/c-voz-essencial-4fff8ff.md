@@ -19,3 +19,12 @@ Reproduzido numa cópia limpa com o Playwright verdadeiro em `node_modules`: 131
 
 ## O nome do passo
 O passo «Emulator attempts» dizia o que corria, mas estava dentro do trabalho voz-essencial, e por isso uma falha do emulador parecia ser da voz. Passou para um trabalho próprio, «scripts do emulador (tentativas, veredicto e ficheiro cifrado)», com dois passos com nome claro. Continua a bloquear o APK. O trabalho voz-essencial ficou só com a voz e os testes da app.
+
+## O que a correção do gerador mostrou
+Com a escrita certa, a execução seguinte (https://github.com/lewaluigi/app-afonso/actions/runs/50938060001, commit c158214) ficou vermelha por uma única frase francesa: «donne ibuprofene a neuf heures vingt etun ml», 1 ml em vez de 21 ml e sem aviso. O francês não estava a esconder só um erro do gerador, também escondia um da app.
+
+Ao procurar o mesmo erro nas outras línguas apareceu um mais grave, que **já existe na versão 101**: «vinte e uma gotas» era registado como **1 gota, sem aviso**. Também «trinta e uma gotas», «treinta y una gotas» e «trente et une gouttes». Uma regra antiga («uma gota» é 1) partia o número maior.
+
+- Causa corrigida em `web-beta/vozfix.js`: o «um/uma» que acaba um número fica com ele, e o «e» colado à unidade é separado.
+- Cinco frases novas em `tests/voz/conjuntos/regressao.js`, que têm de passar a 100%.
+- Quem ditou doses destas em gotas até à versão 101 deve rever esses registos.

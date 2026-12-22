@@ -50,4 +50,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: TRABALHOS=4 python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes.txt docs/relatorios/c-mutacoes-2.txt
+      - run: TRABALHOS=4 python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes-atual.txt

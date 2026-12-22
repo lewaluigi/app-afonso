@@ -310,9 +310,9 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       const prep = () => p.evaluate(() => { document.body.classList.remove('open'); syncCfg = null; LS.set('sync', null); for (const r of [...recs.values()]) if (r.id !== 'settings') recs.delete(r.id); cache = {}; setS({ name: 'Rita', dob: '2026-05-05' }, true); render(true); });
       await prep(); const n0 = await p.evaluate(() => recs.size);
       await p.evaluate(c => cloudJoin(c), inv); await p.waitForTimeout(800);
-      ok(/Rita \(2026-05-05\)/.test(await p.textContent('#sheet')), 'entrar na família: o aviso diz o nome e a data de nascimento do bebé deste telemóvel');
+      ok(/Rita \(05\/05\/2026\)/.test(await p.textContent('#sheet')), 'entrar na família: o aviso diz o nome e a data de nascimento do bebé deste telemóvel');
       const link = async () => { await prep(); return p.evaluate(c => { location.hash = '#j=' + c; return joinFromLink(); }, inv); };
-      ok(await link() && await p.evaluate(() => !!document.querySelector('#sheet #join-warn')) && /Rita \(2026-05-05\)/.test(await p.textContent('#sheet')), 'entrar pela ligação ou pelo QR: o mesmo aviso, com o nome e a data: ' + (await p.textContent('#sheet')).slice(0, 200));
+      ok(await link() && await p.evaluate(() => !!document.querySelector('#sheet #join-warn')) && /Rita \(05\/05\/2026\)/.test(await p.textContent('#sheet')), 'entrar pela ligação ou pelo QR: o mesmo aviso, com o nome e a data: ' + (await p.textContent('#sheet')).slice(0, 200));
       ok(await p.evaluate(() => !syncCfg && S().name === 'Rita') && await p.evaluate(() => recs.size) === n0 && await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="linkjoin"]')].map(e => e.textContent).join()) === 'Entrar mesmo assim', 'entrar pela ligação: nada muda antes de confirmar, e o botão diz «Entrar mesmo assim»');
       await p.click('#sheet .row [data-a="close"]'); await p.waitForTimeout(200);
       ok(await p.evaluate(() => !syncCfg), 'entrar pela ligação: «Não entrar» não liga a família');
