@@ -1,18 +1,21 @@
 'use strict';
 /* O que o tools/verificar.js corre, por zona. Um teste novo entra aqui e em docs/MAPA-DE-TESTES.md. */
 const DADOS102B = [['1', 'soVer,mataRegisto,hora,relogioEmpate,cheioToques,sairVoltar'], ['2', 'verSemRede,mataEntrar,segundos,definicoes,cheioFamilia,janelaFecha'], ['3', 'mataImporta,mataAtualiza,mes,folhaAberta,notaLonga,ficheiroReal'], ['4', 'mataImportaFamilia,mataRemove,mesmoRegisto,desfazer,tresBebes']];
+// sim101 fica de fora (corre-se à mão): com um telemóvel ainda na 101, a 101 guarda só a última versão e um campo pode voltar atrás
+const DADOS102C = [['1', 'simCerto,simRede,simTres'], ['2', 'simSegundos,simRelogio,respostaPerdida'], ['3', 'migracao,oscila,relogiosPertos,relogioAdiantado,corridaEEdicao,sonoInicioEFim,nuncaTocados,enviosAMais,anular']];
 const DADOS102 = [['versoes', 'versoes,familiaAntiga,relogio,relogio101'], ['copias', 'copia,cheio,familiaRepoe'], ['familia', 'familia,meio'], ['janelas', 'janelas,janelaImporta,janelasCheio,janelaVelha,misturaCalada'], ['bebes', 'bebes,bebeParado']];
 module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
   app('dados', 'dados');
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
+  for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
