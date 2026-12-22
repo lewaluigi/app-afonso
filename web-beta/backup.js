@@ -40,7 +40,7 @@ const bkDropSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:kdro
 async function bkKeyDrop(id) { bkDropSet([...bkDropGet(), id]); const k = await bkKeyDel(id); if (k) bkDropSet(bkDropGet().filter(x => x !== id)); return k; }
 setTimeout(() => { if (!DEMO) for (const id of bkDropGet()) bkKeyDrop(id); }, 1500);
 async function bkKeyDel(id) { try { const db = await bkIdb(); return await new Promise(ok => { const t = db.transaction(BK_ST, 'readwrite'); t.objectStore(BK_ST).delete(id); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); }); } catch (e) { return !window.indexedDB; } } // false: the key is still there
-async function bkKeyPut(v) { const db = await bkIdb(); await new Promise((ok, no) => { const t = db.transaction(BK_ST, 'readwrite'); v ? t.objectStore(BK_ST).put(v, bkId()) : t.objectStore(BK_ST).delete(bkId()); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+async function bkKeyPut(v) { if (v) bkDropSet(bkDropGet().filter(x => x !== bkId())); /* a new key: the old one's deletion no longer applies */ const db = await bkIdb(); await new Promise((ok, no) => { const t = db.transaction(BK_ST, 'readwrite'); v ? t.objectStore(BK_ST).put(v, bkId()) : t.objectStore(BK_ST).delete(bkId()); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 async function bkDerive(pass, salt, it) {
   const base = await crypto.subtle.importKey('raw', bkEnc(pass), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
