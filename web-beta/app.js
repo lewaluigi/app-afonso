@@ -168,7 +168,7 @@ function undoRec(id) {
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
   if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
-  const old = recs.get(r.id); const was = old ? { ...old } : null, anc = old ? (Array.isArray(old.anc) && old.anc[0] === old.u ? old.anc : [old.u || 0]) : [];
+  const old = recs.get(r.id); const was = old ? { ...old } : null, anc = old ? (typeof ancOf === 'function' && ancOf(old) || [old.u || 0]) : [];
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
   const b = bucketOf(r); if (typeof edNote === 'function') edNote(old, r, anc); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();

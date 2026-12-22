@@ -48,6 +48,10 @@ Depois da verificação independente ([c-verificacao-independente.md](c-verifica
 | Erro de propósito E6: o emulador nunca arranca (0e389f0) | [50943064241](https://github.com/lewaluigi/app-afonso/actions/runs/50943064241) | verde, com «Emulador indisponível» |
 | Erro de propósito E7: só arranca à segunda, e o voltar fecha a app (0e389f0) | [50943067245](https://github.com/lewaluigi/app-afonso/actions/runs/50943067245) | **vermelho, como tem de ser**: a 1.ª tentativa não arrancou, a 2.ª arrancou, 38 de 42, bloqueou |
 | APK do live, API 36 (API 23: não testado) (9bc18c2) | [50949073985](https://github.com/lewaluigi/app-afonso/actions/runs/50949073985) | verde |
+| APK de testes (2e8781c) | [51015903436](https://github.com/lewaluigi/app-afonso/actions/runs/51015903436) | **vermelho**: o sítio publicado passou da 101 para a 102 a meio do ensaio (publicação das 09:21:12 às 09:21:44; o ensaio falhou às 09:21:41). Não foi a app |
+| APK do live, já com a página da 102 no ar (2e8781c) | [51021057438](https://github.com/lewaluigi/app-afonso/actions/runs/51021057438) | verde |
+
+O APK mostra a página publicada, e por isso uma publicação a meio do ensaio muda a app debaixo dos pés do teste. No `main`, o trabalho passou a esperar (até 25 minutos) que o sítio tenha a versão deste commit antes de abrir o emulador (`tests/emulador/espera-site.sh`). Se não chegar, diz isso e testa à mesma: a espera nunca dá verde nem vermelho.
 
 ## Não testado num telemóvel real
 Tudo. O emulador não substitui o Pixel.
