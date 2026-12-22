@@ -76,10 +76,10 @@ const GR_M = {
   min: { c: 'feed', q: 'Quanto tempo mamou no peito?', v: s => s.feeds ? s.min : null, f: v => Math.round(v) + ' min', u: () => 'min', on: s => s.min, w: s => tx(s.breast === 1 ? '{a} vez' : '{a} vezes', { a: s.breast }), ev: s => s.F.filter(f => f.m === 'breast' && (f.lm || 0) + (f.rm || 0) > 0).map(f => [f.ts, (f.lm || 0) + (f.rm || 0), '']) },
   feeds: { c: 'feed', q: 'Quantas vezes comeu?', v: s => s.feeds || null, f: v => grN(v), u: () => '', on: s => s.feeds, w: () => '', one: v => tx(v === 1 ? '{a} vez' : '{a} vezes', { a: grN(v) }) },
   gap: { c: 'feed', q: 'De quanto em quanto tempo comeu?', v: s => s.gap, f: grHm, u: () => 'h', on: s => s.gaps.length, w: () => '', ev: s => s.gaps.map(g => [g[0], g[1], tr('desde a refeição anterior')]), mean: 1 },
-  sleep: { c: 'sleep', q: 'Quanto dormiu?', v: s => s.has && s.sleep || null, f: grHm, u: () => 'h', on: s => s.sleep, parts: s => [s.night, s.nap], leg: ['Noite', 'Sestas'], w: s => [s.night ? tr('Noite') + ' ' + grHm(s.night) : '', s.nap ? tr('Sestas') + ' ' + grHm(s.nap) + (s.naps > 1 ? ` (${s.naps})` : '') : ''].filter(Boolean).join(' · ') },
+  sleep: { c: 'sleep', q: 'Quanto dormiu?', v: s => s.sleep || null, f: grHm, u: () => 'h', on: s => s.sleep, parts: s => [s.night, s.nap], leg: ['Noite', 'Sestas'], w: s => [s.night ? tr('Noite') + ' ' + grHm(s.night) : '', s.nap ? tr('Sestas') + ' ' + grHm(s.nap) + (s.naps > 1 ? ` (${s.naps})` : '') : ''].filter(Boolean).join(' · ') },
   nappy: { c: 'nappy', q: 'Quantas fraldas?', v: s => s.has ? s.N.length : null, f: v => grN(v), u: () => '', on: s => s.N.length, side: s => [s.wet, s.dirty], leg: ['Xixi', 'Cocó'], w: s => `${tr('Xixi')} ${s.wet} · ${tr('Cocó')} ${s.dirty}`, one: v => tx(v === 1 ? '{a} fralda' : '{a} fraldas', { a: grN(v) }) }
 };
-const grAvg = (M, st) => { const all = st.filter(s => !s.before && M.v(s) != null), full = all.filter(s => !s.part), u = full.length ? full : all.slice(-1), a = u.map(M.v); return a.length ? { v: sum(a, x => x) / a.length, n: a.length, part: !full.length && (u[0].today ? 'hoje, até agora' : 'no primeiro dia') } : null; };
+const grAvg = (M, st) => { const some = st.filter(s => !s.before && M.v(s) != null), all = some.some(s => s.has) ? some.filter(s => s.has) : some, full = all.filter(s => !s.part), u = full.length ? full : all.slice(-1), a = u.map(M.v); return a.length ? { v: sum(a, x => x) / a.length, n: a.length, part: !full.length && (u[0].today ? 'hoje, até agora' : 'no primeiro dia') } : null; };
 const grSay = (M, v) => (M.one || M.f)(v);
 
 // ---------- drawing ----------
@@ -148,7 +148,7 @@ const grLeg = (L, avg) => `<div class="legend">${(L || []).map((x, i) => `<span>
 function grCard(id, c, q, big, sub, R, o = {}) {
   GR[id] = R.P; const s = grSel[id], sel = s != null && R.P[s] && !R.P[s].no ? s : null, g = sel == null ? R.g : R.g.replace(`data-i="${sel}"`, `data-i="${sel}" data-on`), rows = R.P.filter(p => !p.no);
   return `<div class="card grc" data-t data-gr="${id}" style="--c:var(--${c})"><h3>${esc(tr(q))}</h3>${big ? `<p class="grn"><b>${esc(big)}</b>${o.unit ? ` <span>${esc(o.unit)}</span>` : ''}</p>` : ''}${sub ? `<p class="mute grs">${esc(sub)}</p>` : ''}
-    <div class="grv${sel != null ? ' sel' : ''}" tabindex="0" role="group" aria-label="${esc(tr(q))}">${grSvg(R.H0, g, o.say || [q, big, sub].filter(Boolean).join('. '))}</div>
+    <div class="grv${sel != null ? ' sel' : ''}" tabindex="0" role="group" aria-label="${esc(tr(q))}">${grSvg(R.H0, g, o.say || [tr(q), big, sub].filter(Boolean).join('. ').replace(/([?.!])\. /g, '$1 '))}</div>
     <p class="grr" aria-live="polite">${esc(sel != null ? R.P[sel].r : tr('Toca no gráfico para ver cada valor.'))}</p>${o.leg || ''}${o.after || ''}
     <details class="grt"${grOpen.has(id) ? ' open' : ''}><summary>${esc(tr('Ver como tabela'))}</summary><div class="grx"><table><thead><tr>${o.head.map(h => `<th scope="col">${esc(tr(h))}</th>`).join('')}</tr></thead><tbody>${rows.map(p => `<tr>${p.row.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div></details></div>`;
 }
@@ -175,8 +175,9 @@ function vGraphs() {
   const sec = (t, ...c) => { const x = c.join(''); return x ? `<h2>${t}</h2>${x}` : ''; }; let b = '';
   b += sec('Comer', grMetric('ml', st, pv), grMetric('min', st, pv), grMetric('feeds', st, pv), grMetric('gap', st, pv)); b += sec('Dormir', grMetric('sleep', st, pv), p > 1 && st.some(s => s.sleep) ? grCard('line', 'sleep', 'A que horas dormiu?', '', tr('Cada linha é um dia, da meia-noite à meia-noite.'), grLine(st), { leg: grLeg(['Noite', 'Sestas']), head: ['Dia', 'Horas de sono'] }) : ''); b += sec('Fraldas', grMetric('nappy', st, pv));
   const T = st.flatMap(s => s.temps); if (T.length) { const m = T.reduce((x, y) => y.c > x.c ? y : x); b += sec('Temperatura', grCard('temp', 'temp', 'Que temperatura teve?', dc(m.c, 1) + UM + ' °C', tx('A mais alta, {a}', { a: (p > 1 ? grDay(m.ts) + ' ' : '') + hm(m.ts) }), grTemp(st), { leg: grLeg(null, tx('Febre: {a} ou mais', { a: '38' + UM + ' °C' })), head: ['Quando', 'Temperatura'] })); }
+  if (!b) b = `<div class="card empty">${first == null ? 'Ainda não há registos para mostrar. Os gráficos aparecem com o primeiro registo.' : 'Sem registos neste período.'}</div>`;
   const gp = growthPoints('kg').pop(); if (gp && S().mods.growth) { const pc = pctOf('kg', gp[0], gp[1]); b += sec('Crescimento', `<div class="card grc" data-t style="--c:var(--med)"><h3>${esc(tr('Quanto pesa?'))}</h3><p class="grn"><b>${dc(gp[1])}${UM} kg</b> <span>${grDm(gp[2])}</span></p>${pc != null ? `<p class="mute grs">${esc(pctSay('kg', pc))}</p>` : ''}<button class="btn wide" data-a="grgrow">${esc(tr('Ver as curvas de crescimento'))}</button></div>`); }
-  h += `<div class="grw ${grMove > 0 ? 'back' : grMove < 0 ? 'fwd' : ''}">${b || `<div class="card empty">${first == null ? 'Ainda não há registos para mostrar. Os gráficos aparecem com o primeiro registo.' : 'Sem registos neste período.'}</div>`}</div>`; grMove = 0;
+  h += `<div class="grw ${grMove > 0 ? 'back' : grMove < 0 ? 'fwd' : ''}">${b}</div>`; grMove = 0;
   return h + `<p class="mute">As médias não contam o dia de hoje, que ainda não acabou, nem os dias sem registos.</p><div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>
   <button class="btn wide" style="margin-top:.6rem" data-a="sharelink">Ligação para o pediatra</button>`;
 }

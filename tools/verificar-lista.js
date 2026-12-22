@@ -10,7 +10,7 @@ module.exports = ({ add, app, A, V }) => {
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
-  app('app', 'caixa');
+  app('app', 'caixa'); add('app', 'graficos', ['node', A('graficos')]);
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js']);
