@@ -43,6 +43,12 @@ const H = 36e5, M = 6e4, only = process.argv[2] || '';
       await show(p, 1); const h = await card(p, 'sleep'); ok('sono de hoje: a noite aparece com o começo de ontem', h.rows[0][0] === '21:00 às 06:00' && h.big === '6h 00m', h); await p.context().close(); },
     async soANoite() { // only a night that began the day before the period, and nothing else in it
       const p = await mk(); await seed(p, [[9, 9, bot(90)], [7, 21, night, 9]]); await show(p, 7); const c = await card(p, 'sleep'); ok('só a noite que vem de antes do período: o gráfico aparece à mesma', c && c.rows[0][1] === '6h 00m' && !p.errs.length, [c, p.errs]); await p.context().close(); },
+    async misturados() { // no mesmo dia: peito e biberão, um dia inteiro sem nada, e uma falha de mais de 12 horas entre refeições
+      const p = await mk(); await seed(p, [[4, 8, bot(100)], [4, 9, { k: 'nappy', w: 1 }], [3, 8, bot(100)], [3, 11, br(20, 10)], [3, 9, { k: 'nappy', w: 1 }], [1, 8, bot(200)], [1, 10, br(5, 5)], [1, 12, { k: 'nappy', w: 1 }], [1, 13, { k: 'nappy', w: 1 }], [1, 14, { k: 'nappy', w: 1 }], [0, 0.1, bot(50)]]); await show(p, 7);
+      const ml = await card(p, 'ml'), mi = await card(p, 'min'), g = await card(p, 'gap'), n = await card(p, 'nappy');
+      ok('peito e biberão no mesmo dia: os ml são só do biberão e os minutos só do peito', ml.big === '150 ml' && mi.big === '20 min', [ml.big, mi.big]);
+      ok('intervalo: uma falha de mais de 12 horas não conta (faltou registar)', g.big === '2h 30m', [g.big, g.rows]);
+      ok('fraldas: um dia sem nada registado é um vazio, não um zero', n.big === '2 fraldas' && n.rows[2][1] === 'sem registos', [n.big, n.rows]); await p.context().close(); },
     async fraldas() { const p = await mk(); await seed(p, [[2, 9, { k: 'nappy', w: 1 }], [1, 8, { k: 'nappy', w: 1, d: 1 }], [1, 12, { k: 'nappy', w: 1 }], [1, 16, { k: 'nappy', d: 1 }], [0, 9, { k: 'nappy', w: 1, d: 1 }]]); await show(p, 7); const c = await card(p, 'nappy');
       ok('fraldas: uma fralda com xixi e cocó é uma fralda', c.big === '3 fraldas' && c.rows.map(r => r.slice(1).join('/')).join() === '1 fralda/1/0,3 fraldas/2/2,1 fralda/1/1', c); ok('fraldas: xixi e cocó por dia', c.sub === 'Por dia: 2 de xixi e 2 de cocó · 7 dias anteriores: 1 fralda por dia' || c.sub === 'Por dia: 2 de xixi e 2 de cocó', c.sub); await p.context().close(); },
     async tocar() { // the nearest value, not only on the bar; swipe; arrows
