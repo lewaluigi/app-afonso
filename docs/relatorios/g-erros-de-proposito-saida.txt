@@ -1,0 +1,22 @@
+a noite que passa da meia-noite conta toda no primeiro dia · apanhado · ✗ sono: a noite que passa da meia-noite conta nos dois dias · [["sáb 13/06","9h 00m","9h 00m","0m"],["dom 14/06","10h 30m","9h 00m","1h 30m"],["seg 15/06","10h 30m","9h 0
+o dia de hoje entra nas médias · apanhado · ✗ biberão, 7 dias: a média é a dos dias completos com registos (nem hoje, nem o dia vazio) · ["472 ml",536]
+um dia sem registos conta como zero · PASSOU SEM SER APANHADO · 
+os biberões contam o leite do peito em minutos · PASSOU SEM SER APANHADO · 
+o intervalo entre refeições conta falhas de mais de 12 horas · PASSOU SEM SER APANHADO · 
+as noites e as sestas trocadas · apanhado · ✗ sono: noite e sestas separadas · ["seg 15/06","10h 30m","1h 30m","9h 00m"]
+o percentil ao contrário · apanhado · ✗ OMS: a mediana é o percentil 50 e as linhas batem certo · {"m":[50,50,50],"err":["f",24,97,3.0000180291046137],"f":[50,50,50],"tab":[[7.8,8.6,9.6,10.8,11.8],[9.2,10.1,1
+percentil dos rapazes para as raparigas · apanhado · ✗ OMS: a mediana é o percentil 50 e as linhas batem certo · {"m":[50,50,50],"f":[41,25,32],"err":["f",24,97,94.64390988676486],"tab":[[7.8,8.6,9.6,10.8,11.8],[9.2,10.1,11
+percentil inventado depois dos 24 meses · apanhado · ✗ depois dos 24 meses não há percentil · ["",63.94407097947491,0]
+as onças mostradas como ml · apanhado · ✗ onças: 118 ml são 4 oz · "118,3 oz"
+os dias de 23 e de 25 horas deslocados · apanhado · ✗ mudança da hora (dom 28/03): 7 dias, um biberão em cada · [["qua 24/03","100 ml"],["qui 25/03","100 ml"],["sex 26/03","100 ml"],["sáb 27/03","100 ml"],["seg 29/03","100
+o período anterior mostra os mesmos dias · apanhado · ✗ biberão, 7 dias: a comparação é com os 7 dias anteriores, sem o dia do primeiro registo · ["7 dias anteriores: 535 ml por dia",507]
+sem descrição para leitores de ecrã · apanhado · ✗ o desenho tem uma descrição com a pergunta e o número · null
+
+10 de 13 apanhados
+
+Depois de reforçar graficos.test.js (ensaio misturados), os três que tinham passado:
+um dia sem registos conta como zero · apanhado · ✗ fraldas: um dia sem nada registado é um vazio, não um zero · ["2 fraldas",[["sáb 13/06","1 fralda","1","0"],["dom 14/06","1 fralda","1","0"],["seg 15/06","0 fraldas","0
+os biberões contam o leite do peito em minutos · apanhado · ✗ peito e biberão no mesmo dia: os ml são só do biberão e os minutos só do peito · ["163 ml","20 min"]
+o intervalo entre refeições conta falhas de mais de 12 horas · apanhado · ✗ intervalo: uma falha de mais de 12 horas não conta (faltou registar) · ["18h 30m",[["sáb 13/06","sem registos"],["dom 14/06","13h 30m"],["seg 15/06","sem registos"],["t
+
+3 de 3 apanhados
