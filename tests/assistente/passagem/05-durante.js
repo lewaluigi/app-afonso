@@ -27,7 +27,7 @@ T.lento = async srv => { // um envio para o GitHub já em curso demora 24 s; a p
 };
 T.desligar = async srv => { // a meio da passagem fecha a folha e toca em Desligar
   const { w, a, u } = await start(srv, 120); let done = 0; w.fault = async i => { if (i.op === 'rec_push' && !done) { done = 1; await a.pg.evaluate(() => { document.body.classList.remove('open'); A.unsync(); }); } };
-  await a.pg.evaluate(() => A.ghmove()); await a.pg.click('[data-a="ghmovego"]'); await L.sleep(4000); const cfg = await L.ls(a.pg, 'sync'); L.ok(!cfg, 'Desligar a meio: fica desligado (está: ' + (cfg ? cfg.cloud ? 'na família nova' : 'GitHub' : 'desligado') + ')'); L.ok(L.diff(u, L.real(await L.disk(a.pg))).ok, 'nada perdido'); await a.close();
+  await a.pg.evaluate(() => A.ghmove()); await a.pg.click('[data-a="ghmovego"]'); await L.sleep(4000); const cfg = await L.ls(a.pg, 'sync'); L.ok(!cfg, 'Desligar a meio: fica desligado (está: ' + (cfg ? cfg.cloud ? 'na família nova' : 'GitHub' : 'desligado') + ')'); L.ok(L.diff(u, L.real(await L.disk(a.pg))).ok, 'nada perdido'); L.ok(![...w.files.keys()].some(f => /passou/.test(f)), 'a nota da passagem sai do repositório'); await a.close();
 };
 T.entraameio = async srv => { // a meio da passagem entra na família do outro telemóvel (mesma janela)
   const { w, a, u } = await start(srv, 120), b = await L.phone(srv, w, null, 'B'); await b.pg.evaluate(() => { me = 'Mãe'; LS.set('me', me); return A.famnew(); }); await b.pg.waitForFunction(() => syncCfg); const sec = (await L.ls(b.pg, 'sync')).sec; let done = 0;
