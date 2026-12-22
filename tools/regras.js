@@ -60,11 +60,13 @@ const RULES = {
   },
   html() {
     // fields that hold what a person wrote (or that came from another phone, a file or the recogniser)
-    const DATA = /(?:\.|\b)(?:name|note|text|food|brand|by|title|place|doctor|dose|email|reason|msg|message|label|heard|raw|obs|lbl|q)\b(?!\s*(?:\(|=(?!=))|\s*\?\.?\s*['"`])/, SAFE = /^(?:esc|escA|encodeURIComponent|Number|Math\.\w+|ic|hm|dur|dmy|r1|dc|p2)\(/;
+    const DATA = /(?:\.|\b)(?:name|note|text|food|brand|by|title|place|doctor|dose|email|reason|msg|message|label|heard|raw|obs|lbl|q)\b(?!\s*(?:\(|=(?!=))|\s*\?\.?\s*['"`])/, SAFE = /^(?:esc|escA|nameHtml|encodeURIComponent|Number|Math\.\w+|ic|hm|dur|dmy|r1|dc|p2)\(/;
+    // nameHtml() is trusted below because it escapes by itself: that is checked here
+    checks++; if (!/const nameHtml = n =>[^\n]*'<span data-notr>' \+ esc\(n\) \+ '<\/span>' : esc\(tr\(n\)\);/.test(fs.readFileSync(path.join(W, 'app.js'), 'utf8'))) fail('html', 'web-beta/app.js', 'nameHtml() deixou de usar esc()');
     for (const f of JS) for (const T of lx(f).tpls) {
       if (!/<[a-z/!]/i.test(T.parts.join(''))) continue;
       for (const e of T.ex) {
-        const v = e.v.replace(/\besc\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)/g, '0').replace(/`[^`]*`/g, '').replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''").trim(); checks++;
+        const v = e.v.replace(/\b(?:esc|nameHtml)\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)/g, '0').replace(/`[^`]*`/g, '').replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''").trim(); checks++;
         // a test ("x.note ? … : …", "x.note && …") does not write it
         const w = v.replace(/([{,]\s*)\w+\s*:/g, '$1').replace(/(?:!|\b)[\w$.[\]()]*\s*(?:===?|!==?|>=?|<=?)\s*[\w$.'"\-]+/g, '0').replace(/[!\w$.[\]]+(?:\([^()]*\))?\s*(?=\?(?![.?])|&&)/g, '');
         if (SAFE.test(v) || !DATA.test(w)) continue;

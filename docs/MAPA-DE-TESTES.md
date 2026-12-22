@@ -12,6 +12,7 @@ Que teste protege cada parte da app, e como correr só o que interessa. A lista 
 | Ver as zonas e as partes | `node tools/verificar.js --lista` |
 | Máquina ocupada | acrescentar `--trabalhos 1` |
 | Guardar as saídas | acrescentar `--saida <pasta>` |
+| Deixar de fora uma parte que já corre noutro passo | acrescentar `--sem <parte>` (fica escrito no resumo) |
 
 Uma parte que falha corre outra vez, sozinha, no fim. Se passar, aparece como **instável**, e isso também se investiga: já houve uma falha «instável» que era a app a mudar de resposta quando o telemóvel estava lento.
 

@@ -16,6 +16,7 @@ E = [
   ('H11 live com a mesma versão e um ficheiro diferente', 'versao', 'web/app.js', None, "\n// só no live\n"),
   ('H12 ficheiro novo fora da lista do sw.js', 'ficheiros', 'web-beta/index.html', ('<script src="caixa.js">', '<script src="novo.js"></script><script src="caixa.js">'), None),
   ('H13 exceção que já não é precisa', 'excecoes', 'tools/regras-excecoes.json', ('[\n', '[\n{"regra":"html","ficheiro":"app.js","texto":"nada disto existe","razao":"x"},\n'), None),
+  ('H14 nameHtml() deixa de escapar o nome', 'html', 'web-beta/app.js', ("'<span data-notr>' + esc(n) +", "'<span data-notr>' + n +"), None),
 ]
 T = tempfile.mkdtemp(prefix='regras-'); ok = 0
 def run(d): p = subprocess.run(['node', 'tools/regras.js', '--raiz', d], cwd=d, capture_output=True, text=True); return p.returncode, p.stdout

@@ -17,11 +17,13 @@ jobs:
   # language and noise level. Unlike the full battery below, this job blocks: publishing the site waits for it.
   voz-essencial:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       TZ: Europe/Lisbon
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -29,39 +31,14 @@ jobs:
         run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Lost and added records
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
-      - name: Continuous recording (no word lost between sessions)
-        run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
-      - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
-        run: node tests/assistente/mic-extras.test.js
-      - name: Several hypotheses of the recogniser (test version)
-        run: node tests/assistente/hipoteses.test.js
-      - name: Model of baby phrases (test version; the files are the ones the generator makes)
-        run: node tests/assistente/frases.test.js
-      - name: Learning from the family's corrections (test version)
-        run: node tests/assistente/aprender.test.js
-      - name: Correcting by voice on the confirmation (test version)
-        run: node tests/assistente/corrigir.test.js
-      - name: Offline voice offered and Vosk alternatives (test version)
-        run: node tests/assistente/vosk-oferta.test.js
-      - name: Time between two actions and corrections in the phrase (test version)
-        run: node tests/assistente/hora-entre.test.js
-      - name: Fixes from the test on the Pixel (version 94)
-        run: node tests/assistente/pixel-94.test.js
-      - name: The same action said again in a short phrase gives one entry per action (version 96)
-        run: node tests/assistente/repetidas.test.js
-      - name: Updates without asking (site and APK installer, simulated)
-        run: node tests/assistente/atualizar.test.js
-      - name: Encrypted backup, server diagnosis and old GitHub sync (the servers are imitated; nothing leaves the runner)
-        run: |
-          (cd web-beta && python3 -m http.server 8767 >/dev/null 2>&1 &) ; sleep 2
-          node tests/assistente/copia.test.js
-          node tests/assistente/servidor.test.js
-          node tests/assistente/migrar.test.js
+      # Everything else, with the same command used on a computer (tools/verificar.js; what each part protects: docs/MAPA-DE-TESTES.md)
+      - name: Verificar tudo
+        run: node tools/verificar.js --tudo --sem voz-essencial --saida saidas
       - name: Updates without asking (live)
         run: node tests/assistente/atualizar.test.js --pasta web
       - name: Report
         if: always()
-        run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
+        run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f saidas/conversas.md ] && cat saidas/conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
   deploy:
     needs: voz-essencial
     runs-on: ubuntu-latest

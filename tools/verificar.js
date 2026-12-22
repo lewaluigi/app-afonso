@@ -4,6 +4,7 @@
      node tools/verificar.js --tudo             mais as baterias longas (voz completa por língua, línguas, conversas longas)
      node tools/verificar.js --zona voz,copia   só estas zonas (lista com --lista; o que cada uma protege: docs/MAPA-DE-TESTES.md)
      --raiz <pasta do repositório>  --saida <pasta com as saídas inteiras>  --trabalhos <n>
+     --sem <parte,parte>  sem estas partes, quando já correm noutro passo (fica escrito no resumo)
    Uma parte que falhe volta a correr sozinha no fim, só para saber se a falha é da app ou da máquina cheia: mesmo que
    passe, fica escrito «instável» e o comando sai com erro. Nada é escondido. */
 const { spawn } = require('child_process'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), net = require('net');
@@ -24,7 +25,8 @@ const zonas = [...new Set(P.map(p => p.zona))];
 if (has('--lista')) { for (const z of zonas) console.log(z.padEnd(14) + P.filter(p => p.zona === z).map(p => p.nome + (p.longo ? '*' : '')).join(', ')); console.log('* só com --tudo'); process.exit(0); }
 const Z = arg('--zona') ? arg('--zona').split(',') : null;
 if (Z && Z.some(z => !zonas.includes(z))) { console.error('Zona desconhecida. Existem: ' + zonas.join(', ')); process.exit(2); }
-const run = P.filter(p => (Z ? Z.includes(p.zona) : true) && (TUDO || !p.longo)).sort((a, b) => b.t - a.t);
+const SEM = (arg('--sem') || '').split(',').filter(Boolean); if (SEM.some(n => !P.some(p => p.nome === n))) { console.error('Parte desconhecida em --sem: ' + SEM.join(', ')); process.exit(2); }
+const run = P.filter(p => !SEM.includes(p.nome) && (Z ? Z.includes(p.zona) : true) && (TUDO || !p.longo)).sort((a, b) => b.t - a.t);
 if (!run.length) { console.error('Nada para correr (as zonas pedidas só têm partes longas: junta --tudo).'); process.exit(2); }
 
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -46,7 +48,7 @@ const last = t => (t.trim().split('\n').filter(l => /\d+\s*\/\s*\d+|zero|0 com|�
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, t0 = Date.now(), res = [], q = run.filter(p => !p.so);
-  console.log(`Verificar ${ROOT}\n${run.length} partes, ${JOBS} ao mesmo tempo · saídas em ${OUT}\n`);
+  console.log(`Verificar ${ROOT}\n${run.length} partes, ${JOBS} ao mesmo tempo · saídas em ${OUT}${SEM.length ? '\nSem: ' + SEM.join(', ') : ''}\n`);
   const say = r => { res.push(r); console.log(`${r.code === 0 ? '✓' : '✗'} ${r.p.nome.padEnd(24)} ${String(r.s).padStart(4)} s  ${last(r.txt)}`); };
   for (const p of run.filter(x => x.so)) say(await one(p, url));
   const worker = async () => { while (q.length) say(await one(q.shift(), url)); };
