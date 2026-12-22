@@ -88,6 +88,8 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
     const fuga = PALAVRAS.filter(w => low.includes(w)); ok(!fuga.length, 'nem registos, nem nomes, nem texto ditado, nem frases-passe', fuga + ' em ' + (cru.split('\n').find(l => fuga.some(w => l.toLowerCase().includes(w))) || '').slice(0, 300));
     ok(L.length > 20 && L.some(x => /Falhou/.test(JSON.stringify(x.d || ''))), 'e os erros ficaram lá, só sem o conteúdo', L.length);
     ok(tem(L, 'VOZ-104', d => /palavras$/.test(d.x)), 'do que foi dito fica o número de palavras', JSON.stringify(L.filter(x => /^VOZ-1/.test(x.c)).map(x => x.d)));
+    // entre aspas pode vir qualquer coisa, também o que a app não conhece: sai sempre
+    const asp = await p.evaluate(() => ['"desconhecida"', '“desconhecida”', '«desconhecida»', '`desconhecida`', "'desconhecida'", '"desconhecida sem fim'].map(q => cxTxt('Falhou ' + q))); ok(asp.every(x => x === 'Falhou …'), 'o que vem entre aspas sai, seja o que for', asp.join(' | '));
     // o que os antigos deixaram
     await p.evaluate(s => { localStorage.setItem('bt:micLog', JSON.stringify([{ t: 1, ev: 'end', d: 'texto: ' + s.dito }])); }, SEGREDO); await p.reload(); await p.waitForTimeout(400); ok(await p.evaluate(() => localStorage.getItem('bt:micLog')) === null, 'a lista antiga do microfone, que tinha texto ditado, é apagada');
     await p.context().close();
