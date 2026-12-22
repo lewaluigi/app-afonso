@@ -1542,6 +1542,8 @@ function lgwDone(a) {
   return !!a.answered;
 }
 function lgFlow(plan) {
+  // the words of a dictation that made no difference go to Mais › Ajuda › Palavras não percebidas, once, with nobody in them
+  if (lgCtx && lgCtx.voice && !lgCtx.np && typeof npLater === 'function' && !DEMO) { lgCtx.np = 1; npLater(lgCtx.text, { talk: !!lgCtx.talk, engine: lgCtx.engine, now: lgCtx.t }); }
   // a long talk: the records in the order of their times, and everything on the confirmation, questions included
   if (lgCtx && lgCtx.talk) { plan = lgSortPlan(plan); lgDraft = plan.recs; lgCtx.words = plan.recs.words || null; lgCtx.tq = { asks: plan.asks.slice(), seen: new Set(), n: 0 }; lgW = null; return lgSheet(); }
   lgDraft = plan.recs; if (lgCtx) lgCtx.words = plan.recs.words || null;

@@ -17,7 +17,7 @@ const CX_CODES = {
   'VOZ-006': ['O microfone não começou a ouvir', 1], 'VOZ-007': ['O reconhecimento de voz parou com erro', 1], 'VOZ-008': ['Sem reconhecimento de voz neste telemóvel', 1], 'VOZ-009': ['Sem internet e sem voz offline', 1],
   'VOZ-010': ['O reconhecimento não aceitou os extras', 1], 'VOZ-011': ['O microfone não respondeu ao cancelar', 1], 'VOZ-012': ['Falhou a transferência da voz offline', 1], 'VOZ-013': ['Falhou a voz sem internet (Vosk)', 1], 'VOZ-014': ['O ecrã apagou durante a gravação', 1],
   'VOZ-101': ['Toque no microfone'], 'VOZ-102': ['Motor de voz escolhido'], 'VOZ-103': ['A ouvir'], 'VOZ-104': ['Fim da escuta'], 'VOZ-105': ['A escuta recomeçou depois de uma pausa'], 'VOZ-106': ['Paragem pedida'], 'VOZ-107': ['Extras do reconhecimento'],
-  'VOZ-108': ['Teste dos extras'], 'VOZ-109': ['Explicação do microfone'], 'VOZ-110': ['Gravação contínua terminada'], 'VOZ-111': ['Transferência da voz offline'], 'VOZ-112': ['Voz sem internet (Vosk)'], 'VOZ-113': ['Gemini Nano'],
+  'VOZ-108': ['Teste dos extras'], 'VOZ-109': ['Explicação do microfone'], 'VOZ-110': ['Gravação contínua terminada'], 'VOZ-111': ['Transferência da voz offline'], 'VOZ-112': ['Voz sem internet (Vosk)'], 'VOZ-113': ['Gemini Nano'], 'VOZ-114': ['Palavras não percebidas'],
   'NAT-001': ['Falhou o cronómetro do ecrã bloqueado', 1], 'NAT-002': ['Falhou um lembrete do Android', 1], 'NAT-003': ['Falhou a leitura em voz alta', 1], 'NAT-004': ['Falhou o Gemini Nano', 1], 'NAT-005': ['Falhou outra função do Android', 1], 'NAT-006': ['Falhou o plugin de voz', 1], 'NAT-007': ['Falhou o plugin do Vosk', 1],
   'SYNC-001': ['Sem ligação ao servidor', 1], 'SYNC-002': ['O servidor respondeu com erro', 1], 'SYNC-003': ['O servidor recusou o acesso', 1], 'SYNC-004': ['O servidor está desatualizado', 1], 'SYNC-005': ['Registo da família que não se consegue abrir', 1], 'SYNC-006': ['Falhou a sincronização por GitHub', 1], 'SYNC-007': ['Outra falha na sincronização', 1],
   'SYNC-101': ['Sincronização feita'], 'SYNC-102': ['Diagnóstico do servidor'],
@@ -29,12 +29,13 @@ const CX_CODES = {
 const cxFail = c => !!(CX_CODES[c] || [])[1], cxType = c => String(c).split('-')[0];
 
 // ---------- what never goes in ----------
-function cxPrivate() {
+// own: only the family's records and names, not what is open in a text box (the dictation itself is there, see npal.js)
+function cxPrivate(own) {
   const W = new Set(), add = s => { for (const w of String(s == null ? '' : s).toLowerCase().split(/[^\p{L}\p{N}]+/u)) if (w.length > 1) W.add(w); };
   const deep = v => { if (typeof v === 'string') add(v); else if (v && typeof v === 'object') for (const k in v) deep(v[k]); };
   try { for (const r of recs.values()) if (r.u > 0) for (const k in r) if (!/^(id|k|by|m|type|s0|s1|side|col|cons|loc|mood|cat|milk|cal|sex|shift)$/.test(k)) deep(r[k]); } catch (e) { }
   try { for (const p of profIds()) add(profName(p)); } catch (e) { }
-  try { for (const e of document.querySelectorAll('input,textarea')) if (!/^(checkbox|radio|button|time|date)$/.test(e.type)) add(e.value); } catch (e) { }
+  if (!own) try { for (const e of document.querySelectorAll('input,textarea')) if (!/^(checkbox|radio|button|time|date)$/.test(e.type)) add(e.value); } catch (e) { }
   return W;
 }
 // num: the numbers are technical (milliseconds, versions) and stay
@@ -67,14 +68,14 @@ function cxSave() {
   try { localStorage.setItem(CX_KEY, JSON.stringify(L)); } catch (e) { try { localStorage.setItem(CX_KEY, JSON.stringify(L.slice(-50))); } catch (e2) { cxFree(); cxNew = L.slice(-50); } } // no room at all: the last ones stay in memory until there is
 }
 // room for the records when the storage is full
-function cxFree() { cxNew = []; try { localStorage.removeItem(CX_KEY); } catch (e) { } }
+function cxFree() { cxNew = []; try { localStorage.removeItem(CX_KEY); localStorage.removeItem(CX_KEY.replace('caixa', 'npal')); } catch (e) { } }
 // d: numbers, true/false and short technical texts. Texts are always cleaned here, whoever calls.
 function cx(code, d) {
   try {
     if (!CX_CODES[code]) return;
     // an error in a loop: at most 40 failures every 10 seconds
     if (cxFail(code)) { const now = Date.now(); if (now - cxBurst[0] > 1e4) cxBurst = [now, 0]; if (++cxBurst[1] > 40) { if (cxBurst[1] > 41) return; code = 'JS-004'; d = null; } }
-    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : cxTxt(v, true); }
+    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : code === 'VOZ-114' && (k === 'w' || k === 'fr') ? String(v).slice(0, 300) : cxTxt(v, true); }
     const x = { t: Date.now(), c: code }; if (Object.keys(o).length) x.d = o; cxNew.push(x); if (cxNew.length > CX_MAX) cxNew = cxNew.slice(-CX_MAX);
     // a failure is written at once (the page may be about to die); the rest together, half a second later
     if (cxFail(code)) cxSave(); else if (!cxTimer) cxTimer = setTimeout(cxSave, 500);
@@ -135,7 +136,7 @@ function cxHtml() {
 function cxPaint() { const b = document.querySelector('#cxbox'); if (b) { b.innerHTML = cxHtml(); trDom(b); } }
 function cxSheet() {
   cxSw(); openSheet(`<h3>Caixa negra<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé, nomes nem o que ditas. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
+    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé nem nomes. Do que ditas, só tem as palavras que a app não percebeu, com a frase sem nomes nem números. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
     <div class="row"><button class="btn pri" style="flex:1" data-a="cxshare">Partilhar</button><button class="btn" style="flex:1" data-a="cxcopy">Copiar</button></div>
     <div id="cxbox" style="margin-top:.8rem">${cxHtml()}</div>
     <button class="btn sm" data-a="cxclear" style="margin-top:.8rem">Esvaziar</button>`);

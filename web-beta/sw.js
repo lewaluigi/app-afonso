@@ -1,7 +1,7 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
 const V = PRE + '104';
-const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 // failures go to the page's "caixa negra" (caixa.js): left in a cache of their own, because there is no localStorage here
 let noteN = 0;
 async function note(c, e, f) {

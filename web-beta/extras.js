@@ -1185,6 +1185,9 @@ async function micDiagFill() {
 Object.assign(EXTRA_ACTIONS, {
   micfix() { const f = micFixFn; micFixFn = null; $('#toast').classList.remove('on'); if (f) f(); },
   micdiag() { micDiag(); },
+  npopen() { npSheet(); },
+  async npcopy() { try { await navigator.clipboard.writeText(npText()); toast('Copiado'); } catch (e) { openSheet(`<h3>Palavras não percebidas<button class="btn sm" data-a="npopen">Voltar</button></h3><textarea readonly rows="14" data-notr>${esc(npText())}</textarea>`); } },
+  npclear() { try { localStorage.removeItem(NP_KEY); } catch (e) { } npSheet(); toast('Lista esvaziada'); },
   cxopen() { cxSel = ''; cxSheet(); },
   cxsel(d) { cxSel = d.v || ''; cxPaint(); },
   async cxcopy() { try { await navigator.clipboard.writeText(cxText(cxSel)); toast('Copiado'); } catch (e) { openSheet(`<h3>Caixa negra<button class="btn sm" data-a="cxopen">Voltar</button></h3><textarea readonly rows="14" data-notr>${esc(cxText(cxSel))}</textarea>`); } },
@@ -1204,7 +1207,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['cxopen', 'cxsel', 'cxcopy', 'cxshare', 'cxclear', 'srvdiag', 'srvcopy', 'micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
+['npopen', 'npcopy', 'npclear', 'cxopen', 'cxsel', 'cxcopy', 'cxshare', 'cxclear', 'srvdiag', 'srvcopy', 'micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
