@@ -104,6 +104,25 @@ Reescrita. Saíram as duas frases que não eram verdade («apagar tudo o resto a
 | **B4** «Não entrar» depois de recuperar deixava o acesso marcado como guardado | Só fica marcado depois de entrar |
 | **B5** Imprecisões deste relatório | Corrigidas: o 4c dizia o B6 e o M2 corrigidos sem o estarem por completo; o teste do `allowBackup` está no ramo publicado (`ccr-19acc4e3-t9x3ul`, commit `1bbd4fd`) e entra neste ao juntar a 102, não no ramo `v102` |
 
+### 4e. Depois dos testers de 22 de dezembro (instâncias novas, commit 9bc18c2)
+
+| Quem | O que encontrou | O que fiz |
+|---|---|---|
+| Adversarial | Apagar o acesso com nome e frase com a resposta perdida, ou com o telemóvel desligado da família: a app continuava a dizer que o acesso existia | O acesso é reconhecido pelo identificador, também sem família; «Este acesso já não existe no servidor», e o aviso de que não há recuperação volta |
+| Adversarial | Duas janelas: um registo feito numa enquanto a outra enviava podia nunca chegar à família | O registo que vem da outra janela conta como alteração nova |
+| Adversarial e interface | Português do Brasil: a app mudava o email da conta Google e os nomes dos bebés (**defeito novo da 102**) | As regras do português do Brasil aplicam-se só à frase, nunca ao que lá se põe |
+| Adversarial | Conta Google errada: não havia como escolher outra | Botão «Usar outra conta Google», e o Google pergunta sempre qual |
+| Adversarial | Apagar a família com a resposta perdida deixava o telemóvel preso a uma família que já não existe | «Esta família já não existe no servidor», e o telemóvel desliga-se |
+| Adversarial | Guardar o acesso com a resposta perdida e escolher outro nome deixava dois acessos válidos | O primeiro é apagado quando o segundo fica guardado |
+| Dados | Remover o primeiro bebé numa janela com ele aberto noutra: a outra abria um bebé vazio fora da lista | Abre sempre um bebé da lista |
+| Dados | Remover um bebé com registos por enviar perdia-os sem dizer | A folha avisa antes |
+| Interface | Cartão da família e cabeçalho com frases por traduzir; título «Repor uma cópia» meio tapado; botão «Por enviar» a sair do cabeçalho em francês a 200 %; ligação da privacidade pequena; erro dito duas vezes; «tu» em duas frases francesas | Corrigidos |
+| Eu | A palavra com outra hipótese deixava às vezes de aparecer sublinhada num telemóvel lento, porque o modelo de frases mudava a conta | O modelo só escolhe a melhor hipótese; as que se mostram já não dependem de ele ter carregado |
+
+Ensaios novos: `tests/assistente/adversarial3.test.js`, que é o do tester mais seis meus. Um ensaio meu falhou por engano dele (procurava «meses» em espanhol, que é espanhol) e foi corrigido nesse ponto.
+
+**Não corrigido:** a página de privacidade só existe em português (a ligação agora di-lo nas outras línguas). Um telemóvel ainda na 101 com o relógio atrasado perde as emendas que fizer a registos do outro quando passar à 102: o defeito é da 101, a 102 corrige-o, por isso convém atualizar os dois telemóveis no mesmo dia.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
