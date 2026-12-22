@@ -76,7 +76,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 - Cópias internas em IndexedDB, num ficheiro próprio (`web-beta/salvar.js`), por bebé: diárias, antes de atualizar, antes de importar ou repor. Nunca gravar uma cópia vazia ou estragada por cima de uma boa; com o telemóvel cheio, sai a mais antiga e avisa-se.
 - Arranque: `load()` em `app.js` lê JSON estragado como lista vazia e depois grava por cima. É preciso guardar primeiro o que lá está, tal como está, e bloquear a gravação até isso acontecer.
 - Apagar é `put({...r, x: 1})` em `app.js`, em vários sítios (folha de edição, deslizar, Anular). «Apagados recentemente» tem de os apanhar todos.
-- `allowBackup` não está definido em lado nenhum do repositório: confirmar no APK final antes de mudar.
+- Cópia automática do Android para a Google: até à 102 o APK saía com `allowBackup=true` (confirmado com aapt2 nos APK publicados). A partir da 103 os dois workflows desligam-na e `tools/ver-copia-android.sh` confirma-o no APK final.
 
 **Não está garantido, por ordem de importância:** três casos raros de perda na sincronização (repor uma cópia com alterações por enviar no outro telemóvel; mudar um registo desligado da família e voltar a entrar; dois telemóveis a mudar campos diferentes do mesmo medicamento) e a conta Google escrita por dois telemóveis no mesmo instante. Os detalhes estão em `a-RELATORIO.md`.
 

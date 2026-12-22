@@ -140,7 +140,7 @@ async function svCheck() {
     metas = await svMetas(); own = LS.get('svId', ''); const skip = LS.get('svSkip', 0), mine = metas.filter(m => m.pre === LS.pre && !m.gone && m.why !== 'estragado' && (!own || !m.baby.id || m.baby.id === own));
     // the newest that can be read, and the one with the most records
     const best = [...mine].sort((a, b) => b.n - a.n)[0]; let one = false;
-    for (const m of mine) { if (one && m !== best) continue; const l = await svRead(m); if (!l) continue; one = true; const x = svMissing(l).length; if (x) miss.push({ m, x }); }
+    for (const m of mine) { if (one && m !== best) continue; const l = await svRead(m); if (!l) continue; one = true; const x = svMissing(l); if (x.length) miss.push({ m, x: x.filter(r => r.id !== 'settings').length }); }
     miss = miss.filter(o => o.m.at > skip);
   } catch (e) { SV.noidb = true; }
   if (!bkHasData() && !miss.length) key = await bkKeyGet(); // nothing here and no copy, but the key of the encrypted copies is: there were records
@@ -170,7 +170,7 @@ function svOffer() {
   const p = SV.pend; if (!p) return svBack();
   const own = p.miss.slice(0, 3), others = p.lost.filter((m, i, l) => l.findIndex(x => x.pre === m.pre) === i);
   openSheet(`<h3>${tr('Recuperar dados')}</h3><div class="alert amber" id="sv-msg" data-t><b>${tr(p.bad ? 'Há registos que não se conseguem ler neste telemóvel.' : 'Faltam registos neste telemóvel.')}</b>${p.bad ? tr('O original ficou guardado à parte, sem ser alterado.') + ' ' + tx(p.bad.got === 1 ? '{a} registo ainda se leu e já está na app.' : '{a} registos ainda se leram e já estão na app.', { a: p.bad.got }) + ' ' : ''}${tr(own.length || others.length ? 'A app encontrou cópias com o que falta.' : 'Não há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro.')}</div>
-    ${own.length ? `<ul class="list">${own.map(o => svRow(o.m, `<button class="btn sm pri" data-a="svget" data-v="${esc(o.m.key)}">${tr('Recuperar')}</button>`, tx('recupera {a}', { a: o.x }))).join('')}</ul>` : ''}
+    ${own.length ? `<ul class="list">${own.map(o => svRow(o.m, `<button class="btn sm pri" data-a="svget" data-v="${esc(o.m.key)}">${tr('Recuperar')}</button>`, o.x ? tx('recupera {a}', { a: o.x }) : '')).join('')}</ul>` : ''}
     ${others.length ? `<h4 class="apart">${tr('Outros bebés')}</h4><ul class="list">${others.map(m => svRow(m, `<button class="btn sm pri" data-a="svnew" data-v="${esc(m.key)}">${tr('Recuperar')}</button>`)).join('')}</ul>` : ''}
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-a="svopen">${tr('Procurar noutras cópias')}</button><button class="btn" data-a="svskip">${tr('Continuar sem recuperar')}</button></div>
     <small class="mute" style="display:block;margin-top:.7rem">${tr('As cópias não se apagam: ficam em Mais, Recuperar dados.')}</small>`);

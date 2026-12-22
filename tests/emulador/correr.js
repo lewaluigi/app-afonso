@@ -45,7 +45,7 @@ const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { laun
 const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 // what has to be gone through before the run counts as complete, by name: an end reached too early is not «passou»
-const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta'];
+const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros'];
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
 const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9 };
 const went = [], did = {};
@@ -129,6 +129,12 @@ async function getPage(timeout = 90000) {
   }
   throw new Error('a página da app não ficou pronta no WebView: ' + last.slice(0, 200));
 }
+// Android's own automatic backup to Google: on up to version 102, off from 103 on (the records never leave by that way)
+const vname = () => +((/versionName=(\d+)/.exec(sh(`dumpsys package ${PKG} | grep versionName`)) || [])[1] || 0);
+function copiaAndroid(quem) {
+  const flags = sh(`dumpsys package ${PKG} | grep -m1 -E "^ +flags=\\["`).trim(), v = vname(), on = /ALLOW_BACKUP/.test(flags);
+  ok(`${quem} (${v}): cópia automática do Android para a Google ${v >= 103 ? 'desligada' : 'ligada, como era até à 102'}`, /flags=/.test(flags) && v > 0 && on === v < 103, flags.slice(0, 200));
+}
 const restart = async () => { sh(`am force-stop ${PKG}`); await sleep(1000); launch(); await sleep(3000); return getPage(); };
 const bridge = p => p.evaluate(async () => {
   const c = window.Capacitor, names = c && Array.isArray(c.PluginHeaders) ? c.PluginHeaders.map(x => x.name) : [];
@@ -182,9 +188,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
-    // the privacy page says that Android's own automatic backup may include this app's data: true while the APK allows it
-    const flags = sh(`dumpsys package ${PKG} | grep -m1 -E "^ +flags=\\["`);
-    ok('1. o APK deixa o Android incluí-lo na cópia automática do telemóvel (allowBackup), como diz a página de privacidade', /ALLOW_BACKUP/.test(flags), flags.trim().slice(0, 200));
+    copiaAndroid('1. o APK publicado');
   });
   if (!installed) return finish(info, false, cannot);
 
@@ -236,7 +240,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
     const s = await sig(page);
     ok('1. depois de instalar por cima, os dados continuam lá (os mesmos registos e o nome)', before && s.h === before.h && s.ev === 12 && s.name === 'Emu' && s.me === 'Pai', JSON.stringify(s));
-    bridgeOk('1. depois de instalar por cima', await bridge(page));
+    bridgeOk('1. depois de instalar por cima', await bridge(page)); if (NEW && !usedVar) copiaAndroid('1. o APK novo');
   });
 
   // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker (já com o APK novo:
@@ -324,6 +328,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   });
   sh('cmd statusbar collapse');
 
+  let ligarCopias = null, escolher = null, pastaLs = null;
   // ---------- 5. seletor de pastas da cópia de segurança, com dois bebés ----------
   await part('5. pasta', async () => {
     await front(); await getPage();
@@ -353,6 +358,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
       const opened = docsUi(); const picked = opened ? await pick(tag) : null; await sleep(3500); if (!inFront()) { launch(); await sleep(2000); }
       return { opened, picked };
     };
+    ligarCopias = turnOn; escolher = pick; pastaLs = ls;
     const a = await turnOn('bebe1'); let s = await state(); shot('bebe1-copias-ligadas');
     ok('5. primeiro bebé: «Escolher pasta e ativar» abre o seletor de pastas do Android', a.opened, resumed());
     ok('5. primeiro bebé: a pasta foi escolhida no seletor (Documents › BebeCopias) e a permissão dada', a.picked === true && s.bk.mode === 'folder' && /BebeCopias/.test(s.bk.folder || ''), JSON.stringify(s.bk) + ' · ' + s.toast);
@@ -376,6 +382,45 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     // depois de fechar e abrir a app, a permissão da pasta continua
     await restart(); const stt = await page.evaluate(() => window.Capacitor.nativePromise('BackupFolder', 'status', {}));
     ok('5. depois de fechar e abrir a app, a pasta continua acessível', stt && stt.ok === true && /BebeCopias/.test(stt.name || ''), JSON.stringify(stt));
+  });
+
+  // ---------- 6. dados seguros (versão 103): os dados da 101, tudo apagado, um mês estragado, telemóvel cheio, e
+  // desinstalar, instalar e recuperar da pasta. Cada passo compara registo a registo ----------
+  await part('6. dados seguros', async () => {
+    await front(); await getPage(); const ver = await page.evaluate(() => APP_VER);
+    if (ver < 103) return ok('ℹ 6. a página publicada ainda é anterior à 103: dados seguros não testados', false, 'versão ' + ver, true);
+    MIN['6. dados seguros'] = 14;
+    const canon = l => { const m = new Map(l.filter(r => r.u > 0).map(r => [r.id, JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]]))])); return m; };
+    const cmp = (A, B) => { const a = canon(A), b = canon(B); let mud = 0, falta = 0; for (const [i, t] of a) if (!b.has(i)) falta++; else if (b.get(i) !== t) mud++; return { antes: a.size, depois: b.size, falta, mudados: mud, aMais: [...b.keys()].filter(i => !a.has(i)).length }; };
+    const igual = d => d.antes > 200 && !d.falta && !d.mudados && !d.aMais, J = JSON.stringify;
+    const mem = () => page.evaluate(() => [...recs.values()].map(r => ({ ...r }))), disco = () => page.evaluate(() => LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])));
+    const pronto = async () => { await getPage(); await page.evaluate(async () => { await SV.ready; await svBusy; }); await sleep(1200); };
+    const folha = () => page.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : '');
+    const antigo = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados-101.json'), 'utf8')), D = Object.keys(antigo).filter(k => k.startsWith('b:')).flatMap(k => JSON.parse(antigo[k]));
+    // 6a. o armazenamento deixado pela 101, aberto nesta versão
+    await page.evaluate(async o => { LS.off = true; const B = LS_BASE; localStorage.clear(); await new Promise(k => { const q = indexedDB.deleteDatabase(SV_DB); q.onsuccess = q.onerror = q.onblocked = k; }); localStorage.setItem(B + 'p:lang', '"pt"'); for (const k in o) localStorage.setItem(B + ':' + k, o[k]); localStorage.setItem(B + ':hideInstall', 'true'); }, antigo);
+    await restart(); await pronto(); shot('dados-da-101'); let d = cmp(D, await mem()); ok('6. dados da versão 101 abertos nesta: iguais, registo a registo', igual(d), J(d));
+    const cp = await page.evaluate(async () => { const m = (await svMetas()).find(x => x.why === 'atualizacao'); return m ? svRead(m) : []; }); d = cmp(D, cp); ok('6. há uma cópia interna de antes da atualização, igual', igual(d), J(d));
+    // 6b. o localStorage apagado
+    await page.evaluate(() => { LS.off = true; localStorage.clear(); }); await restart(); await pronto(); await getPage(); let t = await folha(); peek(shot('tudo-apagado'));
+    ok('6. localStorage apagado: a app abre a propor recuperar, com data, bebé e número de registos', /Emu/.test(t) && /\d{2}\/\d{2}\/\d{4}/.test(t) && /23\d /.test(t), t.slice(0, 300)); await tapEl('#sheet [data-a="svget"]'); await sleep(1500); d = cmp(D, await disco()); ok('6. localStorage apagado: recuperado com um toque, igual', igual(d), J(d));
+    await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; localStorage.setItem(LS_BASE + 'p:lang', '"pt"'); LS.set('hideInstall', true); LS.set('ver', 9999); }); await restart(); await pronto();
+    // 6c. um mês estragado
+    const raw = await page.evaluate(() => { LS.off = true; const b = LS.get('buckets', []).filter(x => /^\d/.test(x)).map(x => [x, localStorage.getItem(LS.pre + 'b:' + x)]).sort((x, y) => y[1].length - x[1].length)[0], s = b[1].slice(0, Math.floor(b[1].length * 0.6)); localStorage.setItem(LS.pre + 'b:' + b[0], s); return s; });
+    await restart(); await pronto(); t = await folha(); peek(shot('mes-estragado')); ok('6. dados estragados: a app diz e propõe recuperar', /Emu/.test(t) && !!await page.$('#sheet [data-a="svget"]'), t.slice(0, 300));
+    ok('6. dados estragados: o original ficou guardado, sem mudanças', await page.evaluate(async raw => { for (const m of await svMetas()) if (m.why === 'estragado' && await svText(m.key) === raw) return true; return false; }, raw)); await tapEl('#sheet [data-a="svget"]'); await sleep(1500); d = cmp(D, await disco()); ok('6. dados estragados: recuperado, igual', igual(d), J(d)); await page.evaluate(() => svBack());
+    // 6d. telemóvel cheio: a partição dos dados sem espaço
+    const livre = () => +(sh('df -k /data | tail -1').split(/\s+/)[3] || 0), l0 = livre(); sh(`fallocate -l ${Math.max(0, l0 - 3000)}K /data/local/tmp/cheio || dd if=/dev/zero of=/data/local/tmp/cheio bs=1024 count=${Math.max(0, l0 - 3000)}`, { timeout: 240000 }); const l1 = livre(); log('espaço livre (KB)', l0, '→', l1);
+    const c0 = await page.evaluate(async () => (await svMetas()).map(m => m.key)), nid = await page.evaluate(() => { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); return id; }), rc = await page.evaluate(() => svCopy('diaria')); await page.evaluate(() => { tab = 'home'; msub = ''; closeSheet(); render(true); }); await sleep(500); shot('telemovel-cheio');
+    const cheio = await page.evaluate(async id => ({ aviso: document.querySelector('#bkwarn-slot').innerText, disco: LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).some(r => r.id === id), boas: await Promise.all((await svMetas()).filter(m => m.why !== 'estragado').map(m => svRead(m).then(x => !!x))).catch(e => [String(e)]) }), nid);
+    ok('6. telemóvel cheio (menos de 10 MB livres)', l1 < 10000, `${l0} KB → ${l1} KB`); ok('6. telemóvel cheio: a cópia fez-se, ou a app avisa que não há espaço; nunca em silêncio', rc.ok || /\S/.test(cheio.aviso), J([rc, cheio.aviso])); ok('6. telemóvel cheio: as cópias que há continuam boas', cheio.boas.length > 0 && cheio.boas.every(x => x === true), J([c0.length, cheio.boas]));
+    sh('rm -f /data/local/tmp/cheio'); await sleep(1000); await restart(); await pronto(); d = cmp(D, await disco()); ok('6. telemóvel cheio: depois de libertar espaço não falta nenhum registo', d.antes > 200 && !d.falta && !d.mudados, J({ ...d, novo: cheio.disco }));
+    // 6e. desinstalar, instalar outra vez e recuperar da pasta
+    if (!ligarCopias) throw new Error('a parte da pasta não correu'); await ligarCopias('antes-de-desinstalar'); const A = await mem(), fs0 = pastaLs(); ok('6. antes de desinstalar há uma cópia na pasta', fs0.length > 0, fs0.join(', ')); await page.evaluate(() => closeSheet());
+    let out; try { adb(['uninstall', PKG], { timeout: 120000 }); out = adb(['install', usedVar ? VAR : NEW || OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); } ok('6. desinstalar e instalar outra vez', /Success/.test(out), out.trim().split('\n').slice(-1)[0]); if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    launch(); await sleep(6000); cal = null; await pronto(); t = await folha(); shot('reinstalada'); const vazio = canon(await mem()).size; ok('6. reinstalada: vazia, com «recuperar dados» nas boas-vindas', vazio === 0 && !!await page.$('#sheet [data-a="svopen"]'), vazio + ' · ' + t.slice(0, 200));
+    await tapEl('#sheet [data-a="svopen"]'); await sleep(1000); await tapEl('#sheet [data-a="svfolder"]'); await sleep(2000); const p = await escolher('reinstalada'); await sleep(3500); if (!inFront()) { launch(); await sleep(2000); } peek(shot('lista-da-pasta')); const ficheiros = await page.evaluate(() => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].map(x => x.dataset.v)); ok('6. reinstalada: a pasta escolhida mostra as cópias', ficheiros.length > 0, J([p, ficheiros]));
+    const novo = fs0.filter(x => /^bebe-copia-\d{4}-/.test(x)).sort().pop(); await page.evaluate(v => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].find(x => x.dataset.v === v).click(), novo); await sleep(2500); await page.fill('#bk-rp', PASS); await page.evaluate(() => document.activeElement.blur()); await tapEl('[data-a="bkrestore"]'); await sleep(5000); d = cmp(A, await disco()); shot('recuperada-da-pasta'); ok('6. reinstalada: tudo recuperado da pasta, igual, registo a registo', igual(d), J(d));
   });
 
   finish(info, true);
