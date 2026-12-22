@@ -64,8 +64,8 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 | Versão | O quê | Estado |
 |---|---|---|
-| 102 | Conta Google sem substituição silenciosa, porta da publicação, live | **Fechada neste commit.** Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v. As execuções do GitHub deste commit dizem se já está publicada |
-| 103 | Dados seguros e só no telemóvel | A seguir |
+| 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
+| 103 | Dados seguros e só no telemóvel | **Em curso** |
 | 104 | Números, PDF e assistente (T-02 a T-25) | Por fazer |
 | 105 | Caixa negra e voz em pt-PT | Por fazer |
 | 106 | Design e gráficos | Por fazer |
@@ -81,6 +81,8 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Não está garantido, por ordem de importância:** três casos raros de perda na sincronização (repor uma cópia com alterações por enviar no outro telemóvel; mudar um registo desligado da família e voltar a entrar; dois telemóveis a mudar campos diferentes do mesmo medicamento) e a conta Google escrita por dois telemóveis no mesmo instante. Os detalhes estão em `a-RELATORIO.md`.
 
 **Voz:** nas conversas longas ainda há registos perdidos (cerca de 0,2%) e horas a amarelo perto de 27 a 29% (`docs/ESTADO-VOZ.md`). É trabalho da 105.
+
+**Falhas «instáveis» já explicadas:** antes de repetir uma execução, vê a secção 4v do relatório. As três de 22/12 tinham causa (hora da máquina, cabeçalho a tremer, medição antes de chegarem os avisos entre janelas), e duas delas escondiam defeitos da app.
 
 ## 7. O que só o dono faz
 

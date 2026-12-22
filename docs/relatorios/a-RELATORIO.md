@@ -530,6 +530,8 @@ O que mudou: só conta como lido um aviso que esteve à vista no ecrã pelo meno
 
 **`dados102-janelas` instável em `143af51` (51101734803).** Com 500 registos escritos em duas janelas ao mesmo tempo, o disco e o servidor tinham todos, mas a segunda janela ainda mostrava 13 a menos. O ensaio media a memória sem esperar pelos avisos entre janelas. Medido com carga (`MEDE=1 node tests/assistente/dados102.test.js janelas`, 8 ao mesmo tempo): 16 em 16 ficam completos em meio segundo. O ensaio espera agora até 30 segundos pelo disco e pelas duas janelas, e falha se algum registo nunca chegar. **Fica por saber:** nesse meio segundo pode faltar no disco até 161 dos 500; se a app for morta nesse instante, com duas janelas a escrever ao mesmo tempo, esses registos podem perder-se.
 
+**Publicação da 102.** Testes: `4472909`, «Verificar tudo» 51108135384, site 51112871789, APK 51112871809 (v196). Live: `81bf9bf`, «Verificar tudo» 51113109067, diagnóstico real 51114350296 (versão 2, tudo pronto), site 51121490613, APK 51121490748 (v122, emulador nas API 23 e 36). O endereço público do site não se abre a partir desta máquina: a versão 102 foi confirmada no pacote entregue ao GitHub Pages. Nada disto foi testado num telemóvel real.
+
 **T-102b, a porta da publicação.** `tools/porta-verificar.js`, chamado por `porta.yml`, corre antes de publicar o site e os APK. Só deixa passar com «Verificar tudo» verde no mesmo commit; na dúvida, recusa. Prova no GitHub, com um erro de propósito em `81d77d0`: «Verificar tudo» 51066069355 vermelho (zona copia), site 51066066476 e APK de testes 51066079165 recusados, com os trabalhos `deploy`, `porta` e `publicar` saltados. O commit seguinte tira o erro.
 
 ## Verificação independente
