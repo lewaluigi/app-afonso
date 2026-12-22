@@ -68,6 +68,9 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       const t = await p.evaluate(() => { IDBObjectStore.prototype.delete = window.__o; return document.querySelector('#toast').textContent; }); await p.reload(); await p.waitForTimeout(6000);
       const s = await p.evaluate(async () => { const db = await bkIdb(); const k = await new Promise(k => { const q = db.transaction(BK_ST).objectStore(BK_ST).get('bt2:key'); q.onsuccess = () => k(!!q.result); }); EXTRA_ACTIONS.babies(); return { chave: k, podeRemover: profIds().includes('2') }; });
       ok('a chave não foi apagada e a app diz «tenta outra vez»: há como tentar (ou a app apaga-a ao reiniciar)', !s.chave || s.podeRemover, { toast: t, ...s }); await p.context().close(); },
+    async chaveNova() { // a key turned on after a deletion that failed: the next start must not delete it
+      const p = await mk(); await baby(p); await p.evaluate(async () => { bkDropSet([bkId()]); await bkKeyPut({ salt: 'novo' }); }); await p.reload(); await p.waitForTimeout(3000);
+      ok('uma chave ligada depois de uma remoção por acabar não é apagada no arranque seguinte', await p.evaluate(async () => { const k = await bkKeyGet(); return !!k && k.salt === 'novo' && !bkDropGet().length; })); await p.context().close(); },
     async verAparte() { // the view-only family opened apart with no network, and something typed meanwhile
       const p = await mk(); await baby(p); const V = await famOf(p, 'd'), u = Date.now() - 1e6; await seed(p, V, [{ id: 'rui1', k: 'nappy', ts: u, w: 1, u }], 10);
       await p.evaluate(c => cloudJoin(c, true), `AV2.${V.fam}.${V.enc}`); p.down = () => true; await p.click('#sheet [data-a="viewapart"]'); await p.waitForTimeout(2500);
