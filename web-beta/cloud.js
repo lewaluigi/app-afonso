@@ -384,15 +384,19 @@ function gSaveSheet() {
     <p class="mute"><span data-t>${tx('Conta: {a}', { a: '<b>' + esc(gTok.email) + '</b>' })}</span></p><p class="mute">Escolhe uma frase fácil de lembrar e difícil de adivinhar: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button><p class="mute" style="margin-top:.6rem">${tr('O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.')}</p>${gSwap('save')}`);
   // one account holds one access: said before it replaces another one (another baby, or saved on another phone). Asked
-  // again on Guardar when there was no answer yet (gHolds)
-  gAsk = ''; gHolds().catch(() => { });
+  // again on every Guardar: another phone can save there meanwhile (gLook)
+  gSaid = ''; gLook().catch(() => { });
 }
-let gAsk = ''; // the account whose answer is already on the sheet
-async function gHolds() { // true: it holds an access, and the sheet did not say it yet
-  const em = gTok.email || 'Google'; if (gAsk === em) return false; const b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em || gAsk === em) return false;
-  if (b && b.slice(-24) === LS.get('gMine', '')) { gAsk = em; return false; } // the one this phone saved there
-  { const e = $('#g-pass'); if (e && $('#sheet [data-a="gsaveok"]')) gAsk = em; if (b && gAsk) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); return true; } }
-  return false;
+// what the sheet already said the account holds (account and end of the blob). Only what was on the sheet BEFORE the tap
+// on Guardar counts as read: an answer that arrives after the tap stops the save, whichever request brought it
+let gSaid = '', gSent = ''; // gSent: sent from here with no answer yet, so it can be this family's own access
+const gTag = (em, b) => em + ' ' + b.slice(-24);
+async function gLook() { // the mark of an access that is not the one this phone saved there, written on the sheet; '' when there is none
+  const em = gTok.email || 'Google', b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em) return '';
+  if (!b || b.slice(-24) === LS.get('gMine', '') || gSent === (syncCfg ? syncCfg.sec : '') + ' ' + b.slice(-24)) return '';
+  const e = $('#g-pass'); if (!e || !$('#sheet [data-a="gsaveok"]')) return gTag(em, b);
+  if (!$('#g-exists')) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); }
+  return gSaid = gTag(em, b);
 }
 // the mark "saved in this account" of the other babies of this phone (the account is one for all)
 function gUnmark(em, sec) {
@@ -457,10 +461,10 @@ Object.assign(CLOUD_ACTIONS, {
   async gsaveok() {
     const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
-    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec;
-    try { if (await gHolds()) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
+    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec, said = gSaid;
+    try { const holds = await gLook(); if (!gTok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (holds && holds !== said) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
       const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
+      gSent = sec0 + ' ' + cb64(o).slice(-24); await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
       LS.set('gSaved', gTok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
       openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(gTok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
     catch (e) { if (e.status === 401 && e.code !== '42501') { gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }

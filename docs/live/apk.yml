@@ -323,8 +323,11 @@ jobs:
       apk: live
       artefacto: apk-novo
       variante: apk-emulador-x86
+  # Nothing is published unless «Verificar tudo» ended green on this exact commit (tools/porta-verificar.js).
+  verificado:
+    uses: ./.github/workflows/porta.yml
   publicar:
-    needs: [apk, emulador]
+    needs: [apk, emulador, verificado]
     # only from main: a build started by hand on another branch is a check, not a release
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

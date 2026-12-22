@@ -1,0 +1,18 @@
+name: Porta da publicação
+# Chamado por quem publica (site e APK, de testes e live): só passa se «Verificar tudo» acabou verde neste commit exato.
+# Quem chama tem de dar «actions: read».
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verificado:
+    name: Verificar tudo verde neste commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/porta-verificar.js --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --espera 90

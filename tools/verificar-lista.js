@@ -32,5 +32,6 @@ module.exports = ({ add, app, A, V }) => {
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);
+  add('publicacao', 'porta', ['node', 'tests/publicacao/porta.test.js']); // só se publica com «Verificar tudo» verde no mesmo commit
   add('publicacao', 'play', ['python3', 'tests/play/verificar.py']);
 };

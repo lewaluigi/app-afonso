@@ -52,6 +52,19 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       const guarda = async () => { await p.evaluate(() => { gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS.gsave(); }); await p.waitForTimeout(300); const s = await p.textContent('#sheet'); await p.fill('#g-pass', F); await p.fill('#g-pass2', F); await p.click('#sheet [data-a="gsaveok"]'); await p.waitForTimeout(1500); return s + await p.textContent('#sheet'); };
       await guarda(); gv = 'b3V0cmEgZmFtaWxpYSBkZSBvdXRybyB0ZWxlbW92ZWw'; const outra = gv, s = await guarda();
       ok('«Atualizar acesso na conta Google», que entretanto guarda outra família (outro telemóvel): não é substituída em silêncio', gv === outra || /já guarda o acesso/.test(s), { substituida: gv !== outra, folha: s.slice(0, 200) }); await p.context().close(); },
+    async avisoDepoisDoToque() { // T-102a: a resposta «já guarda outra família» chega depois de tocar em Guardar, por qualquer das duas perguntas
+      const outra = 'b3V0cmEgZmFtaWxpYSBkZSBvdXRybyB0ZWxlbW92ZWw', nova = 'dGVyY2VpcmEgZmFtaWxpYSBxdWUgY2hlZ291IGRlcG9pcw';
+      for (const ordem of ['a primeira resposta chega depois do toque', 'a segunda responde antes da primeira', 'outro telemóvel guarda entre o aviso e o toque']) {
+        const p = await mk(); await baby(p); await fam(p); let gv = outra, n = 0, puts = 0; const presas = [];
+        await p.route(/rpc\/gvault_/, async r => { const u = r.request().url(); if (/put/.test(u)) { puts++; gv = JSON.parse(r.request().postData()).p_blob; return r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }); }
+          const k = ++n, sai = () => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(gv) });
+          if (ordem.startsWith('outro')) return sai();
+          if (k === 1) { presas.push(sai); return; } if (k === 2) { if (ordem.startsWith('a primeira')) { await presas[0](); await new Promise(o => setTimeout(o, 250)); return sai(); } await sai(); await new Promise(o => setTimeout(o, 250)); return presas[0](); } return sai(); });
+        await p.evaluate(() => { gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS.gsave(); }); await p.waitForTimeout(300); await p.fill('#g-pass', F); await p.fill('#g-pass2', F);
+        if (ordem.startsWith('outro')) { await p.waitForSelector('#g-exists'); gv = nova; }
+        await p.click('#sheet [data-a="gsaveok"]'); await p.waitForTimeout(2500); const pos1 = puts, avisos = await p.locator('#g-exists').count();
+        await p.click('#sheet [data-a="gsaveok"]').catch(() => { }); for (let i = 0; i < 60 && !puts; i++) await p.waitForTimeout(100);
+        ok(`T-102a, conta Google com outra família, ${ordem}: o primeiro toque avisa e não grava, o segundo grava`, pos1 === 0 && avisos === 1 && puts === 1, { gravouNoPrimeiro: pos1, avisos, gravou: puts }); await p.context().close(); } },
     async botaoPreso() { // o servidor não responde; a pessoa fecha a folha, volta e toca outra vez
       for (const [abre, faz, fn, campos] of [['recdel', 'recdelok', 'vault_get', 1], ['recget', 'recgetok', 'vault_get', 1], ['gdel', 'gdelok', 'gaccount_del', 0]]) { const p = await mk(); let presa = true; p.hold = async f => { if (f === fn && presa) await new Promise(() => {}); };
         const ida = async () => { await p.evaluate(a => { gTok = { t: 't', uid: 'u', email: 'mae@example.com' }; CLOUD_ACTIONS[a](); }, abre); if (campos) { await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', F); } await p.click(`#sheet [data-a="${faz}"]`); };
