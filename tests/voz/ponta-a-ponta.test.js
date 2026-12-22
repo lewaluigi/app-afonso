@@ -65,7 +65,7 @@ const live = p => p.evaluate(() => [...recs.values()].filter(r => !r.x).length);
 // recogniser hears after that (the "sim" of hands-free), since the recording takes every phrase given before it
 // a tap on the microphone of the bottom bar (with a sheet over it, the same action, as "Parar e perceber" does)
 const tapMic = p => p.click('#lbar .mic', { timeout: 1500 }).catch(() => p.evaluate(() => EXTRA_ACTIONS.lgmic()));
-const rec = async (p, next, ms) => { await tapMic(p); await p.waitForTimeout(ms || 600); await p.evaluate(n => { if (n) window.__say = n; if (typeof cvRun === 'object' && cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); }, next || null); };
+const rec = async (p, next, ms) => { await tapMic(p); await p.waitForTimeout(ms || 600); await p.waitForFunction(() => !window.__pend, null, { timeout: 15000 }).catch(() => { }); await p.evaluate(n => { if (n) window.__say = n; if (typeof cvRun === 'object' && cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); }, next || null); };
 // wait until the questions or the confirmation are up (or nothing comes)
 const waitSheet = (p, ms) => p.evaluate(ms => new Promise(res => { let n = 0; (function poll() { const s = document.body.classList.contains('open') && document.querySelector('#sheet [data-a="lgsave"], #sheet [data-a="lgwsave"]'); if (s || ++n * 30 > ms) return res(s ? s.dataset.a : ''); setTimeout(poll, 30); })(); }), ms || 6000);
 // counted in polls, not with Date.now(): the clock is fixed in some cases
