@@ -796,9 +796,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 106;
+const APP_VER = 107;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [107, ["O mesmo aspeto, com cores, letras e espaços mais certos em todos os ecrãs. Por dentro, a app está mais arrumada, para as próximas mudanças não estragarem o que já funciona."]],
   [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase"]],
   [104, ["Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
