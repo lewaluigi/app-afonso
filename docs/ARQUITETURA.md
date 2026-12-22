@@ -37,7 +37,7 @@ O código nativo está em `android-src*` (voz, ecrã bloqueado, atualização, V
 1. **Nasce** de um toque, de um texto ou da voz. A voz passa por `falado` → `vozfix` → `ledger` → folha de confirmação.
 2. **`put(r)`** põe a hora da alteração (`u`) e quem o fez (`by`), guarda em memória e chama `persist()`.
 3. **`persist(b)`** escreve um «balde» no `localStorage`: `bt:b:<balde>` (`bt2:`, `bt3:`… nos outros bebés). Os registos do dia a dia vão para o balde do mês; definições, consultas e marcos têm baldes próprios.
-4. **Sincronização** (`syncNow`): envia o que mudou, cifrado, e traz o que é novo. Entre duas versões do mesmo registo ganha a de `u` maior.
+4. **Sincronização** (`syncNow`): envia o que mudou, cifrado, e traz o que é novo. Entre duas versões do mesmo registo, a que já foi feita por cima da outra ganha. Isso vê-se em `anc`, a lista das últimas versões em que cada mudança se baseou (`edNote`), e nunca pelas horas de dois relógios. Se nenhuma conhecia a outra, `edMerge` junta as duas mudanças a partir da última versão que ambas tinham; no mesmo campo fica a última, e apagar nunca se junta. As horas de um registo só se juntam quando o resultado faz sentido (`timeMix`). Sem `anc` (um telemóvel na 101) ganha a de `u` maior.
 5. **Entrada de fora** (servidor, cópia, ficheiro, outra janela): tudo passa por **`clean()`** antes de tocar na memória.
 6. **Cópia de segurança**: todos os registos num ficheiro cifrado com a frase da pessoa.
 
