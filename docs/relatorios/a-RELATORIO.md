@@ -189,6 +189,39 @@ Dois erros de propósito dele escapavam aos testes: juntei `acessoDoOutro` e `tr
 
 **Defeito meu, apanhado pelo teste antigo das cópias antes de sair daqui:** a proteção do bebé removido recarregava a página, sem guardar, se a lista de bebés não existisse no telemóvel. Só atua com uma lista válida (ensaio novo `semLista`).
 
+### 4j. Depois do oitavo tester adversarial (instância nova, commit 55d05aa)
+
+O ensaio dele entrou sem mudar o esperado (`tests/assistente/adversarial6.test.js`, 9/22 antes, 22/22 depois).
+
+| O que encontrou | O que fiz |
+|---|---|
+| **Grave:** repor uma cópia antiga do mesmo bebé podia desfazer definições mais recentes, por exemplo desligar o lembrete da vitamina D, também nos outros telemóveis da família | Só se preenche o que está mesmo vazio. Um valor igual ao de origem pode ter sido escolhido |
+| Mesmo bebé com o nome escrito de outra forma, ou com a data corrigida: não havia como dizer «é o mesmo» | A app pergunta, com um texto próprio |
+| Recuperar uma família já apagada do servidor parecia correr bem | Diz que já não existe e não liga |
+| Família apagada noutro telemóvel: mensagem de permissão que ninguém percebe | Diz que a família já não existe |
+| Início de sessão com o Google sem resposta: silêncio | Limite de 15 segundos e mensagem |
+| Família recuperada com o Google: a app dizia que a conta guardava outra | Reconhece a sua |
+| Sincronização antiga ainda sem registos: a cópia de outro bebé entrava sem pergunta | Pergunta |
+| Trocar de família no instante em que a chave era preparada: o envio seguia com a chave errada | Cada envio usa a chave da sua família |
+
+### 4k. Depois do oitavo tester de dados (instância nova, commit 55d05aa)
+
+O ensaio dele (`tests/assistente/dados102b.test.js`) entrou sem mudar o esperado: 47/62 antes, 62/62 depois. Oito das dez falhas já estão na 101, que é o que está hoje no live.
+
+| O que encontrou | O que fiz |
+|---|---|
+| **Já do live:** a folha «Editar» aberta apagava o que o outro telemóvel tinha feito entretanto (um sono parado voltava a decorrer) | Só se guarda o que a pessoa mudou na folha. Um registo entretanto apagado não volta |
+| **Já do live:** dois telemóveis a mudar coisas diferentes nas definições, ou no mesmo registo, ao mesmo tempo: uma perdia-se (um medicamento novo desaparecia, e com ele o lembrete) | As duas mudanças juntam-se. Se mudaram o mesmo campo, fica a última |
+| **Já do live:** telemóvel sem espaço dizia «registado» e o registo desaparecia ao reabrir | Diz que o armazenamento está cheio e o ecrã Hoje avisa enquanto houver registos por gravar |
+| **Defeitos meus da 102:** app morta a meio de uma importação numa família, ou a meio de remover um bebé | O que ficou por enviar é conferido ao abrir. Uma remoção a meio acaba-se na abertura seguinte |
+| **Já do live:** noite da mudança da hora, mudar só a nota mudava a hora | As horas em que ninguém mexe ficam ao milissegundo |
+| **Já do live:** relógio adiantado e a mesma marca de tempo: dois telemóveis diferentes para sempre | Fica o que o servidor tem, nos dois |
+| **Já do live:** nota com mais de 4000 letras cortada ao reabrir | O campo não deixa passar das 4000 |
+
+Limites que ficam: quem entra numa família recebe as definições dela (medicamentos e nomes de quem regista), e o aviso só fala do nome e da data; as mudanças só se juntam quando os dois telemóveis já têm a 102.
+
+Quinze erros novos (A24 a A38, em `a-erros-que-passavam.py`): 15 de 15 apanhados.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.

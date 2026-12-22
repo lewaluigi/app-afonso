@@ -973,12 +973,18 @@ function profPending(id) {
 }
 // this baby is no longer in the list of this phone: removed in another window. No list, or a damaged one, says nothing
 const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); return Array.isArray(l) && l.length > 0 && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE); } catch (e) { return false; } };
+// which ones are being erased is written first: killed halfway, the next opening ends the work, and a new baby with the
+// same number starts empty
+const profGoneIds = () => { try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:gone')); return Array.isArray(l) ? l.filter(x => x === '' || /^[2-9]$/.test(x)) : []; } catch (e) { return []; } };
+const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:gone', JSON.stringify(l)) : localStorage.removeItem(LS_BASE + 'p:gone'); } catch (e) { } };
+const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
 const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
 const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+setTimeout(profSweep, 1500);
 // a new baby on this phone, opened at once; extra: values its profile starts with
 function babyNew(extra) {
-  const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
+  profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
   profSave([...ids, id]); profGo(id);
@@ -999,7 +1005,7 @@ Object.assign(EXTRA_ACTIONS, {
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
     // Android folder is let go when no other baby uses it
     let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
-    profSave(ids.filter(x => x !== d.v)); profWipe(d.v); // out of the list first: another window with this baby open sees it and stops writing
+    profGoneSet([...profGoneIds(), d.v]); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
     setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
     toast('Removido'); EXTRA_ACTIONS.babies();
