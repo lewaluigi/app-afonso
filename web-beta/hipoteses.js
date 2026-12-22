@@ -42,6 +42,9 @@ function nbScore(text, conf, now) {
   const near = 2 * good - 3 * unk - 3 * bad - 1.2 * miss - 0.5 * hq + 2 * known + (c == null ? 0 : 1.5 * c), s = near + (lm ? 1.2 * Math.max(-5, lm) + 3 : 0);
   return { s: Math.round(s * 100) / 100, near, good, unk, bad, known: Math.round(known * 100) / 100, conf: c };
 }
+// how many words apart two readings are
+const NB_NEAR = 1;
+function nbFar(a, b) { const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 // The words of b that are not in a, as ranges of a's words: [{ at, len, alt }]
 function nbDiff(a, b) {
   const A = nbWords(a), B = nbWords(b), x = A.map(nbKey), y = B.map(nbKey), n = x.length, m = y.length;
@@ -63,6 +66,11 @@ function nbPick(alts, now) {
   const L = (alts || []).filter(a => a && String(a.text || '').trim()).slice(0, NB_MAX);
   if (L.length < 2) return L.length ? { text: L[0].text, i: 0, alts: L.map(a => ({ ...a, s: null })), diffs: [] } : null;
   const sc = L.map((a, k) => { const r = nbScore(a.text, a.conf, now); return { text: a.text, conf: a.conf, ...r, s: Math.round((r.s - 0.3 * k) * 100) / 100, near: r.near - 0.3 * k }; });
+  // the readings of one engine go wrong in different places: the one closest to all the others is the likeliest to be right
+  // (minimum Bayes risk). Portuguese for now, with three readings or more.
+  if (L.length > 2 && (typeof lgLc !== 'function' || typeof lgL !== 'function' || lgLc(lgL()) === 'pt')) {
+    const W = L.map(a => nbWords(a.text).map(nbKey)); sc.forEach((a, k) => { let d = 0; W.forEach((w, j) => { if (j !== k) d += nbFar(W[k], w); }); const c = NB_NEAR * d / (L.length - 1); a.s = Math.round((a.s - c) * 100) / 100; });
+  }
   let b = 0; sc.forEach((a, k) => { if (a.s > sc[b].s) b = k; });
   const best = sc[b], diffs = [];
   // close readings (within 1.5 points): their different words become choices on the confirmation
@@ -73,7 +81,57 @@ function nbPick(alts, now) {
       if (o) { if (!o.opts.includes(d.alt)) o.opts.push(d.alt); } else diffs.push({ at: d.at, len: d.len, words: nbWords(best.text).slice(d.at, d.at + d.len).join(' '), opts: [d.alt] });
     }
   }
-  return { text: best.text, i: b, alts: sc, diffs: diffs.filter(d => d.opts.length).slice(0, 8) };
+  return nbMix({ text: best.text, i: b, alts: sc, diffs: diffs.filter(d => d.opts.length).slice(0, 8) }, now);
+}
+// No reading may be right from end to end: the best one can have a word that does not exist where another one heard it
+// well («deu biberam de 120» and «deu biberão de 20»). European and Brazilian Portuguese for now. Only a word that nobody
+// knows is changed, never a number, never one real word for another, and what was heard stays one tap away.
+// What most of the readings say at each place (more than half of them, and three readings or more): a slip of the chosen
+// one where all the others agree goes, a number too. Returns { text, mixed }.
+function nbVote(text, others) {
+  const A = nbWords(text), x = A.map(nbKey), n = others.length + 1, at = x.map(() => new Map()), before = Array.from({ length: x.length + 1 }, () => new Map());
+  const add = (m, k, w) => { const o = m.get(k); o ? o.c++ : m.set(k, { c: 1, w }); };
+  if (n < 3) return { text, mixed: [] };
+  for (const t of others) {
+    const B = nbWords(t), y = B.map(nbKey), T = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+    for (let i = x.length; i >= 0; i--) for (let j = y.length; j >= 0; j--) T[i][j] = i === x.length ? y.length - j : j === y.length ? x.length - i : Math.min(T[i + 1][j + 1] + (x[i] === y[j] ? 0 : 1), T[i + 1][j] + 1, T[i][j + 1] + 1);
+    let i = 0, j = 0, ins = []; const flush = () => { if (ins.length) add(before[i], ins.map(nbKey).join(' '), ins.join(' ')); ins = []; };
+    while (i < x.length || j < y.length) {
+      if (i < x.length && j < y.length && T[i][j] === T[i + 1][j + 1] + (x[i] === y[j] ? 0 : 1)) { flush(); add(at[i], y[j], B[j]); i++; j++; }
+      else if (i < x.length && T[i][j] === T[i + 1][j] + 1) { flush(); add(at[i], '', ''); i++; } else ins.push(B[j++]);
+    }
+    flush();
+  }
+  const out = [], mixed = [], top = m => [...m].sort((a, b) => b[1].c - a[1].c)[0];
+  for (let i = 0; i <= x.length; i++) {
+    const b = top(before[i]); if (b && b[1].c > n / 2) { out.push(b[1].w); mixed.push({ was: '', to: b[1].w }); }
+    if (i === x.length) break; const v = top(at[i]), sw = v && v[0] !== x[i] && v[1].c > n / 2;
+    if (sw) { if (v[1].w) { out.push(v[1].w); mixed.push({ was: A[i], to: v[1].w }); } } else out.push(A[i]);
+  }
+  return { text: out.join(' '), mixed };
+}
+function nbMix(p, now) {
+  const L = typeof lgL === 'function' ? lgL() : null; if (!p || p.alts.length < 2 || (typeof lgLc === 'function' ? lgLc(L) : 'pt') !== 'pt') return p;
+  const kn = nbKnown(L), un = t => nbWords(t).map(nbKey).filter(w => w && !kn(w)).length, conf = p.alts[p.i].conf;
+  const V = nbVote(p.text, p.alts.filter((_, k) => k !== p.i).map(a => a.text)); let text = V.text, cur = nbScore(text, conf, now); const mixed = V.mixed;
+  { const o = nbScore(p.text, conf, now); if (text !== p.text && (cur.bad > o.bad || cur.unk > o.unk)) { text = p.text; cur = o; mixed.length = 0; } } // never into something that makes less sense
+  if (text === p.text && !un(text)) return p;
+  for (let round = 0; round < 6 && un(text); round++) {
+    let best = null; const W = nbWords(text);
+    for (const [k, a] of p.alts.entries()) { if (k === p.i) continue;
+      for (const d of nbDiff(text, a.text)) {
+        const was = W.slice(d.at, d.at + d.len).join(' '); if (/\d/.test(was + d.alt) || !un(was) || un(d.alt) || d.len > 3 || nbWords(d.alt).length > 3) continue;
+        const t = [...W.slice(0, d.at), d.alt, ...W.slice(d.at + d.len)].join(' '), r = nbScore(t, conf, now);
+        if (r.unk > cur.unk || r.bad > cur.bad || r.good < cur.good || r.s <= cur.s) continue;
+        if (!best || r.s > best.r.s) best = { t, r, was, d };
+      } }
+    if (!best) break; text = best.t; cur = best.r; mixed.push({ was: best.was, to: best.d.alt });
+  }
+  if (text === p.text) return p;
+  // the places move when words change: found again in the new text
+  const W = nbWords(text), at = ws => { const n = nbWords(ws).length; for (let i = 0; i + n <= W.length; i++) if (W.slice(i, i + n).join(' ') === ws) return i; return -1; };
+  const diffs = mixed.filter(m => m.was).map(m => ({ at: at(m.to), len: nbWords(m.to).length, words: m.to, opts: [m.was] })).concat(p.diffs.filter(d => !mixed.some(m => m.was && m.was.includes(d.words) || d.words.includes(m.was))).map(d => ({ ...d, at: at(d.words) }))).filter(d => d.at >= 0).sort((a, b) => a.at - b.at);
+  return { ...p, text, mixed, diffs: diffs.slice(0, 8) };
 }
 // The readings of the recording in progress: the chosen text of each session and its doubtful words.
 let nbSess = [];

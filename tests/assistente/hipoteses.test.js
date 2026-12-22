@@ -78,6 +78,16 @@ const H = require(path.join(ROOT, 'hipoteses.js'));
   await talk(p, [{ text: 'deu biberão de 120 ml de leite materno', alts: ['deu BP de 120 ml de leite materno', 'deu biberão de 120 ml de leite materno'] }]);
   ok((await p.evaluate(() => window.__starts[0].max)) > 1, 'no live (desde a 95): várias hipóteses, como na versão de testes');
   await p.context().close();
+  // several readings, none right from end to end (version 105)
+  {
+    p = await page('afonso.test'); const v = await p.evaluate(() => { const go = L => { const r = nbPick(L.map(text => ({ text, conf: -1 })), Date.now()); return { t: r.text, d: r.diffs.map(d => [d.words, d.opts]) }; };
+      return [go(['deu biberão de 20 ml às 9', 'deu biberam de 120 ml às 9', 'deu biberão de 120 ml às 8', 'deu biberão de 120 mil às 9']), go(['mamou da esquerda 10 minutos', 'mamou da direita 10 minutos']), go(['mamou da esquerda 10 minutos', 'mamou da direita 10 minutos', 'mamou da esquerda 20 minutos']), go(['fez xixi às 9', 'fez xixi e cocó às 9', 'fez xixi às 9'])]; });
+    ok(v[0].t === 'deu biberão de 120 ml às 9', 'cada hipótese com um erro diferente: fica o que a maioria ouviu, também nos números · ' + JSON.stringify(v[0]));
+    ok(v[1].t === 'mamou da esquerda 10 minutos' && v[1].d.some(d => d[1].includes('direita')), 'só duas hipóteses: nada é trocado, a outra fica a um toque · ' + JSON.stringify(v[1]));
+    ok(v[2].t === 'mamou da esquerda 10 minutos', 'uma hipótese sozinha não muda o que as outras duas dizem · ' + JSON.stringify(v[2]));
+    ok(!/cocó/.test(v[3].t), 'um registo que só uma hipótese diz não entra · ' + JSON.stringify(v[3]));
+    await p.context().close();
+  }
   await b.close();
   console.log(`Várias hipóteses: ${n - fails}/${n}`);
   process.exit(fails ? 1 : 0);
