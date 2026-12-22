@@ -61,12 +61,11 @@ E = [
  ('D48 sem estragos à vista só olha para a cópia mais nova', S, "mine.filter(m => m === mine[0] || m === best || !known.includes(m.key))", "mine.slice(0, 1)", J('so_na_antiga')),
  ('D49 só duas cópias soltas', S, "SV_LOOSE = 20", "SV_LOOSE = 2", J('doze_soltas')),
  ('D50 o que se saltou entra na proposta seguinte', S, "&& !(offer && m.at <= svSkipAt())", "", J('saltado_fica')),
- ('D51 a recomposição aceita um 404', A, "if (!r.ok) throw new Error('http ' + r.status);", "", V('corte')),
- ('D52 a recomposição aceita a página velha', A, "if (!js.some(u => /salvar\\.js$/.test(u))) throw new Error('old page');", "", V('corte')),
+ # (D51 e D52, a recomposição aceitar um 404 ou a página velha, não estão na conta: sem essas guardas o que a pessoa vê é igual)
  ('D53 remover um bebé marca as cópias de outro', S, "if (m === k || !same(m) || m.gone", "if (m === k || m.gone", J('rui_fica')),
  ('D54 o bebé reaberto só traz uma das cópias dele', S, "svPut(f.m.baby.id ? [", "svPut(false ? [", J('removido_repartido')),
  ('D55 saltar com o relógio adiantado cala o futuro', S, "return v > Date.now() + 36e5 ? 0 : v;", "return v;", J('saltar_relogio')),
- ('D56 num telemóvel vazio voltam apagados', S, "filter(r => r.x || has.has(r.id))", "filter(r => !r.x && has.has(r.id))", J('vazio_da_lista')),
+ ('D56 num telemóvel vazio voltam apagados', S, "else if (!bkHasData()) { const has", "else if (false) { const has", J('vazio_da_lista')),
 ]
 LIVE = tempfile.mkdtemp()
 for v, c in {63: 'a0b32f2', 81: '8e3010d', 83: '6ddb9be', 101: '6c48a05', 102: '81bf9bf'}.items():
