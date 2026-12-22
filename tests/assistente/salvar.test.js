@@ -44,7 +44,8 @@ const PASS = 'cegonha-azul-9';
   const cenas = {
     async apagar() { // T-01
       const p = await phone(); await fill(p, 24, 'a'); const r = vivos(await mem(p)).find(x => x.ml), vivo = () => p.evaluate(i => !recs.get(i).x, r.id);
-      await p.evaluate(i => A.edit({ id: i }), r.id); await toca(p, 'delask'); await p.waitForTimeout(700); ok('T-01 editor: «Apagar» pergunta e ainda não apaga', await vivo() && /Apagar este registo\?/.test(await txt(p)));
+      await p.evaluate(i => A.edit({ id: i }), r.id); await p.evaluate(() => [...document.querySelectorAll('#sheet button')].find(x => /^Apagar$/.test(x.innerText.trim())).click()); await p.waitForTimeout(1400); // the button the person sees, whatever it is called inside: on version 102 this one touch deletes
+      ok('T-01 editor: um só toque em «Apagar» não apaga o registo', await vivo()); ok('T-01 editor: pergunta antes de apagar', /Apagar este registo\?/.test(await txt(p)), (await txt(p)).slice(0, 80));
       await toca(p, 'delno'); ok('T-01 editor: «Cancelar» volta ao editor, com tudo', await vivo() && !!await p.$('#sheet [data-a="save"]'));
       await p.fill('#sheet [name="note"]', 'por guardar'); await toca(p, 'delask'); await toca(p, 'delno'); ok('T-01 cancelar não perde o que estava escrito', await p.inputValue('#sheet [name="note"]') === 'por guardar');
       await toca(p, 'delask'); await toca(p, 'del'); await p.waitForTimeout(500); const t = await p.evaluate(() => document.querySelector('#toast').innerText); ok('T-01 editor: apaga depois de confirmar, com «Anular» e sem «Editar»', !await vivo() && /Anular/.test(t) && !/Editar/.test(t), t);
