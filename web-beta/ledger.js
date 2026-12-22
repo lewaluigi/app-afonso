@@ -1909,7 +1909,7 @@ Object.assign(EXTRA_ACTIONS, {
     const n = ids.length, k0 = lgDraft.find(r => !r._unk), k = k0 && k0.k; if (!n) return; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
     LS.set('lgLast', ids); if (Date.now() - fullAt < 1500) return toast(''); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
   },
-  lgundo() { for (const id of LS.get('lgLast', [])) { const r = recs.get(id), o = prev.get(id); if (!r) continue; if (o && !o.x) put({ ...o }); else put({ ...r, x: 1 }); } LS.set('lgLast', []); toast('Anulado'); render(); },
+  lgundo() { for (const id of LS.get('lgLast', [])) { undoRec(id); } LS.set('lgLast', []); toast('Anulado'); render(); },
   lgmic() {
     const el = $('#lgin'), bar = $('#lbar');
     // one tap, then talk as long as needed (conversa.js); the text typed so far is kept in the box
