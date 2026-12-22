@@ -44,20 +44,21 @@ const cSent = b => LS.get('cs:' + b, {});
 // that does not write anc is only mixed with what was not sent yet. Deleting is never mixed: the last action stays.
 const edBase = () => { const b = LS.get('edBase', null); return b && syncCfg && b.f === syncCfg.fam && b.m ? b.m : {}; };
 const edBaseSet = m => { if (Object.keys(m).length) LS.set('edBase', { f: syncCfg.fam, m }); else if (LS.get('edBase', null)) LS.set('edBase', null); };
+const edOld = m => { for (const id in m) if (m[id].p && Date.now() - m[id].p > 10 * 60e3) delete m[id]; return m; };
 const ancOf = r => Array.isArray(r.anc) && r.anc[0] === r.u ? r.anc : null; // (copied from another version: not this one's)
-const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => x.u === r.u)) { e.l.push(r); if (e.l.length > 5) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
+const edKeep = (m, r) => { const e = m[r.id] && m[r.id].l ? m[r.id] : { l: [] }; if (!e.l.some(x => x.u === r.u)) { e.l.push(r); if (e.l.length > 8) e.l.splice(1, 1); } delete e.p; m[r.id] = e; };
 function edNote(old, r, anc) { // a change made here: r replaces old
   if (!syncCfg || !syncCfg.cloud || VIEWER()) { delete r.anc; return; }
-  r.anc = [r.u, ...(old ? anc : [])].slice(0, 12); if (!old || old === r) return;
+  r.anc = [r.u, ...(old ? anc : [])].slice(0, ANC_MAX); if (!old || old === r) return;
   const m = edBase(); if (m[r.id] || Object.keys(m).length < 200) { edKeep(m, clean({ ...old })); edBaseSet(m); }
 }
 const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-function edMerge(base, mine, came) { // the record with both changes, came, or null: mine stays
+function edMerge(base, mine, came, sure) { // sure: base is a version both had. Returns the record with both changes, came, or null: mine stays
   const plain = r => { const o = clean({ ...r }); delete o.anc; return o; }, m = plain(mine), c = plain(came), o = { ...c }, tie = mine.u === came.u;
   const late = tie ? JSON.stringify(m) > JSON.stringify(c) : (mine.u || 0) > (came.u || 0); // (the same instant: both phones choose the same one)
   const chg = r => new Set([...new Set([...Object.keys(base), ...Object.keys(r)])].filter(k => !['u', 'by', 'id', 'k', 'anc'].includes(k) && !sameV(r[k], base[k])));
-  const u = Math.max(mine.u || 0, came.u || 0) + 1, anc = [u, ...[...new Set([...(ancOf(mine) || [mine.u]), ...(ancOf(came) || [came.u])])].sort((a, b) => b - a)].slice(0, 12), done = r => clean({ ...r, u, anc }) || came;
+  const u = Math.max(mine.u || 0, came.u || 0) + 1, anc = [u, ...[...new Set([...(sure && ancOf(mine) || [mine.u]), ...(ancOf(came) || [came.u])])].sort((a, b) => b - a)].slice(0, ANC_MAX), done = r => clean({ ...r, u, anc }) || came;
   const A = chg(m), B = chg(c); if (A.has('x') || B.has('x')) return !late ? came : tie ? done(m) : null;
   if (!A.size) return late ? done(o) : came;
   const take = k => { if (m[k] === undefined) delete o[k]; else o[k] = m[k]; };
@@ -67,6 +68,8 @@ function edMerge(base, mine, came) { // the record with both changes, came, or n
       const P = byIds(base[k] || DEF.meds), M = byIds(m[k]), C = byIds(c[k]), out = [];
       for (const id of new Set([...C.keys(), ...M.keys()])) { const b = P.get(id), x = M.get(id), y = C.get(id), mc = !sameV(x, b), cc = !sameV(y, b), v = mc && cc ? (late ? x || y : y || x) : mc ? x : y; if (v) out.push(v); }
       o[k] = out;
+    } else if (k === 'carers') { // who writes: each one put or taken here
+      const b = base[k] || [], x = m[k] || [], y = c[k] || []; o[k] = [...new Set([...y.filter(n => x.includes(n) || !b.includes(n)), ...x.filter(n => !b.includes(n))])].slice(0, 4);
     } else if (isObj(m[k]) && isObj(c[k])) { const b = isObj(base[k]) ? base[k] : DEF[k] || {}; for (const n in m[k]) if (!sameV(m[k][n], b[n]) && (late || sameV(c[k][n], b[n]))) o[k] = { ...o[k], [n]: m[k][n] }; }
     else if (!B.has(k) || late) take(k); // both changed the same thing: the last one stays
   }
@@ -84,32 +87,32 @@ async function cloudSync(manual) {
     // page kept only in memory when the network failed was lost at the next start (up to 101). The first sync of this
     // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
     // read again, for a record that was still being written on the server when a later one was read.
-    let since = LS.get('csince', 0), bad = 0; const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
+    let since = LS.get('csince', 0), bad = 0, full = false; const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map(), got = [];
       for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); bad++; continue; } stay(); if (r && r.id === row.id) got.push(r); } // the server cannot swap one record for another
-      const bases = edBase(); // read after all is deciphered: from here to the writing nothing else runs
+      const bases = edOld(edBase()); // read after all is deciphered: from here to the writing nothing else runs
       for (let r of got) {
         const l = recs.get(r.id), b = bucketOf(r), cu = r.u, plain = x => { const o = clean({ ...x }); delete o.anc; return o; }, same = !!l && l.u === cu && sameV(plain(l), plain(r)); let mixed = false;
         if (l && !same && !VIEWER()) {
           const ra = ancOf(r), la = ancOf(l), sent = cSent(bucketOf(l))[r.id], open = sent !== l.u, L = (bases[r.id] || {}).l || []; // open: changed here and not sent yet
           if (l.u !== cu && la && la.includes(cu)) continue; // this phone's was made over it
-          if (!(ra && l.u !== cu && ra.includes(l.u)) && L.length && (ra || open || l.u === cu)) { // made without knowing this phone's
-            const base = ra ? L.filter(x => x.u !== l.u && ra.includes(x.u)).pop() || L[0] : L.find(x => x.u === sent) || L[0], g = edMerge(base, l, r);
+          if (!(ra && l.u !== cu && (ra.includes(l.u) || !open && ra.length >= ANC_MAX && l.u < ra[ra.length - 1])) && L.length && (ra || open || l.u === cu)) { // made without knowing this phone's
+            const both = ra && L.filter(x => x.u !== l.u && ra.includes(x.u)).pop(), base = both || !ra && L.find(x => x.u === sent) || L[0], g = edMerge(base, l, r, !!both); // (not sure: it does not claim to hold what came before, and whoever wrote that puts it back)
             if (!g) continue; if (g !== r) { edKeep(bases, clean({ ...l })); edKeep(bases, r); r = g; mixed = true; }
           }
         }
         // the same instant on two phones (a clock that was ahead): the server keeps the first, and so does this one
-        if (!l || (r.u || 0) > (l.u || 0) || l.u === cu && !same) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1); else delete bases[r.id]; }
+        if (!l || (r.u || 0) > (l.u || 0) || l.u === cu && !same) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1); else if (l && !same && !VIEWER() && l.u > 0 && (bases[r.id] || Object.keys(bases).length < 200)) { edKeep(bases, clean({ ...l })); bases[r.id].p = Date.now(); } } // (a third phone may still send one made over the version this one had)
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
-      if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } throw new Error('Armazenamento cheio: exporta os dados'); } // out of memory too, or the next try would take them as already here
+      if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
       edBaseSet(bases);
       LS.set('csince', Math.max(since, last)); if (rows.length < 500) break;
     }
-    cloudSync.over = Date.now(); if (all) LS.set('cfull', 1);
-    const old = edBase(), n0 = Object.keys(old).length; for (const id in old) if (old[id].p && Date.now() - old[id].p > 10 * 60e3) delete old[id]; if (Object.keys(old).length !== n0) edBaseSet(old);
+    if (!full) { cloudSync.over = Date.now(); if (all) LS.set('cfull', 1); }
+    const old = edBase(), n0 = Object.keys(old).length; edOld(old); if (Object.keys(old).length !== n0) edBaseSet(old);
     // once per start: what was written here and never marked as waiting (the app was killed in between) is sent too
     if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
     if (VIEWER() || !syncCfg.wk) dirty.clear();
@@ -124,6 +127,7 @@ async function cloudSync(manual) {
       if (dirty.get(b) === v) dirty.delete(b);
     }
     if (bad) cx('SYNC-005', { n: bad });
+    if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
     if (syncSt.err || manual === true) cx('SYNC-101');
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
@@ -136,7 +140,7 @@ async function cloudSync(manual) {
 function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
   if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
-  ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0);
+  ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0); LS.set('edBase', null); // coming in: what the family has is what counts
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
   return true;

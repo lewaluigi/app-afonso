@@ -82,7 +82,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       const p = await mk(); await baby(p); await fam(p); await save(p, 'mae-da-bia'); await p.evaluate(() => CLOUD_ACTIONS.famdeleteok()); await p.waitForTimeout(300);
       await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^bt:(b:|buckets|sync|cs:|dirty|fam|rec)/.test(k)) localStorage.removeItem(k); }); await p.reload(); await p.waitForTimeout(500);
       await p.evaluate(() => CLOUD_ACTIONS.recget()); await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', F); await p.evaluate(() => CLOUD_ACTIONS.recgetok()); await p.waitForTimeout(800);
-      const s = await p.evaluate(() => ({ ligado: !!syncCfg, toast: document.querySelector('#toast').textContent, err: syncSt.err, cartao: cloudCardHtml().replace(/<[^>]+>/g, ' ').slice(0, 160), n: recs.size, bia: recs.has('bia1') }));
+      const s = await p.evaluate(() => ({ ligado: !!syncCfg, toast: document.querySelector('#toast').textContent + ' ' + (document.body.classList.contains('open') ? document.querySelector('#sheet').textContent : ''), err: syncSt.err, cartao: cloudCardHtml().replace(/<[^>]+>/g, ' ').slice(0, 160), n: recs.size, bia: recs.has('bia1') }));
       ok('recuperar uma família que já foi apagada do servidor: a app diz que já não existe', /não existe|apagada/.test(s.toast + s.err + s.cartao), s); await p.context().close(); },
     async outroTelemovelApagou() {
       const p = await mk(); await baby(p); await fam(p); const f = await p.evaluate(() => syncCfg.fam); delete p.fams[f]; p.recs = []; await p.evaluate(() => { put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }); syncNow(true); }); await p.waitForTimeout(800);
