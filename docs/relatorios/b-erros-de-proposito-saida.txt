@@ -26,3 +26,10 @@
 | B24 a nota fica no repositório quando a passagem falha | apanhado | FALHA  e a nota sai do repositório |
 
 4/6 apanhados
+
+Depois de reforçar os ensaios (B20 e B23 passavam na primeira volta):
+
+| B20 a app manda apagar um repositório que não leu | apanhado | FALHA  não manda apagar o repositório quando ele tem 31 registos que não foram lidos |
+| B23 os dois ao mesmo tempo fazem duas famílias | apanhado | FALHA  viram os dois o repositório sem nota: o GitHub só aceita uma, e o segundo para |
+
+2/2 apanhados
