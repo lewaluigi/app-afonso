@@ -10,6 +10,7 @@
    onde o APK publicado (só arm64) não instala. Nunca é o APK que vai para os telemóveis. */
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
+const { analisar } = require('./claro.js');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), VAR = arg('variante', ''), OUT = arg('saida', 'emulador-saida');
 const PASS = 'copia-do-emulador-1';
@@ -349,7 +350,9 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     let files = ls();
     ok('5. primeiro bebé: a cópia cifrada está na pasta', files.length === 1 && /^bebe-copia-\d{4}-/.test(files[0]), files.join(', ') || 'pasta vazia');
     const head = files[0] ? sh(`head -c 300 ${DIR}/${files[0]}`) : '';
-    ok('5. o ficheiro não tem o nome do bebé nem registos às claras', !!head && !/Emu|nappy|"recs"/.test(sh(`cat ${DIR}/${files[0] || 'x'}`)), head.slice(0, 120));
+    // o ficheiro é lido como o que é (claro.js): procurar «Emu» no base64 da parte cifrada acertava por acaso
+    const aClaro = files[0] ? analisar(sh(`cat ${DIR}/${files[0]}`).trim(), ['Emu', PASS, 'nappy', '"recs"', '"text"']) : [];
+    ok('5. o ficheiro não tem o nome do bebé nem registos às claras', !!head && !aClaro.length, aClaro.join(' | ') || head.slice(0, 120));
     // segundo bebé, pela app
     await page.evaluate(() => { document.body.classList.remove('open'); A.babyadd(); }); await sleep(4000); await getPage();
     await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; setS({ name: 'Bia', dob: new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10) }, true); for (let i = 0; i < 5; i++) put({ id: newId() + i, k: 'nappy', ts: Date.now() - (i + 1) * 36e5, w: 1 }, true); document.body.classList.remove('open'); render(true); });
