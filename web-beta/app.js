@@ -250,6 +250,7 @@ function clean(r) {
   // "m" is the feed type on feeds; restore it where an earlier version dropped it
   if (r.k === 'feed' && !['breast', 'bottle', 'solid'].includes(r.m)) r.m = r.ml != null || r.milk ? 'bottle' : r.food != null ? 'solid' : 'breast';
   if (EVENT_KINDS.includes(r.k) && !r.ts) return null;
+  if (EVENT_KINDS.includes(r.k) && !(r.u > 0)) r.u = r.ts; // written by hand in a file: without it, it would never be sent
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   // Photos were removed from this version. A photo from an older version is kept as it came (never shown),
   // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
@@ -1015,7 +1016,7 @@ const A = {
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
-  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  unsync() { if (ghOld() && LS.get('ghMark', null)) ghUnclaim(syncCfg); if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
