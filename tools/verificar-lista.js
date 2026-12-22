@@ -34,6 +34,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);
   add('voz', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('voz', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
   for (const x of ['tester-f3', 'tester-f3b', 'tester-f4', 'tester-f5', 'tester-f5b', 'tester-f6']) add('voz', x, ['node', V + 'falado.js', '--conjunto', V + `conjuntos/${x}.txt`, '--certas', V + `conjuntos/${x}-certas.json`]);
+  add('voz', 'conversa-casos', ['node', V + 'conversa-casos.js']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
