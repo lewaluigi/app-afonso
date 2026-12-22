@@ -1,0 +1,150 @@
+{"l":"pt","f":"mamou","e":[{"t":"breast"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou na esquerda","e":[{"t":"breast","side":"L"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou do lado direito","e":[{"t":"breast","side":"R"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou dez minutos","e":[{"t":"breast","min":10}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe de mamar","e":[{"t":"breast"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei peito","e":[{"t":"breast"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei maminha direita","e":[{"t":"breast","side":"R"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou das duas maminhas","e":[{"t":"breast","side":"B"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu 120 ml","e":[{"t":"bottle","ml":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu cento e cinquenta","e":[{"t":"bottle","ml":150}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe um biberão de 90","e":[{"t":"bottle","ml":90}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou o biberão","e":[{"t":"bottle"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu 60 de leite materno","e":[{"t":"bottle","ml":60,"milk":"breast"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"biberão de 180","e":[{"t":"bottle","ml":180}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu o leitinho","e":[{"t":"bottle"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez xixi","e":[{"t":"nappy","wet":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez cocó","e":[{"t":"nappy","dirty":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez um xixizinho","e":[{"t":"nappy","wet":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez cocó mole","e":[{"t":"nappy","dirty":true,"cons":"soft"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mudei a fralda","e":[{"t":"nappy"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fralda com cocó amarelo","e":[{"t":"nappy","dirty":true,"color":"yellow"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez xixi e cocó","e":[{"t":"nappy","wet":true,"dirty":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"troquei-lhe a fraldinha","e":[{"t":"nappy"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"adormeceu","e":[{"t":"sleep"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi dormir","e":[{"t":"sleep"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"acordou","e":[{"t":"woke"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"deitei-o","e":[{"t":"sleep"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"acordou da sesta","e":[{"t":"woke"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pus a menina a dormir","e":[{"t":"sleep"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu sopa","e":[{"t":"solid","food":"sopa"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu papa","e":[{"t":"solid","food":"papa"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu banana","e":[{"t":"solid","food":"banana"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu a sopinha","e":[{"t":"solid","food":"sopinha"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu puré de maçã","e":[{"t":"solid","food":"puré de maçã"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu creme de legumes","e":[{"t":"solid","food":"creme de legumes"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tinha 38 de febre","e":[{"t":"temp","c":38}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tinha trinta e sete e meio","e":[{"t":"temp","c":37.5}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"temperatura 36,8","e":[{"t":"temp","c":36.8}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei ben-u-ron","e":[{"t":"med","med":"ben-u-ron"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou brufen","e":[{"t":"med","med":"brufen"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei a vitamina D","e":[{"t":"med","med":"vitamina d"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe o antibiótico","e":[{"t":"med","med":"antibiótico"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou 5 ml de paracetamol","e":[{"t":"med","med":"paracetamol","dose":"5 ml"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tirei 80 ml de leite","e":[{"t":"pump","ml":80}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tirei leite","e":[{"t":"pump"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou banho","e":[{"t":"bath"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe banhinho","e":[{"t":"bath"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"vomitou","e":[{"t":"symptom"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bolsou","e":[{"t":"symptom"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi ao pediatra","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"caiu do sofá","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"levou a vacina","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pesou seis quilos","e":[{"t":"weight","kg":6}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mediu 62 centímetros","e":[{"t":"height","cm":62}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"arrotou","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"esteve de barriga para baixo","e":[{"t":"tummy"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"chorou muito","e":[{"t":"symptom"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tossiu","e":[{"t":"symptom"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fomos à médica","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez um galo na cabeça","e":[{"t":"note"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou às três da tarde","e":[{"t":"breast","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou das duas maminhas às dez da manhã","e":[{"t":"breast","side":"B","at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu o leitinho às 15h","e":[{"t":"bottle","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez xixi e cocó há duas horas","e":[{"t":"nappy","wet":true,"dirty":true,"ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pus a menina a dormir há meia hora","e":[{"t":"sleep","ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"hoje às onze e dez tinha 38 de febre","e":[{"t":"temp","c":38,"at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou 5 ml de paracetamol à uma","e":[{"t":"med","med":"paracetamol","dose":"5 ml","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi ao pediatra às duas e meia","e":[{"t":"note","at":"2:30","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"chorou muito às 9","e":[{"t":"symptom","at":"9:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou dez minutos há bocadinho","e":[{"t":"breast","min":10}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe um biberão de 90 às 14h20","e":[{"t":"bottle","ml":90,"at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às três menos um quarto fez um xixizinho","e":[{"t":"nappy","wet":true,"at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi dormir às treze e quinze","e":[{"t":"sleep","at":"13:15"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu banana às 15:30","e":[{"t":"solid","food":"banana","at":"15:30"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei ben-u-ron ao meio-dia","e":[{"t":"med","med":"ben-u-ron","at":"12:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou banho agora","e":[{"t":"bath"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pesou seis quilos às três da tarde","e":[{"t":"weight","kg":6,"at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às dez da manhã fez um galo na cabeça","e":[{"t":"note","at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei maminha direita às 15h","e":[{"t":"breast","side":"R","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"biberão de 180 há duas horas","e":[{"t":"bottle","ml":180,"ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fralda com cocó amarelo há meia hora","e":[{"t":"nappy","dirty":true,"color":"yellow","ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"acordou da sesta hoje às onze e dez","e":[{"t":"woke","at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu creme de legumes à uma","e":[{"t":"solid","food":"creme de legumes","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às duas e meia dei-lhe o antibiótico","e":[{"t":"med","med":"antibiótico","at":"2:30","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bolsou às 9","e":[{"t":"symptom","at":"9:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"esteve de barriga para baixo há bocadinho","e":[{"t":"tummy"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou do lado direito às 14h20","e":[{"t":"breast","side":"R","at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu cento e cinquenta às três menos um quarto","e":[{"t":"bottle","ml":150,"at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez cocó às treze e quinze","e":[{"t":"nappy","dirty":true,"at":"13:15"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às 15:30 adormeceu","e":[{"t":"sleep","at":"15:30"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu papa ao meio-dia","e":[{"t":"solid","food":"papa","at":"12:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"temperatura 36,8 agora","e":[{"t":"temp","c":36.8}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tirei leite às três da tarde","e":[{"t":"pump","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"levou a vacina às dez da manhã","e":[{"t":"note","at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fomos à médica às 15h","e":[{"t":"note","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"há duas horas dei peito","e":[{"t":"breast","ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu 60 de leite materno há meia hora","e":[{"t":"bottle","ml":60,"milk":"breast","ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mudei a fralda hoje às onze e dez","e":[{"t":"nappy","at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"deitei-o à uma","e":[{"t":"sleep","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu puré de maçã às duas e meia","e":[{"t":"solid","food":"puré de maçã","at":"2:30","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei a vitamina D às 9","e":[{"t":"med","med":"vitamina d","at":"9:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"há bocadinho vomitou","e":[{"t":"symptom"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"arrotou às 14h20","e":[{"t":"note","at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou na esquerda às três menos um quarto","e":[{"t":"breast","side":"L","at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu 120 ml às treze e quinze","e":[{"t":"bottle","ml":120,"at":"13:15"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez xixi às 15:30","e":[{"t":"nappy","wet":true,"at":"15:30"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"troquei-lhe a fraldinha ao meio-dia","e":[{"t":"nappy","at":"12:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"agora comeu sopa","e":[{"t":"solid","food":"sopa"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tinha trinta e sete e meio às três da tarde","e":[{"t":"temp","c":37.5,"at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tirei 80 ml de leite às dez da manhã","e":[{"t":"pump","ml":80,"at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"caiu do sofá às 15h","e":[{"t":"note","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tossiu há duas horas","e":[{"t":"symptom","ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe de mamar há meia hora","e":[{"t":"breast","ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"hoje às onze e dez tomou o biberão","e":[{"t":"bottle","at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez cocó mole à uma","e":[{"t":"nappy","dirty":true,"cons":"soft","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"acordou às duas e meia","e":[{"t":"woke","at":"2:30","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu a sopinha às 9","e":[{"t":"solid","food":"sopinha","at":"9:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou brufen há bocadinho","e":[{"t":"med","med":"brufen"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe banhinho às 14h20","e":[{"t":"bath","at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às três menos um quarto mediu 62 centímetros","e":[{"t":"height","cm":62,"at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou há bocadinho","e":[{"t":"breast"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou das duas maminhas às 14h20","e":[{"t":"breast","side":"B","at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu o leitinho às três menos um quarto","e":[{"t":"bottle","at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez xixi e cocó às treze e quinze","e":[{"t":"nappy","wet":true,"dirty":true,"at":"13:15"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pus a menina a dormir às 15:30","e":[{"t":"sleep","at":"15:30"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"ao meio-dia tinha 38 de febre","e":[{"t":"temp","c":38,"at":"12:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou 5 ml de paracetamol agora","e":[{"t":"med","med":"paracetamol","dose":"5 ml"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi ao pediatra às três da tarde","e":[{"t":"note","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"chorou muito às dez da manhã","e":[{"t":"symptom","at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou dez minutos às 15h","e":[{"t":"breast","min":10,"at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei-lhe um biberão de 90 há duas horas","e":[{"t":"bottle","ml":90,"ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"há meia hora fez um xixizinho","e":[{"t":"nappy","wet":true,"ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"foi dormir hoje às onze e dez","e":[{"t":"sleep","at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu banana à uma","e":[{"t":"solid","food":"banana","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei ben-u-ron às duas e meia","e":[{"t":"med","med":"ben-u-ron","at":"2:30","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"tomou banho às 9","e":[{"t":"bath","at":"9:00","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"pesou seis quilos há bocadinho","e":[{"t":"weight","kg":6}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às 14h20 fez um galo na cabeça","e":[{"t":"note","at":"14:20"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"dei maminha direita às três menos um quarto","e":[{"t":"breast","side":"R","at":"2:45","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"biberão de 180 às treze e quinze","e":[{"t":"bottle","ml":180,"at":"13:15"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fralda com cocó amarelo às 15:30","e":[{"t":"nappy","dirty":true,"color":"yellow","at":"15:30"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"acordou da sesta ao meio-dia","e":[{"t":"woke","at":"12:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"comeu creme de legumes agora","e":[{"t":"solid","food":"creme de legumes"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"às três da tarde dei-lhe o antibiótico","e":[{"t":"med","med":"antibiótico","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bolsou às dez da manhã","e":[{"t":"symptom","at":"10:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"esteve de barriga para baixo às 15h","e":[{"t":"tummy","at":"15:00"}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"mamou do lado direito há duas horas","e":[{"t":"breast","side":"R","ago":120}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"bebeu cento e cinquenta há meia hora","e":[{"t":"bottle","ml":150,"ago":30}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"fez cocó hoje às onze e dez","e":[{"t":"nappy","dirty":true,"at":"11:10","h12":true}],"h":960,"o":"simples","p":[]}
+{"l":"pt","f":"à uma adormeceu","e":[{"t":"sleep","at":"1:00","h12":true}],"h":960,"o":"simples","p":[]}
