@@ -28,6 +28,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md']);
   add('voz', 'falado-pt', ['node', V + 'falado.js', '--certas', V + 'conjuntos/falado-pt-certas.json']); // as 300 frases faladas: as que já saem certas não podem voltar atrás
   add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);
+  add('voz', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('voz', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);

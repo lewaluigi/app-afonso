@@ -99,7 +99,7 @@ function importRecs(arr, force, same) {
   const o = force === true ? null : bkOther({ recs: arr.filter(r => r && typeof r === 'object') });
   if (o) { impPend = arr; return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="impcancel">${tr('Fechar')}</button></h3><div id="imp-out">${bkOtherHtml(o, 'imp')}</div>`); }
   impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true && same !== true, (force !== true || same === true) && !LS.get('bkBaby', '')); render(true);
-  if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
+  if (m.full) toastOff(); if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
   if (!m.left) toast(bkGot(m.add + m.upd));
   else openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${bkGot(m.add + m.upd)}</b>${bkLeft(m)}</div>`);
 }
@@ -258,7 +258,7 @@ async function bkTry(f, pass, force, sameBaby) {
   if (!m.full && !other && (!mine || !was) && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
   if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
   bkFileF = null; bkPend = null; render(true);
-  if (m.full) return bkOut(bkFullHtml());
+  if (m.full) toastOff(); if (m.full) return bkOut(bkFullHtml());
   cx('COP-102', { n: m.add + m.upd });
   bkOut(`<div class="alert info" id="bk-msg"><b>${bkDone(m.add + m.upd)}</b>${m.same ? tx(m.same === 1 ? '{a} já estava igual ou mais recente neste telemóvel.' : '{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same }) : ''}${bkLeft(m)}</div>`);
 }
