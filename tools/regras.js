@@ -60,13 +60,13 @@ const RULES = {
   },
   html() {
     // fields that hold what a person wrote (or that came from another phone, a file or the recogniser)
-    const DATA = /(?:\.|\b)(?:name|note|text|food|brand|by|title|place|doctor|dose|email|reason|msg|message|label|heard|raw|obs|lbl|q)\b(?!\s*[(:=]|\s*\?\.?\s*['"`])/, SAFE = /^(?:esc|escA|encodeURIComponent|Number|Math\.\w+|ic|hm|dur|dmy|r1|dc|p2)\(/;
+    const DATA = /(?:\.|\b)(?:name|note|text|food|brand|by|title|place|doctor|dose|email|reason|msg|message|label|heard|raw|obs|lbl|q)\b(?!\s*(?:\(|=(?!=))|\s*\?\.?\s*['"`])/, SAFE = /^(?:esc|escA|encodeURIComponent|Number|Math\.\w+|ic|hm|dur|dmy|r1|dc|p2)\(/;
     for (const f of JS) for (const T of lx(f).tpls) {
       if (!/<[a-z/!]/i.test(T.parts.join(''))) continue;
       for (const e of T.ex) {
         const v = e.v.replace(/\besc\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)/g, '0').replace(/`[^`]*`/g, '').replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''").trim(); checks++;
         // a test ("x.note ? … : …", "x.note && …") does not write it
-        const w = v.replace(/(?:!|\b)[\w$.[\]()]*\s*(?:===?|!==?|>=?|<=?)\s*[\w$.'"\-]+/g, '0').replace(/[!\w$.[\]]+(?:\([^()]*\))?\s*(?=\?(?![.?])|&&)/g, '');
+        const w = v.replace(/([{,]\s*)\w+\s*:/g, '$1').replace(/(?:!|\b)[\w$.[\]()]*\s*(?:===?|!==?|>=?|<=?)\s*[\w$.'"\-]+/g, '0').replace(/[!\w$.[\]]+(?:\([^()]*\))?\s*(?=\?(?![.?])|&&)/g, '');
         if (SAFE.test(v) || !DATA.test(w)) continue;
         const src = fs.readFileSync(path.join(W, f), 'utf8'), n = lineOf(src, e.i), txt = '${' + e.v + '}'; if (okEx('html', f, txt)) continue;
         fail('html', `web-beta/${f}:${n}`, `${txt.slice(0, 140)} entra em HTML sem esc()`);

@@ -1,0 +1,74 @@
+# Arquitetura
+
+Para quem vai mudar uma parte da app sem estragar outra. Se só tens cinco minutos, lê «O caminho de um registo», «O que nunca pode mudar» e a linha da tabela «Zonas sensíveis» que te toca.
+
+## Em uma frase
+
+Uma página web em JavaScript simples, sem bibliotecas nem compilação, que guarda tudo no telemóvel e, só se a família quiser, envia os registos cifrados para um servidor que não os consegue ler. O APK é essa mesma página dentro de uma aplicação Android, com alguns plugins nativos.
+
+## Mapa dos ficheiros (`web-beta/`)
+
+Os scripts são carregados por esta ordem no `index.html` e partilham o mesmo espaço de nomes: uma função de um ficheiro é visível em todos. A coluna «Não pode» é uma regra, mesmo que o JavaScript o permitisse.
+
+| Ficheiro | O que faz | Pode chamar | Não pode |
+|---|---|---|---|
+| `caixa.js` | Caixa negra: erros e eventos técnicos. É o primeiro, para apanhar os erros dos outros | nada de outros ficheiros ao carregar | guardar conteúdo dos registos, nomes, texto ditado ou chaves; lançar erros |
+| `i18n.js` | Línguas, país, números de emergência, prefixo de cada bebé (`LS_BASE`), `tr()`, `tx()` | `lang.js` | conhecer registos |
+| `lang.js`, `kb-*.js` | Traduções e guia noutras línguas | nada | ter lógica |
+| `kb.js` | Guia interno em português e pesquisa | nada | dar doses ou diagnósticos |
+| `app.js` | **Dados** (`clean`, `put`, `persist`, `list`), sincronização antiga, ecrãs, ações | quase tudo | |
+| `graficos.js` | Gráficos, curvas da OMS | `list`, `S`, formatos, `esc` | gravar |
+| `assist.js` | Sugestões e página do assistente | `askdata`, `kb` | gravar sem confirmação |
+| `nlu.js`, `askdata.js`, `answer.js` | Perceber a pergunta, fazer a conta, escrever a resposta | por esta ordem | `nlu` e `askdata` não leem o ecrã, o armazenamento nem o relógio |
+| `cloud.js`, `qr.js` | Família cifrada, convites, recuperação, diagnóstico do servidor | `put`, `list`, `adopt`, `hold` | enviar algo que não esteja cifrado |
+| `backup.js` | Cópia de segurança cifrada, repor, importar | `clean`, `persist`, `adopt`, `hold` | misturar dois bebés sem perguntar |
+| `extras.js` | Versão (`APP_VER`), novidades, reserva de leite, voz, PDF, lembretes, vários bebés, emergência | quase tudo | |
+| `falado.js`, `vozfix.js` | Português falado; erros típicos do reconhecimento. Texto entra, texto sai | nada de ecrã nem de estado | regras para uma frase só |
+| `ledger.js` | Do texto aos registos («mamou às 13 e fez cocó às 14»). Nunca inventa: o que falta é perguntado | `nlu`, `vozfix`, `falado` | gravar: acaba sempre na folha de confirmação |
+| `lexico.js`, `hipoteses.js`, `frases.js`, `aprender.js`, `corrigir.js`, `npal.js` | Vocabulário, várias leituras do motor, modelo de frases, correções da família, correção por voz, palavras não percebidas | `ledger`, `vozfix` | enviar seja o que for |
+| `conversa.js`, `vosk.js`, `nano.js` | Gravação contínua, voz sem internet, Gemini Nano do telemóvel | plugins nativos | perder uma palavra entre sessões; usar o Nano sem validar cada campo |
+| `ver.js`, `ver.html` | Página do pediatra (só leitura) | nada da app | |
+| `sw.js` | Guarda a app para abrir sem rede | nada | mudar sem subir a versão |
+
+O código nativo está em `android-src*` (voz, ecrã bloqueado, atualização, Vosk, Nano, pasta das cópias). **Não mexas em `android-src-testes`.** O servidor é só `supabase/schema.sql`.
+
+## O caminho de um registo
+
+1. **Nasce** de um toque, de um texto ou da voz. A voz passa por `falado` → `vozfix` → `ledger` → folha de confirmação.
+2. **`put(r)`** põe a hora da alteração (`u`) e quem o fez (`by`), guarda em memória e chama `persist()`.
+3. **`persist(b)`** escreve um «balde» no `localStorage`: `bt:b:<balde>` (`bt2:`, `bt3:`… nos outros bebés). Os registos do dia a dia vão para o balde do mês; definições, consultas e marcos têm baldes próprios.
+4. **Sincronização** (`syncNow`): envia o que mudou, cifrado, e traz o que é novo. Entre duas versões do mesmo registo ganha a de `u` maior.
+5. **Entrada de fora** (servidor, cópia, ficheiro, outra janela): tudo passa por **`clean()`** antes de tocar na memória.
+6. **Cópia de segurança**: todos os registos num ficheiro cifrado com a frase da pessoa.
+
+Duas janelas da mesma app partilham o `localStorage`. Por isso, antes de escrever, `adopt()` vê se a outra janela mudou de família, `diskIn()` junta o que ela gravou, e `hold()` pede-lhe que espere durante uma troca de família ou um repor.
+
+## O que nunca pode mudar
+
+1. **Um registo tem** `id`, `k` (tipo), `ts` (hora), `u` (última alteração) e `by`. O significado de um campo não muda: cria-se outro campo.
+2. **Apagar é marcar `x: 1`.** Nunca se tira um registo do armazenamento: voltava com a sincronização.
+3. **Tudo o que vem de fora passa por `clean()`.** Um campo novo tem de ser aceite lá.
+4. **Uma versão nova abre os dados de todas as antigas**, e um telemóvel com a versão anterior continua a ler os novos.
+5. **Texto da família só entra em HTML por `esc()`.** Ver `tools/regras.js`.
+6. **O servidor só vê texto cifrado.** Nada de nomes, datas ou tipos em claro.
+7. **A app nunca inventa** um valor, um lado ou uma hora. O que não sabe, pergunta.
+8. **Nada sai do telemóvel sem um toque da pessoa**, além da sincronização cifrada que ela ligou.
+9. **A política de segurança (CSP) do `index.html` não se alarga.**
+
+## Zonas sensíveis
+
+Antes de mexer, corre a zona e guarda a saída. Depois, corre outra vez.
+
+| Zona | O que pode correr mal | Obrigatório antes de publicar |
+|---|---|---|
+| Dados (`clean`, `put`, `persist`, `load`) | perder registos de uma família real | `--zona base,dados,copia` |
+| Sincronização e família (`cloud.js`, `syncNow`) | duplicar, trocar famílias, perder com a rede a falhar | `--zona sincronizacao,copia`, com duas janelas e mais de 500 registos |
+| Cifra, convites, recuperação | deixar a família sem acesso aos dados | `--zona sincronizacao`; um convite e uma cópia da versão anterior têm de abrir |
+| Cópia, repor, importar, vários bebés | misturar dois bebés | `--zona copia` |
+| Formato dos dados e migrações | um telemóvel antigo deixar de ler | `--zona dados` (63, 81, 83 e 101) |
+| `sw.js` e atualização | ninguém recebe a versão nova, ou a app não abre sem rede | `--zona atualizacao,publicacao` |
+| Plugins nativos (`android-src*`) | a app não abre no telemóvel | workflow do emulador, e o Pixel do dono |
+| Voz (`falado`, `vozfix`, `ledger`) | registos errados, a queixa mais comum | `--zona voz`, nas cinco línguas |
+| `supabase/schema.sql` | o servidor real não ter a função nova | `--zona sincronizacao`; o dono corre o SQL; depois `diagnostico-real.yml` |
+
+Comandos: `node tools/verificar.js --zona <nomes>`. O que cada zona protege está em [MAPA-DE-TESTES.md](MAPA-DE-TESTES.md). O aspeto está em [DESIGN.md](DESIGN.md), e os códigos de erro em [ERROS.md](ERROS.md).
