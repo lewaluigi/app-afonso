@@ -548,11 +548,11 @@ Object.assign(CLOUD_ACTIONS, {
 // that all of them are there, and only then forget the repository and its token. Any failure leaves everything as it was.
 const ghOld = () => !!(syncCfg && !syncCfg.cloud);
 // GitHub also answers 404 for what the token can no longer see: only the repository itself says whether "nothing there" is true.
-async function ghSeen() { const r = await gh(''); if (!r.ok) throw new Error(r.status === 401 ? 'Token rejeitado' : r.status === 404 ? 'o repositório não existe ou o token deixou de ter acesso' : 'GitHub ' + r.status); }
+async function ghSeen() { const r = await gh(''); if (!r.ok) throw new Error(r.status === 401 ? 'Token rejeitado' : r.status === 404 ? 'o repositório não existe ou o token deixou de ter acesso' : 'GitHub' + ' ' + r.status); }
 async function ghPullAll() {
   ghPullAll.read = '';
   const r = await gh('/contents/data'), repo = syncCfg.repo; let files = [];
-  if (r.ok) files = await r.json(); else if (r.status === 404) await ghSeen(); else throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
+  if (r.ok) files = await r.json(); else if (r.status === 404) await ghSeen(); else throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub' + ' ' + r.status);
   const bad = []; let err = null, left = 0;
   for (const fl of files) if (/\.json$/.test(fl.name)) try { if (await pull(fl.name.slice(0, -5)) === null) throw ghErr(404); } catch (e) { if (e instanceof SyntaxError) bad.push(fl.name); else { err = err || e; if (++left > 2) break; } } // one bad file does not leave the others behind
   cache = {}; render();
