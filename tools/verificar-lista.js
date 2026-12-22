@@ -1,6 +1,8 @@
 'use strict';
 /* O que o tools/verificar.js corre, por zona. Um teste novo entra aqui e em docs/MAPA-DE-TESTES.md. */
 const DADOS102B = [['1', 'soVer,mataRegisto,hora,relogioEmpate,cheioToques,sairVoltar'], ['2', 'verSemRede,mataEntrar,segundos,definicoes,cheioFamilia,janelaFecha'], ['3', 'mataImporta,mataAtualiza,mes,folhaAberta,notaLonga,ficheiroReal'], ['4', 'mataImportaFamilia,mataRemove,mesmoRegisto,desfazer,tresBebes']];
+// sim101 fica de fora (corre-se à mão): com um telemóvel ainda na 101, a 101 guarda só a última versão e um campo pode voltar atrás
+const DADOS102C = [['1', 'simCerto,simRede,simTres'], ['2', 'simSegundos,simRelogio,respostaPerdida'], ['3', 'migracao,oscila,relogiosPertos,relogioAdiantado,corridaEEdicao,sonoInicioEFim,nuncaTocados,enviosAMais,anular']];
 const DADOS102 = [['versoes', 'versoes,familiaAntiga,relogio,relogio101'], ['copias', 'copia,cheio,familiaRepoe'], ['familia', 'familia,meio'], ['janelas', 'janelas,janelaImporta,janelasCheio,janelaVelha,misturaCalada'], ['bebes', 'bebes,bebeParado']];
 module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
@@ -11,6 +13,7 @@ module.exports = ({ add, app, A, V }) => {
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
+  for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');

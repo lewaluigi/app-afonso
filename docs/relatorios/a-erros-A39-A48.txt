@@ -9,3 +9,5 @@ O A40 e o A42 passaram à primeira. No A40 o ensaio não via se a hora corrigida
 | A46 (novo) | apanhado | ✗ dois interruptores diferentes desligados em dois telemóveis: ficam os dois desligados · {"pump":true,"tummy":false,"stash":true,"miles":true,"growth":true,"appts":true} |
 | A47 (novo) | apanhado | ✗ espaço libertado, a app volta à frente e é fechada: os 3 registos do ecrã ficaram gravados · {"aviso":true,"noDisco":0} |
 | A48 (novo) | apanhado | ✗ mudança feita na P enquanto recebe outro registo, e a Q muda o mesmo biberão: ficam as duas · {"ml":120,"note":""} |
+| A40 (novo) | apanhado | ✗ peito: e a hora que a Q corrigiu fica · {"minutosAntes":30.40895} |
+| A42 (as duas proteções) | apanhado | ✗ a P, sem rede, só fez «Guardar sem mudar nada»: a nota que a Q escreveu antes fica · {"p":{"ml":90,"note":""},"q":{"ml":90,"note":""}} |

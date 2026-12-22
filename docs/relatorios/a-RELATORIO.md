@@ -244,6 +244,12 @@ O ensaio do tester adversarial (`tests/assistente/adversarial7.test.js`) entrou 
 | Interface: hora cortada com letra a 200%; família apagada sem explicação que ficasse no ecrã; cartão «Ligado à família» numa família apagada; frases da pt-BR com «tu» | Corrigidas |
 | Interface, baixas: «A procurar…» por cima do aviso, botão «Exportar os dados» no aviso de espaço, ícone do calendário no escuro, ponto final sozinho, nomes diferentes para a mesma coisa em inglês, francês e espanhol | Corrigidas |
 
+**O tester de dados chegou à mesma falha do vaivém sem saber do outro.** O ensaio dele (`tests/assistente/dados102c.test.js`) entrou sem alterações: 30 em 44 antes, 67 em 68 depois (há mais verificações porque as cenas ao calhas foram corridas de seguida). Comando: `LIVE=<versões antigas> node tests/assistente/dados102c.test.js`. Nas cenas ao calhas, com relógios certos, a 5 segundos e a 1 hora de diferença, com a rede a cair e com três telemóveis: 0 registos em falta, 0 diferentes, 0 campos a voltar atrás.
+
+O ✗ que fica é a cena com um telemóvel ainda na 101: três campos voltaram a um valor antigo em 360 operações. A 101 guarda só a última versão e isso não se resolve deste lado. Sem a 102 em nenhum telemóvel é pior (9 nas sementes que ele correu). **Os dois telemóveis devem ser atualizados no mesmo dia.** Essa cena não está na verificação de sempre; corre-se à mão com `sim101`.
+
+Fica também por resolver um caso raro: um telemóvel para a mamada e o outro, sem saber, troca de lado depois. A mamada volta a decorrer.
+
 **Não feitos:** a linha «Data de nascimento por definir» com reticências a 200%, «Aujourd'hui» 3 px fora do botão a 320 px e 200%, e a página de privacidade seguir o tema da app.
 
 Dez erros novos (A39 a A48) e o A34 refeito: 11 de 11 apanhados, dois só depois de reforçar o ensaio ou o erro (`a-erros-A39-A48.txt`).
