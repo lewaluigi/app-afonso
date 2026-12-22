@@ -963,6 +963,12 @@ function profName(id) {
   if (id === PROFILE && !DEMO) return S().name;
   try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
 }
+// records of another baby that its family has not received yet (what cs: does not know, whatever the marks say)
+function profPending(id) {
+  const g = (k, d) => { try { const v = JSON.parse(localStorage.getItem(LS_BASE + id + ':' + k)); return v == null ? d : v; } catch (e) { return d; } }, c = g('sync', null); if (!c || c.cloud && !c.wk || c.viewer) return false;
+  if (!c.cloud) return g('dirty', []).length > 0;
+  return g('buckets', []).some(b => { const sent = g('cs:' + b, {}); return g('b:' + b, []).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
+}
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
 const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
 // a new baby on this phone, opened at once; extra: values its profile starts with
@@ -976,13 +982,13 @@ Object.assign(EXTRA_ACTIONS, {
   babies() {
     if (DEMO) return; const ids = profIds();
     openSheet(`<h3>Bebés<button class="btn sm" data-a="close">Fechar</button></h3>
-      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${esc(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
+      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${nameHtml(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
       ${ids.length < 6 ? '<button class="btn wide" data-a="babyadd" style="margin-top:.8rem">+ Adicionar bebé</button>' : ''}
       <small class="mute" style="display:block;margin-top:.7rem">Cada bebé tem os seus registos e a sua família de partilha. Para gémeos, toca no nome no topo para trocar.</small>`);
   },
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
   babyadd() { babyNew(); },
-  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: esc(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
   babydelok(d) {
     const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the

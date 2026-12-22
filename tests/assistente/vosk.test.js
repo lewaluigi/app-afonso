@@ -43,7 +43,9 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   let d = (await vcalls(p, 'download'))[0] || {};
   ok(d.url === 'https://github.com/lewaluigi/app-afonso/releases/download/voz-modelos/vosk-model-small-pt-0.3.zip' && /^[0-9a-f]{64}$/.test(d.sha256) && d.size === 32453112 && d.wifiOnly === true, 'pedido: Release, SHA-256, tamanho, só Wi-Fi', JSON.stringify(d));
   await p.evaluate(() => { window.__vosk.running = null; window.__vosk.dl = 'ok'; window.__vosk.calls = []; });
-  await act(p, 'voskget', 'pt', 45); sh = await sheet(p);
+  // every state the sheet goes through: on a busy machine one look, at the wrong moment, sees only the end
+  await p.evaluate(() => { window.__seen = []; new MutationObserver(() => window.__seen.push(document.querySelector('#sheet').innerText)).observe(document.querySelector('#sheet'), { childList: true, subtree: true, characterData: true }); });
+  await act(p, 'voskget', 'pt', 45); sh = (await p.evaluate(() => window.__seen)).find(x => /A descarregar… \d+% \(\d+ de 31 MB\)/.test(x)) || await sheet(p);
   ok(/A descarregar… \d+% \(\d+ de 31 MB\)/.test(sh) && /Parar/.test(sh), 'progresso real em %', sh);
   await p.waitForTimeout(500); sh = await sheet(p);
   ok(/Instalada · 51 MB no telemóvel/.test(sh) && /Apagar/.test(sh), 'concluída e verificada: instalada', sh);
