@@ -669,8 +669,8 @@ Ficheiro: tests/emulador/correr.js
 
 ## 66b. exceção de uma parte engolida
 Ficheiro: tests/emulador/correr.js
--const part = async (name, f) => { log('==== ' + name); went.push(name); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
-+const part = async (name, f) => { log('==== ' + name); went.push(name); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', true, (e && e.message || e) + ' · captura ' + s); } };
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', true, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
 
 ## 2.6b. estado a-testar escrito antes de saber se o emulador responde
 Ficheiro: tests/emulador/tentativa.sh

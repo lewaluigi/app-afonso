@@ -226,6 +226,13 @@ body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(
   background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.18);
   opacity:0;visibility:hidden;transform:translateY(1.2rem) scale(.96);transition:transform .5s var(--ease),opacity .3s var(--soft),visibility .5s;pointer-events:none}
 body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
+h4.apart{margin-top:calc(var(--s5) + var(--s5) + env(safe-area-inset-bottom))}
+.btn.wide.apart{margin-top:var(--s3)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+ul.list .t{font-weight:650}
+ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #toast span{flex:1}
 #toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
