@@ -169,7 +169,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     vault = await p.evaluate(async () => { const k = await recKeys('mae-da-bia', 'quatro palavras ao acaso'), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, new TextEncoder().encode(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }); await p.evaluate(() => LS.set('recSaved', 5)); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500);
     const vd = calls.find(c => c[0] === 'vault_del'), vg = calls.filter(c => c[0] === 'vault_get').pop();
     ok(vd && /"p_id":"[0-9a-f]{64}"/.test(vd[1]) && JSON.parse(vd[1]).p_id === JSON.parse(vg[1]).p_id && !/mae-da-bia|quatro palavras/.test(vd[1]), 'apagar nome e frase: vault_del com o identificador calculado, sem o nome nem a frase: ' + (vd && vd[1].slice(0, 40)));
-    ok(await p.evaluate(() => LS.get('recSaved', 1)) === 0 && /Acesso apagado do servidor/.test(await p.evaluate(() => document.querySelector('#toast').textContent)), 'apagar nome e frase: confirmado');
+    ok(await p.evaluate(() => LS.get('recSaved', 1)) === 0 && /Acesso apagado do servidor/.test(await p.evaluate(() => (document.querySelector('#rec-gone') || {}).textContent)), 'apagar nome e frase: confirmado');
     ok(p.errs.length === 0, 'apagar: sem erros na página: ' + p.errs.join(' | '));
     await p.context().close();
     // without a family on this phone the buttons are there too (someone who lost the phone and wants the account gone)
@@ -218,7 +218,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       // name and phrase: the server fails on the delete itself: not said as deleted
       await p.evaluate(() => { document.body.classList.remove('open'); LS.set('recSaved', 5); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200);
       vdel = 500; await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso'); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(2500); s = await st();
-      ok(calls.some(c => c[0] === 'vault_del') && !/Acesso apagado/.test(s.toast) && /Não foi possível apagar/.test(s.toast) && await p.evaluate(() => LS.get('recSaved', 0)) === 5, 'apagar nome e frase: o servidor falha ao apagar: não diz «apagado» e o telemóvel não o esquece: ' + s.toast);
+      ok(calls.some(c => c[0] === 'vault_del') && !await p.evaluate(() => !!document.querySelector('#rec-gone')) && /Não foi possível apagar/.test(s.toast) && await p.evaluate(() => LS.get('recSaved', 0)) === 5, 'apagar nome e frase: o servidor falha ao apagar: não diz «apagado» e o telemóvel não o esquece: ' + s.toast);
       ok(p.errs.length === 0, 'apagar (falhas): sem erros na página: ' + p.errs.join(' | '));
       await p.context().close();
     }
@@ -238,7 +238,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       const mk = (u, pw, sec) => p.evaluate(async ([u, pw, sec]) => { const k = await recKeys(u, pw), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, new TextEncoder().encode(sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }, [u, pw, sec]);
       const mySec = await p.evaluate(() => syncCfg && syncCfg.sec);
       ok(!!mySec, 'nome e frase: (preparação) este telemóvel está numa família com segredo');
-      const del = async (u, pw) => { await p.evaluate(() => { document.body.classList.remove('open'); LS.set('recSaved', 5); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200); await p.fill('#rec-user', u); await p.fill('#rec-pass', pw); await p.click('#sheet [data-a="recdelok"]'); await p.waitForTimeout(3000); return { saved: await p.evaluate(() => LS.get('recSaved', 0)), toast: await p.evaluate(() => document.querySelector('#toast').textContent) }; };
+      const del = async (u, pw) => { await p.evaluate(() => { document.body.classList.remove('open'); LS.set('recSaved', 5); CLOUD_ACTIONS.recdel(); }); await p.waitForTimeout(200); await p.fill('#rec-user', u); await p.fill('#rec-pass', pw); await p.click('#sheet [data-a="recdelok"]'); await p.waitForFunction(() => document.querySelector('#rec-gone') || !/A procurar/.test(document.querySelector('#toast').textContent), null, { timeout: 30000 }).catch(() => 0); await p.waitForTimeout(200); return { saved: await p.evaluate(() => LS.get('recSaved', 0)), toast: await p.evaluate(() => (document.querySelector('#rec-gone') || document.querySelector('#toast')).textContent) }; };
       vaultFor = await mk('outra-familia', 'quatro palavras da outra', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
       let s = await del('outra-familia', 'quatro palavras da outra');
       ok(calls.includes('vault_del') && s.saved === 5 && /Era de outra família/.test(s.toast), 'apagar nome e frase: o acesso apagado era de outra família: o desta continua registado no telemóvel: ' + JSON.stringify(s));
