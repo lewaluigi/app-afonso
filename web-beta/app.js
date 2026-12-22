@@ -257,7 +257,7 @@ function clean(r) {
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
   for (const n of TXTF) if (n in r && typeof r[n] !== 'string') { if (typeof r[n] === 'number' && isFinite(r[n]) || typeof r[n] === 'boolean') r[n] = String(r[n]); else delete r[n]; }
-  if ('anc' in r && !(Array.isArray(r.anc) && r.anc.length <= 12 && r.anc.every(n => typeof n === 'number' && isFinite(n)))) delete r.anc; // the versions it was made over (cloud.js)
+  if ('anc' in r && !(Array.isArray(r.anc) && r.anc.length <= ANC_MAX && r.anc.every(n => typeof n === 'number' && isFinite(n)))) delete r.anc; // the versions it was made over (cloud.js)
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
@@ -270,6 +270,7 @@ function load() {
 }
 
 // ---------- derived ----------
+const ANC_MAX = 60; // how many earlier versions a record says it was made over (cloud.js)
 const running = k => list(k).find(r => !r.end && (k !== 'feed' || r.m === 'breast' && r.segs));
 function nextSide() {
   const f = list('feed').find(r => r.m === 'breast' && r.end && (r.s1 || r.lm > 0 || r.rm > 0));
@@ -933,7 +934,8 @@ const A = {
     if (k === 'feed') return feedSheet();
     if (k === 'sleep' || k === 'tummy') {
       const r = running(k); document.body.classList.remove('open');
-      if (r) { put({ ...r, end: Date.now() }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
+      if (r) { const t = Date.now(); for (const o of list(k)) if (!o.end && o.id !== r.id && Math.abs(o.ts - r.ts) < 10 * 60e3) put({ ...o, end: t }, true); // begun on two phones at once: it is the same one
+        put({ ...r, end: t }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
       return logged(n, k === 'sleep' ? 'Sono iniciado' : 'Tempo de bruços iniciado', el);
     }
