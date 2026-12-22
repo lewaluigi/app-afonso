@@ -10,6 +10,12 @@ echo "$M" | grep -q "dataExtractionRules" || { echo "::error::falta dataExtracti
 R=$("$A" dump resources "$K" | grep -A1 "xml/data_extraction_rules" | grep -oE "res/[^ ]+\.xml" | head -1)
 [ -n "$R" ] || { echo "::error::as regras não estão no APK"; exit 1; }
 X=$("$A" dump xmltree "$K" --file "$R"); echo "$X" | grep -q "E: cloud-backup" || { echo "::error::regras sem cloud-backup"; exit 1; }
-for d in root file database sharedpref external; do echo "$X" | grep -q "domain=\"$d\"" || { echo "::error::$d não está excluído da cópia"; exit 1; }; done
+# cada zona excluída por inteiro (path "."), em cloud-backup e, se existir, em device-transfer: excluir só uma subpasta não chega
+echo "$X" | awk '
+  /E: cloud-backup/ { z = 1 } /E: device-transfer/ { z = 0 }
+  /E: exclude/ { d = ""; w = "" }
+  /A: domain=/ { split($0, a, "\""); d = a[2] } /A: path=/ { split($0, a, "\""); w = a[2] }
+  z && d != "" && w == "." { ok[d] = 1; d = "" }
+  END { n = split("root file database sharedpref external", q, " "); for (i = 1; i <= n; i++) if (!ok[q[i]]) { print "::error::" q[i] " não está todo excluído da cópia"; f = 1 } exit f }' || exit 1
 echo "$X" | grep -q "E: include" && { echo "::error::as regras incluem alguma coisa"; exit 1; }
 echo "cópia automática do Android para a Google: desligada"

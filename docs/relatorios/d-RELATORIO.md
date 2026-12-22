@@ -1,6 +1,6 @@
 # Versão 103: dados seguros e só no telemóvel
 
-Cada número tem o comando e o ficheiro com a saída. «Local» é o Chromium desta máquina, com o APK imitado; «GitHub» é o workflow «Verificar tudo»; «emulador» é o Android do GitHub. Nada foi testado num telemóvel real.
+Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pasta; onde a saída não foi guardada, está escrito. «Local» é o Chromium desta máquina, com o APK imitado; «GitHub» é o workflow «Verificar tudo»; «emulador» é o Android do GitHub. Nada foi testado num telemóvel real.
 
 ## O que mudou
 
@@ -9,8 +9,8 @@ Cada número tem o comando e o ficheiro com a saída. «Local» é o Chromium de
 | a) De origem nada sai | Criar família, guardar ou recuperar o acesso com Google e criar a ligação para o pediatra mostram primeiro «O que sai deste telemóvel». Quem já os usa não perde nada. | cloud.js, extras.js | soaqui.test.js |
 | b) GitHub antigo | Já não se pode ligar. Quem o usa pode «Passar para a família cifrada» ou «Ficar só neste telemóvel», com contagens antes e depois. | salvar.js, app.js, passar.js | migrar.test.js, zona passagem |
 | c) T-01 | Apagar pede confirmação (editor e deslizar) e tem «Anular». 30 dias em «Apagados recentemente». Importar uma cópia anterior propõe repor os apagados. | app.js, salvar.js, backup.js | salvar.test.js apagar, importar |
-| d) Cópias internas | Diárias, antes de atualizar e antes de importar ou repor, por bebé, em IndexedDB. Uma cópia só sai se outra mais nova tiver tudo o que ela tem. | salvar.js | salvar.test.js copias, espaco |
-| e) Arranque | Meses em falta ou estragados: o original é posto de lado sem alterações e a app propõe recuperar, com data, bebé e número de registos. | salvar.js | salvar.test.js estragado, apagado |
+| d) Cópias internas | Diárias, antes de atualizar e antes de importar ou repor, por bebé, em IndexedDB. Ficam as dos últimos 7 dias com uso. Uma cópia só sai se outra mais nova tiver tudo o que ela tem, igual ou mais recente, ou por falta de espaço (mais de 20 cópias soltas, ou o limite de tamanho). | salvar.js | salvar.test.js copias, espaco; juntar.js sete_dias, alterado |
+| e) Arranque | Meses em falta ou estragados: o original é posto de lado sem alterações e a app propõe recuperar, com data, bebé e número de registos. A recuperação junta a versão mais recente de cada registo, vinda de todas as cópias desse bebé. | salvar.js | salvar.test.js estragado, apagado; juntar.js |
 | f) Recuperar dados | Mais › Dados. Cópias internas, da pasta, ficheiros cifrados e JSON. | salvar.js | salvar.test.js versoes, importar, pasta |
 | g) Primeiro uso | Sugere a pasta das cópias e diz o que se perde sem ela. | salvar.js | soaqui.test.js primeiro |
 | h) Cópia do Android | Desligada no APK (ver abaixo). | apk-beta.yml, docs/live/apk.yml | tools/ver-copia-android.sh |
@@ -43,12 +43,34 @@ Dois testers, em cópias limpas e sem ver o raciocínio de quem escreveu o códi
 
 Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede desta máquina. Desde então, o «Verificar tudo» recusa e lista qualquer pedido para fora.
 
+## O que o verificador independente encontrou
+
+O verificador final reprovou o commit 040fae2. O relatório está em `d-verificador.md`, sem edições. Tudo o que encontrou foi corrigido. Os ensaios novos passam 9 em 22 no commit c5876ab e 22 em 22 agora (`d-juntar-antes-depois.txt`).
+
+| Achado | Correção | Ensaio |
+|---|---|---|
+| G1 (grave) aceitar a primeira proposta podia deixar de fora os registos mais recentes e ressuscitar apagados | Junta todas as cópias e fica com a versão mais recente de cada registo, apagados incluídos | juntar cinco_minutos_depois, repartido |
+| M1 remover um bebé com dados estragados apagava as cópias boas dele | Ficam 30 dias, marcadas como removidas | juntar remover_estragado |
+| M2 começar outro bebé com uma proposta por responder misturava os dois | Pergunta sempre; na proposta aparece como outro bebé | juntar outro_bebe |
+| M3 e L7 dois ensaios falhavam | Corrigidos em 2dd2d46 e c5876ab | migrar, salvar |
+| L1 um ficheiro antigo ressuscitava apagados sem avisar | As marcas de apagado voltam das cópias | juntar so_apagados |
+| L2 com uma proposta por responder não havia cópias diárias | Passa a haver | juntar pendente |
+| L3 em uso normal só ficava uma cópia diária | Ficam sete | juntar sete_dias |
+| L4 valores alterados por fora substituíam a cópia certa | A cópia certa fica | juntar alterado |
+| L5 ecrã em branco se a rede caísse a meio de a app se recompor | Só troca os ficheiros guardados quando tem os novos todos | corte |
+| L6 publicar no live deixava desatualizado o ficheiro da Play Store | `publicar.sh` gera-o | tests/play/verificar.py |
+| L8 a verificação do APK aceitava excluir só uma subpasta | Exige a zona inteira | tools/ver-copia-android.sh |
+
+Os erros de propósito dele que nenhum teste apanhava passaram a ter teste (D31 a D40).
+
+As sequências ao acaso do verificador (registar, corrigir, apagar, estragar, importar, mudar, remover e repor bebés, atualizar) correram com 27 sementes e 1215 verificações, sem falhas. Antes, falhavam 3 em 56. Saída em `d-sequencias-ao-acaso.txt`. A semente 112 apanhou ainda um erro meu durante a correção (apagados a entrar num telemóvel vazio), que tem agora o ensaio `vazio_com_apagados`.
+
 ## Fica por resolver
 
 - Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
-- Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal. As cópias internas continuam a ter o que lá estava.
+- Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.
 - Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
-- Com a app morta à força, várias vezes, a meio de escritas contínuas, houve uma corrida em que faltou 1 de 605 registos escritos no último instante. Repetida três vezes na 103 e três no código anterior às correções, não faltou nenhum. O navegador é que passa a escrita para o disco.
+- Com a app morta à força, várias vezes, a meio de escritas contínuas, houve uma corrida em que faltou 1 de 605 registos escritos no último instante. Repetida três vezes na 103 e três no código anterior às correções, não faltou nenhum. As saídas destas corridas não foram guardadas. O navegador é que passa a escrita para o disco.
 - O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
 - A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
 
@@ -71,7 +93,7 @@ Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede 
 
 ## Instável, e porquê
 
-- `tempo` falhava ao acaso também na 102: exigia que nenhuma de 45 medições passasse de 100 ms, e uma pausa da máquina bastava. O limite passou a ser por pergunta (mediana de 3), com a pior medição isolada escrita no resultado. Um atraso de propósito de 110 ms numa pergunta continua a ser apanhado. É uma mudança do teste, não da app.
+- `tempo` falhava ao acaso também na 102: exigia que nenhuma de 45 medições passasse de 100 ms, e uma pausa da máquina bastava. O limite passou a ser por pergunta (mediana de 3), com a pior medição isolada escrita no resultado. Um atraso de propósito de 110 ms numa pergunta continua a ser apanhado (saída não guardada). É uma mudança do teste, não da app.
 - `salvar.test` lia a página antes de ela ter os scripts, logo a seguir a uma navegação. O teste passou a esperar por eles.
 - `passagem-adversarial` falhou em duas execuções do GitHub (51141713171 e 51161785401), sempre com 90 s à espera do fim da passagem. Causa provável, reproduzida com um ensaio próprio mas não observada diretamente no GitHub: se a app morre a meio da passagem e volta a abrir logo, o fecho da janela morta ainda está preso, e o toque em «Passar» dava só um aviso e não fazia mais nada. Era um defeito da app. Agora espera até 6 segundos antes de dizer que há outra janela a passar. Ensaios: `14-adversarial.js fecho` (falhava antes da correção) e `fechoduas`.
 - `salvar-2` falhou uma vez no GitHub (51161785401): o ensaio procurava as letras «g2» no identificador para saber de que bebé era o registo, e essas letras também aparecem ao acaso na parte da hora. Passou a comparar com os registos do outro bebé. O resultado esperado não mudou.

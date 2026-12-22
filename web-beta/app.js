@@ -15,8 +15,19 @@ if (typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtm
     };
     try {
       const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) return say(); sessionStorage.setItem('half', n + 1);
-      if (!(await fetch('salvar.js', { method: 'HEAD', cache: 'no-store' })).ok) return say(); // (HEAD does not go through the service worker: this is the network)
-      if (window.caches) for (const k of await caches.keys()) if (k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v')) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname)) await c.delete(q); }
+      // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+      // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+      // still there to say it the next time.
+      if (window.caches) {
+        const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+        for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+        const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+        try {
+          for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+          const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+          const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+        } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+      }
       location.reload();
     } catch (e) { say(); }
   })();

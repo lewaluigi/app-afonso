@@ -5,6 +5,7 @@ S, A, B, C, X = [f'web-beta/{n}.js' for n in ['salvar', 'app', 'backup', 'cloud'
 T = lambda c: 'node tests/assistente/salvar.test.js ' + c
 Q = lambda c: 'node tests/assistente/soaqui.test.js ' + c
 R = lambda c: 'node tests/assistente/salvar2/perdas.js ' + c
+J = lambda c: 'node tests/assistente/salvar2/juntar.js ' + c
 V = lambda c: f'node tests/assistente/salvar2/{c}.js'
 P, W, K = 'tests/play/verificar.py', '.github/workflows/apk-beta.yml', 'python3 tests/play/verificar.py'
 E = [
@@ -16,7 +17,7 @@ E = [
  ('D6 uma cópia estragada passa por boa', S, "typeof s !== 'string' || svHash(s) !== meta.sum", "typeof s !== 'string'", T('copias,estragado,espaco')),
  ('D7 o original estragado não é guardado', S, "SV.bad.push(b); if (VIEWER()) { out.set(b, []); continue; } svAside(b, s);", "SV.bad.push(b); if (VIEWER()) { out.set(b, []); continue; }", T('estragado')),
  ('D8 sem espaço para o original, escreve por cima dele', A, "if (SV.lock.has(b)) { unsaved.add(b); return false; }", "", T('espaco,estragado')),
- ('D9 arranca vazia em silêncio', S, "renderBkWarn(); svAsk(); }", "}", T('apagado,estragado')),
+ ('D9 arranca vazia em silêncio', S, "renderBkWarn(); svAsk(); svDaily(); }", "}", T('apagado,estragado')),
  ('D10 sem cópia antes de atualizar', S, "SV.capt = JSON.parse(JSON.stringify(all)); else", "SV.capt = null; else", T('versoes')),
  ('D11 sem cópia antes de importar', B, "svCopy('importar')", "Promise.resolve()", T('importar')),
  ('D12 telemóvel cheio sem aviso', S, "if (svNoRoom(e)) SV.full = true; else", "if (!svNoRoom(e))", T('espaco')),
@@ -38,6 +39,23 @@ E = [
  ('D28 «Ficar só» ainda envia', S, "try { await ghPullAll(); } catch (e) { bad = true; }", "syncSt.busy = false; await syncNow();", R('ficar_so')),
  ('D29 ecrã em branco a meio de uma atualização', A, "location.reload();\n    } catch (e) { say(); }", "} catch (e) { }", V('atualizar-partida')),
  ('D30 voltar atrás em «Apagar?» fecha o editor', A, "if ($('#sheet #del-ask') &&", "if (false &&", V('voltar')),
+# os do verificador independente que nenhum teste apanhava, e os das falhas que ele encontrou
+ ('D31 uma cópia com a versão velha de um registo conta como completa', S, "return !!n && ((n.u || 0) > r.u || n.u === r.u && svSame(n, r));", "return !!n;", J('alterado')),
+ ('D32 um registo cá em versão mais velha não conta como em falta', S, "return !l || (l.u || 0) < r.u;", "return !l;", J('versao_antiga')),
+ ('D33 cópia de outro bebé entra sem perguntar', S, "await svIn(svBody(l, f.m.baby, mine));", "await svIn(svBody(l, f.m.baby, true));", J('outro_bebe')),
+ ('D34 o mesmo bebé fica duas vezes no telemóvel', S, "if (sv && profIds().some(", "if (false && profIds().some(", J('duas_vezes')),
+ ('D35 a cópia não é relida depois de escrita', S, "if (await svText(meta.key) !== text)", "if (false)", J('mal_escrita')),
+ ('D36 repor um apagado não conta como mudança nova', S, "put(o, true); n++;", "recs.set(id, o); cache = {}; persist(bucketOf(o)); n++;", J('repor_na_familia')),
+ ('D37 texto cortado lido sem olhar às aspas', S, """else if (c === '"') q = true;""", """else if (c === '"') q = false;""", J('chavetas')),
+ ('D38 só procura na cópia mais nova', S, "for (const m of [...list].sort((a, b) => b.at - a.at)) {", "for (const m of [...list].sort((a, b) => b.at - a.at).slice(0, 1)) {", J('repartido')),
+ ('D39 mês estragado numa família: não pede tudo outra vez', S, "LS.set('cfull', 0); if (!syncCfg.cloud)", "if (!syncCfg.cloud)", J('familia_sem_copias')),
+ ('D40 o bebé novo fica com o lugar de outro', X, "localStorage.getItem(LS_BASE + x + ':buckets') == null &&", "", J('lugar_ocupado')),
+ ('D41 fica a versão mais velha de cada registo', S, "(o.r.u || 0) < (r.u || 0)) by.set", "(o.r.u || 0) > (r.u || 0)) by.set", J('cinco_minutos_depois')),
+ ('D42 remover um bebé apaga as outras cópias dele', S, "if (l && last && m.baby.id === k.baby.id && svCovers(last, l))", "if (true)", J('remover_estragado')),
+ ('D43 com uma proposta por responder não há cópias', S, "SV.pend && !bkHasData()) return", "SV.pend) return", J('pendente')),
+ ('D44 a cópia de ontem passa a ser a de hoje', S, "m.put({ ...last, at });", "m.put({ ...last, at, day: meta.day });", J('sete_dias')),
+ ('D45 apagados entram num telemóvel vazio', S, "  if (!bkHasData()) return; // an empty", "  // an empty", J('vazio_com_apagados')),
+ ('D46 o que se guardava deita-se fora sem ter o novo', A, "for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e;", "throw e;", V('corte')),
 ]
 LIVE = tempfile.mkdtemp()
 for v, c in {63: 'a0b32f2', 81: '8e3010d', 83: '6ddb9be', 101: '6c48a05', 102: '81bf9bf'}.items():
