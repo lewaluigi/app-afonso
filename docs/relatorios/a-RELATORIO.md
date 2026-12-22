@@ -362,7 +362,9 @@ Aprovou com reservas (`a-verificacao-independente-6.md`), mas ainda conseguiu pe
 
 **O que não muda.** Com um telemóvel ainda na 101 ao lado, as mudanças feitas ao mesmo tempo no mesmo registo continuam a perder-se: a 101 envia o registo inteiro. Atualizar os dois no mesmo dia.
 
-**Erros de propósito:** 18 no motor novo, 18 apanhados (`python3 docs/relatorios/a-erros-motor.py`, saída em `a-erros-motor-saida.txt`). Os que mexiam no código retirado (A33, A34, A39, A42, A46, A48 a A51) saíram de `a-erros-que-passavam.py`.
+**Falha do motor novo apanhada pelos ensaios antigos (22/12, depois do commit 88f7d1c).** As vacinas e os marcos nascem com a app em cada telemóvel e têm hora de mudança 0. O motor deitava fora a lista deles e tratava-os como mudados por inteiro: um telemóvel marcava «Feito», o outro juntava uma nota no mesmo minuto, e o «Feito» perdia-se. O ensaio `dados102c` (`nuncaTocados`) falhou 3 vezes em 3. O simulador não o via porque só usava registos já mexidos. Corrigido em `vtOf` (`cloud.js`). O simulador ganhou dois cenários, `nasce` e `nasce2`: com o código antigo falham 132 de 150 sementes, com o novo 0 em 1200. Nunca chegou a ser publicado.
+
+**Erros de propósito:** 19 no motor novo, 19 apanhados (`python3 docs/relatorios/a-erros-motor.py`, saída em `a-erros-motor-saida.txt`). Os que mexiam no código retirado (A33, A34, A39, A42, A46, A48 a A51) saíram de `a-erros-que-passavam.py`.
 
 ### 5. Dos problemas baixos
 
