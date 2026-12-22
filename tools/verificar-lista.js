@@ -8,7 +8,7 @@ module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('assistente', 'npal'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
   app('dados', 'dados');
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
@@ -16,6 +16,7 @@ module.exports = ({ add, app, A, V }) => {
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
   for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
+  add('dados', 'dados102d-1', ['node', A('dados102d'), 'cheioERecebe,maisDeDoze,maisDeDozeBotoes,doisBebesJuntar,mataNaJuncao']); add('dados', 'dados102d-2', ['node', A('dados102d'), 'volume,regressoFamilia,copia102na101,muitosSemRede']);
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
