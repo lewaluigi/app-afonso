@@ -16,7 +16,20 @@ const PASS = 'copia-do-emulador-1';
 fs.mkdirSync(OUT, { recursive: true });
 const res = []; let shotN = 0, page = null, device = null;
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-const adb = (args, o = {}) => execFileSync('adb', args, { encoding: o.bin ? 'buffer' : 'utf8', timeout: o.timeout || 60000, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
+process.stdout.on('error', () => { }); // the log may close first (the step ran out of time): that is not a failure of the app
+// exit codes: 0 everything checked and right · 1 a check failed · 3 the emulator or adb was lost · 4 this image cannot run the APK
+const LOST = 3, NOT_TESTED = 4;
+const adb1 = (args, o = {}) => execFileSync('adb', args, { encoding: o.bin ? 'buffer' : 'utf8', timeout: o.timeout || 60000, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
+// the connection to the emulator failing (not the command) is tried again; if it does not come back, the emulator is gone
+const LINK = /device offline|no devices\/emulators found|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+const lost = why => { log('o emulador deixou de responder:', why); process.exit(LOST); };
+function adb(args, o = {}) {
+  for (let i = 1; ; i++) try { return adb1(args, o); } catch (e) {
+    const t = ((e.stderr || '') + '').trim() || (e.stdout || '').toString().trim().slice(0, 300); if (!LINK.test(t)) throw e;
+    if (i >= 5) { if (o.soft) throw e; lost(t.slice(0, 200)); }
+    log(`ligação ao emulador falhou (${t.slice(0, 100)}), nova tentativa ${i}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, +process.env.ESPERA_ADB || 5000);
+  }
+}
 const sh = (c, o) => { try { return adb(['shell', c], o).trim(); } catch (e) { return ((e.stdout || '') + (e.stderr || '')).toString().trim() || 'ERRO: ' + e.message; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name + '.png'; try { fs.writeFileSync(path.join(OUT, f), adb(['exec-out', 'screencap', '-p'], { bin: true })); } catch (e) { log('captura falhou', e.message); } return f; };
@@ -24,7 +37,7 @@ const shot = name => { const f = String(++shotN).padStart(2, '0') + '-' + name +
 const peek = f => { try { const b = execFileSync('convert', [path.join(OUT, f), '-resize', '300x', '-quality', '35', 'jpg:-'], { maxBuffer: 8 << 20 }); console.log(`PEEK ${f} ${b.toString('base64')}`); } catch (e) { log('sem cópia pequena de', f, e.message.slice(0, 80)); } };
 const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { launch(); await sleep(3000); } };
 // a failed check is written down at once, but only while the emulator answers: a dead emulator is not a failure of the app (tentativa.sh)
-const alive = () => { try { return adb(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
+const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 const part = async (name, f) => { log('==== ' + name); try { await f(); } catch (e) { const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
 
@@ -127,12 +140,15 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
 (async () => {
   const info = { sdk: prop('ro.build.version.sdk'), release: prop('ro.build.version.release'), abis: prop('ro.product.cpu.abilist'), type: prop('ro.build.type'), model: prop('ro.product.model'), webview: sh('dumpsys webviewupdate | grep -iE "Current WebView package" | head -1') };
   log('dispositivo', JSON.stringify(info));
-  const SDK = +info.sdk || 0;
-  if (/userdebug|eng/.test(info.type)) { try { adb(['root']); } catch (e) { } await sleep(3000); try { adb(['wait-for-device'], { timeout: 60000 }); } catch (e) { } log('root:', sh('id -u')); }
+  // without the version the checks for old Androids would be taken for this one
+  for (let i = 0; i < 4 && !/^\d+$/.test(info.sdk); i++) { await sleep(+process.env.ESPERA_ADB || 5000); info.sdk = prop('ro.build.version.sdk'); }
+  if (!/^\d+$/.test(info.sdk)) lost('não diz a versão do Android: ' + info.sdk);
+  const SDK = +info.sdk;
+  if (/userdebug|eng/.test(info.type)) { try { adb(['root'], { soft: true }); } catch (e) { } await sleep(3000); try { adb(['wait-for-device'], { timeout: 60000 }); } catch (e) { } log('root:', sh('id -u')); }
   sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
 
   // ---------- 1. instalar o APK publicado ----------
-  let installed = false, usedVar = false;
+  let installed = false, usedVar = false, cannot = false;
   await part('1. instalar', async () => {
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
@@ -141,6 +157,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
       try { out = adb(['install', '-r', VAR], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
       installed = usedVar = ok(`1. a variante x86_64 do mesmo código instala neste Android (API ${SDK}): o minSdk e o manifesto servem`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '));
     }
+    cannot = !installed && noAbi && !VAR;
     if (!installed) return;
     info.vOld = vcode();
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -152,7 +169,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const flags = sh(`dumpsys package ${PKG} | grep -m1 -E "^ +flags=\\["`);
     ok('1. o APK deixa o Android incluí-lo na cópia automática do telemóvel (allowBackup), como diz a página de privacidade', /ALLOW_BACKUP/.test(flags), flags.trim().slice(0, 200));
   });
-  if (!installed) return finish(info);
+  if (!installed) return finish(info, false, cannot);
 
   const { _android } = require('playwright');
   let pageOk = false;
@@ -174,7 +191,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
       ok('1. a app volta a abrir e fica à frente', inFront(), resumed());
       ok('ℹ neste Android o resto (ponte na página, voltar, notificação, pasta) NÃO foi testado: o teste não consegue falar com este WebView', false, info.webview, true);
     });
-    return finish(info);
+    return finish(info, true);
   }
 
   // ---------- 1c. criar dados ----------
@@ -337,17 +354,18 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     ok('5. depois de fechar e abrir a app, a pasta continua acessível', stt && stt.ok === true && /BebeCopias/.test(stt.name || ''), JSON.stringify(stt));
   });
 
-  finish(info);
+  finish(info, true);
 })().catch(e => { ok('o teste correu até ao fim', false, e && e.stack || e); finish({}); });
 
-function finish(info) {
+// all: every part this Android allows was gone through; cannot: this image does not run the APK at all, nothing was checked
+function finish(info, all, cannot) {
   try { shot('fim'); } catch (e) { }
   const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`);
   ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
   try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb(['logcat', '-d', '-v', 'time'], { timeout: 60000 }).split('\n').filter(l => /Capacitor|BridgeAtStart|AndroidRuntime|chromium|afonso|LockCard|DocumentsUI/i.test(l)).slice(-4000).join('\n')); } catch (e) { }
   const bad = res.filter(r => !r.ok && !r.info), inf = res.filter(r => !r.ok && r.info);
   const md = [`# Emulador Android: ${PKG}`, '', `- Android ${info.release || '?'} (API ${info.sdk || '?'}), ${info.model || '?'}, ${info.abis || '?'}, imagem ${info.type || '?'}`, `- ${info.webview || ''}`, `- WebView: ${(/Chrome\/[\d.]+/.exec(info.ua || '') || ['?'])[0]} · versão da app na página: ${info.appVer || '?'}`, `- APK publicado: versionCode ${info.vOld || '?'}${NEW ? ' · APK novo: versionCode ' + (info.vNew || '?') : ' · sem APK novo (reinstalado o mesmo)'}`, `- Data: ${new Date().toISOString()} · commit ${process.env.GITHUB_SHA || '?'}`, '', `**${res.length - bad.length - inf.length} de ${res.length} verificações passaram**${bad.length ? `, ${bad.length} falharam` : ''}${inf.length ? `, ${inf.length} não se puderam verificar neste Android` : ''}.`, '', '| | Verificação | Detalhe |', '|---|---|---|', ...res.map(r => `| ${r.ok ? '✓' : r.info ? 'ℹ' : '✗'} | ${r.step} | ${r.detail.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} |`)].join('\n');
-  fs.writeFileSync(path.join(OUT, 'resultado.md'), md + '\n'); fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ info, res }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'resultado.md'), md + '\n'); fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ completo: !!all, info, res }, null, 1));
   console.log('\n' + md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n\n');
-  process.exit(bad.length ? 1 : 0);
+  process.exit(bad.length ? 1 : cannot ? NOT_TESTED : 0);
 }

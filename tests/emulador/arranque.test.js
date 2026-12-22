@@ -18,8 +18,8 @@ function corre(plano, env = {}) {
   exe('sleep', `[ "$1" = preso ] && exec /bin/sleep 60; echo "$1" >> "${d}/esperas"`);
   exe('pkill', `echo "pkill $*" >> "${d}/chamadas"`);
   exe('node', `while [ $# -gt 0 ]; do [ "$1" = --saida ] && S="$2"; [ "$1" = --pkg ] && P="$2"; shift; done; echo "$P $S" >> "${d}/corridas"
-F=$(cat "${d}/modo"); case "$F" in passa) exit 0;; falha) echo x > "$S/falhas.txt"; exit 1;; cai) rm -f "${d}/vivo"; exit 1;; falha-e-cai) echo x > "$S/falhas.txt"; rm -f "${d}/vivo"; exit 1;; rebenta) exit 7;; hesita) touch "${d}/hesita"; exit 7;;
-  parado) kill -9 $(ps -o ppid= -p $PPID) ;; parado-com-falha) echo x > "$S/falhas.txt"; kill -9 $(ps -o ppid= -p $PPID);; preso) sleep preso;; esac`);
+F=$(cat "${d}/modo"); case "$F" in passa) echo '{ "completo": true }' > "$S/resultado.json"; exit 0;; acaba-cedo) echo '{ "completo": false }' > "$S/resultado.json"; exit 0;; mente) echo '{ "completo": true }' > "$S/resultado.json"; echo x > "$S/falhas.txt"; exit 0;; perde-o-adb) exit 3;; sem-abi) exit 4;; falha) echo x > "$S/falhas.txt"; exit 1;; cai) rm -f "${d}/vivo"; exit 1;; falha-e-cai) echo x > "$S/falhas.txt"; rm -f "${d}/vivo"; exit 1;; rebenta) exit 7;; hesita) touch "${d}/hesita"; exit 7;;
+  parado) kill -9 $(cut -d' ' -f1 "$S/pids");; parado-com-falha) echo x > "$S/falhas.txt"; kill -9 $(cut -d' ' -f1 "$S/pids");; preso) sleep preso;; esac`);
   const out = path.join(d, 'out'), sh = a => { fs.writeFileSync(out, ''); const r = spawnSync('bash', ['tests/emulador/tentativa.sh', ...a], { cwd: d, encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: path.join(d, 'resumo'), ...env } }); return { code: r.status, txt: r.stdout + r.stderr, out: Object.fromEntries(fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map(l => l.split('='))) }; };
   let corridas = 0;
   for (let i = 1; i <= 3; i++) {
@@ -41,6 +41,12 @@ r = caso(['falha', 'passa', 'passa'], 1, 'falhou'); ok('uma falha da app não é
 caso(['rebenta', 'passa'], 1, 'falhou');
 caso(['hesita', 'passa'], 1, 'falhou'); // o adb falha uma resposta: o emulador está vivo, é uma falha da app
 caso(['falha-e-cai', 'passa'], 1, 'falhou');
+caso(['acaba-cedo', 'passa'], 1, 'falhou'); // saiu com 0 sem chegar ao fim: não passou
+caso(['mente', 'passa'], 1, 'falhou'); // saiu com 0 com uma falha escrita
+caso(['perde-o-adb', 'passa'], 2, 'passou');
+caso(['perde-o-adb', 'perde-o-adb', 'nada'], 3, 'indisponivel');
+r = caso(['sem-abi', 'passa'], 1, 'indisponivel'); ok('uma imagem que não corre o APK nunca dá «a app passou»', /esta imagem do emulador não corre o APK\. O APK NÃO foi testado/.test(r.txt), r.txt);
+r = corre(['nada', 'nada', 'nada'], { PRONTO: 'false' }); ok('sem as ferramentas, o aviso diz isso e não que o emulador caiu', /ferramentas do teste/.test(r.txt) && !/caiu/.test(r.txt), r.txt);
 caso(['parado-com-falha', 'passa'], 1, 'falhou');
 caso(['preso', 'passa'], 1, 'falhou', { LIMITE: '1s' });
 r = caso(['nada', 'nada', 'nada'], 3, 'indisponivel'); ok('entre tentativas espera cada vez mais', r.esperas.join() === '30,60', r.esperas.join());
@@ -57,16 +63,29 @@ caso(['parado', 'passa'], 2, 'passou');
 caso(['cai', 'nada', 'nada'], 3, 'indisponivel');
 caso(['cai', 'cai', 'cai'], 3, 'falhou'); // arrancou sempre e morreu sempre a meio dos testes: não é «não arrancou»
 
-// o correr.js verdadeiro, com um Android a fingir em que a instalação falha: o que ele escreve é o que decide
-function correr(vivo) {
+// o correr.js verdadeiro, com um Android a fingir: o que ele escreve é o que decide
+function correr(regras, extra = []) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'correr-')), bin = path.join(d, 'bin'), out = path.join(d, 'saida'); fs.mkdirSync(bin);
-  fs.writeFileSync(path.join(bin, 'adb'), `#!/bin/bash\ncase "$*" in *boot_completed*) ${vivo ? 'echo 1' : 'exit 1'};; *install*) echo "Failure [INSTALL_FAILED_TEST]"; exit 1;; *) echo;; esac\n`, { mode: 0o755 });
-  const r = spawnSync('node', [path.join(ROOT, 'tests/emulador/correr.js'), '--pkg', 'p', '--antigo', 'x.apk', '--saida', out], { encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: bin + ':' + process.env.PATH, GITHUB_STEP_SUMMARY: '' } });
-  const falhas = fs.existsSync(path.join(out, 'falhas.txt')) ? fs.readFileSync(path.join(out, 'falhas.txt'), 'utf8').trim().split('\n') : null, res = JSON.parse(fs.readFileSync(path.join(out, 'resultado.json'), 'utf8')).res;
-  fs.rmSync(d, { recursive: true, force: true }); return { code: r.status, falhas, bad: res.filter(x => !x.ok && !x.info).map(x => x.step), res };
+  fs.writeFileSync(path.join(bin, 'adb'), `#!/bin/bash\necho "$*" >> "${d}/chamadas"\ncase "$*" in ${regras.replace(/@/g, d)} *boot_completed*) echo 1;; *version.sdk*) echo 36;; *install*) echo "Failure [INSTALL_FAILED_TEST]"; exit 1;; *) echo;; esac\n`, { mode: 0o755 });
+  const r = spawnSync('node', [path.join(ROOT, 'tests/emulador/correr.js'), '--pkg', 'p', '--antigo', 'x.apk', '--saida', out, ...extra], { encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: bin + ':' + process.env.PATH, GITHUB_STEP_SUMMARY: '', ESPERA_ADB: '20' } });
+  const ler = f => { try { return fs.readFileSync(path.join(out, f), 'utf8'); } catch (e) { return null; } }, f = ler('falhas.txt'), j = JSON.parse(ler('resultado.json') || '{"res":[]}'), chamadas = fs.readFileSync(path.join(d, 'chamadas'), 'utf8');
+  fs.rmSync(d, { recursive: true, force: true }); return { code: r.status, falhas: f && f.trim().split('\n'), completo: j.completo, bad: j.res.filter(x => !x.ok && !x.info).map(x => x.step), chamadas, txt: r.stdout.slice(-900) + r.stderr.slice(-400) };
 }
-{ let c = correr(true); ok('correr.js: uma verificação falhada dá saída 1', c.code === 1 && c.bad.length > 0, JSON.stringify(c)); ok('correr.js: falhas.txt tem as verificações falhadas, e só essas', c.falhas && c.falhas.join() === c.bad.join(), JSON.stringify(c));
-  c = correr(false); ok('correr.js: com o emulador morto a saída é 1 na mesma, mas falhas.txt não existe', c.code === 1 && c.falhas === null, JSON.stringify(c)); }
+{ let c = correr(''); ok('correr.js: uma verificação falhada dá saída 1', c.code === 1 && c.bad.length > 0 && c.completo === false, JSON.stringify(c)); ok('correr.js: falhas.txt tem as verificações falhadas, e só essas', c.falhas && c.falhas.join() === c.bad.join(), JSON.stringify(c));
+  c = correr('*boot_completed*) exit 1;;'); ok('correr.js: com o emulador morto a saída é 1 na mesma, mas falhas.txt não existe', c.code === 1 && c.falhas === null, JSON.stringify(c));
+  c = correr('*install*) echo "Failure [INSTALL_FAILED_NO_MATCHING_ABIS]"; exit 1;;'); ok('correr.js: uma imagem que não corre o APK dá saída 4, nunca 0', c.code === 4 && c.completo === false, JSON.stringify(c));
+  c = correr('*install*) echo "Failure [INSTALL_FAILED_NO_MATCHING_ABIS]"; exit 1;;', ['--variante', 'v.apk']); ok('correr.js: a variante que também não instala é uma falha', c.code === 1 && c.falhas && c.falhas.length > 0, JSON.stringify(c));
+  c = correr('*version.sdk*) exit 1;;'); ok('correr.js: sem saber a versão do Android não testa às cegas (saída 3)', c.code === 3 && c.falhas === null && !/install/.test(c.chamadas), JSON.stringify(c));
+  c = correr('*install*) if [ -e @/x ]; then echo "Failure [INSTALL_FAILED_TEST]"; exit 1; fi; touch @/x; echo "adb: error: device offline" >&2; exit 1;;'); ok('correr.js: um soluço da ligação repete o comando', c.chamadas.split('install -r').length === 3 && /ligação ao emulador falhou/.test(c.txt), JSON.stringify(c));
+  c = correr('*install*) echo "adb: no devices/emulators found" >&2; exit 1;;'); ok('correr.js: a ligação que não volta dá saída 3 e nenhuma falha da app', c.code === 3 && c.falhas === null, JSON.stringify(c)); }
+{ // o passo cortado pelo tempo: o runner manda SIGINT só ao pai; o teste que fica vivo é parado em «fechar» e já não muda o resultado
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'corte-')), bin = path.join(d, 'bin'); fs.mkdirSync(bin); fs.mkdirSync(path.join(d, 'tests/emulador'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tests/emulador/tentativa.sh'), path.join(d, 'tests/emulador/tentativa.sh'));
+  const exe = (f, t) => fs.writeFileSync(path.join(bin, f), '#!/bin/bash\n' + t, { mode: 0o755 }); exe('adb', 'case "$*" in *boot_completed*) echo 1;; esac'); exe('pkill', ''); exe('node', `echo $$ > "${d}/node"; for i in $(seq 40); do /bin/sleep 0.2; done; echo x > emulador-saida/tentativa-1/falhas.txt; exit 1`);
+  const env = { ...process.env, PATH: bin + ':' + process.env.PATH, ESPERA: '0', GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' };
+  spawnSync(process.execPath, ['-e', `const c = require('child_process').spawn('bash', ['tests/emulador/tentativa.sh', 'correr', '1'], { stdio: 'pipe' }); c.stdout.on('data', () => { }); setTimeout(() => process.exit(0), 1500)`], { cwd: d, env });
+  const pid = +fs.readFileSync(path.join(d, 'node'), 'utf8'), vivo = () => { try { return !/^\d+ \(.*\) Z/.test(fs.readFileSync(`/proc/${pid}/stat`, 'utf8')); } catch (e) { return false; } }, antes = vivo();
+  const f = spawnSync('bash', ['tests/emulador/tentativa.sh', 'fechar', '1'], { cwd: d, env, encoding: 'utf8' }); spawnSync('sleep', ['0.5']);
+  const st = fs.readFileSync(path.join(d, 'emulador-saida/tentativa-1/estado'), 'utf8').trim(); ok('um teste que ficou vivo depois do corte é parado em «fechar», e a tentativa repete-se', antes && !vivo() && st === 'caiu' && /repetir: sim/.test(f.stdout), JSON.stringify([antes, vivo(), st, f.stdout, f.stderr])); fs.rmSync(d, { recursive: true, force: true }); }
 { // uma exceção a meio de uma parte é uma falha
   const src = fs.readFileSync(path.join(ROOT, 'tests/emulador/correr.js'), 'utf8'), m = /^const res = .*$/m.exec(src), okL = /^const ok = .*$/m.exec(src)[0], partL = /^const part = .*$/m.exec(src)[0], tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'parte-'));
   const f = new Function('fs', 'path', 'OUT', 'log', 'alive', 'shot', 'peek', `${m[0].split(';')[0]};${okL};${partL};return { ok, part, res };`)(fs, path, tmp, () => { }, () => true, () => 'x', () => { });
@@ -102,7 +121,9 @@ const opc = (SIMULAR, PRONTO = 'true') => { const f = path.join(os.tmpdir(), 'cf
   igual('matriz: testes', m('testes'), [{ apk: 'testes', api: 36 }]); igual('matriz: live', m('live'), [{ apk: 'live', api: 23 }, { apk: 'live', api: 36 }]); fs.rmSync(d, { recursive: true, force: true }); }
 const cfg = by('cfg').run || '', lim = +(/ T=(\d+)/.exec(cfg) || [])[1];
 ok('emulador.yml: sem snapshot e com mais tempo para arrancar', /[" ]-no-snapshot /.test(cfg) && lim >= 1200, cfg.slice(0, 200));
-ok('emulador.yml: o tempo do job chega para as três tentativas', em['timeout-minutes'] >= 3 * lim / 60 + 35 + 10 && [1, 2, 3].every(i => by('t' + i)['timeout-minutes'] >= lim / 60 + 35));
+{ const passos = [1, 2, 3].map(i => by('t' + i)['timeout-minutes']); ok('o job tem tempo para as três tentativas cortadas no limite, a preparação e o veredicto', em['timeout-minutes'] >= passos.reduce((a, b) => a + b) + 30, JSON.stringify([em['timeout-minutes'], passos])); }
+for (const x of ['KVM', 'Screenshots and result']) ok(`emulador.yml: «${x}» falhar não bloqueia nem salta o veredicto`, st.find(q => q.name === x)['continue-on-error'] === true);
+igual('emulador.yml: o veredicto sabe se as ferramentas vieram', st[st.length - 1].env, { PRONTO: '${{ steps.cfg.outputs.pronto }}' });
 const last = st[st.length - 1]; ok('emulador.yml: o último passo é o veredicto e nada o desliga', last.run === 'bash tests/emulador/tentativa.sh veredicto' && !last['continue-on-error'] && !last.if);
 ok('emulador.yml: o APK novo em falta bloqueia', st.filter(s => /new APK|New APK/.test(s.name || '')).length === 2 && st.filter(s => /new APK|New APK/.test(s.name || '')).every(s => !s['continue-on-error']));
 for (const f of ['.github/workflows/apk-beta.yml', 'docs/live/apk.yml']) { const j = y(f).jobs; ok(`${f}: a publicação espera pelo emulador e não passa por cima dele`, j.emulador.uses.endsWith('emulador.yml') && j.publicar.needs.includes('emulador') && !/always|failure|cancelled/.test(j.publicar.if || '')); }
