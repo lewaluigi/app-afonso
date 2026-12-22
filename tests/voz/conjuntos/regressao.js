@@ -81,5 +81,8 @@ module.exports = [
   ['pt', 'a febre subiu de 38 para 39 graus', [{ t: 'temp', c: 39 }]],
   ['pt', 'a febre baixou dos trinta e nove para os trinta e sete e meio', [{ t: 'temp', c: 37.5 }]],
   ['pt', 'dormiu uma sesta de quarenta e cinco minutos e tem 37,6 de febre', [{ t: 'sleep', min: 45 }, { t: 'temp', c: 37.6 }]],
-  ['pt', 'tirei leite há um e quarto de hora', [{ t: 'pump', ago: 15 }]]
+  ['pt', 'tirei leite há um e quarto de hora', [{ t: 'pump', ago: 15 }]],
+  ['pt', 'comeu papa às 9, também há. 45 minutos esteve de barriga para baixo', [{ t: 'solid', food: 'papa', at: '9:00', h12: true }, { t: 'tummy', ago: 45 }]],
+  // «quarenta» longe de uma palavra de febre não é febre
+  ['pt', 'tomou ben-u-ron. tirei 80 ml da direita. depois extraí quarenta mil', [{ t: 'med', med: 'Ben-u-ron' }, { t: 'pump', ml: 80, side: 'R' }, { t: 'pump', ml: 40 }]]
 ];

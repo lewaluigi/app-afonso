@@ -30,6 +30,7 @@ function ptFala(text) {
   // ---- contractions of speech, and the small forms of units and of the words of records
   R('\\b(?:ta|tas)\\b(?= )', m => /s$/i.test(m) ? 'estás' : 'está'); R('\\btava\\b', 'estava'); R('\\bma(?=mando\\b)', 'mar'); R('\\bmarmando\\b', 'a mamar'); s = s.replace(/açorda/gi, 'assorda'); R('\\b(de|uma|a|com) acorda\\b', '$1 assorda'); R('\\btavam\\b', 'estavam'); R('\\b(?:to|tou)\\b(?= a )', 'estou'); R('\\btive(?=ram\\b)', 'estive');
   s = s.replace(/(^|[\s,])h[ãa]n?(?=\s*[,.])/gi, '$1hum'); // "hã," is a hesitation, never "há"
+  R(`\\b(ha|faz)[.,] (?=(?:\\d{1,3}|uma?|${FALA_U}|${FALA_D}|vinte|trinta|quarenta|cinquenta)(?: e (?:${FALA_U}|meia))? (?:min|minutos?|minutinhos?|horas?|horinhas?)\\b)`, '$1 '); // "há. 45 minutos": the pause of the recogniser
   R('\\b(ha|faz) (?:coisa de|para ai|prai|p[ra]*i|cerca de) ', '$1 ');
   R("\\bpr['’]?a (?=(?:cima|baixo|tras|frente|fora|dentro|casa|aqui|ali|ca|la|caraças|\\p{L}+[aei]r)\\b)", 'para ');
   R("\\bpr['’]?a\\b", 'para a'); R("\\bpr['’]?o\\b", 'para o'); R('\\bpras\\b', 'para as'); R('\\bpros\\b', 'para os'); R('\\bbou\\b', 'vou'); R('\\binda\\b', 'ainda');

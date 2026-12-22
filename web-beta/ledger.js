@@ -581,12 +581,16 @@ function lgClauses(text, L, talk) {
       j = c.findIndex((x, q) => q > val[0] && q < val[1] && (x.st || kindOf(f(x)) === 'bottle') && !/^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 1])) && !(/^(um|o|a|the|un|une|le|el)$/.test(f(c[q - 1])) && /^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 2])))); if (j < 0) return [c];
       while (j > val[0] + 1 && !stop(c[j - 1])) j--;
     } else if (k === 'nappy') { // "fez cocó e xixi e fralda com cocó às 6": the nappy named again, with again what the first already had
-      j = c.findIndex((x, q) => q > 1 && L.joiners.test(f(c[q - 1])) && L.nouns.test(f(x)) && kindOf(f(x)) === 'nappy' && !L.dirty.test(' ' + f(x) + ' ') && !L.wet.test(' ' + f(x) + ' ')); if (j < 0) return [c];
-      const a = ' ' + c.slice(0, j).map(f).join(' ') + ' ', b = ' ' + c.slice(j).map(f).join(' ') + ' '; if (!(L.dirty.test(a) && L.dirty.test(b) || L.wet.test(a) && L.wet.test(b))) return [c];
+      const ag = LG_AGAIN_PROOF.test(str), nn = q => c.slice(0, q).some(x => L.nouns.test(f(x)) && kindOf(f(x)) === 'nappy');
+      j = c.findIndex((x, q) => q > 1 && (L.joiners.test(f(c[q - 1])) || ag && nn(q) && !/^(a|o|as|os|na|no|da|do|de|the|la|le|el|en|dans|in|of|uma|un|une|una)$/.test(f(c[q - 1]))) && L.nouns.test(f(x)) && kindOf(f(x)) === 'nappy' && !L.dirty.test(' ' + f(x) + ' ') && !L.wet.test(' ' + f(x) + ' ')); if (j < 0) return [c];
+      const a = ' ' + c.slice(0, j).map(f).join(' ') + ' ', b = ' ' + c.slice(j).map(f).join(' ') + ' '; if (!(L.dirty.test(a) && L.dirty.test(b) || L.wet.test(a) && L.wet.test(b) || ag && nn(j) && (L.dirty.test(b) || L.wet.test(b)))) return [c];
     } else {
       const w = c.map((x, q) => (x.st || kindOf(f(x)) === 'breast') && kindOf(f(x)) === 'breast' && !(q && /^(na|no|nas|nos|da|do|das|dos|de|a|ao|on|the|en|el|la|au|du|le|les|left|right)$/.test(f(c[q - (numW(c[q - 1]) && q > 1 ? 2 : 1)]))) ? q : -1).filter(q => q >= 0);
-      if (w.length !== 2 || tms.length !== 2 || w[0] > tms[0] || c.slice(0, tms[1]).some((x, q) => /^(das|from|de|desde|des)$/.test(f(x)) && lgTimeAt(L, c, q))) return [c];
-      if (w[1] < tms[0]) return [c]; j = Math.min(w[1], tms[1]);
+      // "mamada 12 minutos e mamou 10 minutos na direita outra vez": two lengths, and the words say that it is another one
+      const mi = c.map((x, q) => /^\d/.test(f(x)) && /^(min\w*)$/.test(f(c[q + 1])) && !L.ago.test(c.slice(Math.max(0, q - 1), q + 2).map(f).join(' ')) ? q : -1).filter(q => q >= 0);
+      if (w.length === 2 && mi.length === 2 && w[0] < mi[0] && mi[0] < w[1] && w[1] < mi[1] && L.joiners.test(f(c[w[1] - 1])) && LG_AGAIN_PROOF.test(str)) j = w[1];
+      else if (w.length !== 2 || tms.length !== 2 || w[0] > tms[0] || c.slice(0, tms[1]).some((x, q) => /^(das|from|de|desde|des)$/.test(f(x)) && lgTimeAt(L, c, q))) return [c];
+      else if (w[1] < tms[0]) return [c]; else j = Math.min(w[1], tms[1]);
     }
     const jn = L.joiners.test(f(c[j - 1])) ? 1 : L.joiners.test(f(c[j])) ? 0 : -1, A = c.slice(0, jn === 1 ? j - 1 : j), B = c.slice(jn === 0 ? j + 1 : j);
     if (!A.length || !B.length || kindC(A) !== k) return [c];
