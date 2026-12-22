@@ -41,6 +41,8 @@ Se alguma coisa falhar, nada muda: a família feita a meio é apagada do servido
 
 No fim: «Feito: este telemóvel está na família cifrada», quantos registos foram enviados e confirmados, e o convite para os outros telemóveis. A app regista o que já enviou, para a primeira sincronização seguinte não voltar a mandar tudo.
 
+**Duas janelas e app fechada a meio (22/12).** Só uma janela passa de cada vez: a outra diz «Já está a passar noutra janela desta app». O que se registar em qualquer das duas durante a passagem também chega à família. Se a app for fechada a meio, continua no GitHub, e a família incompleta é apagada do servidor quando a app volta a abrir. Provado nos blocos G1 (551 mais 6 registos novos, todos no servidor) e G2 (551) do `migrar.test.js`.
+
 ### 4. Privacidade
 
 A secção «Sincronização antiga por GitHub» diz que já não pode ser ligada, que quem a tem continua a enviar sem cifra até passar, o que acontece ao token, e que passar não apaga o repositório. A linha de «Como apagar» diz como apagar o repositório e o token no GitHub.

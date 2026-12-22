@@ -470,39 +470,50 @@ function ghMoveSheet(st, msg) {
   if (st === 'done') return openSheet(`${head}<div class="alert info" id="ghm-done"><b>Feito: este telemóvel está na família cifrada</b><span data-t>${tx('{a} registos enviados cifrados e confirmados no servidor. O GitHub foi desligado deste telemóvel.', { a: msg })}</span></div>${ghWasHtml()}<p>Os outros telemóveis têm de entrar na família com um convite novo:</p><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>`);
   openSheet(`${head}<p><span data-t>${tx('Este telemóvel tem {a} registos.', { a: ghLocalN() })}</span> <span>A app faz isto, por esta ordem:</span></p><ol style="margin:.3rem 0 .8rem 1.2rem;line-height:1.5"><li>Lê uma última vez o repositório do GitHub.</li><li>Cria a família e envia todos os registos cifrados.</li><li>Confirma no servidor que estão lá todos.</li><li>Só então desliga o GitHub deste telemóvel.</li></ol><p class="mute">Se alguma coisa falhar, fica tudo como está.</p><button class="btn pri wide" data-a="ghmovego">Passar agora</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
 }
+// One window at a time, and nothing left behind: the family being made is noted before it is asked for, so that one left
+// by an app closed half way (or by an answer that was lost) is deleted from the server later. Never the one in use.
+const ghLocked = () => { const t = LS.get('ghLock', 0); return t > 0 && Math.abs(Date.now() - t) < 90e3; };
+async function ghTryDrop() {
+  const t = LS.get('ghTry', null); if (!t || !cloudOn() || !navigator.onLine) return;
+  if (syncCfg && syncCfg.fam === t.fam) return void LS.set('ghTry', null);
+  try { await cloudRpc('fam_delete', { p_fam: t.fam, p_wkey: t.wk }); LS.set('ghTry', null); } catch (e) { if (e.forbidden) LS.set('ghTry', null); } // the server does not have it
+}
+addEventListener('pagehide', () => { if (ghMove.busy) LS.set('ghLock', 0); });
+setTimeout(() => { if (!DEMO && LS.get('ghTry', null) && !ghLocked()) ghTryDrop(); }, 4000);
 async function ghMove(localOnly) {
   if (!ghOld() || VIEWER() || ghMove.busy) return;
   if (!cloudOn()) return toast('A família cifrada não está disponível neste telemóvel');
   if (!navigator.onLine) return toast('Sem rede');
-  ghMove.busy = true; const say = t => { const m = $('#ghm-msg'); if (m) m.textContent = tr(t); };
+  if (ghLocked()) return toast('Já está a passar noutra janela desta app');
+  ghMove.busy = true; const beat = () => LS.set('ghLock', Date.now()), say = t => { beat(); const m = $('#ghm-msg'); if (m) m.textContent = tr(t); }; beat();
   for (let i = 0; i < 150 && syncSt.busy; i++) await new Promise(r => setTimeout(r, 100)); // a sync with GitHub in flight ends first
-  syncSt.busy = true; const free = () => { ghMove.busy = false; syncSt.busy = false; };
+  syncSt.busy = true; const free = () => { ghMove.busy = false; syncSt.busy = false; LS.set('ghLock', 0); }; await ghTryDrop();
   let cfg = null, made = false, all, since = 0;
   try {
     if (!localOnly) { say('A ler o repositório do GitHub…'); try { await ghPullAll(); } catch (e) { free(); return ghMoveSheet('gh', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação'); } }
     all = [...recs.values()].filter(r => r.u > 0); const want = new Map(all.map(r => [r.id, r.u]));
     cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32))));
-    say('A criar a família…'); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); made = true;
+    say('A criar a família…'); LS.set('ghTry', { fam: cfg.fam, wk: cfg.wk }); made = true; await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk });
     say('A enviar os registos cifrados…');
     for (let i = 0; i < all.length; i += 50) {
       const rows = []; for (const r of all.slice(i, i + 50)) rows.push({ id: r.id, u: r.u, d: await cloudEnc(r, cfg) });
-      await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows });
+      await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }); beat();
     }
     say('A confirmar no servidor…');
     const got = new Map();
     for (let page = 0; page < 400; page++) {
-      const rows = await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since }); if (!rows || !rows.length) break;
+      const rows = await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since }); if (!rows || !rows.length) break; beat();
       for (const row of rows) { since = Math.max(since, row.seq); const r = await cloudDec(row.d, cfg); if (!r || r.id !== row.id) throw new Error('registo trocado no servidor'); got.set(r.id, r.u); }
       if (rows.length < 500) break;
     }
     const good = [...want].filter(([id, u]) => got.get(id) === u).length;
     if (got.size !== want.size || good !== want.size) throw new Error(tx('o servidor tem {a} de {b} registos', { a: good, b: want.size }));
   } catch (e) {
-    if (made) try { await cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }); } catch (e2) { }
+    if (made) await ghTryDrop(); // without network now, it is deleted at the next start
     cKeyFor = ''; free(); return ghMoveSheet('fail', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação ao servidor');
   }
   // every record is on the server: only now does the repository (and its token) leave this phone
-  ghLeave(); cloudAttach(cfg);
+  ghLeave(); cloudAttach(cfg); LS.set('ghTry', null);
   const by = {}; for (const r of all) { const b = bucketOf(r); (by[b] = by[b] || {})[r.id] = r.u; }
   for (const b in by) LS.set('cs:' + b, by[b]);
   LS.set('csince', since); syncSt.err = ''; free();

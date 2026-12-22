@@ -62,6 +62,7 @@ async function routes(ctx, w) {
   await ctx.route(/supabase\.co\//, async r => {
     const fn = (r.request().url().match(/rpc\/(\w+)/) || [])[1] || '?'; let a = {}; try { a = JSON.parse(r.request().postData() || '{}'); } catch (e) { }
     w.calls.push(fn);
+    if (w.knob.hold) await w.knob.hold(fn);
     const json = (st, body) => r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(body) });
     if (fn === 'schema_version') return json(200, { v: 2, fns: ALL, denied: [] });
     if (fn === 'fam_create') { if (w.knob.create500) return json(500, { message: 'boom' }); if (w.fams.has(a.p_fam)) return json(400, { message: 'exists' }); w.fams.set(a.p_fam, { wk: a.p_wkey, rows: new Map() }); return json(200, null); }
@@ -288,6 +289,31 @@ const af1 = 'AF1.' + Buffer.from(JSON.stringify({ repo: REPO, token: TOKEN })).t
     w.knob.create500 = 0; await p.click('#sheet [data-a="ghmovego"]'); await waitFor(p, '#ghm-done'); s = await st(p);
     ok(s.sheet.length > 40 && !PT.test(s.sheet), `F ${lang}: folha final traduzida: ${(s.sheet.match(PT) || [''])[0]} · ${s.sheet.slice(0, 140)}`);
     ok(p.errs.length === 0, `F ${lang}: sem erros na página: ` + p.errs.join(' | ')); await p.context().close();
+  }
+
+  // ---------- G. two windows of the same app, and an app closed half way ----------
+  {
+    const w = world(D.repo), p = await phone(b, w, { recs: D.phone }), q = await p.context().newPage(); await idle(p); await q.goto(url); await q.waitForTimeout(700); await idle(q); await idle(p);
+    let go; const gate = new Promise(k => go = k); w.knob.hold = fn => fn === 'rec_push' ? gate : null;
+    await p.evaluate(() => { ghMoveSheet(); ghMove(); }); for (let i = 0; i < 100 && !w.calls.includes('rec_push'); i++) await p.waitForTimeout(100);
+    await q.evaluate(() => ghMove()); const t = await q.textContent('#toast');
+    ok(/Já está a passar noutra janela/.test(t) && w.fams.size === 1, 'G1: a segunda janela não faz outra família: ' + t + ' · ' + w.fams.size);
+    const novos = await q.evaluate(() => { const o = []; for (let i = 0; i < 5; i++) { const id = newId(); put({ id, k: 'nappy', ts: Date.now() - i * 1000, w: 1 }, true); o.push(id); } return o; });
+    const novo = await p.evaluate(() => { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); return id; }); await p.waitForTimeout(300);
+    w.knob.hold = null; go(); ok(await waitFor(p, '#ghm-done'), 'G1: a passagem chega ao fim'); await p.waitForTimeout(3500); await p.evaluate(() => syncNow()); await idle(p); await q.waitForTimeout(500);
+    const fam = [...w.fams.values()][0], ids = fam ? [...fam.rows.keys()] : [];
+    ok(w.fams.size === 1 && ids.length === N + 6 && [...novos, novo].every(i => ids.includes(i)), `G1: registos feitos nas duas janelas durante a passagem chegam todos: ${ids.length} de ${N + 6}`);
+    const a = await st(p), c = await st(q); ok(a.ids === c.ids && a.n === N + 6 && c.sync.cloud && !c.ls.includes(TOKEN), `G1: as duas janelas ficam iguais e na família: ${a.n}, ${c.n}`);
+    ok(p.errs.length === 0, 'G1: sem erros na página: ' + p.errs.join(' | ')); await p.context().close();
+  }
+  {
+    const w = world(D.repo), p = await phone(b, w, { recs: D.phone }); await idle(p); w.knob.hold = fn => fn === 'rec_push' ? new Promise(() => { }) : null;
+    await p.evaluate(() => { ghMoveSheet(); ghMove(); }); for (let i = 0; i < 100 && !w.calls.includes('rec_push'); i++) await p.waitForTimeout(100);
+    ok(w.fams.size === 1, 'G2: (a família está a meio)'); w.knob.hold = null; await p.reload(); await p.waitForTimeout(5000); await idle(p);
+    let s = await st(p); ok(w.fams.size === 0 && s.sync.token === TOKEN && !s.sync.cloud, 'G2: app fechada a meio: continua no GitHub e a família a meio é apagada do servidor: ' + w.fams.size);
+    await p.evaluate(() => { ghMoveSheet(); ghMove(); }); ok(await waitFor(p, '#ghm-done'), 'G2: passar outra vez chega ao fim'); await idle(p);
+    const fam = [...w.fams.values()][0]; s = await st(p); ok(w.fams.size === 1 && fam.rows.size === N && s.n === N, `G2: todos, uma vez cada: ${fam && fam.rows.size} no servidor, ${s.n} no telemóvel`);
+    ok(p.errs.length === 0, 'G2: sem erros na página: ' + p.errs.join(' | ')); await p.context().close();
   }
 
   await b.close();
