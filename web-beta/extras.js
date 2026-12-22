@@ -796,9 +796,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 104;
+const APP_VER = 105;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também"]],
   [104, ["Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
