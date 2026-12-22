@@ -1,0 +1,263 @@
+'use strict';
+/* Data safety on the phone (version 103). Nothing here ever goes to the network.
+   - Internal copies: every record of a baby, in this phone's IndexedDB, apart from localStorage. One a day, one before
+     each new version touches the data and one before importing or restoring. Not encrypted: they never leave the phone.
+   - A copy is only dropped when a newer one holds everything it holds (svCovers). An empty or damaged state is never
+     written as a copy, so it can never take the place of a good one.
+   - Start: a month that is missing or cannot be read is set aside untouched (svBoot) before anything is written over it;
+     what can still be read in it is used, and the copies are searched for what is missing (svCheck).
+   - "Recuperar dados": every copy found, of any version. "Apagados recentemente": 30 days, only a list of this phone. */
+const SV_DB = 'bebe-interno-' + LS_BASE, SV_DAY = 24 * 3600e3, SV_KEEP = { diaria: 7, atualizacao: 3, importar: 3, estragado: 5 }, SV_TRASH = 30 * SV_DAY, SV_LOOSE = 6;
+let SV_MAX = 40e6; // characters, all babies together
+const SV = { booted: false, bad: [], miss: [], rej: 0, got: 0, lock: new Set(), capt: null, pend: null, full: false, noidb: false, ready: null };
+const svLive = r => !!r && typeof r === 'object' && !r.x && r.u > 0 && r.id !== 'settings';
+const svHash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
+const svOn = () => !DEMO && !VIEWER();
+
+// ---------- the store ----------
+// m: what each copy is (small, to list them); t: its text. Always written together, in one transaction.
+function svDb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); let q; try { q = indexedDB.open(SV_DB, 1); } catch (e) { return no(e); } q.onupgradeneeded = () => { q.result.createObjectStore('m', { keyPath: 'key' }); q.result.createObjectStore('t'); }; q.onsuccess = () => { q.result.onversionchange = () => q.result.close(); ok(q.result); }; q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked')); }); }
+async function svTx(mode, fn) { const db = await svDb(); try { return await new Promise((ok, no) => { const t = db.transaction(['m', 't'], mode); let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : out); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('m'), t.objectStore('t')); }); } finally { db.close(); } }
+const svMetas = async () => ((await svTx('readonly', m => m.getAll())) || []).sort((a, b) => b.at - a.at);
+const svText = key => svTx('readonly', (m, t) => t.get(key));
+const svDrop = keys => svTx('readwrite', (m, t) => { for (const k of keys) { m.delete(k); t.delete(k); } });
+// the records of a copy, or null when its text is not what was written
+async function svRead(meta) { const s = await svText(meta.key); if (typeof s !== 'string' || svHash(s) !== meta.sum) return null; if (meta.why === 'estragado') return svRescue(s); try { const l = JSON.parse(s); return Array.isArray(l) ? l : null; } catch (e) { return null; } }
+const svNoRoom = e => /quota|full/i.test(String(e && (e.name + ' ' + e.message)));
+async function svWrite(meta, text) {
+  meta = { ...meta, size: text.length, sum: svHash(text) };
+  for (let i = 0; ; i++) {
+    try { await svTx('readwrite', (m, t) => { m.put(meta); t.put(text, meta.key); }); break; }
+    catch (e) { if (!svNoRoom(e) || i > 8 || !await svPrune(true, meta.pre)) throw e; } // no room: the oldest copy that a newer one covers goes, and it tries again
+  }
+  if (await svText(meta.key) !== text) { await svDrop([meta.key]).catch(() => { }); throw new Error('verify'); }
+  return meta;
+}
+const svKey = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 7);
+const svDayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+// The internal copies have their own mark of which baby they are of (svId): the one of the encrypted copies (bkBaby) only
+// exists for who uses them, and says there that a copy is of this phone.
+const svLs = (pre, k) => { try { const v = JSON.parse(localStorage.getItem(pre + k) || '""'); return typeof v === 'string' ? v : ''; } catch (e) { return ''; } };
+const svId = () => { let v = LS.get('svId', ''); if (!/^[0-9a-f]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); LS.set('svId', v, true); } return v; };
+const svBabyOf = (arr, pre) => ({ id: svLs(pre, 'svId'), bk: svLs(pre, 'bkBaby'), ...bkBabyOf(arr.find(r => r && r.id === 'settings')) });
+const svBody = (l, b, own) => ({ recs: l, baby: { ...b, id: b.bk || '' }, sv: b.id, own });
+// worth keeping: something the person logged, or the baby's profile
+const svWorth = arr => arr.some(r => r && (svLive(r) || r.x && r.u > 0 || r.id === 'settings' && (r.name || r.dob || r.bw || r.bl)));
+// everything old holds is in now: each record, or a later version of it (also when it was deleted later)
+function svCovers(now, old) { const m = new Map(now.map(r => [r && r.id, r])); return old.every(r => { if (!r || !(r.u > 0)) return true; const n = m.get(r.id); return !!n && (n.u || 0) >= r.u; }); }
+let svBusy = Promise.resolve();
+const svQueue = f => { const p = svBusy.then(f, f); svBusy = p.catch(() => { }); return p; }; // one at a time
+// why: diaria, atualizacao, importar. The text is taken at once, before the first wait: what comes next does not change it.
+function svCopy(why, arr, o = {}) {
+  if (DEMO || VIEWER() && !o.pre) return Promise.resolve({ ok: false, err: 'off' });
+  const pre = o.pre || LS.pre; if (!o.pre) svId();
+  const l = arr || [...recs.values()].sort((a, b) => a.id < b.id ? -1 : 1); if (!svWorth(l)) return Promise.resolve({ ok: false, err: 'empty' });
+  const text = JSON.stringify(l), at = Date.now(), meta = { key: svKey(), pre, baby: svBabyOf(l, pre), at, day: svDayOf(at), why, ver: o.ver || APP_VER, n: l.filter(svLive).length, all: l.length, ...(o.gone ? { gone: at } : {}) };
+  return svQueue(async () => {
+    try {
+      const last = o.gone ? null : (await svMetas()).find(m => m.pre === pre && !m.gone && m.why !== 'estragado');
+      if (last && why === 'diaria' && last.why === 'diaria' && last.sum === svHash(text) && last.baby.id === meta.baby.id && await svRead(last)) { await svTx('readwrite', m => { m.put({ ...last, at, day: meta.day }); }); } // nothing changed: the same copy, seen again today
+      else await svWrite(meta, text);
+      if (!o.pre) { if (!SV.last && (NATIVE || standalone()) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); SV.last = at; SV.full = false; } await svPrune().catch(() => { });
+      return { ok: true, key: meta.key, n: meta.n };
+    } catch (e) { if (svNoRoom(e)) SV.full = true; else SV.noidb = true; renderBkWarn(); return { ok: false, err: svNoRoom(e) ? 'full' : 'no-idb' }; }
+  });
+}
+// Which copies go. Never the newest of a baby, nor one with something that the newest does not have (unless there are
+// too many of those, or no room in the limit: then the oldest first). force: one more has to go now.
+async function svPrune(force, pre0) {
+  const all = await svMetas(), now = Date.now(), drop = new Set(all.filter(m => m.gone && now - m.gone > SV_TRASH || m.why === 'estragado' && now - m.at > 180 * SV_DAY).map(m => m.key)), out = [];
+  for (const pre of new Set(all.map(m => m.pre))) {
+    const L = all.filter(m => m.pre === pre && !m.gone && !drop.has(m.key)), good = L.filter(m => m.why !== 'estragado'); if (!good.length) continue;
+    const seen = {}, days = new Set(), extra = [];
+    for (const m of L) { if (m.why === 'diaria') { if (days.has(m.day)) { extra.push(m); continue; } days.add(m.day); } seen[m.why] = (seen[m.why] || 0) + 1; if (seen[m.why] > (SV_KEEP[m.why] || 3)) extra.push(m); }
+    const cand = (force ? good.slice(1).reverse() : extra.filter(m => m !== good[0]).reverse()); if (!cand.length) continue;
+    const top = {};
+    for (const m of cand) {
+      if (m.why === 'estragado') { drop.add(m.key); continue; }
+      const nw = good.find(x => x.baby.id === m.baby.id && x !== m); if (!nw) continue; // the only copy of that baby
+      if (!(nw.key in top)) top[nw.key] = await svRead(nw); const a = top[nw.key], b = await svRead(m);
+      if (!b || a && svCovers(a, b)) { drop.add(m.key); if (force) break; } else if (!force) out.push(m);
+    }
+    if (out.length > SV_LOOSE) { const best = Math.max(...good.map(m => m.n)); for (const m of out.filter(m => m.pre === pre && m.n < best).slice(0, out.length - SV_LOOSE)) drop.add(m.key); }
+    if (force && drop.size) break;
+  }
+  let size = 0; const left = all.filter(m => !drop.has(m.key)); for (const m of left) size += m.size || 0;
+  for (const m of [...left].reverse()) { if (size <= SV_MAX) break; const peers = left.filter(x => x.pre === m.pre && !x.gone === !m.gone && x.baby.id === m.baby.id && x.why !== 'estragado' && !drop.has(x.key)); if (m.why !== 'estragado' && (peers[0] === m || m.n >= Math.max(...peers.map(x => x.n)) && peers.filter(x => x.n === m.n).length === 1)) continue; drop.add(m.key); size -= m.size || 0; }
+  if (drop.size) await svDrop([...drop]); return drop.size;
+}
+
+// ---------- start: what is missing or cannot be read ----------
+// the records that can still be read in a damaged text, one by one
+function svRescue(s) {
+  const out = []; let i = s.indexOf('{');
+  while (i >= 0) {
+    let d = 0, q = false, e = -1; for (let j = i; j < s.length && j - i < 400000; j++) { const c = s[j]; if (q) { if (c === '\\') j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && !--d) { e = j; break; } }
+    let r = null; if (e > 0) try { r = JSON.parse(s.slice(i, e + 1)); } catch (x) { }
+    if (r && typeof r.id === 'string' && typeof r.k === 'string') { out.push(r); i = s.indexOf('{', e + 1); } else i = s.indexOf('{"id":', i + 1);
+  }
+  return out;
+}
+// a text set aside, as it was: in localStorage at once, then in the internal store (svFlush). false: no room for it yet,
+// and that month is not written until there is
+function svAside(b, raw) { const k = LS.pre + 'q:' + b + ':' + svHash(raw); try { if (localStorage.getItem(k) == null && !(LS.get('svq', []) || []).includes(k)) localStorage.setItem(k, raw); return true; } catch (e) { SV.lock.add(b); SV.held = [...(SV.held || []), [k, raw]]; return false; } }
+// every month there is, also those the list lost; each with the records it has
+function svBoot() {
+  const pre = LS.pre, out = new Map(); let raw = null, keys = [], listed = []; try { raw = localStorage.getItem(pre + 'buckets'); keys = Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).map(k => k.slice(pre.length + 2)); } catch (e) { return out; }
+  try { const l = JSON.parse(raw); if (Array.isArray(l)) listed = l.filter(b => typeof b === 'string'); } catch (e) { }
+  SV.bad = []; SV.miss = []; SV.rej = 0; SV.got = 0;
+  for (const b of new Set([...listed, ...keys])) {
+    const s = rawOf(b); let l = null; if (s == null) { SV.miss.push(b); out.set(b, []); continue; }
+    try { l = JSON.parse(s); } catch (e) { }
+    if (!Array.isArray(l)) { SV.bad.push(b); if (VIEWER()) { out.set(b, []); continue; } svAside(b, s); l = svRescue(s); SV.got += l.filter(svLive).length; }
+    else { const no = l.filter(r => !clean(r && typeof r === 'object' ? { ...r } : r)); if (no.length && !VIEWER()) { SV.rej += no.length; svAside(b, JSON.stringify(no)); } }
+    out.set(b, l);
+  }
+  if (raw != null && !listed.length && keys.length || listed.length < out.size) try { localStorage.setItem(pre + 'buckets', JSON.stringify([...out.keys()])); } catch (e) { }
+  if (SV.bad.length || SV.miss.length) { if (syncCfg) { LS.set('cfull', 0); if (!syncCfg.cloud) LS.set('shas', {}), shas = {}; } if (SV.bad.length) LS.set('svBad', { at: Date.now(), b: SV.bad, got: SV.got }); } // in a family: everything is asked for again
+  // a new version: the data as the version before left it, taken before this one writes anything
+  if (!SV.booted && !VIEWER() && LS.get('svVer', 0) !== APP_VER) { const all = [].concat(...out.values()).filter(r => r && typeof r === 'object' && typeof r.id === 'string'); if (svWorth(all)) SV.capt = JSON.parse(JSON.stringify(all)); else LS.set('svVer', APP_VER); }
+  SV.booted = true; return out;
+}
+// what was set aside goes to the internal store; only then it leaves localStorage
+async function svFlush() {
+  let ks = []; try { ks = Object.keys(localStorage).filter(k => k.startsWith(LS.pre + 'q:')).map(k => [k, localStorage.getItem(k)]); } catch (e) { }
+  for (const [k, raw] of [...ks, ...(SV.held || [])]) {
+    const b = k.slice(LS.pre.length + 2).replace(/:[^:]*$/, ''), l = svRescue(raw), at = Date.now();
+    await svWrite({ key: 'q' + k, pre: LS.pre, baby: svBabyOf([...recs.values()], LS.pre), at, day: svDayOf(at), why: 'estragado', ver: APP_VER, n: l.filter(svLive).length, all: l.length, b }, raw);
+    LS.set('svq', [...new Set([...LS.get('svq', []), k])].slice(-40)); try { localStorage.removeItem(k); } catch (e) { }
+    if (SV.lock.delete(b)) persist(b);
+  }
+  SV.held = [];
+}
+// what a copy has and this phone does not: not here at all, or here in an older version
+const svMissing = arr => arr.filter(r0 => { const r = r0 && r0.u > 0 ? clean({ ...r0 }) : null; if (!r) return false; const l = recs.get(r.id); return !l ? !r.x : (l.u || 0) < r.u; });
+async function svCheck() {
+  if (!svOn()) return;
+  let metas = [], miss = [], own = '', key = null;
+  try {
+    await svQueue(svFlush); if (SV.capt) { const r = await svCopy('atualizacao', SV.capt, { ver: LS.get('svVer', 0) || LS.get('ver', 0) || 0 }); if (r.ok) { LS.set('svVer', APP_VER); SV.capt = null; } }
+    metas = await svMetas(); own = LS.get('svId', ''); const skip = LS.get('svSkip', 0), mine = metas.filter(m => m.pre === LS.pre && !m.gone && m.why !== 'estragado' && (!own || !m.baby.id || m.baby.id === own));
+    // the newest that can be read, and the one with the most records
+    const best = [...mine].sort((a, b) => b.n - a.n)[0]; let one = false;
+    for (const m of mine) { if (one && m !== best) continue; const l = await svRead(m); if (!l) continue; one = true; const x = svMissing(l).length; if (x) miss.push({ m, x }); }
+    miss = miss.filter(o => o.m.at > skip);
+  } catch (e) { SV.noidb = true; }
+  if (!bkHasData() && !miss.length) key = await bkKeyGet(); // nothing here and no copy, but the key of the encrypted copies is: there were records
+  const bad = LS.get('svBad', null), ids = profIds(), lost = metas.filter(m => !m.gone && m.why !== 'estragado' && m.pre !== LS.pre && !ids.includes(m.pre.slice(LS_BASE.length, -1)) && m.at > LS.get('svSkip', 0));
+  if (miss.length || bad || SV.miss.length || key || lost.length) { SV.pend = { miss: miss.sort((a, b) => b.x - a.x || b.m.at - a.m.at), bad, gone: SV.miss.length, key: !!key, lost }; renderBkWarn(); svAsk(); }
+  else svDaily();
+}
+// the proposal, as soon as nothing else is being answered
+function svAsk() { if (!SV.pend) return; const o = document.body.classList.contains('open'); if (SV.linked && !me || o && (me || $('#sheet #bk-msg'))) return void setTimeout(svAsk, 700); svOffer(); }
+function svDaily(hidden) {
+  if (!svOn() || SV.pend || !SV.booted) return Promise.resolve(); let n = 0; const t = SV.last || 0; for (const r of recs.values()) if ((r.u || 0) > t) n++;
+  if (t && svDayOf(t) === svDayOf(Date.now()) && !(n && (hidden || Date.now() - t > 36e5))) return Promise.resolve();
+  return svCopy('diaria');
+}
+
+// ---------- screens ----------
+const SV_WHY = { diaria: 'Cópia diária', atualizacao: 'Antes de atualizar a app', importar: 'Antes de importar ou repor', removido: 'Bebé removido', estragado: 'Dados que não se conseguiram ler' };
+const svN = n => tx(n === 1 ? '{a} registo' : '{a} registos', { a: n });
+const svBabyHtml = b => nameHtml(b.name || 'Bebé') + (b.dob ? ' <span class="nw">(' + esc(babyWhen(b.dob)) + ')</span>' : '');
+const svRow = (m, btns, more) => `<li><div class="b" data-t><div class="t">${esc(bkWhen(m.at))}</div><div class="s">${svBabyHtml(m.baby)} · ${esc(svN(m.n))}</div><div class="s">${esc(tr(SV_WHY[m.why] || m.why))}${more ? ' · ' + esc(more) : ''}</div></div>${btns}</li>`;
+const svBack = () => { if (me) return closeSheet(); recs.get('settings') ? A.who() : welcome(); };
+function svWarnHtml() {
+  if (!svOn()) return ''; const w = (t, b) => `<div class="bkwarn" role="alert"><span>${tr(t)}</span><button class="btn sm" data-a="${b}">${tr('Ver')}</button></div>`;
+  return SV.pend ? w('Faltam registos neste telemóvel, ou não se conseguem ler.', 'svoffer') : SV.full ? w('Não há espaço para as cópias internas. Liberta espaço no telemóvel.', 'svopen') : '';
+}
+function svOffer() {
+  const p = SV.pend; if (!p) return svBack();
+  const own = p.miss.slice(0, 3), others = p.lost.filter((m, i, l) => l.findIndex(x => x.pre === m.pre) === i);
+  openSheet(`<h3>${tr('Recuperar dados')}</h3><div class="alert amber" id="sv-msg" data-t><b>${tr(p.bad ? 'Há registos que não se conseguem ler neste telemóvel.' : 'Faltam registos neste telemóvel.')}</b>${p.bad ? tr('O original ficou guardado à parte, sem ser alterado.') + ' ' + tx(p.bad.got === 1 ? '{a} registo ainda se leu e já está na app.' : '{a} registos ainda se leram e já estão na app.', { a: p.bad.got }) + ' ' : ''}${tr(own.length || others.length ? 'A app encontrou cópias com o que falta.' : 'Não há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro.')}</div>
+    ${own.length ? `<ul class="list">${own.map(o => svRow(o.m, `<button class="btn sm pri" data-a="svget" data-v="${esc(o.m.key)}">${tr('Recuperar')}</button>`, tx('recupera {a}', { a: o.x }))).join('')}</ul>` : ''}
+    ${others.length ? `<h4 class="apart">${tr('Outros bebés')}</h4><ul class="list">${others.map(m => svRow(m, `<button class="btn sm pri" data-a="svnew" data-v="${esc(m.key)}">${tr('Recuperar')}</button>`)).join('')}</ul>` : ''}
+    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-a="svopen">${tr('Procurar noutras cópias')}</button><button class="btn" data-a="svskip">${tr('Continuar sem recuperar')}</button></div>
+    <small class="mute" style="display:block;margin-top:.7rem">${tr('As cópias não se apagam: ficam em Mais, Recuperar dados.')}</small>`);
+}
+// after records came in: what was missing is looked for again (another copy may have more)
+function svAfter(id) { if (!svOn()) return; if (id && /^[0-9a-f]{16}$/.test(id) && !SV.last) LS.set('svId', id); if (SV.pend || LS.get('svBad', null)) { SV.pend = null; LS.set('svBad', null); for (const b of SV.miss) persist(b); SV.miss = []; } renderBkWarn(); svCheck().catch(() => { }); }
+// a baby removed from this phone: its last state stays 30 days in "Recuperar dados", marked as removed
+function svGone(pre) {
+  const l = []; try { for (const k of Object.keys(localStorage)) if (k.startsWith(pre + 'b:')) { let a = null; const s = localStorage.getItem(k); try { a = JSON.parse(s); } catch (e) { } l.push(...(Array.isArray(a) ? a : svRescue(s)).filter(r => r && typeof r === 'object')); } } catch (e) { }
+  const viewer = svLs(pre, 'viewer') || (() => { try { return JSON.parse(localStorage.getItem(pre + 'viewer')) === true; } catch (e) { return false; } })();
+  const p = viewer ? Promise.resolve({ ok: false, err: 'off' }) : svCopy('removido', l, { pre, gone: true });
+  return p.then(async r => { if (r.ok || r.err === 'empty' || r.err === 'off') await svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre && !m.gone).map(m => m.key))); return r; }).catch(() => ({ ok: false }));
+}
+const svWipe = pre => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { });
+const svDel = () => [...recs.values()].filter(r => r.x && r.id !== 'settings' && (r.u || 0) > Date.now() - SV_TRASH && !(r.vt && r.vt['!'])).sort((a, b) => b.u - a.u);
+async function svSheet() {
+  let l = [], err = false; try { l = await svMetas(); } catch (e) { err = true; }
+  const own = LS.get('svId', ''), ids = profIds(), here = m => m.pre === LS.pre && !m.gone && (!own || !m.baby.id || m.baby.id === own || !bkHasData()), mine = l.filter(here), rest = l.filter(m => !here(m) && (m.gone || !ids.includes(m.pre.slice(LS_BASE.length, -1)) || m.pre === LS.pre)), folder = bkFolderOk(), nd = svDel().length;
+  openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>
+    <p class="mute">${tr('Recuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.')}</p>
+    ${SV.full ? `<div class="alert amber" data-t><b>${tr('Não há espaço para as cópias internas. Liberta espaço no telemóvel.')}</b></div>` : ''}
+    <button class="btn wide" data-a="svtrash">${tr('Apagados recentemente')} (${nd})</button>
+    <h4 class="apart">${tr('Cópias neste telemóvel')}</h4>
+    ${err ? `<div class="alert amber" data-t>${tr('Este telemóvel não deixa guardar cópias internas.')}</div>` : mine.length ? `<ul class="list" id="sv-list">${mine.map(m => svRow(m, `<button class="btn sm" data-a="svget" data-v="${esc(m.key)}">${tr('Recuperar')}</button>`)).join('')}</ul>` : `<p class="mute">${tr('Ainda não há cópias internas.')}</p>`}
+    <small class="mute" style="display:block;margin-top:.4rem">${tr('A app faz uma por dia, uma antes de cada atualização e uma antes de importar ou repor. Ficam só neste telemóvel: desinstalar a app ou limpar os dados dela apaga-as.')}</small>
+    ${rest.length ? `<h4 class="apart">${tr('Outros bebés')}</h4><ul class="list" id="sv-rest">${rest.map(m => svRow(m, `<button class="btn sm" data-a="svnew" data-v="${esc(m.key)}">${tr('Abrir como outro bebé')}</button>${m.gone ? `<button class="btn sm" style="color:var(--red)" data-a="svnow" data-v="${esc(m.key)}">${tr('Apagar já')}</button>` : ''}`)).join('')}</ul>` : ''}
+    <h4 class="apart">${tr('Pasta das cópias ou ficheiro')}</h4>
+    <p class="mute">${tr('Serve qualquer cópia cifrada da app ou um ficheiro JSON exportado, também de versões antigas.')}</p>
+    <div class="row" style="flex-wrap:wrap">${folder ? `<button class="btn" data-a="svfolder">${tr('Procurar na pasta')}</button>` : ''}<label class="btn" style="position:relative;overflow:hidden">${tr('Escolher ficheiro')}<input type="file" id="sv-file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
+    <div id="bk-out" style="margin-top:.8rem"></div>`);
+}
+const svDelBtn = () => `<div class="alert info" id="sv-del" data-t><b>${tx(bkDead.length === 1 ? '{a} registo desta cópia foi apagado depois.' : '{a} registos desta cópia foram apagados depois.', { a: bkDead.length })}</b>${tr('Continuam apagados. Se os repuseres e este telemóvel estiver numa família, voltam também nos outros.')}</div><div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn" data-a="svback">${tr('Deixar apagados')}</button><button class="btn" data-a="svundel">${tr('Repor os apagados')}</button></div>`;
+// a record that was deleted comes back as a new change of this phone
+function svRevive(ids) { let n = 0; for (const id of ids) { const r = recs.get(id); if (!r || !r.x) continue; const { x, ...o } = r; if (o.vt) o.vt = { ...o.vt }; put(o, true); n++; } render(true); return n; }
+function svTrash() {
+  const l = svDel();
+  openSheet(`<h3>${tr('Apagados recentemente')}<button class="btn sm" data-a="svopen">${tr('Voltar')}</button></h3><p class="mute">${tr('O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel.')}</p>
+    ${l.length ? `<ul class="list" id="sv-trash">${l.slice(0, 300).map(r => { const [a, b] = describe(r); return `<li><div class="b" data-t><div class="t">${esc(a)}</div><div class="s">${r.ts ? esc(bkWhen(r.ts)) : ''}${b ? ' · ' + esc(b) : ''}</div><div class="s">${esc(tx('Apagado em {a}', { a: bkWhen(r.u) }))}</div></div><button class="btn sm" data-a="svone" data-v="${esc(r.id)}">${tr('Repor')}</button></li>`; }).join('')}</ul>${l.length > 300 ? `<p class="mute" data-t>${tx('E mais {a}.', { a: l.length - 300 })}</p>` : ''}` : `<div class="empty">${tr('Nada foi apagado nos últimos 30 dias.')}</div>`}`);
+}
+// puts records in as another baby of this phone, in its own place: never mixed with the one that is open
+function svPut(arr, baby) {
+  if (stuck()) return; const own = baby && /^[0-9a-f]{16}$/.test(baby.id) ? baby.id : '';
+  if (own && (own === LS.get('bkBaby', '') && bkHasData() || bkBabyIds().includes(own))) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
+  const sv = baby && /^[0-9a-f]{16}$/.test(baby.sv) ? baby.sv : ''; if (sv && profIds().some(p => svLs(LS_BASE + p + ':', 'svId') === sv)) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
+  const id = profFree(); if (!id) return toast(profIds().length >= 6 ? 'Este telemóvel já tem 6 bebés' : 'Reinicia a app e tenta outra vez'); const pre = LS_BASE + id + ':', by = new Map();
+  for (const r0 of arr) { const r = clean(JSON.parse(JSON.stringify(r0 || null))); if (r) { const b = bucketOf(r), m = by.get(b) || new Map(); if (!m.has(r.id) || (m.get(r.id).u || 0) < (r.u || 0)) m.set(r.id, r); by.set(b, m); } }
+  if (!by.size) return toast('Esta cópia não tem registos');
+  try {
+    for (const [b, m] of by) localStorage.setItem(pre + 'b:' + b, JSON.stringify([...m.values()].sort((a, c) => a.id < c.id ? -1 : 1)));
+    for (const k of ['country', 'theme', 'size', 'ver', 'me']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(pre + k, v); }
+    if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); if (sv) localStorage.setItem(pre + 'svId', JSON.stringify(sv)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()]));
+  } catch (e) { profWipe(id); return openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>${bkFullHtml()}`); }
+  profSave([...profIds(), id]); profGo(id);
+}
+async function svFind(key) { const m = (await svMetas()).find(x => x.key === key), l = m && await svRead(m); if (!l) toast('Esta cópia não se consegue ler'); return l ? { m, l } : null; }
+// a copy goes in like any other (bkTry asks when it may be of another baby)
+async function svIn(body) { if (!$('#bk-out')) await svSheet(); bkPend = body; const o = body.own ? null : bkOther(body); if (o) return bkOut(bkOtherHtml(o, 'bk')); await bkTry(null, null, 'own'); }
+// any file: an encrypted copy, an exported list, or one of these cut short
+async function svFromText(text) {
+  text = text.replace(/^\ufeff/, ''); let j = null; try { j = JSON.parse(text); } catch (e) { }
+  if (bkParse(text)) return bkFromText(text);
+  let l = Array.isArray(j) ? j : j && Array.isArray(j.recs) ? j.recs : j ? null : svRescue(text); const cut = !j; if (l) l = l.filter(r => r && typeof r === 'object' && clean({ ...r }));
+  if (!l || !l.length) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b>${tr('Nada foi mudado.')}</div>`);
+  if (cut) toast('O ficheiro está danificado: entra o que se consegue ler'); return svIn({ recs: l, baby: j && j.baby });
+}
+const SV_ACTIONS = {
+  svoffer() { svOffer(); }, svback() { svBack(); }, svtrash() { svTrash(); },
+  async svopen() { await svSheet(); },
+  svskip() { SV.pend = null; LS.set('svSkip', Date.now()); LS.set('svBad', null); for (const b of SV.miss) persist(b); SV.miss = []; svBack(); renderBkWarn(); svDaily(); },
+  async svget(d) { const f = await svFind(d.v); if (f) await svIn(svBody(f.l, f.m.baby, f.m.pre === LS.pre && (!f.m.baby.id || !LS.get('svId', '') || f.m.baby.id === LS.get('svId', '') || !bkHasData()))); },
+  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
+  async svnow(d) { await svDrop([d.v]); toast('Apagado'); await svSheet(); },
+  svone(d) { svRevive([d.v]); toast('Reposto'); svTrash(); },
+  svundel() { const n = svRevive(bkDead); bkDead = []; const o = $('#bk-out'), h = `<div class="alert info" id="bk-msg"><b>${bkDone(n)}</b></div>`; if (o) bkOut(h); else { document.body.classList.remove('open'); toast(bkDone(n)); } },
+  async svfolder() {
+    let l; try { l = (await bkFolder('list')).files || []; } catch (e) { try { await bkFolder('pick'); l = (await bkFolder('list')).files || []; } catch (e2) { return toast(bkErr(e2) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } }
+    l = l.filter(f => /^bebe-copia-(b[2-9]-)?\d{4}-\d\d-\d\d-\d{4}\.json$/.test(f.name)).sort((a, b) => a.name.slice(-20) < b.name.slice(-20) ? 1 : -1);
+    if (!l.length) return bkOut(`<p class="mute" id="bk-msg">${tr('Ainda não há cópias nesta pasta.')}</p><button class="btn" data-a="svpick">${tr('Escolher outra pasta')}</button>`);
+    const rows = []; for (const f of l.slice(0, 40)) { let h = null; try { h = bkParse((await bkFolder('read', { name: f.name })).data); } catch (e) { } const b = (/-b([2-9])-/.exec(f.name) || [])[1]; rows.push(`<li><div class="b" data-t><div class="t">${esc(h && h.made ? bkWhen(h.made) : f.name)}</div><div class="s">${h ? esc(tx('Bebé {a}', { a: b || 1 })) + ' · ' + esc(h.n != null ? svN(h.n) : '?') : esc(tr('O ficheiro está danificado.'))}</div></div>${h ? `<button class="btn sm" data-a="bkread" data-v="${esc(f.name)}">${tr('Recuperar')}</button>` : ''}</li>`); }
+    bkOut(`<ul class="list" id="sv-files">${rows.join('')}</ul><button class="btn sm" data-a="svpick">${tr('Escolher outra pasta')}</button>`);
+  },
+  async svpick() { try { await bkFolder('pick'); } catch (e) { return toast(bkErr(e) === 'cancelled' ? 'Nenhuma pasta escolhida' : 'Sem acesso a essa pasta'); } await SV_ACTIONS.svfolder(); },
+  bkasnew() { const b = bkPend; if (b) svPut(b.recs, b.baby || svBabyOf(b.recs, '\u0000')); },
+  impasnew() { const a = impPend; if (a) svPut(a, svBabyOf(a, '\u0000')); }
+};
+document.addEventListener('change', async e => { if (e.target && e.target.id === 'sv-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await svFromText(await f.text()); if (e.target) e.target.value = ''; } });
+once(SV_ACTIONS); Object.assign(EXTRA_ACTIONS, SV_ACTIONS);
+document.addEventListener('DOMContentLoaded', () => { SV.ready = svCheck().catch(() => { SV.noidb = true; }); });
+setInterval(() => { svDaily().catch(() => { }); }, 10 * 60e3);
+document.addEventListener('visibilitychange', () => { svDaily(document.hidden).catch(() => { }); });

@@ -729,7 +729,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); await svWipe(LS.pre); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     const l = profIds().filter(x => x !== PROFILE); if (PROFILE && !DEMO && l.length) { profSave(l); return profGo(l[0]); } // opened beside another baby: back to that one
     hLeave(() => location.reload()); },
   async backups() {
@@ -991,9 +991,10 @@ const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stri
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
 const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
+const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); };
 // a new baby on this phone, opened at once; extra: values its profile starts with
 function babyNew(extra) {
-  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
+  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
   profSave([...ids, id]); profGo(id);
@@ -1008,13 +1009,13 @@ Object.assign(EXTRA_ACTIONS, {
   },
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
   babyadd() { babyNew(); },
-  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé saem deste telemóvel. Ficam 30 dias em Recuperar dados, onde também os podes apagar já. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
   babydelok(d) {
     const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
     // Android folder is let go when no other baby uses it
     let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
-    profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
+    profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); svGone(pre).then(r => { if (!r.ok && r.err !== 'empty' && r.err !== 'off') toast('Não foi possível guardar os registos deste bebé em Recuperar dados'); }); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
     setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
