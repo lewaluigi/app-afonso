@@ -14,13 +14,13 @@ Conjunto de 300 frases faladas (`tests/voz/conjuntos/falado-pt.txt`), escritas p
 
 | Medida | Antes (voz da 101) | Depois (105) |
 |---|---|---|
-| Frases com tudo certo | 115 de 300 (38,3%) | 234 de 300 (78,0%) |
-| Palavras de registo por usar | 217 de 1104 (19,7%) | 37 de 1104 (3,4%) |
+| Frases com tudo certo | 115 de 300 (38,3%) | 242 de 300 (80,7%) |
+| Palavras de registo por usar | 217 de 1104 (19,7%) | 35 de 1104 (3,2%) |
 | Registos perdidos, de 350 | 31 | 5 |
-| Registos a mais | 28 | 17 |
+| Registos a mais | 28 | 15 |
 | Valores inventados | 1 | 1 |
 | Horas erradas sem aviso | 15 | 9 |
-| Partes «Não percebi» | 89 | 37 |
+| Partes «Não percebi» | 89 | 32 |
 | Conversas que deram um registo | 5 de 30 | 0 de 30 |
 
 **Este «depois» é otimista:** as regras foram afinadas a olhar para estas frases. O número honesto é o do segundo conjunto, escrito por outro agente e aberto uma única vez, no fim:
@@ -91,8 +91,17 @@ Cada tester de voz escreveu as frases dele antes de correr a app e sem ver o có
 | 1 | 100 de 150 (66,7%) | não medido | Vocabulário e conversa que dava registos |
 | 2 | 153 de 210 (72,9%) | 89 (42,4%) | Horas a dobrar, «quando acordou», aparelhos |
 | 3 | 146 de 200 (73,0%) | 94 (47,0%) | O defeito descrito a seguir |
+| 4 | 132 de 200 (66,0%) | 72 (36,0%) | Minutos das horas em algarismos, registos calados, nomes na lista |
 
 **O pior que encontraram era meu.** Para a conversa não dar registos, a 105 calava partes da frase. O tester 3 mostrou que também calava registos verdadeiros, sem aviso, que a 101 apanhava: «tomei a temperatura ao menino trinta e oito e meio», «tomou brufen não tomou paracetamol», «o pai teve de lhe dar brufen às três». Mudei a regra de base: uma parte com uma medida ou com algo feito ao bebé nunca é calada. Se for mal lida, vê-se no ecrã e corrige-se. Comparei depois as 943 frases em português dos conjuntos, uma a uma, com a 101: o que a 105 deixa de registar é conversa, ou um registo que a 101 repetia.
+
+**O tester 4 encontrou mais três defeitos meus, que a 101 não tinha:**
+
+- «mamou às 15:30 e às 17:40» ficava às 15:00 e às 17:00, sem destaque. Só acontecia com a hora em algarismos.
+- «estive com a bomba vinte minutos», «tenho a menina a mamar» e «a papa foi às seis» desapareciam, porque começam como a conversa de quem fala.
+- A lista de nomes que protege as «Palavras não percebidas» estava partida em letras: «matilde» ou «leonor» podiam ficar guardadas no telemóvel e ir no texto copiado.
+
+Estão corrigidos. Além das regras, há agora uma rede: quando a app deixa de fora uma parte que fala do bebé e tem hora ou quantidade, essa parte aparece em «Não percebi» em vez de desaparecer. Depois de corrigida, a app acerta 166 das 200 frases dele (83,0%), número já afinado a olhar para elas.
 
 O mesmo tester apontou palavras que só existiam na lista para servir frases de um teste («massajador», «soutien», «borracha do…»). Saíram, e ficaram regras gerais.
 
