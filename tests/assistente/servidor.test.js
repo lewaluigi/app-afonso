@@ -153,7 +153,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
     ok(!calls.some(c => c[0] === 'gaccount_del'), 'apagar conta: nada é apagado antes de confirmar');
     // the server still on schema 1 (no gaccount_del): said clearly, nothing marked as deleted
     acc = 404; await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700);
-    ok(/precisa de ser atualizado/.test(await p.evaluate(() => document.querySelector('#toast').textContent)) && await p.evaluate(() => LS.get('gSaved', '')) === 'mae@example.com', 'apagar conta: servidor sem a função: diz que precisa de ser atualizado e não marca como apagada');
+    ok(/precisa de ser atualizado/.test(await p.evaluate(() => (document.querySelector('#g-err') || {}).textContent || '')) && await p.evaluate(() => LS.get('gSaved', '')) === 'mae@example.com', 'apagar conta: servidor sem a função: diz que precisa de ser atualizado e não marca como apagada');
     acc = 200; await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700);
     const dc = calls.filter(c => c[0] === 'gaccount_del').pop(); sh = await p.textContent('#sheet');
     ok(dc && dc[2] === 'Bearer tok-123', 'apagar conta: gaccount_del chamado com a sessão da pessoa: ' + (dc && dc[2]));
@@ -194,11 +194,11 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       // the server fails (500): not deleted, said so, everything kept to try again
       await open('mae@example.com', 'mae@example.com'); acc = [500, { code: 'XX000', message: 'internal error' }];
       await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); let s = await st();
-      ok(!/Conta apagada/.test(s.sheet) && /Não foi possível apagar/.test(s.toast) && s.saved === 'mae@example.com' && s.tok, 'apagar conta: o servidor falha (500): não diz «Conta apagada», e fica tudo para tentar de novo: ' + s.toast);
+      ok(!/Conta apagada/.test(s.sheet) && /Não foi possível apagar/.test(s.sheet) && s.saved === 'mae@example.com' && s.tok, 'apagar conta: o servidor falha (500): não diz «Conta apagada», e fica tudo para tentar de novo: ' + s.toast);
       // the server refuses (42501): the same
       acc = [403, { code: '42501', message: 'permission denied for function gaccount_del' }];
       await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
-      ok(!/Conta apagada/.test(s.sheet) && s.saved === 'mae@example.com', 'apagar conta: o servidor recusa (42501): não diz «Conta apagada»: ' + s.toast);
+      ok(!/Conta apagada/.test(s.sheet) && /recusou o pedido/.test(s.sheet) && s.saved === 'mae@example.com', 'apagar conta: o servidor recusa (42501): não diz «Conta apagada»: ' + s.toast);
       // the session expired (401): says so and asks to sign in again, nothing marked as deleted
       acc = [401, { code: 'PGRST301', message: 'JWT expired' }];
       await p.click('#sheet [data-a="gdelok"]'); await p.waitForTimeout(700); s = await st();
