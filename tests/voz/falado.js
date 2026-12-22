@@ -1,6 +1,6 @@
 'use strict';
 /* Frases faladas em português europeu (conjuntos/falado-pt.txt): quantas palavras de registo ficam por usar e quantos
-   registos saem certos. Mede, não bloqueia: serve para o antes e o depois.
+   registos saem certos. Sozinho só mede, para o antes e o depois; com --certas bloqueia (ver o fim do ficheiro).
      node tests/voz/falado.js [--raiz pasta da app] [--conjunto ficheiro] [--relatorio ficheiro.md] [--json ficheiro]
    Uma palavra de registo (campo p, escrito por quem fez a frase) conta como usada quando a app faz alguma coisa com
    ela: muda um registo, fica no texto de uma nota ou de um sintoma, ou é uma palavra conhecida do registo que saiu
@@ -29,4 +29,10 @@ const bare = w => String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
   const md = ['# Frases faladas em português europeu', '', `Comando: \`node tests/voz/falado.js ${process.argv.slice(2).join(' ')}\` · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · versão ${V} · conjunto ${path.basename(F)}`, '', '| Medida | Valor |', '|---|---|', ...M.map(x => `| ${x[0]} | ${x[1]} |`), '', '## Palavras de registo por usar', '', ...top.map(([w, n]) => `- ${w} (${n})`), '', '## Frases que não saíram certas', '', ...rows.filter(r => !r.res.perfect).map(r => `- «${r.item.text}»: ${(r.res.errs || []).concat(r.res.invented.map(x => 'inventado: ' + x)).join('; ')}${r.un.length ? ' · por usar: ' + r.un.join(', ') : ''}`), ''].join('\n');
   if (arg('--relatorio')) fs.writeFileSync(arg('--relatorio'), md); console.log(M.map(x => x.join(': ')).join('\n'));
   if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(rows.map(r => ({ f: r.item.text, h: r.o.h, e: r.o.e, got: r.recs.map(canon).map((c, i) => ({ ...c, ts: new Date(c.ts).toTimeString().slice(0, 5), end: c.end && new Date(c.end).toTimeString().slice(0, 5), hq: r.recs[i]._hq })), errs: r.res.errs, inv: r.res.invented, ok: r.res.perfect, un: r.un })), null, 0));
+  // --certas ficheiro: as frases que já saem certas têm de continuar certas, uma a uma, e as conversas continuam sem registos.
+  // O ficheiro só cresce: --atualizar junta as novas e nunca tira nenhuma.
+  const C = arg('--certas'); if (!C) return; const had = fs.existsSync(C) ? JSON.parse(fs.readFileSync(C, 'utf8')) : [], okNow = new Set(rows.filter(r => r.res.ok).map(r => r.item.text)), lost = had.filter(f => !okNow.has(f));
+  for (const f of lost) console.log('  ✗ deixou de sair certa: ' + f); if (inv) console.log(`  ✗ ${inv} conversas deram um registo`);
+  if (process.argv.includes('--atualizar')) fs.writeFileSync(C, JSON.stringify([...new Set([...had, ...okNow])].sort(), null, 1) + '\n');
+  console.log(`frases faladas que saem certas: ${had.length - lost.length}/${had.length}`); process.exit(lost.length || inv || !had.length && !process.argv.includes('--atualizar') ? 1 : 0);
 })();

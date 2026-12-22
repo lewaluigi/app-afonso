@@ -83,6 +83,10 @@ module.exports = [
   ['pt', 'dormiu uma sesta de quarenta e cinco minutos e tem 37,6 de febre', [{ t: 'sleep', min: 45 }, { t: 'temp', c: 37.6 }]],
   ['pt', 'tirei leite há um e quarto de hora', [{ t: 'pump', ago: 15 }]],
   ['pt', 'comeu papa às 9, também há. 45 minutos esteve de barriga para baixo', [{ t: 'solid', food: 'papa', at: '9:00', h12: true }, { t: 'tummy', ago: 45 }]],
+  // o que ficou no biberão desconta-se; a mesma ação a várias horas são vários registos
+  ['pt', 'bebeu 150 mas ficaram 30', [{ t: 'bottle', ml: 120 }]],
+  ['pt', 'fez xixi às 9, às 11 e à uma', [{ t: 'nappy', wet: true, at: '9:00', h12: true }, { t: 'nappy', wet: true, at: '11:00', h12: true }, { t: 'nappy', wet: true, at: '1:00', h12: true }]],
+  ['pt', 'tem 38 de febre. depois fez cocó e contou trinta e oito', [{ t: 'temp', c: 38 }, { t: 'nappy', dirty: true }]],
   // «quarenta» longe de uma palavra de febre não é febre
   ['pt', 'tomou ben-u-ron. tirei 80 ml da direita. depois extraí quarenta mil', [{ t: 'med', med: 'Ben-u-ron' }, { t: 'pump', ml: 80, side: 'R' }, { t: 'pump', ml: 40 }]]
 ];
