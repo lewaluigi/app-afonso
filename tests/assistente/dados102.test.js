@@ -54,7 +54,7 @@ const igual = d => !d.faltam && !d.aMais && !d.duplicados && !d.nCampos;
   const cenas = {
     async versoes() {
       for (const v of [63, 81, 83, 101]) {
-        const p = await phone(old(v)); await fill(p, 900, 'v'); const d0 = await disk(p); await up(p); const ver = await p.evaluate(() => APP_VER), d = cmp(d0, await mem(p)); ok(`${v} → ${ver}: tudo igual campo a campo na memória`, ver === 102 && igual(d), d);
+        const p = await phone(old(v)); await fill(p, 900, 'v'); const d0 = await disk(p); await up(p); const ver = await p.evaluate(() => APP_VER), d = cmp(d0, await mem(p)); ok(`${v} → ${ver}: tudo igual campo a campo na memória`, ver >= 102 && igual(d), d);
         await p.evaluate(() => put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }, true)); await p.reload(); await p.waitForTimeout(500); const e = cmp(d0, await disk(p)); ok(`${v} → 102: no disco, depois de registar mais um e reabrir`, !e.faltam && e.aMais === 1 && !e.nCampos, e); ok(`${v}: sem erros`, !p.errs.length, p.errs); await p.context().close();
       } },
     async familiaAntiga() { // família criada na versão antiga, com alterações por enviar no momento da atualização

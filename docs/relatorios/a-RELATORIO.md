@@ -218,9 +218,41 @@ O ensaio dele (`tests/assistente/dados102b.test.js`) entrou sem mudar o esperado
 | **Já do live:** relógio adiantado e a mesma marca de tempo: dois telemóveis diferentes para sempre | Fica o que o servidor tem, nos dois |
 | **Já do live:** nota com mais de 4000 letras cortada ao reabrir | O campo não deixa passar das 4000 |
 
-Limites que ficam: quem entra numa família recebe as definições dela (medicamentos e nomes de quem regista), e o aviso só fala do nome e da data; as mudanças só se juntam quando os dois telemóveis já têm a 102.
+Limites que ficam: quem entra numa família recebe as definições dela (medicamentos e nomes de quem regista), e o aviso diz isso desde a ronda seguinte; as mudanças só se juntam quando os dois telemóveis já têm a 102.
 
 Quinze erros novos (A24 a A38, em `a-erros-que-passavam.py`): 15 de 15 apanhados.
+
+### 4l. Depois do nono par de testers (instâncias novas, commit a43ed1f)
+
+**O pior primeiro: a junção de mudanças feita na ronda anterior trazia um defeito grave, e era meu.** Com a rede lenta, uma correção feita logo a seguir no outro telemóvel (90, depois 120, depois outra vez 90) era tomada por uma mudança ao mesmo tempo. Os dois telemóveis ficavam com valores diferentes e mandavam-nos um ao outro sem parar. Nunca foi publicado.
+
+A causa era comparar horas de dois relógios. Agora cada mudança leva consigo a lista das últimas versões em que se baseou (`anc`, até 12 marcas de tempo, dentro do registo cifrado). Se o que chega já contava com a mudança deste telemóvel, é aceite tal como vem. Se não contava, juntam-se as duas a partir da última versão que ambos tinham.
+
+O ensaio do tester adversarial (`tests/assistente/adversarial7.test.js`) entrou com duas alterações minhas, as duas ditas aqui: a explicação de família apagada passou de aviso passageiro para folha, e o ensaio aceita qualquer das duas; e há mais uma verificação no peito (a hora corrigida fica). No `dados102b`, a comparação depois de «Anular» deixou de olhar para o campo técnico `anc`, como já não olhava para o `u`.
+
+| O que encontraram | O que fiz |
+|---|---|
+| **Defeito meu da 102:** o vaivém descrito acima | Versões em vez de relógios |
+| **Defeito meu da 102:** folha do peito aberta enquanto o outro corrige a hora: o fim ficava antes do início | Os tempos juntam-se só se o resultado fizer sentido; o fim do peito segue o início e os minutos |
+| **Já do live:** «Guardar» sem mudar nada apagava o que o outro escreveu | Sem mudanças não se grava nada, e uma mudança que voltou ao mesmo não conta |
+| **Já do live:** o nome de um medicamento novo ia parar ao medicamento do outro | Conta o medicamento, não o lugar na lista |
+| **Já do live:** acertar a hora de adormecer punha o sono outra vez a decorrer | Cada hora mudada fica |
+| **Já do live:** «Anular» desfazia também o que tinha chegado do outro telemóvel | Só desfaz o que foi mudado aqui |
+| **Já do live:** dois interruptores mudados em dois telemóveis: ficava um | Ficam os dois |
+| **Já do live:** depois de libertar espaço, os registos por gravar não eram gravados | A app tenta outra vez ao voltar e a cada 30 segundos |
+| Teóricas: chave das cópias de um bebé removido a meio; mudança feita no instante em que se decifra | Corrigidas |
+| Interface: hora cortada com letra a 200%; família apagada sem explicação que ficasse no ecrã; cartão «Ligado à família» numa família apagada; frases da pt-BR com «tu» | Corrigidas |
+| Interface, baixas: «A procurar…» por cima do aviso, botão «Exportar os dados» no aviso de espaço, ícone do calendário no escuro, ponto final sozinho, nomes diferentes para a mesma coisa em inglês, francês e espanhol | Corrigidas |
+
+**O tester de dados chegou à mesma falha do vaivém sem saber do outro.** O ensaio dele (`tests/assistente/dados102c.test.js`) entrou sem alterações: 30 em 44 antes, 67 em 68 depois (há mais verificações porque as cenas ao calhas foram corridas de seguida). Comando: `LIVE=<versões antigas> node tests/assistente/dados102c.test.js`. Nas cenas ao calhas, com relógios certos, a 5 segundos e a 1 hora de diferença, com a rede a cair e com três telemóveis: 0 registos em falta, 0 diferentes, 0 campos a voltar atrás.
+
+O ✗ que fica é a cena com um telemóvel ainda na 101: três campos voltaram a um valor antigo em 360 operações. A 101 guarda só a última versão e isso não se resolve deste lado. Sem a 102 em nenhum telemóvel é pior (9 nas sementes que ele correu). **Os dois telemóveis devem ser atualizados no mesmo dia.** Essa cena não está na verificação de sempre; corre-se à mão com `sim101`.
+
+Fica também por resolver um caso raro: um telemóvel para a mamada e o outro, sem saber, troca de lado depois. A mamada volta a decorrer.
+
+**Não feitos:** a linha «Data de nascimento por definir» com reticências a 200%, «Aujourd'hui» 3 px fora do botão a 320 px e 200%, e a página de privacidade seguir o tema da app.
+
+Dez erros novos (A39 a A48) e o A34 refeito: 11 de 11 apanhados, dois só depois de reforçar o ensaio ou o erro (`a-erros-A39-A48.txt`).
 
 ### 5. Dos problemas baixos
 
