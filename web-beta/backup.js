@@ -74,7 +74,9 @@ function bkOther(body) {
   if (sn === false || sd === false) return f;
   // the records say it themselves: their ids are random, so a file whose records are mostly already here is of this baby
   const ids = (Array.isArray(body.recs) ? body.recs : []).filter(r => r && typeof r.id === 'string' && r.id !== 'settings' && r.ts).map(r => r.id);
-  if (ids.length && ids.filter(i => recs.has(i)).length * 2 > ids.length) return null;
+  // (unless they came in with "Repor mesmo assim": then they prove nothing)
+  const mixed = new Set(LS.get('bkMixed', []));
+  if (ids.length && !ids.some(i => mixed.has(i)) && ids.filter(i => recs.has(i)).length * 2 > ids.length) return null;
   if (!sn && !sd) return f;
   return sn && sd && !(f.id && mine) ? null : { ...f, maybe: true };
 }
@@ -177,7 +179,7 @@ const bkFullHtml = () => `<div class="alert amber" id="bk-msg" data-t><b>${tr('N
 const bkLeft = m => m.left ? ' ' + tx(m.left === 1 ? '{a} ficou de fora: é um registo que este bebé já tem com outros dados, como uma vacina ou um marco.' : '{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
 const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos', { a: n }), bkGot = n => tx(n === 1 ? '{a} registo importado' : '{a} registos importados', { a: n });
 function bkMerge(arr, keepProfile, fill) {
-  adopt(); let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
+  adopt(); undone.clear(); undoSay([]); let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
@@ -193,8 +195,12 @@ function bkMerge(arr, keepProfile, fill) {
   }
   cache = {}; let ok = true; if (touched.size) hold(true);
   for (const b of touched) if (!persist(b)) { ok = false; break; }
-  if (!ok) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); hold(false); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
-  hold(false); touched.forEach(b => touch(b));
+  if (!ok) { for (const id of was.keys()) undone.set(id, (recs.get(id) || {}).u || 0); for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); hold(false); undoSay([...undone]); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
+  if (keepProfile) { // another baby's records went in: a few of them are kept, to know the same copy again
+    const L = [...was].filter(([id, l]) => !l && (recs.get(id) || {}).ts).map(x => x[0]), st = Math.max(1, Math.ceil(L.length / 60)), mx = LS.get('bkMixed', []);
+    if (L.length) LS.set('bkMixed', [...new Set([...mx, ...L.filter((x, i) => i % st === 0)])].slice(-600));
+  }
+  hold(false); touched.forEach(b => { diskIn(b); touch(b); }); // (what the other window logged meanwhile)
   return { add, upd, same, left };
 }
 
