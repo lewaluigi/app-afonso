@@ -8,8 +8,9 @@
    Escreve tests/voz/RELATORIO.md e sai com erro se algum limite não for cumprido. */
 const http = require('http'), fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const { chromium } = require('playwright');
-const { gerar, LANGS } = require('./gerador.js'), { avaliar } = require('./avaliar.js');
+const GER = require('./gerador.js'), { gerar } = GER, { avaliar } = require('./avaliar.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes(k);
+const LANGS = arg('--linguas') ? arg('--linguas').split(',') : GER.LANGS; // --linguas pt,pt-BR: só para afinar mais depressa, não vale como prova
 const N = +arg('--n', 20000), SEED = 2026, ROOT = path.resolve(arg('--raiz', path.join(__dirname, '..', '..', 'web-beta'))), OUT = arg('--relatorio', path.join(__dirname, 'RELATORIO.md'));
 const LIM = { inv: 1, lvl: [0.99, 0.97, 0.90], selado: 0.02, ms: 50 };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
