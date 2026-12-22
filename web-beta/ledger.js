@@ -547,9 +547,10 @@ function lgClauses(text, L, talk) {
     // "também", "outra vez", a verb of its own) may be another one: both are kept, in yellow, for the person to decide
     const dup = talk && !again && prev && !prev.some(x => x.pre) && kindC(c) && kindC(prev) === kindC(c) && c[0] && (c[0].thn || c[0].jn || LG_AGAIN.test(fa) || c.some(x => x.st && !LG_STATIVE.test(x.f)));
     // a long text: one more of the same kind that has its own time, or names the thing again ("troquei a fralda pelas 7.
-    // fralda com xixi às 22h20", "fez xixi na fralda, fralda com cocó"), is another one; with no sign which, in yellow
+    // fralda com xixi às 22h20", "fez xixi na fralda, fralda com cocó"), is another one; so is a nappy named after a full stop when
+    // the one before was closed with its time ("fez cocó às oito. fralda molhada"); with no sign which, in yellow
     const nounK = cl => cl.some(x => L.nouns.test(x.f) && kindOf(x.f) === kindC(c));
-    if (talk && !dup && !again && same && !looks && !prev.some(x => x.pre) && (hasT(prev) && hasT(c) || nounK(prev) && nounK(c))) { if (!(hasT(prev) && hasT(c))) c[0].dup = 2; res.push(c); continue; }
+    if (talk && !dup && !again && same && !looks && !prev.some(x => x.pre) && (hasT(prev) && hasT(c) || nounK(prev) && nounK(c) || c[0] && c[0].pd && hasT(prev) && !hasT(c) && kindC(c) === 'nappy' && L.nappy.test(' ' + c[0].f + ' '))) { if (!(hasT(prev) && hasT(c))) c[0].dup = 2; res.push(c); continue; }
     if (dup && (looks2 || same)) { c[0].dup = 2; res.push(c); continue; }
     if (dup) c[0].dup = 1; // kept apart here; the records are not joined later either
     if ((looks || looks2 || measure || given) && !again) { c[0].mj = 1; res[res.length - 1] = prev.concat(c); continue; }
@@ -578,8 +579,9 @@ function lgClauses(text, L, talk) {
     } else if (k === 'bottle') { // "biberão de 190 ml, biberão de 150 outra vez": the words say that it is another one
       if (!LG_AGAIN_PROOF.test(str)) return [c]; const sl = lgSlots(L, c), val = c.map((x, q) => { const v = parseFloat(f(x).replace(',', '.')); return /^\d/.test(f(x)) && !sl.time[q] && !lgTimeAt(L, c, q) && v >= 30 && v <= 350 && !/^(min\w*|horas?|hours?|heures?|graus|gotas?|drops|gouttes|g|gramas?)$/.test(f(c[q + 1])) ? q : -1; }).filter(q => q >= 0);
       if (val.length !== 2 || f(c[val[0]]) === f(c[val[1]])) return [c];
-      j = c.findIndex((x, q) => q > val[0] && q < val[1] && (x.st || kindOf(f(x)) === 'bottle') && !/^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 1])) && !(/^(um|o|a|the|un|une|le|el)$/.test(f(c[q - 1])) && /^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 2])))); if (j < 0) return [c];
-      while (j > val[0] + 1 && !stop(c[j - 1])) j--;
+      j = c.findIndex((x, q) => q > val[0] && q < val[1] && !U(x) && (x.st || kindOf(f(x)) === 'bottle') && !/^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 1])) && !(/^(um|o|a|the|un|une|le|el)$/.test(f(c[q - 1])) && /^(de|do|no|of|from|in|du|dans|del|en)$/.test(f(c[q - 2])))); if (j < 0) return [c];
+      // the hour said between the two is of the first ("200 ml around 12 20 bottle of 190"), unless an "and" came before it
+      const tm = q => sl.time[q] || lgTimeAt(L, c, q), e = c.findIndex((x, q) => q > val[0] && q < j && L.joiners.test(f(x)) && !tm(q - 1)); while (j > val[0] + 1 && !(e < 0 && tm(j - 1)) && !stop(c[j - 1])) j--;
     } else if (k === 'nappy') { // "fez cocó e xixi e fralda com cocó às 6": the nappy named again, with again what the first already had
       const ag = LG_AGAIN_PROOF.test(str), nn = q => c.slice(0, q).some(x => L.nouns.test(f(x)) && kindOf(f(x)) === 'nappy');
       j = c.findIndex((x, q) => q > 1 && (L.joiners.test(f(c[q - 1])) || ag && nn(q) && !/^(a|o|as|os|na|no|da|do|de|the|la|le|el|en|dans|in|of|uma|un|une|una)$/.test(f(c[q - 1]))) && L.nouns.test(f(x)) && kindOf(f(x)) === 'nappy' && !L.dirty.test(' ' + f(x) + ' ') && !L.wet.test(' ' + f(x) + ' ')); if (j < 0) return [c];
