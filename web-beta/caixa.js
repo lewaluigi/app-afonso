@@ -68,6 +68,7 @@ function cxSave() {
   try { localStorage.setItem(CX_KEY, JSON.stringify(L)); } catch (e) { try { localStorage.setItem(CX_KEY, JSON.stringify(L.slice(-50))); } catch (e2) { cxFree(); cxNew = L.slice(-50); } } // no room at all: the last ones stay in memory until there is
 }
 // room for the records when the storage is full
+const cxDrop = c => { cxNew = cxNew.filter(x => x.c !== c); const L = cxAll().filter(x => x.c !== c); cxNew = []; try { localStorage.setItem(CX_KEY, JSON.stringify(L)); } catch (e) { } }; // the events of one code
 function cxFree() { cxNew = []; try { localStorage.removeItem(CX_KEY); localStorage.removeItem(CX_KEY.replace('caixa', 'npal')); } catch (e) { } }
 // d: numbers, true/false and short technical texts. Texts are always cleaned here, whoever calls.
 function cx(code, d) {
@@ -136,7 +137,7 @@ function cxHtml() {
 function cxPaint() { const b = document.querySelector('#cxbox'); if (b) { b.innerHTML = cxHtml(); trDom(b); } }
 function cxSheet() {
   cxSw(); openSheet(`<h3>Caixa negra<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé nem nomes. Do que ditas, só tem as palavras que a app não percebeu, com a frase sem nomes nem números. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
+    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé nem nomes. Do que ditas, só tem as palavras que a app não percebeu, sem os números nem os nomes que reconhece. Lê antes de partilhares. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
     <div class="row"><button class="btn pri" style="flex:1" data-a="cxshare">Partilhar</button><button class="btn" style="flex:1" data-a="cxcopy">Copiar</button></div>
     <div id="cxbox" style="margin-top:.8rem">${cxHtml()}</div>
     <button class="btn sm" data-a="cxclear" style="margin-top:.8rem">Esvaziar</button>`);

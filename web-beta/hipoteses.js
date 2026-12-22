@@ -24,7 +24,12 @@ function nbKnown(L) {
   NB_KN.set(ck, f); return f;
 }
 // one reading: higher is better
+const NB_MEMO = new Map(); // the same reading comes again and again while the person speaks
 function nbScore(text, conf, now) {
+  const k = [typeof LANG === 'string' ? LANG : '', typeof frModel === 'function' && frModel() ? 1 : 0, conf, Math.floor((now || Date.now()) / 6e4), text].join('|'); let v = NB_MEMO.get(k);
+  if (!v) { v = nbScore0(text, conf, now); if (NB_MEMO.size > 80) NB_MEMO.clear(); NB_MEMO.set(k, v); } return { ...v };
+}
+function nbScore0(text, conf, now) {
   const L = typeof lgL === 'function' ? lgL() : null, ws = nbWords(text).map(nbKey).filter(Boolean);
   if (!ws.length) return { s: -99, near: -99, good: 0, unk: 0, bad: 0, known: 0, conf };
   const kn = nbKnown(L), miss = ws.filter(w => !kn(w)).length, known = 1 - miss / ws.length;
@@ -88,10 +93,14 @@ function nbPick(alts, now) {
 // knows is changed, never a number, never one real word for another, and what was heard stays one tap away.
 // What most of the readings say at each place (more than half of them, and three readings or more): a slip of the chosen
 // one where all the others agree goes, a number too. Returns { text, mixed }.
-function nbVote(text, others) {
+// Never a word of a record, a side or a number left out because the others did not hear it, and when the engine is sure of
+// this reading (0.8 or more) its numbers stay: what the others say is shown on them. Returns doubt too.
+function nbVote(text, others, conf) {
+  const Lg = typeof lgL === 'function' ? lgL() : null, NW = Lg && typeof NLU_NUM === 'object' && NLU_NUM[lgLc(Lg)] ? NLU_NUM[lgLc(Lg)].w : {}, isN = k => /\d/.test(k) || NW[k] != null, sure = conf >= 0.8, doubt = [];
+  const counts = k => isN(k) || !!(Lg && (lgKindW(Lg, k) || Lg.left && Lg.left.test(k) || Lg.right && Lg.right.test(k)));
   const A = nbWords(text), x = A.map(nbKey), n = others.length + 1, at = x.map(() => new Map()), before = Array.from({ length: x.length + 1 }, () => new Map());
   const add = (m, k, w) => { const o = m.get(k); o ? o.c++ : m.set(k, { c: 1, w }); };
-  if (n < 3) return { text, mixed: [] };
+  if (n < 3) return { text, mixed: [], doubt };
   for (const t of others) {
     const B = nbWords(t), y = B.map(nbKey), T = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
     for (let i = x.length; i >= 0; i--) for (let j = y.length; j >= 0; j--) T[i][j] = i === x.length ? y.length - j : j === y.length ? x.length - i : Math.min(T[i + 1][j + 1] + (x[i] === y[j] ? 0 : 1), T[i + 1][j] + 1, T[i][j + 1] + 1);
@@ -103,18 +112,25 @@ function nbVote(text, others) {
     flush();
   }
   const out = [], mixed = [], top = m => [...m].sort((a, b) => b[1].c - a[1].c)[0];
+  // what most did not hear, one word after another: if one of them is of a record, the whole run stays
+  const lost = x.map((k, i) => { const v = top(at[i]); return !!v && v[0] === '' && v[1].c > n / 2; }), keep = new Set();
+  for (let i = 0; i < x.length; i++) if (lost[i]) { let j = i; while (j < x.length && lost[j]) j++; if (x.slice(i, j).some(counts)) for (let k = i; k < j; k++) keep.add(k); i = j; }
   for (let i = 0; i <= x.length; i++) {
-    const b = top(before[i]); if (b && b[1].c > n / 2) { out.push(b[1].w); mixed.push({ was: '', to: b[1].w }); }
+    const b = top(before[i]); if (b && b[1].c > n / 2 && !(sure && b[0].split(' ').some(isN))) { out.push(b[1].w); mixed.push({ was: '', to: b[1].w }); }
     if (i === x.length) break; const v = top(at[i]), sw = v && v[0] !== x[i] && v[1].c > n / 2;
-    if (sw) { if (v[1].w) { out.push(v[1].w); mixed.push({ was: A[i], to: v[1].w }); } } else out.push(A[i]);
+    if (sw && (keep.has(i) || sure && isN(x[i]) && v[0] !== x[i])) { doubt.push({ was: A[i], to: v[1].w }); out.push(A[i]); }
+    else if (sw) { if (v[1].w) { out.push(v[1].w); mixed.push({ was: A[i], to: v[1].w }); } } else out.push(A[i]);
   }
-  return { text: out.join(' '), mixed };
+  return { text: out.join(' '), mixed, doubt };
 }
 function nbMix(p, now) {
   const L = typeof lgL === 'function' ? lgL() : null; if (!p || p.alts.length < 2 || (typeof lgLc === 'function' ? lgLc(L) : 'pt') !== 'pt') return p;
   const kn = nbKnown(L), un = t => nbWords(t).map(nbKey).filter(w => w && !kn(w)).length, conf = p.alts[p.i].conf;
-  const V = nbVote(p.text, p.alts.filter((_, k) => k !== p.i).map(a => a.text)); let text = V.text, cur = nbScore(text, conf, now); const mixed = V.mixed;
+  const V = nbVote(p.text, p.alts.filter((_, k) => k !== p.i).map(a => a.text), conf); let text = V.text, cur = nbScore(text, conf, now); const mixed = V.mixed;
   { const o = nbScore(p.text, conf, now); if (text !== p.text && (cur.bad > o.bad || cur.unk > o.unk)) { text = p.text; cur = o; mixed.length = 0; } } // never into something that makes less sense
+  // the numbers and the words of records the others did not agree with: shown on the confirmation
+  const seen = (t, ds) => { const W = nbWords(t); for (const q of V.doubt) { const i = W.findIndex((w, k) => nbKey(w) === nbKey(q.was) && !ds.some(d => k >= d.at && k < d.at + d.len)); if (i >= 0) ds.push({ at: i, len: 1, words: W[i], opts: [q.to || ''] }); } return ds.filter(d => d.opts.some(o => o)).sort((a, b) => a.at - b.at).slice(0, 8); };
+  if (V.doubt.length) p = { ...p, diffs: seen(p.text, p.diffs.slice()) };
   if (text === p.text && !un(text)) return p;
   for (let round = 0; round < 6 && un(text); round++) {
     let best = null; const W = nbWords(text);
