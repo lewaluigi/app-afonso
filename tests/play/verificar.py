@@ -142,6 +142,9 @@ for d in ['web-beta']:
     ok('Se usaste a recuperação com Google, o telemóvel guarda o endereço de email dessa conta, para o mostrar.' in sec('telemovel') and "LS.set('gSaved', gTok.email" in open(d + '/cloud.js').read(), f'{d}/privacidade.html: o email da conta Google fica no telemóvel')
     ok('Sem cifra, o servidor guarda apenas: ' in sec('servidor'), f'{d}/privacidade.html: diz que estes dados estão no servidor sem cifra')
     ok('A conta criada com o Google é a exceção: identifica-te' in h and 'não tem dados nenhuns' not in h, f'{d}/privacidade.html: os direitos sobre a conta Google')
+    # (quarta verificação da 102) the texts of what was dictated: said, with the numbers of the code
+    led, hip = open(d + '/ledger.js').read(), open(d + '/hipoteses.js').read()
+    ok('as últimas 12 que foram ouvidas e até 50 que assinalaste como mal percebidas' in sec('telemovel') and 'até 200 frases que confirmaste' in sec('telemovel') and "LS.set('nbLog', log.slice(-12)" in hip and "LS.set('lgMiss', L.slice(-50))" in led and 'LG_EX_MAX = 200' in led, f'{d}/privacidade.html: diz que o texto do que foi ditado fica no telemóvel, e quanto')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')

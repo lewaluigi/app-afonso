@@ -1,13 +1,13 @@
 # Parte A: problemas da verificação independente da Parte 5
 
-Versão 102 · 16 de dezembro de 2026 · feita no ramo local `v102` e juntada ao ramo `ccr-19acc4e3-t9x3ul` e ao `main` ao publicar; o commit é o que traz este relatório. Os testes foram corridos neste ciclo sobre esse código; as saídas estão nesta pasta (`a-*`).
+Versão 102 · 22 de dezembro de 2026 · feita no ramo local `v102` e juntada ao ramo `ccr-19acc4e3-t9x3ul` e ao `main` ao publicar; o commit é o que traz este relatório. Publicada primeiro na versão de testes e só depois no live. Os testes foram corridos neste ciclo sobre esse código; as saídas estão nesta pasta (`a-*`).
 
 ## O que piorou (primeiro)
 
 0. **A primeira verificação independente desta parte reprovou-a, e a 102 não foi publicada nesse estado.** Encontrou um problema alto (o «Importar JSON» misturava dois bebés sem aviso), vários médios e 9 erros de propósito que os meus testes não apanhavam. Está tudo em `a-verificacao-independente.md`, sem edições, e o que fiz a cada ponto está em «Depois da primeira verificação independente», abaixo. A segunda verificação (`a-verificacao-independente-2.md`, sem edições) aprovou com reservas: nenhum problema alto, seis médios e dez baixos, e 9 dos seus 21 erros de propósito não eram apanhados. O que fiz está em «Depois da segunda verificação independente». A terceira (`a-verificacao-independente-3.md`, sem edições) também aprovou com reservas e mostrou que duas dessas correções estavam incompletas (entrar pela ligação ou pelo QR continuava sem o aviso novo; os botões do modo só de leitura apareciam mas não respondiam) e que 14 dos seus 17 erros de propósito não eram apanhados. O que fiz está em «Depois da terceira verificação independente».
 
-1. **O esquema do servidor passou à versão 2.** Apagar a conta Google precisa de uma função nova no servidor (`gaccount_del()`). Já a correste no Supabase real (commit `a06a9d2`), e o diagnóstico pela app confirmou «versão 2, tudo pronto» antes de a 102 ir para o live (`a-diagnostico-real-v2.md`). Quem tiver um servidor ainda na versão 1 vê no Diagnóstico «Versão 1 (esta app espera a 2)» e o botão de apagar a conta responde que o servidor precisa de ser atualizado; o resto funciona.
-2. **A página de privacidade mostra «POR PREENCHER» a amarelo** no responsável e no contacto, como pediste. Está assim no live até os preencheres.
+1. **O esquema do servidor passou à versão 2.** Apagar a conta Google precisa de uma função nova no servidor (`gaccount_del()`). Já a correste no Supabase real (commit `a06a9d2`), e o workflow do diagnóstico, corrido com o código da 102 (`00d78bd`) antes de qualquer publicação no live, confirmou «versão 2, tudo pronto» (execução 51007329303, na tabela «Testado no GitHub»). Quem tiver um servidor ainda na versão 1 vê no Diagnóstico «Versão 1 (esta app espera a 2)» e o botão de apagar a conta responde que o servidor precisa de ser atualizado; o resto funciona.
+2. **A página de privacidade mostra «POR PREENCHER» a amarelo** no responsável e no contacto, como pediste. Fica assim, também no live, até os preencheres.
 3. **Repor ou importar «mesmo assim» os registos de outro bebé passou a só acrescentar.** Antes, um registo com o mesmo identificador (há identificadores fixos: as consultas do plano de vacinas, os marcos) era trocado pelo da cópia se este fosse mais recente. Agora o que o bebé já tem nunca muda numa reposição forçada. Quem queria mesmo «a versão da cópia» nesses registos deixa de a ter.
 4. **«Ficam as 7 cópias mais recentes» só apaga cópias feitas com a chave atual do bebé.** Ficheiros com o mesmo nome feitos com outra chave (um bebé removido, uma palavra-passe antiga) deixam de ser apagados pela app e vão ficando na pasta até os apagares à mão.
 5. **Um 403 sem código do Postgres deixou de mandar correr o `schema.sql`** e passou a dizer que o servidor recusou a chave da app. É mais certo, mas é uma mensagem que mudou (ver «Testes que mudaram»).
@@ -17,7 +17,7 @@ Versão 102 · 16 de dezembro de 2026 · feita no ramo local `v102` e juntada ao
 9. **«Recuperar com nome e frase» ou «com Google» seguido de «Não entrar» já não deixa o acesso marcado como guardado** neste telemóvel. Antes ficava marcado logo; agora só depois de entrar.
 10. **No modo só de leitura passa a ser possível apagar os acessos de recuperação do servidor** (os dois botões funcionam). Quem só vê os registos consegue apagar um acesso se souber o nome e a frase, ou a conta Google: é o mesmo que já podia fazer num telemóvel sem família.
 
-Nenhum número da voz mudou: a Parte A não toca na voz, e a tabela do voz-essencial é igual, linha a linha, à da 101 (`a-voz-essencial.md`).
+**A voz mudou pouco, e só para corrigir erros** achados pelo caminho: doses com «e um» («vinte e uma gotas» dava 1 gota, «vingt et un ml» dava 1 ml) e um texto guardado que podia passar para outro bebé (`vozfix.js`, `hipoteses.js`, `ledger.js`). O voz-essencial continua a zero (`a-voz-essencial.md`, e a execução do GitHub). Convém rever doses antigas em gotas ditadas por voz.
 
 ## O que mudou
 
@@ -82,7 +82,7 @@ Reescrita. Saíram as duas frases que não eram verdade («apagar tudo o resto a
 | **B2** Importar o JSON do próprio bebé sem data de nascimento avisa «outro bebé» | Não corrigido: sem a data não há forma segura de saber que é o mesmo bebé. Dito em «O que não está garantido» |
 | **B3** Rotação: menos de 7 cópias próprias com ficheiros de outra chave mais recentes; leituras repetidas | Ficam sempre as 7 próprias mais recentes, contadas só entre as suas; cada ficheiro é lido uma vez e lembrado |
 | **B4** «Nada guardado» e «Guardar acesso» não diziam que a conta ficou criada | As duas folhas dizem-no, e «Nada guardado» tem o botão para apagar a conta |
-| **B5** Conta Google sem email | Não corrigido (raro). Dito em «O que não está garantido» |
+| **B5** Conta Google sem email | Corrigido mais tarde (secção 4g) |
 | **B6** Modo só de leitura sem os botões de apagar | Aparecem (mas não respondiam: corrigido só depois da terceira verificação, 4d) |
 | **B7** Privacidade | Diz o que vai na cópia automática do Android (registos sem cifra, segredo da família, chave do GitHub), como a apagar, que remover a app não a apaga, que o servidor guarda a ordem de chegada, que a cifra depende da força da frase e que só as 10 ligações mais recentes se apagam na app |
 | **B8** Francês com «tu» e «vous», espanhol com duas palavras para a mesma coisa | Linhas novas em «vous», «móvil» e «registros» |
@@ -298,6 +298,19 @@ O ensaio dele entrou como `dados102e.test.js`, e com a app cheia como `dados102e
 
 No uso normal não encontrou perdas nem duplicados. Encontrou 8 situações limite, todas também na 101: sete corrigidas (ecrã bloqueado, telemóvel sem espaço, registo grande demais para a família) e uma que fica como limite (repor uma cópia horas depois recua o campo que outro telemóvel mudou no mesmo registo). A lista, os ensaios e o que mudei neles estão em `a-tester-dados-12.md`.
 
+### 4p. Depois da verificação independente final (instância nova, commit b5ea84c)
+
+Aprovou com reservas (`a-verificacao-independente-4.md`, sem edições). Não encontrou falhas da app que percam dados, misturem bebés na cópia ou apaguem a conta errada. O que fiz às reservas:
+
+| Reserva | O que mudou |
+|---|---|
+| Faltava o diagnóstico do servidor real com o código da 102 | Corrido: execução 51007329303, «versão 2, tudo pronto» |
+| Enviar um registo às claras não era apanhado por nenhum ensaio | `dados12/e9-grande.js` olha para o corpo do pedido (só identificador, instante e texto cifrado) e `dados12/e11-ultima.js` confirma que nenhuma linha se lê sem a chave. Com o erro B2 do verificador, falha |
+| «Fica a última mudança» sem prova | `dados12/e11-ultima.js`, pelas duas ordens de chegada. Com o erro B3 do verificador, falha 2 de 3 |
+| O emulador abriu a página da 101, que é a publicada | Só se resolve depois de publicar: a execução a seguir ao deploy fica na tabela do GitHub |
+| A privacidade não dizia que o texto ditado fica no telemóvel | Diz, com os números, e o `verificar.py` confere-os com o código |
+| Frases desatualizadas neste relatório e no da Parte C | Corrigidas |
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -312,7 +325,7 @@ No uso normal não encontrou perdas nem duplicados. Encontrou 8 situações limi
 | `tests/assistente/copia.test.js` | 233/233, exit 0 | `a-testes-saida.txt` |
 | `tests/assistente/servidor.test.js` | 199/199, exit 0 | `a-testes-saida.txt` |
 | `tests/servidor/esquema.sh` (Postgres 16 local) | 35/35, exit 0 | `a-testes-saida.txt` |
-| `tests/play/verificar.py` | 98/98, exit 0 | `a-testes-saida.txt` |
+| `tests/play/verificar.py` | 111/111, exit 0 | `a-testes-saida.txt` |
 | Os outros 27 testes de `tests/assistente/` e `tests/voz/ponta-a-ponta.test.js` | todos com exit 0 | `a-testes-saida.txt` |
 | `dados-live.test.js` contra o live 101 (`6c48a05`) e o live 100 (`15163dd`) | 7/7 e 7/7 | `a-testes-saida.txt` |
 | Voz essencial | tudo a zero, exit 0; igual à 101 | `a-voz-essencial.md` |
@@ -332,7 +345,9 @@ No ramo de trabalho, antes de publicar. «De propósito» quer dizer que a execu
 | E1, voltar fecha a app (de propósito) | `b5ea84c` | vermelho, como devia | [50996869166](https://github.com/lewaluigi/app-afonso/actions/runs/50996869166) |
 | E6, o emulador nunca arranca (de propósito) | `b5ea84c` | verde, «emulador indisponível» | [50996883912](https://github.com/lewaluigi/app-afonso/actions/runs/50996883912) |
 | E7, arranca à segunda e voltar fecha a app (de propósito) | `b5ea84c` | vermelho, como devia | [50996895978](https://github.com/lewaluigi/app-afonso/actions/runs/50996895978) |
-GH_FINAL
+| Verificar tudo | `00d78bd` | verde | [51005263073](https://github.com/lewaluigi/app-afonso/actions/runs/51005263073) |
+| APK de testes no emulador | `00d78bd` | verde | [51007325280](https://github.com/lewaluigi/app-afonso/actions/runs/51007325280) |
+| APK do live no emulador (API 29, 34 e 36) | `00d78bd` | verde | [51007321389](https://github.com/lewaluigi/app-afonso/actions/runs/51007321389) |
 
 ### Não testado
 
@@ -430,7 +445,7 @@ Sessenta e cinco, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída
 
 ## Verificação independente
 
-A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. As três sem edições.
+A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). Todas sem edições.
 
 ## O que não está garantido
 
@@ -444,6 +459,5 @@ A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda 
 - A medicação só conta para o «perfil vazio» quando não é exatamente a Vitamina D de origem: quem só mudou a hora da Vitamina D tem um bebé «com dados»; quem a desligou também.
 - **A sincronização antiga por GitHub (na 102) ainda junta dois bebés sem aviso** se colares o código de configuração do repositório de outro bebé, e envia os registos sem cifra para esse repositório (M1 da segunda verificação). Fica resolvido na Parte B (103), que tira a ligação a quem não a usa.
 - Importar o ficheiro exportado do próprio bebé quando ele não tem data de nascimento avisa «outro bebé», e «Importar mesmo assim» só acrescenta (as alterações mais recentes do ficheiro aos registos que já cá estão não entram).
-- Uma conta Google que não entregue o email: o aviso de «outra conta» aparece ao apagar a própria conta, e o telemóvel não a esquece.
 - Entrar na família do próprio bebé, num telemóvel onde já puseste o nome, faz aparecer o aviso: é uma folha a mais, não uma mistura.
 - `allowBackup`, a chave estrangeira do `gvault` e o que o Supabase guarda nos seus próprios registos (ver «Não corrigido, de propósito»).
