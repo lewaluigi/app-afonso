@@ -714,7 +714,7 @@ async function backupRestore(day) {
   const r = await gh(`/contents/backups/${day}.json`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('GitHub ' + r.status);
   const arr = JSON.parse(await r.text()); if (!Array.isArray(arr)) throw new Error('Cópia inválida');
   let n = 0; const now = Date.now(), touched = new Set();
-  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0 }) === JSON.stringify({ ...r, u: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
+  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0, vt: 0 }) === JSON.stringify({ ...r, u: 0, vt: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
   cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
 }
 function backupInviteHtml() {
