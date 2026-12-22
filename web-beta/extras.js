@@ -808,7 +808,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 103;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
-  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
+  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
@@ -925,7 +925,7 @@ function welcome() {
   // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
   if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
   const s = S(), lang = langGet(); LS.set('ver', APP_VER);
-  openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
+  openSheet(`<h3 id="wel">Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <div class="f"><span>2. O bebé</span></div>
     <label class="f"><span>Nome</span><input type="text" data-s="name" value="${esc(s.name === 'Bebé' ? '' : s.name)}" maxlength="40" autocomplete="off"></label>
@@ -933,7 +933,7 @@ function welcome() {
     <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
     <div class="f"><span>3. Quem está a registar?</span></div>
     <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
-    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button></div>
+    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
 }
 // Fictional fortnight of a three-week-old, so every screen has something to show.
@@ -1068,7 +1068,7 @@ function shareSheet(fresh) {
       <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
       <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
       : `<p class="mute">Cria uma ligação que abre o resumo dos últimos 7 dias e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
-      <button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+      ${outHtml(['Sai do telemóvel, cifrado: o resumo dos últimos 7 dias, com o nome do bebé, e as últimas medições.', 'A chave para o ler vai só na ligação. O servidor não o consegue ler e apaga-o depois dos 7 dias.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
     ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
 }
 Object.assign(EXTRA_ACTIONS, {

@@ -697,7 +697,7 @@ function ghCardHtml() {
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
       <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>`}
-      <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="unsync">Desligar</button></div>`;
+      <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
   ['family', 'family', 'Família e partilha', ['Sincronização entre telemóveis', 'Cópias de segurança', 'Convidar alguém só para ver'], 'nappy'],
@@ -917,7 +917,7 @@ const A = {
   settheme(d) { themed(() => { LS.set('theme', d.v); applyTheme(); render(true); }); },
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
-  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); },
+  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) svFirst(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
   setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },

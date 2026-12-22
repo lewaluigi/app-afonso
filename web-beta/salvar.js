@@ -185,6 +185,8 @@ function svGone(pre) {
   return p.then(async r => { if (r.ok || r.err === 'empty' || r.err === 'off') await svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre && !m.gone).map(m => m.key))); return r; }).catch(() => ({ ok: false }));
 }
 const svWipe = pre => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { });
+// what is really written on the phone, read again from it
+const svDisk = () => LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).filter(svLive);
 const svDel = () => [...recs.values()].filter(r => r.x && r.id !== 'settings' && (r.u || 0) > Date.now() - SV_TRASH && !(r.vt && r.vt['!'])).sort((a, b) => b.u - a.u);
 async function svSheet() {
   let l = [], err = false; try { l = await svMetas(); } catch (e) { err = true; }
@@ -236,7 +238,27 @@ async function svFromText(text) {
   if (!l || !l.length) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b>${tr('Nada foi mudado.')}</div>`);
   if (cut) toast('O ficheiro está danificado: entra o que se consegue ler'); return svIn({ recs: l, baby: j && j.baby });
 }
+// first use, or the app installed again: where the records are, and what keeps them outside the app
+function svFirst() {
+  const f = bkFolderOk(); if (DEMO || bkState().mode) return;
+  openSheet(`<h3>${tr('Guarda os registos também fora da app')}</h3><p>${tr(f ? 'Os registos ficam só neste telemóvel. Se desinstalares a app ou perderes o telemóvel, perdem-se todos, a não ser que haja cópias numa pasta tua.' : 'Os registos ficam só neste browser. Se limpares os dados do browser ou perderes o telemóvel, perdem-se todos, a não ser que tenhas descarregado cópias.')}</p>
+    <p>${tr('As cópias são cifradas com uma palavra-passe que escolhes. A palavra-passe não se recupera: sem ela, as cópias não se abrem.')}</p>
+    <button class="btn pri wide" data-a="bkopen">${tr(f ? 'Escolher a pasta das cópias' : 'Ligar as cópias cifradas')}</button><button class="btn wide" style="margin-top:.6rem" data-a="svopen">${tr('Já tenho cópias: recuperar')}</button><button class="btn wide" style="margin-top:.6rem" data-a="close">${tr('Agora não')}</button>
+    <small class="mute" style="display:block;margin-top:.7rem">${tr('Podes fazê-lo mais tarde em Mais, Dados e privacidade.')}</small>`);
+}
+// leaving the old GitHub sync without going to a family: the last things there come in first, and the records are counted
+const svCount = () => [...recs.values()].filter(svLive).length;
+function svStay(miss) {
+  openSheet(`<h3>${tr('Ficar só neste telemóvel')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><p data-t>${tx('Há {a} registos neste telemóvel. Ficam todos.', { a: svCount() })}</p>${miss ? `<div class="alert amber" id="gh-miss" data-t><b>${tr('Não foi possível ir buscar o que há de novo ao GitHub.')}</b>${tr('Se outro telemóvel registou alguma coisa entretanto, essa parte não fica neste.')}</div>` : ''}<p class="mute">${tr('Os registos deixam de ir para o GitHub e os outros telemóveis deixam de receber os deste. O que já está no repositório continua lá, sem cifra, até o apagares no GitHub.')}</p><button class="btn pri wide" data-a="ghstayok"${miss ? ' data-v="1"' : ''}>${tr(miss ? 'Ficar mesmo assim' : 'Ficar só neste telemóvel')}</button>`);
+}
 const SV_ACTIONS = {
+  ghstay() { if (syncCfg && !syncCfg.cloud) svStay(false); },
+  async ghstayok(d) {
+    if (!syncCfg || syncCfg.cloud) return; const at = $('#sheet [data-a="ghstayok"]');
+    if (!d || !d.v) { await syncNow(true); for (let i = 0; i < 120 && syncSt.busy; i++) await new Promise(k => setTimeout(k, 500)); if (!syncCfg || syncCfg.cloud || $('#sheet [data-a="ghstayok"]') !== at) return; if (!navigator.onLine || syncSt.err || dirty.size) return svStay(true); }
+    await svCopy('importar'); const n = svCount(); A.unsync(); const m = svDisk().length;
+    openSheet(`<h3>${tr('Ficar só neste telemóvel')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="gh-stay" data-t><b>${tr('Desligado do GitHub.')}</b>${tx('Registos antes: {a}. Registos depois: {b}.', { a: n, b: m })}</div>`);
+  },
   svoffer() { svOffer(); }, svback() { svBack(); }, svtrash() { svTrash(); },
   async svopen() { await svSheet(); },
   svskip() { SV.pend = null; LS.set('svSkip', Date.now()); LS.set('svBad', null); for (const b of SV.miss) persist(b); SV.miss = []; svBack(); renderBkWarn(); svDaily(); },

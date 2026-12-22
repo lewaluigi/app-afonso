@@ -224,7 +224,7 @@ T.I = async b => {
 // J. double tap on "Criar família": one family, not an orphan left on the server that nobody can delete
 T.J = async b => {
   const p = await page(b, { lat: { fam_create: 400 } }); await baby(p, 'Bia', '2026-01-02', 1, 'da Bia'); await card(p);
-  await p.click('#view [data-a="famnew"]'); await p.waitForTimeout(150); await p.click('#view [data-a="famnew"]'); await p.waitForTimeout(1500);
+  await p.click('#view [data-a="famask"]'); await p.waitForTimeout(400); await p.click('#sheet [data-a="famnew"]'); await p.waitForTimeout(150); await p.click('#sheet [data-a="famnew"]'); await p.waitForTimeout(1500);
   ok(p.srv.calls.filter(c => c === 'fam_create').length === 1, 'J: dois toques em «Criar família»: famílias criadas no servidor: ' + p.srv.calls.filter(c => c === 'fam_create').length);
   await p.context().close();
 };

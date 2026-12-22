@@ -117,7 +117,7 @@ const af1 = 'AF1.' + Buffer.from(JSON.stringify({ repo: REPO, token: TOKEN })).t
     const h = await family(p);
     ok(!/sy-repo|sy-token|data-a="connect"|data-a="copycode"|view-token|data-a="viewcode"/.test(h), 'A: Família e partilha sem formulário nem botões para ligar um repositório');
     ok(!/GitHub/.test(h.replace(/<details[^>]*>\s*<summary[^>]*>Apagar acessos[\s\S]*?<\/details>/, '')), 'A: quem não usa não vê a palavra GitHub no cartão da sincronização');
-    ok(/data-a="famnew"/.test(h), 'A: a família cifrada continua lá (Criar família)');
+    ok(/data-a="famask"/.test(h), 'A: a família cifrada continua lá (Criar família)');
     ok(await p.evaluate(() => typeof tryConnect === 'undefined' && !A.connect && !A.copycode && !A.viewcode), 'A: a função e as ações de ligar já não existem na app');
     await p.fill('#sy-code', af1); await p.click('[data-a="usecode"]'); await p.waitForTimeout(500);
     let s = await st(p);
@@ -318,6 +318,20 @@ const af1 = 'AF1.' + Buffer.from(JSON.stringify({ repo: REPO, token: TOKEN })).t
     await p.evaluate(() => { ghMoveSheet(); ghMove(); }); ok(await waitFor(p, '#ghm-done'), 'G2: passar outra vez chega ao fim'); await idle(p);
     const fam = [...w.fams.values()][0]; s = await st(p); ok(w.fams.size === 1 && fam.rows.size === N && s.n === N, `G2: todos, uma vez cada: ${fam && fam.rows.size} no servidor, ${s.n} no telemóvel`);
     ok(p.errs.length === 0, 'G2: sem erros na página: ' + p.errs.join(' | ')); await p.context().close();
+  }
+
+  // ---------- H. "Ficar só neste telemóvel": nothing lost, nothing sent any more, counted before and after ----------
+  {
+    const w = world(D.repo), p = await phone(b, w, { recs: D.phone }); await idle(p); await family(p); ok(!await p.$('#view [data-a="unsync"]') && !!await p.$('[data-a="ghmove"]') && !!await p.$('[data-a="ghstay"]'), 'H: quem usa o GitHub vê as duas saídas');
+    // another phone writes to the repository just before: it is fetched first
+    const nr = rec(700, U0 + 99999), bk = bucket(nr), fl = w.files.get(bk), l = fl ? JSON.parse(fl.txt) : []; w.files.set(bk, { sha: 's' + (++w.shaN), txt: JSON.stringify([...l, nr]) });
+    await p.click('[data-a="ghstay"]'); await p.waitForTimeout(200); await p.click('[data-a="ghstayok"]'); ok(await waitFor(p, '#gh-stay'), 'H: chega ao fim'); const s = await st(p), t = await p.textContent('#gh-stay'), c = t.match(/\d+/g) || [];
+    ok(s.n === N + 1 && s.ids.includes(nr.id), `H: ficam todos, com o que faltava do repositório: ${s.n} de ${N + 1}`); ok(c.length === 2 && c[0] === c[1] && +c[0] > 0, 'H: mostra as contagens antes e depois, iguais: ' + t);
+    ok(s.sync === null && !s.ls.includes(TOKEN), 'H: a chave do repositório sai do telemóvel'); const g0 = w.ghCalls; await p.evaluate(() => { put({ id: newId(), k: 'nappy', ts: Date.now(), w: 1 }); return syncNow(); }); await p.reload(); await p.waitForTimeout(2500); ok(w.ghCalls === g0 && !w.calls.length, `H: depois disso nada vai para o GitHub nem para o servidor: ${w.ghCalls - g0}, ${w.calls.length}`);
+    ok((await st(p)).n === N + 2, 'H: e nada se perde ao reabrir'); ok(!p.errs.length, 'H: sem erros: ' + p.errs.join(' | ')); await p.context().close();
+  }
+  {
+    const w = world(D.repo), p = await phone(b, w, { recs: D.phone }); await idle(p); const n0 = (await st(p)).n; w.gh = 'down'; await family(p); await p.click('[data-a="ghstay"]'); await p.waitForTimeout(200); await p.click('[data-a="ghstayok"]'); ok(await waitFor(p, '#gh-miss'), 'H: sem resposta do GitHub, avisa e não desliga sem perguntar'); ok((await st(p)).sync.token === TOKEN, 'H: continua ligado'); await p.click('[data-a="ghstayok"]'); ok(await waitFor(p, '#gh-stay') && (await st(p)).n === n0, 'H: «Ficar mesmo assim» desliga sem perder nada'); await p.context().close();
   }
 
   await b.close();
