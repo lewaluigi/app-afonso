@@ -16,12 +16,12 @@ async function cloudEnc(r, cfg) { const iv = crypto.getRandomValues(new Uint8Arr
 async function cloudDec(d, cfg) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(cfg), b.subarray(12)))); }
 async function cloudRpc(fn, body, tok) {
   const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
-  const r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) });
+  let r; try { r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) }); } catch (e) { cxE('SYNC-001', e, { f: fn }); throw e; }
   if (!r.ok) {
     let m = '', c = ''; try { const j = await r.json(); m = j.message || ''; c = j.code || ''; } catch (e) { }
     // PGRST202: the function is not on the server (schema older than the app); 42501: no permission to call it
     const e = new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : c === 'PGRST202' ? 'O servidor precisa de ser atualizado (Mais › Ajuda › Diagnóstico do servidor)' : c === '42501' ? 'O servidor recusou o pedido (Mais › Ajuda › Diagnóstico do servidor)' : 'Servidor ' + r.status);
-    e.status = r.status; e.code = c; throw e;
+    e.status = r.status; e.code = c; e.cx = 1; cx(c === 'PGRST202' ? 'SYNC-004' : m === 'forbidden' || c === '42501' || r.status === 401 || r.status === 403 ? 'SYNC-003' : 'SYNC-002', { f: fn, http: r.status, n: c }); throw e;
   }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -31,11 +31,11 @@ async function cloudSync(manual) {
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
   syncSt.busy = true; let changed = false;
   try {
-    let since = LS.get('csince', 0); const touched = new Map();
+    let since = LS.get('csince', 0), bad = 0; const touched = new Map();
     for (let page = 0; page < 400; page++) {
       const rows = await cloudRpc('rec_pull', { p_fam: syncCfg.fam, p_since: since }); if (!rows || !rows.length) break;
       for (const row of rows) {
-        since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { continue; }
+        since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { bad++; continue; }
         if (!r || r.id !== row.id) continue; // the server cannot swap one record for another
         const l = recs.get(r.id), b = bucketOf(r);
         if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); changed = true; if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = r.u; }
@@ -55,9 +55,11 @@ async function cloudSync(manual) {
       }
       if (dirty.get(b) === v) dirty.delete(b);
     }
+    if (bad) cx('SYNC-005', { n: bad });
+    if (syncSt.err || manual === true) cx('SYNC-101');
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { syncSt.err = e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  } catch (e) { if (!e.cx && !/fetch|network/i.test(e.message || '')) cxE('SYNC-007', e); syncSt.err = e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
   render();
@@ -361,11 +363,14 @@ function srvHtml(c) {
     ${srvNeedsFix(c) ? `<div class="alert amber"><b>${tr('O servidor precisa de ser atualizado.')}</b>${tr('Quem gere o servidor corre o ficheiro supabase/schema.sql no SQL Editor do Supabase. Pode ser repetido sem perder dados.')}</div>` : ''}
     <p class="mute">${tr('A app continua a funcionar neste telemóvel: os registos ficam guardados aqui e o que precisa do servidor volta quando ele estiver pronto.')}</p>`;
 }
+// the last events of the synchronisation, from the "caixa negra"
+const srvLog = () => cxAll().filter(x => cxType(x.c) === 'SYNC').slice(-10).reverse();
+const srvBox = () => { const L = srvLog(); return `<h2>${tr('Últimos eventos')}</h2><div class="card" id="srvev">${L.length ? L.map(x => `<div class="kv"><span data-notr>${esc(cxWhen(x.t))} · ${esc(x.c)}${x.n > 1 ? ' ×' + x.n : ''}</span><b data-t>${esc(tr(CX_CODES[x.c][0]))}</b></div>`).join('') : `<p class="mute">${tr('Ainda não há eventos.')}</p>`}</div>`; };
 Object.assign(CLOUD_ACTIONS, {
   async srvdiag() {
     openSheet(`<h3>${tr('Diagnóstico do servidor')}<button class="btn sm" data-a="close">Fechar</button></h3><div id="srvdg"><p class="mute">${tr('A verificar…')}</p></div><button class="btn wide" data-a="srvcopy">${tr('Copiar diagnóstico')}</button>`);
-    srvLast = await srvCheck();
-    const el = $('#srvdg'); if (el) { el.innerHTML = srvHtml(srvLast); trDom(el); }
+    srvLast = await srvCheck(); cx('SYNC-102', { x: srvLast.net, v: srvLast.v, http: srvLast.status, n: srvNeedsFix(srvLast) ? 1 : 0 });
+    const el = $('#srvdg'); if (el) { el.innerHTML = srvHtml(srvLast) + srvBox(); trDom(el); }
   },
   async srvcopy() {
     const c = srvLast || await srvCheck();

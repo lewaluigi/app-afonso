@@ -39,7 +39,7 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
   const init = () => { if (sessionStorage.getItem('s')) return; const B = /\/beta\//.test(location.pathname) ? 'btb' : 'bt', set = (k, v) => localStorage.setItem(B + ':' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); set('micExplained', true); localStorage.setItem(B + 'p:lang', '"pt"'); sessionStorage.setItem('s', 1); };
   // the app leaves the screen and comes back, as Android does with the WebView
   const vis = (p, v) => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }, v);
-  const log = p => p.evaluate(() => LS.get('micLog', []).filter(x => x.ev === 'update').map(x => x.d).join(' | '));
+  const log = p => p.evaluate(() => cxMic(10).filter(x => x.ev === 'update').map(x => x.d).join(' | '));
   const reloaded = async (p, ms) => { try { await p.waitForFunction(() => !window.__m, null, { timeout: ms || 15000 }); await p.waitForLoadState('load'); await p.waitForTimeout(1200); return true; } catch (e) { return false; } };
 
   // ================= the site =================

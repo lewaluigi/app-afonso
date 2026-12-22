@@ -1,9 +1,19 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
-const V = PRE + '103';
-const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const V = PRE + '104';
+const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+// failures go to the page's "caixa negra" (caixa.js): left in a cache of their own, because there is no localStorage here
+let noteN = 0;
+async function note(c, e, f) {
+  try {
+    if (++noteN > 20) return; const k = await caches.open('caixa');
+    await k.put('caixa-' + Date.now() + '-' + noteN, new Response(JSON.stringify({ c, m: String(e && e.message || e || '').slice(0, 200), f: f || '', v: V })));
+    for (const w of await self.clients.matchAll({ includeUncontrolled: true })) w.postMessage('caixa');
+  } catch (x) { }
+}
+self.addEventListener('error', e => note('SW-004', e.message)); self.addEventListener('unhandledrejection', e => note('SW-004', e.reason));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PRE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -27,7 +37,7 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
-    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(x => { if (!hit) note('SW-003', x, u.pathname.split('/').pop()); if (hit) return hit; throw x; });
     return hit || net;
   }));
 });

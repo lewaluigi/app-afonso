@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
     const dm = demo(122, Date.now()); await p.evaluate(([recs, s]) => { setS(s, true); for (const r of recs) put({ ...r }, true); render(true); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds }]);
     return p;
   }
-  const st = p => p.evaluate(() => ({ starts: window.__starts || [], log: LS.get('micLog', []).map(x => x.ev + ' ' + x.d), noX: micNoX(), rec: !!micCur, text: (document.querySelector('#cvtext') || {}).textContent || '', toast: document.querySelector('#toast.on') ? document.querySelector('#toast').innerText : '' }));
+  const st = p => p.evaluate(() => ({ starts: window.__starts || [], log: cxMic(10).map(x => x.ev + ' ' + x.d), noX: micNoX(), rec: !!micCur, text: (document.querySelector('#cvtext') || {}).textContent || '', toast: document.querySelector('#toast.on') ? document.querySelector('#toast').innerText : '' }));
   const cancel = p => p.evaluate(() => EXTRA_ACTIONS.cvcancel());
 
   // ---- 1. the Pixel: error 7 after 1 second with extras, works without; continuous recording ----

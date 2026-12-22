@@ -167,7 +167,7 @@ const BROWSER = (o) => {
   const dg = await p.locator('#sheet').innerText();
   ok(/APK/.test(dg) && /Plugin de voz \(Speech\)\s*sim/.test(dg) && /Voz offline da língua da voz\s*sim/.test(dg) && /Autorização do microfone \(Android\)/.test(dg) && /Últimos eventos/.test(dg) && /no-start/.test(dg), 'diagnóstico: onde, ponte, autorização, voz offline, eventos');
   ok(/Último motor usado\s*Normal \(sistema\) · pt-PT · Com internet: reconhecimento normal do sistema/.test(dg), 'diagnóstico: motor usado e porquê');
-  const evs = await p.evaluate(() => LS.get('micLog', []).filter(e => e.ev === 'engine').map(e => e.d));
+  const evs = await p.evaluate(() => cxMic(10).filter(e => e.ev === 'engine').map(e => e.d));
   ok(evs.length >= 1 && evs.some(x => /^Normal \(sistema\)/.test(x)), 'eventos: o motor de cada tentativa: ' + evs.slice(-3).join(' | '));
   // 6b. the offline voice is optional, only in the diagnosis, with its real state and at most 2 minutes
   ok(await p.evaluate(() => MIC_DL_MS) === 120000 && await p.locator('#sheet [data-a="micdl"]').count() === 1, 'diagnóstico: transferência opcional, limite de 2 minutos');

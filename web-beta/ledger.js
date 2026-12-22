@@ -1809,7 +1809,7 @@ function lgSay(text) {
   if (window.__ttsLog) window.__ttsLog.push(text);
   const lang = (typeof ASK_VOICE === 'object' && ASK_VOICE[LANG]) || 'pt-PT';
   const cap = new Promise(res => setTimeout(res, 1500 + text.length * 90)); // never wait forever
-  if (ttsBridge()) return Promise.race([window.Capacitor.nativePromise('Tts', 'speak', { text, lang }).catch(() => { }), cap]);
+  if (ttsBridge()) return Promise.race([cxNat('Tts', 'speak', window.Capacitor.nativePromise('Tts', 'speak', { text, lang })).catch(() => { }), cap]);
   if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve();
   return Promise.race([new Promise(res => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 1; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); } catch (e) { res(); } }), cap]);
 }

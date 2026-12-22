@@ -62,13 +62,15 @@ function syncWarnHtml() {
 // In the APK, Android's own speech recognition (plugin "Speech") through NativeSR, an object shaped like the
 // browser's SpeechRecognition. In Chrome and in the app installed from Chrome, the browser's SpeechRecognition.
 // Which one is chosen when the microphone is tapped, never when the page loads (the bridge may come later).
-// Every failure ends in a clear message with a way to fix it; the last 10 events are kept for the diagnosis.
+// Every failure ends in a clear message with a way to fix it; the events go to the "caixa negra" (caixa.js), which the
+// diagnosis reads. Never the words that were said, only how many.
 const MIC_LANG = () => ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT';
-function micLog(ev, d) { const L = LS.get('micLog', []); L.push({ t: Date.now(), ev, d: d == null ? '' : String(d).slice(0, 160) }); LS.set('micLog', L.slice(-10)); }
+function micLog(ev, d) { cxMicLog(ev, d == null ? '' : String(d)); }
+try { localStorage.removeItem(LS_PRE + 'micLog'); } catch (e) { } // the list of before kept the first words of what was said
 const speechBridge = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && typeof c.addListener === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Speech')); };
 const browserSR = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const micWhere = () => NATIVE ? 'apk' : standalone() ? 'pwa' : 'browser';
-const speech = (m, o) => window.Capacitor.nativePromise('Speech', m, o || {});
+const speech = (m, o) => cxNat('Speech', m, window.Capacitor.nativePromise('Speech', m, o || {}));
 // The first time in the APK, one sentence on why the microphone is needed, before Android asks.
 function micExplain() {
   return speech('available').then(r => {
@@ -267,7 +269,7 @@ function micStart(o) {
       if (stopped) err = null;
     }
     ended = true;
-    if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', got ? 'texto: ' + got.slice(0, 60) : 'sem texto');
+    if (micCur && micCur.r === r) micCur = null; ui(false); micLog('end', tx('{n} palavras', { n: cvWords(got).length }));
     if (r.dismissed) { if (o.onEnd) o.onEnd('', 'dismissed', null); return; }
     clearTimeout(watchT);
     // a follow-up listen (an answer, "Guardo?") that hears nothing says nothing: the sheet is still there
@@ -278,7 +280,7 @@ function micStart(o) {
     if (o.onEnd) o.onEnd(got, err, lastEv);
   };
   let watchT = 0;
-  micCur = { r, cv, t0: Date.now(), stop(why) { stopped = true; clearTimeout(watchT); micLog('stop', why || ''); if (gapT) { clearTimeout(gapT); gapT = 0; return r.onend(); } try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
+  micCur = { r, cv, t0: Date.now(), words: () => cvWords(got).length, stop(why) { stopped = true; clearTimeout(watchT); micLog('stop', why || ''); if (gapT) { clearTimeout(gapT); gapT = 0; return r.onend(); } try { r.stop(); } catch (e) { micLog('error', 'stop: ' + e.message); try { r.abort(); } catch (e2) { } } } };
   ui(true);
   try { r.start(); } catch (e) { micCur = null; ui(false); micLog('error', 'start: ' + e.message); micFail('start'); return null; }
   // 12 seconds without a start of sound, a result or an error: cancel and say why. If the recognizer does not end
@@ -379,8 +381,8 @@ function quickAction(a) {
 // ---------- reminders while the Android app is closed (Capacitor LocalNotifications) ----------
 function nativePlugin(name) {
   const c = window.Capacitor; if (!c) return null;
-  if (c.Plugins && c.Plugins[name]) return c.Plugins[name];
-  if (typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === name)) return new Proxy({}, { get: (_, m) => o => c.nativePromise(name, m, o || {}) });
+  if (c.Plugins && c.Plugins[name]) return new Proxy(c.Plugins[name], { get: (t, m) => typeof t[m] !== 'function' ? t[m] : (...a) => { const r = t[m](...a); return r && typeof r.then === 'function' ? cxNat(name, m, r) : r; } });
+  if (typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === name)) return new Proxy({}, { get: (_, m) => o => cxNat(name, m, c.nativePromise(name, m, o || {})) });
   return null;
 }
 const nativeLN = () => nativePlugin('LocalNotifications');
@@ -792,9 +794,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 103;
+const APP_VER = 104;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [104, ["Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
@@ -1088,7 +1091,7 @@ async function micDiagData() {
   const eng = LS.get('micEngine', null); if (eng && eng.engine !== undefined) out.push(['Último motor usado', micEngText(eng)]);
   if (where === 'apk') {
     const XN = { bias: 'dicas', silence: 'pausas longas', mask: 'sem palavras tapadas', max: 'várias hipóteses' }, xs = v => String(v || '').split(',').filter(Boolean).map(k => XN[k] || k).join(', ') || 'nenhum';
-    const last = LS.get('micX', null), fb = LS.get('micLog', []).filter(x => /^fallback/.test(x.ev)).pop(), pr = LS.get('micProbe', null);
+    const last = LS.get('micX', null), fb = cxMic(CX_MAX).filter(x => /^fallback/.test(x.ev)).pop(), pr = LS.get('micProbe', null);
     out.push(['Extras do reconhecimento usados', last == null ? 'ainda nenhuma gravação' : xs(last)]);
     out.push(['Extras desligados neste telemóvel', xs(micNoX().join(','))]);
     if (fb) out.push(['Última rede de segurança', fb.d, true]);
@@ -1100,7 +1103,7 @@ async function micDiagData() {
   if (typeof nbDiagRows === 'function' && NB_ON()) out.push(...nbDiagRows()); // the last continuous recording, session by session
   return out;
 }
-function micDiagLog() { return LS.get('micLog', []).slice().reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.ev, x.d]; }); }
+function micDiagLog() { return cxMic(10).reverse().map(x => { const d = new Date(x.t); return [p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), x.c + ' · ' + x.ev, x.d]; }); }
 async function micDiag() {
   openSheet(`<h3>Diagnóstico do microfone<button class="btn sm" data-a="close">Fechar</button></h3><div id="micdg" class="card"><p class="mute">A verificar…</p></div>
     <div class="row"><button class="btn pri" style="flex:1" data-a="mictest">Testar agora</button><button class="btn" style="flex:1" data-a="miccopy">Copiar diagnóstico</button></div>
@@ -1179,6 +1182,11 @@ async function micDiagFill() {
 Object.assign(EXTRA_ACTIONS, {
   micfix() { const f = micFixFn; micFixFn = null; $('#toast').classList.remove('on'); if (f) f(); },
   micdiag() { micDiag(); },
+  cxopen() { cxSel = ''; cxSheet(); },
+  cxsel(d) { cxSel = d.v || ''; cxPaint(); },
+  async cxcopy() { try { await navigator.clipboard.writeText(cxText(cxSel)); toast('Copiado'); } catch (e) { openSheet(`<h3>Caixa negra<button class="btn sm" data-a="cxopen">Voltar</button></h3><textarea readonly rows="14" data-notr>${esc(cxText(cxSel))}</textarea>`); } },
+  async cxshare() { await fbShare(cxText(cxSel), 'Caixa negra'); },
+  cxclear() { cxFree(); cxPaint(); toast('Caixa negra vazia'); },
   micdl() { micDownload(); },
   micvosk() { voskSheet(); },
   micprobe() { micProbe(); },
@@ -1193,7 +1201,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado'); } catch (e) { openSheet(`<h3>Diagnóstico<button class="btn sm" data-a="close">Fechar</button></h3><textarea readonly rows="14" data-notr>${esc(txt)}</textarea>`); }
   }
 });
-['srvdiag', 'srvcopy', 'micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
+['cxopen', 'cxsel', 'cxcopy', 'cxshare', 'cxclear', 'srvdiag', 'srvcopy', 'micfix', 'micdiag', 'mictest', 'miccopy', 'micdl', 'micvosk', 'micprobe', 'micxreset', 'updcheck', 'feedback', 'fbsend'].forEach(a => VIEW_OK.add(a));
 
 // ---------- updates ----------
 // App from Chrome: a new service worker means a new version. A bar offers to reload; never in the middle of a record.
@@ -1231,7 +1239,7 @@ function updTry(why) {
 function updWatch() {
   // after an update: "Atualizado para a versão X" with "O que há de novo"
   const from = LS.get('updFrom', 0);
-  if (from && from !== APP_VER) { LS.set('updFrom', 0); setTimeout(() => updDone(), 600); } else if (from) LS.set('updFrom', 0);
+  if (from && from !== APP_VER) { cx('ATU-102', { v: from + ' → ' + APP_VER }); LS.set('updFrom', 0); setTimeout(() => updDone(), 600); } else if (from) LS.set('updFrom', 0);
   if (!('serviceWorker' in navigator)) return;
   const had = !!navigator.serviceWorker.controller;
   const open = () => { updWin = Date.now() + 20000; };
@@ -1251,7 +1259,7 @@ function updDone() {
   el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000);
 }
 const appUpdOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'AppUpdate')); };
-const appUpd = (m, o) => window.Capacitor.nativePromise('AppUpdate', m, o || {});
+const appUpd = (m, o) => cxNat('AppUpdate', m, window.Capacitor.nativePromise('AppUpdate', m, o || {}));
 let APKINFO = null;
 const apkVersion = () => APKINFO && APKINFO.versionName || '';
 async function apkCheck(force) {
@@ -1264,7 +1272,7 @@ async function apkCheck(force) {
     LS.set('apkChecked', Date.now());
     const owner = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
     const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/tags/apk`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', referrerPolicy: 'no-referrer' });
-    if (!r.ok) return 'fail';
+    if (!r.ok) { cx('ATU-001', { http: r.status }); return 'fail'; }
     const j = await r.json(), name = BETA ? 'afonso-beta.apk' : 'afonso.apk', a = (j.assets || []).find(x => x.name === name), v = a && /^v(\d+)$/.exec(a.label || '');
     if (!v) return 'fail';
     LS.set('apkNew', +v[1]); LS.set('apkUrl', a.browser_download_url);
@@ -1349,11 +1357,11 @@ function fbText(msg, withMiss) {
   const miss = withMiss && typeof lgMissText === 'function' ? lgMissText() : '';
   return [tr('Opinião sobre a app'), String(msg || '').trim(), ver, miss ? tr('Registos mal percebidos') + '\n' + miss : ''].filter(Boolean).join('\n\n');
 }
-async function fbShare(text) {
-  const C = window.Capacitor;
+async function fbShare(text, title) {
+  const C = window.Capacitor, T1 = tr(title || 'Opinião sobre a app');
   try {
-    if (NATIVE && C && C.Plugins && C.Plugins.Share) { await C.Plugins.Share.share({ title: tr('Opinião sobre a app'), text, dialogTitle: tr('Enviar opinião') }); return 'native'; }
-    if (navigator.share) { await navigator.share({ title: tr('Opinião sobre a app'), text }); return 'web'; }
+    if (NATIVE && C && C.Plugins && C.Plugins.Share) { await C.Plugins.Share.share({ title: T1, text, dialogTitle: tr(title ? 'Partilhar' : 'Enviar opinião') }); return 'native'; }
+    if (navigator.share) { await navigator.share({ title: T1, text }); return 'web'; }
   } catch (e) { return 'cancel'; }
   try { await navigator.clipboard.writeText(text); toast('Copiado. Cola-o numa mensagem.'); return 'copy'; } catch (e) { toast('Não foi possível copiar: seleciona o texto'); return 'none'; }
 }
