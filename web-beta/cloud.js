@@ -388,15 +388,17 @@ function gSaveSheet() {
   gSaid = ''; gLook().catch(() => { });
 }
 // what the sheet already said the account holds (account and end of the blob). Only what was on the sheet BEFORE the tap
-// on Guardar counts as read: an answer that arrives after the tap stops the save, whichever request brought it
-let gSaid = '', gSent = ''; // gSent: sent from here with no answer yet, so it can be this family's own access
-const gTag = (em, b) => em + ' ' + b.slice(-24);
+// on Guardar, for long enough to be seen (GREAD), counts as read: an answer that arrives after the tap stops the save, whichever request brought it
+let gSaid = '', gSaidAt = 0, gSent = '', gBusy = false; // gSent: sent from here with no answer yet, so it can be this family's own access
+const GREAD = 700, gTag = (em, b) => em + ' ' + b.slice(-24);
+// the warning is on the screen: most of it, above the keyboard too
+const gSeen = () => { const w = $('#g-exists'); if (!w) return false; const r = w.getBoundingClientRect(), s = $('#sheet').getBoundingClientRect(), v = window.visualViewport, top = Math.max(0, s.top, v ? v.offsetTop : 0), bot = Math.min(s.bottom, v ? v.offsetTop + v.height : innerHeight); return Math.min(r.bottom, bot) - Math.max(r.top, top) >= Math.min(r.height, bot - top) * .6; };
 async function gLook() { // the mark of an access that is not the one this phone saved there, written on the sheet; '' when there is none
   const em = gTok.email || 'Google', b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em) return '';
   if (!b || b.slice(-24) === LS.get('gMine', '') || gSent === (syncCfg ? syncCfg.sec : '') + ' ' + b.slice(-24)) return '';
   const e = $('#g-pass'); if (!e || !$('#sheet [data-a="gsaveok"]')) return gTag(em, b);
-  if (!$('#g-exists')) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); }
-  return gSaid = gTag(em, b);
+  if (!$('#g-exists')) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); d.scrollIntoView({ block: 'center' }); } // it comes in above the button: brought into view, or the person would not know
+  if (gSaid !== gTag(em, b)) gSaidAt = Date.now(); return gSaid = gTag(em, b);
 }
 // the mark "saved in this account" of the other babies of this phone (the account is one for all)
 function gUnmark(em, sec) {
@@ -459,15 +461,18 @@ Object.assign(CLOUD_ACTIONS, {
   gsave() { if (!syncCfg || !syncCfg.sec) return; if (gTok) gSaveSheet(); else gStart('save'); },
   gget() { if (syncCfg) return toast('Este telemóvel já está ligado a uma família'); if (gTok) gLoad(); else gStart('get'); },
   async gsaveok() {
-    const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
+    if (gBusy) return toast('A preparar…'); // a second tap while the first is still being answered is not a second answer
+    const p = $('#g-pass').value; if (!syncCfg || !syncCfg.sec) return; if (!gTok) return toast('A sessão expirou: inicia sessão outra vez');
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
-    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec, said = gSaid;
-    try { const holds = await gLook(); if (!gTok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (holds && holds !== said) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
-      const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      gSent = sec0 + ' ' + cb64(o).slice(-24); await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
-      LS.set('gSaved', gTok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
-      openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(gTok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
+    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec, said = Date.now() - gSaidAt >= GREAD && gSeen() ? gSaid : '', tok = gTok, form = $('#g-pass'), here = () => $('#g-pass') === form && document.body.classList.contains('open'), lock = on => ['#g-pass', '#g-pass2'].forEach(x => { const e = $(x); if (e && here()) e.readOnly = on; }); gBusy = true; lock(true); // the phrase sent is the one on the sheet
+    try { const k = await gKey(p), holds = await gLook(); if (gTok !== tok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (holds && holds !== said) { const w = $('#g-exists'); if (!w || !here()) return toast('Esta conta já guarda o acesso de uma família.'); toastOff(); return w.scrollIntoView({ block: 'center' }); } // read first, then Guardar again
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
+      gSent = sec0 + ' ' + cb64(o).slice(-24); await cloudRpc('gvault_put', { p_blob: cb64(o) }, tok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
+      LS.set('gSaved', tok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(tok.email, syncCfg.sec); render(true); toastOff();
+      if (document.body.classList.contains('open') && !here()) return toast($('#sheet [data-a="gsaveok"]') ? 'Ficou guardado com a frase anterior. Para a mudar, toca em Guardar.' : 'Acesso guardado'); // another sheet was opened meanwhile: it stays
+      openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(tok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
     catch (e) { if (e.status === 401 && e.code !== '42501') { gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
+    finally { gBusy = false; lock(false); }
   },
   async ggetok() {
     const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_OLD) return toast('Frase incorreta');

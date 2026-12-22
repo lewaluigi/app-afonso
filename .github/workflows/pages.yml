@@ -67,6 +67,7 @@ jobs:
     uses: ./.github/workflows/porta.yml
   deploy:
     needs: [voz-essencial, verificado]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
