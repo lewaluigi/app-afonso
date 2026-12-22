@@ -23,6 +23,35 @@ Nos dois APK publicados da versão 102 (live e testes), `allowBackup` estava **l
 
 Uma cópia que o Android tenha feito antes **não desaparece** com a atualização: apaga-se na conta Google (Google Drive › Cópias de segurança).
 
+## O que os testers encontraram antes de publicar
+
+Dois testers, em cópias limpas e sem ver o raciocínio de quem escreveu o código. Os relatórios estão sem edições em `d-tester-1-perdas.md` e `d-tester-2-ecras.md`. Todos os defeitos abaixo foram corrigidos na 103, menos os que estão em «Fica por resolver». Cada correção tem um ensaio que falha no commit 150ceee e passa agora (`tests/assistente/salvar2/`).
+
+| Defeito | Correção | Ensaio |
+|---|---|---|
+| A app instalada podia abrir em branco ao passar da 102 para a 103 | A app reconhece os ficheiros misturados, deita fora a página velha e recompõe-se. Sem rede, di-lo e oferece tentar outra vez. | atualizar-partida |
+| Entrar numa família dava um falso «Faltam registos», e aceitar mudava o perfil da família | O perfil anterior à entrada já não conta como mais novo | perdas segundo_telemovel |
+| Arranque vazio e calado quando a base das cópias não abria ou a app perdia o ecrã logo ao abrir | A procura repete-se, nada é escrito antes de ela acabar, e as boas-vindas avisam | perdas esconder_no_arranque, apagado_idb_falha_uma_vez, idb_volta |
+| Mais de 5 meses estragados: os originais eram apagados | Nunca saem por número, só ao fim de 180 dias ou por falta de espaço | perdas oito_meses |
+| Remover um bebé perdia-o se a cópia falhasse | Só se apaga depois de a cópia estar escrita e lida; se falhar, a app diz e pergunta | perdas remover_sem_copia, fecha_logo |
+| Telemóvel cheio com um mês estragado: dizia que não havia cópias | As cópias são procuradas na mesma | perdas cheio_estragado |
+| Registos ilegíveis dentro de um mês legível desapareciam calados | Ficam de parte e a app diz quantos | perdas registos_invalidos |
+| Lista de bebés estragada escondia os outros bebés | A app reconstrói a lista com os que estão no telemóvel | perdas lista_bebes |
+| «Ficar só neste telemóvel» ainda enviava para o GitHub o que faltava enviar | Só lê; depois de confirmar não envia nada | perdas ficar_so |
+| Avisos do que sai incompletos (convite, nome e frase, pediatra) e pt-BR com uma ordem para apagar | Textos corrigidos nas cinco línguas | linguas, soaqui |
+| Restantes: repor do GitHub sem cópia antes, aviso apagado por outro ficheiro, relógio adiantado, valores estranhos, letra a 200 %, voltar atrás, nomes para o leitor de ecrã | Corrigidos | perdas, voltar, aviso-anular |
+
+Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede desta máquina. Desde então, o «Verificar tudo» recusa e lista qualquer pedido para fora.
+
+## Fica por resolver
+
+- Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
+- Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal. As cópias internas continuam a ter o que lá estava.
+- Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
+- Com a app morta à força, várias vezes, a meio de escritas contínuas, houve uma corrida em que faltou 1 de 605 registos escritos no último instante. Repetida três vezes na 103 e três no código anterior às correções, não faltou nenhum. O navegador é que passa a escrita para o disco.
+- O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
+- A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
+
 ## Decisões tomadas sem perguntar (escolhido o que protege os dados)
 
 - O conteúdo de um registo apagado continua no telemóvel depois dos 30 dias (sai só da lista): sem essa marca, outro telemóvel da família voltava a trazê-lo.
