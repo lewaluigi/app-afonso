@@ -1,0 +1,22 @@
+1 · a fala de casa deixa de ser passada a português corrente · apanhado · ✗ deixou de sair certa: biberãozinho cinquenta às cinco e outros cinquenta às seis
+2 · os diminutivos deixam de contar (leitinho, fraldinha) · apanhado · ✗ deixou de sair certa: fraldinha às onze, vinha seca, e o sono foi às onze e um quarto
+3 · o que só é mencionado volta a dar um registo · apanhado · ✗ 4 conversas deram um registo
+5 · «três menos dez» deixa de ser uma hora · apanhado · ✗ deixou de sair certa: ele deitou às dez menos vinte, acordou às onze menos dez
+7 · «subiu de 38 para 39» fica com o primeiro valor · apanhado · ✗ regressao «a febre subiu de 38 para 39 graus»: c de temp: 38 em vez de 39; valor sem destaque: c de temp
+9 · «mamada 10 minutos à 1» perde a mamada · apanhado · ✗ regressao «mamada 10 minutos à 1»: não percebido: breast
+10 · a maioria das hipóteses deixa de contar · apanhado · ✗ cada hipótese com um erro diferente: fica o que a maioria ouviu, também nos números · {"t":"deu biberão de 20 ml às 9","d":[["biberão",["biberam"]],["20",["120"]],["9",
+11 · uma hipótese sozinha muda o texto · apanhado · ✗ uma hipótese sozinha não muda o que as outras duas dizem · {"t":"mamou da direita 10 minutos","d":[["direita",["esquerda"]],["10",["20"]]]}
+12 · a palavra não percebida deixa de ser guardada · apanhado · ✗ a palavra que não foi usada fica, com o motor · [{"w":"zangarilho","l":"pt","n":0,"fr":["mamou # … na esquerda zangarilho"],"t":1797914496700,"mt":"android-offline"}]
+13 · a frase guardada fica com os números · apanhado · ✗ a frase vai sem números · [{"w":"zangarilho","l":"pt","n":2,"fr":["mamou dez … na esquerda zangarilho","bebeu 120 ml zangarilho às 10"],"t":1797914514743,"mt":"android-
+14 · um nome com maiúscula fica na lista · apanhado · ✗ nomes da família, palavras das notas e nomes com maiúscula nunca ficam · [{"w":"zangarilho","l":"pt","n":3,"fr":["mamou # … na esquerda zangarilho","bebeu # ml zangaril
+15 · os nomes da família ficam na lista · apanhado · ✗ nomes da família, palavras das notas e nomes com maiúscula nunca ficam · [{"w":"zangarilho","l":"pt","n":3,"fr":["mamou # … na esquerda zangarilho","bebeu # ml zangaril
+17 · «Palavras não percebidas» deixa de juntar por frequência · apanhado · ✗ por frequência
+
+
+Depois de reforçar os testes:
+4 · «ficaram 30» deixa de ser descontado · apanhado · ✗ regressao «bebeu 150 mas ficaram 30»: ml de bottle: 150 em vez de 120; valor sem destaque: ml de bottle
+6 · «às cinco, às sete e às oito e meia» fica uma só mamada · apanhado · ✗ regressao «fez xixi às 9, às 11 e à uma»: perdido: nappy; perdido: nappy
+8 · «quarenta» longe da febre conta como febre · apanhado · ✗ regressao «tem 38 de febre. depois fez cocó e contou trinta e oito»: 1 registo(s) a mais
+16 · a lista vai sozinha para a rede · apanhado · ✗ nada disto vai para a rede · https://ikjufcfmplksmegqtsje.supabase.co/exemplo[{"i":5,"w":"zangarilho","f":"zangarilho"}],https://ikjufcfmplksmegqtsje.supabase.co/exempl
+
+4 de 4 apanhados
