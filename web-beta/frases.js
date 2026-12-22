@@ -55,8 +55,8 @@ function frScore(text, lc) {
 }
 // ---- the sounds of a word, per language: what a recogniser confuses ----
 function frKey(w, lc) {
+  lc = frLc(lc); if (lc === 'pt') w = String(w).toLowerCase().normalize('NFC').replace(/[cp]?ç/g, 's').replace(/([aeiouáéíóúâêô])(?:c(?=[cç][ei]|t)|p(?=[tç]))/g, '$1'); // "ç" is an s; the mute c and p of the old spelling ("actividade", "óptimo") say nothing
   let s = frFlat(w).replace(/[^a-z]/g, '').replace(/([^aeiou])\1+/g, '$1'); if (!s) return ''; // written doubles (ss, ll, rr) are one sound
-  lc = frLc(lc);
   if (lc === 'pt' || lc === 'es') s = s.replace(/lh/g, 'l').replace(/nh/g, 'n').replace(/ll/g, 'y').replace(/ch/g, 'x').replace(/qu/g, 'k').replace(/gu(?=[ei])/g, 'g').replace(/c(?=[ei])/g, 's').replace(/g(?=[ei])/g, 'j').replace(/ç/g, 's').replace(/ss/g, 's').replace(/z/g, 's').replace(/x/g, 's').replace(/j/g, 's');
   else if (lc === 'fr') s = s.replace(/eau|au/g, 'o').replace(/ph/g, 'f').replace(/qu/g, 'k').replace(/ch/g, 's').replace(/c(?=[eiy])/g, 's').replace(/g(?=[eiy])/g, 's').replace(/j/g, 's').replace(/[sxtdpz]$/g, '').replace(/e$/g, '').replace(/er$/g, 'e');
   else s = s.replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/qu/g, 'kw').replace(/c(?=[eiy])/g, 's').replace(/sh|ch/g, 's').replace(/e$/g, '');
