@@ -10,6 +10,11 @@ const NP_FILL = {
 };
 const npBare = w => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 const npSig = rs => rs.filter(r => !r._unk).map(r => [lgRecKind(r), Math.round((r.ts || 0) / 6e4), Math.round((r.end || 0) / 6e4), JSON.stringify(lgVals(r)), r.k === 'note' || r.k === 'sym' ? npBare(r.text || r.name || '').replace(/[^a-z0-9]/g, '') : '', r._hq ? 1 : 0].join('|')).sort().join('\n');
+// the kind a word names, also in its spoken form ("leitinho", "mudei-lhe")
+function npKind(L, lc, raw, w) {
+  const k = lgKindW(L, w); if (k || lc !== 'pt') return k; const v = npBare(typeof ptFala === 'function' ? ptFala(raw) : w);
+  return lgKindW(L, v) || lgKindW(L, v.replace(/-(?:lhe|lhes|me|se|o|a|os|as|lo|la|no|na)$/, '')) || (/^(?:mud|troc)(?:ei|ou|amos)/.test(v) ? 'nappy' : null);
+}
 // The words of a text no record used. o: { talk, now, max: how many words may cost a reading of the text }
 function npUnused(text, o) {
   o = o || {}; const now = o.now || Date.now(), ctx = o.talk ? { talk: true } : undefined, L = lgL(), lc = lgLc(L), V = lgVoc(L), FN = typeof VF_FUN === 'object' ? VF_FUN[lc] || new Set() : new Set(), FI = NP_FILL[lc] || new Set();
@@ -21,7 +26,7 @@ function npUnused(text, o) {
   W.forEach((raw, i) => {
     const w = npBare(raw); if (!w || w.length < 2 && !/\d/.test(w) || said.has(w)) return; const num = /\d/.test(w);
     if (!num && (FI.has(w) || FN.has(w) || L.fillers.test(w) || LG_HES.test(w) || LG_LINK.test(w) || L.then.test(w))) return;
-    const kind = !num && lgKindW(L, w); if (kind && (kinds.has(kind) || [...kinds].some(k => k === 'feed' || kind === 'feed' && /^(breast|bottle|solid)$/.test(k)))) return;
+    const kind = !num && npKind(L, lc, raw, w); if (kind && (kinds.has(kind) || /^(weight|height)$/.test(kind) && kinds.has('growth') || [...kinds].some(k => k === 'feed' || kind === 'feed' && /^(breast|bottle|solid)$/.test(k)))) return;
     // a word of the app's lists that is not an action ("mama", "lado", "graus"): used when there is any record
     if (!num && !kind && kinds.size && V.all.has(w)) return;
     if (left-- <= 0) return;
