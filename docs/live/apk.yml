@@ -1,5 +1,5 @@
 name: Build Android APK
-# Live version WITH Gemini Nano (prepared, not published: docs/live/publicar-nano.sh puts it in place of apk.yml).
+# Live version, with Gemini Nano and Vosk (docs/live/publicar.sh puts it in place of apk.yml).
 # The same build as apk-beta.yml, with the live names. Unlike the test APK, the minimum Android stays the live one:
 # the ML Kit GenAI libraries are allowed below Android 8 (tools:overrideLibrary) and NanoPlugin checks the phone
 # before using them, so a phone without Gemini Nano keeps updating and simply reads with the rules. Release build signed with the fixed key in DEBUG_KEYSTORE_B64 (same key as before, so it updates in place).

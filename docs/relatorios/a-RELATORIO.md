@@ -510,12 +510,26 @@ Sessenta e cinco, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída
 
 **O T5 e o U5 escaparam à primeira.** No T5, o meu caso «um marco marcado» punha a data no marco (como a app faz ao marcar), e por isso contava pela regra dos registos com hora; acrescentei um marco com uma nota, ainda não alcançado, que só conta por ter sido alterado. No U5, a pasta nova tinha poucas cópias próprias e nada passava do limite das 7, por isso nada era apagado mesmo com o erro; a pasta nova passou a ter 7 cópias próprias mais recentes. A app não mudou. Os números da tabela, nos T e U, são os da primeira corrida, quando o teste tinha 232 verificações (233 depois do caso do marco); os dois repetidos estão no fim da saída. Os X foram todos apanhados à primeira, já com os testes reforçados por causa da segunda verificação. Em alguns erros o teste acaba com exit 2 em vez de 1: depois das falhas, um passo seguinte do próprio teste rebenta por não encontrar o que esperava. Conta como apanhado (as falhas estão na saída), mas a contagem final não aparece.
 
+## 4v. Fecho da 102: a conta Google e a porta da publicação (22/12)
+
+**T-102a, a causa do `adversarial5` que falhava só às vezes.** A folha «Guardar acesso com Google» pergunta à conta se já guarda um acesso, e «Guardar» pergunta outra vez. As duas perguntas partilhavam a marca «já foi dito». Quando a primeira resposta chegava depois do toque (telemóvel ou servidor lento), o aviso aparecia, mas a segunda pergunta concluía «já foi dito» e gravava por cima do acesso da outra família. Não era um defeito do ensaio.
+
+O que mudou: só conta como lido um aviso que já estava à vista, há pelo menos 0,7 segundos, antes do toque; cada «Guardar» volta a perguntar à conta, já com a chave calculada; um segundo toque enquanto o primeiro não acaba não vale como resposta; o aviso é trazido para o ecrã quando chega; as frases ficam presas durante o envio; um resultado atrasado já não tapa outra folha.
+
+- Ensaio que força a ordem má: falha no código de `fac1f8e` em duas de três ordens, passa no novo.
+- 50 vezes seguidas: `bash docs/relatorios/a-adversarial5-50-vezes.sh 50`, saída em `a-adversarial5-50-vezes.txt`. **A primeira volta deu 48 em 50.** As duas falhas eram o «Acesso guardado» atrasado a tapar a folha aberta entretanto, um defeito da app que ficou corrigido.
+- Tester independente: `a-tester-102-fecho.md`, sem edições. Tudo corrigido menos A3 (ver «não está garantido») e D2 (aviso a mais depois de uma resposta perdida: é o lado seguro).
+- Erros de propósito: `python3 docs/relatorios/a-erros-102-fecho.py`, saída em `a-erros-102-fecho.txt`. 18 de 20 à primeira; C2 e C5 passavam, o teste foi reforçado e apanha-os.
+
+**T-102b, a porta da publicação.** `tools/porta-verificar.js`, chamado por `porta.yml`, corre antes de publicar o site e os APK. Só deixa passar com «Verificar tudo» verde no mesmo commit; na dúvida, recusa. Prova no GitHub, com um erro de propósito em `81d77d0`: «Verificar tudo» 51066069355 vermelho (zona copia), site 51066066476 e APK de testes 51066079165 recusados, com os trabalhos `deploy`, `porta` e `publicar` saltados. O commit seguinte tira o erro.
+
 ## Verificação independente
 
 A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). A sexta, `a-verificacao-independente-6.md`, ao que mudou depois da quinta: aprovou com reservas (secção 4t). A sétima, `a-verificacao-independente-7.md`: aprovou com reservas (secção 4u). Todas sem edições.
 
 ## O que não está garantido
 
+- Um acesso Google guardado por outro telemóvel no instante entre a última pergunta e o envio é substituído sem aviso: `gvault_put` grava sem comparar. Só se fecha no servidor, com SQL novo.
 - Com a família ligada, três casos raros em que uma mudança se perde (sétima verificação): repor uma cópia quando o outro telemóvel ainda tem mudanças por enviar, mudar um registo com o telemóvel desligado da família e voltar a entrar, e dois telemóveis a mudarem campos diferentes do mesmo medicamento.
 - Apagar uma conta Google real (ver «Não testado»).
 - A app não consegue apagar um acesso com nome e frase sem o nome e a frase: nem quem gere o servidor o encontra.

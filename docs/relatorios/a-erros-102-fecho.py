@@ -6,11 +6,14 @@ V, P = 'tools/porta-verificar.js', 'node tests/publicacao/porta.test.js'
 E = [
  ('C1 vale o aviso que chegou depois do toque', C, "holds !== said", "holds !== gSaid", G),
  ('C2 não reconhece o próprio acesso', C, "b.slice(-24) === LS.get('gMine', '') || ", "", G),
- ('C3 não reconhece o envio sem resposta', C, "if (!b || b.slice(-24) === LS.get('gMine', '') || gSent === (syncCfg ? syncCfg.sec : '') + ' ' + b.slice(-24))", "if (!b || b.slice(-24) === LS.get('gMine', ''))", G),
+ ('C3 não reconhece o envio sem resposta', C, "if (!b || b.slice(-24) === LS.get('gMine', '') || LS.get('gTry', []).includes(b.slice(-24)))", "if (!b || b.slice(-24) === LS.get('gMine', ''))", G),
  ('C4 pergunta falhada conta como conta vazia', C, "holds = await gLook();", "holds = await gLook().catch(() => '');", G),
  ('C5 não guarda a marca do acesso enviado', C, "LS.set('gMine', cb64(o).slice(-24)); gUnmark(", "gUnmark(", G),
- ('C6 mudar de família não apaga a marca', C, "LS.set('gSaved', ''); LS.set('gMine', ''); } LS.set('famWas'", "LS.set('gSaved', ''); } LS.set('famWas'", G),
- ('C7 o aviso não precisa de tempo no ecrã nem o segundo toque espera', C, "Date.now() - gSaidAt >= GREAD && gSeen()", "true", G),
+ ('C6 mudar de família não apaga a marca', C, "LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas'", "} LS.set('famWas'", G),
+ ('C7 o aviso não precisa de tempo no ecrã', C, "GREAD = 700", "GREAD = 0", G),
+ ('C11 fora do ecrã também conta como lido', C, "&& gSeen()) seen", ") seen", G),
+ ('C12 as frases ficam presas depois', C, "gBusy = false; lock(false);", "gBusy = false;", G),
+ ('C13 o aviso tem de estar à vista no momento do toque (letra grande)', C, "said = gSaid", "said = gSeen() ? gSaid : ''", G),
  ('C8 o aviso não vem para o ecrã', C, "d.scrollIntoView({ block: 'center' }); }", "}", G),
  ('C9 a frase pode mudar a meio do envio', C, "gBusy = true; lock(true);", "gBusy = true;", G),
  ('C10 o resultado tardio tapa a folha nova', C, "if (document.body.classList.contains('open') && !here()) return toast(", "if (false) return toast(", G),
@@ -23,6 +26,8 @@ E = [
  ('P7 outro trabalho publica, com aspas', '.github/workflows/apk-beta.yml', "        run: mkdir -p out && cp", "        run: gh release upload \"apk\" x; mkdir -p out && cp", P),
  ('P8 verificação sempre verde', '.github/workflows/verificar.yml', "    timeout-minutes: 60\n    env:", "    timeout-minutes: 60\n    continue-on-error: true\n    env:", P),
  ('P9 sai uma zona da verificação', '.github/workflows/verificar.yml', "base, copia, ", "base, ", P),
+ ('P11 a porta com if: false', '.github/workflows/porta.yml', "      - env:\n", "      - if: false\n        env:\n", P),
+ ('P12 uma ação de terceiros publica', '.github/workflows/apk-beta.yml', "      - name: Keep the APK", "      - uses: softprops/action-gh-release@v2\n      - name: Keep the APK", P),
  ('P10 repetição antiga falhada não conta', V, "(Date.parse(b.run_started_at) || 0) - (Date.parse(a.run_started_at) || 0) || ", "", P),
 ]
 def run(e):
