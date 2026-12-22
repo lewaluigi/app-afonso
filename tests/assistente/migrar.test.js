@@ -164,7 +164,7 @@ const af1 = 'AF1.' + Buffer.from(JSON.stringify({ repo: REPO, token: TOKEN })).t
     ok(w.ghPuts === gh0, 'B: a migração não enviou mais nada às claras para o GitHub: ' + (w.ghPuts - gh0));
     const h2 = await family(p);
     ok(/id="gh-was"/.test(h2) && h2.includes(REPO) && /Delete this repository/.test(h2), 'B: a app lembra que o repositório antigo continua no GitHub e como o apagar');
-    ok(!/id="gh-warn"/.test(h2) && /Ligado<\/b> à família/.test(h2), 'B: o cartão passa a ser o da família');
+    ok(!/id="gh-warn"/.test(h2) && /<b>Ligado à família<\/b>/.test(h2), 'B: o cartão passa a ser o da família');
     ok(await p.evaluate(() => !alerts().some(a => a.id === 'ghplain')), 'B: o aviso de Hoje desaparece');
     // afterwards: a new record goes to the family only; nothing is sent again
     const ghAfter = w.ghCalls, pushedAfter = w.pushed.length;
