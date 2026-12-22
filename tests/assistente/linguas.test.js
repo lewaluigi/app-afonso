@@ -137,8 +137,8 @@ const COLLECT = () => {
       for (const l of ['en', 'es', 'fr']) for (const k in (KB_L[l] || {})) W(JSON.stringify([KB_L[l][k][0], KB_L[l][k][2], KB_L[l][k][3]])).forEach(w => D[l].add(w));
       // the Brazilian forms come from the rules
       const BRW = new Set(W(TR.map(r => trBR(r[0])).join(' ') + ' ' + KB.map(e => trBR(e.t + ' ' + e.b.join(' '))).join(' ') + ' configurações compartilhar registrar registrado celular tela ônibus arquivo café manhã banheiro mamadeira mamadeiras soneca sonecas cocô bebê'));
-      const own = LANG === 'pt-BR' ? new Set([...D.pt, ...BRW]) : D[LANG.slice(0, 2)];
-      const others = ['pt', 'en', 'es', 'fr'].filter(l => l !== LANG.slice(0, 2));
+      const own = LANG === 'pt-BR' ? BRW : D[LANG.slice(0, 2)];
+      const others = ['pt', 'en', 'es', 'fr'].filter(l => l !== LANG); // in pt-BR a word that only European Portuguese has is of another language too
       const userW = new Set(user.flatMap(W));
       // names, units, abbreviations and brands are the same in every language
       const SAME = new Set(W('sns oms dgs nhs aap unicef espghan cdc who pdf json csv apk ios android chrome safari google github min ml kg cm i-size bcg vhb dtpa hib vip menb pn mmr vasprr rotavírus hexavalente pentavalente pneumocócica meningocócica healthychildren bebé women newborn health service friendly leche league'));
