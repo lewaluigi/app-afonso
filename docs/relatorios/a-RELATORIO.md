@@ -294,6 +294,10 @@ Limites que ficam, medidos por ele ou por mim:
 
 O ensaio dele entrou como `dados102e.test.js`, e com a app cheia como `dados102e-cheio`. As cenas `cheiaEnvia` e `quaseCheio` falham pelos limites acima e correm-se à mão. Três erros de propósito novos (A49 a A51): 3 de 3 apanhados. Na primeira tentativa os três tinham passado, porque os apontei à cena errada: a cena `juntaCheia` passa mesmo sem estas correções.
 
+### 4o. Depois do décimo segundo tester de dados (instância nova, commit b5ea84c)
+
+No uso normal não encontrou perdas nem duplicados. Encontrou 8 situações limite, todas também na 101: sete corrigidas (ecrã bloqueado, telemóvel sem espaço, registo grande demais para a família) e uma que fica como limite (repor uma cópia horas depois recua o campo que outro telemóvel mudou no mesmo registo). A lista, os ensaios e o que mudei neles estão em `a-tester-dados-12.md`.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -317,7 +321,18 @@ Uma bateria anterior (sobre o commit `58f7e65`, antes da terceira verificação)
 
 ### Testado no GitHub
 
-Preenchido depois de publicar (os links dos workflows ficam aqui).
+No ramo de trabalho, antes de publicar. «De propósito» quer dizer que a execução tem de ficar vermelha.
+
+| O quê | Commit | Resultado | Execução |
+|---|---|---|---|
+| Servidor real (só leitura): «tudo pronto», esquema na versão 2 | `00d78bd` | verde | [51007329303](https://github.com/lewaluigi/app-afonso/actions/runs/51007329303) |
+| Verificar tudo | `b5ea84c` | verde | [50996857272](https://github.com/lewaluigi/app-afonso/actions/runs/50996857272) |
+| APK de testes no emulador | `b5ea84c` | verde | [50996856409](https://github.com/lewaluigi/app-afonso/actions/runs/50996856409) |
+| APK do live no emulador (API 29, 34 e 36) | `b5ea84c` | verde | [50996851969](https://github.com/lewaluigi/app-afonso/actions/runs/50996851969) |
+| E1, voltar fecha a app (de propósito) | `b5ea84c` | vermelho, como devia | [50996869166](https://github.com/lewaluigi/app-afonso/actions/runs/50996869166) |
+| E6, o emulador nunca arranca (de propósito) | `b5ea84c` | verde, «emulador indisponível» | [50996883912](https://github.com/lewaluigi/app-afonso/actions/runs/50996883912) |
+| E7, arranca à segunda e voltar fecha a app (de propósito) | `b5ea84c` | vermelho, como devia | [50996895978](https://github.com/lewaluigi/app-afonso/actions/runs/50996895978) |
+GH_FINAL
 
 ### Não testado
 
