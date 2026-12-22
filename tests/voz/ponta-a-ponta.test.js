@@ -96,7 +96,7 @@ let srv;
       let st = await waitSheet(p, 6000);
       if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
       const S = out.byScen[sc] = out.byScen[sc] || { n: 0, ok: 0 }; S.n++; out.n++;
-      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, heard: ($('#lgtext') || {}).value || '', ref: lgSortPlan(lgPlan(text, Date.now(), { talk: true })).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
+      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, heard: ($('#lgtext') || {}).value || '', ref: lgSortPlan(lgPlan(text, lgCtx && lgCtx.t || Date.now(), { talk: true })).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
       if (sc === 'vosk') await pg.ctx.setOffline(false);
       const bad = [];
       if (st !== 'lgsave') { if (view.ref.length) bad.push('sem confirmação'); }
