@@ -65,7 +65,24 @@ Os erros de propósito dele que nenhum teste apanhava passaram a ter teste (D31 
 
 As sequências ao acaso do verificador (registar, corrigir, apagar, estragar, importar, mudar, remover e repor bebés, atualizar) correram com 27 sementes e 1215 verificações, sem falhas. Antes, falhavam 3 em 56. Saída em `d-sequencias-ao-acaso.txt`. A semente 112 apanhou ainda um erro meu durante a correção (apagados a entrar num telemóvel vazio), que tem agora o ensaio `vazio_com_apagados`.
 
+### Segunda verificação
+
+O mesmo verificador voltou a verificar, num clone limpo do commit 3744046: confirmou os 12 achados corrigidos (um, o L7, só por leitura) e deu parecer favorável à publicação. O relatório está em `d-verificador-2.md`, sem edições. Correu 44 sequências ao acaso novas (1980 verificações) sem falhas. Encontrou dois casos médios e raros, que foram corrigidos antes de publicar. **Estas últimas correções não passaram por ele**: têm ensaios próprios e os conjuntos da app repetidos.
+
+| Achado | Estado |
+|---|---|
+| N-M1 bebé removido com cópias repartidas: reabrir trazia só uma | Corrigido: junta todas as cópias dele (juntar removido_repartido) |
+| N-M2 remover um bebé marcava para apagar as cópias de outro que já esteve nesse lugar | Corrigido: só mexe nas do bebé removido (juntar rui_fica) |
+| N-L1 «Continuar sem recuperar» com o relógio adiantado calava propostas futuras | Corrigido (juntar saltar_relogio) |
+| N-L2 num telemóvel vazio, uma cópia antiga mostrava vivos registos apagados depois | Corrigido (juntar vazio_da_lista) |
+| N-L3 app morta no primeiro pedido da recomposição e sem rede a seguir | Por resolver, ver abaixo |
+| N-L4 o ensaio do D39 não apanhava o erro | Corrigido (1500 registos) |
+| N-L5 erros de propósito sem teste | Dos 10 que escaparam, 4 têm agora teste (D47 a D50). Por cobrir: N4 e N10 (sem dano mostrado), N11 e N12 (não mudam o que se vê), N13 e N14 (passagem do GitHub) |
+
 ## Fica por resolver
+
+- Se a app for morta exatamente no primeiro pedido com que se recompõe de uma atualização, e a seguir não houver rede, não abre até voltar a haver rede. Os registos não se perdem.
+- Dois erros de propósito na passagem do GitHub para a família não são apanhados por nenhum teste: não reler o que outra janela mudou, e fechar a folha durante a espera não cancelar. O código está certo hoje, mas um erro futuro aí podia passar.
 
 - Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
 - Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.

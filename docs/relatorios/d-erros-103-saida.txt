@@ -51,3 +51,16 @@ O D39 passou porque o ensaio tinha menos de 200 registos e a app relê sempre as
 D39 mês estragado numa família: não pede tudo outra vez · apanhado · ✗ os registos do mês estragado voltam da família · {"antes":1504,"depois":1204,"faltam":300,"aMais":0,"duplicados":0,"mudados":0}
 
 1 de 1 apanhados
+
+
+Depois da segunda verificação (os de D1 a D46 acima correram no commit 3744046 e não foram repetidos):
+D47 da lista entra a versão velha de cada registo · apanhado · ✗ escolher a cópia antiga não desfaz correções · [120,120,120]
+D48 sem estragos à vista só olha para a cópia mais nova · apanhado · ✗ é proposto e volta · ""
+D49 só duas cópias soltas · apanhado · ✗ nenhuma é deitada fora · 4
+D50 o que se saltou entra na proposta seguinte · apanhado · ✗ entra o novo, não o que se saltou · [true,true]
+D53 remover um bebé marca as cópias de outro · apanhado · ✗ a cópia do Rui não fica marcada como removida; a da Eva fica · ["2",[["Eva",true],["Bia",false],["Rui",true]]]
+D54 o bebé reaberto só traz uma das cópias dele · apanhado · ✗ bebé removido e aberto outra vez: volta com o que as cópias todas sabem · [2,{"antes":204,"depois":168,"faltam":39,"aMais":3,"duplicados":0,"mudados":0}]
+D55 saltar com o relógio adiantado cala o futuro · apanhado · ✗ com o relógio certo, volta a propor · "Recuperar dados\nFaltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro.\nProcurar noutras cópia
+D56 num telemóvel vazio voltam apagados · apanhado · ✗ nenhum apagado aparece vivo e nada fica por propor · [5,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":5}]
+
+D51 e D52 (a recomposição aceitar um 404 ou a página velha) não são apanhados: sem essas guardas o que a pessoa vê é igual.
