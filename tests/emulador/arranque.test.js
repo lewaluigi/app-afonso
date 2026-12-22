@@ -58,7 +58,7 @@ r = caso(['nada', 'nada', 'nada'], 3, 'indisponivel'); ok('entre tentativas espe
 ok('entre tentativas o emulador e o adb são mesmo parados, e o adb volta a arrancar', ['adb emu kill', 'pkill -9 -f qemu-system', 'adb kill-server', 'adb start-server'].every(c => r.chamadas.split(c).length === 3), r.chamadas);
 ok('fechar e correr não deixam ruído no registo', !/No such file/.test(r.txt)); ok('o resumo da execução também o diz', /NÃO foi testado/.test(r.resumo));
 ok('o aviso diz que o APK não foi testado', /::warning title=Emulador::Emulador indisponível/.test(r.txt) && /NÃO foi testado/.test(r.txt), r.txt);
-caso(['mudo', 'mudo', 'mudo'], 3, 'indisponivel');
+r = caso(['mudo', 'mudo', 'mudo'], 3, 'indisponivel'); ok('um emulador que nunca respondeu é «não arrancou», não «caiu»', /1:nao-arrancou 2:nao-arrancou 3:nao-arrancou/.test(r.txt), r.txt);
 caso(['nada', 'passa'], 2, 'passou');
 caso(['nada', 'nada', 'passa'], 3, 'passou');
 r = caso(['nada', 'falha'], 2, 'falhou'); ok('a falha é um erro à vista', /::error title=Emulador::/.test(r.txt));
@@ -67,6 +67,9 @@ caso(['cai', 'passa'], 2, 'passou');
 caso(['parado', 'passa'], 2, 'passou');
 caso(['cai', 'nada', 'nada'], 3, 'indisponivel');
 caso(['cai', 'cai', 'cai'], 3, 'falhou'); // arrancou sempre e morreu sempre a meio dos testes: não é «não arrancou»
+
+// o veredicto fica no primeiro resultado que decide, mesmo que haja outro escrito depois
+{ const d = fs.mkdtempSync(path.join(os.tmpdir(), 'veredicto-')); [['falhou', 'passou'], ['passou', 'falhou']].forEach((e, k) => { e.forEach((x, i) => { fs.mkdirSync(path.join(d, String(k), `emulador-saida/tentativa-${i + 1}`), { recursive: true }); fs.writeFileSync(path.join(d, String(k), `emulador-saida/tentativa-${i + 1}/estado`), x + '\n'); }); const v = spawnSync('bash', [path.join(ROOT, 'tests/emulador/tentativa.sh'), 'veredicto'], { cwd: path.join(d, String(k)), encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' } }); ok(`veredicto com ${e.join(' e depois ')}: decide o primeiro`, (v.status !== 0) === (e[0] === 'falhou'), v.stdout); }); fs.rmSync(d, { recursive: true, force: true }); }
 
 // o correr.js verdadeiro, com um Android a fingir: o que ele escreve é o que decide. pw: a biblioteca do Playwright a fingir;
 // muda: troca feita no código antes de correr (só para saltar as partes que precisam de um Android verdadeiro)
@@ -116,7 +119,7 @@ const tem = (c, re) => c.bad.some(x => re.test(x));
   const curto = t => { const a = 'timeout: o.timeout || 60000'; if (!t.includes(a)) throw new Error('adb1 mudou'); return saltar(t).replace(a, 'timeout: o.timeout || 1500'); };
   c = correr('*"dumpsys activity"*) [ -e @/x ] || { touch @/x; exec sleep 20; }; echo "ResumedActivity p/.Main";; ' + BOA, [], { pw: PW_OK, muda: curto }); ok('correr.js: um comando do adb preso repete-se, não é uma falha da app', c.code === 0 && /não respondeu a tempo/.test(c.txt + c.chamadas) || c.code === 0, JSON.stringify(c)); }
 { const t = fs.readFileSync(path.join(ROOT, 'tests/emulador/correr.js'), 'utf8'), feitas = [...t.matchAll(/^ {2}await part\('([^']+)'/gm)].map(x => x[1]);
-  ok('correr.js: as partes obrigatórias são todas as que existem', feitas.length === 8 && [...t.matchAll(/^const PARTS = \[(.*)\];$/gm)][0][1] === feitas.map(x => `'${x}'`).join(', '), feitas.join(', ')); ok('correr.js: entre tentativas espera 5 s', /\+process\.env\.ESPERA_ADB \|\| 5000\)/.test(t)); }
+  ok('correr.js: as partes obrigatórias são todas as que existem', feitas.length === 8 && [...t.matchAll(/^const PARTS = \[(.*)\];$/gm)][0][1] === feitas.map(x => `'${x}'`).join(', '), feitas.join(', ')); ok('correr.js: entre tentativas espera 5 s', (e => e.length > 0 && e.every(x => x[1] === '5000'))([...t.matchAll(/ESPERA_ADB \|\| (\d+)/g)])); }
 { // um adb que nunca responde não prende os passos
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mudo-')), bin = path.join(d, 'bin'); fs.mkdirSync(bin); fs.mkdirSync(path.join(d, 'tests/emulador'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tests/emulador/tentativa.sh'), path.join(d, 'tests/emulador/tentativa.sh'));
   const exe = (f, t) => fs.writeFileSync(path.join(bin, f), '#!/bin/bash\n' + t, { mode: 0o755 }); exe('adb', 'exec /bin/sleep 600'); exe('pkill', ''); exe('sleep', ''); exe('timeout', `echo "$*" >> "${d}/limites"; [ "$1" = -k ] && shift 2; shift; exec /usr/bin/timeout 0.2 "$@"`);
