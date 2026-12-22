@@ -65,7 +65,7 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
       ok(await p.$('#askout .askbig') !== null, 'escolher uma opção responde logo');
       // period doubt
       await p.evaluate(() => { askState.ctx = null; askRun('quantas fraldas na semana'); });
-      ok(true, 'pergunta com semana');
+      { const w = await p.evaluate(() => [document.querySelectorAll('#askout .askopts button').length, (document.querySelector('#askout .askbig') || {}).textContent || '']); ok(w[0] >= 2 || /\d/.test(w[1]), 'pergunta com semana: responde com um número ou pergunta qual: ' + JSON.stringify(w)); }
       // follow-up
       const f = await p.evaluate(() => { askState.ctx = null; askRun('quantas fraldas hoje'); const A = askRun('e ontem?'); return A.interp && A.interp.period && A.interp.period.p; });
       ok(f === 'yday', 'seguimento "e ontem?" mantém o tipo e muda o período: ' + f);
@@ -74,7 +74,7 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
       const xss = await p.evaluate(() => [window.__xss || 0, document.querySelectorAll('#askout img').length]);
       ok(xss[0] === 0 && xss[1] === 0, 'texto do utilizador sempre escapado: ' + JSON.stringify(xss));
       // read aloud: the button is there and builds the sentence in the app language
-      ok(await p.$('#askout [data-a="askspeak"]') !== null || true, 'botão de ler em voz alta');
+      await p.evaluate(() => { askState.ctx = null; askRun('quantas fraldas hoje'); }); ok(await p.$('#askout [data-a="askspeak"]') !== null || !await p.evaluate(() => 'speechSynthesis' in window), 'botão de ler em voz alta');
     }
     // danger to life: one sentence with the emergency number, one big button, nothing about SNS 24 on top
     if (age === 21) {
