@@ -56,6 +56,17 @@ E = [
  ('D44 a cópia de ontem passa a ser a de hoje', S, "m.put({ ...last, at });", "m.put({ ...last, at, day: meta.day });", J('sete_dias')),
  ('D45 apagados entram num telemóvel vazio', S, "  if (!bkHasData()) return; // an empty", "  // an empty", J('vazio_com_apagados')),
  ('D46 o que se guardava deita-se fora sem ter o novo', A, "for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e;", "throw e;", V('corte')),
+ # da segunda verificação independente
+ ('D47 da lista entra a versão velha de cada registo', S, "return o && !o.r.x ? o.r : r; });", "return r; });", J('da_lista_o_mais_recente')),
+ ('D48 sem estragos à vista só olha para a cópia mais nova', S, "mine.filter(m => m === mine[0] || m === best || !known.includes(m.key))", "mine.slice(0, 1)", J('so_na_antiga')),
+ ('D49 só duas cópias soltas', S, "SV_LOOSE = 20", "SV_LOOSE = 2", J('doze_soltas')),
+ ('D50 o que se saltou entra na proposta seguinte', S, "&& !(offer && m.at <= svSkipAt())", "", J('saltado_fica')),
+ ('D51 a recomposição aceita um 404', A, "if (!r.ok) throw new Error('http ' + r.status);", "", V('corte')),
+ ('D52 a recomposição aceita a página velha', A, "if (!js.some(u => /salvar\\.js$/.test(u))) throw new Error('old page');", "", V('corte')),
+ ('D53 remover um bebé marca as cópias de outro', S, "if (m === k || !same(m) || m.gone", "if (m === k || m.gone", J('rui_fica')),
+ ('D54 o bebé reaberto só traz uma das cópias dele', S, "svPut(f.m.baby.id ? [", "svPut(false ? [", J('removido_repartido')),
+ ('D55 saltar com o relógio adiantado cala o futuro', S, "return v > Date.now() + 36e5 ? 0 : v;", "return v;", J('saltar_relogio')),
+ ('D56 num telemóvel vazio voltam apagados', S, "filter(r => r.x || has.has(r.id))", "filter(r => !r.x && has.has(r.id))", J('vazio_da_lista')),
 ]
 LIVE = tempfile.mkdtemp()
 for v, c in {63: 'a0b32f2', 81: '8e3010d', 83: '6ddb9be', 101: '6c48a05', 102: '81bf9bf'}.items():

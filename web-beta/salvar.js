@@ -144,10 +144,12 @@ async function svFlush() {
 const svMissing = arr => arr.filter(r0 => { const r = r0 && r0.u > 0 ? clean({ ...r0 }) : null; if (!r) return false; const l = recs.get(r.id); return !l || (l.u || 0) < r.u; });
 // Joining a family makes its profile win over the one typed here (cloud.js): the profile in a copy made before that is not
 // newer than the family's, whatever its hour says.
-const svFor = (m, l) => m.at <= LS.get('svFam', 0) && ((recs.get('settings') || {}).u > 0) ? l.filter(r => !r || r.id !== 'settings') : l;
+const svFor = (m, l) => (!m.pre || m.pre === LS.pre) && m.at <= LS.get('svFam', 0) && ((recs.get('settings') || {}).u > 0) ? l.filter(r => !r || r.id !== 'settings') : l;
 // nothing on this phone and the copies could not be looked for: the welcome says so, instead of looking like a new app
 const svWelHtml = () => SV.noidb && !bkHasData() ? `<div class="alert amber" role="alert"><b>${tr('Não foi possível procurar cópias neste telemóvel.')}</b>${tr('Se já usavas a app aqui, não comeces de novo: fecha-a, abre-a outra vez e toca em «Já usei a app: recuperar dados».')}</div>` : '';
 function svWel() { const el = $('#sheet #wel-no'); if (el) { el.innerHTML = svWelHtml(); trDom(el); } }
+// "Continuar sem recuperar" is about the copies made until then. Said with the clock ahead, it would silence later ones too.
+const svSkipAt = () => { const v = LS.get('svSkip', 0); return v > Date.now() + 36e5 ? 0 : v; };
 const svOwn = () => { const v = LS.get('svId', ''); return /^[0-9a-f]{16}$/.test(v) ? v : ''; };
 // a copy of the baby that is open: made with its mark, or with the same name and birth date (bkOther); on an empty phone, any
 const svIsMine = m => m.pre === LS.pre && !m.gone && m.why !== 'estragado' && (!bkHasData() || !m.baby.id && !m.baby.name || m.baby.id === svOwn() && !!svOwn() || !bkOther({ recs: [], baby: { ...m.baby, id: m.baby.bk || '' } }));
@@ -173,7 +175,7 @@ async function svCheck() {
     // the mark of this baby lost or damaged, with records here: it is the baby of the newest copy that has some of them
     if (!own && bkHasData()) for (const m of here) { if (!/^[0-9a-f]{16}$/.test(m.baby.id)) continue; const l = await svRead(m); if (l && l.some(r => r && r.id !== 'settings' && r.ts && recs.has(r.id))) { own = m.baby.id; LS.set('svId', own); break; } }
     if (SV.capt) { const r = await svCopy('atualizacao', SV.capt, { ver: LS.get('svVer', 0) || LS.get('ver', 0) || 0 }); if (r.ok) { LS.set('svVer', APP_VER); SV.capt = null; metas = await svMetas(); own = svOwn(); } }
-    const skip = LS.get('svSkip', 0), all = metas.filter(svIsMine), mine = all.filter(m => m.at > skip), hurt = SV.bad.length || SV.miss.length || SV.rej || !bkHasData();
+    const skip = svSkipAt(), all = metas.filter(svIsMine), mine = all.filter(m => m.at > skip), hurt = SV.bad.length || SV.miss.length || SV.rej || !bkHasData();
     // Every copy counts. With nothing wrong, those already seen to have nothing more than this phone are not read again
     // (svOk), except the newest and the one with the most records.
     const known = svArr(LS.get('svOk', [])), best = [...mine].sort((a, b) => b.n - a.n)[0], some = hurt ? mine : mine.filter(m => m === mine[0] || m === best || !known.includes(m.key));
@@ -186,7 +188,7 @@ async function svCheck() {
     svWel();
   } catch (e) { SV.noidb = true; SV.done = seen; svWel(); } // the store did not open: it is tried again later (svDaily), before anything is written in it
   if (!bkHasData() && !miss.length) key = await bkKeyGet(); // nothing here and no copy, but the key of the encrypted copies is: there were records
-  const bad = LS.get('svBad', null), ids = profIds(), open = new Set(ids.map(p => svLs(LS_BASE + p + ':', 'svId')).filter(Boolean)), lost = metas.filter(m => !m.gone && m.why !== 'estragado' && (m.pre === LS.pre ? !svIsMine(m) && !open.has(m.baby.id) : !ids.includes(m.pre.slice(LS_BASE.length, -1)) && !open.has(m.baby.id)) && m.at > LS.get('svSkip', 0));
+  const bad = LS.get('svBad', null), ids = profIds(), open = new Set(ids.map(p => svLs(LS_BASE + p + ':', 'svId')).filter(Boolean)), lost = metas.filter(m => !m.gone && m.why !== 'estragado' && (m.pre === LS.pre ? !svIsMine(m) && !open.has(m.baby.id) : !ids.includes(m.pre.slice(LS_BASE.length, -1)) && !open.has(m.baby.id)) && m.at > svSkipAt());
   if (miss.length || bad || SV.miss.length || key || dead || lost.length) { SV.pend = { miss, bad, gone: SV.miss.length, key: !!key, lost }; renderBkWarn(); svAsk(); svDaily(); }
   else { renderBkWarn(); svDaily(); }
 }
@@ -233,14 +235,14 @@ const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.
 const svGoneRecs = raw => raw.flatMap(s => { let a = null; try { a = JSON.parse(s); } catch (e) { } return (Array.isArray(a) ? a : svRescue(s || '')).filter(r => r && typeof r === 'object'); });
 async function svGone(pre) {
   const viewer = (() => { try { return JSON.parse(localStorage.getItem(pre + 'viewer')) === true; } catch (e) { return false; } })(); if (viewer) return { ok: true };
-  const raw = svGoneRaw(pre), r = await svCopy('removido', svGoneRecs(raw), { pre, gone: true }); return !r.ok && r.err !== 'empty' ? r : { ok: true, key: r.key, raw: raw.join('\n') };
+  const id = svLs(pre, 'svId'), raw = svGoneRaw(pre), r = await svCopy('removido', svGoneRecs(raw), { pre, gone: true }); return !r.ok && r.err !== 'empty' ? r : { ok: true, key: r.key, id, raw: raw.join('\n') };
 }
 // called right before the baby is erased, in the same step: the text of this copy is taken at once
 function svGoneLast(pre, g) { const raw = svGoneRaw(pre); if (g.raw == null || raw.join('\n') === g.raw) return; const l = svGoneRecs(raw); return svCopy('removido', l, { pre, gone: true }).then(r => { if (r.ok) g.key = r.key; }); }
 // The other copies of that baby stay the same 30 days, marked as removed; only those with nothing more than the last one go.
-const svGoneEnd = (pre, key) => svQueue(async () => {
-  const all = (await svMetas()).filter(m => m.pre === pre), k = all.find(m => m.key === key), last = k && await svRead(k), now = Date.now(), out = [], mark = [];
-  for (const m of all) { if (m === k || m.gone && now - m.gone > 60e3) continue; const l = m.why === 'estragado' ? null : await svRead(m); if (l && last && m.baby.id === k.baby.id && svCovers(last, l)) out.push(m.key); else if (!m.gone) mark.push({ ...m, gone: now }); }
+const svGoneEnd = (pre, key, id) => svQueue(async () => {
+  const all = (await svMetas()).filter(m => m.pre === pre), k = all.find(m => m.key === key), last = k && await svRead(k), now = Date.now(), out = [], mark = [], b = k ? k.baby : { id }, same = m => !!b.id && m.baby.id === b.id || !!b.name && !!b.dob && m.baby.name === b.name && m.baby.dob === b.dob; // (another baby that was in this place before is not the one removed)
+  for (const m of all) { if (m === k || !same(m) || m.gone && now - m.gone > 60e3) continue; const l = m.why === 'estragado' ? null : await svRead(m); if (l && last && m.baby.id === k.baby.id && svCovers(last, l)) out.push(m.key); else if (!m.gone) mark.push({ ...m, gone: now }); }
   if (mark.length) await svTx('readwrite', s => { for (const m of mark) s.put(m); }); if (out.length) await svDrop(out);
 }).catch(() => { });
 const svWipe = pre => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { });
@@ -329,11 +331,13 @@ const SV_ACTIONS = {
   // From the proposal: all that the copies of this baby know. From the list: the records of that copy, each in its latest
   // version; what was deleted after it stays deleted and is asked about.
   async svget(d) {
-    const f = await svFind(d.v); if (!f) return; const at = $('#sheet'), offer = !!$('#sv-msg', at), mine = svIsMine(f.m), U = await svUnion((await svMetas()).filter(m => m.pre === f.m.pre && !m.gone && m.why !== 'estragado' && (m.baby.id === f.m.baby.id || mine && svIsMine(m)) && !(offer && m.at <= LS.get('svSkip', 0))));
-    let l; if (offer) l = [...U.by.values()].map(o => o.r); else { if (mine) svTombs(U.by); l = svFor(f.m, f.l).map(r => { const o = r && U.by.get(r.id); return o && !o.r.x ? o.r : r; }); }
+    const f = await svFind(d.v); if (!f) return; const at = $('#sheet'), offer = !!$('#sv-msg', at), mine = svIsMine(f.m), U = await svUnion((await svMetas()).filter(m => m.pre === f.m.pre && !m.gone && m.why !== 'estragado' && (m.baby.id === f.m.baby.id || mine && svIsMine(m)) && !(offer && m.at <= svSkipAt())));
+    let l; if (offer) l = [...U.by.values()].map(o => o.r); else if (!bkHasData()) { const has = new Set(f.l.map(r => r && r.id)); l = [...U.by.values()].map(o => o.r).filter(r => r.x || has.has(r.id)); } // (an empty phone: what was deleted after that copy comes in as deleted)
+    else { if (mine) svTombs(U.by); l = svFor(f.m, f.l).map(r => { const o = r && U.by.get(r.id); return o && !o.r.x ? o.r : r; }); }
     await svIn(svBody(l, f.m.baby, mine));
   },
-  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
+  // (with all that the other copies of that baby know: once it is open again, they are not its own any more)
+  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.m.baby.id ? [...(await svUnion((await svMetas()).filter(m => m.pre === f.m.pre && m.baby.id === f.m.baby.id && m.why !== 'estragado'))).by.values()].map(o => o.r) : f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
   async svnow(d) { await svDrop([d.v]); toast('Apagado'); await svSheet(); },
   svone(d) { svRevive([d.v]); toast('Reposto'); svTrash(); },
   svundel() { const n = svRevive(bkDead); bkDead = []; const o = $('#bk-out'), h = `<div class="alert info" id="bk-msg"><b>${bkDone(n)}</b></div>`; if (o) bkOut(h); else { document.body.classList.remove('open'); toast(bkDone(n)); } },
