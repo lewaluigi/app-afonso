@@ -31,7 +31,7 @@ const bare = w => String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
   if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(rows.map(r => ({ f: r.item.text, h: r.o.h, e: r.o.e, got: r.recs.map(canon).map((c, i) => ({ ...c, ts: new Date(c.ts).toTimeString().slice(0, 5), end: c.end && new Date(c.end).toTimeString().slice(0, 5), hq: r.recs[i]._hq })), errs: r.res.errs, inv: r.res.invented, ok: r.res.perfect, un: r.un })), null, 0));
   // --certas ficheiro: as frases que já saem certas têm de continuar certas, uma a uma, e as conversas continuam sem registos.
   // O ficheiro só cresce: --atualizar junta as novas e nunca tira nenhuma.
-  const C = arg('--certas'); if (!C) return; const had = fs.existsSync(C) ? JSON.parse(fs.readFileSync(C, 'utf8')) : [], okNow = new Set(rows.filter(r => r.res.ok).map(r => r.item.text)), lost = had.filter(f => !okNow.has(f));
+  const C = arg('--certas'); if (!C) return; const had = fs.existsSync(C) ? JSON.parse(fs.readFileSync(C, 'utf8')) : [], okNow = new Set(rows.filter(r => r.res.perfect).map(r => r.item.text)), lost = had.filter(f => !okNow.has(f));
   for (const f of lost) console.log('  ✗ deixou de sair certa: ' + f); if (inv) console.log(`  ✗ ${inv} conversas deram um registo`);
   if (process.argv.includes('--atualizar')) fs.writeFileSync(C, JSON.stringify([...new Set([...had, ...okNow])].sort(), null, 1) + '\n');
   console.log(`frases faladas que saem certas: ${had.length - lost.length}/${had.length}`); process.exit(lost.length || inv || !had.length && !process.argv.includes('--atualizar') ? 1 : 0);

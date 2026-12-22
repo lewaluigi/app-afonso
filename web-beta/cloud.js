@@ -92,7 +92,7 @@ async function cloudSync(manual) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map(), got = [];
       for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); bad++; continue; } stay(); if (r && r.id === row.id) got.push(r); } // the server cannot swap one record for another
-      const bases = edOld(edBase()); // read after all is deciphered: from here to the writing nothing else runs
+      const bases = edBase(); // read after all is deciphered: from here to the writing nothing else runs
       for (let r of got) {
         const l = recs.get(r.id), b = bucketOf(r), cu = r.u, plain = x => { const o = clean({ ...x }); delete o.anc; return o; }, same = !!l && l.u === cu && sameV(plain(l), plain(r)); let mixed = false;
         if (l && !same && !VIEWER()) {
@@ -112,7 +112,7 @@ async function cloudSync(manual) {
       LS.set('csince', Math.max(since, last)); if (rows.length < 500) break;
     }
     if (!full) { cloudSync.over = Date.now(); if (all) LS.set('cfull', 1); }
-    const old = edBase(), n0 = Object.keys(old).length; edOld(old); if (Object.keys(old).length !== n0) edBaseSet(old);
+    if (!full) { const old = edBase(), n0 = Object.keys(old).length; edOld(old); if (Object.keys(old).length !== n0) edBaseSet(old); } // only after receiving all: what the others wrote meanwhile may still need them
     // once per start: what was written here and never marked as waiting (the app was killed in between) is sent too
     if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
     if (VIEWER() || !syncCfg.wk) dirty.clear();

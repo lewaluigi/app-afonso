@@ -1455,7 +1455,18 @@ function lgIsLog(text, P) {
 // "Did she poo today?" keeps its subject and stays a question.
 const lgEnReport = text => !/\?/.test(text) && /^\s*(did|is|has|had|was)\s+(?!(he|she|it|they|the|baby|my|you|i|we|her|his|this|that|there|anything|any)\b)/i.test(text) && !/\b(how|when|what|which|why|where|who)\b/i.test(text);
 // Where a line from the bar goes: 'ask' (the assistant), 'askold' (the old questions screen) or 'log'.
+// pt: "quando acordou às oito mamou logo" tells two things that happened, it asks nothing; and what is said of the
+// others at home ("o irmão está com febre mas ele mamou às sete") does not make an alarm of a record
+const LG_PAST2 = /\b(?:mamou|bebeu|comeu|dormiu|acordou|adormeceu|fez|tinha|estava|vomitou|tomou|dei|demos|mudei|mudamos|bolcou|pesou|chorou|quis|papou|arrotou|deu)\b/g;
+function lgPtTells(text) {
+  if (LANG !== 'pt' && LANG !== 'pt-BR' || /\?/.test(text)) return null;
+  const n = nluFlat(text), good = () => lgPlanOnce(text).recs.some(r => !r._unk);
+  if (/^quando (?!foi\b|e que\b|devo\b|posso\b)/.test(n) && (n.match(LG_PAST2) || []).length > 1 && good()) return n.replace(/^quando /, '');
+  if (typeof ptFala !== 'function') return null; const f = ptFala(text), k = f.split(/\s+/).filter(w => !/^\W*z_/.test(w)).join(' ');
+  return k !== f.trim() && k.length > 3 && good() ? k : null;
+}
 function lgRoute(text) {
+  const told = lgPtTells(text); if (told) text = told;
   if (ASK_ON()) {
     // the new assistant takes questions; what happened goes on to be logged
     const P = nluParse(text, null, { vocab: LS.get('askVocab', {}) });
