@@ -321,14 +321,17 @@ jobs:
       apk: testes
       artefacto: apk-novo
       simular: ${{ startsWith(inputs.erro, 'E6') && 'nunca arranca' || startsWith(inputs.erro, 'E7') && 'só arranca à segunda' || '' }}
+  # Nothing is published unless «Verificar tudo» ended green on this exact commit (tools/porta-verificar.js).
+  verificado:
+    uses: ./.github/workflows/porta.yml
   # reached only when nothing blocks: shows, in the runs with a deliberate error, whether the publication would go on
   porta:
-    needs: [apk, emulador]
+    needs: [apk, emulador, verificado]
     runs-on: ubuntu-latest
     steps:
       - run: echo "Nothing blocks the publication of this APK"
   publicar:
-    needs: [apk, emulador, porta]
+    needs: [apk, emulador, porta, verificado]
     # only from main: a build started by hand on another branch is a check, not a release
     if: github.ref == 'refs/heads/main' && inputs.erro == ''
     runs-on: ubuntu-latest

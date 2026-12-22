@@ -366,6 +366,18 @@ Aprovou com reservas (`a-verificacao-independente-6.md`), mas ainda conseguiu pe
 
 **Erros de propósito:** 19 no motor novo, 19 apanhados (`python3 docs/relatorios/a-erros-motor.py`, saída em `a-erros-motor-saida.txt`). Os que mexiam no código retirado (A33, A34, A39, A42, A46, A48 a A51) saíram de `a-erros-que-passavam.py`.
 
+### 4u. Depois da sétima verificação independente (instância nova, commit 10246c1)
+
+Aprovou com reservas (`a-verificacao-independente-7.md`, sem edições). O motor da junção trocado depois da sexta tinha uma falha nova, criada por mim:
+
+| Problema | O que fiz |
+|---|---|
+| 1 (média, nova). Dois telemóveis na 101 mudam o mesmo registo sem rede, atualizam para a 102 e só depois sincronizam: podia ficar a mudança mais antiga (171 em 300 casos forçados) | Corrigido em `cloud.js` (`edMerge`): um registo escrito na 101 não diz a hora de cada valor, por isso vale a última mudança, como na 101. 0 em 300. Ensaio novo e permanente, `dados12/e16-vindos-da-101.js`: 5 das 13 verificações falham no código anterior, as 13 passam agora |
+| 2 (baixa, já existia). Repor uma cópia enquanto outro telemóvel tem mudanças por enviar pode desfazer algumas | Não corrigido. Está em «O que não está garantido» |
+| 3 (baixa, já existia). Mudar com o telemóvel desligado da família e voltar a entrar: a nota que o outro juntou entretanto perde-se | Não corrigido. Idem |
+| 4 (baixa, já existia). Um muda a hora e o outro o intervalo do mesmo medicamento: fica só a última | Não corrigido. Idem |
+| 5 dos seus 21 erros de propósito passaram | Nenhum muda o que se vê no uso normal, exceto o J6 (mais de 4 cuidadores). Ficam por cobrir e ditos aqui |
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
@@ -500,10 +512,11 @@ Sessenta e cinco, numa cópia, um de cada vez (`a-erros-de-proposito.py`, saída
 
 ## Verificação independente
 
-A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). A sexta, `a-verificacao-independente-6.md`, ao que mudou depois da quinta: aprovou com reservas (secção 4t). Todas sem edições.
+A primeira, que reprovou a parte, em `a-verificacao-independente.md`; a segunda e a terceira, feitas cada uma por um agente novo numa cópia limpa depois das correções, em `a-verificacao-independente-2.md` e `a-verificacao-independente-3.md`. A quarta, no fim das partes A e C, em `a-verificacao-independente-4.md`: aprovou com reservas (secção 4p). A quinta, `a-verificacao-independente-5.md`, só ao que mudou depois: reprovou (secção 4r). A sexta, `a-verificacao-independente-6.md`, ao que mudou depois da quinta: aprovou com reservas (secção 4t). A sétima, `a-verificacao-independente-7.md`: aprovou com reservas (secção 4u). Todas sem edições.
 
 ## O que não está garantido
 
+- Com a família ligada, três casos raros em que uma mudança se perde (sétima verificação): repor uma cópia quando o outro telemóvel ainda tem mudanças por enviar, mudar um registo com o telemóvel desligado da família e voltar a entrar, e dois telemóveis a mudarem campos diferentes do mesmo medicamento.
 - Apagar uma conta Google real (ver «Não testado»).
 - A app não consegue apagar um acesso com nome e frase sem o nome e a frase: nem quem gere o servidor o encontra.
 - Uma captura da ficha trocada por outra imagem diferente das 25 não é apanhada (só as repetidas). As capturas não foram refeitas.
