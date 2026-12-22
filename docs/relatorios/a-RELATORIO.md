@@ -123,6 +123,23 @@ Ensaios novos: `tests/assistente/adversarial3.test.js`, que é o do tester mais 
 
 **Não corrigido:** a página de privacidade só existe em português (a ligação agora di-lo nas outras línguas). Um telemóvel ainda na 101 com o relógio atrasado perde as emendas que fizer a registos do outro quando passar à 102: o defeito é da 101, a 102 corrige-o, por isso convém atualizar os dois telemóveis no mesmo dia.
 
+### 4f. Depois dos testers de mutações e de interface (instâncias novas, commits 0e389f0 e f805104)
+
+O tester de mutações pôs 65 erros de propósito: **24 foram apanhados e 41 passaram**. O relatório dele está sem edições em `a-mutacoes-novo.md`. Os testes foram reforçados, não a app: `tests/assistente/mutacoes.test.js` e seis verificações novas em `tests/play/verificar.py`. Repostos um a um com `python3 docs/relatorios/a-erros-que-passavam.py`, **40 dos 41 são agora apanhados** (o que falta é o B8, quase equivalente, dito abaixo), mais três novos meus (saída em `a-erros-que-passavam.txt`).
+
+| Quem | O que encontrou | O que fiz |
+|---|---|---|
+| Mutações | **Falha real, sem erro posto:** duas janelas a gravar quase no mesmo instante perdiam um registo (6 em 40 no ensaio dele) | O aviso que o browser manda traz o que a outra janela escreveu: a app junta-o e volta a gravar. Um bebé já apagado não volta por um aviso atrasado |
+| Mutações | «20 e uma gotas» ficava sem dose; ao verificar, «20 e 1 gotas» gravava **1 gota** | 21 gotas, a amarelo. Depois de uma hora («às 20 e 3 gotas») continua 3 gotas |
+| Interface | Aviso de erro com 257 px de altura e nome do bebé invisível com a letra a 200 % | O aviso passa para baixo e o nome fica sempre visível |
+| Interface | Parênteses separados da data; texto de exemplo com contraste 3,89:1 no escuro; «A preparar…» por cima da folha; «1 registos»; caminho errado («Definições») | Corrigidos |
+| Bateria completa | Português do Brasil: «Se o removeres agora» numa frase nova | «Se você o remover agora» |
+| Bateria completa | Espanhol: «la siesta de una a dos» não era lida como da uma às duas | Lida; «de una a dos horas» e «de una a dos gotas» não mudam |
+
+Dois ensaios do `servidor.test.js` procuravam o erro de apagar a conta no aviso que desaparece; a app passou a mostrá-lo na folha e o ensaio lê-o lá. O texto esperado é o mesmo.
+
+**Fica por apanhar:** B8 (o aviso «ainda não chegaram todos» depender da primeira página e não da última). Só muda alguma coisa se a primeira página da família não trouxer o perfil do bebé.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.
