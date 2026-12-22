@@ -56,7 +56,7 @@ const bkBabyOf = st => ({ name: st && typeof st.name === 'string' ? st.name.trim
 const bkHasData = () => { const st = recs.get('settings') || {}, b = bkBabyOf(st); if (b.name || b.dob || st.bw || st.bl || st.sex) return true; if (Array.isArray(st.meds) && JSON.stringify(st.meds) !== JSON.stringify(DEF.meds)) return true; for (const r of recs.values()) if (r.id !== 'settings' && ((r.ts && !r.x) || r.u > 0)) return true; return false; };
 const bkBabyIds = () => { const o = []; for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) if (p !== PROFILE) try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':bkBaby') || '""'); if (v) o.push(v); } catch (e) { } return o; }; // the other babies of this phone
 // in a family whose records have not all arrived yet: this profile only looks empty
-const bkFamWait = () => !!(syncCfg && syncCfg.cloud && !LS.get('cfull', 0));
+const bkFamWait = () => !!(syncCfg && (syncCfg.cloud ? !LS.get('cfull', 0) : !Object.keys(LS.get('shas', {})).length));
 // null when the copy is of this baby (or this profile is still empty); else what is known of the copy's baby
 function bkOther(body) {
   const f = body.baby && typeof body.baby === 'object' ? { id: typeof body.baby.id === 'string' ? body.baby.id : '', ...bkBabyOf(body.baby) } : { id: '', ...bkBabyOf(body.recs.find(r => r && r.id === 'settings')) };
@@ -71,6 +71,10 @@ function bkOther(body) {
   // known agreeing, without being a proof (a date still to fill in, the name every baby starts with, a copy of another
   // phone: it may be a twin), is asked. Anything that differs is another baby.
   const sn = real(f.name) && real(c.name) ? nm(f.name) === nm(c.name) : null, sd = f.dob && c.dob ? f.dob === c.dob : null;
+  // the same name written otherwise ("Bia" and "Bia Sousa", an accent), or the same name with a date put right later:
+  // probably this baby, and only the person knows
+  const wd = x => nm(x).normalize('NFD').replace(/\p{M}/gu, '').split(/[\s-]+/).filter(Boolean), W1 = wd(f.name), W2 = wd(c.name), like = sn === false && W1.length > 0 && W2.length > 0 && W1.slice(0, Math.min(W1.length, W2.length)).join() === W2.slice(0, Math.min(W1.length, W2.length)).join();
+  if (like && sd !== false || sn === true && sd === false) return { ...f, maybe: true, near: true };
   if (sn === false || sd === false) return f;
   // the records say it themselves: their ids are random, so a file whose records are mostly already here is of this baby
   const ids = (Array.isArray(body.recs) ? body.recs : []).filter(r => r && typeof r.id === 'string' && r.id !== 'settings' && r.ts).map(r => r.id);
@@ -84,7 +88,7 @@ const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5
 function bkOtherHtml(o, kind) {
   const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? nameHtml(x.name || 'Bebé') + (x.dob ? ' <span class="nw">(' + esc(babyWhen(x.dob)) + ')</span>' : '') : '', imp = kind === 'imp';
   if (o.wait) return `<div class="alert amber" id="bk-msg" data-t><b>${tr('É o mesmo bebé?')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) + ' ' : ''}${tr('Este telemóvel está numa família e os registos dela ainda não chegaram todos. O que repuseres vai também para a família. Se não tens a certeza de que é o mesmo bebé, sincroniza primeiro.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
-  if (o.maybe) return `<div class="alert amber" id="bk-msg" data-t><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
+  if (o.maybe) return `<div class="alert amber" id="bk-msg" data-t><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) })} ${tr(o.near ? 'O nome ou a data de nascimento não estão iguais. Se é o mesmo bebé e corrigiste o perfil, junta tudo. Se é de outro bebé, não o faças.' : 'O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
   return `<div class="alert amber" id="bk-msg" data-t><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) || nameHtml(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
 }
 // "Importar JSON" (a file exported without encryption) asks the same question before mixing two babies
@@ -187,13 +191,14 @@ function bkMerge(arr, keepProfile, fill) {
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
     if (l && (l.u || 0) >= (r.u || 0)) {
       // the profile filled in at the welcome screens is newer than the copy, but knows less: what was never set here comes from the copy
-      const empty = (v, k) => v == null || v === '' || Array.isArray(v) && !v.length || JSON.stringify(v) === JSON.stringify(DEF[k]), miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
+      const empty = (v, k) => v == null || v === '' || k === 'name' && v === DEF.name, // (a value equal to the one the app starts with can have been chosen: it stays)
+        miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
       if (!miss.length) { same++; continue; }
       was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
     }
     was.has(r.id) || was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }
-  cache = {}; let ok = true; if (touched.size) hold(true);
+  cache = {}; let ok = true; if (touched.size) hold(true); if (syncCfg && touched.size) { touched.forEach(b => dirty.set(b, (dirty.get(b) || 0) + 1)); LS.set('dirty', [...dirty.keys()]); } // before writing: killed halfway, what went in is still sent
   for (const b of touched) if (!persist(b)) { ok = false; break; }
   if (!ok) { for (const id of was.keys()) undone.set(id, (recs.get(id) || {}).u || 0); for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); hold(false); undoSay([...undone]); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
   if (keepProfile) { // another baby's records went in: a few of them are kept, to know the same copy again
