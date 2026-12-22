@@ -1,7 +1,8 @@
 # Erros de propósito do fecho da 102: cada um numa cópia limpa do último commit; o teste indicado tem de falhar.
 # python3 docs/relatorios/a-erros-102-fecho.py   (na raiz do repositório, com tudo em commit)
 import subprocess, tempfile, sys, concurrent.futures as cf
-C, G = 'web-beta/cloud.js', 'node tests/assistente/adversarial5.test.js atualizarGoogle,avisoDepoisDoToque,guardaGoogle'
+C, G = 'web-beta/cloud.js', 'node tests/assistente/adversarial5.test.js atualizarGoogle,avisoDepoisDoToque,guardaGoogle,avisoLido'
+L = 'node tests/assistente/adversarial5.test.js avisoLido'
 V, P = 'tools/porta-verificar.js', 'node tests/publicacao/porta.test.js'
 E = [
  ('C1 vale o aviso que chegou depois do toque', C, "holds !== said", "holds !== gSaid", G),
@@ -15,7 +16,16 @@ E = [
  ('C12 as frases ficam presas depois', C, "gBusy = false; lock(false);", "gBusy = false;", G),
  ('C13 o aviso tem de estar à vista no momento do toque (letra grande)', C, "said = gSaid", "said = gSeen() ? gSaid : ''", G),
  ('C14 perguntar outra vez recomeça a contagem', C, "if (gEyeTag === tag) return;", "", G),
- ('C8 o aviso não vem para o ecrã', C, "d.scrollIntoView({ block: 'center' }); }", "}", G),
+ ('C15 meio instante chega para contar como lido', C, "GREAD = 700", "GREAD = 100", L),
+ ('C16 o tempo continua a contar depois de o aviso sair do ecrã', C, "&& gSeen()) seen += dt", "&& (seen > 0 || gSeen())) seen += dt", L),
+ ('C17 a contagem usa o relógio do telemóvel', C, "last = performance.now(); /*", "last = Date.now(); /*", L),
+ ('C18 a conta trocada a meio não trava', C, "gTok !== tok || !syncCfg", "!syncCfg", L),
+ ('C19 conta em segundo plano', C, "!document.hidden && document.body", "document.body", L),
+ ('C20 a página parada conta como leitura', C, "Math.min(now - last, 200)", "now - last", L),
+ ('C21 um 401 atrasado apaga a sessão nova', C, "if (gTok === tok) gTok = null;", "gTok = null;", L),
+ ('C22 a folha nova não recomeça a contagem', C, "gSaid = ''; gEyeTag = '';", "gSaid = '';", G),
+ ('C23 com letra enorme o título fica fora', C, "block: w.offsetHeight > $('#sheet').clientHeight * .9 ? 'start' : 'center'", "block: 'center'", L),
+ ('C8 o aviso não vem para o ecrã', C, "gShow(d); }", "}", G),
  ('C9 a frase pode mudar a meio do envio', C, "gBusy = true; lock(true);", "gBusy = true;", G),
  ('C10 o resultado tardio tapa a folha nova', C, "if (document.body.classList.contains('open') && !here()) return toast(", "if (false) return toast(", G),
  ('P1 verde de outro commit serve', V, "filter(x => x.head_sha === SHA)", "filter(x => x)", P),
@@ -29,6 +39,7 @@ E = [
  ('P9 sai uma zona da verificação', '.github/workflows/verificar.yml', "base, copia, ", "base, ", P),
  ('P11 a porta com if: false', '.github/workflows/porta.yml', "      - env:\n", "      - if: false\n        env:\n", P),
  ('P12 uma ação de terceiros publica', '.github/workflows/apk-beta.yml', "      - name: Keep the APK", "      - uses: softprops/action-gh-release@v2\n      - name: Keep the APK", P),
+ ('P13 uma ação de terceiros noutro workflow', '.github/workflows/keepalive.yml', "    steps:\n", "    steps:\n      - uses: softprops/action-gh-release@v2\n", P),
  ('P10 repetição antiga falhada não conta', V, "(Date.parse(b.run_started_at) || 0) - (Date.parse(a.run_started_at) || 0) || ", "", P),
 ]
 def run(e):
@@ -42,7 +53,7 @@ def run(e):
         except subprocess.TimeoutExpired as x: t, rc = (x.stdout or b'').decode(), 'tempo'
         bad = [l for l in t.split('\n') if l.startswith('✗')]
         return n, 'apanhado' if rc and bad else 'PASSOU SEM SER APANHADO', (bad or [''])[0][:170]
-only = sys.argv[1:]; L = [e for e in E if not only or e[0].split()[0] in only]
-with cf.ThreadPoolExecutor(4) as ex: R = list(ex.map(run, L))
+only = sys.argv[1:]; TODOS = [e for e in E if not only or e[0].split()[0] in only]
+with cf.ThreadPoolExecutor(4) as ex: R = list(ex.map(run, TODOS))
 for r in R: print(' · '.join(r))
 k = sum(r[1] == 'apanhado' for r in R); print(f'\n{k} de {len(R)} apanhados'); sys.exit(k != len(R))
