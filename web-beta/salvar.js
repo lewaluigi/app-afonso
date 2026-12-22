@@ -205,17 +205,16 @@ function svAfter(id, list) {
   SV.pend = null; if (hit) { if (bad) LS.set('svBad', null); for (const b of SV.miss) persist(b); SV.miss = []; } renderBkWarn(); return svCheck().catch(() => { });
 }
 // a baby removed from this phone: its last state stays 30 days in "Recuperar dados", marked as removed
-// Gives { ok } only when the copy is written and read back, and is of what is there now. The other copies go after (svGoneEnd).
+// Gives { ok } only when the copy is written and read back. raw: what it was made of, so that what another window with this
+// baby open wrote after it gets a copy of its own when the baby is erased (svGoneLast).
+const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
+const svGoneRecs = raw => raw.flatMap(s => { let a = null; try { a = JSON.parse(s); } catch (e) { } return (Array.isArray(a) ? a : svRescue(s || '')).filter(r => r && typeof r === 'object'); });
 async function svGone(pre) {
   const viewer = (() => { try { return JSON.parse(localStorage.getItem(pre + 'viewer')) === true; } catch (e) { return false; } })(); if (viewer) return { ok: true };
-  const raw = () => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
-  for (let i = 0; i < 4; i++) { // (another window with this baby open may still be writing)
-    const R = raw(), l = []; for (const s of R) { let a = null; try { a = JSON.parse(s); } catch (e) { } l.push(...(Array.isArray(a) ? a : svRescue(s || '')).filter(r => r && typeof r === 'object')); }
-    const r = await svCopy('removido', l, { pre, gone: true }); if (!r.ok && r.err !== 'empty') return r;
-    if (raw().join('\n') === R.join('\n')) return { ok: true, key: r.key }; if (r.key) await svDrop([r.key]).catch(() => { });
-  }
-  return { ok: false, err: 'busy' };
+  const raw = svGoneRaw(pre), r = await svCopy('removido', svGoneRecs(raw), { pre, gone: true }); return !r.ok && r.err !== 'empty' ? r : { ok: true, key: r.key, raw: raw.join('\n') };
 }
+// called right before the baby is erased, in the same step: the text of this copy is taken at once
+function svGoneLast(pre, g) { const raw = svGoneRaw(pre); if (g.raw == null || raw.join('\n') === g.raw) return; const l = svGoneRecs(raw); return svCopy('removido', l, { pre, gone: true }).then(r => { if (r.ok) g.key = r.key; }); }
 const svGoneEnd = (pre, key) => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre && (!m.gone || key && m.key !== key && m.gone > Date.now() - 60e3)).map(m => m.key))).catch(() => { });
 const svWipe = pre => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { });
 // what is really written on the phone, read again from it

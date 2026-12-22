@@ -1025,7 +1025,7 @@ Object.assign(EXTRA_ACTIONS, {
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
     // Android folder is let go when no other baby uses it
     let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
-    profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); if (g.ok) svGoneEnd(pre, g.key); // out of the list first: another window with this baby open sees it and stops writing
+    const late = g.ok ? svGoneLast(pre, g) : null; profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); if (g.ok) Promise.resolve(late).then(() => svGoneEnd(pre, g.key)); // out of the list first: another window with this baby open sees it and stops writing
     setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
