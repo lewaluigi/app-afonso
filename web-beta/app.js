@@ -24,7 +24,8 @@ const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return
 const LS = {
   pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { cx('DAD-002', { f: k.replace(/:.*/, '') }); return d; } },
-  set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
+  off: false, // leaving "só ver": what is still on its way is not written again
+  set(k, v) { if (LS.off) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
     // full: the technical log goes first, then once more
     cxFree(); try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e2) { } cx('DAD-001', { f: k.replace(/:.*/, '') }); toast('Armazenamento cheio: exporta os dados'); return false; // not written
   } }
@@ -96,11 +97,21 @@ const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((
 // The app can be open in two windows of the same browser. Each one keeps in onDisk what it last read or wrote of each
 // bucket: when the storage has something else, another window wrote it, and those records come in (the newest of each)
 // before anything is written over them. Up to 101 the last window to write erased what the other had logged.
+// A copy that did not fit is undone here; another window may have read it from the disk meanwhile, and written it again.
+// Every window is told which records those were (id and time), takes them out and never reads them back from the disk.
+const undone = new Map(), wasUndone = r => !!r && undone.has(r.id) && undone.get(r.id) === (r.u || 0);
+const undoCh = typeof BroadcastChannel === 'function' ? new BroadcastChannel('undone') : null, undoSay = list => { try { undoCh && undoCh.postMessage({ pre: LS.pre, list }); } catch (e) { } };
+if (undoCh) undoCh.onmessage = e => {
+  const d = e.data; if (!d || d.pre !== LS.pre || !Array.isArray(d.list) || DEMO) return;
+  undone.clear(); d.list.forEach(x => undone.set(x[0], x[1])); const bs = new Set();
+  for (const [id] of undone) { const r = recs.get(id); if (wasUndone(r)) { recs.delete(id); bs.add(bucketOf(r)); } }
+  if (!bs.size) return; cache = {}; bs.forEach(b => { onDisk.delete(b); persist(b); }); render(); // (what was there before the copy comes back from the disk)
+};
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
-  for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
+  for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && !wasUndone(r) && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
   if (came) { cache = {}; if (syncCfg && !VIEWER()) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); } } // sent already or not: cs: knows. Counted, like touch(): a sync that is sending this bucket right now does not take it as all sent
   return came;
 }
@@ -118,8 +129,8 @@ let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
-  if (e.key === LS_BASE + 'p:list' && PROFILE && !DEMO && !profIds().includes(PROFILE)) return location.reload(); // this baby was removed in the other window
-  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
   if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
@@ -136,6 +147,7 @@ function persist(b) { // false when the phone has no room and the records of thi
 const prev = new Map();
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
+  if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
   const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};

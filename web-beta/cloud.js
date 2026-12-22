@@ -17,8 +17,8 @@ async function cloudDec(d, cfg) { const b = cunb64(d); return JSON.parse(new Tex
 // one tap at a time: a second tap on a button whose request is still running does nothing (two families made, a delete
 // that succeeds and then says it failed)
 function once(o) {
-  for (const k of Object.keys(o)) { const f = o[k]; if (f.constructor.name !== 'AsyncFunction' || f.once) continue; let on = false;
-    o[k] = async function (...a) { if (on) return; on = true; try { return await f.apply(this, a); } finally { on = false; } }; o[k].once = true; }
+  for (const k of Object.keys(o)) { const f = o[k]; if (f.constructor.name !== 'AsyncFunction' || f.once) continue; let on = 0;
+    o[k] = async function (...a) { if (on) { if (Date.now() - on > 1500) toast('Ainda à espera do servidor. Tenta outra vez daqui a pouco.'); return; } on = Date.now(); try { return await f.apply(this, a); } finally { on = 0; } }; o[k].once = true; }
 }
 async function cloudRpc(fn, body, tok) {
   if (DEMO && fn !== 'schema_version') throw new Error('Não disponível na demonstração'); // the demonstration never talks to the real server
@@ -85,7 +85,7 @@ async function cloudSync(manual) {
 // Returns false, with everything as it was, when the phone has no room to note the family (the old sync would go on by itself).
 function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
-  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
   ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0);
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
@@ -117,7 +117,7 @@ function cloudEraseHtml() {
 const CLOUD_ACTIONS = {
   async famnew() {
     if (syncCfg) return; if (!navigator.onLine) return toast('Sem rede');
-    try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); if (!cloudAttach(cfg)) { cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }).catch(() => { }); return; } toast('Família criada'); render(true); syncNow(true); }
+    try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); if (syncCfg) return; if (!cloudAttach(cfg)) { cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }).catch(() => { }); return; } toast('Família criada'); render(true); syncNow(true); }
     catch (e) { toast('Não foi possível criar a família'); }
   },
   faminvite(d) {
@@ -166,9 +166,10 @@ async function cloudJoin(code, asViewer, onJoin) {
   const ok = cloudJoin.ok, noGh = cloudJoin.noGh; cloudJoin.ok = cloudJoin.noGh = false; // a confirmation counts for this one call only, whatever happens next
   const c = cloudParse(code); if (!c) return false;
   if (!cloudOn()) { toast('Esse código não é válido'); return true; }
-  const cfg = c.sec ? await cloudFromSecret(c.sec) : { cloud: 1, repo: 'família', fam: c.fam, enc: c.enc };
+  const had = syncCfg, cfg = c.sec ? await cloudFromSecret(c.sec) : { cloud: 1, repo: 'família', fam: c.fam, enc: c.enc };
   if (asViewer) delete cfg.wk, delete cfg.sec;
   try { await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: 1e15 }); } catch (e) { toast('Sem ligação ao servidor'); return true; }
+  if (syncCfg !== had && famKey(syncCfg) !== famKey(had)) { toast('Este telemóvel já está ligado a uma família'); return true; } // made or joined while the server was answering
   if (!asViewer && !cfg.wk) { toast('Esse convite é só para ver'); return true; }
   if (!asViewer && !ok && bkHasData()) {
     cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok" style="background:var(--red)">Entrar mesmo assim</button></div>`); return true;
@@ -213,12 +214,13 @@ Object.assign(CLOUD_ACTIONS, {
     const u = $('#rec-user').value.trim(), p = $('#rec-pass').value;
     if (!syncCfg || !syncCfg.sec) return; if (u.length < 3) return toast('Indica um nome de utilizador');
     if (p.length < REC_MIN) return toast(`A frase precisa de pelo menos ${REC_MIN} caracteres`); if (p !== $('#rec-pass2').value) return toast('As duas frases não coincidem');
-    toast('A preparar…');
+    toast('A preparar…'); const sec0 = syncCfg.sec;
     try { const k = await recKeys(u, p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
       // the same name and phrase can already hold the access of another family (the other baby of this phone): it is not replaced
       if (k.id !== LS.get('recId', '')) { const x = await cloudRpc('vault_get', { p_id: k.id }); if (x) { let s = ''; try { const v = cunb64(x); s = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: v.subarray(0, 12) }, k.key, v.subarray(12))); } catch (e) { } if (s !== syncCfg.sec) { toastOff(); const old = $('#rec-err'), btn = $('#sheet [data-a="recsaveok"]'); if (old) old.remove(); if (btn) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'rec-err'; d.setAttribute('role', 'alert'); d.textContent = tr('Este nome e esta frase já guardam o acesso de outra família. Usa outro nome ou outra frase.'); btn.before(d); } return; } } }
       // noted before it is sent: when the answer is lost the access can be on the server, and it goes when another one is saved
       const tried = LS.get('recTry', []); LS.set('recTry', [...new Set([...tried, k.id])]); await cloudRpc('vault_put', { p_id: k.id, p_blob: cb64(o) });
+      if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
       // "Alterar": the access before this one goes, or it is said that it stays (made by a version that did not keep which it was, or no answer)
       const was = LS.get('recId', ''), had = LS.get('recSaved', 0); let stays = !!had && !was; const left = []; for (const id of new Set([was, ...tried])) if (id && id !== k.id && !recOthers(id).length) try { await cloudRpc('vault_del', { p_id: id }); } catch (e) { stays = true; left.push(id); } LS.set('recTry', left);
       LS.set('recId', k.id); LS.set('recSaved', Date.now()); render(true); toastOff(); openSheet(`<h3>Acesso de recuperação guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Para recuperar num telemóvel novo vais precisar de duas coisas:</p><ul class="news"><li>O nome de utilizador: <b data-notr>${esc(u)}</b></li><li>A frase que acabaste de escolher</li></ul><p class="mute">Aponta a frase num sítio seguro, por exemplo num gestor de palavras-passe ou num papel guardado em casa. Ninguém a consegue repor.</p>${stays ? `<p class="mute" id="rec-old">${tr('Se o nome ou a frase mudaram, o acesso anterior continua no servidor e a funcionar. Para o apagar: «Apagar acessos de recuperação do servidor», com o nome e a frase antigos.')}</p>` : ''}`); }
@@ -228,7 +230,8 @@ Object.assign(CLOUD_ACTIONS, {
   async recgetok() {
     const u = $('#rec-user').value.trim(), p = $('#rec-pass').value; if (u.length < 3 || p.length < REC_MIN) return toast('Nome ou frase incorretos');
     toast('A procurar…');
-    try { const k = await recKeys(u, p), blob = await cloudRpc('vault_get', { p_id: k.id }); if (!blob) return toast('Nome ou frase incorretos');
+    try { const k = await recKeys(u, p); let blob; try { blob = await cloudRpc('vault_get', { p_id: k.id }); } catch (e) { return toast(navigator.onLine ? 'Não foi possível perguntar ao servidor. Tenta de novo daqui a pouco.' : 'Sem rede'); }
+      if (!blob) return toast('Nome ou frase incorretos');
       const b = cunb64(blob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12)));
       document.body.classList.remove('open'); if (!await cloudJoin('AF2.' + sec, false, () => { LS.set('recSaved', Date.now()); LS.set('recId', k.id); })) toast('Nome ou frase incorretos'); }
     catch (e) { toast(navigator.onLine ? 'Nome ou frase incorretos' : 'Sem rede'); }
@@ -308,18 +311,19 @@ function gSaveSheet() {
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button><p class="mute" style="margin-top:.6rem">${tr('O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.')}</p>${gSwap('save')}`);
   // one account holds one access: said before it replaces another one (another baby, or saved on another phone). Asked
   // again on Guardar when there was no answer yet (gHolds)
-  gAsk = ''; if (gOtherAcc(gTok.email) || !LS.get('gSaved', '')) gHolds().catch(() => { });
+  gAsk = ''; gHolds().catch(() => { });
 }
 let gAsk = ''; // the account whose answer is already on the sheet
 async function gHolds() { // true: it holds an access, and the sheet did not say it yet
   const em = gTok.email || 'Google'; if (gAsk === em) return false; const b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em || gAsk === em) return false;
+  if (b && b.slice(-24) === LS.get('gMine', '')) { gAsk = em; return false; } // the one this phone saved there
   { const e = $('#g-pass'); if (e && $('#sheet [data-a="gsaveok"]')) gAsk = em; if (b && gAsk) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr('Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); return true; } }
   return false;
 }
 // the mark "saved in this account" of the other babies of this phone (the account is one for all)
 function gUnmark(em, sec) {
   for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) { if (p === PROFILE || DEMO) continue; const k = LS_BASE + p + ':';
-    try { const v = JSON.parse(localStorage.getItem(k + 'gSaved') || '""'), c = JSON.parse(localStorage.getItem(k + 'sync') || 'null'); if (v && v.toLowerCase() === String(em || '').toLowerCase() && !(sec && c && c.sec === sec)) localStorage.setItem(k + 'gSaved', '""'); } catch (e) { } }
+    try { const v = JSON.parse(localStorage.getItem(k + 'gSaved') || '""'), c = JSON.parse(localStorage.getItem(k + 'sync') || 'null'); if (v && v.toLowerCase() === String(em || 'Google').toLowerCase() && !(sec && c && c.sec === sec)) localStorage.setItem(k + 'gSaved', '""'); } catch (e) { } }
 }
 async function gLoad() {
   try { gBlob = await cloudRpc('gvault_get', {}, gTok.t); } catch (e) { if (e.status === 401 && e.code !== '42501') { gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } return toast('Não foi possível ler a conta Google'); }
@@ -329,7 +333,7 @@ async function gLoad() {
 // deleting the account made by the Google sign-in: the saved access and the user itself (email, name, Google id)
 const gOtherAcc = em => { const s = LS.get('gSaved', ''); return !!s && s.toLowerCase() !== String(em || 'Google').toLowerCase(); };
 // the other babies of this phone whose access is saved in this account
-const gBabies = em => profIds().filter(p => { if (p === PROFILE || DEMO) return false; try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':gSaved') || '""'); return !!v && v.toLowerCase() === String(em || '').toLowerCase(); } catch (e) { return false; } }).map(p => profName(p));
+const gBabies = em => profIds().filter(p => { if (p === PROFILE || DEMO) return false; try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':gSaved') || '""'); return !!v && v.toLowerCase() === String(em || 'Google').toLowerCase(); } catch (e) { return false; } }).map(p => profName(p));
 function gDelSheet() {
   const babies = gBabies(gTok.email);
   openSheet(`<h3>Apagar a conta Google do servidor?<button class="btn sm" data-a="close">Fechar</button></h3>
@@ -379,10 +383,11 @@ Object.assign(CLOUD_ACTIONS, {
   async gsaveok() {
     const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
-    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '';
-    try { if ((old || !was) && await gHolds()) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
+    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec;
+    try { if (await gHolds()) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
       const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); LS.set('gSaved', gTok.email || 'Google'); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
+      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
+      LS.set('gSaved', gTok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
       openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(gTok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
     catch (e) { if (e.status === 401 && e.code !== '42501') { gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
   },

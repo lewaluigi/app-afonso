@@ -720,7 +720,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     const l = profIds().filter(x => x !== PROFILE); if (PROFILE && !DEMO && l.length) { profSave(l); return profGo(l[0]); } // opened beside another baby: back to that one
     hLeave(() => location.reload()); },
   async backups() {
@@ -967,9 +967,12 @@ function profName(id) {
 // records of another baby that its family has not received yet (what cs: does not know, whatever the marks say)
 function profPending(id) {
   const g = (k, d) => { try { const v = JSON.parse(localStorage.getItem(LS_BASE + id + ':' + k)); return v == null ? d : v; } catch (e) { return d; } }, c = g('sync', null); if (!c || c.cloud && !c.wk || c.viewer) return false;
-  if (!c.cloud) return g('dirty', []).length > 0;
-  return g('buckets', []).some(b => { const sent = g('cs:' + b, {}); return g('b:' + b, []).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
+  const A = x => Array.isArray(x) ? x : []; if (!c.cloud) return A(g('dirty', [])).length > 0; // (damaged data never stops a baby from being removed)
+  return A(g('buckets', [])).some(b => { const sent = g('cs:' + b, {}); return A(g('b:' + b, [])).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
 }
+// this baby is no longer in the list of this phone: removed in another window. No list, or a damaged one, says nothing
+const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); return Array.isArray(l) && l.length > 0 && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE); } catch (e) { return false; } };
+const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
 const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
 // a new baby on this phone, opened at once; extra: values its profile starts with
@@ -995,9 +998,10 @@ Object.assign(EXTRA_ACTIONS, {
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
     // Android folder is let go when no other baby uses it
     let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
-    try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    profSave(ids.filter(x => x !== d.v)); profWipe(d.v); // out of the list first: another window with this baby open sees it and stops writing
+    setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
-    profSave(ids.filter(x => x !== d.v)); toast('Removido'); EXTRA_ACTIONS.babies();
+    toast('Removido'); EXTRA_ACTIONS.babies();
   }
 });
 ['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
