@@ -743,6 +743,12 @@ function lgSaid(L, c, now, keepCase) {
 }
 // A part with no action said: worth a "Não percebi" only when something in it could be one heard wrong
 // (a number, or a word no list knows that looks like an action word), never for "foi feito" or "tranquilo".
+function lgHushed(c) {
+  const W = c.filter(x => !/^[,.;:!?]$/.test(x.w)); if (!W.length || !W.every(x => /^\W*z_/.test(x.w) || !/\p{L}{3}/u.test(x.w))) return false;
+  const t = ' ' + W.map(x => lgNorm(x.w.replace(/^\W*z_/, ''))).join(' ') + ' ';
+  return /\b(?:mamou|mamar|biberao|fralda|xixi|coco|sesta|adormeceu|dormiu|acordou|extracao|bomba|bebeu|febre|vomitou|bolsou)\b/.test(t) && /\d|\b(?:as|ao|a|ha|desde) (?:uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|meio|meia|quarto|vinte|quinze)\b|\b(?:minutos|ml|graus)\b/.test(t) &&
+    !/\b(?:pai|mae|papa|mama|avo|avos|man[oa]|irmao|irma|gat[oa]|cao|cadela|vizinh[oa]|prim[oa]|ti[oa]|eu|se|quando|amanha|logo|costuma|nao|nem|quer|queria|quem|euros|vou|vamos|comprei|comprar|medic[oa]|pediatra|livro|la fora|na rua|meses|dela|deles|sempre|antigamente|tempo|novela|jogo|filme|trabalho)\b/.test(t);
+}
 function lgSuspect(L, c) {
   const V = lgVoc(L), lc = lgLc(L), FN = typeof VF_FUN === 'object' ? VF_FUN[lc] : null, DM = typeof VF_DOM === 'object' ? VF_DOM[lc] : null;
   const P = lgPieces(L), ACT = V.act.filter(w => w.length >= 5);
@@ -1057,6 +1063,8 @@ function ledgerParse(text, now, ctx) {
     else if (L.noteCue.test(n) && !/^(olha|olhe|look|mira|oye|regarde|ecoute)\b/.test(n)) add({ k: 'note', text: lgSaid(L, c, now), _k: 'note' });
     // "foi feito", "tranquilo": filler words and loose adjectives with no action are left out, not shown
     else if (raw.replace(/[\s,.;:!?]+/g, '') && lgSuspect(L, c)) { const u = add({ k: 'note', text: lgSaid(L, c, now, true), _unk: 1 }); delete u._hq; }
+    // what was left out as conversation (falado.js) but names something of the baby with its time or amount: shown, never dropped in silence
+    if (L === LG.pt) for (let q = 0; q < c.length; q++) if (/^\W*z_/.test(c[q].w)) { let e = q; while (e < c.length && (/^\W*z_/.test(c[e].w) || !/[\p{L}\d]/u.test(c[e].w))) e++; const run = c.slice(q, e); if (lgHushed(run)) out.push({ k: 'note', ts: now, text: run.map(x => x.w.replace(/z_/g, '')).join(' ').replace(/ ([,.;])/g, '$1').replace(/^[,;. ]+|[,;. ]+$/g, '').slice(0, 300), _unk: 1, _t: false }); q = e; }
   }
   // a part with no action, only a value the record before has not ("mamou na direita, 15 minutos", "..., no lado esquerdo",
   // "tirei com a bomba, 110 ao todo"): it is that record's
