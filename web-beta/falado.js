@@ -56,6 +56,8 @@ function ptFala(text) {
   R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:quatro|cinco|seis|sete|oito|nove)|quarenta e (?:uma?|dois)|quarenta(?= virgula| ponto| e meio))(?: graus)?,?(?: e| virgula| ponto) (${FALA_U}|meio|\\d)\\b(?! ?[:h])${noU}`, (m, a, b) => /\bvirgula|ponto\b/i.test(m) && /graus/.test(m) ? m : `${a} vírgula ${/^meio$/i.test(b) ? 'cinco' : b} graus`);
   // with no decimal it needs a word of temperature near it
   const HOT = '\\b(?:termometro|axila|sovaco|testa|ouvido|medi|mediu|tinha|quente|quentinh[oa]|queimar|escaldar|a arder|febre|febril|temperatura|certos|ben-?u-?ron|brufen|paracetamol|graus)\\b';
+  // "subiu de 38 para 39", "baixou dos 39 para os 37 e meio": the value now is the last one
+  R(`\\b(subiu|desceu|baixou?|passou|aumentou)( a febre| a temperatura)? (?:de|dos) (${FALA_NUM}|\\d\\d(?:[.,]\\d)?)(?: graus)? para (?:os )?(?=(?:trinta|quarenta|3[4-9]|4[0-2])\\b)`, '$1$2 para ');
   if (falaRe(HOT).test(s)) R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:seis|sete|oito|nove)|quarenta(?: e uma?)?)(?: certos| em ponto)?\\b(?! (?:(?:${FALA_U} )?(?:virgula|ponto)|e ${FALA_U}\\b))${noU}`, '$1 graus');
   // kilos and grams said together: "seis quilos setecentos e vinte", "cinco e novecentos na balança"
   R(`\\b(${FALA_U}|dez|onze|doze|\\d{1,2})(?: quilos)?(?: e)? ((?:cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos)(?: e (?:${FALA_D}|sessenta|setenta|oitenta|noventa|${FALA_T}|${FALA_U})){0,2}|\\d{3})(?: gramas)?\\b`, (m, k, g, at, all) => { if (!/quilo/i.test(m) && !falaRe('\\b(?:pesa\\p{L}*|peso|balanca|quilos)\\b').test(all)) return m; const x = num(k), y = num(g); return x && y && y < 1000 ? `${String(x + y / 1000).replace('.', ',')} quilos` : m; });

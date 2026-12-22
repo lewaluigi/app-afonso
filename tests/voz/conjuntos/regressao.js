@@ -73,5 +73,13 @@ module.exports = [
   ['es', 'tomó un biberón de noventa ml y una gota de vitamina d', [{ t: 'bottle', ml: 90 }, { t: 'med', med: 'Vitamina D', dose: '1 gota' }]],
   ['fr', 'a bu quatre-vingts ml et une goutte de vitamine d', [{ t: 'bottle', ml: 80 }, { t: 'med', med: 'Vitamine D', dose: '1 goutte' }]],
   // «vitamina k2» ficava com o nome da vitamina D da lista de medicação da família
-  ['pt', 'dei 3 gotas de vitamina k2', [{ t: 'med', med: 'vitamina k2', dose: '3 gotas' }]]
+  ['pt', 'dei 3 gotas de vitamina k2', [{ t: 'med', med: 'vitamina k2', dose: '3 gotas' }]],
+  // a hora «à 1» apagava o «a 1» de «mamada 10»: a mamada desaparecia
+  ['pt', 'mamada 10 minutos à 1', [{ t: 'breast', min: 10, at: '1:00', h12: true }]],
+  ['pt', 'fralda às 2 e mamada 15 minutos à 1', [{ t: 'nappy', at: '2:00', h12: true }, { t: 'breast', min: 15, at: '1:00', h12: true }]],
+  // o valor de agora é o segundo; «quarenta e cinco minutos» não é febre
+  ['pt', 'a febre subiu de 38 para 39 graus', [{ t: 'temp', c: 39 }]],
+  ['pt', 'a febre baixou dos trinta e nove para os trinta e sete e meio', [{ t: 'temp', c: 37.5 }]],
+  ['pt', 'dormiu uma sesta de quarenta e cinco minutos e tem 37,6 de febre', [{ t: 'sleep', min: 45 }, { t: 'temp', c: 37.6 }]],
+  ['pt', 'tirei leite há um e quarto de hora', [{ t: 'pump', ago: 15 }]]
 ];
