@@ -307,7 +307,7 @@ const medList = () => S().meds.filter(m => m.on !== false && m.name).map(medStat
 const COLS = [['meconium', '#1f2a22', 'Mecónio'], ['yellow', '#e2b93b', 'Amarelo'], ['green', '#6b8f3a', 'Verde'], ['brown', '#8a5a33', 'Castanho'], ['red', '#c0392b', 'Vermelho', 1], ['black', '#0c0c0c', 'Preto', 1], ['white', '#ece7da', 'Branco / pálido', 1]];
 function alerts() {
   const a = [], t = Date.now(), s = S(), age = ageDays(), young = age == null || age < 91;
-  if (syncCfg && !syncCfg.cloud) a.push({ id: 'ghplain', lvl: 'amber', t: 'A sincronização por GitHub envia os registos sem cifra', x: VIEWER() ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Passa para a família cifrada: nenhum registo se perde.', gh: !VIEWER() });
+  if (syncCfg && !syncCfg.cloud) a.push({ id: 'ghplain', lvl: 'amber', t: 'A sincronização por GitHub envia os registos sem cifra', x: VIEWER() ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Um telemóvel passa para a família cifrada e os outros entram com o convite dele: nenhum registo se perde.', gh: !VIEWER() });
   const lt = list('temp')[0];
   if (lt && t - lt.ts < DAY && lt.c >= 38) {
     a.push(young ? { id: 'T' + lt.id, lvl: 'red', t: `Temperatura ${dc(lt.c, 1)}${UM} °C às ${hm(lt.ts)}`, x: 'Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.', call: 1 }
@@ -1079,7 +1079,7 @@ function mergeIn(arr, b) {
 }
 async function pull(b) {
   const r = await gh(`/contents/data/${b}.json`);
-  if (r.status === 404) { delete shas[b]; return false; }
+  if (r.status === 404) { delete shas[b]; return null; }
   if (!r.ok) throw new Error('GitHub ' + r.status);
   const j = await r.json(); let txt;
   if (j.content) txt = b64d(j.content);
@@ -1103,7 +1103,7 @@ async function syncNow(manual) {
   syncSt.busy = true; const run = syncSt.run = {}; let changed = false;
   try {
     const r = await gh('/contents/data'); let files = [];
-    if (r.ok) files = await r.json(); else if (r.status !== 404) throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
+    if (r.ok) files = await r.json(); else if (r.status === 404) await ghSeen(); else throw new Error(r.status === 401 ? 'Token rejeitado' : 'GitHub ' + r.status);
     for (const fl of files) { if (!/\.json$/.test(fl.name)) continue; const b = fl.name.slice(0, -5); if (shas[b] !== fl.sha) changed = await pull(b) || changed; }
     if (syncSt.run !== run) return;
     if (VIEWER()) dirty.clear(); else { for (const b of [...dirty.keys()]) await push(b); try { await backupMaybe(); } catch (e) { } }

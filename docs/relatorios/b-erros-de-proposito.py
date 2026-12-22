@@ -5,6 +5,7 @@ import os, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 A = 'web-beta/app.js'; C = 'web-beta/cloud.js'; P = 'web-beta/privacidade.html'
 def T(f, x): return ['node', 'tests/assistente/passagem/' + f + '.js'] + ([x] if x else [])
+def T2(f, x): return ['node', 'tests/assistente/passagem2/' + f + '.js'] + ([x] if x else [])
 MIG = ['migrar']
 M = [
  ('B1 o repositório não é lido uma última vez', C, "    if (!localOnly) { say(", "    if (false) { say(", MIG),
@@ -25,6 +26,12 @@ M = [
  ('B16 «Desligar» a meio não conta', C, "    if (syncCfg !== from) throw new Error('desligado a meio');\n", "", T('05-durante', 'desligar')),
  ('B17 a segunda família a meio tapa a primeira', C, "[...ghTries(), { fam: cfg.fam, wk: cfg.wk }]", "[{ fam: cfg.fam, wk: cfg.wk }]", T('06-telemovel', 'orfa')),
  ('B18 registo grande demais sai sem aviso', C, "if (big.length && !skipBig)", "if (false)", T('06-telemovel', 'grande')),
+ ('B19 um repositório sem acesso conta como vazio', C, "else if (r.status === 404) await ghSeen(); else throw", "else if (r.status !== 404) throw", T2('04-casos', 'token404')),
+ ('B20 a app manda apagar um repositório que não leu', C, "  if (LS.get('ghUnread', false)) return", "  if (false) return", T2('06-mais', 'semLerApagar')),
+ ('B21 as vacinas de origem contam como o mesmo bebé', C, " && !/^[am]-/.test(row.id)", "", T2('06-mais', 'outroBebe')),
+ ('B22 o segundo telemóvel não é avisado de que o outro já passou', C, "if (m) return m.id === id ? '' : { at: +m.at || 0 };", "if (m) return '';", T2('09-outro-ja-passou', '')),
+ ('B23 os dois ao mesmo tempo fazem duas famílias', C, "return m && m.id !== id ? { at: +m.at || 0 } : '';", "return '';", T2('09-outro-ja-passou', '')),
+ ('B24 a nota fica no repositório quando a passagem falha', C, "    if (syncCfg === from) await ghUnclaim();\n", "", T2('09-outro-ja-passou', '')),
 ]
 ids = sys.argv[1].split(',') if len(sys.argv) > 1 else None
 files = subprocess.run("git ls-files -co --exclude-standard | grep -v '^web/'", shell=True, capture_output=True, text=True).stdout.split('\n')
@@ -39,7 +46,7 @@ def one(j):
         if t == ['play']: cmd = ['python3', 'tests/play/verificar.py']
         if t == MIG: port = str(8840 + i); srv = subprocess.Popen(['python3', '-m', 'http.server', port], cwd=w + '/web-beta', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1); cmd = ['node', 'tests/assistente/migrar.test.js', f'http://127.0.0.1:{port}/']
         r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=900)
-        bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x]
+        bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x or x.startswith('FALHA')]
         return id, 'apanhado' if bad and r.returncode else 'PASSOU', (bad or [''])[0][:170]
     finally:
         if srv: srv.terminate()
