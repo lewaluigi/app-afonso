@@ -43,7 +43,7 @@ function ptFala(text) {
   // changing "the little one", or only "mudei": the nappy
   if (!falaRe('\\b(?:fraldas?|roupa|body|lencois|lencol|babygrow|cama)\\b').test(s)) R('\\b(mudei|mudou|mudamos|troquei|trocou)(-lhe|-o|-a)?(?= (?:o|a) \\p{L}+(?: |,|\\.|$)| *(?:[,.;]|$)| (?:e|as|ha|agora|ja|outra)\\b)(?! (?:o|a) (?:mama|lado|medicamento|dose|horario|leite|peito))', '$1 a fralda');
   // ---- three quarters of an hour, a quarter of an hour
-  R('\\btres quartos? de hora\\b', '45 minutos'); R('\\b(?:um )?quarto de hora\\b', '15 minutos'); R('\\buma? hora e tres quartos\\b', '105 minutos');
+  R('\\btres quartos? de hora\\b', '45 minutos'); R('\\b(?:um (?:e )?)?quarto de hora\\b', '15 minutos'); R('\\buma? hora e tres quartos\\b', '105 minutos');
   // ---- "três menos dez", "dez para as três", "sete e três quartos", "às dez cinquenta": the time of the clock in figures
   const num = w => { const W = NLU_NUM.pt.w; let n = 0; for (const p of falaFlat(w).split(/\s+/)) { if (/^\d+$/.test(p)) n += +p; else if (p !== 'e') { if (W[p] == null) return null; n += W[p]; } } return n; };
   const minOf = m => /quarto/i.test(m) ? 15 : num(m), less = (h, m) => { h = /meio/i.test(h) ? 12 : /meia/i.test(h) ? 24 : num(h); m = minOf(m); return h && m && m < 60 ? `${h - 1 || 12}:${String(60 - m).padStart(2, '0')}` : null; };
@@ -56,7 +56,7 @@ function ptFala(text) {
   R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:quatro|cinco|seis|sete|oito|nove)|quarenta e (?:uma?|dois)|quarenta(?= virgula| ponto| e meio))(?: graus)?,?(?: e| virgula| ponto) (${FALA_U}|meio|\\d)\\b(?! ?[:h])${noU}`, (m, a, b) => /\bvirgula|ponto\b/i.test(m) && /graus/.test(m) ? m : `${a} vírgula ${/^meio$/i.test(b) ? 'cinco' : b} graus`);
   // with no decimal it needs a word of temperature near it
   const HOT = '\\b(?:termometro|axila|sovaco|testa|ouvido|medi|mediu|tinha|quente|quentinh[oa]|queimar|escaldar|a arder|febre|febril|temperatura|certos|ben-?u-?ron|brufen|paracetamol|graus)\\b';
-  if (falaRe(HOT).test(s)) R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:seis|sete|oito|nove)|quarenta(?: e uma?)?)(?: certos| em ponto)?\\b(?! (?:virgula|ponto))${noU}`, '$1 graus');
+  if (falaRe(HOT).test(s)) R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:seis|sete|oito|nove)|quarenta(?: e uma?)?)(?: certos| em ponto)?\\b(?! (?:virgula|ponto|e ${FALA_U}\\b))${noU}`, '$1 graus');
   // kilos and grams said together: "seis quilos setecentos e vinte", "cinco e novecentos na balança"
   R(`\\b(${FALA_U}|dez|onze|doze|\\d{1,2})(?: quilos)?(?: e)? ((?:cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos)(?: e (?:${FALA_D}|sessenta|setenta|oitenta|noventa|${FALA_T}|${FALA_U})){0,2}|\\d{3})(?: gramas)?\\b`, (m, k, g, at, all) => { if (!/quilo/i.test(m) && !falaRe('\\b(?:pesa\\p{L}*|peso|balanca|quilos)\\b').test(all)) return m; const x = num(k), y = num(g); return x && y && y < 1000 ? `${String(x + y / 1000).replace('.', ',')} quilos` : m; });
   R(`\\b(${FALA_U}|dez|onze|doze|\\d{1,2}) quilos e meio\\b`, (m, k) => { const x = num(k); return x ? `${x},5 quilos` : m; });
