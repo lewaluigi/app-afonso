@@ -44,8 +44,8 @@ Depois da verificação independente ([c-verificacao-independente.md](c-verifica
 | APK do live, API 23 e 36 (0e389f0) | [50943069993](https://github.com/lewaluigi/app-afonso/actions/runs/50943069993) | verde |
 | Erro de propósito E1: voltar fecha a app (0e389f0) | [50943061190](https://github.com/lewaluigi/app-afonso/actions/runs/50943061190) | **vermelho, como tem de ser**: 38 de 42, bloqueou |
 | Erro de propósito E6: o emulador nunca arranca (0e389f0) | [50943064241](https://github.com/lewaluigi/app-afonso/actions/runs/50943064241) | verde, com «Emulador indisponível» |
-LINHA_E7
-TABELA_FIM
+| Erro de propósito E7: só arranca à segunda, e o voltar fecha a app (0e389f0) | [50943067245](https://github.com/lewaluigi/app-afonso/actions/runs/50943067245) | **vermelho, como tem de ser**: a 1.ª tentativa não arrancou, a 2.ª arrancou, 38 de 42, bloqueou |
+| APK do live, API 23 e 36 (9bc18c2) | [50949073985](https://github.com/lewaluigi/app-afonso/actions/runs/50949073985) | verde |
 
 ## Não testado num telemóvel real
 Tudo. O emulador não substitui o Pixel.

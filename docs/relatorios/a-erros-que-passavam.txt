@@ -1,0 +1,49 @@
+$ python3 docs/relatorios/a-erros-que-passavam.py
+22/12/2026, versão 102. Corrido em partes, com a árvore deste commit (B a A numa corrida, C1, I1, V6 repetidos depois de corrigir a lista ou o ensaio).
+| B5 | apanhado | ✗ a chave que não se consegue apagar (transação interrompida) é dita, não fica à espera · "sem resposta" |
+| B6 | apanhado | ✗ sem espaço a meio de uma cópia de dois meses: a app diz «Nada foi mudado» e ao reabrir não há nada do outro bebé · {"t":"Não há espaço neste telemóvel para estes regist |
+| B7 | apanhado | ✗ «Sim, é o mesmo» com o telemóvel cheio: nada entrou, e a cópia seguinte volta a perguntar · ["É o mesmo bebé?A cópia é de Rui (01/01/2026). O bebé aberto ","Não há espa |
+| B9 | apanhado | ✗ o peso ao nascer completado pela cópia segue para a família · {"w":3.2,"u0":1797906944604,"u":1797906944604} |
+| B11 | apanhado | ✗ um registo reposto que muda de sítio no disco fica lá uma só vez · {"a":"core","b":"1970-01","n":2,"k":"nappy"} |
+| C2 | apanhado | ✗ trocar de família a meio de um envio: todos os registos, também o perfil, chegam à nova · {"ids":["bia1"],"all":["bia1","settings"]} |
+| C3 | apanhado | ✗ a resposta atrasada da família antiga, vazia, não faz a nova contar como recebida · undefined |
+| C4 | apanhado | ✗ ao entrar noutra família, ela conta como ainda por receber · {"a":1,"z":[1,false]} |
+| C7 | apanhado | ✗ ... e o botão de guardar com o Google também não · ["\"\"","Acesso guardadoFecharNum telemóvel novo: Definições, \"Recupe"] |
+| C8 | apanhado | ✗ «só ver» aberto à parte sem rede: já não deixa registar · [false,"2"] |
+| C11 | apanhado | ✗ os registos da família têm 60 s para chegar; o resto, 15 s · [15000,15000,15000] |
+| C12 | apanhado | ✗ servidor sem a permissão dada (401 com 42501): não é uma sessão expirada · [false,"Apagar a conta Google do servidorFecharPara apagar a conta, o servidor tem de saber q |
+
+12/13 apanhados
+| C13 | apanhado | ✗ ... e com rede outra vez a folha de espera fecha logo · [true,false] |
+| C14 | apanhado | ✗ acesso guardado por uma versão antiga: a app diz que o anterior continua no servidor · "Acesso de recuperação guardadoFecharPara recuperar num telemóvel novo vais preci |
+| C16 | apanhado | ✗ sem espaço a meio da leitura da família: nada conta como já enviado nem recebido · ["Armazenamento cheio: exporta os dados","{\"bia1\":1797906934322}",false] |
+| C18 | apanhado | ✗ uma ação que rebenta não deixa o botão morto: o segundo toque volta a correr · 1 |
+| E2 | apanhado | ✗ o bebé novo não recebe o número cuja chave está por apagar · "2" |
+| E6 | apanhado | ✗ na demonstração, a ligação para o pediatra não chega ao servidor · [1,"Failed to fetch"] |
+| A2 | apanhado | ✗ sem espaço a meio de uma cópia de dois meses: a app diz «Nada foi mudado» e ao reabrir não há nada do outro bebé · {"t":"Não há espaço neste telemóvel para estes regist |
+| A4 | apanhado | ✗ o que veio de outra janela, já fechada, segue para a família · ["settings","bia1"] |
+| A7 | apanhado | ✗ sincronização antiga: um ficheiro que não coube não conta como lido · "" |
+| A8 | apanhado | ✗ vindo da 101, desligar e voltar à mesma família não esquece o acesso guardado · 0 |
+| A9 | apanhado | ✗ o ecrã da outra janela mostra o biberão novo, sem mexer em nada · "DiaRelógioSemana‹Hoje 22/12/2026›\n  0006121824\n  SonoRefeiçãoFraldaBruços\n  0refeições · 0 ml0mson |
+| A10 | apanhado | ✗ apagar outro bebé noutra janela não recarrega esta · undefined |
+| A11 (novo) | apanhado | ✗ duas janelas no mesmo instante: o registo da outra, já tapado no disco, volta pelo aviso · [false,true,false,true] |
+| A12 (novo) | apanhado | ✗ um aviso atrasado de um bebé já apagado não o volta a escrever · "[{\"id\":\"bia1\",\"k\":\"nappy\",\"ts\":1797905977428,\"w\":1,\"u\":1797906977428,\"by\":\"Mãe\"},{\" |
+
+14/14 apanhados
+| L1 | apanhado | ✗ voz: vitamina K2 não fica como a vitamina D da lista · {"recs":[{"k":"med","name":"Vitamina D","dose":"3 gotas"}],"g":[]} |
+| L2 | apanhado | ✗ voz: de dois medicamentos com a mesma primeira palavra, ganha o nome inteiro · ["Paracetamol xarope"] |
+| L3 | apanhado | ✗ voz, francês: «vitamine D» não perde a letra · ["Vitamine"] |
+| V2 | apanhado | ✗ voz: «noventa e uma gota»: o valor vai a amarelo, pode ser 91 · {"recs":[{"k":"feed","ml":90},{"k":"med","name":"Vitamina D","dose":"1 gota"}],"g":[]} |
+| V5 | apanhado | ✗ voz: «dei 20 e uma gotas de vitamina d»: 21 gotas · {"recs":[{"k":"note"},{"k":"med","name":"Vitamina D"}],"g":[]} |
+| I2 | apanhado | ✗ pt-BR: «apaga-se» e «que abre» não passam a ordens · ["Apagar a família não apaga estes acessos: cada um apaga-se aqui.","Crie uma ligação que abra o resumo dos últimos |
+| G1 | apanhado | ✗ en: o aviso diz a conta certa, a que guarda e a que é apagada · "This family's access is saved in DOIS. If you go on, the account UM is deleted, and the other one stays |
+| G2 | apanhado | ✗ en: «Repor mesmo assim» diz isso · "Do not restore" |
+| P2 | apanhado | ✗ web-beta/privacidade.html: as cópias não vão para o servidor |
+| P3 | apanhado | ✗ web-beta/privacidade.html: a cópia do Android pode voltar ao reinstalar |
+| P4 | apanhado | ✗ web-beta/privacidade.html: o servidor guarda só um resumo da chave de escrita (como no schema.sql) |
+| P5 | apanhado | ✗ web-beta/privacidade.html: a conta Google traz também a fotografia do perfil |
+| P6 | apanhado | ✗ web-beta/privacidade.html: o email da conta Google fica no telemóvel |
+| P7 | apanhado | ✗ web-beta/privacidade.html: diz que estes dados estão no servidor sem cifra |
+
+14/15 apanhados
+Repetidos: C1 e I1 (apanhados, 2/2); V6, V5 e B6 (apanhados, 3/3)

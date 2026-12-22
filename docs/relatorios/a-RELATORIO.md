@@ -104,6 +104,61 @@ Reescrita. Saíram as duas frases que não eram verdade («apagar tudo o resto a
 | **B4** «Não entrar» depois de recuperar deixava o acesso marcado como guardado | Só fica marcado depois de entrar |
 | **B5** Imprecisões deste relatório | Corrigidas: o 4c dizia o B6 e o M2 corrigidos sem o estarem por completo; o teste do `allowBackup` está no ramo publicado (`ccr-19acc4e3-t9x3ul`, commit `1bbd4fd`) e entra neste ao juntar a 102, não no ramo `v102` |
 
+### 4e. Depois dos testers de 22 de dezembro (instâncias novas, commit 9bc18c2)
+
+| Quem | O que encontrou | O que fiz |
+|---|---|---|
+| Adversarial | Apagar o acesso com nome e frase com a resposta perdida, ou com o telemóvel desligado da família: a app continuava a dizer que o acesso existia | O acesso é reconhecido pelo identificador, também sem família; «Este acesso já não existe no servidor», e o aviso de que não há recuperação volta |
+| Adversarial | Duas janelas: um registo feito numa enquanto a outra enviava podia nunca chegar à família | O registo que vem da outra janela conta como alteração nova |
+| Adversarial e interface | Português do Brasil: a app mudava o email da conta Google e os nomes dos bebés (**defeito novo da 102**) | As regras do português do Brasil aplicam-se só à frase, nunca ao que lá se põe |
+| Adversarial | Conta Google errada: não havia como escolher outra | Botão «Usar outra conta Google», e o Google pergunta sempre qual |
+| Adversarial | Apagar a família com a resposta perdida deixava o telemóvel preso a uma família que já não existe | «Esta família já não existe no servidor», e o telemóvel desliga-se |
+| Adversarial | Guardar o acesso com a resposta perdida e escolher outro nome deixava dois acessos válidos | O primeiro é apagado quando o segundo fica guardado |
+| Dados | Remover o primeiro bebé numa janela com ele aberto noutra: a outra abria um bebé vazio fora da lista | Abre sempre um bebé da lista |
+| Dados | Remover um bebé com registos por enviar perdia-os sem dizer | A folha avisa antes |
+| Interface | Cartão da família e cabeçalho com frases por traduzir; título «Repor uma cópia» meio tapado; botão «Por enviar» a sair do cabeçalho em francês a 200 %; ligação da privacidade pequena; erro dito duas vezes; «tu» em duas frases francesas | Corrigidos |
+| Eu | A palavra com outra hipótese deixava às vezes de aparecer sublinhada num telemóvel lento, porque o modelo de frases mudava a conta | O modelo só escolhe a melhor hipótese; as que se mostram já não dependem de ele ter carregado |
+
+Ensaios novos: `tests/assistente/adversarial3.test.js`, que é o do tester mais seis meus. Um ensaio meu falhou por engano dele (procurava «meses» em espanhol, que é espanhol) e foi corrigido nesse ponto.
+
+**Não corrigido:** a página de privacidade só existe em português (a ligação agora di-lo nas outras línguas). Um telemóvel ainda na 101 com o relógio atrasado perde as emendas que fizer a registos do outro quando passar à 102: o defeito é da 101, a 102 corrige-o, por isso convém atualizar os dois telemóveis no mesmo dia.
+
+### 4f. Depois dos testers de mutações e de interface (instâncias novas, commits 0e389f0 e f805104)
+
+O tester de mutações pôs 65 erros de propósito: **24 foram apanhados e 41 passaram**. O relatório dele está sem edições em `a-mutacoes-novo.md`. Os testes foram reforçados, não a app: `tests/assistente/mutacoes.test.js` e seis verificações novas em `tests/play/verificar.py`. Repostos um a um com `python3 docs/relatorios/a-erros-que-passavam.py`, **40 dos 41 são agora apanhados** (o que falta é o B8, quase equivalente, dito abaixo), mais três novos meus (saída em `a-erros-que-passavam.txt`).
+
+| Quem | O que encontrou | O que fiz |
+|---|---|---|
+| Mutações | **Falha real, sem erro posto:** duas janelas a gravar quase no mesmo instante perdiam um registo (6 em 40 no ensaio dele) | O aviso que o browser manda traz o que a outra janela escreveu: a app junta-o e volta a gravar. Um bebé já apagado não volta por um aviso atrasado |
+| Mutações | «20 e uma gotas» ficava sem dose; ao verificar, «20 e 1 gotas» gravava **1 gota** | 21 gotas, a amarelo. Depois de uma hora («às 20 e 3 gotas») continua 3 gotas |
+| Interface | Aviso de erro com 257 px de altura e nome do bebé invisível com a letra a 200 % | O aviso passa para baixo e o nome fica sempre visível |
+| Interface | Parênteses separados da data; texto de exemplo com contraste 3,89:1 no escuro; «A preparar…» por cima da folha; «1 registos»; caminho errado («Definições») | Corrigidos |
+| Bateria completa | Português do Brasil: «Se o removeres agora» numa frase nova | «Se você o remover agora» |
+| Bateria completa | Espanhol: «la siesta de una a dos» não era lida como da uma às duas | Lida; «de una a dos horas» e «de una a dos gotas» não mudam |
+
+Dois ensaios do `servidor.test.js` procuravam o erro de apagar a conta no aviso que desaparece; a app passou a mostrá-lo na folha e o ensaio lê-o lá. O texto esperado é o mesmo.
+
+**Fica por apanhar:** B8 (o aviso «ainda não chegaram todos» depender da primeira página e não da última). Só muda alguma coisa se a primeira página da família não trouxer o perfil do bebé.
+
+### 4g. Depois do sexto tester adversarial (instância nova, commit f805104)
+
+Veredicto dele: não publicar ainda. Corrigi os onze pontos e juntei o ensaio dele sem mudar o esperado (`tests/assistente/adversarial4.test.js`, 4/18 antes, 18/18 depois).
+
+| O que encontrou | O que fiz |
+|---|---|
+| Dois ensaios do servidor à procura do erro no sítio antigo (tinham ficado para trás) | Leem a folha; o caso da recusa (42501) verifica também a frase |
+| «Usar outra conta Google» não fazia nada no modo só ver | Faz |
+| Android: uma cópia lida devagar da pasta era reposta depois de a pessoa sair da folha | A cópia só entra se a folha onde foi pedida ainda estiver aberta |
+| «Diagnóstico do servidor» deixava de responder depois de fechado a meio (**regressão da 102**) | Pode ser pedido outra vez |
+| Ficheiro com o mesmo registo duas vezes, sem espaço: «Nada foi mudado», mas o registo ficava | Tudo é reposto |
+| Conta Google sem email: avisos errados | Corrigido |
+| Já do live: a conta Google podia já guardar o acesso de outra família e, sem resposta do servidor, era substituído em silêncio | «Guardar» pergunta primeiro ao servidor; sem resposta não guarda |
+| Já do live: ao passar o acesso para outra conta Google, não dizia que o da primeira continua no servidor | Diz, e como o apagar |
+| Já do live: sessão Google expirada em «Recuperar com Google» não tinha saída | Pede para iniciar sessão outra vez |
+| Já do live: resposta de erro que nunca acaba prendia o pedido; erros do servidor por traduzir; sair de uma família «só ver» aberta à parte ficava no ecrã de boas-vindas | Corrigidos |
+
+**Defeito meu, apanhado pelo GitHub** ([execução 50956892288](https://github.com/lewaluigi/app-afonso/actions/runs/50956892288), commit 3167015): a correção das duas janelas (4f) deixava entrar na outra janela uma cópia que não coube e já tinha sido desfeita. Os avisos escritos enquanto uma cópia está a entrar deixaram de contar; o disco é lido quando ela acaba. Ensaio novo que o prova sempre, e o erro correspondente (A13) é apanhado.
+
 ### 5. Dos problemas baixos
 
 - Feitos: o comentário errado do workflow; «nem a app» (a frase da app e a da privacidade dizem agora que o telemóvel que fez a cópia a abre sem pedir a palavra-passe); o 401 ou 403 por chave recusada; o IndexedDB a falhar já não é dito como chave perdida; «Sem contas» passou a «Sem conta obrigatória» nos textos da ficha.

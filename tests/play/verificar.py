@@ -134,6 +134,13 @@ for d in ['web-beta']:
     ok('O telemóvel que fez as cópias guarda a chave e abre-as sem pedir a palavra-passe' in sec('copia'), f'{d}/privacidade.html: o telemóvel que fez as cópias abre-as sem palavra-passe')
     ok('o ficheiro mostra só a data da cópia e o número de registos' in sec('copia') and re.search(r'\bmade\b[^;]*\bn:', open(d + '/backup.js').read()), f'{d}/privacidade.html: o que o ficheiro da cópia mostra sem cifra')
     ok('regista o endereço IP e a hora dos pedidos que recebe' in sec('servidor') and 'não regista o endereço IP' not in h, f'{d}/privacidade.html: o servidor regista o IP e a hora')
+    # what the mutations of 22/12 let through: each promise with its exact words
+    ok('A app não envia as cópias para lado nenhum' in sec('copia') and not re.search(r'servidor', sec('copia')), f'{d}/privacidade.html: as cópias não vão para o servidor')
+    ok('Fica na tua conta Google e pode voltar ao telemóvel se reinstalares a app.' in sec('telemovel'), f'{d}/privacidade.html: a cópia do Android pode voltar ao reinstalar')
+    ok('um resumo (SHA-256) da chave que autoriza a escrita, que não permite descobrir a chave' in sec('servidor') and re.search(r"sha256", open('supabase/schema.sql').read(), re.I), f'{d}/privacidade.html: o servidor guarda só um resumo da chave de escrita (como no schema.sql)')
+    ok('o nome, a fotografia do perfil e o identificador da conta Google' in sec('servidor'), f'{d}/privacidade.html: a conta Google traz também a fotografia do perfil')
+    ok('Se usaste a recuperação com Google, o telemóvel guarda o endereço de email dessa conta, para o mostrar.' in sec('telemovel') and "LS.set('gSaved', gTok.email" in open(d + '/cloud.js').read(), f'{d}/privacidade.html: o email da conta Google fica no telemóvel')
+    ok('Sem cifra, o servidor guarda apenas: ' in sec('servidor'), f'{d}/privacidade.html: diz que estes dados estão no servidor sem cifra')
     ok('A conta criada com o Google é a exceção: identifica-te' in h and 'não tem dados nenhuns' not in h, f'{d}/privacidade.html: os direitos sobre a conta Google')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
