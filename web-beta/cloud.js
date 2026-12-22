@@ -44,7 +44,7 @@ const cSent = b => LS.get('cs:' + b, {});
 // list counts as changed whole, except over what was changed here and not sent yet.
 // The names of the values: "ml", "mods/feed" (a setting inside another), "meds/id" and "carers/name" (each one by itself).
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-const vtOf = r => isObj(r.vt) && r.vt.$ === r.u && r.vt._ > 0 ? r.vt : { _: r.u || 0 };
+const vtOf = r => isObj(r.vt) && r.vt.$ === r.u && r.vt._ >= 0 ? r.vt : { _: r.u || 0 };
 const vtGet = (t, p) => { const q = p.indexOf('/'); let v = Math.max(t[p] || 0, t._ || 0, q > 0 && t[p.slice(0, q)] || 0); if (q < 0) for (const n in t) if (n.startsWith(p + '/')) v = Math.max(v, t[n]); return v; };
 function vtVals(a, b) { // the values of both, by name: Map name -> [value in a, value in b]
   const out = new Map(), skip = ['id', 'k', 'u', 'by', 'vt', 'anc'], add = (p, x, y) => out.set(p, [x, y]);

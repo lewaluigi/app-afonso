@@ -1,5 +1,3 @@
-$ python3 docs/relatorios/a-erros-motor.py
-Tue Dec 22 10:42:56 UTC 2026
 ✓ M1 quem junta fica sempre com o que veio: apanhado · dois: ✗ dois: 150 sementes, 263 rodadas, 1408 mudanças, 150 sementes más {"# devia ser # e é a":114,"# devia ser # e é #":36}
 ✓ M2 a hora de cada valor não passa ao juntar: apanhado · base: ✗ base: 150 sementes, 550 rodadas, 2755 mudanças, 147 sementes más {"# devia ser # e é #":147}
 ✓ M3 uma mudança não diz a hora do valor: apanhado · dois: ✗ dois: 150 sementes, 480 rodadas, 2529 mudanças, 150 sementes más {"# devia ser # e é #":150}
@@ -18,4 +16,5 @@ Tue Dec 22 10:42:56 UTC 2026
 ✓ M16 o que se junta não é enviado: apanhado · dois: ✗ dois: 150 sementes, 1191 rodadas, 6173 mudanças, 102 sementes más {"telemóveis diferentes: [{\"by\":\"T#\",\"#\":\"":102}
 ✓ M17 um apagado grande tira o resto do registo no outro: apanhado · grande: ✗ um apagado que veio sem o resto não tira nada do que este telemóvel sabe · {"id":"0aaaaaaaaa1","k":"feed","m":"bottle","ts":1797600000000,"x":1,"by"
 ✓ M18 entrar com o Google sem espaço sai da app: apanhado · google: ✗ sem espaço, entrar com o Google: a app não sai e o registo que só está no ecrã fica · {"porGuardar":1,"saiu":"https://ikjufcfmplksmegqtsje.supabase.
-18/18 erros de propósito apanhados
+✓ M19 a lista de um registo que nasce com a app (hora 0) é deitada fora: apanhado · nasce: ✗ nasce: 150 sementes, 431 rodadas, 2251 mudanças, 132 sementes más {"# devia ser # e é a":132}
+19/19 erros de propósito apanhados

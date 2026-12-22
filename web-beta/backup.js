@@ -184,7 +184,7 @@ const bkFullHtml = () => `<div class="alert amber" id="bk-msg" data-t><b>${tr('N
 const bkLeft = m => m.left ? ' ' + tx(m.left === 1 ? '{a} ficou de fora: é um registo que este bebé já tem com outros dados, como uma vacina ou um marco.' : '{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
 const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos', { a: n }), bkGot = n => tx(n === 1 ? '{a} registo importado' : '{a} registos importados', { a: n });
 function bkMerge(arr, keepProfile, fill) {
-  adopt(); undone.clear(); undoSay([]); let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
+  adopt(); undone.clear(); undoSay([]); let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0, vt: 0 });
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has

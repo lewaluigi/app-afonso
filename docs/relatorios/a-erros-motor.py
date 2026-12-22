@@ -24,8 +24,9 @@ L = [
  ('M16', 'o que se junta não é enviado', "else mixed = true; r = g;", "r = g;", 'dois'),
  ('M17', 'um apagado grande tira o resto do registo no outro', "if (x && b['!']) return", "if (0) return", 'grande'),
  ('M18', 'entrar com o Google sem espaço sai da app', "toast('Sem rede'); if (stuck()) return; // (leaving", "toast('Sem rede'); // (leaving", 'google'),
+ ('M19', 'a lista de um registo que nasce com a app (hora 0) é deitada fora', "r.vt._ >= 0", "r.vt._ > 0", 'nasce'),
 ]
-MOTOR = {'dois', 'base', 'quatro', 'rico', 'tempos'}
+MOTOR = {'nasce', 'dois', 'base', 'quatro', 'rico', 'tempos'}
 def um(e):
     n, nome, a, b, onde = e; t = tempfile.mkdtemp(prefix='motor-'); w = t + '/web-beta'; shutil.copytree(R + '/web-beta', w); P = w + '/cloud.js'; s = open(P).read()
     if s.count(a) != 1: shutil.rmtree(t); return f'✗ {n} {nome}: o texto a trocar aparece {s.count(a)} vezes', False
