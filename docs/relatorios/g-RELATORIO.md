@@ -4,7 +4,9 @@ Versão 106 · dezembro de 2026
 
 ## O que piorou (primeiro)
 
-RESULTADO_PIOR
+1. **O separador «Semana» do Diário passou a chamar-se «Gráficos» e ficou mais comprido.** Cada pergunta tem o seu gráfico, por isso há mais para deslizar.
+2. **As médias podem ser diferentes das que a app dava antes.** Já não contam o dia de hoje nem os dias sem registos. O número novo é o mais certo, mas quem comparar com uma nota antiga vê a diferença.
+3. Nas barras, o número por cima cruza às vezes a linha da média. Lê-se, e o valor exato aparece ao tocar.
 
 ## 1. Levantamento: os gráficos que existiam (versão 105)
 
@@ -45,13 +47,29 @@ RESULTADO_PIOR
 
 ## 4. Testes
 
-`node tests/assistente/graficos.test.js` cria registos, faz as contas por si, sem usar as funções da app, e compara com o ecrã: RESULTADO_TESTE. Inclui a noite que passa da meia-noite, a mudança da hora de outubro e de março, 0, 1, 7 e 90 dias, as cinco línguas, 320 e 390 px e unidades imperiais. As curvas são comparadas com as tabelas publicadas pela OMS (12 e 24 meses).
+`node tests/assistente/graficos.test.js` cria registos, faz as contas por si, sem usar as funções da app, e compara com o ecrã: 61/61. Inclui a noite que passa da meia-noite, a mudança da hora de outubro e de março, 0, 1, 7 e 90 dias, as cinco línguas, 320 e 390 px e unidades imperiais. As curvas são comparadas com as tabelas publicadas pela OMS (12 e 24 meses).
 
 RESULTADO_OUTROS
 
 ## 5. Erros de propósito
 
-TABELA_ERROS
+Treze, um de cada vez, numa cópia (`g-erros-de-proposito.py`, saída em `g-erros-de-proposito-saida.txt`). Todos apanhados, três só depois de reforçar o teste.
+
+| Erro | Resultado |
+|---|---|
+| a noite que passa da meia-noite conta toda no primeiro dia | apanhado |
+| o dia de hoje entra nas médias | apanhado |
+| um dia sem registos conta como zero | passou à primeira; apanhado depois do ensaio «misturados» |
+| os biberões contam o leite do peito em minutos | passou à primeira; apanhado depois do ensaio «misturados» |
+| o intervalo entre refeições conta falhas de mais de 12 horas | passou à primeira; apanhado depois do ensaio «misturados» |
+| as noites e as sestas trocadas | apanhado |
+| o percentil ao contrário | apanhado |
+| percentil dos rapazes para as raparigas | apanhado |
+| percentil inventado depois dos 24 meses | apanhado |
+| as onças mostradas como ml | apanhado |
+| os dias de 23 e de 25 horas deslocados | apanhado |
+| o período anterior mostra os mesmos dias | apanhado |
+| sem descrição para leitores de ecrã | apanhado |
 
 ## 6. O que os testers encontraram
 
@@ -62,3 +80,7 @@ TABELA_TESTERS
 - Localmente: tudo o que está acima.
 - No GitHub: RESULTADO_GH
 - **Não testado num telemóvel real.**
+
+## 8. Capturas
+
+Em `docs/relatorios/capturas/`, com dados inventados: `g-pt-day-40-1-390.png` (um dia), `g-pt-day-40-7-390.png` (7 dias), `g-pt-day-40-30-390.png` (30 dias), `g-pt-day-40-gkg-390.png` (peso), `g-pt-night-40-7-390.png` (escuro), `g-pt-dawn-40-7-390.png` (madrugada) e `g-en-day-90-30-390-imp.png` (inglês, unidades imperiais).
