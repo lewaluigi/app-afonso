@@ -21,6 +21,7 @@ function once(o) {
     o[k] = async function (...a) { if (on) return; on = true; try { return await f.apply(this, a); } finally { on = false; } }; o[k].once = true; }
 }
 async function cloudRpc(fn, body, tok) {
+  if (DEMO && fn !== 'schema_version') throw new Error('Não disponível na demonstração'); // the demonstration never talks to the real server
   const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
   // a server that never answers is an answer too: 15 s (the family records, which can be many, 60 s)
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), /^rec_/.test(fn) ? 60e3 : 15e3); let r, t;
@@ -39,6 +40,8 @@ async function cloudSync(manual) {
   if (syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
   syncSt.busy = true; let changed = false;
+  // the family can change while the server answers (left, and another one joined): what was asked for the old one is dropped
+  const cfg = syncCfg, left = () => syncCfg !== cfg, stay = x => { if (left()) throw new Error('left'); return x; };
   try {
     // The server gives the records in order, from the last one seen. Each page is written before the place is moved on: a
     // page kept only in memory when the network failed was lost at the next start (up to 101). The first sync of this
@@ -46,10 +49,10 @@ async function cloudSync(manual) {
     // read again, for a record that was still being written on the server when a later one was read.
     let since = LS.get('csince', 0), bad = 0; const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
-      const rows = await cloudRpc('rec_pull', { p_fam: syncCfg.fam, p_since: since }); if (!rows || !rows.length) break;
+      const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map();
       for (const row of rows) {
-        since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { bad++; continue; }
+        since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); bad++; continue; } stay();
         if (!r || r.id !== row.id) continue; // the server cannot swap one record for another
         const l = recs.get(r.id), b = bucketOf(r);
         if (!l || (r.u || 0) > (l.u || 0)) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = r.u; }
@@ -64,8 +67,8 @@ async function cloudSync(manual) {
       const v = dirty.get(b), sent = cSent(b), todo = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u);
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
-        for (const r of part) rows.push({ id: r.id, u: r.u, d: await cloudEnc(r) });
-        await cloudRpc('rec_push', { p_fam: syncCfg.fam, p_wkey: syncCfg.wk, p_rows: rows });
+        for (const r of part) rows.push({ id: r.id, u: r.u, d: stay(await cloudEnc(r)) });
+        stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
         for (const r of part) sent[r.id] = r.u; LS.set('cs:' + b, sent);
       }
       if (dirty.get(b) === v) dirty.delete(b);
@@ -74,13 +77,13 @@ async function cloudSync(manual) {
     if (syncSt.err || manual === true) cx('SYNC-101');
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { if (!e.cx && !/fetch|network/i.test(e.message || '')) cxE('SYNC-007', e); syncSt.err = e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  } catch (e) { if (!left()) { if (!e.cx && !/fetch|network/i.test(e.message || '')) cxE('SYNC-007', e); syncSt.err = e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
-  render();
+  render(); if (left() && syncCfg) setTimeout(syncNow, 0);
 }
 function cloudAttach(cfg) {
-  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('gSaved', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('gSaved', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
   syncCfg = cfg; LS.set('sync', cfg); LS.set('csince', 0); LS.set('cfull', 0);
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
@@ -132,7 +135,8 @@ const CLOUD_ACTIONS = {
     if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
     document.body.classList.remove('open'); cloudJoin.ok = true; await cloudJoin(code, view);
   },
-  viewapart() { if (viewCode) { const c = viewCode; viewCode = ''; babyNew({ pjoin: c }); } },
+  pjtry() { document.body.classList.remove('open'); return pjTry(); },
+  viewapart() { if (viewCode) { const c = viewCode; viewCode = ''; babyNew({ pjoin: c, viewer: true, me: 'Visita' }); } },
   famdelete() { openSheet(`<h3>Apagar a família do servidor?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos cifrados são apagados do servidor e os outros telemóveis deixam de sincronizar. Os registos guardados neste telemóvel mantêm-se.</p><button class="btn red wide" data-a="famdeleteok">Apagar do servidor</button>`); },
   async famdeleteok() {
     try { await cloudRpc('fam_delete', { p_fam: syncCfg.fam, p_wkey: syncCfg.wk }); LS.set('famWas', syncCfg.fam); syncCfg = null; LS.set('sync', null); syncSt.err = ''; document.body.classList.remove('open'); render(true); toast('Família apagada do servidor'); }
@@ -196,7 +200,10 @@ Object.assign(CLOUD_ACTIONS, {
     if (p.length < REC_MIN) return toast(`A frase precisa de pelo menos ${REC_MIN} caracteres`); if (p !== $('#rec-pass2').value) return toast('As duas frases não coincidem');
     toast('A preparar…');
     try { const k = await recKeys(u, p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('vault_put', { p_id: k.id, p_blob: cb64(o) }); LS.set('recSaved', Date.now()); render(true); openSheet(`<h3>Acesso de recuperação guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Para recuperar num telemóvel novo vais precisar de duas coisas:</p><ul class="news"><li>O nome de utilizador: <b data-notr>${esc(u)}</b></li><li>A frase que acabaste de escolher</li></ul><p class="mute">Aponta a frase num sítio seguro, por exemplo num gestor de palavras-passe ou num papel guardado em casa. Ninguém a consegue repor.</p>`); }
+      await cloudRpc('vault_put', { p_id: k.id, p_blob: cb64(o) });
+      // "Alterar": the access before this one goes, or it is said that it stays (made by a version that did not keep which it was, or no answer)
+      const was = LS.get('recId', ''), had = LS.get('recSaved', 0); let stays = !!had && !was; if (was && was !== k.id) try { await cloudRpc('vault_del', { p_id: was }); } catch (e) { stays = true; }
+      LS.set('recId', k.id); LS.set('recSaved', Date.now()); render(true); openSheet(`<h3>Acesso de recuperação guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Para recuperar num telemóvel novo vais precisar de duas coisas:</p><ul class="news"><li>O nome de utilizador: <b data-notr>${esc(u)}</b></li><li>A frase que acabaste de escolher</li></ul><p class="mute">Aponta a frase num sítio seguro, por exemplo num gestor de palavras-passe ou num papel guardado em casa. Ninguém a consegue repor.</p>${stays ? `<p class="mute" id="rec-old">${tr('Se o nome ou a frase mudaram, o acesso anterior continua no servidor e a funcionar. Para o apagar: «Apagar acessos de recuperação do servidor», com o nome e a frase antigos.')}</p>` : ''}`); }
     catch (e) { toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
   },
   recget() { openSheet(`<h3>Recuperar família<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Indica o nome e a frase que guardaste no outro telemóvel.</p>${recFormHtml('get')}<button class="btn pri wide" data-a="recgetok">Recuperar</button>`); },
@@ -205,16 +212,23 @@ Object.assign(CLOUD_ACTIONS, {
     toast('A procurar…');
     try { const k = await recKeys(u, p), blob = await cloudRpc('vault_get', { p_id: k.id }); if (!blob) return toast('Nome ou frase incorretos');
       const b = cunb64(blob), sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12)));
-      document.body.classList.remove('open'); if (!await cloudJoin('AF2.' + sec, false, () => LS.set('recSaved', Date.now()))) toast('Nome ou frase incorretos'); }
+      document.body.classList.remove('open'); if (!await cloudJoin('AF2.' + sec, false, () => { LS.set('recSaved', Date.now()); LS.set('recId', k.id); })) toast('Nome ou frase incorretos'); }
     catch (e) { toast(navigator.onLine ? 'Nome ou frase incorretos' : 'Sem rede'); }
   }
 });
 
 // ---------- invite opened from a QR code or link: .../#j=AF2... ----------
 let pendingJoin = '';
+// a family to see that is still to open (viewApart): read-only from the start, and tried again until it is in
+const pjDrop = () => { try { localStorage.removeItem(LS.pre + 'pjoin'); } catch (e) { } };
+async function pjTry() {
+  const pj = LS.get('pjoin', ''); if (!pj || syncCfg) return; await cloudJoin(pj, true, pjDrop);
+  if (LS.get('pjoin', '') && !syncCfg && !document.body.classList.contains('open')) openSheet(`<h3>${tr('Ainda sem ligação à família')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><p id="pj-wait">${tr('Os registos aparecem aqui assim que houver ligação ao servidor. O convite fica guardado neste telemóvel.')}</p><button class="btn pri wide" data-a="pjtry">${tr('Tentar outra vez')}</button>`);
+}
+addEventListener('online', () => { if (LS.get('pjoin', '') && !syncCfg) { document.body.classList.remove('open'); pjTry(); } });
 function joinFromLink() {
   const pj = LS.get('pjoin', ''); // a family to see, opened as another baby (viewApart); tried again until it is in
-  if (pj) { if (syncCfg || bkHasData() || !cloudParse(pj)) { try { localStorage.removeItem(LS.pre + 'pjoin'); } catch (e) { } } else { cloudJoin(pj, true, () => { try { localStorage.removeItem(LS.pre + 'pjoin'); } catch (e) { } }); return true; } }
+  if (pj) { if (syncCfg || !cloudParse(pj)) pjDrop(); else { pjTry(); return true; } }
   const m = /^#j=(A[FV]2\.[\w.-]{40,120})$/.exec(location.hash); if (!m) return false;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   if (DEMO || !cloudOn() || !cloudParse(m[1])) return false;
@@ -288,9 +302,13 @@ async function gLoad() {
 }
 // deleting the account made by the Google sign-in: the saved access and the user itself (email, name, Google id)
 const gOtherAcc = em => { const s = LS.get('gSaved', ''); return !!s && s.toLowerCase() !== String(em || '').toLowerCase(); };
+// the other babies of this phone whose access is saved in this account
+const gBabies = em => profIds().filter(p => { if (p === PROFILE || DEMO) return false; try { const v = JSON.parse(localStorage.getItem(LS_BASE + p + ':gSaved') || '""'); return !!v && v.toLowerCase() === String(em || '').toLowerCase(); } catch (e) { return false; } }).map(p => profName(p)).join(', ');
 function gDelSheet() {
+  const babies = gBabies(gTok.email);
   openSheet(`<h3>Apagar a conta Google do servidor?<button class="btn sm" data-a="close">Fechar</button></h3>
     <p>Conta: <b data-notr>${esc(gTok.email)}</b></p>${gOtherAcc(gTok.email) ? `<div class="alert amber" id="g-other"><b>Não é a conta onde este telemóvel guardou o acesso</b><span data-t>${tx('O acesso desta família está guardado em {a}. Se continuares, é apagada a conta {b}, e a outra fica como está.', { a: esc(LS.get('gSaved', '')), b: esc(gTok.email) })}</span></div>` : ''}
+    ${babies ? `<div class="alert amber" id="g-babies"><b>${tr('Esta conta guarda o acesso de outro bebé deste telemóvel')}</b><span data-t>${tx('Se a apagares, a família de {a} deixa de se poder recuperar com o Google.', { a: esc(babies) })}</span></div>` : ''}
     <p>É apagado do servidor o acesso de recuperação guardado nesta conta e a própria conta (o email e o que o Google entregou quando iniciaste sessão). Deixa de ser possível recuperar a família com o Google.</p>
     <p class="mute">Os registos deste telemóvel e a família não mudam. A tua conta Google continua a existir no Google; lá, em «Apps e serviços de terceiros», podes tirar a ligação a esta app.</p>
     <button class="btn red wide" data-a="gdelok">Apagar a conta do servidor</button>`);
@@ -308,8 +326,8 @@ Object.assign(CLOUD_ACTIONS, {
       const btn = $('#sheet [data-a="gdelok"]'); if (btn) { const old = $('#g-err'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-err'; d.setAttribute('role', 'alert'); d.textContent = tr(m); btn.before(d); } // it stays on the sheet: a toast is gone in seconds
       return toast(m);
     }
-    const other = gOtherAcc(em); gTok = null; gBlob = null; gUnmark(em); if (!other) LS.set('gSaved', ''); render(true);
-    openSheet(`<h3>Conta apagada<button class="btn sm" data-a="close">Fechar</button></h3><p data-t id="g-gone">${tx('A conta {a} e o acesso de recuperação guardado nela foram apagados do servidor.', { a: `<b data-notr>${esc(em)}</b>` })}</p>${other ? `<p class="mute" data-t>${tx('O acesso desta família continua guardado em {a}, que não foi apagada.', { a: esc(LS.get('gSaved', '')) })}</p>` : syncCfg && syncCfg.sec && !LS.get('recSaved', 0) ? '<p class="mute">Esta família ficou sem acesso de recuperação: se perderes o telemóvel e os convites, não há forma de voltar aos registos.</p>' : ''}`);
+    const other = gOtherAcc(em), had = !!LS.get('gSaved', '') && !other, babies = gBabies(em); gTok = null; gBlob = null; gUnmark(em); if (!other) LS.set('gSaved', ''); render(true);
+    openSheet(`<h3>Conta apagada<button class="btn sm" data-a="close">Fechar</button></h3><p data-t id="g-gone">${tx('A conta {a} e o acesso de recuperação guardado nela foram apagados do servidor.', { a: `<b data-notr>${esc(em)}</b>` })}</p>${other ? `<p class="mute" data-t>${tx('O acesso desta família continua guardado em {a}, que não foi apagada.', { a: esc(LS.get('gSaved', '')) })}</p>` : had && syncCfg && syncCfg.sec && !LS.get('recSaved', 0) ? '<p class="mute">Esta família ficou sem acesso de recuperação: se perderes o telemóvel e os convites, não há forma de voltar aos registos.</p>' : ''}${babies ? `<p class="mute" data-t>${tx('A família de {a} já não se pode recuperar com o Google. Abre esse bebé e guarda outra vez o acesso dela.', { a: esc(babies) })}</p>` : ''}`);
   },
   // the access saved with a name and a phrase: only who knows both can delete it (the server knows neither)
   recdel() { openSheet(`<h3>Apagar o acesso com nome e frase<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Indica o nome e a frase que guardaste. O acesso é apagado do servidor e deixa de servir para recuperar a família.</p>${recFormHtml('get')}<button class="btn red wide" data-a="recdelok">Apagar do servidor</button>`); },
@@ -319,8 +337,8 @@ Object.assign(CLOUD_ACTIONS, {
     try { const k = await recKeys(u, p), blob = await cloudRpc('vault_get', { p_id: k.id }); if (!blob) return toast('Nome ou frase incorretos');
       let sec = null; try { const b = cunb64(blob); sec = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12))); } catch (e) { }
       await cloudRpc('vault_del', { p_id: k.id });
-      const mine = !!(syncCfg && syncCfg.sec && sec === syncCfg.sec); if (mine) LS.set('recSaved', 0);
-      document.body.classList.remove('open'); render(true); toast(mine || !syncCfg || !syncCfg.sec ? 'Acesso apagado do servidor' : sec === null ? 'Acesso apagado do servidor. O acesso desta família continua guardado' : 'Acesso apagado do servidor. Era de outra família: o acesso desta continua guardado'); }
+      const fam = !!(syncCfg && syncCfg.sec && sec === syncCfg.sec), rid = LS.get('recId', ''), old = fam && !!rid && rid !== k.id, mine = fam && !old; if (mine) { LS.set('recSaved', 0); LS.set('recId', ''); }
+      document.body.classList.remove('open'); render(true); toast(mine || !syncCfg || !syncCfg.sec ? 'Acesso apagado do servidor' : old ? 'Acesso antigo apagado do servidor. O acesso atual desta família continua guardado' : sec === null ? 'Acesso apagado do servidor. O acesso desta família continua guardado' : 'Acesso apagado do servidor. Era de outra família: o acesso desta continua guardado'); }
     catch (e) { toast(navigator.onLine ? 'Não foi possível apagar: tenta de novo' : 'Sem rede'); }
   },
   gsave() { if (!syncCfg || !syncCfg.sec) return; if (gTok) gSaveSheet(); else gStart('save'); },
