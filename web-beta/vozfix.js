@@ -89,6 +89,7 @@ function vozFix(text, lang) {
   if (L === 'pt') s = s.replace(/\bmeia-hora\b/gi, 'meia hora').replace(/(^|\s)(a|à|há|ha)(tipo|pronto)(?=\s)/gi, '$1$2 $3');
   // stray capitals from the dictation ("Mamou Na Esquerda À Uma Hora"): a known word in capitals is the same word; single letters ("vitamina D") and unknown words (names) stay
   s = s.replace(/(^|[\s,;.])([\p{Lu}][\p{Ll}\p{Lu}]+|À|Às|Á)(?=$|[\s,;.!?])/gu, (m, p, w) => { const lw = w.toLowerCase(); return known(VF_FLAT(lw)) ? p + lw : m; });
+  if (L === 'pt') s = s.replace(/(^|[\s,;])([àÀ])\s+uma\s+hora(?=\s+d[ae]\s+(?:manh|tarde|madrug))/gi, '$1às 1:00');
   if (L === 'pt') s = s.replace(/(^|[\s,;])([àÀaA])\s+(?!\S+\s+\S+\s+de\s+dist|\S+\s+de\s+dist)(?=(?:(?:mais ou menos|cerca de|quase|uns|umas)\s+)?(?:(?:uma\s+|um\s+)?(?:meia[\s-]hora|bocado|bocadinho|pouco|pouquinho|pedaço|hora e meia|horas?\b)|(?:\d+|uma|um|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta)\s+(?:minutos?|min|horas?|h)\b))/gi, (m, a) => a + 'há ');
   if (L === 'en') s = s.replace(/\bbreast (fed|feed|feeding)\b/gi, 'breast$1');
   // "ou tipo melhor", "quer tipo dizer", "I uh mean": a filler inside the words of a correction
