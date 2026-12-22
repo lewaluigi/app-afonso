@@ -5,6 +5,8 @@ FAL = ['node', 'tests/voz/falado.js', '--certas', 'tests/voz/conjuntos/falado-pt
 REG = ['node', 'tests/voz/correr.js', '--essencial', '--linguas', 'pt', '--n', '3']
 NP, NB, CX = ['node', 'tests/assistente/npal.test.js'], ['node', 'tests/assistente/hipoteses.test.js', '{url}'], ['node', 'tests/assistente/caixa.test.js']
 TF1, ADV = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f1.txt', '--certas', 'tests/voz/conjuntos/tester-f1-certas.json'], ['node', 'tests/assistente/adversarial-voz.test.js']
+T2 = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f2.txt', '--certas', 'tests/voz/conjuntos/tester-f2-certas.json']
+T2B = ['node', 'tests/voz/falado.js', '--conjunto', 'tests/voz/conjuntos/tester-f2b.txt', '--certas', 'tests/voz/conjuntos/tester-f2b-certas.json']
 M = [
  ('a fala de casa deixa de ser passada a português corrente', 'falado.js', "function ptFala(text) {", "function ptFala(text) { return text;", FAL),
  ('os diminutivos deixam de contar (leitinho, fraldinha)', 'falado.js', "FALA_DIM.get(falaFlat(m)) || m", "m", TF1),
@@ -25,10 +27,15 @@ M = [
  ('as palavras correntes voltam a ser trocadas por palavras de registo', 'falado.js', "const falaComum = f => FALA_COMUNS.has(f) ||", "FALA_COMUNS.clear(); const falaComum = f =>", ADV),
  ('o que os outros motores não ouviram apaga um registo', 'hipoteses.js', ".some(counts)) for", ".some(() => false)) for", ADV),
  ('a dose da hipótese com 95% de confiança é trocada', 'hipoteses.js', "sure = conf >= 0.8", "sure = false", ADV),
- ('«o gato mijou no sofá» volta a dar registos', 'falado.js', "const INI = '", "const INI = '(?!)", ADV),
+ ('«o gato mijou no sofá» volta a dar registos', 'falado.js', "const INI0 = '", "const INI0 = '(?!)", ADV),
  ('os nomes da família ficam na lista', 'npal.js', "!P.has(x.w.toLowerCase()) && !name(x)", "!name(x)", NP),
  ('a lista vai sozinha para a rede', 'npal.js', "return un;\n  } catch", "fetch(CLOUD.url + '/exemplo', { method: 'POST', body: JSON.stringify(un) }).catch(() => { }); return un;\n  } catch", NP),
  ('«Palavras não percebidas» deixa de juntar por frequência', 'npal.js', "Object.values(npGet()).sort((a, b) => b.n - a.n || b.t - a.t)", "Object.values(npGet()).sort((a, b) => a.n - b.n)", NP),
+ ('«quando acordou às oito mamou» volta a ir para o assistente', 'ledger.js', "if (told) text = told;", "", T2B),
+ ('o que o aparelho mostra («o termómetro marca 37 vírgula 9») desaparece', 'falado.js', "|escola|creche|farmacia|", "|escola|creche|farmacia|termometro|", T2B),
+ ('«há duas horas e meia» perde a meia hora', 'falado.js', "(/meia/i.test(x) ? 30 :", "(/meia/i.test(x) ? 0 :", T2),
+ ('«dois e meio ml» volta a dar meio ml', 'falado.js', "`${v},5 ${u}`", "`0,5 ${u}`", T2),
+ ('xixi e cocó a horas diferentes voltam a ser uma só fralda', 'falado.js', "`fralda com ${a} ${t}. fralda com ${b} ${u}`", "m", T2B),
 ]
 def run(a):
     i, (n, f, x, y, cmd, *mais) = a

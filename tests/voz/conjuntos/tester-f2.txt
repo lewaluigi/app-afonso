@@ -1,0 +1,211 @@
+# Tester F2: 200 frases às cegas, escritas antes de correr a app (l, f, e, p, h em minutos).
+{"l":"pt","f":"o menino mamou agora na maminha esquerda um bocadinho","h":860,"e":[{"t":"breast","side":"L"}],"p":["mamou","maminha","esquerda"]}
+{"l":"pt","f":"olha mamou um quarto de hora na direita eram umas duas e tal","h":860,"e":[{"t":"breast","side":"R","min":15,"at":"2:00","h12":true}],"p":["mamou","quarto","hora","direita","duas"]}
+{"l":"pt","f":"a cachopa esteve a mamar vinte minutos no peito direito às nove e dez","h":580,"e":[{"t":"breast","side":"R","min":20,"at":"9:10","h12":true}],"p":["mamar","vinte","minutos","peito","direito","nove","dez"]}
+{"l":"pt","f":"mamou às três menos um quarto só do lado esquerdo","h":205,"e":[{"t":"breast","side":"L","at":"2:45","h12":true}],"p":["mamou","três","menos","quarto","esquerdo"]}
+{"l":"pt","f":"dei-lhe a mama das dez e meia às onze menos dez","h":675,"e":[{"t":"breast","from":"10:30","to":"10:50","h12":true}],"p":["mama","dez","meia","onze","menos","dez"]}
+{"l":"pt","f":"pegou na mama esquerda oito minutos depois passou para a direita mais seis","h":965,"e":[{"t":"breast","side":"B","min":14,"lm":8,"rm":6}],"p":["mama","esquerda","oito","minutos","direita","seis"]}
+{"l":"pt","f":"esteve no peito 12 minutos em cada lado às seis e meia da manhã","h":430,"e":[{"t":"breast","side":"B","min":24,"lm":12,"rm":12,"at":"06:30"}],"p":["peito","12","minutos","cada","lado","seis","meia","manhã"]}
+{"l":"pt","f":"a menina mamou às dez da noite nas duas mamas","h":1360,"e":[{"t":"breast","side":"B","at":"22:00"}],"p":["mamou","dez","noite","duas","mamas"]}
+{"l":"pt","f":"mamou na direita ai não foi na esquerda às onze e meia","h":780,"e":[{"t":"breast","side":"L","at":"11:30","h12":true}],"p":["mamou","esquerda","onze","meia"]}
+{"l":"pt","f":"o piqueno mamou há coisa de vinte minutos","h":1110,"e":[{"t":"breast","ago":20}],"p":["mamou","vinte","minutos"]}
+{"l":"pt","f":"teve à mama uns dez minutinhos há bocado","h":910,"e":[{"t":"breast","min":10}],"p":["mama","dez","minutinhos"]}
+{"l":"pt","f":"mamou às 5 e 20 da manhã 18 minutos na mama direita","h":350,"e":[{"t":"breast","side":"R","min":18,"at":"05:20"}],"p":["mamou","5","20","manhã","18","minutos","mama","direita"]}
+{"l":"pt","f":"pus a bebé ao peito eram meio-dia e cinco","h":750,"e":[{"t":"breast","at":"12:05"}],"p":["peito","meio-dia","cinco"]}
+{"l":"pt","f":"ele mamou bem mamou uns 25 minutos do esquerdo","h":1215,"e":[{"t":"breast","side":"L","min":25}],"p":["mamou","25","minutos","esquerdo"]}
+{"l":"pt","f":"mamou à meia noite e um quarto só a mama esquerda","h":90,"e":[{"t":"breast","side":"L","at":"00:15"}],"p":["mamou","meia","noite","quarto","mama","esquerda"]}
+{"l":"pt","f":"dei de mamar às oito não espera às oito e vinte","h":600,"e":[{"t":"breast","at":"8:20","h12":true}],"p":["mamar","oito","vinte"]}
+{"l":"pt","f":"mamou hora e meia atrás na direita","h":1065,"e":[{"t":"breast","side":"R","ago":90}],"p":["mamou","hora","meia","direita"]}
+{"l":"pt","f":"agarrou-se à mama às 22 e 45 e só largou às 23 e 5","h":1390,"e":[{"t":"breast","from":"22:45","to":"23:05"}],"p":["mama","22","45","23","5"]}
+{"l":"pt","f":"bebeu cento e vinte de leite às oito","h":510,"e":[{"t":"bottle","ml":120,"at":"8:00","h12":true}],"p":["bebeu","cento","vinte","leite","oito"]}
+{"l":"pt","f":"o biberão das três foram 90 ml","h":930,"e":[{"t":"bottle","ml":90,"at":"3:00","h12":true}],"p":["biberão","três","90","ml"]}
+{"l":"pt","f":"dei-lhe um biberãozinho de sessenta há dez minutos","h":1160,"e":[{"t":"bottle","ml":60,"ago":10}],"p":["biberãozinho","sessenta","dez","minutos"]}
+{"l":"pt","f":"tomou o biberão todo 150 mililitros às quatro da manhã","h":255,"e":[{"t":"bottle","ml":150,"at":"04:00"}],"p":["biberão","150","mililitros","quatro","manhã"]}
+{"l":"pt","f":"bebeu só metade do biberão uns setenta e cinco ml de leite em pó","h":710,"e":[{"t":"bottle","ml":75,"milk":"formula"}],"p":["bebeu","biberão","setenta","cinco","ml","leite","pó"]}
+{"l":"pt","f":"a avó deu um biberão de cem com o leitinho da mãe às quatro e um quarto","h":1000,"e":[{"t":"bottle","ml":100,"milk":"breast","at":"4:15","h12":true}],"p":["biberão","cem","leitinho","mãe","quatro","quarto"]}
+{"l":"pt","f":"era cento e oitenta mas ele só bebeu cento e quarenta","h":805,"e":[{"t":"bottle","ml":140}],"p":["bebeu","cento","quarenta"]}
+{"l":"pt","f":"biberão 210 às nove em ponto","h":1265,"e":[{"t":"bottle","ml":210,"at":"9:00","h12":true}],"p":["biberão","210","nove"]}
+{"l":"pt","f":"mamou o biberão das 6 h 120 de leite adaptado","h":380,"e":[{"t":"bottle","ml":120,"milk":"formula","at":"6:00","h12":true}],"p":["biberão","6","120","leite","adaptado"]}
+{"l":"pt","f":"despachou um biberão de 130 em cinco minutos","h":1020,"e":[{"t":"bottle","ml":130}],"p":["biberão","130"]}
+{"l":"pt","f":"tomou 100 ml ou melhor 110 ml de leite às dez e vinte","h":635,"e":[{"t":"bottle","ml":110,"at":"10:20","h12":true}],"p":["tomou","110","ml","leite","dez","vinte"]}
+{"l":"pt","f":"o gaiato bebeu o leite todo cento e cinquenta à uma e quarenta","h":840,"e":[{"t":"bottle","ml":150,"at":"1:40","h12":true}],"p":["bebeu","leite","cento","cinquenta","uma","quarenta"]}
+{"l":"pt","f":"às onze e meia da noite bebeu 180 de fórmula","h":1435,"e":[{"t":"bottle","ml":180,"milk":"formula","at":"23:30"}],"p":["onze","meia","noite","bebeu","180","fórmula"]}
+{"l":"pt","f":"demos-lhe o biberão às sete e tal da manhã bebeu noventa","h":555,"e":[{"t":"bottle","ml":90,"at":"07:00"}],"p":["biberão","sete","manhã","bebeu","noventa"]}
+{"l":"pt","f":"hum bebeu tipo cento e dez hum de leite materno há três quartos de hora","h":1090,"e":[{"t":"bottle","ml":110,"milk":"breast","ago":45}],"p":["bebeu","cento","dez","leite","materno","três","quartos","hora"]}
+{"l":"pt","f":"mudei-lhe a fralda agora tinha só xixizinho","h":610,"e":[{"t":"nappy","wet":true}],"p":["fralda","xixizinho"]}
+{"l":"pt","f":"fez um cocó enorme amarelo mostarda ao meio-dia e meia","h":765,"e":[{"t":"nappy","dirty":true,"color":"yellow","at":"12:30"}],"p":["cocó","amarelo","meio-dia","meia"]}
+{"l":"pt","f":"a fralda vinha encharcada de chichi","h":1040,"e":[{"t":"nappy","wet":true}],"p":["fralda","encharcada","chichi"]}
+{"l":"pt","f":"cocó mole esverdeado às sete e cinquenta","h":485,"e":[{"t":"nappy","dirty":true,"color":"green","cons":"soft","at":"7:50","h12":true}],"p":["cocó","mole","esverdeado","sete","cinquenta"]}
+{"l":"pt","f":"fez cocó às bolinhas muito rijo coitadinho às oito da noite","h":1230,"e":[{"t":"nappy","dirty":true,"cons":"hard","at":"20:00"}],"p":["cocó","bolinhas","rijo","oito","noite"]}
+{"l":"pt","f":"troquei a fralda às três e vinte cocó e xixi","h":945,"e":[{"t":"nappy","wet":true,"dirty":true,"at":"3:20","h12":true}],"p":["fralda","três","vinte","cocó","xixi"]}
+{"l":"pt","f":"mudei a fralda à uma e meia da manhã tinha as duas coisas","h":130,"e":[{"t":"nappy","wet":true,"dirty":true,"at":"01:30"}],"p":["fralda","uma","meia","manhã"]}
+{"l":"pt","f":"sujou a fralda toda até às costas há um bocadinho","h":1140,"e":[{"t":"nappy","dirty":true}],"p":["sujou","fralda"]}
+{"l":"pt","f":"cocó castanho normal às onze e cinco","h":690,"e":[{"t":"nappy","dirty":true,"color":"brown","cons":"formed","at":"11:05","h12":true}],"p":["cocó","castanho","normal","onze","cinco"]}
+{"l":"pt","f":"fez um cocozito líquido há um quarto de hora","h":975,"e":[{"t":"nappy","dirty":true,"cons":"runny","ago":15}],"p":["cocozito","líquido","quarto","hora"]}
+{"l":"pt","f":"fralda com cocó não é só xixi enganei-me","h":815,"e":[{"t":"nappy","wet":true}],"p":["fralda","xixi"]}
+{"l":"pt","f":"a última fralda foi às nove e quarenta e cinco só molhada","h":1330,"e":[{"t":"nappy","wet":true,"at":"9:45","h12":true}],"p":["fralda","nove","quarenta","cinco","molhada"]}
+{"l":"pt","f":"fez cocó com ranho esta manhã às sete e um quarto","h":460,"e":[{"t":"nappy","dirty":true,"cons":"mucousy","at":"07:15"}],"p":["cocó","ranho","manhã","sete","quarto"]}
+{"l":"pt","f":"o moço fez chichi e cocó agorinha mesmo","h":1130,"e":[{"t":"nappy","wet":true,"dirty":true}],"p":["chichi","cocó"]}
+{"l":"pt","f":"fez a caquinha às duas e meia","h":890,"e":[{"t":"nappy","dirty":true,"at":"2:30","h12":true}],"p":["caquinha","duas","meia"]}
+{"l":"pt","f":"mudámos a fralda às 8 e 40 fez xixi","h":540,"e":[{"t":"nappy","wet":true,"at":"8:40","h12":true}],"p":["fralda","8","40","xixi"]}
+{"l":"pt","f":"borrou-se todo tive de lhe trocar a roupa às nove e vinte","h":1300,"e":[{"t":"nappy","dirty":true,"at":"9:20","h12":true}],"p":["borrou-se","nove","vinte"]}
+{"l":"pt","f":"adormeceu agora mesmo ao colo","h":850,"e":[{"t":"sleep"}],"p":["adormeceu"]}
+{"l":"pt","f":"a menina ferrou no sono às nove e meia","h":1310,"e":[{"t":"sleep","at":"9:30","h12":true}],"p":["sono","nove","meia"]}
+{"l":"pt","f":"acordou às sete e pouco","h":500,"e":[{"t":"woke","at":"7:00","h12":true}],"p":["acordou","sete"]}
+{"l":"pt","f":"fez uma sestinha das duas e meia às quatro","h":990,"e":[{"t":"sleep","from":"2:30","to":"4:00","h12":true}],"p":["sestinha","duas","meia","quatro"]}
+{"l":"pt","f":"dormiu quarenta minutos","h":735,"e":[{"t":"sleep","min":40}],"p":["dormiu","quarenta","minutos"]}
+{"l":"pt","f":"dormiu uma hora e um quarto e acordou agora","h":1055,"e":[{"t":"sleep","min":75},{"t":"woke"}],"p":["dormiu","uma","hora","quarto","acordou"]}
+{"l":"pt","f":"deitei-o às dez da noite e só acordou às seis e meia da manhã","h":450,"e":[{"t":"sleep","at":"22:00"},{"t":"woke","at":"06:30"}],"p":["deitei-o","dez","noite","acordou","seis","meia","manhã"]}
+{"l":"pt","f":"está a dormir desde a uma e meia","h":920,"e":[{"t":"sleep","at":"1:30","h12":true}],"p":["dormir","uma","meia"]}
+{"l":"pt","f":"dormiu só meia horinha de manhã","h":650,"e":[{"t":"sleep","min":30}],"p":["dormiu","meia","horinha"]}
+{"l":"pt","f":"pu-lo a dormir às vinte e duas e cinquenta","h":1400,"e":[{"t":"sleep","at":"22:50"}],"p":["dormir","vinte","duas","cinquenta"]}
+{"l":"pt","f":"acordou há cinco minutos da sesta","h":830,"e":[{"t":"woke","ago":5}],"p":["acordou","cinco","minutos","sesta"]}
+{"l":"pt","f":"passou pelas brasas uns vinte minutos no carro","h":1150,"e":[{"t":"sleep","min":20}],"p":["passou","brasas","vinte","minutos"]}
+{"l":"pt","f":"despertou às cinco e três quartos","h":405,"e":[{"t":"woke","at":"5:45","h12":true}],"p":["despertou","cinco","três","quartos"]}
+{"l":"pt","f":"já adormeceu eram para aí umas nove e um quarto","h":1320,"e":[{"t":"sleep","at":"9:15","h12":true}],"p":["adormeceu","nove","quarto"]}
+{"l":"pt","f":"ontem adormeceu às onze da noite","h":660,"e":[{"t":"sleep","at":"23:00","yday":true}],"p":["ontem","adormeceu","onze","noite"]}
+{"l":"pt","f":"o netinho dormiu das nove da noite às seis da manhã","h":570,"e":[{"t":"sleep","from":"21:00","to":"06:00"}],"p":["dormiu","nove","noite","seis","manhã"]}
+{"l":"pt","f":"acordou da soneca às três e trinta e cinco","h":955,"e":[{"t":"woke","at":"3:35","h12":true}],"p":["acordou","soneca","três","trinta","cinco"]}
+{"l":"pt","f":"tem trinta e oito e dois de febre","h":1200,"e":[{"t":"temp","c":38.2}],"p":["trinta","oito","dois","febre"]}
+{"l":"pt","f":"medi-lhe a febre às três e meia da manhã tinha 38 e meio","h":220,"e":[{"t":"temp","c":38.5,"at":"03:30"}],"p":["febre","três","meia","manhã","38","meio"]}
+{"l":"pt","f":"trinta e sete e nove debaixo do braço","h":1080,"e":[{"t":"temp","c":37.9}],"p":["trinta","sete","nove"]}
+{"l":"pt","f":"a temperatura estava a 36 vírgula 8 às dez","h":720,"e":[{"t":"temp","c":36.8,"at":"10:00","h12":true}],"p":["temperatura","36","vírgula","8","dez"]}
+{"l":"pt","f":"está quentinho tem 37 e 6 medi há dez minutos","h":1290,"e":[{"t":"temp","c":37.6,"ago":10}],"p":["37","6","medi","dez","minutos"]}
+{"l":"pt","f":"dei-lhe as gotinhas da vitamina d","h":590,"e":[{"t":"med","med":"vitamina d"}],"p":["gotinhas","vitamina","d"]}
+{"l":"pt","f":"tomou o benuron três ml às duas e um quarto","h":900,"e":[{"t":"med","med":"ben-u-ron","dose":"3 ml","at":"2:15","h12":true}],"p":["benuron","três","ml","duas","quarto"]}
+{"l":"pt","f":"pus-lhe um supositório de ben-u-ron às dez e meia da noite","h":1380,"e":[{"t":"med","med":"ben-u-ron","dose":"1 supositório","at":"22:30"}],"p":["supositório","ben-u-ron","dez","meia","noite"]}
+{"l":"pt","f":"dei brufen dois e meio ml à uma","h":855,"e":[{"t":"med","med":"brufen","dose":"2.5 ml","at":"1:00","h12":true}],"p":["brufen","dois","meio","ml","uma"]}
+{"l":"pt","f":"tomou cinco gotas de vitamina d às oito e meia","h":530,"e":[{"t":"med","med":"vitamina d","dose":"5 gotas","at":"8:30","h12":true}],"p":["cinco","gotas","vitamina","d","oito","meia"]}
+{"l":"pt","f":"dei-lhe o paracetamol às cinco menos dez","h":1030,"e":[{"t":"med","med":"paracetamol","at":"4:50","h12":true}],"p":["paracetamol","cinco","menos","dez"]}
+{"l":"pt","f":"vomitou o leite todo às sete e um quarto","h":1170,"e":[{"t":"symptom","at":"7:15","h12":true}],"p":["vomitou","sete","quarto"]}
+{"l":"pt","f":"bolçou um bocadito agora","h":625,"e":[{"t":"symptom"}],"p":["bolçou"]}
+{"l":"pt","f":"está com o nariz entupido e muita tosse","h":960,"e":[{"t":"symptom"}],"p":["nariz","entupido","tosse"]}
+{"l":"pt","f":"apareceram-lhe umas borbulhinhas na barriga","h":795,"e":[{"t":"symptom"}],"p":["borbulhinhas","barriga"]}
+{"l":"pt","f":"teve cólicas chorou imenso das nove às dez","h":1350,"e":[{"t":"symptom","from":"9:00","to":"10:00","h12":true}],"p":["cólicas","chorou","nove","dez"]}
+{"l":"pt","f":"está com diarreia desde manhã","h":700,"e":[{"t":"symptom"}],"p":["diarreia"]}
+{"l":"pt","f":"gomitou às oito e vinte o rapazinho","h":1245,"e":[{"t":"symptom","at":"8:20","h12":true}],"p":["gomitou","oito","vinte"]}
+{"l":"pt","f":"foi à balança tem cinco quilos e oitocentos","h":670,"e":[{"t":"weight","kg":5.8}],"p":["balança","cinco","quilos","oitocentos"]}
+{"l":"pt","f":"pesa 4 quilos 350","h":1010,"e":[{"t":"weight","kg":4.35}],"p":["pesa","4","quilos","350"]}
+{"l":"pt","f":"está com seis quilos e meio e sessenta e quatro centímetros","h":640,"e":[{"t":"weight","kg":6.5},{"t":"height","cm":64}],"p":["seis","quilos","meio","sessenta","quatro","centímetros"]}
+{"l":"pt","f":"mediu 58 centímetros e meio","h":740,"e":[{"t":"height","cm":58.5}],"p":["mediu","58","centímetros","meio"]}
+{"l":"pt","f":"tomou banhinho às sete da tarde","h":1185,"e":[{"t":"bath","at":"19:00"}],"p":["banhinho","sete","tarde"]}
+{"l":"pt","f":"demos-lhe o banho há meia hora","h":1100,"e":[{"t":"bath","ago":30}],"p":["banho","meia","hora"]}
+{"l":"pt","f":"já está lavadinho tomou banho às nove","h":560,"e":[{"t":"bath","at":"9:00","h12":true}],"p":["banho","nove"]}
+{"l":"pt","f":"esteve de barriguinha para baixo cinco minutos","h":935,"e":[{"t":"tummy","min":5}],"p":["barriguinha","baixo","cinco","minutos"]}
+{"l":"pt","f":"de bruços no tapete sete minutos às onze e dez","h":685,"e":[{"t":"tummy","min":7,"at":"11:10","h12":true}],"p":["bruços","sete","minutos","onze","dez"]}
+{"l":"pt","f":"tirei cem ml com a bomba às duas","h":875,"e":[{"t":"pump","ml":100,"at":"2:00","h12":true}],"p":["tirei","cem","ml","bomba","duas"]}
+{"l":"pt","f":"tirei leite do lado esquerdo 80 ml às seis e meia","h":440,"e":[{"t":"pump","side":"L","ml":80,"at":"6:30","h12":true}],"p":["tirei","leite","esquerdo","80","ml","seis","meia"]}
+{"l":"pt","f":"extraí 140 mililitros das duas mamas em vinte minutos","h":1370,"e":[{"t":"pump","side":"B","ml":140,"min":20}],"p":["extraí","140","mililitros","duas","mamas","vinte","minutos"]}
+{"l":"pt","f":"comeu a sopinha de cenoura toda ao meio-dia","h":790,"e":[{"t":"solid","food":"sopinha de cenoura","at":"12:00"}],"p":["comeu","sopinha","cenoura","meio-dia"]}
+{"l":"pt","f":"lanchou papa de fruta às quatro","h":980,"e":[{"t":"solid","food":"papa de fruta","at":"4:00","h12":true}],"p":["lanchou","papa","fruta","quatro"]}
+{"l":"pt","f":"jantou açorda às sete e meia","h":1210,"e":[{"t":"solid","food":"açorda","at":"7:30","h12":true}],"p":["jantou","açorda","sete","meia"]}
+{"l":"pt","f":"comeu meia banana e um iogurtezinho","h":1035,"e":[{"t":"solid","food":"banana"}],"p":["comeu","banana","iogurtezinho"]}
+{"l":"pt","f":"almoçou puré de batata com pescada ao meio dia e um quarto","h":770,"e":[{"t":"solid","food":"puré de batata","at":"12:15"}],"p":["almoçou","puré","batata","pescada","meio","dia","quarto"]}
+{"l":"pt","f":"comeu a papa cerelac às nove e meia mas deixou metade","h":615,"e":[{"t":"solid","food":"papa cerelac","at":"9:30","h12":true}],"p":["comeu","papa","cerelac","nove","meia"]}
+{"l":"pt","f":"mamou às duas na esquerda fez xixi e adormeceu às duas e meia","h":880,"e":[{"t":"breast","side":"L","at":"2:00","h12":true},{"t":"nappy","wet":true},{"t":"sleep","at":"2:30","h12":true}],"p":["mamou","duas","esquerda","xixi","adormeceu","duas","meia"]}
+{"l":"pt","f":"acordou às oito mudei a fralda tinha cocó e depois bebeu 120","h":550,"e":[{"t":"woke","at":"8:00","h12":true},{"t":"nappy","dirty":true},{"t":"bottle","ml":120}],"p":["acordou","oito","fralda","cocó","bebeu","120"]}
+{"l":"pt","f":"deu-se o banho às oito vestiu o pijama e mamou nas duas mamas às oito e vinte","h":1250,"e":[{"t":"bath","at":"8:00","h12":true},{"t":"breast","side":"B","at":"8:20","h12":true}],"p":["banho","oito","mamou","duas","mamas","oito","vinte"]}
+{"l":"pt","f":"acordou às quatro e meia mamou dez minutos na direita e voltou a adormecer às cinco","h":315,"e":[{"t":"woke","at":"4:30","h12":true},{"t":"breast","side":"R","min":10},{"t":"sleep","at":"5:00","h12":true}],"p":["acordou","quatro","meia","mamou","dez","minutos","direita","adormecer","cinco"]}
+{"l":"pt","f":"então foi assim às quatro biberão de cento e cinquenta às cinco cocó e às seis banho","h":1120,"e":[{"t":"bottle","ml":150,"at":"4:00","h12":true},{"t":"nappy","dirty":true,"at":"5:00","h12":true},{"t":"bath","at":"6:00","h12":true}],"p":["quatro","biberão","cento","cinquenta","cinco","cocó","seis","banho"]}
+{"l":"pt","f":"tinha febre 38 e 4 às oito e dei-lhe ben-u-ron quatro ml às oito e dez","h":1275,"e":[{"t":"temp","c":38.4,"at":"8:00","h12":true},{"t":"med","med":"ben-u-ron","dose":"4 ml","at":"8:10","h12":true}],"p":["febre","38","4","oito","ben-u-ron","quatro","ml","oito","dez"]}
+{"l":"pt","f":"comeu a sopa ao meio-dia e meia bolsou um bocado e fez cocó","h":810,"e":[{"t":"solid","food":"sopa","at":"12:30"},{"t":"symptom"},{"t":"nappy","dirty":true}],"p":["comeu","sopa","meio-dia","meia","bolsou","cocó"]}
+{"l":"pt","f":"bebeu noventa às três e outros sessenta às quatro e meia","h":1015,"e":[{"t":"bottle","ml":90,"at":"3:00","h12":true},{"t":"bottle","ml":60,"at":"4:30","h12":true}],"p":["bebeu","noventa","três","sessenta","quatro","meia"]}
+{"l":"pt","f":"mamou às três às cinco e às oito","h":525,"e":[{"t":"breast","at":"3:00","h12":true},{"t":"breast","at":"5:00","h12":true},{"t":"breast","at":"8:00","h12":true}],"p":["mamou","três","cinco","oito"]}
+{"l":"pt","f":"xixi às quatro e cocó às cinco e um quarto","h":1070,"e":[{"t":"nappy","wet":true,"at":"4:00","h12":true},{"t":"nappy","dirty":true,"at":"5:15","h12":true}],"p":["xixi","quatro","cocó","cinco","quarto"]}
+{"l":"pt","f":"a avó diz que ele dormiu das dez às onze e que comeu papa às onze e meia","h":760,"e":[{"t":"sleep","from":"10:00","to":"11:00","h12":true},{"t":"solid","food":"papa","at":"11:30","h12":true}],"p":["dormiu","dez","onze","comeu","papa","onze","meia"]}
+{"l":"pt","f":"pesou seis quilos e cem mediu sessenta e dois centímetros e apanhou a vacina","h":915,"e":[{"t":"weight","kg":6.1},{"t":"height","cm":62},{"t":"note"}],"p":["pesou","seis","quilos","cem","mediu","sessenta","dois","centímetros","vacina"]}
+{"l":"pt","f":"tirei 90 ml e ele bebeu logo oitenta","h":1195,"e":[{"t":"pump","ml":90},{"t":"bottle","ml":80}],"p":["tirei","90","ml","bebeu","oitenta"]}
+{"l":"pt","f":"mamou da esquerda quinze minutos às onze e depois dormiu","h":1420,"e":[{"t":"breast","side":"L","min":15,"at":"11:00","h12":true},{"t":"sleep"}],"p":["mamou","esquerda","quinze","minutos","onze","dormiu"]}
+{"l":"pt","f":"fez cocó mudei-o dei-lhe a vitamina e pus-lo de barriga para baixo dez minutos","h":620,"e":[{"t":"nappy","dirty":true},{"t":"med","med":"vitamina"},{"t":"tummy","min":10}],"p":["cocó","vitamina","barriga","baixo","dez","minutos"]}
+{"l":"pt","f":"esta noite mamou à uma e às quatro e um quarto","h":475,"e":[{"t":"breast","at":"1:00","h12":true},{"t":"breast","at":"4:15","h12":true}],"p":["mamou","uma","quatro","quarto"]}
+{"l":"pt","f":"deitou-se à uma e acordou às duas e meia todo suado","h":895,"e":[{"t":"sleep","at":"1:00","h12":true},{"t":"woke","at":"2:30","h12":true}],"p":["deitou-se","uma","acordou","duas","meia"]}
+{"l":"pt","f":"biberão 160 às nove fralda xixi e já dorme","h":1280,"e":[{"t":"bottle","ml":160,"at":"9:00","h12":true},{"t":"nappy","wet":true},{"t":"sleep"}],"p":["biberão","160","nove","fralda","xixi","dorme"]}
+{"l":"pt","f":"vomitou às dez depois ficou bem e bebeu 100 às onze","h":695,"e":[{"t":"symptom","at":"10:00","h12":true},{"t":"bottle","ml":100,"at":"11:00","h12":true}],"p":["vomitou","dez","bebeu","100","onze"]}
+{"l":"pt","f":"mamou nove minutos à esquerda e quatro à direita às três e meia fralda seca","h":970,"e":[{"t":"breast","side":"B","min":13,"lm":9,"rm":4,"at":"3:30","h12":true}],"p":["mamou","nove","minutos","esquerda","quatro","direita","três","meia"]}
+{"l":"pt","f":"ó filha ele comeu a fruta às quatro e fez um cocozão às cinco e tal","h":1115,"e":[{"t":"solid","food":"fruta","at":"4:00","h12":true},{"t":"nappy","dirty":true,"at":"5:00","h12":true}],"p":["comeu","fruta","quatro","cocozão","cinco"]}
+{"l":"pt","f":"banho às oito e meia biberão às nove 180 ml e na cama às nove e meia","h":1340,"e":[{"t":"bath","at":"8:30","h12":true},{"t":"bottle","ml":180,"at":"9:00","h12":true},{"t":"sleep","at":"9:30","h12":true}],"p":["banho","oito","meia","biberão","nove","180","ml","cama","nove","meia"]}
+{"l":"pt","f":"ele hum fez aquilo como é que se diz cocó","h":725,"e":[{"t":"nappy","dirty":true}],"p":["cocó"]}
+{"l":"pt","f":"mamou na na esquerda às às duas e e meia","h":905,"e":[{"t":"breast","side":"L","at":"2:30","h12":true}],"p":["mamou","esquerda","duas","meia"]}
+{"l":"pt","f":"biberão de cento e vinte não cento e trinta às oito e meia","h":545,"e":[{"t":"bottle","ml":130,"at":"8:30","h12":true}],"p":["biberão","cento","trinta","oito","meia"]}
+{"l":"pt","f":"dormiu das três às quatro perdão às quatro e meia","h":1045,"e":[{"t":"sleep","from":"3:00","to":"4:30","h12":true}],"p":["dormiu","três","quatro","meia"]}
+{"l":"pt","f":"o termómetro marcou 38 não 37 e 8","h":1155,"e":[{"t":"temp","c":37.8}],"p":["termómetro","37","8"]}
+{"l":"pt","f":"ia fazer xixi não fez foi cocó à uma e vinte","h":825,"e":[{"t":"nappy","dirty":true,"at":"1:20","h12":true}],"p":["cocó","uma","vinte"]}
+{"l":"pt","f":"mamou às sete aliás às sete e vinte da tarde quinze minutos","h":1220,"e":[{"t":"breast","min":15,"at":"19:20"}],"p":["mamou","sete","vinte","tarde","quinze","minutos"]}
+{"l":"pt","f":"deu-lhe o pai o biberão às dez quer dizer às dez e meia","h":665,"e":[{"t":"bottle","at":"10:30","h12":true}],"p":["biberão","dez","meia"]}
+{"l":"pt","f":"o mê menino mamou às quatro da tarde na maminha direita","h":995,"e":[{"t":"breast","side":"R","at":"16:00"}],"p":["mamou","quatro","tarde","maminha","direita"]}
+{"l":"pt","f":"a bebé já papou a sopa às cinco e meia","h":1085,"e":[{"t":"solid","food":"sopa","at":"5:30","h12":true}],"p":["papou","sopa","cinco","meia"]}
+{"l":"pt","f":"faltavam dez para a meia-noite quando mamou","h":20,"e":[{"t":"breast","at":"23:50"}],"p":["dez","meia-noite","mamou"]}
+{"l":"pt","f":"mamou às 07:45","h":490,"e":[{"t":"breast","at":"07:45"}],"p":["mamou","07:45"]}
+{"l":"pt","f":"xixi às 13h50","h":865,"e":[{"t":"nappy","wet":true,"at":"13:50"}],"p":["xixi","13h50"]}
+{"l":"pt","f":"o catraio bebeu 170 às dezassete e vinte","h":1075,"e":[{"t":"bottle","ml":170,"at":"17:20"}],"p":["bebeu","170","dezassete","vinte"]}
+{"l":"pt","f":"fez cocó há duas horas e meia","h":745,"e":[{"t":"nappy","dirty":true,"ago":150}],"p":["cocó","duas","horas","meia"]}
+{"l":"pt","f":"ontem à noite às onze bebeu cento e vinte","h":630,"e":[{"t":"bottle","ml":120,"at":"23:00","yday":true}],"p":["ontem","noite","onze","bebeu","cento","vinte"]}
+{"l":"pt","f":"de tarde às cinco comeu uma papinha","h":1260,"e":[{"t":"solid","food":"papinha","at":"17:00"}],"p":["tarde","cinco","comeu","papinha"]}
+{"l":"pt","f":"era uma da manhã quando ele mamou na esquerda","h":270,"e":[{"t":"breast","side":"L","at":"01:00"}],"p":["uma","manhã","mamou","esquerda"]}
+{"l":"pt","f":"a pequerrucha mamou faz agora uma hora","h":940,"e":[{"t":"breast","ago":60}],"p":["mamou","uma","hora"]}
+{"l":"pt","f":"mamou às vinte para as sete","h":415,"e":[{"t":"breast","at":"6:40","h12":true}],"p":["mamou","vinte","sete"]}
+{"l":"pt","f":"fralda suja ao meio dia menos cinco","h":785,"e":[{"t":"nappy","dirty":true,"at":"11:55"}],"p":["fralda","suja","meio","dia","menos","cinco"]}
+{"l":"pt","f":"o meu home deu-lhe 140 às sete","h":1175,"e":[{"t":"bottle","ml":140,"at":"7:00","h12":true}],"p":["140","sete"]}
+{"l":"pt","f":"fui ao pingo doce comprar fraldas e quando cheguei ele tinha feito cocó","h":1005,"e":[{"t":"nappy","dirty":true}],"p":["cocó"]}
+{"l":"pt","f":"o pai fez o almoço e o menino mamou ao meio-dia","h":755,"e":[{"t":"breast","at":"12:00"}],"p":["mamou","meio-dia"]}
+{"l":"pt","f":"está a chover muito não saímos de casa e ela dormiu duas horas","h":1095,"e":[{"t":"sleep","min":120}],"p":["dormiu","duas","horas"]}
+{"l":"pt","f":"eu comi uma sopa às sete e ele bebeu cento e vinte às sete e meia","h":1205,"e":[{"t":"bottle","ml":120,"at":"7:30","h12":true}],"p":["bebeu","cento","vinte","sete","meia"]}
+{"l":"pt","f":"amanhã temos consulta às dez olha e ele bolsou há bocado","h":595,"e":[{"t":"symptom"}],"p":["bolsou"]}
+{"l":"pt","f":"o cão ladrou e o bebé acordou às três e dez","h":925,"e":[{"t":"woke","at":"3:10","h12":true}],"p":["acordou","três","dez"]}
+{"l":"pt","f":"tomei banho depois dei-lhe de mamar às nove do lado direito","h":1295,"e":[{"t":"breast","side":"R","at":"9:00","h12":true}],"p":["mamar","nove","direito"]}
+{"l":"pt","f":"a minha sogra telefonou às dez e entretanto ele fez xixi","h":680,"e":[{"t":"nappy","wet":true}],"p":["xixi"]}
+{"l":"pt","f":"tenho de comprar leite em pó só há para dois dias ele bebeu agora 150","h":845,"e":[{"t":"bottle","ml":150}],"p":["bebeu","150"]}
+{"l":"pt","f":"bebi um café e a menina comeu uma pera às quatro e meia","h":1025,"e":[{"t":"solid","food":"pera","at":"4:30","h12":true}],"p":["comeu","pera","quatro","meia"]}
+{"l":"pt","f":"fomos jantar fora às oito e o bebé adormeceu no carrinho às nove","h":1335,"e":[{"t":"sleep","at":"9:00","h12":true}],"p":["adormeceu","nove"]}
+{"l":"pt","f":"eu dormi mal ele mamou às seis e meia","h":505,"e":[{"t":"breast","at":"6:30","h12":true}],"p":["mamou","seis","meia"]}
+{"l":"pt","f":"amanhã tenho de ir comprar fraldas ao continente","h":870,"e":[],"p":[]}
+{"l":"pt","f":"logo à noite dou-lhe banho às oito","h":1145,"e":[],"p":[]}
+{"l":"pt","f":"a que horas é que ele mamou a última vez","h":605,"e":[],"p":[]}
+{"l":"pt","f":"o leite está a acabar traz duas latas quando vieres","h":985,"e":[],"p":[]}
+{"l":"pt","f":"almocei uma sopa de feijão às doze e meia","h":775,"e":[],"p":[]}
+{"l":"pt","f":"o teu pai adormeceu no sofá outra vez","h":1270,"e":[],"p":[]}
+{"l":"pt","f":"está um frio de rachar cinco graus lá fora","h":565,"e":[],"p":[]}
+{"l":"pt","f":"o gato vomitou no tapete da sala","h":1060,"e":[],"p":[]}
+{"l":"pt","f":"quantos ml é que lhe dou agora","h":800,"e":[],"p":[]}
+{"l":"pt","f":"a consulta é na quinta às três e meia","h":1105,"e":[],"p":[]}
+{"l":"pt","f":"ainda não fez cocó hoje","h":705,"e":[],"p":[]}
+{"l":"pt","f":"ele não quis mamar","h":1225,"e":[],"p":[]}
+{"l":"pt","f":"vou agora mudar-lhe a fralda","h":950,"e":[],"p":[]}
+{"l":"pt","f":"dormi quatro horas esta noite estou morta","h":1345,"e":[],"p":[]}
+{"l":"pt","f":"bebi dois cafés e continuo com sono","h":495,"e":[],"p":[]}
+{"l":"pt","f":"o cão fez xixi na cozinha","h":645,"e":[],"p":[]}
+{"l":"pt","f":"achas que lhe dê o ben-u-ron ou espero","h":885,"e":[],"p":[]}
+{"l":"pt","f":"a minha irmã pesa sessenta quilos e quer emagrecer","h":1180,"e":[],"p":[]}
+{"l":"pt","f":"o jogo começa às oito e um quarto","h":995,"e":[],"p":[]}
+{"l":"pt","f":"compra 200 gramas de fiambre e um litro de leite","h":730,"e":[],"p":[]}
+{"l":"pt","f":"quando ele acordar dás-lhe o biberão de 120","h":1285,"e":[],"p":[]}
+{"l":"pt","f":"tomei o comprimido da tensão às sete","h":455,"e":[],"p":[]}
+{"l":"pt","f":"liga à pediatra a perguntar da vacina","h":835,"e":[],"p":[]}
+{"l":"pt","f":"o autocarro atrasou-se meia hora","h":1050,"e":[],"p":[]}
+{"l":"pt","f":"se ele tiver febre dá-lhe paracetamol","h":1395,"e":[],"p":[]}
+{"l":"pt","f":"a avó vem cá no domingo almoçar","h":715,"e":[],"p":[]}
+{"l":"pt","f":"estive a lavar os biberões todos","h":900,"e":[],"p":[]}
+{"l":"pt","f":"o banho da cadela demorou uma hora","h":1125,"e":[],"p":[]}
+{"l":"pt","f":"já puseste a roupa a secar","h":1235,"e":[],"p":[]}
+{"l":"pt","f":"o bebé da vizinha mede sessenta centímetros","h":585,"e":[],"p":[]}
+{"l":"pt","f":"tens de tirar a sopa do congelador","h":840,"e":[],"p":[]}
+{"l":"pt","f":"a farmácia fecha às sete vai buscar as gotas","h":965,"e":[],"p":[]}
+{"l":"pt","f":"a máquina acabou às dez e um quarto","h":1365,"e":[],"p":[]}
+{"l":"pt","f":"queria pô-lo a dormir a sesta às duas","h":655,"e":[],"p":[]}
+{"l":"pt","f":"cortei-me na mão esquerda com a faca","h":1165,"e":[],"p":[]}
+{"l":"pt","f":"o avô foi medir a tensão deu catorze e oito","h":720,"e":[],"p":[]}
+{"l":"pt","f":"não te esqueças da vitamina logo à tarde","h":820,"e":[],"p":[]}
+{"l":"pt","f":"estou cheia de dores no peito esquerdo acho que é mastite","h":1305,"e":[],"p":[]}
+{"l":"pt","f":"ó mãe onde é que está o termómetro","h":515,"e":[],"p":[]}
+{"l":"pt","f":"pagámos vinte e cinco euros pelas fraldas","h":1065,"e":[],"p":[]}
+{"l":"pt","f":"comprei uma chucha nova e dois babetes","h":575,"e":[],"p":[]}
+{"l":"pt","f":"eu hoje só comi uma banana e um iogurte","h":1255,"e":[],"p":[]}
+{"l":"pt","f":"o irmão mais velho foi tomar banho às três","h":905,"e":[],"p":[]}
+{"l":"pt","f":"quanto é que ele pesava quando nasceu","h":685,"e":[],"p":[]}
+{"l":"pt","f":"estão trinta e oito graus em Beja não se pode","h":1085,"e":[],"p":[]}
+{"l":"pt","f":"passa a ferro os bodies e arruma a mala do bebé","h":785,"e":[],"p":[]}
+{"l":"pt","f":"tenho de tirar leite antes de ir trabalhar","h":1325,"e":[],"p":[]}
+{"l":"pt","f":"a cabra deu dois litros de leite hoje de manhã","h":975,"e":[],"p":[]}
+{"l":"pt","f":"deixa ver se ele adormece daqui a dez minutos","h":625,"e":[],"p":[]}
+{"l":"pt","f":"o voo para a Terceira sai às seis e quarenta","h":1190,"e":[],"p":[]}
+{"l":"pt","f":"espera aí que está alguém a bater à porta","h":735,"e":[],"p":[]}
