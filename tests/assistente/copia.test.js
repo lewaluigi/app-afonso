@@ -186,7 +186,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(chips.length === 7 && chips[0] > chips[6], 'A: lista das 7 cópias, a mais recente primeiro');
     await p.click(`#bk-out [data-a="bkread"][data-v="${chips[0]}"]`); await p.waitForTimeout(1200);
     const after = await snap(p), msg = await out(p);
-    ok(/1 registos repostos/.test(msg), 'A: repor por cima: só 1 registo reposto (o perdido): ' + msg);
+    ok(/^1 registo reposto(?!s)/.test(msg), 'A: repor por cima: só 1 registo reposto (o perdido): ' + msg);
     ok(after.n === mid.n + 1 && after.n === atCopy.n + 2, `A: sem duplicados: ${atCopy.n} na cópia, ${mid.n} antes, ${after.n} depois`);
     const r = await p.evaluate(c => ({ del: recs.get(c.del).x, ed: recs.get(c.ed).note, lost: JSON.stringify(recs.get(c.lost)), news: c.news.every(i => recs.has(i)) }), ch);
     ok(r.del === 1, 'A: o apagado depois da cópia continua apagado');
@@ -201,7 +201,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     { const old1 = await p.evaluate(c => { const r = [...recs.values()].filter(x => !x.x && ![c.del, c.ed, c.lost, ...c.news].includes(x.id)).sort((a, b) => b.ts - a.ts)[5]; const o = { ...r, note: 'versão antiga', u: (r.u || 0) - 60e3 }; recs.set(r.id, o); cache = {}; persist(bucketOf(o)); return { id: r.id, note: r.note, n: [...recs.values()].length }; }, ch);
       await act(p, 'bklist'); await p.click(`#bk-out [data-a="bkread"][data-v="${chips[0]}"]`); await p.waitForTimeout(1200);
       const g = await p.evaluate(id => ({ note: recs.get(id).note, n: [...recs.values()].length, same: (k => [...recs.values()].filter(x => k(x) === k(recs.get(id))).length)(x => JSON.stringify({ ...x, id: 0, u: 0 })) }), old1.id);
-      ok(g.note === old1.note && g.n === old1.n && g.same === 1 && /^1 registos repostos/.test(await out(p)), `A: registo mais antigo neste telemóvel: fica a versão da cópia, com o mesmo id e sem duplicar (${JSON.stringify(g)} · ${await out(p)})`); }
+      ok(g.note === old1.note && g.n === old1.n && g.same === 1 && /^1 registo reposto(?!s)/.test(await out(p)), `A: registo mais antigo neste telemóvel: fica a versão da cópia, com o mesmo id e sem duplicar (${JSON.stringify(g)} · ${await out(p)})`); }
     const after2 = await snap(p);
     // what was restored is kept after closing the app
     const fileText = await p.evaluate(n => window.__bk.files[n], chips[0]);
@@ -463,7 +463,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(await p.evaluate(() => { A.impforce ? A.impforce({}) : EXTRA_ACTIONS.impforce({}); return true; }) && (await snap(p)).h === s2.h, 'G: depois de «Não importar», o «Importar mesmo assim» antigo já não faz nada');
     await pick(exp1); await p.click('#imp-out [data-a="impforce"]'); await p.waitForTimeout(900);
     const s3 = await snap(p), st = await p.evaluate(id => [S().name, S().dob, recs.get(id).t], ids1[0]);
-    ok(s3.n === union && s3.n > s2.n + 400 && await p.evaluate(ids => ids.every(i => recs.has(i)), ids1) && /registos importados/.test(await toastTxt(p)), `G: «Importar mesmo assim»: entram os registos do ficheiro que este bebé não tinha (${s2.n} → ${s3.n}, esperado ${union}; o ficheiro tem ${ids1.length})`);
+    ok(s3.n === union && s3.n > s2.n + 400 && await p.evaluate(ids => ids.every(i => recs.has(i)), ids1) && /registos importados/.test(await p.evaluate(() => (document.querySelector('#bk-msg b') || {}).textContent) || await toastTxt(p)), `G: «Importar mesmo assim»: entram os registos do ficheiro que este bebé não tinha (${s2.n} → ${s3.n}, esperado ${union}; o ficheiro tem ${ids1.length})`);
     ok(await p.evaluate(ids => ids.filter(i => i).map(i => JSON.stringify(recs.get(i))).join('\n'), await p.evaluate(ids => ids, ids1.filter(i => shared.includes('"id":"' + i + '"')))) === shared, 'G: os registos com identificador fixo que este bebé já tinha (consultas do plano, a nota) ficam exatamente como estavam');
     ok(st[0] === 'Bia' && st[1] === dob2, 'G: o nome e a data de nascimento deste bebé não mudam: ' + st);
     ok(st[2] === 'nota da Bia' && JSON.parse(exp1).find(r => r.id === ids1[0]).u > 5, 'G: um registo que este bebé já tinha (mesmo identificador, e mais antigo do que o do ficheiro) não é trocado pelo do ficheiro: ' + st[2]);

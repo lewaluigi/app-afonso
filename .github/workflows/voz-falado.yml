@@ -1,0 +1,48 @@
+# Do som ao registo, em português europeu: as frases faladas de tests/voz/conjuntos/falado-pt.txt ditas por uma voz
+# sintética de pt-PT (Piper), com ruído de fundo, ouvidas pelo Vosk e lidas pela app. Só mede, não bloqueia nada.
+name: Voz falada em pt-PT (som)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ccr-*']
+    paths: ['tools/piper-falado.py', '.github/workflows/voz-falado.yml', 'tests/voz/conjuntos/falado-pt.txt']
+permissions:
+  contents: read
+jobs:
+  som:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Ferramentas
+        run: |
+          npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+          python3 -m pip install -q piper-tts==1.3.0 vosk==0.3.45 numpy
+      - name: Voz de pt-PT (Piper) e modelo do Vosk
+        run: |
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_PT/tug%C3%A3o/medium
+          curl -sSfL --retry 5 --retry-all-errors -o voz.onnx "$B/pt_PT-tug%C3%A3o-medium.onnx"
+          curl -sSfL --retry 5 --retry-all-errors -o voz.onnx.json "$B/pt_PT-tug%C3%A3o-medium.onnx.json"
+          curl -sSfL --retry 5 --retry-all-errors -o m.zip "https://github.com/${{ github.repository }}/releases/download/voz-modelos/vosk-model-small-pt-0.3.zip"
+          unzip -q m.zip; sha256sum voz.onnx m.zip
+      - name: Dizer e ouvir
+        run: python3 tools/piper-falado.py voz.onnx vosk-model-small-pt-0.3 tests/voz/conjuntos/falado-pt.txt ouvido.jsonl
+      - name: Da transcrição ao registo
+        run: node tests/voz/falado-audio.js --ouvido ouvido.jsonl --relatorio som.md && cat som.md >> "$GITHUB_STEP_SUMMARY"
+      - name: O que o Vosk ouviu
+        if: always()
+        run: sed 's/^/OUVIDO /' ouvido.jsonl
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: voz-falada
+          path: |
+            ouvido.jsonl
+            som.md
+          if-no-files-found: ignore
