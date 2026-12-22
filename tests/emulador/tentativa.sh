@@ -6,6 +6,7 @@
 # Estados: passou · falhou (uma verificação da app falhou com o emulador vivo: bloqueia, sem repetir) ·
 #   caiu (o emulador arrancou e deixou de responder a meio, sem nenhuma verificação falhada antes: repete) ·
 #   nao-testado (a imagem do emulador não corre este APK: não há o que repetir; não bloqueia, mas di-lo) ·
+#   parcial (a app instala e abre, mas o WebView deste Android é antigo demais para o teste ver a página; não bloqueia, mas di-lo) ·
 #   sem ficheiro (o emulador não chegou a arrancar: repete).
 # «passou» exige que o teste tenha chegado ao fim (resultado.json com "completo": true), não só a saída 0.
 set -u
@@ -23,6 +24,7 @@ case "$1" in
     elif [ $C = 0 ] && grep -q '"completo": true' "$D/resultado.json" 2>/dev/null; then E=passou
     elif [ $C = 3 ]; then E=caiu
     elif [ $C = 4 ]; then E=nao-testado
+    elif [ $C = 5 ] && grep -q '"parcial": true' "$D/resultado.json" 2>/dev/null; then E=parcial
     elif vivo; then E=falhou
     else E=caiu; fi
     echo "$E" > "$D/estado"; echo "tentativa $N: $E (o teste saiu com $C)"; [ $E = passou ];;
@@ -30,8 +32,8 @@ case "$1" in
     N=$2; R=nao
     # a step cut by its time limit leaves the test running: it would use the next emulator and write over this result
     if read -r P T < "$BASE/tentativa-$N/pids" 2>/dev/null; then
-      ! tr '\0' ' ' < "/proc/$P/cmdline" 2>/dev/null | grep -q "tentativa.sh correr $N" || kill -9 "$P" 2>/dev/null
-      ! tr '\0' ' ' < "/proc/$T/cmdline" 2>/dev/null | grep -q "correr.js" || kill -9 -- "-$T" 2>/dev/null
+      ! cat "/proc/$P/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q "tentativa.sh correr $N" || kill -9 "$P" 2>/dev/null
+      ! cat "/proc/$T/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q "correr.js" || kill -9 -- "-$T" 2>/dev/null
     fi
     E=$(dito "$N")
     # stopped in the middle (the step ran out of time): a failed check seen before that still counts
@@ -45,11 +47,13 @@ case "$1" in
     fi;;
   veredicto)
     T=""; F=nao-arrancou; Q=0; for N in $(seq $MAX); do E=$(dito "$N"); T="$T $N:$E"
-      case "$E" in passou|falhou|nao-testado) F=$E; break;; caiu|a-testar) Q=$((Q + 1));; esac; done
-    # it started every time and died every time in the middle of the app's tests: that is not "it did not start"
+      case "$E" in passou|falhou|nao-testado|parcial) F=$E; break;; caiu|a-testar) [ ! -e "$BASE/tentativa-$N/app-aberta" ] || Q=$((Q + 1));; esac; done
+    # it died every time with the app already open: that may be the app's doing, and it is not "it did not start". Lost
+    # before the app was opened, it says nothing about the app.
     [ $Q -lt $MAX ] || F=falhou
     case "$F" in
       passou) M="Emulador: a app passou (tentativas:$T)"; L=notice; C=0;;
+      parcial) M="Emulador: a app instala e abre, mas a página da app NÃO foi testada neste Android (WebView antigo). Tentativas:$T"; L=warning; C=0;;
       falhou) M="Emulador: a app falhou nos testes, a publicação fica bloqueada (tentativas:$T)"; L=error; C=1;;
       *) P="não arrancou ou caiu nas $MAX tentativas (tentativas:$T)"
         [ $F != nao-testado ] || P="esta imagem do emulador não corre o APK"

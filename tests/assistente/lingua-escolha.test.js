@@ -89,6 +89,30 @@ const ready = p => p.waitForFunction(() => document.readyState === 'complete' &&
   check('migração: o bebé aberto sem escolha fica com a do outro', r.join() === 'en,btp:lang,en,0', r.join());
   r = await mig({}, '');
   check('sem escolha antiga: Auto, nada guardado', r.join() === 'pt,,pt,0', r.join());
+  // ---- as folhas da 102 nas outras línguas, com letra a 200% e datas legíveis ----
+  for (const lang of ['pt', 'pt-BR', 'en', 'es', 'fr']) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', serviceWorkers: 'block' }), p = await c.newPage();
+    await c.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
+    await p.addInitScript(l => { const s = (k, v) => localStorage.setItem(k, JSON.stringify(v)); s('bt:me', 'Mãe'); s('bt:ver', 9999); s('btp:lang', l); s('bt:hideInstall', 1); }, lang);
+    await p.goto(url); await p.waitForFunction(() => typeof gSaveSheet === 'function' && typeof bkOtherHtml === 'function' && document.querySelector('#hdr .name'));
+    const L = await p.evaluate(() => LANG); check(`${lang}: língua certa`, L === lang, L);
+    const t = await p.evaluate(async () => {
+      const o = [], g = () => { o.push(document.querySelector('#sheet').textContent); }; gTok = { t: 't', uid: 'u', email: 'conta-b@example.com' };
+      gSaveSheet(); g(); await gLoad(); g(); const f = window.cloudRpc; cloudRpc = async () => 'AAAA'; await gLoad(); g(); cloudRpc = f; openSheet('<p>' + joinWarnHtml() + '</p>' + cloudEraseHtml()); g(); return o;
+    });
+    check(`${lang}: a conta aparece em todas as folhas do Google`, t.slice(0, 3).every(x => x.includes('conta-b@example.com')), t.slice(0, 3).join(' | ').slice(0, 400));
+    if (!/^pt/.test(lang)) { const pt = t.join(' ').match(/Conta:|não tem|Escolhe|Indica a frase|nenhuma família|Ligado|Apagar/g); check(`${lang}: nada em português nas folhas do Google`, !pt, pt + ' em ' + t.join(' | ').slice(0, 500)); }
+    const d = await p.evaluate(() => { setS({ ...S(), name: 'Bebé B', dob: '2026-05-05' }, true); openSheet(`<h3>${tr('Apagar a conta Google do servidor?')}<button class="btn sm" data-a="close">${tr('Agora não')}</button></h3>` + bkOtherHtml({ name: 'Bebé A', dob: '2026-04-03' }, 'bk') + cloudEraseHtml()); const sh = document.querySelector('#sheet'); document.documentElement.style.fontSize = '32px'; const b = sh.querySelector('h3 .btn'), r = document.createRange(); r.selectNodeContents(b); const linhas = new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, w = sh.scrollWidth - sh.clientWidth; document.documentElement.style.fontSize = ''; return { txt: sh.textContent, linhas, w, sum: sh.querySelector('summary').getBoundingClientRect().height }; });
+    check(`${lang}: as datas estão como no resto da app`, d.txt.includes('03/04/2026') && d.txt.includes('05/05/2026') && !/2026-0/.test(d.txt), d.txt.slice(0, 300));
+    check(`${lang}: a 200% o botão do título fica em 2 linhas ou menos e nada sai do ecrã`, d.linhas <= 2 && d.w <= 0, JSON.stringify([d.linhas, d.w]));
+    check(`${lang}: o título que abre as opções de apagar tem 44 px`, d.sum >= 44, d.sum);
+    if (lang === 'pt-BR') {
+      const m = await p.evaluate(() => ['Sem ligação ao servidor', 'Ligação para o pediatra', 'Na confirmação', 'Apagar a família não apaga estes acessos: cada um apaga-se aqui.', 'Sem ela, a cópia não se abre noutro telemóvel. Este telemóvel guarda a chave e abre as suas cópias sem a pedir.', 'A seguir, a app pede-te para confirmar.', 'passam a ser partilhados', 'Para retirar o acesso, apaga esse token no GitHub', 'Em caso de dúvida, liga', 'Esta versão não usa servidor.', 'A guardar…'].map(tr));
+      const q = ['Sem ligação ao servidor', 'Ligação para o pediatra', 'Na confirmação', 'Apagar a família não apaga estes acessos: cada um apaga-se aqui.', 'Sem ela, a cópia não se abre noutro celular. Este celular guarda a chave e abre as suas cópias sem a pedir.', 'A seguir,', 'passam a ser compartilhados', 'apague esse token no GitHub', 'ligue', 'Esta versão não usa servidor.', 'ndo…'];
+      q.forEach((x, i) => check(`pt-BR: «${x}»`, m[i].includes(x), m[i]));
+    }
+    await c.close();
+  }
   await b.close();
   console.log(`${ok}/${ok + bad} verificações passaram`);
   process.exit(bad ? 1 : 0);

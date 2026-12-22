@@ -129,7 +129,9 @@ jobs:
           path: novo
       - name: New APK path
         if: inputs.artefacto != ''
-        run: ls -la novo; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
+        run: |
+          F=$(ls novo/*.apk 2>/dev/null | head -1); [ -n "$F" ] || { echo "::error::the new APK is not in the artifact"; exit 1; }
+          ls -la novo; echo "NEW=$F" >> "$GITHUB_ENV"
       - name: The x86_64 variant for Android 6 (built by this run)
         if: inputs.variante != '' && matrix.api < 30
         uses: actions/download-artifact@v7
@@ -157,7 +159,7 @@ jobs:
             echo "o$n=$o" >> "$GITHUB_OUTPUT"; echo "t$n=$t" >> "$GITHUB_OUTPUT"; done
           echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
           [ -z "$SIMULAR" ] || echo "::warning::Deliberate emulator failure in this run: $SIMULAR"
-          adb start-server || true
+          timeout 60 adb start-server || true
       - name: Emulator, attempt 1 of 3
         id: t1
         if: steps.cfg.outputs.pronto == 'true'

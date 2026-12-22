@@ -12,7 +12,7 @@ on:
         default: ''
   push:
     branches: [main]
-    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**', 'tools/**']
+    paths: ['.github/workflows/apk-beta.yml', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**', 'tests/voz/**', 'tests/emulador/**', '.github/workflows/emulador.yml', 'tools/**']
 permissions:
   contents: write
   actions: read
@@ -327,6 +327,9 @@ jobs:
           VCODE=$(cat out/vcode.txt); [ -n "$VCODE" ] || { echo "::error::versionCode not found"; exit 1; }
           cp out/app-release.apk afonso-beta.apk
           R=$GITHUB_REPOSITORY
+          # an older run that ends after a newer one does not put the older APK back
+          LAST=$(gh api "repos/$R/releases/tags/apk" --jq '.assets[] | select(.name == "afonso-beta.apk") | .label' 2>/dev/null | tr -dc 0-9 || true)
+          [ "${LAST:-0}" -le "$VCODE" ] || { echo "::warning::version $LAST is already published: $VCODE is older and stays out"; exit 0; }
           gh release view apk -R $R >/dev/null 2>&1 || gh release create apk -R $R --title "Android APK" --notes "Latest build of the Android app."
           # the label carries the versionCode: the installed app compares it with its own to offer the update
           gh release upload apk -R $R "afonso-beta.apk#v$VCODE" --clobber
