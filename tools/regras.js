@@ -5,6 +5,7 @@
      html        nenhum dado escrito pela família entra em HTML sem esc()
      tokens      cores, tamanhos de letra, cantos e espaços só com as variáveis de app.css
      textos      cada frase mostrada tem tradução em lang.js; sem travessões duplos
+     mapa        cada parte da verificação está explicada em docs/MAPA-DE-TESTES.md; o guião diz a versão certa
    Uso: node tools/regras.js [--raiz pasta] [--so html,tokens] [--base commit]
    Cada falha diz o ficheiro, a linha e o que fazer. As exceções estão em tools/regras-excecoes.json, cada uma com a sua razão. */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -92,6 +93,12 @@ const RULES = {
       for (const { i, v } of lx(f).strs) { const b = s.slice(Math.max(0, i - 8), i); if (!/(?:\btr|\btx|\btoast)\($/.test(b)) continue; checks++; if (!pt(v) || rows.has(v) || rows.has(v + '{a}') || rows.has(v.replace(/\.$/, '')) || okEx('textos', f, v)) continue; fail('textos', `web-beta/${f}:${lineOf(s, i)}`, `«${v.slice(0, 100)}» não tem linha em lang.js`); }
     }
     for (const f of [...JS.filter(f => !/^kb-|^sw|^lang/.test(f))]) { const s = fs.readFileSync(path.join(W, f), 'utf8'); for (const { i, v } of [...lx(f).strs, ...lx(f).tpls.map(t => ({ i: t.i, v: t.parts.join('') }))]) if (/[\wà-ú)] ?— ?[\wà-ú]|[a-zà-ú] -- [a-zà-ú]/i.test(v) && !okEx('textos', f, v)) fail('textos', `web-beta/${f}:${lineOf(s, i)}`, `travessão duplo em «${v.slice(0, 90)}»`); }
+  },
+  mapa() {
+    const m = rd('docs/MAPA-DE-TESTES.md'), names = [...m.matchAll(/`([\w*-]+)`/g)].map(x => x[1]), parts = [], add = (z, n) => parts.push([z, n]);
+    require(path.join(R, 'tools/verificar-lista.js'))({ add, app: add, A: f => f, V: '', ROOT: R, TUDO: true });
+    for (const [z, n] of parts) { checks++; if (!names.some(x => x === n || x.endsWith('*') && n.startsWith(x.slice(0, -1)))) fail('mapa', 'docs/MAPA-DE-TESTES.md', `a parte «${n}» (zona ${z}) não está explicada`); }
+    const g = (/^Versão (\d+)/m.exec(rd('docs/GUIAO-5-MINUTOS.md')) || [])[1], v = verOf(rd('web-beta/extras.js')); checks++; if (+g !== v) fail('mapa', 'docs/GUIAO-5-MINUTOS.md', `diz «Versão ${g}» e a app é a ${v}`);
   }
 };
 for (const [k, fn] of Object.entries(RULES)) if (!so || so.includes(k)) { const n = bad.length, c = checks; fn(); console.log(`${bad.length === n ? '✓' : '✗'} ${k.padEnd(10)} ${checks - c} pontos vistos${bad.length === n ? '' : `, ${bad.length - n} falhas`}`); }

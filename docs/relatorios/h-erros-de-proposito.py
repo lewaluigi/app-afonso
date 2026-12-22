@@ -16,6 +16,8 @@ E = [
   ('H11 live com a mesma versão e um ficheiro diferente', 'versao', 'web/app.js', None, "\n// só no live\n"),
   ('H12 ficheiro novo fora da lista do sw.js', 'ficheiros', 'web-beta/index.html', ('<script src="caixa.js">', '<script src="novo.js"></script><script src="caixa.js">'), None),
   ('H13 exceção que já não é precisa', 'excecoes', 'tools/regras-excecoes.json', ('[\n', '[\n{"regra":"html","ficheiro":"app.js","texto":"nada disto existe","razao":"x"},\n'), None),
+  ('H15 parte nova da verificação sem explicação', 'mapa', 'tools/verificar-lista.js', ("add('publicacao', 'regras'", "add('publicacao', 'novidade', ['node']); add('publicacao', 'regras'"), None),
+  ('H16 guião com a versão errada', 'mapa', 'docs/GUIAO-5-MINUTOS.md', ('Versão 1', 'Versão 9'), None),
   ('H14 nameHtml() deixa de escapar o nome', 'html', 'web-beta/app.js', ("'<span data-notr>' + esc(n) +", "'<span data-notr>' + n +"), None),
 ]
 T = tempfile.mkdtemp(prefix='regras-'); ok = 0
@@ -23,6 +25,7 @@ def run(d): p = subprocess.run(['node', 'tools/regras.js', '--raiz', d], cwd=d, 
 def git(d, *a): subprocess.run(['git', '-C', d, '-c', 'user.name=x', '-c', 'user.email=x@x', *a], check=True, capture_output=True)
 base = os.path.join(T, 'base'); os.makedirs(base)
 for x in ('web-beta', 'tools'): shutil.copytree(os.path.join(R, x), os.path.join(base, x))
+shutil.copytree(os.path.join(R, 'docs'), os.path.join(base, 'docs'), ignore=shutil.ignore_patterns('relatorios'))
 shutil.copytree(os.path.join(R, 'web-beta'), os.path.join(base, 'web')) # published: the live is the same
 git(base, 'init', '-q'); git(base, 'add', '-A'); git(base, 'commit', '-qm', 'publicado'); git(base, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
 c, o = run(base); print('sem erros: ' + ('passa' if c == 0 else 'FALHA\n' + o)); assert c == 0
