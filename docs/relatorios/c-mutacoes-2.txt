@@ -1,0 +1,209 @@
+## 2.1. adb que não responde: getprop sem limite de tempo
+Ficheiro: tests/emulador/tentativa.sh
+-vivo() { local i; for i in 1 2 3 4 5; do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
++vivo() { local i; for i in 1 2 3 4 5; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ] && return 0; [ $i = 5 ] || sleep "${VIVO:-6}"; done; return 1; }
+Comando: node tests/emulador/arranque.test.js
+Efeito provado (adb que não responde): o original desiste, com o erro fica preso.
+
+## 2.2. fechar: start-server falhado faz falhar o passo (sem || true)
+Ficheiro: tests/emulador/tentativa.sh
+-      sleep $((ESPERA * N)); timeout 60 adb start-server || true
++      sleep $((ESPERA * N)); timeout 60 adb start-server
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: com start-server falhado, «fechar 1» sai 0 no original e 1 com o erro; o passo falha, o job falha e a publicação fica bloqueada por culpa do emulador.
+
+## 2.3. fechar: emu kill e kill-server sem limite de tempo
+Ficheiro: tests/emulador/tentativa.sh
+-      timeout 20 adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; timeout 20 adb kill-server >/dev/null 2>&1
++      adb emu kill >/dev/null 2>&1; pkill -9 -f qemu-system >/dev/null 2>&1; adb kill-server >/dev/null 2>&1
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: com o adb preso, o original acaba e com o erro fica preso (só o limite do job o corta, e isso bloqueia).
+
+## 2.4. saída 3 (ligação perdida) deixa de ser queda
+Ficheiro: tests/emulador/tentativa.sh
+-    elif [ $C = 3 ]; then E=caiu
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.5. passou sem exigir completo: true
+Ficheiro: tests/emulador/tentativa.sh
+-    elif [ $C = 0 ] && grep -q '"completo": true' "$D/resultado.json" 2>/dev/null; then E=passou
++    elif [ $C = 0 ]; then E=passou
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.6. estado a-testar escrito antes de saber se o emulador responde
+Ficheiro: tests/emulador/tentativa.sh
++    echo a-testar > "$D/estado"
+
+-    echo a-testar > "$D/estado"
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.7. fechar só mata o timeout, não o grupo (o node fica vivo)
+Ficheiro: tests/emulador/tentativa.sh
+-      ! tr '\0' ' ' < "/proc/$T/cmdline" 2>/dev/null | grep -q "correr.js" || kill -9 -- "-$T" 2>/dev/null
++      ! tr '\0' ' ' < "/proc/$T/cmdline" 2>/dev/null | grep -q "correr.js" || kill -9 "$T" 2>/dev/null
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.8. veredicto: nao-testado contado como passou
+Ficheiro: tests/emulador/tentativa.sh
+-      case "$E" in passou|falhou|nao-testado) F=$E; break;; caiu|a-testar) Q=$((Q + 1));; esac; done
++      case "$E" in passou|nao-testado) F=passou; break;; falhou) F=$E; break;; caiu|a-testar) Q=$((Q + 1));; esac; done
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.9. LINK sem «cannot connect to daemon» nem «failed to start/check daemon» (o erro original, porta 5037)
+Ficheiro: tests/emulador/correr.js
+-const LINK = /device offline|no devices\/emulators found|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /device offline|no devices\/emulators found|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
+Comando: node tests/emulador/arranque.test.js
+Efeito provado com «error: cannot connect to daemon at tcp:5037»: original sai 3 sem falhas.txt; com o erro sai 1 e escreve falhas.txt (bloqueia).
+
+## 2.10. LINK largo demais: qualquer «error» ou «timeout» conta como ligação perdida
+Ficheiro: tests/emulador/correr.js
+-const LINK = /device offline|no devices\/emulators found|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport/i;
++const LINK = /device offline|no devices\/emulators found|cannot connect to daemon|failed to (start|check|initialize) (daemon|server)|protocol fault|error: closed|device '[^']*' not found|device still (authorizing|connecting)|connection reset|transport|error|timeout|INSTALL_FAILED/i;
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.11. repetição da ligação sem espera (5 ms em vez de 5 s)
+Ficheiro: tests/emulador/correr.js
+-    log(`ligação ao emulador falhou (${t.slice(0, 100)}), nova tentativa ${i}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, +process.env.ESPERA_ADB || 5000);
++    log(`ligação ao emulador falhou (${t.slice(0, 100)}), nova tentativa ${i}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, +process.env.ESPERA_ADB || 5);
+Comando: node tests/emulador/arranque.test.js
+Falta: verificar o valor por omissão da espera (5000), hoje sempre substituído por ESPERA_ADB=20.
+
+## 2.12. só uma repetição da ligação em vez de quatro
+Ficheiro: tests/emulador/correr.js
+-    if (i >= 5) { if (o.soft) throw e; lost(t.slice(0, 200)); }
++    if (i >= 2) { if (o.soft) throw e; lost(t.slice(0, 200)); }
+Comando: node tests/emulador/arranque.test.js
+Falta: contar as tentativas quando a ligação não volta (install -r deve aparecer 5 vezes).
+
+## 2.13. exceção fora das partes não é falha e dá completo
+Ficheiro: tests/emulador/correr.js
+-})().catch(e => { ok('o teste correu até ao fim', false, e && e.stack || e); finish({}); });
++})().catch(e => { log('erro', e && e.stack || e); finish({}, true); });
+Comando: node tests/emulador/arranque.test.js
+Efeito provado (exceção fora das partes): original saída 1, completo false, falhas.txt escrito; com o erro saída 0, completo true, sem falhas.txt, ou seja «passou».
+
+## 2.14. fim normal sem completo: true (nunca passa, bloqueia sempre)
+Ficheiro: tests/emulador/correr.js
+-  finish(info, true);
++  finish(info);
+Comando: node tests/emulador/arranque.test.js
+Efeito: um teste todo certo nunca dá «passou», bloqueia sempre.
+
+## 2.15. app não instalada dá completo: true
+Ficheiro: tests/emulador/correr.js
+-  if (!installed) return finish(info, false, cannot);
++  if (!installed) return finish(info, true, cannot);
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.16. falha fatal no logcat (verificação final) passa a informativa
+Ficheiro: tests/emulador/correr.js
+-  ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
++  ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma', true);
+Comando: node tests/emulador/arranque.test.js
+Falta: adb a fingir que devolve uma linha fatal no logcat; exigir essa verificação em falhas.txt.
+
+## 2.17. alive sem limite curto: 20 s passa a 1 ms (nunca escreve falhas.txt)
+Ficheiro: tests/emulador/correr.js
+-const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
++const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 1 }).trim() === '1'; } catch (e) { return false; } };
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.18. adb start-server falhado faz falhar as definições (sem || true)
+Ficheiro: .github/workflows/emulador.yml
+-          adb start-server || true
++          adb start-server
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: com start-server falhado o passo «Emulator settings» sai 0 no original e 1 com o erro; o job falha antes da tentativa 1 e bloqueia (a avaria original).
+
+## 2.19. npm falhado 5 vezes dá passo certo (pronto=true sem Playwright)
+Ficheiro: .github/workflows/emulador.yml
+-        run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
++        run: for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && break; sleep $((n * 20)); done
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: npm sempre a falhar, original sai 1, com o erro sai 0; PRONTO fica true e a falta do Playwright vira falha da app.
+
+## 2.20. APK publicado não descarregado dá passo certo
+Ficheiro: .github/workflows/emulador.yml
+-          mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
++          mkdir -p apks && for n in 1 2 3 4 5; do gh release download apk -R "$GITHUB_REPOSITORY" -p "$F" -D apks --clobber && break; sleep $((n * 20)); done
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: gh sempre a falhar, original sai 1, com o erro sai 0; PRONTO fica true.
+
+## 2.21. APK novo em falta passa em silêncio (testa-se o publicado)
+Ficheiro: .github/workflows/emulador.yml
+-        run: ls -la novo; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
++        run: ls -la novo || true; echo "NEW=$(ls novo/*.apk | head -1)" >> "$GITHUB_ENV"
+Comando: node tests/emulador/arranque.test.js
+Efeito provado: sem a pasta novo, original sai 2, com o erro sai 0 e NEW fica vazio: testa-se o APK publicado e publica-se o novo.
+
+## 2.22. APK novo só descarregado para o live
+Ficheiro: .github/workflows/emulador.yml
+-        if: inputs.artefacto != ''
++        if: inputs.artefacto != '' && matrix.apk == 'live'
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): na versão de testes o passo seguinte falha, publicação sempre bloqueada; junto com o erro 21 passaria em silêncio.
+
+## 2.23. a variante nunca chega ao teste (Android 6 fica «não testado», sem bloquear)
+Ficheiro: .github/workflows/emulador.yml
+-          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
++          V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VARIANTE=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): a API 23 do live dá sempre «nao-testado», que não bloqueia.
+
+## 2.24. a versão publicada de testes aponta para o APK do live
+Ficheiro: .github/workflows/emulador.yml
+-          if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso-beta.apk; P=pt.afonso.tracker.beta; fi
++          if [ "$KIND" = live ]; then F=afonso.apk; P=pt.afonso.tracker; else F=afonso.apk; P=pt.afonso.tracker; fi
+Comando: node tests/emulador/arranque.test.js
+Falta: correr o passo publicado com gh a fingir, para testes e live, e comparar PKG e OLD.
+
+## 2.25. tentativa 2 com limite do passo de 360 min (mais do que o job)
+Ficheiro: .github/workflows/emulador.yml
+-        timeout-minutes: 65
++        timeout-minutes: 360
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.26. o teste das tentativas deixa de bloquear na publicação
+Ficheiro: .github/workflows/apk-beta.yml
+-        run: node tests/emulador/arranque.test.js
++        run: node tests/emulador/arranque.test.js || true
+Comando: node tests/emulador/arranque.test.js
+Falta: comparar o texto exato do passo em voz-essencial, sem «|| true» nem continue-on-error.
+
+## 2.27. a construção não espera por voz-essencial, onde corre este teste
+Ficheiro: .github/workflows/apk-beta.yml
+-    needs: voz-essencial
+Comando: node tests/emulador/arranque.test.js
+Falta: verificar apk.needs === 'voz-essencial' nos dois ficheiros.
+
+## 2.28. publica uma cópia que não é o APK testado (vem do que está publicado)
+Ficheiro: .github/workflows/apk-beta.yml
+-          cp out/app-release.apk afonso-beta.apk
++          gh release download apk -R $GITHUB_REPOSITORY -p afonso-beta.apk --clobber
+Comando: node tests/emulador/arranque.test.js
+Falta: verificar que publicar descarrega o artefacto apk-novo e copia out/app-release.apk (o mesmo que o emulador recebeu).
+
+## 2.29. live: publicar não espera pelo emulador
+Ficheiro: docs/live/apk.yml
+-    needs: [apk, emulador]
++    needs: apk
+Comando: node tests/emulador/arranque.test.js
+
+
+## 2.30. live: a publicação leva a variante do emulador para os telemóveis
+Ficheiro: docs/live/apk.yml
+-          name: apk-novo
++          name: apk-emulador-x86
+Comando: node tests/emulador/arranque.test.js
+Efeito (por leitura): em produção o passo «Publish» falharia por não haver vcode.txt em out-x86; por isso bloqueia, não chega aos telemóveis.
+

@@ -30,6 +30,8 @@ jobs:
         run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && break; [ $n -lt 5 ] || exit 1; sleep $((n * 30)); done
       - name: Lost and added records
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
+      - name: Emulator attempts (a failure of the app blocks, an emulator that does not start does not)
+        run: node tests/emulador/arranque.test.js
       - name: Continuous recording (no word lost between sessions)
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
       - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
@@ -322,6 +324,9 @@ jobs:
           VCODE=$(cat out/vcode.txt); [ -n "$VCODE" ] || { echo "::error::versionCode not found"; exit 1; }
           cp out/app-release.apk afonso.apk
           R=$GITHUB_REPOSITORY
+          # an older run that ends after a newer one does not put the older APK back
+          LAST=$(gh api "repos/$R/releases/tags/apk" --jq '.assets[] | select(.name == "afonso.apk") | .label' 2>/dev/null | tr -dc 0-9 || true)
+          [ "${LAST:-0}" -le "$VCODE" ] || { echo "::warning::version $LAST is already published: $VCODE is older and stays out"; exit 0; }
           gh release view apk -R $R >/dev/null 2>&1 || gh release create apk -R $R --title "Android APK" --notes "Latest build of the Android app."
           # the label carries the versionCode: the installed app compares it with its own to offer the update
           gh release upload apk -R $R "afonso.apk#v$VCODE" --clobber

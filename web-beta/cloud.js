@@ -14,16 +14,25 @@ let cKey = null, cKeyFor = '';
 async function cloudKey(cfg = syncCfg) { if (cKeyFor !== cfg.enc) { cKey = await crypto.subtle.importKey('raw', cunb64(cfg.enc), 'AES-GCM', false, ['encrypt', 'decrypt']); cKeyFor = cfg.enc; } return cKey; }
 async function cloudEnc(r, cfg) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cloudKey(cfg), cu8(JSON.stringify(r)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return cb64(o); }
 async function cloudDec(d, cfg) { const b = cunb64(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await cloudKey(cfg), b.subarray(12)))); }
+// one tap at a time: a second tap on a button whose request is still running does nothing (two families made, a delete
+// that succeeds and then says it failed)
+function once(o) {
+  for (const k of Object.keys(o)) { const f = o[k]; if (f.constructor.name !== 'AsyncFunction' || f.once) continue; let on = false;
+    o[k] = async function (...a) { if (on) return; on = true; try { return await f.apply(this, a); } finally { on = false; } }; o[k].once = true; }
+}
 async function cloudRpc(fn, body, tok) {
   const h = { apikey: CLOUD.key, 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
-  let r; try { r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body) }); } catch (e) { cxE('SYNC-001', e, { f: fn }); throw e; }
+  // a server that never answers is an answer too: 15 s (the family records, which can be many, 60 s)
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), /^rec_/.test(fn) ? 60e3 : 15e3); let r, t;
+  try { r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body), signal: ac.signal }); if (r.ok) t = await r.text(); }
+  catch (e) { cxE('SYNC-001', e, { f: fn, x: ac.signal.aborted ? 'sem resposta a tempo' : '' }); if (!ac.signal.aborted) throw e; const x = new Error('O servidor não respondeu'); x.code = 'TIMEOUT'; throw x; } finally { clearTimeout(tm); }
   if (!r.ok) {
     let m = '', c = ''; try { const j = await r.json(); m = j.message || ''; c = j.code || ''; } catch (e) { }
     // PGRST202: the function is not on the server (schema older than the app); 42501: no permission to call it
     const e = new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : c === 'PGRST202' ? 'O servidor precisa de ser atualizado (Mais › Ajuda › Diagnóstico do servidor)' : c === '42501' ? 'O servidor recusou o pedido (Mais › Ajuda › Diagnóstico do servidor)' : 'Servidor ' + r.status);
     e.status = r.status; e.code = c; e.cx = 1; cx(c === 'PGRST202' ? 'SYNC-004' : m === 'forbidden' || c === '42501' || r.status === 401 || r.status === 403 ? 'SYNC-003' : 'SYNC-002', { f: fn, http: r.status, n: c }); throw e;
   }
-  const t = await r.text(); return t ? JSON.parse(t) : null;
+  return t ? JSON.parse(t) : null;
 }
 const cSent = b => LS.get('cs:' + b, {});
 async function cloudSync(manual) {
@@ -31,19 +40,25 @@ async function cloudSync(manual) {
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
   syncSt.busy = true; let changed = false;
   try {
-    let since = LS.get('csince', 0), bad = 0; const touched = new Map();
+    // The server gives the records in order, from the last one seen. Each page is written before the place is moved on: a
+    // page kept only in memory when the network failed was lost at the next start (up to 101). The first sync of this
+    // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
+    // read again, for a record that was still being written on the server when a later one was read.
+    let since = LS.get('csince', 0), bad = 0; const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = await cloudRpc('rec_pull', { p_fam: syncCfg.fam, p_since: since }); if (!rows || !rows.length) break;
+      const touched = new Map(), was = new Map();
       for (const row of rows) {
         since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { bad++; continue; }
         if (!r || r.id !== row.id) continue; // the server cannot swap one record for another
         const l = recs.get(r.id), b = bucketOf(r);
-        if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); changed = true; if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = r.u; }
+        if (!l || (r.u || 0) > (l.u || 0)) { if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true; if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = r.u; }
       }
-      if (rows.length < 500) break;
+      let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
+      if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } throw new Error('Armazenamento cheio: exporta os dados'); } // out of memory too, or the next try would take them as already here
+      LS.set('csince', Math.max(since, last)); if (rows.length < 500) break;
     }
-    for (const [b, sent] of touched) { persist(b); LS.set('cs:' + b, sent); }
-    LS.set('csince', since);
+    cloudSync.over = Date.now(); if (all) LS.set('cfull', 1);
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
       const v = dirty.get(b), sent = cSent(b), todo = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u);
@@ -65,7 +80,8 @@ async function cloudSync(manual) {
   render();
 }
 function cloudAttach(cfg) {
-  syncCfg = cfg; LS.set('sync', cfg); LS.set('csince', 0);
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('gSaved', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
+  syncCfg = cfg; LS.set('sync', cfg); LS.set('csince', 0); LS.set('cfull', 0);
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
 }
@@ -76,7 +92,7 @@ function cloudParse(code) {
   return null;
 }
 function cloudCardHtml() {
-  if (syncCfg && syncCfg.cloud) return `<p><b>Ligado</b> à família</p><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
+  if (syncCfg && syncCfg.cloud) return `<p><b>Ligado à família</b></p><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
     ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gsave">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small style="display:block;margin-top:.4rem">Acesso guardado na conta Google <span data-notr>${esc(LS.get('gSaved', ''))}</span>.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
     <small style="display:block;margin-top:.6rem">Os registos saem deste telemóvel cifrados: o servidor não os consegue ler. Quem tiver o convite consegue, por isso envia-o por um canal privado.</small>
@@ -94,7 +110,7 @@ function cloudEraseHtml() {
 }
 const CLOUD_ACTIONS = {
   async famnew() {
-    if (!navigator.onLine) return toast('Sem rede');
+    if (syncCfg) return; if (!navigator.onLine) return toast('Sem rede');
     try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); cloudAttach(cfg); toast('Família criada'); render(true); syncNow(true); }
     catch (e) { toast('Não foi possível criar a família'); }
   },
@@ -116,16 +132,24 @@ const CLOUD_ACTIONS = {
     if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
     document.body.classList.remove('open'); cloudJoin.ok = true; await cloudJoin(code, view);
   },
+  viewapart() { if (viewCode) { const c = viewCode; viewCode = ''; babyNew({ pjoin: c }); } },
   famdelete() { openSheet(`<h3>Apagar a família do servidor?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos cifrados são apagados do servidor e os outros telemóveis deixam de sincronizar. Os registos guardados neste telemóvel mantêm-se.</p><button class="btn red wide" data-a="famdeleteok">Apagar do servidor</button>`); },
   async famdeleteok() {
-    try { await cloudRpc('fam_delete', { p_fam: syncCfg.fam, p_wkey: syncCfg.wk }); syncCfg = null; LS.set('sync', null); syncSt.err = ''; document.body.classList.remove('open'); render(true); toast('Família apagada do servidor'); }
+    try { await cloudRpc('fam_delete', { p_fam: syncCfg.fam, p_wkey: syncCfg.wk }); LS.set('famWas', syncCfg.fam); syncCfg = null; LS.set('sync', null); syncSt.err = ''; document.body.classList.remove('open'); render(true); toast('Família apagada do servidor'); }
     catch (e) { toast('Não foi possível apagar: ' + (navigator.onLine ? e.message : 'sem ligação')); }
   }
 };
 // The warning shown before joining a family when this phone already has something of a baby.
 function joinWarnHtml() {
-  const cur = bkBabyOf(recs.get('settings')), who = esc(cur.name || tr('Bebé')) + (cur.dob ? ' (' + esc(cur.dob) + ')' : '');
+  const cur = bkBabyOf(recs.get('settings')), who = esc(cur.name || tr('Bebé')) + (cur.dob ? ' (<span class="nw">' + esc(babyWhen(cur.dob)) + '</span>)' : '');
   return `<div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Ao entrar, os registos de {a} juntam-se aos da família e passam a ser partilhados com todas as pessoas dela. O nome e a data de nascimento passam a ser os da família.', { a: who })}</span></div><p class="mute">${tr('Se a família for de outro bebé, os registos dos dois ficam juntos e não se separam depois. Nesse caso, adiciona primeiro um bebé novo (toca no nome do bebé, em Hoje, e depois em «+ Adicionar bebé») e entra na família nesse bebé.')}</p>`;
+}
+// "Só ver" on a phone that already has a baby: leaving the read-only mode deletes what is on the profile, so the two are
+// never put together. The other family opens as another baby of this phone.
+let viewCode = '';
+function viewApart(code) {
+  viewCode = code; const cur = bkBabyOf(recs.get('settings')), full = profIds().length >= 6;
+  openSheet(`<h3>Ver os registos desta família?<button class="btn sm" data-a="close">Agora não</button></h3><div class="alert amber" id="join-warn"><b>${tr('Este telemóvel já tem dados de um bebé.')}</b><span data-t>${tx('Os registos de {a} não se misturam com os desta família: ela abre à parte, como outro bebé, e trocas entre os dois no nome do topo.', { a: esc(cur.name || tr('Bebé')) })}</span></div>${full ? '<p>Este telemóvel já tem 6 bebés. Remove um para poderes ver esta família.</p>' : '<button class="btn pri wide" data-a="viewapart">Abrir à parte</button>'}`);
 }
 // Join with a code. Returns true when the code was a family code (valid or not), so the caller stops there.
 // onJoin runs only once this phone is really in the family (not when the warning stops it, nor on an error).
@@ -140,6 +164,7 @@ async function cloudJoin(code, asViewer, onJoin) {
   if (!asViewer && !ok && bkHasData()) {
     cloudJoin.code = code; cloudJoin.then = onJoin || null; openSheet(`<h3>Entrar nesta família?<button class="btn sm" data-a="close">Agora não</button></h3>${joinWarnHtml()}<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="joinok">Entrar mesmo assim</button></div>`); return true;
   }
+  if (asViewer && bkHasData() && !(VIEWER() && ghOld())) { viewApart(code); return true; }
   // The family's baby profile wins over whatever was typed on this phone before joining.
   if (ghOld()) { try { await ghPullAll(); } catch (e) { } ghLeave(); } // leaving the old GitHub sync for a family that already exists: one last read, then the token leaves the phone
   const st = recs.get('settings'); if (st) { st.u = 1; persist('core'); }
@@ -188,10 +213,13 @@ Object.assign(CLOUD_ACTIONS, {
 // ---------- invite opened from a QR code or link: .../#j=AF2... ----------
 let pendingJoin = '';
 function joinFromLink() {
+  const pj = LS.get('pjoin', ''); // a family to see, opened as another baby (viewApart); tried again until it is in
+  if (pj) { if (syncCfg || bkHasData() || !cloudParse(pj)) { try { localStorage.removeItem(LS.pre + 'pjoin'); } catch (e) { } } else { cloudJoin(pj, true, () => { try { localStorage.removeItem(LS.pre + 'pjoin'); } catch (e) { } }); return true; } }
   const m = /^#j=(A[FV]2\.[\w.-]{40,120})$/.exec(location.hash); if (!m) return false;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   if (DEMO || !cloudOn() || !cloudParse(m[1])) return false;
   if (syncCfg && syncCfg.cloud) { toast('Este telemóvel já está ligado a uma família'); return false; }
+  if (/^AV2\./.test(m[1]) && bkHasData() && !(VIEWER() && ghOld())) { viewApart(m[1]); return true; }
   pendingJoin = m[1]; const view = /^AV2\./.test(m[1]), warn = !view && bkHasData();
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
@@ -208,6 +236,7 @@ function joinFromLink() {
 const G_MIN = 12, G_OLD = 8;
 let gTok = null, gBlob = null;
 async function gStart(after) {
+  if (DEMO) return toast('Não disponível na demonstração'); // Google would create the account and come back to the real app
   if (!navigator.onLine) return toast('Sem rede');
   const ver = cb64(crypto.getRandomValues(new Uint8Array(32))), ch = cb64(await crypto.subtle.digest('SHA-256', cu8(ver)));
   LS.set('gpend', { ver, after, t: Date.now() });
@@ -242,13 +271,20 @@ async function gKey(phrase) {
 const gPassHtml = save => `<label class="f"><span>${save ? `Frase de proteção (pelo menos ${G_MIN} caracteres)` : 'Frase de proteção'}</span><input type="password" id="g-pass" autocomplete="${save ? 'new-password' : 'current-password'}" maxlength="200"></label>${save ? '<label class="f"><span>Repete a frase</span><input type="password" id="g-pass2" autocomplete="new-password" maxlength="200"></label>' : ''}`;
 function gSaveSheet() {
   openSheet(`<h3>Guardar acesso com Google<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Escolhe uma frase fácil de lembrar e difícil de adivinhar: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
+    <p class="mute"><span data-t>${tx('Conta: {a}', { a: '<b>' + esc(gTok.email) + '</b>' })}</span></p><p class="mute">Escolhe uma frase fácil de lembrar e difícil de adivinhar: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button><p class="mute" style="margin-top:.6rem">${tr('O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.')}</p>`);
+  // one account holds one access: said before it replaces another one (another baby, or saved on another phone)
+  if (LS.get('gSaved', '') !== gTok.email) cloudRpc('gvault_get', {}, gTok.t).then(b => { const e = $('#g-pass'); if (b && e && $('#sheet [data-a="gsaveok"]')) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr('Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); } }).catch(() => { });
+}
+// the mark "saved in this account" of the other babies of this phone (the account is one for all)
+function gUnmark(em, sec) {
+  for (const p of ['', '2', '3', '4', '5', '6', '7', '8', '9']) { if (p === PROFILE || DEMO) continue; const k = LS_BASE + p + ':';
+    try { const v = JSON.parse(localStorage.getItem(k + 'gSaved') || '""'), c = JSON.parse(localStorage.getItem(k + 'sync') || 'null'); if (v && v.toLowerCase() === String(em || '').toLowerCase() && !(sec && c && c.sec === sec)) localStorage.setItem(k + 'gSaved', '""'); } catch (e) { } }
 }
 async function gLoad() {
   try { gBlob = await cloudRpc('gvault_get', {}, gTok.t); } catch (e) { return toast('Não foi possível ler a conta Google'); }
-  if (!gBlob) return openSheet(`<h3>Nada guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>A conta <b data-notr>${esc(gTok.email)}</b> não tem nenhuma família guardada.</p><p class="mute">No telemóvel que já tem a família, vai a Definições e toca em "Guardar acesso com Google".</p><p class="mute" id="g-made">${tr('O início de sessão criou esta conta no servidor. Se não a vais usar, podes apagá-la.')}</p><button class="btn red wide" data-a="gdel">Apagar a conta Google do servidor</button>`);
-  openSheet(`<h3>Recuperar com Google<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Conta: <b data-notr>${esc(gTok.email)}</b>. Indica a frase que escolheste ao guardar.</p>${gPassHtml(false)}<button class="btn pri wide" data-a="ggetok">Recuperar</button>`);
+  if (!gBlob) return openSheet(`<h3>Nada guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('A conta {a} não tem nenhuma família guardada', { a: '<b>' + esc(gTok.email) + '</b>' })}.</p><p class="mute">No telemóvel que já tem a família, vai a Definições e toca em "Guardar acesso com Google".</p><p class="mute" id="g-made">${tr('O início de sessão criou esta conta no servidor. Se não a vais usar, podes apagá-la.')}</p><button class="btn red wide" data-a="gdel">Apagar a conta Google do servidor</button>`);
+  openSheet(`<h3>Recuperar com Google<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute"><span data-t>${tx('Conta: {a}', { a: '<b>' + esc(gTok.email) + '</b>' })}</span></p><p class="mute">Indica a frase que escolheste ao guardar.</p>${gPassHtml(false)}<button class="btn pri wide" data-a="ggetok">Recuperar</button>`);
 }
 // deleting the account made by the Google sign-in: the saved access and the user itself (email, name, Google id)
 const gOtherAcc = em => { const s = LS.get('gSaved', ''); return !!s && s.toLowerCase() !== String(em || '').toLowerCase(); };
@@ -264,13 +300,15 @@ Object.assign(CLOUD_ACTIONS, {
     openSheet(`<h3>Apagar a conta Google do servidor<button class="btn sm" data-a="close">Fechar</button></h3><p>Para apagar a conta, o servidor tem de saber que és tu: inicia sessão com a mesma conta Google. A seguir, a app pede-te para confirmar.</p><p class="mute">Iniciar sessão cria a conta no servidor, se ainda não existir. Se desistires a meio, ela fica lá até a apagares aqui.</p><button class="btn pri wide" data-a="gdelgo">Iniciar sessão com o Google</button>`); },
   gdelgo() { gStart('del'); },
   async gdelok() {
-    if (!gTok) return; toast('A apagar…');
+    if (!gTok) return; const em = gTok.email; toast('A apagar…');
     try { await cloudRpc('gaccount_del', {}, gTok.t); }
     catch (e) {
       if (e.status === 401 && e.code !== '42501') { gTok = null; toast('A sessão expirou: inicia sessão outra vez'); return CLOUD_ACTIONS.gdel(); } // an expired session no longer leaves the button stuck
-      return toast(e.code === 'PGRST202' || e.code === '42501' ? e.message : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede'));
+      const m = e.code === 'PGRST202' || e.code === '42501' ? e.message : e.code === 'TIMEOUT' ? 'O servidor não respondeu a tempo. Tenta de novo: se a conta já tiver sido apagada, a app diz.' : 'Não foi possível apagar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede');
+      const btn = $('#sheet [data-a="gdelok"]'); if (btn) { const old = $('#g-err'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-err'; d.setAttribute('role', 'alert'); d.textContent = tr(m); btn.before(d); } // it stays on the sheet: a toast is gone in seconds
+      return toast(m);
     }
-    const em = gTok.email, other = gOtherAcc(em); gTok = null; gBlob = null; if (!other) LS.set('gSaved', ''); render(true);
+    const other = gOtherAcc(em); gTok = null; gBlob = null; gUnmark(em); if (!other) LS.set('gSaved', ''); render(true);
     openSheet(`<h3>Conta apagada<button class="btn sm" data-a="close">Fechar</button></h3><p data-t id="g-gone">${tx('A conta {a} e o acesso de recuperação guardado nela foram apagados do servidor.', { a: `<b data-notr>${esc(em)}</b>` })}</p>${other ? `<p class="mute" data-t>${tx('O acesso desta família continua guardado em {a}, que não foi apagada.', { a: esc(LS.get('gSaved', '')) })}</p>` : syncCfg && syncCfg.sec && !LS.get('recSaved', 0) ? '<p class="mute">Esta família ficou sem acesso de recuperação: se perderes o telemóvel e os convites, não há forma de voltar aos registos.</p>' : ''}`);
   },
   // the access saved with a name and a phrase: only who knows both can delete it (the server knows neither)
@@ -292,7 +330,7 @@ Object.assign(CLOUD_ACTIONS, {
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
     toast('A preparar…');
     try { const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); LS.set('gSaved', gTok.email || 'Google'); render(true);
+      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); LS.set('gSaved', gTok.email || 'Google'); gUnmark(gTok.email, syncCfg.sec); render(true);
       openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p>Num telemóvel novo: Definições, "Recuperar com Google", a conta <b data-notr>${esc(gTok.email)}</b> e a frase que acabaste de escolher.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>`); }
     catch (e) { toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
   },
