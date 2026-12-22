@@ -4,8 +4,10 @@ Data: 22/12/2026 · versão 102 · as execuções citadas dizem o seu commit.
 
 ## O que está pior ou não está garantido
 - **Um APK pode ser publicado sem ter passado no emulador.** É o que foi pedido: se o emulador não arranca em três tentativas, o trabalho avisa «Emulador indisponível» e não bloqueia. O aviso fica à vista na execução e no resumo, e diz que o APK não foi testado.
-- **No Android 6 (API 23) só se testa metade**: a app instala e abre, mas o WebView é antigo demais para o teste ver a página. O trabalho di-lo («parcial») e não bloqueia.
+- **No Android 6 (API 23) só se testa metade**: o APK de hoje nem instala na imagem do emulador (só traz código para processadores ARM), e o trabalho diz «não testado» sem bloquear. O `docs/live/apk.yml`, que entra com a publicação da 102 no live, constrói uma variante que instala e abre, mas aí o WebView é antigo demais para o teste ver a página («parcial»).
 - Nada disto foi testado num telemóvel real.
+
+- As execuções no último commit antes de publicar estão no `a-RELATORIO.md`, em «Testado no GitHub».
 
 ## O diagnóstico do HANDOVER não se confirmou
 O HANDOVER dizia que o trabalho falhava com «Unable to connect to adb daemon on port: 5037». Essa linha aparece uma vez em **todas** as execuções, também nas verdes (por exemplo a [49718628244](https://github.com/lewaluigi/app-afonso/actions/runs/49718628244), 45/45): é o adb a arrancar.
@@ -37,15 +39,15 @@ Depois da verificação independente ([c-verificacao-independente.md](c-verifica
 ## Testado no GitHub
 | O quê | Execução | Resultado |
 |---|---|---|
-| APK do live, API 23 e 36 (c158214) | [50938090614](https://github.com/lewaluigi/app-afonso/actions/runs/50938090614) | verde |
-| APK do live, API 23 e 36 (748665b) | [50930879591](https://github.com/lewaluigi/app-afonso/actions/runs/50930879591) | verde |
+| APK do live, API 36 (API 23: não testado) (c158214) | [50938090614](https://github.com/lewaluigi/app-afonso/actions/runs/50938090614) | verde |
+| APK do live, API 36 (API 23: não testado) (748665b) | [50930879591](https://github.com/lewaluigi/app-afonso/actions/runs/50930879591) | verde |
 | Emulador que nunca arranca (8b538e0) | [50928157741](https://github.com/lewaluigi/app-afonso/actions/runs/50928157741) | verde, com «Emulador indisponível» |
 | APK de testes, tudo normal (0e389f0) | [50943058068](https://github.com/lewaluigi/app-afonso/actions/runs/50943058068) | verde, emulador incluído |
-| APK do live, API 23 e 36 (0e389f0) | [50943069993](https://github.com/lewaluigi/app-afonso/actions/runs/50943069993) | verde |
+| APK do live, API 36 (API 23: não testado) (0e389f0) | [50943069993](https://github.com/lewaluigi/app-afonso/actions/runs/50943069993) | verde |
 | Erro de propósito E1: voltar fecha a app (0e389f0) | [50943061190](https://github.com/lewaluigi/app-afonso/actions/runs/50943061190) | **vermelho, como tem de ser**: 38 de 42, bloqueou |
 | Erro de propósito E6: o emulador nunca arranca (0e389f0) | [50943064241](https://github.com/lewaluigi/app-afonso/actions/runs/50943064241) | verde, com «Emulador indisponível» |
 | Erro de propósito E7: só arranca à segunda, e o voltar fecha a app (0e389f0) | [50943067245](https://github.com/lewaluigi/app-afonso/actions/runs/50943067245) | **vermelho, como tem de ser**: a 1.ª tentativa não arrancou, a 2.ª arrancou, 38 de 42, bloqueou |
-| APK do live, API 23 e 36 (9bc18c2) | [50949073985](https://github.com/lewaluigi/app-afonso/actions/runs/50949073985) | verde |
+| APK do live, API 36 (API 23: não testado) (9bc18c2) | [50949073985](https://github.com/lewaluigi/app-afonso/actions/runs/50949073985) | verde |
 
 ## Não testado num telemóvel real
 Tudo. O emulador não substitui o Pixel.
