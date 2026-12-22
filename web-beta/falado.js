@@ -124,7 +124,7 @@ function ptFala(text) {
   R('\\b(?:h[aá] ?|a ?)?um (?:(?:um|e|h?ahn|hum|ah|eh|tipo|pronto|bom|pois) )*(?=quarto de hora\\b)', m => /^a/i.test(falaFlat(m)) || /^h/i.test(m) ? 'há um ' : 'um '); R('\\buma (?:(?:uma|h?ahn|hum|ah|eh|tipo|pronto) )+(?=horas? e (?:meia|um quarto|tres quartos)\\b)', 'uma ');
   R('\\btres quartos? de hora\\b', '45 minutos'); R('\\b(?:um (?:e )?)?quarto de hora\\b', '15 minutos'); R('\\buma? hora e tres quartos\\b', '105 minutos');
   // "há duas horas e meia", "dormiu três horas e um quarto": how long, not a time of the clock
-  R(`(?<!\\b(?:as|a|ao|das|pelas|sao|eram|desde as|ate as) )\\b(${FALA_U}|dez|onze|doze|\\d{1,2}) horas? e (meia|um quarto|tres quartos)\\b`, (m, h, x) => { const W = NLU_NUM.pt.w, v = /^\\d/.test(h) ? +h : W[falaFlat(h)]; return v > 0 && v < 15 ? `${v * 60 + (/meia/i.test(x) ? 30 : /tr/i.test(x) ? 45 : 15)} minutos` : m; });
+  R(`(?<!\\b(?:as|a|ao|das|pelas|sao|eram|desde as|ate as) )\\b(${FALA_U}|dez|onze|doze|\\d{1,2}) horas? e (meia|um quarto|tres quartos)\\b`, (m, h, x) => { if (/ hora e /i.test(m) && !/^(?:1|uma) /i.test(m)) return m; const W = NLU_NUM.pt.w, v = /^\\d/.test(h) ? +h : W[falaFlat(h)]; return v > 0 && v < 15 ? `${v * 60 + (/meia/i.test(x) ? 30 : /tr/i.test(x) ? 45 : 15)} minutos` : m; });
   R('(?<!\\b(?:uma|1|a|as) )\\bhora e (um quarto|tres quartos)\\b', (m, x) => /tr/i.test(x) ? '105 minutos' : '75 minutos');
   // "dois e meio ml": the dose with its half
   R(`\\b(${FALA_U}|dez|\\d{1,2}) e mei[oa] (ml|mililitros?|gotas|colheres|gramas|comprimidos)\\b`, (m, a, u) => { const v = /^\\d/.test(a) ? +a : NLU_NUM.pt.w[falaFlat(a)]; return v ? `${v},5 ${u}` : m; });
