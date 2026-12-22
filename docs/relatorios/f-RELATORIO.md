@@ -73,17 +73,32 @@ OUTRAS
 - **Várias hipóteses**: fica o que a maioria ouviu. Um registo que só uma hipótese diz não entra. O que foi trocado fica a um toque.
 - **Som parecido**: vogais reduzidas, s/x/ch, lh/nh, b/v e consoantes mudas.
 - **Mais › Ajuda › «Palavras não percebidas»**: por frequência, com «Copiar». A lista que trouxeres vira testes em `tests/voz/conjuntos/reais.txt`.
+- Uma queda ou uma pancada na cabeça fica como nota, mesmo com «temos de ir às urgências» antes. Na 101 «ele bateu com a cabeça» não dava nada.
 - **Travão novo:** as frases que já saem certas ficam numa lista (`falado-pt-certas.json`) e não podem voltar atrás (parte `falado-pt` da verificação).
 
 Defeito antigo corrigido: «mamada 10 minutos à 1» perdia a mamada.
 
 ## Erros de propósito
 
-Dezassete (`f-erros-de-proposito.py`, saída em `f-erros-de-proposito-saida.txt`). Na primeira volta escaparam quatro; juntei três frases às regressões e corrigi um erro de propósito que a própria app já impedia (a CSP não deixava sair o pedido). Agora: 17 de 17 apanhados.
+Trinta e seis (`f-erros-de-proposito.py`, saída em `f-erros-de-proposito-saida.txt`). Na primeira volta escaparam quatro; juntei três frases às regressões e corrigi um erro de propósito que a própria app já impedia (a CSP não deixava sair o pedido). Na última ronda escaparam mais dois: juntei três frases e um teste que procura a marca interna da app nas notas.
 
 ## O que os testers encontraram
 
-TABELA_TESTERS
+Cada tester de voz escreveu as frases dele antes de correr a app e sem ver o código. A percentagem é a da primeira vez que a app viu essas frases.
+
+| Tester | Frases certas à primeira | A 101 nas mesmas frases | O que veio dali |
+|---|---|---|---|
+| 1 | 100 de 150 (66,7%) | não medido | Vocabulário e conversa que dava registos |
+| 2 | 153 de 210 (72,9%) | 89 (42,4%) | Horas a dobrar, «quando acordou», aparelhos |
+| 3 | 146 de 200 (73,0%) | 94 (47,0%) | O defeito descrito a seguir |
+
+**O pior que encontraram era meu.** Para a conversa não dar registos, a 105 calava partes da frase. O tester 3 mostrou que também calava registos verdadeiros, sem aviso, que a 101 apanhava: «tomei a temperatura ao menino trinta e oito e meio», «tomou brufen não tomou paracetamol», «o pai teve de lhe dar brufen às três». Mudei a regra de base: uma parte com uma medida ou com algo feito ao bebé nunca é calada. Se for mal lida, vê-se no ecrã e corrige-se. Comparei depois as 943 frases em português dos conjuntos, uma a uma, com a 101: o que a 105 deixa de registar é conversa, ou um registo que a 101 repetia.
+
+O mesmo tester apontou palavras que só existiam na lista para servir frases de um teste («massajador», «soutien», «borracha do…»). Saíram, e ficaram regras gerais.
+
+**Um teste meu era fraco:** a lista das frases que já saem certas aceitava frases com a hora errada. Passou a exigir tudo certo.
+
+Dois testers não concordam num ponto: para um, beber água não é um registo; para outro, chá é uma nota. Ficou assim: água sem quantidade, no meio de outra coisa, não se regista; água com quantidade, água dita sozinha e chá ficam como nota.
 
 ## Testado onde
 

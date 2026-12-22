@@ -17,6 +17,8 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
   for (const [k, c] of DADOS102C) add('dados', 'dados102c-' + k, ['node', A('dados102c'), c]); // o terceiro: ao calhas, respostas perdidas e relógios errados
   add('dados', 'dados102d-1', ['node', A('dados102d'), 'cheioERecebe,maisDeDoze,maisDeDozeBotoes,doisBebesJuntar,mataNaJuncao']); add('dados', 'dados102d-2', ['node', A('dados102d'), 'volume,regressoFamilia,copia102na101,muitosSemRede']);
+  add('dados', 'dados102e', ['node', A('dados102e'), 'presoEFecha,semVersao,juntaCheia,adobro,cem,desligaVolta']); // o quinto (à mão: donos, cheiaEnvia, quaseCheio e quemRegista, com limites conhecidos no relatório)
+  add('dados', 'dados102e-cheio', ['node', A('dados102e'), 'donos', 'SO102=1', 'CASO=1', 'SEM=1-6']);
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
@@ -29,6 +31,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'falado-pt', ['node', V + 'falado.js', '--certas', V + 'conjuntos/falado-pt-certas.json']); // as 300 frases faladas: as que já saem certas não podem voltar atrás
   add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);
   add('voz', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('voz', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
+  for (const x of ['tester-f3', 'tester-f3b']) add('voz', x, ['node', V + 'falado.js', '--conjunto', V + `conjuntos/${x}.txt`, '--certas', V + `conjuntos/${x}-certas.json`]);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);

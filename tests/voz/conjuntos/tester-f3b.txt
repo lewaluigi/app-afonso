@@ -1,0 +1,44 @@
+# Frases com que o tester f3 mostrou que a app calava registos verdadeiros. O esperado foi escrito a partir do sentido da frase.
+{"l":"pt","f":"tomei a temperatura ao menino trinta e oito e meio","h":1080,"e":[{"t":"temp","c":38.5}],"p":[]}
+{"l":"pt","f":"bebeu cem e o termómetro está a marcar trinta e nove","h":1080,"e":[{"t":"bottle","ml":100},{"t":"temp","c":39}],"p":[]}
+{"l":"pt","f":"o irmão tem febre e o bebé também trinta e oito e meio","h":1080,"e":[{"t":"temp","c":38.5}],"p":[]}
+{"l":"pt","f":"febre trinta e nove graus em casa","h":1080,"e":[{"t":"temp","c":39}],"p":[]}
+{"l":"pt","f":"tem trinta e nove graus ao sol","h":1080,"e":[{"t":"temp","c":39}],"p":[]}
+{"l":"pt","f":"tomou brufen não tomou paracetamol","h":1080,"e":[{"t":"med","med":"brufen"}],"p":[]}
+{"l":"pt","f":"comeu a sopa toda não comeu a fruta","h":1080,"e":[{"t":"solid","food":"sopa"}],"p":[]}
+{"l":"pt","f":"fez xixi não fez cocó","h":1080,"e":[{"t":"nappy","wet":true}],"p":[]}
+{"l":"pt","f":"o pai teve de lhe dar brufen às três da tarde","h":1080,"e":[{"t":"med","med":"brufen","at":"15:00"}],"p":[]}
+{"l":"pt","f":"o avô foi dar-lhe o biberão às três da tarde cento e dez","h":1080,"e":[{"t":"bottle","ml":110,"at":"15:00"}],"p":[]}
+{"l":"pt","f":"a avó teve de lhe dar cem ml às três da tarde","h":1080,"e":[{"t":"bottle","ml":100,"at":"15:00"}],"p":[]}
+{"l":"pt","f":"adormeci a menina às três da tarde","h":1080,"e":[{"t":"sleep","at":"15:00"}],"p":[]}
+{"l":"pt","f":"acordei a menina às três da tarde","h":1080,"e":[{"t":"woke","at":"15:00"}],"p":[]}
+{"l":"pt","f":"acordei para dar o biberão às três cem ml","h":1080,"e":[{"t":"bottle","ml":100,"at":"3:00","h12":true}],"p":[]}
+{"l":"pt","f":"acordei às três da manhã para dar mama dez minutos","h":1080,"e":[{"t":"breast","min":10,"at":"3:00"}],"p":[]}
+{"l":"pt","f":"fui à farmácia e pesei-o seis quilos","h":1080,"e":[{"t":"weight","kg":6}],"p":[]}
+{"l":"pt","f":"fui à consulta hoje seis quilos e duzentos","h":1080,"e":[{"t":"note"},{"t":"weight","kg":6.2}],"p":[]}
+{"l":"pt","f":"vou dar o biberão cento e vinte","h":1080,"e":[{"t":"bottle","ml":120}],"p":[]}
+{"l":"pt","f":"a chuva acordou o menino às três da tarde","h":1080,"e":[{"t":"woke","at":"15:00"}],"p":[]}
+{"l":"pt","f":"o cão acordou-o às três da tarde","h":1080,"e":[{"t":"woke","at":"15:00"}],"p":[]}
+{"l":"pt","f":"levantei-me às quatro e dei-lhe mama","h":1080,"e":[{"t":"breast","at":"4:00","h12":true}],"p":[]}
+{"l":"pt","f":"enquanto dormia vomitou às três da tarde","h":1080,"e":[{"t":"symptom","at":"15:00"}],"p":[]}
+{"l":"pt","f":"não quis o peito esquerdo mamou no direito dez minutos","h":1080,"e":[{"t":"breast","side":"R","min":10}],"p":[]}
+{"l":"pt","f":"não tomou o antibiótico","h":1080,"e":[],"p":[]}
+{"l":"pt","f":"não dormiu a sesta","h":1080,"e":[],"p":[]}
+{"l":"pt","f":"não lhe dei brufen dei-lhe paracetamol às três","h":1080,"e":[{"t":"med","med":"paracetamol","at":"3:00","h12":true}],"p":[]}
+{"l":"pt","f":"não dei banho mudei a fralda às três","h":1080,"e":[{"t":"nappy","at":"3:00","h12":true}],"p":[]}
+{"l":"pt","f":"cocó às cinco xixi às seis","h":1080,"e":[{"t":"nappy","dirty":true,"at":"5:00","h12":true},{"t":"nappy","wet":true,"at":"6:00","h12":true}],"p":[]}
+{"l":"pt","f":"tomou o brufen ao meio-dia","h":1080,"e":[{"t":"med","med":"brufen","at":"12:00"}],"p":[]}
+{"l":"pt","f":"tomou a vitamina e o antibiótico ao meio-dia","h":1080,"e":[{"t":"med","med":"vitamina"},{"t":"med","med":"antibiótico"}],"p":[]}
+{"l":"pt","f":"bebeu chá às três","h":1080,"e":[{"t":"note","at":"3:00","h12":true}],"p":[]}
+{"l":"pt","f":"a perna ficou inchada depois da vacina","h":1080,"e":[{"t":"symptom"},{"t":"note"}],"p":[]}
+{"l":"pt","f":"o pai deitou-o às nove da manhã","h":1080,"e":[{"t":"sleep","at":"9:00"}],"p":[]}
+{"l":"pt","f":"não foi às três foi às quatro que ele mamou","h":1080,"e":[{"t":"breast","at":"4:00","h12":true}],"p":[]}
+{"l":"pt","f":"mediu trinta e oito graus na sala de espera","h":1080,"e":[{"t":"temp","c":38}],"p":[]}
+{"l":"pt","f":"dei cento e cinquenta e sobraram vinte e bolsou","h":1080,"e":[{"t":"bottle","ml":130},{"t":"symptom"}],"p":[]}
+{"l":"pt","f":"fui mudá-lo às três da tarde tinha cocó","h":1080,"e":[{"t":"nappy","dirty":true,"at":"15:00"}],"p":[]}
+{"l":"pt","f":"o pai esteve a adormecê-lo às três da tarde","h":1080,"e":[{"t":"sleep","at":"15:00"}],"p":[]}
+{"l":"pt","f":"a avó foi mudar o menino às quatro da tarde","h":1080,"e":[{"t":"nappy","at":"16:00"}],"p":[]}
+{"l":"pt","f":"teve febre de 38,1 ao meio-dia e 39,8 às duas da tarde","h":1080,"e":[{"t":"temp","c":38.1,"at":"12:00"},{"t":"temp","c":39.8,"at":"14:00"}],"p":[]}
+{"l":"pt","f":"tirei sessenta ml há uma uma hora e meia","h":1080,"e":[{"t":"pump","ml":60,"ago":90}],"p":[]}
+{"l":"pt","f":"fez cocó há um ahn quarto de hora","h":1080,"e":[{"t":"nappy","dirty":true,"ago":15}],"p":[]}
+{"l":"pt","f":"dormiu às cinco e 45 da manhã quarenta ahn minutos e dei-lhe 5 ml de paracetamol","h":1080,"e":[{"t":"sleep","min":40,"at":"5:45"},{"t":"med","med":"paracetamol","dose":"5 ml"}],"p":[]}
