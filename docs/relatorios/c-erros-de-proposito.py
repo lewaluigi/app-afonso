@@ -1,5 +1,5 @@
 # Repete numa cópia limpa cada erro de propósito escrito pelo tester de mutações (c-mutacoes.txt) e diz se o teste o apanha.
-# Uso: python3 docs/relatorios/c-erros-de-proposito.py <c-mutacoes.txt>   (na raiz do repositório, sem mudanças por guardar)
+# Uso: python3 docs/relatorios/c-erros-de-proposito.py docs/relatorios/c-mutacoes-atual.txt   (na raiz do repositório, sem mudanças por guardar)
 import re, subprocess, sys, tempfile, os, concurrent.futures as cf
 src = '\n'.join(open(f, encoding='utf-8').read() for f in sys.argv[1:]); root = os.getcwd()
 def run(b):

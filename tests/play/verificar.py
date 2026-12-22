@@ -129,6 +129,12 @@ for d in ['web-beta']:
     ok(re.search(r'Esta proteção vale o que vale a frase: uma frase curta ou fácil de adivinhar pode ser descoberta', h), f'{d}/privacidade.html: a cifra do acesso de recuperação depende da força da frase')
     rem = re.findall(r'[^.<>]*\bRemover a app\b[^.<>]*', h)
     ok(rem and all('mas não a cópia automática do Android' in x for x in rem), f'{d}/privacidade.html: cada frase sobre remover a app diz que a cópia automática do Android fica: {rem}')
+    # (tester de mutações da 102) five false sentences that passed: each promise is tied to its section and, where there is one, to the code
+    ok('Há duas exceções, explicadas abaixo: a recuperação com Google identifica a tua conta Google, e a sincronização antiga por repositório GitHub envia os registos sem cifra.' in h and 'Não há exceções' not in h, f'{d}/privacidade.html: o Resumo diz as duas exceções')
+    ok('O telemóvel que fez as cópias guarda a chave e abre-as sem pedir a palavra-passe' in sec('copia'), f'{d}/privacidade.html: o telemóvel que fez as cópias abre-as sem palavra-passe')
+    ok('o ficheiro mostra só a data da cópia e o número de registos' in sec('copia') and re.search(r'\bmade\b[^;]*\bn:', open(d + '/backup.js').read()), f'{d}/privacidade.html: o que o ficheiro da cópia mostra sem cifra')
+    ok('regista o endereço IP e a hora dos pedidos que recebe' in sec('servidor') and 'não regista o endereço IP' not in h, f'{d}/privacidade.html: o servidor regista o IP e a hora')
+    ok('A conta criada com o Google é a exceção: identifica-te' in h and 'não tem dados nenhuns' not in h, f'{d}/privacidade.html: os direitos sobre a conta Google')
     # the buttons the page names exist in the app with those names
     app = open(d + '/cloud.js').read()
     ok(all(x in app for x in ['Apagar a família do servidor', 'Apagar a conta Google do servidor', 'Apagar o acesso com nome e frase', 'Apagar acessos de recuperação do servidor']), f'{d}: a app tem os botões de que a privacidade fala')
@@ -138,5 +144,8 @@ for d in ['web-beta']:
     js = open(d + '/app.js').read() + open(d + '/extras.js').read()
     ok(not re.search(r'sy-token|sy-repo|view-token|tryConnect|copycode|viewcode', js), f'{d}: a app já não tem o formulário nem as funções para ligar um repositório')
     ok('data-a="ghmove">Passar para a família cifrada' in js and 'ghmovego' in app, f'{d}: a app tem o botão de que a privacidade fala')
+# the version the SQL answers is the one the app asks for
+sv = re.search(r"schema_version\(\).*?'v',\s*(\d+)", open('supabase/schema.sql').read(), re.S); want = re.search(r'SCHEMA_WANT = (\d+)', open('web-beta/cloud.js').read())
+ok(sv and want and sv.group(1) == want.group(1), f"supabase/schema.sql: a versão é a que a app pede ({sv and sv.group(1)} e {want and want.group(1)})")
 print(f'Play Store: {n - fails}/{n}')
 sys.exit(1 if fails else 0)
