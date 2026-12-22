@@ -121,6 +121,11 @@ jobs:
           echo "PKG=$P" >> "$GITHUB_ENV"; echo "OLD=apks/$F" >> "$GITHUB_ENV"; ls -la apks
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1); "$AAPT" dump badging "apks/$F" | grep -E "^package|sdkVersion|native-code" || true
           unzip -l "apks/$F" | grep -E "lib/.*\.so" || echo "no native libraries"
+      # The APK opens the published site. On a push to main the deploy runs at the same time: with the site changing in the
+      # middle, the app updates itself and reloads during a check (22/12, 09:21). So it waits for the site of this commit.
+      - name: Wait for the site of this version
+        if: github.ref == 'refs/heads/main'
+        run: sh tests/emulador/espera-site.sh "$KIND"
       - name: The new APK (built by this run)
         if: inputs.artefacto != ''
         uses: actions/download-artifact@v7

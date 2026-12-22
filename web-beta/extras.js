@@ -476,6 +476,8 @@ function lockSpec(now = lockNow(), mode = lockMode()) {
   }
   return { channel: lt('Cronómetros'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
 }
+// The id of a tap: its time first, as in every record, then a sum of the queue, the number, the time and the button. The number
+// alone is not enough: Android's automatic backup can bring the same queue, with an old count, to another phone.
 // Logs one tap from the lock screen at the time it was made. False when it no longer applies
 // (for example, the feed was already stopped on the other phone).
 function lockApply(a, ts, id) { // id: always the same for the same tap, so that reading it twice does not log it twice
@@ -487,7 +489,7 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
     case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
-    case 'stopfeed': { const r = running('feed'); if (!r) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
+    case 'stopfeed': { const r = running('feed'); if (!r || ts <= r.segs[0].a) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
@@ -510,8 +512,8 @@ async function lockDrain(lc) {
   const items = Array.isArray(got.items) ? got.items : [];
   // a new epoch means the phone's queue started again (app data cleared): count from zero
   if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); lockTop = 0; }
-  const seen = LS.get('lockSeq', 0), read = Math.max(seen, lockTop), tag = 'lc' + String(got.epoch || '').replace(/[^a-z0-9]/gi, '').slice(0, 12) + '-'; let top = read, n = 0;
-  for (const it of items.filter(x => x && Number(x.n) > read && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts, got.epoch ? tag + it.n : '')) n++; top = Math.max(top, Number(it.n)); }
+  const seen = LS.get('lockSeq', 0), read = Math.max(seen, lockTop), tapId = it => { const t = [got.epoch, it.n, it.ts, it.a].join('|'); let h = 5381, g = 52711; for (let i = 0; i < t.length; i++) { h = Math.imul(h, 33) ^ t.charCodeAt(i); g = Math.imul(g, 31) ^ t.charCodeAt(i); } return Math.max(0, Math.floor(Number(it.ts) || 0)).toString(36).padStart(9, '0') + 'lc' + (h >>> 0).toString(36) + (g >>> 0).toString(36); }; let top = read, n = 0;
+  for (const it of items.filter(x => x && Number(x.n) > read && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts, got.epoch ? tapId(it) : '')) n++; top = Math.max(top, Number(it.n)); }
   lockTop = top; if (n) saveAgain();
   if (unsaved.size && top > seen) { if (n) render(); return n; } // no room: they stay on the phone's list too, until they are written here (the red warning is on the screen)
   if (top > seen) LS.set('lockSeq', top);
@@ -799,7 +801,7 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (stuck()) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
@@ -961,7 +963,7 @@ function demoSeed() {
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
-  demo() { hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demo() { if (stuck()) return; hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
   demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
 ['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
@@ -996,7 +998,7 @@ const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE +
 setTimeout(profSweep, 1500);
 // a new baby on this phone, opened at once; extra: values its profile starts with
 function babyNew(extra) {
-  profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
+  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
   profSave([...ids, id]); profGo(id);
@@ -1363,6 +1365,7 @@ Object.assign(EXTRA_ACTIONS, {
   updnow() {
     if (document.body.classList.contains('open')) return toast('Guarda ou fecha o registo aberto e toca outra vez em Atualizar.');
     const el = $('#lgin'); if (el && el.value.trim()) sessionStorage.setItem('lginKeep', el.value);
+    if (stuck()) return; // (it would lose what is only on the screen)
     hLeave(() => location.reload());
   },
   async apkupd() {

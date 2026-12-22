@@ -93,6 +93,7 @@ Cada tester de voz escreveu as frases dele antes de correr a app e sem ver o có
 | 3 | 146 de 200 (73,0%) | 94 (47,0%) | O defeito descrito a seguir |
 | 4 | 132 de 200 (66,0%) | 72 (36,0%) | Minutos das horas em algarismos, registos calados, nomes na lista |
 | 5 | 146 de 200 (73,0%) | 93 (46,5%) | Registos calados, creme que se come, sobras, horas com ponto |
+| 6 | 153 de 200 (76,5%) | 100 (50,0%) | Remédio dito com o conselho da médica e mama calada, duas ações numa frase, vida das pessoas nas «Palavras não percebidas» |
 
 **O pior que encontraram era meu.** Para a conversa não dar registos, a 105 calava partes da frase. O tester 3 mostrou que também calava registos verdadeiros, sem aviso, que a 101 apanhava: «tomei a temperatura ao menino trinta e oito e meio», «tomou brufen não tomou paracetamol», «o pai teve de lhe dar brufen às três». Mudei a regra de base: uma parte com uma medida ou com algo feito ao bebé nunca é calada. Se for mal lida, vê-se no ecrã e corrige-se. Comparei depois as 943 frases em português dos conjuntos, uma a uma, com a 101: o que a 105 deixa de registar é conversa, ou um registo que a 101 repetia.
 
@@ -117,7 +118,16 @@ O mesmo tester apontou palavras que só existiam na lista para servir frases de 
 
 Estão corrigidos, com ensaios próprios em `adversarial-voz.test.js` (parte 1d). A app acerta agora 170 das 200 frases dele, número já afinado a olhar para elas.
 
-**A crítica dele que continua a valer:** parte das regras são listas de palavras (animais, família, comidas, objetos). Uma palavra que não esteja na lista pode dar um registo a mais, que se vê no ecrã e se apaga. É por isso que cada tester novo, com frases que a app nunca viu, fica à volta de 70%, e não nos 80 ou 90% dos conjuntos já afinados.
+**O tester 6 disse «sim, com reservas»** (`f-tester-voz-6.md`): 153 de 200 frases certas à primeira (76,5%), contra 100 (50,0%) na 101. Conversa que deu um registo inventado: 5 de 51, contra 20. As duas reservas dele eram registos calados: o remédio dito na mesma frase que o conselho da médica, e a mama quando a frase começava por outra coisa. Estão corrigidas, com ensaios de outras frases em `adversarial-voz.test.js` (parte 1e). Mudou também:
+
+- duas ações numa frase só («dois biberões, um à uma de 120 e outro às três de 100», «60 e depois mais 40»);
+- a hora a que o pai ou a mãe acordou passa para o que fizeram ao bebé;
+- «vou mudar a fralda porque fez cocó» deixou de ser tomada por uma pergunta;
+- as «Palavras não percebidas» já não guardam nada de uma frase com palavra-passe, morada ou apelido, nem o que a pessoa diz de si («tenho…», «estou…»).
+
+A app acerta agora 181 das 200 frases dele, número já afinado a olhar para elas.
+
+**A crítica do tester 5 que continua a valer:** parte das regras são listas de palavras (animais, família, comidas, objetos). Uma palavra que não esteja na lista pode dar um registo a mais, que se vê no ecrã e se apaga. É por isso que cada tester novo, com frases que a app nunca viu, fica à volta de 70%, e não nos 80 ou 90% dos conjuntos já afinados.
 
 Dois testers não concordam num ponto: para um, beber água não é um registo; para outro, chá é uma nota. Ficou assim: água sem quantidade, no meio de outra coisa, não se regista; água com quantidade, água dita sozinha e chá ficam como nota.
 
