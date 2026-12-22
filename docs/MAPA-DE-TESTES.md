@@ -62,6 +62,7 @@ No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
 | `tester-f1` | 150 frases escritas às cegas por um tester: as que já saem certas não podem voltar atrás (`tester-f1-certas.json`) |
 | `tester-f2`, `tester-f2b` | as 210 frases e a segunda sonda do segundo tester às cegas, com a mesma regra |
 | `tester-f3`, `tester-f3b` | as 200 frases do terceiro tester às cegas e 43 frases irmãs das falhas dele, com a mesma regra |
+| `tester-f4` | as 200 frases do quarto tester às cegas, com a mesma regra |
 | `adversarial-voz` | nomes fora das «Palavras não percebidas», várias hipóteses que não apagam registos, conversa do dia a dia que não dá registos |
 | `conversas` (com `--tudo`) | conversas longas: registos perdidos e horas a amarelo |
 | `hipoteses`, `frases`, `aprender`, `corrigir` | várias hipóteses, modelo de frases, correções da família |
