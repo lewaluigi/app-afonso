@@ -2,9 +2,9 @@
 /* O que o tools/verificar.js corre, por zona. Um teste novo entra aqui e em docs/MAPA-DE-TESTES.md. */
 module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
-  app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'tempo', { so: true });
+  app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('assistente', 'npal'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
   app('dados', 'dados');
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // assistente

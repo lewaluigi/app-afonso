@@ -67,5 +67,11 @@ module.exports = [
   ['pt', 'às dez da manhã dei trinta e uma gotas de aero-om', [{ t: 'med', med: 'Aero-om', dose: '31 gotas', at: '10:00' }]],
   ['pt-BR', 'dei vinte e uma gotas de dipirona às nove da manhã', [{ t: 'med', med: 'Dipirona', dose: '21 gotas', at: '09:00' }]],
   ['es', 'le di treinta y una gotas de apiretal a las nueve de la mañana', [{ t: 'med', med: 'Apiretal', dose: '31 gotas', at: '09:00' }]],
-  ['fr', 'donné trente et une gouttes de doliprane à neuf heures du matin', [{ t: 'med', med: 'Doliprane', dose: '31 gouttes', at: '09:00' }]]
+  ['fr', 'donné trente et une gouttes de doliprane à neuf heures du matin', [{ t: 'med', med: 'Doliprane', dose: '31 gouttes', at: '09:00' }]],
+  // no singular é outro registo: 90 ml e uma gota, nunca 91 gotas
+  ['pt', 'bebeu noventa e uma gota de vitamina d', [{ t: 'bottle', ml: 90 }, { t: 'med', med: 'Vitamina D', dose: '1 gota' }]],
+  ['es', 'tomó un biberón de noventa ml y una gota de vitamina d', [{ t: 'bottle', ml: 90 }, { t: 'med', med: 'Vitamina D', dose: '1 gota' }]],
+  ['fr', 'a bu quatre-vingts ml et une goutte de vitamine d', [{ t: 'bottle', ml: 80 }, { t: 'med', med: 'Vitamine D', dose: '1 goutte' }]],
+  // «vitamina k2» ficava com o nome da vitamina D da lista de medicação da família
+  ['pt', 'dei 3 gotas de vitamina k2', [{ t: 'med', med: 'vitamina k2', dose: '3 gotas' }]]
 ];

@@ -85,9 +85,15 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
       try { JSON.parse('{"note":"' + s.nota + '",,}'); } catch (e) { cxE('DAD-002', e); }
     }, SEGREDO); await p.waitForTimeout(500);
     const cru = await p.evaluate(() => { cxSave(); return localStorage.getItem('btp:caixa') + '\n' + cxText('') + '\n' + cxHtml(); }), low = cru.toLowerCase(), L = await caixa(p);
-    const fuga = PALAVRAS.filter(w => low.includes(w)); ok(!fuga.length, 'nem registos, nem nomes, nem texto ditado, nem frases-passe', fuga + ' em ' + (cru.split('\n').find(l => fuga.some(w => l.toLowerCase().includes(w))) || '').slice(0, 300));
+    // from 105 on: VOZ-114, and only it, keeps the words the app did not understand and the sentence made anonymous
+    const v114 = L.filter(x => x.c === 'VOZ-114'), dit = v114.flatMap(x => [x.d.w, x.d.fr]).filter(Boolean).map(x => x.toLowerCase()); let semDito = low; for (const t of dit.sort((a, b) => b.length - a.length)) semDito = semDito.split(t).join('');
+    const mais = PALAVRAS.filter(w => !['zurrapa', 'esquerda'].includes(w) && dit.join(' ').includes(w)); ok(!mais.length && dit.every(t => t.length <= 300), 'VOZ-114 só tem palavras do ditado, nunca dos registos, dos nomes ou das chaves', mais);
+    const fuga = PALAVRAS.filter(w => semDito.includes(w)); ok(!fuga.length, 'nem registos, nem nomes, nem texto ditado, nem frases-passe', fuga + ' em ' + (cru.split('\n').find(l => fuga.some(w => l.toLowerCase().includes(w))) || '').slice(0, 300));
     ok(L.length > 20 && L.some(x => /Falhou/.test(JSON.stringify(x.d || ''))), 'e os erros ficaram lá, só sem o conteúdo', L.length);
     ok(tem(L, 'VOZ-104', d => /palavras$/.test(d.x)), 'do que foi dito fica o número de palavras', JSON.stringify(L.filter(x => /^VOZ-1/.test(x.c)).map(x => x.d)));
+    // entre aspas pode vir qualquer coisa, também o que a app não conhece: sai sempre
+    const asp = await p.evaluate(() => ['"desconhecida"', '“desconhecida”', '«desconhecida»', '`desconhecida`', "'desconhecida'", '"desconhecida sem fim'].map(q => cxTxt('Falhou ' + q))); ok(asp.every(x => x === 'Falhou …'), 'o que vem entre aspas sai, seja o que for', asp.join(' | '));
+    const dep = await p.evaluate(() => ['"desconhecida"', '“desconhecida”', '«desconhecida»', '`desconhecida`', "'desconhecida'"].map(q => cxTxt('Falhou ' + q + ' ao gravar'))); ok(dep.every(x => x === 'Falhou … ao gravar'), 'e o que vem depois das aspas fica, para se perceber o erro', dep.join(' | '));
     // o que os antigos deixaram
     await p.evaluate(s => { localStorage.setItem('bt:micLog', JSON.stringify([{ t: 1, ev: 'end', d: 'texto: ' + s.dito }])); }, SEGREDO); await p.reload(); await p.waitForTimeout(400); ok(await p.evaluate(() => localStorage.getItem('bt:micLog')) === null, 'a lista antiga do microfone, que tinha texto ditado, é apagada');
     await p.context().close();
@@ -148,7 +154,7 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
   // ---- 8. o service worker e as atualizações ----
   {
     falta = '/kb.js'; const p = await page({ sw: true }); await p.waitForTimeout(3500); let L = await caixa(p); ok(tem(L, 'SW-002', d => /^b?a?/.test(d.v || '')), 'uma instalação do modo sem internet que falha fica com SW-002', JSON.stringify(L)); falta = null; await p.context().close();
-    const q = await page({ sw: true }); await q.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => { }); await q.context().setOffline(true); await q.evaluate(() => fetch('ficheiro-que-nao-ha.js').catch(() => { })); await q.waitForTimeout(3200); L = await caixa(q); ok(tem(L, 'SW-003', d => d.f === 'ficheiro-que-nao-ha.js'), 'sem rede e sem cópia: SW-003 com o ficheiro', JSON.stringify(L)); await q.context().close();
+    const q = await page({ sw: true }); await q.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => { }); await q.context().setOffline(true); await q.evaluate(() => fetch('ficheiro-que-nao-ha.js').catch(() => { })); await q.waitForFunction(() => { cxSw(); return cxAll().some(x => x.c === 'SW-003'); }, null, { timeout: 30000, polling: 500 }).catch(() => { }); L = await caixa(q); ok(tem(L, 'SW-003', d => d.f === 'ficheiro-que-nao-ha.js'), 'sem rede e sem cópia: SW-003 com o ficheiro', JSON.stringify(L)); await q.context().close();
     const u = await page(); await u.evaluate(() => { cxSave(); LS.set('updFrom', APP_VER - 1); }); await u.reload(); await u.waitForTimeout(500); ok(tem(await caixa(u), 'ATU-102', d => /→/.test(d.v)), 'a versão nova aberta fica com ATU-102', JSON.stringify(await caixa(u))); await u.context().close();
   }
 
