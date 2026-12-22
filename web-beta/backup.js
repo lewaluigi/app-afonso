@@ -101,7 +101,7 @@ function importRecs(arr, force, same) {
   if (bkHasData()) svCopy('importar'); // (the copy is taken now, before anything goes in)
   impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true && same !== true, (force !== true || same === true) && !LS.get('bkBaby', '')); render(true);
   if (m.full) toastOff(); if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
-  svAfter(); if (!m.left && !bkDead.length) toast(bkGot(m.add + m.upd));
+  svAfter('', arr); if (!m.left && !bkDead.length) toast(bkGot(m.add + m.upd));
   else openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${bkGot(m.add + m.upd)}</b>${bkLeft(m)}</div>${bkDead.length ? svDelBtn() : ''}`);
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
@@ -255,10 +255,10 @@ async function bkTry(f, pass, force, sameBaby) {
     bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
   }
   const id = b.baby && typeof b.baby.id === 'string' ? b.baby.id : ''; if (sameBaby === true && id) LS.set('bkSame', [...new Set([...LS.get('bkSame', []), id])].slice(-20));
-  const other = force === true && sameBaby !== true, was = bkHasData(), mine = LS.get('bkBaby', ''); if (was) svCopy('importar'); const m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
+  const other = force === true && sameBaby !== true, was = bkHasData(), mine = LS.get('bkBaby', ''); if (was) svCopy('importar'); if (!other) b.recs = svFor({ at: b.made || Infinity }, b.recs); const m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
   if (!m.full && !other && (!mine || !was) && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
   if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
-  bkFileF = null; bkPend = null; render(true); if (!m.full && !other) svAfter(b.sv);
+  bkFileF = null; bkPend = null; render(true); if (!m.full && !other) svAfter(b.sv, b.recs);
   if (m.full) toastOff(); if (m.full) return bkOut(bkFullHtml());
   bkOut(`<div class="alert info" id="bk-msg"><b>${bkDone(m.add + m.upd)}</b>${m.same ? tx(m.same === 1 ? '{a} já estava igual ou mais recente neste telemóvel.' : '{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same }) : ''}${bkLeft(m)}</div>${bkDead.length ? svDelBtn() : !$('#bk-st') ? `<button class="btn pri" style="margin-top:.7rem" data-a="svback">${tr('Continuar')}</button>` : ''}`);
 }

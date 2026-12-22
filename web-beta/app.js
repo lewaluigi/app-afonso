@@ -2,6 +2,28 @@
 /* Baby tracker. Local-first: everything is saved on the phone at once,
    then merged with a private GitHub repo (see sync section). */
 
+// ---------- half an update ----------
+// The service worker of 102 and earlier can serve the page of one version with the files of another (a page kept apart
+// for "/?code=…" or "/?a=feed"). Without the files this one needs nothing may run, and above all nothing may be written:
+// the old pages kept are dropped and everything is asked for again; without internet, it is said instead of a white page.
+if (typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function') {
+  (async () => {
+    const say = () => {
+      const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+      document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+      document.querySelector('#half h1').textContent = t[0]; document.querySelector('#half p').textContent = t[1]; const b = document.querySelector('#half button'); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+    };
+    try {
+      const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) return say(); sessionStorage.setItem('half', n + 1);
+      if (!(await fetch('salvar.js', { method: 'HEAD', cache: 'no-store' })).ok) return say(); // (HEAD does not go through the service worker: this is the network)
+      if (window.caches) for (const k of await caches.keys()) if (k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v')) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname)) await c.delete(q); }
+      location.reload();
+    } catch (e) { say(); }
+  })();
+  throw new Error('half an update: the page is loaded again');
+}
+try { sessionStorage.removeItem('half'); } catch (e) { }
+
 // ---------- helpers ----------
 const $ = (s, e = document) => e.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -354,7 +376,10 @@ function toast(msg, id, undo) {
 }
 const toastOff = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); }; // what the sheet says is not covered by the message before it
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
-function closeSheet() { if (!me) return; document.body.classList.remove('open'); draft = null; }
+function closeSheet() {
+  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); return; } // ("Recuperar dados" opened from the welcome: back to it)
+  if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
+  document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
 // One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,
@@ -696,7 +721,7 @@ function ghCardHtml() {
   return `<p><b>Ligado ao repositório</b> <code data-notr>${esc(syncCfg.repo)}</code></p><small style="display:block">Sincronização antiga por GitHub.</small><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
-      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>`}
+      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>${JOIN_OUT}`}
       <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
@@ -996,7 +1021,7 @@ const A = {
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast('Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
-  delno() { const b = $('#sheet .savebar'); if (b && b.dataset.was) { b.innerHTML = b.dataset.was; b.style.flexWrap = ''; } else closeSheet(); },
+  delno() { const b = $('#sheet .savebar'); if (b && b.dataset.was) { b.innerHTML = b.dataset.was; b.style.flexWrap = ''; trDom(b); const c = $('[data-a="delask"]', b); if (c) c.focus({ preventScroll: true }); } else { document.body.classList.remove('open'); } },
   delgo(d) { document.body.classList.remove('open'); const r = recs.get(d.v); if (!r || r.x) return; haptic([10, 60, 10]); put({ ...r, x: 1 }); toast('Apagado', r.id, 'del'); },
   del() {
     const r = draft; document.body.classList.remove('open'); draft = null;
@@ -1058,7 +1083,7 @@ document.addEventListener('change', async e => {
 // data/YYYY-MM.json (events by month of creation). Merge rule: per record, the latest edit wins;
 // deletions are kept as tombstones (x:1) so they propagate.
 let syncCfg = LS.get('sync', null), shas = LS.get('shas', {});
-const dirty = new Map(LS.get('dirty', []).map(b => [b, 1]));
+const dirty = new Map(svArr(LS.get('dirty', [])).map(b => [b, 1]));
 const syncSt = { busy: false, err: '', last: LS.get('lastSync', 0) };
 let syncT;
 function touch(b) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); if (syncCfg) { clearTimeout(syncT); syncT = setTimeout(syncNow, 2500); } }
@@ -1124,7 +1149,7 @@ async function syncNow(manual) {
 }
 
 // ---------- reminders ----------
-const notified = new Set(LS.get('notified', []));
+const notified = new Set(svArr(LS.get('notified', [])));
 async function checkNotify() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   if (S().shift && S().shift !== me) return;
