@@ -26,7 +26,7 @@ No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
 | `assistente` | `guia`, `nlu`, `respostas`, `npal` | perguntas percebidas, fonte em cada resposta, nenhuma dose de medicamento, sinais de alarme primeiro, palavras não percebidas sem dados pessoais |
 | `copia` | `copia`, `robustez`, `dois-bebes`, `adversarial`, `adversarial2`, `adversarial5`, `adversarial6`, `adversarial7`, `adversarial8` | cópia cifrada, repor, dois bebés nunca misturados, falta de espaço |
 | `sincronizacao` | `servidor`, `migrar`, `esquema`, `adversarial3`, `adversarial4`, `mutacoes` | família cifrada, respostas perdidas, duas janelas, passagem do GitHub antigo, regras do `schema.sql` num Postgres local, cenas que um erro de propósito já fez passar |
-| `passagem` | `passagem-contagens`, `passagem-falhas-1`, `passagem-falhas-2`, `passagem-dois-telemoveis`, `passagem-durante`, `passagem-telemovel`, `passagem-quem-nao-usa`, `passagem-visita`, `passagem-cheio` | passar do GitHub antigo para a família cifrada: contagens antes e depois, uma falha em cada pedido, dois telemóveis, telemóvel sem espaço |
+| `passagem` | `passagem-contagens`, `passagem-falhas-1`, `passagem-falhas-2`, `passagem-dois-telemoveis`, `passagem-durante`, `passagem-telemovel`, `passagem-quem-nao-usa`, `passagem-visita`, `passagem-cheio`, `passagem-sem-acesso`, `passagem-por-ler`, `passagem-outro-bebe`, `passagem-token-expirado`, `passagem-outro-ja-passou` | passar do GitHub antigo para a família cifrada: contagens antes e depois, uma falha em cada pedido, dois telemóveis, telemóvel sem espaço, repositório que não se consegue ler, os dois pais a passar ao mesmo tempo |
 | `dados` | `dados`, `versao-63`, `versao-81`, `versao-83`, `versao-101`, `dados102-*`, `dados102b-*`, `dados102c-*`, `dados102d-*`, `dados102e`, `dados102e-cheio`, `dados12-*` | contas certas, dados das versões antigas abertos na nova, app morta a meio, relógios errados, respostas perdidas, mudanças ao calhas em três telemóveis, dois telemóveis a mudar o mesmo registo, telemóvel sem espaço (`dados102e-cheio`), toques no ecrã bloqueado e registos grandes demais (`dados12-*`) |
 | `linguas` | `lingua-escolha`, `brasil`, `linguas` | a língua escolhida mantém-se, português do Brasil sem «tu», nenhum texto por traduzir |
 | `app` | `caixa`, `graficos` | caixa negra sem dados do bebé e com códigos estáveis, gráficos iguais às contas feitas à parte |
@@ -63,6 +63,7 @@ No GitHub, o workflow `verificar.yml` corre as mesmas zonas pelo mesmo comando.
 | `tester-f2`, `tester-f2b` | as 210 frases e a segunda sonda do segundo tester às cegas, com a mesma regra |
 | `tester-f3`, `tester-f3b` | as 200 frases do terceiro tester às cegas e 43 frases irmãs das falhas dele, com a mesma regra |
 | `tester-f4` | as 200 frases do quarto tester às cegas, com a mesma regra |
+| `tester-f5`, `tester-f5b` | as 200 frases do quinto tester às cegas e 150 frases simples, com a mesma regra |
 | `adversarial-voz` | nomes fora das «Palavras não percebidas», várias hipóteses que não apagam registos, conversa do dia a dia que não dá registos |
 | `conversas` (com `--tudo`) | conversas longas: registos perdidos e horas a amarelo |
 | `hipoteses`, `frases`, `aprender`, `corrigir` | várias hipóteses, modelo de frases, correções da família |

@@ -43,6 +43,14 @@ O código nativo está em `android-src*` (voz, ecrã bloqueado, atualização, V
 
 Duas janelas da mesma app partilham o `localStorage`. Por isso, antes de escrever, `adopt()` vê se a outra janela mudou de família, `diskIn()` junta o que ela gravou, e `hold()` pede-lhe que espere durante uma troca de família ou um repor.
 
+Outras coisas que convém saber antes de mexer na sincronização:
+
+- **`anc` tem no máximo 60 versões** por registo. As definições, as vacinas, os medicamentos e os cuidadores seguem o mesmo caminho dos registos do dia a dia.
+- **Telemóvel sem espaço:** o que não coube em `edBase` fica em memória (`edMem`), e o que está à espera de espaço fica em `held`. Nada disto se dá por enviado.
+- **Um registo com mais de 120 000 letras depois de cifrado (`REC_MAX`)** não vai para o servidor, e a app di-lo. Nunca sai em silêncio.
+- **Ecrã bloqueado:** os toques ficam numa fila do lado do Android e entram quando a app abre. Uma ação repetida não dá dois registos, e a de um bebé removido não passa para outro.
+- **Passagem do GitHub antigo:** quem passa deixa uma nota no repositório (`GH_MARK`), para o segundo telemóvel não fazer outra família. Se a passagem falha, a nota sai. Uma resposta 404 nunca conta como «não há registos».
+
 ## O que nunca pode mudar
 
 1. **Um registo tem** `id`, `k` (tipo), `ts` (hora), `u` (última alteração) e `by`. O significado de um campo não muda: cria-se outro campo.
