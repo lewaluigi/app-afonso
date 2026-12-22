@@ -464,7 +464,7 @@ Ainda está longe das frases curtas. Ficam por resolver 2 a 4 registos perdidos 
 - **.github/workflows/apk-nano-ensaio.yml**: compila esse APK como ensaio, sem publicar nada. O resultado fica como artefacto "afonso-nano-ensaio" na página do workflow.
 - **Ensaio feito no GitHub (5 de dezembro):** o APK compila e está assinado com a chave do live. O mínimo de Android continua em 23, igual ao live de hoje. O Nano e o Vosk estão lá dentro. O APK passa de 7,1 MB para 9,1 MB. Nada foi publicado.
 - **web-beta/nano.js**: `NANO_LIVE = false`. Enquanto estiver assim, o live nunca usa o Nano, mesmo com o APK novo.
-- **Para publicar, só com a tua aprovação:** `sh docs/live/publicar-nano.sh`. O script liga o NANO_LIVE, copia a versão de testes para o live e põe o apk-nano.yml no lugar do apk.yml. Depois faz-se o push para main.
+- **Já não se usa (22/12/2026):** o `publicar-nano.sh` e o `apk-nano.yml` saíram, porque punham no lugar do `apk.yml` um workflow sem a porta da publicação. O `docs/live/apk.yml` já leva o Nano e o Vosk; o único caminho para o live é `docs/live/publicar.sh`.
 
 ## Decisões tomadas sozinho (esta ronda)
 

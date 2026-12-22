@@ -1384,7 +1384,7 @@ function lgMerge(plan, nano) {
 // or a chat. A real alarm sign ("não respira", "caiu da cama") always goes to the assistant first.
 // The plan of the line just typed or said, worked out once: the routing and the confirmation use the same one
 // (a fresh copy for the confirmation, which changes it).
-const lgPlanOnce = (() => { let k = null, v = null, t = 0; return text => { if (k !== text || Date.now() - t > 2000) { v = lgPlan(text); k = text; t = Date.now(); } return v; }; })();
+const lgPlanOnce = (() => { let k = null, v = null, t = 0; return text => { if (k !== text || Math.abs(Date.now() - t) > 2000 /* also when the clock of the phone went back */) { v = lgPlan(text); k = text; t = Date.now(); } return v; }; })();
 const lgPlanCopy = text => { const p = lgPlanOnce(text); return typeof structuredClone === 'function' ? structuredClone(p) : JSON.parse(JSON.stringify(p)); };
 function lgIsLog(text, P) {
   const n = nluFlat(text);

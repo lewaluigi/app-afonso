@@ -156,6 +156,8 @@ function vozFix(text, lang) {
   { const H = { pt: ['ne', 'tipo', 'pronto', 'hum'], en: ['like', 'um', 'uh', 'er', 'oh'], es: ['este', 'pues', 'eh', 'em'], fr: ['euh', 'genre', 'bah', 'ben'] }[L] || [], M0 = VF_MAP[L] || {};
     const NV0 = typeof nluVocab === 'function' ? nluVocab().words : new Set(), LV = typeof LG === 'object' && typeof lgVoc === 'function' && LG[L] ? lgVoc(LG[L]).all : new Set(), NV = { has: x => NV0.has(x) || LV.has(x) || x.length >= 5 && typeof lgKnown === 'function' && LG[L] && lgKnown(LG[L], x) }, GV = VF_GV(lang), TW0 = /^(hace|faz|ha|ilya|ago|digo|alias|perdon|pardon|sobre|hacia|pelas|around|about|vers)$/, ok = x => known(x) || H.includes(x) || M0[x] != null || GV.has(x) || x.length >= 4 && NV.has(x) || TW0.test(x);
     T = T.filter((t, i) => !(i && t.f.length >= 7 && t.f === T[i - 1].f && /^[a-z]+$/.test(t.f) && !known(t.f) && M0[t.f] == null && !GV.has(t.f))); // the same glued word twice
+    // "vingt etun", "vinte euma", "veinte yuna": the "and" of a number glued to its unit, too short for the cut below
+    for (let i = 1; i < T.length; i++) { const m = /^(e|y|et)(um|uma|un|una|une)$/.exec(T[i].f); if (m && NW[T[i - 1].f] >= 20 && NW[T[i - 1].f] < 100 && NW[T[i - 1].f] % 10 === 0) T.splice(i, 1, { w: T[i].w.slice(0, m[1].length), f: m[1], fix: 1 }, { w: T[i].w.slice(m[1].length), f: m[2], fix: 1 }); }
     for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M0[f] != null || GV.has(f)) continue;
       if (T[i + 1] && DOM.has(f + T[i + 1].f) || T[i - 1] && DOM.has(T[i - 1].f + f) || [...DOM].some(d => d.length > f.length && d.startsWith(f))) continue; // "mamade mamadeira": a word started
       let best = null; const tm = /^(meia|media|demie|quarto|cuarto|quart)/.exec(f);
@@ -285,8 +287,18 @@ function vozFix(text, lang) {
         else if (/^(virgula|coma|virgule|point)$/.test(T[k + 3].f) && T[k + 4] && W7[T[k + 4].f] != null && W7[T[k + 4].f] < 10 && T[k + 5] && /^(ml|mls|mililitros?|millilitres?)$/.test(T[k + 5].f)) { T[k + 2] = { w: String(u), f: String(u) }; VF_GUESS.push({ f: 'ml', v: u + W7[T[k + 4].f] / 10 }, { f: 'tm', v: [h, t] }); } } } }
   // 7. numbers in words to digits ("cento e vinte" → 120, "trinta e oito vírgula dois" → 38.2); "à uma" is one o'clock
   // "uma gotas", "a drop", "une goutte": one
-  for (let i = 0; i < T.length - 1; i++) if (/^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
+  // ("vinte e uma gotas" is twenty-one, never "20 e 1 gotas": the "one" that ends a bigger number stays with it)
+  // ("20 e uma gotas", "20 e 1 gotas": the recogniser wrote the tens as digits; one number, 21, in yellow. Never after a clock word)
+  for (let i = 0; i + 3 < T.length; i++) if (/^[2-9]0$/.test(T[i].f) && /^(e|y|et|and)$/.test(T[i + 1].f) && /^(gotas|gouttes|drops)$/.test(T[i + 3].f) && !(T[i - 1] && ((VF_TPREP[L] || VF_TPREP.pt).includes(T[i - 1].f) || /^(las|la|e|y|et|and|h|horas?|heures?)$/.test(T[i - 1].f)))) {
+    const u = /^[1-9]$/.test(T[i + 2].f) ? +T[i + 2].f : /^(uma|um|una|un|une|one)$/.test(T[i + 2].f) ? 1 : NW[T[i + 2].f]; if (u >= 1 && u <= 9) { const v = String(+T[i].f + u); put(i, 3, v); VF_GUESS.push({ f: 'ml', v: +v }); } }
+  const tens = q => T[q] && (NW[T[q].f] >= 20 && NW[T[q].f] < 100 && NW[T[q].f] % 10 === 0 || /^[2-9]0$/.test(T[q].f)), ends = q => q > 0 && (tens(q - 1) || q > 1 && /^(e|y|et|and)$/.test(T[q - 1].f) && tens(q - 2));
+  // ("noventa e uma gota de vitamina d", in the singular: 90 of what came before, and one drop. In yellow: it may be 91)
+  const one = i => /^(gota|drop|goutte|comprimido|tablet|comprime|supositorio|suppositoire|suppository)$/.test(T[i + 1].f);
+  for (let i = 0; i < T.length - 1; i++) if (ends(i) && one(i) && /^(uma|um|una|un|une|one)$/.test(T[i].f)) { VF_GUESS.push({ f: 'ml', v: 1 }); }
+  for (let i = 0; i < T.length - 1; i++) if ((!ends(i) || one(i)) && /^(uma|um|una|un|une|one)$/.test(T[i].f) && /^(gotas?|drops?|gouttes?|comprimidos?|tablets?|comprimes?|supositorios?|suppositoires?|suppositor(y|ies))$/.test(T[i + 1].f) || L === 'en' && T[i].f === 'a' && /^(drop|tablet|suppository)$/.test(T[i + 1].f)) put(i, 1, '1');
   for (let i = 0; i < T.length - 1; i++) if (/^(as|a|pelas|pela|das|da|ate|desde|at|around|about|from|to|until|till|by|past|las|la|vers)$/.test(T[i].f) && !(L === 'en' && T[i].f === 'a') && /^(uma|um|une|una|one)$/.test(T[i + 1].f) && !(T[i + 2] && /^(hundred|thousand|cent|mil|cem|cento|ciento|mille)$/.test(T[i + 2].f)) && !(T[i + 2] && /^(hour|hora|heure)s?$/.test(T[i + 2].f) && /^(about|around|for|to)$/.test(T[i].f))) put(i + 1, 1, '1');
+  // "la siesta de una a dos": from one to two o'clock (never "de una a dos gotas", "de una a dos horas")
+  if (L === 'es') for (let i = 0; i + 3 < T.length; i++) if (T[i].f === 'de' && T[i + 1].f === 'una' && T[i + 2].f === 'a' && (/^\d{1,2}$/.test(T[i + 3].f) ? +T[i + 3].f : NW[T[i + 3].f]) <= 12 && !(T[i + 4] && /^(ml|mililitros?|gotas?|horas?|minutos?|min|veces|cucharadas?|onzas?|dias?|semanas?|meses)$/.test(T[i + 4].f))) put(i + 1, 1, '1');
   T = T.flatMap(t => /^[a-z]+(-[a-z]+)+$/.test(t.f) && t.f.split('-').every(x => (NLU_NUM[L] || NLU_NUM.pt).w[x] != null || x === 'et') ? t.f.split('-').map(x => ({ w: x, f: x })) : [t]);
   if (typeof nluNumbers === 'function') {
     const NN = NLU_NUM[L] || NLU_NUM.pt, W = NN.w, isW = f => f != null && W[f] != null, isD = f => f != null && /^\d+$/.test(f);

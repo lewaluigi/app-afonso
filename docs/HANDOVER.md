@@ -1,6 +1,6 @@
 # Passagem de trabalho (handover)
 
-Atualizado a 21/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
+Atualizado a 22/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
 
 ## 1. O que é a app
 
@@ -35,10 +35,13 @@ O APK abre o site publicado (com a cópia do service worker sem internet). Mudan
 
 ## 4. Como se publica
 
-1. Alterar `web-beta/`, correr os testes, publicar na versão de testes (push para `main`).
-2. Quando tudo estiver verde: `web/` igual a `web-beta/`, `apk.yml` alinhado com `apk-beta.yml` (com os nomes do live), push.
-3. Acompanhar os workflows até ao fim e confirmar os APK nos Releases (`afonso.apk` e `afonso-beta.apk`).
-4. Testar a abertura dos dados das versões anteriores do live na nova (`tests/assistente/dados-live.test.js`).
+O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tools/porta-verificar.js`, chamado por `porta.yml`). Na dúvida, a porta recusa.
+
+1. Alterar `web-beta/`, correr `node tools/verificar.js` e fazer push para o ramo de trabalho. Esperar por «Verificar tudo» verde nesse commit.
+2. Testes: levar esse mesmo commit para o `main` (avanço simples, sem commit novo). Saem o site em `/beta/` e o `afonso-beta.apk`.
+3. Live: `sh docs/live/publicar.sh` (iguala `web/` a `web-beta/`, põe o `apk.yml` do live e faz commit). Push para o ramo, esperar por verde, e levar esse mesmo commit para o `main`.
+4. Confirmar os dois APK nos Releases (`afonso.apk` e `afonso-beta.apk`) e a versão em `extras.js` do site publicado.
+5. Um commit só com `docs/relatorios/` não corre «Verificar tudo», por isso não serve para publicar.
 
 ## 5. Método de trabalho exigido
 
@@ -55,21 +58,31 @@ O APK abre o site publicado (com a cópia do service worker sem internet). Mudan
 
 **Critérios de verde:** voz-essencial a zero (perdidos, a mais sem aviso, inventados, trocados sem aviso), regressão e `reais.txt` a 100%, ponta a ponta a 100%, testes antigos a passar, dicionários sem falhas, dados antigos sem perdas, workflows verdes, horas a amarelo nas conversas longas abaixo de 30%.
 
-## 6. Estado a 21/12/2026
+## 6. Estado a 22/12/2026
 
-**No ar:** live e versão de testes na **versão 101** (7/12). Servidor na versão 2 (compatível com a 101). Workflows diários verdes.
+**Pedido em curso:** versões 102 a 107, uma de cada vez. Cada uma só começa com a anterior publicada e verde. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
-**Parado desde 16/12 (último commit `1bbd4fd`):**
+| Versão | O quê | Estado |
+|---|---|---|
+| 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
+| 103 | Dados seguros e só no telemóvel | **Em curso** |
+| 104 | Números, PDF e assistente (T-02 a T-25) | Por fazer |
+| 105 | Caixa negra e voz em pt-PT | Por fazer |
+| 106 | Design e gráficos | Por fazer |
+| 107 | Arquitetura, guias e `tools/verificar.js` | Por fazer |
 
-- **A. Versão 102 por fazer.** Foi feita numa sessão anterior mas **nunca chegou ao repositório**. Refazer a partir de `docs/relatorios/p5-verificacao-independente.md`:
-  1. Apagar, a partir da app, a conta criada pela recuperação com Google e os dados dela (a função `gaccount_del()` já existe no servidor; só pode ser chamada com sessão iniciada).
-  2. Página de privacidade (`privacidade.html`): tirar "remover a app apaga tudo" e "os dados não identificam ninguém"; descrever com rigor o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra; deixar responsável e contacto marcados "POR PREENCHER".
-  3. Repor a cópia de um bebé noutro bebé só com aviso claro (os dois nomes) e confirmação; o perfil do bebé atual não muda; registos nunca se misturam em silêncio. Ao remover um bebé, a chave das cópias dele sai com ele.
-  4. O `SCHEMA_WANT` em `cloud.js` passa a 2; o diagnóstico do servidor real (`diagnostico-real.yml`) tem de dizer "versão 2, tudo pronto" antes de publicar no live.
-- **B. Sincronização antiga por GitHub:** deixa de poder ser ligada por quem não a usa. Quem a tem ligada vê um aviso de que os registos vão sem cifra e um botão "Passar para a família cifrada" (cria a família, envia todos os registos, desliga o GitHub, sem perder nem duplicar nada).
-- **C. Emulador (feito em 22/12):** a falha `Unable to connect to adb daemon on port: 5037` descrita aqui antes não era a causa: essa linha aparece em todas as execuções, também nas verdes, e as execuções vermelhas de 16/12 eram erros de propósito. O arranque tem agora três tentativas; um emulador que não arranca dá «Emulador indisponível» e não bloqueia, e só uma falha de teste da app bloqueia. Provas em `docs/relatorios/c-RELATORIO.md`.
+**Notas para a 103** (nada disto está no repositório ainda):
 
-**Problemas conhecidos (documentados em `ESTADO-VOZ.md`):** nas conversas longas ainda há registos perdidos (cerca de 0,2%) e valores trocados com aviso; horas a amarelo perto de 27–29%.
+- Cópias internas em IndexedDB, num ficheiro próprio (`web-beta/salvar.js`), por bebé: diárias, antes de atualizar, antes de importar ou repor. Nunca gravar uma cópia vazia ou estragada por cima de uma boa; com o telemóvel cheio, sai a mais antiga e avisa-se.
+- Arranque: `load()` em `app.js` lê JSON estragado como lista vazia e depois grava por cima. É preciso guardar primeiro o que lá está, tal como está, e bloquear a gravação até isso acontecer.
+- Apagar é `put({...r, x: 1})` em `app.js`, em vários sítios (folha de edição, deslizar, Anular). «Apagados recentemente» tem de os apanhar todos.
+- `allowBackup` não está definido em lado nenhum do repositório: confirmar no APK final antes de mudar.
+
+**Não está garantido, por ordem de importância:** três casos raros de perda na sincronização (repor uma cópia com alterações por enviar no outro telemóvel; mudar um registo desligado da família e voltar a entrar; dois telemóveis a mudar campos diferentes do mesmo medicamento) e a conta Google escrita por dois telemóveis no mesmo instante. Os detalhes estão em `a-RELATORIO.md`.
+
+**Voz:** nas conversas longas ainda há registos perdidos (cerca de 0,2%) e horas a amarelo perto de 27 a 29% (`docs/ESTADO-VOZ.md`). É trabalho da 105.
+
+**Falhas «instáveis» já explicadas:** antes de repetir uma execução, vê a secção 4v do relatório. As três de 22/12 tinham causa (hora da máquina, cabeçalho a tremer, medição antes de chegarem os avisos entre janelas), e duas delas escondiam defeitos da app.
 
 ## 7. O que só o dono faz
 
