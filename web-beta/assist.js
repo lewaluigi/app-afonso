@@ -179,7 +179,7 @@ const kbFoot = e => `<small class="src"><span>Referência:</span> <span data-not
 function vAssist() {
   const subs = [['ask', 'Perguntar'], ['tips', 'Sugestões'], ['guide', 'Guia']], age = ageDays();
   let h = `<button class="back" data-a="tab" data-v="home">‹ Hoje</button><div class="sub">${subs.map(([k, l]) => `<button data-a="asub" data-v="${k}" class="${asub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  if (asub === 'trends') { hsub = 'week'; return h + vTrends(); }
+  if (asub === 'trends') { hsub = 'week'; return h + vGraphs(); }
   if (asub === 'tips') {
     const ins = insights(), real = ins.filter(i => i.pr > 10);
     h += `<p class="mute intro">Sugestões calculadas neste telemóvel a partir dos registos. Não é um médico e não faz diagnósticos.</p>`;

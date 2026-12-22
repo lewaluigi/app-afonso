@@ -259,13 +259,50 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 .tl li.swipe{position:relative;transition:none}
 .tl li.swipe::after{content:'';position:absolute;left:100%;top:0;bottom:0;width:100vw;background:var(--red);opacity:.55}
 .tl li.swipe.go::after{opacity:1}
-.trend .hd{display:flex;justify-content:space-between;font-weight:700;margin-bottom:var(--s2)}
-.bars,.blab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s2)}
-.bars{align-items:end;height:6rem}
-.bars div{display:grid;align-content:end;height:100%;text-align:center;font-size:var(--t-cap);font-variant-numeric:tabular-nums}
-.bars i{display:block;background:var(--c);border-radius:var(--s1) var(--s1) .15rem .15rem;min-height:2px}
-.bars i.b2{background:var(--c2);border-radius:.15rem;margin-top:1px}
-.blab{text-align:center;font-size:var(--t-cap);color:var(--mute);margin-top:.2rem}
+
+/* ---------- charts (graficos.js): the colour of the kind of record in --c, a softer step of it for the second part ---------- */
+.grc{--c2:color-mix(in srgb,var(--c) 62%,var(--card))}
+.grc h3{margin:0}
+.grn{margin:var(--s1) 0 0;line-height:1.15}
+.grn b{font-size:var(--t-num);font-weight:750;letter-spacing:-.02em}
+.grn span{color:var(--mute);font-size:var(--t-sub)}
+.grs{margin:var(--s1) 0 0}
+.grs+.btn{margin-top:var(--s3)}
+.grv{margin:var(--s2) 0 0;touch-action:pan-y;cursor:pointer;border-radius:var(--r-sm);-webkit-user-select:none;user-select:none}
+.gr{width:100%;height:auto;display:block;overflow:visible}
+.gr text{fill:var(--mute);font-size:clamp(11px,.6875rem,14px);font-variant-numeric:tabular-nums}
+.gr text.v{fill:var(--ink);font-weight:650;stroke:var(--card);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.gr .gl{stroke:var(--line);stroke-width:1}
+.gr .ax{stroke:var(--mute);stroke-width:1}
+.gr .avg{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 4;pointer-events:none}
+.gr .f1{fill:var(--c)}
+.gr .f2{fill:var(--c2)}
+.gr .tk{fill:var(--fill)}
+.gr circle{stroke:var(--card);stroke-width:2}
+.gr .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gr .now{opacity:.72}
+.grv.sel .gr .b{opacity:.38}
+.grv.sel .gr .b[data-on]{opacity:1}
+.grv.sel .gr [data-on] circle{r:7px}
+.gr .pc{fill:none;stroke:var(--mute);stroke-width:.8;opacity:.6}
+.gr .pc.m{stroke-width:1.5;opacity:1}
+.gr .w1,.gr .w2{fill:var(--mute);opacity:.1}
+.grr{margin:var(--s2) 0 0;min-height:1.5em;font-size:var(--t-ui);color:var(--mute)}
+.grv.sel+.grr{color:var(--ink);font-weight:650}
+.grc .legend i.k2{background:var(--c2)}
+.grc .legend i.ka{height:0;width:1.1rem;border-top:2px dashed var(--mute);border-radius:0;background:none;vertical-align:middle}
+.grt{margin-top:var(--s1)}
+.grt summary{min-height:2.75rem;display:flex;align-items:center;color:var(--mute);font-size:var(--t-sub);cursor:pointer;list-style:none}
+.grt summary::-webkit-details-marker{display:none}
+.grx{overflow-x:auto}
+.grx table{border-collapse:collapse;width:100%;font-size:var(--t-sub);font-variant-numeric:tabular-nums}
+.grx th,.grx td{text-align:left;padding:var(--s2) var(--s2) var(--s2) 0;border-bottom:1px solid var(--line);vertical-align:top}
+.grx thead th{color:var(--mute);font-weight:600}
+.grx tbody th{font-weight:600;white-space:nowrap}
+@keyframes grb{from{opacity:0;transform:translateX(-14px)}}
+@keyframes grf{from{opacity:0;transform:translateX(14px)}}
+.grw.back{animation:grb .26s var(--ease) both}
+.grw.fwd{animation:grf .26s var(--ease) both}
 
 /* ---------- Bebé: checklists, charts ---------- */
 .chk{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) .1rem;border-bottom:1px solid var(--line)}
@@ -276,8 +313,6 @@ body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 .chk .b{flex:1;cursor:pointer}
 .chk .b b{display:block;font-weight:650}
 .chk.done .b b{text-decoration:line-through;color:var(--mute)}
-.chart{width:100%;height:auto;display:block}
-.chart text{font-size:10px;fill:var(--mute)}
 .flags{margin:var(--s2) 0 var(--s3);padding-left:1.25rem}
 .flags li{margin-bottom:var(--s1)}
 
@@ -412,7 +447,6 @@ html[data-size=xl] .quick .ico{flex:none;width:2.2rem;height:2.2rem}
   .run .t{flex:1 1 100%}
   .run button{flex:1}
   .row>.btn.xl{flex:1 1 100%}
-  .bars{height:auto;min-height:6rem}
   .chips button{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
   .row>.btn{flex:1 1 100%}
   .btn{overflow-wrap:anywhere;hyphens:auto}
@@ -449,14 +483,14 @@ button:active,.btn:active,.tl li:active{transform:scale(.955);transition-duratio
 #view.enter>*:not(.quick,.grid2){animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
 #view.enter :is(.quick,.grid2,.count)>*,#view.enter .tl>li,#view.enter .card>.chk{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*45ms + var(--k,0)*35ms)}
 @keyframes grow{from{transform:scaleY(0)}}
-#view.enter .bars i{transform-origin:bottom;animation:grow .8s var(--ease) both;animation-delay:calc(var(--i,0)*45ms + var(--j,0)*45ms + .1s)}
+#view.enter .gr .b>path{transform-box:fill-box;transform-origin:bottom;animation:grow .28s var(--ease) both}
 @keyframes growx{from{transform:scaleX(0);opacity:0}}
 #view.enter .bar24 i{transform-origin:left;animation:growx .9s var(--ease) both;animation-delay:.18s}
 @keyframes draw{from{stroke-dashoffset:1}}
-.chart .me{stroke-dasharray:1;stroke-dashoffset:0}
-#view.enter .chart .me{animation:draw 1.3s var(--ease) .25s both}
+.gr .me{stroke-dasharray:1;stroke-dashoffset:0}
+#view.enter .gr .me{animation:draw .3s var(--ease) both}
 @keyframes fade{from{opacity:0}}
-#view.enter .chart circle{animation:fade .5s var(--soft) 1.2s both}
+#view.enter .gr circle{animation:fade .3s var(--soft) both}
 /* sheet content follows the sheet up */
 body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(--i,0)*20ms + 40ms)}
 /* things that arrive while you look; a new entry on Hoje gets a soft tint of its colour */

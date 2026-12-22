@@ -500,8 +500,8 @@ function clockSvg(d0) {
   return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}<text x="${C}" y="${C - 4}" text-anchor="middle" style="fill:var(--ink);font-size:24px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 18}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')} · ${t.feeds} ${tr('refeições')}</text></svg>`;
 }
 function vHist() {
-  const tabs = `<div class="sub">${[['day', 'Dia'], ['clock', 'Relógio'], ['week', 'Semana']].map(([k, l]) => `<button data-a="hsub" data-v="${k}" class="${hsub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  if (hsub === 'week') return tabs + vTrends();
+  const tabs = `<div class="sub">${[['day', 'Dia'], ['clock', 'Relógio'], ['week', 'Gráficos']].map(([k, l]) => `<button data-a="hsub" data-v="${k}" class="${hsub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (hsub === 'week') return tabs + vGraphs();
   return tabs + vDay();
 }
 function vDay() {
@@ -531,63 +531,7 @@ function tlRow(r, fresh) {
   return `<li data-a="edit" data-id="${esc(r.id)}" tabindex="0" role="button"${fresh ? ` data-seen="t:${esc(r.id)}" style="--c:${colOf(r.k)}"` : ''}><span class="tm_">${hm(r.ts)}</span><span class="d" style="--c:${colOf(r.k)}">${icR(r)}</span><span class="b" data-t><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="by">${esc(who(r.by))}</span></li>`;
 }
 
-function vTrends() {
-  const today = day0(Date.now()), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats);
-  const lab = `<div class="blab">${days.map(d => `<span>${'DSTQQSS'[new Date(d).getDay()]} ${new Date(d).getDate()}</span>`).join('')}</div>`;
-  const chart = (title, c, vals, fmt, vals2, c2) => {
-    const mx = Math.max(1, ...vals.map((v, i) => v + (vals2 ? vals2[i] : 0)));
-    const avg = sum(vals, v => v) / 7;
-    return `<div class="card trend"><div class="hd"><span>${title}</span><span class="mute">média ${fmt(avg)}</span></div><div class="bars" style="--c:${c};--c2:${c2 || c}">${vals.map((v, i) => `<div style="--j:${i}"><span>${vals2 ? v + '/' + vals2[i] : fmt(v)}</span><i style="height:${(v / mx * 70).toFixed(1)}px"></i>${vals2 ? `<i class="b2" style="height:${(vals2[i] / mx * 70).toFixed(1)}px"></i>` : ''}</div>`).join('')}</div>${lab}</div>`;
-  };
-  return `<h2>Últimos 7 dias</h2>
-  ${chart('Sono por dia', 'var(--sleep)', st.map(s => s.sleep / H), v => dc(r1(v)) + 'h')}
-  ${chart('Refeições por dia', 'var(--feed)', st.map(s => s.feeds), v => dc(r1(v)))}
-  ${chart('Volume de biberão (ml)', 'var(--feed)', st.map(s => s.ml), v => String(Math.round(v)))}
-  ${chart('Fraldas: xixi / cocó', 'var(--nappy)', st.map(s => s.wet), v => dc(r1(v)), st.map(s => s.dirty), 'var(--note)')}
-  <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>
-  <button class="btn wide" style="margin-top:.6rem" data-a="sharelink">Ligação para o pediatra</button>`;
-}
-
-// WHO Child Growth Standards, 0 to 6 months: P3, P15, P50, P85, P97 per completed month. WHO_M boys, WHO_F girls.
-const WHO_M = {
-  kg: { l: 'Peso (kg)', d: [[2.5, 2.9, 3.3, 3.9, 4.3], [3.4, 3.9, 4.5, 5.1, 5.7], [4.4, 4.9, 5.6, 6.3, 7.0], [5.1, 5.6, 6.4, 7.2, 7.9], [5.6, 6.2, 7.0, 7.9, 8.6], [6.1, 6.7, 7.5, 8.4, 9.2], [6.4, 7.1, 7.9, 8.9, 9.7]] },
-  cm: { l: 'Comprimento (cm)', d: [[46.3, 47.9, 49.9, 51.8, 53.4], [51.1, 52.7, 54.7, 56.7, 58.4], [54.7, 56.4, 58.4, 60.5, 62.2], [57.6, 59.3, 61.4, 63.5, 65.3], [60.0, 61.7, 63.9, 66.0, 67.8], [61.9, 63.7, 65.9, 68.1, 69.9], [63.6, 65.4, 67.6, 69.8, 71.6]] },
-  hc: { l: 'Perímetro cefálico (cm)', d: [[32.1, 33.1, 34.5, 35.8, 36.9], [35.1, 36.1, 37.3, 38.5, 39.5], [36.9, 37.9, 39.1, 40.3, 41.3], [38.3, 39.3, 40.5, 41.7, 42.7], [39.4, 40.4, 41.6, 42.9, 43.9], [40.3, 41.3, 42.6, 43.8, 44.8], [41.0, 42.1, 43.3, 44.6, 45.6]] }
-};
-const WHO_F = {
-  kg: { l: 'Peso (kg)', d: [[2.4, 2.8, 3.2, 3.7, 4.2], [3.2, 3.6, 4.2, 4.8, 5.4], [4.0, 4.5, 5.1, 5.9, 6.5], [4.6, 5.1, 5.8, 6.7, 7.4], [5.1, 5.6, 6.4, 7.3, 8.1], [5.5, 6.1, 6.9, 7.8, 8.7], [5.8, 6.4, 7.3, 8.3, 9.2]] },
-  cm: { l: 'Comprimento (cm)', d: [[45.6, 47.2, 49.1, 51.1, 52.7], [50.0, 51.7, 53.7, 55.7, 57.4], [53.2, 55.0, 57.1, 59.2, 60.9], [55.8, 57.6, 59.8, 62.0, 63.8], [58.0, 59.8, 62.1, 64.3, 66.2], [59.9, 61.7, 64.0, 66.3, 68.2], [61.5, 63.4, 65.7, 68.1, 70.0]] },
-  hc: { l: 'Perímetro cefálico (cm)', d: [[31.7, 32.7, 33.9, 35.1, 36.1], [34.3, 35.3, 36.5, 37.8, 38.8], [36.0, 37.0, 38.3, 39.5, 40.5], [37.2, 38.2, 39.5, 40.8, 41.9], [38.2, 39.3, 40.6, 41.9, 43.0], [39.0, 40.1, 41.5, 42.8, 43.9], [39.7, 40.8, 42.2, 43.5, 44.6]] }
-};
-// The chart follows the sex in the baby profile; boys when it is not set (as before).
-const whoT = () => S().sex === 'f' ? WHO_F : WHO_M;
-const WHO = { get kg() { return whoT().kg; }, get cm() { return whoT().cm; }, get hc() { return whoT().hc; } };
-const whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
-const PCT = ['3', '15', '50', '85', '97'];
-function growthPoints(key) {
-  const dob = dobMs(), s = S(), pts = [];
-  if (dob == null) return pts;
-  if (key === 'kg' && s.bw) pts.push([0, +s.bw]); if (key === 'cm' && s.bl) pts.push([0, +s.bl]);
-  for (const g of [...list('growth')].reverse()) if (g[key]) pts.push([(g.ts - dob) / DAY / 30.4375, +g[key]]);
-  return pts.filter(p => p[0] >= 0 && p[0] <= 6.5);
-}
-function band(key, m, v) {
-  if (m > 6) return ''; const i = Math.min(5, Math.floor(m)), f = m - i, row = WHO[key].d[i].map((a, j) => a + (WHO[key].d[i + 1][j] - a) * f);
-  if (v < row[0]) return 'abaixo do percentil 3'; if (v > row[4]) return 'acima do percentil 97';
-  for (let j = 0; j < 4; j++) if (v <= row[j + 1]) return `entre os percentis ${PCT[j]} e ${PCT[j + 1]}`;
-}
-function growthChart(key) {
-  const W = 340, Hh = 230, L = 30, R = 24, T = 10, B = 24, d = WHO[key].d, pts = growthPoints(key);
-  const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(d[6][4], ...pts.map(p => p[1])) * 1.02;
-  const x = m => L + m / 6.5 * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
-  let s = '';
-  for (let m = 0; m <= 6; m++) s += `<line x1="${x(m)}" x2="${x(m)}" y1="${T}" y2="${Hh - B}" stroke="var(--line)"/><text x="${x(m)}" y="${Hh - 8}" text-anchor="middle">${m}m</text>`;
-  const stp = (hi - lo) / 4; for (let i = 0; i <= 4; i++) { const v = lo + stp * i; s += `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${key === 'kg' ? dc(v, 1) : Math.round(v)}</text>`; }
-  PCT.forEach((p, j) => { s += `<polyline fill="none" stroke="var(--mute)" stroke-width="${j === 2 ? 1.6 : 0.9}" ${j === 2 ? '' : 'stroke-dasharray="3 3"'} points="${d.map((r, m) => x(m) + ',' + y(r[j])).join(' ')}"/><text x="${x(6) + 3}" y="${y(d[6][j]) + 3}">${p}</text>`; });
-  if (pts.length) s += `<polyline class="me" pathLength="1" fill="none" stroke="var(--temp)" stroke-width="2.2" points="${pts.map(p => x(p[0]) + ',' + y(p[1])).join(' ')}"/>` + pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="var(--temp)"/>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(WHO[key].l)} face aos percentis da OMS">${s}</svg>`;
-}
-
+// the charts of the "Gráficos" tab and of Bebé › Peso, and the WHO tables, are in graficos.js
 const RED_FLAGS = ['Febre de 38,0 °C ou mais num bebé com menos de 3 meses', 'Dificuldade em respirar, gemido, pausas na respiração, ou lábios ou pele azulados, acinzentados ou muito pálidos', 'Muito sonolento, mole ou difícil de acordar; choro fraco ou muito agudo', 'Recusa alimentar-se, ou muito menos fraldas com xixi do que o habitual', 'Vómitos repetidos, ou vómito verde ou com sangue', 'Sangue nas fezes, fezes pretas depois dos primeiros dias, ou fezes brancas/pálidas', 'Uma convulsão', 'Moleirinha (fontanela) saliente ou afundada', 'Manchas na pele que não desaparecem ao pressionar com um copo', 'Pele ou olhos amarelos a alastrar ou a agravar', 'Sentes que algo está seriamente errado'];
 function urgentHtml() {
   return `<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>${callRow()}`;
@@ -602,9 +546,8 @@ function vHealth() {
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Dar outra vez'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
     <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
-    const pts = growthPoints(growthTab), last = pts[pts.length - 1];
-    h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
-    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
+    h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
+    ${growthCard(growthTab)}
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {

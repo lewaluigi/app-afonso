@@ -612,12 +612,12 @@ function buildReport() {
   if (keys.length) {
     newPage('Crescimento');
     for (const key of keys) {
-      const pts = growthPoints(key), w = WHO[key].d, x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[6][4], ...pts.map(p => p[1])) * 1.02;
-      const X = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
+      const pts = growthPoints(key), far = Math.max((ageDays() || 0) / 30.4375, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, w = WHO[key].d.slice(0, mx + 1), x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[mx][4], ...pts.map(p => p[1])) * 1.02;
+      const X = m => x0 + m / (mx + .5) * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
       d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); d.text(L + 190, y + 4, tx('Última medição: {a} ({b})', { a: dc(last[1]), b: tr(band(key, last[0], last[1]) || 'fora do intervalo do gráfico') }), 9, false, MUTE);
-      for (let m = 0; m <= 6; m++) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
+      for (let m = 0; m <= mx; m += mx / 6) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
       for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
-      PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(6) + 4, Y(w[6][j]) + 3, 'P' + p, 7.5, false, MUTE); });
+      PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(mx) + 4, Y(w[mx][j]) + 3, 'P' + p, 7.5, false, MUTE); });
       d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
       y = bot + 40;
     }
@@ -794,9 +794,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 104;
+const APP_VER = 106;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase"]],
   [104, ["Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
