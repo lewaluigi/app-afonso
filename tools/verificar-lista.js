@@ -12,7 +12,7 @@ module.exports = ({ add, app, A, V }) => {
   app('dados', 'dados');
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
-  for (const [n, f, x] of [['sem-acesso', '04-casos', 'token404'], ['por-ler', '06-mais', 'semLerApagar'], ['outro-bebe', '06-mais', 'outroBebe'], ['token-expirado', '08-token-expirado'], ['outro-ja-passou', '09-outro-ja-passou'], ['marca', '13-marca']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem2/' + f + '.js', ...(x ? [x] : [])]);
+  for (const [n, f, x] of [['sem-acesso', '04-casos', 'token404'], ['por-ler', '06-mais', 'semLerApagar'], ['outro-bebe', '06-mais', 'outroBebe'], ['token-expirado', '08-token-expirado'], ['outro-ja-passou', '09-outro-ja-passou'], ['marca', '13-marca'], ['adversarial', '14-adversarial']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem2/' + f + '.js', ...(x ? [x] : [])]);
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
@@ -34,6 +34,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);
   add('voz', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('voz', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
   for (const x of ['tester-f3', 'tester-f3b', 'tester-f4', 'tester-f5', 'tester-f5b', 'tester-f6']) add('voz', x, ['node', V + 'falado.js', '--conjunto', V + `conjuntos/${x}.txt`, '--certas', V + `conjuntos/${x}-certas.json`]);
+  add('voz', 'conversa-casos', ['node', V + 'conversa-casos.js']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);

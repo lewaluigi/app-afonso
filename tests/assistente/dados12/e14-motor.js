@@ -4,7 +4,7 @@
    Fica a última mudança de cada campo, em todos os telemóveis, e os telemóveis acabam iguais.
      node e14-motor.js                      os cenários da lista, com poucas sementes
      node e14-motor.js <cenario> <de-ate>   um só (EX=n exemplos, VER=semente para seguir passo a passo, MAX=ms)
-   Cenários ladovelho, anterior e dec: precisam de VELHO=<web-beta da primeira 102>; lado101 e vindo101: de LIVE=. */
+   nasce: registos que cada telemóvel já traz (vacinas, marcos), com hora de mudança 0. Cenários ladovelho, anterior e dec: precisam de VELHO=<web-beta da primeira 102>; lado101 e vindo101: de LIVE=. */
 // Telemóveis verdadeiros em miniatura: load, clean, put, cloudSync da app; disco com morte a meio.
 const fs=require('fs'),vm=require('vm'),J=JSON.stringify;
 const RAIZ=require('path').join(__dirname,'../../..'),APP=process.env.APP||RAIZ+'/web-beta',L101=(process.env.LIVE||'')+'/v101/web',VELHO=process.env.VELHO||'';
@@ -33,7 +33,7 @@ function mundo(R,vs,o){
   function persist(b){LS.set('b:'+b,bucketRecs(b));const bs=LS.get('buckets',[]);if(!bs.includes(b)){bs.push(b);LS.set('buckets',bs)}return true}
   ${codigo(ap)}
   for(const b of LS.get('buckets',[]))for(const r0 of LS.get('b:'+b,[])){const r=clean(r0);if(r)recs.set(r.id,r)}
-  globalThis.api={cloudSync,put,recs,dirty,clean,cloudAttach,st:()=>syncSt,edBase:typeof edBase==='undefined'?()=>({}):edBase,LS};`,c);
+  globalThis.api={nasce:r=>{recs.set(r.id,r);persist(bucketOf(r))},cloudSync,put,recs,dirty,clean,cloudAttach,st:()=>syncSt,edBase:typeof edBase==='undefined'?()=>({}):edBase,LS};`,c);
   t.api=c.api;t.p=null};
  vs.forEach((v,i)=>{T.push({i,v,disco:{},off:o.off?Math.round((R()-.5)*2*o.off):0});abre(i)});
  // passo: um pedido ou resposta ao acaso
@@ -45,20 +45,20 @@ function mundo(R,vs,o){
 module.exports={mundo,rnd,J,APP,L101,VELHO,relogio:x=>agora=x,avanca:n=>agora+=n,agora:()=>agora};
 if(require.main!==module)return;
 const CEN={ // versões, desvio de relógio, falhas, mortes, apagar, mesmo campo
- base:{v:'nnn'},dois:{v:'nn'},quatro:{v:'nnnn'},rede:{v:'nnn',falha:.25},relogios:{v:'nnn',off:72e5},morte:{v:'nnn',falha:.1,morte:.06},tudo:{v:'nnnn',falha:.15,off:36e5,morte:.05},
+ base:{v:'nnn'},nasce:{v:'nnn',nasce:1,falha:.1,off:36e5},nasce2:{v:'nn',nasce:1,mesmo:.2,morte:.04},dois:{v:'nn'},quatro:{v:'nnnn'},rede:{v:'nnn',falha:.25},relogios:{v:'nnn',off:72e5},morte:{v:'nnn',falha:.1,morte:.06},tudo:{v:'nnnn',falha:.15,off:36e5,morte:.05},
  duro2:{v:'nnnn',salto:15e3,off:3e6,mesmo:.3,falha:.2,morte:.05},duro3:{v:'nnnn',salto:15e3,apaga:.06,falha:.2,morte:.05},
  ano:{v:'nnn',off:3e10,salto:15e3},seg:{v:'nnn',salto:15e3},cegoreal:{v:'nnnn',salto:15e3,falha:.15,morte:.03},duro:{v:'nnnn',salto:15e3,off:3e6,mesmo:.3,apaga:.05,falha:.2,morte:.05},dec:{v:'nnnn',salto:15e3,deVelho:1,falha:.1},
  mesmo:{v:'nnn',mesmo:.4},mesmo2:{v:'nn',mesmo:.4},mesmotudo:{v:'nnn',mesmo:.4,falha:.15,off:36e5,morte:.05},apaga:{v:'nnn',apaga:.08},vindo101:{v:'nnn',de101:1},anterior:{v:'nnn',deVelho:1},anterior4:{v:'nnnn',deVelho:1,falha:.1,morte:.03},
  lado101:{v:'nn1',l101:1},ladovelho:{v:'nnv'},lento:{v:'nnn',salto:15e3,falha:.1},rico:{v:'nnnn',conf:1,rico:1,falha:.1,off:36e5,morte:.03},tempos:{v:'nnn',tempos:1,falha:.1},ajustes:{v:'nnn',conf:1},ajustesrede:{v:'nnn',conf:1,falha:.15,morte:.04}};
 if(process.argv.length<3){ // a lista curta, dois de cada vez
- const L=['dois','base','quatro','rede','relogios','morte','tudo','ano','cegoreal','lento','duro2','duro3','duro','mesmo2','mesmotudo','apaga','rico','tempos','ajustesrede'],{spawn}=require('child_process');let mau=0;
+ const L=['dois','base','nasce','nasce2','quatro','rede','relogios','morte','tudo','ano','cegoreal','lento','duro2','duro3','duro','mesmo2','mesmotudo','apaga','rico','tempos','ajustesrede'],{spawn}=require('child_process');let mau=0;
  const um=async()=>{for(let c;c=L.shift();)await new Promise(ok=>{let t='';const p=spawn(process.execPath,[__filename,c,'1-80'],{env:{...process.env,MAX:'60000'}});p.stdout.on('data',d=>t+=d);p.on('close',e=>{if(e)mau++;process.stdout.write(t);ok()})})};
  Promise.all([um(),um()]).then(()=>{console.log(mau?`${mau} cenários com falhas`:'todos os cenários passaram');process.exit(mau?1:0)});return}
 (async()=>{const [nome,sem='1-200']=process.argv.slice(2),C=CEN[nome],[a,b]=sem.split('-').map(Number),fim=Date.now()+ +(process.env.MAX||95e3);let mau=0,rod=0,mud=0,feitas=0;const ex=[],tipos={};
 for(let s=a;s<=b&&Date.now()<fim;s++){feitas++;agora=1.7976e12+s*1e6;const R=rnd(s*104729+17),o={falha:0,off:0,...C},P={n:APP,1:L101,v:VELHO},alvo=[...C.v];
  const vivo={falha:0,off:o.off},W=mundo(R,alvo.map(x=>C.de101?L101:C.deVelho?VELHO:P[x]),vivo),n=W.T.length,op={falha:0};
  const id=agora.toString(36).padStart(9,'0')+'a',ids=C.conf?['settings']:[id,id+'b'];
- for(const d of ids){const r=C.conf?{id:d,k:'settings',name:'a'}:{id:d,k:'feed',m:'bottle',ts:agora};for(let i=0;i<n;i++)r['f'+i]='a';r.z='a';W.T[0].api.put(r)}
+ for(const d of ids){const r=C.conf?{id:d,k:'settings',name:'a'}:{id:d,k:'feed',m:'bottle',ts:agora};for(let i=0;i<n;i++)r['f'+i]='a';r.z='a';if(C.nasce)for(const t of W.T)t.api.nasce({...r,k:'appt',cat:'vax',title:'t',m:2,ts:undefined,u:0});else W.T[0].api.put(r)}
  await W.liga(); if(C.de101||C.deVelho){for(let k=0;k<4;k++){const i=Math.floor(R()*n);if(k<2){const x=W.T[i].api;x.put({...x.recs.get(ids[0]),['f'+i]:'p'+k})}for(const t of W.T){W.sinc(t.i);await W.calma()}}W.T.forEach((t,i)=>{t.v=P[alvo[i]];W.abre(i)})}
  // agora com falhas
  const quer={},mortos={};let v=0,vencido=new Map(),ult={},mal='';
