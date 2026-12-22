@@ -807,7 +807,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 102;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
-  [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso"]],
+  [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
   [99, ["Cópia de segurança cifrada, sem conta Google: em Mais › Dados e privacidade escolhes uma palavra-passe e, na app Android, uma pasta do telemóvel. A app faz uma cópia por dia e a cada 20 registos, e guarda as 7 mais recentes. No browser, a cópia é um ficheiro descarregado, com um lembrete por semana. Repor nunca duplica registos. Na voz, dois biberões ditos na mesma frase sem «ml» («120 de leite materno e 30 de leite artificial») ficam os dois guardados."]],

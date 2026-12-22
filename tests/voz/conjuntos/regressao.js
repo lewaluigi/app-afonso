@@ -61,5 +61,11 @@ module.exports = [
   ].map(([l, f, a, ma, b, mb]) => [l, f, [{ t: 'bottle', ml: a, milk: ma }, { t: 'bottle', ml: b, milk: mb }]]),
   ['pt', 'bebeu 120 ml de leite materno e 30 de leite artificial', [{ t: 'bottle', ml: 120, milk: 'breast' }, { t: 'bottle', ml: 30, milk: 'formula' }]],
   ['pt', 'mamou 10 minutos na mama esquerda e bebeu 30 de fórmula', [{ t: 'breast', side: 'L', min: 10 }, { t: 'bottle', ml: 30, milk: 'formula' }]],
-  ['en', 'At quarter past 12 drank a bottle of breast milk', [{ t: 'bottle', milk: 'breast', at: '12:15', h12: true }]]
+  ['en', 'At quarter past 12 drank a bottle of breast milk', [{ t: 'bottle', milk: 'breast', at: '12:15', h12: true }]],
+  // 22/12: «vinte e uma gotas» ficava com a dose de 1 gota, sem nenhum aviso (também trinta e uma, em espanhol e em francês)
+  ['pt', 'dei vinte e uma gotas de vitamina d às nove da manhã', [{ t: 'med', med: 'Vitamina D', dose: '21 gotas', at: '09:00' }]],
+  ['pt', 'às dez da manhã dei trinta e uma gotas de aero-om', [{ t: 'med', med: 'Aero-om', dose: '31 gotas', at: '10:00' }]],
+  ['pt-BR', 'dei vinte e uma gotas de dipirona às nove da manhã', [{ t: 'med', med: 'Dipirona', dose: '21 gotas', at: '09:00' }]],
+  ['es', 'le di treinta y una gotas de apiretal a las nueve de la mañana', [{ t: 'med', med: 'Apiretal', dose: '31 gotas', at: '09:00' }]],
+  ['fr', 'donné trente et une gouttes de doliprane à neuf heures du matin', [{ t: 'med', med: 'Doliprane', dose: '31 gouttes', at: '09:00' }]]
 ];
