@@ -90,8 +90,25 @@ function bucketOf(r) {
   return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1);
 }
 const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((a, c) => a.id < c.id ? -1 : 1);
+// The app can be open in two windows of the same browser. Each one keeps in onDisk what it last read or wrote of each
+// bucket: when the storage has something else, another window wrote it, and those records come in (the newest of each)
+// before anything is written over them. Up to 101 the last window to write erased what the other had logged.
+const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
+function diskIn(b) {
+  const raw = rawOf(b); if (raw == null || raw === onDisk.get(b)) return false; onDisk.set(b, raw);
+  let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false;
+  for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
+  if (came) { cache = {}; if (syncCfg && !VIEWER()) dirty.set(b, 1); } // sent already or not: cs: knows
+  return came;
+}
+addEventListener('storage', e => {
+  if (e.storageArea !== localStorage) return;
+  // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
+  if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
+  if (e.key.startsWith(LS.pre + 'b:') && e.newValue != null && diskIn(e.key.slice(LS.pre.length + 2))) { scheduleNativeSoon(); render(); }
+});
 function persist(b) { // false when the phone has no room and the records of this bucket were not written
-  let ok = LS.set('b:' + b, bucketRecs(b));
+  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b)); if (ok) onDisk.set(b, rawOf(b));
   const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs) && ok; }
   return ok;
 }
@@ -184,7 +201,7 @@ function clean(r) {
   return r;
 }
 function load() {
-  for (const b of LS.get('buckets', [])) for (const r0 of LS.get('b:' + b, [])) { const r = clean(r0); if (r) recs.set(r.id, r); }
+  for (const b of LS.get('buckets', [])) { onDisk.set(b, rawOf(b)); for (const r0 of LS.get('b:' + b, [])) { const r = clean(r0); if (r) recs.set(r.id, r); } }
   let seeded = false;
   SEED_APPT.forEach(([id, cat, title, when, m]) => { if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat, title, when, m, u: 0 }); seeded = true; } });
   SEED_MILE.forEach((title, i) => { const id = 'm-' + p2(i); if (!recs.has(id)) { recs.set(id, { id, k: 'mile', title, o: i, u: 0 }); seeded = true; } });
