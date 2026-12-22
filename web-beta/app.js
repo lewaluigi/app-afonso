@@ -96,16 +96,32 @@ const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
 function diskIn(b) {
   const raw = rawOf(b); if (raw == null || raw === onDisk.get(b)) return false; onDisk.set(b, raw);
-  let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false;
+  let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
   if (came) { cache = {}; if (syncCfg && !VIEWER()) dirty.set(b, 1); } // sent already or not: cs: knows
   return came;
 }
+// The family changed in the other window (joined, left or swapped): what this one has in memory is of the family before.
+// It takes what is on the phone, and only then writes, so that nothing of one family goes to the other.
+const famKey = c => !c ? '' : c.cloud ? 'c' + c.fam + (c.wk ? 'w' : '') : 'g' + c.repo;
+function adopt() {
+  if (DEMO || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
+  recs.clear(); onDisk.clear(); prev.clear(); dirty.clear(); cache = {}; syncCfg = LS.get('sync', null); shas = LS.get('shas', {}); LS.get('dirty', []).forEach(b => dirty.set(b, 1)); load(); return true;
+}
+// while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
+const hold = on => { try { on ? localStorage.setItem(LS.pre + 'hold', JSON.stringify(Date.now())) : localStorage.removeItem(LS.pre + 'hold'); } catch (e) { } };
+const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.now() - t) < 15e3; };
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
+  if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
+  if (e.key === LS_BASE + 'p:list' && PROFILE && !DEMO && !profIds().includes(PROFILE)) return location.reload(); // this baby was removed in the other window
+  if (e.key === LS.pre + 'hold') { if (!held() && LS.get('buckets', []).map(diskIn).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
-  if (e.key.startsWith(LS.pre + 'b:') && e.newValue != null && diskIn(e.key.slice(LS.pre.length + 2))) { scheduleNativeSoon(); render(); }
+  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held()) return;
+  const b = e.key.slice(LS.pre.length + 2); diskIn.has = null; const came = diskIn(b);
+  if (diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
+  if (came) { scheduleNativeSoon(); render(); }
 });
 function persist(b) { // false when the phone has no room and the records of this bucket were not written
   diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b)); if (ok) onDisk.set(b, rawOf(b));
@@ -114,7 +130,7 @@ function persist(b) { // false when the phone has no room and the records of thi
 }
 const prev = new Map();
 function put(r, quiet) {
-  if (VIEWER()) return r;
+  if (VIEWER()) return r; adopt();
   const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
@@ -289,6 +305,7 @@ function toast(msg, id, undo) {
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + `<button data-a="edit" data-id="${esc(id)}">Editar</button>` : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
 }
+const toastOff = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); }; // what the sheet says is not covered by the message before it
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() { if (!me) return; document.body.classList.remove('open'); draft = null; }
 
@@ -937,7 +954,7 @@ const A = {
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
-  syncnow() { if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
+  syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
   unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
@@ -1021,6 +1038,7 @@ async function push(b, tries = 0) {
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
+  adopt();
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }

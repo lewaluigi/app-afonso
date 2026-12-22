@@ -46,8 +46,10 @@ const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'],
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 // what has to be gone through before the run counts as complete, by name: an end reached too early is not «passou»
 const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta'];
-const went = [];
-const part = async (name, f) => { log('==== ' + name); went.push(name); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } };
+// and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
+const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9 };
+const went = [], did = {};
+const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
 
 // ---------- Android (UIAutomator pelo adb) ----------
 // Only one UIAutomator client at a time: while Playwright's driver is alive "uiautomator dump" reads nothing.
@@ -158,16 +160,18 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   // ---------- 1. instalar o APK publicado ----------
   let installed = false, usedVar = false, cannot = false, swapped = false;
   // the new APK over the published one, when the published one does not work
-  const useNew = () => { let out; try { out = adb(['install', '-r', NEW], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); } ok('1. o APK novo instala por cima do publicado que não funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]); sh('logcat -c'); swapped = true; };
+  const useNew = () => { let out; try { out = adb(['install', '-r', NEW], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); } ok('1. o APK novo instala por cima do publicado que não funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]); sh('logcat -c'); swapped = true; return /Success/.test(out); };
   await part('1. instalar', async () => {
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
-    installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi);
+    installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi || !!NEW);
     if (!installed && noAbi && VAR) {
       try { out = adb(['install', '-r', VAR], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
       installed = usedVar = ok(`1. a variante x86_64 do mesmo código instala neste Android (API ${SDK}): o minSdk e o manifesto servem`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '));
     }
     cannot = !installed && noAbi && !VAR;
+    // the published one does not install here at all (a newer Android may refuse it): the new one is what has to work
+    if (!installed && !noAbi && NEW) installed = useNew();
     if (!installed) return;
     info.vOld = vcode();
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -189,7 +193,12 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   await part('1b. chegar à página', async () => {
     for (let i = 1; !device; i++) { [device] = await _android.devices().catch(e => { log('Playwright:', e.message.slice(0, 120)); return []; }); if (device) break; if (i >= 6) lost('o Playwright não vê o emulador'); await sleep(+process.env.ESPERA_ADB || 5000); }
     device.setDefaultTimeout(60000);
-    try { try { await getPage(120000); } catch (e) { if (!NEW || usedVar || swapped) throw e; ok('ℹ 1. a página corre no APK publicado', false, e.message, true); useNew(); launch(); await sleep(4000); await getPage(120000); } pageOk = true; } catch (e) { shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
+    try { try { await getPage(120000); } catch (e) { if (!NEW || usedVar || swapped) throw e; ok('ℹ 1. a página corre no APK publicado', false, e.message, true); useNew(); launch(); await sleep(4000); await getPage(120000); } pageOk = true; } catch (e) {
+      // no network in the emulator, or the site down: nothing was seen of the app, and it is not its doing
+      const net = sh('dumpsys connectivity | grep -E "Active default network|NetworkAgentInfo"'), semRede = /Active default network: none/.test(net) || /NetworkAgentInfo/.test(net) && !/\bVALIDATED\b/.test(net), [dono, repo] = (process.env.GITHUB_REPOSITORY || 'x/x').split('/'), site = `https://${dono}.github.io/${repo}/${/\.beta$/.test(PKG) ? 'beta/' : ''}`;
+      let emBaixo = ''; try { execFileSync('curl', ['-sSfL', '--retry', '2', '--retry-all-errors', '-m', '30', '-o', '/dev/null', site], { stdio: 'pipe' }); } catch (x) { emBaixo = String(x.stderr || x.message).trim().slice(0, 160); }
+      if (SDK >= 26 && (semRede || emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
+      shot('sem-pagina'); const wvs = sh('cat /proc/net/unix | grep -i devtools | head -5'); ok('1. a página da app corre no WebView deste Android', false, e.message + ' · sockets: ' + (wvs || 'nenhum') + ' · ' + info.webview, SDK < 26); }
   });
   if (!pageOk) {
     // Old WebView (the Android 6 image ships one that cannot be updated on the emulator): what can still be checked from outside
@@ -222,7 +231,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const apk = usedVar ? VAR : NEW || OLD; let out; try { out = adb(['install', '-r', apk], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     info.vNew = vcode();
     ok(usedVar ? '1. reinstalar a variante por cima (neste Android o APK publicado não instala: não é o teste «novo por cima do publicado»)' : NEW ? '1. o APK novo instala por cima do publicado' : '1. reinstalar por cima (não foi dado um APK novo: é o mesmo ficheiro)', /Success/.test(out), `${out.trim().split('\n').slice(-1)[0]} · versionCode ${info.vOld} → ${info.vNew}`);
-    if (NEW && !usedVar) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
+    if (NEW && !usedVar && !swapped) ok('1. o versionCode subiu', +info.vNew > +info.vOld, `${info.vOld} → ${info.vNew}`);
     if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
     launch(); await sleep(4000); await getPage(); await sleep(1000); shot('depois-de-instalar-por-cima');
     const s = await sig(page);
@@ -377,8 +386,14 @@ function finish(info, all, cannot) {
   try { shot('fim'); } catch (e) { }
   const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`);
   ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
-  try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb(['logcat', '-d', '-v', 'time'], { timeout: 60000 }).split('\n').filter(l => /Capacitor|BridgeAtStart|AndroidRuntime|chromium|afonso|LockCard|DocumentsUI/i.test(l)).slice(-4000).join('\n')); } catch (e) { }
+  // a crash in native code (libvosk.so) does not reach AndroidRuntime: Android writes it in the crash buffer
+  const nativa = sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
+  ok('logcat: nenhuma falha nativa da app durante o teste', !nativa, nativa || 'nenhuma');
+  // «a app não responde»: said, but it does not block by itself, because a slow emulator is enough to cause it
+  const anr = sh(`logcat -d -s ActivityManager:E | grep -F "ANR in ${PKG}" | head -5`); if (anr) { console.log('::warning title=Emulador::A app deixou de responder durante algum tempo (ANR): ver o registo'); ok('ℹ logcat: a app respondeu sempre (sem ANR)', false, anr, true); }
+  try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb(['logcat', '-d', '-v', 'time'], { timeout: 60000 }).split('\n').filter(l => /Capacitor|BridgeAtStart|AndroidRuntime|chromium|afonso|LockCard|DocumentsUI|DEBUG|libc|ANR in/i.test(l)).slice(-4000).join('\n')); } catch (e) { }
   const falta = all === true ? PARTS.filter(p => !went.includes(p)) : []; if (falta.length) { ok('o teste passou por todas as partes', false, 'faltam: ' + falta.join(', ')); all = false; }
+  const curtas = all === true ? Object.keys(MIN).filter(p => (did[p] || 0) < MIN[p]) : []; if (curtas.length) { ok('cada parte fez as suas verificações', false, curtas.map(p => `${p}: ${did[p] || 0} de ${MIN[p]}`).join(', ')); all = false; }
   const bad = res.filter(r => !r.ok && !r.info), inf = res.filter(r => !r.ok && r.info);
   const md = [`# Emulador Android: ${PKG}`, '', `- Android ${info.release || '?'} (API ${info.sdk || '?'}), ${info.model || '?'}, ${info.abis || '?'}, imagem ${info.type || '?'}`, `- ${info.webview || ''}`, `- WebView: ${(/Chrome\/[\d.]+/.exec(info.ua || '') || ['?'])[0]} · versão da app na página: ${info.appVer || '?'}`, `- APK publicado: versionCode ${info.vOld || '?'}${NEW ? ' · APK novo: versionCode ' + (info.vNew || '?') : ' · sem APK novo (reinstalado o mesmo)'}`, `- Data: ${new Date().toISOString()} · commit ${process.env.GITHUB_SHA || '?'}`, '', `**${res.length - bad.length - inf.length} de ${res.length} verificações passaram**${bad.length ? `, ${bad.length} falharam` : ''}${inf.length ? `, ${inf.length} não se puderam verificar neste Android` : ''}.`, '', '| | Verificação | Detalhe |', '|---|---|---|', ...res.map(r => `| ${r.ok ? '✓' : r.info ? 'ℹ' : '✗'} | ${r.step} | ${r.detail.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} |`)].join('\n');
   fs.writeFileSync(path.join(OUT, 'resultado.md'), md + '\n'); fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ completo: all === true, parcial: all === 'partial', info, res }, null, 1));

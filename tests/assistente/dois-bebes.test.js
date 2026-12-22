@@ -19,8 +19,8 @@ const FNS = ['fam_create', 'rec_pull', 'rec_push', 'fam_delete', 'vault_put', 'v
   let p = await mk();
   // each name in its place, in both notices
   await p.evaluate(() => importRecs([{ id: 'settings', name: 'Rui', dob: '2026-01-01', u: 5 }])); await p.waitForTimeout(300);
-  let t = await msg(p); ok('importar: o ficheiro é do Rui e o telemóvel está na Bia, por esta ordem', /O ficheiro é de Rui \([^)]*\)\. Este telemóvel está em Bia \(/.test(t), t);
-  await p.evaluate(() => { document.querySelector('#sheet').innerHTML = bkOtherHtml(bkOther({ baby: { id: '', name: 'Rui', dob: '2026-01-01' }, recs: [] }), 'bk'); }); t = await msg(p); ok('repor: a cópia é do Rui e o telemóvel está na Bia, por esta ordem', /A cópia é de Rui \([^)]*\)\. Este telemóvel está em Bia \(/.test(t), t);
+  let t = await msg(p); ok('importar: o ficheiro é do Rui e o telemóvel está na Bia, por esta ordem', /O ficheiro é de Rui \([^)]*\)\. O bebé aberto neste telemóvel é Bia \(/.test(t), t);
+  await p.evaluate(() => { document.querySelector('#sheet').innerHTML = bkOtherHtml(bkOther({ baby: { id: '', name: 'Rui', dob: '2026-01-01' }, recs: [] }), 'bk'); }); t = await msg(p); ok('repor: a cópia é do Rui e o telemóvel está na Bia, por esta ordem', /A cópia é de Rui \([^)]*\)\. O bebé aberto neste telemóvel é Bia \(/.test(t), t);
   // a name that comes in a file is text, never HTML, in the two notices ("outro bebé" and "É o mesmo bebé?")
   await p.evaluate(() => importRecs([{ id: 'settings', name: '<b id="inj">x</b>', dob: '2026-01-01', u: 5 }])); await p.waitForTimeout(300); ok('o nome que vem num ficheiro não entra como HTML', await p.evaluate(() => !document.querySelector('#inj')) && /<b id/.test(await msg(p)), await msg(p));
   ok('o mesmo na pergunta «É o mesmo bebé?»', await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = bkOtherHtml({ id: 'f', name: '<b id="inj">x</b>', dob: '2026-01-01', maybe: true }, 'bk'); return !d.querySelector('#inj'); }));

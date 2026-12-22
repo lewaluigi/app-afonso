@@ -82,8 +82,8 @@ const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5
 function bkOtherHtml(o, kind) {
   const cur = bkBabyOf(recs.get('settings')), who = x => x.name || x.dob ? esc(x.name || tr('Bebé')) + (x.dob ? ' (<span class="nw">' + esc(babyWhen(x.dob)) + '</span>)' : '') : '', imp = kind === 'imp';
   if (o.wait) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) + ' ' : ''}${tr('Este telemóvel está numa família e os registos dela ainda não chegaram todos. O que repuseres vai também para a família. Se não tens a certeza de que é o mesmo bebé, sincroniza primeiro.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
-  if (o.maybe) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('Este telemóvel está em {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
-  return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('Este telemóvel está em {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
+  if (o.maybe) return `<div class="alert amber" id="bk-msg"><b>${tr('É o mesmo bebé?')}</b>${tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) })} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) })} ${tr('O que se sabe bate certo, mas não chega para ter a certeza: pode ser de um gémeo ou de outro bebé.')} ${tr('Nada foi mudado.')}</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn" data-a="${kind}cancel">${tr('Não, cancelar')}</button><button class="btn pri" data-a="${kind}same">${tr('Sim, é o mesmo')}</button></div>`;
+  return `<div class="alert amber" id="bk-msg"><b>${tr(imp ? 'Este ficheiro parece ser de outro bebé.' : 'Esta cópia parece ser de outro bebé.')}</b>${who(o) ? tx(imp ? 'O ficheiro é de {a}.' : 'A cópia é de {a}.', { a: who(o) }) : tr(imp ? 'O ficheiro não diz de que bebé é.' : 'A cópia não diz de que bebé é.')} ${tx('O bebé aberto neste telemóvel é {a}.', { a: who(cur) || esc(S().name) })} ${tr('Nada foi mudado.')}</div><p class="mute" style="margin-top:.6rem">${tr(imp ? 'Se importares mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.' : 'Se repuseres mesmo assim, os registos dos dois bebés ficam juntos e não se separam depois. O nome, a data de nascimento e os registos que este bebé já tem não mudam.')}</p><div class="row"><button class="btn" data-a="${imp ? 'impcancel' : 'bkcancel'}">${tr(imp ? 'Não importar' : 'Não repor')}</button><button class="btn" style="color:var(--red)" data-a="${imp ? 'impforce' : 'bkforce'}">${tr(imp ? 'Importar mesmo assim' : 'Repor mesmo assim')}</button></div>`;
 }
 // "Importar JSON" (a file exported without encryption) asks the same question before mixing two babies
 let impPend = null;
@@ -93,8 +93,8 @@ function importRecs(arr, force, same) {
   if (o) { impPend = arr; return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="impcancel">${tr('Fechar')}</button></h3><div id="imp-out">${bkOtherHtml(o, 'imp')}</div>`); }
   impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true && same !== true, (force !== true || same === true) && !LS.get('bkBaby', '')); render(true);
   if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
-  toast((m.add + m.upd) + ' registos importados');
-  if (m.left) openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${tx('{a} registos importados', { a: m.add + m.upd })}</b>${bkLeft(m)}</div>`);
+  if (!m.left) toast(bkGot(m.add + m.upd));
+  else openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${bkGot(m.add + m.upd)}</b>${bkLeft(m)}</div>`);
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
@@ -174,9 +174,10 @@ async function bkUnlock(f, pass) {
 // records matched by id: a record not here is added; of two versions of the same record the newer (u) stays
 // all or nothing: when the phone has no room, everything goes back to what it was ({ full: true })
 const bkFullHtml = () => `<div class="alert amber" id="bk-msg"><b>${tr('Não há espaço neste telemóvel para estes registos.')}</b>${tr('Nada foi mudado. Liberta espaço e tenta outra vez.')}</div>`;
-const bkLeft = m => m.left ? ' ' + tx('{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
+const bkLeft = m => m.left ? ' ' + tx(m.left === 1 ? '{a} ficou de fora: é um registo que este bebé já tem com outros dados, como uma vacina ou um marco.' : '{a} ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.', { a: m.left }) : '';
+const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos', { a: n }), bkGot = n => tx(n === 1 ? '{a} registo importado' : '{a} registos importados', { a: n });
 function bkMerge(arr, keepProfile, fill) {
-  let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
+  adopt(); let add = 0, upd = 0, same = 0, left = 0; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0 });
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
@@ -190,9 +191,10 @@ function bkMerge(arr, keepProfile, fill) {
     }
     was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }
-  cache = {}; let ok = true; for (const b of touched) if (!persist(b)) { ok = false; break; }
-  if (!ok) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
-  touched.forEach(b => touch(b));
+  cache = {}; let ok = true; if (touched.size) hold(true);
+  for (const b of touched) if (!persist(b)) { ok = false; break; }
+  if (!ok) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; touched.forEach(b => persist(b)); hold(false); return { add: 0, upd: 0, same: 0, left: 0, full: true }; }
+  hold(false); touched.forEach(b => touch(b));
   return { add, upd, same, left };
 }
 
@@ -215,13 +217,13 @@ function bkSheet() {
     <label class="f"><span>${tr('Repete a palavra-passe')}</span><input type="password" id="bk-p2" autocomplete="new-password" minlength="8"></label>
     <small style="display:block;margin-bottom:.6rem">${tr('Guarda-a num sítio seguro. Se a esqueceres, as cópias não se podem abrir.')}</small>
     <div class="savebar"><button class="btn pri wide" data-a="bkon">${folder ? tr('Escolher pasta e ativar') : tr('Ativar e descarregar a primeira cópia')}</button></div>`}
-    <h4>${tr('Repor uma cópia')}</h4>
+    <h4 class="apart">${tr('Repor uma cópia')}</h4>
     <p class="mute">${tr('Junta os registos da cópia aos deste telemóvel, sem duplicar. Se um registo foi mudado depois da cópia, fica a versão mais recente.')}</p>
     <div class="row">${folder && st.mode === 'folder' ? `<button class="btn" data-a="bklist">${tr('Cópias da pasta')}</button>` : ''}<label class="btn" style="position:relative;overflow:hidden">${tr('Escolher ficheiro')}<input type="file" id="bk-file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
     <div id="bk-out" style="margin-top:.8rem"></div>
     ${st.mode ? `<button class="btn sm" style="margin-top:1.2rem;color:var(--red)" data-a="bkoff">${tr('Desligar as cópias cifradas')}</button>` : ''}`);
 }
-function bkOut(html) { const o = $('#bk-out'); if (o) { o.innerHTML = html; trDom(o); if (html && o.scrollIntoView) o.scrollIntoView({ block: 'end', behavior: 'auto' }); } } // what comes next is at the bottom of a long sheet: brought into view
+function bkOut(html) { const o = $('#bk-out'); if (o) { o.innerHTML = html; trDom(o); if (html && o.scrollIntoView) o.scrollIntoView({ block: 'start', behavior: 'auto' }); } } // what comes next is at the bottom of a long sheet: brought into view from its first line (with large text, the names of the two babies come before the buttons)
 let bkFileF = null;
 function bkAskPass(f) {
   bkFileF = f;
@@ -229,7 +231,8 @@ function bkAskPass(f) {
 }
 let bkPend = null;
 async function bkTry(f, pass, force, sameBaby) {
-  const b = force === true && bkPend ? bkPend : await bkUnlock(f, pass);
+  const at = $('#bk-out'), b = force === true && bkPend ? bkPend : await bkUnlock(f, pass);
+  if (at && ($('#bk-out') !== at || !document.body.classList.contains('open'))) return; // the sheet was closed meanwhile: nothing goes in
   if (b === 'need') return bkAskPass(f);
   if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
   if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg"><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
@@ -243,8 +246,7 @@ async function bkTry(f, pass, force, sameBaby) {
   if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
   bkFileF = null; bkPend = null; render(true);
   if (m.full) return bkOut(bkFullHtml());
-  bkOut(`<div class="alert info" id="bk-msg"><b>${tx('{a} registos repostos', { a: m.add + m.upd })}</b>${tx('{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same })}${bkLeft(m)}</div>`);
-  toast(tx('{a} registos repostos', { a: m.add + m.upd }));
+  bkOut(`<div class="alert info" id="bk-msg"><b>${bkDone(m.add + m.upd)}</b>${m.same ? tx(m.same === 1 ? '{a} já estava igual ou mais recente neste telemóvel.' : '{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same }) : ''}${bkLeft(m)}</div>`);
 }
 async function bkFromText(text) {
   const f = bkParse(text);
