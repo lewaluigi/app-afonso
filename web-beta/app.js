@@ -136,8 +136,9 @@ addEventListener('storage', e => {
   if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
   if (came) { scheduleNativeSoon(); render(); }
 });
+const unsaved = new Set(); let fullAt = 0; // months with records that are only on the screen: the phone has no room for them
 function persist(b) { // false when the phone has no room and the records of this bucket were not written
-  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b)); if (ok) onDisk.set(b, rawOf(b));
+  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b)); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
   const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs) && ok; }
   return ok;
 }
@@ -148,7 +149,7 @@ function put(r, quiet) {
   const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); persist(b); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(old); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
@@ -318,6 +319,7 @@ function applyTheme() {
 }
 let toastT;
 function toast(msg, id, undo) {
+  if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
   const el = $('#toast');
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + `<button data-a="edit" data-id="${esc(id)}">Editar</button>` : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
@@ -442,6 +444,7 @@ function vHome() {
     else if (installEvt) h += `<div class="card install"><b>Instalar a app</b><p>Fica no ecrã principal, abre sem o browser e funciona sem rede.</p><div class="row"><button class="btn sm pri" data-a="install">Instalar</button><button class="btn sm" data-a="hideinstall">Agora não</button></div></div>`;
   }
   h += syncWarnHtml() + handoverHtml();
+  if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados em Mais e liberta espaço.</div>';
   h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${typeof bkWarnHtml === 'function' ? bkWarnHtml() : ''}</div>`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
@@ -726,7 +729,15 @@ function vMoreAll() {
 }
 
 // ---------- editor ----------
-let draft = null, draftNew = false;
+let draft = null, draftNew = false, draft0 = null;
+const sameV = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// what the person changed on the sheet, over the record as it is now: it may have changed meanwhile on another phone, and
+// what was not touched stays to the second (also in the hour that happens twice, when the clocks go back)
+function draftOver() {
+  const cur = !draftNew && draft0 && recs.get(draft.id); if (!cur) return draft; const o = { ...cur };
+  for (const k of new Set([...Object.keys(draft0), ...Object.keys(draft)])) if (!sameV(draft[k], draft0[k])) { if (draft[k] === undefined) delete o[k]; else o[k] = draft[k]; }
+  return o;
+}
 const f = (t, n, l, o) => ({ t, n, l, o });
 function fields(r) {
   const opt = a => a.map(x => [x, cap(lab(x))]);
@@ -758,7 +769,7 @@ function fieldHtml(x, r) {
     case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>${x.n === 'ts' ? `<div class="chips tago" role="group">${[0, 5, 10, 15, 30].map(m => `<button data-a="tago" data-v="${m}" data-n="${x.n}">${m ? tx('Há {a} min', { a: m }) : 'Agora mesmo'}</button>`).join('')}</div>` : ''}`;
     case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" name="${x.n}" value="${nShow(uIn(x.n, v))}"></label>`;
     case 'tx': return `<label class="f"><span>${x.l}</span><input type="text" name="${x.n}" value="${esc(v)}"></label>`;
-    case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}">${esc(v)}</textarea></label>`;
+    case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}" maxlength="4000">${esc(v)}</textarea></label>`;
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
     case 'ch': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${x.o.map(([k, l]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
     case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? '<span aria-hidden="true"> ⚠</span>' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
@@ -771,6 +782,7 @@ function editSheet(r, isNew) {
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
+  draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
 }
 function readDraft() {
   const sh = $('#sheet'), len0 = draft.end > draft.ts ? draft.end - draft.ts : 0, s10 = draft.s1;
@@ -939,7 +951,7 @@ const A = {
   tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
-    readDraft(); const r = draft;
+    readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
     if (['mile', 'appt'].includes(r.k) && !r.title || r.k === 'q' && !r.text) return toast('Falta o título');
     if (r.end && r.ts && r.end <= r.ts && r.k !== 'feed') return toast('O fim tem de ser depois do início');
     if (EVENT_KINDS.includes(r.k) && r.ts > Date.now() + 5 * MIN) return toast('A hora está no futuro');
@@ -955,7 +967,7 @@ const A = {
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; put(r); haptic(); toast('Guardado'); },
   del() {
     const r = draft; document.body.classList.remove('open'); draft = null;
-    const go = () => { put({ ...r, x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
+    const go = () => { put({ ...(recs.get(r.id) || r), x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
     const row = $(`#view li[data-id="${r.id}"]`) || ($(`#view [data-id="${r.id}"]`) || { closest() { } }).closest('.chk');
     if (row && motionOK()) { row.style.height = row.offsetHeight + 'px'; setTimeout(() => row.classList.add('out'), 220); setTimeout(go, 600); } else go();
   },

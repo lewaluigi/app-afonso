@@ -45,6 +45,21 @@ M = [
  ('A21 (as duas perguntas)', [C, C], ["try { if (await gHolds())", "gAsk = ''; gHolds()"], ["try { if ((old || !was) && await gHolds())", "gAsk = ''; if (gOtherAcc(gTok.email) || !LS.get('gSaved', '')) gHolds()"], 'adv5:atualizarGoogle'),
  ('A22 (novo)', E, "LS.off = true;", "", 'adv5:sairASincronizar'),
  ('A23 (novo)', C, "if (syncCfg !== had && famKey(syncCfg) !== famKey(had))", "if (0)", 'adv5:criarAMeio'),
+ ('A24 (novo)', B, "k === 'name' && v === DEF.name,", "k === 'name' && v === DEF.name || JSON.stringify(v) === JSON.stringify(DEF[k]),", 'adv6:reporVoltaAtras,voltaAtrasNaFamilia'),
+ ('A25 (novo)', B, "return { ...f, maybe: true, near: true };", "return f;", 'adv6:nomeEscritoDeOutraForma'),
+ ('A26 (novo)', B, ": !Object.keys(LS.get('shas', {})).length)", ": false)", 'adv6:githubPorChegar'),
+ ('A27 (novo)', C, "catch (e) { toast(e.forbidden ? 'Esta família já não", "catch (e) { if (0) toast(e.forbidden ? 'Esta família já não", 'adv6:familiaApagada'),
+ ('A28 (novo)', C, "e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : ", "", 'adv6:outroTelemovelApagou'),
+ ('A29 (novo)', C, "cKey = k; cKeyFor = enc; return k;", "cKey = k; cKeyFor = syncCfg.enc; return k;", 'adv6:chaveTrocada'),
+ ('A30 (novo)', C, "setTimeout(() => ac.abort(), 15e3)", "0", 'adv6:inicioSessaoPreso'),
+ ('A31 (novo)', C, "LS.set('gMine', mine); }", "}", 'adv6:recuperadoComGoogle'),
+ ('A32 (novo)', A, "const cur = !draftNew && draft0 && recs.get(draft.id);", "const cur = null;", 'd102b:folhaAberta,hora'),
+ ('A33 (novo)', C, "if (g && g !== r) {", "if (0) {", 'd102b:definicoes,mesmoRegisto'),
+ ('A34 (novo)', C, "(open || cu === l.u || nb.p && cu <= nb.p)", "open", 'd102b:mesmoRegisto,relogioEmpate'),
+ ('A35 (novo)', A, "if (!persist(b)) fullAt = Date.now();", "persist(b);", 'd102b:cheioToques'),
+ ('A36 (as duas proteções)', [B, C], ["if (syncCfg && touched.size) {", "if (cloudSync.seen !== cfg && "], ["if (0) {", "if (0 && "], 'd102b:mataImportaFamilia,mataRegisto'),
+ ('A37 (novo)', E, "L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe);", "", 'd102b:mataRemove'),
+ ('A38 (novo)', A, ' maxlength="4000">', '>', 'd102b:notaLonga'),
  ('L1', L, "const medHit = meds.find(x => n.includes(lgNorm(x.name))) || meds.find(x => !vitL(n) || !vitL(lgNorm(x.name)) || vitL(n) === vitL(lgNorm(x.name)));", "const medHit = meds[0];", 'voz'),
  ('L2', L, "meds.find(x => n.includes(lgNorm(x.name))) || ", "", 'voz'),
  ('L3', L, "(vit ? vit[1] : nm || raw)", "(nm || raw)", 'voz'),
@@ -71,7 +86,7 @@ def one(m):
             s = open(w + '/' + f).read()
             if s.count(a) < 1: return id, 'NÃO APLICADO', a[:80]
             open(w + '/' + f, 'w').write(s.replace(a, b))
-        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['python3', 'tests/play/verificar.py'] if t == 'play' else ['node', 'tests/assistente/dados102.test.js', t[5:]] if t.startswith('d102:') else ['node', 'tests/assistente/adversarial5.test.js', t[5:]] if t.startswith('adv5:') else ['node', 'tests/assistente/adversarial6.test.js', t[5:]] if t.startswith('adv6:') else ['node', 'tests/assistente/dados102b.test.js', t[6:]] if t.startswith('d102b:') else ['node', 'tests/assistente/mutacoes.test.js', t], cwd=w, capture_output=True, text=True, timeout=300)
         bad = [x.strip() for x in (r.stdout + r.stderr).splitlines() if '✗' in x]
         return id, 'apanhado' if bad and r.returncode else 'PASSOU', (bad or [''])[0][:170]
     finally: shutil.rmtree(d, ignore_errors=True)

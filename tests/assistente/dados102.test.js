@@ -59,7 +59,7 @@ const igual = d => !d.faltam && !d.aMais && !d.duplicados && !d.nCampos;
       } },
     async familiaAntiga() { // família criada na versão antiga, com alterações por enviar no momento da atualização
       for (const v of [63, 81, 83, 101]) {
-        const p = await phone(old(v)); if (!await p.evaluate(() => typeof CLOUD_ACTIONS !== 'undefined' && !!CLOUD_ACTIONS.famnew)) { ok(v + ': sem família nesta versão', true); continue; }
+        const p = await phone(old(v)); if (!await p.evaluate(() => typeof CLOUD_ACTIONS !== 'undefined' && !!CLOUD_ACTIONS.famnew)) { console.log('- ' + v + ': ainda não tinha família cifrada, nada a verificar'); continue; }
         await fill(p, 700, 'f'); const c = await fam(p), sv = p.sv, s1 = sv.recs.size; await p.context().setOffline(true); await p.evaluate(() => { for (let i = 0; i < 9; i++) put({ id: newId() + 'z' + i, k: 'nappy', ts: Date.now(), w: 1 }, true); }); await p.waitForTimeout(100); const d0 = await disk(p); await p.context().setOffline(false);
         await up(p); await sync(p); const q = await phone(NEW, sv); await join(q, c); const A = uns(await mem(p)), B = uns(await mem(q)), d = cmp(uns(d0), A), e = cmp(A, B); ok(`família da ${v}, 9 por enviar, atualizada: telemóvel 1 e servidor`, igual(d) && sv.recs.size === A.length, { ...d, servAntes: s1, serv: sv.recs.size }); ok(`família da ${v}: telemóvel 2 novo recebe tudo igual`, igual(e), e); await p.context().close(); await q.context().close();
       } },

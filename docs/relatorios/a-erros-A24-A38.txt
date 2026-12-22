@@ -1,0 +1,17 @@
+| A24 (novo) | apanhado | ✗ repor uma cópia antiga do mesmo bebé (JSON): o lembrete da vitamina D ligado depois continua ligado e o intervalo não volta atrás · {"antes":{"gapH":4,"vitD":1},"depois |
+| A25 (novo) | apanhado | ✗ telemóvel novo, mesmo bebé (nome com apelido): há como repor tudo, vacinas feitas e peso incluídos · {"botoes":["bkcancel","bkforce"],"vacina":false,"peso":"","bia1":tr |
+| A26 (novo) | apanhado | ✗ sincronização antiga ainda sem os registos: a cópia de outro bebé não entra sem perguntar · {"s":{"entrou":true,"porEnviar":["core","1970-01"]},"t":"2 registos repostos |
+| A27 (novo) | apanhado | ✗ recuperar uma família que já foi apagada do servidor: a app diz que já não existe · {"ligado":false,"toast":"A procurar…","err":"","cartao":" Os dados estão guardados s |
+| A28 (novo) | apanhado | ✗ família apagada noutro telemóvel: este diz que ela já não existe · {"err":"Sem permissão para escrever nesta família","toast":"Sincronização: Sem permissão para escreve |
+| A29 (novo) | apanhado | ✗ trocar de família durante a preparação da chave: o que se envia para a segunda abre-se com a chave dela · false |
+| A30 (novo) | apanhado | ✗ voltar do Google com o servidor sem responder: a app diz alguma coisa em 20 segundos · [] |
+| A31 (novo) | apanhado | ✗ família recuperada com Google: ao atualizar o acesso dela na mesma conta, a app não diz que a conta já guarda outra · {"guardou":true,"veio":true,"t":"Esta conta já gua |
+| A32 (novo) | apanhado | ✗ biberão às 01:30 (segunda vez): mudar só a nota (ou o sítio) não muda as horas · {"msg":"Guardado","inicioMin":-60,"guardou":true} |
+| A33 (novo) | apanhado | ✗ um muda a quantidade e o outro junta uma nota ao mesmo registo: as duas mudanças ficam · {"ml":120,"nota":"nota do outro"} |
+| A34 (novo) | apanhado | ✗ um muda a quantidade e o outro junta uma nota ao mesmo registo: as duas mudanças ficam · {"ml":120,"nota":"nota do outro"} |
+| A35 (novo) | apanhado | ✗ sem espaço: o biberão registado com um toque fica, ou a mensagem diz que não ficou · {"mensagem":["Biberão de 120 ml registadoAnularEditar"],"apareceuNoEcra":1,"depoisD |
+| A36 (as duas proteções) | apanhado | ✗ importação morta a meio numa família: o que se vê num telemóvel vê-se no outro · {"noTelemovel1":331,"noOutro":2,"de":603} |
+| A37 (novo) | apanhado | ✗ bebé removido com a app morta a meio: o bebé novo nasce vazio, sem nome nem família do outro · [{"k":1,"restos":31,"perfil":"3","nome":"Bebé","comData":1,"familia":fals |
+| A38 (novo) | apanhado | ✗ nota com 6002 letras: igual depois de fechar e abrir, ou o campo não deixa escrever mais · {"antes":6002,"depois":4000,"limiteDoCampo":-1} |
+
+15/15 apanhados
