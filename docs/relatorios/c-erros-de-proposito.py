@@ -1,7 +1,7 @@
 # Repete numa cópia limpa cada erro de propósito escrito pelo tester de mutações (c-mutacoes.txt) e diz se o teste o apanha.
 # Uso: python3 docs/relatorios/c-erros-de-proposito.py <c-mutacoes.txt>   (na raiz do repositório, sem mudanças por guardar)
 import re, subprocess, sys, tempfile, os, concurrent.futures as cf
-src = open(sys.argv[1], encoding='utf-8').read(); root = os.getcwd()
+src = '\n'.join(open(f, encoding='utf-8').read() for f in sys.argv[1:]); root = os.getcwd()
 def run(b):
     n = b.split('\n', 1)[0]; f = re.search(r'^Ficheiro: (.*)$', b, re.M).group(1); body = b.split('Ficheiro:', 1)[1].split('\n', 1)[1].split('\nComando:')[0].split('\n')
     hunks, cur = [], None
@@ -23,6 +23,7 @@ def run(b):
         bad = [l for l in r.stdout.split('\n') if l.startswith('✗')]
         return n, 'apanhado' if r.returncode else 'PASSOU SEM SER APANHADO', (bad or r.stderr.strip().split('\n')[-1:] if r.returncode else [''])[0][:150]
 blocks = re.split(r'^## ', src, flags=re.M)[1:]
-with cf.ThreadPoolExecutor(3) as ex: R = list(ex.map(run, blocks))
+with cf.ThreadPoolExecutor(int(os.environ.get("TRABALHOS", "3"))) as ex: R = list(ex.map(run, blocks))
 for r in R: print(' · '.join(r))
 print(f"\n{sum(r[1] == 'apanhado' for r in R)} de {len(R)} apanhados")
+sys.exit(0 if all(r[1] == 'apanhado' for r in R) else 1)

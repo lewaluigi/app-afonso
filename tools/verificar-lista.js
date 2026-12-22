@@ -19,5 +19,6 @@ module.exports = ({ add, app, A, V }) => {
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
+  add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);
   add('publicacao', 'play', ['python3', 'tests/play/verificar.py']);
 };

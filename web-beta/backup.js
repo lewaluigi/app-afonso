@@ -62,7 +62,11 @@ function bkOther(body) {
   // known agreeing, without being a proof (a date still to fill in, the name every baby starts with, a copy of another
   // phone: it may be a twin), is asked. Anything that differs is another baby.
   const sn = real(f.name) && real(c.name) ? nm(f.name) === nm(c.name) : null, sd = f.dob && c.dob ? f.dob === c.dob : null;
-  if (sn === false || sd === false || !sn && !sd) return f;
+  if (sn === false || sd === false) return f;
+  // the records say it themselves: their ids are random, so a file whose records are mostly already here is of this baby
+  const ids = (Array.isArray(body.recs) ? body.recs : []).filter(r => r && typeof r.id === 'string' && r.id !== 'settings' && r.ts).map(r => r.id);
+  if (ids.length && ids.filter(i => recs.has(i)).length * 2 > ids.length) return null;
+  if (!sn && !sd) return f;
   return sn && sd && !(f.id && mine) ? null : { ...f, maybe: true };
 }
 const babyWhen = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : x; // as in the rest of the app
