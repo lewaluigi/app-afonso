@@ -25,9 +25,12 @@ const FALA_NUM = '(?<!\\b(?:cento|duzentos|trezentos|mil) e )'; // not the end o
 function ptFala(text) {
   let s = ' ' + String(text || '') + ' ';
   const R = (re, to, fl) => { s = s.replace(falaRe(re, fl), to); };
+  // what is said around a place of a long text: its own sentence, and no further than a dozen words
+  const near = (all, at, len) => (all.slice(Math.max(0, at - 70), at).split(/[.;!?](?!\d)/).pop()) + ' ' + all.slice(at, at + len + 45).split(/[.;!?](?!\d)/)[0] + ' ';
   // ---- contractions of speech, and the small forms of units and of the words of records
   R('\\b(?:ta|tas)\\b(?= )', m => /s$/i.test(m) ? 'estás' : 'está'); R('\\btava\\b', 'estava'); R('\\bma(?=mando\\b)', 'mar'); R('\\bmarmando\\b', 'a mamar'); s = s.replace(/açorda/gi, 'assorda'); R('\\b(de|uma|a|com) acorda\\b', '$1 assorda'); R('\\btavam\\b', 'estavam'); R('\\b(?:to|tou)\\b(?= a )', 'estou'); R('\\btive(?=ram\\b)', 'estive');
   s = s.replace(/(^|[\s,])h[ãa]n?(?=\s*[,.])/gi, '$1hum'); // "hã," is a hesitation, never "há"
+  R(`\\b(ha|faz)[.,] (?=(?:\\d{1,3}|uma?|${FALA_U}|${FALA_D}|vinte|trinta|quarenta|cinquenta)(?: e (?:${FALA_U}|meia))? (?:min|minutos?|minutinhos?|horas?|horinhas?)\\b)`, '$1 '); // "há. 45 minutos": the pause of the recogniser
   R('\\b(ha|faz) (?:coisa de|para ai|prai|p[ra]*i|cerca de) ', '$1 ');
   R("\\bpr['’]?a (?=(?:cima|baixo|tras|frente|fora|dentro|casa|aqui|ali|ca|la|caraças|\\p{L}+[aei]r)\\b)", 'para ');
   R("\\bpr['’]?a\\b", 'para a'); R("\\bpr['’]?o\\b", 'para o'); R('\\bpras\\b', 'para as'); R('\\bpros\\b', 'para os'); R('\\bbou\\b', 'vou'); R('\\binda\\b', 'ainda');
@@ -56,7 +59,9 @@ function ptFala(text) {
   R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:quatro|cinco|seis|sete|oito|nove)|quarenta e (?:uma?|dois)|quarenta(?= virgula| ponto| e meio))(?: graus)?,?(?: e| virgula| ponto) (${FALA_U}|meio|\\d)\\b(?! ?[:h])${noU}`, (m, a, b) => /\bvirgula|ponto\b/i.test(m) && /graus/.test(m) ? m : `${a} vírgula ${/^meio$/i.test(b) ? 'cinco' : b} graus`);
   // with no decimal it needs a word of temperature near it
   const HOT = '\\b(?:termometro|axila|sovaco|testa|ouvido|medi|mediu|tinha|quente|quentinh[oa]|queimar|escaldar|a arder|febre|febril|temperatura|certos|ben-?u-?ron|brufen|paracetamol|graus)\\b';
-  if (falaRe(HOT).test(s)) R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:seis|sete|oito|nove)|quarenta(?: e uma?)?)(?: certos| em ponto)?\\b(?! (?:virgula|ponto|e ${FALA_U}\\b))${noU}`, '$1 graus');
+  // "subiu de 38 para 39", "baixou dos 39 para os 37 e meio": the value now is the last one
+  R(`\\b(subiu|desceu|baixou?|passou|aumentou)( a febre| a temperatura)? (?:de|dos) (${FALA_NUM}|\\d\\d(?:[.,]\\d)?)(?: graus)? para (?:os )?(?=(?:trinta|quarenta|3[4-9]|4[0-2])\\b)`, '$1$2 para ');
+  if (falaRe(HOT).test(s)) R(`${FALA_NUM}${noT}(?<!\\be |\\d |:)\\b(trinta e (?:seis|sete|oito|nove)|quarenta(?: e uma?)?)(?: certos| em ponto)?\\b(?! (?:(?:${FALA_U} )?(?:virgula|ponto)|e ${FALA_U}\\b))${noU}`, (m, a, at, all) => falaRe(HOT).test(near(all, at, m.length)) && !falaRe('\\b(?:tirei|extrai|bebeu|mamou|mamada|dormiu|tomou|biberao|leite|esquerda|direita|papou|emborcou)(?: (?:de|uns|umas|so|quase))?$').test(all.slice(0, at).trim()) ? a + ' graus' : m);
   // kilos and grams said together: "seis quilos setecentos e vinte", "cinco e novecentos na balança"
   R(`\\b(${FALA_U}|dez|onze|doze|\\d{1,2})(?: quilos)?(?: e)? ((?:cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos)(?: e (?:${FALA_D}|sessenta|setenta|oitenta|noventa|${FALA_T}|${FALA_U})){0,2}|\\d{3})(?: gramas)?\\b`, (m, k, g, at, all) => { if (!/quilo/i.test(m) && !falaRe('\\b(?:pesa\\p{L}*|peso|balanca|quilos)\\b').test(all)) return m; const x = num(k), y = num(g); return x && y && y < 1000 ? `${String(x + y / 1000).replace('.', ',')} quilos` : m; });
   R(`\\b(${FALA_U}|dez|onze|doze|\\d{1,2}) quilos e meio\\b`, (m, k) => { const x = num(k); return x ? `${x},5 quilos` : m; });
