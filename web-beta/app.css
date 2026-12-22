@@ -28,7 +28,7 @@
   /* motion */
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.25,.1,.25,1);--sheet:cubic-bezier(.3,1.3,.6,1);
 }
-:root[data-theme=night]{
+:root[data-theme=night]{color-scheme:dark;
   --bg:#0f0b08;--card:#1c1611;--ink:#ecd9bd;--mute:#b09a80;--line:#30261c;--btn:#2b2219;--fill:#241c15;
   --feed:#d68b5c;--sleep:#9299dc;--nappy:#5fb0a6;--pump:#cf85a8;--med:#7fb383;--temp:#e0817a;--note:#b3a48c;--tummy:#cfa94e;--sym:#c98d68;
   --red:#f0897f;--redbg:#3a1512;--amber:#e6bb62;--amberbg:#33260d;--infobg:#1d2133;--on:#14100b;
@@ -206,6 +206,7 @@ select{appearance:auto}
 .f>span{display:block;font-size:var(--t-sub);color:var(--mute);font-weight:650;margin:0 var(--s1) var(--s1)}
 input[type=text],input[type=number],input[type=datetime-local],input[type=date],input[type=time],input[type=password],textarea,select{
   width:100%;min-height:3.1rem;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--card);padding:var(--s2) var(--s3);font-size:var(--t-body)}
+input[type=datetime-local]{font-size:min(var(--t-body),5vw)} /* the hour is never cut, also with very large letters */
 textarea{min-height:5.5rem;resize:vertical}
 .medrow{display:grid;grid-template-columns:minmax(0,1fr) 7rem 3.2rem;gap:var(--s2);margin-bottom:var(--s2);align-items:center}
 .medrow input[type=checkbox]{appearance:auto;width:2.75rem;height:2.75rem;accent-color:var(--med);justify-self:center}
