@@ -1,0 +1,11 @@
+$ sh tools/ver-copia-android.sh aapt2 <APK publicado da 102>
+== afonso.apk
+package: name='pt.afonso.tracker' versionCode='122' versionName='102 (122)' platformBuildV
+        A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=true
+::error::allowBackup não está desligado no APK
+saída 1
+== afonso-beta.apk
+package: name='pt.afonso.tracker.beta' versionCode='196' versionName='102 (196)' platformB
+        A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=true
+::error::allowBackup não está desligado no APK
+saída 1
