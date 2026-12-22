@@ -604,7 +604,8 @@ const GH_MARK = '/contents/passou-para-a-familia-cifrada.json';
 const ghStatus = n => new Error('GitHub' + ' ' + n); // the same in every language
 async function ghClaim() { // '' when this phone may go on, or when the other one began
   const mine = LS.get('ghMark', null), id = mine || chex(crypto.getRandomValues(new Uint8Array(8)));
-  if (!mine) LS.set('ghMark', id); // noted before asking: an answer that is lost leaves it known as ours
+  if (!mine && !LS.set('ghMark', id)) { const e = new Error('Armazenamento cheio: exporta os dados'); e.full = 1; throw e; } // (or its own note would stop it the next time)
+  // noted before asking: an answer that is lost leaves it known as ours
   const see = async () => { const r = await gh(GH_MARK); if (r.status === 404) return null; if (!r.ok) throw ghStatus(r.status); const j = await r.json(); try { return { ...JSON.parse(b64d(j.content)), sha: j.sha }; } catch (e) { return { sha: j.sha }; } };
   let m = await see(); if (m) return m.id === id ? '' : { at: +m.at || 0 };
   const r = await gh(GH_MARK, { method: 'PUT', body: JSON.stringify({ message: 'passagem para a família cifrada', content: b64e(JSON.stringify({ id, at: Date.now() })) }) });
@@ -635,7 +636,9 @@ async function ghTryDrop() {
   }
 }
 addEventListener('pagehide', () => { if (ghMove.busy) LS.set('ghLock', 0); });
-setTimeout(() => { if (!DEMO && ghTries().length) ghBusyElse().then(b => { if (!b) ghTryDrop(); }); }, 4000);
+// (the note too: with it left there, the other phones would be told of a passage that did not happen)
+const ghTidy = () => { if (!DEMO && !ghMove.busy && navigator.onLine && (ghTries().length || ghOld() && LS.get('ghMark', null))) ghTidy.p = ghBusyElse().then(async b => { if (b || ghMove.busy) return; await ghTryDrop(); if (!ghMove.busy) await ghUnclaim(); }).catch(() => { }); };
+setTimeout(ghTidy, 4000); addEventListener('online', () => setTimeout(ghTidy, 2000));
 const CLOUD_MAX = 120000; // characters of one encrypted record: the server refuses more, without saying so (schema.sql)
 // (a lock of the browser goes away with the window that had it, also when Android kills the app; the time is for browsers without it)
 const ghBusyElse = async () => { try { if (navigator.locks) return (await navigator.locks.query()).held.some(l => l.name === GH_LOCK()); } catch (e) { } return ghLocked(); };
@@ -652,7 +655,7 @@ async function ghMoveDo(localOnly, skipBig, mine) {
   if (ghLocked()) return toast('Já está a passar noutra janela desta app');
   ghMove.busy = true; ghMove.local = !!localOnly; ghMove.mine = !!mine; if (localOnly) ghPullAll.read = ''; const from = syncCfg, beat = () => LS.set('ghLock', Date.now()), say = t => { beat(); const m = $('#ghm-msg'); if (m) m.textContent = tr(t); }; beat();
   for (let i = 0; i < 150 && syncSt.busy; i++) await new Promise(r => setTimeout(r, 100)); // a sync with GitHub in flight ends first
-  syncSt.busy = true; syncSt.run = null; const free = () => { ghMove.busy = false; syncSt.busy = false; LS.set('ghLock', 0); }; await ghTryDrop();
+  syncSt.busy = true; syncSt.run = null; const free = () => { ghMove.busy = false; syncSt.busy = false; LS.set('ghLock', 0); }; await ghTidy.p; await ghTryDrop();
   let cfg = null, made = false, all, since = 0;
   try {
     if (!localOnly) { say('A ler o repositório do GitHub…'); try { await ghPullAll(); } catch (e) { free(); return ghOld() && ghMoveSheet('gh', ghErr(e)); } }
@@ -661,7 +664,7 @@ async function ghMoveDo(localOnly, skipBig, mine) {
     if (big.length && !skipBig) { cKeyFor = ''; free(); return ghMoveSheet('big', big.slice(0, 5).map(r => new Date(r.ts || r.u).toLocaleDateString('pt-PT')).join(', ') + (big.length > 5 ? ' +' + (big.length - 5) : '')); }
     all = [...recs.values()].filter(r => r.u > 0 && !big.includes(r)); const want = new Map(all.map(r => [r.id, r.u]));
     cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32))));
-    if (!mine) { let o = ''; try { o = await ghClaim(); } catch (e) { if (!localOnly) { cKeyFor = ''; free(); return ghOld() && ghMoveSheet('gh', ghErr(e)); } } if (o) { cKeyFor = ''; free(); return ghMoveSheet('other', o.at); } }
+    if (!mine) { let o = ''; try { o = await ghClaim(); } catch (e) { if (e.full) throw e; if (!localOnly) { cKeyFor = ''; free(); return ghOld() && ghMoveSheet('gh', ghErr(e)); } } if (o) { cKeyFor = ''; free(); return ghMoveSheet('other', o.at); } }
     say('A criar a família…'); if (!LS.set('ghTry', [...ghTries(), { fam: cfg.fam, wk: cfg.wk }])) throw new Error('Armazenamento cheio: exporta os dados'); made = true; await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk });
     say('A enviar os registos cifrados…');
     for (let i = 0; i < all.length; i += 50) {
