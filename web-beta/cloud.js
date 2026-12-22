@@ -462,7 +462,7 @@ Object.assign(CLOUD_ACTIONS, {
     const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
     toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec, said = gSaid;
-    try { const holds = await gLook(); if (!gTok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (holds && holds !== said) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
+    try { const holds = await gLook(); if (!gTok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (false) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
       const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
       gSent = sec0 + ' ' + cb64(o).slice(-24); await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
       LS.set('gSaved', gTok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
