@@ -35,8 +35,6 @@ jobs:
         run: node tests/voz/correr.js --essencial --relatorio voz-essencial.md
       - name: Continuous recording (no word lost between sessions)
         run: node tests/voz/conversas.js --n 5000 --relatorio voz-conversas.md
-      - name: Emulator attempts (a failure of the app blocks, an emulator that does not start does not)
-        run: node tests/emulador/arranque.test.js
       - name: Microphone on phones that refuse the recognition extras (error 7 in 1 second)
         run: node tests/assistente/mic-extras.test.js
       - name: Several hypotheses of the recogniser (test version)
@@ -65,8 +63,26 @@ jobs:
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
+  # The scripts that decide what an emulator run means (no emulator here): a failure of the app blocks, an emulator that
+  # does not start does not. And the check that a backup file shows nothing (claro.js). A job of its own: inside
+  # voz-essencial a failure here looked like a failure of the voice (22/12).
+  scripts-do-emulador:
+    name: scripts do emulador (tentativas, veredicto e ficheiro cifrado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && break; [ $n -lt 5 ] || exit 1; sleep $((n * 30)); done
+      - name: Veredicto das tentativas do emulador (arranque.test.js)
+        run: node tests/emulador/arranque.test.js
+      - name: O ficheiro da cópia não mostra nada às claras (claro.test.js)
+        run: node tests/emulador/claro.test.js
   apk:
-    needs: voz-essencial
+    needs: [voz-essencial, scripts-do-emulador]
     runs-on: ubuntu-latest
     env:
       KOTLIN: 2.3.0

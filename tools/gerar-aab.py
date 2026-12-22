@@ -31,7 +31,7 @@ permissions:
 '''
 src = 'jobs:\n' + body
 # no test job here (the APK workflow runs them on every push), and a job of its own
-src = re.sub(r'\A(jobs:\n)  # Records lost.*?\n  apk:\n    needs: voz-essencial\n', r'\1  aab:\n', src, flags=re.S)
+src = re.sub(r'\A(jobs:\n)  # Records lost.*?\n  apk:\n    needs: (?:voz-essencial|\[voz-essencial, scripts-do-emulador\])\n', r'\1  aab:\n', src, flags=re.S)
 if '  aab:\n' not in src: sys.exit('gerar-aab: job apk not found')
 sub("key: gradle-${{ runner.os }}-apk.yml-${{ hashFiles('.github/workflows/apk.yml') }}", "key: gradle-${{ runner.os }}-aab-${{ hashFiles('.github/workflows/apk.yml') }}")
 # the input goes through the environment, never straight into the script

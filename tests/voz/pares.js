@@ -116,7 +116,7 @@ function ambiguas(lang, n, seed) {
   for (let i = 0; i < n; i++) {
     const h = R.int(7, 11), t = R.pick([20, 30, 40, 50]), u = R.int(1, 9), split = R.chance(0.5), med = R.chance(0.5), name = R.pick(MED[br ? 'br' : lg]);
     const w = x => words(x, lang), at = split ? `${h}:${t}` : `${h}:00`, amount = split ? u : t + u;
-    const clock = { pt: `às ${w(h)} e ${w(t)} e ${w(u)}`, en: `at ${w(h)} ${R.chance(0.5) ? w(t) + '-' + w(u) : w(t) + ' ' + w(u)}`, es: `a las ${w(h)} y ${w(t)} y ${w(u)}`, fr: `à ${w(h)} heures ${w(t)}-${w(u)}` }[lg];
+    const clock = { pt: `às ${w(h)} e ${w(t)} e ${w(u)}`, en: `at ${w(h)} ${R.chance(0.5) ? w(t) + '-' + w(u) : w(t) + ' ' + w(u)}`, es: `a las ${w(h)} y ${w(t)} y ${w(u)}`, fr: `à ${w(h)} heures ${split ? w(t) + ' ' + w(u) : w(t + u)}` }[lg]; // (22/12) with a hyphen or "et" it is one number in written French ("quarante-cinq ml" is 45): with the minutes in the time the two words are apart
     const head = med ? { pt: `dei ${name}`, en: `gave ${name}`, es: `le di ${name}`, fr: `donné ${name}` }[lg] : { pt: br ? 'mamadeira' : 'biberão', en: 'bottle', es: 'biberón', fr: 'biberon' }[lg];
     const text = `${head} ${clock} ml`, exp = [med ? { t: 'med', med: name, dose: `${amount} ml`, at, h12: true } : { t: 'bottle', ml: amount, at, h12: true }];
     const tod = h * 60 + t + R.int(30, 180);
