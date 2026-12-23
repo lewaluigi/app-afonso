@@ -1380,7 +1380,8 @@ function ledgerParse(text, now, ctx) {
       const x2 = dm && /(?:^|[^\da-z.,:])\d+(?:p\d+)? ?(?:x|×|\*|vez(?:es)?(?: de)?|times|veces|fois|ou|or|o|a|to|-|–)? ?$/.test(rest.slice(0, rest.indexOf(dm[0]))) || dm && /\b(?:entre|between) \d+(?:p\d+)? (?:e|y|et|and) \d/.test(n) || dm && /\b(?:\d+|duas|tres|two|three|dos|deux|trois) (?:vezes|times|veces|fois)\b|\b(?:twice|o dobro|the double|el doble)\b/.test(n);
       // and so is a dose no baby is given in one go: a number joined to another ("8 e 30 vírgula 5 ml") looks like this
       const big = dm && lgNum(dm[1]) > (/^(?:ml|mililitros|millilitres?)$/.test(dm[2]) ? 15 : 25);
-      const mr = add(r); if (bottleAsk && !mr.dose) mr.dose = LANG === 'en' ? bottleAsk.replace(',', '.') : bottleAsk.replace('.', ','); if (x2 || big || doseAsk && dm || bottleAsk) mr._dq = 1;
+      const mr = add(r), bot = bottleAsk && (!L.med.test(VF_BOTTLE_NEAR) || lgNorm(mr.name || '').split(' ').some(w => w.length > 2 && VF_BOTTLE_NEAR.includes(w))); // (only the medicine of that bottle)
+      if (bot && !mr.dose) mr.dose = LANG === 'en' ? bottleAsk.replace(',', '.') : bottleAsk.replace('.', ','); if (x2 || big || doseAsk && dm && (!bottleAsk || bot) || bot) mr._dq = 1;
       if (mk) { const b = { k: 'feed', m: 'bottle', ml: lgNum(mk[1]) }; if (L.bm.test(mk[0])) b.milk = 'breast'; else if (L.fo.test(mk[0])) b.milk = 'formula'; add(b); }
     }
     else if (L.pump.test(n.replace(L.bm, ' ')) || /\b(tirei|tire|saque)\b/.test(n.replace(L.bm, ' ')) && /\b(ml|leite|lait|leche)\b/.test(n) && !L.nappy.test(n)) { const r = { k: 'pump' }, v = vol(); if (v != null) r.ml = v; if (side) r.side = side; if (d.ms) r.dur = Math.round(d.ms / 60e3); add(r); }
