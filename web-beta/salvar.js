@@ -367,6 +367,7 @@ once(SV_ACTIONS); Object.assign(EXTRA_ACTIONS, SV_ACTIONS);
 // The browser keeps localStorage in memory and takes it to the disk seconds or minutes later: with the battery gone, or the
 // app killed right after a record, the record was gone too, without a word. IndexedDB is written at once, so every change
 // also goes there (jrPut), and comes back in when the app opens without it (jrApply), as if another window had written it.
+// Each change has a number, and the last one is kept with the records: if the records have it, nothing was lost and nothing comes in.
 // Kept for some hours only. j and sv: the marks of the baby (nothing of one ever goes into another); a baby erased takes them along.
 const JR = { db: null, q: new Map(), opening: null, wait: 0 }, JR_KEEP = 6 * 3600e3;
 function jrDb() {
@@ -378,7 +379,7 @@ const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); LS.set('
 const jrTx = (d, mode, fn) => new Promise((ok, no) => { let t; try { t = d.transaction('r', mode, { durability: 'strict' }); } catch (e) { JR.db = null; return no(e); } let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('r')); });
 const jrSend = d => { if (!JR.q.size) return Promise.resolve(); const l = [...JR.q.values()]; JR.q.clear(); return jrTx(d, 'readwrite', s => { for (const e of l) s.put(e); }).catch(() => { }); };
 // (with the store open, which it is from the start, the write is asked for before this returns)
-function jrPut(r) { if (DEMO || VIEWER()) return; const key = LS.pre + r.id; JR.q.set(key, { key, pre: LS.pre, j: jrId(), sv: LS.get('svId', ''), at: Date.now(), r: JSON.stringify(r) }); if (JR.db) jrSend(JR.db); else jrDb().then(jrSend).catch(() => { JR.q.clear(); }); }
+function jrPut(r, saved) { if (DEMO || VIEWER()) return; const key = LS.pre + r.id, n = (+LS.get('jrN', 0) || 0) + 1; if (saved) LS.set('jrN', n, true); JR.q.set(key, { key, n, pre: LS.pre, j: jrId(), sv: LS.get('svId', ''), at: Date.now(), r: JSON.stringify(r) }); if (JR.db) jrSend(JR.db); else jrDb().then(jrSend).catch(() => { JR.q.clear(); }); }
 const jrAll = async () => (await jrTx(await jrDb(), 'readonly', s => s.getAll())) || [];
 const jrDrop = f => jrDb().then(d => jrTx(d, 'readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return; if (f(k.value)) k.delete(); k.continue(); }; })).catch(() => { });
 const jrWipe = (pre, hurry) => { for (const [k, e] of [...JR.q]) if (e.pre === pre) JR.q.delete(k); const p = jrDrop(e => e.pre === pre); return hurry ? Promise.race([p, new Promise(k => setTimeout(k, 1000))]) : p; };
@@ -389,9 +390,11 @@ async function jrApply(after) { // after: the person has just recovered this bab
   else { // nothing here. A new phone that lost its first minutes, only if there is no copy at all to propose
     if ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet()) return 0; const last = l.sort((a, b) => b.at - a.at)[0]; if (cur && cur !== last.j) return 0; l = l.filter(e => e.j === last.j); if (l.length) LS.set('jrId', last.j); if (last.sv && l.length) LS.set('svId', last.sv);
   }
+  const got = +LS.get('jrN', 0) || 0, top = l.reduce((a, e) => Math.max(a, e.n || 0), got); if (!after) l = l.filter(e => !(e.n <= got)); // the records on the disk already have these
   l = l.filter(e => e.key !== LS.pre + 'settings' || e.at > LS.get('svFam', 0)); // (joining a family: its profile wins over the one that was here)
   const by = new Map(); let n = 0; for (const e of l) { let r = null; try { r = clean(JSON.parse(e.r)); } catch (x) { } if (!r || (recs.get(r.id) || {}).u >= r.u) continue; const b = bucketOf(r); by.set(b, [...(by.get(b) || []), r]); n++; }
   for (const [b, a] of by) if (diskIn(b, JSON.stringify(a))) { persist(b); touch(b); }
+  if (top > got && bkHasData()) LS.set('jrN', top, true);
   if (n) { cache = {}; scheduleNativeSoon(); render(); } return n;
 }
 const jrOld = () => jrDrop(e => Math.abs(Date.now() - e.at) > JR_KEEP); // both ways: a clock that was ahead does not keep them for ever

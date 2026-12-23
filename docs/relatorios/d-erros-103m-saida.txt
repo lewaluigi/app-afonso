@@ -1,0 +1,10 @@
+M1 APANHADO (morta.js varios) ✗ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (0)
+M2 APANHADO (morta.js lugar) ✗ T-103m outro bebé no mesmo lugar: nenhum registo do anterior entra
+M3 APANHADO (morta.js estragado) ✗ T-103m mês estragado: nada entra sozinho, e a app propõe recuperar (2)
+M4 APANHADO (perdas.js segundo_telemovel) ✗ só com o perfil preenchido: aceitar «Recuperar» não estraga o perfil da família no outro telemóvel · {"antes":{"nome":"Bia","dob":"2026-05-05","meds":["Vitami
+M5 APANHADO (juntar.js vazio_dois_no_lugar,outro_bebe) ✗ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está ma
+M6 ESCAPOU (morta.js varios) 
+M7 APANHADO (morta.js outroBebe) ✗ T-103m segundo bebé: tem o seu último registo e nenhum do primeiro
+M8 APANHADO (morta.js estragado) ✗ T-103m depois de recuperar: volta o que estava na cópia e também o último registo, feito depois dela
+-- segunda volta do M6, com o ensaio reforçado
+M6 APANHADO (morta.js varios) ✗ T-103m os 15 repostos voltam também ao armazenamento dos registos, não só ao ecrã (0)

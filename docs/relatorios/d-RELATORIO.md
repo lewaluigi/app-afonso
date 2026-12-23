@@ -43,6 +43,16 @@ Dois testers, em cópias limpas e sem ver o raciocínio de quem escreveu o códi
 
 Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede desta máquina. Desde então, o «Verificar tudo» recusa e lista qualquer pedido para fora.
 
+## A falha do emulador e o que ela revelou (T-103m)
+
+A primeira publicação da 103 nos testes (`7a8d2c2`) falhou no emulador (51226680419, parte 6). O ensaio mexia no armazenamento da app e parava-a logo a seguir; a mudança ainda não tinha chegado ao disco e a app reabria como estava. A falha era do ensaio, mas a causa é real e existe **em todas as versões, também no live**: o browser só escreve o localStorage no disco segundos depois, até cerca de um minuto com várias escritas seguidas. Um registo feito mesmo antes de o telemóvel se desligar, ou de a app ser fechada à força, perdia-se sem aviso. É também a explicação do registo que faltou, 1 em 605, numa corrida anterior.
+
+Correção: cada mudança passa, no mesmo instante, também para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica 6 horas, só no telemóvel, e a 102 ignora-o.
+
+A primeira volta no GitHub (51233908885) falhou em cinco ensaios, e a app é que foi corrigida, não os ensaios: (1) se o diário não estiver carregado, registar não pode dar erro; (2) o diário comparava só a hora de cada registo e podia repor uma versão que já não valia. Agora cada mudança tem um número, guardado também junto dos registos: se o disco já o tem, o diário não mexe em nada.
+
+Prova local, com o processo inteiro do Chromium morto (`tests/assistente/salvar2/morta.js`): 0 em 10 no código antigo; no novo passam todas (`d-morta-antes-depois.txt`). Oito erros de propósito em `d-erros-103m-saida.txt`. O M6 escapou na primeira volta, porque o ensaio só olhava para o ecrã e não para o armazenamento; o ensaio foi reforçado. O emulador tem um ensaio próprio (6z).
+
 ## O que o verificador independente encontrou
 
 O verificador final reprovou o commit 040fae2. O relatório está em `d-verificador.md`, sem edições. Tudo o que encontrou foi corrigido. Os ensaios novos passam 9 em 22 no commit c5876ab e 22 em 22 agora (`d-juntar-antes-depois.txt`).
@@ -99,7 +109,7 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 - Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
 - Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.
 - Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
-- Com a app morta à força, várias vezes, a meio de escritas contínuas, houve uma corrida em que faltou 1 de 605 registos escritos no último instante. Repetida três vezes na 103 e três no código anterior às correções, não faltou nenhum. As saídas destas corridas não foram guardadas. O navegador é que passa a escrita para o disco.
+- Se o telemóvel se desligar segundos depois de repor ou importar uma cópia, é preciso repetir a reposição: o diário das últimas mudanças só guarda os registos, não as importações. Um telemóvel sem IndexedDB fica sem esse diário.
 - O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
 - A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
 
