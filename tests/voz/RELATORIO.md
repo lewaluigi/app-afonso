@@ -15,7 +15,7 @@ Gerado por `node tests/voz/correr.js --essencial` (20000 frases por l√≠ngua e n√
 | en | forte | 20000 | 0 | 0 | 0 | 19 | 12,9% |
 | es | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,7% |
 | es | leve | 20000 | 0 | 0 | 0 | 4 | 14,3% |
-| es | forte | 20000 | 0 | 0 | 0 | 22 | 14,5% |
+| es | forte | 20000 | 0 | 0 | 0 | 23 | 14,5% |
 | fr | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,9% |
 | fr | leve | 20000 | 0 | 0 | 0 | 3 | 14,6% |
 | fr | forte | 20000 | 0 | 0 | 0 | 24 | 14,7% |
@@ -45,7 +45,7 @@ Gerado por `node tests/voz/correr.js --essencial` (20000 frases por l√≠ngua e n√
 | pares-1 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-1 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | pt | 277/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-2 | pt-BR | 277/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-2 | pt-BR | 278/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | en | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |

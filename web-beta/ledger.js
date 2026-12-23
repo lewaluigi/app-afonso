@@ -358,12 +358,14 @@ function lgSlots(L, P, unit) {
 function lgSideMins(L, c) {
   const P = c.filter(x => !x.syn), sl = lgSlots(L, P), NW = typeof NLU_NUM === 'object' && NLU_NUM[lgLc(L)] ? NLU_NUM[lgLc(L)].w : {};
   const val = x => /^\d/.test(x.f) ? parseFloat(x.f.replace(/[,p]/, '.')) : NW[x.f], unitM = x => !!x && /^(min|mins|minutos?|minutes?|minute)$/.test(x.f);
+  // "há 15 minutos", "15 minutes ago", "il y a 15 min": when, not for how long
+  const ago = k => /^(ha|faz|hace|ago)$/.test((P[k - 1] || {}).f) || (P[k - 1] || {}).f === 'a' && (P[k - 2] || {}).f === 'y' || [1, 2].some(q => /^(ago|atras)$/.test((P[k + q] || {}).f));
   const durs = [], sides = []; let seg = 0; const segOf = [];
   for (let k = 0; k < P.length; k++) { if (L.joiners.test(P[k].f) && !sl.time[k]) seg++; segOf[k] = seg;
     const s = L.left.test(' ' + P[k].f + ' ') ? 'L' : L.right.test(' ' + P[k].f + ' ') ? 'R' : null; if (s) sides.push({ k, s });
-    if (!sl.time[k] && (/^\d/.test(P[k].f) || NW[P[k].f] != null) && (unitM(P[k + 1]) || unitM(P[k + 2]) && !/^\d/.test(P[k + 1].f))) durs.push({ k, v: val(P[k]), u: 1 }); }
+    if (!sl.time[k] && !ago(k) && (/^\d/.test(P[k].f) || NW[P[k].f] != null) && (unitM(P[k + 1]) || unitM(P[k + 2]) && !/^\d/.test(P[k + 1].f))) durs.push({ k, v: val(P[k]), u: 1 }); }
   // ("mamou 12 na esquerda e 8 na direita": minutes, with no unit said)
-  if (durs.length || P.some(x => L.breast.test(' ' + x.f + ' ')) && !P.some(x => LG_U.some(([, re]) => re.test(x.f)))) for (let k = 0; k < P.length; k++) if (!sl.time[k] && (/^\d/.test(P[k].f) || NW[P[k].f] != null) && !durs.some(d => d.k === k) && !(P[k + 1] && LG_U.some(([, re]) => re.test(P[k + 1].f))) && val(P[k]) > 0 && val(P[k]) <= 90) durs.push({ k, v: val(P[k]) });
+  if (durs.length || P.some(x => L.breast.test(' ' + x.f + ' ')) && !P.some(x => LG_U.some(([, re]) => re.test(x.f)))) for (let k = 0; k < P.length; k++) if (!sl.time[k] && !ago(k) && (/^\d/.test(P[k].f) || NW[P[k].f] != null) && !durs.some(d => d.k === k) && !(P[k + 1] && LG_U.some(([, re]) => re.test(P[k + 1].f))) && val(P[k]) > 0 && val(P[k]) <= 90) durs.push({ k, v: val(P[k]) });
   if (durs.length !== 2 || !sides.some(x => x.s === 'L') || !sides.some(x => x.s === 'R') || sides.length !== 2) return null;
   let m = {}; for (const d of durs) { const own = sides.filter(x => segOf[x.k] === segOf[d.k]); if (own.length !== 1 || m[own[0].s] != null) { m = null; break; } m[own[0].s] = d.v; }
   // with no "e" between them ("10 min left side 5 min right side"): in the order said, each length with the side next to it

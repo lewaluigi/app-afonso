@@ -262,3 +262,5 @@ T-60 pt|Xixi oito horas da manhã|nappy x- 08:00?
 T-60 en|Pooped ten in the morning|nappy -c 10:00?
 T-60 es|Pis 10 de la mañana|nappy x- 10:00?
 T-60 fr|Caca 9 heures du matin|nappy -c 09:00?
+# «há 15 minutos» é quando, não quanto tempo mamou desse lado
+T-11 pt|Mamou 12 minutos na esquerda e 6 na direita há 40 minutos|breast E12 D6 14:20-14:38
