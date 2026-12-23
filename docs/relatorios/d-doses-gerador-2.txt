@@ -1,0 +1,29 @@
+Gerador do verificador, 9096195 contra a versão corrigida
+frases 4244 erros js 0
+{
+ "parse|ERR-S>OK": 828,
+ "plan|ERR-S>OK": 808,
+ "talk|ERR-S>OK": 828,
+ "parse|OK>OK": 2814,
+ "plan|OK>OK": 2814,
+ "talk|OK>OK": 2814,
+ "parse|ERR-A>OK": 216,
+ "plan|ERR-A>OK": 236,
+ "talk|ERR-A>OK": 216,
+ "parse|FALTA>OK": 48,
+ "plan|FALTA>OK": 48,
+ "talk|FALTA>OK": 48,
+frases 3682 erros js 0
+{
+ "parse|ERR-S>OK": 895,
+ "plan|ERR-S>OK": 872,
+ "talk|ERR-S>OK": 895,
+ "parse|OK>OK": 2254,
+ "plan|OK>OK": 2254,
+ "talk|OK>OK": 2254,
+ "parse|ERR-A>OK": 195,
+ "plan|ERR-A>OK": 218,
+ "talk|ERR-A>OK": 195,
+ "parse|ERR-S>ERR-S": 242,
+ "plan|ERR-S>ERR-S": 161,
+ "talk|ERR-S>ERR-S": 161,

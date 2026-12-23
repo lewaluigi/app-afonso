@@ -37,6 +37,26 @@ Nos dois APK publicados da versão 102 (live e testes), `allowBackup` estava **l
 
 Uma cópia que o Android tenha feito antes **não desaparece** com a atualização: apaga-se na conta Google (Google Drive › Cópias de segurança).
 
+### Segunda ronda do verificador e pergunta própria sobre a dose
+
+O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem edições). Ficou corrigido:
+
+- O peso, a altura e a temperatura ditados antes da dose já não se juntam a ela («pesa cinco vírgula dois cinco ml» dá 5,2 kg e 5 ml).
+- Os minutos de uma hora nunca são a dose («às 10 e meia gotas de vitamina D» fica às 10:30, sem dose).
+- «Point» como palavra comum em inglês já não é uma vírgula.
+- «Dois ml e meio» fica inteiro também depois de uma hora ou de um dia.
+- A vírgula colada só conta para o medicamento, nunca para o leite.
+- **A pergunta fala da dose.** Antes dizia «Não percebi bem a hora». Agora diz «Não percebi bem a dose. Foi 30 ml?», com «Sim», «Deixar sem dose» e um campo para escrever outra. Quem saltar a pergunta vê o aviso na confirmação, antes de guardar. Pergunta sempre acima de 15 ml ou de 25 unidades.
+
+| Prova | Antes (`9096195`) | Agora |
+|---|---|---|
+| `doses.test.js` (450 verificações, 11 pelo ecrã) | 231 | 450 |
+| Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
+
+Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
+
+**Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
+
 ## Emulador, segunda ronda (T-103r)
 
 A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
