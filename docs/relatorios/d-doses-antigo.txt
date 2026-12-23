@@ -379,6 +379,15 @@
   ✗ T-103q correção «dei 2,5 ml de brufen» «não foram 2,5 ml, foram 3,5 ml» → |2,5 ml
   ✗ T-103q correção «temperatura 38,5» «não era 38,5, era 37,5» → 38.5|
   ✗ T-103q correção «bebeu 120 ml de fórmula e dei 5 ml de brufen» «não foram 7 ml, foram 3 ml» → 7|5 ml
+  ✗ T-103q desconhecido «amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml» → [{"k":"feed","ml":5,"q":true},{"k":"med","dose":"3 ml","q":false}]
+  ✗ T-103q desconhecido «clavamox 400 mg/5 ml, 4 ml às 9. Ben-u-ron 40 mg/ml, 3 ml às 10» → [{"k":"feed","ml":5,"q":true},{"k":"med","q":true},{"k":"feed","ml":3,"q":false}]
+  ✗ T-103q desconhecido «brufen 3 ml e clavamox 400 mg/5 ml, 4 ml» → [{"k":"med","dose":"3 ml","q":true},{"k":"med","dose":"4 ml","q":false}]
+  ✗ T-103q dose por dizer «brufen 100 mg/5 ml e biberão de 120 ml» «3 ml» → |5 ml|false
+  ✗ T-103q dose por dizer «brufen 100 mg/5 ml e biberão de 120 ml» «foram 2,5 ml» → |5 ml|false
+  ✗ T-103q dose por dizer «benuron 100 mg/5 ml, dei 3 ml. Bebeu 90 ml» «sim» → 90|5 ml|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «meio» → 60|-|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «meio ml» → 60|-|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «90 ml» → 90|-|false
   ✗ T-103q correção pt «bebeu 120 ml de fórmula e dei 5 ml de brufen» «não, não foram 5 ml, foram 3 ml» → 5 ml
   ✗ T-103q correção pt «dei 5 gotas de paracetamol» «não foram 5 gotas, foram 3 ml» → 5 gotas
   ✗ T-103q correção pt «dei 5 ml de brufen» «não foram 5 ml, foram ,5 ml» → 5 ml
@@ -505,4 +514,4 @@
   ✗ T-103q fica em dúvida escrita fr «pas 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
   ✗ T-103q fica em dúvida falada fr «la dose 2» → {"antes":"5 ml","dose":"5 ml","aviso":false}
   ✗ T-103q fica em dúvida escrita fr «la dose 2» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
-Doses (T-103q): 267/774 certas, 0 sem dose, 507 erradas
+Doses (T-103q): 267/783 certas, 0 sem dose, 516 erradas

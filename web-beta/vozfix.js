@@ -94,7 +94,9 @@ function vfDose(s, L) {
     s = s.replace(CONC, (m, q, at, all) => {
       const near = cut(all.slice(0, at)).pop() + ' ' + cut(' ' + all.slice(at + m.length))[0];
       VF_BOTTLE.push(q ? q.trim() + ' ml' : ''); VF_BOTTLE.mg.push(parseFloat(m.replace(',', '.')));
-      return med && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
+      // the medicine of this bottle has to be one the app knows: "amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml" lost the first one in silence
+      const nn = lgNorm(near), known = lgL().med.test(nn) || lgMeds().some(x => nn.includes(lgNorm(x.name).split(' ')[0]));
+      return med && known && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
     // "brufen 40 mg/ml, 3 ml e biberão": the comma left behind would part the dose from its medicine
     // ("só 3 ml", "cerca de 3 ml" too; "15 ml de leite" is milk, and the comma stays)
     s = s.replace(/\s*\u0002(\s*[,;:)]+)?(\s*(?:só|apenas|cerca de|uns|umas|mais ou menos|only|just|about|around|solo|sólo|unos|unas|seulement|environ)(?=\s))?(?=\s*([\p{L}\d]*))/giu, (m, c, a, w) => /^\d/.test(w) || val(w) != null || /^(?:mei[oa]|medi[oa]|demie?|half)$/i.test(w) ? ' ' : (c || ' ') + (a || ''));
