@@ -79,8 +79,31 @@ function vfDose(s, L) {
   const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, flat = w => VF_FLAT(w.toLowerCase()), sep = L === 'en' ? '.' : ',', out = v => String(v).replace('.', sep);
   const val = w => { if (/^\d+$/.test(w)) return +w; const f = flat(w); return /^(zero|cero|oh)$/.test(f) ? 0 : typeof N[f] === 'number' ? N[f] : null; };
   const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && lgL().med.test(lgNorm(s));
-  // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when another amount is there: "100 mg/5 ml de brufen" alone keeps its 5 ml
-  if (med) { const x = s.replace(/(?<![\p{L}\d])\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|miligramas|milligrams?|miligramos|milligrammes?)\s*(?:\/|por|per|par)\s*(?:\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])\s*[,;]?/giu, ' '); if (x !== s && new RegExp(`(?:\\d|[\\p{L}]{2,})\\s*${VF_DU}`, 'iu').test(x)) s = x; }
+  // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when the same part of the sentence has
+  // another amount. Whenever a bottle is said, the dose of every medicine in the sentence is asked (VF_BOTTLE: the volumes
+  // said), found or not: which amount belongs to which medicine cannot be told for sure. Only medicines come in mg/ml, so a
+  // name written wrong ("brufem 100 mg/5 ml") counts too
+  const CONC = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|um|uma|un|uno|one)\s*(?:mg|mcg|miligramas?|milligrams?|miligramos?|milligrammes?)\s*(?:\/|por|per|par)\s*(?:cada\s+)?(\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])/giu;
+  if (CONC.test(s)) {
+    CONC.lastIndex = 0; VF_BOTTLE = []; VF_BOTTLE.mg = [];
+    const amt = new RegExp(`(?:\\d|(?<![\\p{L}])(?!(?:em|in|en|de|da|do|as|of|the|les|las|los|par|por|per)\\s)[\\p{L}]{2,})\\s*${VF_DU}`, 'iu'), BR = '\u0001';
+    const milk = new RegExp(`[\\p{L}\\d.,]+\\s*${VF_DU}\\s+(?:(?:de |of |du |d['’])(?:leite|leche|milk|lait|f[oó]rmula|formula|[aá]gua|agua|water|eau|breast)|(?:formula|milk|breast))(?![\\p{L}])`, 'giu'); // "15 ml de leite" is not the dose
+    const cut = t => t.replace(/[;!?]|\.(?!\d)/g, BR)
+      .replace(/([\p{L}\d]+)?\s(?:e|y|et|and)\s+(?=(mei[oa]|medi[oa]|demie?|(?:a )?half)?)/giu, (m, w, h, off, all) => { const n = w && val(w.replace(/h$/i, '')) != null; if (h && n) return m; // ("dois e meio" is one number)
+        // "às nove e trinta", "9 e um quarto", "nueve y cuarto", "9h et quart": one time. "às 9 e 3 ml" is a time and an amount
+        const x = /^(?:(?:um |un |a )?(?:quarto|cuarto|quart|quarter)|([\p{L}\d]+))(?![\p{L}\d.,]*\d)(?!\s*(?:mls?|gotas?|drops?|gouttes?|comprimidos?|tablets?|mililitros?|millilit\p{L}+)(?![\p{L}]))/iu.exec(all.slice(off + m.length));
+        return n && x && (x[1] == null || val(x[1]) != null) ? m : (w || '') + BR; })
+      .replace(/(?<![\p{L}])(?:depois|entretanto|mas|then|after|but|después|despues|luego|pero|puis|ensuite|après|mais|bebeu|bebia|tomou|mamou|comeu|drank|drink|ate|fed|bebió|bebio|tomó|comió|mamó|bu|mangé|tété)(?![\p{L}])/giu, BR).split(BR);
+    s = s.replace(CONC, (m, q, at, all) => {
+      const near = cut(all.slice(0, at)).pop() + ' ' + cut(' ' + all.slice(at + m.length))[0];
+      VF_BOTTLE.push(q ? q.trim() + ' ml' : ''); VF_BOTTLE.mg.push(parseFloat(m.replace(',', '.')));
+      // the medicine of this bottle has to be one the app knows: "amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml" lost the first one in silence
+      const nn = lgNorm(near), known = lgL().med.test(nn) || lgMeds().some(x => nn.includes(lgNorm(x.name).split(' ')[0]));
+      return med && known && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
+    // "brufen 40 mg/ml, 3 ml e biberão": the comma left behind would part the dose from its medicine
+    // ("só 3 ml", "cerca de 3 ml" too; "15 ml de leite" is milk, and the comma stays)
+    s = s.replace(/\s*\u0002(\s*[,;:)]+)?(\s*(?:só|apenas|cerca de|uns|umas|mais ou menos|only|just|about|around|solo|sólo|unos|unas|seulement|environ)(?=\s))?(?=\s*([\p{L}\d]*))/giu, (m, c, a, w) => /^\d/.test(w) || val(w) != null || /^(?:mei[oa]|medi[oa]|demie?|half)$/i.test(w) ? ' ' : (c || ' ') + (a || ''));
+  }
   // "brufen às 9,5 ml": an hour is never 9,5; the space after the comma was lost
   s = s.replace(new RegExp(`((?:^|\\s)(?:[àa]s|a las?|at)\\s+(?:[01]?\\d|2[0-3])),(\\d{1,2}(?:[.,]\\d+)?\\s*${VF_DU})`, 'giu'), '$1, $2');
   // what comes before is a time ("às", "a la", "quarter past", "hoje de manhã") or the first part of a longer number ("vinte e")
@@ -127,14 +150,14 @@ function vfAfter(s, L) {
   const [was, say] = { en: ["(?:but )?(?:actually|in the end|in fact)\\s+(?:it was|it were|they were|i gave|he had|she had|was)(?: only| just)?", 'i mean'], es: ['(?:pero )?(?:al final|en realidad)\\s+(?:fueron|fue|eran|era|le di)(?: solo| sólo)?', 'digo'], fr: ["(?:mais )?(?:finalement|en fait|en réalité)[\\s,]+(?:c['’]était|c['’]etait|c['’]étaient|j['’]ai donné|il y avait)(?: seulement)?", 'je veux dire'] }[L] || ['(?:mas )?(?:afinal|na verdade|na realidade)[\\s,]+(?:foram|foi|eram|era|dei|deu)(?: só| so| apenas)?', 'digo'];
   return s.replace(new RegExp(`[,.;]?\\s*(?<![\\p{L}])${was}\\s+(?=(?:\\d+(?:[.,]\\d+)?|[\\p{L}]+(?: (?:e|y|et|and) [\\p{L}]+)?)\\s*(${VF_DU}))`, 'giu'), (m, u, off, all) => new RegExp(`(?:\\d|\\s)${u.slice(0, 3)}`, 'iu').test(all.slice(0, off)) ? `, ${say} ` : m);
 }
-let VF_ASK = false; // an amount was put together from a comma out of place: the confirmation asks
+let VF_ASK = false, VF_BOTTLE = null; // an amount was put together from a comma out of place: the confirmation asks
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   if (L === 'pt' && typeof ptFala === 'function' && !ptFala.off) s = ptFala(s); // the ways of saying of spoken Portuguese (falado.js)
   if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
-  VF_ASK = false; s = vfDose(s, L);
+  VF_ASK = false; VF_BOTTLE = null; s = vfDose(s, L);
   s = vfAfter(s, L);
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value

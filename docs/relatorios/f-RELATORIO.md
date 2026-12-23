@@ -49,6 +49,40 @@ Voz sintética (Piper, pt_PT), com choro, televisão e rua, ouvida pelo Vosk por
 
 **Isto não diz como corre no Pixel**, que usa outro motor (o do Android), bem melhor em português europeu.
 
+### Vosk ou Whisper: os mesmos sons
+
+Pedido do dono: comparar o Vosk da app com o Whisper (whisper.cpp 1.9.6), só para medir. O Whisper não está na app e nenhum som saiu para outro serviço. Correu no GitHub ([51306818111](https://github.com/lewaluigi/app-afonso/actions/runs/51306818111)); tabelas completas, por tipo de ruído, em `f-vosk-whisper.md`.
+
+| 1200 gravações | Vosk (o da app) | Whisper base | Whisper small | small comprimido (q5_1) |
+|---|---|---|---|---|
+| Palavras certas | 30,8% | 32,7% | **45,6%** | 45,1% |
+| Registos encontrados, de 1400 | 825 | 1012 | **1065** | 1043 |
+| Frases com tudo certo | **12,6%** | 4,9% | 10,4% | 9,7% |
+| Registos a mais | **17** | 18 | 29 | 24 |
+| Horas erradas sem aviso | **56** | 58 | 80 | 69 |
+| Valores inventados | 1 | 0 | 1 | 0 |
+| Texto inventado em 30 sons sem voz | 0 | 0 | 2 | 0 |
+| Segundos por gravação, na mesma máquina | **1,5** | 1,8 | 5,5 | 7,2 |
+| Memória | **265 MB** | 284 MB | 751 MB | 468 MB |
+| Tamanho do modelo no disco | **54 MB** | 148 MB | 488 MB | 190 MB |
+
+O `large-v3-turbo` serviu só de referência, em 400 das gravações: 63,2% de palavras certas e 23,3% de frases com tudo certo, contra 31,3% e 16,0% do Vosk nas mesmas. Leva 29 segundos por gravação, ocupa 1,6 GB e escreveu texto nos 30 sons em que ninguém fala (nenhum deu um registo).
+
+**Conclusão: nem o base nem o small são claramente melhores, e não proponho a descarga opcional.**
+
+- **O small tem uma vantagem real:** perde menos registos (335 em vez de 575). A maior diferença é com choro de bebé: encontra 89 de 107, e o Vosk 54.
+- **Mas troca registos perdidos por registos errados.** Acerta menos frases por inteiro, traz mais registos a mais e mais 24 horas erradas sem aviso. Um registo errado sem aviso é pior do que um que falta, porque ninguém dá por ele.
+- **Custa muito mais:** nove vezes o tamanho, quase três vezes a memória e três vezes e meia o tempo.
+- **O base** ouve quase o mesmo que o Vosk e acerta menos de metade das frases por inteiro.
+
+**O que esta medição não diz:**
+
+- A voz é sintética e difícil: mesmo sem ruído, o modelo grande só acerta 70,5% das palavras. Os números servem para comparar os modelos entre si, não para dizer como a app ouve uma pessoa.
+- A app foi afinada para os erros do Vosk e recebe dele 5 hipóteses. O Whisper deu só uma. Isso favorece o Vosk nas frases certas.
+- O tempo é o de um servidor do GitHub, não o de um telemóvel.
+
+**O que faria mudar de ideias:** 50 a 100 frases ditas por pessoas de cá, gravadas com autorização e guardadas só no telemóvel, ouvidas pelos dois num Pixel 6 Pro. O small teria de acertar mais frases por inteiro sem mais horas erradas, responder em poucos segundos e não fechar a app por falta de memória. Falta também medir a bateria e o aquecimento. Nada disto está provado.
+
 ### Várias hipóteses do motor
 
 Bateria sintética, em português. Os erros de cada hipótese são independentes; num motor real aparecem juntos, por isso o ganho real é menor.
@@ -75,6 +109,7 @@ OUTRAS
 - **Mais › Ajuda › «Palavras não percebidas»**: por frequência, com «Copiar». A lista que trouxeres vira testes em `tests/voz/conjuntos/reais.txt`.
 - Uma queda ou uma pancada na cabeça fica como nota, mesmo com «temos de ir às urgências» antes. Na 101 «ele bateu com a cabeça» não dava nada.
 - **Travão novo:** as frases que já saem certas ficam numa lista (`falado-pt-certas.json`) e não podem voltar atrás (parte `falado-pt` da verificação).
+- **Três frases saíram do travão ao juntar a 104, e continuam contadas como erradas:** «soro no nariz, estava cheio de ranhoca» (a 104 guarda o soro como nota, porque não é uma dose), «papinha de inhame ao almoço, lambeu a colher» e «a fralda da noite vinha com cocó e a roupa toda suja» (a 104 pergunta a hora quando só se disse «ao almoço» ou «da noite»). O resultado esperado não foi mudado. O registo não se perde em nenhuma das três.
 
 Defeito antigo corrigido: «mamada 10 minutos à 1» perdia a mamada.
 

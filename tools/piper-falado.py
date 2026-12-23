@@ -7,8 +7,9 @@ semente fixa, a RUIDO dB abaixo da voz. O Vosk é o modelo português pequeno qu
 O choro, a televisão e a rua são imitações: isto não substitui um telemóvel real.
 
 Uso: python3 tools/piper-falado.py <voz.onnx> <modelo do Vosk> <frases.txt> <saida.jsonl> [n]
+     python3 tools/piper-falado.py <voz.onnx> --gravar <frases.txt> <pasta> [n]   (só o som, para tools/ouvir.py)
 """
-import io, json, sys, wave
+import io, json, os, sys, wave
 import numpy as np
 from piper import PiperVoice, SynthesisConfig
 from vosk import KaldiRecognizer, Model, SetLogLevel
@@ -59,9 +60,13 @@ def mix(x, z):
     return x + z / (np.sqrt((z ** 2).mean()) + 1e-9) * a * 10 ** (-RUIDO / 20)
 
 
-def hear(model, x):
+def pcm(x):
     x = np.concatenate([np.zeros(SR // 3), x, np.zeros(SR // 2)]); x = x / max(1, np.abs(x).max()) * 0.95
-    r = KaldiRecognizer(model, SR); r.SetMaxAlternatives(5); parts = []; d = (x * 32767).astype(np.int16).tobytes()
+    return (x * 32767).astype(np.int16).tobytes()
+
+
+def hear(model, d):
+    r = KaldiRecognizer(model, SR); r.SetMaxAlternatives(5); parts = []
     for i in range(0, len(d), 8000):
         if r.AcceptWaveform(d[i:i + 8000]): parts.append(json.loads(r.Result()))
     parts.append(json.loads(r.FinalResult()))
@@ -75,16 +80,32 @@ def hear(model, x):
     return out[:5]
 
 
+def guarda(voice, L, tv, dst):
+    """The same sounds, kept in files, so that several recognizers hear exactly the same. And 10 of each noise with nobody speaking."""
+    os.makedirs(dst, exist_ok=True)
+    def grava(nome, x):
+        with wave.open(os.path.join(dst, nome + '.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm(x))
+    for i, f in enumerate(L):
+        x = say(voice, f['f'], (0.85, 1.0, 1.15)[i % 3]); k = int(rng.integers(0, len(tv)))
+        Z = {'sem': None, 'choro': cry(len(x)), 'televisao': np.resize(np.roll(tv, -k), len(x)), 'rua': street(len(x))}
+        for z, w in Z.items(): grava(f'{i:04d}-{z}', x if w is None else mix(x, w))
+    for j in range(10):
+        n = int(SR * 4)
+        for z, w in {'sem': rng.normal(size=n) * .02, 'choro': cry(n), 'rua': street(n)}.items(): grava(f'x{j:03d}-{z}', w / (np.sqrt((w ** 2).mean()) + 1e-9) * (.0005 if z == 'sem' else .05))
+    print(len(os.listdir(dst)), 'ficheiros')
+
+
 def main():
-    onnx, md, src, dst = sys.argv[1:5]; n = int(sys.argv[5]) if len(sys.argv) > 5 else 10 ** 9
-    voice, model = PiperVoice.load(onnx), Model(md)
+    onnx, md, src, dst = sys.argv[1:5]; n = int(sys.argv[5]) if len(sys.argv) > 5 else 10 ** 9; gravar = md == '--gravar'
+    voice, model = PiperVoice.load(onnx), None if gravar else Model(md)
     L = [json.loads(x) for x in open(src, encoding='utf-8') if x.startswith('{')][:n]
     tv = np.concatenate([say(voice, t, 0.9, p) for t, p in (('Boa noite. O governo anunciou hoje novas medidas para os transportes públicos em Lisboa e no Porto.', .85), ('Amanhã esperam-se aguaceiros no litoral e descida da temperatura no interior.', 1.18), ('E agora o desporto, com a vitória da equipa da casa por duas bolas a uma.', .92))])
+    if gravar: return guarda(voice, L, tv, dst)
     with open(dst, 'w', encoding='utf-8') as o:
         for i, f in enumerate(L):
             x = say(voice, f['f'], (0.85, 1.0, 1.15)[i % 3]); k = int(rng.integers(0, len(tv)))
             Z = {'sem': None, 'choro': cry(len(x)), 'televisao': np.resize(np.roll(tv, -k), len(x)), 'rua': street(len(x))}
-            for z, w in Z.items(): o.write(json.dumps({'i': i, 'z': z, 'alts': hear(model, x if w is None else mix(x, w))}, ensure_ascii=False) + '\n')
+            for z, w in Z.items(): o.write(json.dumps({'i': i, 'z': z, 'alts': hear(model, pcm(x if w is None else mix(x, w)))}, ensure_ascii=False) + '\n')
             if i % 25 == 24: print(f'{i + 1} frases ouvidas', flush=True)
 
 

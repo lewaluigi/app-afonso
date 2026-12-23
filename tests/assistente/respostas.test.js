@@ -23,6 +23,7 @@ const EVIL = '<img src=x onerror="window.__xss=1">"\'&';
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await p.addInitScript(([lang]) => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('lang', lang); set('country', 'PT'); set('hideInstall', true); sessionStorage.setItem('s', 1); }, [lang]);
     await p.goto(url); await p.waitForTimeout(300);
+    await p.waitForFunction(() => window.askWarm === true, null, { timeout: 15000 }).catch(() => ok(false, 'T-104w: o assistente não se preparou com a app parada')); // (ninguém pergunta no primeiro segundo; o limite de 100 ms por resposta não mudou)
     if (!await p.evaluate(() => typeof askRun === 'function')) for (const f of ['nlu.js', 'askdata.js', 'answer.js']) await p.addScriptTag({ url: new URL(f, url).href });
     const now = Date.now(), dm = age == null ? null : demo(age, now);
     await p.evaluate(([recs, settings]) => {

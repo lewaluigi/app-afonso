@@ -1,0 +1,121 @@
+# O Vosk (o da app) e o Whisper (whisper.cpp) a ouvir os mesmos ficheiros de som em pt-PT. Só mede: não bloqueia nada,
+# não publica nada e o Whisper não entra na app. Corre tudo aqui; nenhum som sai para outro serviço.
+name: Comparar Vosk e Whisper (som)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['prep-105']
+    paths: ['.github/workflows/voz-comparar.yml', 'tools/ouvir.py', 'tools/piper-falado.py']
+permissions:
+  contents: read
+concurrency:
+  group: comparar-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MODELOS: https://huggingface.co/ggerganov/whisper.cpp/resolve/main
+  VOSK: https://github.com/${{ github.repository }}/releases/download/voz-modelos/vosk-model-small-pt-0.3.zip
+jobs:
+  som:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: |
+          python3 -m pip install -q piper-tts==1.3.0 vosk==0.3.45 numpy
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_PT/tug%C3%A3o/medium
+          curl -sSfL --retry 5 --retry-all-errors -o voz.onnx "$B/pt_PT-tug%C3%A3o-medium.onnx"
+          curl -sSfL --retry 5 --retry-all-errors -o voz.onnx.json "$B/pt_PT-tug%C3%A3o-medium.onnx.json"
+          python3 tools/piper-falado.py voz.onnx --gravar tests/voz/conjuntos/falado-pt.txt sons
+          tar cf sons.tar sons; sha256sum voz.onnx sons.tar
+      - uses: actions/upload-artifact@v7
+        with: { name: sons, path: sons.tar, retention-days: 5 }
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w
+          # sem -march=native: as máquinas do GitHub não são todas iguais, e o mesmo programa corre em todas
+          cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON >/dev/null
+          cmake --build w/build -j4 --target whisper-cli >/dev/null; cp w/build/bin/whisper-cli . ; ./whisper-cli --help 2>&1 | head -3
+      - uses: actions/upload-artifact@v7
+        with: { name: motor, path: whisper-cli, retention-days: 5 }
+  ouvir:
+    needs: [som, motor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { m: vosk, p: 1/1 }
+          - { m: base, p: 1/2 }
+          - { m: base, p: 2/2 }
+          - { m: small, p: 1/4 }
+          - { m: small, p: 2/4 }
+          - { m: small, p: 3/4 }
+          - { m: small, p: 4/4 }
+          - { m: small-q5_1, p: 1/3 }
+          - { m: small-q5_1, p: 2/3 }
+          - { m: small-q5_1, p: 3/3 }
+          - { m: large-v3-turbo, p: 1/4, x: --de3 }
+          - { m: large-v3-turbo, p: 2/4, x: --de3 }
+          - { m: large-v3-turbo, p: 3/4, x: --de3 }
+          - { m: large-v3-turbo, p: 4/4, x: --de3 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v8
+        with: { name: sons }
+      - uses: actions/download-artifact@v8
+        with: { name: motor }
+      - name: Ouvir
+        env: { M: '${{ matrix.m }}', P: '${{ matrix.p }}', X: '${{ matrix.x }}' }
+        run: |
+          tar xf sons.tar; chmod +x whisper-cli; export WHISPER=$PWD/whisper-cli; mkdir -p saida
+          if [ "$M" = vosk ]; then python3 -m pip install -q piper-tts==1.3.0 vosk==0.3.45 numpy; curl -sSfL --retry 5 --retry-all-errors -o m.zip "$VOSK"; unzip -q m.zip; F=vosk-model-small-pt-0.3
+          else F=ggml-$M.bin; curl -sSfL --retry 5 --retry-all-errors -o "$F" "$MODELOS/$F"; sha256sum "$F"; fi
+          python3 tools/ouvir.py "$M" "$F" sons "saida/$M-${P%/*}.jsonl" --parte "$P" $X
+      - uses: actions/upload-artifact@v7
+        with: { name: 'ouvido-${{ matrix.m }}-${{ strategy.job-index }}', path: saida, retention-days: 30 }
+  tempo: # todos na mesma máquina, um de cada vez
+    needs: [som, motor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v8
+        with: { name: sons }
+      - uses: actions/download-artifact@v8
+        with: { name: motor }
+      - run: |
+          lscpu | grep -i 'model name\|^CPU(s)'; tar xf sons.tar; chmod +x whisper-cli; export WHISPER=$PWD/whisper-cli; mkdir -p t
+          python3 -m pip install -q piper-tts==1.3.0 vosk==0.3.45 numpy; curl -sSfL --retry 5 --retry-all-errors -o m.zip "$VOSK"; unzip -q m.zip
+          python3 tools/ouvir.py vosk vosk-model-small-pt-0.3 sons t/x.txt --so 40 --tempo t/tempo.json
+          for M in base small small-q5_1 large-v3-turbo; do curl -sSfL --retry 5 --retry-all-errors -o ggml-$M.bin "$MODELOS/ggml-$M.bin"; python3 tools/ouvir.py $M ggml-$M.bin sons t/x.txt --so 40 --tempo t/tempo.json; rm -r ggml-$M.bin json-$M; done; rm t/x.txt
+      - uses: actions/upload-artifact@v7
+        with: { name: ouvido-tempo, path: t, retention-days: 30 }
+  comparar:
+    needs: [ouvir, tempo]
+    if: always() && needs.som.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'ouvido-*', path: ouvido, merge-multiple: true }
+      - run: |
+          npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+          node tests/voz/ouvidos-comparar.js --pasta ouvido --relatorio ouvido/comparar.md --json ouvido/linhas.json
+          cat ouvido/comparar.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: comparacao, path: ouvido, retention-days: 30 }

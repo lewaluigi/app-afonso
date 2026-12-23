@@ -62,13 +62,15 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-- **Feito:** 102 no live. 103 no repositório e no ramo de trabalho (o código da 103 está em `web-beta/`; o `web/` continua na 102).
-- **A meio:** a 103 nos testes. O diário que evita perder um registo quando a app morre logo a seguir foi reprovado duas vezes pelo verificador independente e refeito; a terceira versão (`0139338`) foi aprovada (`d-verificador-5.md` a `-7.md`). A caça aos erros de 30 dias encontrou horas de doses erradas à volta da mudança da hora, já corrigidas (`d-caca-103.md`, T-103o).
-- **Dose errada, também no live:** «1,25 ml» ficava «25 ml» (T-103q). Corrigido na 103 dos testes; o live (102) continua com o defeito até o dono autorizar.
-- **Próximo comando:** ver «Verificar tudo» do último commit de `ccr-19acc4e3-t9x3ul`; se estiver verde, `git push origin <esse commit>:main`, esperar pelo emulador e confirmar o `afonso-beta.apk` com data nova; depois a etiqueta `pronta-103`.
-- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza. Uma versão pronta leva uma etiqueta `pronta-10x`, para poder ir ao live sozinha.
-- **Ramos com trabalho por juntar:** `prep-104` (103 e números juntos; falta `prep-104-assistente`), `prep-105` (caixa negra e voz, já com `prep-104`), `prep-106` (gráficos, a receber `prep-104` e os passos do plano de design), `prep-107` (guias e regras do código, ainda sem a 103 final).
-- **Falhas por explicar:** nenhuma. As de 23/12 (`voz`, `facil` duas vezes, `lingua-escolha`) estão explicadas em `docs/relatorios/d-RELATORIO.md`.
+- **Feito:** 102 no live (`web/`, congelado). A 103 está completa em `web-beta/`, no ramo `ccr-19acc4e3-t9x3ul`. A parte dos dados foi aprovada pelo verificador independente (`d-verificador-7.md`).
+- **A meio:** fechar as doses da 103 (T-103q). O verificador reprovou doze rondas seguidas (`d-verificador-doses.md` a `-12.md`), quase todas por frases com o frasco dito (mg por ml). O último commit do ramo corrige a décima segunda. Falta a décima terceira ronda e «Verificar tudo» verde no último commit do ramo.
+- **Atenção ao site de testes:** o `main` está em `9096195`, uma 103 anterior que ainda tem erros de dose. O `afonso-beta.apk` ainda não tem data nova: o emulador falhou nesse commit por dois pontos do telemóvel cheio, já corrigidos.
+- **Dose errada, também no live:** «1,25 ml» fica «25 ml», e em «vitamina D e brufen 3 ml» os 3 ml vão para a vitamina D. O live (102) continua com os dois defeitos até o dono autorizar.
+- **Próximo comando:** com a ronda aprovada e a verificação verde, `git push origin <esse commit>:main`, esperar pelo emulador, confirmar o `afonso-beta.apk` com data nova, pôr a etiqueta `pronta-103` e provar numa cópia que publicar a partir dela não leva nada das seguintes.
+- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza.
+- **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
+- **Ramos com trabalho por juntar:** `prep-104` (já com as doses da 103; falta `prep-104-assistente`), `prep-105` (caixa negra, voz e comparação com o Whisper), `prep-106` (design e gráficos), `prep-107` (guias, regras do código e endereço). Cada um recebe o anterior quando este estiver fechado.
+- **Falhas por explicar:** nenhuma no GitHub. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 

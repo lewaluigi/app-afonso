@@ -12,7 +12,7 @@ const nova = process.env.PARA || path.join(L.RAIZ, 'web-beta');
   const b = await L.chromium.launch();
   // o mesmo texto nos dois ficheiros: qualquer um deles pode ser o novo
   const corpo = f => (/async function halfUp\(\) \{[\s\S]*?\n\}\n/.exec(fs.readFileSync(path.join(nova, f), 'utf8')) || [f])[0]; L.ok('T-106r: a recomposição é a mesma em app.js e i18n.js', corpo('app.js') === corpo('i18n.js') && corpo('app.js').length > 500);
-  // (not covered, and said in docs/relatorios/h-design.md: app.js and i18n.js both old with others new; i18n.js is the first file the page asks for)
+  // (not covered, and said in docs/relatorios/h-design.md, version 106: app.js and i18n.js both old with others new; i18n.js is the first file the page asks for)
   // tarde: files that do not arrive in the short visit after the update, so the phone keeps the old ones with the other new ones
   const voltas = process.env.LENTA ? [[+process.env.LENTA]] : [[150], [400], [100, /\/app\.js$/], [100, /\/(i18n|ledger|askdata)\.js$/]];
   for (const [lenta, tarde] of voltas) for (const antes of ['?code=abc', '?a=feed']) for (const semRede of [false, true]) {
