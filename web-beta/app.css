@@ -167,7 +167,6 @@ select{appearance:auto}
 .btn.morelog{justify-content:space-between;padding:0 var(--s4)}
 .btn.urg{margin-top:var(--s4);color:var(--red)}
 .h2day{margin-bottom:.15rem}
-.daysum{margin:0 var(--s1) var(--s2);color:var(--mute);font-size:var(--t-sub)}
 
 /* ---------- alerts and buttons ---------- */
 .alert{hyphens:auto;overflow-wrap:anywhere;border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-bottom:var(--s3);border:2px solid}
@@ -721,6 +720,10 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .sumr i{font-style:normal;color:var(--mute)}
 /* the next feed, under the four buttons */
 .nextf{margin:var(--s3) var(--s1) var(--s3);display:flex;flex-wrap:wrap;gap:0 var(--s2);align-items:baseline}.nextf b{font-weight:650}.nextf small{color:var(--mute);margin:0}
+/* today in four numbers */
+.today4{gap:var(--s2);padding-inline:var(--s2);margin-bottom:var(--s3)}.today4>div{border-top:.2rem solid var(--c);padding-top:var(--s1);min-width:0}.today4 b{white-space:nowrap;letter-spacing:-.02em}.today4 span,.today4 small{display:block;line-height:1.25}.today4 small{font-size:var(--t-cap);color:var(--mute);margin:0}
+@container (max-width: 25rem){.today4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s3)}}
+@container (max-width: 17rem){.today4{grid-template-columns:minmax(0,1fr)}}
 /* The smallest phones (320 px) with the letter at 200%: the space around the text does not grow with the letter, and a word
    that would not fit in the line whole has a slightly smaller letter (never under 1.4 times the normal one) instead of being cut (T-106l) */
 #view,#sheet,#hdr{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}

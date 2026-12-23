@@ -208,6 +208,20 @@ const T = {
       ok(`T-106h1 ${lang}: sem erros`, !p.errs.length, p.errs); await p.context().close(); }
     const late = await phone(b, url, { at: '2026-12-23T16:40:00' }); await seed(late, five); ok('T-106h1 depois da hora: «Pode estar na hora de comer»', /^Pode estar na hora de comer/.test(await line(late)), await line(late)); await late.context().close();
     for (const [n, L] of [['sem registos', []], ['com 4 refeições', five.slice(1)]]) { const p = await phone(b, url, { at }); await seed(p, L); ok(`T-106h1 ${n}: não inventa uma hora`, await line(p) === '', await line(p)); await p.context().close(); }
+  },
+  // Today so far in four numbers: counted here, by hand, from the list of records
+  async hoje2({ b, url }) {
+    const at = '2026-12-23T15:00:00', t = (h, m = 0) => new Date(2026, 11, 23, h, m).getTime(), F = (id, k, ts, r) => ({ id: 'quatro' + String(id).padStart(6, '0'), k, ts, ...r });
+    // 3 bottles, 90 + 120 + 80 = 290 ml, and one breast: 4 feeds. Sleep 23:00 to 06:30 (6h 30m of today) and 09:00 to 10:15 (1h 15m): 7h 45m. Nappies: wet, both, dirty: 3, with 2 wet and 2 dirty. 37,2 and 38,4
+    const R = [F(1, 'feed', t(1), { m: 'bottle', ml: 90, milk: 'formula' }), F(2, 'feed', t(7), { m: 'bottle', ml: 120, milk: 'formula' }), F(3, 'feed', t(11), { m: 'bottle', ml: 80, milk: 'breast' }), F(4, 'feed', t(13), { m: 'breast', end: t(13, 10), lm: 10, rm: 0, s0: 'L', s1: 'L' }), F(5, 'sleep', t(-1), { end: t(6, 30), type: 'night' }), F(6, 'sleep', t(9), { end: t(10, 15), type: 'nap' }), F(7, 'nappy', t(7, 5), { w: 1, d: 0 }), F(8, 'nappy', t(10, 20), { w: 1, d: 1 }), F(9, 'nappy', t(12), { w: 0, d: 1 }), F(10, 'temp', t(8), { c: 38.4 }), F(11, 'temp', t(12), { c: 37.2 })];
+    const cells = p => p.evaluate(() => { tab = 'home'; render(true); return [...document.querySelectorAll('#view .today4>div')].map(d => [...d.children].map(x => emText(x.textContent)).join(' ').replace(/[\u2060]/g, '')); });
+    const W = { pt: ['4 refeições 290 ml em biberão', '7h 45m sono', '3 fraldas 2 xixi · 2 cocó', '38,4 °C temperatura a mais alta'], en: ['4 feeds 290 ml by bottle', '7h 45m sleep', '3 nappies 2 wet · 2 dirty', '38.4 °C temperature the highest'], es: ['4 tomas 290 ml en biberón', '7h 45m sueño', '3 pañales 2 pis · 2 caca', '38,4 °C temperatura la más alta'], fr: ['4 repas 290 ml au biberon', '7h 45m sommeil', '3 couches 2 pipi · 2 selles', '38,4 °C température la plus haute'] };
+    for (const lang of Object.keys(W)) { const p = await phone(b, url, { at, lang }); await seed(p, R); const c = await cells(p); ok(`T-106h2 ${lang}: os quatro números de hoje, contados à mão`, JSON.stringify(c) === JSON.stringify(W[lang]), c);
+      if (lang === 'pt') { ok('T-106h2 a lista de hoje continua inteira, a um toque de corrigir', await p.evaluate(() => document.querySelectorAll('#view .tl li').length) === 11, await p.evaluate(() => document.querySelectorAll('#view .tl li').length)); ok('T-106h2 os números só informam: nenhum botão novo', await p.evaluate(() => !document.querySelector('.today4 button,.today4 [data-a]'))); }
+      ok(`T-106h2 ${lang}: sem erros`, !p.errs.length, p.errs); await p.context().close(); }
+    const i = await phone(b, url, { at, units: 'i' }); await seed(i, R); const ci = await cells(i); ok('T-106h2 imperiais: 290 ml são 9,8 oz e 38,4 °C são 101,1 °F', /9,8 oz/.test(ci[0]) && /^101,1 °F/.test(ci[3]), ci); await i.context().close();
+    const o = await phone(b, url, { at }); await seed(o, [R[0], R[6]]); const co = await cells(o); ok('T-106h2 um de cada: no singular, e sem temperatura diz «sem medição»', co[0].startsWith('1 refeição ') && co[2].startsWith('1 fralda ') && co[3] === '– temperatura sem medição', co); await o.context().close();
+    const z = await phone(b, url, { at }); await seed(z, []); ok('T-106h2 sem registos hoje: nenhum zero, só a frase', (await cells(z)).length === 0 && /Ainda sem registos hoje/.test(await z.evaluate(() => document.querySelector('#view').textContent))); await z.context().close();
   }
 };
 (async () => {

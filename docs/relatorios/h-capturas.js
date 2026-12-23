@@ -6,6 +6,7 @@ const [step, when] = process.argv.slice(2), NOW = '2026-12-23T15:00:00', NOITE =
 const home = p => p.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; render(true); });
 const go = (p, t, h, s) => p.evaluate(([t, h, s]) => { document.body.classList.remove('open'); tab = t; if (h) hsub = h; if (s) sub = s; render(true); scrollTo(0, 0); }, [t, h, s]);
 const card = (p, id) => p.evaluate(id => { const e = document.querySelector(`[data-gr="${id}"]`) || document.querySelector(id); if (e) { e.scrollIntoView({ block: 'start' }); scrollBy(0, -80); } }, id);
+const hoje2 = async p => { await home(p); await p.evaluate(() => { document.querySelector('.h2day').scrollIntoView(); scrollBy(0, -90); }); };
 const S = {
   aviso: [['claro-pt', { font: 200 }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }], ['claro-fr', { font: 200, size: 'xl', lang: 'fr' }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }],
     ['escuro-pt', { theme: 'night' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }], ['madrugada-pt', { theme: 'dawn' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }]],
@@ -24,6 +25,7 @@ const S = {
   resumo: [['claro-pt', {}, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['escuro-es', { theme: 'night', lang: 'es' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }],
     ['madrugada-pt', { theme: 'dawn' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['claro-fr-200', { lang: 'fr', font: 200, units: 'i' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }]],
   hoje1: [['claro-pt', {}, home], ['escuro-fr', { theme: 'night', lang: 'fr' }, home], ['madrugada-pt', { theme: 'dawn' }, home], ['claro-en-200', { lang: 'en', font: 200, units: 'i' }, async p => { await home(p); await p.evaluate(() => { document.querySelector('.tile[data-v=temp]').scrollIntoView(); }); }]],
+  hoje2: [['claro-pt', {}, hoje2], ['escuro-fr', { theme: 'night', lang: 'fr' }, hoje2], ['maisescuro-es', { theme: 'dim', lang: 'es' }, hoje2], ['claro-en-200', { lang: 'en', font: 200, units: 'i' }, hoje2]],
   outros: [['claro-pt-urgente', {}, async p => { await p.evaluate(() => A.urgent()); }], ['madrugada-pt-urgente', { theme: 'dawn' }, async p => { await p.evaluate(() => A.urgent()); }],
     ['escuro-fr-peito', { theme: 'night', lang: 'fr' }, async p => { await p.evaluate(() => A.new({ v: 'breast' })); }], ['claro-en-esquecido', { lang: 'en' }, async p => { await p.evaluate(() => { const t = Date.now(); put({ id: newId(), k: 'feed', m: 'breast', ts: t - 170 * 6e4, segs: [{ s: 'L', a: t - 170 * 6e4 }] }, true); A.stopfeed(); }); }]]
 };
