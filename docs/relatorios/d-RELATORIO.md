@@ -331,3 +331,11 @@ No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando corr
 - **Causa:** está no ensaio. Lia o texto da folha 300 ms depois de a abrir, e o aviso «Esta conta já guarda o acesso de uma família» só aparece quando o servidor responde. Num computador lento, o aviso chegava depois dessa leitura, mas ainda a tempo de estar à vista antes do toque em «Guardar».
 - **Prova:** com a resposta do servidor atrasada 500 ms e 1,5 s antes do toque, o ensaio antigo falha sempre da mesma maneira. O novo lê a folha logo antes do toque e passa.
 - **A app não mudou.** Com o toque dado 350 ms depois de preencher, sem tempo para ler o aviso, também não substitui em silêncio.
+
+## Emulador, terceira ronda (sobre `12c6de2`)
+
+- **Resultado:** 64 de 65 no APK de testes ([51335066108](https://github.com/lewaluigi/app-afonso/actions/runs/51335066108)) e 62 de 63 na segunda corrida ([51339395564](https://github.com/lewaluigi/app-afonso/actions/runs/51339395564)). O APK novo não saiu.
+- **O que falhou:** só «telemóvel cheio (menos de 10 MB livres)», que é uma condição do ensaio e não uma resposta da app. O telemóvel ficou com 16 384 KB livres nas duas.
+- **Causa provável:** é espaço que o sistema guarda para si. A app já não conseguia abrir a base e avisou, e os pontos seguintes do telemóvel cheio passaram.
+- **O que mudou:** o ensaio tenta escrever mais 1 MB e só aceita o telemóvel como cheio se o sistema responder «sem espaço». O código da app não mudou.
+- **Também no mesmo commit:** os ensaios `morta`, `respostas` e `tempo` deixam de falhar por uma pausa da máquina (`e-diario.md`).
