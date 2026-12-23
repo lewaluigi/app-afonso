@@ -809,7 +809,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 103;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
-  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel."]],
+  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
@@ -990,7 +990,7 @@ const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSO
 const profGoneIds = () => { try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:gone')); return Array.isArray(l) ? l.filter(x => x === '' || /^[2-9]$/.test(x)) : []; } catch (e) { return []; } };
 const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:gone', JSON.stringify(l)) : localStorage.removeItem(LS_BASE + 'p:gone'); } catch (e) { } };
 const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
-const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
+const profWipe = id => { const pre = LS_BASE + id + ':'; if (typeof jrWipe === 'function') jrWipe(pre); try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify([...new Set(l)])); } catch (e) { } };
 // Records only on the screen, because the phone has no room: the app does not leave the page by itself, it shows the warning
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
@@ -1002,7 +1002,7 @@ function babyNew(extra) {
   if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
-  profSave([...ids, id]); profGo(id);
+  profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)
 }
 let babyBusy = false;
 Object.assign(EXTRA_ACTIONS, {

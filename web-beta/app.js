@@ -6,7 +6,7 @@
 // The service worker of 102 and earlier can serve the page of one version with the files of another (a page kept apart
 // for "/?code=…" or "/?a=feed"). Without the files this one needs nothing may run, and above all nothing may be written:
 // the old pages kept are dropped and everything is asked for again; without internet, it is said instead of a white page.
-if (typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function') {
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function') {
   (async () => {
     const say = () => {
       const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
@@ -205,7 +205,7 @@ function put(r, quiet) {
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); jrPut(r); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.

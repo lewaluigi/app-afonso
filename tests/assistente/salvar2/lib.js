@@ -38,6 +38,8 @@ const abre = async p => { await p.reload(); await pronto(p); };
 // parar a app, mudar o que está no telemóvel sem ela a correr, e abri-la
 const parado = async (p, f, a) => { await p.route('**/vazio.html', r => r.fulfill({ contentType: 'text/html', body: '<p>' })); await p.goto(p.site.url + 'vazio.html'); const x = await p.evaluate(f, a); return x; };
 const volta = async p => { await p.goto(p.site.url); await pronto(p); };
+// passaram horas: o diário das últimas mudanças (jrPut, T-103m) já expirou, e o que falta só está nas cópias
+const horas = p => p.evaluate(() => typeof jrDrop === 'function' && jrDrop(() => true));
 const mem = p => p.evaluate(() => [...recs.values()].map(r => ({ ...r })));
 const disk = (p, pre = 'bt:') => p.evaluate(pre => JSON.parse(localStorage.getItem(pre + 'buckets') || '[]').flatMap(b => JSON.parse(localStorage.getItem(pre + 'b:' + b) || '[]')), pre);
 const fill = (p, N, tag, name = 'Bia', dob = '2026-05-05', dias = 150) => p.evaluate(([N, tag, name, dob, dias]) => {
@@ -54,7 +56,7 @@ const ficheiro = async (p, text) => { await p.evaluate(() => svSheet()); await p
 const novo = (p, note) => p.evaluate(note => put({ id: newId(), k: 'note', text: note, ts: Date.now() }, true).id, note);
 const semIdb = p => p.addInitScript(() => { const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { if (/interno/.test(n) && !window.__idbok) throw new Error('fechada'); return o.call(this, n, v); }; });
 const corre = async cenas => { b = await chromium.launch(); const only = process.argv[2]; for (const [k, f] of Object.entries(cenas)) if (!only || only.split(',').includes(k)) { console.log('— ' + k); try { await f(); } catch (e) { ok('cena ' + k + ' rebentou: ' + e.message.split('\n')[0], false, e.stack.split('\n').slice(0, 4)); } for (const c of b.contexts()) await c.close(); } await b.close(); for (const s of sites) s.srv.close(); console.log(`\n${n - bad}/${n} passaram`); process.exit(bad ? 1 : 0); };
-module.exports = { NEW, cmp, igual, ok, uns, vivos, cloud, pronto, phone, janela, abre, parado, volta, mem, disk, fill, metas, copia, txt, warn, toca, ficheiro, novo, semIdb, corre, canon };
+module.exports = { NEW, cmp, igual, ok, uns, vivos, cloud, pronto, phone, janela, abre, parado, horas, volta, mem, disk, fill, metas, copia, txt, warn, toca, ficheiro, novo, semIdb, corre, canon };
 // telemóvel cheio de verdade: o Chromium recusa as escritas na IndexedDB (QuotaExceededError ao fechar a transação)
 module.exports.cheio = async (p, sim = true) => { const c = await p.context().newCDPSession(p); const o = new URL(p.site.url).origin; if (sim) { await c.send('Storage.overrideQuotaForOrigin', { origin: o, quotaSize: 1 }); await p.waitForTimeout(32000); /* o Chromium guarda o espaço livre durante 30 s */ } else await c.send('Storage.overrideQuotaForOrigin', { origin: o }); p.__cdp = c; };
 module.exports.lidas = p => p.evaluate(async () => { await svBusy; const o = []; for (const m of await svMetas()) { const l = await svRead(m); o.push({ pre: m.pre, why: m.why, n: m.n, gone: !!m.gone, lidos: l ? l.filter(svLive).length : null }); } return o; });

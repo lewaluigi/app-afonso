@@ -389,7 +389,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   await part('6. dados seguros', async () => {
     await front(); await getPage(); const ver = await page.evaluate(() => APP_VER);
     if (ver < 103) return ok('ℹ 6. a página publicada ainda é anterior à 103: dados seguros não testados', false, 'versão ' + ver, true);
-    MIN['6. dados seguros'] = 14;
+    MIN['6. dados seguros'] = 16;
     const canon = l => { const m = new Map(l.filter(r => r.u > 0).map(r => [r.id, JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]]))])); return m; };
     const cmp = (A, B) => { const a = canon(A), b = canon(B); let mud = 0, falta = 0; for (const [i, t] of a) if (!b.has(i)) falta++; else if (b.get(i) !== t) mud++; return { antes: a.size, depois: b.size, falta, mudados: mud, aMais: [...b.keys()].filter(i => !a.has(i)).length }; };
     const igual = d => d.antes > 200 && !d.falta && !d.mudados && !d.aMais, J = JSON.stringify;
@@ -397,17 +397,22 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const pronto = async () => { await getPage(); await page.evaluate(async () => { await SV.ready; await svBusy; }); await sleep(1200); };
     const folha = () => page.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : '');
     const antigo = JSON.parse(fs.readFileSync(path.join(__dirname, 'dados-101.json'), 'utf8')), D = Object.keys(antigo).filter(k => k.startsWith('b:')).flatMap(k => JSON.parse(antigo[k]));
+    // O WebView só leva o localStorage para o disco segundos depois (até um minuto, com várias escritas). Parar a app antes
+    // disso desfaz o que este ensaio lá pôs: em 51226680419 a app abriu com o que havia antes, e parecia perda de dados.
+    const noDisco = () => sleep(75000);
+    // 6z. o mesmo atraso, visto por quem usa: um registo feito e a app morta logo a seguir (bateria, paragem forçada). Tem de lá estar
+    for (const ms of [0, 1500]) { const id = await page.evaluate(ms => put({ id: newId(), k: 'nappy', ts: Date.now(), w: true, note: 'morta ' + ms }, true).id, ms); await sleep(ms); await restart(); await pronto(); ok(`6. T-103m registo feito e a app parada à força ${ms} ms depois: está lá`, await page.evaluate(id => recs.has(id) && !recs.get(id).x && LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).some(r => r.id === id), id)); }
     // 6a. o armazenamento deixado pela 101, aberto nesta versão
     await page.evaluate(async o => { LS.off = true; const B = LS_BASE; localStorage.clear(); await new Promise(k => { const q = indexedDB.deleteDatabase(SV_DB); q.onsuccess = q.onerror = q.onblocked = k; }); localStorage.setItem(B + 'p:lang', '"pt"'); for (const k in o) localStorage.setItem(B + ':' + k, o[k]); localStorage.setItem(B + ':hideInstall', 'true'); }, antigo);
-    await restart(); await pronto(); shot('dados-da-101'); let d = cmp(D, await mem()); ok('6. dados da versão 101 abertos nesta: iguais, registo a registo', igual(d), J(d));
+    await noDisco(); await restart(); await pronto(); shot('dados-da-101'); let d = cmp(D, await mem()); ok('6. dados da versão 101 abertos nesta: iguais, registo a registo', igual(d), J(d));
     const cp = await page.evaluate(async () => { const m = (await svMetas()).find(x => x.why === 'atualizacao'); return m ? svRead(m) : []; }); d = cmp(D, cp); ok('6. há uma cópia interna de antes da atualização, igual', igual(d), J(d));
     // 6b. o localStorage apagado
-    await page.evaluate(() => { LS.off = true; localStorage.clear(); }); await restart(); await pronto(); await getPage(); let t = await folha(); peek(shot('tudo-apagado'));
+    await page.evaluate(() => { LS.off = true; localStorage.clear(); }); await noDisco(); await restart(); await pronto(); await getPage(); let t = await folha(); peek(shot('tudo-apagado'));
     ok('6. localStorage apagado: a app abre a propor recuperar, com data, bebé e número de registos', /Emu/.test(t) && /\d{2}\/\d{2}\/\d{4}/.test(t) && /23\d /.test(t), t.slice(0, 300)); await tapEl('#sheet [data-a="svget"]'); await sleep(1500); d = cmp(D, await disco()); ok('6. localStorage apagado: recuperado com um toque, igual', igual(d), J(d));
-    await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; localStorage.setItem(LS_BASE + 'p:lang', '"pt"'); LS.set('hideInstall', true); LS.set('ver', 9999); }); await restart(); await pronto();
+    await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; localStorage.setItem(LS_BASE + 'p:lang', '"pt"'); LS.set('hideInstall', true); LS.set('ver', 9999); }); await noDisco(); await restart(); await pronto();
     // 6c. um mês estragado
     const raw = await page.evaluate(() => { LS.off = true; const b = LS.get('buckets', []).filter(x => /^\d/.test(x)).map(x => [x, localStorage.getItem(LS.pre + 'b:' + x)]).sort((x, y) => y[1].length - x[1].length)[0], s = b[1].slice(0, Math.floor(b[1].length * 0.6)); localStorage.setItem(LS.pre + 'b:' + b[0], s); return s; });
-    await restart(); await pronto(); t = await folha(); peek(shot('mes-estragado')); ok('6. dados estragados: a app diz e propõe recuperar', /Emu/.test(t) && !!await page.$('#sheet [data-a="svget"]'), t.slice(0, 300));
+    await noDisco(); await restart(); await pronto(); t = await folha(); peek(shot('mes-estragado')); ok('6. dados estragados: a app diz e propõe recuperar', /Emu/.test(t) && !!await page.$('#sheet [data-a="svget"]'), t.slice(0, 300));
     ok('6. dados estragados: o original ficou guardado, sem mudanças', await page.evaluate(async raw => { for (const m of await svMetas()) if (m.why === 'estragado' && await svText(m.key) === raw) return true; return false; }, raw)); await tapEl('#sheet [data-a="svget"]'); await sleep(1500); d = cmp(D, await disco()); ok('6. dados estragados: recuperado, igual', igual(d), J(d)); await page.evaluate(() => svBack());
     // 6d. telemóvel cheio: a partição dos dados sem espaço
     const livre = () => +(sh('df -k /data | tail -1').split(/\s+/)[3] || 0), l0 = livre(); sh(`fallocate -l ${Math.max(0, l0 - 3000)}K /data/local/tmp/cheio || dd if=/dev/zero of=/data/local/tmp/cheio bs=1024 count=${Math.max(0, l0 - 3000)}`, { timeout: 240000 }); const l1 = livre(); log('espaço livre (KB)', l0, '→', l1);
