@@ -136,3 +136,15 @@ Dois testers não concordam num ponto: para um, beber água não é um registo; 
 - Localmente: tudo o que está acima.
 - No GitHub: RESULTADO_GH
 - **Não testado num telemóvel real.**
+
+## Ensaios cuja resposta esperada mudou na junção com a 104, e porquê
+
+| Ensaio | Antes | Agora | Razão |
+|---|---|---|---|
+| `percebe`, «Fralda com xixi a um quarto para as doze» | 12:00, com pergunta | 11:45 | Um quarto para as doze é 11:45. A 104 perguntava por não saber |
+| `percebe` (pt-BR), «Troquei a fralda e estava sequinha» | fralda sem nada | fralda, com a nota «Seca» | É o mesmo que «estava seca», que já se esperava assim |
+| `pixel-94`, ponto 1 | «a pele toda vermelha» em «Não percebi» | sintoma com o texto dito | A app passou a perceber. O ensaio de «o que não se percebe fica à vista» usa agora outra frase |
+
+## A primeira frase
+
+As regras do português falado demoravam cerca de 1,7 s a ficar prontas, na primeira frase. Num sinal de alarme não pode ser. O alarme responde agora antes delas, e elas preparam-se aos bocados quando a app abre.
