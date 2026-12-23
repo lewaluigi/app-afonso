@@ -8,7 +8,7 @@ process.env.TZ = 'Europe/Lisbon';
 const { chromium } = require('playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8080/', N = +process.env.NUM_N || 200, SO = process.env.NUM_SO || '';
 let n = 0, bad = 0; const fails = [];
-const ok = (v, m) => { n++; if (!v) { bad++; fails.push(m); if (bad <= 60) console.log('  ✗ ' + m); } };
+const ok = (v, m) => { n++; if (!v) { bad++; fails.push(m); if (bad <= 300) console.log('  ✗ ' + m); } };
 const p2 = x => String(x).padStart(2, '0'), dmy = t => { const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`; }, hm = t => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
 const clean = s => String(s).replace(/[\u2060\u200b]/g, '');
 
