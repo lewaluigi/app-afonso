@@ -529,7 +529,8 @@ const data0 = ent => !!ent.kind && ent.kind !== 'note';
 const NLU_GLUE = /\b(de|da|do|das|dos|d|a|o|as|os|em|na|no|nas|nos|e|the|of|for|in|on|and|la|el|las|los|del|en|y|du|des|le|les|l|et|au|por|per|par|dia|day|jour|total|resumo|resumen|summary|resume|bilan|lista|list|liste|numero|number|nombre|registos?|registros?|entries|notes)\b/g;
 function nluNoun(n, ent, raw, lang) {
   if (!ent.kind || ent.qty.length || ent.at) return false;
-  const long = ent.periods.some(p => ['7d', '30d', 'lastD', 'week', 'lastweek', 'month', 'lastmonth', 'mon', 'span', 'year', 'lastyear', 'since'].includes(p.p)), ask = /\b(proxim[oa]s?|next|siguientes?|prochaine?s?|ultim[oa]s?|last|derniere?s?|medias?|average|promedio|moyenne)\b/g;
+  const long = ent.periods.some(p => ['7d', '30d', 'lastD', 'week', 'lastweek', 'month', 'lastmonth', 'mon', 'span', 'year', 'lastyear', 'since'].includes(p.p)), ask = /\b(proxim[oa]s?|next|siguientes?|prochaine?s?|ultim[oa]s?|last|derniere?s?|medias?(?= de\b| diari| por\b| hoje\b| hoy\b|$)|average|promedio|moyenne)\b/g;
+  if (/\b(?:y|e) medi[ao]\b/.test(n)) return false; // "durmió hora y media": a half, not an average
   if (!long && !ask.test(n)) return false;
   let r = n; for (const [a, b] of [...ent.spans].sort((x, y) => y[0] - x[0])) r = r.slice(0, a) + ' ' + r.slice(b);
   for (const [, re, ls] of NLU_KINDS) if (!ls || ls.includes(lang)) r = r.replace(new RegExp(re.source, 'g'), ' ');

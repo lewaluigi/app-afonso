@@ -166,7 +166,7 @@ const CASES = {
     }
     let r = await ask(p, 'mostra o que comeu ontem'); ok(r.big === '1' && /90/.test(r.all), 'T-12 e a resposta é a de ontem: ' + r.all);
     // what happened is still a record
-    for (const x of ['comeu sopa ontem às 12:30', 'mostrou os dentes ontem', 'dei paracetamol 2,5 ml às 9', 'esta semana dormiu mal', 'biberão de 90', 'ate soup yesterday at noon', 'tomó un biberón de 90', 'il a bu 90 ml']) ok(await p.evaluate(x => lgRoute(x) === 'log', x), `T-12 «${x}» continua a ser um registo`);
+    for (const x of ['comeu sopa ontem às 12:30', 'mostrou os dentes ontem', 'dei paracetamol 2,5 ml às 9', 'esta semana dormiu mal', 'biberão de 90', 'durmió hora y media', 'durmiohora y media', 'media dosis de paracetamol', 'siesta de media hora', 'ate soup yesterday at noon', 'tomó un biberón de 90', 'il a bu 90 ml']) ok(await p.evaluate(x => lgRoute(x) === 'log', x), `T-12 «${x}» continua a ser um registo`);
     ok(!p.errs.length, 'T-12 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
   'T-13': async b => {
