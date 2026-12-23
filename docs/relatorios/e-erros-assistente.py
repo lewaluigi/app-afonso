@@ -1,7 +1,7 @@
-# Erros de propósito da 104 (registos por texto e voz): um de cada vez, numa cópia limpa do último commit; o teste percebe tem de falhar.
+# Erros de propósito da 104 (registos por texto e voz): um de cada vez, numa cópia limpa do último commit; o teste percebe (ou medicamentos, 'med') tem de falhar.
 # python3 docs/relatorios/e-erros-assistente.py [E1 E2 …]   (na raiz do repositório, com tudo em commit)
 import subprocess, tempfile, sys, os
-L, C, V = [f'web-beta/{n}.js' for n in ['ledger', 'corrigir', 'vozfix']]
+L, C, V, N = [f'web-beta/{n}.js' for n in ['ledger', 'corrigir', 'vozfix', 'nlu']]
 E = [
  ('E1 o dia volta a entrar no nome do medicamento', L, "!LG_WHENW[lgLc(L)].test(x.f) && !/^\\d/.test(x.f)", "!/^\\d/.test(x.f)", 'T-20'),
  ('E2 «para a febre» volta a ser outro registo e fica com a hora do medicamento', L, "s = lgMedWhy(s, L);", "", 'T-20'),
@@ -18,6 +18,17 @@ E = [
  ('E13 a parte do dia fica sem perguntar a hora', L, "t.part ? { why: 'part', opts: t.part }", "false ? { why: 'part', opts: t.part }", 'T-60'),
  ('E14 um sinal de alarme passa por correção', C, "if (P && P.intent === 'alarm') return false;", "", 'T-07'),
  ('E15 sono de zero minutos guardado', L, "if (lgNoStart(o)) o =", "if (false) o =", 'T-19'),
+ ('E17 um medicamento sem registo cai noutro ao corrigir', C, "M.length ? r => is(r, M) : null", "null", 'med'),
+ ('E18 um medicamento sem registo cai noutro ao apagar', C, "if (M.length) R = R.filter(r => r.k === 'med' &&", "if (false) R = R.filter(r => r.k === 'med' &&", 'med'),
+ ('E19 «had», «teve» sozinhos voltam a ser correção', C, "&& values && !did", "&& (values || did)", 'med'),
+ ('E20 a dúvida volta a ter «Corrigir» como botão principal', C, "${q.unsure ? `<button", "${false ? `<button", 'med'),
+ ('E21 a hora dita ao apagar é ignorada', C, "R = R.filter(r => scIsAt(r, at));", "", 'med'),
+ ('E22 a pergunta por um xarope vira pergunta por qualquer medicamento', N, "(part.length ? part : c.filter(w => NLU_MED_FORM.has(w)))", "(part)", 'med'),
+ ('E23 «dois ml e meio» volta a ser 2 ml', L, "s = lgHalves(s, lc);", "", 'med'),
+ ('E24 ml de um medicamento desconhecido é biberão', L, "|| !!medHit || !!doseOf", "|| !!medHit", 'med'),
+ ('E25 a dose em mg perde-se', L, "if (mg && !dm && !sp)", "if (false)", 'med'),
+ ('E26 «não dei» fica como toma', L, "else if (isMed && /(?:^| )(?:nao", "else if (false && /(?:^| )(?:nao", 'med'),
+ ('E27 o nome fica «Paracetamol para»', C, "while (W.length && !real(W[W.length - 1])) W.pop();", "", 'med'),
  ('E16 «rabinho» volta a ser banho', V, "medico medica rabinho rabinhos", "medico medica", 'T-18'),
 ]
 root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip(); so = sys.argv[1:]; mau = 0
@@ -27,7 +38,7 @@ for nome, f, a, b, t in E:
     d = tempfile.mkdtemp(prefix='erro-'); subprocess.run(f'git -C "{root}" archive HEAD web-beta tests/assistente | tar -x -C "{d}"', shell=True, check=True)
     p = os.path.join(d, f); s = open(p, encoding='utf8').read()
     if s.count(a) != 1: print(f'?? {nome}: o texto a trocar aparece {s.count(a)} vezes'); mau += 1; continue
-    open(p, 'w', encoding='utf8').write(s.replace(a, b)); r = subprocess.run(['node', 'tests/assistente/percebe.test.js', '--so', t], cwd=d, capture_output=True, text=True, timeout=280)
+    open(p, 'w', encoding='utf8').write(s.replace(a, b)); r = subprocess.run((['node', 'tests/assistente/medicamentos.test.js'] if t == 'med' else ['node', 'tests/assistente/percebe.test.js', '--so', t]), cwd=d, capture_output=True, text=True, timeout=280)
     l = [x.strip() for x in r.stdout.split('\n') if '✗' in x]; apanhado = r.returncode != 0 and l and not any('Cannot find module' in x for x in [r.stderr])
     print(f"{'APANHADO' if apanhado else 'PASSOU'}  {nome} ({t}): {len(l)} falhas. {l[0][:150] if l else r.stderr[:150]}", flush=True); mau += not apanhado; subprocess.run(['rm', '-rf', d])
 print('Todos apanhados' if not mau else f'{mau} por apanhar'); sys.exit(1 if mau else 0)

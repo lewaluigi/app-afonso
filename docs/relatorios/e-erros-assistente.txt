@@ -1,0 +1,17 @@
+APANHADO  E1 o dia volta a entrar no nome do medicamento (T-20): 2 falhas. ✗ T-20 pt «Tomou o antibiótico hoje às 8 da manhã»
+APANHADO  E2 «para a febre» volta a ser outro registo e fica com a hora do medicamento (T-20): 5 falhas. ✗ T-20 pt «Dei ben-u-ron para a febre às 13h»
+APANHADO  E3 «menos um quarto» ignorado (T-16): 12 falhas. ✗ T-16 pt «Biberão de 90 às duas menos um quarto»
+APANHADO  E4 a cabeça volta a ser febre ou altura (T-06): 14 falhas. ✗ T-06 pt «O perímetro cefálico deu 41,2»
+APANHADO  E5 a água conta como leite (T-23): 8 falhas. ✗ T-23 pt «Bebeu 30 ml de água às 13»
+APANHADO  E6 o que preparei conta como bebido (T-14): 14 falhas. ✗ T-14 pt «Biberão de 180 mas só bebeu 130»
+APANHADO  E7 acordar não fecha o sono da mesma frase (T-08): 13 falhas. ✗ T-08 pt «Adormeceu às 11 da noite e acordou às 7»
+APANHADO  E8 corrigir muda logo, sem o botão (T-07): 30 falhas. ✗ T-07 pt [xixi] «Enganei-me, era cocó» mudou dados sem confirmar
+APANHADO  E9 a hora corrigida cai no futuro ou no dia errado (T-07): 1 falhas. ✗ T-07 pt [bib] «Afinal foi às 4 e meia»
+APANHADO  E10 apagar sem confirmar (T-55): 7 falhas. ✗ T-55 pt [bib] «Apaga o último registo» mudou dados sem confirmar
+APANHADO  E11 corrigir a dose muda o nome (T-07): 1 falhas. ✗ T-07 pt [med] «Afinal só dei 3 ml de ben-u-ron»
+APANHADO  E12 duas fraldas com duas horas viram uma (T-22): 15 falhas. ✗ T-22 pt «Três fraldas de xixi, às 7, às 10 e às 13»
+APANHADO  E13 a parte do dia fica sem perguntar a hora (T-60): 13 falhas. ✗ T-60 pt «Mamou na direita 10 minutos hoje de manhã»
+APANHADO  E14 um sinal de alarme passa por correção (T-07): 2 falhas. ✗ T-07 «Engano, está roxo e não respira» tratada como correção (true)
+APANHADO  E15 sono de zero minutos guardado (T-19): 3 falhas. ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951300551,"end":1797951300551,"id":"0mxytylwopgaw","u":1797951600744,"by":"Mãe"}]
+APANHADO  E16 «rabinho» volta a ser banho (T-18): 2 falhas. ✗ T-18 pt «38,1 no rabinho»
+Todos apanhados

@@ -143,7 +143,6 @@ function ptFala(text) {
   R(`\\b((?:bebeu|mamou|tomou|papou|dei(?:-lhe)?|biberao de)) ((?:${FALA_AMT})(?: ?ml)?) ((?:as|a|ao) ${FALA_HM}${FALA_PER}),? e (?=(?:(?:${FALA_AMT}))(?: ?ml)? (?:as|a|ao) ${FALA_HM}\\b)`, '$1 $2 $3. bebeu ');
   R(`\\b(?:costuma|costumava|normalmente|costumam) (?:ele |ela )?(?:beber|bebe|mamar|mama|comer|come|tomar|toma) (?:${FALA_AMT})(?: ?ml)?(?=,? (?:mas|e|so que) )`, mark);
   R(`\\b(?:fiz|preparei|fizemos|aqueci|fiz-lhe|preparei-lhe) (?:um |o )?biberao (?:de |com )(?:(?:${FALA_AMT}))(?: ?ml)?,? (?:e|mas|e ele|e ela) (?:(?:ele|ela|o bebe|a bebe) )?(?:so )?(?:bebeu|mamou|tomou) (?:so )?(?=(?:(?:${FALA_AMT}))\\b)`, 'bebeu ');
-  R('\\b(?:\\d+|um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez) (?:ml|mililitros) e meio\\b', m => m.replace(/ (?:ml|mililitros) e meio$/i, ' e meio ml'));
   R(`^ *((?:vinte|dezanove|dezoito|vinte e (?:uma|duas|tres)) e (?:meia|um quarto|dez|quinze|vinte|vinte e cinco|trinta|quarenta|quarenta e cinco|cinquenta)),(?= *\\p{L})`, 'às $1,');
   R('\\b(dei|deu|dei-lhe|deu-lhe) (mama|de mamar|maminha|peito) ((?:as|a|ao) [^,.;]{3,20}?) e (?=(?:as|a|ao) (?:uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|meio))', '$1 $2 $3. $1 $2 ');
   // the time it is now, said first: "são dez e vinte e cinco e bebeu noventa"
@@ -209,8 +208,8 @@ function ptFala(text) {
   // "há duas horas e meia", "dormiu três horas e um quarto": how long, not a time of the clock
   R(`(?<!\\b(?:as|a|ao|das|pelas|sao|eram|desde as|ate as) )\\b(${FALA_U}|dez|onze|doze|\\d{1,2}) horas? e (meia|um quarto|tres quartos)\\b`, (m, h, x) => { if (/ hora e /i.test(m) && !/^(?:1|uma) /i.test(m)) return m; const W = NLU_NUM.pt.w, v = /^\\d/.test(h) ? +h : W[falaFlat(h)]; return v > 0 && v < 15 ? `${v * 60 + (/meia/i.test(x) ? 30 : /tr/i.test(x) ? 45 : 15)} minutos` : m; });
   R('(?<!\\b(?:uma|1|a|as) )\\bhora e (um quarto|tres quartos)\\b', (m, x) => /tr/i.test(x) ? '105 minutos' : '75 minutos');
-  // "dois e meio ml": the dose with its half
-  R(`\\b(${FALA_U}|dez|\\d{1,2}) e mei[oa] (ml|mililitros?|gotas|colheres|gramas|comprimidos)\\b`, (m, a, u) => { const v = /^\d/.test(a) ? +a : NLU_NUM.pt.w[falaFlat(a)]; return v ? `${v},5 ${u}` : m; });
+  // ("dois e meio ml", "dois ml e meio": read by vfDose, the only place that reads the halves of a dose)
+  R(`\\b(${FALA_U}|dez|\\d{1,2}) e mei[oa] (gramas)\\b`, (m, a, u) => { const v = /^\d/.test(a) ? +a : NLU_NUM.pt.w[falaFlat(a)]; return v ? `${v},5 ${u}` : m; });
   // ---- "três menos dez", "dez para as três", "sete e três quartos", "às dez cinquenta": the time of the clock in figures
   const num = w => { const W = NLU_NUM.pt.w; let n = 0; for (const p of falaFlat(w).split(/\s+/)) { if (/^\d+$/.test(p)) n += +p; else if (p !== 'e') { if (W[p] == null) return null; n += W[p]; } } return n; };
   const minOf = m => /quarto/i.test(m) ? 15 : num(m), less = (h, m) => { h = /meio/i.test(h) ? 12 : /meia/i.test(h) ? 24 : num(h); m = minOf(m); return h && m && m < 60 ? `${h - 1 || 12}:${String(60 - m).padStart(2, '0')}` : null; };
@@ -236,7 +235,7 @@ function ptFala(text) {
   R(`\\b(?:(?:esteve|estava|ficou) )?a dormir (?=(?:das|desde as|desde a|de) (${FALA_HM})(?: (?:ate )?(?:as|a|ao) (${FALA_HM})))`, (m, a, b) => { const x = hmOf(a), y = hmOf(b); return x != null && y != null && (y - x + 720) % 720 < 10 ? m : 'dormiu '; }); // (a few minutes apart: a time corrected, not a sleep)
   R(`\\b((?:das|desde as) ${FALA_HM}) ate (?:as|a|ao) (${FALA_HM})`, '$1 às $2');
   // "foi às duas", "foi da esquerda": more about what was just told
-  R(`\\b(?:o |a )?(?:sono|sesta) foi (as|a|ao) (?=${FALA_HM})`, 'adormeceu $1 '); R(`(?<=\\p{L}[^.;]*) foi (?=(?:as|ao|a) ${FALA_HM}\\b|(?:da|na|do|no|nas|nos|dos|das) (?:esquerd|direit|duas|dois|peito|mama))`, ' ');
+  R(`\\b(?:o |a )?(?:sono|sesta) foi (as|a|ao) (?=${FALA_HM})`, 'adormeceu $1 '); R(`(?<!\\bultim[oa] [^,.;]*)(?<=\\p{L}[^.;]*) foi (?=(?:as|ao|a) ${FALA_HM}\\b|(?:da|na|do|no|nas|nos|dos|das) (?:esquerd|direit|duas|dois|peito|mama))`, ' ');
   R(`(?<=\\bfraldas?\\b[^.;\\d]{0,40}) (?:mudei|troquei|mudou|trocou)(?:-a|-lhe)? (?=(?:as|ao|a) ${FALA_HM})`, ' ');
   // ---- a thermometer read aloud: 34 to 42 and a decimal, with no unit after it and not after a time word
   const noT = `(?<!\\b(?:as|das|pelas|pelas|ate as|menos|desde as|ha|faz|eram|sao) )`, noU = `(?!(?:,? e)? ?(?:${FALA_UNIT}|quilos)\\b)(?! e (?:${FALA_D}|${FALA_T}|\\d))`;
@@ -272,7 +271,7 @@ function ptFala(text) {
   R(`\\b(biberao) (${T1}),? (?:de )?(${FALA_AMT})(?: ml| mililitros)?,? (?:e )?(?:depois )?outro (${T1}),? (?:de )?(${FALA_AMT})\\b`, 'biberão $3 ml $2, biberão $5 ml $4');
   // two medicines, each with its time: "tomou a vitamina de manhã e o antibiótico ao meio-dia"
   // "o benuron, cinco mililitros": the dose, with only a pause or the time between
-  R(`\\b(ben-?u-?ron|benurao|brufen|paracetamol|xarope|antibiotico|ibuprofeno)((?:,| ahn| hum| agora| ja)*(?: (?:as|a|ao|ha) (?:${FALA_HM}|[^,.;]{1,12} (?:minutos|horas?))${FALA_PER})?,? )(?<! e )((?!e |ml |mililitros |gotas |cento|vinte e|trinta e|quarenta e|cinquenta e)(?:\\d+(?:[.,]\\d+)?|\\p{L}+(?: e mei[oa])?) (?:ml|mililitros|gotas))\\b`, (m, a, b, c) => `${/^benur/i.test(falaFlat(a)) ? 'ben-u-ron' : a} ${c}${/\d|\p{L}{4}/u.test(b) ? b.replace(/,/g, '').trimEnd() : ''}`);
+  R(`\\b(ben-?u-?ron|benurao|brufen|paracetamol|xarope|antibiotico|ibuprofeno)((?:,| ahn| hum| agora| ja)*(?: (?:as|a|ao|ha) (?:${FALA_HM}|[^,.;]{1,12} (?:minutos|horas?))${FALA_PER})?,? )(?<! e )((?!e |ml |mililitros |gotas |cento|vinte e|trinta e|quarenta e|cinquenta e)(?:\\d+(?:[.,]\\d+)?|\\p{L}+(?: e mei[oa])?) (?:ml|mililitros|gotas))\\b(?! (?:de|do|da) )`, (m, a, b, c) => `${/^benur/i.test(falaFlat(a)) ? 'ben-u-ron' : a} ${c}${/\d|\p{L}{4}/u.test(b) ? b.replace(/,/g, '').trimEnd() : ''}`);
   // "xixi à uma e às duas e meia cocó": each with its own time
   R(`\\b(xixi|coco) ((?:as|a|ao) ${FALA_HM}) e ((?:as|a|ao) ${FALA_HM}) (xixi|coco)\\b(?! (?:as|a|ao) )`, 'fralda com $1 $2. fralda com $4 $3');
   // "às dez e meia caminha": put to bed
@@ -310,7 +309,6 @@ function ptFala(text) {
   R(`\\b(?:uns|umas) (${FALA_AMT})(?:,| ou| a) (${FALA_AMT})\\b`, (m, a, b) => { const x = num(a), y = num(b); if (!(x && y && y > x && y - x <= 40)) return m; if (typeof VF_GUESS === 'object') VF_GUESS.push({ f: 'ml', v: y }); return `${y} ml`; });
   R(`\\b(esquerda|direita) (${FALA_U}|${FALA_T}|vinte|trinta|\\d{1,2}),?( e)? (a |na |da )?(esquerda|direita) (${FALA_U}|${FALA_T}|vinte|trinta|\\d{1,2})\\b(?! (?:ml|mililitros|minutos|horas))`, (m, a, x, e, p, b, y) => falaFlat(a) !== falaFlat(b) && falaRe('\\bmam(?:ou|ada|ar)\\b').test(s) ? `${a} ${x} minutos e ${p || ''}${b} ${y} minutos` : m);
   // "dois mililitros e meio"; "vinte minutos, ou foram vinte e cinco"; "não, minto, às dez e vinte"
-  R(`\\b(${FALA_U}|${FALA_T}|vinte|\\d{1,3}) (ml|mililitros?|gotas) e meio\\b`, (m, a, u) => num(a) ? `${num(a)},5 ${u}` : m);
   // "vinte minutos, ou foram vinte e cinco, foram vinte e cinco": the second amount has the unit of the first
   R(`\\b(${N}) (minutos|ml|mililitros|gotas|graus|horas),? (?:ou|nao|alias|digo|quer dizer),? (?:foram|eram|foi|melhor|mais|foram mais)? ?(${N})\\b(?! ?(?:${FALA_UNIT}|e meia)\\b)(?:,? (?:foram|eram|foi) (${N})\\b(?= *(?:[,.;]|$)))?`, (m, x, u, y, z) => num(y) && (!z || num(z) === num(y)) ? `${num(y)} ${u}` : m);
   R('\\b(?:nao,? )?(?:minto|enganei-me)\\b', 'não'); R('\\bou (?:foram|eram|foi)(?: mais)?\\b', 'ou melhor'); R('\\bnao,? espera(?: la| ai)?\\b', 'não'); R('([,.;] )espera(?: la| ai)?(?= *,)', '$1hum');
@@ -339,7 +337,8 @@ function ptFala(text) {
   R('\\bfaz agora (?=uma?|duas|dois|tres|meia|\\d)', 'há ');
   R(`\\b((?:tirei|tirou|bomba|extrai|extracao|saquei)\\b[^.;]{0,60}?)(?:,| e)? (deu|deram|foram|sairam|saiu|rendeu|tirei)(?: (?:uns|umas|so))? (?=${N}\\b)`, (m, a, v) => falaRe(`\\b${N} ?(?:ml|mil|mililitros|emele)\\b`).test(a) || /^tirei/i.test(v) && !/^bomba/i.test(a) ? m : a + ' ');
   const DOER = '(?:dorme|mama|mamou|mamaram|bebeu|comeu|dormiu|acordou|adormeceu|fez|houve|tomou|bolsou|vomitou|arrotou|quis|mamada|mudei|dei|jantou|almocou|lanchou)';
-  R(`\\b(?:ainda )?(nao|nem|nunca) (?:lhe |me |o |a )?${DOER}\\b(?: (?:nada|(?:a |o )?(?:fralda|banho|biberao|sopa|coco|xixi|papa|jantar|almoco|lanche|sesta|fruta|antibiotico|brufen|ben-?u-?ron|paracetamol|xarope|vitamina(?: d)?|medicamento|remedio|gotas|leite|mama)))?(?: (?:na|da|no|do) (?:lado |peito |mama |maminha )?(?:esquerd|direit)[oa])?`, (m, a, at, all) => falaRe('^(?:ainda|nem|nunca)').test(m) || falaRe('^ *(?:nada|[,.;]|hoje|ontem|ainda|desde|ha|e |mas |dei|mudei|tomou|mamou|bebeu|comeu|$)').test(all.slice(at + m.length)) || falaRe('\\b(?:nada|houve)(?: (?:na|da|no|do) [^,.;]*)?$').test(m) ? mark(m) : m);
+  // (a medicine that was not given is worth a note, so that one is left for the ledger: "não dei o paracetamol")
+  R(`\\b(?:ainda )?(nao|nem|nunca) (?:lhe |me |o |a )?${DOER}\\b(?: (?:nada|(?:a |o )?(?:fralda|banho|biberao|sopa|coco|xixi|papa|jantar|almoco|lanche|sesta|fruta|antibiotico|brufen|ben-?u-?ron|paracetamol|xarope|vitamina(?: d)?|medicamento|remedio|gotas|leite|mama)))?(?: (?:na|da|no|do) (?:lado |peito |mama |maminha )?(?:esquerd|direit)[oa])?`, (m, a, at, all) => !/^ainda/i.test(m) && falaRe('\\b(?:dei|tomou) (?:(?:o|a) )?(?:antibiotico|brufen|ben-?u-?ron|paracetamol|xarope|vitamina|medicamento|remedio|gotas)').test(m) ? m : falaRe('^(?:ainda|nem|nunca)').test(m) || falaRe('^ *(?:nada|[,.;]|hoje|ontem|ainda|desde|ha|e |mas |dei|mudei|tomou|mamou|bebeu|comeu|$)').test(all.slice(at + m.length)) || falaRe('\\b(?:nada|houve)(?: (?:na|da|no|do) [^,.;]*)?$').test(m) ? mark(m) : m);
   // "comeu sopa, não, comeu papa" (a pause, or two amounts) puts it right; "tomou brufen não tomou paracetamol" tells what was not done
   R('\\b(comeu|bebeu|papou|provou|tomou|fez) ((?:[\\p{L}\\d]+ ){0,3}?[\\p{L}\\d]+)(,? )nao(,?) \\1 ((?:[\\p{L}\\d]+ ?){1,4})', (m, a, b, c, d, e) => c[0] === ',' || d || falaRe(`${N1} ?(?:ml|mililitros|gotas|minutos|graus)?$`).test(b) && num(b.split(' ').slice(-1)[0]) != null ? mark(`${a} ${b}`) + ` z_não, ${a} ${e}` : `${a} ${b}, ${mark(`não ${a} ${e.trim()}`)} `);
   R(`\\b(?:logo(?: a noite| a tarde| mais logo)?|amanha|mais logo|daqui a (?:bocado|pouco|nada|uma? \\p{L}+)),? (?:\\p{L}+ )?(?:dou|damos|da|vou|vamos|vai|mudo|tomo|faco|fazemos|toma|tem)\\b[^,.;?!]*?${FIM}`, mark);

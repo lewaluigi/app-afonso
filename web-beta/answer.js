@@ -430,7 +430,9 @@ const ASK_INTENT_Q = { last: 'Quando foi o último', total: 'Quantos foram', tre
 function askClarify(P, A) {
   A.intent = 'clarify'; A.ask = [];
   if (P.palts) { // never a guess: what may have been meant, and the usual periods
-    A.lead = 'Queres saber de que período?'; A.ask = [...new Set([...P.palts.filter(p => p !== 'since'), '7d', '30d'])].slice(0, 4).map(p => ({ label: askPeriodLabel({ p, n: p === 'lastD' ? 3 : p === 'lastH' ? 6 : undefined }), over: { intent: P.intent, period: p } })); }
+    A.lead = 'Queres saber de que período?'; // (each one with what was said about it, "em dezembro", "últimos 5 dias": without it the option read "undefined de NaN")
+    const said = p => (P.ent.periods || []).find(x => x.p === p) || (['mon', 'span', 'date', 'wd', 'agoD', 'lastD'].includes(p) ? null : { p, n: p === 'lastH' ? 6 : undefined });
+    A.ask = [...new Set([...P.palts.filter(p => p !== 'since'), '7d', '30d'])].map(said).filter(Boolean).slice(0, 4).map(period => ({ label: askPeriodLabel(period), over: { intent: P.intent, period } })); }
   else if (P.alts && P.alts.length) {
     A.lead = 'Queres saber…'; const k = P.ent && P.ent.kind;
     A.ask = P.alts.slice(0, 2).map(i => ({ label: k && i === 'last' && ASK_LASTT[k] ? ASK_LASTT[k] : k && i === 'total' && ASK_KIND[k] ? `${ASK_KIND[k]} · ${askPeriodLabel(P.ent.periods && P.ent.periods[0])}` : k && i === 'trend' && ASK_KIND[k] ? `${ASK_KIND[k]} · média por dia` : ASK_INTENT_Q[i] || i, over: { intent: i } }));

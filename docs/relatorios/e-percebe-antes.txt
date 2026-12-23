@@ -365,11 +365,11 @@
   ✗ T-07 «Quantos biberões foram ontem?» tratada como correção (sem)
   ✗ T-07 «Mudei a fralda, tinha xixi» tratada como correção (sem)
   ✗ T-07 «Apaga todos os registos» tratada como correção (sem)
-  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951303814,"end":1797951303814,"id":"0mxytyoexyh1k","u":1797951603993,"by":"Mãe"}]
-  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyonr1wb1","u":1797951604311,"by":"Mãe"}]
-  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951604450,"end":1797951604450,"id":"0mxytyowtlwfz","u":1797951604637,"by":"Mãe"}]
-  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951604779,"m":"bottle","ml":30,"id":"0mxytyp5ooadq","u":1797951604956,"by":"Mãe"}]
-  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951605099,"m":"bottle","ml":40,"id":"0mxytypeiivsd","u":1797951605274,"by":"Mãe"}]
+  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951307799,"end":1797951307799,"id":"0mxytyrj0crla","u":1797951608028,"by":"Mãe"}]
+  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyrtzkqsd","u":1797951608426,"by":"Mãe"}]
+  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951608634,"end":1797951608634,"id":"0mxytys5lx8is","u":1797951608841,"by":"Mãe"}]
+  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951609052,"m":"bottle","ml":30,"id":"0mxytyshbdk7y","u":1797951609263,"by":"Mãe"}]
+  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951609447,"m":"bottle","ml":40,"id":"0mxytysros6zc","u":1797951609636,"by":"Mãe"}]
   ✗ T-06 pt-BR «O perímetro cefálico deu 41,2»
       esperado growth hc41.2 15:00
       ficou    temp 41.2 15:00
@@ -652,6 +652,12 @@
   ✗ T-60 es «Pis 10 de la mañana»
       esperado nappy x- 10:00?
       ficou    nappy x- 15:00?
+  ✗ T-60 es «Hizo pis las 9 de la mañana»
+      esperado nappy x- 09:00
+      ficou    nappy x- 15:00?
+  ✗ T-60 es «Hizo caca las 8 y 40 de la mañana»
+      esperado nappy -c 08:40
+      ficou    nappy -c 15:00?
   ✗ T-07 es [xixi] «Me equivoqué, era caca» não abriu a correção: He entendido 1 registro Cancelar Me equivoqué, era caca Corregir el texto Pañal: caca Hoy × Guardar Toca un registro par
   ✗ T-07 es [bib] «No fue a las 11, fue a las 10:30» não abriu a correção: No he entendido ningún registro Cancelar 1 parte quedó sin entender No fue a las 11, fue a las 10:30 Corregir el texto
   ✗ T-55 es [bib] «En realidad fueron 120» não abriu a correção: No he entendido ningún registro Cancelar 1 parte quedó sin entender En realidad fueron 120 Corregir el texto No entend
@@ -780,6 +786,6 @@
   T-56: 0/12
   T-57: 5/12
   T-58: 1/13
-  T-60: 1/18
+  T-60: 1/20
   T-74: 0/14
-Percebe (104): 29/325
+Percebe (104): 29/327

@@ -1,0 +1,15 @@
+Gerador do verificador (semente 80808, 4526 frases), 9096195 contra a versão corrigida
+frases 4526 erros js 0
+{
+ "plan|ERR-S>OK": 897,
+ "talk|ERR-S>OK": 920,
+ "plan|OK>OK": 3053,
+ "talk|OK>OK": 3053,
+ "plan|ERR-A>OK": 275,
+ "talk|ERR-A>OK": 252,
+ "plan|FALTA>OK": 27,
+ "talk|FALTA>OK": 27,
+ "plan|ERR-S>ERR-S": 137,
+ "talk|ERR-S>ERR-S": 137,
+ "plan|FALTA>FALTA": 47,
+ "talk|FALTA>FALTA": 47,
