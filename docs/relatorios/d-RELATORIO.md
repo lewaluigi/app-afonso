@@ -47,11 +47,24 @@ Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede 
 
 A primeira publicação da 103 nos testes (`7a8d2c2`) falhou no emulador (51226680419, parte 6). O ensaio mexia no armazenamento da app e parava-a logo a seguir; a mudança ainda não tinha chegado ao disco e a app reabria como estava. A falha era do ensaio, mas a causa é real e existe **em todas as versões, também no live**: o browser só escreve o localStorage no disco segundos depois, até cerca de um minuto com várias escritas seguidas. Um registo feito mesmo antes de o telemóvel se desligar, ou de a app ser fechada à força, perdia-se sem aviso. É também a explicação do registo que faltou, 1 em 605, numa corrida anterior.
 
-Correção: cada mudança passa, no mesmo instante, também para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica 6 horas, só no telemóvel, e a 102 ignora-o.
+Correção: cada mudança passa também, no mesmo instante, para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica só no telemóvel e a 102 ignora-o.
 
-A primeira volta no GitHub (51233908885) falhou em cinco ensaios, e a app é que foi corrigida, não os ensaios: (1) se o diário não estiver carregado, registar não pode dar erro; (2) o diário comparava só a hora de cada registo e podia repor uma versão que já não valia. Agora cada mudança tem um número, guardado também junto dos registos: se o disco já o tem, o diário não mexe em nada.
+**A primeira versão desta correção foi reprovada** pelo verificador independente (`d-verificador-5.md`, sem edições, commit `8c70793`), com duas perdas e uma mistura de bebés rara. Esse commit chegou a ser enviado para os testes antes de eu ter o veredicto. A publicação do site foi cancelada antes de sair. O desenho foi refeito:
 
-Prova local, com o processo inteiro do Chromium morto (`tests/assistente/salvar2/morta.js`): 0 em 10 no código antigo; no novo passam todas (`d-morta-antes-depois.txt`). Oito erros de propósito em `d-erros-103m-saida.txt`. O M6 escapou na primeira volta, porque o ensaio só olhava para o ecrã e não para o armazenamento; o ensaio foi reforçado. O emulador tem um ensaio próprio (6z).
+| Achado | Agora | Ensaio (`morta.js`, T-103n) |
+|---|---|---|
+| A1 registar logo ao reabrir fazia perder o registo que ia voltar | Cada abertura da app tem a sua contagem | registaLogo, semBase |
+| A2 bebé criado pela 102 no lugar de outro recebia os registos do antigo | Um lugar sem marca, com coisas de uma versão antiga, não recebe nada | lugar102, doisSemCopia |
+| M1 telemóvel cheio: um registo que não coube perdia-se se a seguir coubesse outra mudança | A contagem só avança quando nada está à espera de espaço | cheio |
+| M2 segundo bebé só aberto 7 horas depois | O que os registos ainda não têm espera por esse bebé, até 30 dias | outroDepois |
+| M3 app morta outra vez logo depois de reabrir | O que volta a entrar fica no diário até estar nos registos | duasMortes |
+| M4 segundo bebé criado e app morta: desaparecia | A lista de bebés também passa pelo diário | bebeNovo |
+| B1 primeiro registo depois de atualizar | Reconhece o estado que a versão antiga deixou | depois102 |
+| B2 dois toques criavam dois bebés | O segundo toque não conta | sem ensaio próprio |
+
+Prova local, com o processo inteiro do Chromium morto: 0 em 10 no código antigo; no novo passam todas. Dezasseis erros de propósito em `d-erros-103m-saida.txt`: oito escaparam na primeira volta, porque os ensaios não chegavam à situação que diziam testar. Os ensaios foram reforçados e apanham agora os dezasseis.
+
+**No Android do emulador** (51241893918, ainda com a primeira versão): o registo feito 1,5 s antes de a app ser parada estava lá; o feito no mesmo instante não. A escrita passou depois a fechar-se sem esperar pela página. O mesmo ensaio parou com o telemóvel cheio, porque tentava ler as cópias sem haver espaço. Passou a lê-las antes e depois de encher.
 
 ## O que o verificador independente encontrou
 
@@ -101,6 +114,44 @@ Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.
 
 Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. Uma quarta leitura independente, só a esta correção, no commit 98a11a5, deu parecer favorável à publicação no live (`d-verificador-4.md`, sem edições): sem regressões, sem mistura de bebés por outros caminhos, e 22 sequências novas (990 verificações) sem falhas.
 
+**A segunda versão também foi reprovada** (`d-verificador-6.md`, sem edições, commit `6240632`). Não chegou a ser enviada para os testes.
+
+| Achado | Agora | Ensaio (`morta.js`, T-103p) | Antes / depois |
+|---|---|---|---|
+| C1 depois de recuperar de uma cópia, ou de recusar, o diário deixava de repor registos | O que foi escrito já neste lugar volta sempre; o resto espera pela decisão da pessoa | aposRecuperar, aposSaltar | `n1` / `n1,novo` |
+| C2 tudo perdido e dois bebés: o segundo voltava sem o que foi registado depois da cópia | Ao abrir um bebé a partir da cópia, entra também o que o diário tem dele | segundoComCopia | `n2` / `n2,x2` |
+| Outro bebé vazio da 102 no mesmo lugar | A marca conta o lugar todo | doisVazios | passa nos dois; protege contra voltar atrás |
+
+Ficam conhecidos, com gravidade baixa: C3 (duas mudanças do perfil, com a app morta entre elas, perdem a primeira), C4 (remover um bebé, criar outro no mesmo lugar e a app morrer em 4 segundos traz o removido de volta, sem mistura) e C5 (200 registos no mesmo instante).
+
+## Horas de doses e registos por mostrar (T-103o)
+
+A caça aos erros, 30 dias simulados com dois bebés e dois telemóveis (`d-caca-103.md`, sem edições), não encontrou registos perdidos nem misturados. Encontrou quatro erros, que o código da 102 também tem (o D não foi corrido lá):
+
+| Erro | Exemplo | Agora |
+|---|---|---|
+| A. «Ontem» era menos 24 horas, errado à volta da mudança da hora | 25/10 às 00:10, «dei paracetamol 2,5 ml às 23:40» ficava às 00:10 | Conta dias de calendário |
+| B. Na hora repetida de outubro, os formulários gravavam uma hora a menos | Dose às 01:30 ficava uma hora antes | Se a hora não foi mexida, fica o momento certo |
+| C. Sem espaço nenhum, trocar de bebé reabria o mesmo, sem aviso | | Avisa e não troca |
+| D. O que chegava do outro telemóvel só contava depois de o envio acabar | «Quando foi o último paracetamol?» dizia que não havia | Conta logo que chega |
+
+Prova: `tests/assistente/caca/casos.js`, 11 de 27 no código antigo e 27 de 27 no novo (`d-casos-103.txt`). Um caso da semente 10 ficou por explicar: com o telemóvel cheio, o simulador não viu o aviso; os dados ficaram certos.
+
+## Os oito pontos pedidos, e o que os prova
+
+| Ponto | Prova | Onde foi testado |
+|---|---|---|
+| a) sem nada ligado, nenhum registo sai | `soaqui`, e o «Verificar tudo» recusa qualquer pedido para fora | Local e GitHub |
+| b) GitHub antigo: família cifrada ou só neste telemóvel | `migrar`, zona `passagem`, `perdas` cena ficar_so | Local e GitHub, com servidor imitado |
+| c) apagar com confirmação, «Anular» e 30 dias (T-01) | `salvar-1` cena apagar, `dados-aviso-anular` | Local e GitHub |
+| d) cópias internas que nunca trocam uma boa por uma má | `salvar-1` cenas copias e espaco, `juntar` cenas sete_dias e alterado | Local, GitHub e emulador (parte 6) |
+| e) dados em falta ou estragados | `salvar-2`, `perdas` cenas oito_meses e registos_invalidos | Local, GitHub e emulador (parte 6) |
+| f) formatos 63, 81, 83, 101, 102 e JSON, sem duplicar nem misturar | `salvar-3`, `salvar-4`, `juntar-*`, `versao-63/81/83/101` | Local e GitHub; a 101 também no emulador |
+| g) reinstalar e recuperar da pasta | `salvar-4` cena pasta | Local e GitHub, com o Android imitado; emulador: ver o estado abaixo |
+| h) `allowBackup` desligado no APK final | `tools/ver-copia-android.sh`, que faz falhar a compilação | GitHub, no APK de testes compilado |
+
+Nada disto foi testado num telemóvel real.
+
 ## Fica por resolver
 
 - Se a app for morta exatamente no primeiro pedido com que se recompõe de uma atualização, e a seguir não houver rede, não abre até voltar a haver rede. Os registos não se perdem.
@@ -109,6 +160,7 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 - Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
 - Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.
 - Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
+- Um registo feito no mesmo instante em que o telemóvel se desliga pode perder-se: a escrita leva alguns milissegundos, mais num telemóvel lento.
 - Se o telemóvel se desligar segundos depois de repor ou importar uma cópia, é preciso repetir a reposição: o diário das últimas mudanças só guarda os registos, não as importações. Um telemóvel sem IndexedDB fica sem esse diário.
 - O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
 - A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
@@ -137,4 +189,5 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 - `passagem-adversarial` falhou em duas execuções do GitHub (51141713171 e 51161785401), sempre com 90 s à espera do fim da passagem. Causa provável, reproduzida com um ensaio próprio mas não observada diretamente no GitHub: se a app morre a meio da passagem e volta a abrir logo, o fecho da janela morta ainda está preso, e o toque em «Passar» dava só um aviso e não fazia mais nada. Era um defeito da app. Agora espera até 6 segundos antes de dizer que há outra janela a passar. Ensaios: `14-adversarial.js fecho` (falhava antes da correção) e `fechoduas`.
 - `salvar-2` falhou uma vez no GitHub (51161785401): o ensaio procurava as letras «g2» no identificador para saber de que bebé era o registo, e essas letras também aparecem ao acaso na parte da hora. Passou a comparar com os registos do outro bebé. O resultado esperado não mudou.
 - `adversarial7` falhou uma vez no GitHub (51187668904) e passou sozinho. O ensaio matava a app logo a seguir a mandar remover um bebé. Desde a 103, a app escreve primeiro a cópia e só depois apaga, por isso numa máquina lenta a morte chegava antes de a remoção começar: o bebé e a chave dele ficavam inteiros, como devem. O ensaio passou a esperar pelo início do apagar, com o mesmo resultado esperado, e juntou-se `mortaAntes`, que prova que nada se perde no outro caso. Os dois passaram dez vezes seguidas nesta máquina.
+- `lingua-escolha` falhou uma vez no GitHub (51245523684) e passou sozinha. A app recua no histórico antes de trocar de bebé, e o ensaio tomava esse recuo pela página nova. Reproduzido com a página 600 ms mais lenta: falha antes, 56 em 56 depois. O ensaio passou a esperar pelo segundo bebé.
 - `voz` («navegador sem voz: mensagem clara», 51206999254) e `facil` («com a folha deslocada, puxar não fecha (sem barra de Guardar)», 51213662452) falharam uma vez cada no GitHub e passaram sozinhos. A causa é a mesma: os ensaios mediam o ecrã ao fim de um tempo fixo, com a animação ainda no princípio, porque a máquina partilhada estava sem desenhar. Reproduzido parando a animação no instante 0: a mensagem está escrita na página mas lê-se vazia, e a barra «Guardar» está fora do ecrã, com o mesmo erro. Em 1138 tentativas com a animação livre não falhou nenhuma. Que a máquina do GitHub esteve parada nesses momentos é a explicação provável, não foi observado. Os ensaios passaram a esperar pelo fim da animação, até 15 segundos, e exigem o mesmo que antes.

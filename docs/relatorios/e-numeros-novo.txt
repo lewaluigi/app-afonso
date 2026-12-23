@@ -1,0 +1,19 @@
+$ node tests/assistente/numeros.test.js <este ramo>
+$ node tests/assistente/numeros.test.js http://127.0.0.1:41731/
+✓ T-02: 10 de 10
+✓ T-02 línguas: 20 de 20
+✓ T-03: 31 de 31
+✓ T-04: 31 de 31
+✓ T-05: 10 de 10
+✓ T-09: 10 de 10
+✓ T-10: 7 de 7
+✓ T-12: 40 de 40
+✓ T-13: 4 de 4
+✓ T-17: 4 de 4
+✓ T-24: 14 de 14
+✓ T-25: 4 de 4
+Cálculo independente
+  200 conjuntos de dados, 6200 comparações, 0 diferenças
+192/192 verificações passaram
+
+exit=0 · 84 s

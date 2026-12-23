@@ -1,10 +1,28 @@
 M1 APANHADO (morta.js varios) ✗ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (0)
-M2 APANHADO (morta.js lugar) ✗ T-103m outro bebé no mesmo lugar: nenhum registo do anterior entra
-M3 APANHADO (morta.js estragado) ✗ T-103m mês estragado: nada entra sozinho, e a app propõe recuperar (2)
-M4 APANHADO (perdas.js segundo_telemovel) ✗ só com o perfil preenchido: aceitar «Recuperar» não estraga o perfil da família no outro telemóvel · {"antes":{"nome":"Bia","dob":"2026-05-05","meds":["Vitami
+M2 APANHADO (morta.js lugar,lugar102) ✗ T-103m outro bebé no mesmo lugar: nenhum registo do anterior entra
+M3 ESCAPOU (morta.js estragado) 
+M4 ESCAPOU (perdas.js segundo_telemovel) 
 M5 APANHADO (juntar.js vazio_dois_no_lugar,outro_bebe) ✗ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está ma
-M6 ESCAPOU (morta.js varios) 
-M7 APANHADO (morta.js outroBebe) ✗ T-103m segundo bebé: tem o seu último registo e nenhum do primeiro
-M8 APANHADO (morta.js estragado) ✗ T-103m depois de recuperar: volta o que estava na cópia e também o último registo, feito depois dela
--- segunda volta do M6, com o ensaio reforçado
 M6 APANHADO (morta.js varios) ✗ T-103m os 15 repostos voltam também ao armazenamento dos registos, não só ao ecrã (0)
+M7 ESCAPOU (morta.js outroBebe) 
+M8 APANHADO (morta.js estragado) ✗ T-103m depois de recuperar: volta o que estava na cópia e também o último registo, feito depois dela
+M9 ESCAPOU (morta.js cheio) 
+M10 APANHADO (morta.js numero) ✗ T-103m com tudo no disco, o diário não muda nada
+M11 ESCAPOU (morta.js duasMortes) 
+M12 ESCAPOU (morta.js outroDepois) 
+M13 APANHADO (morta.js bebeNovo) ✗ T-103n segundo bebé criado e a app morta: o bebé e o registo estão lá ( · )
+M14 APANHADO (morta.js depois102) ✗ T-103n primeiro registo depois de atualizar, app morta logo: está lá ()
+M15 ESCAPOU (morta.js registaLogo) 
+M16 ESCAPOU (morta.js semBase) 
+-- segunda volta dos que escaparam, com os ensaios reforçados (a app não mudou por causa deles)
+M3 APANHADO (morta.js estragadoPerdido) ✗ estragadoPerdido: page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+M4 APANHADO (morta.js perfilFamilia) ✗ T-103n recuperar não troca o perfil da família (Daqui)
+M7 APANHADO (morta.js doisSemCopia) ✗ T-103n segundo bebé que perdeu tudo: volta o dele e nada do primeiro (do1)
+M9 APANHADO (morta.js cheio) ✗ T-103n telemóvel cheio: um registo que não coube volta, mesmo que outra mudança tenha cabido (1,1,U · 0 letras)
+M11 APANHADO (morta.js duasMortes) ✗ T-103n o que voltou a entrar deixa de estar por entregar (1)
+M12 APANHADO (morta.js outroDepois) ✗ T-103n o segundo bebé só aberto 7 horas depois: o registo dele está lá ()
+M15 APANHADO (morta.js registaLogo) ✗ T-103n registo feito logo ao reabrir: o que ia voltar volta na mesma (antes,logo)
+M16 APANHADO (morta.js primeiroSemBase) ✗ T-103n primeiro uso perdido e a base falha ao reabrir: volta na abertura seguinte ()
+-- terceira volta, depois de a marca JR.o contar o lugar todo
+M2 APANHADO (morta.js lugar102) ✗ T-103n bebé novo feito pela 102 no lugar de outro: nada do anterior entra (velho, 2, 1, meu,velho)
+M14 APANHADO (morta.js depois102) ✗ T-103n primeiro registo depois de atualizar, app morta logo: está lá ()

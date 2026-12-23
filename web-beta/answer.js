@@ -12,10 +12,17 @@ const ASK_LOGK = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', 
 const ASK_COL = { feed: 'feed', breast: 'feed', bottle: 'feed', solid: 'feed', nappy: 'nappy', wet: 'nappy', dirty: 'nappy', sleep: 'sleep', nap: 'sleep', night: 'sleep', temp: 'temp', med: 'med', pump: 'pump', tummy: 'tummy', weight: 'growth', height: 'growth', vax: 'med', appt: 'note', bath: 'note', note: 'note' };
 // kinds offered next to each other when the reading is corrected
 const ASK_FAMILY = [['feed', 'breast', 'bottle', 'solid'], ['nappy', 'wet', 'dirty'], ['sleep', 'nap', 'night'], ['temp', 'med'], ['weight', 'height'], ['vax', 'appt'], ['pump', 'tummy', 'bath']];
-const ASK_PERIODS = ['today', 'night', 'yday', '7d'];
+const ASK_PERIODS = ['today', 'night', 'yday', '7d', '30d'];
+const ASK_MON = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const ASK_WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const askD = t => dmy(t).slice(0, new Date(t).getFullYear() === new Date().getFullYear() ? 5 : 10);
 function askPeriodLabel(p) {
+  const r = p && ['mon', 'date', 'span', 'wd', 'agoD'].includes(p.p) ? nluRange(p, Date.now()) : null;
   switch (p && p.p) {
+    case 'mon': return p.since ? `desde ${askD(r[0])}` : `${ASK_MON[p.mo]} de ${new Date(r[0]).getFullYear()}`;
+    case 'date': return p.since ? `desde ${askD(r[0])}` : askD(r[0]); case 'agoD': return askD(r[0]);
+    case 'wd': return `${ASK_WD[p.wd]}, ${askD(r[0])}`; case 'span': return `${askD(r[0])} a ${askD(pdDayAdd(r[1] - 1, 0))}`;
+    case '30d': return 'últimos 30 dias'; case 'year': return 'este ano'; case 'lastyear': return 'ano passado';
     case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return 'esta noite';
     case 'morning': return 'esta manhã'; case 'afternoon': return 'esta tarde'; case 'dawn': return 'de madrugada';
     case 'lastH': return p.n === 1 ? 'última hora' : `últimas ${Math.round(p.n)} horas`; case 'lastD': return `últimos ${p.n} dias`;
@@ -33,12 +40,20 @@ const askNoun = (kind, n) => {
 };
 
 // ---------- context of a question ----------
-function askCtx() { return adCtx({ list, now: Date.now(), settings: S(), dob: dobMs() }); }
+function askCtx(med) { return adCtx({ list, now: Date.now(), settings: S(), dob: dobMs(), med: med || null }); }
+// The medicines in the records and in the settings, by name, most recent first.
+const askMedNames = () => medGroups([...list('med').map(r => ({ name: String(r.name || '').trim() })), ...S().meds.map(m => ({ name: String(m.name || '').trim() }))].filter(x => x.name).reverse()).map(g => g.name).reverse();
+// The medicine of the question against the records: which records are of it, how it is written there, or that there is none.
+function askMedOf(P, k) {
+  const m = k === 'med' && P.ent && P.ent.med; if (!m) return null;
+  const names = askMedNames().filter(x => nluMedIs(x, m));
+  return { q: m.q, m, names, none: !names.length, label: names.length ? names.join(', ') : m.q, ok: r => nluMedIs(String(r.name || (S().meds.find(x => x.id === r.mid) || {}).name || ''), m), miss: m.toks.filter(t => !askMedNames().some(x => nluMedIs(x, { toks: [t] }))).map(t => t.join(' ').replace(/_(\w+)/g, (a, b) => ' ' + b.toUpperCase())) };
+}
 // Turns the parse into the reading the answer uses: one kind and the periods with their time ranges.
 function askReading(P, over) {
   over = over || {};
   const kind = over.kind || P.ent && P.ent.kind || null;
-  let periods = over.period ? [{ p: over.period, n: over.period === 'lastD' ? 7 : over.period === 'lastH' ? 6 : undefined }] : (P.ent && P.ent.periods || []).filter(p => p.p !== 'birthX');
+  let periods = over.period ? [typeof over.period === 'object' ? over.period : { p: over.period, n: over.period === 'lastD' ? 7 : over.period === 'lastH' ? 6 : undefined }] : (P.ent && P.ent.periods || []).filter(p => p.p !== 'birthX');
   const now = Date.now();
   return { kind, periods, ranges: periods.map(p => nluRange(p, now)), defaulted: !periods.length };
 }
@@ -46,18 +61,21 @@ function askReading(P, over) {
 // ---------- the answers ----------
 // Each answer: { intent, lead, big, ctx[], chart, sugg[], act, interp, why, alarm, guide, help, ask }
 function askAnswer(P, over) {
-  const D = askCtx(), R = askReading(P, over), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
-  const k = R.kind;
+  const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
+  A.med = M;
   if (P.intent === 'alarm') return askAlarm(P, A);
   // unsure: two readings and "something else"
   if (over == null && (P.alts && P.alts.length || P.palts)) return askClarify(P, A);
   if (P.intent === 'unknown') return askClarify(P, A);
   const data = k && k !== 'note';
-  A.interp = data ? { kind: k, period: R.periods[0] || { p: 'today' }, defaulted: R.defaulted, range: R.ranges[0] || null } : null;
+  A.interp = data ? { kind: k, period: R.periods[0] || (P.intent === 'last' ? null : { p: 'today' }), defaulted: R.defaulted, range: R.ranges[0] || null } : null;
+  // a medicine that is not in the records is said so, and never answered with another one
+  if (M && M.none && ['last', 'total', 'trend', 'compare', 'next', 'medgiven', 'normal'].includes(P.intent)) return askMedNone(M, A);
+  if (k === 'med' && P.intent === 'normal') return askGuide(P, A);
   switch (P.intent) {
-    case 'last': return data ? askLast(D, k, A) : askGuide(P, A);
+    case 'last': return data ? askLast(D, k, A, R) : askGuide(P, A);
     case 'total': return data ? askTotal(D, k, R, A) : askGuide(P, A);
-    case 'trend': return data ? askTrend(D, k, A) : askGuide(P, A);
+    case 'trend': return data ? askTrend(D, k, A, R) : askGuide(P, A);
     case 'compare': return data ? askCompare(D, k, R, A) : askGuide(P, A);
     case 'next': return askNext(D, k, A);
     case 'normal': return data ? askNormal(D, k, R, P, A) : askGuide(P, A);
@@ -70,25 +88,43 @@ function askAnswer(P, over) {
     case 'side': return askSide(A);
     case 'stash': return askStash(A);
     case 'age': return askAge(A);
-    case 'medgiven': return askMedGiven(D, A);
+    case 'medgiven': return askMedGiven(askCtx(M && M.ok), A, R);
     case 'why': return askWhy(P, A);
     default: return askClarify(P, A);
   }
 }
+// "Não há nenhum registo de «Aerius»": then what there is, and a name to tap when it looks like a misspelling.
+function askMedNone(M, A) {
+  const names = askMedNames(), near = (M.m.near || []).slice(0, 3); A.empty = true; A.interp = null; A.why = 'Procurei o nome do medicamento nos registos e nas Definições.';
+  if (near.length) { A.intent = 'clarify'; A.lead = tx('Não há nenhum registo de «{a}». Querias dizer outro medicamento?', { a: M.q }); A.ask = near.map(n => ({ label: n, raw: true, over: { med: n } })); A.other = true; return A; }
+  A.lead = tx('Não há nenhum registo de «{a}».', { a: M.q });
+  A.ctx.push(names.length ? tx('Medicamentos nos registos: {a}.', { a: names.join(', ') }) : 'Ainda não há medicação registada.');
+  return A;
+}
+// One dose in words: day (when it is not today), hour, name and dose. A dose that was not written down is said so.
+const askDoseLine = (d, name) => `${day0(d.ts) === day0(Date.now()) ? '' : dmy(d.ts) + ' '}${hm(d.ts)} · ${name ? d.name + ': ' : ''}${d.dose}`;
 const askEmpty = (A, k, text) => { A.lead = text || 'Ainda não há registos disto.'; A.ctx.push('Quando registares, a resposta aparece aqui.'); if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' }; A.empty = true; return A; };
 const askDayChart = (D, k, metric) => adDays(D, k, 7, { today: true, metric }).map(d => ({ d0: d.d0, v: d.v, today: d.today }));
 
 const ASK_LASTT = { feed: 'Última refeição', breast: 'Último peito', bottle: 'Último biberão', solid: 'Últimos sólidos', nappy: 'Última fralda', wet: 'Último xixi', dirty: 'Último cocó', sleep: 'Último sono', nap: 'Última sesta', night: 'Último sono da noite', temp: 'Última temperatura', med: 'Última toma', pump: 'Última extração', tummy: 'Último período de bruços', bath: 'Último banho', note: 'Última nota' };
-function askLast(D, k, A) {
+function askLast(D, k, A, R) {
   if (k === 'vax' || k === 'appt') return askNext(D, k, A);
   if (k === 'weight' || k === 'height') return askGrowth(D, k, A);
-  const L = adLast(D, k);
+  // with a period in the question, the last one of that period
+  const rg = R && R.ranges[0], L = rg ? adLast(D, k, false, rg[0], rg[1]) : adLast(D, k);
+  if (!L && rg) {
+    const any = adLast(D, k); askEmpty(A, k, 'Sem registos neste período.'); A.ctx = [];
+    if (any) A.ctx.push(tx(any.ts < rg[0] ? 'O último antes disso: {a} às {b}.' : 'O mais recente de todos: {a} às {b}.', { a: dmy(any.ts), b: hm(any.ts) }));
+    return A;
+  }
   if (!L) return askEmpty(A, k);
+  if (k === 'med') return askLastMed(L, A, rg);
   const ago = Date.now() - L.ts, when = day0(L.ts) === day0(Date.now()) ? '' : day0(L.ts) === addDays(day0(Date.now()), -1) ? 'ontem' : dmy(L.ts).slice(0, 5);
   A.lead = ASK_LASTT[k] || 'Último registo';
   if (L.running) { A.big = `a decorrer há ${dur(ago)}`; A.ctx.push(`Começou às ${hm(L.ts)}.`); }
   else { A.big = `há ${dur(ago)}`; A.ctx.push(askPick(when ? ['Às {a}, {b}.', 'Foi às {a}, {b}.'] : ['Às {a}.', 'Foi às {a}.'], A.seed).replace('{a}', hm(L.ts)).replace('{b}', when)); }
   const [d1, d2] = describe(L.r); A.ctx.push(d1); if (d2) A.ctx.push(d2);
+  if (k === 'temp' && rg) { const t = adTotals(D, k, rg[0], rg[1]); if (t.n > 1) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C, ${dmy(t.maxAt)} às ${hm(t.maxAt)}.`); }
   // the usual gap, when there is one
   const g = adGaps(D, k, Date.now() - 3 * DAY, Date.now());
   if (!L.running && g.n >= 4 && ['feed', 'breast', 'bottle', 'nappy', 'wet', 'dirty'].includes(k)) A.ctx.push(`O intervalo habitual nos últimos 3 dias é de ${dur(g.median)}.`);
@@ -98,12 +134,39 @@ function askLast(D, k, A) {
   return A;
 }
 
+// The last dose: name, how long ago, day and hour, and the dose as it was written.
+function askLastMed(L, A, rg) {
+  const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id) || medDoses(L.ts, L.ts + 1)[0], ago = Date.now() - L.ts, when = day0(L.ts) === day0(Date.now()) ? tr('hoje') : L.ts > Date.now() || day0(L.ts) !== pdDayAdd(Date.now(), -1) ? dmy(L.ts) : tr('ontem');
+  A.lead = tx('Última toma: {a}', { a: tr(d.name) }); A.leadT = true; A.big = ago >= 0 ? `há ${dur(ago)}` : hm(L.ts);
+  A.ctx.push(tx('Às {a}, {b}.', { a: hm(L.ts), b: when })); A.ctx.push(tx('Dose: {a}', { a: d.dose })); if (d.note) A.ctx.push(d.note);
+  if (L.r.by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(L.r.by)) }));
+  if (A.med && A.med.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: A.med.miss.join(', ') }));
+  A.why = 'É o registo mais recente deste tipo.'; A.sugg = askSugg('med', 'last'); if (!VIEWER()) A.act = { a: 'q', v: 'med', label: 'Registar agora' };
+  return A;
+}
+// The doses of a period: how many, of which medicine, and every one of them with its dose and hour.
+function askTotalMed(R, A, range, lab) {
+  const M = A.med, ds = medDoses(range[0], range[1]).filter(d => !M || M.ok(d.r)), G = medGroups(ds);
+  A.lead = `${ASK_KIND.med} · ${lab}`; A.big = String(ds.length); A.lines = [];
+  if (M) A.ctx.push(M.label + '.');
+  if (!ds.length) A.ctx.push('Sem registos neste período.');
+  else if (!M || G.length > 1) A.ctx.push(G.map(g => `${g.name}${LANG === 'fr' ? ' : ' : ': '}${g.a.length}`).join(' · ') + '.');
+  if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
+  for (const d of [...ds].reverse()) A.lines.push(['med', askDoseLine(d, G.length > 1)]);
+  A.why = 'São as tomas registadas neste período, da mais recente para a mais antiga.'; A.sugg = askSugg('med', 'total', R.periods[0] && R.periods[0].p); if (!VIEWER()) A.act = { a: 'q', v: 'med', label: 'Registar agora' };
+  return A;
+}
+
 function askTotal(D, k, R, A) {
   const range = R.ranges[0] || [day0(Date.now()), Date.now()], per = R.periods[0] || { p: 'today' };
   if (k === 'weight' || k === 'height') return askGrowth(D, k, A);
   if (k === 'vax' || k === 'appt') return askNext(D, k, A);
+  if (k === 'med') return askTotalMed(R, A, range, askPeriodLabel(per));
   if (D.first == null || range[1] <= D.first) return askEmpty(A, k, 'Ainda não há registos neste período.');
-  const t = adTotals(D, k, range[0], range[1]), metric = adMetric(k), lab = askPeriodLabel(per);
+  const metric = adMetric(k), lab = askPeriodLabel(per);
+  // no record of any kind in the period: it is not a zero
+  if (!(metric === 'ms' ? pdHas : pdBegan)(D, range[0], range[1])) return askEmpty(A, k, 'Ainda não há registos neste período.');
+  const t = adTotals(D, k, range[0], range[1]);
   if (metric === 'ms') { A.big = dur(t.ms); A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}${t.running ? ', um ainda a decorrer' : ''}.` : 'Sem registos neste período.'); const lg = adLongest(D, k, range[0], range[1]); if (lg && t.n > 1) A.ctx.push(`O mais longo seguido: ${dur(lg.ms)}, das ${hm(lg.from)} às ${hm(lg.to)}.`); if (k === 'sleep') { const sp = adSleepSplit(D, range[0], range[1]); if (sp.day && sp.night) A.ctx.push(`De noite: ${dur(sp.night)}. De dia: ${dur(sp.day)}.`); } }
   else if (metric === 'ml') { A.big = `${Math.round(t.ml || 0)}${UM} ml`; A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}.` : 'Sem registos neste período.'); }
   else {
@@ -111,25 +174,36 @@ function askTotal(D, k, R, A) {
     if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(tx('Peito: {n} vezes ({m} min).', { n: t.breast, m: t.min })); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
     if (k === 'nappy' && t.n) A.ctx.push([t.wet && `Com xixi: ${t.wet}.`, t.dirty && `Com cocó: ${t.dirty}.`].filter(Boolean).join(' '));
     if (k === 'breast' && t.n) A.ctx.push([t.lm && `Esquerda: ${t.lm} min.`, t.rm && `Direita: ${t.rm} min.`].filter(Boolean).join(' '));
-    if (k === 'temp' && t.n) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C.`);
+    if (k === 'temp' && t.n) { A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C, ${dmy(t.maxAt)} às ${hm(t.maxAt)}.`); A.ctx.push(t.fever ? tx(t.feverDays === 1 ? '38 °C ou mais em {n} dia.' : '38 °C ou mais em {n} dias.', { n: t.feverDays }) : 'Nenhuma de 38 °C ou mais.'); }
   }
   // same time yesterday, for today; the 7-day average for longer periods
   if (per.p === 'today') {
-    const y0 = addDays(day0(Date.now()), -1), yv = adValue(D, k, y0, Date.now() - DAY, metric);
-    if (D.first != null && D.first < Date.now() - DAY) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
-  } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); }
-  A.chart = askDayChart(D, k, metric); A.metric = metric;
+    const y0 = pdDayAdd(Date.now(), -1), yt = new Date(y0).setHours(new Date().getHours(), new Date().getMinutes(), new Date().getSeconds()), yv = adValue(D, k, y0, yt, metric);
+    if (D.first != null && D.first < yt && pdHas(D, y0, pdDayAdd(y0, 1))) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
+  } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) { A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); A.ctx.push(askDays(av.n)); } }
+  else if (k !== 'temp' && range[1] - range[0] > 1.5 * DAY && !['lastH', 'night', 'dawn', 'morning', 'afternoon', 'birth'].includes(per.p)) { const av = adAvgOf(adDaysOf(D, k, range[0], range[1] - 1, metric), 1); if (av.avg != null) A.ctx.push(tx('Média por dia: {a}. {b}', { a: askVal(k, av.avg, metric), b: askDays(av.n) })); }
+  if (!['30d', 'lastmonth', 'mon', 'lastyear', 'year', 'span', 'date', 'wd', 'agoD'].includes(per.p)) { A.chart = askDayChart(D, k, metric); A.metric = metric; }
   A.why = 'Somei os registos deste período. Um sono que passa a meia-noite conta só a parte dentro do período.';
   A.sugg = askSugg(k, 'total', per.p);
   if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' };
   return A;
 }
 
-function askTrend(D, k, A) {
-  const metric = adMetric(k), tr0 = adTrend(D, k, { metric }), av = adAvgPerDay(D, k, 7, { metric });
+// How many days an average comes from: always said.
+const askDays = n => tx(n === 1 ? 'Conta de {n} dia completo com registos.' : 'Conta de {n} dias completos com registos.', { n });
+function askTrend(D, k, A, R) {
+  if (['weight', 'height'].includes(k)) return askGrowth(D, k, A); if (['vax', 'appt'].includes(k)) return askNext(D, k, A);
+  const metric = adMetric(k), rg = R && R.ranges[0], pp = R && R.periods[0];
+  // "em média, no último mês": the average of that period
+  if (rg && pp.p !== '7d' && pp.p !== 'lastH' && pdCount(day0(rg[0]), day0(rg[1] - 1)) >= 1 && rg[0] > 0) {
+    const a = adAvgOf(adDaysOf(D, k, rg[0], rg[1] - 1, metric), 1); if (a.avg == null) return askEmpty(A, k, 'Ainda não há registos neste período.');
+    A.big = askVal(k, a.avg, metric); A.lead = `${ASK_KIND[k]} · média por dia, ${askPeriodLabel(pp)}`; A.ctx.push(askDays(a.n)); A.ctx.push('O dia de hoje e os dias sem registos não entram nas médias.');
+    A.why = 'O dia de hoje e os dias sem registos não entram nas médias.'; A.sugg = askSugg(k, 'trend'); return A;
+  }
+  const tr0 = adTrend(D, k, { metric }), av = adAvgPerDay(D, k, 7, { metric, min: 1 });
   if (av.avg == null) return askEmpty(A, k, 'Ainda há poucos dias com registos para ver uma tendência.');
   A.big = askVal(k, av.avg, metric); A.lead = `${ASK_KIND[k]} · média por dia, últimos 7 dias`;
-  A.interp = { kind: k, period: { p: '7d' } };
+  A.interp = { kind: k, period: { p: '7d' } }; A.ctx.push(askDays(av.n));
   if (tr0.ok) {
     A.ctx.push(`Nos últimos 3 dias: ${askVal(k, tr0.recent, metric)} por dia.`);
     A.ctx.push(tr0.dir === 'up' ? `Um pouco mais do que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).` : tr0.dir === 'down' ? `Um pouco menos do que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).` : `Mais ou menos o mesmo que nos 4 dias anteriores (${askVal(k, tr0.before, metric)}).`);
@@ -168,9 +242,10 @@ function askNext(D, k, A) {
     A.title = A.lead; A.why = it.set ? 'É a data que ficou marcada.' : 'A data prevista vem da idade do bebé e do calendário do país escolhido.'; A.sugg = ['Quando foi a última vacina?', 'Que idade tem?']; return A;
   }
   if (k === 'med') {
-    const m = adNextMeds(D);
+    const M = A.med, m = adNextMeds(D).filter(x => !M || nluMedIs(x.m.name, M.m));
+    if (!m.length && M) { const L = adLast(D, 'med'); if (L) askLastMed(L, A); A.ctx.unshift(tx('{a} não tem horário definido em Lembretes e medicação.', { a: M.label })); A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
     if (!m.length) { A.lead = 'Não há medicação configurada.'; A.empty = true; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
-    const x = m[0]; A.lead = `${x.m.name}: próxima toma`; A.big = hm(x.due); A.ctx.push(x.given ? `Já foi dada hoje às ${hm(x.last.ts)}.` : x.isDue ? 'Está na hora.' : 'Ainda não foi dada hoje.');
+    const x = m[0]; A.lead = `${x.m.name}: próxima toma`; A.big = (day0(x.due) === day0(Date.now()) ? '' : day0(x.due) === pdDayAdd(Date.now(), 1) ? tr('amanhã') + ' ' : dmy(x.due) + ' ') + hm(x.due); A.ctx.push(x.given ? `Já foi dada hoje às ${hm(x.last.ts)}.` : x.isDue ? 'Está na hora.' : 'Ainda não foi dada hoje.');
     A.why = 'Vem do horário definido em Lembretes e medicação e da última toma registada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; A.sugg = ['Já dei a vitamina hoje?', 'Quando foi a última toma?']; return A;
   }
   const fk = ['breast', 'bottle'].includes(k) ? k : 'feed';
@@ -230,7 +305,7 @@ function askGrowth(D, k, A) {
   if (!L) { const s = S(); if (k === 'weight' && +s.bw > 0) { A.lead = 'Peso ao nascer'; A.big = `${dc(+s.bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', 'Ainda não há pesagens registadas.'); }
   const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
   A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
-  if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); if (b) A.ctx.push(`Está ${b} das curvas da OMS para ${whoSex()}.`); }
+  if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
   if (k === 'weight') {
     const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
     if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
@@ -320,33 +395,45 @@ function askSummary(R, A) {
   const per = R.periods[0] || { p: 'night' }, r = R.ranges[0] || nluRange({ p: 'night' }, Date.now()), L = periodLines(r[0], Math.min(r[1], Date.now()) + MIN);
   A.lead = `Resumo · ${askPeriodLabel(per)}`; A.interp = { kind: null, period: per, range: r };
   if (!L.length) { A.ctx.push('Sem registos neste período.'); A.empty = true; return A; }
+  if (pdCount(day0(r[0]), day0(Math.min(r[1], Date.now()) - 1)) >= 1 && !['night', 'lastH', 'dawn'].includes(per.p) && r[0] > 0) L.unshift(...avgLines(pdDays(pctx(), r[0], Math.min(r[1] - 1, Date.now()))).map(t => ['note', t]));
   A.lines = L; A.why = 'É o resumo dos registos deste período.'; A.sugg = ['Quanto dormiu hoje?', 'Quantas fraldas hoje?'];
   return A;
 }
 function askSide(A) { const s = nextSide(), L = list('feed').find(r => r.m === 'breast' && r.end); A.lead = 'Próximo lado'; A.big = sideName(s); A.ctx.push(L ? `O último peito acabou às ${hm(L.end)}.` : 'Ainda não há registos de peito: começa pela mama que estiver mais cheia.'); A.why = 'Começa pela mama que ficou por último ou que não foi usada na vez anterior.'; if (!VIEWER()) A.act = { a: 'q', v: 'feed', label: 'Começar peito' }; return A; }
 function askStash(A) { const bs = bags(); if (!bs.length) { A.lead = 'A reserva de leite está vazia.'; A.empty = true; return A; } A.lead = 'Leite na reserva'; A.big = `${sum(bs, 'ml')}${UM} ml`; A.ctx.push(bs.length === 1 ? 'Em 1 porção.' : `Em ${bs.length} porções.`); A.ctx.push(`A usar primeiro: ${dc(bs[0].ml)}${UM} ml, até ${dmy(bagEnd(bs[0])).slice(0, 5)} às ${hm(bagEnd(bs[0]))}.`); A.act = { a: 'tab', v: 'health', label: 'Ver a reserva' }; return A; }
 function askAge(A) { A.lead = 'Idade'; A.big = ageText(); if (dobMs() == null) A.act = { a: 'setdob', label: 'Definir a data de nascimento' }; return A; }
-function askMedGiven(D, A) {
-  const m = adNextMeds(D);
-  if (!m.length) { A.lead = 'Não há medicação configurada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
-  A.lead = m[0].given ? `${m[0].m.name}: dada hoje às ${hm(m[0].last.ts)}.` : `${m[0].m.name}: ainda não foi dada hoje.`;
-  A.big = m[0].given ? 'Sim' : 'Ainda não';
-  for (const x of m.slice(1)) A.ctx.push(x.given ? `${x.m.name}: dada hoje às ${hm(x.last.ts)}.` : `${x.m.name}: ainda não foi dada hoje.`);
-  if (m[0].last && m[0].last.by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(m[0].last.by)) }));
-  if (!m[0].given && !VIEWER()) A.act = { a: 'given', v: m[0].m.id, label: 'Marcar como dada' };
-  A.why = 'Vejo se há uma toma registada hoje.'; return A;
+function askMedGiven(D, A, R) {
+  const M = A.med, cfg = adNextMeds(D).filter(x => !M || nluMedIs(x.m.name, M.m)), rg = R.ranges[0] || [day0(Date.now()), Date.now()], today = R.defaulted || R.periods[0].p === 'today';
+  const ds = medDoses(rg[0], rg[1]).filter(d => !M || M.ok(d.r)), G = medGroups(ds);
+  A.interp = { kind: 'med', period: R.periods[0] || { p: 'today' }, range: rg }; A.why = today ? 'Vejo se há uma toma registada hoje.' : 'São as tomas registadas neste período, da mais recente para a mais antiga.';
+  if (!cfg.length && !ds.length && !M && !list('med').length) { A.interp = null; A.lead = 'Não há medicação configurada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
+  const due = today ? cfg.filter(x => !G.some(g => g.a.some(d => pdMedOf(d.r, x.m)))) : [];
+  const said = g => { const z = g.a[g.a.length - 1]; return today ? `${g.name}: dada hoje às ${hm(z.ts)}.` : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
+  if (G.length) { G.sort((a, b) => b.a[b.a.length - 1].ts - a.a[a.a.length - 1].ts); A.lead = said(G[0]); A.big = 'Sim'; for (const g of G.slice(1)) A.ctx.push(said(g)); A.lines = [...ds].reverse().map(d => ['med', askDoseLine(d, G.length > 1)]); }
+  else if (due.length) { A.lead = `${due[0].m.name}: ainda não foi dada hoje.`; A.big = 'Ainda não'; }
+  else { A.lead = M ? (today ? `${M.label}: ainda não foi dada hoje.` : `${M.label}: sem registos neste período.`) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
+  for (const x of G.length ? due : due.slice(1)) A.ctx.push(`${x.m.name}: ainda não foi dada hoje.`);
+  if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
+  if (G.length) { const by = G[0].a[G[0].a.length - 1].r.by; if (by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(by)) })); }
+  else { const L = adLast(D, 'med'); if (L) { const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id); if (d) A.ctx.push(tx('Última toma: {a}', { a: `${tr(d.name)}, ${dmy(d.ts)} ${hm(d.ts)} (${d.dose})` })); } }
+  if (due.length && !VIEWER()) A.act = { a: 'given', v: due[0].m.id, label: G.length ? `Marcar como dada: ${due[0].m.name}` : 'Marcar como dada' };
+  A.sugg = askSugg('med', 'medgiven');
+  return A;
 }
 function askWhy(P, A) { A.lead = askLastWhy || 'Respondo a partir dos registos deste telemóvel e do guia guardado nele.'; A.ctx.push('Se a resposta não for o que procuravas, toca no tipo ou no período em cima para mudar.'); return A; }
 let askLastWhy = '';
 
 // "Queres saber X ou Y?", with a third way out: write it again
-const ASK_INTENT_Q = { last: 'Quando foi o último', total: 'Quantos foram', trend: 'A média e a tendência', compare: 'Comparar dois períodos', next: 'Quando é o próximo', normal: 'Se é normal', growth: 'O crescimento', guide: 'O que diz o guia', help: 'Como fazer na app', summary: 'O resumo', log: 'Registar isto' };
+const ASK_INTENT_Q = { last: 'Quando foi o último', total: 'Quantos foram', trend: 'A média e a tendência', compare: 'Comparar dois períodos', next: 'Quando é o próximo', normal: 'Se é normal', growth: 'O crescimento', guide: 'O que diz o guia', help: 'Como fazer na app', summary: 'O resumo', log: 'Registar isto', medgiven: 'Se já foi dado' };
 function askClarify(P, A) {
   A.intent = 'clarify'; A.ask = [];
-  if (P.palts) { A.lead = 'Queres saber de que período?'; A.ask = P.palts.map(p => ({ label: askPeriodLabel({ p, n: p === 'lastD' ? 3 : p === 'lastH' ? 6 : undefined }), over: { intent: P.intent, period: p } })); }
+  if (P.palts) { // never a guess: what may have been meant, and the usual periods
+    A.lead = 'Queres saber de que período?'; A.ask = [...new Set([...P.palts.filter(p => p !== 'since'), '7d', '30d'])].slice(0, 4).map(p => ({ label: askPeriodLabel({ p, n: p === 'lastD' ? 3 : p === 'lastH' ? 6 : undefined }), over: { intent: P.intent, period: p } })); }
   else if (P.alts && P.alts.length) {
     A.lead = 'Queres saber…'; const k = P.ent && P.ent.kind;
-    A.ask = P.alts.slice(0, 2).map(i => ({ label: k && i === 'last' && ASK_LASTT[k] ? ASK_LASTT[k] : k && i === 'total' && ASK_KIND[k] ? `${ASK_KIND[k]} · hoje` : k && i === 'trend' && ASK_KIND[k] ? `${ASK_KIND[k]} · média por dia` : ASK_INTENT_Q[i] || i, over: { intent: i } }));
+    A.ask = P.alts.slice(0, 2).map(i => ({ label: k && i === 'last' && ASK_LASTT[k] ? ASK_LASTT[k] : k && i === 'total' && ASK_KIND[k] ? `${ASK_KIND[k]} · ${askPeriodLabel(P.ent.periods && P.ent.periods[0])}` : k && i === 'trend' && ASK_KIND[k] ? `${ASK_KIND[k]} · média por dia` : ASK_INTENT_Q[i] || i, over: { intent: i } }));
+    // a medicine is named in the options too
+    if (A.med && !A.med.none) A.ctx.push(A.med.label + '.');
   }
   else { A.lead = 'Não percebi bem.'; A.ctx.push('Experimenta perguntar de outra forma, por exemplo:'); A.sugg = askStarters(); }
   A.other = true;
@@ -386,10 +473,10 @@ function askChart(A) {
 function askInterpHtml(A) {
   const I = A.interp; if (!I || !I.kind) return '';
   const fam = (ASK_FAMILY.find(f => f.includes(I.kind)) || [I.kind]).filter(x => ASK_KIND[x]);
-  const pl = askPeriodLabel(I.period) + (I.period && I.period.p === 'night' && I.range ? `, desde as ${hm(I.range[0])}` : '') + (I.period2 ? ' · ' + askPeriodLabel(I.period2) : '');
+  const pl = !I.period ? '' : askPeriodLabel(I.period) + (I.range && ['7d', '30d', 'lastD', 'month', 'lastmonth', 'week', 'lastweek', 'since', 'year', 'lastyear'].includes(I.period.p) ? ` (${askD(I.range[0])} a ${askD(I.range[1] - 1)})` : '') + (I.period && I.period.p === 'night' && I.range ? `, desde as ${hm(I.range[0])}` : '') + (I.period2 ? ' · ' + askPeriodLabel(I.period2) : '');
   const kinds = fam.map(x => `<button class="${x === I.kind ? 'on' : ''}" data-a="askk" data-v="${x}" aria-pressed="${x === I.kind}">${esc(ASK_KIND[x])}</button>`).join('');
   const pers = I.period2 || I.period && I.period.p === 'birth' ? '' : ASK_PERIODS.map(p => `<button class="${I.period && I.period.p === p ? 'on' : ''}" data-a="askp" data-v="${p}" aria-pressed="${!!(I.period && I.period.p === p)}">${esc(askPeriodLabel({ p }))}</button>`).join('');
-  return `<div class="askint"><small>${esc(ASK_KIND[I.kind])} · ${esc(pl)}</small><div class="chips mini">${kinds}</div>${pers ? `<div class="chips mini">${pers}</div>` : ''}</div>`;
+  return `<div class="askint"><small>${esc(ASK_KIND[I.kind])}${pl ? ' · ' + esc(pl) : ''}</small><div class="chips mini">${kinds}</div>${pers ? `<div class="chips mini">${pers}</div>` : ''}</div>`;
 }
 // The whole answer card. Everything that comes from the user or the records goes through esc().
 function askRender(A, q) {
@@ -405,11 +492,11 @@ function askRender(A, q) {
     if (!same) h += `<p class="asklead">${esc(A.lead || '')}</p>`;
     if (A.big) h += `<div class="askbig">${esc(A.big)}</div>`;
     if (A.guide) h += kbBody(A.guide) + kbFoot(A.guide);
-    if (A.lines) h += `<ul class="asklines">${A.lines.map(l => `<li style="--c:${colOf(l[0])}" data-t>${esc(l[1])}</li>`).join('')}</ul>`;
+    if (A.lines && A.lines.length) { const li = l => `<li style="--c:${colOf(l[0])}" data-t>${esc(l[1])}</li>`, N = A.lines.length > 14 ? 10 : A.lines.length; h += `<ul class="asklines">${A.lines.slice(0, N).map(li).join('')}</ul>${N < A.lines.length ? `<button class="btn sm wide" data-a="askmore">Ver mais ${A.lines.length - N}</button><ul class="asklines" hidden>${A.lines.slice(N).map(li).join('')}</ul>` : ''}`; }
     h += A.ctx.filter(Boolean).map(x => `<p class="askctx">${esc(x)}</p>`).join('');
     h += askChart(A);
   }
-  if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}">${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
+  if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}"${o.raw ? ' data-notr' : ''}>${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
   if (A.related && A.related.length) h += `<div class="card menu">${A.related.map(r => `<div class="chk kbr" data-a="kb" data-v="${esc(r.id)}" tabindex="0" role="button"><div class="b"><b>${esc(r.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
   // logging is the main button only when there is nothing yet; next to an answer it stays secondary
   if (A.act) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
@@ -453,7 +540,7 @@ function askShow(P, over, q) {
 // Asks a question typed or said. ctx keeps the previous question for "e ontem?".
 function askRun(text) {
   const q = String(text || '').trim().slice(0, 300); if (!q) return null;
-  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}) }); P.raw = q;
+  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q;
   askState.q = q;
   if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };
   askState.hist.push(q); if (askState.hist.length > 30) askState.hist.shift();
@@ -464,7 +551,11 @@ const ASK_ACTIONS = {
   askp(d) { if (!askState.P) return; askShow(askState.P, { ...(askState.over || {}), period: d.v }); },
   askk(d) { if (!askState.P) return; askLearn(askState.P, d.v); askShow(askState.P, { ...(askState.over || {}), kind: d.v }); },
   // "queres saber X ou Y?"
-  askopt(d) { const o = askState.A && askState.A.ask && askState.A.ask[+d.v]; if (!o) return; const P = { ...askState.P, intent: o.over.intent || askState.P.intent, alts: [], palts: null }; askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() }; askShow(P, o.over.period ? { period: o.over.period } : {}); },
+  askmore(d, el) { const u = el.nextElementSibling; if (u) u.hidden = false; el.remove(); },
+  askopt(d) {
+    const o = askState.A && askState.A.ask && askState.A.ask[+d.v]; if (!o) return;
+    if (o.over.med) { const P = { ...askState.P, ent: { ...askState.P.ent, med: { q: o.over.med, toks: [nluMedToks(o.over.med)] } } }; askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() }; askShow(P, {}); return; }
+    const P = { ...askState.P, intent: o.over.intent || askState.P.intent, alts: [], palts: null }; askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() }; askShow(P, o.over.period ? { period: o.over.period } : {}); },
   askother() { const el = document.getElementById('askq') || document.getElementById('lgin'); if (el) { el.value = askState.q; el.focus(); } },
   asknext(d, el) { askRun(el.textContent); },
   askspeak(d, el) { askSpeak(el.closest('.askans')); },

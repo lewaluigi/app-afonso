@@ -24,20 +24,23 @@ let handFrom = 0, lastSeen = 0;
 function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
 function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
 function periodLines(from, to, pick) {
-  const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
+  const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [], one = day0(from) === day0(to - 1), at = t => (one ? '' : dmy(t).slice(0, 5) + ' ') + hm(t);
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
   if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
-  const sl = list('sleep').filter(inP);
-  if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(sum(sl, s => (s.end || Date.now()) - s.ts)), n: sl.length }) + '. ' + (run ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(Math.max(...sl.map(s => s.end))) })) + '.']); }
+  // sleep: the time inside the period, overlaps once, as everywhere else (periodos.js)
+  const C = pctx(), sa = list('sleep').filter(r => !pick || pick(r)), sl = pdStretches(C, sa, from, to);
+  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '. ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.']); }
   const np = list('nappy').filter(inP);
   if (np.length) L.push(['nappy', tx(np.length === 1 ? '{n} fralda: {a} com xixi, {b} com cocó' : '{n} fraldas: {a} com xixi, {b} com cocó', { n: np.length, a: np.filter(n => n.w).length, b: np.filter(n => n.d).length }) + '.']);
-  const md = list('med').filter(inP);
-  if (md.length) L.push(['med', tx('Dado: {a}', { a: [...new Set(md.map(m => m.name))].join(', ') }) + '.']);
+  // every dose, with its hour (and the day, when the period has more than one)
+  const md = medDoses(from, to).filter(d => !pick || pick(d.r));
+  if (one && md.length) L.push(['med', tx('Dado: {a}', { a: md.map(m => tx('{a} ({b}) às {c}', { a: m.name, b: m.dose, c: hm(m.ts) })).join('; ') }) + '.']);
+  else for (const g of medGroups(md)) L.push(['med', tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }) + '. ' + g.a.map(m => `${at(m.ts)} (${m.dose})`).join('; ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) })).slice(0, 3).join(', ') }) + '.']);
+  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
   if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: sum(pm, 'ml') + UM }) + '.']);
-  for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
+  for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
   return L;
 }
 function handoverHtml() {
@@ -392,7 +395,7 @@ function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
   if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
-    const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => (r.mid === m.id || r.name === m.name) && r.ts >= day0(now));
+    const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => pdMedOf(r, m) && r.ts >= day0(now));
     for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
   });
   const lf = list('feed')[0];
@@ -566,17 +569,27 @@ async function lockToggle(key, on) {
   render(true);
 }
 
+// Widths of Helvetica and Helvetica-Bold (thousandths of the size), codes 32 to 126: text is measured, so nothing lands on top of anything.
+const PDF_W = ['278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
+  '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'].map(x => x.split(' ').map(Number));
+const PDF_CH = { '€': 0x80, '…': 0x85, 'Œ': 0x8c, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, 'œ': 0x9c };
+function pdfWidth(s, size, bold) {
+  let n = 0; const W = PDF_W[bold ? 1 : 0];
+  for (const ch of emText(String(s))) { const c = ch.normalize('NFD').charCodeAt(0); n += c >= 32 && c < 127 ? W[c - 32] : c === 0xa0 ? 278 : ch === '°' || ch === 'º' || ch === 'ª' ? 400 : ch === '·' ? 333 : c < 32 ? 556 : 1000; }
+  return n * size / 1000;
+}
+
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
 function pdfDoc() {
   const W = 595, Hh = 842, pages = []; let cur = null;
   const n2 = v => (Math.round(v * 100) / 100).toString(), rgb = c => c.map(v => n2(v / 255)).join(' ');
-  const enc = s => { let o = ''; for (const ch of String(s)) { let c = ch.charCodeAt(0); if (c === 0x2022) c = 0x95; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
+  const enc = s => { let o = ''; for (const ch of String(s).normalize('NFC')) { let c = ch.charCodeAt(0); if (PDF_CH[ch]) c = PDF_CH[ch]; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
     text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
-    width: (s, size) => String(s).length * size * 0.5,
-    wrap(s, size, max) { const out = []; let line = ''; for (const w of String(s).split(/\s+/)) { if (line && api.width(line + ' ' + w, size) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
+    width: pdfWidth,
+    wrap(s, size, max, bold) { const out = []; let line = ''; for (let w of String(s).split(/\s+/)) { while (api.width(w, size, bold) > max) { let k = w.length - 1; while (k > 1 && api.width(w.slice(0, k), size, bold) > max) k--; if (line) out.push(line); line = ''; out.push(w.slice(0, k)); w = w.slice(k); } if (line && api.width(line + ' ' + w, size, bold) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
     poly(pts, w = 1, col = [90, 90, 100], dash) { if (pts.length > 1) cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ` + pts.map((p, i) => `${n2(p[0])} ${n2(Hh - p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S'); return api; },
     rect(x, y, w, h, col) { cur.push(`${rgb(col)} rg ${n2(x)} ${n2(Hh - y - h)} ${n2(w)} ${n2(h)} re f`); return api; },
@@ -593,51 +606,81 @@ function pdfDoc() {
   };
   return api;
 }
-function buildReport() {
-  const d = pdfDoc(), s = S(), now = Date.now(), today = day0(now), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211];
+// mode: 'day' (the day on screen), 'week' (7 days) or, without it, the period chosen in Week. Every list is whole: what does not fit goes on to the next page.
+function buildReport(mode) {
+  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
   let y = 0;
   const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
-  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, false, MUTE); foot(); y = 86; };
-  const head = t => { if (y > d.H - 110) newPage('Resumo para a consulta (continuação)'); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
-  const para = (t, size = 10) => { for (const ln of d.wrap(t, size, R - L)) { if (y > d.H - 50) newPage('Resumo para a consulta (continuação)'); d.text(L, y, ln, size); y += size + 4; } };
+  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, d.wrap(s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, R - L)[0], 10, false, MUTE); foot(); y = 86; };
+  const more = () => newPage('Resumo para a consulta (continuação)');
+  const head = t => { if (y > d.H - 110) more(); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
+  const para = (t, size = 10, bold = false, col) => { for (const ln of d.wrap(t, size, R - L, bold)) { if (y > END) more(); d.text(L, y, ln, size, bold, col); y += size + 4; } };
+  const date = t => dmy(t) + ' ' + hm(t);
   newPage('Resumo para a consulta');
-  head(tx('Últimos 7 dias: {a} a {b}', { a: dmy(days[0]), b: dmy(today) }));
-  const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
-  cols.forEach(([c, x]) => d.text(L + x, y, tr(c), 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
-  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + UM + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
+  head(P.day ? dmy(P.last) : tx('Período: {a} a {b}', { a: dmy(P.from), b: dmy(P.last) }));
+  // the table of days: columns as wide as what is in them, header on every page
+  const NO = tx('sem registos'), rows = st.map(t => { const day = t.today ? tx('{a} (até agora)', { a: dmy(t.d0) }) : dmy(t.d0); return t.rec ? [day, t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].map(String) : [day, t.sleep ? tx('sem registos, além de {a} de sono que vinham da véspera', { a: dur(t.sleep) }) : NO]; });
+  const M = k => pdMean(st, k), n = M('feeds').n, avg = n && !P.day ? [tx(n === 1 ? 'Média ({n} dia)' : 'Média ({n} dias)', { n }), dc(r1(M('feeds').v)), Math.round(M('breastMin').v), Math.round(M('ml').v), dur(M('sleep').v), dur(M('longest').v), dc(r1(M('wet').v)), dc(r1(M('dirty').v)), ''].map(String) : null;
+  const cols = ['Dia', 'Refeições', 'Peito (min)', 'Biberão (ml)', 'Sono', 'Mais longo', 'Xixi', 'Cocó', 'Temp. máx.'].map(c => tr(c));
+  let fs = 9.5, w; const measure = () => cols.map((c, k) => Math.max(d.width(c, fs - 1, true), ...rows.filter(x => x.length > 2 || !k).map(x => d.width(x[k], fs)), avg ? d.width(avg[k], fs, true) : 0));
+  for (w = measure(); fs > 6 && w.reduce((a, b) => a + b, 0) + 8 * 6 > R - L; fs -= 0.5) w = measure();
+  const gap = (R - L - w.reduce((a, b) => a + b, 0)) / 8, X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
+  const thead = () => { cols.forEach((c, k) => d.text(X[k], y, c, fs - 1, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; };
+  thead();
+  rows.forEach((x, i) => { if (y > END) { more(); thead(); } if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); if (x.length === 2) { d.text(X[0], y, x[0], fs); d.text(X[1], y, x[1], fs, false, MUTE); } else x.forEach((v, k) => d.text(X[k], y, v, fs)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
-  [tr('Média'), dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
-  const from = days[0], inR = r => r.ts >= from;
-  const meds = s.meds.filter(m => m.on !== false && m.name);
-  if (meds.length) { head('Medicação e vitaminas'); for (const m of meds) para(tx('{a}: registada em {b} dos últimos 7 dias', { a: m.name, b: new Set(list('med').filter(r => inR(r) && (r.mid === m.id || r.name === m.name)).map(r => day0(r.ts))).size }) + '.'); y += 8; }
-  const ts = [...list('temp'), ...list('sym')].filter(inR).sort((a, b) => a.ts - b.ts);
-  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts.slice(-24)) { const [a, b] = describeT(r); para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
-  const stools = list('nappy').filter(r => inR(r) && r.d && r.col);
-  if (stools.length) { head('Cor das fezes'); para(stools.map(r => `${dmy(r.ts).slice(0, 5)} ${tr(lab(r.col))}`).reverse().join(' · ')); y += 8; }
-  const notes = list('note').filter(r => inR(r) && (r.text || r.mood)).sort((a, b) => a.ts - b.ts);
-  if (notes.length) { head('Notas'); for (const r of notes.slice(-12)) para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
+  if (avg) { if (y > END) { more(); thead(); } avg.forEach((v, k) => d.text(X[k], y, v, fs, true)); y += 16; }
+  if (!P.day) { for (const t of avgLines(st).slice(n ? 1 : 0)) para(t, 8.5, false, MUTE); }
+  y += 12;
+  // every dose of the period, by medicine: day, hour and dose
+  const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
+  head('Medicação e vitaminas');
+  if (!doses.length && !cfg.length) para(tx('Sem medicação registada neste período.'));
+  for (const g of medGroups(doses)) {
+    const it = g.a.map(x => `${date(x.ts)}   ${x.dose}${x.note ? '. ' + x.note : ''}`), wd = Math.max(...it.map(t => d.width(t, 9.5))) + 16, nc = Math.max(1, Math.min(3, Math.floor((R - L + 16) / wd)));
+    if (y > END - 30) more();
+    para(tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }), 10, true); y += 1;
+    if (nc === 1) it.forEach(t => para(t, 9.5)); else for (let i = 0; i < it.length; i += nc) { if (y > END) more(); for (let k = 0; k < nc && i + k < it.length; k++) d.text(L + k * (R - L + 16) / nc, y, it[i + k], 9.5); y += 14; }
+    y += 6;
+  }
+  for (const m of cfg) para(tx('{a}: sem tomas registadas neste período', { a: m.name }) + '.');
+  y += 8;
+  const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
+  const ts = [...inP('temp'), ...inP('sym')].sort(asc);
+  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
+  const stools = stoolLines(P.from, P.to);
+  if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
+  const notes = inP('note').filter(r => r.text || r.mood).sort(asc);
+  if (notes.length) { head('Notas'); for (const r of notes) para(`${date(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
-  // growth page
-  const keys = Object.keys(WHO).filter(k => growthPoints(k).length);
+  // growth page: the newest measurement at any age, the chart up to 6 months, then all of them
+  const keys = Object.keys(WHO).filter(k => growthLast(k));
   if (keys.length) {
-    newPage('Crescimento');
+    newPage('Crescimento'); let chart = false;
     for (const key of keys) {
-      const pts = growthPoints(key), w = WHO[key].d, x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[6][4], ...pts.map(p => p[1])) * 1.02;
-      const X = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
-      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); d.text(L + 190, y + 4, tx('Última medição: {a} ({b})', { a: dc(last[1]), b: tr(band(key, last[0], last[1]) || 'fora do intervalo do gráfico') }), 9, false, MUTE);
-      for (let m = 0; m <= 6; m++) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
+      const pts = growthPoints(key), wh = WHO[key].d, last = growthLast(key), u = key === 'kg' ? 'kg' : 'cm';
+      if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Crescimento');
+      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); y += 19;
+      para(tx('Última medição: {a} {b}, a {c}', { a: dc(last.v), b: u, c: dmy(last.ts) }) + '. ' + tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.', 9.5);
+      if (!pts.length) { y += 8; continue; } chart = true;
+      const x0 = L + 34, x1 = R - 28, top = y + 2, bot = y + 150, lo = Math.min(wh[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(wh[6][4], ...pts.map(p => p[1])) * 1.02;
+      const PX = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top);
+      for (let m = 0; m <= 6; m++) { d.line(PX(m), top, PX(m), bot, 0.4, [226, 224, 232]); d.text(PX(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
       for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
-      PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(6) + 4, Y(w[6][j]) + 3, 'P' + p, 7.5, false, MUTE); });
-      d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
-      y = bot + 40;
+      PCT.forEach((p, j) => d.poly(wh.map((r, m) => [PX(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2));
+      // the names of the curves, at least 8 apart: the short curves end close to each other
+      let py = Infinity; PCT.forEach((p, j) => { py = Math.min(Y(wh[6][j]) + 3, py - 8); d.text(PX(6) + 4, py, 'P' + p, 7.5, false, MUTE); });
+      d.poly(pts.map(p => [PX(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(PX(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
+      y = bot + 32;
     }
-    d.text(L, y, tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
+    if (chart) para(tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
+    const g = [...list('growth')].sort(asc); if (g.length) { y += 10; head('Medições'); for (const r of g) para(`${dmy(r.ts)}   ${describeT(r)[1]}`); }
   }
   return d.bytes();
 }
-async function sharePdf() {
-  const bytes = buildReport(), name = `resumo-${dmy(Date.now()).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
+async function sharePdf(mode) {
+  const bytes = buildReport(mode), name = `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
   try {
     if (NATIVE && C && C.Plugins && C.Plugins.Filesystem && C.Plugins.Share) {
       let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -654,7 +697,7 @@ async function sharePdf() {
 const EXTRA_ACTIONS = {
   voice() { voiceStart(); },
   handok() { handFrom = 0; render(true); },
-  pdf() { sharePdf(); },
+  pdf(d) { sharePdf(d && d.v); },
   bag(d) {
     const b = recs.get(d.id); if (!b) return; const l = bagLoc(b), st = bagState(b);
     openSheet(`<h3>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
@@ -775,12 +818,13 @@ function langCountryHtml() {
 // What to tell the operator: read aloud, nothing is sent anywhere.
 function emergencyLines() {
   const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  const when = t => (day0(t) === day0(now) ? tr('hoje') : day0(t) === pdDayAdd(now, -1) ? tr('ontem') : dmy(t)) + ' ' + tr('às ' + hm(t));
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
   if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
-  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
+  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${when(lt.ts)}`]);
   const md = list('med').filter(m => now - m.ts < DAY);
-  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)}${m.dose ? ' ' + m.dose : ''} ${tr('às ' + hm(m.ts))}`).join('; ')]);
-  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${tr('às ' + hm(lf.ts))}`]);
+  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)} (${m.dose || tr('dose não registada')}) ${when(m.ts)}`).join('; ')]);
+  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${when(lf.ts)}`]);
   const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
   const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
   return L;
@@ -812,6 +856,7 @@ const APP_VER = 105;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
   [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também", "Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
+  [104, ["O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar."]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
@@ -994,18 +1039,19 @@ const profGoneIds = () => { try { const l = JSON.parse(localStorage.getItem(LS_B
 const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:gone', JSON.stringify(l)) : localStorage.removeItem(LS_BASE + 'p:gone'); } catch (e) { } };
 const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
 const profWipe = id => { const pre = LS_BASE + id + ':'; if (typeof jrWipe === 'function') jrWipe(pre); try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
-const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify([...new Set(l)])); } catch (e) { } };
+const profSave = l => { let ok = false; try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify([...new Set(l)])); ok = true; } catch (e) { } if (typeof jrBabies === 'function') jrBabies([...new Set(l)], ok); };
 // Records only on the screen, because the phone has no room: the app does not leave the page by itself, it shows the warning
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
-const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { if (profIds().includes(PROFILE)) return toast('O telemóvel está sem espaço'); /* the same baby would open again without a word (T-103o) */ } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
 const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); };
 // a new baby on this phone, opened at once; extra: values its profile starts with
+let babyMade = 0; // (a second tap right after does not make another one)
 function babyNew(extra) {
-  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
+  if (Date.now() - babyMade < 3000 || stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
-  profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)
+  babyMade = Date.now(); jrMark(LS_BASE + id + ':'); profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)
 }
 let babyBusy = false;
 Object.assign(EXTRA_ACTIONS, {
@@ -1050,9 +1096,9 @@ Object.assign(EXTRA_ACTIONS, {
       <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
   }
 });
-VIEW_OK.add('stoolcard');
+VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('morehealth');
 // the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
-['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
+['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'askmore', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
 
 // ---------- temporary link for the paediatrician ----------
 // A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only
@@ -1060,7 +1106,7 @@ VIEW_OK.add('stoolcard');
 const SHARE_DAYS = 7;
 const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
 function shareText() {
-  const L = [summaryText('week')], g = list('growth').slice(0, 12);
+  const L = [summaryText(repRange())], g = list('growth');
   if (g.length > 1) { L.push('', tx('Medições') + ':'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describeT(r)[1]}`)); }
   return unitText(emText(L.join('\n')));
 }
@@ -1069,6 +1115,7 @@ async function shareMake() {
   const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  if (ct.length > 88e3) throw Object.assign(new Error('grande'), { big: true }); // what the server takes; never sent with a part missing
   const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
   const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
   const item = { id, del, exp, k: cb64(raw) }; LS.set('shares', [item, ...shareList()].slice(0, 10)); return item;
@@ -1080,15 +1127,15 @@ function shareSheet(fresh) {
     ${s ? `<div class="qr" data-notr>${qrSvg(shareUrl(s), 220)}</div>
       <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
       <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
-      : `<p class="mute">Cria uma ligação que abre o resumo dos últimos 7 dias e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
-      ${outHtml(['Cifrado: o resumo dos últimos 7 dias, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as últimas medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+      : `<p class="mute">Cria uma ligação que abre o resumo do período escolhido e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
+      ${repHtml()}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
     ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
 }
 Object.assign(EXTRA_ACTIONS, {
   sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
   async sharemake(d, b) {
     if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
-    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
   },
   sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
   sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },

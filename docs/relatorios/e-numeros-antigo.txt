@@ -1,0 +1,292 @@
+$ node tests/assistente/numeros.test.js <7a8d2c2>
+  ✗ T-02 PDF: o Paracetamol, que não está configurado, aparece com dose, data e hora
+  ✗ T-02 PDF: uma toma sem dose aparece como «dose não registada»
+  ✗ T-02 PDF: o Ben-u-ron aparece
+  ✗ T-02 PDF: as 7 tomas da Vitamina D dos 7 dias, uma a uma
+  ✗ T-02 resumo: nome, dose, data e hora de cada toma: Bebé: resumo semanal de 17/12/2026 a 23/12/2026
+4 semanas e 5d (nascido a 20/11/2026)
+
+17/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · Vitamina D
+18/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · Vitamina D
+19/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · Vitamina D
+20/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · Vitamina D
+21/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · Ben-u-ron, Vitamina D, Paracetamol
+22/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó · temp. máx. 36,7 °C · Paracetamol, Vitamina D
+23/12/2026: 0 refeições
+  ✗ T-02 ligação: nome, dose, data e hora de cada toma
+  ✗ T-02 resumo do dia: a dose e a hora
+  ✗ T-02 «o que dizer ao telefone»: a toma de ontem diz «ontem»: Bebé: Bebé, 4 semanas e 5d
+Última temperatura: 36,7 °C, ontem às 23:30
+Medicação nas últimas 24 horas: Vitamina D 3 gotas às 09:05; Paracetamol 2,5 ml às 23:40
+Fraldas com xixi em 24 horas: 0
+  ✗ T-02 a mesma vitamina escrita com minúsculas conta como dada
+✗ T-02: 1 de 10
+  ✗ T-02 línguas não chegou ao fim: page.click: Timeout 2000ms exceeded.
+✗ T-02 línguas: 0 de 1
+  ✗ T-03 contagem só do paracetamol: 26 17 18 19 20 21 22 23 Registar agora
+  ✗ T-03 última toma do paracetamol: Última toma há 1h 25m Às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 dose do paracetamol: Queres saber… Última toma Medicação · hoje Outra coisa
+  ✗ T-03 hora do ben-u-ron: Queres saber… Última toma Medicação · hoje Outra coisa
+  ✗ T-03 «benuron» é «Ben-u-ron»: Última toma há 1h 25m Foi às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 já dei paracetamol hoje: Vitamina D: dada hoje às 09:05. Sim Registada por Mãe.
+  ✗ T-03 «Quando foi a última toma de ibuprofeno?»: diz que não há, sem dar a toma de outro: Última toma há 1h 25m Às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 «Quantas vezes dei brufen esta semana?»: diz que não há, sem dar a toma de outro: 6 17 18 19 20 21 22 23 Registar agora
+  ✗ T-03 «Já dei Aerius hoje?»: diz que não há, sem dar a toma de outro: Vitamina D: dada hoje às 09:05. Sim Registada por Mãe.
+  ✗ T-03 «Quando dei a vitamina K?»: diz que não há, sem dar a toma de outro: Última toma há 1h 25m Foi às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 «Quando dei o Xyzal?»: diz que não há, sem dar a toma de outro: Queres saber… Quando foi o último O que diz o guia Outra coisa
+  ✗ T-03 «Próxima dose de ibuprofeno?»: diz que não há, sem dar a toma de outro: Vitamina D: próxima toma 09:00 Já foi dada hoje às 09:05. Abrir lembretes
+  ✗ T-03 «Que dose de ibuprofeno dei?»: diz que não há, sem dar a toma de outro: Queres saber… Última toma Medicação · hoje Outra coisa
+  ✗ T-03 nome mal escrito: pergunta em vez de escolher: Última toma há 1h 25m Foi às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 escolhido o nome, responde
+  ✗ T-03 os medicamentos do último mês, pelo nome: Última toma há 1h 25m Às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 próxima dose sem horário: Vitamina D: próxima toma 09:00 Já foi dada hoje às 09:05. Abrir lembretes
+  ✗ T-03 a próxima dose de amanhã diz «amanhã»: 09:00
+  ✗ T-03 os ml são do medicamento, não do biberão: 0 ml Sem registos neste período. A média dos últimos 7 dias é 0 ml por dia. Registar agora
+  ✗ T-03 «e ontem?» continua no paracetamol: e ontem?Medicação · ontemTemperaturaMedicaçãohojeesta noiteontemúltimos 7 dias2A média dos últimos 7 dias é 1,4 por dia.17181920212223Registar agoraE em média?Quando foi o último?Ler em voz altaPerceb
+  ✗ T-03 «How many times did I give paracetamol this month?»: Queres saber… medgiven Medicação · hoje Outra coisa
+  ✗ T-03 «¿Cuántas veces di paracetamol este mes?»: 26 17 18 19 20 21 22 23 Registar agora
+  ✗ T-03 «Combien de fois j'ai donné du paracétamol ce mois-ci ?»: Queres saber… medgiven Medicação · hoje Outra coisa
+  ✗ T-03 «When did I last give ibuprofen?»: Última toma há 1h 25m Às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 «¿Cuándo di ibuprofeno?»: Queres saber… Última toma Medicação · hoje Outra coisa
+  ✗ T-03 «Quand ai-je donné de l'ibuprofène ?»: Última toma há 1h 25m Às 09:05. Vitamina D 3 gotas · dado Registar agora
+  ✗ T-03 «quand est-ce que je lui ai donné»: Queres saber… Última toma Medicação · hoje Outra coisa
+  ✗ T-03 assistente antigo: [null,null]
+✗ T-03: 3 de 31
+  ✗ T-04 febre do último mês: Temperatura · hoje Última temperatura há 11h 00m Foi às 23:30, ontem. 36,7 °C Registar agora
+  ✗ T-04 «quantas refeições no último mês»:  (esperado 30) · 
+  ✗ T-04 «quantas refeições nos últimos 30 dias»:  (esperado 30) · 
+  ✗ T-04 «quantas refeições em novembro»: 1 (esperado 18) · Refeições · hoje
+  ✗ T-04 «quantas refeições nos últimos 10 dias»:  (esperado 10) · 
+  ✗ T-04 «quantas refeições nas últimas 2 semanas»:  (esperado 14) · 
+  ✗ T-04 «quantas refeições de 1 a 7 de dezembro»: 1 (esperado 7) · Refeições · hoje
+  ✗ T-04 «quantas refeições desde 1 de dezembro»: 1 (esperado 23) · Refeições · hoje
+  ✗ T-04 «quantas refeições na segunda»:  (esperado 1) · 
+  ✗ T-04 «quantas refeições há 3 dias»:  (esperado 1) · 
+  ✗ T-04 «how many feeds in November»: 1 (esperado 18) · Refeições · hoje
+  ✗ T-04 «cuántas tomas en noviembre»: 1 (esperado 18) · Refeições · hoje
+  ✗ T-04 «cuántas tomas en los últimos 10 días»:  (esperado 10) · 
+  ✗ T-04 «combien de repas en novembre»: 1 (esperado 18) · Refeições · hoje
+  ✗ T-04 «quantas mamadeiras em novembro»: 1 (esperado 18) · Biberões · hoje
+  ✗ T-04 última do período, que não tem: Última temperatura há 11h 00m Às 23:30, ontem. 36,7 °C Registar agora
+  ✗ T-04 última toma dentro do período: Última toma há 1h 25m Foi às 09:05. Vitamina D 3 gotas · dado Registar agora
+✗ T-04: 14 de 31
+  ✗ T-05 Semana: a média é do dia completo, 800 ml e 8 refeições: Dia Relógio Semana Últimos 7 dias Sono por dia média 0h 0h 0h 0h 0h 0h 0h 0h Q 17 S 18 S 19 D 20 S 21 T 22 Q 23 Refeições por dia média 1,3 0 0 0 0 0 8 1 Q 17 S 18 S 19 D 20 S 21 T 22 Q 23 Volume de biberão (ml) média 129 0 0 0 0 0 800 100 Q 17 S 18 
+  ✗ T-05 Semana: hoje diz «até agora»
+  ✗ T-05 Semana: os 5 dias sem registos não mostram zero
+  ✗ T-05 PDF: Média | 1,3 | 0 | 129 | 0m | 0m | 0 | 0 | 
+  ✗ T-05 PDF: 5 dias «sem registos» e hoje «até agora»
+  ✗ T-05 resumo: Bebé: resumo semanal de 17/12/2026 a 23/12/2026
+4 semanas e 5d (nascido a 20/11/2026)
+
+17/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+18/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+19/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+20/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+21/12/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+22/12/2026: 8 refeições (0 ao peito; 8 de biberão, 800 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+23/12/2026: 1 refeições (0 ao peito; 1 de biberão, 100 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+
+Médias diárias: 1,3 refeições · 129 ml de biberão · sono 0m · 0 xixi / 0 cocó
+
+Registo feito pelos pais, apenas informativo.
+  ✗ T-05 assistente: Ainda há poucos dias com registos para ver uma tendência. Quando registares, a resposta aparece aqui. Registar agora
+  ✗ T-05 só com hoje: diz que não há média
+  ✗ T-05 resumo só com hoje: sem médias
+✗ T-05: 1 de 10
+  ✗ T-09 ecrã: a última é a de 9 meses, sem percentil: Saúde
+Peso
+Consultas
+Marcos
+Leite
+Peso (kg)
+Comprimento (cm)
+Perímetro cefálico (cm)
+0m
+1m
+2m
+3m
+4m
+5m
+6m
+2,4
+4,3
+6,2
+8,0
+9,9
+3
+15
+50
+85
+97
+Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para rapazes (percentis 3, 15, 50, 85 e 97). A última medição está abaixo do percentil 3. Para conversar com o pediatra, não é um diagnóstico.
++ Adicionar medição
+18/12/2026
+Crescimento
+8,35 kg
+Mãe
+26/07/2026
+Crescimento
+4,9 kg
+Mãe
+27/04/2026
+Crescimento
+3,4 kg
+Mãe
+Quando procurar ajuda urgente
+  ✗ T-09 PDF: Última medição: 4,9 (abaixo do percentil 3)
+  ✗ T-09 PDF: a lista das medições tem todas
+  ✗ T-09 en ecrã: não aparece
+  ✗ T-09 es ecrã: não aparece
+  ✗ T-09 fr ecrã: não aparece
+  ✗ T-09 PDF só com um peso de 9 meses: tem página de crescimento
+  ✗ T-09 assistente: Último peso, 18/12/2026 8,35 kg Ver o crescimento
+  ✗ T-09 com 1 mês o percentil continua: Última medição: 4,2 (entre os percentis 15 e 50)
+✗ T-09: 1 de 10
+  ✗ T-10 Dia: 8:00 a 12:00 com três registos são 4 horas: Dia Relógio Semana ‹ Ontem 22/12/2026 › 00 06 12 18 24 Sono Refeição Fralda Bruços 1 refeições · 90 ml 6h 30m sono 3h 00m mais longo 0 / 0 xixi / cocó + Adicionar Resumo para o médico 10:30 Sesta · 1h 30m até às 12:00 Mãe 09:00 Sesta · 2h 00m até à
+  ✗ T-10 Dia: avisa que há sonos sobrepostos
+  ✗ T-10 resumo
+  ✗ T-10 PDF
+  ✗ T-10 assistente: 6h 30m Em 3 sonos. O mais longo seguido: 4h 00m, das 08:00 às 12:00. 17 18 19 20 21 22 23 Registar agora
+  ✗ T-10 resumo do período: 1 biberão (90 ml). Última às 07:00. Dormiu 6h 30m em 3 sonos. Acordou às 12:00.
+✗ T-10: 1 de 7
+  ✗ T-12 «mostra o que comeu ontem» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «mostra-me as fraldas de ontem» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «diz-me quanto dormiu» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «quero ver as mamadas de ontem» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «quero saber quanto bebeu ontem» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «lista os medicamentos de dezembro» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «medicação da semana passada» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «fraldas nos últimos 7 dias» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «média de sono» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «próxima dose de paracetamol» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «show me what he ate yesterday» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «tell me how much she slept» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «list the nappies of yesterday» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «i want to see the bottles» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «medicine last week» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":true}
+  ✗ T-12 «muéstrame lo que comió ayer» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «dime cuánto durmió» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «quiero ver los pañales de ayer» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «pañales de la semana pasada» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «montre-moi les couches d'hier» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «dis-moi combien il a dormi» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «affiche les repas d'hier» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «couches de la semaine dernière» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 «me mostra as mamadeiras de ontem» é uma pergunta: responde e não guarda nada: {"ans":false,"n":3,"save":false}
+  ✗ T-12 e a resposta é a de ontem: Queres saber… Refeições · hoje Última refeição Outra coisa
+✗ T-12: 15 de 40
+  ✗ T-13 de madrugada, a última fralda foi há 10 minutos: Fralda 3h 10m
+✗ T-13: 3 de 4
+  ✗ T-17 o assistente e as 7 barras dizem o mesmo: 5900 ml e 5100
+  ✗ T-17 «últimos 3 dias» são 3 dias: 
+  ✗ T-17 as datas do período estão à vista
+✗ T-17: 1 de 4
+  ✗ T-24 não chegou ao fim: page.click: Timeout 2000ms exceeded.
+✗ T-24: 0 de 1
+  ✗ T-25 a lista diz quantos mostra e quantos há: não diz
+  ✗ T-25 não chegou ao fim: page.click: Timeout 2000ms exceeded.
+✗ T-25: 0 de 2
+Cálculo independente
+  200 conjuntos de dados, 6200 comparações, 5387 diferenças
+  ✗ T-05 Semana: 1542 diferenças com o cálculo independente. conjunto 1: Semana, gráfico 1: a app diz «3,1h 0h 0h 0h 5,9h 20,1h 9h», o cálculo independente «3,1h – – – 5,9h 15,7h 9h»
+      conjunto 1: Semana, média 1: a app diz «média 5,4h», o cálculo independente «média de 2 dias: 10,8h»
+      conjunto 1: Semana, gráfico 2: a app diz «0 0 0 0 9 9 6», o cálculo independente «– – – – 9 9 6»
+      conjunto 1: Semana, média 2: a app diz «média 3,4», o cálculo independente «média de 2 dias: 9»
+  ✗ T-10 Dia: 96 diferenças com o cálculo independente. conjunto 1: Dia: a app diz «9 | 20h 05m | 10h 19m | 7 / 4», o cálculo independente «9 | 15h 40m | 12h 14m | 7 / 4»
+  ✗ T-05 T-02 T-24 PDF: 1184 diferenças com o cálculo independente. conjunto 1: PDF de 7 dias, tabela: a app diz «», o cálculo independente «21/10/2026|sem registos, além de 3h 05m de sono que vinham da véspera
+22/10/2026|sem registos
+23/10/2026|sem registos
+24/10/2026|sem registos
+25/10/2026|9|49|660|5h 52m|3h 29m|4|2|36,2 °C
+26/10/2026|9|73|580|15h 40m|12h 14m|7|4
+27/10/2026 (até agora)|6|14|610|8h 57m|12h 14m|2|2»
+      conjunto 1: PDF de 7 dias, média: a app diz «», o cálculo independente «Média (2 dias)|9|61|620|10h 46m|7h 51m|5,5|3»
+      conjunto 1: PDF de 7 dias, tomas: a app diz «», o cálculo independente «25/10/2026 14:41 2,5 ml
+26/10/2026 13:50 dose não registada»
+      conjunto 1: PDF de 30 dias, tabela: a app diz «», o cálculo independente «28/09/2026|sem registos
+29/09/2026|sem registos
+30/09/2026|sem registos
+01/10/2026|sem registos
+02/10/2026|sem registos
+03/10/2026|sem registos
+04/10/2026|sem registos
+05/10/2026|sem registos
+06/10/2026|sem registos
+07/10/2026|1|14|0|0m|0m|2|0|38,6 °C
+08/10/2026|4|57|170|11h 08m|11h 56m|1|3|38,7 °C
+09/10/2026|7|76|350|14h 05m|11h 56m|1|1
+10/10/2026|4|70|0|11h 29m|9h 32m|0|1
+11/10/2026|1|20|0|6h 49m|2h 56m|1|2
+12/10/2026|1|0|90|4h 31m|2h 51m|4|3
+13/10/2026|2|0|240|7h 13m|3h 06m|2|1|38,8 °C
+14/10/2026|5|20|210|8h 26m|4h 35m|2|3
+15/10/2026|8|19|540|4h 41m|4h 35m|0|0|39,0 °C
+16/10/2026|0|0|0|8h 23m|7h 31m|3|3
+17/10/2026|sem registos, além de 6h 35m de sono que vinham da véspera
+18/10/2026|1|0|0|10h 23m|9h 51m|1|1
+19/10/2026|5|15|440|13h 46m|9h 51m|3|3
+20/10/2026|2|0|330|10h 40m|7h 08m|1|1
+21/10/2026|sem registos, além de 3h 05m de sono que vinham da véspera
+22/10/2026|sem registos
+23/10/2026|sem registos
+24/10/2026|sem registos
+25/10/2026|9|49|660|5h 52m|3h 29m|4|2|36,2 °C
+26/10/2026|9|73|580|15h 40m|12h 14m|7|4
+27/10/2026 (até agora)|6|14|610|8h 57m|12h 14m|2|2»
+  ✗ T-05 T-02 T-24 Resumo: 1184 diferenças com o cálculo independente. conjunto 1: Resumo de 7 dias, dias: a app diz «21/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 3h 05m (mais longo 3h 53m) · fraldas 0 xixi / 0 cocó
+22/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+23/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+24/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+25/10/2026: 9 refeições (3 ao peito, 49 min; 6 de biberão, 660 ml) · sono 5h 52m (mais longo 3h 29m) · fraldas 4 xixi / 2 cocó
+26/10/2026: 9 refeições (5 ao peito, 55 min; 3 de biberão, 580 ml) · sono 20h 05m (mais longo 10h 19m) · fraldas 7 xixi / 4 cocó
+27/10/2026: 6 refeições (2 ao peito, 14 min; 3 de biberão, 610 ml) · sono 8h 57m (mais longo 10h 19m) · fraldas 2 xixi / 2 cocó», o cálculo independente «21/10/2026: sem registos, além de 3h 05m de sono que vinham da véspera
+22/10/2026: sem registos
+23/10/2026: sem registos
+24/10/2026: sem registos
+25/10/2026: 9 refeições (3 ao peito, 49 min; 6 de biberão, 660 ml) · sono 5h 52m (mais longo 3h 29m) · fraldas 4 xixi / 2 cocó
+26/10/2026: 9 refeições (5 ao peito, 73 min; 3 de biberão, 580 ml) · sono 15h 40m (mais longo 12h 14m) · fraldas 7 xixi / 4 cocó
+27/10/2026 (até agora): 6 refeições (2 ao peito, 14 min; 3 de biberão, 610 ml) · sono 8h 57m (mais longo 12h 14m) · fraldas 2 xixi / 2 cocó»
+      conjunto 1: Resumo de 7 dias, médias: a app diz «», o cálculo independente «Médias por dia, de 2 dias completos com registos: 9 refeições · 620 ml de biberão · sono 10h 46m · 5,5 xixi / 3 cocó»
+      conjunto 1: Resumo de 7 dias, tomas: a app diz «», o cálculo independente «- 25/10/2026 14:41 Ben-u-ron: 2,5 ml
+- 26/10/2026 13:50 Ben-u-ron: dose não registada»
+      conjunto 1: Resumo de 30 dias, dias: a app diz «21/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 3h 05m (mais longo 3h 53m) · fraldas 0 xixi / 0 cocó
+22/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+23/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+24/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 0 xixi / 0 cocó
+25/10/2026: 9 refeições (3 ao peito, 49 min; 6 de biberão, 660 ml) · sono 5h 52m (mais longo 3h 29m) · fraldas 4 xixi / 2 cocó
+26/10/2026: 9 refeições (5 ao peito, 55 min; 3 de biberão, 580 ml) · sono 20h 05m (mais longo 10h 19m) · fraldas 7 xixi / 4 cocó
+27/10/2026: 6 refeições (2 ao peito, 14 min; 3 de biberão, 610 ml) · sono 8h 57m (mais longo 10h 19m) · fraldas 2 xixi / 2 cocó», o cálculo independente «28/09/2026: sem registos
+29/09/2026: sem registos
+30/09/2026: sem registos
+01/10/2026: sem registos
+02/10/2026: sem registos
+03/10/2026: sem registos
+04/10/2026: sem registos
+05/10/2026: sem registos
+06/10/2026: sem registos
+07/10/2026: 1 refeições (1 ao peito, 14 min; 0 de biberão, 0 ml) · sono 0m (mais longo 0m) · fraldas 2 xixi / 0 cocó
+08/10/2026: 4 refeições (3 ao peito, 57 min; 1 de biberão, 170 ml) · sono 11h 08m (mais longo 11h 56m) · fraldas 1 xixi / 3 cocó
+09/10/2026: 7 refeições (4 ao peito, 76 min; 2 de biberão, 350 ml) · sono 14h 05m (mais longo 11h 56m) · fraldas 1 xixi / 1 cocó
+10/10/2026: 4 refeições (4 ao peito, 70 min; 0 de biberão, 0 ml) · sono 11h 29m (mais longo 9h 32m) · fraldas 0 xixi / 1 cocó
+11/10/2026: 1 refeições (1 ao peito, 20 min; 0 de biberão, 0 ml) · sono 6h 49m (mais longo 2h 56m) · fraldas 1 xixi / 2 cocó
+12/10/2026: 1 refeições (0 ao peito; 1 de biberão, 90 ml) · sono 4h 31m (mais longo 2h 51m) · fraldas 4 xixi / 3 cocó
+13/10/2026: 2 refeições (0 ao peito; 2 de biberão, 240 ml) · sono 7h 13m (mais longo 3h 06m) · fraldas 2 xixi / 1 cocó
+14/10/2026: 5 refeições (2 ao peito, 20 min; 3 de biberão, 210 ml) · sono 8h 26m (mais longo 4h 35m) · fraldas 2 xixi / 3 cocó
+15/10/2026: 8 refeições (1 ao peito, 19 min; 7 de biberão, 540 ml) · sono 4h 41m (mais longo 4h 35m) · fraldas 0 xixi / 0 cocó
+16/10/2026: 0 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 8h 23m (mais longo 7h 31m) · fraldas 3 xixi / 3 cocó
+17/10/2026: sem registos, além de 6h 35m de sono que vinham da véspera
+18/10/2026: 1 refeições (0 ao peito; 0 de biberão, 0 ml) · sono 10h 23m (mais longo 9h 51m) · fraldas 1 xixi / 1 cocó
+19/10/2026: 5 refeições (1 ao peito, 15 min; 4 de biberão, 440 ml) · sono 13h 46m (mais longo 9h 51m) · fraldas 3 xixi / 3 cocó
+20/10/2026: 2 refeições (0 ao peito; 2 de biberão, 330 ml) · sono 10h 40m (mais longo 7h 08m) · fraldas 1 xixi / 1 cocó
+21/10/2026: sem registos, além de 3h 05m de sono que vinham da véspera
+22/10/2026: sem registos
+23/10/2026: sem registos
+24/10/2026: sem registos
+25/10/2026: 9 refeições (3 ao peito, 49 min; 6 de biberão, 660 ml) · sono 5h 52m (mais longo 3h 29m) · fraldas 4 xixi / 2 cocó
+26/10/2026: 9 refeições (5 ao peito, 73 min; 3 de biberão, 580 ml) · sono 15h 40m (mais longo 12h 14m) · fraldas 7 xixi / 4 cocó
+27/10/2026 (até agora): 6 refeições (2 ao peito, 14 min; 3 de biberão, 610 ml) · sono 8h 57m (mais longo 12h 14m) · fraldas 2 xixi / 2 cocó»
+  ✗ T-17 T-03 Assistente: 1381 diferenças com o cálculo independente. conjunto 1: Assistente, «quanto dormiu nos últimos 7 dias»: a app diz «51h 59m», o cálculo independente «33h 34m»
+      conjunto 1: Assistente, «quantas refeições nos últimos 7 dias»: a app diz «26», o cálculo independente «24»
+      conjunto 1: Assistente, «quantos ml de biberão nos últimos 7 dias»: a app diz «2180 ml», o cálculo independente «1850 ml»
+      conjunto 1: Assistente, «quanto dormiu ontem»: a app diz «20h 05m», o cálculo independente «15h 40m»
+42/158 verificações passaram
