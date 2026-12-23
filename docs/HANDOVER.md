@@ -62,12 +62,12 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-- **Feito:** 102 no live (`web/`, congelado). A 103 está completa em `web-beta/`, no ramo `ccr-19acc4e3-t9x3ul`. A parte dos dados foi aprovada pelo verificador independente (`d-verificador-7.md`).
-- **A meio:** fechar as doses da 103 (T-103q). O verificador reprovou doze rondas seguidas (`d-verificador-doses.md` a `-12.md`), quase todas por frases com o frasco dito (mg por ml). O último commit do ramo corrige a décima segunda. Falta a décima terceira ronda e «Verificar tudo» verde no último commit do ramo.
-- **Atenção ao site de testes:** o `main` está em `9096195`, uma 103 anterior que ainda tem erros de dose. O `afonso-beta.apk` ainda não tem data nova: o emulador falhou nesse commit por dois pontos do telemóvel cheio, já corrigidos.
-- **Dose errada, também no live:** «1,25 ml» fica «25 ml», e em «vitamina D e brufen 3 ml» os 3 ml vão para a vitamina D. O live (102) continua com os dois defeitos até o dono autorizar.
-- **Próximo comando:** com a ronda aprovada e a verificação verde, `git push origin <esse commit>:main`, esperar pelo emulador, confirmar o `afonso-beta.apk` com data nova, pôr a etiqueta `pronta-103` e provar numa cópia que publicar a partir dela não leva nada das seguintes.
-- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza.
+- **Feito:** 102 no live. 103 publicada nos testes em `f72eac4` (APK v201, emulador verde).
+- **O ramo `ccr-live-103` (`bcb81a4`) é a 103 preparada para o live. Ninguém lhe mexe, e não se faz push para o `main` até o dono dizer que a 103 está no live.** Depois disso, junta-se primeiro o `main` a este ramo.
+- **Dose errada na 102, na 103 e no `ccr-live-103`:** «Dei 4 ml de brufen às 17h, não 2,5 ml» grava 2,5 ml sem aviso. Corrigido na 104 (T-103t). O dono decide se quer a correção também na 103.
+- **A meio:** 104, no ramo `prep-104`. O terceiro verificador reprovou `3443025` (`e-verificador-104-3.md`); os defeitos estão corrigidos e falta a quarta verificação independente e a medição das frases seladas.
+- **Próximo comando:** `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-104`. Só se publica nos testes depois de a 103 estar no live.
+- **Etiqueta `pronta-103`:** por criar no GitHub, em `f72eac4`. Esta sessão não consegue enviar etiquetas (403).
 - **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
 - **Ramos com trabalho por juntar:** `prep-104` (já com as doses da 103; falta `prep-104-assistente`), `prep-105` (caixa negra, voz e comparação com o Whisper), `prep-106` (design e gráficos), `prep-107` (guias, regras do código e endereço). Cada um recebe o anterior quando este estiver fechado.
 - **Falhas por explicar:** nenhuma no GitHub. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.

@@ -45,10 +45,11 @@ function adCtx(o) {
 }
 
 // End of a record that lasts; a running timer ends now.
-const adEnd = pdEnd;
+// (half an update: with an older page there is no periodos.js yet, and the app still has to open)
+const adEnd = (C, r) => pdEnd(C, r);
 const adRunning = (D, kind) => { const a = D.recs(kind); return adSpan(kind) ? a.find(r => r.end == null && (r.k !== 'feed' || r.segs)) || null : null; };
 // Minutes of a breastfeed: what was recorded on each side, or start to end.
-const adBreastMin = pdBreastMin;
+const adBreastMin = (C, r) => pdBreastMin(C, r);
 
 // ---------- single records ----------
 // The newest record of a kind (for sleep: the newest that started, running or not). With done: only finished ones.

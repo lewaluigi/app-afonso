@@ -419,7 +419,7 @@ function askMedGiven(D, A, R) {
   const said = g => { const z = g.a[g.a.length - 1]; return today ? tx('{a}: dada hoje às {b}.', { a: tr(g.name), b: hm(z.ts) }) : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
   if (G.length) { G.sort((a, b) => b.a[b.a.length - 1].ts - a.a[a.a.length - 1].ts); A.lead = said(G[0]); A.big = 'Sim'; for (const g of G.slice(1)) A.ctx.push(said(g)); A.lines = [...ds].reverse().map(d => ['med', askDoseLine(d, G.length > 1)]); }
   else if (due.length) { A.lead = tx('{a}: ainda não foi dada hoje.', { a: tr(due[0].m.name) }); A.big = 'Ainda não'; }
-  else { A.lead = M ? (today ? tx('{a}: ainda não foi dada hoje.', { a: tr(M.label) }) : `${M.label}: sem registos neste período.`) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
+  else { A.lead = M ? (today ? tx('{a}: ainda não foi dada hoje.', { a: tr(M.label) }) : tx('{a}: sem registos neste período.', { a: tr(M.label) })) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
   for (const x of G.length ? due : due.slice(1)) A.ctx.push(tx('{a}: ainda não foi dada hoje.', { a: tr(x.m.name) }));
   if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
   if (G.length) { const by = G[0].a[G[0].a.length - 1].r.by; if (by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(by)) })); }

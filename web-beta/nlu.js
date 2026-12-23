@@ -278,6 +278,7 @@ const nluMedFull = name => { const a = nluMedWords(name), b = a.filter(w => !NLU
 const nluMedIs = (name, m) => { const T = [...nluMedToks(name), ...nluMedFull(name)]; return m.toks.some(alt => alt.every(w => T.includes(w) || w === 'vitamina' && T.some(t => t.startsWith('vitamina')))); };
 // The words of a question that are not the name of anything: who, when, how many, and the verbs of giving
 const NLU_MED_CUT = new Set(('quando quantas quantos quanto qual quais que quem como onde porque foi foram era esta estava ha houve ultimo ultima ultimos ultimas proximo proxima primeiro primeira dei demos deram deu dar dado dada dados dadas tomou toma tomas tomado tomada tomar levou pus pusemos meti administrei ja ainda hoje ontem anteontem agora vez vezes dia dias semana semanas mes meses ano hora horas minutos noite manha tarde madrugada dose doses medicamento medicamentos medicacao remedio remedios bebe filho filha ele ela lhe ao aos na no nas nos em ate desde esta este estes estas esse essa isto isso passado passada passados passadas mais menos so tambem registo registos registro registros a as o os um uma uns umas e ou se me eu tu nos posso podes pode devo deve preciso falta total media por pela pelo pelas pelos cada mesmo antes depois entre com sem ml mg gramas quero saber ver mostra diz diga diz-me ' +
+  'use used using usei usamos usar uso usado usamos utilise utilisee applied apply apliquei aplicar aplique ' +
   'when what which who how many much time times did do does was were is are has have had i we he she it him her baby last latest next first give gave given giving take took taken any some today yesterday now this that these those week weeks month months day days year hour hours minute minutes night morning afternoon evening tonight dose doses medicine medicines medication meds in on at the a an and or since until already yet again ago so far been there record records show me tell my his to from often about per each average total can should could may us our ever once twice ' +
   'cuando cuantas cuantos cuanto cual cuales quien fue fueron era ultimo ultima ultimos ultimas proximo proxima le di dimos dio dieron dar dado dada tomo tomado tomada tome he hemos ha han ya hoy ayer anteayer ahora vez veces dia dias semana mes meses hora horas noche manana tarde dosis medicamento medicamentos medicina medicinas medicacion bebe nino nina el ella lo la los las un una unos unas y o se en al hasta desde este esta estos estas pasado pasada mas menos solo tambien registro registros puedo debo total cada antes despues ' +
   'quand quel quelle quels quelles combien qui comment est ce est-ce a-t-il a-t-elle j ai ai-je avons avez a t il elle on lui leur je nous vous dernier derniere derniers dernieres prochain prochaine etait ete donne donnee donnes donner pris prise prises prendre deja encore hier aujourd hui aujourd\'hui maintenant fois jour jours semaine mois heure heures nuit matin soir midi apres-midi medicament medicaments bebe le la les l un une et ou si dans au aux en depuis jusque cette cet ces passe passee plus moins seulement aussi enregistrement enregistrements puis-je dois par chaque avant apres total').split(/\s+/));
@@ -315,6 +316,8 @@ function nluMedAsk(raw, names) {
     if (!out.some(x => x.join() === T.join())) { out.push(T); said.push(s); }
   }
   if (out.length) return { q: said.join(', '), toks: out, ...(out.every(t => /^(pomada|creme)$/.test(t[0])) ? { unsure: true } : {}) };
+  // "o remédio da tosse", "the cough medicine": named by what it is for
+  { const g = /\b(?:remedio|medicamento|medicina|medicament) (?:d[aeo]s? (?:la |el )?|del |para (?:[ao]s? |la |el |las |los )?|pour (?:la |le |les )?|contra (?:[ao]s? |la |el )?|contre (?:la |le )?)([a-z]{3,})\b/.exec(nluFlat(raw)) || /\b([a-z]{4,}) medicine\b/.exec(nluFlat(raw)); if (g && !NLU_MED_CUT.has(g[1]) && !/^(baby|other|same|right|wrong)$/.test(g[1])) return { q: g[0], toks: [[g[1]]], near: [] }; }
   const asWritten = t => String(raw).split(/[\s,;?!.]+/).find(x => { const c = nluMedWords(x); return c.length === 1 && c[0] === t || nluFlat(x) === t; }) || t, all = names.map(nluMedToks);
   // a word after "dei", "dose de", "medicamento" that is nothing the app knows: a medicine it does not know, or a misspelt one
   const F = nluFlat(raw).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -351,7 +354,7 @@ function nluEntities(n, lang, vocab, medAsk) {
   // "quantos ml de paracetamol": the millilitres are of the medicine, not of a bottle
   if (ent.kinds.includes('med') && ['bottle', 'feed', 'solid'].includes(ent.kind) && (ent.med || !/\b(biber\w*|bibero\w*|mamadeiras?|bottles?|formula|sopas?|papas?|comeu|bebeu|mamou)\b/.test(n))) ent.kind = 'med';
   // "quanto leite em média": millilitres, not how many feeds
-  if (ent.kind === 'feed' && NLU_MILKQ.test(n) && NLU_AVGQ.test(n)) ent.kind = 'bottle';
+  if (ent.kind === 'feed' && (NLU_MILKQ.test(n) && NLU_AVGQ.test(n) || /\b(?:(?:mais|menos) leite|(?:more|less) milk|(?:mas|menos) leche|(?:plus|moins) de lait)\b/.test(n))) ent.kind = 'bottle';
   // periods, in the order said
   const seen = new Set();
   const spans = [];
