@@ -94,6 +94,8 @@ function vfApply(res, draft) {
 // From the confirmation: the answer, applied and shown again (read again in mãos livres)
 function vfAnswer(text) {
   if (!VC_ON() || !lgCtx) return false;
+  // "não foram 5 ml, foram 3 ml": what is denied is not the new value
+  text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/^\s*(?:não|nao|no|non|not|ce)\s*,?\s*(?:foram|foi|eram|era|fueron|fue|it was|it wasn['’]?t|wasn['’]?t|n['’](?:é|e)tait pas|c['’](?:é|e)tait pas)?\s*[^,;]*?\d[^,;]*[,;]\s+(?=[^,;]*(?:\d|[\p{L}]+\s*(?:mls?|gotas?|drops?|gouttes?)))/iu, '');
   const res = vfRead(text, lgDraft, Date.now());
   if (res.why === 'which') {
     const m = tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».'); toast(m);
