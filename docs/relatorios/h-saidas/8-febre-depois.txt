@@ -1,0 +1,18 @@
+# node tests/assistente/desenho.test.js febre
+✓ T-52 febre e dois medicamentos: a mais alta, em que dias houve febre, e 38,0 conta como febre
+✓ T-52 as tomas estão por baixo das temperaturas, à hora certa, uma linha por medicamento
+✓ T-52 a lista e a tabela têm cada toma com hora e dose, e a falta de dose diz-se
+✓ T-52 tocar numa toma diz o quê, quanto e quando
+✓ febre: sem erros
+✓ T-52 sem febre: diz que nenhuma chegou a 38 °C, sem linhas de medicação
+✓ T-52 só medicação, sete medicamentos: cinco no desenho, todos na lista e na tabela, e a app di-lo
+✓ sem temperaturas nem medicação não há cartão
+✓ T-52 pt-BR, unidades métricas
+✓ T-52 en, unidades imperiais
+✓ T-52 es, unidades métricas
+✓ T-52 fr, unidades imperiais
+✓ T-64 1 dia de registos, período de 7: um ponto por intervalo, um traço por dia, e a tabela com o do meio, o mais longo e quantos
+✓ T-64 7 dias de registos, período de 7: um ponto por intervalo, um traço por dia, e a tabela com o do meio, o mais longo e quantos
+✓ T-64 40 dias de registos, período de 30: um ponto por intervalo, um traço por dia, e a tabela com o do meio, o mais longo e quantos
+
+15/15

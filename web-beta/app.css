@@ -697,3 +697,17 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 @container (max-width:19rem){.gr text{font-size:16px}}
 .reps .seg{flex-wrap:wrap}.reps .seg button{flex:1 1 auto;white-space:nowrap;padding-inline:var(--s2)}
 .alert.info .btn{margin-top:var(--s3);background:var(--card)}
+/* temperature with the medication under it, and the gaps between feeds */
+.gr .f0{fill:var(--card);stroke:var(--c)}
+.gr .fm{fill:var(--med);stroke:var(--card);stroke-width:1.5}
+.gr .mid{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
+.gr .now circle{opacity:.55}
+.gr text.mn{fill:var(--ink);font-weight:600}
+.grc .legend i.km{background:var(--med);transform:rotate(45deg);border-radius:0;width:.55rem;height:.55rem;margin-right:.4rem}
+.grc .legend i.kd{border-radius:50%}
+.grc .legend i.kl{height:.18rem;width:1.1rem;background:var(--ink);vertical-align:middle}
+.grc h4{margin:var(--s4) 0 var(--s1);font-size:var(--t-body)}
+.dose,.dose ul{list-style:none;margin:0;padding:0}
+.dose>li{padding:var(--s2) 0;border-top:1px solid var(--line)}
+.dose .dn{display:flex;flex-wrap:wrap;gap:0 var(--s2);align-items:baseline}
+.dose ul li{display:flex;flex-wrap:wrap;gap:0 var(--s3);font-variant-numeric:tabular-nums;font-size:var(--t-ui);padding:.1rem 0}.dose ul li b{font-weight:500}.dose ul li span{color:var(--mute)}
