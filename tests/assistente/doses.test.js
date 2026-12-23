@@ -22,6 +22,15 @@ const X = {
 // duas leituras possíveis: tem de perguntar; a hora antes da dose não é dose; o leite fica como estava
 const AMB = ['dei 2x5 ml de brufen', 'dei duas vezes 2,5 ml de brufen', 'dei 2 ou 3 ml de brufen', 'dei entre 2 e 3 ml de brufen'];
 const IGUAL = [['às 2 e meia dei 5 ml de brufen', 'med', 5, '14:30'], ['bebeu 90 ml às 2 e meia', 'feed', 90, '14:30'], ['dei 5 ml de brufen e meia hora depois mudei a fralda', 'med', 5], ['bebeu 120 ml e meia hora depois adormeceu', 'feed', 120], ['biberão de 120 ml às 10 e um quarto', 'feed', 120, '10:15']];
+// dois valores na mesma frase: nunca se juntam num só (os que uma primeira correção estragava) [língua, frase, {campo: valor}]
+const DOIS = [
+  ['pt', 'febre de 38 vírgula 5 e 5 ml de brufen', { c: 38.5, dose: 5 }], ['pt', 'febre de trinta e oito vírgula cinco e cinco ml de brufen', { c: 38.5, dose: 5 }], ['pt', 'pesa cinco vírgula dois e cinco ml de paracetamol', { kg: 5.2, dose: 5 }],
+  ['pt', 'dei vinte e dois vírgula cinco ml de paracetamol', { dose: 22.5 }], ['fr', 'donné dix-sept virgule cinq ml de paracétamol', { dose: 17.5 }], ['pt', 'bebeu noventa e cinco vírgula cinco ml', { ml: 95.5 }], ['en', 'gave thirty one point five ml of paracetamol', { dose: 31.5 }],
+  ['pt', 'leite ,90 ml', { ml: 90 }], ['pt', 'vitamina D3, 5 ml', { dose: 5 }], ['pt', 'vitamina K2, 5 ml', { dose: 5 }], ['es', 'pañal a la 1, 5 ml de apiretal', { dose: 5 }], ['es', 'cambié el pañal a la una y media gota de vitamina D', { h: '13:00' }],
+  ['pt', 'temperatura 38½', { c: 38 }], ['pt', 'às 2 1/2 comprimido de brufen', { dose: 0.5, h: '14:00' }], ['en', 'gave half a tablet of ibuprofen', { dose: 0.5 }], ['en', 'gave a quarter of a tablet of ibuprofen', { dose: 0.25 }], ['en', 'calpol point five ml', { dose: 0.5 }]
+];
+// uma dose que nenhum bebé toma de uma vez, ou uma vírgula fora do sítio: tem de perguntar
+const PERG = [['pt', '9 e meia gotas de vitamina D'], ['pt', 'às 8 e 30 vírgula 5 ml de brufen'], ['pt', 'brufen ,5 ml'], ['pt', 'dei 1, 25 ml de paracetamol'], ['pt', 'dei 2-3 ml de brufen'], ['en', 'at half past 6 6 ml of calpol'], ['pt', 'hoje de manhã 10 e meio comprimido de brufen']];
 (async () => {
   let srv, url = process.argv[2];
   if (!url) { srv = http.createServer((q, r) => { const f = path.join(DIR, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }); await new Promise(o => srv.listen(0, '127.0.0.1', o)); url = `http://127.0.0.1:${srv.address().port}/`; }
@@ -39,6 +48,9 @@ const IGUAL = [['às 2 e meia dei 5 ml de brufen', 'med', 5, '14:30'], ['bebeu 9
     });
     const go = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); return ledgerParse(t, +n).map(r => ({ k: r.k, dose: r.dose, ml: r.ml, hq: r._hq && r._hq.why, h: hm(r.ts), unk: r._unk })); }, t);
     for (const [t, q] of X[lang] || []) { const r = await go(t), good = r.length === 1 && r[0].k === 'med' && num(r[0].dose) === q; good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q ${lang} «${t}» → ${JSON.stringify(r)}`); }
+    const all = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); return ledgerParse(t, +n).map(r => ({ k: r.k, dose: r.dose, ml: r.ml, c: r.c, kg: r.kg, hq: r._hq && r._hq.why, h: hm(r.ts) })); }, t);
+    for (const [l, t, w] of DOIS) if (l === lang) { const r = await all(t), good = Object.keys(w).every(k => r.some(x => k === 'h' ? x.h === w.h : x[k] != null && num(x[k]) === w[k])); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q ${lang} «${t}» → ${JSON.stringify(r)}`); }
+    for (const [l, t] of PERG) if (l === lang) { const r = await all(t), good = r.some(x => x.k === 'med' && (x.hq || !x.dose)); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q sem pergunta ${lang} «${t}» → ${JSON.stringify(r)}`); }
     if (lang === 'pt') {
       for (const t of AMB) { const r = await go(t), good = r.some(x => x.k === 'med' && x.hq); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q sem pergunta «${t}» → ${JSON.stringify(r)}`); }
       for (const [t, k, v, h] of IGUAL) { const r = await go(t), x = r.find(y => y.k === k), good = x && num(k === 'med' ? x.dose : x.ml) === v && (!h || x.h === h); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q «${t}» → ${JSON.stringify(r)}`); }

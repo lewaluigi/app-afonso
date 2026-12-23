@@ -839,6 +839,7 @@ function ledgerParse(text, now, ctx) {
   const L = lgL(), out = [];
   text = lgAgoJoin(String(text || ''));
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(text, typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
+  const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK; // (a dose put together from a comma out of place)
   const guess = typeof VF_GUESS === 'object' ? VF_GUESS.slice() : []; // values rebuilt from garbled words: highlighted
   // the numbers and the known words read again in the mended words
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
@@ -983,8 +984,10 @@ function ledgerParse(text, now, ctx) {
       if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const nm = lgWhat(cw.filter(x => !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et|am|pm|oclock|horas?|hours?|heures?|ha|hace|ago|faz|outra|outro|vez|novamente|novo|ainda|otra|nuevo|again|another|an|other|once|more|encore|nouveau|autre|dose|toma|prise)\b/); const vit = /^vitamin[ae]?s?$/i.test(nm || '') && /\b(vitamin[ae]? (?:[dkc] ?\d?|b ?\d{1,2}))(?= |$|[,.;])/i.exec(raw); r.name = lgMedSpell((vit ? vit[1] : nm || raw).slice(0, 60)); } // the letter of a vitamin is part of its name ("d" is a small word in French)
       if (dm) { const q = /^\d/.test(dm[1]) ? lgNum(dm[1]) : 0.5; const u = /^(ml|mililitros|millilitres)$/.test(dm[2]) ? 'ml' : dm[2]; r.dose = `${String(q).replace('.', typeof LANG === 'string' && LANG === 'en' ? '.' : ',')} ${u}`; }
       // "2x5 ml", "duas vezes 2,5 ml", "2 ou 3 ml": two readings of a dose are always asked, never chosen in silence
-      const x2 = dm && /(?:^|[^\d.,:p])\d+(?:p\d+)? ?(?:x|×|\*|vez(?:es)?(?: de)?|times|veces|fois|ou|or|o|a|to)? ?$/.test(rest.slice(0, rest.indexOf(dm[0]))) || dm && /\b(?:\d+|duas|tres|two|three|dos|deux|trois) (?:vezes|times|veces|fois)\b|\b(?:twice|o dobro|the double|el doble)\b/.test(n);
-      const mr = add(r); if (x2 && !mr._hq) mr._hq = { why: 'noise' };
+      const x2 = dm && /(?:^|[^\da-z.,:])\d+(?:p\d+)? ?(?:x|×|\*|vez(?:es)?(?: de)?|times|veces|fois|ou|or|o|a|to|-|–)? ?$/.test(rest.slice(0, rest.indexOf(dm[0]))) || dm && /\b(?:\d+|duas|tres|two|three|dos|deux|trois) (?:vezes|times|veces|fois)\b|\b(?:twice|o dobro|the double|el doble)\b/.test(n);
+      // and so is a dose no baby is given in one go: a number joined to another ("8 e 30 vírgula 5 ml") looks like this
+      const big = dm && /^(?:ml|mililitros|millilitres?)$/.test(dm[2]) && lgNum(dm[1]) > 15;
+      const mr = add(r); if ((x2 || big || doseAsk) && !mr._hq) mr._hq = { why: 'noise' };
     }
     else if (L.pump.test(n.replace(L.bm, ' ')) || /\b(tirei|tire|saque)\b/.test(n.replace(L.bm, ' ')) && /\b(ml|leite|lait|leche)\b/.test(n) && !L.nappy.test(n)) { const r = { k: 'pump' }, v = vol(); if (v != null) r.ml = v; if (side) r.side = side; if (d.ms) r.dur = Math.round(d.ms / 60e3); add(r); }
     else if (L.slept.test(n) && (d.ms || end != null) && !L.asleep.test(n.replace(L.slept, ''))) span({ k: 'sleep' }, Math.round(d.ms / 60e3));

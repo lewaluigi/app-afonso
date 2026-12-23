@@ -59,6 +59,11 @@ $ node tests/assistente/doses.test.js (código 9096195)
   ✗ T-103q pt «dei 1/2 comprimido de brufen» → [{"k":"med","dose":"2 comprimido","h":"15:00"}]
   ✗ T-103q pt «dei 1 1/2 comprimidos de brufen» → [{"k":"med","dose":"2 comprimidos","hq":"noise","h":"15:00"}]
   ✗ T-103q pt «dei 2½ ml de brufen» → [{"k":"med","h":"15:00"}]
+  ✗ T-103q pt «às 2 1/2 comprimido de brufen» → [{"k":"med","dose":"2 comprimido","h":"14:00"}]
+  ✗ T-103q sem pergunta pt «às 8 e 30 vírgula 5 ml de brufen» → [{"k":"med","dose":"30,5 ml","h":"08:00"}]
+  ✗ T-103q sem pergunta pt «brufen ,5 ml» → [{"k":"med","dose":"5 ml","h":"15:00"}]
+  ✗ T-103q sem pergunta pt «dei 1, 25 ml de paracetamol» → [{"k":"note","h":"15:00"},{"k":"med","dose":"25 ml","h":"15:00"}]
+  ✗ T-103q sem pergunta pt «dei 2-3 ml de brufen» → [{"k":"med","dose":"3 ml","h":"15:00"}]
   ✗ T-103q sem pergunta «dei 2x5 ml de brufen» → [{"k":"med","dose":"5 ml","h":"15:00"}]
   ✗ T-103q sem pergunta «dei duas vezes 2,5 ml de brufen» → [{"k":"med","dose":"2,5 ml","h":"15:00"}]
   ✗ T-103q pt-BR «Dei 0,25 ml de dipirona às 14h» → [{"k":"med","name":"Dipirona","dose":"25 ml"}]
@@ -121,6 +126,10 @@ $ node tests/assistente/doses.test.js (código 9096195)
   ✗ T-103q en «gave 1 1/2 ml of ibuprofen» → [{"k":"med","dose":"2 ml","hq":"noise","h":"15:00"}]
   ✗ T-103q en «gave 2 ml and a half of paracetamol» → [{"k":"feed","ml":2,"h":"15:00"},{"k":"med","h":"15:00"}]
   ✗ T-103q en «gave .5 ml of ibuprofen» → [{"k":"med","dose":"5 ml","h":"15:00"}]
+  ✗ T-103q en «gave half a tablet of ibuprofen» → [{"k":"med","dose":"1 tablet","h":"15:00"}]
+  ✗ T-103q en «gave a quarter of a tablet of ibuprofen» → [{"k":"med","dose":"1 tablet","h":"15:00"}]
+  ✗ T-103q en «calpol point five ml» → [{"k":"med","dose":"5 ml","h":"15:00"}]
+  ✗ T-103q sem pergunta en «at half past 6 6 ml of calpol» → [{"k":"med","dose":"30 ml","h":"06:00"}]
   ✗ T-103q es «Le di 0,25 ml de paracetamol a las 14» → [{"k":"med","name":"Paracetamol","dose":"25 ml"}]
   ✗ T-103q es «Ibuprofeno 0,25 ml» → [{"k":"med","name":"Ibuprofeno","dose":"25 ml"}]
   ✗ T-103q es «Paracetamol 0,25ml hace 20 minutos» → [{"k":"med","name":"Paracetamol","dose":"25 ml"}]
@@ -182,7 +191,7 @@ $ node tests/assistente/doses.test.js (código 9096195)
   ✗ T-103q fr «donné deux ml et demi de paracétamol» → [{"k":"feed","ml":2,"h":"15:00"},{"k":"med","h":"15:00"}]
   ✗ T-103q fr «donné un virgule vingt-cinq ml de paracétamol» → [{"k":"med","dose":"25 ml","h":"15:00"}]
   ✗ T-103q fr «donné deux et demi ml de paracétamol» → [{"k":"med","dose":"0,5 ml","hq":"noise","h":"15:00"}]
-Doses (T-103q): 209/392 certas, 0 sem dose, 183 erradas
+Doses (T-103q): 224/416 certas, 0 sem dose, 192 erradas
 
 $ node tests/assistente/doses.test.js (código corrigido)
-Doses (T-103q): 392/392 certas, 0 sem dose, 0 erradas
+Doses (T-103q): 416/416 certas, 0 sem dose, 0 erradas

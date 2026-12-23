@@ -7,10 +7,12 @@ Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pas
 
 «Dei 1,25 ml de paracetamol» ficava guardado **25 ml**. Acontecia com qualquer dose escrita com duas casas decimais (0,25, 0,75, 1,25, 3,75), nas cinco línguas. **Existe também na 102, que está no live.** Ditas por extenso também falhavam: «um vírgula vinte e cinco ml» dava 25 ml, «dois ml e meio» dava 2 ml num biberão, «um vírgula cinco ml» dava 5 ml.
 
-- Encontrou-o o verificador independente da 104. A 103 já estava aprovada e parou por causa dele.
+- Encontrou-o o verificador independente da 104. No código antigo falham 192 das 416 verificações do ensaio. A 103 já estava aprovada e parou por causa dele.
 - Causa: a regra que lê a dose só aceitava uma casa decimal, e os números por extenso eram lidos aos bocados.
 - Correção: `vfDose()` em `vozfix.js` põe a quantidade em algarismos antes de tudo; a regra da dose em `ledger.js` aceita as casas todas; duas leituras possíveis («2x5 ml», «2 ou 3 ml») ficam sempre por confirmar.
-- Prova: `tests/assistente/doses.test.js`, 392 frases. Código antigo 209 certas; corrigido 392. Saída em `d-doses.txt`.
+- A primeira correção (`f41ada4`) foi **reprovada** por outro verificador (`d-verificador-doses.md`): juntava dois valores num só («febre de 38 vírgula 5 e 5 ml de brufen» dava 38,55 ml). Foi refeita. No gerador dele, com sementes novas, as frases certas que ficavam erradas sem aviso passaram de 731 (em 5243) para 0 (em 3676). Sobra «brufen ,5 ml», que tem duas leituras e agora pergunta.
+- Uma dose acima de 15 ml de uma só vez passa a ser sempre confirmada: é o aspeto que têm dois números colados.
+- Prova: `tests/assistente/doses.test.js`, 416 verificações, incluindo os casos do verificador. Saídas em `d-doses.txt` e `d-doses-gerador.txt`.
 - Por corrigir na 103 (fica para a 104): «250 mg» guarda o medicamento sem a dose e pergunta; alguns nomes que a app não conhece, como amoxicilina, ficam como biberão com os ml certos.
 - Registos antigos: a app não os muda. Quem ditou ou escreveu doses com duas casas decimais deve revê-las no Diário.
 
