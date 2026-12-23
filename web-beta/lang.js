@@ -1483,6 +1483,7 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 ["sem registos", "no entries", "sin registros", "aucune note"],
 ["{a}: sem registos, além de {b} de sono que vinham da véspera", "{a}: no entries, apart from {b} of sleep carried over from the day before", "{a}: sin registros, aparte de {b} de sueño que venían del día anterior", "{a} : aucune note, à part {b} de sommeil venant de la veille"],
 ["sem registos, além de {a} de sono que vinham da véspera", "no entries, apart from {a} of sleep carried over from the day before", "sin registros, aparte de {a} de sueño que venían del día anterior", "aucune note, à part {a} de sommeil venant de la veille"],
+["Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.", "There are overlapping sleeps on this day: the time they share counts only once.", "Hay sueños superpuestos en este día: el tiempo en común cuenta una sola vez.", "Des sommeils se chevauchent ce jour-là : le temps commun ne compte qu'une fois."],
 ["Se já foi dado", "Whether it was given", "Si ya se dio", "Si c'est déjà donné"],
 ["Nenhuma de 38 °C ou mais.", "None of 38 °C or more.", "Ninguna de 38 °C o más.", "Aucune de 38 °C ou plus."],
 ["Sem medicação registada neste período.", "No medicine logged in this period.", "Sin medicación registrada en este período.", "Aucun médicament noté sur cette période."],

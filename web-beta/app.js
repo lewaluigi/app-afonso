@@ -588,6 +588,7 @@ function vHist() {
   if (hsub === 'week') return tabs + vTrends();
   return tabs + vDay();
 }
+const sleepOverlap = d0 => { const C = pctx(), d1 = pdDayAdd(d0, 1), a = pdOver(C, list('sleep'), d0, d1); return a.reduce((n, r) => n + pdTime(C, [r], d0, d1), 0) - pdTime(C, a, d0, d1) >= MIN; };
 function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
@@ -606,6 +607,7 @@ function vDay() {
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
   <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  ${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
@@ -617,16 +619,16 @@ function tlRow(r, fresh) {
 
 function vTrends() {
   const st = pdLastDays(pctx(), 7), days = st.map(d => d.d0);
-  const slp = s => s.sleep / H, lab = `<div class="blab">${days.map((d, i) => `<span>${'DSTQQSS'[new Date(d).getDay()]} ${new Date(d).getDate()}${st[i].today ? '<em>até agora</em>' : ''}</span>`).join('')}</div>`;
+  const slp = s => s.sleep, lab = `<div class="blab">${days.map((d, i) => `<span>${'DSTQQSS'[new Date(d).getDay()]} ${new Date(d).getDate()}${st[i].today ? '<em>até agora</em>' : ''}</span>`).join('')}</div>`;
   // a day without any record has no bar and no number: "no data" is not zero
   const chart = (title, c, f, fmt, f2, c2) => {
     const tail = f === slp; // the end of the night before shows in the sleep bars
-    const vals = st.map(f), vals2 = f2 && st.map(f2), mx = Math.max(1, ...vals.map((v, i) => v + (vals2 ? vals2[i] : 0))), av = pdMean(st, f), av2 = f2 && pdMean(st, f2);
+    const vals = st.map(f), vals2 = f2 && st.map(f2), mx = Math.max(tail ? H : 1, ...vals.map((v, i) => v + (vals2 ? vals2[i] : 0))), av = pdMean(st, f), av2 = f2 && pdMean(st, f2);
     const avg = av.n ? `média de ${av.n} ${av.n === 1 ? 'dia' : 'dias'}: ${fmt(av.v)}${av2 ? ' / ' + fmt(av2.v) : ''}` : 'sem média: ainda não há dias completos';
     return `<div class="card trend"><div class="hd"><span>${title}</span><span class="mute">${avg}</span></div><div class="bars" style="--c:${c};--c2:${c2 || c}">${vals.map((v, i) => st[i].rec || tail && v > 0 ? `<div style="--j:${i}"><span>${vals2 ? v + '/' + vals2[i] : fmt(v)}</span><i style="height:${(v / mx * 70).toFixed(1)}px"></i>${vals2 ? `<i class="b2" style="height:${(vals2[i] / mx * 70).toFixed(1)}px"></i>` : ''}</div>` : `<div class="nod" style="--j:${i}"><span aria-label="Sem registos">–</span></div>`).join('')}</div>${lab}</div>`;
   };
   return `<h2>Últimos 7 dias</h2>
-  ${chart('Sono por dia', 'var(--sleep)', slp, v => dc(r1(v)) + 'h')}
+  ${chart('Sono por dia', 'var(--sleep)', slp, v => dc(r1(v / H)) + 'h')}
   ${chart('Refeições por dia', 'var(--feed)', s => s.feeds, v => dc(r1(v)))}
   ${chart('Volume de biberão (ml)', 'var(--feed)', s => s.ml, v => String(Math.round(v)))}
   ${chart('Fraldas: xixi / cocó', 'var(--nappy)', s => s.wet, v => dc(r1(v)), s => s.dirty, 'var(--note)')}
