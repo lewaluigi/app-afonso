@@ -1,0 +1,27 @@
+Gerador do verificador, semente 717273 (massa.js 717273 5), código antigo 9096195 contra a correção da décima ronda
+frases 5581 erros js 0
+{
+ "plan|ERR-S>OK": 922,
+ "talk|ERR-S>OK": 926,
+ "plan|OK>OK": 3020,
+ "talk|OK>OK": 3020,
+ "plan|ERR-S>ERR-A": 43,
+ "talk|ERR-S>ERR-A": 43,
+ "plan|ERR-A>OK": 774,
+ "talk|ERR-A>OK": 730,
+ "plan|FALTA>FALTA": 215,
+ "talk|FALTA>FALTA": 215,
+ "plan|ERR-S>ERR-S": 215,
+ "talk|ERR-S>ERR-S": 215,
+ "plan|FALTA>OK": 352,
+ "talk|FALTA>OK": 392,
+ "plan|ERR-A>ERR-S": 25,
+ "talk|ERR-A>ERR-S": 25,
+ "plan|ERR-A>ERR-A": 10,
+ "talk|ERR-A>ERR-A": 10,
+ "plan|OK>ERR-A": 4,
+ "talk|OK>ERR-A": 4,
+ "plan|ERR-S>FALTA": 1,
+ "talk|ERR-S>FALTA": 1
+}
+família | n | certas antes | certas agora | melhorou | regr. valor errado (sem aviso) | regr. ficou sem valor | errada antes e agora sem aviso

@@ -1,1 +1,1 @@
-Doses (T-103q): 783/783 certas, 0 sem dose, 0 erradas
+Doses (T-103q): 849/849 certas, 0 sem dose, 0 erradas

@@ -106,6 +106,15 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
+**Décima ronda** (`d-verificador-doses-10.md`, sobre `d096ce6`): reprovada por duas falhas, e corrigida.
+
+- **Medicamento desconhecido separado por vírgula.** «amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml» dava um biberão de 4 ml sem aviso. Em rondas anteriores corrigi uma ligação de cada vez, e sobrava sempre outra. Agora a regra não olha para a ligação: numa frase com mg por ml, um leite sem palavra de leite por perto leva sempre o aviso «Isto pode ser um medicamento, e não leite: confirma». Nas 1728 frases do verificador, por texto e em conversa, ficam zero biberões falsos sem aviso (`d-doses-desconhecidos-10.txt`). O biberão falso continua a aparecer, mas com aviso.
+- **A primeira versão desta correção não chegava.** Só avisava até 30 ml, e «novalgina 50 mg/ml» dava um biberão de 50 ml calado. Foi a contagem do verificador que o mostrou. O limite saiu.
+- **Resposta a outra pergunta.** Com «Quanto tempo mamou?» por responder, «15» passava o brufen a 15 ml sem aviso. Agora uma quantidade dita sozinha só muda a dose quando não pode ser de outro registo: outro medicamento, um leite até 30 ml ou, sem unidade, minutos, hora, peso, altura ou temperatura. Senão a app diz que não sabe qual corrigir e não muda nada. Em mãos livres di-lo em voz alta e volta a ouvir.
+- **Horas com «e».** «às nove e trinta», «9 e 15», «nueve y cuarto» e «9h et demie» deixam de cortar a frase, e a dose volta a aparecer na pergunta.
+- **Prova:** `doses.test.js` com 66 casos novos, 849/849. No código de `d096ce6` falham 55.
+- **Fica por resolver, já assim antes:** «não 3 ml» sem vírgula, «3 ml às 9» e «tomou 3 ml» ainda mudam o leite, com o aviso da dose no medicamento.
+
 ## Emulador, segunda ronda (T-103r)
 
 A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
