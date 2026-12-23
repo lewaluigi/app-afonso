@@ -1495,13 +1495,18 @@ function ledgerParse(text, now, ctx) {
     // medicine the app does not know ("amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml", "bebeu 4 ml de zyrtec 1 mg/ml"). However it is joined, and
     // whatever is said near it ("ao bebé", "com leite"), never without a warning, unless that very amount is said as milk. No dose is over 30 ml
     const NM = '(?<![\\dp])(\\d+(?:p\\d+)?)\\s*(?:mls?|mililitros?|millilit(?:re|er)s?)(?![a-z])', MK = '(?:leite|leche|lait|milk|formula|formule|breast ?milk)', BT = '(?:biberao|biberoes|biberon|biberones|biberons|mamadeiras?|bottles?)';
-    const said = q => { const n = clauses[q] ? lgNorm(lgWords(clauses[q].filter(x => !x.syn))).replace(/['’]/g, ' ') : '', v = []; // the amounts said as milk; a verb is enough for the ones no dose has
-      for (const m of n.matchAll(new RegExp(NM + '\\s+(?:de |of |du |d )?' + '(?:' + MK + '|' + BT + ')(?![a-z])', 'g'))) v.push(lgNum(m[1]));
-      for (const m of n.matchAll(new RegExp('(?<![a-z])(?:' + BT + '|' + MK + '(?: materno| materna| artificial| maternel)?)\\s+(?:de |of |com |con |with |avec )?' + NM + '(?!\\s+(?:de|of|du|d)\\s+(?!' + MK + '))', 'g'))) v.push(lgNum(m[1]));
-      for (const m of n.matchAll(new RegExp('(?<![a-z])(?:bebeu|bebio|drank|bu)\\s+' + NM + '(?!\\s+(?:de|of|du|d)\\s+(?!' + MK + '))', 'g'))) if (lgNum(m[1]) > 30) v.push(lgNum(m[1]));
+    // "15 ml de leite", "biberão de 15 ml", and nothing looser: "com leite 4 ml", "no biberão 4 ml", "antes do biberão 4 ml" are ways of giving a
+    // medicine. Over 30 ml a verb or the name of the milk is enough
+    const NP = '(?!\\s+(?:de|of|du|d)\\s+(?!' + MK + '))', PR = '(?<!(?:^|\\s)(?:n[oa]s?|d[oa]s?|a[os]?|num|numa|com|con|with|avec|in|into|to|before|after|the|his|her|en|el|la|le|del|al|au|du|dans|un|a|sin|sem|without|sans)\\s)';
+    const said = q => { const n = clauses[q] ? lgNorm(lgWords(clauses[q].filter(x => !x.syn))).replace(/['’]/g, ' ') : '', v = [], all = (re, min) => { for (const m of n.matchAll(new RegExp(re, 'g'))) if (lgNum(m[1]) > min) v.push(lgNum(m[1])); };
+      all(NM + '\\s+(?:de |of |du |d )?(?:' + MK + '|' + BT + ')(?![a-z])', 0);
+      all(PR + '(?<![a-z])' + BT + '\\s+(?:de |of )' + NM + NP, 0);
+      all('(?<![a-z])(?:' + BT + '|' + MK + '(?: materno| materna| artificial| maternel)?|bebeu|bebio|drank|bu)\\s+(?:de |of )?' + NM + NP, 30);
       return v; };
+    const ORS = / (?:soro|suero|serum|oral|orale|bioral|pedialyte|dioralyte|adiaril|electrolit\w*|electrolyt\w*|re?h?idrat\w*|rehydrat\w*|sro|ors) /; // rehydration: more than 30 ml, and not milk
+    const ors = q => clauses[q] && ORS.test(' ' + lgNorm(lgWords(clauses[q])).replace(/[^a-z0-9]+/g, ' ') + ' ');
     const mg = [...String(text).matchAll(/(\d+(?:[.,]\d+)?)\s*(?:mg|mcg|mili?grama|milligram|miligramo)/gi)].map(m => parseFloat(m[1].replace(',', '.')));
-    for (const r of out) if (r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && (r.ml <= 30 || mg.includes(r.ml)) && !r._hv && !(r._cs || []).some(q => said(q).includes(r.ml))) r._hv = { f: 'med', v: r.ml }; }
+    for (const r of out) if (r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && !r._hv && ((r._cs || []).some(ors) || (r.ml <= 30 || mg.includes(r.ml)) && !(r._cs || []).some(q => said(q).includes(r.ml)))) r._hv = { f: 'med', v: r.ml }; }
   return out;
 }
 // What is still missing in each record, in order: what the follow-up questions ask (at most 3 in all).
