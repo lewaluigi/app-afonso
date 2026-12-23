@@ -99,6 +99,8 @@ function vfDose(s, L) {
     return d == null || d.length > 3 ? m : `${i}${sep}${d} `; });
   // "dois ml e meio", "2 ml and a half"; "dois e meio ml", "two and a half ml"
   const HALF = '(?:mei[oa]|medi[oa]|demie?|(?:a |one )?half)', ONE = /^(?:gota|gotinha|drop|goutte|suposit[óo]rio|suppository|suppositoire|comprimido|tablet|pill|comprim[ée]|saqueta|sobre|sachet|colher|cuchara\p{L}*|spoon|teaspoon|tablespoon|cuill[eè]re)$/iu;
+  // "quarenta e quatro ml e meio": the number first in figures
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])([\\p{L}]+)(?:\\s+(?:e|y|and)\\s+|[\\s-]+)([\\p{L}]+)(?=\\s*${VF_DU}\\s+${J}\\s+${HALF}(?![\\p{L}]))`, 'giu'), (m, a, b, off, all) => { const x = val(a), y = val(b); return x >= 20 && x < 100 && x % 10 === 0 && y > 0 && y < 10 && !hour(all, off) ? String(x + y) : m; });
   s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])${W}(\\s*)(${VF_DU})\\s+${J}\\s+${HALF}(?=\\s*(?:$|[,.;!?])|\\s+(?:de|do|da|of|d['’]|du|del|às|as|a las|at|à|há|ha|hace|il y a|ago|agora|now|ahora|${J})(?![\\p{L}]))`, 'giu'), (m, a, sp, u, off, all) => { const i = val(a); return i == null || i > 20 && !(/^\d/.test(a) && !/\s(?:meia|media)$/i.test(m)) || long(all, off) ? m : `${i}${sep}5 ${u}`; });
   s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])${W}\\s+${J}\\s+(${HALF})(,?)\\s+(?=(${VF_DU}))`, 'giu'), (m, a, h, c, u, off, all) => { const i = val(a); if (i == null) return m;
     if (before(all, off) && !hour(all, off) && ONE.test(u)) VF_ASK = true; // "hoje de manhã 10 e meio comprimido"
@@ -115,6 +117,12 @@ function vfDose(s, L) {
   s = s.replace(new RegExp(`(?<![\\d/.,:])(?:(\\d{1,2})\\s+(?:${J}\\s+)?)?([1-3])/([2-4])\\s*(?=(${VF_DU}))`, 'giu'), (m, a, x, y, u, off, all) => { if (+x >= +y) return m; const f = +(+x / +y).toFixed(2); return a && (before(all, off) || +a > 1 && ONE.test(u)) ? `${a} ${out(f)} ` : `${out((a ? +a : 0) + f)} `; });
   return s;
 }
+// "dei 5 ml de brufen, afinal foram 3 ml", "actually it was 3 ml": the second amount takes the place of the first, like "não, 3 ml".
+// Only when the same unit was said before: "bebeu 90 ml, afinal foram duas fraldas" is another thing
+function vfAfter(s, L) {
+  const [was, say] = { en: ["(?:but )?(?:actually|in the end|in fact)\\s+(?:it was|it were|they were|i gave|he had|she had|was)(?: only| just)?", 'i mean'], es: ['(?:pero )?(?:al final|en realidad)\\s+(?:fueron|fue|eran|era|le di)(?: solo| sólo)?', 'digo'], fr: ["(?:mais )?(?:finalement|en fait|en réalité)[\\s,]+(?:c['’]était|c['’]etait|c['’]étaient|j['’]ai donné|il y avait)(?: seulement)?", 'je veux dire'] }[L] || ['(?:mas )?(?:afinal|na verdade|na realidade)[\\s,]+(?:foram|foi|eram|era|dei|deu)(?: só| so| apenas)?', 'digo'];
+  return s.replace(new RegExp(`[,.;]?\\s*(?<![\\p{L}])${was}\\s+(?=(?:\\d+(?:[.,]\\d+)?|[\\p{L}]+(?: (?:e|y|et|and) [\\p{L}]+)?)\\s*(${VF_DU}))`, 'giu'), (m, u, off, all) => new RegExp(`(?:\\d|\\s)${u.slice(0, 3)}`, 'iu').test(all.slice(0, off)) ? `, ${say} ` : m);
+}
 let VF_ASK = false; // an amount was put together from a comma out of place: the confirmation asks
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
@@ -122,6 +130,7 @@ function vozFix(text, lang) {
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
   VF_ASK = false; s = vfDose(s, L);
+  s = vfAfter(s, L);
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
   { const H = VF_HEDGE[L]; if (H) s = s.replace(new RegExp('(^|[\\s,;])(?:' + H + ')(?=\\s*(?:[,;.!?]|$))', 'giu'), '$1'); }
