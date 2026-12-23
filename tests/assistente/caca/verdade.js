@@ -26,8 +26,11 @@ class Verdade {
   certo(b, id) { const t = this.bebes[b].recs.get(id); return !!t && t.cab.length === 1 && !t.cab[0].x; }
   // antes: o que o telemóvel mostrava quando a pessoa mexeu. Devolve o erro, se isso não se explica
   muda(b, id, antes, novo, op, incerto) {
-    const t = this.bebes[b].recs.get(id), igual = c => !difs(c, antes).length; let erro = null; t.ops.push(op); this.n.mudados++;
-    const causal = t.cab.length === 1 && igual(t.cab[0]);
+    const t = this.bebes[b].recs.get(id), igual = c => !difs(c, antes).length; let erro = null; this.n.mudados++;
+    // um telemóvel apagou e anulou sem rede, e no mesmo passo o outro apagou: o valor que este mostrava é igual ao de agora,
+    // mas ele não sabia de nada. São duas mudanças ao mesmo tempo, e qualquer das duas é aceitável
+    const [p0, t0] = (t.ops[t.ops.length - 1] || '').split(' '), [p1, t1] = String(op).split(' '), cego = p0 === p1 && t0 !== t1 && t.vers.slice(0, -1).some(igual); t.ops.push(op);
+    const causal = !cego && t.cab.length === 1 && igual(t.cab[0]);
     if (!causal) { if (!t.vers.some(igual) && this.mistura(t, antes).length) erro = this.mistura(t, antes); this.n.simultaneos++; }
     if (incerto) this.n.incertos++;
     t.cab = causal && !incerto ? [novo] : [...t.cab, novo]; t.vers.push(novo); return erro;
