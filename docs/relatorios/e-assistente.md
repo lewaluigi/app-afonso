@@ -7,9 +7,13 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 - T-59 («Quando mamou pela última vez?») não é desta parte: as respostas são de outro agente.
 - A vacina fica em nota. O calendário de vacinas não muda.
 - «O médico disse para dar brufen» ainda propõe Brufen agora. Vê-se na confirmação.
-- «Dei brufen e duas colheres de papa» junta a papa ao nome do medicamento («Brufen colheres papa»). Vê-se na confirmação. Já era assim.
+- **Dose sem unidade: «Dei 2,5 de brufen» guarda Brufen sem dose, e a app pergunta a hora, não a dose.** Não adivinha a unidade. Falta uma pergunta própria.
+- «Não é biberão, é mama»: a correção não muda o tipo de registo. Diz que não sabe qual corrigir.
+- «O brufen foi 3 ml», depois de guardar e sem palavra de correção, é lido como registo novo. É a regra do D1.
+- «Dei brufen às 8, às 9, xixi»: só com vírgulas, a segunda hora fica com o que vem a seguir.
 - «Duas fraldas às 7 e 10» é lido como 7:10 e pergunta a segunda. «Xixi às 7 e 9» é lido como 7:09.
 - «3 colheres de papa» fica sem a quantidade. «Fralda limpa» pergunta o que tinha.
+- «Deu 100 ml às 8 e às 11»: a segunda hora só se divide em dois para medicamentos. Fica um biberão, com a hora a amarelo.
 - «Mamou 8 minutos na esquerda e na direita» fica com 4 e 4, sem perguntar.
 - «Mamou 15 minutos, fez cocó e adormeceu às três menos dez»: o sono fica às 14:50, mas a mamada fica até às 15:00, sem hora dita.
 - Nas conversas longas simuladas há erros que já existiam e continuam (tabela em baixo).
@@ -22,7 +26,7 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 
 ## Os defeitos do verificador independente (D1, D3 a D10)
 
-O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: ANTES_MED. Agora: DEPOIS_MED. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
+O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: 1779/3130. Agora: 3130/3130. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
 
 | Defeito | Causa | Correção | Teste |
 |---|---|---|---|
@@ -31,7 +35,7 @@ O teste é `tests/assistente/medicamentos.test.js`. No código antes desta corre
 | D4 apagar propunha outro registo | O apagar só olhava para o tipo, e «enlevé», «quita» e «tira» eram apagar | Filtra por tipo, nome, hora, dia, quantidade e xixi ou cocó. Se nada serve, diz que não encontrou. Os verbos que também são tirar a fralda ou a chupeta pedem «o último» ou «o registo», ou o nome de um medicamento | T-104c |
 | D5, D6 nome mudado para «Paracetamol para», «Minutos direita» | O que sobrava da frase era o nome novo | O nome só muda quando é o nome que estava errado. Minutos e lados nunca são de um medicamento | T-104d |
 | D7 a dose em mg perdia-se | Só ml, gotas e comprimidos eram dose | Lê mg, mcg e UI | T-104e |
-| D8 «dois ml e meio» dava 2 ml e «Meio paracetamol», e «dois e meio ml» dava 0,5 ml | A metade era lida à parte | `lgHalves` junta a quantidade antes de ler o resto, nas 5 línguas | T-104e |
+| D8 «dois ml e meio» dava 2 ml e «Meio paracetamol», e «dois e meio ml» dava 0,5 ml | A metade era lida à parte | A leitura das metades está agora só em `vfDose` (vozfix.js), da 103 | T-104e |
 | D9, D10 ml ou saqueta de um medicamento davam biberão ou nota | A app só conhecia alguns nomes | Mais nomes conhecidos, e qualquer nome desconhecido com uma dose (`lgDoseOf`) | T-104e |
 
 Encontrei e corrigi também, com a mesma causa:
@@ -39,7 +43,20 @@ Encontrei e corrigi também, com a mesma causa:
 - «Não dei o paracetamol» e «Esqueci-me de dar a vitamina D» ficavam como toma dada. Agora são nota (T-104g). Já era assim na 103.
 - «Engano, foram 5 ml», com uma dose de 2,5 ml e um biberão de 90, propunha o biberão. Agora propõe a dose (T-104d).
 
-T-104x é a verificação genérica: 33 nomes parecidos em 8 grupos, nas 5 línguas, com e sem registo do nome dito, em perguntas, correções e apagar. São 2244 verificações, e nenhuma toca noutro medicamento.
+T-104x é a verificação genérica: 33 nomes parecidos em 8 grupos, nas 5 línguas, com e sem registo do nome dito, em perguntas, correções, apagar e respostas na confirmação. São 2904 verificações, e nenhuma toca noutro medicamento.
+
+### Pedidos seguintes e o que apareceu ao resolvê-los
+
+| Caso | Antes | Agora | Teste |
+|---|---|---|---|
+| Dois medicamentos na mesma frase: «Dei brufen, 2 ml, e paracetamol, 3 ml» | «Brufen paracetamol 2 ml» e «Brufen 3 ml» | Duas tomas, cada uma com o seu nome e a sua dose (`lgTwoMeds`) | T-104i |
+| O mesmo medicamento a horas diferentes: «Dei 5 ml de brufen às 8h e às 14h» | Uma só toma, às 8 | Uma toma por hora (`lgMedTimes`). «às 7 e às 7 e 40 mudei a fralda» não dá toma às 7:40 | T-104j |
+| Na confirmação com dois medicamentos: «o brufen foi 3 ml», «tira o brufen» | Não sabia qual corrigir. «Tira» tirava os dois | Mexe só no que foi dito. Com duas tomas iguais pede qual; «o brufen das 8» chega | T-104k |
+| «é 5 e não 50», «não é brufen, é paracetamol», depois de guardar | Registo novo ou «não sei qual» | Propõe corrigir, com Antes e Depois. O número sem unidade fica com a da dose | T-104l |
+| «Dei brufen e papa às 12» | «Brufen papa» | Brufen e papa, às 12 | T-104f, T-104j |
+| «Afinal foram 100 mg», com um biberão | Propunha 100 ml no biberão | mg só se aplica a medicamentos | T-104l |
+
+A primeira versão de `lgMedTimes` lia mal «às 9 e às 9 e 45» e inventava tomas. O essencial apanhou-a (até 11 registos a mais em 20000). Está corrigida e tem casos próprios em T-104j.
 
 ## As 60 frases da auditoria, pela interface
 
@@ -110,7 +127,7 @@ Antes: 31 certas, 7 parciais, 19 erradas, 3 não percebidas. Depois: **57 certas
 
 ## Os achados, um a um
 
-O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe-frases.txt`. Total: 29/325 no código antigo, 369/369 no novo (o antigo faz menos verificações porque não chega a abrir a correção). Saídas: `e-percebe-antes.txt` e `e-percebe-depois.txt`. Em T-11, T-16, T-18, T-19 e T-21, 4 ou 5 das frases em pt-PT falham no código antigo; as outras já passavam e ficam como guarda.
+O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe-frases.txt`. Total: 29/325 no código antigo, 371/371 no novo (o antigo faz menos verificações porque não chega a abrir a correção). Saídas: `e-percebe-antes.txt` e `e-percebe-depois.txt`. Em T-11, T-16, T-18, T-19 e T-21, 4 ou 5 das frases em pt-PT falham no código antigo; as outras já passavam e ficam como guarda.
 
 ### T-20
 - Causa: «Ontem», «hoje de manhã» e «para a febre» eram palavras do nome do medicamento, e a hora do motivo ficava noutro registo.
@@ -229,15 +246,15 @@ O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe
 ### T-60
 - Causa: A parte do dia não era lida e ficava a hora atual.
 - Correção: Fica uma hora provável dessa parte do dia, sempre perguntada, com opções. «9 da noite» sem «às» propõe as 21:00.
-- Teste: `percebe.test.js --so T-60`, antes 1/18, depois 18/18.
+- Teste: `percebe.test.js --so T-60`, antes 1/18, depois 20/20.
 - Exemplo, antes → depois: «Biberão de 120 ao almoço»: 15:00 → 13:00, perguntada.
 
 ## Provas de não regressão
 
 - `correr.js --essencial`: «Tudo a zero», 20000 frases por língua e ruído. reais.txt 24/24. Saídas em `e-essencial-antes.txt` e `e-essencial-depois.txt`.
-- Ponta-a-ponta: 650/650.
-- Zonas voz, assistente e línguas: tudo verde. `linguas.test.js --rapido`: 164379 textos, 0 com palavras de outra língua.
-- Depois da última corrida do essencial e da ponta-a-ponta só mudou `corrigir.js`, na recusa de frases com alarme ou medicamento a mais. Voltei a correr percebe, corrigir, registo, brasil, línguas e os erros de propósito.
+- **Ponta-a-ponta: 649/650 na junção final (7701e43)**, com a máquina muito carregada. Tinha dado 650/650 na junção anterior (83575d2). A frase que falhou («a pris le sein côté droit environ 15 minutes…», fr, nano) foi ouvida só até à oitava palavra. Causa provável, no teste: `tapMic` dá 1,5 s ao toque no microfone e, se passar, toca outra vez, e o segundo toque pára a gravação. Provoquei o segundo toque numa cópia e o corte é igual (75/125). Não vi o toque a passar do tempo na corrida que falhou, e o teste não foi alterado.
+- Zonas voz, assistente e línguas: tudo verde. `linguas.test.js --rapido`: 201113 textos, 0 com palavras de outra língua.
+- Tudo correu sobre a junção final (7701e43): essencial, conversas, medicamentos (3130/3130), doses (857/857), percebe, corrigir, pergunta-periodo, números, brasil, conversa, registo, voz, hora-entre, repetidas, nlu, guia, nano, aprender, mic-extras, hipóteses, línguas e as 60 frases (dados iguais aos da tabela). Respostas falhou uma vez por tempo (101 ms, limite de 100) com a máquina carregada, e deu 662/662 a seguir.
 
 ### Horas a amarelo (essencial)
 
@@ -259,23 +276,23 @@ O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe
 | fr | leve | 14,6% | 14,6% |
 | fr | forte | 14,7% | 14,7% |
 
-AMARELO_NOTA
+Sobe só em es com ruído forte, de 14,4% para 14,5%, e não ficou resolvido. Nas frases que comparei uma a uma, a subida é a app a dizer que a hora do medicamento veio da ação ao lado, em vez de usar a hora atual em silêncio.
 
 ### Conversas longas (5000 por língua, antes → depois)
 
 | Língua | Registos perdidos | A mais sem destaque | Inventados | Trocados sem destaque | Hora errada sem amarelo | Horas a amarelo | Conversas certas |
 |---|---|---|---|---|---|---|---|
-| pt | 54 → 54 | 31 → 31 | 1 → 3 | 136 → 135 | 230 → 231 | 9142 → 9112 | 66,6% → 66,6% |
-| pt-BR | 76 → 75 | 44 → 44 | 2 → 2 | 236 → 238 | 236 → 238 | 9070 → 9027 | 65,6% → 65,7% |
-| en | 32 → 32 | 85 → 85 | 1 → 2 | 202 → 203 | 259 → 259 | 9656 → 9662 | 52,2% → 52,3% |
-| es | 64 → 65 | 41 → 41 | 3 → 3 | 172 → 174 | 217 → 217 | 9197 → 9197 | 55,3% → 55,3% |
-| fr | 131 → 131 | 47 → 47 | 5 → 5 | 242 → 246 | 292 → 294 | 10163 → 10158 | 51,2% → 51,2% |
+| pt | 54 → 54 | 31 → 31 | 1 → 3 | 136 → 135 | 230 → 231 | 9142 → 9115 | 66,6% → 66,6% |
+| pt-BR | 76 → 75 | 44 → 44 | 2 → 2 | 236 → 238 | 236 → 238 | 9070 → 9029 | 65,6% → 65,7% |
+| en | 32 → 32 | 85 → 84 | 1 → 2 | 202 → 201 | 259 → 259 | 9656 → 9663 | 52,2% → 52,3% |
+| es | 64 → 63 | 41 → 41 | 3 → 3 | 172 → 173 | 217 → 217 | 9197 → 9199 | 55,3% → 55,3% |
+| fr | 131 → 132 | 47 → 47 | 5 → 5 | 242 → 241 | 292 → 292 | 10163 → 10157 | 51,2% → 51,2% |
 
 Sem mudança de fundo. Os inventados sobem de 1 para 3 em pt e de 1 para 2 em en, em cerca de 34 mil ações por língua: a duração de um intervalo («das 6 e 15 às 6 e 30») fica no sono da frase seguinte. Nos casos que vi, a hora já estava errada antes e continua a amarelo.
 
 ### Erros de propósito
 
-16 em 16 apanhados: `python3 docs/relatorios/e-erros-assistente.py`, saída em `e-erros-assistente.txt`. Na primeira corrida passaram 3 (E9, E11, E14). Acrescentei os testes que faltavam. Nessa altura apareceu um erro verdadeiro, já corrigido: «Afinal tem 39,9 de febre e não acorda» era tratada como correção e não como alarme.
+31 em 31 apanhados: `python3 docs/relatorios/e-erros-assistente.py`, saída em `e-erros-assistente.txt`. Na primeira corrida passaram 3 (E9, E11, E14). Acrescentei os testes que faltavam. Nessa altura apareceu um erro verdadeiro, já corrigido: «Afinal tem 39,9 de febre e não acorda» era tratada como correção e não como alarme.
 
 ## Teste existente alterado: a rever
 

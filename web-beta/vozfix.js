@@ -83,7 +83,7 @@ function vfDose(s, L) {
   // another amount. Whenever a bottle is said, the dose of every medicine in the sentence is asked (VF_BOTTLE: the volumes
   // said), found or not: which amount belongs to which medicine cannot be told for sure. Only medicines come in mg/ml, so a
   // name written wrong ("brufem 100 mg/5 ml") counts too
-  const CONC = /(?<![\p{L}\d])\d+(?:[.,]\d+)?\s*(?:mg|mcg|miligramas|milligrams?|miligramos|milligrammes?)\s*(?:\/|por|per|par)\s*(\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])/giu;
+  const CONC = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|um|uma|un|uno|one)\s*(?:mg|mcg|miligramas?|milligrams?|miligramos?|milligrammes?)\s*(?:\/|por|per|par)\s*(?:cada\s+)?(\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])/giu;
   if (CONC.test(s)) {
     CONC.lastIndex = 0; VF_BOTTLE = []; VF_BOTTLE.mg = [];
     const amt = new RegExp(`(?:\\d|(?<![\\p{L}])(?!(?:em|in|en|de|da|do|as|of|the|les|las|los|par|por|per)\\s)[\\p{L}]{2,})\\s*${VF_DU}`, 'iu'), BR = '\u0001';

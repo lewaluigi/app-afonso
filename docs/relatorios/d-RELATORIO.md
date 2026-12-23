@@ -115,6 +115,24 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - **Prova:** `doses.test.js` com 66 casos novos, 849/849. No código de `d096ce6` falham 55.
 - **Fica por resolver, já assim antes:** «não 3 ml» sem vírgula, «3 ml às 9» e «tomou 3 ml» ainda mudam o leite, com o aviso da dose no medicamento.
 
+**Décima primeira ronda** (`d-verificador-doses-11.md`, sobre `f8b15bd`): reprovada por uma falha, e corrigida.
+
+- **A falha:** bastava «bebé» ou uma palavra de leite por perto para o aviso não aparecer. «dei ao bebé amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml» gravava um biberão de 4 ml calado.
+- **A correção:** a app deixa de olhar para as palavras à volta e olha para a quantidade. Até 30 ml, ou igual ao número do frasco, leva sempre o aviso, a não ser que essa quantidade seja dita como leite («biberão de 15 ml», «15 ml de leite»). Acima de 30 ml não avisa, porque nenhuma dose chega lá. Isto tira os avisos a mais em «tomou 120 ml».
+- **Também mudou:** o aviso passa a ser lido em voz alta em mãos livres. «foram 4», com um sono no rascunho, já não muda a dose. O mesmo com um leite até quatro vezes a quantidade dita.
+- **Prova:** nas 276 leituras que o verificador escreveu para atacar a regra, os biberões falsos calados passaram de 164 para 0; nas 1728 da décima ronda continuam em 0 (`d-doses-desconhecidos-11.txt`). `doses.test.js`: 874/874; no código de `f8b15bd` falham 23.
+- **Fica por resolver, já assim antes e sempre com pergunta:** «brufen 40 mg/ml, 3 ml e 15 ml de leite», sem «bebeu», dá um segundo medicamento «Brufen leite». Em francês, «neuf heures et quart» ainda corta a frase.
+
+**Décima segunda ronda** (`d-verificador-doses-12.md`, sobre `c6227d0`): reprovada por duas falhas, e corrigida.
+
+- **«amoxicilina 250 mg/5 ml com leite 4 ml»** contava como leite dito. Até 30 ml, a app só aceita agora «4 ml de leite» ou «biberão de 4 ml». «Com leite», «no biberão» e «antes do biberão» são maneiras de dar um medicamento.
+- **Soro oral de 50 ml** dito na mesma frase passava a biberão sem aviso. Falha minha, da ronda anterior, ao deixar de avisar acima de 30 ml. O soro e as marcas mais comuns levam aviso em qualquer quantidade.
+- **«1 miligrama por mililitro»**, no singular e por extenso, não era reconhecido. Agora é, também com «um» e «one».
+- **Uma resposta sem unidade** («foram 10») em «Corrigir a falar» só muda a dose se não houver mais nenhum registo na folha.
+- **Prova:** as três contagens do verificador dão 0 biberões falsos sem aviso: 552 leituras (eram 394), 276 leituras e 1728 frases (`d-doses-desconhecidos-12.txt`). `doses.test.js`: 888/888.
+- **Decisão:** numa frase com mg por ml, um biberão pequeno dito só com «bebeu 20 ml» leva o aviso, mesmo sendo leite. É um toque a mais, contra o risco de guardar um medicamento como leite.
+- **Fica por resolver:** em mãos livres, depois do aviso, responder «confirmo» ou «é leite» não grava nem é explicado. «Sim» grava.
+
 ## Emulador, segunda ronda (T-103r)
 
 A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.

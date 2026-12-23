@@ -119,7 +119,7 @@ function vfAnswer(text) {
     if (v && v !== 'y' && v !== 'none' && !(parseFloat(v.replace(',', '.')) > 15) && !lgAsks(lgDraft).some(a => a.f === 'ml')) {
       // it may be something else: another medicine, a small amount of milk or, with no unit said ("15"), the minutes, the hour, the temperature or the
       // weight of another record. A dose is never changed on a guess
-      const bare = !new RegExp(VF_DU, 'iu').test(text), else_ = lgDraft.some(r => r !== Q[0] && !r._unk && (r.k === 'med' || r.ml > 0 && r.ml <= 30 || bare && (r.c || r.kg || r.cm || r.k !== 'sleep' && r.end > r.ts)));
+const bare = !new RegExp(VF_DU, 'iu').test(text), nv = parseFloat(v.replace(',', '.')), else_ = lgDraft.some(r => r !== Q[0] && !r._unk && (r.k === 'med' || r.ml > 0 && (r.ml <= 30 || r.ml <= nv * 4) || bare));
       if (else_ || bare && lgAsks(lgDraft).some(a => a.f === 'min' || a.f === 'when')) return vfWhich();
       lgSetDose(Q[0], v); lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1; toast(tr('Corrigido.')); lgSheet(); return true; } }
   // "não foram 5 ml, foram 3 ml": the value denied says which record it is. One record with it: that one changes and no other; none or two: asked
@@ -186,7 +186,7 @@ function scKinds(L, t) {
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
-const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|e|sao|is|are|s|es|son|est|sont|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
+const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|e|sao|is|are|s|es|son|est|sont|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|mg|mcg|ui|iu|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
 // the words that are neither a value nor a little word: "sangue" in "o cocó tinha sangue"
 function scExtra(L, t) {
   const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, VAL = [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, L.med, ...Object.values(L.col), ...Object.values(L.cons)], out = []; let val = 0;
@@ -356,7 +356,9 @@ function scFind(q, now) {
   // every word said has to be in the change: "o cocó tinha sangue" is more than a nappy with poo, so it is not a correction
   const more = scMore(L, q.x);
   const hits = [], fam = k => /^(breast|bottle|solid|feed)$/.test(k) ? 'feed' : /^(weight|height|head|growth)$/.test(k) ? 'growth' : /^(temp|sym)$/.test(k) ? 'temp' : k === 'woke' ? 'sleep' : k;
+  const mg = LG_MG.test(lgNorm(vozFix(q.x, LANG))); // milligrams are of a medicine, never of a bottle
   for (const r of pool.slice(0, 40)) {
+    if (mg && r.k !== 'med') continue;
     const D = scDose(r, q); let ch = scChange(L, r, D ? D[0] : q.x, q.also, now), och = q.old ? scChange(L, r, D ? D[1] : q.old, false, now) : null, om = 0;
     if (och) om = Object.keys(och).length ? 0 : 1; // what it is said not to be is what the record has
     if (!ch) continue;
