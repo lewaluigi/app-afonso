@@ -64,3 +64,20 @@ D55 saltar com o relógio adiantado cala o futuro · apanhado · ✗ com o reló
 D56 num telemóvel vazio voltam apagados · apanhado · ✗ nenhum apagado aparece vivo e nada fica por propor · [5,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":5}]
 
 D51 e D52 (a recomposição aceitar um 404 ou a página velha) não são apanhados: sem essas guardas o que a pessoa vê é igual.
+
+Depois da terceira verificação, repetidos os que tocam no código mudado:
+D32 um registo cá em versão mais velha não conta como em falta · apanhado · ✗ registo que voltou à versão antiga: é proposto e volta corrigido · ""
+D33 cópia de outro bebé entra sem perguntar · apanhado · ✗ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados 
+D38 só procura na cópia mais nova · apanhado · ✗ dois registos, cada um só numa cópia: voltam os dois de uma vez · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:19\nBia (05/05/2026) · 10
+D42 remover um bebé apaga as outras cópias dele · apanhado · ✗ remover (tudo menos a lista): a cópia com os 199 registos fica, marcada como removida · []
+D47 da lista entra a versão velha de cada registo · apanhado · ✗ escolher a cópia antiga não desfaz correções · [120,120,120]
+D48 sem estragos à vista só olha para a cópia mais nova · apanhado · ✗ é proposto e volta · ""
+D50 o que se saltou entra na proposta seguinte · apanhado · ✗ entra o novo, não o que se saltou · [true,true]
+D53 remover um bebé marca as cópias de outro · apanhado · ✗ a cópia do Rui não fica marcada como removida; a da Eva fica · ["2",[["Eva",true],["Bia",false],["Rui",true]]]
+D54 o bebé reaberto só traz uma das cópias dele · apanhado · ✗ bebé removido e aberto outra vez: volta com o que as cópias todas sabem · [2,{"antes":204,"depois":168,"faltam":39,"aMais":3,"duplicados":0,"mudados":0}]
+D55 saltar com o relógio adiantado cala o futuro · apanhado · ✗ com o relógio certo, volta a propor · "Recuperar dados\nFaltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro.\nProcurar noutras cópia
+D56 num telemóvel vazio voltam apagados · apanhado · ✗ nenhum apagado aparece vivo e nada fica por propor · [5,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":5}]
+D57 num telemóvel vazio, a proposta junta os bebés todos do lugar · apanhado · ✗ caso A: volta só a Eva, inteira · [{"antes":44,"depois":105,"faltam":0,"aMais":61,"duplicados":0,"mudados":0},"Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que fal
+D58 reabrir só vê as cópias do mesmo lugar · apanhado · ✗ volta com o que se registou e apagou no segundo lugar · ["3",{"antes":48,"depois":44,"faltam":4,"aMais":0,"duplicados":0,"mudados":2}]
+
+13 de 13 apanhados

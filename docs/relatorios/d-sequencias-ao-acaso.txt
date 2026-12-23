@@ -42,3 +42,21 @@ Guião do verificador independente: acaso.js todas <semente> <sequências> <pass
 ✓ fim
 
 1/1 passaram
+
+
+Depois da terceira verificação
+
+— todas
+✓ semente 1000 · AA:20 BB:5 CC:26
+✓ semente 1001 · AA:25 BB:5 CC:31
+✓ semente 1002 · AA:36 BB:19 CC:5
+✓ semente 1003 · AA:25 BB:14 CC:5
+✓ semente 1004 · AA:26 BB:17 CC:5
+✓ semente 1005 · AA:39 BB:5
+✓ semente 1006 · AA:17 BB:24 CC:12
+✓ semente 1007 · AA:23 BB:10 CC:5
+✓ semente 1008 · AA:18 BB:18 CC:5
+{"importar":38,"apagar":45,"reabrir":26,"mudar":37,"reg":42,"reg2":29,"adicionar":27,"remover":21,"exportar":30,"estragar":39,"reporUm":14,"atualizar":21,"editar":12,"importarOutro":24} verificações 405
+✓ fim
+
+1/1 passaram

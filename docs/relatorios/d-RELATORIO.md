@@ -67,7 +67,7 @@ As sequências ao acaso do verificador (registar, corrigir, apagar, estragar, im
 
 ### Segunda verificação
 
-O mesmo verificador voltou a verificar, num clone limpo do commit 3744046: confirmou os 12 achados corrigidos (um, o L7, só por leitura) e deu parecer favorável à publicação. O relatório está em `d-verificador-2.md`, sem edições. Correu 44 sequências ao acaso novas (1980 verificações) sem falhas. Encontrou dois casos médios e raros, que foram corrigidos antes de publicar. **Estas últimas correções não passaram por ele**: têm ensaios próprios e os conjuntos da app repetidos.
+O mesmo verificador voltou a verificar, num clone limpo do commit 3744046: confirmou os 12 achados corrigidos (um, o L7, só por leitura) e deu parecer favorável à publicação. O relatório está em `d-verificador-2.md`, sem edições. Correu 44 sequências ao acaso novas (1980 verificações) sem falhas. Encontrou dois casos médios e raros, que foram corrigidos antes de publicar. A terceira verificação, abaixo, confirmou essas correções.
 
 | Achado | Estado |
 |---|---|
@@ -78,6 +78,18 @@ O mesmo verificador voltou a verificar, num clone limpo do commit 3744046: confi
 | N-L3 app morta no primeiro pedido da recomposição e sem rede a seguir | Por resolver, ver abaixo |
 | N-L4 o ensaio do D39 não apanhava o erro | Corrigido (1500 registos) |
 | N-L5 erros de propósito sem teste | Dos 10 que escaparam, 4 têm agora teste (D47 a D50). Por cobrir: N4 e N10 (sem dano mostrado), N11 e N12 (não mudam o que se vê), N13 e N14 (passagem do GitHub) |
+
+### Terceira verificação
+
+Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.md`, sem edições. Confirmou os quatro achados corrigidos e **voltou a reprovar**: com o telemóvel vazio, a proposta juntava as cópias de todos os bebés que tinham passado pelo mesmo lugar (R1). Era um defeito novo, criado pela correção do G1.
+
+| Achado | Estado |
+|---|---|
+| R1 num telemóvel vazio, a proposta podia misturar dois bebés sem avisar | Corrigido: a proposta é de um só bebé, os outros aparecem em «Outros bebés» (juntar vazio_dois_no_lugar, vazio_so_o_segundo) |
+| R2 um bebé que esteve em dois lugares, reaberto da cópia antiga, voltava incompleto | Corrigido (juntar dois_lugares) |
+| R3 bebé removido volta a ser proposto, se a marca interna se perdeu e o nome mudou antes | Por resolver: propõe a mais, não se perde nada |
+
+Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. A correção do R1 e do R2 não teve uma quarta leitura independente: a condição que ele pôs foi corrigir o R1, ensaiar os dois casos e repetir estes conjuntos, e foi o que se fez.
 
 ## Fica por resolver
 
