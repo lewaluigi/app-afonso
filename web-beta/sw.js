@@ -1,7 +1,7 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
 const V = PRE + '106';
-const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'graficos.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'salvar.js', 'graficos.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 // failures go to the page's "caixa negra" (caixa.js): left in a cache of their own, because there is no localStorage here
 let noteN = 0;
 async function note(c, e, f) {
@@ -13,7 +13,7 @@ async function note(c, e, f) {
 }
 self.addEventListener('error', e => note('SW-004', e.message)); self.addEventListener('unhandledrejection', e => note('SW-004', e.reason));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
+  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PRE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -22,22 +22,24 @@ self.addEventListener('activate', e => {
 // Capacitor fetches carries its bridge to the native features. The saved copy is used only without internet or when
 // the network takes more than 3 seconds; the copy saved from the network keeps the bridge for those times.
 const IN_APK = /; wv\)/.test(self.navigator.userAgent) || new URL(self.location.href).searchParams.get('apk') === '1'; // the page in the APK also registers sw.js?apk=1
+// One copy of each file, whatever comes after the "?": "/?code=…" kept apart was a page of an old version later on.
+const key = q => { const u = new URL(q.url); return u.origin + u.pathname; };
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (IN_APK && e.request.mode === 'navigate') {
     e.respondWith(caches.open(V).then(async c => {
-      const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+      const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(key(e.request), r.clone()); return r; });
       const r = await Promise.race([net, new Promise(res => setTimeout(res, 3000, null))]).catch(() => null);
       if (r) return r;
-      const hit = await c.match(e.request, { ignoreSearch: true }) || await c.match('./') || await c.match('index.html');
+      const hit = await c.match(key(e.request)) || await c.match('./') || await c.match('index.html');
       return hit || net;
     }));
     return;
   }
   e.respondWith(caches.open(V).then(async c => {
-    const hit = await c.match(e.request, { ignoreSearch: true });
-    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(x => { if (!hit) note('SW-003', x, u.pathname.split('/').pop()); if (hit) return hit; throw x; });
+    const hit = await c.match(key(e.request));
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(key(e.request), r.clone()); return r; }).catch(x => { if (!hit) note('SW-003', x, u.pathname.split('/').pop()); if (hit) return hit; throw x; });
     return hit || net;
   }));
 });

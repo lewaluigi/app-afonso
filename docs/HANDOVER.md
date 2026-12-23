@@ -1,6 +1,6 @@
 # Passagem de trabalho (handover)
 
-Atualizado a 21/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
+Atualizado a 23/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
 
 ## 1. O que é a app
 
@@ -35,10 +35,13 @@ O APK abre o site publicado (com a cópia do service worker sem internet). Mudan
 
 ## 4. Como se publica
 
-1. Alterar `web-beta/`, correr os testes, publicar na versão de testes (push para `main`).
-2. Quando tudo estiver verde: `web/` igual a `web-beta/`, `apk.yml` alinhado com `apk-beta.yml` (com os nomes do live), push.
-3. Acompanhar os workflows até ao fim e confirmar os APK nos Releases (`afonso.apk` e `afonso-beta.apk`).
-4. Testar a abertura dos dados das versões anteriores do live na nova (`tests/assistente/dados-live.test.js`).
+O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tools/porta-verificar.js`, chamado por `porta.yml`). Na dúvida, a porta recusa.
+
+1. Alterar `web-beta/`, correr `node tools/verificar.js` e fazer push para o ramo de trabalho. Esperar por «Verificar tudo» verde nesse commit.
+2. Testes: levar esse mesmo commit para o `main` (avanço simples, sem commit novo). Saem o site em `/beta/` e o `afonso-beta.apk`.
+3. Live: `sh docs/live/publicar.sh` (iguala `web/` a `web-beta/`, põe o `apk.yml` do live e faz commit). Push para o ramo, esperar por verde, e levar esse mesmo commit para o `main`.
+4. Confirmar os dois APK nos Releases (`afonso.apk` e `afonso-beta.apk`) e a versão em `extras.js` do site publicado.
+5. Um commit só com `docs/relatorios/` não corre «Verificar tudo», por isso não serve para publicar.
 
 ## 5. Método de trabalho exigido
 
@@ -55,21 +58,42 @@ O APK abre o site publicado (com a cópia do service worker sem internet). Mudan
 
 **Critérios de verde:** voz-essencial a zero (perdidos, a mais sem aviso, inventados, trocados sem aviso), regressão e `reais.txt` a 100%, ponta a ponta a 100%, testes antigos a passar, dicionários sem falhas, dados antigos sem perdas, workflows verdes, horas a amarelo nas conversas longas abaixo de 30%.
 
-## 6. Estado a 21/12/2026
+## 6. Estado a 23/12/2026
 
-**No ar:** live e versão de testes na **versão 101** (7/12). Servidor na versão 2 (compatível com a 101). Workflows diários verdes.
+**Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-**Parado desde 16/12 (último commit `1bbd4fd`):**
+- **Feito:** 102 no live. 103 no repositório e no ramo de trabalho (o código da 103 está em `web-beta/`; o `web/` continua na 102).
+- **A meio:** a 103 nos testes. A primeira publicação (`7a8d2c2`) pôs o site, mas o emulador falhou e por isso não saiu APK. O ensaio parava a app antes de o WebView escrever no disco; a mesma causa fazia perder um registo feito mesmo antes de a app ser morta, em todas as versões. Está corrigida (T-103m, `tests/assistente/salvar2/morta.js`).
+- **Próximo comando:** ver «Verificar tudo» do último commit de `ccr-19acc4e3-t9x3ul`; se estiver verde, `git push origin <esse commit>:main`, esperar pelo emulador e confirmar o `afonso-beta.apk` com data nova; depois a etiqueta `pronta-103`.
+- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza. Uma versão pronta leva uma etiqueta `pronta-10x`, para poder ir ao live sozinha.
+- **Ramos com trabalho por juntar:** `prep-104-numeros` (períodos, PDF, perguntas), `prep-104-assistente` (compreensão dos registos), `prep-105` (caixa negra e voz, já com a 103), `prep-106` (gráficos, ainda sem a 103 final), `prep-107` (guias e regras do código, ainda sem a 103 final).
+- **Falhas por explicar:** nenhuma. As duas de 23/12 (`voz` e `facil`) estão explicadas em `docs/relatorios/d-RELATORIO.md`.
 
-- **A. Versão 102 por fazer.** Foi feita numa sessão anterior mas **nunca chegou ao repositório**. Refazer a partir de `docs/relatorios/p5-verificacao-independente.md`:
-  1. Apagar, a partir da app, a conta criada pela recuperação com Google e os dados dela (a função `gaccount_del()` já existe no servidor; só pode ser chamada com sessão iniciada).
-  2. Página de privacidade (`privacidade.html`): tirar "remover a app apaga tudo" e "os dados não identificam ninguém"; descrever com rigor o que fica no telemóvel, no servidor, na cópia de segurança e na ligação para o pediatra; deixar responsável e contacto marcados "POR PREENCHER".
-  3. Repor a cópia de um bebé noutro bebé só com aviso claro (os dois nomes) e confirmação; o perfil do bebé atual não muda; registos nunca se misturam em silêncio. Ao remover um bebé, a chave das cópias dele sai com ele.
-  4. O `SCHEMA_WANT` em `cloud.js` passa a 2; o diagnóstico do servidor real (`diagnostico-real.yml`) tem de dizer "versão 2, tudo pronto" antes de publicar no live.
-- **B. Sincronização antiga por GitHub:** deixa de poder ser ligada por quem não a usa. Quem a tem ligada vê um aviso de que os registos vão sem cifra e um botão "Passar para a família cifrada" (cria a família, envia todos os registos, desliga o GitHub, sem perder nem duplicar nada).
-- **C. Emulador (feito em 22/12):** a falha `Unable to connect to adb daemon on port: 5037` descrita aqui antes não era a causa: essa linha aparece em todas as execuções, também nas verdes, e as execuções vermelhas de 16/12 eram erros de propósito. O arranque tem agora três tentativas; um emulador que não arranca dá «Emulador indisponível» e não bloqueia, e só uma falha de teste da app bloqueia. Provas em `docs/relatorios/c-RELATORIO.md`.
+**Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
-**Problemas conhecidos (documentados em `ESTADO-VOZ.md`):** nas conversas longas ainda há registos perdidos (cerca de 0,2%) e valores trocados com aviso; horas a amarelo perto de 27–29%.
+| Versão | O quê | Estado |
+|---|---|---|
+| 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
+| 103 | Dados seguros e só no telemóvel | **A publicar nos testes.** Prova: `docs/relatorios/d-RELATORIO.md` |
+| 104 | Números, PDF e assistente (T-02 a T-25) | Em preparação |
+| 105 | Caixa negra e voz em pt-PT | Em preparação |
+| 106 | Design e gráficos | Em preparação |
+| 107 | Arquitetura, guias e `tools/verificar.js` | Em preparação |
+
+**Como a 103 guarda os dados** (`web-beta/salvar.js`):
+
+- Cópias internas em IndexedDB (`bebe-interno-…`), por bebé: diárias, antes de atualizar, antes de importar ou repor. Uma cópia vazia ou estragada nunca toma o lugar de uma boa.
+- Diário das últimas mudanças em IndexedDB (`bebe-agora-…`): o localStorage só chega ao disco segundos depois (até um minuto, com várias escritas seguidas), por isso cada `put()` passa também por `jrPut()`. Ao abrir, `jrApply()` repõe o que faltar, só no bebé certo e só com o resto intacto.
+- Arranque: dados em falta ou estragados ficam guardados à parte (`svBoot`) antes de qualquer escrita, e a app propõe recuperar.
+- Apagar é `put({...r, x: 1})`; o apagado fica 30 dias em «Apagados recentemente».
+- Cópia automática do Android para a Google: desligada a partir da 103; `tools/ver-copia-android.sh` confirma-o no APK final.
+- Num ensaio que mexe no localStorage e pára a app, é preciso esperar pelo disco antes de a parar.
+
+**Não está garantido, por ordem de importância:** três casos raros de perda na sincronização (repor uma cópia com alterações por enviar no outro telemóvel; mudar um registo desligado da família e voltar a entrar; dois telemóveis a mudar campos diferentes do mesmo medicamento) e a conta Google escrita por dois telemóveis no mesmo instante. Os detalhes estão em `a-RELATORIO.md`.
+
+**Voz:** nas conversas longas ainda há registos perdidos (cerca de 0,2%) e horas a amarelo perto de 27 a 29% (`docs/ESTADO-VOZ.md`). É trabalho da 105.
+
+**Falhas «instáveis» já explicadas:** antes de repetir uma execução, vê a secção 4v do relatório. As três de 22/12 tinham causa (hora da máquina, cabeçalho a tremer, medição antes de chegarem os avisos entre janelas), e duas delas escondiam defeitos da app.
 
 ## 7. O que só o dono faz
 

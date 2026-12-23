@@ -474,18 +474,20 @@ function lockSpec(now = lockNow(), mode = lockMode()) {
   }
   return { channel: lt('Cronómetros'), owner: LS_PRE, start: 'c0', timers: now.timers, cards };
 }
+// The id of a tap: its time first, as in every record, then a sum of the queue, the number, the time and the button. The number
+// alone is not enough: Android's automatic backup can bring the same queue, with an old count, to another phone.
 // Logs one tap from the lock screen at the time it was made. False when it no longer applies
 // (for example, the feed was already stopped on the other phone).
-function lockApply(a, ts) {
+function lockApply(a, ts, id) { // id: always the same for the same tap, so that reading it twice does not log it twice
   if (!me || VIEWER()) return false;
   const now = Date.now(); ts = Math.min(Number(ts) || now, now);
-  if (now - ts > 3 * DAY) return false;
-  const at = r => ({ ...r, ts });
+  if (now - ts > 60 * DAY) return false; // (the card says it goes in when the app opens: a phone can stay days without opening it)
+  const at = r => ({ ...r, ts, id: id || r.id }); if (id && recs.has(id)) return false;
   switch (a) {
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
     case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
-    case 'stopfeed': { const r = running('feed'); if (!r) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
+    case 'stopfeed': { const r = running('feed'); if (!r || ts <= r.segs[0].a) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
@@ -494,16 +496,24 @@ function lockApply(a, ts) {
   return false;
 }
 // Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
+let lockTop = 0; // the last tap read since the app opened, written or not
 async function lockDrain(lc) {
+  if (!me) return 0; // nobody chosen yet: the taps wait on the phone
   let got;
   try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
   // taps on the card of another baby profile wait for that profile to open
-  if (got.owner && got.owner !== LS_PRE) return 0;
+  if (got.owner && got.owner !== LS_PRE) {
+    // of a baby removed from this phone: let go, or they would keep the phone from showing the card of the one that stayed
+    const m = /^(.*?)([2-9]?):$/.exec(got.owner); if (m && !profIds().includes(m[2])) { try { await lc.ack({ upTo: Math.max(0, ...(Array.isArray(got.items) ? got.items : []).map(x => Number(x && x.n) || 0)) }); await lc.hide(); } catch (e) { } LS.set('lockShown', false); }
+    return 0;
+  }
   const items = Array.isArray(got.items) ? got.items : [];
   // a new epoch means the phone's queue started again (app data cleared): count from zero
-  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); }
-  const seen = LS.get('lockSeq', 0); let top = seen, n = 0;
-  for (const it of items.filter(x => x && Number(x.n) > seen && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts)) n++; top = Math.max(top, Number(it.n)); }
+  if (got.epoch && got.epoch !== LS.get('lockEpoch', '')) { LS.set('lockEpoch', got.epoch); LS.set('lockSeq', 0); lockTop = 0; }
+  const seen = LS.get('lockSeq', 0), read = Math.max(seen, lockTop), tapId = it => { const t = [got.epoch, it.n, it.ts, it.a].join('|'); let h = 5381, g = 52711; for (let i = 0; i < t.length; i++) { h = Math.imul(h, 33) ^ t.charCodeAt(i); g = Math.imul(g, 31) ^ t.charCodeAt(i); } return Math.max(0, Math.floor(Number(it.ts) || 0)).toString(36).padStart(9, '0') + 'lc' + (h >>> 0).toString(36) + (g >>> 0).toString(36); }; let top = read, n = 0;
+  for (const it of items.filter(x => x && Number(x.n) > read && typeof x.a === 'string').sort((x, y) => x.n - y.n)) { if (lockApply(it.a, it.ts, got.epoch ? tapId(it) : '')) n++; top = Math.max(top, Number(it.n)); }
+  lockTop = top; if (n) saveAgain();
+  if (unsaved.size && top > seen) { if (n) render(); return n; } // no room: they stay on the phone's list too, until they are written here (the red warning is on the screen)
   if (top > seen) LS.set('lockSeq', top);
   if (items.length) try { await lc.ack({ upTo: top }); } catch (e) { }
   if (n) { render(); toast(n === 1 ? 'Registado no ecrã bloqueado' : `${n} registos feitos no ecrã bloqueado`); }
@@ -518,7 +528,8 @@ async function lockUpdate() {
   try {
     await lockDrain(lc);
     const mode = lockMode(), now = lockNow();
-    if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
+    if (!me) { } // the taps wait for somebody to be chosen, and the card stays as it is
+    else if (!mode || mode === 'timers' && !counting(now.st)) { if (LS.get('lockShown', false)) { await lc.hide(); LS.set('lockShown', false); } }
     else {
       for (let i = 0; i < 3; i++) {
         const r = await lc.show({ card: JSON.stringify(lockSpec(lockNow(), mode)), seen: LS.get('lockSeq', 0) });
@@ -683,7 +694,7 @@ function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
-    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div></div>`;
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
 // ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
@@ -703,7 +714,7 @@ async function backupRestore(day) {
   const r = await gh(`/contents/backups/${day}.json`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('GitHub ' + r.status);
   const arr = JSON.parse(await r.text()); if (!Array.isArray(arr)) throw new Error('Cópia inválida');
   let n = 0; const now = Date.now(), touched = new Set();
-  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0 }) === JSON.stringify({ ...r, u: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
+  for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0, vt: 0 }) === JSON.stringify({ ...r, u: 0, vt: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
   cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
 }
 function backupInviteHtml() {
@@ -718,6 +729,8 @@ Object.assign(EXTRA_ACTIONS, {
   async viewjoin() {
     if (await cloudJoin($('#view-code').value, true)) return;
     let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
+    // leaving the read-only mode deletes what is on the profile: never on top of a baby (as viewApart does for a family)
+    if (bkHasData()) return toast('Este telemóvel já tem dados de um bebé. Adiciona primeiro um bebé novo e usa lá o código.');
     if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
   },
   async viewcode() {
@@ -730,13 +743,15 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Código de convite copiado. Envia-o por um canal privado.');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  viewleaveok() { try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } hLeave(() => location.reload()); },
+  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    const l = profIds().filter(x => x !== PROFILE); if (PROFILE && !DEMO && l.length) { profSave(l); return profGo(l[0]); } // opened beside another baby: back to that one
+    hLeave(() => location.reload()); },
   async backups() {
     openSheet(`<h3>Cópias de segurança<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute" id="bk-msg">A procurar…</p><div id="bk-list"></div>`);
     try { const ds = await backupList(); const m = $('#bk-msg'), l = $('#bk-list'); if (!m) return; m.textContent = tr(ds.length ? 'Repor uma cópia traz de volta os registos tal como estavam nesse dia. Os registos feitos depois mantêm-se.' : 'Ainda não há cópias. A primeira é feita na próxima sincronização.'); l.innerHTML = ds.map(d => `<button class="btn wide" style="margin-bottom:.5rem;justify-content:space-between" data-a="backupask" data-v="${d}"><span>${d.split('-').reverse().join('/')}</span><span class="mute">Repor</span></button>`).join(''); trDom(l); } catch (e) { const m = $('#bk-msg'); if (m) m.textContent = 'Não foi possível ler as cópias: ' + (e.message || 'sem ligação'); }
   },
   backupask(d) { if (!/^\d{4}-\d\d-\d\d$/.test(d.v)) return; openSheet(`<h3>Repor a cópia de ${d.v.split('-').reverse().join('/')}?<button class="btn sm" data-a="backups">Voltar</button></h3><p>Os registos alterados ou apagados depois desse dia voltam ao estado em que estavam. Os registos novos, feitos depois, mantêm-se. A alteração é enviada para o outro telemóvel.</p><button class="btn pri wide" data-a="backupdo" data-v="${d.v}">Repor esta cópia</button>`); },
-  async backupdo(d) { try { const n = await backupRestore(d.v); document.body.classList.remove('open'); render(true); toast(n ? `${n} registos repostos` : 'Já estava tudo igual a essa cópia'); syncNow(); } catch (e) { toast('Não foi possível repor: ' + (e.message || 'sem ligação')); } }
+  async backupdo(d) { try { const n = await backupRestore(d.v); document.body.classList.remove('open'); render(true); toast(n ? bkDone(n) : 'Já estava tudo igual a essa cópia'); syncNow(); } catch (e) { toast('Não foi possível repor: ' + (e.message || 'sem ligação')); } }
 });
 
 // ---------- "what this app does": a short tour ----------
@@ -798,15 +813,16 @@ Object.assign(EXTRA_ACTIONS, {
   }
 });
 VIEW_OK.add('emcard'); VIEW_OK.add('emloc');
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.lc2; if (!k) return; if (stuck()) return; if (k === 'lang') langSet(e.target.value); else LS.set(k, e.target.value); hLeave(() => location.reload()); });
 // Questions and voice commands in other languages are mapped to their Portuguese form first.
 function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.q || []) if (re.test(n)) return pt + (m.yest && m.yest.test(n) ? ' ontem' : '') + ' ' + (n.match(/\d+ ?h/) || [''])[0]; return q; }
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 101;
+const APP_VER = 102;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
   [99, ["Cópia de segurança cifrada, sem conta Google: em Mais › Dados e privacidade escolhes uma palavra-passe e, na app Android, uma pasta do telemóvel. A app faz uma cópia por dia e a cada 20 registos, e guarda as 7 mais recentes. No browser, a cópia é um ficheiro descarregado, com um lembrete por semana. Repor nunca duplica registos. Na voz, dois biberões ditos na mesma frase sem «ml» («120 de leite materno e 30 de leite artificial») ficam os dois guardados."]],
@@ -955,12 +971,13 @@ function demoSeed() {
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
-  demo() { hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demo() { if (stuck()) return; hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
   demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
 ['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
 
-Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
+if (DEMO) for (const k of ['famnew', 'joinok', 'linkjoin', 'recsaveok', 'recgetok', 'recdelok', 'gdelok']) CLOUD_ACTIONS[k] = () => toast('Não disponível na demonstração');
+CLOUD_ACTIONS.srvdiag.once = true; /* closed and opened again: asks again */ once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
 
 // ---------- more than one baby ----------
 function profIds() { let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } return Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) ? l : ['']; }
@@ -968,30 +985,56 @@ function profName(id) {
   if (id === PROFILE && !DEMO) return S().name;
   try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
 }
+// records of another baby that its family has not received yet (what cs: does not know, whatever the marks say)
+function profPending(id) {
+  const g = (k, d) => { try { const v = JSON.parse(localStorage.getItem(LS_BASE + id + ':' + k)); return v == null ? d : v; } catch (e) { return d; } }, c = g('sync', null); if (!c || c.cloud && !c.wk || c.viewer) return false;
+  const A = x => Array.isArray(x) ? x : []; if (!c.cloud) return A(g('dirty', [])).length > 0; // (damaged data never stops a baby from being removed)
+  return A(g('buckets', [])).some(b => { const sent = g('cs:' + b, {}); return A(g('b:' + b, [])).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
+}
+// this baby is no longer in the list of this phone: removed in another window. No list, or a damaged one, says nothing
+const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); return Array.isArray(l) && l.length > 0 && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE); } catch (e) { return false; } };
+// which ones are being erased is written first: killed halfway, the next opening ends the work, and a new baby with the
+// same number starts empty
+const profGoneIds = () => { try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:gone')); return Array.isArray(l) ? l.filter(x => x === '' || /^[2-9]$/.test(x)) : []; } catch (e) { return []; } };
+const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:gone', JSON.stringify(l)) : localStorage.removeItem(LS_BASE + 'p:gone'); } catch (e) { } };
+const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
+const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
-const profGo = id => { try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+// Records only on the screen, because the phone has no room: the app does not leave the page by itself, it shows the warning
+const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
+const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+setTimeout(profSweep, 1500);
+// a new baby on this phone, opened at once; extra: values its profile starts with
+function babyNew(extra) {
+  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
+  try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
+  try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
+  profSave([...ids, id]); profGo(id);
+}
 Object.assign(EXTRA_ACTIONS, {
   babies() {
     if (DEMO) return; const ids = profIds();
     openSheet(`<h3>Bebés<button class="btn sm" data-a="close">Fechar</button></h3>
-      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${esc(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
+      <ul class="list">${ids.map(id => `<li><div class="b"><div class="t">${nameHtml(profName(id))}</div>${id === PROFILE ? '<div class="s">A ver agora</div>' : ''}</div>${id === PROFILE ? '' : `<button class="btn sm pri" data-a="babygo" data-v="${id}">Abrir</button>${VIEWER() ? '' : `<button class="btn sm" data-a="babydel" data-v="${id}">Remover</button>`}`}</li>`).join('')}</ul>
       ${ids.length < 6 ? '<button class="btn wide" data-a="babyadd" style="margin-top:.8rem">+ Adicionar bebé</button>' : ''}
       <small class="mute" style="display:block;margin-top:.7rem">Cada bebé tem os seus registos e a sua família de partilha. Para gémeos, toca no nome no topo para trocar.</small>`);
   },
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
-  babyadd() {
-    const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x)); if (!id) return;
-    try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
-    profSave([...ids, id]); profGo(id);
-  },
-  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3>Remover ${esc(profName(d.v))}?<button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p><button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  babyadd() { babyNew(); },
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
   babydelok(d) {
     const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
-    try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
-    profSave(ids.filter(x => x !== d.v)); toast('Removido'); EXTRA_ACTIONS.babies();
+    // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
+    // Android folder is let go when no other baby uses it
+    let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
+    profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
+    setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
+    if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
+    toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
-['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy'].forEach(a => VIEW_OK.add(a));
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
+['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------
 // Colour swatches only, no diagnosis. Same rule as the alerts: red, black after the first days and white or very pale need a doctor.
@@ -1221,6 +1264,7 @@ function updBusy() {
   if (typeof micCur !== 'undefined' && micCur) return 'microfone';
   if (typeof cvRun !== 'undefined' && cvRun) return 'gravação';
   const el = $('#lgin'); if (el && el.value.trim()) return 'texto';
+  if (unsaved.size) { saveAgain(); if (unsaved.size) return 'espaço'; } // what is only on the screen would be lost
   return '';
 }
 function updTry(why) {
@@ -1321,6 +1365,7 @@ Object.assign(EXTRA_ACTIONS, {
   updnow() {
     if (document.body.classList.contains('open')) return toast('Guarda ou fecha o registo aberto e toca outra vez em Atualizar.');
     const el = $('#lgin'); if (el && el.value.trim()) sessionStorage.setItem('lginKeep', el.value);
+    if (stuck()) return; // (it would lose what is only on the screen)
     hLeave(() => location.reload());
   },
   async apkupd() {

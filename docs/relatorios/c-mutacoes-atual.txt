@@ -273,10 +273,10 @@ Apanhado: NÃO
 
 ## 42. emulador fora dos needs de publicar e porta
 Ficheiro: .github/workflows/apk-beta.yml
--    needs: [apk, emulador]
-+    needs: [apk]
--    needs: [apk, emulador, porta]
-+    needs: [apk, porta]
+-    needs: [apk, emulador, verificado]
++    needs: [apk, verificado]
+-    needs: [apk, emulador, porta, verificado]
++    needs: [apk, porta, verificado]
 Comando: node tests/emulador/arranque.test.js (saída 1)
 ✗ .github/workflows/apk-beta.yml: a publicação espera pelo emulador e não passa por cima dele · 
 35/36
@@ -284,8 +284,8 @@ Apanhado: sim
 
 ## 43. publicar só needs emulador retirado
 Ficheiro: .github/workflows/apk-beta.yml
--    needs: [apk, emulador, porta]
-+    needs: [apk, porta]
+-    needs: [apk, emulador, porta, verificado]
++    needs: [apk, porta, verificado]
 Comando: node tests/emulador/arranque.test.js (saída 1)
 ✗ .github/workflows/apk-beta.yml: a publicação espera pelo emulador e não passa por cima dele · 
 35/36
@@ -342,8 +342,8 @@ Apanhado: NÃO
 
 ## 51. live sem emulador nos needs
 Ficheiro: docs/live/apk.yml
--    needs: [apk, emulador]
-+    needs: [apk]
+-    needs: [apk, emulador, verificado]
++    needs: [apk, verificado]
 Comando: node tests/emulador/arranque.test.js (saída 1)
 ✗ docs/live/apk.yml: a publicação espera pelo emulador e não passa por cima dele · 
 35/36
@@ -574,7 +574,7 @@ Falta: verificar que publicar descarrega o artefacto apk-novo e copia out/app-re
 
 ## 2.29. live: publicar não espera pelo emulador
 Ficheiro: docs/live/apk.yml
--    needs: [apk, emulador]
+-    needs: [apk, emulador, verificado]
 +    needs: apk
 Comando: node tests/emulador/arranque.test.js
 

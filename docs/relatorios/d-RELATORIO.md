@@ -1,0 +1,140 @@
+# Versão 103: dados seguros e só no telemóvel
+
+Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pasta; onde a saída não foi guardada, está escrito. «Local» é o Chromium desta máquina, com o APK imitado; «GitHub» é o workflow «Verificar tudo»; «emulador» é o Android do GitHub. Nada foi testado num telemóvel real.
+
+## O que mudou
+
+| Alínea | O que faz agora | Onde | Teste |
+|---|---|---|---|
+| a) De origem nada sai | Criar família, guardar ou recuperar o acesso com Google e criar a ligação para o pediatra mostram primeiro «O que sai deste telemóvel». Quem já os usa não perde nada. | cloud.js, extras.js | soaqui.test.js |
+| b) GitHub antigo | Já não se pode ligar. Quem o usa pode «Passar para a família cifrada» ou «Ficar só neste telemóvel», com contagens antes e depois. | salvar.js, app.js, passar.js | migrar.test.js, zona passagem |
+| c) T-01 | Apagar pede confirmação (editor e deslizar) e tem «Anular». 30 dias em «Apagados recentemente». Importar uma cópia anterior propõe repor os apagados. | app.js, salvar.js, backup.js | salvar.test.js apagar, importar |
+| d) Cópias internas | Diárias, antes de atualizar e antes de importar ou repor, por bebé, em IndexedDB. Ficam as dos últimos 7 dias com uso. Uma cópia só sai se outra mais nova tiver tudo o que ela tem, igual ou mais recente, ou por falta de espaço (mais de 20 cópias soltas, ou o limite de tamanho). | salvar.js | salvar.test.js copias, espaco; juntar.js sete_dias, alterado |
+| e) Arranque | Meses em falta ou estragados: o original é posto de lado sem alterações e a app propõe recuperar, com data, bebé e número de registos. A recuperação junta a versão mais recente de cada registo, vinda de todas as cópias desse bebé. | salvar.js | salvar.test.js estragado, apagado; juntar.js |
+| f) Recuperar dados | Mais › Dados. Cópias internas, da pasta, ficheiros cifrados e JSON. | salvar.js | salvar.test.js versoes, importar, pasta |
+| g) Primeiro uso | Sugere a pasta das cópias e diz o que se perde sem ela. | salvar.js | soaqui.test.js primeiro |
+| h) Cópia do Android | Desligada no APK (ver abaixo). | apk-beta.yml, docs/live/apk.yml | tools/ver-copia-android.sh |
+| i) Emulador | Parte 6 de tests/emulador/correr.js. | | emulador |
+| j) Privacidade | Página atualizada e ligada ao código por testes. | privacidade.html | tests/play/verificar.py |
+
+## h) O que estava no APK
+
+Nos dois APK publicados da versão 102 (live e testes), `allowBackup` estava **ligado** e não havia regras de extração: o Android podia mandar os registos, sem cifra, para a conta Google da pessoa. Saída em `d-apk-102-allowbackup.txt`. A partir da 103: `allowBackup=false`, `fullBackupContent=false` e, para o Android 12 ou superior, regras que excluem tudo da cópia para a nuvem. A compilação falha se o APK final não o cumprir.
+
+Uma cópia que o Android tenha feito antes **não desaparece** com a atualização: apaga-se na conta Google (Google Drive › Cópias de segurança).
+
+## O que os testers encontraram antes de publicar
+
+Dois testers, em cópias limpas e sem ver o raciocínio de quem escreveu o código. Os relatórios estão sem edições em `d-tester-1-perdas.md` e `d-tester-2-ecras.md`. Todos os defeitos abaixo foram corrigidos na 103, menos os que estão em «Fica por resolver». Cada correção tem um ensaio que falha no commit 150ceee e passa agora (`tests/assistente/salvar2/`).
+
+| Defeito | Correção | Ensaio |
+|---|---|---|
+| A app instalada podia abrir em branco ao passar da 102 para a 103 | A app reconhece os ficheiros misturados, deita fora a página velha e recompõe-se. Sem rede, di-lo e oferece tentar outra vez. | atualizar-partida |
+| Entrar numa família dava um falso «Faltam registos», e aceitar mudava o perfil da família | O perfil anterior à entrada já não conta como mais novo | perdas segundo_telemovel |
+| Arranque vazio e calado quando a base das cópias não abria ou a app perdia o ecrã logo ao abrir | A procura repete-se, nada é escrito antes de ela acabar, e as boas-vindas avisam | perdas esconder_no_arranque, apagado_idb_falha_uma_vez, idb_volta |
+| Mais de 5 meses estragados: os originais eram apagados | Nunca saem por número, só ao fim de 180 dias ou por falta de espaço | perdas oito_meses |
+| Remover um bebé perdia-o se a cópia falhasse | Só se apaga depois de a cópia estar escrita e lida; se falhar, a app diz e pergunta | perdas remover_sem_copia, fecha_logo |
+| Telemóvel cheio com um mês estragado: dizia que não havia cópias | As cópias são procuradas na mesma | perdas cheio_estragado |
+| Registos ilegíveis dentro de um mês legível desapareciam calados | Ficam de parte e a app diz quantos | perdas registos_invalidos |
+| Lista de bebés estragada escondia os outros bebés | A app reconstrói a lista com os que estão no telemóvel | perdas lista_bebes |
+| «Ficar só neste telemóvel» ainda enviava para o GitHub o que faltava enviar | Só lê; depois de confirmar não envia nada | perdas ficar_so |
+| Avisos do que sai incompletos (convite, nome e frase, pediatra) e pt-BR com uma ordem para apagar | Textos corrigidos nas cinco línguas | linguas, soaqui |
+| Restantes: repor do GitHub sem cópia antes, aviso apagado por outro ficheiro, relógio adiantado, valores estranhos, letra a 200 %, voltar atrás, nomes para o leitor de ecrã | Corrigidos | perdas, voltar, aviso-anular |
+
+Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede desta máquina. Desde então, o «Verificar tudo» recusa e lista qualquer pedido para fora.
+
+## A falha do emulador e o que ela revelou (T-103m)
+
+A primeira publicação da 103 nos testes (`7a8d2c2`) falhou no emulador (51226680419, parte 6). O ensaio mexia no armazenamento da app e parava-a logo a seguir; a mudança ainda não tinha chegado ao disco e a app reabria como estava. A falha era do ensaio, mas a causa é real e existe **em todas as versões, também no live**: o browser só escreve o localStorage no disco segundos depois, até cerca de um minuto com várias escritas seguidas. Um registo feito mesmo antes de o telemóvel se desligar, ou de a app ser fechada à força, perdia-se sem aviso. É também a explicação do registo que faltou, 1 em 605, numa corrida anterior.
+
+Correção: cada mudança passa, no mesmo instante, também para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica 6 horas, só no telemóvel, e a 102 ignora-o.
+
+A primeira volta no GitHub (51233908885) falhou em cinco ensaios, e a app é que foi corrigida, não os ensaios: (1) se o diário não estiver carregado, registar não pode dar erro; (2) o diário comparava só a hora de cada registo e podia repor uma versão que já não valia. Agora cada mudança tem um número, guardado também junto dos registos: se o disco já o tem, o diário não mexe em nada.
+
+Prova local, com o processo inteiro do Chromium morto (`tests/assistente/salvar2/morta.js`): 0 em 10 no código antigo; no novo passam todas (`d-morta-antes-depois.txt`). Oito erros de propósito em `d-erros-103m-saida.txt`. O M6 escapou na primeira volta, porque o ensaio só olhava para o ecrã e não para o armazenamento; o ensaio foi reforçado. O emulador tem um ensaio próprio (6z).
+
+## O que o verificador independente encontrou
+
+O verificador final reprovou o commit 040fae2. O relatório está em `d-verificador.md`, sem edições. Tudo o que encontrou foi corrigido. Os ensaios novos passam 9 em 22 no commit c5876ab e 22 em 22 agora (`d-juntar-antes-depois.txt`).
+
+| Achado | Correção | Ensaio |
+|---|---|---|
+| G1 (grave) aceitar a primeira proposta podia deixar de fora os registos mais recentes e ressuscitar apagados | Junta todas as cópias e fica com a versão mais recente de cada registo, apagados incluídos | juntar cinco_minutos_depois, repartido |
+| M1 remover um bebé com dados estragados apagava as cópias boas dele | Ficam 30 dias, marcadas como removidas | juntar remover_estragado |
+| M2 começar outro bebé com uma proposta por responder misturava os dois | Pergunta sempre; na proposta aparece como outro bebé | juntar outro_bebe |
+| M3 e L7 dois ensaios falhavam | Corrigidos em 2dd2d46 e c5876ab | migrar, salvar |
+| L1 um ficheiro antigo ressuscitava apagados sem avisar | As marcas de apagado voltam das cópias | juntar so_apagados |
+| L2 com uma proposta por responder não havia cópias diárias | Passa a haver | juntar pendente |
+| L3 em uso normal só ficava uma cópia diária | Ficam sete | juntar sete_dias |
+| L4 valores alterados por fora substituíam a cópia certa | A cópia certa fica | juntar alterado |
+| L5 ecrã em branco se a rede caísse a meio de a app se recompor | Só troca os ficheiros guardados quando tem os novos todos | corte |
+| L6 publicar no live deixava desatualizado o ficheiro da Play Store | `publicar.sh` gera-o | tests/play/verificar.py |
+| L8 a verificação do APK aceitava excluir só uma subpasta | Exige a zona inteira | tools/ver-copia-android.sh |
+
+Os erros de propósito dele que nenhum teste apanhava passaram a ter teste (D31 a D40).
+
+As sequências ao acaso do verificador (registar, corrigir, apagar, estragar, importar, mudar, remover e repor bebés, atualizar) correram com 27 sementes e 1215 verificações, sem falhas. Antes, falhavam 3 em 56. Saída em `d-sequencias-ao-acaso.txt`. A semente 112 apanhou ainda um erro meu durante a correção (apagados a entrar num telemóvel vazio), que tem agora o ensaio `vazio_com_apagados`.
+
+### Segunda verificação
+
+O mesmo verificador voltou a verificar, num clone limpo do commit 3744046: confirmou os 12 achados corrigidos (um, o L7, só por leitura) e deu parecer favorável à publicação. O relatório está em `d-verificador-2.md`, sem edições. Correu 44 sequências ao acaso novas (1980 verificações) sem falhas. Encontrou dois casos médios e raros, que foram corrigidos antes de publicar. A terceira verificação, abaixo, confirmou essas correções.
+
+| Achado | Estado |
+|---|---|
+| N-M1 bebé removido com cópias repartidas: reabrir trazia só uma | Corrigido: junta todas as cópias dele (juntar removido_repartido) |
+| N-M2 remover um bebé marcava para apagar as cópias de outro que já esteve nesse lugar | Corrigido: só mexe nas do bebé removido (juntar rui_fica) |
+| N-L1 «Continuar sem recuperar» com o relógio adiantado calava propostas futuras | Corrigido (juntar saltar_relogio) |
+| N-L2 num telemóvel vazio, uma cópia antiga mostrava vivos registos apagados depois | Corrigido (juntar vazio_da_lista) |
+| N-L3 app morta no primeiro pedido da recomposição e sem rede a seguir | Por resolver, ver abaixo |
+| N-L4 o ensaio do D39 não apanhava o erro | Corrigido (1500 registos) |
+| N-L5 erros de propósito sem teste | Dos 10 que escaparam, 4 têm agora teste (D47 a D50). Por cobrir: N4 e N10 (sem dano mostrado), N11 e N12 (não mudam o que se vê), N13 e N14 (passagem do GitHub) |
+
+### Terceira verificação
+
+Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.md`, sem edições. Confirmou os quatro achados corrigidos e **voltou a reprovar**: com o telemóvel vazio, a proposta juntava as cópias de todos os bebés que tinham passado pelo mesmo lugar (R1). Era um defeito novo, criado pela correção do G1.
+
+| Achado | Estado |
+|---|---|
+| R1 num telemóvel vazio, a proposta podia misturar dois bebés sem avisar | Corrigido: a proposta é de um só bebé, os outros aparecem em «Outros bebés» (juntar vazio_dois_no_lugar, vazio_so_o_segundo) |
+| R2 um bebé que esteve em dois lugares, reaberto da cópia antiga, voltava incompleto | Corrigido (juntar dois_lugares) |
+| R3 bebé removido volta a ser proposto, se a marca interna se perdeu e o nome mudou antes | Por resolver: propõe a mais, não se perde nada |
+
+Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. Uma quarta leitura independente, só a esta correção, no commit 98a11a5, deu parecer favorável à publicação no live (`d-verificador-4.md`, sem edições): sem regressões, sem mistura de bebés por outros caminhos, e 22 sequências novas (990 verificações) sem falhas.
+
+## Fica por resolver
+
+- Se a app for morta exatamente no primeiro pedido com que se recompõe de uma atualização, e a seguir não houver rede, não abre até voltar a haver rede. Os registos não se perdem.
+- Dois erros de propósito na passagem do GitHub para a família não são apanhados por nenhum teste: não reler o que outra janela mudou, e fechar a folha durante a espera não cancelar. O código está certo hoje, mas um erro futuro aí podia passar.
+
+- Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
+- Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.
+- Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
+- Se o telemóvel se desligar segundos depois de repor ou importar uma cópia, é preciso repetir a reposição: o diário das últimas mudanças só guarda os registos, não as importações. Um telemóvel sem IndexedDB fica sem esse diário.
+- O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
+- A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
+
+## Decisões tomadas sem perguntar (escolhido o que protege os dados)
+
+- O conteúdo de um registo apagado continua no telemóvel depois dos 30 dias (sai só da lista): sem essa marca, outro telemóvel da família voltava a trazê-lo.
+- As cópias internas não têm cifra própria: estão no mesmo sítio privado da app que os registos e nunca saem do telemóvel.
+- Um bebé removido deixa uma cópia durante 30 dias, com «Apagar já».
+- A transferência direta entre dois telemóveis continua permitida: só a cópia para a Google foi desligada.
+- Um telemóvel em modo só de leitura não faz cópias internas.
+- Quem recupera de uma cópia interna depois de tudo apagado tem de voltar a entrar na família com um convite.
+
+## O que não é recuperável
+
+- Desinstalar a app, ou limpar os dados dela, sem ter a pasta das cópias nem família: perde-se tudo, incluindo as cópias internas.
+- Cópias cifradas sem a palavra-passe, noutro telemóvel ou depois de reinstalar.
+- O acesso com nome e frase, ou com Google, sem a frase.
+- O que foi registado depois da última cópia, se os registos se estragarem.
+- Registos apagados antes de haver cópia que os tenha, depois de saírem da lista dos 30 dias.
+
+## Instável, e porquê
+
+- `tempo` falhava ao acaso também na 102: exigia que nenhuma de 45 medições passasse de 100 ms, e uma pausa da máquina bastava. O limite passou a ser por pergunta (mediana de 3), com a pior medição isolada escrita no resultado. Um atraso de propósito de 110 ms numa pergunta continua a ser apanhado (saída não guardada). É uma mudança do teste, não da app.
+- `salvar.test` lia a página antes de ela ter os scripts, logo a seguir a uma navegação. O teste passou a esperar por eles.
+- `passagem-adversarial` falhou em duas execuções do GitHub (51141713171 e 51161785401), sempre com 90 s à espera do fim da passagem. Causa provável, reproduzida com um ensaio próprio mas não observada diretamente no GitHub: se a app morre a meio da passagem e volta a abrir logo, o fecho da janela morta ainda está preso, e o toque em «Passar» dava só um aviso e não fazia mais nada. Era um defeito da app. Agora espera até 6 segundos antes de dizer que há outra janela a passar. Ensaios: `14-adversarial.js fecho` (falhava antes da correção) e `fechoduas`.
+- `salvar-2` falhou uma vez no GitHub (51161785401): o ensaio procurava as letras «g2» no identificador para saber de que bebé era o registo, e essas letras também aparecem ao acaso na parte da hora. Passou a comparar com os registos do outro bebé. O resultado esperado não mudou.
+- `adversarial7` falhou uma vez no GitHub (51187668904) e passou sozinho. O ensaio matava a app logo a seguir a mandar remover um bebé. Desde a 103, a app escreve primeiro a cópia e só depois apaga, por isso numa máquina lenta a morte chegava antes de a remoção começar: o bebé e a chave dele ficavam inteiros, como devem. O ensaio passou a esperar pelo início do apagar, com o mesmo resultado esperado, e juntou-se `mortaAntes`, que prova que nada se perde no outro caso. Os dois passaram dez vezes seguidas nesta máquina.
+- `voz` («navegador sem voz: mensagem clara», 51206999254) e `facil` («com a folha deslocada, puxar não fecha (sem barra de Guardar)», 51213662452) falharam uma vez cada no GitHub e passaram sozinhos. A causa é a mesma: os ensaios mediam o ecrã ao fim de um tempo fixo, com a animação ainda no princípio, porque a máquina partilhada estava sem desenhar. Reproduzido parando a animação no instante 0: a mensagem está escrita na página mas lê-se vazia, e a barra «Guardar» está fora do ecrã, com o mesmo erro. Em 1138 tentativas com a animação livre não falhou nenhuma. Que a máquina do GitHub esteve parada nesses momentos é a explicação provável, não foi observado. Os ensaios passaram a esperar pelo fim da animação, até 15 segundos, e exigem o mesmo que antes.

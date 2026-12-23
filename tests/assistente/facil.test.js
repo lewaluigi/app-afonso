@@ -37,7 +37,7 @@ async function pull(p, x, y, dy) {
   await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   for (let k = 1; k <= 8; k++) await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * k / 8 }] });
   await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await p.waitForTimeout(350);
+  await assenta(p);
 }
 // Guardar inside the screen and not covered by anything
 const saveVisible = (p, sel) => p.evaluate(sel => {
@@ -47,6 +47,8 @@ const saveVisible = (p, sel) => p.evaluate(sel => {
   const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && (e === b || b.contains(e)) ? '' : 'tapado por ' + (e ? e.tagName + '.' + e.className : 'nada');
 }, sel);
 // a point on the sheet, inside the element, where nothing else (the toast, the dark backdrop) is on top
+// a folha acabou de subir ou de descer: numa máquina carregada demora mais do que 350 ms, e medir a meio dá posições fora do ecrã
+const assenta = async p => { await p.waitForTimeout(350); await p.waitForFunction(() => !document.querySelector('#sheet').getAnimations().length, null, { polling: 50, timeout: 15000 }).catch(() => { }); };
 const spot = (p, sel) => p.evaluate(sel => {
   document.querySelector('#toast').classList.remove('on');
   const sh = document.querySelector('#sheet'), s = sh.getBoundingClientRect(), r = document.querySelector(sel).getBoundingClientRect();
@@ -62,7 +64,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     const p = await page(b, lang, theme, big);
     ok(await p.evaluate(t => document.documentElement.dataset.theme === t, theme), `${tag} tema aplicado`);
     // ---- the growth form: weight and height with a comma, decimal keypad
-    await p.evaluate(() => A.new({ v: 'growth' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.new({ v: 'growth' })); await assenta(p);
     const nums = await p.evaluate(() => [...document.querySelectorAll('#sheet input[name]')].filter(e => ['kg', 'cm', 'hc'].includes(e.name)).map(e => e.type + ':' + e.inputMode));
     ok(nums.length >= 2 && nums.every(x => x === 'text:decimal'), `${tag} peso e altura com teclado decimal (${nums})`);
     ok(await noOverflow(p), `${tag} formulário sem deslocamento para o lado`);
@@ -78,7 +80,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     ok(await p.evaluate(() => list('growth').length) === ng && await open(p), `${tag} "6,2,5" recusado, nada guardado`);
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
     // ---- past breastfeed: minutes with the keypad, and the time shortcuts
-    await p.evaluate(() => A.new({ v: 'breast' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.new({ v: 'breast' })); await assenta(p);
     const mins = await p.evaluate(() => ['lm', 'rm'].map(k => { const e = document.querySelector(`#sheet input[name="${k}"]`); return e ? e.inputMode : 'sem campo'; }));
     ok(mins.every(x => x === 'decimal'), `${tag} minutos de cada lado com teclado decimal (${mins})`);
     const chips = await p.evaluate(() => [...document.querySelectorAll('#sheet .tago button')].map(b => b.dataset.v + '=' + b.textContent.trim()));
@@ -90,7 +92,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     const f = await p.evaluate(() => list('feed').find(r => r.m === 'breast' && r.lm === 7.5));
     ok(f && Math.abs(f.ts - (t0 - 15 * 60e3)) < 90e3 && f.rm === 4, `${tag} "há 15 min" e 7,5 min à esquerda guardados (${f ? new Date(f.ts).toTimeString().slice(0, 5) : 'nada'})`);
     // ---- temperature typed with a comma; out of range refused
-    await p.evaluate(() => A.q({ v: 'temp' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'temp' })); await assenta(p);
     ok(await p.evaluate(() => { const e = document.querySelector('#tv'); return !!e && e.tagName === 'INPUT' && e.inputMode === 'decimal'; }), `${tag} temperatura com teclado decimal`);
     ok(!(await saveVisible(p, '#sheet .savebar [data-a="tsave"]')), `${tag} Guardar visível na temperatura: ${await saveVisible(p, '#sheet .savebar [data-a="tsave"]')}`);
     const nt = await p.evaluate(() => list('temp').length);
@@ -104,7 +106,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
     // ---- suggestions are written, never selected
     await p.evaluate(() => { LS.set('milk', 'breast'); put(ev('feed', { m: 'bottle', ml: 95, milk: 'breast' }), true); put(ev('nappy', { w: false, d: true }), true); put({ ...ev('feed', { m: 'breast', lm: 6, rm: 0, s0: 'L', s1: 'L' }), ts: Date.now() - 60e3, end: Date.now() - 30e3 }, true); });
-    await p.evaluate(() => A.q({ v: 'feed' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'feed' })); await assenta(p);
     const fs = await p.evaluate(() => ({ milkOn: document.querySelectorAll('#sheet [data-n="milk"] .on').length, milkVal: document.querySelector('#sheet [data-n="milk"]').dataset.val, milkSug: [...document.querySelectorAll('#sheet [data-n="milk"] button')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtSug: [...document.querySelectorAll('#sheet .btn.amt')].filter(b => b.querySelector('em')).map(b => b.dataset.v), amtOn: document.querySelectorAll('#sheet .btn.amt.on').length, side: [...document.querySelectorAll('#sheet [data-a="breast"]')].filter(b => b.querySelector('em')).map(b => b.dataset.v).join(), sideOn: document.querySelectorAll('#sheet [data-a="breast"].on').length, mlIn: (e => e && e.type + ':' + e.inputMode)(document.querySelector('#ml-custom')), text: document.querySelector('#sheet').innerText }));
     ok(fs.milkOn === 0 && fs.milkVal === '' && fs.milkSug.join() === 'breast', `${tag} leite sugerido e não selecionado (${JSON.stringify([fs.milkOn, fs.milkVal, fs.milkSug])})`);
     ok(fs.amtSug.join() === '95' && fs.amtOn === 0, `${tag} último volume (95 ml) sugerido e não selecionado (${fs.amtSug})`);
@@ -117,7 +119,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     await p.fill('#ml-custom', lang === 'en' ? '72.5' : '72,5'); await p.click('#sheet [data-a="bottle"][data-v="custom"]'); await p.waitForTimeout(300);
     const bt = await p.evaluate(() => list('feed').find(r => r.m === 'bottle'));
     ok(bt && bt.ml === 72.5 && bt.milk === 'breast', `${tag} 72,5 ml com o leite sugerido (${bt && bt.ml} ${bt && bt.milk})`);
-    await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'nappy' })); await assenta(p);
     const ns = await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="nappy"]')].map(b => b.dataset.v + (b.querySelector('em') ? '*' : '') + (b.classList.contains('on') ? '!' : '')));
     ok(ns.join() === 'w,d*,wd', `${tag} última fralda (cocó) sugerida e não selecionada (${ns})`);
     // ---- the sheet closes when pulled down from its middle, not with a short pull, and a tap still works
@@ -127,7 +129,7 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     else { await pull(p, box.x, box.y, 40); ok(await open(p), `${tag} puxão curto não fecha`);
       await pull(p, box.x, box.y, 220); ok(!(await open(p)), `${tag} deslizar para baixo fecha a folha`); }
     const nn0 = await p.evaluate(() => list('nappy').length);
-    await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'nappy' })); await assenta(p);
     // a short pull that starts on a button: the click the browser may send at the end of it does not register anything
     const bw = await spot(p, '#sheet [data-a="nappy"][data-v="w"]');
     if (!bw) ok(false, `${tag} um puxão não conta como toque (sem botão visível)`);
@@ -135,24 +137,24 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
       ok(await p.evaluate(() => list('nappy').length) === nn0 && await open(p), `${tag} um puxão não conta como toque`); }
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(450);
     const nn = await p.evaluate(() => list('nappy').length);
-    await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'nappy' })); await assenta(p);
     await p.tap('#sheet [data-a="nappy"][data-v="w"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => list('nappy').length) === nn + 1, `${tag} um toque num botão continua a registar`);
     // a long sheet scrolled down (a lower screen, so that it scrolls): pulling down scrolls back, it does not close
-    await p.setViewportSize({ width: 390, height: 560 }); await p.evaluate(() => A.new({ v: 'pump' })); await p.waitForTimeout(350);
+    await p.setViewportSize({ width: 390, height: 560 }); await p.evaluate(() => A.new({ v: 'pump' })); await assenta(p);
     const scrolled = await p.evaluate(() => { const sh = document.querySelector('#sheet'); sh.scrollTop = 120; return sh.scrollTop; });
     ok(scrolled >= 60, `${tag} a folha da extração desloca-se (${scrolled})`);
     if (scrolled >= 60) { const bx = await spot(p, '#sheet .savebar'); if (!bx) ok(false, `${tag} com a folha deslocada, puxar não fecha (sem barra de Guardar)`); else { await pull(p, bx.x, bx.y - 60, 200); ok(await open(p), `${tag} com a folha deslocada, puxar não fecha`); } }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(250);
     // ---- back still closes
-    await p.evaluate(() => A.q({ v: 'nappy' })); await p.waitForTimeout(350);
+    await p.evaluate(() => A.q({ v: 'nappy' })); await assenta(p);
     await p.goBack({ timeout: 1500 }).catch(() => { }); await p.waitForTimeout(400);
     ok(!(await open(p)), `${tag} voltar fecha a folha`);
     // ---- keyboard open: the screen is lower; Guardar stays visible with the last field focused
     await p.setViewportSize({ width: 390, height: big ? 430 : 400 }); await p.waitForTimeout(200);
     for (const k of ['pump', 'growth', 'breast']) {
-      await p.evaluate(k => A.new({ v: k }), k); await p.waitForTimeout(350);
+      await p.evaluate(k => A.new({ v: k }), k); await assenta(p);
       const last = await p.evaluate(() => { const a = [...document.querySelectorAll('#sheet input[name], #sheet textarea')]; const e = a[a.length - 1]; e.focus(); e.scrollIntoView({ block: 'center' }); return e.name; });
       await p.waitForTimeout(150);
       const v = await saveVisible(p, '#sheet .savebar [data-a="save"]');

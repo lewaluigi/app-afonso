@@ -1,0 +1,37 @@
+== código antigo (7a8d2c2), WEB=<cópia>/web-beta node tests/assistente/salvar2/morta.js registo,varios,editar,cronometro
+✗ T-103m fralda registada com um toque, app morta 0 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 100 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 300 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 1000 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 4000 ms depois: está lá (1 de 2)
+✗ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (0)
+✗ T-103m uma mudança num registo fica
+✗ T-103m medicamento e dose ficam
+✗ T-103m um registo apagado continua apagado, em Apagados recentemente
+✗ T-103m um sono a contar continua a contar
+0/10 verificações passaram
+
+== código novo
+✓ T-103m fralda registada com um toque, app morta 0 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 100 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 300 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 1000 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 4000 ms depois: está lá (2 de 2)
+5/5 verificações passaram
+✓ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (15)
+✓ T-103m os 15 repostos voltam também ao armazenamento dos registos, não só ao ecrã (15)
+✓ T-103m uma mudança num registo fica
+✓ T-103m medicamento e dose ficam
+✓ T-103m um registo apagado continua apagado, em Apagados recentemente
+✓ T-103m um sono a contar continua a contar
+✓ T-103m segundo bebé: tem o seu último registo e nenhum do primeiro
+✓ T-103m primeiro bebé: nenhum registo do segundo
+✓ T-103m bebé novo depois de remover o outro: vazio (0)
+✓ T-103m outro bebé no mesmo lugar: nenhum registo do anterior entra
+10/10 verificações passaram
+✓ T-103m app acabada de instalar e morta no primeiro minuto: o bebé e o registo estão lá
+✓ T-103m mês estragado: nada entra sozinho, e a app propõe recuperar (0)
+✓ T-103m depois de recuperar: volta o que estava na cópia e também o último registo, feito depois dela
+✓ T-103m um registo apagado e já no disco não volta
+✓ T-103m nada a repor quando tudo chegou ao disco (0)
+5/5 verificações passaram
