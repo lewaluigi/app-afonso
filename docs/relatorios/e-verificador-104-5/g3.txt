@@ -1,0 +1,9 @@
+pt|M brufen 3 ml @18:40|o brufen das 18h40 foi 3 ml
+pt|M brufen 3 ml @18:40|o brufen das 18h40 foram 3 ml
+pt-BR|LISTA|exclui o Alivium das 13h40
+pt|LISTA|anula o brufen, ele cuspiu tudo
+pt|LISTA|registei mal o brufen, foi às 18h40
+pt|LISTA|muda a hora do ben-u-ron para as 10h45
+es|M apiretal 3 ml @|le he dado 3 ml de Apiretal
+es|M apiretal 3 ml @|le he dado 3 ml de Apiretal y no quiso comer
+es|M apiretal 3 ml @|ya le he dado 3 ml de Apiretal

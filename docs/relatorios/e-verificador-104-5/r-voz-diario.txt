@@ -1,0 +1,276 @@
+
+(pt) «agora mama direita»
+   esp P d @
+   104 DIFERE: feed 22 20:00 m=breast s0=R s1=R
+        folha: Quanto tempo mamou? | Cancelar | 15 min | 5 min | 10 min | 20 min | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Peito | Direita | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as h
+   103 DIFERE: feed 22 20:00 m=breast s0=R s1=R
+        folha: Quanto tempo mamou? | Cancelar | 15 min | 5 min | 10 min | 20 min | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Peito | Direita | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as h
+
+(pt) «14h mamou 12 min à esquerda, 14h15 fralda com xixi»
+   esp P e12 @14:00 ; F w @14:15
+   104 DIFERE: feed 22 05:48-22 20:00 m=breast s0=L s1=L lm=852 rm=0 ## nappy 22 14:15 w=1 d=0
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Peito · 852 min | Esquerda 852 min | Hoje | × | Fralda: xixi | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> T
+   103 DIFERE: feed 22 05:48-22 20:00 m=breast s0=L s1=L lm=852 rm=0 ## nappy 22 14:15 w=1 d=0
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Peito · 852 min | Esquerda 852 min | Hoje | × | Fralda: xixi | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> T
+
+(pt) «cocó às 9h e xixi às 13h»
+   esp F d @09:00 ; F w @13:00
+   104 PERG: nappy 22 09:00 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 09:00? | Cancelar | Sim, às 09:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | Não percebi bem a hora: ficou 09
+   103 PERG: nappy 22 09:00 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 09:00? | Cancelar | Sim, às 09:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | Não percebi bem a hora: ficou 09
+
+(pt) «fralda só de xixi, sem cocó»
+   esp F w @
+   104 certo: nappy 22 20:00 w=1 d=0
+   103 DIFERE: nappy 22 20:00 w=1 d=1
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «adormeceu às 16h45 e acordou às 17h15»
+   esp S 16:45-17:15
+   104 certo: sleep 22 16:45-22 17:15 
+   103 DIFERE: sleep 22 16:45  ## note 22 17:15 text=acordou às 17h15
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Nota | acordou às 17h15 | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «esteve a dormir desde as 14h até às 15h40»
+   esp S 14:00-15:40
+   104 certo: sleep 22 14:00-22 15:40 
+   103 DIFERE: sleep 22 14:00 
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «hoje não quis a sopa»
+   esp N @
+   104 certo: note 22 20:00 text=hoje não quis a sopa
+   103 DIFERE: feed 22 20:00 m=solid food=hoje não quis sopa
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sólidos · hoje não quis sopa | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 1 registo guardado
+Anular
+
+(pt) «sopa ao meio-dia e maçã às 16h»
+   esp C sopa @12:00 ; C maçã @16:00
+   104 PERG: feed 22 12:00 m=solid food=sopa ao e maçã
+        folha: Não percebi bem a hora. Foi às 12:00? | Cancelar | Sim, às 12:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sólidos · sopa ao e maçã | Hoje | Não percebi bem a hora: fic
+   103 PERG: feed 22 12:00 m=solid food=sopa ao e maçã
+        folha: Não percebi bem a hora. Foi às 12:00? | Cancelar | Sim, às 12:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sólidos · sopa ao e maçã | Hoje | Não percebi bem a hora: fic
+
+(pt) «tomou banho»
+   esp BA @
+   104 DIFERE: note 22 20:00 text=Tomou banho
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Nota | Tomou banho | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: note 22 20:00 text=Tomou banho
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Nota | Tomou banho | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «banho, fralda com xixi e biberão de 160 ml»
+   esp BA @ ; F w @ ; B 160 @
+   104 DIFERE: feed 22 20:00 m=bottle ml=160 ## nappy 22 20:00 w=1 d=0 ## note 22 20:00 text=Banho
+        folha: Que leite? | Cancelar | Biberão · 160 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Nota | Banho | Hoje | × | Fralda: xixi | Hoje | × | Biberão · 160 ml | Hoje 
+   103 DIFERE: feed 22 20:00 m=bottle ml=160 ## nappy 22 20:00 w=1 d=0 ## note 22 20:00 text=Banho
+        folha: Que leite? | Cancelar | Biberão · 160 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Nota | Banho | Hoje | × | Fralda: xixi | Hoje | × | Biberão · 160 ml | Hoje 
+
+(pt) «7h fralda xixi e cocó, 7h15 mamou 10 min esquerda, dormiu das 8h30 às 9h30»
+   esp F wd @07:00 ; P e10 @07:15 ; S 08:30-09:30
+   104 DIFERE: feed 22 19:15-22 19:25 m=breast s0=L s1=L lm=10 rm=0 ## sleep 22 08:30-22 09:30  ## nappy 22 20:00 w=1 d=1
+        folha: Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | × | Peito · 10 min | Esquerda 10 min | Hoje | × | Sesta · 1h 00m | até às 09:30 | Hoje | × | Guardar 3 registos | Toca num registo para o corrigir. Confirma
+   103 DIFERE: feed 22 19:15-22 19:25 m=breast s0=L s1=L lm=10 rm=0 ## sleep 22 08:30-22 09:30  ## nappy 22 20:00 w=1 d=1
+        folha: Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | × | Peito · 10 min | Esquerda 10 min | Hoje | × | Sesta · 1h 00m | até às 09:30 | Hoje | × | Guardar 3 registos | Toca num registo para o corrigir. Confirma
+
+(pt) «troquei de lado, agora mama à esquerda»
+   esp P e @
+   104 PERG: feed 22 20:00 m=breast s0=L s1=L
+        folha: Quanto tempo mamou? | Cancelar | Peito · Esquerda · 20:00 | 15 min | 5 min | 10 min | 20 min | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «troquei de lado»
+   103 PERG: feed 22 20:00 m=breast s0=L s1=L
+        folha: Quanto tempo mamou? | Cancelar | Peito · Esquerda · 20:00 | 15 min | 5 min | 10 min | 20 min | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «troquei de lado»
+
+(pt) «enganei a fome dele com 100 ml de leite»
+   esp B 100 @
+   104 LISTA: (nada)
+        folha: Qual destes registos? | Cancelar | «~» | Parece falar de um registo já feito. Abre-o para o corrigir ou apagar. | Brufen · 3 ml · dado · 19:10 | 37,2 °C · 19:00 | Biberão · 90 ml · Fórmula · 18:15 | Fralda: xixi e cocó · 17:30 | Peito (a de
+   103 certo: feed 22 20:00 m=bottle ml=100
+
+(en) «bath at 6:30pm»
+   esp BA @18:30
+   104 DIFERE: note 22 18:30 text=Bath
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Note | Bath | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+   103 DIFERE: note 22 18:30 text=Bath
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Note | Bath | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+
+(en) «didn't nap this afternoon»
+   esp N @
+   104 certo: note 22 20:00 text=didn't nap this afternoon
+   103 DIFERE: sleep 22 20:00 
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Nap (asleep) | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+
+(es) «caca a las 8h, pis a las 10h»
+   esp F d @08:00 ; F w @10:00
+   104 DIFERE: nappy 22 20:00 w=0 d=1 ## nappy 22 10:00 w=1 d=0
+        folha: He entendido 2 registros | Cancelar | ~ | Corregir el texto | Pañal: caca | Hoy | × | Pañal: pis | Hoy | × | Guardar 2 registros | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+   103 PERG: nappy 22 20:00 w=1 d=1
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Pañal: pis y caca | Hoy | No entendí bien la hor
+
+(fr) «caca à 9h, pipi à 11h30»
+   esp F d @09:00 ; F w @11:30
+   104 certo: nappy 22 11:30 w=1 d=0 ## nappy 22 09:00 w=0 d=1
+   103 PERG: nappy 22 09:00 w=1 d=1
+        folha: Je n'ai pas bien compris l'heure. C'était à 09:00 ? | Annuler | Oui, à 09:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Couche : pipi et selles | Au
+
+TOTAL {"103":{"certo":60,"DIFERE":11,"PERG":5},"104":{"certo":65,"DIFERE":7,"PERG":3,"LISTA":1}}
+
+(pt) «biberões: 100 às 8h, 120 às 12h e 130 às 16h»
+   esp B 100 @08:00 ; B 120 @12:00 ; B 130 @16:00
+   104 PERG: feed 22 20:00 m=bottle ml=100
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 100 ml | Hoje | Não percebi bem a hora: ficou 20:00
+   103 PERG: feed 22 20:00 m=bottle ml=100
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 100 ml | Hoje | Não percebi bem a hora: ficou 20:00
+
+(pt) «mudei a fralda, xixi, não fez cocó»
+   esp F w @
+   104 certo: nappy 22 20:00 w=1 d=0 ## note 22 20:00 text=não fez cocó
+   103 DIFERE: nappy 22 20:00 w=1 d=1
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «fraldas: 10h20 cocó, 15h xixi, 18h xixi»
+   esp F d @10:20 ; F w @15:00 ; F w @18:00
+   104 PERG: nappy 22 10:20 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 10:20? | Cancelar | Sim, às 10:20 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | Não percebi bem a hora: ficou 10
+   103 PERG: nappy 22 10:20 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 10:20? | Cancelar | Sim, às 10:20 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocó | Hoje | Não percebi bem a hora: ficou 10
+
+(pt) «dormiu meia hora e acordou às 9h45»
+   esp S 09:15-09:45
+   104 certo: sleep 22 09:15-22 09:45 
+   103 DIFERE: sleep 22 19:30-22 20:00  ## note 22 09:45 text=acordou às 9h45
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Sesta · 30m | até às 20:00 | Hoje | × | Nota | acordou às 9h45 | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >>
+
+(pt) «não dormiu a sesta»
+   esp N @
+   104 certo: note 22 20:00 text=não dormiu a sesta
+   103 DIFERE: sleep 22 20:00 
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «almoçou puré de cenoura às 12h30, comeu só metade»
+   esp C cenoura @12:30
+   104 certo: feed 22 12:30 m=solid food=puré cenoura note=só metade
+   103 DIFERE: feed 22 20:00 m=solid food=só metade ## feed 22 12:30 m=solid food=puré cenoura
+        folha: A hora 12:30 é de qual registo? | Cancelar | Sólidos · puré cenoura · 12:30 | Sólidos · puré cenoura | Sólidos · só metade | Saltar | Guardar já | 1 de 2 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Sólidos · puré cenoura | Hoj
+
+(pt) «pesou 6,8 kg no sábado»
+   esp W 6,8 @19T
+   104 certo: growth 19 15:00 kg=6.8
+   103 DIFERE: growth 22 20:00 kg=6.8
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Crescimento | 6,8 kg | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «banho às 18h45»
+   esp BA @18:45
+   104 DIFERE: note 22 18:45 text=Banho
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Nota | Banho | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 1 registo guardado
+Anular
+   103 DIFERE: note 22 18:45 text=Banho
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Nota | Banho | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «biberão de 120 ml às 15h, isto foi ontem»
+   esp B 120 @21T15:00
+   104 certo: feed 21 15:00 m=bottle ml=120
+   103 PERG: feed 22 15:00 m=bottle ml=120
+        folha: Que leite? | Cancelar | Biberão · 120 ml · 15:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 120 ml | Hoje | × | Não percebi: «isto
+
+(pt) «apaguei a luz às 18h e dormiu até às 19h»
+   esp S 18:00-19:00
+   104 PERG: sleep 22 18:00 
+        folha: Não percebi bem a hora. Foi às 18:00? | Cancelar | Sim, às 18:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | Não percebi bem a hora: ficou 18:00
+   103 PERG: sleep 22 18:00 
+        folha: Não percebi bem a hora. Foi às 18:00? | Cancelar | Sim, às 18:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | Não percebi bem a hora: ficou 18:00
+
+(pt) «o biberão era de 150 ml mas só bebeu 130 ml»
+   esp B 130 @
+   104 certo: feed 22 20:00 m=bottle ml=130
+   103 PERG: feed 22 20:00 m=bottle ml=150
+        folha: Que leite? | Cancelar | Biberão · 150 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 150 ml | Hoje | × | Não percebi: «de 1
+
+(pt) «amanhã vamos começar a sopa»
+   esp N @
+   104 DIFERE: feed 22 20:00 m=solid food=amanhã vamos começar sopa
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sólidos · amanhã vamos começar sopa | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: feed 22 20:00 m=solid food=amanhã vamos começar sopa
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sólidos · amanhã vamos começar sopa | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «extração de 60 ml às 7h»
+   esp E 60 @07:00
+   104 DIFERE: pump 22 19:00 ml=60
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Extração · 60 ml | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 1 registo guardado
+Anular
+   103 DIFERE: pump 22 19:00 ml=60
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Extração · 60 ml | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «O biberão das 18h foi de 120 ml»
+   esp B 120 @18:00 || LISTA
+   104 certo: (nada)
+   103 DIFERE: feed 22 20:00 m=bottle ml=18 ## feed 22 20:00 m=bottle ml=120
+        folha: Que leite nos dois biberões? | Cancelar | Fórmula | Leite materno | Escolher em separado | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Biberão · 18 ml | Hoje | × | Biberão · 120 ml | Hoje | × | Gua
+
+(pt-BR) «dei banho às 19h»
+   esp BA @19:00
+   104 DIFERE: note 22 19:00 text=Dei banho
+        folha: Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Nota | Dei banho | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: note 22 19:00 text=Dei banho
+        folha: Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Nota | Dei banho | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt-BR) «xixi às 8h e cocô às 12h»
+   esp F w @08:00 ; F d @12:00
+   104 PERG: nappy 22 20:00 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocô | Hoje | Não percebi bem a hora: ficou 20
+   103 PERG: nappy 22 20:00 w=1 d=1
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Fralda: xixi e cocô | Hoje | Não percebi bem a hora: ficou 20
+
+(en) «carrot puree at noon, only ate half»
+   esp C carrot @12:00
+   104 certo: feed 22 12:00 m=solid food=carrot puree note=only half
+   103 DIFERE: feed 22 20:00 m=solid food=only half ## feed 22 12:00 m=solid food=carrot puree
+        folha: Which entry is 12:00 for? | Cancel | Solids · carrot puree · 12:00 | Solids · carrot puree | Solids · only half | Skip | Save now | 1 of 2 >> I understood 2 entries | Cancel | ~ | Fix the text | Solids · carrot puree | Today | The time 12:0
+
+(en) «dirty nappy at 9am, wet one at 11am»
+   esp F d @09:00 ; F w @11:00
+   104 certo: nappy 22 11:00 w=1 d=0 ## nappy 22 09:00 w=0 d=1
+   103 PERG: nappy 22 09:00 w=1 d=1
+        folha: I did not catch the time well. Was it at 09:00? | Cancel | Yes, at 09:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Nappy: wet and dirty | Today | I did not catch the time 
+
+(en) «slept half an hour and woke at 10am»
+   esp S 09:30-10:00
+   104 certo: sleep 22 09:30-22 10:00 
+   103 DIFERE: sleep 22 19:30-22 20:00  ## note 22 10:00 text=woke at 10am
+        folha: I understood 2 entries | Cancel | ~ | Fix the text | Nap · 30m | until 20:00 | Today | × | Note | woke at 10am | Today | × | Save 2 entries | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+
+(es) «durmió de 14h a 15h»
+   esp S 14:00-15:00
+   104 PERG: sleep 22 06:00-22 20:00 
+        folha: No entendí bien la hora. ¿Fue a las 06:00? | Cancelar | Sí, a las 06:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Siesta · 14h 00m | hasta las 20:00 | Hoy | No en
+   103 PERG: sleep 22 06:00-22 20:00 
+        folha: No entendí bien la hora. ¿Fue a las 06:00? | Cancelar | Sí, a las 06:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Siesta · 14h 00m | hasta las 20:00 | Hoy | No en
+
+(es) «baño a las 19h»
+   esp BA @19:00
+   104 DIFERE: note 22 19:00 text=Baño
+        folha: He entendido 1 registro | Cancelar | ~ | Corregir el texto | Nota | Baño | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+   103 DIFERE: note 22 19:00 text=Baño
+        folha: He entendido 1 registro | Cancelar | ~ | Corregir el texto | Nota | Baño | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+
+(es) «no quiso cenar»
+   esp N @
+   104 DIFERE: (nada)
+        folha: TOAST No he entendido ningún registro
+   103 DIFERE: (nada)
+        folha: TOAST No he entendido ningún registro
+
+(fr) «bain à 18h»
+   esp BA @18:00
+   104 DIFERE: note 22 18:00 text=Bain
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Note | Bain | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+   103 DIFERE: note 22 18:00 text=Bain
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Note | Bain | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+
+(fr) «demain on a rendez-vous à 10h»
+   esp N @
+   104 DIFERE: (nada)
+        folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | ~ | Corriger le texte | Pas compris : « demain on a rendez-vous » | Aujourd'hui | Noter | × | Touchez Noter pour dire ce que c’était. | J'ai mal compris
+   103 DIFERE: (nada)
+        folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | ~ | Corriger le texte | Pas compris : « demain on a rendez-vous » | Aujourd'hui | Noter | × | Touchez Noter pour dire ce que c’était. | J'ai mal compris
+
+TOTAL {"103":{"certo":53,"PERG":8,"DIFERE":16},"104":{"certo":64,"PERG":5,"DIFERE":8}}

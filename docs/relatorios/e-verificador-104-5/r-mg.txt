@@ -1,0 +1,130 @@
+
+(pt) «dei sessenta e dois vírgula cinco mg de paracetamol»
+   esp M paracetamol 62,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=2,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 2,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg paracetamol | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «dei 62,5 mg de paracetamol»
+   esp M paracetamol 62,5 mg @
+   104 certo: med 22 20:00 name=Paracetamol dose=62,5 mg
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg paracetamol | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «paracetamol cento e vinte e cinco vírgula cinco mg»
+   esp M paracetamol 125,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=5,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 5,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 20:00 name=Paracetamol mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mg | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «paracetamol sessenta e dois e meio mg»
+   esp M paracetamol 62,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol meio mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol meio mg | dado | Hoje | Falta a dose. Confirma an
+   103 PERG: med 22 20:00 name=Paracetamol meio mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol meio mg | dado | Hoje | Não percebi bem a hora: f
+
+(en) «gave sixty two point five mg of paracetamol»
+   esp M paracetamol 62.5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=2.5 mg
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 2 >> I understood 1 entry | Cancel | ~ | Fix the text | Paracetamol | 2.5 mg · given | Today | I did not catch t
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Mg paracetamol | given | Today | I did not catch the tim
+
+(en) «ibuprofen thirty seven point five milligrams»
+   esp M ibuprofen 37.5 mg @
+   104 PERG: med 22 20:00 name=Ibuprofen dose=7.5 milligrams
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 2 >> I understood 1 entry | Cancel | ~ | Fix the text | Ibuprofen | 7.5 milligrams · given | Today | I did not c
+   103 PERG: med 22 20:00 name=Ibuprofen milligrams
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Ibuprofen milligrams | given | Today | I did not catch t
+
+(es) «paracetamol treinta y siete coma cinco mg»
+   esp M paracetamol 37,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=7,5 mg
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Paracetamol | 7,5 mg · dado | Hoy | No entendí b
+   103 PERG: med 22 20:00 name=Paracetamol mg
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Paracetamol mg | dado | Hoy | No entendí bien la
+
+(fr) «Doliprane trente-sept virgule cinq mg»
+   esp M doliprane 37,5 mg @
+   104 DIFERE: med 22 20:00 name=Doliprane trente-7,5 dose=7,5 mg
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Doliprane trente-7,5 | 7,5 mg · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris >> TOAST 
+   103 PERG: med 22 20:00 name=Doliprane mg
+        folha: Je n'ai pas bien compris l'heure. C'était à 20:00 ? | Annuler | Oui, à 20:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Doliprane mg | donné | Aujou
+
+(pt) «paracetamol mil e quinhentos mg»
+   esp M paracetamol 1500 mg @ || M paracetamol 1.500 mg @
+   104 DIFERE: med 22 20:00 name=Paracetamol mil dose=500 mg
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mil | 500 mg · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal >> TOAST 
+   103 PERG: med 22 20:00 name=Paracetamol mil mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mil mg | dado | Hoje | Não percebi bem a hora: fi
+
+TOTAL {"103":{"PERG":9,"certo":1},"104":{"PERG":6,"certo":2,"DIFERE":2}}
+
+(pt) «dei trinta e sete vírgula cinco mg de paracetamol»
+   esp M paracetamol 37,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=7,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 7,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg paracetamol | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «amoxicilina às 8 da manhã, sessenta e dois vírgula cinco miligramas»
+   esp M amoxicilina 62,5 mg @08:00
+   104 PERG: med 22 08:00 name=Amoxicilina dose=2,5 miligramas
+        folha: Não percebi bem a hora. Foi às 08:00? | Cancelar | Sim, às 08:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Amoxicilina | 2,5 miligramas · dado | Hoje | Não percebi bem 
+   103 PERG: (nada)
+        folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «amoxicilina 62.5 miligramas» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+
+(pt) «paracetamol vinte e dois vírgula cinco mg»
+   esp M paracetamol 22,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=2,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 2,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 20:00 name=Paracetamol mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mg | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «dei cento e oitenta e sete vírgula cinco mg de paracetamol»
+   esp M paracetamol 187,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=7,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 7,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg paracetamol | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt-BR) «dei sessenta e dois vírgula cinco mg de dipirona»
+   esp M dipirona 62,5 mg @
+   104 PERG: med 22 20:00 name=Dipirona dose=2,5 mg
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Dipirona | 2,5 mg · dado | Hoje | Não percebi bem a hora: fic
+   103 PERG: med 22 20:00 name=Mg Dipirona
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Mg Dipirona | dado | Hoje | Não percebi bem a hora: ficou 20:
+
+(en) «gave sixty-two point five mg of paracetamol»
+   esp M paracetamol 62.5 mg @
+   104 DIFERE: med 22 20:00 name=Sixty-2.5 paracetamol dose=2.5 mg
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Sixty-2.5 paracetamol | 2.5 mg · given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong >> TOAST 1 entry saved
+Undo
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Mg paracetamol | given | Today | I did not catch the tim
+
+(es) «le di sesenta y dos coma cinco mg de paracetamol»
+   esp M paracetamol 62,5 mg @
+   104 PERG: med 22 20:00 name=Paracetamol dose=2,5 mg
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Paracetamol | 2,5 mg · dado | Hoy | No entendí b
+   103 PERG: med 22 20:00 name=Mg paracetamol
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Mg paracetamol | dado | Hoy | No entendí bien la
+
+(fr) «j'ai donné soixante-deux virgule cinq mg de Doliprane»
+   esp M doliprane 62,5 mg @
+   104 DIFERE: med 22 20:00 name=Soixante-2,5 Doliprane dose=2,5 mg
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Soixante-2,5 Doliprane | 2,5 mg · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris >> TOAST 
+   103 PERG: med 22 20:00 name=Mg Doliprane
+        folha: Je n'ai pas bien compris l'heure. C'était à 20:00 ? | Annuler | Oui, à 20:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Mg Doliprane | donné | Aujou
+
+(pt) «vitamina D trinta e sete vírgula cinco microgramas»
+   esp M vitamina 37,5 mcg @
+   104 PERG: med 22 20:00 name=Vitamina D dose=7,5 microgramas
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Vitamina D | 7,5 microgramas · dado | Hoje | Não percebi bem 
+   103 PERG: med 22 20:00 name=Vitamina D microgramas
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Vitamina D microgramas | dado | Hoje | Não percebi bem a hora
+
+TOTAL {"103":{"PERG":9,"certo":1},"104":{"PERG":7,"certo":1,"DIFERE":2}}

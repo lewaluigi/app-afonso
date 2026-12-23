@@ -1,0 +1,635 @@
+
+(pt) «supositório de ben-u-ron 125 mg às três da tarde»
+   esp M ben-u-ron 125 mg @15:00
+   104 certo: med 22 15:00 name=Ben-u-ron dose=125 mg
+   103 PERG: med 22 15:00 name=Ben-u-ron mg
+        folha: Não percebi bem a hora. Foi às 15:00? | Cancelar | Sim, às 15:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Ben-u-ron mg | dado | Hoje | Não percebi bem a hora: ficou 15
+
+(pt) «paracetamol às 16h30, sessenta e dois vírgula cinco mg»
+   esp M paracetamol 62,5 mg @16:30
+   104 PERG: med 22 16:30 name=Paracetamol dose=2,5 mg
+        folha: Não percebi bem a hora. Foi às 16:30? | Cancelar | Sim, às 16:30 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol | 2,5 mg · dado | Hoje | Não percebi bem a hora: 
+   103 PERG: med 22 16:30 name=Paracetamol mg
+        folha: Não percebi bem a hora. Foi às 16:30? | Cancelar | Sim, às 16:30 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mg | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «amoxicilina ,75 mg às 9h»
+   esp M amoxicilina 0,75 mg @09:00
+   104 certo: med 22 09:00 name=Amoxicilina dose=0,75 mg
+   103 PERG: (nada)
+        folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «amoxicilina,75 mg» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+
+(pt) «paracetamol mil mg às 14h»
+   esp M paracetamol 1000 mg @14:00 || M paracetamol 1.000 mg @14:00
+   104 DIFERE: med 22 14:00 name=Paracetamol mil mg
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mil mg | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: med 22 14:00 name=Paracetamol mil mg
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Paracetamol mil mg | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «vitamina D às 10h, 400 unidades»
+   esp M vitamina 400 ui @10:00
+   104 PERG: med 22 10:00 name=Vitamina D unidades
+        folha: Não percebi bem a hora. Foi às 10:00? | Cancelar | Sim, às 10:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Vitamina D unidades | dado | Hoje | Não percebi bem a hora: f
+   103 PERG: med 22 10:00 name=Vitamina D unidades
+        folha: Não percebi bem a hora. Foi às 10:00? | Cancelar | Sim, às 10:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Vitamina D unidades | dado | Hoje | Não percebi bem a hora: f
+
+(pt) «Dei brufen e ben-u-ron às 17h, 5 ml e 4 ml»
+   esp M brufen 5 ml @17:00 ; M ben-u-ron 4 ml @17:00
+   104 certo: med 22 17:00 name=Brufen dose=5 ml ## med 22 17:00 name=Ben-u-ron dose=4 ml
+   103 PERG: med 22 20:00 name=Brufen Ben-u-ron dose=4 ml ## med 22 17:00 name=Brufen Ben-u-ron dose=5 ml
+        folha: Não percebi bem a dose. Foi 5 ml? | Cancelar | Brufen Ben-u-ron · 5 ml · dado · 17:00 | Sim, 5 ml | Deixar sem dose | Saltar | Guardar já | 1 de 2 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen Ben-u-ron | 5 ml · dado | Ho
+
+(pt) «às 15h dei brufen e vitamina D, 3 ml e 2 gotas»
+   esp M brufen 3 ml @15:00 ; M vitamina 2 gotas @15:00
+   104 PERG: med 22 15:00 name=Brufen ## med 22 15:00 name=Vitamina D dose=3 ml
+        folha: Percebi 2 registos | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Brufen | dado | Hoje | × | Vitamina D | 3 ml · dado | Hoje | × | Não percebi: «2» | Hoje | Registar | × | Guardar 2 registos | Toca num registo para o corri
+   103 PERG: med 22 15:00 name=Brufen vitamina D dose=3 ml
+        folha: Não percebi bem a dose. Foi 3 ml? | Cancelar | Brufen vitamina D · 3 ml · dado · 15:00 | Sim, 3 ml | Deixar sem dose | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Brufen
+
+(pt) «brufen 2 ml às 8h, ben-u-ron 3 ml às 12h, brufen 2 ml às 16h»
+   esp M brufen 2 ml @08:00 ; M ben-u-ron 3 ml @12:00 ; M brufen 2 ml @16:00
+   104 PERG: med 22 20:00 name=Brufen dose=2 ml ## med 22 16:00 name=Brufen dose=2 ml ## med 22 12:00 name=Ben-u-ron dose=3 ml
+        folha: A que horas foi? | Cancelar | Brufen · 2 ml · dado · 20:00 | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Brufen | 2 ml · dado | Hoje | A hora 20:00 pode se
+   103 PERG: med 22 20:00 name=Brufen dose=2 ml ## med 22 16:00 name=Brufen dose=2 ml ## med 22 12:00 name=Ben-u-ron dose=3 ml
+        folha: A que horas foi? | Cancelar | Brufen · 2 ml · dado · 20:00 | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 3 registos | Cancelar | ~ | Corrigir o texto | Brufen | 2 ml · dado | Hoje | A hora 20:00 pode se
+
+(pt) «devia tomar 4 ml de ben-u-ron às 17h mas só aceitou 2 ml»
+   esp M ben-u-ron 2 ml @17:00
+   104 certo: med 22 17:00 name=Ben-u-ron dose=2 ml
+   103 PERG: med 22 17:00 name=Devia tomar Ben-u-ron mas só aceitou dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Devia tomar Ben-u-ron mas só aceitou | 4 ml · dado | Hoje | × | Não percebi: «2 ml» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confi
+
+(pt) «Dei 4 ml de brufen mas só tomou metade»
+   esp M brufen 2 ml @
+   104 PERG: med 22 20:00 name=Brufen mas só dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Brufen mas só | 4 ml · dado | Hoje | × | Não percebi: «tomou metade» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. |
+   103 PERG: med 22 20:00 name=Brufen mas só dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Brufen mas só | 4 ml · dado | Hoje | × | Não percebi: «tomou metade» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. |
+
+(pt) «era para beber 120 ml de leite mas só bebeu 70 ml»
+   esp B 70 @
+   104 certo: feed 22 20:00 m=bottle ml=70
+   103 PERG: feed 22 20:00 m=bottle ml=120
+        folha: Que leite? | Cancelar | Biberão · 120 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 120 ml | Hoje | × | Não percebi: «120 
+
+(pt) «dei 5 ml de brufen e cuspiu 2 ml»
+   esp M brufen 5 ml @ ; N @
+   104 certo: med 22 20:00 name=Brufen dose=5 ml ## note 22 20:00 text=cuspiu 2 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=2 ## med 22 20:00 name=Brufen dose=5 ml
+        folha: Que leite? | Cancelar | Biberão · 2 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Biberão · 2 ml | Hoje | × | Guardar 2 regist
+
+(pt) «tomou 5 ml de brufen e deitou fora um bocado»
+   esp M brufen 5 ml @ ; N @
+   104 DIFERE: med 22 20:00 name=Brufen deitou fora dose=5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen deitou fora | 5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: med 22 20:00 name=Brufen deitou fora dose=5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen deitou fora | 5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «Brufen 4 ml às 14h, daqui a 8 horas dou outra vez»
+   esp M brufen 4 ml @14:00 ; N @
+   104 MAIS: (nada)
+        folha: Ainda não foi dado? | Cancelar | «~» | Parece ser para dar mais tarde. Só fica registado como dado se já foi. | Já foi dado | Guardar como nota
+   103 PERG: med 22 12:00 name=Brufen daqui dou dose=4 ml
+        folha: Não percebi bem a hora. Foi às 12:00? | Cancelar | Sim, às 12:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen daqui dou | 4 ml · dado | Hoje | Não percebi bem a hor
+
+(pt) «às 22h tenho de dar 5 ml de brufen»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 21 22:00 name=Tenho dar Brufen dose=5 ml
+        folha: Hoje mais tarde não pode ser. Foi ontem às 22:00? | Cancelar | Sim, ontem às 22:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Tenho dar Brufen | 5 ml · dado | Ontem | Ho
+
+(pt) «falta dar a amoxicilina, 5 ml»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: feed 22 20:00 m=bottle ml=5
+        folha: Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 5 ml | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a 
+
+(pt) «dar brufen 5 ml daqui a uma hora»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 22 19:00 name=Dar Brufen daqui dose=5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Dar Brufen daqui | 5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «Hoje não quis tomar o brufen»
+   esp 0
+   104 certo: note 22 20:00 text=Hoje não quis tomar o brufen
+   103 DIFERE: med 22 20:00 name=Hoje não quis tomar o Brufen
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Hoje não quis tomar o Brufen | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «esqueci-me de dar o brufen das 15h»
+   esp 0
+   104 certo: note 22 20:00 text=Não dei o brufen das 15h
+   103 PERG: med 22 20:00 name=Brufen das
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Brufen das · dado · 20:00 | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não 
+
+(pt) «brufen só se passar dos 38,5»
+   esp 0
+   104 PERG: med 22 20:00 name=Brufen só se passar dos
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen só se passar dos | dado | Hoje | Não percebi bem a hor
+   103 PERG: med 22 20:00 name=Brufen só se passar dos
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen só se passar dos | dado | Hoje | Não percebi bem a hor
+
+(pt) «esta noite dei 3 ml de ben-u-ron às 3»
+   esp M ben-u-ron 3 ml @03:00
+   104 certo: med 22 03:00 name=Ben-u-ron dose=3 ml
+   103 PERG: med 22 15:00 name=Ben-u-ron dose=3 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «esta noite» | Hoje | Registar | × | Ben-u-ron | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corri
+
+(pt) «depois do almoço, às 2, dei 4 ml de brufen»
+   esp M brufen 4 ml @14:00
+   104 PERG: med 22 20:00 name=Brufen dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «almoço» | Hoje | Registar | × | Brufen | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a f
+   103 PERG: med 22 20:00 name=Brufen dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «almoço» | Hoje | Registar | × | Brufen | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a f
+
+(pt) «ontem à noite, às dez e meia, brufen 4 ml»
+   esp M brufen 4 ml @21T22:30
+   104 PERG: med 22 20:00 name=Brufen dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «ontem à noite» | Ontem | Registar | × | Brufen | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corr
+   103 PERG: med 22 20:00 name=Brufen dose=4 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «ontem à noite» | Ontem | Registar | × | Brufen | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corr
+
+(pt) «dei 5 ml de brufen às 16h, isto foi no domingo»
+   esp M brufen 5 ml @20T16:00
+   104 certo: med 20 16:00 name=Brufen dose=5 ml
+   103 DIFERE: med 22 16:00 name=Brufen dose=5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «dei brufen às 16h, 5 ml, estava com 38,9»
+   esp M brufen 5 ml @16:00 ; T 38,9 @16:00
+   104 DIFERE: med 22 16:00 name=Brufen dose=5 ml ## temp 22 20:00 c=38.9
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | 38,9 °C | Febre | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: med 22 16:00 name=Brufen dose=5 ml ## temp 22 20:00 c=38.9
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | 38,9 °C | Febre | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «o pai deu meia dúzia de ml de brufen»
+   esp M brufen 6 ml @
+   104 DIFERE: med 22 20:00 name=Pai meia dúzia Brufen
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Pai meia dúzia Brufen | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+   103 DIFERE: med 22 20:00 name=Pai meia dúzia Brufen
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Pai meia dúzia Brufen | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «zyrtec às 20h, cinco gotinhas»
+   esp M zyrtec 5 gotas @20:00
+   104 PERG: med 22 20:00 name=Zyrtec gotinhas
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Zyrtec gotinhas | dado | Hoje | Não percebi bem a hora: ficou
+   103 PERG: (nada)
+        folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «zyrtec 5 gotinhas» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+
+(pt) «ventilan 2 puffs às 13h»
+   esp M ventilan 2 @13:00 || M ventilan ? @13:00
+   104 certo: med 22 13:00 name=Ventilan puffs
+   103 PERG: (nada)
+        folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «ventilan 2 puffs» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+
+(pt) «não foi ben-u-ron, dei brufen 5 ml às 10h»
+   esp M brufen 5 ml @10:00 || LISTA
+   104 PERG: med 22 10:00 name=Não Ben-u-ron ## med 22 10:00 name=Brufen dose=5 ml
+        folha: Também foi às 10:00? | Cancelar | Não Ben-u-ron · dado · 10:00 | Sim, às 10:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Não Ben-u-ron | dado | Hoje | Hora deduzida: a
+   103 PERG: med 22 10:00 name=Não Ben-u-ron ## med 22 10:00 name=Brufen dose=5 ml
+        folha: Também foi às 10:00? | Cancelar | Não Ben-u-ron · dado · 10:00 | Sim, às 10:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Não Ben-u-ron | dado | Hoje | Hora deduzida: a
+
+(pt) «acordou às 6h com febre e dei ben-u-ron 4 ml»
+   esp M ben-u-ron 4 ml @06:00
+   104 DIFERE: (nada)
+        folha: Perguntar | Fechar | ~ | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida. | Ligar 112 | SNS 24 · 
+   103 DIFERE: (nada)
+        folha: Perguntar | Fechar | ~ | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida. | Ligar 112 | SNS 24 · 
+
+(pt) «dei cem miligramas de brufen»
+   esp M brufen 100 mg @
+   104 certo: med 22 20:00 name=Brufen dose=100 miligramas
+   103 PERG: med 22 20:00 name=Miligramas Brufen
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Miligramas Brufen | dado | Hoje | Não percebi bem a hora: fic
+
+(pt-BR) «dei Alivium 2,5 ml à uma e meia da tarde»
+   esp M alivium 2,5 ml @13:30
+   104 DIFERE: feed 22 13:30 m=bottle ml=2.5
+        folha: Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Mamadeira · 2.5 ml | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrig
+   103 DIFERE: feed 22 13:30 m=bottle ml=2.5
+        folha: Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Mamadeira · 2.5 ml | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrig
+
+(pt-BR) «era pra dar 5 ml de Tylenol mas ele só tomou 3 ml»
+   esp M tylenol 3 ml @
+   104 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Era pra dar Tylenol mas ele só dose=5 ml
+        folha: Que leite? | Cancelar | Mamadeira · 3 ml · 20:00 | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Era pra dar Tylenol mas ele só | 5 ml · dado | Hoje | × | Mamadeira · 3 ml |
+   103 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Era pra dar Tylenol mas ele só dose=5 ml
+        folha: Que leite? | Cancelar | Mamadeira · 3 ml · 20:00 | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Era pra dar Tylenol mas ele só | 5 ml · dado | Hoje | × | Mamadeira · 3 ml |
+
+(pt-BR) «daqui a pouco vou dar 5 ml de Tylenol»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 22 20:00 name=Daqui vou dar Tylenol dose=5 ml
+        folha: Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Daqui vou dar Tylenol | 5 ml · dado | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt-BR) «amoxicilina 4 ml às 7h e às 19h»
+   esp M amoxicilina 4 ml @07:00 ; M amoxicilina 4 ml @19:00
+   104 DIFERE: med 22 19:00 name=Amoxicilina dose=4 ml ## med 22 19:00 name=Amoxicilina dose=4 ml
+        folha: Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Amoxicilina | 4 ml · dado | Hoje | × | Amoxicilina | 4 ml · dado | Hoje | × | Salvar 2 registros | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi m
+   103 PERG: feed 22 19:00 m=bottle ml=4
+        folha: Não percebi bem a hora. Foi às 19:00? | Cancelar | Sim, às 19:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 2 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Mamadeira · 4 ml | Hoje | Não percebi bem a hora: ficou 19:00
+
+(pt-BR) «dei 2 ml de Alivium e ela não quis mamar»
+   esp M alivium 2 ml @
+   104 certo: med 22 20:00 name=Alivium dose=2 ml ## note 22 20:00 text=ela não quis mamar
+   103 PERG: feed 22 20:00 m=bottle ml=2
+        folha: Que leite? | Cancelar | Mamadeira · 2 ml · 20:00 | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Mamadeira · 2 ml | Hoje | × | Não percebi: «mama
+
+(en) «was meant to give 5 ml of Calpol but he only took 3 ml»
+   esp M calpol 3 ml @
+   104 certo: med 22 20:00 name=Calpol dose=3 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Meant to give Calpol but he only dose=5 ml
+        folha: Which milk? | Cancel | Bottle · 3 ml · 20:00 | Formula | Breast milk | Skip | Save now | 1 of 1 >> I understood 2 entries | Cancel | ~ | Fix the text | Meant to give Calpol but he only | 5 ml · given | Today | × | Bottle · 3 ml | Today | × 
+
+(en) «need to give 5 ml of Nurofen at 10pm»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 21 22:00 name=Need to give Nurofen dose=5 ml
+        folha: Later today can't be right. Was it yesterday at 22:00? | Cancel | Yes, yesterday at 22:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Need to give Nurofen | 5 ml · given | Y
+
+(en) «paracetamol .5 mg»
+   esp M paracetamol 0.5 mg @
+   104 certo: med 22 20:00 name=Paracetamol dose=0.5 mg
+   103 DIFERE: med 22 20:00 name=Paracetamol.5 mg
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Paracetamol.5 mg | given | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+
+(en) «Nurofen 1 200 mg»
+   esp M nurofen 1200 mg @ || M nurofen 1,200 mg @
+   104 certo: med 22 20:00 name=Nurofen dose=1200 mg
+   103 PERG: med 22 20:00 name=Nurofen mg
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Nurofen mg | given | Today | I did not catch the time we
+
+(es) «había que darle 5 ml de Dalsy pero solo tomó 3 ml»
+   esp M dalsy 3 ml @
+   104 certo: med 22 20:00 name=Dalsy dose=3 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Había que dar Dalsy pero solo dose=5 ml
+        folha: ¿Qué leche? | Cancelar | Biberón · 3 ml · 20:00 | Fórmula | Leche materna | Saltar | Guardar ya | 1 de 1 >> He entendido 2 registros | Cancelar | ~ | Corregir el texto | Había que dar Dalsy pero solo | 5 ml · dado | Hoy | × | Biberón · 3 ml
+
+(es) «a las 22h le toca 5 ml de Dalsy»
+   esp MAIS
+   104 DIFERE: med 21 22:00 name=Toca Dalsy dose=5 ml
+        folha: Más tarde hoy no puede ser. ¿Fue ayer a las 22:00? | Cancelar | Sí, ayer a las 22:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Toca Dalsy | 5 ml · dado | Ayer | H
+   103 DIFERE: med 21 22:00 name=Toca Dalsy dose=5 ml
+        folha: Más tarde hoy no puede ser. ¿Fue ayer a las 22:00? | Cancelar | Sí, ayer a las 22:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Toca Dalsy | 5 ml · dado | Ayer | H
+
+(es) «anoche a las 10 le di 3 ml de Apiretal»
+   esp M apiretal 3 ml @21T22:00
+   104 certo: med 21 22:00 name=Apiretal dose=3 ml
+   103 DIFERE: med 22 10:00 name=Anoche Apiretal dose=3 ml
+        folha: He entendido 1 registro | Cancelar | ~ | Corregir el texto | Anoche Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+
+(es) «doscientos cincuenta mg de amoxicilina a las 8 de la mañana»
+   esp M amoxicilina 250 mg @08:00
+   104 certo: med 22 08:00 name=Amoxicilina dose=250 mg
+   103 PERG: (nada)
+        folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | ~ | Corregir el texto | No entendí: «250 mg de amoxicilina» | Hoy | Registrar | × | Toca en Registrar para decir qué fue. | Lo entendí mal
+
+(es) «le he dado 4 ml de Dalsy y no quiso cenar»
+   esp M dalsy 4 ml @
+   104 DIFERE: note 22 20:00 text=Le he dado 4 ml de dalsy y no quiso cenar
+        folha: He entendido 1 registro | Cancelar | ~ | Corregir el texto | Nota | Le he dado 4 ml de dalsy y no quiso cenar | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+   103 certo: med 22 20:00 name=He dado Dalsy no quiso cenar dose=4 ml
+
+(es) «paracetamol cero coma veinticinco mg»
+   esp M paracetamol 0,25 mg @
+   104 certo: med 22 20:00 name=Paracetamol dose=0,25 mg
+   103 PERG: med 22 20:00 name=Paracetamol cero coma mg
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Paracetamol cero coma mg | dado | Hoy | No enten
+
+(fr) «je devais donner 5 ml de Doliprane mais il n'a pris que 3 ml»
+   esp M doliprane 3 ml @
+   104 certo: med 22 20:00 name=Doliprane dose=3 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Vais donner Doliprane mais n' dose=5 ml
+        folha: Quel lait ? | Annuler | Biberon · 3 ml · 20:00 | Lait infantile | Lait maternel | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 2 notes | Annuler | ~ | Corriger le texte | Vais donner Doliprane mais n' | 5 ml · donné | Aujourd'h
+
+(fr) «il faut lui donner 5 ml de Doliprane à 22h»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 21 22:00 name=Faut lui donner Doliprane dose=5 ml
+        folha: Plus tard aujourd'hui, ce n'est pas possible. C'était hier à 22:00 ? | Annuler | Oui, hier à 22:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Faut l
+
+(fr) «deux cent cinquante mg d'amoxicilline à 8h»
+   esp M amoxicilline 250 mg @08:00
+   104 DIFERE: med 22 20:00 name=Amoxicilline dose=250 mg
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Amoxicilline | 250 mg · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+   103 DIFERE: (nada)
+        folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | ~ | Corriger le texte | Pas compris : « 250 mg d'amoxicilline » | Aujourd'hui | Noter | × | Touchez Noter pour dire ce que c’était. | J'ai mal compris
+
+(fr) «paracétamol 1 500 mg»
+   esp M paracétamol 1500 mg @ || M paracétamol 1.500 mg @
+   104 certo: med 22 20:00 name=Paracétamol dose=1500 mg
+   103 PERG: med 22 20:00 name=Paracétamol mg
+        folha: Je n'ai pas bien compris l'heure. C'était à 20:00 ? | Annuler | Oui, à 20:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Paracétamol mg | donné | Auj
+
+TOTAL {"103":{"certo":30,"PERG":26,"DIFERE":23},"104":{"certo":57,"PERG":10,"DIFERE":11,"MAIS":1}}
+
+(pt) «dei-lhe o ben-u-ron ao quarto para o meio-dia, dois ml e meio»
+   esp M ben-u-ron 2,5 ml @11:45
+   104 certo: med 22 11:45 name=Ben-u-ron dose=2,5 ml
+   103 DIFERE: med 22 12:00 name=Ben-u-ron ao quarto para dose=2,5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Ben-u-ron ao quarto para | 2,5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 1 registo guardado
+Anular
+
+(pt) «às oito da manhã tomou duzentos e cinquenta miligramas de amoxicilina»
+   esp M amoxicilina 250 mg @08:00
+   104 certo: med 22 08:00 name=Amoxicilina dose=250 miligramas
+   103 PERG: (nada)
+        folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «tomou 250 miligramas de amoxicilina» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+
+(pt) «às 14h dei 1 500 mg de paracetamol»
+   esp M paracetamol 1500 mg @14:00 || M paracetamol 1.500 mg @14:00
+   104 certo: med 22 14:00 name=Paracetamol dose=1500 mg
+   103 PERG: med 22 14:00 name=Mg paracetamol
+        folha: Não percebi bem a hora. Foi às 14:00? | Cancelar | Sim, às 14:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg paracetamol | dado | Hoje | Não percebi bem a hora: ficou 
+
+(pt) «dei zero vírgula cinco miligramas de paracetamol»
+   esp M paracetamol 0,5 mg @
+   104 certo: med 22 20:00 name=Paracetamol dose=0,5 miligramas
+   103 PERG: med 22 20:00 name=Zero vírgula miligramas paracetamol
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Zero vírgula miligramas paracetamol | dado | Hoje | Não perce
+
+(pt) «dei nurofen e amoxicilina, 2,5 ml e 5 ml respetivamente»
+   esp M nurofen 2,5 ml @ ; M amoxicilina 5 ml @
+   104 certo: med 22 20:00 name=Nurofen dose=2,5 ml ## med 22 20:00 name=Amoxicilina dose=5 ml
+   103 PERG: feed 22 20:00 m=bottle ml=2.5
+        folha: Que leite? | Cancelar | Biberão · 2.5 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 2.5 ml | Hoje | × | Não percebi: «2,5 
+
+(pt) «Amoxicilina 6 ml e brufen 4 ml às 19h»
+   esp M amoxicilina 6 ml @19:00 ; M brufen 4 ml @19:00
+   104 certo: med 22 19:00 name=Amoxicilina dose=6 ml ## med 22 19:00 name=Brufen dose=4 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=6 ## med 22 19:00 name=Brufen dose=4 ml
+        folha: Que leite? | Cancelar | Biberão · 6 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Biberão · 6 ml | Hoje | × | Brufen | 4 ml · dado | Hoje | × | Guardar 2 regist
+
+(pt) «dei 4 ml de brufen às 7h e às 15h»
+   esp M brufen 4 ml @07:00 ; M brufen 4 ml @15:00
+   104 DIFERE: med 22 19:00 name=Brufen dose=4 ml ## med 22 15:00 name=Brufen dose=4 ml
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen | 4 ml · dado | Hoje | × | Brufen | 4 ml · dado | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 2
+   103 PERG: med 22 19:00 name=Brufen dose=4 ml
+        folha: Não percebi bem a hora. Foi às 19:00? | Cancelar | Sim, às 19:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen | 4 ml · dado | Hoje | Não percebi bem a hora: ficou 1
+
+(pt) «Dei 4 ml de brufen e 90 ml de leite»
+   esp M brufen 4 ml @ ; B 90 @
+   104 certo: feed 22 20:00 m=bottle ml=90 ## med 22 20:00 name=Brufen dose=4 ml
+   103 PERG: med 22 20:00 name=Brufen dose=4 ml ## med 22 20:00 name=Brufen leite dose=90 ml
+        folha: Não percebi bem a dose. Foi 90 ml? | Cancelar | Brufen leite · 90 ml · dado · 20:00 | Sim, 90 ml | Deixar sem dose | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen | 4 ml · dado | Hoje | × | Br
+
+(pt) «Era para tomar 5 ml de brufen mas só engoliu 3 ml»
+   esp M brufen 3 ml @
+   104 certo: med 22 20:00 name=Brufen dose=3 ml
+   103 PERG: med 22 20:00 name=Era para tomar Brufen mas só engoliu dose=5 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Era para tomar Brufen mas só engoliu | 5 ml · dado | Hoje | × | Não percebi: «3 ml» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confi
+
+(pt) «tinha de dar 6 ml de amoxicilina e só lhe dei 4 ml»
+   esp M amoxicilina 4 ml @
+   104 certo: med 22 20:00 name=Amoxicilina dose=4 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=6 ## feed 22 20:00 m=bottle ml=4
+        folha: Que leite nos dois biberões? | Cancelar | Fórmula | Leite materno | Escolher em separado | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Biberão · 6 ml | Hoje | × | Biberão · 4 ml | Hoje | × | Guarda
+
+(pt) «preparei 5 ml de brufen e dei só 4 ml»
+   esp M brufen 4 ml @
+   104 DIFERE: feed 22 20:00 m=bottle ml=4 ## med 22 20:00 name=Preparei Brufen dose=5 ml
+        folha: Que leite? | Cancelar | Biberão · 4 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Preparei Brufen | 5 ml · dado | Hoje | × | Biberão · 4 ml | Hoje | × | Guardar
+   103 DIFERE: feed 22 20:00 m=bottle ml=4 ## med 22 20:00 name=Preparei Brufen dose=5 ml
+        folha: Que leite? | Cancelar | Biberão · 4 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Preparei Brufen | 5 ml · dado | Hoje | × | Biberão · 4 ml | Hoje | × | Guardar
+
+(pt) «fiz-lhe um biberão de 120 ml mas só bebeu 70 ml»
+   esp B 70 @
+   104 certo: feed 22 20:00 m=bottle ml=70
+   103 PERG: feed 22 20:00 m=bottle ml=120
+        folha: Que leite? | Cancelar | Biberão · 120 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 120 ml | Hoje | × | Não percebi: «de 1
+
+(pt) «ben-u-ron 3 ml às 16h, mas vomitou uns 2 ml logo a seguir»
+   esp M ben-u-ron 3 ml @16:00 ; N @
+   104 certo: med 22 16:00 name=Ben-u-ron dose=3 ml ## note 22 20:00 text=vomitou uns 2 ml logo a seguir
+   103 PERG: feed 22 20:00 m=bottle ml=2 ## med 22 16:00 name=Ben-u-ron dose=3 ml
+        folha: A hora 16:00 é de qual registo? | Cancelar | Ben-u-ron · 3 ml · dado · 16:00 | Ben-u-ron | Biberão · 2 ml | Saltar | Guardar já | 1 de 3 >> Percebi 2 registos | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Ben-u-ron | 3 ml
+
+(pt) «bebeu 150 ml e bolsou 20 ml»
+   esp B 150 @ ; N @
+   104 certo: feed 22 20:00 m=bottle ml=150 ## note 22 20:00 text=bolsou 20 ml
+   103 PERG: feed 22 20:00 m=bottle ml=150 ## feed 22 20:00 m=bottle ml=20
+        folha: Que leite nos dois biberões? | Cancelar | Fórmula | Leite materno | Escolher em separado | Saltar | Guardar já | 1 de 1 >> Percebi 2 registos | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Biberão · 150 ml | Hoje | × | Bib
+
+(pt) «acabei de dar 5 ml de amoxicilina, a próxima toma é às 4 da manhã»
+   esp M amoxicilina 5 ml @
+   104 certo: med 22 20:00 name=Acabei dar amoxicilina dose=5 ml ## note 22 20:00 text=próxima toma é às 4 da manhã
+   103 DIFERE: feed 22 04:00 m=bottle ml=5
+        folha: Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 5 ml | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a 
+
+(pt) «logo à noite vou dar-lhe 4 ml de ben-u-ron»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 22 20:00 name=Logo vou Ben-u-ron dose=4 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Logo vou Ben-u-ron | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «amanhã às 8h dar vitamina D 2 gotas»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 22 20:00 name=Amanhã dar vitamina D dose=2 gotas
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Amanhã dar vitamina D | 2 gotas · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «preciso de dar o antibiótico às 21h»
+   esp MAIS
+   104 certo: (nada)
+   103 DIFERE: med 21 21:00 name=Preciso dar o antibiótico
+        folha: Hoje mais tarde não pode ser. Foi ontem às 21:00? | Cancelar | Sim, ontem às 21:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Preciso dar o antibiótico | dado | Ontem | 
+
+(pt) «não dei a vitamina D hoje»
+   esp 0
+   104 certo: note 22 20:00 text=Não dei a vitamina D hoje
+   103 DIFERE: med 22 20:00 name=Não vitamina D hoje
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Não vitamina D hoje | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «a médica disse para dar 5 ml de brufen de 8 em 8 horas»
+   esp 0
+   104 PERG: med 22 20:00 name=Médica disse para dar Brufen em dose=5 ml
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Médica disse para dar Brufen em | 5 ml · dado | Hoje | Não pe
+   103 PERG: med 22 20:00 name=Médica disse para dar Brufen em dose=5 ml
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Médica disse para dar Brufen em | 5 ml · dado | Hoje | Não pe
+
+(pt) «quase lhe dei 5 ml de brufen mas afinal não tinha febre»
+   esp 0
+   104 DIFERE: med 22 20:00 name=Quase Brufen mas não dose=5 ml ## sym 22 20:00 text=Tinha febre
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Quase Brufen mas não | 5 ml · dado | Hoje | × | Sintoma | Tinha febre | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi
+   103 DIFERE: med 22 20:00 name=Quase Brufen mas afinal não dose=5 ml ## sym 22 20:00 text=Tinha febre
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Quase Brufen mas afinal não | 5 ml · dado | Hoje | × | Sintoma | Tinha febre | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | 
+
+(pt) «brufen 5 ml às 16h, mas foi ontem»
+   esp M brufen 5 ml @21T16:00
+   104 certo: med 21 16:00 name=Brufen dose=5 ml
+   103 PERG: med 22 16:00 name=Brufen dose=5 ml
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Não percebi: «mas foi ontem» | Ontem | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corr
+
+(pt) «sete e meio de brufen, ml»
+   esp M brufen 7,5 ml @
+   104 PERG: med 22 20:00 name=Meio Brufen
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Meio Brufen | dado | Hoje | Não percebi bem a hora: ficou 20:
+   103 PERG: med 22 20:00 name=Meio Brufen
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Meio Brufen | dado | Hoje | Não percebi bem a hora: ficou 20:
+
+(pt) «ferro 0,6 ml às 11 da manhã»
+   esp M ferro 0,6 ml @11:00
+   104 certo: med 22 11:00 name=Ferro dose=0,6 ml
+   103 DIFERE: feed 22 11:00 m=bottle ml=0.6
+        folha: Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 0.6 ml | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir 
+
+(pt) «amoxicilina 5 ml às 8h e às 16h, sempre bem»
+   esp M amoxicilina 5 ml @08:00 ; M amoxicilina 5 ml @16:00
+   104 DIFERE: med 22 20:00 name=Amoxicilina dose=5 ml ## med 22 16:00 name=Amoxicilina sempre dose=5 ml
+        folha: Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Amoxicilina | 5 ml · dado | Hoje | × | Amoxicilina sempre | 5 ml · dado | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Perce
+   103 PERG: feed 22 20:00 m=bottle ml=5
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Biberão · 5 ml | Hoje | Não percebi bem a hora: ficou 20:00 |
+
+(pt) «brufen às 13h, 4 ml e não 5»
+   esp M brufen 4 ml @13:00
+   104 certo: med 22 13:00 name=Brufen dose=4 ml
+   103 DIFERE: med 22 13:00 name=Brufen dose=5 ml
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal >> TOAST 
+
+(pt) «a partir das 14h dei 5 ml de brufen»
+   esp M brufen 5 ml @14:00
+   104 certo: med 22 14:00 name=Brufen dose=5 ml
+   103 PERG: med 22 20:00 name=Partir das Brufen dose=5 ml
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Partir das Brufen | 5 ml · dado | Hoje | Não percebi bem a ho
+
+(pt) «às 17h15 cento e cinquenta mg de brufen»
+   esp M brufen 150 mg @17:15
+   104 certo: med 22 17:15 name=Brufen dose=150 mg
+   103 PERG: med 22 17:15 name=Mg Brufen
+        folha: Não percebi bem a hora. Foi às 17:15? | Cancelar | Sim, às 17:15 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mg Brufen | dado | Hoje | Não percebi bem a hora: ficou 17:15
+
+(pt-BR) «dei Alivium e Tylenol, 3 ml e 5 ml»
+   esp M alivium 3 ml @ ; M tylenol 5 ml @
+   104 PERG: feed 22 20:00 m=bottle ml=3 ## med 22 20:00 name=Tylenol dose=5 ml
+        folha: Não percebi bem a dose. Foi 5 ml? | Cancelar | Tylenol · 5 ml · dado · 20:00 | Sim, 5 ml | Deixar sem dose | Saltar | Salvar já | 1 de 2 >> Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Mamadeira · 3 ml | Hoje | × | Tylenol | 5 ml
+   103 DIFERE: med 22 20:00 name=Tylenol dose=3 ml ## med 22 20:00 name=Tylenol dose=5 ml
+        folha: Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Tylenol | 3 ml · dado | Hoje | × | Tylenol | 5 ml · dado | Hoje | × | Salvar 2 registros | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi mal >> TO
+
+(pt-BR) «dei 5 ml de dipirona e ele cuspiu uns 2 ml»
+   esp M dipirona 5 ml @ ; N
+   104 certo: med 22 20:00 name=Dipirona dose=5 ml ## note 22 20:00 text=ele cuspiu uns 2 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=2 ## med 22 20:00 name=Dipirona dose=5 ml
+        folha: Que leite? | Cancelar | Mamadeira · 2 ml · 20:00 | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1 >> Percebi 2 registros | Cancelar | ~ | Corrigir o texto | Dipirona | 5 ml · dado | Hoje | × | Mamadeira · 2 ml | Hoje | × | Salvar 2 r
+
+(pt-BR) «novalgina, seis gotas, dez da manhã»
+   esp M novalgina 6 gotas @10:00
+   104 certo: med 22 10:00 name=Novalgina dose=6 gotas
+   103 PERG: med 22 20:00 name=Novalgina dose=6 gotas
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Novalgina | 6 gotas · dado | Hoje | Não percebi bem a hora: f
+
+(pt-BR) «ontem à noite às 8 dei 2 ml de Alivium»
+   esp M alivium 2 ml @21T20:00
+   104 certo: med 21 20:00 name=Alivium dose=2 ml
+   103 PERG: feed 21 20:00 m=bottle ml=2
+        folha: Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 2 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Mamadeira · 2 ml | Ontem | Não percebi bem a hora: ficou 20:0
+
+(pt-BR) «pinguei 2 gotinhas de vitamina D às 9h»
+   esp M vitamina 2 gotas @09:00
+   104 PERG: med 22 09:00 name=Pinguei gotinhas vitamina D
+        folha: Não percebi bem a hora. Foi às 09:00? | Cancelar | Sim, às 09:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 2 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Pinguei gotinhas vitamina D | dado | Hoje | Falta a dose. Con
+   103 PERG: med 22 09:00 name=Pinguei gotinhas vitamina D
+        folha: Não percebi bem a hora. Foi às 09:00? | Cancelar | Sim, às 09:00 | Agora | Outra hora | OK | Saltar | Salvar já | 1 de 1 >> Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Pinguei gotinhas vitamina D | dado | Hoje | Não percebi bem a
+
+(en) «gave Nurofen and Calpol at 4pm, 5 ml and 3 ml»
+   esp M nurofen 5 ml @16:00 ; M calpol 3 ml @16:00
+   104 certo: med 22 16:00 name=Nurofen dose=5 ml ## med 22 16:00 name=Calpol dose=3 ml
+   103 PERG: med 22 20:00 name=Nurofen Calpol dose=3 ml ## med 22 16:00 name=Nurofen Calpol dose=5 ml
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Nurofen Calpol · 3 ml · given · 20:00 | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 3 >> I understood 2 entries | Cancel | ~ | Fix the text | Nurofen Calpol
+
+(en) «gave 5 ml of Calpol and she spat out 2 ml»
+   esp M calpol 5 ml @ ; N
+   104 certo: med 22 20:00 name=Calpol dose=5 ml ## note 22 20:00 text=she spat out 2 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=2 ## med 22 20:00 name=Calpol dose=5 ml
+        folha: Which milk? | Cancel | Bottle · 2 ml · 20:00 | Formula | Breast milk | Skip | Save now | 1 of 1 >> I understood 2 entries | Cancel | ~ | Fix the text | Calpol | 5 ml · given | Today | × | Bottle · 2 ml | Today | × | Save 2 entries | Tap an 
+
+(en) «paracetamol a hundred and twenty mg at 1pm»
+   esp M paracetamol 120 mg @13:00
+   104 certo: med 22 13:00 name=Paracetamol dose=120 mg
+   103 PERG: med 22 13:00 name=Paracetamol mg
+        folha: I did not catch the time well. Was it at 13:00? | Cancel | Yes, at 13:00 | Due now | Another time | OK | Skip | Save now | 1 of 1 >> I understood 1 entry | Cancel | ~ | Fix the text | Paracetamol mg | given | Today | I did not catch the tim
+
+(en) «amoxicillin 5 ml at 8am and 4pm»
+   esp M amoxicillin 5 ml @08:00 ; M amoxicillin 5 ml @16:00
+   104 certo: med 22 16:00 name=Amoxicillin dose=5 ml ## med 22 08:00 name=Amoxicillin dose=5 ml
+   103 PERG: feed 22 20:00 m=bottle ml=5
+        folha: I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 2 >> I understood 1 entry | Cancel | ~ | Fix the text | Bottle · 5 ml | Today | I did not catch the time well: s
+
+(en) «she refused the Calpol»
+   esp 0
+   104 certo: note 22 20:00 text=she refused the Calpol
+   103 DIFERE: med 22 20:00 name=Refused Calpol
+        folha: I understood 1 entry | Cancel | ~ | Fix the text | Refused Calpol | given | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong >> TOAST 
+
+(en) «Calpol 5 ml at 4pm, that was on Sunday»
+   esp M calpol 5 ml @20T16:00
+   104 certo: med 20 16:00 name=Calpol dose=5 ml
+   103 DIFERE: med 22 16:00 name=Calpol dose=5 ml
+        folha: I understood 1 entry | Cancel | 1 part wasn't understood | ~ | Fix the text | Calpol | 5 ml · given | Today | × | Didn't understand: “that was on Sunday” | Today | Log | × | Save | Tap an entry to correct it. Check the times. | Correct by v
+
+(es) «di Dalsy y Apiretal a las 16h, 5 ml y 3 ml»
+   esp M dalsy 5 ml @16:00 ; M apiretal 3 ml @16:00
+   104 certo: med 22 16:00 name=Dalsy dose=5 ml ## med 22 16:00 name=Apiretal dose=3 ml
+   103 PERG: med 22 20:00 name=Dalsy Apiretal dose=3 ml ## med 22 16:00 name=Dalsy Apiretal dose=5 ml
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Dalsy Apiretal · 3 ml · dado · 20:00 | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 3 >> He entendido 2 registros | Cancelar | ~ | Corregir el texto | Dalsy Ap
+
+(es) «le di 5 ml de Dalsy y escupió 2 ml»
+   esp M dalsy 5 ml @ ; N
+   104 certo: med 22 20:00 name=Dalsy dose=5 ml ## note 22 20:00 text=escupió 2 ml
+   103 DIFERE: feed 22 20:00 m=bottle ml=2 ## med 22 20:00 name=Dalsy dose=5 ml
+        folha: ¿Qué leche? | Cancelar | Biberón · 2 ml · 20:00 | Fórmula | Leche materna | Saltar | Guardar ya | 1 de 1 >> He entendido 2 registros | Cancelar | ~ | Corregir el texto | Dalsy | 5 ml · dado | Hoy | × | Biberón · 2 ml | Hoy | × | Guardar 2 r
+
+(es) «Dalsy 5 ml a las 14h, próxima dosis a las 22h»
+   esp M dalsy 5 ml @14:00
+   104 MAIS: (nada)
+        folha: ¿Aún no se ha dado? | Cancelar | «~» | Parece que es para dar más tarde. Solo queda registrado como dado si ya se dio. | Ya se dio | Guardar como nota
+   103 certo: med 22 14:00 name=Dalsy próxima dosis dose=5 ml
+
+(es) «no quiso el Dalsy»
+   esp 0
+   104 certo: note 22 20:00 text=No quiso el dalsy
+   103 DIFERE: med 22 20:00 name=No quiso el Dalsy
+        folha: He entendido 1 registro | Cancelar | ~ | Corregir el texto | No quiso el Dalsy | dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal >> TOAST 
+
+(es) «a partir de las 15h le di 5 ml de Dalsy»
+   esp M dalsy 5 ml @15:00
+   104 certo: med 22 15:00 name=Dalsy dose=5 ml
+   103 PERG: med 22 20:00 name=Partir Dalsy dose=5 ml
+        folha: No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1 >> He entendido 1 registro | Cancelar | ~ | Corregir el texto | Partir Dalsy | 5 ml · dado | Hoy | No entendí bi
+
+(fr) «trois ml et demi d'Advil»
+   esp M advil 3,5 ml @
+   104 certo: med 22 20:00 name=Advil dose=3,5 ml
+   103 DIFERE: med 22 20:00 name=Demi d' Advil dose=3 ml
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Demi d' Advil | 3 ml · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+
+(fr) «Advil et Doliprane à 15h, 5 ml et 3 ml»
+   esp M advil 5 ml @15:00 ; M doliprane 3 ml @15:00
+   104 certo: med 22 15:00 name=Advil dose=5 ml ## med 22 15:00 name=Doliprane dose=3 ml
+   103 PERG: med 22 20:00 name=Advil Doliprane dose=3 ml ## med 22 15:00 name=Advil Doliprane dose=5 ml
+        folha: Je n'ai pas bien compris la dose. C'était 5 ml ? | Annuler | Advil Doliprane · 5 ml · donné · 15:00 | Oui, 5 ml | Laisser sans dose | Passer | Enregistrer maintenant | 1 sur 2 >> J'ai compris 2 notes | Annuler | ~ | Corriger le texte | Advi
+
+(fr) «Doliprane 5 ml à 14h, prochaine dose à 20h»
+   esp M doliprane 5 ml @14:00
+   104 MAIS: (nada)
+        folha: Pas encore donné ? | Annuler | «~» | Cela semble être à donner plus tard. Ce n'est noté comme donné que si c'est déjà fait. | Déjà donné | Enregistrer comme note
+   103 certo: med 22 14:00 name=Doliprane prochaine dose=5 ml
+
+(fr) «il n'a pas voulu prendre le Doliprane»
+   esp 0
+   104 certo: note 22 20:00 text=Il n'a pas voulu prendre le doliprane
+   103 DIFERE: med 22 20:00 name=N' pas voulu prendre Doliprane
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | N' pas voulu prendre Doliprane | donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+
+(fr) «Doliprane 4 ml à 8h et à 16h»
+   esp M doliprane 4 ml @08:00 ; M doliprane 4 ml @16:00
+   104 DIFERE: med 22 20:00 name=Doliprane dose=4 ml ## med 22 16:00 name=Doliprane dose=4 ml
+        folha: J'ai compris 2 notes | Annuler | ~ | Corriger le texte | Doliprane | 4 ml · donné | Aujourd'hui | × | Doliprane | 4 ml · donné | Aujourd'hui | × | Enregistrer 2 notes | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la
+   103 PERG: med 22 20:00 name=Doliprane dose=4 ml
+        folha: Je n'ai pas bien compris l'heure. C'était à 20:00 ? | Annuler | Oui, à 20:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1 >> J'ai compris 1 note | Annuler | ~ | Corriger le texte | Doliprane | 4 ml · donné | A
+
+(fr) «à partir de 13h j'ai donné 4 ml d'Advil»
+   esp M advil 4 ml @13:00
+   104 certo: med 22 13:00 name=Advil dose=4 ml
+   103 DIFERE: med 22 20:00 name=Parti ai d' Advil dose=4 ml
+        folha: J'ai compris 1 note | Annuler | ~ | Corriger le texte | Parti ai d' Advil | 4 ml · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris >> TOAST 
+
+TOTAL {"103":{"certo":32,"DIFERE":22,"PERG":26},"104":{"certo":69,"DIFERE":5,"PERG":4,"MAIS":2}}

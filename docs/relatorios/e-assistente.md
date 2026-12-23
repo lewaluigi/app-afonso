@@ -397,3 +397,22 @@ As mesmas 100 frases, o mesmo diário e os mesmos resultados esperados, medidos 
 - **O agente apontou, com razão, que alguns arranjos estavam colados aos exemplos.** A correção seguinte (T-104y2) olha para a construção da frase (`SC_BUILT` e `SC_LIST`, em `corrigir.js`) e foi testada com variantes próprias em várias línguas.
 - O aviso «1 registo guardado · Anular» tapava o primeiro registo da lista; agora sai quando a lista abre.
 - Ficam 80 frases de tipo por revelar para a medição seguinte.
+
+## Quinto verificador (commit `9abb063`): reprovou
+
+Relatório sem edições: `e-verificador-104-5.md`, com a pasta do mesmo nome. Corrigir e apagar por texto ficou resolvido (62 frases, nenhuma mudou nem propôs nada). Encontrou seis defeitos novos de gravidade 1 em registos novos:
+
+| | Causa | Correção (T-104x5) |
+|---|---|---|
+| D1 «dei 4 ml de brufen e não quis jantar» perdia a toma | a regra «não quis» valia em qualquer sítio da frase | `lgGivenFirst` (`ledger.js`): o que foi dado antes da recusa fica sempre |
+| D2 o que vinha depois de «vomitou 20 ml» ia para a nota | o padrão levava o resto da frase | `rest` em `scAfter` (`corrigir.js`): a nota acaba onde começa o registo seguinte |
+| D3 «brufen e vitamina D, 5 ml e 3 gotas» trocava as doses | só aceitava nomes de uma palavra | `vfTwo` (`vozfix.js`); continua a perguntar |
+| D4 «às 8h e às 16h» gravava 20:00 e 16:00 | cada hora era lida sozinha | numa lista, as horas sobem |
+| D5 «sessenta e dois vírgula cinco mg» gravava 2,5 mg | só guardava a última palavra | `val` (`vozfix.js`) lê o número inteiro; T-103v compara com um gerador à parte |
+| D6 «mil e duzentos mg» gravava 200 mg | idem | idem, e 1000 mg ou mais é sempre perguntado |
+
+Corrigido também, já vinha da 103: «acordou com febre e dei ben-u-ron 4 ml» abria só os conselhos de saúde e não gravava a toma (os outros sinais de alarme continuam primeiro); «14h mamou 12 min» gravava 852 minutos; «quase lhe dei», «o pai vai dar», «a médica disse para dar» e «não esquecer» gravavam uma toma; «brufen 4 ml não dei» gravava uma toma.
+
+As frases do verificador, depois da correção (deixaram de ser cegas): defeitos e variações 75, dos quais 1 difere só na forma da unidade (microgramas); doses 136 de 159 certas (antes 126); dia a dia 131 de 153 (antes 129); zonas atacadas 76 de 109 (antes 53). Duas que pioravam nesta passagem foram corrigidas a seguir.
+
+Por corrigir: horas «7h» lidas como 19:00 quando a frase só tem uma hora; «meia dúzia de ml» sem dose; dois medicamentos com duas horas e duas doses na mesma frase; supositório com mg.

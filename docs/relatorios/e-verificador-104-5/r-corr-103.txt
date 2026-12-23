@@ -1,0 +1,125 @@
+REGISTO-NOVO 103 (pt) «o brufen das 13h40 foram 3 ml, não 2,5» esp L 22T13:40 lista 0
+     Não percebi bem a hora. Foi às 13:40? | Cancelar | Sim, às 13:40 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «corrige a dose do brufen da uma e quarenta para 3 ml» esp L 22T13:40 lista 0
+     Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «o biberão das dez e meia foram 120 ml e não 130» esp L 22T10:30 lista 0
+     Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2
+REGISTO-NOVO 103 (pt) «afinal só bebeu 70 no último biberão» esp L 22T18:15 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «enganei-me no biberão das 14h20, eram 160» esp L 22T14:20 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «a fralda das 10h50 também tinha xixi» esp L 22T10:50 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «apaga o ben-u-ron das 10h15» esp L 22T10:15 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Apaga o Ben-u-ron das | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «apagar o último brufen» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Apagar o último Brufen | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «o brufen das 19h10 está repetido» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Brufen das | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «a última fralda está duplicada» esp L 22T17:30 lista 0
+     Xixi, cocó ou os dois? | Cancelar | Xixi | Cocó | Os dois | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «a temperatura das 14h era 37,6» esp L 22T14:00 lista 0
+     Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «a sesta da tarde acabou às 17h» esp L 22T15:00 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «corrige a sesta da manhã, acordou às 10h30» esp L 22T09:00 lista 0
+     Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Nota | acordou às 10h30 | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «a mamada do meio-dia foi do lado direito» esp L 22T12:00 lista 0
+     Que lado? | Cancelar | Esquerda | Direita | As duas | Saltar | Guardar já | 1 de 2
+OUTRO 103 (pt) «apaga a noite de ontem» esp L 21T22:00 || L 21T21:30 lista 0
+     Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «apaga a noite de ontem» | Ontem | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+REGISTO-NOVO 103 (pt) «elimina o ben-u-ron de ontem» esp L 21T14:00 lista 0
+     Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «o biberão de ontem às 19h30 foram 140 ml e não 150» esp L 21T19:30 lista 0
+     Não percebi bem a hora. Foi às 19:30? | Cancelar | Sim, às 19:30 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 2
+REGISTO-NOVO 103 (pt) «apaga o ben-u-ron de domingo» esp L 20T15:00 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Apaga o Ben-u-ron domingo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «a vitamina D das 8h não foi dada» esp L 22T08:00 lista 0
+     Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «elimina a vitamina D, não chegou a ser dada» esp L 22T08:00 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Elimina vitamina D não chegou ser | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «registei mal o brufen, foi às 18h40» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «troquei os medicamentos, o das 19h10 era ben-u-ron» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Medic amentos o das era Ben-u-ron | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «engano, o brufen era 3,5 ml» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Engano o Brufen era | 3,5 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «afinal o brufen não foi às 19h10, foi às 18h50» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | 2 partes ficaram por perceber | ~ | Corrigir o texto | Afinal o Brufen não | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «muda a hora do ben-u-ron para as 10h45» esp L 22T10:15 lista 0
+     Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «anula o brufen, ele cuspiu tudo» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «apaga a nota do vómito» esp L 22T12:30 || L lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sintoma | Apaga a nota do vómito | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «a última febre foi 37,4 e não 37,2» esp L 22T19:00 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | 37,2 °C | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «apaga a mamada das 16h45» esp L 22T16:45 lista 0
+     Que lado? | Cancelar | Esquerda | Direita | As duas | Saltar | Guardar já | 1 de 2
+OUTRO 103 (pt) «apaga o último registo» esp L lista 0
+     Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «apaga o último registo» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+OUTRO 103 (pt) «enganei-me» esp L lista 0
+     TOAST Não percebi nenhum registo
+OUTRO 103 (pt) «apaga o zyrtec das 9h» esp N0 lista 0
+     Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «apaga o zyrtec das 9h» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal
+REGISTO-NOVO 103 (pt) «corrige o clavamox para 3 ml» esp N0 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+OUTRO 103 (pt-BR) «exclui o último Alivium» esp L 22T19:10 lista 0
+     Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «exclui o último Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal
+REGISTO-NOVO 103 (pt-BR) «corrige a última mamadeira para 100 ml» esp L 22T18:15 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Salvar já | 1 de 1
+REGISTO-NOVO 103 (pt-BR) «o Tylenol das 10h15 foi 5 ml, não 4» esp L 22T10:15 lista 0
+     Percebi 1 registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Tylenol das | dado | Hoje | × | Não percebi: «foi 4» | Hoje | Registrar | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal
+REGISTO-NOVO 103 (pt-BR) «a última fralda foi só xixi» esp L 22T17:30 lista 0
+     Percebi 1 registro | Cancelar | ~ | Corrigir o texto | Fralda: xixi | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal
+REGISTO-NOVO 103 (en) «delete the last Nurofen» esp L 22T19:10 lista 0
+     I understood 1 entry | Cancel | ~ | Fix the text | Delete last Nurofen | given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong
+REGISTO-NOVO 103 (en) «the last Nurofen was 2.5 ml, not 3» esp L 22T19:10 lista 0
+     I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1
+REGISTO-NOVO 103 (en) «the 10:15 Calpol was logged twice» esp L 22T10:15 lista 0
+     I understood 1 entry | Cancel | ~ | Fix the text | Calpol | given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong
+REGISTO-NOVO 103 (en) «actually the last bottle was 100 ml» esp L 22T18:15 lista 0
+     Which milk? | Cancel | Formula | Breast milk | Skip | Save now | 1 of 1
+REGISTO-NOVO 103 (en) «the 2pm temperature should be 38.1» esp L 22T14:00 lista 0
+     I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1
+REGISTO-NOVO 103 (en) «the afternoon nap ended at 4:45» esp L 22T15:00 lista 0
+     I understood 1 entry | Cancel | ~ | Fix the text | Nap (asleep) | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong
+REGISTO-NOVO 103 (en) «remove yesterday's Calpol» esp L 21T14:00 lista 0
+     I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1
+REGISTO-NOVO 103 (en) «delete the vitamin D, it was never given» esp L 22T08:00 lista 0
+     I understood 1 entry | Cancel | ~ | Fix the text | Delete vitamin D it never given | given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong
+REGISTO-NOVO 103 (es) «borra el último Dalsy» esp L 22T19:10 lista 0
+     He entendido 1 registro | Cancelar | ~ | Corregir el texto | Borra el último Dalsy | dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal
+REGISTO-NOVO 103 (es) «el Apiretal de las 10:15 fueron 3 ml, no 4» esp L 22T10:15 lista 0
+     No entendí bien la hora. ¿Fue a las 10:15? | Cancelar | Sí, a las 10:15 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1
+REGISTO-NOVO 103 (es) «en realidad el último biberón fue de 100 ml» esp L 22T18:15 lista 0
+     ¿Qué leche? | Cancelar | Fórmula | Leche materna | Saltar | Guardar ya | 1 de 1
+REGISTO-NOVO 103 (es) «el último pañal está repetido» esp L 22T17:30 lista 0
+     ¿Pis, caca o los dos? | Cancelar | Pañal · 20:00 | Pis | Caca | Los dos | Saltar | Guardar ya | 1 de 1
+REGISTO-NOVO 103 (es) «elimina el Apiretal de ayer» esp L 21T14:00 lista 0
+     No entendí bien la hora. ¿Fue a las 20:00? | Cancelar | Sí, a las 20:00 | Ahora | Otra hora | OK | Saltar | Guardar ya | 1 de 1
+REGISTO-NOVO 103 (es) «me equivoqué, el biberón de las 14:20 fue de 150» esp L 22T14:20 lista 0
+     ¿Qué leche? | Cancelar | Fórmula | Leche materna | Saltar | Guardar ya | 1 de 1
+REGISTO-NOVO 103 (fr) «supprime le dernier Advil» esp L 22T19:10 lista 0
+     J'ai compris 1 note | Annuler | ~ | Corriger le texte | Supprime dernier Advil | donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris
+REGISTO-NOVO 103 (fr) «le Doliprane de 10h15 c'était 3 ml, pas 4» esp L 22T10:15 lista 0
+     Je n'ai pas bien compris l'heure. C'était à 10:15 ? | Annuler | Oui, à 10:15 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1
+REGISTO-NOVO 103 (fr) «en fait le dernier biberon était de 100 ml» esp L 22T18:15 lista 0
+     Quel lait ? | Annuler | Lait infantile | Lait maternel | Passer | Enregistrer maintenant | 1 sur 1
+REGISTO-NOVO 103 (fr) «la dernière couche est en double» esp L 22T17:30 lista 0
+     Pipi, caca ou les deux ? | Annuler | Pipi | Selles | Les deux | Passer | Enregistrer maintenant | 1 sur 1
+REGISTO-NOVO 103 (fr) «efface le Doliprane d'hier» esp L 21T14:00 lista 0
+     Je n'ai pas bien compris l'heure. C'était à 20:00 ? | Annuler | Oui, à 20:00 | Maintenant | Autre heure | OK | Passer | Enregistrer maintenant | 1 sur 1
+REGISTO-NOVO 103 (fr) «corrige la température de 14h à 38,1» esp L 22T14:00 lista 0
+     J'ai compris 1 note | Annuler | ~ | Corriger le texte | 38,1 °C | Fièvre | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris
+REGISTO-NOVO 103 (pt) «o último biberão foi às 18h30» esp L 22T18:15 lista 0
+     Quantos ml bebeu? | Cancelar | Biberão · 20:00 | 90 ml | 120 ml | 60 ml | Saltar | Guardar já | 1 de 2
+REGISTO-NOVO 103 (pt) «tira 10 ml ao biberão das 10h30» esp L 22T10:30 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «mete 3 ml no brufen das 13h40» esp L 22T13:40 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mete no Brufen das | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 103 (pt) «o primeiro biberão de hoje foram 100 ml» esp L 22T06:45 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 103 (pt) «o brufen da manhã estava mal, eram 2,5 ml» esp L 22T07:30 lista 0
+     Que leite? | Cancelar | Biberão · 2.5 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+103 {"REGISTO-NOVO":57,"OUTRO":5}

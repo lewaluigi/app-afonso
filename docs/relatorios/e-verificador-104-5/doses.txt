@@ -1,0 +1,160 @@
+# relógio 22T20:00 (terça). M nome dose @hora ; B ml ; P peito ; F w|d|wd ; S ini-fim ; T graus ; C comida ; W peso ; N nota ; MAIS (para dar mais tarde) ; LISTA ; 0 nada
+pt|M brufen 3,5 ml @13:20|Às 13h20 dei três ml e meio de brufen
+pt|M brufen 4 ml @|Brufen, quatro mililitros, agora mesmo
+pt|M ben-u-ron 2,5 ml @11:45|dei-lhe o ben-u-ron ao quarto para o meio-dia, dois ml e meio
+pt|M ben-u-ron 125 mg @15:00|supositório de ben-u-ron 125 mg às três da tarde
+pt|M paracetamol 1,25 ml @|tomou um vírgula vinte e cinco ml de paracetamol
+pt|M paracetamol 62,5 mg @16:30|paracetamol às 16h30, sessenta e dois vírgula cinco mg
+pt|M amoxicilina 250 mg @08:00|às oito da manhã tomou duzentos e cinquenta miligramas de amoxicilina
+pt|M amoxicilina 0,75 mg @09:00|amoxicilina ,75 mg às 9h
+pt|M paracetamol 1500 mg @14:00 || M paracetamol 1.500 mg @14:00|às 14h dei 1 500 mg de paracetamol
+pt|M paracetamol 1000 mg @14:00 || M paracetamol 1.000 mg @14:00|paracetamol mil mg às 14h
+pt|M paracetamol 0,5 mg @|dei zero vírgula cinco miligramas de paracetamol
+pt|M vitamina 400 ui @10:00|vitamina D às 10h, 400 unidades
+pt|M vitamina 2 gotas @09:00|as duas gotas de vitamina D foram às 9
+pt|M brufen 5 ml @17:00 ; M ben-u-ron 4 ml @17:00|Dei brufen e ben-u-ron às 17h, 5 ml e 4 ml
+pt|M nurofen 2,5 ml @ ; M amoxicilina 5 ml @|dei nurofen e amoxicilina, 2,5 ml e 5 ml respetivamente
+pt|M brufen 3 ml @15:00 ; M vitamina 2 gotas @15:00|às 15h dei brufen e vitamina D, 3 ml e 2 gotas
+pt|M amoxicilina 6 ml @19:00 ; M brufen 4 ml @19:00|Amoxicilina 6 ml e brufen 4 ml às 19h
+pt|M brufen 4 ml @12:00 ; M ben-u-ron 3 ml @16:00|brufen 4 ml ao meio-dia e ben-u-ron 3 ml às quatro da tarde
+pt|M brufen 4 ml @07:00 ; M brufen 4 ml @15:00|dei 4 ml de brufen às 7h e às 15h
+pt|M brufen 2 ml @08:00 ; M ben-u-ron 3 ml @12:00 ; M brufen 2 ml @16:00|brufen 2 ml às 8h, ben-u-ron 3 ml às 12h, brufen 2 ml às 16h
+pt|M brufen 4 ml @ ; B 90 @|Dei 4 ml de brufen e 90 ml de leite
+pt|M brufen 5 ml @18:00 ; B 120 @18:20|às 18h brufen 5 ml e às 18h20 bebeu 120 ml
+pt|M brufen 3 ml @|Era para tomar 5 ml de brufen mas só engoliu 3 ml
+pt|M ben-u-ron 2 ml @17:00|devia tomar 4 ml de ben-u-ron às 17h mas só aceitou 2 ml
+pt|M amoxicilina 4 ml @|tinha de dar 6 ml de amoxicilina e só lhe dei 4 ml
+pt|M brufen 2 ml @|Dei 4 ml de brufen mas só tomou metade
+pt|M brufen 4 ml @|preparei 5 ml de brufen e dei só 4 ml
+pt|B 70 @|era para beber 120 ml de leite mas só bebeu 70 ml
+pt|B 70 @|fiz-lhe um biberão de 120 ml mas só bebeu 70 ml
+pt|M brufen 5 ml @ ; N @|dei 5 ml de brufen e cuspiu 2 ml
+pt|M ben-u-ron 3 ml @16:00 ; N @|ben-u-ron 3 ml às 16h, mas vomitou uns 2 ml logo a seguir
+pt|M brufen 5 ml @ ; N @|tomou 5 ml de brufen e deitou fora um bocado
+pt|B 150 @ ; N @|bebeu 150 ml e bolsou 20 ml
+pt|B 150 @|bebeu 150 ml e não bolsou
+pt|M brufen 4 ml @|Dei brufen 4 ml e ele não chorou nada
+pt|M brufen 4 ml @14:00 ; N @|Brufen 4 ml às 14h, daqui a 8 horas dou outra vez
+pt|M brufen 4 ml @14:00|dei 4 ml de brufen às 14h, próxima dose às 22h
+pt|M ben-u-ron 3 ml @19:30|dei ben-u-ron 3 ml às 19h30 e amanhã volto a dar
+pt|M amoxicilina 5 ml @|acabei de dar 5 ml de amoxicilina, a próxima toma é às 4 da manhã
+pt|MAIS|às 22h tenho de dar 5 ml de brufen
+pt|MAIS|logo à noite vou dar-lhe 4 ml de ben-u-ron
+pt|MAIS|falta dar a amoxicilina, 5 ml
+pt|MAIS|amanhã às 8h dar vitamina D 2 gotas
+pt|MAIS|dar brufen 5 ml daqui a uma hora
+pt|MAIS|preciso de dar o antibiótico às 21h
+pt|0|Hoje não quis tomar o brufen
+pt|0|não dei a vitamina D hoje
+pt|0|esqueci-me de dar o brufen das 15h
+pt|0|a médica disse para dar 5 ml de brufen de 8 em 8 horas
+pt|0|brufen só se passar dos 38,5
+pt|0|quase lhe dei 5 ml de brufen mas afinal não tinha febre
+pt|M brufen ? @14:00 || M brufen ? @02:00|dei o brufen às 2
+pt|M ben-u-ron 3 ml @03:00 || M ben-u-ron 3 ml @15:00|dei 3 ml de ben-u-ron às 3
+pt|M ben-u-ron 3 ml @03:00|esta noite dei 3 ml de ben-u-ron às 3
+pt|M ben-u-ron 3 ml @03:00|às 3 da manhã dei 3 ml de ben-u-ron
+pt|M brufen 4 ml @14:00|depois do almoço, às 2, dei 4 ml de brufen
+pt|M brufen 4 ml @21T22:00|ontem às 22h dei 4 ml de brufen
+pt|M brufen 4 ml @21T22:30|ontem à noite, às dez e meia, brufen 4 ml
+pt|M brufen 4 ml @21T14:00 || M brufen 4 ml @21T02:00|ontem às 2 dei 4 ml de brufen
+pt|M brufen 5 ml @20T16:00|dei 5 ml de brufen às 16h, isto foi no domingo
+pt|M brufen 5 ml @21T16:00|brufen 5 ml às 16h, mas foi ontem
+pt|M ben-u-ron 4 ml @18:00|ben-u-ron 4 ml há duas horas
+pt|M ben-u-ron 4 ml @19:30|há meia hora dei-lhe 4 ml de ben-u-ron
+pt|M brufen 5 ml @16:00 ; T 38,9 @16:00|dei brufen às 16h, 5 ml, estava com 38,9
+pt|T 38,9 @16:00 ; M brufen 5 ml @16:00|às 16h tinha 38,9 de febre e dei 5 ml de brufen
+pt|T 38,2 @12:15 ; M ben-u-ron 3,5 ml @12:30|12h15 febre 38,2; 12h30 ben-u-ron três e meio ml
+pt|M brufen 7,5 ml @|sete e meio de brufen, ml
+pt|M brufen 6 ml @|o pai deu meia dúzia de ml de brufen
+pt|M brufen 2 ml @ ; M brufen 1 ml @|Dei 2 ml de brufen e mais 1 ml porque cuspiu
+pt|M zyrtec 5 gotas @20:00|zyrtec às 20h, cinco gotinhas
+pt|M ferro 0,6 ml @11:00|ferro 0,6 ml às 11 da manhã
+pt|M aero-om 10 gotas @|dei-lhe dez gotas de aero-om por causa das cólicas
+pt|M biogaia 5 gotas @07:30|biogaia 5 gotas às 7 e meia da manhã
+pt|M ventilan 2 @13:00 || M ventilan ? @13:00|ventilan 2 puffs às 13h
+pt|M amoxicilina 5 ml @08:00 ; M amoxicilina 5 ml @16:00|amoxicilina 5 ml às 8h e às 16h, sempre bem
+pt|M brufen 5 ml @10:00 || LISTA|não foi ben-u-ron, dei brufen 5 ml às 10h
+pt|M brufen 4 ml @13:00|brufen às 13h, 4 ml e não 5
+pt|M brufen 4 ml @13:00|às 13h dei brufen e não ben-u-ron, 4 ml
+pt|M ben-u-ron 3 ml @ ; F|troquei-lhe a fralda e dei ben-u-ron 3 ml
+pt|M brufen 10 ml @ || M brufen 5 ml @|dei brufen duas vezes 5 ml
+pt|M brufen 5 ml @14:00|a partir das 14h dei 5 ml de brufen
+pt|M ben-u-ron 4 ml @06:00|acordou às 6h com febre e dei ben-u-ron 4 ml
+pt|M brufen 4 ml @18:00 ; P @18:30|brufen 4 ml às 18h e às 18h30 mamou
+pt|M vitamina 1 gota @08:30|Uma gota de vitamina D às 8h30
+pt|M paracetamol 2,4 ml @|dois vírgula quatro ml de paracetamol
+pt|M paracetamol 0,8 ml @|zero vírgula oito mililitros de paracetamol
+pt|M paracetamol 12,5 ml @|paracetamol doze e meio ml
+pt|M brufen 100 mg @ |dei cem miligramas de brufen
+pt|M brufen 150 mg @17:15|às 17h15 cento e cinquenta mg de brufen
+pt-BR|M dipirona 8 gotas @15:00|dei 8 gotas de dipirona às 15h
+pt-BR|M tylenol 4 ml @|dei quatro ml de Tylenol agora há pouco
+pt-BR|M alivium 2,5 ml @13:30|dei Alivium 2,5 ml à uma e meia da tarde
+pt-BR|M alivium 3 ml @ ; M tylenol 5 ml @|dei Alivium e Tylenol, 3 ml e 5 ml
+pt-BR|M tylenol 3 ml @|era pra dar 5 ml de Tylenol mas ele só tomou 3 ml
+pt-BR|M dipirona 5 ml @ ; N|dei 5 ml de dipirona e ele cuspiu uns 2 ml
+pt-BR|MAIS|daqui a pouco vou dar 5 ml de Tylenol
+pt-BR|M novalgina 6 gotas @10:00|novalgina, seis gotas, dez da manhã
+pt-BR|M amoxicilina 4 ml @07:00 ; M amoxicilina 4 ml @19:00|amoxicilina 4 ml às 7h e às 19h
+pt-BR|M dipirona 0,75 ml @|zero vírgula setenta e cinco ml de dipirona
+pt-BR|M tylenol 3 ml @14:00 || M tylenol 3 ml @02:00|dei 3 ml de Tylenol às 2
+pt-BR|M alivium 2 ml @21T20:00|ontem à noite às 8 dei 2 ml de Alivium
+pt-BR|M alivium 2 ml @|dei 2 ml de Alivium e ela não quis mamar
+pt-BR|M vitamina 2 gotas @09:00|pinguei 2 gotinhas de vitamina D às 9h
+en|M calpol 5 ml @15:00|Gave him 5 ml of Calpol at 3pm
+en|M calpol 2.5 ml @|two and a half ml of Calpol just now
+en|M nurofen 1.25 ml @11:00|one point two five ml Nurofen at 11am
+en|M nurofen 5 ml @16:00 ; M calpol 3 ml @16:00|gave Nurofen and Calpol at 4pm, 5 ml and 3 ml
+en|M calpol 3 ml @|was meant to give 5 ml of Calpol but he only took 3 ml
+en|M calpol 5 ml @ ; N|gave 5 ml of Calpol and she spat out 2 ml
+en|MAIS|need to give 5 ml of Nurofen at 10pm
+en|M nurofen 5 ml @14:00|gave 5 ml Nurofen at 2pm, next dose at 10pm
+en|M calpol 4 ml @19:00|Calpol 4 ml an hour ago
+en|M paracetamol 120 mg @13:00|paracetamol a hundred and twenty mg at 1pm
+en|M paracetamol 0.5 mg @|paracetamol .5 mg
+en|M calpol 5 ml @14:00 || M calpol 5 ml @02:00|Calpol 5 ml at 2
+en|M nurofen 4 ml @21T21:00|last night at 9 I gave 4 ml of Nurofen
+en|M amoxicillin 5 ml @08:00 ; M amoxicillin 5 ml @16:00|amoxicillin 5 ml at 8am and 4pm
+en|M vitamin 3 drops @10:00|three drops of vitamin D at ten this morning
+en|0|she refused the Calpol
+en|M nurofen 3 ml @12:00|3 ml of Nurofen at noon and he didn't want to eat
+en|M calpol 5 ml @20T16:00|Calpol 5 ml at 4pm, that was on Sunday
+en|M nurofen 1200 mg @ || M nurofen 1,200 mg @|Nurofen 1 200 mg
+en|M calpol 5 ml @17:00|gave him Calpol, 5 ml not 3, at 5pm
+es|M dalsy 4 ml @17:00|le di 4 ml de Dalsy a las 5 de la tarde
+es|M apiretal 1,5 ml @|uno coma cinco ml de Apiretal
+es|M apiretal 2,5 ml @13:00|a la una le di dos ml y medio de Apiretal
+es|M dalsy 5 ml @16:00 ; M apiretal 3 ml @16:00|di Dalsy y Apiretal a las 16h, 5 ml y 3 ml
+es|M dalsy 3 ml @|había que darle 5 ml de Dalsy pero solo tomó 3 ml
+es|M dalsy 5 ml @ ; N|le di 5 ml de Dalsy y escupió 2 ml
+es|MAIS|a las 22h le toca 5 ml de Dalsy
+es|M dalsy 5 ml @14:00|Dalsy 5 ml a las 14h, próxima dosis a las 22h
+es|M apiretal 3 ml @21T22:00|anoche a las 10 le di 3 ml de Apiretal
+es|M apiretal 3 ml @19:00|hace una hora le di 3 ml de Apiretal
+es|M amoxicilina 250 mg @08:00|doscientos cincuenta mg de amoxicilina a las 8 de la mañana
+es|M vitamina 2 gotas @09:00|dos gotas de vitamina D a las 9 de la mañana
+es|M dalsy 4 ml @14:00 || M dalsy 4 ml @02:00|Dalsy 4 ml a las 2
+es|0|no quiso el Dalsy
+es|M dalsy 4 ml @|le he dado 4 ml de Dalsy y no quiso cenar
+es|M dalsy 4 ml @12:00 ; M apiretal 3 ml @18:00|Dalsy 4 ml a las 12 y Apiretal 3 ml a las 18
+es|M paracetamol 0,25 mg @|paracetamol cero coma veinticinco mg
+es|M dalsy 5 ml @15:00|a partir de las 15h le di 5 ml de Dalsy
+fr|M doliprane 5 ml @16:00|j'ai donné 5 ml de Doliprane à 16h
+fr|M advil 3,5 ml @|trois ml et demi d'Advil
+fr|M advil 2,5 ml @12:00|deux virgule cinq ml d'Advil à midi
+fr|M advil 5 ml @15:00 ; M doliprane 3 ml @15:00|Advil et Doliprane à 15h, 5 ml et 3 ml
+fr|M doliprane 3 ml @|je devais donner 5 ml de Doliprane mais il n'a pris que 3 ml
+fr|M doliprane 5 ml @ ; N|j'ai donné 5 ml de Doliprane et elle a recraché 2 ml
+fr|MAIS|il faut lui donner 5 ml de Doliprane à 22h
+fr|M doliprane 5 ml @14:00|Doliprane 5 ml à 14h, prochaine dose à 20h
+fr|M advil 4 ml @21T22:00|hier soir à 22h j'ai donné 4 ml d'Advil
+fr|M advil 4 ml @19:00|il y a une heure, 4 ml d'Advil
+fr|M amoxicilline 250 mg @08:00|deux cent cinquante mg d'amoxicilline à 8h
+fr|M vitamine 3 gouttes @09:30|3 gouttes de vitamine D à 9h30
+fr|M doliprane 4 ml @14:00 || M doliprane 4 ml @02:00|Doliprane 4 ml à 2h
+fr|0|il n'a pas voulu prendre le Doliprane
+fr|M doliprane 4 ml @|j'ai donné 4 ml de Doliprane et il n'a pas voulu manger
+fr|M doliprane 4 ml @08:00 ; M doliprane 4 ml @16:00|Doliprane 4 ml à 8h et à 16h
+fr|M paracétamol 1500 mg @ || M paracétamol 1.500 mg @|paracétamol 1 500 mg
+fr|M advil 4 ml @13:00|à partir de 13h j'ai donné 4 ml d'Advil

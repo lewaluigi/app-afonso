@@ -1,0 +1,599 @@
+[
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen não quis jantar dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis jantar | Corrigir o texto | Brufen não quis jantar | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Dei 4 ml de brufen e não quis jantar"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis jantar | Corrigir o texto | Nota | Dei 4 ml de brufen e não quis jantar | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "dei 4 ml de brufen e não quis jantar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen não quis lanchar dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis lanchar | Corrigir o texto | Brufen não quis lanchar | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Dei 4 ml de brufen e não quis lanchar"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis lanchar | Corrigir o texto | Nota | Dei 4 ml de brufen e não quis lanchar | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "dei 4 ml de brufen e não quis lanchar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 15:00 name=Ben-u-ron não quis almoçar dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 3 ml de ben-u-ron às 15h e não quis almoçar | Corrigir o texto | Ben-u-ron não quis almoçar | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 15:00 text=Dei 3 ml de ben-u-ron às 15h e não quis almoçar"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 3 ml de ben-u-ron às 15h e não quis almoçar | Corrigir o texto | Nota | Dei 3 ml de ben-u-ron às 15h e não quis almoçar | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M ben-u-ron 3 ml @15:00",
+  "t": "dei 3 ml de ben-u-ron às 15h e não quis almoçar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen ele não quis sopa dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | 1 parte ficou por perceber | dei 4 ml de brufen e ele não quis a sopa | Corrigir o texto | Brufen ele não quis sopa | 4 ml · dado | Hoje | × | Não percebi: «a sopa» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen dose=4 ml",
+    "note 22 20:00 text=ele não quis a sopa"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 2 registos | Cancelar | dei 4 ml de brufen e ele não quis a sopa | Corrigir o texto | Brufen | 4 ml · dado | Hoje | × | Nota | ele não quis a sopa | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "dei 4 ml de brufen e ele não quis a sopa"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen não quis ir dormir dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis ir dormir | Corrigir o texto | Brufen não quis ir dormir | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Dei 4 ml de brufen e não quis ir dormir"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei 4 ml de brufen e não quis ir dormir | Corrigir o texto | Nota | Dei 4 ml de brufen e não quis ir dormir | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "dei 4 ml de brufen e não quis ir dormir"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen mas não quis água dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei-lhe 4 ml de brufen mas não quis água | Corrigir o texto | Brufen mas não quis água | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Dei-lhe 4 ml de brufen mas não quis água"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | dei-lhe 4 ml de brufen mas não quis água | Corrigir o texto | Nota | Dei-lhe 4 ml de brufen mas não quis água | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "dei-lhe 4 ml de brufen mas não quis água"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Brufen não quis mais nada dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | tomou 4 ml de brufen e não quis mais nada | Corrigir o texto | Brufen não quis mais nada | 4 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Tomou 4 ml de brufen e não quis mais nada"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | tomou 4 ml de brufen e não quis mais nada | Corrigir o texto | Nota | Tomou 4 ml de brufen e não quis mais nada | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @",
+  "t": "tomou 4 ml de brufen e não quis mais nada"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Tylenol não quis jantar dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registro | Cancelar | dei 4 ml de Tylenol e não quis jantar | Corrigir o texto | Tylenol não quis jantar | 4 ml · dado | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Dei 4 ml de tylenol e não quis jantar"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registro | Cancelar | dei 4 ml de Tylenol e não quis jantar | Corrigir o texto | Nota | Dei 4 ml de tylenol e não quis jantar | Hoje | × | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt-BR",
+  "e": "M tylenol 4 ml @",
+  "t": "dei 4 ml de Tylenol e não quis jantar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Dalsy no quiso cenar dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le di 4 ml de Dalsy y no quiso cenar | Corregir el texto | Dalsy no quiso cenar | 4 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=Le di 4 ml de dalsy y no quiso cenar"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le di 4 ml de Dalsy y no quiso cenar | Corregir el texto | Nota | Le di 4 ml de dalsy y no quiso cenar | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M dalsy 4 ml @",
+  "t": "le di 4 ml de Dalsy y no quiso cenar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 17:00 name=Apiretal no quiso merendar dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | a las 17h le di 3 ml de Apiretal y no quiso merendar | Corregir el texto | Apiretal no quiso merendar | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST 1 registro guardado\nDeshacer"
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 17:00 text=A las 17h le di 3 ml de apiretal y no quiso merendar"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | a las 17h le di 3 ml de Apiretal y no quiso merendar | Corregir el texto | Nota | A las 17h le di 3 ml de apiretal y no quiso merendar | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M apiretal 3 ml @17:00",
+  "t": "a las 17h le di 3 ml de Apiretal y no quiso merendar"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Dalsy no quiso comer dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 4 ml de Dalsy y no quiso comer | Corregir el texto | He dado Dalsy no quiso comer | 4 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Dalsy dose=4 ml",
+    "note 22 20:00 text=no quiso comer"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 2 registros | Cancelar | le he dado 4 ml de Dalsy y no quiso comer | Corregir el texto | He dado Dalsy | 4 ml · dado | Hoy | × | Nota | no quiso comer | Hoy | × | Guardar 2 registros | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M dalsy 4 ml @",
+  "t": "le he dado 4 ml de Dalsy y no quiso comer"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Calpol he didn' t want dinner dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "I understood 1 entry | Cancel | gave 4 ml of Calpol and he didn't want dinner | Fix the text | Calpol he didn' t want dinner | 4 ml · given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Calpol he didn' t want dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "I understood 1 entry | Cancel | gave 4 ml of Calpol and he didn't want dinner | Fix the text | Calpol he didn' t want | 4 ml · given | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "en",
+  "e": "M calpol 4 ml @",
+  "t": "gave 4 ml of Calpol and he didn't want dinner"
+ },
+ {
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle",
+    "med 22 20:00 name=Nurofen dose=5 ml"
+   ],
+   "out": [],
+   "seen": [
+    "How many ml did the baby drink? | Cancel | Bottle · 20:00 | 90 ml | 120 ml | 60 ml | Skip | Save now | 1 of 2",
+    "I understood 2 entries | Cancel | 5 ml of Nurofen and she didn't want her bottle | Fix the text | Nurofen | 5 ml · given | Today | × | Bottle | Today | × | Save 2 entries | Tap an entry to correct it. Check the times. | I got this wrong",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle",
+    "med 22 20:00 name=Nurofen dose=5 ml"
+   ],
+   "out": [],
+   "seen": [
+    "How many ml did the baby drink? | Cancel | Bottle · 20:00 | 90 ml | 120 ml | 60 ml | Skip | Save now | 1 of 2",
+    "I understood 2 entries | Cancel | 5 ml of Nurofen and she didn't want her bottle | Fix the text | Nurofen | 5 ml · given | Today | × | Bottle | Today | × | Save 2 entries | Tap an entry to correct it. Check the times. | I got this wrong",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "en",
+  "e": "M nurofen 5 ml @",
+  "t": "5 ml of Nurofen and she didn't want her bottle"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Doliprane n' pas voulu dîner dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "J'ai compris 1 note | Annuler | j'ai donné 4 ml de Doliprane et il n'a pas voulu dîner | Corriger le texte | Doliprane n' pas voulu dîner | 4 ml · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "note 22 20:00 text=J'ai donné 4 ml de doliprane il n'a pas voulu dîner"
+   ],
+   "out": [],
+   "seen": [
+    "J'ai compris 1 note | Annuler | j'ai donné 4 ml de Doliprane et il n'a pas voulu dîner | Corriger le texte | Note | J'ai donné 4 ml de doliprane il n'a pas voulu dîner | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "fr",
+  "e": "M doliprane 4 ml @",
+  "t": "j'ai donné 4 ml de Doliprane et il n'a pas voulu dîner"
+ },
+ {
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle",
+    "med 22 20:00 name=Advil dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Combien de ml a-t-il bu ? | Annuler | Biberon · 20:00 | 90 ml | 120 ml | 60 ml | Passer | Enregistrer maintenant | 1 sur 2",
+    "J'ai compris 2 notes | Annuler | j'ai donné 4 ml d'Advil et elle n'a pas voulu son biberon | Corriger le texte | Advil | 4 ml · donné | Aujourd'hui | × | Biberon | Aujourd'hui | × | Enregistrer 2 notes | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris",
+    "TOAST 2 notes enregistrées\nAnnuler"
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle",
+    "med 22 20:00 name=Advil dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Combien de ml a-t-il bu ? | Annuler | Biberon · 20:00 | 90 ml | 120 ml | 60 ml | Passer | Enregistrer maintenant | 1 sur 2",
+    "J'ai compris 2 notes | Annuler | j'ai donné 4 ml d'Advil et elle n'a pas voulu son biberon | Corriger le texte | Advil | 4 ml · donné | Aujourd'hui | × | Biberon | Aujourd'hui | × | Enregistrer 2 notes | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "fr",
+  "e": "M advil 4 ml @",
+  "t": "j'ai donné 4 ml d'Advil et elle n'a pas voulu son biberon"
+ },
+ {
+  "103": {
+   "j": "PERG",
+   "inn": [
+    "feed 22 20:00 m=bottle ml=10",
+    "feed 22 16:00 m=bottle ml=120",
+    "med 22 20:00 name=Brufen dose=5 ml"
+   ],
+   "out": [],
+   "seen": [
+    "A hora 16:00 é de qual registo? | Cancelar | Biberão · 120 ml · 16:00 | Biberão · 120 ml | Biberão · 10 ml | Saltar | Guardar já | 1 de 3",
+    "Percebi 3 registos | Cancelar | 1 parte ficou por perceber | bebeu 120 ml às 16h, bolsou 10 ml e depois dei 5 ml de brufen | Corrigir o texto | Biberão · 120 ml | Hoje | A hora 16:00 pode ser de outro registo: confirma | × | Biberão · 10 ml | Hoje | × | Não percebi: «bolsou 10 ml» | Hoje | Registar | × | Brufen | 5 ml · dado | Hoje | × | Guardar 3 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 16:00 m=bottle ml=120",
+    "note 22 20:00 text=bolsou 10 ml e depois dei 5 ml de brufen"
+   ],
+   "out": [],
+   "seen": [
+    "Que leite? | Cancelar | Biberão · 120 ml · 16:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1",
+    "Percebi 2 registos | Cancelar | bebeu 120 ml às 16h, bolsou 10 ml e depois dei 5 ml de brufen | Corrigir o texto | Biberão · 120 ml | Hoje | × | Nota | bolsou 10 ml e depois dei 5 ml de brufen | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "B 120 @16:00 ; M brufen 5 ml @",
+  "t": "bebeu 120 ml às 16h, bolsou 10 ml e depois dei 5 ml de brufen"
+ },
+ {
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle ml=1",
+    "med 22 20:00 name=Ben-u-ron dose=4 ml",
+    "temp 22 20:00 c=38.5"
+   ],
+   "out": [],
+   "seen": [
+    "Que leite? | Cancelar | Biberão · 1 ml · 20:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1",
+    "Percebi 3 registos | Cancelar | dei 4 ml de ben-u-ron, cuspiu 1 ml, e tem 38,5 de febre | Corrigir o texto | Ben-u-ron | 4 ml · dado | Hoje | × | Biberão · 1 ml | Hoje | × | 38,5 °C | Febre | Hoje | × | Guardar 3 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "PERG",
+   "inn": [
+    "med 22 20:00 name=Ben-u-ron dose=4 ml",
+    "note 22 20:00 text=cuspiu 1 ml, e tem 38,5 de febre"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a dose. Foi 4 ml? | Cancelar | Ben-u-ron · 4 ml · dado · 20:00 | Sim, 4 ml | Deixar sem dose | Saltar | Guardar já | 1 de 1",
+    "Percebi 2 registos | Cancelar | dei 4 ml de ben-u-ron, cuspiu 1 ml, e tem 38,5 de febre | Corrigir o texto | Ben-u-ron | 4 ml · dado | Hoje | Não percebi bem a dose: ficou 4 ml. Confirma antes de guardar | × | Nota | cuspiu 1 ml, e tem 38,5 de febre | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M ben-u-ron 4 ml @ ; T 38,5 @",
+  "t": "dei 4 ml de ben-u-ron, cuspiu 1 ml, e tem 38,5 de febre"
+ },
+ {
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "temp 22 20:00 c=37.5"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | ferro trinta e sete vírgula cinco miligramas | Corrigir o texto | 37,5 °C | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "PERG",
+   "inn": [
+    "med 22 20:00 name=Ferro dose=7,5 miligramas"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a hora. Foi às 20:00? | Cancelar | Sim, às 20:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1",
+    "Percebi 1 registo | Cancelar | ferro trinta e sete vírgula cinco miligramas | Corrigir o texto | Ferro | 7,5 miligramas · dado | Hoje | Não percebi bem a hora: ficou 20:00 | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M ferro 37,5 mg @",
+  "t": "ferro trinta e sete vírgula cinco miligramas"
+ },
+ {
+  "103": {
+   "j": "PERG",
+   "inn": [],
+   "out": [],
+   "seen": [
+    "Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | amoxicilina trezentos e doze vírgula cinco mg | Corrigir o texto | Não percebi: «amoxicilina 312.5 mg» | Hoje | Registar | × | Toca em Registar para dizer o que foi. | Percebi mal"
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=Amoxicilina dose=312,5 mg"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | amoxicilina trezentos e doze vírgula cinco mg | Corrigir o texto | Amoxicilina | 312,5 mg · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M amoxicilina 312,5 mg @",
+  "t": "amoxicilina trezentos e doze vírgula cinco mg"
+ },
+ {
+  "103": {
+   "j": "certo",
+   "inn": [
+    "nappy 22 18:30 w=0 d=1",
+    "med 22 18:00 name=Brufen próxima dose=4 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a hora. Foi às 18:00? | Cancelar | Brufen próxima · 4 ml · dado · 18:00 | Sim, às 18:00 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1",
+    "Percebi 2 registos | Cancelar | brufen 4 ml às 18h, próxima toma às 2h, cocó às 18h30 | Corrigir o texto | Brufen próxima | 4 ml · dado | Hoje | Não percebi bem a hora: ficou 18:00 | × | Fralda: cocó | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "MAIS",
+   "inn": [],
+   "out": [],
+   "seen": [
+    "Ainda não foi dado? | Cancelar | «brufen 4 ml às 18h, próxima toma às 2h, cocó às 18h30» | Parece ser para dar mais tarde. Só fica registado como dado se já foi. | Já foi dado | Guardar como nota"
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 4 ml @18:00 ; F d @18:30",
+  "t": "brufen 4 ml às 18h, próxima toma às 2h, cocó às 18h30"
+ }
+]
