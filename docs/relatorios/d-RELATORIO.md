@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (759 verificações, pelo texto, pela pergunta e pela confirmação) | 265 | 759 |
+| `doses.test.js` (774 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 774 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -90,6 +90,12 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - «brufen 40 mg/ml, 3 ml e biberão de 120 ml» dá 3 ml de brufen e 120 ml de leite. A vírgula que ficava depois do frasco separava a dose do nome.
 - A pergunta do frasco é feita só ao medicamento desse frasco, e «4 g por 30 ml» (a medida do leite em pó) deixou de contar como frasco.
 - Um ensaio meu da sexta ronda exigia a pergunta a todos os medicamentos da frase. Estava largo demais: em «100 mg/5 ml de brufen e meio ml de vitamina D», a vitamina D é clara. Passou a exigir a pergunta ao medicamento do frasco.
+
+**Oitava ronda** (`d-verificador-doses-8.md`, sobre `f524191`): reprovada, e corrigida com uma regra mais simples.
+
+- Limitar a pergunta ao medicamento do frasco, como fiz na sétima ronda, calou frases erradas. Desfiz essa parte. Agora, dita a concentração de um frasco, a app pergunta a dose de **todos** os medicamentos da frase, mesmo quando não encontrou dose nenhuma («Qual foi a dose?»). Pergunta mais vezes do que o preciso, e foi de propósito.
+- Os testes que na sétima ronda exigiam «sem pergunta» na vitamina D e no paracetamol passaram a exigir a pergunta. É uma mudança de decisão, não um acerto dos testes à app.
+- «dei vitamina D e brufen 3 ml», sem frasco, dá os 3 ml à vitamina D. Já era assim na 102. Na 103 a app passou a perguntar; a separação certa dos dois medicamentos vem na 104.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
@@ -278,3 +284,11 @@ Nada disto foi testado num telemóvel real.
 ## Falha de ponta a ponta explicada (T-103s)
 
 A parte `ponta-a-ponta` falhou uma vez no GitHub (51277885784, no ramo da 104): «elle a dormi à quatre heures 1 heure», em francês, ficou guardado como nota. Não foi acaso. A app lia 4:01 em vez de «às 4, durante 1 hora», e o erro só se via a certas horas do dia, quando o conjunto calhava depois das 4 da manhã. O erro já existia na 103 e nas anteriores. Corrigido na 103, com 4 casos em `hora-entre.test.js`: 3 falham no código antigo e passam no novo.
+
+## Falha de `adversarial5` explicada («Atualizar acesso na conta Google»)
+
+No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando correu sozinho.
+
+- **Causa:** está no ensaio. Lia o texto da folha 300 ms depois de a abrir, e o aviso «Esta conta já guarda o acesso de uma família» só aparece quando o servidor responde. Num computador lento, o aviso chegava depois dessa leitura, mas ainda a tempo de estar à vista antes do toque em «Guardar».
+- **Prova:** com a resposta do servidor atrasada 500 ms e 1,5 s antes do toque, o ensaio antigo falha sempre da mesma maneira. O novo lê a folha logo antes do toque e passa.
+- **A app não mudou.** Com o toque dado 350 ms depois de preencher, sem tempo para ler o aviso, também não substitui em silêncio.

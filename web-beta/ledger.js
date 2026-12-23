@@ -1268,7 +1268,7 @@ function ledgerParse(text, now, ctx) {
   const L = lgL(), out = [];
   text = lgAgoJoin(String(text || ''));
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
-  const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK, bottleAsk = doseAsk && VF_BOTTLE; // (a dose put together from a comma out of place)
+  const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK, bottles = typeof vozFix === 'function' ? VF_BOTTLE : null; // (a dose put together from a comma out of place)
   const guess = typeof VF_GUESS === 'object' ? VF_GUESS.slice() : []; // values rebuilt from garbled words: highlighted
   // the numbers and the known words read again in the mended words
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
@@ -1445,8 +1445,9 @@ function ledgerParse(text, now, ctx) {
       const x2 = dm && /(?:^|[^\da-z.,:])\d+(?:p\d+)? ?(?:x|×|\*|vez(?:es)?(?: de)?|times|veces|fois|ou|or|o|a|to|-|–)? ?$/.test(rest.slice(0, rest.indexOf(dm[0]))) || dm && /\b(?:entre|between) \d+(?:p\d+)? (?:e|y|et|and) \d/.test(n) || dm && /\b(?:\d+|duas|tres|two|three|dos|deux|trois) (?:vezes|times|veces|fois)\b|\b(?:twice|o dobro|the double|el doble)\b/.test(n);
       // and so is a dose no baby is given in one go: a number joined to another ("8 e 30 vírgula 5 ml") looks like this
       const big = dm && lgNum(dm[1]) > (/^(?:ml|mililitros|millilitres?)$/.test(dm[2]) ? 15 : 25);
-      const mr = add(r), bot = bottleAsk && (!L.med.test(VF_BOTTLE_NEAR) || lgNorm(mr.name || '').split(' ').some(w => w.length > 2 && VF_BOTTLE_NEAR.includes(w))); // (only the medicine of that bottle)
-      if (bot && !mr.dose) mr.dose = LANG === 'en' ? bottleAsk.replace(',', '.') : bottleAsk.replace('.', ','); if (x2 || big || doseAsk && dm && (!bottleAsk || bot) || bot) mr._dq = 1;
+      // "dei vitamina D e brufen 3 ml": two medicines said and one record. Whose dose it is is asked, never guessed
+      const MM = dm ? [...n.matchAll(new RegExp(L.med.source, 'g'))].filter(m => !/^(?:medic|gotas|drops|gouttes|dos[ei]|remedio|xarope|syrup|jarabe|sirop|supp?osit)/.test(m[0])) : [], two = MM.some((m, i) => i && lgNorm(m[0]) !== lgNorm(MM[i - 1][0]) && / (?:e|y|et|and|mais|plus|com|with|con|avec) |,/.test(n.slice(MM[i - 1].index, m.index)));
+      const mr = add(r); if (x2 || big || two || doseAsk && dm) mr._dq = 1;
       if (mk) { const b = { k: 'feed', m: 'bottle', ml: lgNum(mk[1]) }; if (L.bm.test(mk[0])) b.milk = 'breast'; else if (L.fo.test(mk[0])) b.milk = 'formula'; add(b); }
     }
     else if (L.pump.test(n.replace(L.bm, ' ')) || /\b(tirei|tire|saque)\b/.test(n.replace(L.bm, ' ')) && /\b(ml|leite|lait|leche)\b/.test(n) && !L.nappy.test(n)) { const r = { k: 'pump' }, v = vol(); if (v != null) r.ml = v; if (side) r.side = side; if (d.ms) r.dur = Math.round(d.ms / 60e3); add(r); }
@@ -1563,12 +1564,15 @@ function ledgerParse(text, now, ctx) {
     if (mates.length && tw && mates.some(x => x._t || x.ts === r.ts)) r._hq = { why: 'which' }; }
   if (typeof falaClean === 'function') for (const r of out) for (const k of ['text', 'food', 'name']) if (typeof r[k] === 'string') r[k] = falaClean(r[k]); // the marks of falado.js
   out.words = clauses.map(c => c.filter(x => !x.syn).map(x => typeof falaClean === 'function' ? falaClean(x.w) : x.w));
+  // the strength of a bottle was said: the dose of every medicine is asked. With one medicine, one bottle and no small amount
+  // left loose, the question starts from the volume of the bottle; otherwise it starts from nothing, never from a guess
+  if (bottles) { const M = out.filter(r => r.k === 'med'), v = M.length === 1 && bottles.length === 1 && !out.some(r => r.ml > 0 && r.ml <= 15) ? bottles[0] : ''; for (const r of M) { if (/\d\s*(?:mg|mcg|mili?grama|milligram|miligramo)/i.test(r.dose || '') && bottles.mg.includes(parseFloat(String(r.dose).replace(',', '.')))) delete r.dose; /* the strength is not a dose */ if (!r.dose && v) r.dose = LANG === 'en' ? v.replace(',', '.') : v.replace('.', ','); r._dq = 1; } }
   return out;
 }
 // What is still missing in each record, in order: what the follow-up questions ask (at most 3 in all).
 function lgAsks(recs) {
   const a = [];
-  recs.forEach((r, i) => { if (r._dq && r.k === 'med' && r.dose) a.push({ i, f: 'dose' }); }); // a dose in doubt is asked before anything else, and by its name
+  recs.forEach((r, i) => { if (r._dq && r.k === 'med') a.push({ i, f: 'dose' }); }); // a dose in doubt is asked before anything else, and by its name
   recs.forEach((r, i) => { if (r._hq && !r._unk) a.push({ i, f: 'when', why: r._hq.why }); });
   recs.forEach((r, i) => {
     if (r._upd) return;
@@ -2014,7 +2018,7 @@ function lgSummary() {
 }
 
 // ---------- follow-up questions: over the whole draft, in order, at most 3, then the confirmation ----------
-const LGW_Q = { dose: 'Não percebi bem a dose. Foi {a}?', type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi depois das {a}?', before: 'Foi antes, por volta das {a}?', same: 'Também foi às {a}?', start: 'A que horas adormeceu?', noise: 'Não percebi bem a hora. Foi às {a}?', part: 'A que horas foi?', half: 'De manhã ou à tarde?' };
+const LGW_Q = { nodose: 'Qual foi a dose?', dose: 'Não percebi bem a dose. Foi {a}?', type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi depois das {a}?', before: 'Foi antes, por volta das {a}?', same: 'Também foi às {a}?', start: 'A que horas adormeceu?', noise: 'Não percebi bem a hora. Foi às {a}?', part: 'A que horas foi?', half: 'De manhã ou à tarde?' };
 // Why a time is shown in yellow in the confirmation
 const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: depois das {a}', before: 'Hora deduzida: antes do anterior, às {a}', same: 'Hora deduzida: a mesma de antes, às {a}', start: 'Falta a hora a que adormeceu: sem ela fica só uma nota', noise: 'Não percebi bem a hora: ficou {a}', which: 'A hora {a} pode ser de outro registo: confirma', part: 'Não disseste a hora certa: ficou {a}', half: 'De manhã ou à tarde? Ficou {a}' };
 // The likely times for an uncertain one: [value, label, time]
@@ -2101,7 +2105,7 @@ function lgwNext() {
 }
 // "A hora 10:37 é de qual registo?": the told time, and which record holds it in each reading
 const lgwHolder = (rs, i) => { const r = rs.find(x => x._t) || rs[0]; return r; };
-const lgwQ = a => a.group ? lgwGroupQ(a) : a.f === 'dose' ? tx(LGW_Q.dose, { a: lgDraft[a.i].dose }) : a.f === 'when' ? tx(LGW_Q[a.why] || LGW_Q.nonum, { a: hm(lgDraft[a.i]._upd ? lgDraft[a.i].end : lgDraft[a.i].ts) }) : a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
+const lgwQ = a => a.group ? lgwGroupQ(a) : a.f === 'dose' ? lgDraft[a.i].dose ? tx(LGW_Q.dose, { a: lgDraft[a.i].dose }) : LGW_Q.nodose : a.f === 'when' ? tx(LGW_Q[a.why] || LGW_Q.nonum, { a: hm(lgDraft[a.i]._upd ? lgDraft[a.i].end : lgDraft[a.i].ts) }) : a.f === 'whom' ? tx(LGW_Q.whom, { a: hm(lgwHolder(a.a).ts) }) : a.f === 'min' && lgDraft[a.i].k === 'tummy' ? LGW_Q.tummy : a.f === 'ml' && lgDraft[a.i].k === 'pump' ? LGW_Q.pumpml : LGW_Q[a.f] || '';
 // One line about a record, in the app's language: "Peito · 13:00", for the questions and for reading aloud.
 // The same as a short sentence to be read aloud: "Peito à esquerda às 10:00", "Fralda com cocó castanho às 11:00".
 function lgSpoken(r) {
@@ -2130,7 +2134,7 @@ function lgwLikely(a) {
   if (step === 'pick') return [['a', lgShowVal(a.field, a.a)], ['b', lgShowVal(a.field, a.b)]];
   if (step === 'kind') return [['b', describe(a.alt)[0]], ['a', describe(lgDraft[a.i])[0]]];
   if (step === 'whom') return [['a', describe(lgwHolder(a.a))[0]], ['b', describe(lgwHolder(a.b))[0]]];
-  if (step === 'dose') return [['y', tx('Sim, {a}', { a: lgDraft[a.i].dose })], ['none', 'Deixar sem dose']];
+  if (step === 'dose') return [...(lgDraft[a.i].dose ? [['y', tx('Sim, {a}', { a: lgDraft[a.i].dose })]] : []), ['none', 'Deixar sem dose']];
   if (step === 'when') return (a.opts || lgWhenOpts(lgDraft[a.i])).map(([v, l]) => [v, l]);
   return [];
 }
@@ -2168,6 +2172,7 @@ function lgwApply(a, v) {
 }
 // An answer about an uncertain dose: kept, left out, or another one ("2,5", "2,5 ml", "dois ml e meio")
 function lgSetDose(r, v) {
+  if (v === 'y' && !r.dose) return; // "sim" to "qual foi a dose?" says nothing
   if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40);
   delete r._dq;
 }
@@ -2231,7 +2236,7 @@ function lgwHear(text) {
     case 'what': { const w = (e.kinds || []).includes('wet'), d = (e.kinds || []).includes('dirty') || /\b(coco|caca|poo)\b/.test(n); if (!w && !d && !both) return no(); lgwApply(a, both ? 'wd' : (w ? 'w' : '') + (d ? 'd' : '')); break; }
     case 'food': lgwApply(a, /^(nada|nothing|no|rien)$/.test(n) ? '' : text.trim()); break;
     case 'milk': if (!e.milk) return no(); break;
-    case 'dose': { const v = lgDoseHeard(text, r.dose); if (!v) return no(); lgwApply(a, v); break; }
+    case 'dose': { const v = lgDoseHeard(text, r.dose); if (!v || v === 'y' && !r.dose) return no(); lgwApply(a, v); break; }
     case 'when': { const yes = lgYesNo(text), t = lgTime(lgL(), lgNorm(vozFix(text, LANG)), Date.now()); if (t.ts != null) lgwApply(a, String(Math.min(t.ts, Date.now()))); else if (/\b(agora|now|ahora|maintenant)\b/.test(n)) lgwApply(a, 'now'); else if (yes === true && !/^(nonum|start|part|half)$/.test(a.why)) lgwApply(a, 'y'); else return no(); break; }
     case 'pick': case 'kind': case 'whom': { const yes = lgYesNo(text); const pick = lgwPickHeard(a, text); if (pick) lgwApply(a, pick); else if (yes != null) lgwApply(a, yes ? 'a' : 'b'); else return no(); break; }
   }
@@ -2258,7 +2263,7 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r), hq = [r._dq && r.dose ? tx('Não percebi bem a dose: ficou {a}. Confirma antes de guardar', { a: r.dose }) : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
+    const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r), hq = [r._dq ? r.dose ? tx('Não percebi bem a dose: ficou {a}. Confirma antes de guardar', { a: r.dose }) : tr('Falta a dose. Confirma antes de guardar') : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${r._hq ? ' lghq' : hq ? ' lghv' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   const u = lgDraft.length - n;
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
