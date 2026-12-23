@@ -489,6 +489,10 @@ function vfDictation(s, L, known) {
 function vfCorrect(s, L) {
   // "quiero este decir", "i um mean": a filler inside the words that start a correction
   for (const seq of VF_CORR2[L] || []) if (seq.length === 2) s = s.replace(new RegExp('\\b(' + seq[0] + ') (?:este|eh|em|pues|euh|uh|um|er|tipo|genre|bah|ahn)(?: ' + seq[1] + ')+\\b', 'gi'), '$1 ' + seq[1]);
+  // "4 ml at 5pm, not 2.5 ml", "4 ml à 17h, pas 2,5 ml": said not to be, so it is neither the amount nor a second one
+  if (L === 'en' || L === 'fr') s = s.replace(L === 'en' ? /\s*,?\s+(?:(?:and|but) )?not (\d+(?:[.,]\d+)?)\s?(ml|mg|mls|drops?|millilit(?:er|re)s?)?(?=\s*(?:[,.;!]|$))/gi : /\s*,?\s+(?:(?:et|mais) )?(?:non )?pas (\d+(?:[.,]\d+)?)\s?(ml|mg|gouttes?|millilitres?)?(?=\s*(?:[,.;!]|$))/gi, (m, v, u, off, all) => {
+    const had = [...all.slice(0, off).matchAll(/(?<![\d.,:])\d+(?:[.,]\d+)?\s?(ml|mg|mls|drops?|gouttes?|millilit(?:er|re)s?)\b/gi)].pop(); if (!had || u && had[1][1].toLowerCase() !== u[1].toLowerCase()) return m; VF_ASK = true; return '';
+  });
   let T = s.split(' '); const F = () => T.map(VF_FLAT);
   for (let guard = 0; guard < 6; guard++) {
     const f = F(); let done = false;
@@ -508,6 +512,12 @@ function vfCorrect(s, L) {
       if (cat === 'time' && mlen === 1 && /^(nao|no)$/.test(f[i]) && L !== 'en' && f[i + 1] !== ',' && (f[i - 1] === ',' && i > 1 && !(f[i - 2] === ',') || /^(e|y)$/.test(f[i - 1] || '')) && f.slice(Math.max(0, i - 7), i).some((w, q, A) => VF_PREP.test(w) && (/^\d/.test(A[q + 1] || '') || VF_NOON.test(A[q + 1] || '')))) {
         let e = VF_PREP.test(f[j]) ? j + 2 : j + 1; while (/^(h|horas?|:\d\d|da|de|la|manha|tarde|noite|madrugada|manana|noche|e|y|meia|media)$/.test(f[e] || '') && !(/^(e|y|da|de)$/.test(f[e]) && !/^(meia|media|quarto|cuarto|la|manha|tarde|noite|madrugada|manana|noche|\d\d)$/.test(f[e + 1] || ''))) e++;
         T.splice(i - 1, e - (i - 1)); done = true; continue;
+      }
+      // "4 ml de brufen às 17h, não 2,5 ml", "4 ml e não 2,5 ml": the amount after "não" is what it was not. With no comma it
+      // may be someone putting it right: the last one stays, as always, and the dose is asked
+      if (cat === 'num' && mlen === 1 && /^(nao|no|non|pas)$/.test(f[i]) && f[i + 1] !== ',') {
+        const u = VF_UNIT.test(f[j + 1] || '') ? 1 : 0, had = f.slice(Math.max(0, i - 9), i).some((w, q, A) => /^\d+([.,]\d+)?$/.test(w) && VF_UNIT.test(A[q + 1] || '') && (!u || VF_FLAT(A[q + 1])[0] === f[j + 1][0]));
+        if (had && !/^(h|horas?|hours?|heures?|min\w*)$/.test(f[j + 1] || '')) { VF_ASK = true; if (f[i - 1] === ',' && f[i - 2] !== ',' || /^(e|y|et|and)$/.test(f[i - 1] || '')) { T.splice(i - 1, j + 1 + u - (i - 1)); done = true; continue; } }
       }
       // the same kind of value just before it
       let a = -1;

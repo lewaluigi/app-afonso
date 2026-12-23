@@ -312,3 +312,22 @@ Sem mudança de fundo. Os inventados sobem de 1 para 3 em pt e de 1 para 2 em en
 ## Primeira pergunta mais rápida (T-104w)
 
 No GitHub, a parte `respostas` falhou por 0,1 ms num limite de 100 ms (51286066781, «quand a-t-il tété ?», 100,1 ms). Não era só a máquina: a 104 passou a montar o vocabulário e a procurar nomes de medicamentos dentro da primeira pergunta, e a primeira resposta passou de 27 para 51 ms nesta máquina (`askRun`, 3874 registos, medido uma vez em cada versão). A app faz agora essa preparação sozinha, 1,2 s depois de abrir e com ela parada. Nas três medições seguintes a primeira resposta levou 12, 16 e 17 ms. O limite de 100 ms não mudou; o ensaio passou a esperar pela preparação, como acontece com quem usa a app. Quem perguntar no primeiro segundo ainda apanha a resposta lenta.
+
+## Terceiro verificador: corrigir e apagar pela barra (T-104u)
+
+O relatório está em `e-verificador-104-3.md`, sem edições: reprovou o commit `3443025` por sete defeitos (P1 a P7). O que mudou:
+
+- **Regra de base:** se o dia dito serve a dois registos iguais, ou se sobra uma palavra que diz qual é e não foi percebida, a app mostra os registos possíveis («Qual destes registos?») e não propõe nenhum.
+- **O nome de um medicamento só muda** quando a frase tem o nome novo e mais nada (P1). Quantidades por extenso são lidas como quantidades (P1, P4).
+- **Um medicamento que não está registado não é nenhum dos outros.** «Apaga a dipirona» propunha apagar o ibuprofeno. Nenhum verificador o tinha visto; apareceu ao corrigir o P1.
+- Vírgula e milhar nas miligramas decidem-se pelo sinal escrito, e o milhar pergunta sempre (P2).
+- «Da manhã de ontem», «há dois dias», «do dia 20», «o primeiro», «o penúltimo» (P3, P6, P7); a sesta não é o sono da noite (P5).
+- **Dose negada (T-103t):** «Dei 4 ml de brufen às 17h, não 2,5 ml» fica com 4 ml e pergunta. Em inglês e francês criava duas tomas. O defeito existe também na 102 e na 103.
+
+Provas, testado localmente:
+
+- `node tests/assistente/corrigir-guardado.test.js`: 235 de 235. Só com os casos do T-104u (mais alguns comuns), o código de `3443025` acertava 59 de 132.
+- `node tests/assistente/doses.test.js`: 957 de 957.
+- Oito erros de propósito (`e-erros-corrigir.py`), incluindo os três que tinham escapado ao verificador (E1, E5, E10): oito apanhados. O E10 escapou à primeira e obrigou a juntar um teste.
+
+Fica por fazer: «o Calpol das 8h era afinal 4 ml» em inglês propõe registos novos em vez de corrigir; «exclui», «quita» e «retire» não são lidos como apagar. Nada disto muda um registo guardado.
