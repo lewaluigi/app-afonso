@@ -15,7 +15,9 @@ E=[('X1','ledger.js','&& !lgGivenFirst(lgNorm(raw))','',C,'«e não quis jantar�
 ('X11','vozfix.js','parseInt(h) < 24 ?','false ?',C,'«14h mamou 12 min» volta a 852 minutos'),
 ('X12','corrigir.js','D.is(+t)','false',C,'«mas foi ontem» deixa de mudar o dia (N10)'),
 ('X13','vozfix.js','if (o && m1(o[1])','if (false && m1(o[1])',C,'dois medicamentos juntos num só')]
-E=[e for e in E if e[0]!='X8']
+E=[e for e in E if e[0]!='X8' and (not os.environ.get('SOX') or e[0] in os.environ['SOX'].split(','))]
+for t in (C,D):
+    r=subprocess.run(['node',f'{N}/tests/assistente/{t}.test.js'],stdout=subprocess.PIPE,text=True);print('base',t,r.stdout.strip().split('\n')[-1],flush=True);assert r.returncode==0,'a base falha: os erros nao provam nada'
 P=[]
 for id,f,a,b,t,d in E:
     w=f'{TMP}/{id}';shutil.copytree(N+'/web-beta',w);s=open(f'{w}/{f}').read();assert s.count(a)==1,(id,s.count(a));open(f'{w}/{f}','w').write(s.replace(a,b));P.append((id,t,d,w))

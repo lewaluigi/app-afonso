@@ -417,4 +417,6 @@ As frases do verificador, depois da correção (deixaram de ser cegas): defeitos
 
 Por corrigir: horas «7h» lidas como 19:00 quando a frase só tem uma hora; «meia dúzia de ml» sem dose; dois medicamentos com duas horas e duas doses na mesma frase; supositório com mg.
 
-Erros de propósito nesta ronda: 12 de 12 apanhados (`e-erros-104x.py` e `.txt`).
+Erros de propósito nesta ronda (`e-erros-104x.py` e `.txt`): a primeira passagem deu 12 de 12, mas não valia, porque a base já falhava 2 casos por culpa de um teste novo que não repunha `scDirect` (o commit `46d4215` diz «todos apanhados» e está errado). Com a base limpa foram 10 de 12. Escaparam X1 e X4; juntaram-se os testes que faltavam e os dois passaram a ser apanhados. O guião agora para se a base não estiver toda certa.
+
+Limite conhecido: na conversa contínua (`lgTalk`) não corre o `scAfter`, por isso D2 e as listas de horas só estão corrigidas na barra e no ditado normal.
