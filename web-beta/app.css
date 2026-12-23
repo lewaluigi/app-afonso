@@ -76,7 +76,7 @@ select{appearance:auto}
   background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .3s}
 #hdr.compact::after{opacity:1}
-#hdr{flex-wrap:wrap}#hdr .who{flex:1 1 7rem;min-width:0;cursor:pointer} /* large text or a narrow phone: the notice goes below, the name stays */
+#hdr{flex-wrap:wrap}#hdr .who{flex:1 1 5rem;min-width:0;cursor:pointer} /* large text or a narrow phone: the notice goes below, the name stays */
 #hdr .who .sw{font-size:.6em;opacity:.55;vertical-align:middle}
 #hdr .name{font-size:var(--t-hero);font-weight:700;line-height:1.1;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .45s var(--ease)}
 #hdr small{display:block;font-size:var(--t-sub);max-height:3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:opacity .25s,max-height .45s var(--ease)}
@@ -157,8 +157,8 @@ select{appearance:auto}
 .runs{margin-bottom:var(--s3)}
 .runs:empty{display:none}
 .run{display:flex;align-items:center;gap:var(--s2);border-radius:var(--r-lg);padding:var(--s3) var(--s3) var(--s3) var(--s4);margin-bottom:var(--s3);background:var(--c);color:var(--on)}
-.run .t{flex:1}
-.run .t b{display:block;font-size:var(--t-hero);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.run{flex-wrap:wrap}.run .t{flex:1 1 8rem}.run .rb{display:flex;gap:var(--s2);flex:0 1 auto;max-width:100%} /* the buttons go under the time when they do not fit beside it (T-26) */
+.run .t b{display:block;font-size:var(--t-hero);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .run .t span{font-size:var(--t-sub);font-weight:650}
 .run button{min-height:3.6rem;padding:0 var(--s4);border-radius:var(--r-md);background:rgba(255,255,255,.94);color:#1c1b22;font-weight:750;font-size:var(--t-body)}
 .run button.sec{background:rgba(0,0,0,.2);color:inherit}
@@ -215,8 +215,9 @@ input[type=text],input[type=number],input[type=datetime-local],input[type=date],
   width:100%;min-height:3.1rem;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--card);padding:var(--s2) var(--s3);font-size:var(--t-body)}
 input[type=datetime-local]{font-size:min(var(--t-body),5vw)} /* the hour is never cut, also with very large letters */
 textarea{min-height:5.5rem;resize:vertical}
-.medrow{display:grid;grid-template-columns:minmax(0,1fr) 7rem 3.2rem;gap:var(--s2);margin-bottom:var(--s2);align-items:center}
-.medrow input[type=checkbox]{appearance:auto;width:var(--tap);height:var(--tap);accent-color:var(--med);justify-self:center}
+.medrow{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-bottom:var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line);align-items:center}
+.medrow input[type=text]{flex:1 1 100%}.medrow input[type=time]{width:auto;flex:none;margin:0}
+.medrow .tog{flex:1 1 auto;border:0;padding:0}
 
 /* ---------- sheet, scrim, toast ---------- */
 #scrim{position:fixed;inset:0;z-index:8;background:rgba(10,8,20,.38);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -273,6 +274,7 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .tl li:last-child{border:0}
 .tl.ro li{cursor:default}
 .tl .tm_{width:3rem;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;font-size:var(--t-ui)}
+.tl .tm_.day{width:auto;flex:none} /* a date has the width it needs, at any letter size (T-30) */
 .tl .d{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--c);color:var(--on);flex:none;display:grid;place-items:center}
 .tl .d svg{width:1.15rem;height:1.15rem}
 .tl .b{flex:1}
@@ -413,7 +415,7 @@ body.open #lbar{visibility:hidden}
 .lgrow .d svg{width:1.1rem;height:1.1rem}
 .lgrow .b{flex:1;display:flex;flex-direction:column}
 .lgrow .b b{font-weight:600}
-.lgrow button.b{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:2.6rem;justify-content:center}
+.lgrow button.b{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:var(--tap);justify-content:center}
 .lgtx{display:flex;gap:var(--s2);align-items:flex-start;margin-bottom:var(--s3)}
 .lgtx[hidden],.lghd[hidden]{display:none}
 .lghd{display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;margin-bottom:var(--s3)}
@@ -426,11 +428,11 @@ body.open #lbar{visibility:hidden}
 .lgtx textarea{flex:1;min-height:2.6rem;resize:vertical;margin:0}
 .lgwctx{font-size:var(--t-sub)}
 .lgrow .b span{font-size:var(--t-sub);color:var(--mute)}
-.lgrow input{border:0;background:var(--fill);border-radius:var(--r-sm);padding:var(--s1);font-variant-numeric:tabular-nums;min-height:2.4rem}
-#sheet .lgrow input[type=time]{width:6.2rem;flex:none;margin:0}
+.lgrow input{border:0;background:var(--fill);border-radius:var(--r-sm);padding:var(--s1);font-variant-numeric:tabular-nums;min-height:var(--tap)}
+#sheet .lgrow input[type=time]{width:auto;flex:none;margin:0}
 .lgrow.lghq,.lgrow.lghv{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber)}
 .lgrow .lgwhy{font-size:var(--t-sub);color:var(--amber);font-weight:600}
-.lgrow .x{width:2.4rem;height:2.4rem;font-size:1.4rem;color:var(--mute);flex:none}
+.lgrow .x{width:var(--tap);height:var(--tap);font-size:1.4rem;color:var(--mute);flex:none}
 
 /* ---------- small-hours screen, simple mode, grandparents' page, stool colours ---------- */
 :root[data-dawn] #hdr,:root[data-dawn] #nav,:root[data-dawn] #lbar{display:none}
@@ -467,11 +469,9 @@ html[data-size=xl] .quick .ico{flex:none;width:2.2rem;height:2.2rem}
   .seg button{flex:1 1 auto}
   .tl li{flex-wrap:wrap}
   .tl .b{flex:1 1 8rem}
-  .medrow{grid-template-columns:minmax(0,1fr) auto}
-  .medrow input[type=text]{grid-column:1/-1}
-  .run{flex-wrap:wrap}
   .run .t{flex:1 1 100%}
-  .run button{flex:1}
+  .run .rb{flex:1 1 100%;flex-wrap:wrap}
+  .run button{flex:1 1 auto;padding:var(--s1) var(--s3)}
   .row>.btn.xl{flex:1 1 100%}
   .chips button{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
   .row>.btn{flex:1 1 100%}
@@ -480,7 +480,15 @@ html[data-size=xl] .quick .ico{flex:none;width:2.2rem;height:2.2rem}
   .badge{flex:0 1 auto}
   .chk .b small{display:block;overflow-wrap:anywhere}
 }
-@container (max-width: 17rem){#hdr .name{font-size:var(--t-h1)}}
+@container (max-width: 17rem){#hdr .name{font-size:var(--t-h1)}#hdr small{white-space:normal;max-height:none}}
+
+/* what is wrong, next to its field, with a sign and not only a colour (T-32) */
+.err{display:flex;gap:var(--s2);margin:calc(-1 * var(--s1)) 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-sm);background:var(--redbg);color:var(--red);font-weight:650;font-size:var(--t-ui)}
+.err::before{content:"!";flex:none;width:1.4em;height:1.4em;border-radius:50%;background:var(--red);color:var(--on);display:grid;place-items:center;font-weight:800}
+.big-num+.err{text-align:left}
+[aria-invalid=true]{outline:2px solid var(--red)!important;outline-offset:1px}
+/* the label of a line of details keeps its words whole, and a long value goes under it (T-79) */
+.kv{flex-wrap:wrap}.kv>*{max-width:100%}.kv>:last-child{flex:1 1 auto}
 
 /* ---------- system settings ---------- */
 @media (prefers-contrast: more){
@@ -585,8 +593,8 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .btn.askbtn .i{width:1.3rem;height:1.3rem}
 .askhist{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s2)}
 .askold{display:flex;flex-direction:column;gap:var(--s1);opacity:.75}.askold p{margin:0;font-size:var(--t-sub)}
-.askin{position:sticky;bottom:0;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) 0 var(--s1);background:var(--card);margin-top:var(--s3)}
-.askin input{flex:1;min-width:0;min-height:var(--tap);border-radius:var(--r-full);border:1px solid var(--line);background:var(--bg);padding:0 var(--s4);font-size:var(--t-body)}
+.askin{position:sticky;bottom:0;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) 0 var(--s1);background:var(--bg);margin-top:var(--s3)}
+.askin input{flex:1;min-width:0;min-height:var(--tap);border-radius:var(--r-full);border:1px solid var(--line);background:var(--card);padding:0 var(--s4);font-size:var(--t-body)}
 .askin button{width:var(--tap);height:var(--tap);border-radius:50%;display:grid;place-items:center;flex:none;background:var(--btn)}
 .askin.rec .mic{background:var(--temp);color:#fff}
 .link.askmiss{align-self:flex-end;background:none;border:0;color:var(--mute);font-size:var(--t-sub);text-decoration:underline;min-height:var(--tap);padding:0 var(--s2)}
@@ -652,3 +660,35 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* a title that opens something is a full touch target; a date never breaks in the middle */
 summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
 .nw{white-space:nowrap}
+
+/* ---------- large letter: nothing is cut (version 106; after every rule it changes) ---------- */
+@container (max-width: 22rem){
+  .tl li{gap:var(--s2)}
+  .tl li:has(.day),.tl li:has(.badge){flex-wrap:wrap}.tl li:has(.day) .b,.tl li:has(.badge) .b{flex:1 1 9rem}
+}
+@container (max-width: 17rem){
+  .mrow .d,.tipc .d,.aboutc .d,.aboutl .d,.lgrow .d{display:none}
+  .mrow{padding-inline:var(--s3)}.mrow .b b{font-size:min(var(--t-body),7.6cqw)}.mrow+.mrow::before{left:var(--s3)}
+  .tog{flex-wrap:wrap;justify-content:flex-end}.tog>span{flex:1 1 100%}.tog>.btn{flex:1 1 100%}
+  .daynav{flex-wrap:wrap;justify-content:space-between}.daynav b{flex:1 1 100%;order:-1}
+  .kv{flex-wrap:wrap}.kv>*{flex:1 1 100%;text-align:left!important}
+  .lgrow{flex-wrap:wrap}.lgrow .b{flex:1 1 100%}
+  .askin{position:static;flex-wrap:wrap}.askin input{flex:1 1 100%}
+  .btn{padding-inline:var(--s2)}
+  .row>.btn{flex:1 1 100%!important}
+  .count[style]{grid-template-columns:minmax(0,1fr)!important}
+  .run .t b{font-size:min(var(--t-hero),15cqw)}
+  #sheet h3{font-size:min(var(--t-h1),9.5cqw)}
+  input:is([type=datetime-local],[type=date]){font-size:min(var(--t-body),6.2cqw);padding-inline:var(--s2)}
+  .card,.alert{padding-inline:var(--s3)}
+  .dawnx{padding:var(--s2) var(--s3)}
+}
+/* the bar at the bottom does not grow past what a finger needs: the letter keeps its size (T-31, T-43) */
+#lbar{padding:min(var(--s2),12px) min(var(--s3),14px)}
+#lbar input{min-height:min(var(--tap),56px);padding:0 min(var(--s4),18px)}
+#lbar button{width:min(var(--tap),56px);height:min(var(--tap),56px)}
+.tog>.btn{flex:none}
+@container (max-width: 17rem){.tog>.btn{flex:1 1 100%}}
+/* a round button is never squeezed, and a time shows whole in a 12-hour clock too (T-68, T-69) */
+#sheet [data-a="lgwmic"],#sheet [data-a="askmic"],#sheet .mic{flex:none!important;min-width:var(--tap)}
+#sheet input[type=time]{min-width:max-content}

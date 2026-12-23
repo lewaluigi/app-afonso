@@ -1612,6 +1612,12 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 ["Ver mais {n}", "Show {n} more", "Ver {n} más", "Voir {n} de plus"],
 ["A mostrar {n} de {m} registos.", "Showing {n} of {m} entries.", "Se muestran {n} de {m} registros.", "{n} notes affichées sur {m}."],
 // 106: desenho e gráficos
+["Guardado: {a}", "Saved: {a}", "Guardado: {a}", "Enregistré : {a}"],
+["Escreve ou fala", "Type or speak", "Escribe o habla", "Écrivez, parlez"],
+["Escreve", "Type", "Escribe", "Écrivez"],
+["A tua pergunta", "Your question", "Tu pregunta", "Votre question"],
+["Outra (ml)", "Other (ml)", "Otra (ml)", "Autre (ml)"],
+["Marcar como dado", "Mark as given", "Marcar como dado", "Marquer comme donné"],
 ["o mais longo {a}", "the longest {a}", "el más largo {a}", "le plus long {a}"],
 ["o mais habitual", "the usual one", "lo más habitual", "le plus habituel"],
 ["intervalo do meio, em {n} dia", "the middle gap, over {n} day", "el intervalo del medio, en {n} día", "l'intervalle du milieu, sur {n} jour"],

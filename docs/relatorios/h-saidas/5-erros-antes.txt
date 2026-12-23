@@ -1,0 +1,43 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js erros
+✗ T-32 biberão sem quantidade, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 biberão sem quantidade, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 número que não se percebe, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 número que não se percebe, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 crescimento vazio, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 crescimento vazio, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 temperatura impossível, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 temperatura impossível, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 sono ao contrário, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 sono ao contrário, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 hora no futuro, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 hora no futuro, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 medicação sem nome, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 medicação sem nome, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 sintoma vazio, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 sintoma vazio, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 marco sem título, letra a 100%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 marco sem título, letra a 100%: corrigido, o erro sai e guarda
+✗ T-32 biberão sem quantidade, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 biberão sem quantidade, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 número que não se percebe, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 número que não se percebe, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 crescimento vazio, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 crescimento vazio, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 temperatura impossível, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 temperatura impossível, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 sono ao contrário, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 sono ao contrário, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 hora no futuro, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 hora no futuro, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 medicação sem nome, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 medicação sem nome, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 sintoma vazio, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 sintoma vazio, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 marco sem título, letra a 200%: ao fim de 8 segundos o erro continua à vista, por baixo do campo · {"txt":"","campo":"","perto":false,"open":true}
+✓ T-32 marco sem título, letra a 200%: corrigido, o erro sai e guarda
+✗ T-32 en: o erro está na língua · {"txt":"","campo":"","perto":false,"open":true}
+✗ T-32 es: o erro está na língua · {"txt":"","campo":"","perto":false,"open":true}
+✗ T-32 fr: o erro está na língua · {"txt":"","campo":"","perto":false,"open":true}
+✗ T-32 depois de guardar, o aviso diz o quê e quando · "Guardado"
+
+18/40
