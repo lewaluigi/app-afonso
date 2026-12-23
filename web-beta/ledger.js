@@ -1496,6 +1496,7 @@ const LG_PAST2 = /\b(?:mamou|bebeu|comeu|dormiu|acordou|adormeceu|fez|tinha|esta
 function lgPtTells(text) {
   if (LANG !== 'pt' && LANG !== 'pt-BR' || /\?/.test(text)) return null;
   const n = nluFlat(text), good = () => lgPlanOnce(text).recs.some(r => !r._unk);
+  if (NLU_REQ.test(n)) return null; // "quero saber quanto bebeu ontem" asks, it does not tell (T-12)
   if (/^quando (?!foi\b|e que\b|devo\b|posso\b)/.test(n) && (n.match(LG_PAST2) || []).length > 1 && good()) return n.replace(/^quando /, '');
   if (typeof ptFala !== 'function') return null; const f = ptFala(text), k = f.split(/\s+/).filter(w => !/^\W*z_/.test(w)).join(' ').replace(/^(?:porque|que|pois|e) (?=\p{L}+(?:ou|eu|iu|ez)\b)/u, '');
   return k !== f.trim().replace(/^(?:e|pois) /, '') && k.length > 3 && good() ? k : null;
