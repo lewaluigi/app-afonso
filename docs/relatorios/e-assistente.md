@@ -7,9 +7,13 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 - T-59 («Quando mamou pela última vez?») não é desta parte: as respostas são de outro agente.
 - A vacina fica em nota. O calendário de vacinas não muda.
 - «O médico disse para dar brufen» ainda propõe Brufen agora. Vê-se na confirmação.
-- «Dei brufen e duas colheres de papa» junta a papa ao nome do medicamento («Brufen colheres papa»). Vê-se na confirmação. Já era assim.
+- **Dose sem unidade: «Dei 2,5 de brufen» guarda Brufen sem dose, e a app pergunta a hora, não a dose.** Não adivinha a unidade. Falta uma pergunta própria.
+- «Não é biberão, é mama»: a correção não muda o tipo de registo. Diz que não sabe qual corrigir.
+- «O brufen foi 3 ml», depois de guardar e sem palavra de correção, é lido como registo novo. É a regra do D1.
+- «Dei brufen às 8, às 9, xixi»: só com vírgulas, a segunda hora fica com o que vem a seguir.
 - «Duas fraldas às 7 e 10» é lido como 7:10 e pergunta a segunda. «Xixi às 7 e 9» é lido como 7:09.
 - «3 colheres de papa» fica sem a quantidade. «Fralda limpa» pergunta o que tinha.
+- «Deu 100 ml às 8 e às 11»: a segunda hora só se divide em dois para medicamentos. Fica um biberão, com a hora a amarelo.
 - «Mamou 8 minutos na esquerda e na direita» fica com 4 e 4, sem perguntar.
 - «Mamou 15 minutos, fez cocó e adormeceu às três menos dez»: o sono fica às 14:50, mas a mamada fica até às 15:00, sem hora dita.
 - Nas conversas longas simuladas há erros que já existiam e continuam (tabela em baixo).
@@ -22,7 +26,7 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 
 ## Os defeitos do verificador independente (D1, D3 a D10)
 
-O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: ANTES_MED. Agora: DEPOIS_MED. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
+O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: 1XXX/YYY. Agora: ZZZ/YYY. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
 
 | Defeito | Causa | Correção | Teste |
 |---|---|---|---|
@@ -31,7 +35,7 @@ O teste é `tests/assistente/medicamentos.test.js`. No código antes desta corre
 | D4 apagar propunha outro registo | O apagar só olhava para o tipo, e «enlevé», «quita» e «tira» eram apagar | Filtra por tipo, nome, hora, dia, quantidade e xixi ou cocó. Se nada serve, diz que não encontrou. Os verbos que também são tirar a fralda ou a chupeta pedem «o último» ou «o registo», ou o nome de um medicamento | T-104c |
 | D5, D6 nome mudado para «Paracetamol para», «Minutos direita» | O que sobrava da frase era o nome novo | O nome só muda quando é o nome que estava errado. Minutos e lados nunca são de um medicamento | T-104d |
 | D7 a dose em mg perdia-se | Só ml, gotas e comprimidos eram dose | Lê mg, mcg e UI | T-104e |
-| D8 «dois ml e meio» dava 2 ml e «Meio paracetamol», e «dois e meio ml» dava 0,5 ml | A metade era lida à parte | `lgHalves` junta a quantidade antes de ler o resto, nas 5 línguas | T-104e |
+| D8 «dois ml e meio» dava 2 ml e «Meio paracetamol», e «dois e meio ml» dava 0,5 ml | A metade era lida à parte | A leitura das metades está agora só em `vfDose` (vozfix.js), da 103 | T-104e |
 | D9, D10 ml ou saqueta de um medicamento davam biberão ou nota | A app só conhecia alguns nomes | Mais nomes conhecidos, e qualquer nome desconhecido com uma dose (`lgDoseOf`) | T-104e |
 
 Encontrei e corrigi também, com a mesma causa:
@@ -39,7 +43,20 @@ Encontrei e corrigi também, com a mesma causa:
 - «Não dei o paracetamol» e «Esqueci-me de dar a vitamina D» ficavam como toma dada. Agora são nota (T-104g). Já era assim na 103.
 - «Engano, foram 5 ml», com uma dose de 2,5 ml e um biberão de 90, propunha o biberão. Agora propõe a dose (T-104d).
 
-T-104x é a verificação genérica: 33 nomes parecidos em 8 grupos, nas 5 línguas, com e sem registo do nome dito, em perguntas, correções e apagar. São 2244 verificações, e nenhuma toca noutro medicamento.
+T-104x é a verificação genérica: 33 nomes parecidos em 8 grupos, nas 5 línguas, com e sem registo do nome dito, em perguntas, correções, apagar e respostas na confirmação. São 2904 verificações, e nenhuma toca noutro medicamento.
+
+### Pedidos seguintes e o que apareceu ao resolvê-los
+
+| Caso | Antes | Agora | Teste |
+|---|---|---|---|
+| Dois medicamentos na mesma frase: «Dei brufen, 2 ml, e paracetamol, 3 ml» | «Brufen paracetamol 2 ml» e «Brufen 3 ml» | Duas tomas, cada uma com o seu nome e a sua dose (`lgTwoMeds`) | T-104i |
+| O mesmo medicamento a horas diferentes: «Dei 5 ml de brufen às 8h e às 14h» | Uma só toma, às 8 | Uma toma por hora (`lgMedTimes`). «às 7 e às 7 e 40 mudei a fralda» não dá toma às 7:40 | T-104j |
+| Na confirmação com dois medicamentos: «o brufen foi 3 ml», «tira o brufen» | Não sabia qual corrigir. «Tira» tirava os dois | Mexe só no que foi dito. Com duas tomas iguais pede qual; «o brufen das 8» chega | T-104k |
+| «é 5 e não 50», «não é brufen, é paracetamol», depois de guardar | Registo novo ou «não sei qual» | Propõe corrigir, com Antes e Depois. O número sem unidade fica com a da dose | T-104l |
+| «Dei brufen e papa às 12» | «Brufen papa» | Brufen e papa, às 12 | T-104f, T-104j |
+| «Afinal foram 100 mg», com um biberão | Propunha 100 ml no biberão | mg só se aplica a medicamentos | T-104l |
+
+A primeira versão de `lgMedTimes` lia mal «às 9 e às 9 e 45» e inventava tomas. O essencial apanhou-a (até 11 registos a mais em 20000). Está corrigida e tem casos próprios em T-104j.
 
 ## As 60 frases da auditoria, pela interface
 
