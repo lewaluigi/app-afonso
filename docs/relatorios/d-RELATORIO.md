@@ -2,6 +2,18 @@
 
 Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pasta; onde a saída não foi guardada, está escrito. «Local» é o Chromium desta máquina, com o APK imitado; «GitHub» é o workflow «Verificar tudo»; «emulador» é o Android do GitHub. Nada foi testado num telemóvel real.
 
+
+## Doses com duas casas decimais (T-103q), o defeito mais grave desta ronda
+
+«Dei 1,25 ml de paracetamol» ficava guardado **25 ml**. Acontecia com qualquer dose escrita com duas casas decimais (0,25, 0,75, 1,25, 3,75), nas cinco línguas. **Existe também na 102, que está no live.** Ditas por extenso também falhavam: «um vírgula vinte e cinco ml» dava 25 ml, «dois ml e meio» dava 2 ml num biberão, «um vírgula cinco ml» dava 5 ml.
+
+- Encontrou-o o verificador independente da 104. A 103 já estava aprovada e parou por causa dele.
+- Causa: a regra que lê a dose só aceitava uma casa decimal, e os números por extenso eram lidos aos bocados.
+- Correção: `vfDose()` em `vozfix.js` põe a quantidade em algarismos antes de tudo; a regra da dose em `ledger.js` aceita as casas todas; duas leituras possíveis («2x5 ml», «2 ou 3 ml») ficam sempre por confirmar.
+- Prova: `tests/assistente/doses.test.js`, 392 frases. Código antigo 209 certas; corrigido 392. Saída em `d-doses.txt`.
+- Por corrigir na 103 (fica para a 104): «250 mg» guarda o medicamento sem a dose e pergunta; alguns nomes que a app não conhece, como amoxicilina, ficam como biberão com os ml certos.
+- Registos antigos: a app não os muda. Quem ditou ou escreveu doses com duas casas decimais deve revê-las no Diário.
+
 ## O que mudou
 
 | Alínea | O que faz agora | Onde | Teste |

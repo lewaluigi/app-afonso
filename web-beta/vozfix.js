@@ -62,10 +62,38 @@ const vfNear1 = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.
 const VF_STARS = { pt: { m: 'mamada', c: 'cocó', x: 'xixi', b: 'biberão', f: 'fralda' }, en: { p: 'poo', b: 'bottle', w: 'wee' }, es: { c: 'caca', p: 'pis', m: 'toma' }, fr: { c: 'caca', p: 'pipi', t: 'tétée' } };
 // Words that say the quantity is of milk (an absurd "120.000 litros" next to them is 120 ml)
 const VF_MILK = /(leite|leche|lait|milk|biber|bottle|mamadeira|f[oó]rmula|formule|formula|bebeu|bebió|bebio|tomó|tomo|drank|a bu|beb[eé]u|ml)/i;
+// The small amounts of a medicine, said or written with a fraction, are put in figures before anything else is read:
+// "um vírgula vinte e cinco ml", "dois ml e meio", "2 e meio ml", "1 1/2 ml", ",5 ml", "one point two five ml". Read by
+// halves, each of these gave another dose. Only next to a unit, and never the hour that comes before ("às 2 e meia gotas").
+const VF_DU = '(?:mls?|mililitros?|millilit(?:re|er)s?|gotas?|gotinhas?|drops?|gouttes?|supositórios?|supositorios?|suppositor(?:y|ies)|suppositoires?|comprimidos?|tablets?|pills?|comprimés?|comprimes?|saquetas?|sobres?|sachets?|colher(?:es)?|cucharad(?:it)?as?|spoons?|(?:tea|table)spoons?|cuill[eè]res?)(?![\\p{L}\\d])';
+function vfDose(s, L) {
+  const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, flat = w => VF_FLAT(w.toLowerCase()), sep = L === 'en' ? '.' : ',';
+  const val = w => { if (/^\d+$/.test(w)) return +w; const f = flat(w); return /^(zero|cero|oh)$/.test(f) ? 0 : typeof N[f] === 'number' ? N[f] : null; };
+  const W = '(\\d{1,2}|[\\p{L}]+)', at = /(?:^|[\s,;.])(?:[àa]s?|pelas|at|around|about|las|vers|das|dal|from|até|until|desde|hasta|jusqu['’]à)\s*$/iu, J = '(?:e|y|et|and)';
+  const before = (all, off) => at.test(all.slice(0, off));
+  // "um vírgula vinte e cinco ml", "one point two five ml", "zero vírgula cinco"
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:])${W}\\s+(?:v[ií]rgula|ponto|point|coma|punto|virgule)\\s+((?:\\d{1,3}|[\\p{L}]+)(?:[\\s-]+(?!${VF_DU})(?:\\d{1,2}|[\\p{L}]+)){0,3}?)\\s*(?=${VF_DU})`, 'giu'), (m, a, b, off, all) => {
+    const i = val(a); if (i == null || before(all, off)) return m;
+    const T = b.split(/[\s-]+/).filter(x => !new RegExp(`^${J}$`, 'i').test(x)); let d = '', sum = null;
+    if (T.length === 1 && /^\d+$/.test(T[0])) d = T[0]; else { const V = T.map(val); if (V.some(v => v == null || v > 99)) return m; if (V.every(v => v < 10)) d = V.join(''); else { if (V[0] === 0) d = '0'; sum = V.reduce((x, y) => x + y, 0); d += sum; } }
+    return d.length > 3 ? m : `${i}${sep}${d} `; });
+  // "dois ml e meio", "2 ml and a half"; "dois e meio ml", "two and a half ml"
+  const HALF = '(?:mei[oa]|medi[oa]|demie?|(?:a |one )?half)';
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:])${W}(\\s*)(${VF_DU})\\s+${J}\\s+${HALF}(?=\\s*(?:$|[,.;!?])|\\s+(?:de|do|da|of|d['’]|du|del|às|as|a las|at|à|há|ha|hace|il y a|ago|agora|now|ahora|${J})(?![\\p{L}]))`, 'giu'), (m, a, sp, u, off, all) => { const i = val(a); return i == null || i > 20 || before(all, off) ? m : `${i}${sep}5 ${u}`; });
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:])${W}\\s+${J}\\s+${HALF}\\s+(?:of an? |an? )?(?=${VF_DU})`, 'giu'), (m, a, off, all) => { const i = val(a); return i == null || i > 20 || before(all, off) ? m : `${i}${sep}5 `; });
+  // "1, 25 ml de paracetamol": the recogniser's comma with a space; only for a medicine, where 25 would be twenty times the dose
+  if (typeof lgL === 'function' && lgL().med.test(lgNorm(s))) s = s.replace(/(?<![\d.,:])(\d),\s+(25|5|50|75)\s*(?=(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}\d]))/giu, (m, a, d, off, all) => before(all, off) ? m : `${a}${sep}${d} `);
+  // "1 1/2 ml", "1/2 comprimido", "2½ ml", ".5 ml"
+  s = s.replace(/(\d?)\s*([½¼¾])/g, (m, a, f) => ` ${a ? a + ' ' : ''}${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[f]}`);
+  s = s.replace(new RegExp(`(?<![\\d/.,:])(?:(\\d{1,2})\\s+(?:${J}\\s+)?)?([1-3])/([2-4])\\s*(?=${VF_DU})`, 'giu'), (m, a, x, y, off, all) => { if (+x >= +y) return m; const k = a && before(all, off), f = +(+x / +y).toFixed(2); return k ? `${a} ${String(f).replace('.', sep)} ` : `${String((a ? +a : 0) + f).replace('.', sep)} `; });
+  s = s.replace(new RegExp(`(^|[^\\d.,\\s])(\\s*)[.,](\\d{1,2})\\s*(?=${VF_DU})`, 'giu'), (m, p, q, d) => q || !p ? `${p} 0${sep}${d} ` : m);
+  return s;
+}
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
+  s = vfDose(s, L);
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
   { const H = VF_HEDGE[L]; if (H) s = s.replace(new RegExp('(^|[\\s,;])(?:' + H + ')(?=\\s*(?:[,;.!?]|$))', 'giu'), '$1'); }
