@@ -7,7 +7,7 @@ E = [
  ('N1 os sonos sobrepostos somam duas vezes', P, "if (p && s[0] <= p[1]) p[1] = Math.max(p[1], s[1]); else m.push", "m.push", C('T-10')),
  ('N2 o dia de hoje entra na média', P, "filter(d => d.rec && !d.today)", "filter(d => d.rec)", C('T-05')),
  ('N3 os dias sem registos contam como zero', P, "filter(d => d.rec && !d.today)", "filter(d => !d.today)", C('T-05')),
- ('N4 um dia tem sempre 24 horas (mudança de hora)', P, "const pdDayAdd = (d0, n) => pdDay0(pdAdd(pdDay0(d0) + PD_DAY / 2, n));", "const pdDayAdd = (d0, n) => pdDay0(d0) + n * PD_DAY;", O),
+ ('N4 um dia tem sempre 24 horas (mudança de hora)', P, "d1 = pdDayAdd(d0, 1)", "d1 = d0 + PD_DAY", O),
  ('N5 «7 dias» soma 8', N, "case '7d': return [day(-6), now];", "case '7d': return [day(-7), now];", C('T-17')),
  ('N6 o sono é todo do dia em que começa', P, "Math.min(s[1], to) - Math.max(s[0], from), 0);", "(s[0] >= from ? s[1] - s[0] : 0), 0);", O),
  ('N7 uma toma sem dose fica calada', A, "String(r.dose || '').trim() || tx('dose não registada')", "String(r.dose || '').trim()", C('T-02')),
