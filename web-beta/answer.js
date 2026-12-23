@@ -332,7 +332,9 @@ function askGuide(P, A) {
 // what was told together with the danger sign ("cocó com sangue") is offered to be logged too: the advice never eats a record
 function askAlarmLog(P, A) {
   if (P.q || !P.raw || VIEWER() || typeof lgPlanOnce !== 'function' || lgIsQuestion(P.raw)) return A;
-  if (lgPlanOnce(P.raw).recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
+  // the advice is never kept waiting for the rules of spoken Portuguese (falado.js); the confirmation reads the sentence with them
+  const wait = typeof falaWarm === 'function' && !falaWarm.done; let recs; if (wait) ptFala.off = true; try { recs = (wait ? lgPlan(P.raw) : lgPlanOnce(P.raw)).recs; } finally { if (wait) ptFala.off = false; }
+  if (recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
   return A;
 }
 function askAlarm(P, A) {

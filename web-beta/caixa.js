@@ -137,7 +137,7 @@ function cxHtml() {
 function cxPaint() { const b = document.querySelector('#cxbox'); if (b) { b.innerHTML = cxHtml(); trDom(b); } }
 function cxSheet() {
   cxSw(); openSheet(`<h3>Caixa negra<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé nem nomes. Do que ditas, só tem as palavras que a app não percebeu, sem os números nem os nomes que reconhece. Lê antes de partilhares. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
+    <p class="mute" style="margin-top:0">O que a app fez e o que falhou neste telemóvel, os últimos 500 acontecimentos. Não tem registos do bebé nem nomes. Do que ditas, só tem as palavras que a app não percebeu, sem os números nem os nomes que reconhece. Lê antes de partilhar. Só sai daqui se tocares em Copiar ou em Partilhar.</p>
     <div class="row"><button class="btn pri" style="flex:1" data-a="cxshare">Partilhar</button><button class="btn" style="flex:1" data-a="cxcopy">Copiar</button></div>
     <div id="cxbox" style="margin-top:.8rem">${cxHtml()}</div>
     <button class="btn sm" data-a="cxclear" style="margin-top:.8rem">Esvaziar</button>`);

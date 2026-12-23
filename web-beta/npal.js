@@ -93,7 +93,7 @@ function npText() { const L = npList(); return `Palavras não percebidas · Vers
 function npSheet() {
   const L = npList();
   openSheet(`<h3>Palavras não percebidas<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute" style="margin-top:0">As palavras que disseste e que a app não usou em nenhum registo, com a frase sem os números nem os nomes que a app reconhece. Lê a lista antes de a enviares a alguém. Só saem daqui se tocares em Copiar.</p>
+    <p class="mute" style="margin-top:0">As palavras que disseste e que a app não usou em nenhum registo, com a frase sem os números nem os nomes que a app reconhece. Lê a lista antes de enviar a alguém. Só saem daqui se tocares em Copiar.</p>
     ${L.length ? `<div class="row"><button class="btn pri" style="flex:1" data-a="npcopy">Copiar</button><button class="btn" data-a="npclear">Esvaziar</button></div>
     <ul class="cx" id="npl">${L.slice(0, 100).map(x => `<li><div class="t" data-notr><b>${esc(x.w)}</b> ×${x.n}</div>${x.fr.slice(-1).map(f => `<div class="s" data-notr>${esc(f)}</div>`).join('')}</li>`).join('')}</ul>` : '<p class="empty">Nenhuma palavra por perceber.</p>'}`);
 }
