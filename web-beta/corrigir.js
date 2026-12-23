@@ -114,6 +114,8 @@ function vfWhich() {
 function vfAnswer(text) {
   if (!VC_ON() || !lgCtx) return false;
   text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/(^|\s)[.,](?=\d)/g, LANG === 'en' ? '$10.' : '$10,').replace(/^\s*(?:não|nao|no|non)\s*,\s*(?=(?:não|nao|no|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s)/iu, '');
+  // only "sim", "confirmo", "está certo", "não", "é um medicamento": an answer, with nothing to correct. It never becomes part of a name ("Brufen sim")
+  if (/^(?:(?:sim|s|si|yes|yeah|yep|oui|ok|okay|d|accord|claro|certo|certa|guarda|guardar|save|vale|exacto|exato|isso|correcto|correto|correct|right|bien|bem|bon|c|nao|no|nope|non|not|pas|negativo|eu|i|je|yo|confirm|confirmo|confirma|confirme|confirmed|confirmado|e|es|est|esta|foi|fue|era|it|is|was|that|s|um|uma|un|une|una|a|medicamento|remedio|medicine|medication|medicament|leite|leche|milk|lait|de|du|la|le|mesmo|so|por favor|please|s il vous plait)(?: |$))+$/.test(lgNorm(text).replace(/['’]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim())) return false;
   // a dose is being asked and only a small amount is said: it is the dose, never the milk ("3 ml" with a bottle of 120 ml in the same draft)
   { const Q = lgDraft.filter(r => r._dq && r.k === 'med'), v = Q.length && !/^\s*(?:não|nao|no|non|not|pas)\s/iu.test(text) ? lgDoseHeard(text, Q[0].dose) : null;
     if (v && v !== 'y' && v !== 'none' && !(parseFloat(v.replace(',', '.')) > 15) && !lgAsks(lgDraft).some(a => a.f === 'ml')) {
