@@ -133,7 +133,8 @@ const noOverflow = p => p.evaluate(() => { const sh = document.querySelector('#s
     // a short pull that starts on a button: the click the browser may send at the end of it does not register anything
     const bw = await spot(p, '#sheet [data-a="nappy"][data-v="w"]');
     if (!bw) ok(false, `${tag} um puxão não conta como toque (sem botão visível)`);
-    else { await pull(p, bw.x, bw.y, 40); await p.evaluate(() => document.querySelector('#sheet [data-a="nappy"][data-v="w"]').click()); await p.waitForTimeout(300);
+    // (sent by the page itself when the finger leaves, as a browser does: asked for from outside, on a busy machine it came after the 400 ms the app waits)
+    else { await p.evaluate(() => { window.__tq = 0; document.addEventListener('touchend', () => setTimeout(() => { window.__tq++; document.querySelector('#sheet [data-a="nappy"][data-v="w"]').click(); }), { once: true }); }); await pull(p, bw.x, bw.y, 40); await p.waitForFunction(() => window.__tq === 1); await p.waitForTimeout(300);
       ok(await p.evaluate(() => list('nappy').length) === nn0 && await open(p), `${tag} um puxão não conta como toque`); }
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(450);
     const nn = await p.evaluate(() => list('nappy').length);

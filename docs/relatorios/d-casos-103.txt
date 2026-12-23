@@ -1,0 +1,68 @@
+== código antigo (6240632): node tests/assistente/caca/casos.js <pasta> AC e BD
+✓ A · controlo, noite normal: às 24/10 00:10, «dei paracetamol 2,5 ml às 23:40» → 23/10 23:40
+✗ A · noite de outubro: às 25/10 00:10, «dei paracetamol 2,5 ml às 23:40» → 24/10 23:40 · ficou 25/10 00:10 (2026-10-24T23:10Z, devia ser 2026-10-24T22:40Z)
+✗ A · manhã seguinte, outubro: às 25/10 10:00, «dei paracetamol 2,5 ml às 23:40» → 24/10 23:40 · ficou 25/10 00:40 (2026-10-24T23:40Z, devia ser 2026-10-24T22:40Z)
+✗ A · noite de março: às 29/03 00:10, «dei paracetamol 2,5 ml às 23:40» → 28/03 23:40 · ficou 28/03 22:40 (2026-03-28T22:40Z, devia ser 2026-03-28T23:40Z)
+✗ A · manhã seguinte, março: às 29/03 10:00, «dei paracetamol 2,5 ml às 23:40» → 28/03 23:40 · ficou 28/03 22:40 (2026-03-28T22:40Z, devia ser 2026-03-28T23:40Z)
+✗ A · manhã seguinte, março: às 29/03 10:00, «dormiu das 22:30 às 23:50» → 28/03 22:30 · ficou 28/03 21:30 (2026-03-28T21:30Z, devia ser 2026-03-28T22:30Z)
+✗ A · noite de outubro: às 25/10 00:10, «dormiu das 22:30 às 23:50» → 24/10 22:30 · ficou 23/10 23:30 (2026-10-23T22:30Z, devia ser 2026-10-24T21:30Z)
+✓ A · controlo, noite normal: às 28/03 00:10, «biberão de 100 ml ontem às 22:00» → 27/03 22:00
+✗ A · noite a seguir à mudança de março: às 30/03 00:10, «biberão de 100 ml ontem às 22:00» → 29/03 22:00 · ficou 28/03 22:00 (2026-03-28T22:00Z, devia ser 2026-03-29T21:00Z)
+✓ A · controlo: hora corrigida para 23:40 na folha de confirmar, às 24/10 00:10 → 23/10 23:40
+✗ A · noite de outubro: hora corrigida para 23:40 na folha de confirmar, às 25/10 00:10 → 24/10 23:40 · ficou 24/10 00:40 (2026-10-23T23:40Z, devia ser 2026-10-24T22:40Z)
+✗ A · manhã de março: hora corrigida para 23:40 na folha de confirmar, às 29/03 10:00 → 28/03 23:40 · ficou 28/03 22:40 (2026-03-28T22:40Z, devia ser 2026-03-28T23:40Z)
+✓ C · controlo, com espaço: «Abrir» no Rui abre o Rui, ou diz que não consegue
+✗ C · armazenamento no limite: «Abrir» no Rui abre o Rui, ou diz que não consegue · continua Bia, aviso «»
+  C · avisos vistos: O telemóvel está sem espaço |  (escondido)
+✓ C · registo por gravar: a troca é recusada com aviso
+
+5/15
+✓ B · controlo, primeira 01:30: «Outra medicação» com dose, sem mexer na hora (2026-10-25T00:30Z) → 25/10 01:30
+✓ B · controlo, primeira 01:30: «Há 10 min» (2026-10-25T00:20Z) → 25/10 01:20
+✓ B · controlo, primeira 01:30: nota, sem mexer na hora (2026-10-25T00:30Z) → 25/10 01:30
+✗ B · segunda 01:30 (a hora repete-se): «Outra medicação» com dose, sem mexer na hora (2026-10-25T01:30Z) → 25/10 01:30 · ficou 25/10 01:30 (2026-10-25T00:30Z, devia ser 2026-10-25T01:30Z)
+✗ B · segunda 01:30 (a hora repete-se): «Há 10 min» (2026-10-25T01:20Z) → 25/10 01:20 · ficou 25/10 01:20 (2026-10-25T00:20Z, devia ser 2026-10-25T01:20Z)
+✗ B · segunda 01:30 (a hora repete-se): nota, sem mexer na hora (2026-10-25T01:30Z) → 25/10 01:30 · ficou 25/10 01:30 (2026-10-25T00:30Z, devia ser 2026-10-25T01:30Z)
+✓ D · controlo, envio normal: o sono e a dose que o outro telemóvel registou, já recebidos (med,sleep), contam no ecrã
+✓ D · controlo, envio normal: «quando foi o último paracetamol?» encontra a dose do outro telemóvel
+✓ D · controlo, envio normal: tocar em «Sono» acaba o sono que o outro começou
+✗ D · o envio fica sem resposta: o sono e a dose que o outro telemóvel registou, já recebidos (med,sleep), contam no ecrã · sono a contar no ecrã: false; doses que a app conta: 0
+✗ D · o envio fica sem resposta: «quando foi o último paracetamol?» encontra a dose do outro telemóvel · respondeu «Perguntar Fechar quando foi o último paracetamol? Medicação · hoje Temperatura Medicação hoje esta noite ontem últimos 7 dias Ainda não há registos disto. Quando registares, a resposta aparece aqui. Registar agora Ler em voz alta Percebi mal Respostas dos teus»
+✗ D · o envio fica sem resposta: tocar em «Sono» acaba o sono que o outro começou · disse «Sono iniciado»: ficam 2 sonos a contar
+  (depois de o envio acabar, no ecrã: {"telefone":"med,sleep,sleep","sono":true,"dose":1})
+
+6/12
+== código novo
+✓ A · controlo, noite normal: às 24/10 00:10, «dei paracetamol 2,5 ml às 23:40» → 23/10 23:40
+✓ A · noite de outubro: às 25/10 00:10, «dei paracetamol 2,5 ml às 23:40» → 24/10 23:40
+✓ A · manhã seguinte, outubro: às 25/10 10:00, «dei paracetamol 2,5 ml às 23:40» → 24/10 23:40
+✓ A · noite de março: às 29/03 00:10, «dei paracetamol 2,5 ml às 23:40» → 28/03 23:40
+✓ A · manhã seguinte, março: às 29/03 10:00, «dei paracetamol 2,5 ml às 23:40» → 28/03 23:40
+✓ A · manhã seguinte, março: às 29/03 10:00, «dormiu das 22:30 às 23:50» → 28/03 22:30
+✓ A · noite de outubro: às 25/10 00:10, «dormiu das 22:30 às 23:50» → 24/10 22:30
+✓ A · controlo, noite normal: às 28/03 00:10, «biberão de 100 ml ontem às 22:00» → 27/03 22:00
+✓ A · noite a seguir à mudança de março: às 30/03 00:10, «biberão de 100 ml ontem às 22:00» → 29/03 22:00
+✓ A · controlo: hora corrigida para 23:40 na folha de confirmar, às 24/10 00:10 → 23/10 23:40
+✓ A · noite de outubro: hora corrigida para 23:40 na folha de confirmar, às 25/10 00:10 → 24/10 23:40
+✓ A · manhã de março: hora corrigida para 23:40 na folha de confirmar, às 29/03 10:00 → 28/03 23:40
+✓ C · controlo, com espaço: «Abrir» no Rui abre o Rui, ou diz que não consegue
+✓ C · armazenamento no limite: «Abrir» no Rui abre o Rui, ou diz que não consegue
+  C · avisos vistos: O telemóvel está sem espaço |  (escondido)
+✓ C · registo por gravar: a troca é recusada com aviso
+
+15/15
+✓ B · controlo, primeira 01:30: «Outra medicação» com dose, sem mexer na hora (2026-10-25T00:30Z) → 25/10 01:30
+✓ B · controlo, primeira 01:30: «Há 10 min» (2026-10-25T00:20Z) → 25/10 01:20
+✓ B · controlo, primeira 01:30: nota, sem mexer na hora (2026-10-25T00:30Z) → 25/10 01:30
+✓ B · segunda 01:30 (a hora repete-se): «Outra medicação» com dose, sem mexer na hora (2026-10-25T01:30Z) → 25/10 01:30
+✓ B · segunda 01:30 (a hora repete-se): «Há 10 min» (2026-10-25T01:20Z) → 25/10 01:20
+✓ B · segunda 01:30 (a hora repete-se): nota, sem mexer na hora (2026-10-25T01:30Z) → 25/10 01:30
+✓ D · controlo, envio normal: o sono e a dose que o outro telemóvel registou, já recebidos (med,sleep), contam no ecrã
+✓ D · controlo, envio normal: «quando foi o último paracetamol?» encontra a dose do outro telemóvel
+✓ D · controlo, envio normal: tocar em «Sono» acaba o sono que o outro começou
+✓ D · o envio fica sem resposta: o sono e a dose que o outro telemóvel registou, já recebidos (med,sleep), contam no ecrã
+✓ D · o envio fica sem resposta: «quando foi o último paracetamol?» encontra a dose do outro telemóvel
+✓ D · o envio fica sem resposta: tocar em «Sono» acaba o sono que o outro começou
+  (depois de o envio acabar, no ecrã: {"telefone":"med,sleep","sono":false,"dose":1})
+
+12/12

@@ -120,22 +120,28 @@ const lgNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 const lgNum = t => t == null ? null : parseFloat(String(t).replace('p', '.'));
 // A time moved to yesterday is asked about only when it lands more than 12 hours back (test version; the live always asks)
 const lgFarBack = (t, now) => !(typeof NB_ON === 'function' && NB_ON()) || now - t > 12 * 3600e3;
+// h:mi on the calendar day n days away from t. A day is not always 24 hours: taking 24 hours off gave another time around the
+// clock changes (T-103o). In the hour that happens twice (October), the most recent one when it is less than an hour ago.
+function lgMk(t, n, h, mi, now) {
+  const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); d.setHours(h, mi, 0, 0); const x = d.getTime(), y = x + 3600e3;
+  return now != null && y <= now + 5 * 60e3 && now - y < 3600e3 && new Date(y).getHours() === d.getHours() ? y : x;
+}
+const lgYest = t => { const d = new Date(t); d.setDate(d.getDate() - 1); return d.getTime(); };
 // A clock reading ("3", "3 e 20", "15h30") to the most recent such moment that is not in the future.
 function lgClock(L, n, h, m, w, now, day) {
   lgClock.fut = false; h = +h; let mi = m != null && m !== '' ? +m : 0;
   if (w) mi = L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0;
   if (!(h >= 0 && h <= 24) || !(mi >= 0 && mi < 60)) return null;
   if (h === 24) h = 0;
-  const base = new Date(day != null ? day : now); base.setHours(0, 0, 0, 0);
-  const mk = hh => { const d = new Date(base); d.setHours(hh, mi, 0, 0); return d.getTime(); };
+  const mk = (hh, n = 0) => lgMk(day != null ? day : now, n, hh, mi, now);
   // "esta noite às 3", "às 2 da noite", "last night at 1": after midnight, never the afternoon; "12 da noite" is midnight
   const night = LG_NIGHT.test(n) && !/\b(tarde|afternoon|evening|soir)\b/.test(n), small = night && (h >= 1 && h <= 5 || h === 12), am = L.am.test(n);
   if (small) h = h === 12 ? 0 : h; else if (am && h < 12) { } else if (am && h === 12) h = 0; else if ((L.pm.test(n) || night) && h < 12) h += 12;
   const fixed = h > 12 || h === 0 || night || L.pm.test(n) || am; lgClock.fixed = fixed;
   let t;
   if (day != null) { t = mk(h); if (small && !am) { const d = new Date(t); d.setDate(d.getDate() + 1); if (d.getTime() <= now + 5 * 60e3) t = d.getTime(); } } // "ontem às 3": that day; "ontem à noite às 2": the night that began that day
-  else if (!fixed) { const c = [h % 12, h % 12 + 12].flatMap(hh => [mk(hh), mk(hh) - 864e5]).filter(x => x <= now + 5 * 60e3); t = Math.max(...c); }
-  else { t = mk(h); if (t > now + 5 * 60e3) { t -= 864e5; lgClock.fut = lgFarBack(t, now); } } // "às 15" said at 12:09: yesterday, and the confirmation asks ("às 23:35" said at 2:18 is plainly last night)
+  else if (!fixed) { const c = [h % 12, h % 12 + 12].flatMap(hh => [mk(hh), mk(hh, -1)]).filter(x => x <= now + 5 * 60e3); t = Math.max(...c); }
+  else { t = mk(h); if (t > now + 5 * 60e3) { t = mk(h, -1); lgClock.fut = lgFarBack(t, now); } } // "às 15" said at 12:09: yesterday, and the confirmation asks ("às 23:35" said at 2:18 is plainly last night)
   return t;
 }
 // "das 7 e 5 às 8 e 35": of all the readings (morning or afternoon, today or yesterday), the shortest span that has ended.
@@ -152,7 +158,7 @@ function lgRange(L, n, m, now, day) {
     if (h === 24) h = 0;
     let hs = [h]; if (q || qs[0] || qs[1]) { if (q && PM.test(q) && h < 12 && !(q === 'noite' && h <= 3)) hs = [h + 12]; else if (q && AM.test(q)) hs = [h === 12 ? 0 : h]; else if (!q && h <= 12 && h > 0) hs = [h % 12, h % 12 + 12]; }
     else if (L.pm.test(n) && h < 12) hs = [h + 12]; else if (L.am.test(n)) hs = [h === 12 ? 0 : h]; else if (h <= 12 && h > 0) hs = [h % 12, h % 12 + 12];
-    const out = []; for (const d of day != null ? [0, 1] : [0, 1, 2]) for (const hh of hs) { const x = new Date(day != null ? day : now); x.setHours(hh, mi, 0, 0); out.push(x.getTime() - (day != null ? 0 : d) * 864e5 + (day != null ? d * 864e5 : 0)); }
+    const out = []; for (const d of day != null ? [0, 1] : [0, 1, 2]) for (const hh of hs) out.push(lgMk(day != null ? day : now, day != null ? d : -d, hh, mi));
     return out;
   };
   const A = cand(m[1], m[2], m[3]), B = cand(m[4], m[5], m[6]); let best = null;
@@ -161,8 +167,8 @@ function lgRange(L, n, m, now, day) {
 }
 // Noon and midnight: no morning or afternoon to choose.
 function lgFixed(h, w, now, day) {
-  const L = lgL(), mi = !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, d = new Date(day != null ? day : now); d.setHours(h, mi, 0, 0);
-  let t = d.getTime(); lgFixed.fut = false; if (day == null && t > now + 5 * 60e3) { t -= 864e5; lgFixed.fut = lgFarBack(t, now); } return t;
+  const L = lgL(), mi = !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, on = day != null ? day : now;
+  let t = lgMk(on, 0, h, mi); lgFixed.fut = false; if (day == null && t > now + 5 * 60e3) { t = lgMk(on, -1, h, mi); lgFixed.fut = lgFarBack(t, now); } return t;
 }
 // English clock words to digits: "half past 3" → "3:30", "quarter to 4" → "3:45", "3 oh 5" → "3:05", "3pm" → "3 pm".
 function lgEnClock(n) {
@@ -1302,7 +1308,7 @@ function ledgerParse(text, now, ctx) {
     else if (L.slept.test(n) && (d.ms || end != null) && !L.asleep.test(n.replace(L.slept, ''))) span({ k: 'sleep' }, Math.round(d.ms / 60e3));
     else if (L.asleep.test(n) && end != null) span({ k: 'sleep' }, 0); // "esteve a dormir das 2 às 3"
     else if ((L.asleep.test(n) || /\b(tinha|havia|habia) dormido\b/.test(n0) && !d.ms) && wokeOf()) { // "acordou há 5 minutos, tinha adormecido às duas": the start that was missing (T-19)
-      const w = wokeOf(); let s = ts; if (told && !t.rel) { while (s >= w.end) s -= t.clk && !t.fx ? 12 * 3600e3 : 864e5; if (w.end - s <= 20 * 3600e3) { w.ts = s; w._t = 1; w._cs2 = ci; if (hq && !/^(then|fut)$/.test(hq.why)) w._hq = { ...hq }; else delete w._hq; delete w._woke; } }
+      const w = wokeOf(); let s = ts; if (told && !t.rel) { while (s >= w.end) s = t.clk && !t.fx ? s - 12 * 3600e3 : lgYest(s); if (w.end - s <= 20 * 3600e3) { w.ts = s; w._t = 1; w._cs2 = ci; if (hq && !/^(then|fut)$/.test(hq.why)) w._hq = { ...hq }; else delete w._hq; delete w._woke; } }
     }
     else if (L.asleep.test(n) || L.slept.test(n)) { if (sleeping || out.some(x => x.k === 'sleep' && !x.end)) add({ k: 'note', text: raw.slice(0, 300), _k: 'sleep' }); else { add({ k: 'sleep' }); } }
     else if (L.tummy.test(n)) span({ k: 'tummy' }, Math.round(d.ms / 60e3));
@@ -1979,9 +1985,9 @@ function lgwApply(a, v) {
 // An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.
 function lgSetWhen(r, a, v) {
   const now = Date.now(), key = r._upd ? 'end' : 'ts', len = !r._upd && r.end != null ? r.end - r.ts : null;
-  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); let x = d.getTime(); if (x > now + 5 * 60e3) x -= 864e5; return x; })() : +v;
+  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); return x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
   if (!(t > 0)) return;
-  if (a.why === 'start') { if (r.end != null && t > r.end) t -= 864e5; r.ts = t; } // the start of a sleep: its end stays
+  if (a.why === 'start') { if (r.end != null && t > r.end) t = lgYest(t); r.ts = t; } // the start of a sleep: its end stays
   else { r[key] = t; if (len != null) r.end = Math.min(t + len, now); }
   delete r._hq; r._t = 1; a.answered = 1;
 }
@@ -2235,4 +2241,4 @@ Object.assign(EXTRA_ACTIONS, {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgin') { e.preventDefault(); EXTRA_ACTIONS.lgsend(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lgwtext' && lgW && lgW.cur) { e.preventDefault(); const v = e.target.value.trim(); if (v) { lgwApply(lgW.cur, v); lgwNext(); } } });
-document.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.lgt; if (i == null) return; const r = lgDraft[+i], m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (!r || !m) return; const key = r._upd ? 'end' : 'ts', d = new Date(r[key]); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > Date.now() + 5 * 60e3) t -= 864e5; const len = r.end != null && !r._upd ? r.end - r.ts : null; r[key] = t; r._t = 1; delete r._hq; if (len != null) r.end = Math.min(t + len, Date.now()); if (lgCtx) lgCtx.edited = true; lgSheet(); });
+document.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.lgt; if (i == null) return; const r = lgDraft[+i], m = /^(\d\d):(\d\d)$/.exec(e.target.value); if (!r || !m) return; const key = r._upd ? 'end' : 'ts', on = r[key]; let t = lgMk(on, 0, +m[1], +m[2], Date.now()); if (t > Date.now() + 5 * 60e3) t = lgMk(on, -1, +m[1], +m[2]); const len = r.end != null && !r._upd ? r.end - r.ts : null; r[key] = t; r._t = 1; delete r._hq; if (len != null) r.end = Math.min(t + len, Date.now()); if (lgCtx) lgCtx.edited = true; lgSheet(); });

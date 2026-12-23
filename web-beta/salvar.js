@@ -234,6 +234,7 @@ function svOffer() {
 function svAfter(id, list) {
   if (!svOn()) return; if (id && /^[0-9a-f]{16}$/.test(id) && !SV.last) LS.set('svId', id);
   const bad = LS.get('svBad', null), B = new Set([...(bad ? svArr(bad.b) : []), ...SV.miss]), hit = !B.size || svArr(list).some(r0 => { const r = r0 && typeof r0 === 'object' ? clean({ ...r0 }) : null; return r && r.u > 0 && B.has(bucketOf(r)); });
+  jrApply(true).catch(() => 0);
   SV.pend = null; if (hit) { if (bad) LS.set('svBad', null); for (const b of SV.miss) persist(b); SV.miss = []; } renderBkWarn(); return svCheck().catch(() => { });
 }
 // a baby removed from this phone: its last state stays 30 days in "Recuperar dados", marked as removed
@@ -253,7 +254,7 @@ const svGoneEnd = (pre, key, id) => svQueue(async () => {
   for (const m of all) { if (m === k || !same(m) || m.gone && now - m.gone > 60e3) continue; const l = m.why === 'estragado' ? null : await svRead(m); if (l && last && m.baby.id === k.baby.id && svCovers(last, l)) out.push(m.key); else if (!m.gone) mark.push({ ...m, gone: now }); }
   if (mark.length) await svTx('readwrite', s => { for (const m of mark) s.put(m); }); if (out.length) await svDrop(out);
 }).catch(() => { });
-const svWipe = pre => svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { });
+const svWipe = pre => (jrWipe(pre), svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { }));
 // what is really written on the phone, read again from it
 const svDisk = () => LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).filter(svLive);
 const svDel = () => [...recs.values()].filter(r => r.x && r.id !== 'settings' && (r.u || 0) > Date.now() - SV_TRASH && !(r.vt && r.vt['!'])).sort((a, b) => b.u - a.u);
@@ -294,7 +295,7 @@ function svPut(arr, baby) {
     for (const k of ['country', 'theme', 'size', 'ver', 'me']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(pre + k, v); }
     if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); if (sv) localStorage.setItem(pre + 'svId', JSON.stringify(sv)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()]));
   } catch (e) { profWipe(id); return openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>${bkFullHtml()}`); }
-  profSave([...profIds(), id]); profGo(id);
+  jrMark(pre); profSave([...profIds(), id]); jrWipe(pre, 1, sv).then(() => profGo(id));
 }
 async function svFind(key) { const m = (await svMetas()).find(x => x.key === key), l = m && await svRead(m); if (!l) toast('Esta cópia não se consegue ler'); return l ? { m, l } : null; }
 // a copy goes in like any other (bkTry asks when it may be of another baby)
@@ -345,7 +346,7 @@ const SV_ACTIONS = {
     await svIn(svBody(l, f.m.baby, mine));
   },
   // (with all that the other copies of that baby know: once it is open again, they are not its own any more)
-  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.m.baby.id ? [...(await svUnion((await svMetas()).filter(m => (m.pre === f.m.pre || m.gone) && m.baby.id === f.m.baby.id && m.why !== 'estragado'))).by.values()].map(o => o.r) : f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
+  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.m.baby.id ? [...(await svUnion((await svMetas()).filter(m => (m.pre === f.m.pre || m.gone) && m.baby.id === f.m.baby.id && m.why !== 'estragado'))).by.values()].map(o => o.r).concat(await jrOf(f.m.baby.id)) : f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
   async svnow(d) { await svDrop([d.v]); toast('Apagado'); await svSheet(); },
   svone(d) { svRevive([d.v]); toast('Reposto'); svTrash(); },
   svundel() { const n = svRevive(bkDead); bkDead = []; const o = $('#bk-out'), h = `<div class="alert info" id="bk-msg"><b>${bkDone(n)}</b></div>`; if (o) bkOut(h); else { document.body.classList.remove('open'); toast(bkDone(n)); } },
@@ -362,6 +363,67 @@ const SV_ACTIONS = {
 };
 document.addEventListener('change', async e => { if (e.target && e.target.id === 'sv-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 64 * 1024 * 1024) return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('Este ficheiro não é uma cópia da app ou está danificado.')}</b></div>`); await svFromText(await f.text()); if (e.target) e.target.value = ''; } });
 once(SV_ACTIONS); Object.assign(EXTRA_ACTIONS, SV_ACTIONS);
-document.addEventListener('DOMContentLoaded', () => { SV.ready = svCheck().catch(() => { SV.noidb = true; }); });
-setInterval(() => { svDaily().catch(() => { }); }, 10 * 60e3);
+// ---------- the last changes, written at once ----------
+// The browser keeps localStorage in memory and takes it to the disk seconds or minutes later: with the battery gone, or the
+// app killed right after a record, the record was gone too, without a word. IndexedDB is written at once, so every change
+// also goes there (jrPut), and comes back in when the app opens without it (jrApply).
+// How it knows what was lost: each opening of the app (boot) numbers its changes, and the last number that went into the
+// records is kept with them (jrs). A change the records say they have never comes in; one they do not have stays here until
+// it does. What comes in is a change of this boot from then on: if the phone dies again, it is still here.
+// j: the mark of the baby (jrId). A place without records of its own that has no mark was filled by an older version of
+// the app: nothing here is its. A place with nothing at all lost everything, or is new. o: the place as an older version
+// left it, for the first opening after the update. The list of babies goes through here as well.
+const JR_KEEP = 6 * 3600e3, JR_PRE = LS_BASE + 'p:', JR = { db: null, q: new Map(), opening: null, boot: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), n: 0 };
+{ // the place as the disk has it, before anything of this opening is written
+  const pre = LS_BASE + PROFILE + ':'; let k = []; try { k = Object.keys(localStorage).filter(x => x.startsWith(pre)).sort(); } catch (e) { }
+  JR.empty = !k.length || k.includes(pre + 'jrV'); JR.fresh = !JR.empty && !k.includes(pre + 'jrId'); JR.o = JR.fresh ? svHash(k.map(x => x + localStorage.getItem(x)).join('')) : '';
+}
+function jrDb() {
+  if (JR.db) return Promise.resolve(JR.db); if (JR.opening) return JR.opening;
+  return JR.opening = new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const T = setTimeout(() => no(new Error('timeout')), SV_WAIT), q = indexedDB.open('bebe-agora-' + LS_BASE); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'key' }); q.onerror = () => { clearTimeout(T); no(q.error); }; q.onsuccess = () => { clearTimeout(T); const d = JR.db = q.result; d.onversionchange = () => { d.close(); JR.db = null; }; d.onclose = () => { JR.db = null; }; ok(d); }; }).finally(() => { JR.opening = null; });
+}
+const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); if (JR.empty) LS.set('jrV', 1, true); LS.set('jrId', v, true); } return v; };
+const jrMark = pre => { try { localStorage.setItem(pre + 'jrId', JSON.stringify(newId())); } catch (e) { } }; // a new baby: its mark is there from the start
+const jrTx = (d, mode, fn) => new Promise((ok, no) => { let t; try { t = d.transaction('r', mode, { durability: 'strict' }); } catch (e) { JR.db = null; return no(e); } let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('r')); });
+const jrSend = d => { if (!JR.q.size) return Promise.resolve(); const l = [...JR.q.values()]; JR.q.clear(); return jrTx(d, 'readwrite', s => { for (const e of l) s.put(e); if (s.transaction.commit) s.transaction.commit(); /* asked for now, without waiting for the page to be free */ }).catch(() => { }); };
+const jrMap = pre => { try { const m = JSON.parse(localStorage.getItem(pre + 'jrs')); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } };
+const jrSet = (pre, m) => { if (!LS.off) try { localStorage.setItem(pre + 'jrs', JSON.stringify(m)); } catch (e) { } };
+const jrHas = (e, m) => +m[e.boot] >= e.n; // the records on the disk have this change
+// (with the store open, which it is from the start, the write is asked for before this returns)
+function jrAdd(pre, id, v, saved) { const n = ++JR.n; if (saved) jrSet(pre, { ...jrMap(pre), [JR.boot]: n }); JR.q.set(pre + id, { key: pre + id, pre, boot: JR.boot, n, at: Date.now(), ...v }); if (JR.db) jrSend(JR.db); else jrDb().then(jrSend).catch(() => { JR.q.clear(); }); }
+// saved: this change and everything before it is written in the records (nothing waits for room)
+function jrPut(r, saved) { if (svOn()) jrAdd(LS.pre, r.id, { j: jrId(), sv: LS.get('svId', ''), ...(JR.fresh && JR.o ? { o: JR.o } : {}), r: JSON.stringify(r) }, saved); }
+const jrBabies = (l, saved) => { if (svOn()) jrAdd(JR_PRE, 'list', { l }, saved); };
+const jrAll = async () => (await Promise.race([jrDb().then(d => jrTx(d, 'readonly', s => s.getAll())), new Promise((k, no) => setTimeout(() => no(new Error('timeout')), SV_WAIT))])) || [];
+const jrDrop = f => jrDb().then(d => jrTx(d, 'readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return; if (f(k.value)) k.delete(); k.continue(); }; })).catch(() => { });
+// (sv: what is of that baby stays)
+const jrWipe = (pre, hurry, sv) => { const gone = e => e.pre === pre && !(sv && e.sv === sv); for (const [k, e] of [...JR.q]) if (gone(e)) JR.q.delete(k); const p = jrDrop(gone); return hurry ? Promise.race([p, new Promise(k => setTimeout(k, 1000))]) : p; };
+// the last changes of the baby a copy is of (sv: its mark), for when it is opened from that copy: made after it, only here
+const jrOf = async sv => { if (!/^[0-9a-f]{16}$/.test(sv)) return []; try { return (await jrAll()).filter(e => e.sv === sv && typeof e.r === 'string').map(e => JSON.parse(e.r)).filter(r => r && r.id !== 'settings'); } catch (e) { return []; } };
+async function jrApply(after) { // after: the person has just recovered this baby from a copy
+  if (!svOn()) return 0; const all = (await jrAll()).filter(e => e.boot !== JR.boot && typeof e.boot === 'string'); if (!svOn()) return 0; if (!after) await jrLost(all);
+  let l = all.filter(e => e.pre === LS.pre && typeof e.r === 'string' && (after || !jrHas(e, jrMap(LS.pre)))); const cur = LS.get('jrId', ''), sv = LS.get('svId', '');
+  if (after) l = l.filter(e => sv && e.sv === sv && e.key !== LS.pre + 'settings'); // (the profile is the recovery's to decide: this one may be older than the family's)
+  else if (SV.bad.length || SV.miss.length || SV.rej) return 0; // records damaged or missing are another matter: svCheck proposes, the person decides
+  else if (JR.empty) { // everything was lost, or nothing was ever here: only if there is no copy at all to propose
+    if (l.length && ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet())) l = l.filter(e => e.j === cur); /* what was written here since is this baby's; the rest waits for the person to choose (svAfter) */
+    else { const last = l.sort((a, b) => b.at - a.at)[0]; l = l.filter(e => e.j === last.j); if (last && last.sv && !sv) LS.set('svId', last.sv); }
+  } else l = l.filter(e => e.j === cur || JR.fresh && JR.o && e.o === JR.o);
+  l = l.filter(e => e.key !== LS.pre + 'settings' || e.at > LS.get('svFam', 0)); // (joining a family: its profile wins over the one that was here)
+  const by = new Map(), in_ = []; for (const e of l) { let r = null; try { r = clean(JSON.parse(e.r)); } catch (x) { } if (!r || (recs.get(r.id) || {}).u >= r.u) continue; const b = bucketOf(r); by.set(b, [...(by.get(b) || []), r]); in_.push(r.id); }
+  for (const [b, a] of by) if (diskIn(b, JSON.stringify(a))) { persist(b); touch(b); }
+  for (const id of in_) if (recs.has(id)) jrPut(recs.get(id), !unsaved.size);
+  if (JR.empty && !after) try { localStorage.removeItem(LS.pre + 'jrV'); } catch (e) { }
+  if (in_.length) { cache = {}; scheduleNativeSoon(); render(); } return in_.length;
+}
+// a baby made right before the phone died: its records are here and the list of babies does not have it
+async function jrLost(all) { // (with everything lost and copies of it here, it is svCheck that proposes it)
+  const e = all.find(x => x.pre === JR_PRE && Array.isArray(x.l)); if (!e || jrHas(e, jrMap(JR_PRE))) return; const cp = JR.empty ? await svMetas() : [], now = profIds(), more = e.l.filter(x => /^[2-9]$/.test(x) && !now.includes(x) && all.some(y => y.pre === LS_BASE + x + ':') && !cp.some(m => m.pre === LS_BASE + x + ':'));
+  if (more.length && now.length + more.length <= 6) { profSave([...now, ...more]); render(); }
+}
+// what the records have goes after some hours; what they do not have waits for its baby to be opened (no more than 30 days)
+const jrOld = async () => { try { const l = await jrAll(), m = new Map(), map = p => m.get(p) || (m.set(p, jrMap(p)), m.get(p)), old = e => { const t = Math.abs(Date.now() - e.at); return t > SV_TRASH || t > JR_KEEP && jrHas(e, map(e.pre)); }; await jrDrop(old); if (svOn()) for (const p of [LS.pre, JR_PRE]) { const on = new Set(l.filter(e => e.pre === p && !old(e)).map(e => e.boot)), a = jrMap(p), k = Object.keys(a).filter(b => b === JR.boot || on.has(b)); if (k.length < Object.keys(a).length) jrSet(p, Object.fromEntries(k.map(b => [b, a[b]]))); } } catch (e) { } };
+
+document.addEventListener('DOMContentLoaded', () => { if (svOn()) jrId(); SV.ready = jrApply().catch(() => 0).then(n => { JR.got = n; jrOld(); return svCheck(); }).catch(() => { SV.noidb = true; }); });
+setInterval(() => { svDaily().catch(() => { }); jrOld(); }, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { svDaily(document.hidden).catch(() => { }); });

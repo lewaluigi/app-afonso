@@ -1,0 +1,73 @@
+== código antigo (7a8d2c2), WEB=<cópia>/web-beta node tests/assistente/salvar2/morta.js registo,varios,editar,cronometro
+✗ T-103m fralda registada com um toque, app morta 0 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 100 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 300 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 1000 ms depois: está lá (1 de 2)
+✗ T-103m fralda registada com um toque, app morta 4000 ms depois: está lá (1 de 2)
+✗ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (0)
+✗ T-103m uma mudança num registo fica
+✗ T-103m medicamento e dose ficam
+✗ T-103m um registo apagado continua apagado, em Apagados recentemente
+✗ T-103m um sono a contar continua a contar
+0/10 verificações passaram
+
+== código novo (6240632), node tools/verificar.js --parte morta-1 a morta-6
+$ node tests/assistente/salvar2/morta.js registo
+✓ T-103m fralda registada com um toque, app morta 0 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 100 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 300 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 1000 ms depois: está lá (2 de 2)
+✓ T-103m fralda registada com um toque, app morta 4000 ms depois: está lá (2 de 2)
+5/5 verificações passaram
+
+exit=0 · 65 s
+$ node tests/assistente/salvar2/morta.js varios,editar,cronometro,outroBebe,lugar,numero
+✓ T-103m 15 biberões seguidos e a app morta: estão os 15, com os ml certos (15)
+✓ T-103m os 15 repostos voltam também ao armazenamento dos registos, não só ao ecrã (15)
+✓ T-103m uma mudança num registo fica
+✓ T-103m medicamento e dose ficam
+✓ T-103m um registo apagado continua apagado, em Apagados recentemente
+✓ T-103m um sono a contar continua a contar
+✓ T-103m segundo bebé: tem o seu último registo e nenhum do primeiro
+✓ T-103m primeiro bebé: nenhum registo do segundo
+✓ T-103m bebé novo depois de remover o outro: vazio (0)
+✓ T-103m outro bebé no mesmo lugar: nenhum registo do anterior entra
+✓ T-103m com tudo no disco, o diário não muda nada
+11/11 verificações passaram
+
+exit=0 · 91 s
+$ node tests/assistente/salvar2/morta.js primeiroUso,apagadoAntes,estragado
+✓ T-103m app acabada de instalar e morta no primeiro minuto: o bebé e o registo estão lá
+✓ T-103m um registo apagado e já no disco não volta
+✓ T-103m nada a repor quando tudo chegou ao disco (0)
+✓ T-103m mês estragado: nada entra sozinho, e a app propõe recuperar (0)
+✓ T-103m depois de recuperar: volta o que estava na cópia e também o último registo, feito depois dela
+5/5 verificações passaram
+
+exit=0 · 197 s
+$ node tests/assistente/salvar2/morta.js registaLogo,semBase,cheio,depois102,lugar102,perfilFamilia
+✓ T-103n registo feito logo ao reabrir: o que ia voltar volta na mesma (antes,logo,perdido)
+✓ T-103n a base falha uma vez ao abrir: volta na abertura seguinte ( / novo,perdido)
+✓ T-103n telemóvel cheio: um registo que não coube volta, mesmo que outra mudança tenha cabido (1,1,U · 4000 letras)
+✓ T-103n primeiro registo depois de atualizar, app morta logo: está lá (ultimo)
+✓ T-103n bebé novo feito pela 102 no lugar de outro: nada do anterior entra (velho, 2, 0, meu)
+✓ T-103n recuperar não troca o perfil da família (Família)
+6/6 verificações passaram
+
+exit=0 · 164 s
+$ node tests/assistente/salvar2/morta.js outroDepois,duasMortes
+✓ T-103n o segundo bebé só aberto 7 horas depois: o registo dele está lá (do2)
+✓ T-103n o que voltou a entrar deixa de estar por entregar (0)
+✓ T-103n reaberta 8 horas depois e morta outra vez: o registo continua lá (noite / noite)
+3/3 verificações passaram
+
+exit=0 · 170 s
+$ node tests/assistente/salvar2/morta.js bebeNovo,doisSemCopia,primeiroSemBase,estragadoPerdido
+✓ T-103n segundo bebé criado e a app morta: o bebé e o registo estão lá (,2 · depois,do2)
+✓ T-103n e o primeiro bebé fica como estava
+✓ T-103n segundo bebé que perdeu tudo: volta o dele e nada do primeiro (do2)
+✓ T-103n primeiro uso perdido e a base falha ao reabrir: volta na abertura seguinte (primeiro)
+✓ T-103n mês estragado e registo por entregar: nada entra sozinho, e ao recuperar volta tudo (0 · perdido)
+5/5 verificações passaram
+
+exit=0 · 168 s

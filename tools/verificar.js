@@ -3,6 +3,7 @@
      node tools/verificar.js                    o essencial (o que os workflows exigem e os testes de cada zona)
      node tools/verificar.js --tudo             mais as baterias longas (voz completa por língua, línguas, conversas longas)
      node tools/verificar.js --zona voz,copia   só estas zonas (lista com --lista; o que cada uma protege: docs/MAPA-DE-TESTES.md)
+     --parte copia,adversarial5  só estas partes, pelo nome
      --raiz <pasta do repositório>  --saida <pasta com as saídas inteiras>  --trabalhos <n>
    Uma parte que falhe volta a correr sozinha no fim, só para saber se a falha é da app ou da máquina cheia: mesmo que
    passe, fica escrito «instável» e o comando sai com erro. Nada é escondido. */
@@ -22,9 +23,10 @@ if (require.main !== module) return;
 
 const zonas = [...new Set(P.map(p => p.zona))];
 if (has('--lista')) { for (const z of zonas) console.log(z.padEnd(14) + P.filter(p => p.zona === z).map(p => p.nome + (p.longo ? '*' : '')).join(', ')); console.log('* só com --tudo'); process.exit(0); }
-const Z = arg('--zona') ? arg('--zona').split(',') : null;
+const Z = arg('--zona') ? arg('--zona').split(',') : null, SO = arg('--parte') ? arg('--parte').split(',') : null;
 if (Z && Z.some(z => !zonas.includes(z))) { console.error('Zona desconhecida. Existem: ' + zonas.join(', ')); process.exit(2); }
-const run = P.filter(p => (Z ? Z.includes(p.zona) : true) && (TUDO || !p.longo)).sort((a, b) => b.t - a.t);
+if (SO && SO.some(n => !P.some(p => p.nome === n))) { console.error('Parte desconhecida (lista com --lista): ' + SO.filter(n => !P.some(p => p.nome === n)).join(', ')); process.exit(2); }
+const run = P.filter(p => (SO ? SO.includes(p.nome) : true) && (Z ? Z.includes(p.zona) : true) && (TUDO || SO || !p.longo)).sort((a, b) => b.t - a.t);
 if (!run.length) { console.error('Nada para correr (as zonas pedidas só têm partes longas: junta --tudo).'); process.exit(2); }
 
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
