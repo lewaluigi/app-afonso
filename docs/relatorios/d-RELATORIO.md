@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (726 verificações, pelo texto, pela pergunta e pela confirmação) | 264 | 726 |
+| `doses.test.js` (748 verificações, pelo texto, pela pergunta e pela confirmação) | 264 | 748 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -77,6 +77,13 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - «dei 100 mg/5 ml de brufen e bebeu 120 ml» mantém os 5 ml: o leite já não conta como a outra dose do brufen.
 - «não foram 5 ml, foram 10 gotas» guarda 10 gotas. «no, it was 3 ml, not 5 ml» já não muda o outro medicamento.
 - Das 813 respostas feitas para enganar ficam 25 leituras, faladas e escritas, que o verificador marcou como duvidosas e que a app aceita: «cento e vinte», «zero vírgula zero cinco», «a half», «one and a half» e «2 doses» escrito. São o que a pessoa disse. Saídas em `d-doses-gerador-5.txt`.
+
+**Sexta ronda** (`d-verificador-doses-6.md`, sobre `db53040` e `4f41de6`): reprovada, e corrigida com uma regra mais prudente.
+
+- «100 mg/5 ml» tanto pode ser o frasco como a dose. A app passa a perguntar sempre «Não percebi bem a dose. Foi 5 ml?» e nunca deixa o medicamento sem dose em silêncio.
+- Na semente em que o verificador perdia 230 doses («brufen 100 mg/5 ml e bebeu 120 ml» e formas parecidas) perdem-se 0 (`d-doses-gerador-6.txt`).
+- «não, não foram 5 ml, foram 3 ml» muda só o brufen, também com leite na mesma lista.
+- **Continua errado, como antes:** «paracetamol 40 mg/ml, e dei 2,5 ml» dá o paracetamol sem dose e um biberão de 2,5 ml. Vê-se na confirmação.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
