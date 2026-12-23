@@ -185,6 +185,7 @@ const scNorm = s => lgNorm(s).replace(/[^a-z0-9' -]/g, ' ');
 function scKinds(L, t) {
   const W = scNorm(t).split(/\s+/).filter(w => w && !/^\d*(ml|mililitros?|millilitres?|oz)$/.test(w)), out = [];
   for (let i = 0; i < W.length; i++) { let k = lgKindW(L, W[i]); if (!k && W[i + 1]) k = lgKindW(L, W[i] + ' ' + W[i + 1]); if (k === 'woke') k = 'sleep'; if (k && !out.includes(k)) out.push(k); }
+  if (out.includes('med') && !out.includes('solid') && W.some(w => /^cremes?$/.test(w))) out.push('solid'); // "o creme": the one for the skin or the one that was eaten
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
@@ -278,7 +279,7 @@ function scWhich(L, rest, Q) {
 // (a medicine the voice knows and the list of names does not, "a dipirona", is still that one: without it, "apaga a dipirona"
 // spoke of any medicine and proposed another)
 const SC_GENMED = /^(?:remedios?|medicamentos?|medicin[ae]s?|medicaments?|medications?|meds?|medicacao|medicacion|doses?|dosis|toma|vitaminas?|vitamins?|vitamines?|antibiotic\w*|suplementos?|supplements?|\d.*)$/;
-function scMeds(s) { const A = scMeds0(s); if (A.length) return A; const L = lgL(), w = scNorm(s).split(' ').filter(w => w && lgKindW(L, w) === 'med' && !SC_GENMED.test(w) && !SC_FORM.test(w) && !L.starters.test(w)); return w.map(x => ({ q: x, toks: [[x]], near: [] })); }
+function scMeds(s) { const A = scMeds0(s).filter(x => !x.toks.every(t => /^cremes?(?: nao\b.*)?$/.test(t.join(' ')))); if (A.length) return A; const L = lgL(), w = scNorm(s).split(' ').filter(w => w && lgKindW(L, w) === 'med' && !SC_GENMED.test(w) && !SC_FORM.test(w) && !/^cremes?$/.test(w) && !L.starters.test(w)); return w.map(x => ({ q: x, toks: [[x]], near: [] })); }
 function scMeds0(s) {
   if (typeof nluMedAsk !== 'function') return []; const names = [...new Set([...list('med').map(r => r.name), ...lgMeds().map(m => m.name)].filter(Boolean))], m = nluMedAsk(String(s), names);
   return m && (!m.unsure || lgL().med.test(' ' + lgNorm(m.q) + ' ') || names.some(x => nluMedIs(x, m))) ? m.toks.map(t => ({ toks: [t], q: m.q })) : [];
