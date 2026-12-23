@@ -80,6 +80,12 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   ok(r.recs[0].t === '08:30' && r.recs[0].hq === 'which' && r.whom === 1, 'live (desde a 95): a mesma pergunta que na versão de testes', JSON.stringify(r));
   await p.context().close();
 
+  // T-103s: «à quatre heures 1 heure» é a hora e quanto durou, e não 4:01 (de manhã, o sono ficava sem duração e guardava-se como nota)
+  p = await page('127.0.0.1:8799', 'fr');
+  for (const [t, a, z] of [['elle a dormi a quatre heures 1 heure', '04:00', '05:00'], ['elle a dormi à 4 heures 2 heures', '04:00', '06:00'], ['dormi à 4h 1 heure', '04:00', '05:00'], ['elle a dormi à 4 heures 20 minutes', '04:00', '04:20']]) {
+    const x = await p.evaluate(t => { const n = new Date(); n.setHours(9, 30, 0, 0); return ledgerParse(t, +n).map(r => [r.k, hm(r.ts), r.end && hm(r.end)]); }, t);
+    ok(x.length === 1 && x[0][0] === 'sleep' && x[0][1] === a && x[0][2] === z, `T-103s fr «${t}»`, JSON.stringify(x));
+  }
   await b.close();
   console.log(`Hora entre duas ações e correções na frase (versão de testes): ${n - fails}/${n}`);
   process.exit(fails ? 1 : 0);
