@@ -133,6 +133,11 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - **Decisão:** numa frase com mg por ml, um biberão pequeno dito só com «bebeu 20 ml» leva o aviso, mesmo sendo leite. É um toque a mais, contra o risco de guardar um medicamento como leite.
 - **Fica por resolver:** em mãos livres, depois do aviso, responder «confirmo» ou «é leite» não grava nem é explicado. «Sim» grava.
 
+**Décima terceira ronda** (`d-verificador-doses-13.md`, sobre `12c6de2`): **aprovada, com uma reserva**.
+
+- **Reserva:** «brufen 40 mg/ml, 3 ml e redrate 60 ml» grava um biberão de 60 ml sem aviso. Acontece com sumo e com marcas de soro que a app não conhece. A dose do medicamento fica certa.
+- **Decisão:** a 103 sai assim para os testes, porque nenhuma dose fica errada, e os nomes entram na 104.
+
 ## Emulador, segunda ronda (T-103r)
 
 A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
