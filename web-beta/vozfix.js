@@ -209,6 +209,8 @@ function vozFix(text, lang) {
   if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
   // "14h mamou 12 min à esquerda", "10h 38,5 de febre": the hour that opens a piece is an hour, never how long. "2h de sono" is how long
   if (L !== 'en') s = s.replace(/(^|[,;.]\s+)(\d{1,2}\s?h(?:\s?\d{2})?)(?=\s+(?!(?:de|do|da|a|e|y|et|of|seguid\w*|sem|sin|sans|sono|sue[ñn]o|sommeil|para|pour|cada|depois|despu[eé]s|apr[eè]s|antes|avant|mais|m[aá]s|no|na|ao|em|en|au|atr[aá]s)(?![\p{L}]))[\p{L}\d])/giu, (m, p, h) => parseInt(h) < 24 ? `${p}${L === 'es' ? 'a las' : L === 'fr' ? 'à' : 'às'} ${h}` : m);
+  // "abriu os olhos às 12h20" is waking up
+  s = s.replace({ pt: /\babriu (?:os olhos|o olho|os olhinhos)/gi, en: /\bopened (?:his|her|the|their) eyes\b/gi, es: /\babri[oó] (?:los ojos|los ojitos)/gi, fr: /\ba ouvert (?:les|ses) yeux\b/gi }[L] || /$^/, { pt: 'acordou', en: 'woke up', es: 'se despertó', fr: "s'est réveillé" }[L] || '');
   // "dei às 10h, 5 ml de brufen": one thing given, at that hour
   s = s.replace(/^((?:dei|demos|deu|tomou|gave|took|le di|di|tom[oó]|j['’]ai donn[eé]|donn[eé])(?:-lhe)?\s+(?:[àa]s?|at|a las?)\s*\d{1,2}(?:\s?h\s?\d{0,2}|:\d{2})?(?:\s*[ap]m)?)\s*,\s+(?=\d+(?:[.,]\d+)?\s*(?:ml|mg|gotas?|drops?|gouttes?)\b)/i, '$1 ');
   VF_ASK = false; VF_BOTTLE = null; s = s.replace(L === 'es' ? /\ba partir de (?=las? \d)/gi : L === 'fr' ? /(^|\s)[àa] partir de (?=\d)/gi : /\ba partir d(?=as \d)/gi, L === 'es' ? 'a ' : L === 'fr' ? '$1à ' : 'às§').replace(/às§as /g, 'às '); s = vfTwo(vfDose(vfMg(s, L), L), L);

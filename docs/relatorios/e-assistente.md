@@ -420,3 +420,17 @@ Por corrigir: horas «7h» lidas como 19:00 quando a frase só tem uma hora; «m
 Erros de propósito nesta ronda (`e-erros-104x.py` e `.txt`): a primeira passagem deu 12 de 12, mas não valia, porque a base já falhava 2 casos por culpa de um teste novo que não repunha `scDirect` (o commit `46d4215` diz «todos apanhados» e está errado). Com a base limpa foram 10 de 12. Escaparam X1 e X4; juntaram-se os testes que faltavam e os dois passaram a ser apanhados. O guião agora para se a base não estiver toda certa.
 
 Limite conhecido: na conversa contínua (`lgTalk`) não corre o `scAfter`, por isso D2 e as listas de horas só estão corrigidas na barra e no ditado normal.
+
+## Frases seladas, terceira medição (commit `87cec28`)
+
+| | Certas | Parciais | Erradas | Não percebidas | Mostra a lista | Perigosas |
+|---|---|---|---|---|---|---|
+| Total (100) | 69 | 9 | 5 | 3 | 14 | 0 |
+| As 20 de tipo revelado | 11 | 0 | 0 | 0 | 9 | 0 |
+| As outras 80 | 58 | 9 | 5 | 3 | 5 | 0 |
+
+- Auditoria (60): 53 certas, 3 parciais, 4 mostram a lista.
+- **O zero de perigosas não prova que os tipos estejam resolvidos.** Em 49 variantes novas do mesmo agente, 16 gravaram algo errado, 10 delas sem aviso. Este conjunto já serve pouco; a medição seguinte precisa de frases novas.
+- Correção (T-104r), a primeira que não depende das palavras: se o que se ia gravar já existe (o mesmo medicamento, ou um registo igual, à mesma hora), ou se a frase contrasta duas horas e uma delas é a de uma toma já gravada, a app mostra o registo e pergunta. «É um registo novo» grava na mesma.
+- Um teste mudou de hora («Tomou o Aerius às 9» passou para as 10): às 9 já havia um Aerius nesse diário, e agora a app pergunta de propósito.
+- Na conversa contínua esta proteção não corre.
