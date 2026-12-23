@@ -575,13 +575,13 @@ function describe(r) {
   const L = tr, j = (...x) => x.filter(Boolean).join(' · ');
   switch (r.k) {
     case 'feed':
-      if (r.m === 'bottle') return [j(L('Biberão'), r.ml > 0 && r.ml + UM + ' ml'), j(r.milk && L(r.milk === 'breast' ? 'Leite materno' : 'Fórmula'), r.note)];
+      if (r.m === 'bottle') return [j(L('Biberão'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.milk && L(r.milk === 'breast' ? 'Leite materno' : 'Fórmula'), r.note)];
       if (r.m === 'solid') return [j(L('Sólidos'), r.food, r.g > 0 && r.g + ' g'), j(r.first && L('Primeira introdução') + '.', r.reaction)];
       if (r.end && !((r.lm || 0) + (r.rm || 0) > 0)) { const s = r.s0 && r.s1 ? (r.s0 !== r.s1 ? 'B' : r.s1) : null; return [j(L('Peito'), r.end > r.ts && Math.round((r.end - r.ts) / MIN) + ' min'), j(s && L(sideName(s)), r.note)]; } // side or minutes not said: only what was
       return [r.end ? j(L('Peito'), Math.round((r.lm || 0) + (r.rm || 0)) + ' min') : L('Peito') + ' (' + L('a decorrer') + ')', r.end ? j(r.lm > 0 && tx('Esquerda {a} min', { a: dc(r1(r.lm)) }), r.rm > 0 && tx('Direita {a} min', { a: dc(r1(r.rm)) }), r.note) : '']; // a side at zero is not shown
     case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), r.end > r.ts && dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
     case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))))];
-    case 'pump': return [j(L('Extração'), r.ml > 0 && r.ml + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
+    case 'pump': return [j(L('Extração'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
     case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
@@ -690,7 +690,7 @@ document.addEventListener('change', e => {
 
 const RED_FLAGS = ['Febre de 38,0 °C ou mais num bebé com menos de 3 meses', 'Dificuldade em respirar, gemido, pausas na respiração, ou lábios ou pele azulados, acinzentados ou muito pálidos', 'Muito sonolento, mole ou difícil de acordar; choro fraco ou muito agudo', 'Recusa alimentar-se, ou muito menos fraldas com xixi do que o habitual', 'Vómitos repetidos, ou vómito verde ou com sangue', 'Sangue nas fezes, fezes pretas depois dos primeiros dias, ou fezes brancas/pálidas', 'Uma convulsão', 'Moleirinha (fontanela) saliente ou afundada', 'Manchas na pele que não desaparecem ao pressionar com um copo', 'Pele ou olhos amarelos a alastrar ou a agravar', 'Sentes que algo está seriamente errado'];
 function urgentHtml() {
-  return `<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>${callRow()}`;
+  return `${callRow()}<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>`; // the calls come first: nobody scrolls in an emergency (T-27)
 }
 let healthN = 40; // how many rows of the health list are open; "Ver mais" opens 40 more
 function vHealth() {
@@ -832,7 +832,7 @@ function fields(r) {
 function fieldHtml(x, r) {
   const v = r[x.n];
   switch (x.t) {
-    case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>${x.n === 'ts' ? `<div class="chips tago" role="group">${[0, 5, 10, 15, 30].map(m => `<button data-a="tago" data-v="${m}" data-n="${x.n}">${m ? tx('Há {a} min', { a: m }) : 'Agora mesmo'}</button>`).join('')}</div>` : ''}`;
+    case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>${x.n === 'ts' ? `<div class="chips tago" role="group">${[0, 5, 10, 15, 30].map(m => `<button data-a="tago" data-v="${m}" data-n="${x.n}">${m ? tx('Há {a} min', { a: m }) : 'Agora mesmo'}</button>`).join('')}</div><div class="chips tagy"><button data-a="tagy" data-n="${x.n}">Ontem</button></div>` : ''}`;
     case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" name="${x.n}" value="${nShow(uIn(x.n, v))}"></label>`;
     case 'tx': return `<label class="f"><span>${x.l}</span><input type="text" name="${x.n}" value="${esc(v)}"></label>`;
     case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}" maxlength="4000">${esc(v)}</textarea></label>`;
@@ -952,7 +952,7 @@ function summaryText(mode) {
     const when = x.today ? tx('{a} (até agora)', { a: dmy(x.d0) }) : dmy(x.d0);
     if (!x.rec) { L.push(x.sleep ? tx('{a}: sem registos, além de {b} de sono que vinham da véspera', { a: when, b: dur(x.sleep) }) : tx('{a}: sem registos', { a: when })); continue; }
     const extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? medGroups(medDoses(x.d0, x.d1)).map(g => g.name + (g.a.length > 1 ? ' ×' + g.a.length : '')).join(', ') : ''].filter(Boolean).join(' · ');
-    const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
+    const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: dc(r1(x.ml)) + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
     L.push(tx(`{a}: {b} ${feedW(x.feeds)} ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
   }
   L.push(...longLine(st)); if (!P.day) L.push('', ...avgLines(st));
@@ -982,10 +982,11 @@ function csv() {
   // text that starts like a formula (=, +, -, @) is opened by spreadsheets as one: keep it as plain text
   const q = v => { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const iso = t => t ? dmy(t) + ' ' + hm(t) : '';
-  const rows = [...recs.values()].filter(r => !r.x && r.ts && r.k !== 'settings').sort((a, b) => a.ts - b.ts).map(r => { const [a, b] = describe(r); return [r.k, iso(r.ts), iso(r.end), who(r.by), a, b, r.ml, r.lm, r.rm, r.c, r.w ? 1 : '', r.d ? 1 : '', r.col, r.kg, r.cm, r.hc, r.text || r.note || r.title].map(q).join(','); });
+  const rows = [...recs.values()].filter(r => !r.x && r.ts && r.k !== 'settings').sort((a, b) => a.ts - b.ts).map(r => { const [a, b] = describe(r).map(t => unitText(t || '')); return [r.k, iso(r.ts), iso(r.end), who(r.by), a, b, r.ml, r.lm, r.rm, r.c, r.w ? 1 : '', r.d ? 1 : '', r.col, r.kg, r.cm, r.hc, r.text || r.note || r.title].map(q).join(','); });
   return cols.join(',') + '\n' + rows.join('\n');
 }
 
+const FEED_LONG = 90; // minutes at the breast from which the app asks if it was really so long
 const A = {
   tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } if (d.v === 'more') msub = ''; tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
@@ -1037,7 +1038,11 @@ const A = {
   },
   breast(d) { const n = put(ev('feed', { m: 'breast', segs: [{ s: d.v, a: Date.now() }] })); document.body.classList.remove('open'); logged(n, 'A mamar à ' + sideName(d.v).toLowerCase()); },
   switch() { const r = running('feed'); if (!r) return; const now = Date.now(), segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; cur.b = now; segs.push({ s: cur.s === 'L' ? 'R' : 'L', a: now }); put({ ...r, segs }); haptic(); },
-  stopfeed() { const r = running('feed'); if (r) { const o = stopFeed(r); logged(o, 'Mamou ' + Math.round(o.lm + o.rm) + ' min'); } },
+  stopfeed() {
+    const r = running('feed'); if (!r) return; const o = stopFeed(r), n = Math.round(o.lm + o.rm); logged(o, 'Mamou ' + n + ' min');
+    // a timer left running by someone who fell asleep: it is saved, and the app asks (T-41)
+    if (n >= FEED_LONG) openSheet(`<h3><span data-t>${esc(tx('Mamou mesmo {n} minutos?', { n }))}</span></h3><p class="mute">Já está guardado. Se o cronómetro ficou esquecido, acerta os minutos agora.</p><button class="btn pri wide" data-a="edit" data-id="${esc(o.id)}">Acertar os minutos</button><button class="btn wide" style="margin-top:.6rem" data-a="close">Está certo</button>`);
+  },
   bottle(d) {
     const ml = d.v === 'custom' ? uOut('ml', pNum($('#ml-custom').value)) : +d.v; if (!(ml > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml');
     const milk = $('#sheet [data-n=milk]').dataset.val || LS.get('milk', null) || 'formula'; LS.set('milk', milk); // nothing chosen: the suggested milk (the last one)
@@ -1057,7 +1062,7 @@ const A = {
   },
   given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(ev('med', { mid: m.id, name: m.name })); document.body.classList.remove('open'); logged(n, tx('{a}: dado', { a: m.name }), el); },
   new(d) {
-    const k = d.v, map = { solid: ev('feed', { m: 'solid' }), breast: ev('feed', { m: 'breast', lm: 10, rm: 0 }), bottle: ev('feed', { m: 'bottle', milk: LS.get('milk', 'formula') }), appt: { id: newId(), k: 'appt', cat: 'visit' }, mile: { id: newId(), k: 'mile', o: 99 }, sleep: ev('sleep', { type: 'nap', end: Date.now() }), tummy: ev('tummy', { end: Date.now() }), nappy: ev('nappy', { w: true }), stash: ev('stash', { loc: 'fridge' }) };
+    const k = d.v, map = { solid: ev('feed', { m: 'solid' }), breast: ev('feed', { m: 'breast' }), bottle: ev('feed', { m: 'bottle', milk: LS.get('milk', 'formula') }), appt: { id: newId(), k: 'appt', cat: 'visit' }, mile: { id: newId(), k: 'mile', o: 99 }, sleep: ev('sleep', { type: 'nap', end: Date.now() }), tummy: ev('tummy', { end: Date.now() }), nappy: ev('nappy', { w: true }), stash: ev('stash', { loc: 'fridge' }) };
     const r = map[k] || ev(k);
     if (tab === 'hist' && r.ts && viewDay < day0(Date.now())) { r.ts = viewDay + 12 * H; if (r.end) r.end = r.ts + 30 * MIN; }
     if (r.k === 'sleep' || r.k === 'tummy') r.ts = (r.end || Date.now()) - 30 * MIN;
@@ -1066,11 +1071,14 @@ const A = {
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
+  // yesterday, at the hour that is in the field (T-44)
+  tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
     if (['mile', 'appt'].includes(r.k) && !r.title || r.k === 'q' && !r.text) return badField(r.k === 'q' ? 'text' : 'title', r.k === 'q' ? 'Escreve alguma coisa' : 'Falta o título');
+    if (draftNew && r.k === 'feed' && r.m === 'breast' && !(+r.lm > 0 || +r.rm > 0)) return badField('lm', 'Falta dizer quantos minutos mamou'); // nothing is made up (T-35)
     if (r.end && r.ts && r.end <= r.ts && r.k !== 'feed') return badField('end', 'O fim tem de ser depois do início');
     if (EVENT_KINDS.includes(r.k) && r.ts > Date.now() + 5 * MIN) return badField('ts', 'A hora está no futuro');
     if (fields(r).some(x => x.t === 'num' && Number.isNaN(r[x.n]))) return badField(fields(r).find(x => x.t === 'num' && Number.isNaN(r[x.n])).n, 'Há um número que não percebi');

@@ -643,7 +643,8 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .seg button{flex-direction:column;display:inline-flex;align-items:center;justify-content:center}
 /* "agora mesmo, há 5, 10, 15, 30 min" under the start time */
 #sheet .chips.tago{margin:calc(-1 * var(--s2)) 0 var(--s3);gap:var(--s1)}
-#sheet .chips.tago button{min-height:var(--tap);padding:0 var(--s3);font-size:var(--t-sub)}
+#sheet .chips.tagy{margin:calc(-1 * var(--s1)) 0 var(--s3)}
+#sheet .chips.tago button,#sheet .chips.tagy button{min-height:var(--tap);padding:0 var(--s3);font-size:var(--t-sub)}
 /* the temperature can be typed */
 .big-num input{font:inherit;color:inherit;width:4.2ch;text-align:center;background:transparent;border:0;border-bottom:3px solid var(--btn);border-radius:0;padding:0;margin:0;min-height:0}
 .big-num input:focus{outline:none;border-bottom-color:var(--action)}

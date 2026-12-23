@@ -22,7 +22,9 @@ const S = {
   crescimento: [['claro-pt-9-meses', { set: { dob: '2026-03-20', bw: 3.2 } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED], ['escuro-fr-9-meses', { theme: 'night', lang: 'fr', set: { dob: '2026-03-20', bw: 3.2 } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED],
     ['madrugada-pt-30-meses', { theme: 'dawn', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED], ['claro-en-30-meses', { lang: 'en', units: 'i', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED]],
   resumo: [['claro-pt', {}, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['escuro-es', { theme: 'night', lang: 'es' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }],
-    ['madrugada-pt', { theme: 'dawn' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['claro-fr-200', { lang: 'fr', font: 200, units: 'i' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }]]
+    ['madrugada-pt', { theme: 'dawn' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['claro-fr-200', { lang: 'fr', font: 200, units: 'i' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }]],
+  outros: [['claro-pt-urgente', {}, async p => { await p.evaluate(() => A.urgent()); }], ['madrugada-pt-urgente', { theme: 'dawn' }, async p => { await p.evaluate(() => A.urgent()); }],
+    ['escuro-fr-peito', { theme: 'night', lang: 'fr' }, async p => { await p.evaluate(() => A.new({ v: 'breast' })); }], ['claro-en-esquecido', { lang: 'en' }, async p => { await p.evaluate(() => { const t = Date.now(); put({ id: newId(), k: 'feed', m: 'breast', ts: t - 170 * 6e4, segs: [{ s: 'L', a: t - 170 * 6e4 }] }, true); A.stopfeed(); }); }]]
 };
 const MED = [{ k: 'growth', ts: new Date(2026, 8, 20, 10).getTime(), kg: 8.1, cm: 69.5, hc: 44 }, { k: 'growth', ts: new Date(2026, 10, 20, 10).getTime(), kg: 8.6, cm: 71.5, hc: 44.8 }, { k: 'growth', ts: new Date(2026, 11, 18, 10).getTime(), kg: 8.92, cm: 73, hc: 45.2 }];
 (async () => {
