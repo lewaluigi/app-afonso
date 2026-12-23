@@ -64,6 +64,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 - **Feito:** 102 no live. 103 no repositório e no ramo de trabalho (o código da 103 está em `web-beta/`; o `web/` continua na 102).
 - **A meio:** a 103 nos testes. O diário que evita perder um registo quando a app morre logo a seguir foi reprovado duas vezes pelo verificador independente e refeito; a terceira versão (`0139338`) foi aprovada (`d-verificador-5.md` a `-7.md`). A caça aos erros de 30 dias encontrou horas de doses erradas à volta da mudança da hora, já corrigidas (`d-caca-103.md`, T-103o).
+- **Dose errada, também no live:** «1,25 ml» ficava «25 ml» (T-103q). Corrigido na 103 dos testes; o live (102) continua com o defeito até o dono autorizar.
 - **Próximo comando:** ver «Verificar tudo» do último commit de `ccr-19acc4e3-t9x3ul`; se estiver verde, `git push origin <esse commit>:main`, esperar pelo emulador e confirmar o `afonso-beta.apk` com data nova; depois a etiqueta `pronta-103`.
 - **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza. Uma versão pronta leva uma etiqueta `pronta-10x`, para poder ir ao live sozinha.
 - **Ramos com trabalho por juntar:** `prep-104` (103 e números juntos; falta `prep-104-assistente`), `prep-105` (caixa negra e voz, já com `prep-104`), `prep-106` (gráficos, a receber `prep-104` e os passos do plano de design), `prep-107` (guias e regras do código, ainda sem a 103 final).

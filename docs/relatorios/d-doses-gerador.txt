@@ -1,0 +1,181 @@
+$ node massa.js 9001 20
+frases 3676 erros js 0
+{
+ "parse|OK>OK": 2530,
+ "plan|OK>OK": 2530,
+ "talk|OK>OK": 2530,
+ "parse|ERR-A>OK": 213,
+ "plan|ERR-A>OK": 213,
+ "talk|ERR-A>OK": 213,
+ "parse|ERR-S>OK": 600,
+ "plan|ERR-S>OK": 600,
+ "talk|ERR-S>OK": 600,
+ "parse|FALTA>OK": 54,
+ "plan|FALTA>OK": 54,
+ "talk|FALTA>OK": 54,
+ "parse|ERR-S>ERR-A": 42,
+ "plan|ERR-S>ERR-A": 42,
+ "talk|ERR-S>ERR-A": 42,
+ "parse|FALTA>FALTA": 71,
+ "plan|FALTA>FALTA": 71,
+ "talk|FALTA>FALTA": 71,
+ "parse|ERR-S>ERR-S": 152,
+ "plan|ERR-S>ERR-S": 152,
+ "talk|ERR-S>ERR-S": 152,
+ "parse|OK>ERR-A": 14,
+ "plan|OK>ERR-A": 14,
+ "talk|OK>ERR-A": 14
+}
+família | n | certas antes | certas agora | melhorou | regr. valor errado (sem aviso) | regr. ficou sem valor | errada antes e agora sem aviso
+decimal em algarismos | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+decimal, hora antes | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+hora e meia ao lado da dose | 99 | 96 | 96 | 0 | 0 (0) | 0 | 0 | {}
+hora e meia ao lado, decimal | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+hora e um quarto ao lado | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+decimal por extenso | 99 | 53 | 99 | 46 | 0 (0) | 0 | 0 | {}
+decimal por extenso, dose acima de 20 | 95 | 95 | 93 | 0 | 2 (0) | 0 | 0 | {"en":2}
+17,5 a 19,5 por extenso | 65 | 65 | 65 | 0 | 0 (0) | 0 | 0 | {}
+N e meio ml | 83 | 0 | 83 | 83 | 0 (0) | 0 | 0 | {}
+N ml e meio | 87 | 0 | 87 | 87 | 0 (0) | 0 | 0 | {}
+N e meia gotas | 85 | 0 | 85 | 85 | 0 (0) | 0 | 0 | {}
+N comprimidos e meio | 85 | 0 | 85 | 85 | 0 (0) | 0 | 0 | {}
+N ml e meio, acima de 20 | 94 | 0 | 3 | 3 | 0 (0) | 0 | 52 | {}
+fração | 75 | 0 | 75 | 75 | 0 (0) | 0 | 0 | {}
+gotas | 98 | 98 | 98 | 0 | 0 (0) | 0 | 0 | {}
+comprimidos | 99 | 99 | 99 | 0 | 0 (0) | 0 | 0 | {}
+temperatura em algarismos e dose | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada «e» dose | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada (algarismos) «e» dose | 99 | 99 | 99 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada, vírgula, dose | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada «e» verbo dose | 99 | 99 | 99 | 0 | 0 (0) | 0 | 0 | {}
+peso ditado «e» dose | 99 | 99 | 99 | 0 | 0 (0) | 0 | 0 | {}
+peso em algarismos e dose | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+fralda à hora, dose | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+fralda à hora H e 5, 5 ml | 79 | 79 | 79 | 0 | 0 (0) | 0 | 0 | {}
+fralda à hora H e M (extenso), dose | 99 | 99 | 99 | 0 | 0 (0) | 0 | 0 | {}
+«a la 1» e dose | 15 | 0 | 3 | 3 | 0 (0) | 0 | 0 | {}
+hora e dose com «e» | 72 | 0 | 13 | 13 | 0 (0) | 0 | 0 | {}
+leite | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+leite, hora e meia | 100 | 100 | 100 | 0 | 0 (0) | 0 | 0 | {}
+leite por extenso com decimal | 100 | 100 | 97 | 0 | 3 (0) | 0 | 0 | {"en":3}
+leite por extenso «ml e meio» | 100 | 0 | 0 | 0 | 0 (0) | 0 | 100 | {}
+leite e meia hora depois | 94 | 94 | 94 | 0 | 0 (0) | 0 | 0 | {}
+leite e dose | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+dose e meia hora depois | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+duas doses | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+há minutos | 100 | 57 | 100 | 43 | 0 (0) | 0 | 0 | {}
+vírgula do ditado colada | 73 | 73 | 64 | 0 | 9 (0) | 0 | 0 | {"pt":3,"pt-BR":3,"es":2,"en":1}
+leite, vírgula do ditado colada | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+vitamina D3, 5 ml | 47 | 47 | 47 | 0 | 0 (0) | 0 | 0 | {}
+tomada, H, dose sem «às» | 76 | 76 | 76 | 0 | 0 (0) | 0 | 0 | {}
+## RESTA N ml e meio, acima de 20
+  pt «trinta e três ml e meio de brufen» ERR-S>ERR-A o=[["med","33 ml",null]] n=[["med","33 ml","noise"]]
+  en «Gave forty seven ml and a half of ibuprofen» ERR-S>ERR-S o=[["feed",47,null],["med","15:00",null]] n=[["feed",47,null],["med","15:00",null]]
+  es «cuarenta y cuatro ml y medio de apiretal» ERR-S>ERR-A o=[["med","44 ml",null]] n=[["med","44 ml","noise"]]
+  fr «Donné quarante-sept ml et demi de paracétamol» ERR-S>ERR-S o=[["feed",47,null],["med","15:00",null]] n=[["feed",47,null],["med","15:00",null]]
+  pt-BR «vinte e um ml e meio de dipirona» ERR-S>ERR-A o=[["med","21 ml",null]] n=[["med","21 ml","noise"]]
+## RESTA leite por extenso «ml e meio»
+  pt «bebeu vinte e um ml e meio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  en «drank twenty one ml and a half» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  es «tomó veintiuno ml y medio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  fr «bu vingt et un ml et demi» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  pt-BR «bebeu vinte e um ml e meio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+## REG vírgula do ditado colada
+  pt «ibuprofeno ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  pt-BR «paracetamol ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  es «apiretal ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  en «calpol ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0.5 ml","noise"]]
+## RESTA hora e meia ao lado da dose
+  en «at half past 4 4 ml of ibuprofen» ERR-S>ERR-A o=[["med","30 ml",null]] n=[["med","30 ml","noise"]]
+## REG leite por extenso com decimal
+  en «drank twenty one point five ml» OK>ERR-A o=[["feed",21.5,null]] n=[["feed",0.5,"noise"]]
+## REG decimal por extenso, dose acima de 20
+  en «Gave thirty one point five ml of paracetamol» OK>ERR-A o=[["med","31.5 ml",null]] n=[["med","0.5 ml","noise"]]
+
+$ node massa.js 555 12 (versão final)
+frases 2288 erros js 0
+{
+ "parse|ERR-S>OK": 351,
+ "plan|ERR-S>OK": 351,
+ "talk|ERR-S>OK": 351,
+ "parse|OK>OK": 1581,
+ "plan|OK>OK": 1581,
+ "talk|OK>OK": 1581,
+ "parse|ERR-A>OK": 137,
+ "plan|ERR-A>OK": 137,
+ "talk|ERR-A>OK": 137,
+ "parse|ERR-S>ERR-S": 95,
+ "plan|ERR-S>ERR-S": 95,
+ "talk|ERR-S>ERR-S": 95,
+ "parse|FALTA>FALTA": 52,
+ "plan|FALTA>FALTA": 52,
+ "talk|FALTA>FALTA": 52,
+ "parse|ERR-S>ERR-A": 24,
+ "plan|ERR-S>ERR-A": 24,
+ "talk|ERR-S>ERR-A": 24,
+ "parse|FALTA>OK": 41,
+ "plan|FALTA>OK": 41,
+ "talk|FALTA>OK": 41,
+ "parse|OK>ERR-A": 7,
+ "plan|OK>ERR-A": 7,
+ "talk|OK>ERR-A": 7
+}
+família | n | certas antes | certas agora | melhorou | regr. valor errado (sem aviso) | regr. ficou sem valor | errada antes e agora sem aviso
+decimal em algarismos | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+decimal, hora antes | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+hora e meia ao lado da dose | 59 | 59 | 59 | 0 | 0 (0) | 0 | 0 | {}
+hora e meia ao lado, decimal | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+hora e um quarto ao lado | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+decimal por extenso | 58 | 30 | 58 | 28 | 0 (0) | 0 | 0 | {}
+decimal por extenso, dose acima de 20 | 58 | 58 | 58 | 0 | 0 (0) | 0 | 0 | {}
+17,5 a 19,5 por extenso | 45 | 45 | 45 | 0 | 0 (0) | 0 | 0 | {}
+N e meio ml | 53 | 0 | 53 | 53 | 0 (0) | 0 | 0 | {}
+N ml e meio | 53 | 0 | 53 | 53 | 0 (0) | 0 | 0 | {}
+N e meia gotas | 53 | 0 | 53 | 53 | 0 (0) | 0 | 0 | {}
+N comprimidos e meio | 54 | 0 | 54 | 54 | 0 (0) | 0 | 0 | {}
+N ml e meio, acima de 20 | 59 | 0 | 0 | 0 | 0 (0) | 0 | 35 | {}
+fração | 51 | 0 | 51 | 51 | 0 (0) | 0 | 0 | {}
+gotas | 58 | 58 | 58 | 0 | 0 (0) | 0 | 0 | {}
+comprimidos | 58 | 58 | 58 | 0 | 0 (0) | 0 | 0 | {}
+temperatura em algarismos e dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada «e» dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada (algarismos) «e» dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada, vírgula, dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+temperatura ditada «e» verbo dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+peso ditado «e» dose | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+peso em algarismos e dose | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+fralda à hora, dose | 59 | 59 | 59 | 0 | 0 (0) | 0 | 0 | {}
+fralda à hora H e 5, 5 ml | 50 | 50 | 50 | 0 | 0 (0) | 0 | 0 | {}
+fralda à hora H e M (extenso), dose | 59 | 59 | 59 | 0 | 0 (0) | 0 | 0 | {}
+«a la 1» e dose | 15 | 0 | 3 | 3 | 0 (0) | 0 | 0 | {}
+hora e dose com «e» | 51 | 0 | 11 | 11 | 0 (0) | 0 | 0 | {}
+leite | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+leite, hora e meia | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+leite por extenso com decimal | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+leite por extenso «ml e meio» | 60 | 0 | 0 | 0 | 0 (0) | 0 | 60 | {}
+leite e meia hora depois | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+leite e dose | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+dose e meia hora depois | 59 | 35 | 59 | 24 | 0 (0) | 0 | 0 | {}
+duas doses | 60 | 35 | 60 | 25 | 0 (0) | 0 | 0 | {}
+há minutos | 59 | 35 | 59 | 24 | 0 (0) | 0 | 0 | {}
+vírgula do ditado colada | 52 | 52 | 45 | 0 | 7 (0) | 0 | 0 | {"fr":2,"pt-BR":1,"pt":2,"es":2}
+leite, vírgula do ditado colada | 60 | 60 | 60 | 0 | 0 (0) | 0 | 0 | {}
+vitamina D3, 5 ml | 35 | 35 | 35 | 0 | 0 (0) | 0 | 0 | {}
+tomada, H, dose sem «às» | 50 | 50 | 50 | 0 | 0 (0) | 0 | 0 | {}
+## RESTA N ml e meio, acima de 20
+  pt «Dei trinta e sete ml e meio de ibuprofeno» ERR-S>ERR-S o=[["feed",37,null],["med","15:00",null]] n=[["feed",37,null],["med","15:00",null]]
+  en «forty four ml and a half of calpol» ERR-S>ERR-A o=[["med","44 ml",null]] n=[["med","44 ml","noise"]]
+  es «Le di veintinueve ml y medio de ibuprofeno» ERR-S>ERR-S o=[["feed",29,null],["med","15:00",null]] n=[["feed",29,null],["med","15:00",null]]
+  fr «Donné trente-cinq ml et demi de ibuprofène» ERR-S>ERR-S o=[["feed",35,null],["med","15:00",null]] n=[["feed",35,null],["med","15:00",null]]
+  pt-BR «quarenta e seis ml e meio de dipirona» ERR-S>ERR-A o=[["med","46 ml",null]] n=[["med","46 ml","noise"]]
+## RESTA leite por extenso «ml e meio»
+  pt «bebeu vinte e um ml e meio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  en «drank twenty one ml and a half» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  es «tomó veintiuno ml y medio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  fr «bu vingt et un ml et demi» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+  pt-BR «bebeu vinte e um ml e meio» ERR-S>ERR-S o=[["feed",21,null]] n=[["feed",21,null]]
+## REG vírgula do ditado colada
+  fr «ibuprofène ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  pt-BR «dipirona ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  pt «paracetamol ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
+  es «ibuprofeno ,5 ml» OK>ERR-A o=[["med","5 ml",null]] n=[["med","0,5 ml","noise"]]
