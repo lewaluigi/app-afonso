@@ -2275,6 +2275,7 @@ function lgwPickHeard(a, text) {
 // "sim" / "não", in the 4 languages.
 function lgYesNo(text) {
   const n = lgNorm(text).replace(/[^a-z ]/g, ' ').trim();
+  if (/^(?:eu |i |je |yo )?confirm(?:o|a|ado|ada|e|ed)?$/.test(n)) return true;
   if (/^(sim|s|yes|yeah|yep|si|oui|ok|okay|d accord|claro|certo|guarda|guardar|save|vale|exacto|exato|isso|correcto|correto)\b/.test(n)) return true;
   if (/^(nao|no|nope|non|negativo)\b/.test(n)) return false;
   return null;
@@ -2299,8 +2300,17 @@ function lgSheet() {
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small>${n && typeof VC_ON === 'function' && VC_ON() && lgCtx && lgCtx.voice ? '<button class="btn sm" data-a="vfmic">Corrigir a falar</button> ' : ''}<button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
   if (lgHands()) {
     const said = (!n ? tr('Não percebi nenhum registo') + '. ' : '') + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + tx('às {a}', { a: hm(r.end) }) : lgSpoken(r) + (r._hv && r._hv.f === 'med' ? '. ' + tr('Isto pode ser um medicamento, e não leite: confirma') : '')).join('. ') + (n ? '. ' + tr('Guardo?') : '');
-    lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd(text) { if (typeof vfAnswer === 'function' && vfAnswer(text || '')) return; const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) EXTRA_ACTIONS.lgsave(); else if (y === false) toast('Não guardei. Corrige e toca em Guardar.'); } }); });
+    lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd: lgHandsEnd }); });
   }
+}
+// Mãos livres: what is said after "Guardo?". "É leite" answers the warning about a medicine and the question is asked again; what is not
+// understood is said, never left in silence as if it had been saved
+function lgHandsEnd(text) {
+  const n = lgNorm(text || '').replace(/['’]/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(), Q = lgDraft.filter(r => r._hv && r._hv.f === 'med');
+  if (Q.length && /^(?:sim |yes |si |oui )?(?:(?:e|foi|era|es|fue|it is|it s|it was|c est|c etait) )?(?:so |mesmo |just |solo )?(?:d[eou] |o |du |la )?(?:leite|leche|milk|lait)(?: mesmo)?$/.test(n)) { for (const r of Q) delete r._hv; lgSheet(); return; }
+  if (typeof vfAnswer === 'function' && vfAnswer(text || '')) return;
+  const y = lgYesNo(text || ''); if (y === true && $('#sheet [data-a="lgsave"]')) return EXTRA_ACTIONS.lgsave();
+  if (y === false || n) { const m = tr('Não guardei. Corrige e toca em Guardar.'); toast(m); if (y == null) lgSay(m); }
 }
 // The words as heard, whole, at the top of the confirmation: each part in the colour of the record it made (the same
 // colour marks the record's row); words that made nothing stay plain. The words are matched to what was heard, in order.
