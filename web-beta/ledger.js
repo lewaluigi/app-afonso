@@ -1045,7 +1045,7 @@ function lgForms0(s, L, lc) {
   // "2 ml e meio", "dois e meio ml", "two and a half ml": one amount, 2,5 ml (never 2 ml and a half of something else, nor 0,5 ml)
   s = lgHalves(s, lc);
   // "cough syrup", "nose drops": what it is for goes after, as in "drops for the nose", so it stays in the name
-  if (lc === 'en') s = lgSwap(s, /\b(cough|colic|eye|ear|nose|nasal|teething|allergy|reflux|saline) (syrup|drops|medicine|spray)\b/g, m => m[2] + ' for ' + m[1]);
+  if (lc === 'en') s = lgSwap(s, /\b(cough|colic|eye|ear|nose|nasal|teething|allergy|reflux) (syrup|drops|medicine|spray)\b/g, m => m[2] + ' for ' + m[1]);
   // "o último paracetamol foi às 8", "the last bottle was at 1": a record of that hour, said as the last one
   s = lgSwap(s, { pt: /^(?:[oa] )?ultim[ao] (?:toma de |dose de |vez que )?([^,;.\d?]{2,40}?) foi (?=(?:as?|ao|ha|ontem|hoje|de|\d)\b)/g, en: /^(?:the )?last ([^,;.\d?]{2,40}?) was (?=(?:at|yesterday|today|this|around|\d)\b)/g, es: /^(?:el |la )?ultim[ao] (?:toma de |dosis de |vez que )?([^,;.\d?]{2,40}?) fue (?=(?:a|al|hace|ayer|hoy|\d)\b)/g, fr: /^(?:le |la )?derniere? (?:prise de |dose de |fois que )?([^,;.\d?]{2,40}?) (?:etait|a ete) (?=(?:a|hier|il y a|\d)\b)/g }[lc], (m, f, o) => { const i = m[0].indexOf(m[1], m[0].search(/ultim|last|dernier/) + 5); return o.slice(m.index + i, m.index + i + m[1].length) + ' '; });
   // "dei brufen e 120 ml de leite": the milk is a bottle of its own, never the dose of the medicine said before it
