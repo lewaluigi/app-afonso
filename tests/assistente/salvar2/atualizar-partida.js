@@ -28,5 +28,12 @@ const nova = process.env.PARA || path.join(L.RAIZ, 'web-beta');
     else { L.ok(`T-106r ${nome}, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco`, a.n >= N && a.t.length > 60 || /atualização da app ficou a meio/.test(a.t), [a, er]); s.off = false; if (await q.$('#half button')) await q.click('#half button').catch(() => { }); else await q.reload().catch(() => { }); a = await espera(false); L.ok(`T-106r ${nome}: com rede outra vez, os registos voltam todos ao ecrã`, a.n >= N && a.t.length > 60 && a.vazio < 5000, [a, er]); }
     await c.close(); s.srv.close();
   }
+  // T-104q: app.js alone (i18n.js still the old one, without its own guard) sees each new file that did not come, and mends itself
+  for (const falta of ['salvar', 'periodos']) {
+    let vez = 0; const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f === '/') f = '/index.html'; if (f === '/sw.js') { r.writeHead(404); return r.end(); }
+      fs.readFile(path.join(nova, f), (e, x) => { if (e) { r.writeHead(404); return r.end(); } if (f === `/${falta}.js` && !vez++) x = '/* the old version had no such file */'; if (f === '/i18n.js') x = String(x).replace(/addEventListener\('load', \(\) => \{ const v = document\.querySelector\('#view'\);[^\n]*/, ''); r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(x); }); });
+    await new Promise(k => srv.listen(0, '127.0.0.1', k)); const c = await b.newContext({ locale: 'pt-PT' }), p = await c.newPage(), er = []; p.on('pageerror', e => er.push(e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForTimeout(3500);
+    L.ok(`T-104q: sem ${falta}.js na primeira vez, o app.js dá por isso e volta a carregar`, vez >= 2 && er.some(x => /half an update/.test(x)) && await p.evaluate(() => typeof APP_VER === 'number' && typeof put === 'function' && document.body.innerText.trim().length > 40), { vez, er }); await c.close(); srv.close();
+  }
   await L.fim(b);
 })();

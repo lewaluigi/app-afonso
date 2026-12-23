@@ -505,6 +505,12 @@ function vfCorrect(s, L) {
       const b = f[j] || ''; let cat = null;
       if (VF_SIDE.test(b)) cat = 'side'; else if (VF_PREP.test(b) && (/^\d/.test(f[j + 1] || '') || VF_NOON.test(f[j + 1] || '') || /^(las|la|quarter|half|um|meia)$/.test(f[j + 1] || '') && (/^\d/.test(f[j + 2] || '') || /^(past|to|quarto|hora)$/.test(f[j + 2] || '') || /^(of|an)$/.test(f[j + 2] || '')) || /^(a)$/.test(f[j + 1] || '') && /^(quarter)$/.test(f[j + 2] || '')) || /^\d{1,2}(h\d*|:\d\d)$/.test(b)) cat = 'time'; else if (/^\d+([.,]\d+)?$/.test(b)) cat = 'num';
       if (!cat) continue;
+      // "às 19h, não às 18h", "às 19h e não às 18h": what comes after is what it was not. ("às 19h não, às 18h" and
+      // "às 19h não às 18h", with no comma before, are someone putting the hour right)
+      if (cat === 'time' && mlen === 1 && /^(nao|no)$/.test(f[i]) && L !== 'en' && f[i + 1] !== ',' && (f[i - 1] === ',' && i > 1 && !(f[i - 2] === ',') || /^(e|y)$/.test(f[i - 1] || '')) && f.slice(Math.max(0, i - 7), i).some((w, q, A) => VF_PREP.test(w) && (/^\d/.test(A[q + 1] || '') || VF_NOON.test(A[q + 1] || '')))) {
+        let e = VF_PREP.test(f[j]) ? j + 2 : j + 1; while (/^(h|horas?|:\d\d|da|de|la|manha|tarde|noite|madrugada|manana|noche|e|y|meia|media)$/.test(f[e] || '') && !(/^(e|y|da|de)$/.test(f[e]) && !/^(meia|media|quarto|cuarto|la|manha|tarde|noite|madrugada|manana|noche|\d\d)$/.test(f[e + 1] || ''))) e++;
+        T.splice(i - 1, e - (i - 1)); done = true; continue;
+      }
       // the same kind of value just before it
       let a = -1;
       for (let k = i - 1; k >= Math.max(0, i - 8); k--) {

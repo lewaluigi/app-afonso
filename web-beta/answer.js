@@ -88,7 +88,13 @@ function askAnswer(P, over) {
     case 'side': return askSide(A);
     case 'stash': return askStash(A);
     case 'age': return askAge(A);
-    case 'medgiven': return askMedGiven(askCtx(M && M.ok), A, R);
+    // "já dei o creme da fralda?", "ya le di suero oral?", "já dei a sopa?": of what was asked, never of another medicine
+    case 'medgiven': {
+      const food = ['feed', 'breast', 'bottle', 'solid', 'bath'].includes(k);
+      if (food || data && k !== 'med' && !(P.ent.med || P.ent.medOther)) return askTotal(D, k, R, A);
+      if (k !== 'med' && P.ent && (P.ent.med || P.ent.medOther)) { const X = askMedOf({ ent: { med: P.ent.med || P.ent.medOther } }, 'med'); A.med = X; A.interp = null; return X.none ? askMedNone(X, A) : askMedGiven(askCtx(X.ok), A, { ...R, kind: 'med' }); }
+      return askMedGiven(askCtx(M && M.ok), A, R);
+    }
     case 'why': return askWhy(P, A);
     default: return askClarify(P, A);
   }
@@ -410,11 +416,11 @@ function askMedGiven(D, A, R) {
   A.interp = { kind: 'med', period: R.periods[0] || { p: 'today' }, range: rg }; A.why = today ? 'Vejo se há uma toma registada hoje.' : 'São as tomas registadas neste período, da mais recente para a mais antiga.';
   if (!cfg.length && !ds.length && !M && !list('med').length) { A.interp = null; A.lead = 'Não há medicação configurada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
   const due = today ? cfg.filter(x => !G.some(g => g.a.some(d => pdMedOf(d.r, x.m)))) : [];
-  const said = g => { const z = g.a[g.a.length - 1]; return today ? `${g.name}: dada hoje às ${hm(z.ts)}.` : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
+  const said = g => { const z = g.a[g.a.length - 1]; return today ? tx('{a}: dada hoje às {b}.', { a: tr(g.name), b: hm(z.ts) }) : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
   if (G.length) { G.sort((a, b) => b.a[b.a.length - 1].ts - a.a[a.a.length - 1].ts); A.lead = said(G[0]); A.big = 'Sim'; for (const g of G.slice(1)) A.ctx.push(said(g)); A.lines = [...ds].reverse().map(d => ['med', askDoseLine(d, G.length > 1)]); }
-  else if (due.length) { A.lead = `${due[0].m.name}: ainda não foi dada hoje.`; A.big = 'Ainda não'; }
-  else { A.lead = M ? (today ? `${M.label}: ainda não foi dada hoje.` : `${M.label}: sem registos neste período.`) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
-  for (const x of G.length ? due : due.slice(1)) A.ctx.push(`${x.m.name}: ainda não foi dada hoje.`);
+  else if (due.length) { A.lead = tx('{a}: ainda não foi dada hoje.', { a: tr(due[0].m.name) }); A.big = 'Ainda não'; }
+  else { A.lead = M ? (today ? tx('{a}: ainda não foi dada hoje.', { a: tr(M.label) }) : `${M.label}: sem registos neste período.`) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
+  for (const x of G.length ? due : due.slice(1)) A.ctx.push(tx('{a}: ainda não foi dada hoje.', { a: tr(x.m.name) }));
   if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
   if (G.length) { const by = G[0].a[G[0].a.length - 1].r.by; if (by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(by)) })); }
   else { const L = adLast(D, 'med'); if (L) { const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id); if (d) A.ctx.push(tx('Última toma: {a}', { a: `${tr(d.name)}, ${dmy(d.ts)} ${hm(d.ts)} (${d.dose})` })); } }

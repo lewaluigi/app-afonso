@@ -284,7 +284,7 @@ const NLU_MED_CUT = new Set(('quando quantas quantos quanto qual quais que quem 
 // English puts what a medicine is for before it: "cough syrup". So the words said together are one name: "Xarope da
 // tosse", "Soro oral", "Ben-u-ron Forte", "nose drops". A piece of the question, cut at every word of the list above.
 function nluMedRuns(raw) {
-  const R = String(raw).replace(/\b([dl])['’](?=\p{L})/giu, '$1 ').split(/\s+/).filter(Boolean), out = []; let run = null, link = 0;
+  const R = String(raw).replace(/’/g, "'").replace(/\b([dl])['’](?=\p{L})/giu, '$1 ').split(/\s+/).filter(Boolean), out = []; let run = null, link = 0;
   for (let i = 0; i < R.length; i++) {
     const f = nluFlat(R[i]).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''), end = /[,;?!.:]$/.test(R[i]);
     if (!f) { run = null; continue; }
@@ -334,6 +334,7 @@ function nluMedAsk(raw, names) {
 
 // the patterns that need a number are not tried (nor built, on the first question) when there is none
 const NLU_PERIODS0 = NLU_PERIODS.filter(p => !['span', 'date', 'dateEn', 'dayN', 'agoD', 'lastD', 'lastH', 'lastHfr'].includes(p[0]));
+const NLU_MILKQ = /\b(?:quanto leite|how much milk|cuanta leche|combien de lait|quelle quantite de lait)\b/, NLU_AVGQ = /\b(?:media|average|mean|promedio|moyenne)\b/;
 function nluEntities(n, lang, vocab, medAsk) {
   const ent = { kinds: [], periods: [], qty: [], nums: [], cmp: [] };
   const ks = nluMatchAll(NLU_KINDS, n, lang).map(x => x.k);
@@ -342,13 +343,15 @@ function nluEntities(n, lang, vocab, medAsk) {
   // a word that is nothing the app knows only counts as a medicine when no other kind of record was named
   // ("última toma de Smecta": the "toma" of a named medicine is not a feed)
   const tomaOf = medAsk && medAsk.unsure && new RegExp(`\\btomas? (?:de|da|do|del) (?:la |el |a |o )?${nluFlat(medAsk.q).replace(/-/g, '').replace(/[^a-z0-9]+/g, ' ').trim()}\\b`).test(nluFlat(n).replace(/[^a-z0-9]+/g, ' '));
-  if (medAsk && !(medAsk.unsure && !tomaOf && ks.some(k => k !== 'med'))) { ent.med = medAsk; if (!ks.includes('med')) ks.push('med'); }
+  if (medAsk && !(medAsk.unsure && !tomaOf && ks.some(k => k !== 'med'))) { ent.med = medAsk; if (!ks.includes('med')) ks.push('med'); } else if (medAsk) ent.medOther = medAsk; // (what was given, when it is asked if it was)
   ent.kinds = [...new Set(ks)].sort((a, b) => NLU_KIND_ORDER.indexOf(a) - NLU_KIND_ORDER.indexOf(b));
   // "mudas de fralda com cocó" is dirty; "fralda" alone is any nappy
   ent.kind = ent.kinds[0] || null;
   if (ent.kinds.includes('wet') && ent.kinds.includes('dirty')) ent.kind = 'nappy';
   // "quantos ml de paracetamol": the millilitres are of the medicine, not of a bottle
   if (ent.kinds.includes('med') && ['bottle', 'feed', 'solid'].includes(ent.kind) && (ent.med || !/\b(biber\w*|bibero\w*|mamadeiras?|bottles?|formula|sopas?|papas?|comeu|bebeu|mamou)\b/.test(n))) ent.kind = 'med';
+  // "quanto leite em média": millilitres, not how many feeds
+  if (ent.kind === 'feed' && NLU_MILKQ.test(n) && NLU_AVGQ.test(n)) ent.kind = 'bottle';
   // periods, in the order said
   const seen = new Set();
   const spans = [];
