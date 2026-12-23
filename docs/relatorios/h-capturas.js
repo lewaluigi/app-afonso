@@ -8,7 +8,9 @@ const go = (p, t, h, s) => p.evaluate(([t, h, s]) => { document.body.classList.r
 const card = (p, id) => p.evaluate(id => { const e = document.querySelector(`[data-gr="${id}"]`) || document.querySelector(id); if (e) { e.scrollIntoView({ block: 'start' }); scrollBy(0, -80); } }, id);
 const S = {
   aviso: [['claro-pt', { font: 200 }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }], ['claro-fr', { font: 200, size: 'xl', lang: 'fr' }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }],
-    ['escuro-pt', { theme: 'night' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }], ['madrugada-pt', { theme: 'dawn' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }]]
+    ['escuro-pt', { theme: 'night' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }], ['madrugada-pt', { theme: 'dawn' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }]],
+  cores: [['claro-pt', {}, async p => { await p.evaluate(() => put({ id: 'mamarrrrrrrr', k: 'feed', m: 'breast', ts: Date.now() - 9e5, segs: [{ s: 'L', a: Date.now() - 9e5 }], end: null })); await home(p); }], ['escuro-pt', { theme: 'night' }, async p => { await go(p, 'hist', 'week'); await card(p, 'nappy'); }, 8],
+    ['maisescuro-es', { theme: 'dim', lang: 'es' }, async p => { await go(p, 'health', '', 'growth'); }], ['madrugada-fr', { theme: 'dawn', lang: 'fr' }, async p => { await home(p); await p.evaluate(() => A.q({ v: 'nappy' })); }]]
 };
 (async () => {
   const s = await L.serve(), b = await L.chromium.launch(), dir = path.join(__dirname, 'capturas'), out = [];

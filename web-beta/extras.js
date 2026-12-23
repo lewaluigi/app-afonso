@@ -982,7 +982,7 @@ function welcome() {
     <div class="grid2"><label class="f"><span>Data de nascimento</span><input type="date" data-s="dob" value="${esc(s.dob)}"></label>
     <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
     <div class="f"><span>3. Quem está a registar?</span></div>
-    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--action)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
 }

@@ -1,0 +1,19 @@
+# node tests/assistente/desenho.test.js cores
+✓ T-78 claro: 1062 textos em 14 ecrãs com contraste de 4,5 ou mais
+✓ T-82 claro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir
+✓ claro: a barra do navegador tem a cor do fundo
+✓ claro: sem erros
+✓ T-78 escuro: 1062 textos em 14 ecrãs com contraste de 4,5 ou mais
+✓ T-82 escuro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir
+✓ escuro: a barra do navegador tem a cor do fundo
+✓ escuro: sem erros
+✓ T-78 ainda mais escuro: 854 textos em 14 ecrãs com contraste de 4,5 ou mais
+✓ T-82 ainda mais escuro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir
+✓ ainda mais escuro: a barra do navegador tem a cor do fundo
+✓ ainda mais escuro: sem erros
+✓ T-78 madrugada: 842 textos em 14 ecrãs com contraste de 4,5 ou mais
+✓ T-82 madrugada: a cor do que se toca não é a do sono, e nenhuma variável fica por definir
+✓ madrugada: a barra do navegador tem a cor do fundo
+✓ madrugada: sem erros
+
+16/16

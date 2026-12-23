@@ -22,7 +22,7 @@ async function phone(b, url, o = {}) {
   await p.evaluate(s => { setS(s, true); render(true); }, { name: 'Bebé', dob: '2026-09-13', sex: 'f', meds: [{ id: 'm1', name: 'Vitamina D', everyH: 24, at: '09:00', on: true }], ...set }); p.lang = lang; return p;
 }
 // Replaces every record; ids are given here.
-const seed = (p, R) => p.evaluate(R => { recs.clear(); cache = {}; let i = 0; for (const r of R) { const id = r.id || 'n' + String(i++).padStart(11, '0'); recs.set(id, { by: 'Mãe', u: 1, ...r, id }); } cache = {}; if (typeof askState !== 'undefined') askState.ctx = null; render(true); }, R);
+const seed = (p, R) => p.evaluate(R => { const cfg = recs.get('settings'); recs.clear(); if (cfg) recs.set('settings', cfg); cache = {}; let i = 0; for (const r of R) { const id = r.id || 'n' + String(i++).padStart(11, '0'); recs.set(id, { by: 'Mãe', u: 1, ...r, id }); } cache = {}; if (typeof askState !== 'undefined') askState.ctx = null; render(true); }, R);
 // The same as a person would leave behind: n days, up to "now" (a date), with feeds, sleeps, nappies, some fever and a dose.
 function days(n, now) {
   const R = [], D = new Date(now), at = (d, h, m = 0) => new Date(D.getFullYear(), D.getMonth(), D.getDate() - d, h, m).getTime(), add = r => { if (r.ts <= +D) R.push(r.end > +D ? { ...r, end: +D } : r); };
@@ -61,4 +61,15 @@ function truth(R, now) {
   const fs = R.filter(x => x.k === 'feed').map(x => x.ts).sort((a, c) => a - c), gaps = (a, z) => fs.map((t, i) => [t, i ? (t - fs[i - 1]) / MIN : 0]).filter(q => q[0] >= a && q[0] < z && q[1] >= 10 && q[1] <= 720).map(q => q[1]), middle = a => { a = [...a].sort((x, y) => x - y); const i = a.length >> 1; return a.length ? a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2 : null; };
   return { per, mid, days: list, gaps, middle, mean: (l, k) => { const g = l.filter(x => x.any && !x.today); return g.length ? { n: g.length, v: g.reduce((u, x) => u + x[k], 0) / g.length } : { n: 0, v: null }; } };
 }
-module.exports = { chromium, serve, phone, seed, days, pdfText, pdfLines, ask, charts, truth, APP, MIN, HOUR, p2, dmy, hm, clean, H, one, fs, path };
+// Every text in sight, with its contrast against what is really behind it (WCAG 2): [ratio, text]. The colours are read by a canvas, so color-mix and alpha count.
+const contrast = (p, root = 'body') => p.evaluate(root => {
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = 'rgba(0,0,0,0)'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }, out = [];
+  const w = document.createTreeWalker(document.querySelector(root), NodeFilter.SHOW_TEXT); let t;
+  while (t = w.nextNode()) { const s = t.textContent.trim(), e = t.parentElement; if (!s || !e || /^(SCRIPT|STYLE|OPTION)$/.test(e.tagName) || e.closest('[aria-hidden=true],details:not([open])>:not(summary)')) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(), cs = getComputedStyle(e); if (!q.width || !q.height || cs.visibility === 'hidden') continue;
+    const up = []; let op = 1; for (let x = e; x; x = x.parentElement) { up.push(x); op *= +getComputedStyle(x).opacity; } if (op < .05) continue;
+    let bg = [255, 255, 255, 1]; for (const x of up.reverse()) bg = over(rgba(getComputedStyle(x).backgroundColor), bg); const fg = rgba(e.namespaceURI.endsWith('svg') ? cs.fill : cs.color); fg[3] *= op; const c = over(fg, bg), a = lum(c), b = lum(bg);
+    out.push([Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 100) / 100, s.slice(0, 40), e.className && e.className.baseVal === undefined ? e.className : e.tagName]); }
+  return out; }, root);
+module.exports = { contrast, chromium, serve, phone, seed, days, pdfText, pdfLines, ask, charts, truth, APP, MIN, HOUR, p2, dmy, hm, clean, H, one, fs, path };
