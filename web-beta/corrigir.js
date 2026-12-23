@@ -186,7 +186,7 @@ function scKinds(L, t) {
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
-const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|e|sao|is|are|s|es|son|est|sont|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
+const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|e|sao|is|are|s|es|son|est|sont|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|mg|mcg|ui|iu|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
 // the words that are neither a value nor a little word: "sangue" in "o cocó tinha sangue"
 function scExtra(L, t) {
   const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, VAL = [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, L.med, ...Object.values(L.col), ...Object.values(L.cons)], out = []; let val = 0;
@@ -355,7 +355,9 @@ function scFind(q, now) {
   // every word said has to be in the change: "o cocó tinha sangue" is more than a nappy with poo, so it is not a correction
   const more = scMore(L, q.x);
   const hits = [], fam = k => /^(breast|bottle|solid|feed)$/.test(k) ? 'feed' : /^(weight|height|head|growth)$/.test(k) ? 'growth' : /^(temp|sym)$/.test(k) ? 'temp' : k === 'woke' ? 'sleep' : k;
+  const mg = LG_MG.test(lgNorm(vozFix(q.x, LANG))); // milligrams are of a medicine, never of a bottle
   for (const r of pool.slice(0, 40)) {
+    if (mg && r.k !== 'med') continue;
     const D = scDose(r, q); let ch = scChange(L, r, D ? D[0] : q.x, q.also, now), och = q.old ? scChange(L, r, D ? D[1] : q.old, false, now) : null, om = 0;
     if (och) om = Object.keys(och).length ? 0 : 1; // what it is said not to be is what the record has
     if (!ch) continue;

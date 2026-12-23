@@ -1,14 +1,14 @@
 # Gravação contínua simulada
 
-Gerado por `node tests/voz/conversas.js --n 5000 --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/noite/ass/conv4.md`: 5000 conversas por língua (1 a 5 minutos, 2 a 10 ações, 39900 pares de ações do mesmo tipo seguidas), cortadas em sessões do reconhecedor e juntadas pela app.
+Gerado por `node tests/voz/conversas.js --n 5000 --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/noite/ass/conv-k.md`: 5000 conversas por língua (1 a 5 minutos, 2 a 10 ações, 39900 pares de ações do mesmo tipo seguidas), cortadas em sessões do reconhecedor e juntadas pela app.
 
 | Língua | Conversas | Ações | Sessões | Sessões só com parcial | Palavras perdidas | Palavras a mais | Registos perdidos | A mais sem destaque | A mais a amarelo ("pode ser o mesmo") | A mais com a hora a amarelo | Inventados | Valores trocados sem destaque | Hora errada sem amarelo | Fora dos limites | Horas a amarelo | Não percebi | Conversas certas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| pt | 5000 | 33791 | 22902 | 4048 | 0 | 0 | 54 | 31 | 240 | 65 | 3 | 135 | 231 | 0 | 9112 | 137 | 66,6% |
-| pt-BR | 5000 | 33984 | 23170 | 4095 | 0 | 0 | 75 | 44 | 416 | 80 | 2 | 238 | 238 | 0 | 9027 | 162 | 65,7% |
-| en | 5000 | 33796 | 22759 | 4009 | 0 | 0 | 32 | 85 | 1124 | 192 | 2 | 203 | 259 | 0 | 9662 | 1008 | 52,3% |
-| es | 5000 | 33689 | 22933 | 4088 | 0 | 0 | 65 | 41 | 306 | 78 | 3 | 174 | 217 | 0 | 9197 | 1222 | 55,3% |
-| fr | 5000 | 34269 | 23421 | 4125 | 0 | 0 | 131 | 47 | 560 | 113 | 5 | 246 | 294 | 0 | 10158 | 1072 | 51,2% |
+| pt | 5000 | 33791 | 22902 | 4048 | 0 | 0 | 54 | 31 | 240 | 65 | 3 | 135 | 231 | 0 | 9115 | 137 | 66,6% |
+| pt-BR | 5000 | 33984 | 23170 | 4095 | 0 | 0 | 75 | 44 | 415 | 81 | 2 | 238 | 238 | 0 | 9029 | 162 | 65,7% |
+| en | 5000 | 33796 | 22759 | 4009 | 0 | 0 | 32 | 84 | 1123 | 191 | 2 | 201 | 259 | 0 | 9663 | 1007 | 52,3% |
+| es | 5000 | 33689 | 22933 | 4088 | 0 | 0 | 63 | 41 | 306 | 77 | 3 | 173 | 217 | 0 | 9199 | 1221 | 55,3% |
+| fr | 5000 | 34269 | 23421 | 4125 | 0 | 0 | 132 | 47 | 558 | 113 | 5 | 241 | 292 | 0 | 10157 | 1070 | 51,2% |
 
 **Todos os invariantes que bloqueiam cumpridos** (nenhuma palavra perdida ou a mais entre sessões, valores nos limites, sem erros).
 
@@ -28,20 +28,19 @@ Frases de várias sessões que a app ainda junta ou separa mal. Cada uma aparece
 - pt-BR: 238 valores trocados sem destaque em 33984 ações (0,70%)
 - pt-BR: 238 horas erradas sem amarelo em 33984 ações (0,70%)
 - en: 32 registos perdidos em 33796 ações (0,09%)
-- en: 85 registos a mais em 33796 ações (0,25%)
+- en: 84 registos a mais em 33796 ações (0,25%)
 - en: 2 valores inventados em 33796 ações (0,01%)
-- en: 203 valores trocados sem destaque em 33796 ações (0,60%)
+- en: 201 valores trocados sem destaque em 33796 ações (0,59%)
 - en: 259 horas erradas sem amarelo em 33796 ações (0,77%)
-- es: 65 registos perdidos em 33689 ações (0,19%)
+- es: 63 registos perdidos em 33689 ações (0,19%)
 - es: 41 registos a mais em 33689 ações (0,12%)
 - es: 3 valores inventados em 33689 ações (0,01%)
-- es: 174 valores trocados sem destaque em 33689 ações (0,52%)
+- es: 173 valores trocados sem destaque em 33689 ações (0,51%)
 - es: 217 horas erradas sem amarelo em 33689 ações (0,64%)
-- fr: 131 registos perdidos em 34269 ações (0,38%)
+- fr: 132 registos perdidos em 34269 ações (0,39%)
 - fr: 47 registos a mais em 34269 ações (0,14%)
 - fr: 5 valores inventados em 34269 ações (0,01%)
-- fr: 246 valores trocados sem destaque em 34269 ações (0,72%)
-- fr: 294 horas erradas sem amarelo em 34269 ações (0,86%)
+- fr: 241 valores trocados sem destaque em 34269 ações (0,70%)
+- fr: 292 horas erradas sem amarelo em 34269 ações (0,85%)
 
 ✓ Todos os invariantes cumpridos
-fim 0

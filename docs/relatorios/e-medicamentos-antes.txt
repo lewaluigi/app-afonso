@@ -3,6 +3,7 @@
   ✗ T-104a pt «Teve cocó às 14h30» propõe mudar {"del":false,"pri":"scok","H":[{"de":"nappy","hora":"14:00","same":false,"para":{"ts":"14:30"}}]}
   ✗ T-104a pt «Tinha xixi às 13h50» propõe mudar {"del":false,"pri":"scok","H":[{"de":"nappy","hora":"14:00","same":false,"para":{"ts":"13:50"}}]}
   ✗ T-104a pt «O último biberão foi às 13h» propõe mudar {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":90,"ts":"13:00"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":80,"ts":"13:00"}}]}
+  ✗ T-104a pt «O último biberão foi às 8h30» o botão principal devia ser o do registo novo: {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":90,"ts":"08:30"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":80,"ts":"08:30"}}]}
   ✗ T-104c pt «apaga o último ben-u-ron» propõe ["Brufen 10:00"], esperado []
   ✗ T-104c pt «apaga o último ferro» propõe ["Brufen 10:00","feed90 08:00"], esperado []
   ✗ T-104c pt «apaga o último sono» propõe ["nappy 14:00"], esperado []
@@ -25,6 +26,31 @@
   ✗ T-104d pt «engano, o biberão das 5 foi 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
   ✗ T-104d pt «engano, o biberão das cinco foi 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
   ✗ T-104d pt «engano, o biberão das 7 foi 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
+  ✗ T-104d pt «corrige o biberão das 5 para 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
+  ✗ T-104d pt «engano, foram 5 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:00","same":false,"para":{"ml":5,"ts":"08:00"}}]}
+  ✗ T-104j pt «Dei paracetamol às 8 e às 12» ficou Paracetamol 08:00, esperado Paracetamol 08:00 + Paracetamol 12:00
+  ✗ T-104j pt «Dei 2,5 ml de brufen às 8h e às 14h» ficou Brufen 2,5 ml 08:00, esperado Brufen 2,5 ml 08:00 + Brufen 2,5 ml 14:00
+  ✗ T-104j pt «Dei brufen às 7, às 11 e às 14» ficou Brufen 07:00, esperado Brufen 07:00 + Brufen 11:00 + Brufen 14:00
+  ✗ T-104j pt «Dei brufen às 8 e outra vez às 13, 5 ml de cada vez» ficou Brufen cada 5 ml 08:00, esperado Brufen 5 ml 08:00 + Brufen 5 ml 13:00
+  ✗ T-104j pt «Dei brufen e paracetamol às 8 e às 14» ficou Brufen paracetamol 08:00, esperado Brufen 08:00 + Paracetamol 08:00 + Brufen 14:00 + Paracetamol 14:00
+  ✗ T-104j pt «Dei vitamina D às 9 e ao meio-dia» ficou Vitamina D 12:00, esperado Vitamina D 09:00 + Vitamina D 12:00
+  ✗ T-104j pt «Dei brufen e papa às 12» ficou Brufen papa 12:00 + note 12:00, esperado Brufen 12:00 + feed 12:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «o brufen foi 3 ml» ficou null, esperado Brufen 3 ml 09:00 + Paracetamol 4 ml 10:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «tira o brufen» ficou , esperado Paracetamol 4 ml 10:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «o paracetamol foi às 11» ficou null, esperado Brufen 2 ml 09:00 + Paracetamol 4 ml 11:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «não era brufen, era ibuprofeno» ficou null, esperado Ibuprofeno 2 ml 09:00 + Paracetamol 4 ml 10:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «são 5 e não 4» ficou não usada, esperado Brufen 2 ml 09:00 + Paracetamol 5 ml 10:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 8 e às 12» + «o brufen das 8 foi 3 ml» ficou Brufen das 3 ml 08:00, esperado Brufen 3 ml 08:00 + Brufen 2 ml 12:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 8 e às 12» + «tira o brufen das 12» ficou , esperado Brufen 2 ml 08:00
+  ✗ T-104k pt «Dei 2 ml de brufen às 8 e às 12» + «tira o brufen» ficou , esperado null
+  ✗ T-104k pt «Dei 2 ml de brufen às 8 e às 12» + «o brufen foi 3 ml» ficou Brufen 3 ml 08:00, esperado null
+  ✗ T-104k pt «Dei 50 ml de brufen às 9» + «é 5 e não 50» ficou não usada, esperado Brufen 5 ml 09:00
+  ✗ T-104l pt «engano, o paracetamol foi 250 mg» {"del":false,"pri":"","H":[{"de":"Paracetamol","hora":"10:00","same":true,"para":null}]}
+  ✗ T-104l pt «é 5 e não 2,5» null
+  ✗ T-104l pt «é cinco e não dois e meio» null
+  ✗ T-104l pt «é 5 e não 50» null
+  ✗ T-104l pt «não é brufen, é paracetamol» null
+  ✗ T-104l pt «são 120 e não 90» null
   ✗ T-104e pt «Dei 250 mg de paracetamol às 14h» ficou [Mg paracetamol], esperado [Paracetamol]250 mg
   ✗ T-104e pt «Dei 250mg de amoxicilina às 14h» ficou NÃO PERCEBI, esperado [Amoxicilina]250 mg
   ✗ T-104e pt «Dei 400 UI de vitamina D» ficou [Vitamina D], esperado [Vitamina D]400 UI
@@ -41,6 +67,21 @@
   ✗ T-104f pt «Dei brufen e 120 ml de leite» ficou [Brufen leite]120 ml, esperado [Brufen] + bottle120
   ✗ T-104f pt «Dei 5 ml de paracetamol e 120 ml de leite às 14h» ficou [Paracetamol]5 ml + [Paracetamol leite]120 ml, esperado [Paracetamol]5 ml + bottle120
   ✗ T-104f pt «Dei 2,5 ml de brufen com 90 ml de leite às 14h» ficou [Brufen com leite]2,5 ml + NÃO PERCEBI, esperado [Brufen]2,5 ml + bottle90
+  ✗ T-104i pt «Dei brufen, 2 ml, e paracetamol, 3 ml, às 14h» ficou [Brufen paracetamol]2 ml + [Brufen]3 ml, esperado [Brufen]2 ml + [Paracetamol]3 ml
+  ✗ T-104i pt «Dei brufen e paracetamol às 14h» ficou [Brufen paracetamol], esperado [Brufen] + [Paracetamol]
+  ✗ T-104i pt «Dei brufen, paracetamol e vitamina D» ficou [Vitamina D], esperado [Brufen] + [Paracetamol] + [Vitamina D]
+  ✗ T-104i pt «Dei 2 ml de brufen, 3 ml de paracetamol e 5 gotas de vitamina D às 14h» ficou [Brufen]2 ml + [Vitamina D]5 gotas + NÃO PERCEBI, esperado [Brufen]2 ml + [Paracetamol]3 ml + [Vitamina D]5 gotas
+  ✗ T-104i pt «Dei gotas para os olhos às 9 e 5 ml de xarope às 10» ficou [Gotas para os olhos]5 ml, esperado [Gotas para os olhos] + [Xarope]5 ml
+  ✗ T-104i pt «Dei brufen às 9h30, 2 ml, depois paracetamol às 10h, 3 ml» ficou [Brufen paracetamol]2 ml + [Brufen]3 ml, esperado [Brufen]2 ml + [Paracetamol]3 ml
+  ✗ T-104i pt «Dei 5 ml de paracetamol e 5 ml de soro» ficou [Paracetamol]5 ml + [Paracetamol soro]5 ml, esperado [Paracetamol]5 ml + note
+  ✗ T-104i pt «Dei 40 mg/ml de paracetamol, 3 ml» ficou bottle40 + [Paracetamol]3 ml, esperado [Paracetamol]3 ml
+  ✗ T-104f pt «Dei brufen e duas colheres de papa» ficou [Brufen colheres papa] + NÃO PERCEBI, esperado [Brufen] + solid
+  ✗ T-104f pt «Dei brufen às 11 e sopa às 12» ficou [Brufen sopa] + NÃO PERCEBI, esperado [Brufen] + solid
+  ✗ T-104g pt «Não dei o paracetamol» ficou [Não o paracetamol], esperado note
+  ✗ T-104g pt «Esqueci-me de dar a vitamina D» ficou NÃO PERCEBI + [Vitamina D], esperado note
+  ✗ T-104g pt «Não dei brufen mas dei paracetamol às 14h» ficou [Não Brufen mas] + [Paracetamol], esperado note + [Paracetamol]
+  ✗ T-104h pt «O último paracetamol foi às 8h00» ficou [Último paracetamol] + NÃO PERCEBI, esperado [Paracetamol]
+  ✗ T-104h pt «Dei paracetamol 250 mg supositório 1 às 14h» ficou [Paracetamol mg], esperado [Paracetamol]250 mg
   ✗ T-104b «Quando foi o último xarope da tosse?» → Última toma: Paracetamol há 5h 00m Às 10:00, hoje. Dose: 2,5 ml Registada por Mãe. Registar agora 
   ✗ T-104b «Já dei Neo-Sinefrina hoje?» → Paracetamol: dada hoje às 10:00. Sim 10:00 · 2,5 ml Vitamina D: ainda não foi dada hoje. Registada por Mãe. Marcar como dada: Vitamina D 
   ✗ T-104b «Quantas vezes dei xarope da tosse este mês?» → 1 10:00 · 2,5 ml Paracetamol: 1. Registar agora 
@@ -53,77 +94,124 @@
   ✗ T-104b «A que horas dei Nariz?» → Queres saber… Quando foi o último O que diz o guia Outra coisa 
   ✗ T-104b «Já dei Xarope tosse hoje?» → Paracetamol: dada hoje às 10:13. Sim 10:13 · Paracetamol: 2,5 ml 07:21 · Xarope tosse: 2,5 ml Xarope tosse: dada hoje às 07:21. Vitamina D: 
   ✗ T-104b «A que horas dei Xarope tosse?» → Última toma: Paracetamol há 4h 47m Às 10:13, hoje. Dose: 2,5 ml Registada por Mãe. Registar agora 
+  ✗ T-104x pt confirmação: «o Paracetamol foi 3 ml» → ["Ben-u-ron 2,5 ml 10:41","Brufen 2,5 ml 11:41","Ibuprofeno 2,5 ml 12:41","Nurofen 2,5 ml 13:41","Paracetamol 2,5 ml 08:17"]
+  ✗ T-104x pt confirmação sem Paracetamol: «tira o Paracetamol» → []
+  ✗ T-104x pt confirmação: «tira o Paracetamol» → []
   ✗ T-104x pt sem registo: «engano, o Paracetamol foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"09:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"09:00"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"09:00"}}]}
   ✗ T-104x pt sem registo: «corrige o Paracetamol para 3 ml» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Paracetamol para","dose":"3 ml","ts":"13:41"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Paracetamol para","dose":"3 ml","ts":"12:41"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Paracetamol para","dose":"3 ml","ts":"11:41"}}]}
   ✗ T-104x pt sem registo: «O último Paracetamol foi às 14h» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"14:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"14:00"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Paracetamol","dose":"2,5 ml","ts":"14:00"}}]}
   ✗ T-104x pt sem registo: «apaga o último Paracetamol» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Brufen","hora":"11:41","same":false,"para":null}]}
   ✗ T-104x pt sem registo: «apaga o Paracetamol» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Brufen","hora":"11:41","same":false,"para":null}]}
+  ✗ T-104x pt confirmação: «o Ben-u-ron foi 3 ml» → ["Paracetamol 2,5 ml 10:41","Brufen 2,5 ml 11:41","Ibuprofeno 2,5 ml 12:41","Nurofen 2,5 ml 13:41","Ben-u-ron 2,5 ml 08:17"]
+  ✗ T-104x pt confirmação sem Ben-u-ron: «tira o Ben-u-ron» → []
+  ✗ T-104x pt confirmação: «tira o Ben-u-ron» → []
   ✗ T-104x pt sem registo: «engano, o Ben-u-ron foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"09:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"09:00"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"09:00"}}]}
   ✗ T-104x pt sem registo: «corrige o Ben-u-ron para 3 ml» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ben-u-ron para","dose":"3 ml","ts":"13:41"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Ben-u-ron para","dose":"3 ml","ts":"12:41"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Ben-u-ron para","dose":"3 ml","ts":"11:41"}}]}
   ✗ T-104x pt sem registo: «O último Ben-u-ron foi às 14h» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"14:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"14:00"}},{"de":"Brufen","hora":"11:41","same":false,"para":{"name":"Ben-u-ron","dose":"2,5 ml","ts":"14:00"}}]}
   ✗ T-104x pt sem registo: «apaga o último Ben-u-ron» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Brufen","hora":"11:41","same":false,"para":null}]}
   ✗ T-104x pt sem registo: «apaga o Ben-u-ron» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Brufen","hora":"11:41","same":false,"para":null}]}
+  ✗ T-104x pt confirmação: «o Brufen foi 3 ml» → ["Paracetamol 2,5 ml 10:41","Ben-u-ron 2,5 ml 11:41","Ibuprofeno 2,5 ml 12:41","Nurofen 2,5 ml 13:41","Brufen 2,5 ml 08:17"]
+  ✗ T-104x pt confirmação sem Brufen: «tira o Brufen» → []
+  ✗ T-104x pt confirmação: «tira o Brufen» → []
   ✗ T-104x pt sem registo: «engano, o Brufen foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"09:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"09:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"09:00"}}]}
   ✗ T-104x pt sem registo: «corrige o Brufen para 3 ml» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Brufen para","dose":"3 ml","ts":"13:41"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Brufen para","dose":"3 ml","ts":"12:41"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Brufen para","dose":"3 ml","ts":"11:41"}}]}
   ✗ T-104x pt sem registo: «O último Brufen foi às 14h» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"14:00"}},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"14:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Brufen","dose":"2,5 ml","ts":"14:00"}}]}
   ✗ T-104x pt sem registo: «apaga o último Brufen» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":null}]}
   ✗ T-104x pt sem registo: «apaga o Brufen» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Ibuprofeno","hora":"12:41","same":false,"para":null},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":null}]}
-  ✗ T-104x pt sem registo: «engano, o Ibuprofeno foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"09:00"}},{"de":"Brufen","hora":"12:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"09:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"09:00"}}]}
-  ✗ T-104x pt sem registo: «corrige o Ibuprofeno para 3 ml» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ibuprofeno para","dose":"3 ml","ts":"13:41"}},{"de":"Brufen","hora":"12:41","same":false,"para":{"name":"Ibuprofeno para","dose":"3 ml","ts":"12:41"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Ibuprofeno para","dose":"3 ml","ts":"11:41"}}]}
-  ✗ T-104x pt sem registo: «O último Ibuprofeno foi às 14h» → {"del":false,"pri":"scok","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"14:00"}},{"de":"Brufen","hora":"12:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"14:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Ibuprofeno","dose":"2,5 ml","ts":"14:00"}}]}
-  ✗ T-104x pt sem registo: «apaga o último Ibuprofeno» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Brufen","hora":"12:41","same":false,"para":null},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":null}]}
-  ✗ T-104x pt sem registo: «apaga o Ibuprofeno» → {"del":true,"pri":"","H":[{"de":"Nurofen","hora":"13:41","same":false,"para":null},{"de":"Brufen","hora":"12:41","same":false,"para":null},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":null}]}
-  ✗ T-104x pt sem registo: «engano, o Nurofen foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Ibuprofeno","hora":"13:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"09:00"}},{"de":"Brufen","hora":"12:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"09:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"09:00"}}]}
-  ✗ T-104x pt sem registo: «O último Nurofen foi às 14h» → {"del":false,"pri":"scok","H":[{"de":"Ibuprofeno","hora":"13:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"14:00"}},{"de":"Brufen","hora":"12:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"14:00"}},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":{"name":"Nurofen","dose":"2,5 ml","ts":"14:00"}}]}
-  ✗ T-104x pt sem registo: «apaga o último Nurofen» → {"del":true,"pri":"","H":[{"de":"Ibuprofeno","hora":"13:41","same":false,"para":null},{"de":"Brufen","hora":"12:41","same":false,"para":null},{"de":"Ben-u-ron","hora":"11:41","same":false,"para":null}]}
-  ✗ T-104x pt não propõe apagar: «apaga o Nurofen» → null
-  ✗ T-104x pt sem registo: «engano, o Vitamina D foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Vitamina K","hora":"11:41","same":false,"para":{"name":"Vitamina D","dose":"2,5 ml","ts":"09:00"}},{"de":"Vitamina C","hora":"10:41","same":false,"para":{"name":"Vitamina D","dose":"2,5 ml","ts":"09:00"}}]}
+  ✗ T-104x pt confirmação: «o Ibuprofeno foi 3 ml» → ["Paracetamol 2,5 ml 10:41","Ben-u-ron 2,5 ml 11:41","Brufen 2,5 ml 12:41","Nurofen 2,5 ml 13:41","Ibuprofeno 2,5 ml 08:17"]
   ✗ T-104a pt-BR «O último Atarax foi às 14h» propõe mudar {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Atarax","dose":"2,5 ml","ts":"14:00"}}]}
+  ✗ T-104a pt-BR «A última mamadeira foi às 8h30» o botão principal devia ser o do registo novo: {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":90,"ts":"08:30"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":80,"ts":"08:30"}}]}
   ✗ T-104c pt-BR «apaga o último Atarax» propõe ["Brufen 10:00","feed90 08:00"], esperado []
+  ✗ T-104j pt-BR «Dei 10 gotas de dipirona às 8h e às 14h» ficou Dipirona 10 gotas 08:00, esperado Dipirona 10 gotas 08:00 + Dipirona 10 gotas 14:00
+  ✗ T-104k pt-BR «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «o paracetamol foi 5 ml» ficou null, esperado Brufen 2 ml 09:00 + Paracetamol 5 ml 10:00
+  ✗ T-104l pt-BR «são 5 e não 2,5» null
   ✗ T-104e pt-BR «Dei 5 ml de amoxicilina às 14h» ficou bottle5, esperado [Amoxicilina]5 ml
+  ✗ T-104i pt-BR «Dei dipirona, 5 gotas, e ibuprofeno, 3 ml» ficou [Dipirona ibuprofeno]5 gotas + NÃO PERCEBI, esperado [Dipirona]5 gotas + [Ibuprofeno]3 ml
   ✗ T-104a en «Had 120 ml at 1pm» propõe mudar {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":120,"ts":"13:00"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":120,"ts":"13:00"}}]}
   ✗ T-104a en «Had 2.5 ml of Calpol at 2pm» propõe mudar {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Calpol","dose":"2.5 ml","ts":"14:00"}}]}
   ✗ T-104a en «Had a poo at 2» propõe mudar {"del":false,"pri":"scok","H":[{"de":"nappy","hora":"14:00","same":false,"para":{"ts":"14:00"}}]}
   ✗ T-104a en «The last Calpol was at 2pm» propõe mudar {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Calpol","dose":"2,5 ml","ts":"14:00"}}]}
+  ✗ T-104c en «delete the 5 o'clock bottle» propõe ["feed90 08:10","feed80 05:00"], esperado ["feed80 05:00"]
   ✗ T-104c en «delete the last Calpol» propõe ["Brufen 10:00"], esperado []
   ✗ T-104c en «delete the 5am bottle» propõe ["feed90 08:10","feed80 05:00"], esperado ["feed80 05:00"]
   ✗ T-104c en «remove the nappy, had poo» propõe ["nappy 12:00","nappy 09:00"], esperado null
+  ✗ T-104d en «change that to 3 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:00","same":false,"para":{"ml":3,"ts":"08:00"}}]}
   ✗ T-104d en «Had 10 minutes on the left» {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Minutes left","dose":"2,5 ml","ts":"10:00"}}]}
   ✗ T-104d en «Wait 10 minutes» {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Minutes","dose":"2,5 ml","ts":"10:00"}}]}
   ✗ T-104d en «correct the Brufen to 3 ml» null
+  ✗ T-104j en «Gave 5 ml of Calpol at 8am and 1pm» ficou Calpol 5 ml 08:00, esperado Calpol 5 ml 08:00 + Calpol 5 ml 13:00
+  ✗ T-104j en «Gave Calpol at 8 and again at 12» ficou Calpol 08:00, esperado Calpol 08:00 + Calpol 12:00
+  ✗ T-104k en «Gave 2 ml of Calpol at 9 and 4 ml of ibuprofen at 10» + «the Calpol was 3 ml» ficou null, esperado Calpol 3 ml 09:00 + Ibuprofen 4 ml 10:00
+  ✗ T-104k en «Gave 2 ml of Calpol at 9 and 4 ml of ibuprofen at 10» + «remove the ibuprofen» ficou , esperado Calpol 2 ml 09:00
+  ✗ T-104k en «Gave 2 ml of Calpol at 9 and 4 ml of ibuprofen at 10» + «it's 5 not 4» ficou não usada, esperado Calpol 2 ml 09:00 + Ibuprofen 5 ml 10:00
+  ✗ T-104l en «mistake, the Brufen was 100 mg» {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Brufen mg","dose":"2,5 ml","ts":"10:00"}}]}
+  ✗ T-104l en «it's 5 not 2.5» {"del":false,"pri":"","H":[]}
+  ✗ T-104l en «it's Calpol, not Brufen» {"del":false,"pri":"","H":[]}
+  ✗ T-104l en «it's 120 and not 90» {"del":false,"pri":"","H":[]}
   ✗ T-104e en «Gave 250 mg of paracetamol at 2pm» ficou [Mg paracetamol], esperado [Paracetamol]250 mg
   ✗ T-104e en «Gave two and a half ml of Calpol at 2pm» ficou NÃO PERCEBI + [Calpol]0.5 ml, esperado [Calpol]2.5 ml
   ✗ T-104e en «Gave 2 ml and a half of Calpol at 2pm» ficou bottle2 + [Half Calpol], esperado [Calpol]2.5 ml
   ✗ T-104e en «Gave 5 ml of amoxicillin at 2pm» ficou bottle5, esperado [Amoxicillin]5 ml
   ✗ T-104e en «Gave a sachet of Zolnex at 2pm» ficou NÃO PERCEBI, esperado [Zolnex]1 sachet
   ✗ T-104f en «Gave Calpol and 120 ml of milk at 2pm» ficou [Calpol milk]120 ml, esperado [Calpol] + bottle120
+  ✗ T-104f en «Gave Calpol and porridge at 9» ficou [Calpol porridge] + NÃO PERCEBI, esperado [Calpol] + solid
+  ✗ T-104i en «Gave Calpol, 5 ml, and ibuprofen, 3 ml, at 2pm» ficou [Calpol ibuprofen]5 ml + [Calpol]3 ml, esperado [Calpol]5 ml + [Ibuprofen]3 ml
+  ✗ T-104i en «Gave vitamin D, 3 drops, and iron» ficou [Vitamin D iron]3 drops, esperado [Vitamin D]3 drops + [Iron]
+  ✗ T-104g en «Didn't give Calpol» ficou [Didn' t give Calpol], esperado note
+  ✗ T-104g en «Forgot to give the vitamin D» ficou [For to give vitamin D], esperado note
+  ✗ T-104h en «Gave cough syrup 5 ml at 7:13» ficou sym + [Syrup]5 ml, esperado [Syrup for cough]5 ml
   ✗ T-104a es «El último Apiretal fue a las 2» propõe mudar {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Apiretal","dose":"2,5 ml","ts":"14:00"}}]}
+  ✗ T-104a es «El último biberón fue a las 8:30» o botão principal devia ser o do registo novo: {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":90,"ts":"08:30"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":80,"ts":"08:30"}}]}
   ✗ T-104c es «borra el último Apiretal» propõe ["Brufen 10:00"], esperado []
   ✗ T-104c es «borra el biberón de las 5» propõe ["feed90 08:10","feed80 05:00"], esperado ["feed80 05:00"]
   ✗ T-104c es «Quita el pañal, tenía caca» propõe ["nappy 12:00","nappy 09:00"], esperado null
   ✗ T-104c es «borra el último sueño» propõe ["nappy 12:00","sleep 10:00","nappy 09:00"], esperado ["sleep 10:00"]
   ✗ T-104d es «Corrige el Brufen a 3 ml» {"del":false,"pri":"","H":[]}
   ✗ T-104d es «error, el biberón de las 5 fue 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
+  ✗ T-104j es «Le di 5 ml de Dalsy a las 8 y a las 12» ficou Dalsy 5 ml 08:00, esperado Dalsy 5 ml 08:00 + Dalsy 5 ml 12:00
+  ✗ T-104k es «Le di 2 ml de Dalsy a las 9 y 4 ml de Apiretal a las 10» + «el Dalsy fue 3 ml» ficou null, esperado Dalsy 3 ml 09:00 + Apiretal 4 ml 10:00
+  ✗ T-104k es «Le di 2 ml de Dalsy a las 9 y 4 ml de Apiretal a las 10» + «quita el Apiretal» ficou , esperado Dalsy 2 ml 09:00
+  ✗ T-104l es «son 5 y no 2,5» {"del":false,"pri":"","H":[]}
   ✗ T-104e es «Le di 250 mg de paracetamol a las 13h» ficou [Mg paracetamol], esperado [Paracetamol]250 mg
   ✗ T-104e es «Le di dos ml y medio de Dalsy a las 13h» ficou bottle2 + [Medio Dalsy], esperado [Dalsy]2,5 ml
   ✗ T-104e es «Le di 5 ml de amoxicilina a las 13h» ficou bottle5, esperado [Amoxicilina]5 ml
   ✗ T-104e es «Le di un sobre de Zolnex a las 13h» ficou NÃO PERCEBI, esperado [Zolnex]1 sobre
   ✗ T-104e es «Le di medio supositorio a las 13h» ficou [Le di medio supositorio a las 13h]0,5 supositorio, esperado [Supositorio]0,5 supositorio
   ✗ T-104f es «Le di Dalsy y 120 ml de leche» ficou [Dalsy leche]120 ml, esperado [Dalsy] + bottle120
+  ✗ T-104f es «Le di Dalsy y papilla a las 9» ficou [Dalsy papilla] + NÃO PERCEBI, esperado [Dalsy] + solid
+  ✗ T-104i es «Le di Dalsy, 5 ml, y Apiretal, 3 ml, a las 14h» ficou [Dalsy Apiretal]5 ml + [Dalsy]3 ml, esperado [Dalsy]5 ml + [Apiretal]3 ml
+  ✗ T-104g es «No le di el Dalsy» ficou [No el Dalsy], esperado note
+  ✗ T-104g es «Se me olvidó darle el Dalsy» ficou NÃO PERCEBI + [Dalsy], esperado note
+  ✗ T-104h es «El último Apiretal fue a las 2» ficou [Último Apiretal fue], esperado [Apiretal]
   ✗ T-104a fr «Le dernier Doliprane était à 14h» propõe mudar {"del":false,"pri":"scok","H":[{"de":"Brufen","hora":"10:00","same":false,"para":{"name":"Doliprane","dose":"2,5 ml","ts":"14:00"}}]}
+  ✗ T-104a fr «Le dernier biberon était à 8h30» o botão principal devia ser o do registo novo: {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":90,"ts":"08:30"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":80,"ts":"08:30"}}]}
   ✗ T-104c fr «supprime le dernier Doliprane» propõe ["Brufen 10:00"], esperado []
   ✗ T-104c fr «Enlevé la tétine et il s'est endormi» propõe ["sleep 10:00"], esperado null
   ✗ T-104c fr «Enlevé la couche, caca» propõe ["nappy 12:00","nappy 09:00"], esperado null
   ✗ T-104c fr «supprime le biberon de 5h» propõe ["feed90 08:10","feed80 05:00"], esperado ["feed80 05:00"]
   ✗ T-104d fr «corrige le Brufen à 3 ml» {"del":false,"pri":"","H":[]}
   ✗ T-104d fr «erreur, le biberon de 5h était 100 ml» {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10","same":false,"para":{"ml":100,"ts":"08:10"}},{"de":"feed80","hora":"05:00","same":false,"para":{"ml":100,"ts":"05:00"}}]}
+  ✗ T-104j fr «J'ai donné 5 ml de Doliprane à 8h et à 12h» ficou Doliprane 5 ml 08:00, esperado Doliprane 5 ml 08:00 + Doliprane 5 ml 12:00
+  ✗ T-104k fr «J'ai donné 2 ml de Doliprane à 9h et 4 ml d'Advil à 10h» + «le Doliprane c'était 3 ml» ficou null, esperado Doliprane 3 ml 09:00 + Advil 4 ml 10:00
+  ✗ T-104k fr «J'ai donné 2 ml de Doliprane à 9h et 4 ml d'Advil à 10h» + «enlève l'Advil» ficou null, esperado Doliprane 2 ml 09:00
+  ✗ T-104k fr «J'ai donné 2 ml de Doliprane à 9h et 4 ml d'Advil à 10h» + «c'est 5 et pas 4» ficou null, esperado Doliprane 2 ml 09:00 + Advil 5 ml 10:00
+  ✗ T-104l fr «c'est 5 et pas 2,5» {"del":false,"pri":"","H":[]}
   ✗ T-104e fr «J'ai donné 250 mg de paracétamol à 14h» ficou [Mg paracétamol], esperado [Paracétamol]250 mg
   ✗ T-104f fr «J'ai donné du Doliprane et 120 ml de lait» ficou [Doliprane lait]120 ml, esperado [Doliprane] + bottle120
-  T-104a: 7/19
+  ✗ T-104i fr «J'ai donné du Doliprane, 5 ml, et de l'Advil, 3 ml, à 14h» ficou [Doliprane l' Advil]5 ml + [Doliprane]3 ml, esperado [Doliprane]5 ml + [Advil]3 ml
+  ✗ T-104g fr «Je n'ai pas donné le Doliprane» ficou [N' ai pas Doliprane], esperado note
+  ✗ T-104g fr «J'ai oublié de donner la vitamine D» ficou [Oublié donner vitamine], esperado note
+  T-104a: 7/23
   T-104b: 2/14
-  T-104c: 4/27
-  T-104d: 2/20
+  T-104c: 5/29
+  T-104d: 3/24
   T-104e: 3/31
-  T-104f: 1/7
-  T-104x: 1442/2244
-Medicamentos (104): 1461/2362
+  T-104f: 2/12
+  T-104g: 1/10
+  T-104h: 2/6
+  T-104i: 0/13
+  T-104j: 12/24
+  T-104k: 3/22
+  T-104l: 5/18
+  T-104x: 1734/2904
+Medicamentos (104): 1779/3130
