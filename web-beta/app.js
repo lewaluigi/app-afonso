@@ -696,8 +696,8 @@ function growthLast(key) {
 // Where it is on the WHO curves, in words; without a percentile, why.
 const growthWhere = (key, l) => l.m == null ? 'sem percentil: falta a data de nascimento' : band(key, l.m, l.v) || (l.m > 6 ? 'sem percentil: as curvas desta app vão até aos 6 meses' : 'sem percentil: a data é anterior ao nascimento');
 function growthLine(key) {
-  const l = growthLast(key); if (!l) return ''; const u = key === 'kg' ? 'kg' : 'cm', w = growthWhere(key, l), v = dc(l.v) + UM;
-  return l.birth ? `A última medição é a do nascimento: ${v} ${u}, ${w}.` : `A última medição, de ${dmy(l.ts)}, foi ${v} ${u}, ${w}.`;
+  const l = growthLast(key); if (!l) return ''; const u = key === 'kg' ? 'kg' : 'cm', p = { a: dmy(l.ts), b: dc(l.v) + UM + ' ' + u, c: tr(growthWhere(key, l)) };
+  return l.birth ? tx('A última medição é a do nascimento: {a}, {b}.', { a: p.b, b: p.c }) : tx('A última medição, de {a}, foi {b}, {c}.', p);
 }
 function band(key, m, v) {
   if (!(m >= 0 && m <= 6)) return ''; const i = Math.min(5, Math.floor(m)), f = m - i, row = WHO[key].d[i].map((a, j) => a + (WHO[key].d[i + 1][j] - a) * f);
@@ -732,7 +732,7 @@ function vHealth() {
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
     h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
-    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${growthLine(growthTab)} ${s.dob ? '' : 'Define a data de nascimento nas Definições para ver as medições no gráfico.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
+    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). <span data-notr>${esc(growthLine(growthTab))}</span> ${s.dob ? '' : 'Define a data de nascimento nas Definições para ver as medições no gráfico.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {
