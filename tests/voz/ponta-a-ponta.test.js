@@ -67,7 +67,9 @@ const live = p => p.evaluate(() => [...recs.values()].filter(r => !r.x).length);
 // the microphone opens the continuous recording (conversa.js): tap, talk, "Parar e perceber"; next: what the
 // recogniser hears after that (the "sim" of hands-free), since the recording takes every phrase given before it
 // a tap on the microphone of the bottom bar (with a sheet over it, the same action, as "Parar e perceber" does)
-const tapMic = p => p.click('#lbar .mic', { timeout: 1500 }).catch(() => p.evaluate(() => EXTRA_ACTIONS.lgmic()));
+// On a busy machine the click can reach the app and still be given up at 1.5 s: tapping again then would be the second tap, that stops the
+// recording half way through the sentence. The second one is only made if the first changed nothing. (Not proved to be the cause of the 649/650 of 23/12: see e-assistente.md)
+const TAP_MS = +process.env.TAP_MS || 1500, micOn = p => p.evaluate(() => !!(micCur || cvRun)), tapMic = async p => { const on = await micOn(p); await p.click('#lbar .mic', { timeout: TAP_MS }).catch(async () => { if (await micOn(p) === on) await p.evaluate(() => EXTRA_ACTIONS.lgmic()); }); };
 const rec = async (p, next, ms) => { await tapMic(p); await p.waitForTimeout(ms || 600); await p.waitForFunction(() => !window.__pend, null, { timeout: 15000 }).catch(() => { }); await p.evaluate(n => { if (n) window.__say = n; if (typeof cvRun === 'object' && cvRun && !cvRun.mode) EXTRA_ACTIONS.cvstop(); }, next || null); };
 // wait until the questions or the confirmation are up (or nothing comes)
 const waitSheet = (p, ms) => p.evaluate(ms => new Promise(res => { let n = 0; (function poll() { const s = document.body.classList.contains('open') && document.querySelector('#sheet [data-a="lgsave"], #sheet [data-a="lgwsave"]'); if (s || ++n * 30 > ms) return res(s ? s.dataset.a : ''); setTimeout(poll, 30); })(); }), ms || 6000);
