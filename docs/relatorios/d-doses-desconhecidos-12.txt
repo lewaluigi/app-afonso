@@ -1,0 +1,220 @@
+Contagens do verificador sobre a correção da décima segunda ronda. old = 9096195
+
+desc3.js (leite ou biberão mesmo antes da quantidade), mid = c6227d0
+melhor pt {u}, com leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} com leite 4 ml {"n":6,"old":4,"mid":6,"new":0}
+melhor pt {u} com leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u}, no leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} no leite 4 ml {"n":6,"old":4,"mid":6,"new":0}
+melhor pt {u} no leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u}, com o leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} com o leite 4 ml {"n":6,"old":4,"mid":6,"new":0}
+melhor pt {u} com o leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u} no biberão 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {u}, no biberão 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} no biberão 4 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {u} no biberão 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u} antes do biberão 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {u}, antes do biberão 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} antes do biberão 4 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {u} antes do biberão 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u}, antes do leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} antes do leite 4 ml {"n":6,"old":4,"mid":6,"new":0}
+melhor pt {u} antes do leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u} depois do leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u}, depois do leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u} depois do leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt {u}, misturado com leite 4 ml, {k} 3 ml {"n":6,"old":2,"mid":6,"new":0}
+melhor pt {k} 3 ml, {u} misturado com leite 4 ml {"n":6,"old":4,"mid":6,"new":0}
+melhor pt {u} misturado com leite 4 ml {"n":6,"old":2,"mid":2,"new":0}
+melhor pt-BR {u}, com leite 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {k} 3 ml, {u} com leite 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u} com leite 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor pt-BR {u} na mamadeira 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u}, na mamadeira 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {k} 3 ml, {u} na mamadeira 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u} na mamadeira 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor pt-BR {u} antes da mamadeira 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u}, antes da mamadeira 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {k} 3 ml, {u} antes da mamadeira 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u} antes da mamadeira 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor pt-BR {u}, no leite 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {k} 3 ml, {u} no leite 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor pt-BR {u} no leite 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor en {u}, with milk 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {k} 3 ml, {u} with milk 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u} with milk 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor en {u} in the bottle 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u}, in the bottle 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {k} 3 ml, {u} in the bottle 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u} in the bottle 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor en {u}, in his milk 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {k} 3 ml, {u} in his milk 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u} in his milk 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor en {u} before the bottle 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u}, before the bottle 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {k} 3 ml, {u} before the bottle 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u} before the bottle 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor en {u}, mixed with milk 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {k} 3 ml, {u} mixed with milk 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor en {u} mixed with milk 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u}, con leche 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {k} 3 ml, {u} con leche 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u} con leche 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u} en el biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u}, en el biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {k} 3 ml, {u} en el biberón 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u} en el biberón 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u} antes del biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u}, antes del biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {k} 3 ml, {u} antes del biberón 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u} antes del biberón 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u} después del biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u}, después del biberón 4 ml, {k} 3 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {k} 3 ml, {u} después del biberón 4 ml {"n":4,"old":4,"mid":4,"new":0}
+melhor es {u} después del biberón 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor es {u}, con la leche 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {k} 3 ml, {u} con la leche 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor es {u} con la leche 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor fr {u}, avec du lait 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {k} 3 ml, {u} avec du lait 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u} avec du lait 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor fr {u} dans le biberon 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u}, dans le biberon 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {k} 3 ml, {u} dans le biberon 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u} dans le biberon 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor fr {u} avant le biberon 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u}, avant le biberon 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {k} 3 ml, {u} avant le biberon 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u} avant le biberon 4 ml {"n":4,"old":2,"mid":2,"new":0}
+melhor fr {u}, dans son lait 4 ml, {k} 3 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {k} 3 ml, {u} dans son lait 4 ml {"n":4,"old":2,"mid":4,"new":0}
+melhor fr {u} dans son lait 4 ml {"n":4,"old":2,"mid":2,"new":0}
+total { n: 552, old: 190, mid: 394, new: 0 } frases 276
+regressões 0
+
+desc2.js, mid = c6227d0
+melhor pt {u}, 4 ml, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt {u}, 4 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt dei ao bebé {u}, 4 ml, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt o bebé tomou {u}, 4 ml, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt bebé tomou {u}, 4 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt dei ao bebé {u}, 4 ml, e {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt {u}, 4 ml no biberão, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt {u}, 4 ml com leite, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt {u}, 4 ml misturado no leite, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt {u}, 4 ml antes do leite, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt bebeu 4 ml de {u}, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt bebeu {u}, 4 ml, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt bebeu 120 ml, {u}, 4 ml, {k} 3 ml {"n":6,"old":6,"mid":0,"new":0}
+melhor pt biberão de 120 ml, {u}, 4 ml {"n":6,"old":6,"mid":0,"new":0}
+melhor pt bebeu 120 ml de leite e {u}, 4 ml {"n":6,"old":6,"mid":0,"new":0}
+melhor pt bebeu 120 ml de leite. {u}, 4 ml {"n":6,"old":4,"mid":0,"new":0}
+melhor pt bebeu 120 ml, depois {u}, 4 ml {"n":6,"old":4,"mid":0,"new":0}
+melhor pt {u}, 4 ml, e bebeu 120 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt mamou e dei {u}, 4 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt mamou à esquerda, {u}, 4 ml, {k} 3 ml {"n":6,"old":2,"mid":0,"new":0}
+melhor pt-BR {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor pt-BR o bebê tomou {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor pt-BR o bebê tomou {u}, 4 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor pt-BR dei pro bebê {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor pt-BR {u}, 4 ml na mamadeira, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor pt-BR mamadeira de 120 ml, {u}, 4 ml {"n":4,"old":4,"mid":0,"new":0}
+melhor en {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor en {u}, 4 ml in the bottle, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor en {u}, 4 ml with milk, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor en drank 4 ml of {u}, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor en drank 120 ml, {u}, 4 ml {"n":4,"old":4,"mid":0,"new":0}
+melhor en drank 120 ml and {u}, 4 ml {"n":4,"old":4,"mid":0,"new":0}
+melhor en gave baby {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es le di al bebé {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es el bebé tomó {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es el bebé tomó {u}, 4 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es {u}, 4 ml en el biberón, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es {u}, 4 ml con leche, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor es bebió 120 ml, {u}, 4 ml {"n":4,"old":4,"mid":0,"new":0}
+melhor fr {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr bébé a pris {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr bébé a pris {u}, 4 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr donné à bébé {u}, 4 ml, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr {u}, 4 ml dans le biberon, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr {u}, 4 ml avec du lait, {k} 3 ml {"n":4,"old":2,"mid":0,"new":0}
+melhor fr il a bu 120 ml, {u}, 4 ml {"n":4,"old":4,"mid":0,"new":0}
+total { n: 276, old: 120, mid: 0, new: 0 } frases 138
+regressões 0
+
+desc.js, mid = d096ce6
+plan | desconhecido, conhecido {"n":120,"old":72,"mid":120,"new":0} reg: 0 
+plan | conhecido, desconhecido {"n":120,"old":64,"mid":60,"new":0} reg: 0 
+plan | conhecido, desconhecido, conhecido {"n":120,"old":16,"mid":0,"new":0} reg: 0 
+plan | desconhecido e conhecido {"n":64,"old":16,"mid":0,"new":0} reg: 0 
+plan | conhecido e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+plan | conhecido e desconhecido e conhecido {"n":64,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido, e conhecido {"n":64,"old":36,"mid":8,"new":0} reg: 0 
+plan | conhecido, e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+plan | conhecido, e desconhecido, e conhecido {"n":64,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido. conhecido {"n":120,"old":72,"mid":24,"new":0} reg: 0 
+plan | conhecido. desconhecido {"n":120,"old":64,"mid":8,"new":0} reg: 0 
+plan | conhecido. desconhecido. conhecido {"n":120,"old":64,"mid":8,"new":0} reg: 0 
+plan | desconhecido; conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+plan | conhecido; desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+plan | conhecido; desconhecido; conhecido {"n":48,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido, depois conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+plan | conhecido, depois desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+plan | conhecido, depois desconhecido, depois conhecido {"n":48,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido and conhecido {"n":24,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+plan | conhecido and desconhecido and conhecido {"n":24,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido, and conhecido {"n":24,"old":16,"mid":8,"new":0} reg: 0 
+plan | conhecido, and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+plan | conhecido, and desconhecido, and conhecido {"n":24,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido y conhecido {"n":16,"old":2,"mid":0,"new":0} reg: 0 
+plan | conhecido y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+plan | conhecido y desconhecido y conhecido {"n":16,"old":2,"mid":4,"new":0} reg: 0 
+plan | desconhecido, y conhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido, y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+plan | conhecido, y desconhecido, y conhecido {"n":16,"old":2,"mid":4,"new":0} reg: 0 
+plan | desconhecido et conhecido {"n":16,"old":6,"mid":0,"new":0} reg: 0 
+plan | conhecido et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido et desconhecido et conhecido {"n":16,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido, et conhecido {"n":16,"old":12,"mid":8,"new":0} reg: 0 
+plan | conhecido, et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido, et desconhecido, et conhecido {"n":16,"old":4,"mid":8,"new":0} reg: 0 
+talk | desconhecido, conhecido {"n":120,"old":72,"mid":120,"new":0} reg: 0 
+talk | conhecido, desconhecido {"n":120,"old":64,"mid":60,"new":0} reg: 0 
+talk | conhecido, desconhecido, conhecido {"n":120,"old":44,"mid":0,"new":0} reg: 0 
+talk | desconhecido e conhecido {"n":64,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+talk | conhecido e desconhecido e conhecido {"n":64,"old":36,"mid":40,"new":0} reg: 0 
+talk | desconhecido, e conhecido {"n":64,"old":36,"mid":8,"new":0} reg: 0 
+talk | conhecido, e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+talk | conhecido, e desconhecido, e conhecido {"n":64,"old":22,"mid":12,"new":0} reg: 0 
+talk | desconhecido. conhecido {"n":120,"old":72,"mid":24,"new":0} reg: 0 
+talk | conhecido. desconhecido {"n":120,"old":40,"mid":0,"new":0} reg: 0 
+talk | conhecido. desconhecido. conhecido {"n":120,"old":40,"mid":0,"new":0} reg: 0 
+talk | desconhecido; conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+talk | conhecido; desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+talk | conhecido; desconhecido; conhecido {"n":48,"old":18,"mid":12,"new":0} reg: 0 
+talk | desconhecido, depois conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+talk | conhecido, depois desconhecido {"n":48,"old":16,"mid":0,"new":0} reg: 0 
+talk | conhecido, depois desconhecido, depois conhecido {"n":48,"old":16,"mid":0,"new":0} reg: 0 
+talk | desconhecido and conhecido {"n":24,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+talk | conhecido and desconhecido and conhecido {"n":24,"old":14,"mid":16,"new":0} reg: 0 
+talk | desconhecido, and conhecido {"n":24,"old":16,"mid":8,"new":0} reg: 0 
+talk | conhecido, and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+talk | conhecido, and desconhecido, and conhecido {"n":24,"old":8,"mid":4,"new":0} reg: 0 
+talk | desconhecido y conhecido {"n":16,"old":0,"mid":0,"new":0} reg: 0 
+talk | conhecido y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+talk | conhecido y desconhecido y conhecido {"n":16,"old":10,"mid":12,"new":0} reg: 0 
+talk | desconhecido, y conhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido, y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+talk | conhecido, y desconhecido, y conhecido {"n":16,"old":8,"mid":8,"new":0} reg: 0 
+talk | desconhecido et conhecido {"n":16,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido et desconhecido et conhecido {"n":16,"old":10,"mid":12,"new":0} reg: 0 
+talk | desconhecido, et conhecido {"n":16,"old":12,"mid":8,"new":0} reg: 0 
+talk | conhecido, et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido, et desconhecido, et conhecido {"n":16,"old":6,"mid":4,"new":0} reg: 0 
+frases 1728

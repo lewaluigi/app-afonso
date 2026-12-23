@@ -63,7 +63,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
 - **Feito:** 102 no live (`web/`, congelado). A 103 está completa em `web-beta/`, no ramo `ccr-19acc4e3-t9x3ul`. A parte dos dados foi aprovada pelo verificador independente (`d-verificador-7.md`).
-- **A meio:** fechar as doses da 103 (T-103q). O verificador reprovou onze rondas seguidas (`d-verificador-doses.md` a `-11.md`), quase todas por frases com o frasco dito (mg por ml). `c6227d0` corrige a décima primeira. Falta a décima segunda ronda e «Verificar tudo» verde no último commit do ramo.
+- **A meio:** fechar as doses da 103 (T-103q). O verificador reprovou doze rondas seguidas (`d-verificador-doses.md` a `-12.md`), quase todas por frases com o frasco dito (mg por ml). O último commit do ramo corrige a décima segunda. Falta a décima terceira ronda e «Verificar tudo» verde no último commit do ramo.
 - **Atenção ao site de testes:** o `main` está em `9096195`, uma 103 anterior que ainda tem erros de dose. O `afonso-beta.apk` ainda não tem data nova: o emulador falhou nesse commit por dois pontos do telemóvel cheio, já corrigidos.
 - **Dose errada, também no live:** «1,25 ml» fica «25 ml», e em «vitamina D e brufen 3 ml» os 3 ml vão para a vitamina D. O live (102) continua com os dois defeitos até o dono autorizar.
 - **Próximo comando:** com a ronda aprovada e a verificação verde, `git push origin <esse commit>:main`, esperar pelo emulador, confirmar o `afonso-beta.apk` com data nova, pôr a etiqueta `pronta-103` e provar numa cópia que publicar a partir dela não leva nada das seguintes.
