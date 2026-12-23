@@ -137,7 +137,7 @@ function askLast(D, k, A, R) {
 // The last dose: name, how long ago, day and hour, and the dose as it was written.
 function askLastMed(L, A, rg) {
   const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id) || medDoses(L.ts, L.ts + 1)[0], ago = Date.now() - L.ts, when = day0(L.ts) === day0(Date.now()) ? tr('hoje') : L.ts > Date.now() || day0(L.ts) !== pdDayAdd(Date.now(), -1) ? dmy(L.ts) : tr('ontem');
-  A.lead = tx('Última toma: {a}', { a: d.name }); A.leadT = true; A.big = ago >= 0 ? `há ${dur(ago)}` : hm(L.ts);
+  A.lead = tx('Última toma: {a}', { a: tr(d.name) }); A.leadT = true; A.big = ago >= 0 ? `há ${dur(ago)}` : hm(L.ts);
   A.ctx.push(tx('Às {a}, {b}.', { a: hm(L.ts), b: when })); A.ctx.push(tx('Dose: {a}', { a: d.dose })); if (d.note) A.ctx.push(d.note);
   if (L.r.by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(L.r.by)) }));
   if (A.med && A.med.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: A.med.miss.join(', ') }));
@@ -409,7 +409,7 @@ function askMedGiven(D, A, R) {
   for (const x of G.length ? due : due.slice(1)) A.ctx.push(`${x.m.name}: ainda não foi dada hoje.`);
   if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
   if (G.length) { const by = G[0].a[G[0].a.length - 1].r.by; if (by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(by)) })); }
-  else { const L = adLast(D, 'med'); if (L) { const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id); if (d) A.ctx.push(tx('Última toma: {a}', { a: `${d.name}, ${dmy(d.ts)} ${hm(d.ts)} (${d.dose})` })); } }
+  else { const L = adLast(D, 'med'); if (L) { const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id); if (d) A.ctx.push(tx('Última toma: {a}', { a: `${tr(d.name)}, ${dmy(d.ts)} ${hm(d.ts)} (${d.dose})` })); } }
   if (due.length && !VIEWER()) A.act = { a: 'given', v: due[0].m.id, label: G.length ? `Marcar como dada: ${due[0].m.name}` : 'Marcar como dada' };
   A.sugg = askSugg('med', 'medgiven');
   return A;
