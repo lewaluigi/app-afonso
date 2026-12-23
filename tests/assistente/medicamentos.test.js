@@ -41,6 +41,8 @@ const NOVO = [
   ['en', BB, 'Had 120 ml at 1pm'], ['en', BR, 'Had 2.5 ml of Calpol at 2pm'], ['en', FX, 'Had a poo at 2'], ['en', BB, 'The last feed was at 1'], ['en', BR, 'The last Calpol was at 2pm'], ['en', BR, 'Had Smecta at 11'],
   ['es', BR, 'El último Apiretal fue a las 2'], ['es', FX, 'Tuvo caca a las 2'], ['es', BB, 'Tuvo 100 ml a las 13h'], ['fr', BB, 'La dernière tétée était à 13h'], ['fr', FX, 'Il avait fait caca à 13h30'], ['fr', BR, 'Le dernier Doliprane était à 14h']
 ];
+// na dúvida (uma hora perto da de um registo) mostra-se a correção, mas o botão principal é «É um registo novo»
+const DUVIDA = [['pt', BB, 'O último biberão foi às 8h30'], ['pt-BR', BB, 'A última mamadeira foi às 8h30'], ['es', BB, 'El último biberón fue a las 8:30'], ['fr', BB, 'Le dernier biberon était à 8h30']];
 // T-104c: apagar: [língua, registos, frase, o que se propõe: lista de «nome hora», null: não é apagar, []: não encontrou]
 const APAGA = [
   ['pt', BR, 'apaga o último ben-u-ron', []], ['pt', BR, 'apaga o último ferro', []], ['pt', PS, 'tira o paracetamol', ['Paracetamol 10:00']], ['en', BB, "delete the 5 o'clock bottle", ['feed80 05:00']], ['pt', FX, 'apaga o último sono', []], ['pt', FR, 'apaga o último sono', ['sleep 10:00']], ['pt', FR, 'apaga o último cocó', ['nappy 09:00']], ['pt', FX, 'apaga o último cocó', []],
@@ -74,6 +76,8 @@ const LE = [
 // T-104j: [língua, frase, «nome dose hora» de cada toma]
 const VARIAS = [
   ['pt', 'Dei paracetamol às 8 e às 12', 'Paracetamol 08:00 + Paracetamol 12:00'], ['pt', 'Dei 2,5 ml de brufen às 8h e às 14h', 'Brufen 2,5 ml 08:00 + Brufen 2,5 ml 14:00'], ['pt', 'Dei brufen às 7, às 11 e às 14', 'Brufen 07:00 + Brufen 11:00 + Brufen 14:00'], ['pt', 'Dei brufen às 8 e outra vez às 13, 5 ml de cada vez', 'Brufen 5 ml 08:00 + Brufen 5 ml 13:00'], ['pt', 'Dei brufen e paracetamol às 8 e às 14', 'Brufen 08:00 + Paracetamol 08:00 + Brufen 14:00 + Paracetamol 14:00'], ['pt', 'Dei vitamina D às 9 e ao meio-dia', 'Vitamina D 09:00 + Vitamina D 12:00'], ['pt', 'Dei 2 ml de brufen às 8 e 3 ml às 14h', 'Brufen 2 ml 08:00 + Brufen 3 ml 14:00'],
+  // a segunda hora é de outra ação, ou é a parte dos minutos
+  ['pt', 'Dei brufen às 7 e às 7 e 40 mudei a fralda', 'Brufen 07:00 + nappy 07:40'], ['pt', 'Dei 3 gotas de vitamina D às 9 e meia e às 10 e um quarto fez cocó', 'Vitamina D 3 gotas 09:30 + nappy 10:15'], ['pt', 'Dei brufen às 8, às 9, xixi', 'Brufen 08:00 + nappy 09:00'], ['en', 'Gave 4 ml of Calpol around 9 and 2.5 ml at 1', 'Calpol 4 ml 09:00 + Calpol 2.5 ml 13:00'], ['en', 'Calpol 5 ml at 9:20 and 3.5 ml at 11:40', 'Calpol 5 ml 09:20 + Calpol 3.5 ml 11:40'], ['es', 'Le di 4 ml de Dalsy a las 9 y a las 9 y 50 hizo caca', 'Dalsy 4 ml 09:00 + nappy 09:50'],
   ['pt', 'Dei brufen às 10 e 20', 'Brufen 10:20'], ['pt', 'Dei brufen às 8 e às 9 dei paracetamol', 'Brufen 08:00 + Paracetamol 09:00'], ['pt-BR', 'Dei 10 gotas de dipirona às 8h e às 14h', 'Dipirona 10 gotas 08:00 + Dipirona 10 gotas 14:00'], ['en', 'Gave 5 ml of Calpol at 8am and 1pm', 'Calpol 5 ml 08:00 + Calpol 5 ml 13:00'], ['en', 'Gave Calpol at 8 and again at 12', 'Calpol 08:00 + Calpol 12:00'], ['es', 'Le di 5 ml de Dalsy a las 8 y a las 12', 'Dalsy 5 ml 08:00 + Dalsy 5 ml 12:00'], ['fr', "J'ai donné 5 ml de Doliprane à 8h et à 12h", 'Doliprane 5 ml 08:00 + Doliprane 5 ml 12:00']
 ];
 // T-104k: [língua, o que está por confirmar, resposta, como fica (null: diz que não sabe e nada muda)]
@@ -104,6 +108,7 @@ const RG = { pt: n => [`o ${n} foi 3 ml`, `tira o ${n}`], 'pt-BR': n => [`o ${n}
     for (const l of ['pt', 'pt-BR', 'en', 'es', 'fr']) {
       const p = await pagina(b, url, l), cor = (R, f) => p.evaluate(([R, f]) => { sem(R); return cor(f); }, [R, f]), nomes = r => r.H.map(h => `${h.de} ${h.hora}`);
       for (const [, R, f] of NOVO.filter(x => x[0] === l)) { const r = await cor(R, f); ok('T-104a', !r || r.pri === 'scnew', `${l} «${f}» propõe mudar ${JSON.stringify(r)}`); }
+      for (const [, R, f] of DUVIDA.filter(x => x[0] === l)) { const r = await cor(R, f); ok('T-104a', r && r.H.length && r.pri === 'scnew', `${l} «${f}» o botão principal devia ser o do registo novo: ${JSON.stringify(r)}`); }
       for (const [, R, f, e] of APAGA.filter(x => x[0] === l)) { const r = await cor(R, f), g = r && r.del ? nomes(r) : r ? ['correção'] : null; ok('T-104c', JSON.stringify(g) === JSON.stringify(e), `${l} «${f}» propõe ${JSON.stringify(g)}, esperado ${JSON.stringify(e)}`); }
       for (const [, R, f, e] of CORR.filter(x => x[0] === l)) { const r = await cor(R, f), h = r && r.H.find(x => x.para); ok('T-104d', e ? h && h.hora === e[0] && Object.keys(e[1]).every(k => h.para[k] === e[1][k]) : !h, `${l} «${f}» ${JSON.stringify(r)}`); }
       for (const [, f, e] of VARIAS.filter(x => x[0] === l)) { const g = await p.evaluate(f => { sem([]); return lerh(f); }, f); ok('T-104j', g === e, `${l} «${f}» ficou ${g}, esperado ${e}`); }
