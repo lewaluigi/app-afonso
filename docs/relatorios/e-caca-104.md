@@ -11,4 +11,6 @@ Comando: `CACA_RITMO=2 node tests/assistente/caca/caca.js web-beta <semente> 30`
 | 43, outra vez | 1 diferença | Defeito do ensaio: com o telemóvel cheio, trocar de bebé mostrou «Armazenamento cheio: exporta os dados», e o ensaio só conhecia «O telemóvel está sem espaço» | Aceita os dois avisos; sem aviso, continua a falhar |
 | 43 e 44 | Com o ensaio corrigido, sobre o código da app de `5f433de` | | Sem diferenças nas duas |
 
-Falta repetir com sementes novas sobre o commit final da 104, depois de junto o trabalho do assistente.
+## Sementes novas, com o assistente já junto
+
+Sementes 61 e 62 sobre `4b30abf`: sem diferenças nas duas. Saídas em `e-saidas/caca104f-61.txt` e `e-saidas/caca104f-62.txt`. Depois deste commit só mudaram o que se faz com a resposta em mãos livres (`7202cb2`) e a forma de medir o tempo num ensaio (`625ed8a`).
