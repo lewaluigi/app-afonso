@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (774 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 774 |
+| `doses.test.js` (783 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 783 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -96,6 +96,13 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - Limitar a pergunta ao medicamento do frasco, como fiz na sétima ronda, calou frases erradas. Desfiz essa parte. Agora, dita a concentração de um frasco, a app pergunta a dose de **todos** os medicamentos da frase, mesmo quando não encontrou dose nenhuma («Qual foi a dose?»). Pergunta mais vezes do que o preciso, e foi de propósito.
 - Os testes que na sétima ronda exigiam «sem pergunta» na vitamina D e no paracetamol passaram a exigir a pergunta. É uma mudança de decisão, não um acerto dos testes à app.
 - «dei vitamina D e brufen 3 ml», sem frasco, dá os 3 ml à vitamina D. Já era assim na 102. Na 103 a app passou a perguntar; a separação certa dos dois medicamentos vem na 104.
+
+**Nona ronda** (`d-verificador-doses-9.md`, sobre `3b95277`): reprovada por uma falha, e corrigida.
+
+- «amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml» dava um biberão de 4 ml sem aviso, porque a app não conhece a amoxicilina. O texto do frasco só é agora retirado quando o medicamento desse frasco é conhecido. Continua a sair um biberão falso (5 ml, como na 102), mas com aviso.
+- Em conversa, com a dose por dizer, «3 ml» mudava o biberão de 120 ml para 3 ml. Passou a ser a dose do medicamento. Já era assim na 102.
+- «meio», sozinho e sem dose à vista, deixou de gravar 0,5 ml: pode querer dizer meia dose.
+- As perguntas em conversa apareciam em português nas outras línguas. Estão traduzidas.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
