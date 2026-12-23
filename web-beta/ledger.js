@@ -1031,6 +1031,8 @@ function lgForms(text, L) {
   try { s = lgForms0(s, L, lc); s = lgClockBack(s, lc);
     // "9 e meia da noite" with no "às": 9h30
     s = lgSwap(s, /\b(\d{1,2}) (?:e meia|y media|et demie?) (?=(?:da|de la|du) (?:manha|tarde|noite|madrugada|manana|noche|matin|soir)\b)/g, m => m[1] + 'h30 ');
+    // "las nueve y 45 de la noche" (the "a" not heard): a whole time of the clock, as sure as "a las nueve"
+    if (lc === 'es') s = lgSwap(s, /(?<!\b(?:a|de|desde|hasta|sobre|hacia|entre|como|son|eran) )\blas (?=\d{1,2}(?:h\d\d)?(?: y (?:\d{1,2}|cuarto|media))? de la (?:manana|tarde|noche|madrugada)\b)/g, () => 'a las ');
     s = lgOnlyDrank(s, lc); s = lgStartStop(s, L, lc); s = lgManyTimes(s, L, lc); s = lgMedWhy(s, L); s = lgSwap(s, LG_RECIPE, (m, f, o) => /\d{2}/.test(m[2]) ? o.slice(m.index, m.index + m[1].length + m[2].length) : null); } catch (e) { return String(text || ''); }
   return s;
 }

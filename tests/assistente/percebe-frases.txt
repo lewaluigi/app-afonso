@@ -264,3 +264,6 @@ T-60 es|Pis 10 de la mañana|nappy x- 10:00?
 T-60 fr|Caca 9 heures du matin|nappy -c 09:00?
 # «há 15 minutos» é quando, não quanto tempo mamou desse lado
 T-11 pt|Mamou 12 minutos na esquerda e 6 na direita há 40 minutos|breast E12 D6 14:20-14:38
+# «las 9 de la noche», sem o «a»: hora completa, não se pergunta
+T-60 es|Hizo pis las 9 de la mañana|nappy x- 09:00
+T-60 es|Hizo caca las 8 y 40 de la mañana|nappy -c 08:40
