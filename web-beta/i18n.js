@@ -210,3 +210,37 @@ function trDom(root) {
 
 const AGO = { pt: ['há ', ''], 'pt-BR': ['há ', ''], en: ['', ' ago'], es: ['hace ', ''], fr: ['il y a ', ''] };
 const agoH = ts => `<span data-ago="${ts}" data-h="1"></span>`; // the text, with "há", is written by tick()
+
+// ---------- half an update ----------
+// The other half of the check at the top of app.js: a page and an app.js of an old version, kept by the service worker of 102,
+// with new files that need others that page does not know (periodos.js). Something is "not defined" while loading and the screen
+// stays empty for good: then everything is asked for again, as there. The entries are not touched.
+async function halfUp() {
+  const say = wait => {
+    const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+    document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+  };
+  const slow = setTimeout(say, 1000, true);
+  try {
+    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+    // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+    // still there to say it the next time.
+    if (window.caches) {
+      const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+      const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+      try {
+        for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+      } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+    }
+    location.reload();
+  } catch (e) { clearTimeout(slow); say(); }
+}
+if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
+  let bad = false; addEventListener('error', e => { const m = String(e.message || ''); if (/half an update/.test(m)) bad = null; else if (bad === false && /is not defined|Can't find variable/.test(m)) bad = true; });
+  addEventListener('load', () => { const v = document.querySelector('#view'); if (bad && v && !v.textContent.trim()) halfUp(); });
+}
