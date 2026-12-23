@@ -22,6 +22,7 @@ Os scripts são carregados por esta ordem no `index.html` e partilham o mesmo es
 | `nlu.js`, `askdata.js`, `answer.js` | Perceber a pergunta, fazer a conta, escrever a resposta | por esta ordem | `nlu` e `askdata` não leem o ecrã, o armazenamento nem o relógio |
 | `cloud.js`, `qr.js` | Família cifrada, convites, recuperação, diagnóstico do servidor | `put`, `list`, `adopt`, `hold` | enviar algo que não esteja cifrado |
 | `backup.js` | Cópia de segurança cifrada, repor, importar | `clean`, `persist`, `adopt`, `hold` | misturar dois bebés sem perguntar |
+| `salvar.js` | Cópias internas, arranque com dados em falta, «Recuperar dados», «Apagados recentemente», diário das últimas mudanças | `backup`, `clean`, `persist`, IndexedDB | trocar uma cópia boa por uma vazia ou estragada; juntar dois bebés; escrever antes de pôr de lado o que não se lê |
 | `extras.js` | Versão (`APP_VER`), novidades, reserva de leite, voz, PDF, lembretes, vários bebés, emergência | quase tudo | |
 | `falado.js`, `vozfix.js` | Português falado; erros típicos do reconhecimento. Texto entra, texto sai | nada de ecrã nem de estado | regras para uma frase só |
 | `ledger.js` | Do texto aos registos («mamou às 13 e fez cocó às 14»). Nunca inventa: o que falta é perguntado | `nlu`, `vozfix`, `falado` | gravar: acaba sempre na folha de confirmação |
@@ -37,6 +38,7 @@ O código nativo está em `android-src*` (voz, ecrã bloqueado, atualização, V
 1. **Nasce** de um toque, de um texto ou da voz. A voz passa por `falado` → `vozfix` → `ledger` → folha de confirmação.
 2. **`put(r)`** põe a hora da alteração (`u`) e quem o fez (`by`), guarda em memória e chama `persist()`.
 3. **`persist(b)`** escreve um «balde» no `localStorage`: `bt:b:<balde>` (`bt2:`, `bt3:`… nos outros bebés). Os registos do dia a dia vão para o balde do mês; definições, consultas e marcos têm baldes próprios.
+   O browser guarda o `localStorage` em memória e só o leva para o disco segundos depois (até um minuto, com várias escritas). Por isso `put()` passa cada mudança também a **`jrPut()`**, que a escreve logo em IndexedDB com um número. Ao abrir, `jrApply()` repõe só o que tem um número maior do que o último que ficou junto dos registos.
 4. **Sincronização** (`syncNow`): envia o que mudou, cifrado, e traz o que é novo. Cada registo leva em `vt` a hora da última mudança de cada valor (`edNote`). Quando dois telemóveis mudaram o mesmo registo, `edMerge` junta valor a valor e fica sempre o mais recente. O resultado é o mesmo em qualquer ordem e com qualquer número de telemóveis. Apagar ou mudar conta como a última ação (`x`). As horas de um registo só se juntam quando o resultado faz sentido. Um registo sem `vt` (um telemóvel na 101) conta como mudado por inteiro, menos no que foi mudado aqui e ainda não foi enviado.
 5. **Entrada de fora** (servidor, cópia, ficheiro, outra janela): tudo passa por **`clean()`** antes de tocar na memória.
 6. **Cópia de segurança**: todos os registos num ficheiro cifrado com a frase da pessoa.
@@ -64,16 +66,27 @@ Outras coisas que convém saber antes de mexer na sincronização:
 8. **Nada sai do telemóvel sem um toque da pessoa**, além da sincronização cifrada que ela ligou.
 9. **A política de segurança (CSP) do `index.html` não se alarga.**
 
+## As três bases do telemóvel
+
+| Base | O que tem | Quem escreve |
+|---|---|---|
+| `localStorage` (`bt…`) | os registos de trabalho, um balde por mês | `persist()` |
+| IndexedDB `bebe-interno-…` | cópias internas por bebé: diárias, antes de atualizar, antes de importar, e os originais estragados | `svCopy()` |
+| IndexedDB `bebe-agora-…` | as mudanças das últimas 6 horas | `jrPut()` |
+
+Uma versão antiga da app ignora as duas de IndexedDB, e por isso voltar atrás não perde nada. As marcas `svId` e `jrId` dizem de que bebé é cada coisa: um lugar (`bt2:`) pode já ter sido de outro.
+
 ## Zonas sensíveis
 
 Antes de mexer, corre a zona e guarda a saída. Depois, corre outra vez.
 
 | Zona | O que pode correr mal | Obrigatório antes de publicar |
 |---|---|---|
-| Dados (`clean`, `put`, `persist`, `load`) | perder registos de uma família real | `--zona base,dados,copia` |
+| Dados (`clean`, `put`, `persist`, `load`) | perder registos de uma família real | `--zona base,dados,copia,salvar` |
 | Sincronização e família (`cloud.js`, `syncNow`) | duplicar, trocar famílias, perder com a rede a falhar | `--zona sincronizacao,copia`, com duas janelas e mais de 500 registos |
 | Cifra, convites, recuperação | deixar a família sem acesso aos dados | `--zona sincronizacao`; um convite e uma cópia da versão anterior têm de abrir |
-| Cópia, repor, importar, vários bebés | misturar dois bebés | `--zona copia` |
+| Cópia, repor, importar, vários bebés | misturar dois bebés | `--zona copia,salvar` |
+| Cópias internas, arranque, apagar, recuperar (`salvar.js`) | escrever por cima do que se podia salvar; ressuscitar apagados | `--zona salvar,copia,dados` |
 | Formato dos dados e migrações | um telemóvel antigo deixar de ler | `--zona dados` (63, 81, 83 e 101) |
 | `sw.js` e atualização | ninguém recebe a versão nova, ou a app não abre sem rede | `--zona atualizacao,publicacao` |
 | Plugins nativos (`android-src*`) | a app não abre no telemóvel | workflow do emulador, e o Pixel do dono |
