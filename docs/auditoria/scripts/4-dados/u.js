@@ -1,0 +1,12 @@
+const h=require('./h'),fs=require('fs');(async()=>{const b=await h.chromium.launch(),p=await h.ctx(b);await h.onboard(p);
+await h.mais(p,'lang');await p.selectOption('[data-lc2=units]','i');await p.waitForTimeout(2000);
+await h.tap(p,'[data-a=tab][data-v=home]');
+await h.tap(p,'[data-a=q][data-v=feed]');console.log(await h.txt(p,'#sheet'));await h.shot(p,'imperial-alimentar');await p.fill('#ml-custom','4');await h.tap(p,'[data-a=bottle][data-v=custom]');
+await h.tap(p,'[data-a=q][data-v=temp]');await p.fill('#tv','100.4');await h.tap(p,'[data-a=tsave]');console.log('TEMP',await h.txt(p,'#sheet'));await h.close(p).catch(()=>{});
+await h.tap(p,'[data-a=tab][data-v=hist]');await h.tap(p,'[data-a=addpast]');await h.tap(p,'#sheet [data-v=growth]');await p.fill('#sheet [name=kg]','11,5');await p.fill('#sheet [name=cm]','23');await p.fill('#sheet [name=hc]','15.5');await h.tap(p,'[data-a=save]');
+console.log('DIA',await h.txt(p,'#view'));await h.shot(p,'imperial-diario');
+await h.tap(p,'[data-a=summary][data-v=day]');console.log('RESUMO',await p.inputValue('#sumtx'));await h.close(p);
+await h.tap(p,'[data-a=tab][data-v=health]');console.log('BEBE',await h.txt(p,'#view'));await h.shot(p,'imperial-bebe');
+console.log(h.slim(await h.recsOf(p,'bt:')));
+await h.mais(p,'data');const [d]=await Promise.all([p.waitForEvent('download'),h.tap(p,'[data-a=export][data-v=csv]')]);await d.saveAs('imp.csv');console.log(JSON.stringify(fs.readFileSync('imp.csv','utf8')));
+console.log(p.errs);await b.close()})();

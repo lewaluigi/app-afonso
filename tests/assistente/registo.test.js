@@ -80,11 +80,16 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
     }
     // 8. "Percebi mal" then Guardar: kept on this phone, and the copied text becomes a test of tests/voz (conjuntos/reais.txt)
     if (lang === 'pt') {
-      await p.evaluate(() => LS.set('lgMiss', [])); await say('mamou na mama esquerda às 13 e fez cocó castanho às 14');
+      // the time said can be up to 5 minutes ahead of the clock: it is kept as now, never in the future. Both moments, on purpose
+      // (this used to depend on the clock of the machine: it failed when it ran at 13:59)
+      for (const [h, m, fica] of [[15, 0, '14:00'], [13, 58, '13:58']]) {
+      const agora = new Date(); // (15:00 and then 13:58: the clock of the phone goes back, and the reading of the first is not used again)
+       agora.setHours(h, m, 20, 0); await p.clock.setSystemTime(agora); await p.evaluate(() => LS.set('lgMiss', [])); await say('mamou na mama esquerda às 13 e fez cocó castanho às 14');
       await p.click('#sheet [data-a="lgwsave"]').catch(() => { }); await p.waitForTimeout(200); await p.click('#sheet [data-a="lgwrong"]').catch(() => { }); await p.waitForTimeout(150); await confirm();
       const txt = await p.evaluate(() => lgMissText()), got = require('../voz/conjuntos/reais.js').ler(txt);
-      ok(got.length === 1 && got[0][0] === 'pt' && /cocó castanho/.test(got[0][1]), `${tag} "Percebi mal": o texto copiado traz a linha para os testes`);
-      ok(got.length === 1 && JSON.stringify(got[0][2]) === '[{"t":"breast","side":"L","at":"13:00"},{"t":"nappy","dirty":true,"color":"brown","at":"14:00"}]', `${tag} "Percebi mal": registos finais no formato dos testes: ${got[0] && JSON.stringify(got[0][2])}`);
+      ok(got.length === 1 && got[0][0] === 'pt' && /cocó castanho/.test(got[0][1]), `${tag} às ${h}:${String(m).padStart(2, '0')}, "Percebi mal": o texto copiado traz a linha para os testes`);
+      ok(got.length === 1 && JSON.stringify(got[0][2]) === '[{"t":"breast","side":"L","at":"13:00"},{"t":"nappy","dirty":true,"color":"brown","at":"' + fica + '"}]', `${tag} às ${h}:${String(m).padStart(2, '0')}, "Percebi mal": registos finais no formato dos testes: ${got[0] && JSON.stringify(got[0][2])}`);
+      }
     }
     ok(!errs.length, `${tag} erros: ${errs.join(' | ')}`);
     await ctx.close();

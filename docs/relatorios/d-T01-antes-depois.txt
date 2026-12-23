@@ -1,0 +1,22 @@
+$ APP=<web-beta da 102, commit 81bf9bf> node tests/assistente/salvar.test.js apagar
+✗ T-01 editor: um só toque em «Apagar» não apaga o registo
+✗ T-01 editor: pergunta antes de apagar · ""
+✗ cena apagar: page.evaluate: Error: sem botão delno · ["page.evaluate: Error: sem botão delno","    at eval (eval at evaluate (:311:30), <anonymous>:1:134
+
+0/3 passaram
+
+$ node tests/assistente/salvar.test.js apagar   (103, commit 6edb481)
+✓ T-01 editor: um só toque em «Apagar» não apaga o registo
+✓ T-01 editor: pergunta antes de apagar
+✓ T-01 editor: «Cancelar» volta ao editor, com tudo
+✓ T-01 cancelar não perde o que estava escrito
+✓ T-01 editor: apaga depois de confirmar, com «Anular» e sem «Editar»
+✓ T-01 «Anular» repõe o registo igual
+✓ T-01 deslizar pergunta e ainda não apaga
+✓ T-01 deslizar: apaga depois de confirmar, com «Anular»
+✓ apagados recentemente: mostra o apagado agora e não o de há 31 dias
+✓ «Repor» traz o registo de volta, como mudança nova
+✓ e continua reposto depois de reabrir
+✓ apagar: sem erros na página
+
+12/12 passaram

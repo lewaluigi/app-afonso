@@ -56,6 +56,11 @@ async function page(b, extra) {
   ok(!p.errs.length, 'sem erros: ' + p.errs.join(' | '));
   // phase 5: learning on this phone
   p = await page(b);
+  // T-102c: the header, compact when the page is scrolled, changes once and stays. It used to go on and off without end between 29 and
+  // 40 px, and a tap on what was next to it had to wait for the screen to stop (that is why this test sometimes ran out of time)
+  for (const z of ['100%', '150%', '200%']) { const mau = await p.evaluate(async z => { document.documentElement.style.fontSize = z; const W = ms => new Promise(o => setTimeout(o, ms)), h = document.querySelector('#hdr'), out = []; let k = 0; const o = new MutationObserver(() => k++);
+    for (const de of [0, 300]) for (let y = 4; y <= 124; y += 5) { scrollTo({ top: de, behavior: 'instant' }); await W(60); o.observe(h, { attributes: true, attributeFilter: ['class'] }); k = 0; scrollTo({ top: y, behavior: 'instant' }); await W(350); o.takeRecords(); o.disconnect(); if (k > 2) out.push([de, y, k]); }
+    document.documentElement.style.fontSize = ''; scrollTo({ top: 0, behavior: 'instant' }); await W(60); return out; }, z); ok(!mau.length, `T-102c, letra a ${z}: o cabeçalho não fica a mudar de tamanho [de, para, mudanças]: ${JSON.stringify(mau)}`); }
   await p.evaluate(() => { openSheet(askSheetHtml()); askRun('quantas fraldas com cocó hoje'); askRun('quantas fraldas com cocó hoje'); closeSheet(); });
   await p.click('#view [data-a="askopen"]'); await p.waitForTimeout(300);
   ok(/cocó/.test(await p.locator('#sheet .asksugg button >> nth=0').innerText()), 'pergunta repetida sobe para a primeira sugestão');

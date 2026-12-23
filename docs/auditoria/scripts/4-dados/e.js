@@ -1,0 +1,2 @@
+const h=require('./h');(async()=>{const b=await h.chromium.launch(),p=await h.ctx(b);await h.onboard(p);
+await h.tap(p,'[data-a=q][data-v=feed]');await p.fill('#ml-custom','97,5');await h.tap(p,'[data-a=bottle][data-v=custom]');console.log(await h.txt(p,'#view'));await h.shot(p,'ponto-decimal-no-diario');await h.tap(p,'[data-a=tab][data-v=hist]');await h.tap(p,'[data-a=summary][data-v=day]');console.log(await p.inputValue('#sumtx'));await b.close()})();

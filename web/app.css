@@ -28,7 +28,7 @@
   /* motion */
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.25,.1,.25,1);--sheet:cubic-bezier(.3,1.3,.6,1);
 }
-:root[data-theme=night]{
+:root[data-theme=night]{color-scheme:dark;
   --bg:#0f0b08;--card:#1c1611;--ink:#ecd9bd;--mute:#b09a80;--line:#30261c;--btn:#2b2219;--fill:#241c15;
   --feed:#d68b5c;--sleep:#9299dc;--nappy:#5fb0a6;--pump:#cf85a8;--med:#7fb383;--temp:#e0817a;--note:#b3a48c;--tummy:#cfa94e;--sym:#c98d68;
   --red:#f0897f;--redbg:#3a1512;--amber:#e6bb62;--amberbg:#33260d;--infobg:#1d2133;--on:#14100b;
@@ -56,6 +56,7 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 h2{font-size:var(--t-h2);font-weight:700;margin:var(--s5) var(--s1) var(--s2);letter-spacing:-.01em}
 h3{font-size:var(--t-h3);margin:0 0 var(--s1)}
 p{margin:0 0 var(--s2)}
+::placeholder{color:var(--mute);opacity:1}
 small,.mute{color:var(--mute);font-size:var(--t-sub)}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--sleep);outline-offset:2px}
@@ -69,7 +70,7 @@ select{appearance:auto}
   background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .3s}
 #hdr.compact::after{opacity:1}
-#hdr .who{flex:1;cursor:pointer}
+#hdr{flex-wrap:wrap}#hdr .who{flex:1 1 7rem;min-width:0;cursor:pointer} /* large text or a narrow phone: the notice goes below, the name stays */
 #hdr .who .sw{font-size:.6em;opacity:.55;vertical-align:middle}
 #hdr .name{font-size:var(--t-hero);font-weight:700;line-height:1.1;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .45s var(--ease)}
 #hdr small{display:block;font-size:var(--t-sub);max-height:3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:opacity .25s,max-height .45s var(--ease)}
@@ -78,7 +79,9 @@ select{appearance:auto}
 .pill{min-height:2.75rem;min-width:2.75rem;padding:0 var(--s3);border-radius:var(--r-full);background:var(--card);font-size:var(--t-sub);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);white-space:nowrap}
 .pill.av{background:var(--sleep);color:var(--on);padding:0;font-size:var(--t-body);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pill.av.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sleep)}
-.pill.sync{font-weight:600}
+.pill.sync{font-weight:600;flex-shrink:1;min-width:0;max-width:10rem;white-space:normal;overflow-wrap:break-word;line-height:1.15;text-align:left}.pill.sync .dot{flex:none}.pill.av{flex:none}
+@container (max-width:20.5em){.pill.sync{order:1}}
+.lnk{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 var(--s3)}
 .pill.sync.err{color:var(--red)}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--mute)}
 .dot.ok{background:var(--med)}.dot.pend{background:var(--tummy)}.dot.err{background:var(--red)}
@@ -160,7 +163,7 @@ select{appearance:auto}
 .daysum{margin:0 var(--s1) var(--s2);color:var(--mute);font-size:var(--t-sub)}
 
 /* ---------- alerts and buttons ---------- */
-.alert{border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-bottom:var(--s3);border:2px solid}
+.alert{hyphens:auto;overflow-wrap:anywhere;border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-bottom:var(--s3);border:2px solid}
 .alert b{display:block;font-size:var(--t-body)}
 .alert.red{background:var(--redbg);border-color:var(--red);color:var(--red)}
 .alert.red b{font-size:var(--t-h3)}
@@ -168,7 +171,7 @@ select{appearance:auto}
 .alert.info{background:var(--infobg);border-color:transparent}
 .alert .row{margin-top:var(--s2)}
 .row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
-.btn{min-height:3rem;padding:0 var(--s4);border-radius:var(--r-md);background:var(--btn);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);text-decoration:none;text-align:center}
+.btn{min-height:3rem;padding:.25rem var(--s4);border-radius:var(--r-md);background:var(--btn);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);text-decoration:none;text-align:center}
 .btn.pri{background:var(--sleep);color:var(--on)}
 .btn.red{background:var(--red);color:var(--on)}
 .btn.sm{min-height:2.75rem;padding:0 var(--s3);font-size:var(--t-ui)}
@@ -203,6 +206,7 @@ select{appearance:auto}
 .f>span{display:block;font-size:var(--t-sub);color:var(--mute);font-weight:650;margin:0 var(--s1) var(--s1)}
 input[type=text],input[type=number],input[type=datetime-local],input[type=date],input[type=time],input[type=password],textarea,select{
   width:100%;min-height:3.1rem;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--card);padding:var(--s2) var(--s3);font-size:var(--t-body)}
+input[type=datetime-local]{font-size:min(var(--t-body),5vw)} /* the hour is never cut, also with very large letters */
 textarea{min-height:5.5rem;resize:vertical}
 .medrow{display:grid;grid-template-columns:minmax(0,1fr) 7rem 3.2rem;gap:var(--s2);margin-bottom:var(--s2);align-items:center}
 .medrow input[type=checkbox]{appearance:auto;width:2.75rem;height:2.75rem;accent-color:var(--med);justify-self:center}
@@ -217,6 +221,8 @@ body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
 #sheet .grab{width:2.4rem;height:.32rem;border-radius:.2rem;background:var(--mute);opacity:.35;margin:0 auto .2rem;padding:var(--s2) 0;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
 #sheet h3{font-size:var(--t-h1);font-weight:800;margin:0 0 var(--s3);display:flex;justify-content:space-between;align-items:center;gap:var(--s2);touch-action:none}
+#sheet h3{overflow-wrap:break-word}#sheet h3>.btn{flex:none}
+@container (max-width: 17rem){#sheet h3{flex-wrap:wrap}}
 #sheet h4{margin:var(--s4) var(--s1) var(--s2);font-size:var(--t-sub);color:var(--mute);font-weight:650}
 #sheet p{margin-bottom:var(--s3)}
 #toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(5.4rem + env(safe-area-inset-bottom));z-index:12;max-width:33.5rem;margin:auto;min-height:3.4rem;
@@ -224,6 +230,13 @@ body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(
   background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.18);
   opacity:0;visibility:hidden;transform:translateY(1.2rem) scale(.96);transition:transform .5s var(--ease),opacity .3s var(--soft),visibility .5s;pointer-events:none}
 body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
+#sheet h4.apart{margin-top:calc(var(--s5) + var(--s5) + env(safe-area-inset-bottom))}
+.btn.wide.apart{margin-top:var(--s3)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+ul.list .t{font-weight:650}
+ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #toast span{flex:1}
 #toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
@@ -585,3 +598,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* ---------- encrypted backup (version 99) ---------- */
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
 .bkwarn span{flex:1}
+
+/* a title that opens something is a full touch target; a date never breaks in the middle */
+summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
+.nw{white-space:nowrap}

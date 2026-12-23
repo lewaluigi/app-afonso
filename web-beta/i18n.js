@@ -70,6 +70,7 @@ BR.push([/\be a funcionar\b/g, 'e funcionando'], [/\bainda a dormir\b/g, 'ainda 
 for (const k in BR_ORD) { const w = BR_ORD[k]; BR.push([new RegExp(`(^|[.!?:;,«(][ \\n]*|(?:\\be|\\bou) )(${k[0].toUpperCase()}|${k[0]})${k.slice(1)}(?![\\wà-ÿ])(?!-se)` + (BR_ORD2[k] ? BR_ORD2[k][0] === '(' ? BR_ORD2[k] : `(?=${BR_ORD2[k]})` : ''), 'g'), (m, p, c) => p + (c === c.toUpperCase() ? w[0].toUpperCase() : w[0]) + w.slice(1)]); }
 // "biberão" is masculine and "mamadeira" is not: the words before it follow
 BR.push([/\b([Nn]|[Dd]|[Aa])?os dois mamadeiras\b/g, (m, p) => (p ? /a/i.test(p) ? 'às' : p + 'as' : 'as') + ' duas mamadeiras'], [/\bdois mamadeiras\b/g, 'duas mamadeiras'], [/\b(d|n|pel|est|ess|outr|primeir|segund|últim|próxim|algum|quant|muit)os? mamadeiras?\b/g, (m, p) => m.replace(p + 'o', p + 'a')]);
+BR.push([/\bSe os (?:você repuser|repuseres)\b/g, 'Se você os repuser'], [/\bOu entra numa família\b/g, 'Ou entre em uma família'], [/\bque escreveste\b/g, 'que você escreveu'], [/\baté você? ?o apagares\b/g, 'até você o apagar'], [/\bSe (desinstal|limp)ares\b/g, 'Se você $1ar'], [/\bou perderes\b/g, 'ou perder'], [/\bque tenhas\b/g, 'que você tenha'], [/\bque escolhes\b/g, 'que você escolhe'], [/\baté o apagares\b/g, 'até você o apagar']);
 BR.push([/\bvocê você\b/g, 'você'], [/\bvolte (?:a ligar|e toque)/g, m => m]);
 // \b does not know accented letters ("liga" was found inside "ligação"): every rule gets a word limit that does. The rules
 // marked 1 turn an order ("apaga") into the form for "você", never a verb that tells ("não apaga", "que abre").

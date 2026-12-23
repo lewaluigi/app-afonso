@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zona: [base, copia, sincronizacao, dados, passagem, assistente, linguas, app, voz, atualizacao, publicacao]
+        zona: [base, copia, salvar, sincronizacao, dados, passagem, assistente, linguas, app, voz, atualizacao, publicacao]
     name: ${{ matrix.zona }}
     runs-on: ubuntu-latest
     timeout-minutes: 60

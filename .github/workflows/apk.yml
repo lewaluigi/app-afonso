@@ -1,5 +1,5 @@
 name: Build Android APK
-# Live version WITH Gemini Nano (prepared, not published: docs/live/publicar-nano.sh puts it in place of apk.yml).
+# Live version, with Gemini Nano and Vosk (docs/live/publicar.sh puts it in place of apk.yml).
 # The same build as apk-beta.yml, with the live names. Unlike the test APK, the minimum Android stays the live one:
 # the ML Kit GenAI libraries are allowed below Android 8 (tools:overrideLibrary) and NanoPlugin checks the phone
 # before using them, so a phone without Gemini Nano keeps updating and simply reads with the rules. Release build signed with the fixed key in DEBUG_KEYSTORE_B64 (same key as before, so it updates in place).
@@ -12,6 +12,7 @@ on:
     paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**']
 permissions:
   contents: write
+  actions: read
 jobs:
   # Records lost or added by the voice and text logging (tests/voz/correr.js --essencial): both must be zero in every
   # language and noise level. Unlike the full battery below, this job blocks: the test APK waits for it.
@@ -54,8 +55,26 @@ jobs:
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f voz-conversas.md ] && cat voz-conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
+  # The scripts that decide what an emulator run means (no emulator here): a failure of the app blocks, an emulator that
+  # does not start does not. And the check that a backup file shows nothing (claro.js). A job of its own: inside
+  # voz-essencial a failure here looked like a failure of the voice (22/12).
+  scripts-do-emulador:
+    name: scripts do emulador (tentativas, veredicto e ficheiro cifrado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Playwright
+        run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && break; [ $n -lt 5 ] || exit 1; sleep $((n * 30)); done
+      - name: Veredicto das tentativas do emulador (arranque.test.js)
+        run: node tests/emulador/arranque.test.js
+      - name: O ficheiro da cópia não mostra nada às claras (claro.test.js)
+        run: node tests/emulador/claro.test.js
   apk:
-    needs: voz-essencial
+    needs: [voz-essencial, scripts-do-emulador]
     runs-on: ubuntu-latest
     env:
       VOSK: 0.3.75
@@ -272,14 +291,73 @@ jobs:
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q ACCESS_NETWORK_STATE || { echo "::error::network state permission missing"; exit 1; }
           SIZE=$(stat -c %s "$APK"); BASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | select(.name=="afonso.apk") | .size')
           echo "APK do live: $SIZE bytes (antes: $BASE bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Publish to Releases
-        # only from main: a build started by hand on another branch is a check, not a release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Keep the APK for the emulator and for publishing
+        run: mkdir -p out && cp shell/android/app/build/outputs/apk/release/app-release.apk out/app-release.apk && echo "$VCODE" > out/vcode.txt && ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-novo
+          path: out
+          retention-days: 3
+      # Android 6 (the minSdk) only exists on the emulator as an x86 image, which cannot run the arm64 libraries of the APK.
+      # This second build is the same code with the x86_64 libraries added, for that emulator only: it never goes to the "apk" release, where the phones look for updates.
+      - name: Variant for the Android 6 emulator (not the APK of the phones)
         run: |
-          cp shell/android/app/build/outputs/apk/release/app-release.apk afonso.apk
-          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Android APK" --notes "Latest build of the Android app."
+          cd shell/android
+          sed -i "s/abiFilters 'arm64-v8a'/abiFilters 'arm64-v8a', 'x86_64'/" app/build.gradle
+          grep -q "abiFilters 'arm64-v8a', 'x86_64'" app/build.gradle || { echo "::error::x86_64 not added to the variant"; exit 1; }
+          for n in 1 2 3; do ./gradlew assembleRelease --no-daemon && break; [ $n -lt 3 ] || exit 1; sleep $((n * 60)); done
+          mkdir -p ../../out-x86 && cp app/build/outputs/apk/release/app-release.apk ../../out-x86/app-emulador.apk
+          unzip -l ../../out-x86/app-emulador.apk | grep -E "lib/.*\.so"
+          unzip -l ../../out-x86/app-emulador.apk | grep -q "lib/x86_64/libvosk.so" || { echo "::error::x86_64 library missing from the variant"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-emulador-x86
+          path: out-x86
+          retention-days: 3
+  # The APK on a real Android image (emulator): install over the published one keeping the data, bridge and plugins,
+  # back button, timer notification, backup folder picker. Publishing waits for it.
+  emulador:
+    needs: apk
+    uses: ./.github/workflows/emulador.yml
+    with:
+      apk: live
+      artefacto: apk-novo
+      variante: apk-emulador-x86
+  # Nothing is published unless «Verificar tudo» ended green on this exact commit (tools/porta-verificar.js).
+  verificado:
+    uses: ./.github/workflows/porta.yml
+  publicar:
+    needs: [apk, emulador, verificado]
+    # only from main: a build started by hand on another branch is a check, not a release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk-novo
+          path: out
+      - name: Publish to Releases
+        run: |
+          VCODE=$(cat out/vcode.txt); [ -n "$VCODE" ] || { echo "::error::versionCode not found"; exit 1; }
+          cp out/app-release.apk afonso.apk
+          R=$GITHUB_REPOSITORY
+          # an older run that ends after a newer one does not put the older APK back
+          LAST=$(gh api "repos/$R/releases/tags/apk" --jq '.assets[] | select(.name == "afonso.apk") | .label' 2>/dev/null | tr -dc 0-9 || true)
+          [ "${LAST:-0}" -le "$VCODE" ] || { echo "::warning::version $LAST is already published: $VCODE is older and stays out"; exit 0; }
+          gh release view apk -R $R >/dev/null 2>&1 || gh release create apk -R $R --title "Android APK" --notes "Latest build of the Android app."
           # the label carries the versionCode: the installed app compares it with its own to offer the update
-          gh release upload apk "afonso.apk#v$VCODE" --clobber
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
+          gh release upload apk -R $R "afonso.apk#v$VCODE" --clobber
+          gh api "repos/$R/releases/tags/apk" --jq '.assets[] | [.name, .label] | @tsv'
+      # the x86_64 variant goes to a release of its own, for the emulator runs that are not part of a build (service worker
+      # changes, runs by hand). It is not the APK of the phones: the app only looks for updates in the "apk" release.
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk-emulador-x86
+          path: out-x86
+      - name: Keep the emulator variant
+        run: |
+          R=$GITHUB_REPOSITORY; cp out-x86/app-emulador.apk afonso-emulador-x86.apk
+          gh release view emulador -R $R >/dev/null 2>&1 || gh release create emulador -R $R --prerelease --title "Emulator only (not for phones)" --notes "The live APK with x86_64 libraries added, used by the Android 6 emulator test. Do not install on a phone, use the apk release."
+          gh release upload emulador -R $R afonso-emulador-x86.apk --clobber

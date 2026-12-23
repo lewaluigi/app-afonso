@@ -24,7 +24,8 @@ const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return
 const LS = {
   pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); } catch (e) { toast('Armazenamento cheio: exporta os dados'); } }
+  off: false, // leaving "só ver": what is still on its way is not written again
+  set(k, v, quiet) { if (LS.off) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) { if (!quiet) toast('Armazenamento cheio: exporta os dados'); return false; } } // false: not written
 };
 // A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
 const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
@@ -90,17 +91,87 @@ function bucketOf(r) {
   return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1);
 }
 const bucketRecs = b => [...recs.values()].filter(r => bucketOf(r) === b).sort((a, c) => a.id < c.id ? -1 : 1);
-function persist(b) {
-  LS.set('b:' + b, bucketRecs(b));
-  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); LS.set('buckets', bs); }
+// The app can be open in two windows of the same browser. Each one keeps in onDisk what it last read or wrote of each
+// bucket: when the storage has something else, another window wrote it, and those records come in (the newest of each)
+// before anything is written over them. Up to 101 the last window to write erased what the other had logged.
+// A copy that did not fit is undone here; another window may have read it from the disk meanwhile, and written it again.
+// Every window is told which records those were (id and time), takes them out and never reads them back from the disk.
+const undone = new Map(), wasUndone = r => !!r && undone.has(r.id) && undone.get(r.id) === (r.u || 0);
+const undoCh = typeof BroadcastChannel === 'function' ? new BroadcastChannel('undone') : null, undoSay = list => { try { undoCh && undoCh.postMessage({ pre: LS.pre, list }); } catch (e) { } };
+if (undoCh) undoCh.onmessage = e => {
+  const d = e.data; if (!d || d.pre !== LS.pre || !Array.isArray(d.list) || DEMO) return;
+  undone.clear(); d.list.forEach(x => undone.set(x[0], x[1])); const bs = new Set();
+  for (const [id] of undone) { const r = recs.get(id); if (wasUndone(r)) { recs.delete(id); bs.add(bucketOf(r)); } }
+  if (!bs.size) return; cache = {}; bs.forEach(b => { onDisk.delete(b); persist(b); }); render(); // (what was there before the copy comes back from the disk)
+};
+const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
+function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
+  const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
+  let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
+  for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && !wasUndone(r) && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
+  if (came) { cache = {}; if (syncCfg && !VIEWER()) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); } } // sent already or not: cs: knows. Counted, like touch(): a sync that is sending this bucket right now does not take it as all sent
+  return came;
 }
-const prev = new Map();
+// The family changed in the other window (joined, left or swapped): what this one has in memory is of the family before.
+// It takes what is on the phone, and only then writes, so that nothing of one family goes to the other.
+const famKey = c => !c ? '' : c.cloud ? 'c' + c.fam + (c.wk ? 'w' : '') : 'g' + c.repo;
+function adopt() {
+  if (DEMO || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
+  recs.clear(); onDisk.clear(); prev.clear(); dirty.clear(); cache = {}; syncCfg = LS.get('sync', null); shas = LS.get('shas', {}); LS.get('dirty', []).forEach(b => dirty.set(b, 1)); load(); return true;
+}
+// while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
+const hold = on => { try { on ? localStorage.setItem(LS.pre + 'hold', JSON.stringify(Date.now())) : localStorage.removeItem(LS.pre + 'hold'); } catch (e) { } };
+const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.now() - t) < 15e3; };
+let heldBy = 0;
+addEventListener('storage', e => {
+  if (e.storageArea !== localStorage) return;
+  if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
+  if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
+  if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
+  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
+  const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
+  diskIn.has = null; const came = diskIn(b) || lost;
+  if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
+  if (came) { scheduleNativeSoon(); render(); }
+});
+const unsaved = new Set(); let fullAt = 0; // months with records that are only on the screen: the phone has no room for them
+function persist(b, quiet) { // false when the phone has no room and the records of this bucket were not written
+  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
+  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
+  return ok;
+}
+function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (was && !unsaved.size) render(); } // room was made meanwhile
+// The times of a record only make sense together. Two people changed different ones: each keeps its own when the result
+// makes sense (the end of a breastfeed follows its start and its minutes), or else they all come from the same one.
+const TIMEF = ['ts', 'end', 'segs', 'lm', 'rm', 's0', 's1', 'dur'];
+function timeMix(o, base, mine, came, late) {
+  const A = TIMEF.filter(k => !sameV(mine[k], base[k])), B = TIMEF.filter(k => !sameV(came[k], base[k])); if (!A.length) return o;
+  const t = {}, from = r => { for (const k of TIMEF) if (r[k] === undefined) delete t[k]; else t[k] = r[k]; };
+  if (!B.length) from(mine); else {
+    from(came); for (const k of A) if (late || !B.includes(k)) { if (mine[k] === undefined) delete t[k]; else t[k] = mine[k]; }
+    const sumOf = r => (r.lm || 0) + (r.rm || 0), breast = o.k === 'feed' && (o.m || 'breast') === 'breast' && !t.segs;
+    if (breast && t.end && sumOf(t) > 0) t.end = t.ts + sumOf(t) * MIN;
+    if ([...A, ...B].some(k => k === 'segs' || k === 'dur') || t.end != null && !(t.end > t.ts)) from(late ? mine : came);
+  }
+  for (const k of TIMEF) if (k in t) o[k] = t[k]; else delete o[k];
+  return o;
+}
+const prev = new Map(); // the last change made here to each record: what it was, and what it became
+// Undo: only what that change did. What came from another phone meanwhile stays.
+function undoRec(id) {
+  const cur = recs.get(id), p = prev.get(id); if (!cur) return null; if (!p || !p.was || p.was.x) { put({ ...cur, x: 1 }); return false; }
+  const o = { ...cur }; for (const k of new Set([...Object.keys(p.was), ...Object.keys(p.now)])) if (!['u', 'vt'].includes(k) && !TIMEF.includes(k) && !sameV(p.was[k], p.now[k]) && (sameV(cur[k], p.now[k]) || k === 'x')) { if (p.was[k] === undefined) delete o[k]; else o[k] = p.was[k]; }
+  put(timeMix(o, p.now, p.was, cur, false)); return true;
+}
 function put(r, quiet) {
-  if (VIEWER()) return r;
-  const old = recs.get(r.id); prev.set(r.id, old ? { ...old } : null);
-  r.u = Date.now(); if (!r.by) r.by = me;
+  if (VIEWER()) return r; adopt();
+  if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
+  const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
+  r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); persist(b); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
@@ -135,6 +206,10 @@ function S() { const s = recs.get('settings') || {}; return { ...DEF, ...s, mods
 function setS(patch, quiet) { put({ ...(recs.get('settings') || { id: 'settings', k: 'settings' }), ...patch }, quiet); }
 const dobMs = () => { const d = S().dob; return d ? new Date(d + 'T00:00').getTime() : null; };
 const ageDays = () => { const d = dobMs(); return d == null || d > Date.now() ? null : Math.floor((Date.now() - d) / DAY); };
+// a name the person wrote is never translated nor put into Brazilian spelling; only the default one is
+const nameHtml = n => n && n !== 'Bebé' ? '<span data-notr>' + esc(n) + '</span>' : esc(tr(n));
+// the page exists only in Portuguese: said before opening it in another language
+const privLink = () => `<a class="lnk" href="privacidade.html" target="_blank" rel="noopener">${LANG === 'pt' || LANG === 'pt-BR' ? 'Política de privacidade' : tr('Política de privacidade (em português)')}</a>`;
 function ageText() {
   const a = ageDays(); if (a == null) return S().dob ? 'Previsto para ' + dmy(dobMs()) : 'Data de nascimento por definir';
   if (a < 14) return a + (a === 1 ? ' dia' : ' dias');
@@ -179,11 +254,13 @@ function clean(r) {
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
   for (const n of TXTF) if (n in r && typeof r[n] !== 'string') { if (typeof r[n] === 'number' && isFinite(r[n]) || typeof r[n] === 'boolean') r[n] = String(r[n]); else delete r[n]; }
+  delete r.anc; // (a list of versions kept for a few days before 102)
+  if ('vt' in r && !(typeof r.vt === 'object' && r.vt && !Array.isArray(r.vt) && Object.keys(r.vt).length <= 400 && Object.values(r.vt).every(n => typeof n === 'number' && n >= 0 && n <= (r.u || 0)))) delete r.vt; // when each value was last changed (cloud.js)
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
   return r;
 }
 function load() {
-  for (const b of LS.get('buckets', [])) for (const r0 of LS.get('b:' + b, [])) { const r = clean(r0); if (r) recs.set(r.id, r); }
+  for (const b of LS.get('buckets', [])) { onDisk.set(b, rawOf(b)); for (const r0 of LS.get('b:' + b, [])) { const r = clean(r0); if (r) recs.set(r.id, r); } }
   let seeded = false;
   SEED_APPT.forEach(([id, cat, title, when, m]) => { if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat, title, when, m, u: 0 }); seeded = true; } });
   SEED_MILE.forEach((title, i) => { const id = 'm-' + p2(i); if (!recs.has(id)) { recs.set(id, { id, k: 'mile', title, o: i, u: 0 }); seeded = true; } });
@@ -266,10 +343,12 @@ function applyTheme() {
 }
 let toastT;
 function toast(msg, id, undo) {
+  if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
   const el = $('#toast');
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + `<button data-a="edit" data-id="${esc(id)}">Editar</button>` : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
 }
+const toastOff = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); }; // what the sheet says is not covered by the message before it
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() { if (!me) return; document.body.classList.remove('open'); draft = null; }
 
@@ -331,7 +410,7 @@ function renderHdr() {
   const s = S(); document.title = s.name;
   const sy = syncCfg ? (syncSt.err ? 'err' : dirty.size || syncSt.busy ? 'pend' : 'ok') : '';
   const TT = { hist: 'Diário', health: 'Bebé', more: 'Mais' }, big = TT[tab];
-  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : esc(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? esc(s.name) + ' · ' + esc(ageText()) : esc(ageText())}</small></div>
+  setHtml($('#hdr'), `<div class="who" data-a="babies" role="button" tabindex="0" aria-label="Bebés"><div class="name">${big ? big : nameHtml(s.name) + (profIds().length > 1 ? ' <span class="sw">⇄</span>' : '')}</div><small>${big ? nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>' : esc(ageText())}</small></div>
     ${sy === 'err' || sy === 'pend' ? `<button class="pill sync ${sy}" data-a="syncnow"><i class="dot ${sy}" aria-hidden="true"></i>${sy === 'err' ? 'Erro ao sincronizar' : 'Por enviar'}</button>` : ''}
     <button class="pill av${tab === 'more' ? ' on' : ''}" data-a="tab" data-v="more" aria-label="${me ? 'Mais e definições. A registar: ' + esc(me) : 'Mais e definições'}">${esc(me ? me[0] : '?')}</button>`);
 }
@@ -389,6 +468,7 @@ function vHome() {
     else if (installEvt) h += `<div class="card install"><b>Instalar a app</b><p>Fica no ecrã principal, abre sem o browser e funciona sem rede.</p><div class="row"><button class="btn sm pri" data-a="install">Instalar</button><button class="btn sm" data-a="hideinstall">Agora não</button></div></div>`;
   }
   h += syncWarnHtml() + handoverHtml();
+  if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
   h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${typeof bkWarnHtml === 'function' ? bkWarnHtml() : ''}</div>`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
@@ -632,7 +712,7 @@ function vMore() {
   if (msub === 'all') return full;
   const g = MORE_GROUPS.find(x => x[0] === msub);
   if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
-  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: esc(s.name) + ' · ' + esc(ageText()), phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
+  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>', phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
   return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--sleep)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
 }
 function vMoreAll() {
@@ -661,19 +741,28 @@ function vMoreAll() {
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div></div>
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
-    <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
+    <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
     <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div></div>
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
-  <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml()}</div>
+  <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() + (syncCfg ? '' : `<details style="margin-top:1rem"><summary class="mute">Avançado: repositório privado do GitHub</summary>${ghCardHtml()}</details>`) : ghCardHtml() + (cloudOn() ? cloudEraseHtml() : '')}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card"><button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
-    <small style="display:block;margin-top:.5rem"><span data-t>${tx('{a} registos guardados neste telemóvel', { a: [...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length })}.</span></small></div>
+    <small style="display:block;margin-top:.5rem"><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
   <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
-  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>`;
+  <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
 }
 
 // ---------- editor ----------
-let draft = null, draftNew = false;
+let draft = null, draftNew = false, draft0 = null;
+const sameV = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// what the person changed on the sheet, over the record as it is now: it may have changed meanwhile on another phone, and
+// what was not touched stays to the second (also in the hour that happens twice, when the clocks go back)
+function draftOver() {
+  const cur = !draftNew && draft0 && recs.get(draft.id); if (!cur) return draft; const o = { ...cur };
+  for (const k of new Set([...Object.keys(draft0), ...Object.keys(draft)])) if (!TIMEF.includes(k) && !sameV(draft[k], draft0[k])) { if (draft[k] === undefined) delete o[k]; else o[k] = draft[k]; }
+  timeMix(o, draft0, draft, cur, true);
+  return o;
+}
 const f = (t, n, l, o) => ({ t, n, l, o });
 function fields(r) {
   const opt = a => a.map(x => [x, cap(lab(x))]);
@@ -705,7 +794,7 @@ function fieldHtml(x, r) {
     case 'dt': return `<label class="f"><span>${x.l}</span><input type="datetime-local" name="${x.n}" value="${toLocal(v)}"></label>${x.n === 'ts' ? `<div class="chips tago" role="group">${[0, 5, 10, 15, 30].map(m => `<button data-a="tago" data-v="${m}" data-n="${x.n}">${m ? tx('Há {a} min', { a: m }) : 'Agora mesmo'}</button>`).join('')}</div>` : ''}`;
     case 'num': return `<label class="f"><span${IMPERIAL && U.to[x.n] ? ' data-u' : ''}>${x.l}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" name="${x.n}" value="${nShow(uIn(x.n, v))}"></label>`;
     case 'tx': return `<label class="f"><span>${x.l}</span><input type="text" name="${x.n}" value="${esc(v)}"></label>`;
-    case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}">${esc(v)}</textarea></label>`;
+    case 'area': return `<label class="f"><span>${x.l}</span><textarea name="${x.n}" maxlength="4000">${esc(v)}</textarea></label>`;
     case 'bo': return `<label class="tog"><span>${x.l}</span><input type="checkbox" role="switch" name="${x.n}" ${v ? 'checked' : ''}></label>`;
     case 'ch': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${x.o.map(([k, l]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
     case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? '<span aria-hidden="true"> ⚠</span>' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
@@ -718,6 +807,7 @@ function editSheet(r, isNew) {
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
+  draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
 }
 function readDraft() {
   const sh = $('#sheet'), len0 = draft.end > draft.ts ? draft.end - draft.ts : 0, s10 = draft.s1;
@@ -824,7 +914,7 @@ const A = {
   settheme(d) { themed(() => { LS.set('theme', d.v); applyTheme(); render(true); }); },
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
-  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); },
+  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
   setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },
@@ -841,7 +931,8 @@ const A = {
     if (k === 'feed') return feedSheet();
     if (k === 'sleep' || k === 'tummy') {
       const r = running(k); document.body.classList.remove('open');
-      if (r) { put({ ...r, end: Date.now() }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
+      if (r) { const t = Date.now(); for (const o of list(k)) if (!o.end && o.id !== r.id && Math.abs(o.ts - r.ts) < 10 * 60e3) put({ ...o, end: t }, true); // begun on two phones at once: it is the same one
+        put({ ...r, end: t }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
       return logged(n, k === 'sleep' ? 'Sono iniciado' : 'Tempo de bruços iniciado', el);
     }
@@ -882,11 +973,11 @@ const A = {
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
-  undo(d) { const r = recs.get(d.id); if (!r) return; const o = prev.get(d.id); $('#toast').classList.remove('on'); if (o && !o.x) { put({ ...o }); toast('Anulado'); } else { put({ ...r, x: 1 }); toast('Removido'); } },
+  undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
-    readDraft(); const r = draft;
+    readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
     if (['mile', 'appt'].includes(r.k) && !r.title || r.k === 'q' && !r.text) return toast('Falta o título');
     if (r.end && r.ts && r.end <= r.ts && r.k !== 'feed') return toast('O fim tem de ser depois do início');
     if (EVENT_KINDS.includes(r.k) && r.ts > Date.now() + 5 * MIN) return toast('A hora está no futuro');
@@ -899,10 +990,10 @@ const A = {
     if (r.k === 'stash' && !(r.ml > 0)) return toast('Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
     if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida');
-    if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; put(r); haptic(); toast('Guardado'); },
+    if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast('Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
   del() {
     const r = draft; document.body.classList.remove('open'); draft = null;
-    const go = () => { put({ ...r, x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
+    const go = () => { put({ ...(recs.get(r.id) || r), x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
     const row = $(`#view li[data-id="${r.id}"]`) || ($(`#view [data-id="${r.id}"]`) || { closest() { } }).closest('.chk');
     if (row && motionOK()) { row.style.height = row.offsetHeight + 'px'; setTimeout(() => row.classList.add('out'), 220); setTimeout(go, 600); } else go();
   },
@@ -919,11 +1010,11 @@ const A = {
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
-  syncnow() { if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
+  syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
   async connect() { const repo = $('#sy-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), token = $('#sy-token').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('Indica utilizador/repositório e o token'); await tryConnect({ repo, token }); },
   async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; try { const c = JSON.parse(decodeURIComponent(escape(atob(cv.replace(/^AF1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; await tryConnect(c); } catch (e) { toast('Esse código não é válido'); } },
   copycode() { if (syncCfg.cloud) return; copy('AF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(syncCfg))))); },
-  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
+  unsync() { if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
 let lastTap = ['', 0];
@@ -948,11 +1039,12 @@ document.addEventListener('change', async e => {
     if (d.s === 'cal') render(true);
     renderHdr();
   } else if (d.m) {
-    const meds = S().meds.map(m => ({ ...m })); meds[+d.i][d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(m => m.name || m.id === meds[+d.i].id) }, true);
+    const meds = S().meds.map(m => ({ ...m })); let m = meds.find(x => x.id === d.mid); if (!m) meds.push(m = { id: d.mid, name: '', everyH: 24, at: '09:00', on: true }); // by its id: the list may have changed on another phone
+    m[d.m] = el.type === 'checkbox' ? el.checked : el.value.trim(); setS({ meds: meds.filter(x => x.name || x === m) }, true);
   } else if (d.c === 'done' || d.c === 'mdone') {
     const r = recs.get(d.id); if (r) { haptic(); put({ ...r, done: el.checked, ...(d.c === 'mdone' && el.checked && !r.ts ? { ts: Date.now() } : {}) }, true); render(true); const n = $(`#view input[data-id="${d.id}"]`); if (n && el.checked) n.classList.add('tick'); }
   } else if (d.c === 'import' && el.files[0]) {
-    try { const arr = JSON.parse(await el.files[0].text()); let n = 0; if (!Array.isArray(arr)) throw 0; for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); n++; } } cache = {}; new Set([...recs.values()].map(bucketOf)).forEach(b => { persist(b); touch(b); }); render(true); toast(n + ' registos importados'); } catch (err) { toast('Não foi possível importar o ficheiro'); }
+    try { const arr = JSON.parse(await el.files[0].text()); el.value = ''; importRecs(arr); } catch (err) { toast('Não foi possível importar o ficheiro'); }
   }
 });
 
@@ -993,7 +1085,8 @@ function mergeIn(arr, b) {
     if (!l || (r.u || 0) > (l.u || 0)) { recs.set(r.id, r); changed = true; } else if ((l.u || 0) > (r.u || 0)) localNewer = true;
   }
   for (const l of recs.values()) if (!remote.has(l.id) && bucketOf(l) === b) { localNewer = true; break; }
-  if (changed) { cache = {}; persist(b); }
+  if (changed) cache = {};
+  if (!persist(b)) throw new Error('Armazenamento cheio: exporta os dados'); // the file counts as read only when it is written here
   if (localNewer && !dirty.has(b)) dirty.set(b, 1);
   return changed;
 }
@@ -1015,6 +1108,7 @@ async function push(b, tries = 0) {
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
+  adopt();
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
@@ -1053,7 +1147,8 @@ if (!googleReturn() && !joinFromLink()) { if (!me) (recs.get('settings') ? A.who
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab
 }
 setInterval(tick, 1000);
-addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY > 28), { passive: true });
+// two limits, further apart than what the header shrinks, whatever the text size: shrinking the header moves the page a few pixels back, and with a single limit it went on and off without end
+addEventListener('scroll', () => { const c = $('#hdr').classList; c.toggle('compact', scrollY > (c.contains('compact') ? 8 : 8 + 3 * parseFloat(getComputedStyle(document.documentElement).fontSize))); }, { passive: true });
 {
   const sh = $('#sheet'); let y0 = null, dy = 0;
   sh.addEventListener('pointerdown', e => {
@@ -1081,9 +1176,9 @@ addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY >
   sh.addEventListener('touchend', tend); sh.addEventListener('touchcancel', tend);
   sh.addEventListener('click', e => { if (Date.now() - pulled < 400 && sh.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true); // a pull is not a tap
 }
-setInterval(() => { applyTheme(); render(); checkNotify(); }, 30000);
+setInterval(() => { saveAgain(); applyTheme(); render(); checkNotify(); }, 30000);
 setInterval(() => { if (!document.hidden) syncNow(); }, 45000);
-document.addEventListener('visibilitychange', () => { lockUpdate(); if (!document.hidden) { applyTheme(); checkAway(); render(); syncNow(); } else seenTick(); });
+document.addEventListener('visibilitychange', () => { saveAgain(); lockUpdate(); if (!document.hidden) { applyTheme(); checkAway(); render(); syncNow(); } else seenTick(); });
 setInterval(() => { if (!document.hidden) seenTick(); }, 60000);
 addEventListener('online', () => syncNow());
 syncNow();

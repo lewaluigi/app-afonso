@@ -1,0 +1,314 @@
+ANTES: git archive c5876ab web-beta; APP=<pasta>/web-beta node tests/assistente/salvar2/juntar.js
+
+— cinco_minutos_depois
+✗ mês falta: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":8},{"vivos":6,"corr":2,"novos":0},1]
+✗ mês ilegivel: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":8},{"vivos":6,"corr":2,"novos":0},1]
+— repartido
+✗ dois registos, cada um só numa cópia: voltam os dois de uma vez · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 22:17\nBia (05/05/2026) · 102 registos\nCópia diária · recupera 1\nRecuperar\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Recuperar dados."
+— versao_antiga
+✓ registo que voltou à versão antiga: é proposto e volta corrigido · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 22:17\nBia (05/05/202"
+— so_apagados
+✗ «Apagados recentemente» mantém o que lá estava · [13,1]
+✗ um ficheiro antigo não os ressuscita calado · "12 registos repostos\n87 já estavam iguais ou mais recentes neste telemóvel.\nContinuar"
+— vazio_com_apagados
+✓ antes de responder: nada entrou e nenhuma cópia nova · [[false,""],1]
+✓ depois de aceitar: tudo igual, apagados incluídos · {"antes":94,"depois":94,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— remover_estragado
+✗ remover (tudo menos a lista): a cópia com os 199 registos fica, marcada como removida · []
+✗ remover (um mês em falta): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"removido","n":160,"gone":true,"lidos":160}]
+— outro_bebe
+✗ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 22:17\nBia (05/05/20"
+✗ cópia da Bia no perfil do Rui (depois de reabrir): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 22:17\nBia (05/05/20"
+✗ a proposta oferece-a como outro bebé · []
+— pendente
+✗ proposta por responder: há cópias com os registos novos e a completa continua · [199,[{"pre":"bt:","why":"diaria","n":199,"gone":false,"lidos":199}]]
+— sete_dias
+✗ dez dias de uso: sete cópias diárias, de dias diferentes · [["2026-12-31",131]]
+— alterado
+✗ a cópia com os valores certos não é deitada fora · [29,[0]]
+— duas_vezes
+✓ abrir a mesma cópia outra vez como outro bebé: recusa e diz porquê · [2,"Esse bebé já está neste telemóvel. Abre-o e recupera aí."]
+— mal_escrita
+✓ cópia que não ficou como se escreveu: diz que falhou e não fica · [{"ok":false,"err":"no-idb"},1]
+— repor_na_familia
+✓ reposto: hora nova, vai para a família e continua cá · {"id":"0mw6yg18wa6","u":1797977897085,"depois":1797977897145,"sujo":true}
+— chavetas
+✓ texto cortado: as cinco notas inteiras leem-se, com chavetas e aspas · ["a } b { \"c\" \\ }} 0","a } b { \"c\" \\ }} 1","a } b { \"c\" \\ }} 2","a } b { \"c\" \\ }} 3","a } b { \"c\" \\ }} 4"]
+— familia_sem_copias
+✓ os registos do mês estragado voltam da família · {"antes":84,"depois":84,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— lugar_ocupado
+✓ o bebé novo não fica com o lugar de outro que ainda lá está · "3"
+
+9/22 passaram
+
+DEPOIS: node tests/assistente/salvar2/juntar.js
+
+— cinco_minutos_depois
+✓ mês falta: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+✓ mês ilegivel: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+— repartido
+✓ dois registos, cada um só numa cópia: voltam os dois de uma vez · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 22:17\nBia (05/05/2026) · 102 registos\nCópia diária · recupera 2\nRecuperar\nJunta o mais recente de 2 cópias.\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Recu"
+— versao_antiga
+✓ registo que voltou à versão antiga: é proposto e volta corrigido · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 22:17\nBia (05/05/202"
+— so_apagados
+✓ «Apagados recentemente» mantém o que lá estava · [13,13]
+✓ um ficheiro antigo não os ressuscita calado · "0 registos repostos\n99 já estavam iguais ou mais recentes neste telemóvel.\n12 registos desta cópia foram apagados depois.\nContinuam apagados. Se os repuseres e este telemóvel estiver numa família, voltam também nos outros.\nDeixar apagados\nRepor os apagados"
+— vazio_com_apagados
+✓ antes de responder: nada entrou e nenhuma cópia nova · [[false,""],1]
+✓ depois de aceitar: tudo igual, apagados incluídos · {"antes":94,"depois":94,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— remover_estragado
+✓ remover (tudo menos a lista): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+✓ remover (um mês em falta): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"removido","n":160,"gone":true,"lidos":160},{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+— outro_bebe
+✓ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 22:17\nBia (05/05/20"
+✓ cópia da Bia no perfil do Rui (depois de reabrir): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 22:17\nRui (01/11/20"
+✓ a proposta oferece-a como outro bebé · ["svnew","svopen","svskip"]
+— pendente
+✓ proposta por responder: há cópias com os registos novos e a completa continua · [199,[{"pre":"bt:","why":"diaria","n":170,"gone":false,"lidos":170},{"pre":"bt:","why":"diaria","n":169,"gone":false,"lidos":169},{"pre":"bt:","why":"diaria","n":168,"gone":false,"lidos":168},{"pre":"bt:","why":"diaria","n":167,"gone":false,"lidos":167},{"pre":"bt:","why":"diaria","n":166,"gone":false,"lidos":166},{"pre":"bt:","why":"diaria","n":165,"gone":false,"lidos":165},{"pre":"bt:","why":"diaria","n":164,"gone":false,"lidos":164},{"pre":"bt:","why":"diaria","n":199,"gone":false,"lidos":199}]]
+— sete_dias
+✓ dez dias de uso: sete cópias diárias, de dias diferentes · [["2026-12-31",131],["2026-12-30",128],["2026-12-29",125],["2026-12-28",122],["2026-12-27",119],["2026-12-26",116],["2026-12-25",113]]
+— alterado
+✓ a cópia com os valores certos não é deitada fora · [29,[0,29]]
+— duas_vezes
+✓ abrir a mesma cópia outra vez como outro bebé: recusa e diz porquê · [2,"Esse bebé já está neste telemóvel. Abre-o e recupera aí."]
+— mal_escrita
+✓ cópia que não ficou como se escreveu: diz que falhou e não fica · [{"ok":false,"err":"no-idb"},1]
+— repor_na_familia
+✓ reposto: hora nova, vai para a família e continua cá · {"id":"0mw6yg1lla6","u":1797977897534,"depois":1797977897597,"sujo":true}
+— chavetas
+✓ texto cortado: as cinco notas inteiras leem-se, com chavetas e aspas · ["a } b { \"c\" \\ }} 0","a } b { \"c\" \\ }} 1","a } b { \"c\" \\ }} 2","a } b { \"c\" \\ }} 3","a } b { \"c\" \\ }} 4"]
+— familia_sem_copias
+✓ os registos do mês estragado voltam da família · {"antes":84,"depois":84,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— lugar_ocupado
+✓ o bebé novo não fica com o lugar de outro que ainda lá está · "3"
+
+22/22 passaram
+
+CORTE, ANTES: PARA=<pasta>/web-beta node tests/assistente/salvar2/corte.js
+
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✗ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem · ["abriu",{"v":0,"n":-1,"t":""},["half an update: the page is loaded again"]]
+✗ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem · ["page.goto: net::ERR_FAILED at http://127.0.0.1:43567/",{"v":0,"n":-1,"t":""},[]]
+✓ cai depois da página: o corte aconteceu mesmo nesse ponto
+✓ cai depois da página · com rede de novo: registos no ecrã
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✗ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto · [1,1]
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+
+13/16 passaram
+
+CORTE, DEPOIS
+
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página: o corte aconteceu mesmo nesse ponto
+✓ cai depois da página · com rede de novo: registos no ecrã
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+
+16/16 passaram
+
+
+SEGUNDA VERIFICAÇÃO, ANTES (3185e37), as oito cenas novas. (saltar_relogio passava porque o ensaio fazia uma cópia com a hora adiantada; corrigido o ensaio, falha no código antigo)
+
+— removido_repartido
+✗ bebé removido e aberto outra vez: volta com o que as cópias todas sabem · [2,{"antes":204,"depois":168,"faltam":39,"aMais":3,"duplicados":0,"mudados":0}]
+— rui_fica
+✗ a cópia do Rui não fica marcada como removida; a da Eva fica · ["2",[["Eva",true],["Bia",false],["Rui",true]]]
+— saltar_relogio
+✓ com o relógio certo, volta a propor · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n26/01/2028 23:47\nBia (05/05/2026) · 160 registos\nCópia diária · recupera 30\nRecuperar\nProcurar noutras cópias\nC"
+— vazio_da_lista
+✗ nenhum apagado aparece vivo e nada fica por propor · [5,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":5}]
+— da_lista_o_mais_recente
+✓ escolher a cópia antiga não desfaz correções · [77,77,77]
+— so_na_antiga
+✓ é proposto e volta · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 23:47\nBia (05/05/202"
+— saltado_fica
+✓ entra o novo, não o que se saltou · [false,true]
+— doze_soltas
+✓ nenhuma é deitada fora · 12
+
+5/8 passaram
+
+DEPOIS
+
+— cinco_minutos_depois
+✓ mês falta: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+✓ mês ilegivel: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+— repartido
+✓ dois registos, cada um só numa cópia: voltam os dois de uma vez · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 23:47\nBia (05/05/2026) · 102 registos\nCópia diária · recupera 2\nRecuperar\nJunta o mais recente de 2 cópias.\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Recu"
+— versao_antiga
+✓ registo que voltou à versão antiga: é proposto e volta corrigido · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 23:47\nBia (05/05/202"
+— so_apagados
+✓ «Apagados recentemente» mantém o que lá estava · [13,13]
+✓ um ficheiro antigo não os ressuscita calado · "0 registos repostos\n99 já estavam iguais ou mais recentes neste telemóvel.\n12 registos desta cópia foram apagados depois.\nContinuam apagados. Se os repuseres e este telemóvel estiver numa família, voltam também nos outros.\nDeixar apagados\nRepor os apagados"
+— vazio_com_apagados
+✓ antes de responder: nada entrou e nenhuma cópia nova · [[false,""],1]
+✓ depois de aceitar: tudo igual, apagados incluídos · {"antes":94,"depois":94,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— remover_estragado
+✓ remover (tudo menos a lista): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+✓ remover (um mês em falta): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"removido","n":160,"gone":true,"lidos":160},{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+— outro_bebe
+✓ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 23:47\nBia (05/05/20"
+✓ cópia da Bia no perfil do Rui (depois de reabrir): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n22/12/2026 23:47\nRui (01/11/20"
+✓ a proposta oferece-a como outro bebé · ["svnew","svopen","svskip"]
+— pendente
+✓ proposta por responder: há cópias com os registos novos e a completa continua · [199,[{"pre":"bt:","why":"diaria","n":170,"gone":false,"lidos":170},{"pre":"bt:","why":"diaria","n":169,"gone":false,"lidos":169},{"pre":"bt:","why":"diaria","n":168,"gone":false,"lidos":168},{"pre":"bt:","why":"diaria","n":167,"gone":false,"lidos":167},{"pre":"bt:","why":"diaria","n":166,"gone":false,"lidos":166},{"pre":"bt:","why":"diaria","n":165,"gone":false,"lidos":165},{"pre":"bt:","why":"diaria","n":164,"gone":false,"lidos":164},{"pre":"bt:","why":"diaria","n":199,"gone":false,"lidos":199}]]
+— sete_dias
+✓ dez dias de uso: sete cópias diárias, de dias diferentes · [["2026-12-31",131],["2026-12-30",128],["2026-12-29",125],["2026-12-28",122],["2026-12-27",119],["2026-12-26",116],["2026-12-25",113]]
+— alterado
+✓ a cópia com os valores certos não é deitada fora · [29,[0,29]]
+— duas_vezes
+✓ abrir a mesma cópia outra vez como outro bebé: recusa e diz porquê · [2,"Esse bebé já está neste telemóvel. Abre-o e recupera aí."]
+— mal_escrita
+✓ cópia que não ficou como se escreveu: diz que falhou e não fica · [{"ok":false,"err":"no-idb"},1]
+— repor_na_familia
+✓ reposto: hora nova, vai para a família e continua cá · {"id":"0mw71no1wa6","u":1797983292069,"depois":1797983292130,"sujo":true}
+— chavetas
+✓ texto cortado: as cinco notas inteiras leem-se, com chavetas e aspas · ["a } b { \"c\" \\ }} 0","a } b { \"c\" \\ }} 1","a } b { \"c\" \\ }} 2","a } b { \"c\" \\ }} 3","a } b { \"c\" \\ }} 4"]
+— familia_sem_copias
+✓ os registos do mês estragado voltam da família · {"antes":1504,"depois":1504,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— lugar_ocupado
+✓ o bebé novo não fica com o lugar de outro que ainda lá está · "3"
+— removido_repartido
+✓ bebé removido e aberto outra vez: volta com o que as cópias todas sabem · [2,{"antes":204,"depois":207,"faltam":0,"aMais":3,"duplicados":0,"mudados":0}]
+— rui_fica
+✓ a cópia do Rui não fica marcada como removida; a da Eva fica · ["2",[["Eva",true],["Bia",false],["Rui",false]]]
+— saltar_relogio
+✓ com o relógio certo, volta a propor · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n26/01/2028 23:48\nBia (05/05/2026) · 160 registos\nCópia diária · recupera 69\nRecuperar\nJunta o mais recente de 2"
+— vazio_da_lista
+✓ nenhum apagado aparece vivo e nada fica por propor · [0,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}]
+— da_lista_o_mais_recente
+✓ escolher a cópia antiga não desfaz correções · [77,77,77]
+— so_na_antiga
+✓ é proposto e volta · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n22/12/2026 23:48\nBia (05/05/202"
+— saltado_fica
+✓ entra o novo, não o que se saltou · [false,true]
+— doze_soltas
+✓ nenhuma é deitada fora · 12
+
+30/30 passaram
+
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página: o corte aconteceu mesmo nesse ponto
+✓ cai depois da página · com rede de novo: registos no ecrã
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro: o corte aconteceu mesmo nesse ponto
+✓ um 404 no lugar de um ficheiro · com rede de novo: registos no ecrã
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha: o corte aconteceu mesmo nesse ponto
+✓ o servidor ainda dá a página velha · com rede de novo: registos no ecrã
+
+24/24 passaram
+
+
+TERCEIRA VERIFICAÇÃO, ANTES (01ea3d6). A cena dois_lugares rebentou por erro do ensaio; corrigida, falha no código antigo: faltam 4, mudados 2.
+
+— vazio_dois_no_lugar
+✗ caso A: volta só a Eva, inteira · [{"antes":44,"depois":105,"faltam":0,"aMais":61,"duplicados":0,"mudados":0},"Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:12\nEva (09/09/2026) · 43 registos\nCópia diária · recupera 103\nRecuperar\nJunta o mais recente de 2 cópias.\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Rec"]
+✓ e a cópia da Bia pergunta antes de entrar · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n"
+— vazio_so_o_segundo
+✗ caso B: volta só o Sol, inteiro, sem nada do Rui · [{"antes":34,"depois":85,"faltam":0,"aMais":51,"duplicados":0,"mudados":0},"Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:13\nSol (10/10/2026) · 33 registos\nCópia diária · recupera 83\nRecuperar\nJunta o mais recente de 2 cópias.\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Recu"]
+— dois_lugares
+✗ cena dois_lugares rebentou: page.evaluate: TypeError: Assignment to constant variable. · ["page.evaluate: TypeError: Assignment to constant variable.","    at eval (eval at evaluate (:311:30), <anonymous>:1:44)","    at UtilityScript.evaluate (<anonymous>:313:16)","    at UtilityScript.<anonymous> (<anonymous>:1:44)"]
+
+1/4 passaram
+
+DEPOIS, todas
+
+— cinco_minutos_depois
+✓ mês falta: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+✓ mês ilegivel: aceitar a primeira proposta traz tudo no estado mais recente · [{"antes":307,"depois":307,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"vivos":0,"corr":0,"novos":0},1]
+— repartido
+✓ dois registos, cada um só numa cópia: voltam os dois de uma vez · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:14\nBia (05/05/2026) · 102 registos\nCópia diária · recupera 2\nRecuperar\nJunta o mais recente de 2 cópias.\nProcurar noutras cópias\nContinuar sem recuperar\nAs cópias não se apagam: ficam em Mais, Recu"
+— versao_antiga
+✓ registo que voltou à versão antiga: é proposto e volta corrigido · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:14\nBia (05/05/202"
+— so_apagados
+✓ «Apagados recentemente» mantém o que lá estava · [13,13]
+✓ um ficheiro antigo não os ressuscita calado · "0 registos repostos\n99 já estavam iguais ou mais recentes neste telemóvel.\n12 registos desta cópia foram apagados depois.\nContinuam apagados. Se os repuseres e este telemóvel estiver numa família, voltam também nos outros.\nDeixar apagados\nRepor os apagados"
+— vazio_com_apagados
+✓ antes de responder: nada entrou e nenhuma cópia nova · [[false,""],1]
+✓ depois de aceitar: tudo igual, apagados incluídos · {"antes":94,"depois":94,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— remover_estragado
+✓ remover (tudo menos a lista): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+✓ remover (um mês em falta): a cópia com os 199 registos fica, marcada como removida · [{"pre":"bt2:","why":"removido","n":160,"gone":true,"lidos":160},{"pre":"bt2:","why":"diaria","n":199,"gone":true,"lidos":199}]
+— outro_bebe
+✓ cópia da Bia no perfil do Rui (logo): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n23/12/2026 00:14\nBia (05/05/20"
+✓ cópia da Bia no perfil do Rui (depois de reabrir): pergunta e nada entra · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n23/12/2026 00:14\nRui (01/11/20"
+✓ a proposta oferece-a como outro bebé · ["svnew","svopen","svskip"]
+— pendente
+✓ proposta por responder: há cópias com os registos novos e a completa continua · [199,[{"pre":"bt:","why":"diaria","n":170,"gone":false,"lidos":170},{"pre":"bt:","why":"diaria","n":169,"gone":false,"lidos":169},{"pre":"bt:","why":"diaria","n":168,"gone":false,"lidos":168},{"pre":"bt:","why":"diaria","n":167,"gone":false,"lidos":167},{"pre":"bt:","why":"diaria","n":166,"gone":false,"lidos":166},{"pre":"bt:","why":"diaria","n":165,"gone":false,"lidos":165},{"pre":"bt:","why":"diaria","n":164,"gone":false,"lidos":164},{"pre":"bt:","why":"diaria","n":199,"gone":false,"lidos":199}]]
+— sete_dias
+✓ dez dias de uso: sete cópias diárias, de dias diferentes · [["2027-01-01",131],["2026-12-31",128],["2026-12-30",125],["2026-12-29",122],["2026-12-28",119],["2026-12-27",116],["2026-12-26",113]]
+— alterado
+✓ a cópia com os valores certos não é deitada fora · [29,[0,29]]
+— duas_vezes
+✓ abrir a mesma cópia outra vez como outro bebé: recusa e diz porquê · [2,"Esse bebé já está neste telemóvel. Abre-o e recupera aí."]
+— mal_escrita
+✓ cópia que não ficou como se escreveu: diz que falhou e não fica · [{"ok":false,"err":"no-idb"},1]
+— repor_na_familia
+✓ reposto: hora nova, vai para a família e continua cá · {"id":"0mw72mj7ya6","u":1797984918770,"depois":1797984918835,"sujo":true}
+— chavetas
+✓ texto cortado: as cinco notas inteiras leem-se, com chavetas e aspas · ["a } b { \"c\" \\ }} 0","a } b { \"c\" \\ }} 1","a } b { \"c\" \\ }} 2","a } b { \"c\" \\ }} 3","a } b { \"c\" \\ }} 4"]
+— familia_sem_copias
+✓ os registos do mês estragado voltam da família · {"antes":1504,"depois":1504,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}
+— lugar_ocupado
+✓ o bebé novo não fica com o lugar de outro que ainda lá está · "3"
+— removido_repartido
+✓ bebé removido e aberto outra vez: volta com o que as cópias todas sabem · [2,{"antes":204,"depois":207,"faltam":0,"aMais":3,"duplicados":0,"mudados":0}]
+— rui_fica
+✓ a cópia do Rui não fica marcada como removida; a da Eva fica · ["2",[["Eva",true],["Bia",false],["Rui",false]]]
+— saltar_relogio
+✓ com o relógio certo, volta a propor · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:15\nBia (05/05/2026) · 160 registos\nCópia diária · recupera 69\nRecuperar\nJunta o mais recente de 2"
+— vazio_da_lista
+✓ nenhum apagado aparece vivo e nada fica por propor · [0,{"antes":64,"depois":64,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}]
+— da_lista_o_mais_recente
+✓ escolher a cópia antiga não desfaz correções · [77,77,77]
+— so_na_antiga
+✓ é proposto e volta · "Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:16\nBia (05/05/202"
+— saltado_fica
+✓ entra o novo, não o que se saltou · [false,true]
+— doze_soltas
+✓ nenhuma é deitada fora · 12
+— vazio_dois_no_lugar
+✓ caso A: volta só a Eva, inteira · [{"antes":44,"depois":44,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},"Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:16\nEva (09/09/2026) · 43 registos\nCópia diária · recupera 43\nRecuperar\nOutros bebés\n23/12/2026 00:16\nBia (05/05/2026) · 62 registos\nCópia diária\nRecuperar\nProcurar noutras cópias\nContinuar sem recu"]
+✓ e a cópia da Bia pergunta antes de entrar · "Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n"
+— vazio_so_o_segundo
+✓ caso B: volta só o Sol, inteiro, sem nada do Rui · [{"antes":34,"depois":34,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},"Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\n23/12/2026 00:16\nSol (10/10/2026) · 33 registos\nCópia diária · recupera 33\nRecuperar\nOutros bebés\n23/12/2026 00:16\nRui (02/01/2026) · 52 registos\nCópia diária\nRecuperar\nProcurar noutras cópias\nContinuar sem recu"]
+— dois_lugares
+✓ volta com o que se registou e apagou no segundo lugar · ["3",{"antes":48,"depois":48,"faltam":0,"aMais":0,"duplicados":0,"mudados":0}]
+
+34/34 passaram

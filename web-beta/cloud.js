@@ -69,7 +69,7 @@ const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).ma
 // sent: the version of this phone's that the server has already (undefined: not known)
 function edMerge(mine, came, sent) {
   const V = vtVals(mine, came), a = { ...vtOf(mine) }, b = vtOf(came), u = Math.max(mine.u || 0, came.u || 0) + 1, js = x => x === undefined ? '' : JSON.stringify(x);
-  if (!(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these
+  if (isObj(mine.vt) && mine.vt.$ === mine.u && !(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these (one of version 101 here says nothing of each value: the last change wins, as there)
   const w = new Map(); let nM = 0, nC = 0; // w: 1 mine, -1 the other's, 0 the same value
   const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 };
   for (const [p, [x, y]] of V) {
@@ -163,7 +163,7 @@ async function cloudSync(manual) {
 // Returns false, with everything as it was, when the phone has no room to note the family (the old sync would go on by itself).
 function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
-  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
   ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0); if (LS.get('recBig', []).length) LS.set('recBig', []); // coming in: what the family has is what counts
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
@@ -179,12 +179,12 @@ function cloudCardHtml() {
   if (syncCfg && syncCfg.cloud && syncSt.err === 'Esta família já não existe no servidor') return `<div class="alert amber" id="fam-gone"><b>Esta família já não existe no servidor</b>Os registos continuam neste telemóvel, mas já não são partilhados com ninguém. Para os voltar a partilhar, toca em «Desligar este telemóvel» e cria outra família.</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="syncnow">Tentar de novo</button></div>${cloudEraseHtml()}`;
   if (syncCfg && syncCfg.cloud) return `<p><b>Ligado à família</b></p>${bigHtml()}<small data-t>${syncSt.err ? tx('Erro: {a}', { a: esc(tr(syncSt.err)) }) : syncSt.last ? tx('Última sincronização: {a} {b}', { a: dmy(syncSt.last), b: hm(syncSt.last) }) : tr('Ainda não sincronizou')}${dirty.size ? ' · ' + tr('alterações por enviar') : ''}</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
-    ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gsave">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small data-t style="display:block;margin-top:.4rem">${tx('Acesso guardado na conta Google {a}', { a: `<span data-notr>${esc(LS.get('gSaved', ''))}</span>` })}.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
+    ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gask" data-v="save">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small data-t style="display:block;margin-top:.4rem">${tx('Acesso guardado na conta Google {a}', { a: `<span data-notr>${esc(LS.get('gSaved', ''))}</span>` })}.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
     <small style="display:block;margin-top:.6rem">Os registos saem deste telemóvel cifrados: o servidor não os consegue ler. Quem tiver o convite consegue, por isso envia-o por um canal privado.</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="famdelete">Apagar a família do servidor</button></div>${ghWasHtml()}${cloudEraseHtml()}`;
   return `<p>Os dados estão guardados só neste telemóvel. Cria uma família para os partilhar com outro telemóvel, sem contas.</p>
-    <button class="btn pri wide" data-a="famnew">Criar família</button>
-    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm pri" data-a="usecode">Entrar na família</button><div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gget">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>${cloudEraseHtml()}`;
+    <button class="btn pri wide" data-a="famask">Criar família</button>
+    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm pri" data-a="usecode">Entrar na família</button>${JOIN_OUT}<div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gask" data-v="get">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>${cloudEraseHtml()}`;
 }
 // what stays on the server besides the family, and how to delete each (version 102): the Google account made by
 // "Guardar acesso com Google" and the access saved with a name and a phrase. Shown with or without a family on this phone.
@@ -193,10 +193,16 @@ function cloudEraseHtml() {
     <p class="mute" style="margin:.5rem 0">Apagar a família não apaga estes acessos: cada um apaga-se aqui.</p>
     <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="gdel">Apagar a conta Google do servidor</button><button class="btn sm" data-a="recdel">Apagar o acesso com nome e frase</button></div></details>`;
 }
+// what leaves the phone, said before anything that sends it is turned on (version 103)
+const outHtml = l => `<div class="alert info" id="out-msg"><b>O que sai deste telemóvel</b>${l.map(x => `<span style="display:block;margin-top:.35rem">${x}</span>`).join('')}</div>`;
+const OUT_FAM = ['O servidor vê a hora de cada registo e de cada alteração, quantos são e o endereço de internet do telemóvel. Nas vacinas e nos marcos da lista da app, vê também qual foi mudado.', 'Quem tiver o convite lê tudo.'];
+const JOIN_OUT = '<small class="mute" style="display:block;margin-top:.4rem">Ao entrar para registar, os registos deste bebé saem do telemóvel, cifrados. O servidor não os lê, mas vê as horas e o endereço de internet. Quem tiver o convite lê tudo.</small>';
 const CLOUD_ACTIONS = {
+  famask() { if (syncCfg) return; openSheet(`<h3>Criar família<button class="btn sm" data-a="close">Fechar</button></h3>${outHtml(['Todos os registos deste bebé, cifrados antes de sair. O servidor não os consegue ler.', ...OUT_FAM])}<button class="btn pri wide" data-a="famnew">Criar família</button><button class="btn wide" style="margin-top:.6rem" data-a="close">Ficar só neste telemóvel</button>`); },
+  gask(d) { const get = d.v === 'get'; if (gTok) return CLOUD_ACTIONS[get ? 'gget' : 'gsave'](); if (get && syncCfg) return toast('Este telemóvel já está ligado a uma família'); openSheet(`<h3>${get ? 'Recuperar com Google' : 'Guardar acesso com Google'}<button class="btn sm" data-a="close">Fechar</button></h3>${outHtml(['O início de sessão cria logo uma conta no servidor da app, com o teu endereço de email e, normalmente, o nome e a fotografia da conta Google.', 'O acesso à família fica nessa conta, cifrado com uma frase tua. Os registos não vão para a Google.', 'Podes apagar essa conta em Mais, Família e partilha.'])}<button class="btn pri wide" data-a="${get ? 'gget' : 'gsave'}">Continuar com Google</button>`); },
   async famnew() {
     if (syncCfg) return; if (!navigator.onLine) return toast('Sem rede');
-    try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); if (syncCfg) return; if (!cloudAttach(cfg)) { cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }).catch(() => { }); return; } toast('Família criada'); render(true); syncNow(true); }
+    try { const cfg = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); await cloudRpc('fam_create', { p_fam: cfg.fam, p_wkey: cfg.wk }); if (syncCfg) return; if ($('#sheet [data-a="famnew"]')) closeSheet(); if (!cloudAttach(cfg)) { cloudRpc('fam_delete', { p_fam: cfg.fam, p_wkey: cfg.wk }).catch(() => { }); return; } toast('Família criada'); render(true); syncNow(true); }
     catch (e) { toast('Não foi possível criar a família'); }
   },
   faminvite(d) {
@@ -270,7 +276,7 @@ async function cloudJoin(code, asViewer, onJoin) {
     try { same = await famHasMine(cfg); } catch (e) { toast('Sem ligação ao servidor'); return true; }
   }
   // (another window open waits, and then takes both from the phone: it must not put its own profile back)
-  hold(true); const st = recs.get('settings'); const stU = st && st.u; if (st && !same) { diskIn('core'); st.u = 1; recs.set('settings', st); persist('core'); }
+  hold(true); const st = recs.get('settings'); const stU = st && st.u; if (st && !same) { diskIn('core'); LS.set('svFam', Date.now()); st.u = 1; recs.set('settings', st); persist('core'); }
   if (!cloudAttach(cfg)) { if (st && !same) { st.u = stU; persist('core'); } hold(false); render(true); return true; }
   hold(false); if (onJoin) onJoin();
   if (asViewer) { dirty.clear(); LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); }
@@ -295,7 +301,7 @@ function recFormHtml(mode) {
     ${mode === 'save' ? '<label class="f"><span>Repete a frase</span><input type="password" id="rec-pass2" autocomplete="new-password" maxlength="200"></label>' : ''}`;
 }
 Object.assign(CLOUD_ACTIONS, {
-  recsave() { openSheet(`<h3>Guardar acesso de recuperação<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Serve para recuperar a família num telemóvel novo. A frase não sai deste telemóvel e ninguém a consegue repor: se a esqueceres, este acesso deixa de funcionar.</p>${recFormHtml('save')}<button class="btn pri wide" data-a="recsaveok">Guardar</button><small class="mute" style="display:block;margin-top:.7rem">Usa uma frase comprida que não uses noutro lado, por exemplo quatro palavras ao acaso. Um gestor de palavras-passe pode guardá-la.</small>`); },
+  recsave() { openSheet(`<h3>Guardar acesso de recuperação<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Serve para recuperar a família num telemóvel novo. A frase não sai deste telemóvel e ninguém a consegue repor: se a esqueceres, este acesso deixa de funcionar.</p>${outHtml(['O acesso à família, cifrado com a tua frase. Fica no servidor da app até o apagares em Mais, Família e partilha.'])}${recFormHtml('save')}<button class="btn pri wide" data-a="recsaveok">Guardar</button><small class="mute" style="display:block;margin-top:.7rem">Usa uma frase comprida que não uses noutro lado, por exemplo quatro palavras ao acaso. Um gestor de palavras-passe pode guardá-la.</small>`); },
   async recsaveok() {
     const u = $('#rec-user').value.trim(), p = $('#rec-pass').value;
     if (!syncCfg || !syncCfg.sec) return; if (u.length < 3) return toast('Indica um nome de utilizador');
@@ -344,7 +350,7 @@ function joinFromLink() {
   pendingJoin = m[1]; const view = /^AV2\./.test(m[1]), warn = !view && bkHasData();
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
-    ${warn ? joinWarnHtml() : ''}
+    ${view ? '' : outHtml(['Todos os registos deste bebé, cifrados antes de sair. O servidor não os consegue ler.', ...OUT_FAM])}${warn ? joinWarnHtml() : ''}
     ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin" style="background:var(--red)">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>${warn ? '<button class="btn wide apart" data-a="close">Não entrar</button>' : ''}`}`);
   return true;
 }
@@ -397,15 +403,31 @@ function gSaveSheet() {
     <p class="mute"><span data-t>${tx('Conta: {a}', { a: '<b>' + esc(gTok.email) + '</b>' })}</span></p><p class="mute">Escolhe uma frase fácil de lembrar e difícil de adivinhar: o acesso fica guardado nesta conta, cifrado com a frase, e ninguém o consegue ler sem as duas.</p>
     ${gPassHtml(true)}<button class="btn pri wide" data-a="gsaveok">Guardar</button><p class="mute" style="margin-top:.6rem">${tr('O início de sessão já criou a conta no servidor. Se desistires, podes apagá-la em Mais › Família e partilha.')}</p>${gSwap('save')}`);
   // one account holds one access: said before it replaces another one (another baby, or saved on another phone). Asked
-  // again on Guardar when there was no answer yet (gHolds)
-  gAsk = ''; gHolds().catch(() => { });
+  // again on every Guardar: another phone can save there meanwhile (gLook)
+  gSaid = ''; gEyeTag = ''; clearInterval(gEye); gLook().catch(() => { });
 }
-let gAsk = ''; // the account whose answer is already on the sheet
-async function gHolds() { // true: it holds an access, and the sheet did not say it yet
-  const em = gTok.email || 'Google'; if (gAsk === em) return false; const b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em || gAsk === em) return false;
-  if (b && b.slice(-24) === LS.get('gMine', '')) { gAsk = em; return false; } // the one this phone saved there
-  { const e = $('#g-pass'); if (e && $('#sheet [data-a="gsaveok"]')) gAsk = em; if (b && gAsk) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); return true; } }
-  return false;
+// what the sheet already said the account holds (account and end of the blob). Only what was on the sheet BEFORE the tap
+// on Guardar, for long enough to be seen (GREAD), counts as read: an answer that arrives after the tap stops the save, whichever request brought it
+let gSaid = '', gBusy = false, gEye = 0, gEyeTag = ''; // (gTry, kept on the phone: sent from here with no answer, so it can be this family's own access)
+const GREAD = 700, gTag = (em, b) => em + ' ' + b.slice(-24);
+// the warning is on the screen: most of it, above the keyboard too
+const gSeen = () => { const w = $('#g-exists'); if (!w) return false; const r = w.getBoundingClientRect(), s = $('#sheet').getBoundingClientRect(), v = window.visualViewport, top = Math.max(0, s.top, v ? v.offsetTop : 0), bot = Math.min(s.bottom, v ? v.offsetTop + v.height : innerHeight); return Math.min(r.bottom, bot) - Math.max(r.top, top) >= Math.min(r.height, bot - top) * .6; };
+const gShow = w => w.scrollIntoView({ block: w.offsetHeight > $('#sheet').clientHeight * .9 ? 'start' : 'center' }); // large text: from its title
+// Read: it was on the screen for GREAD in all. With large text the warning and the button do not fit together, so what
+// counts is that it was seen, not that it still is when Guardar is tapped.
+function gWatch(tag) {
+  if (gEyeTag === tag) return; /* the same warning, asked again: the time already read counts */ clearInterval(gEye); gSaid = ''; gEyeTag = tag; const w = $('#g-exists'); let seen = 0, last = performance.now(); /* not the clock, which can go back */
+  gEye = setInterval(() => {
+    const now = performance.now(), dt = Math.min(now - last, 200); last = now; if (!w || !w.isConnected) return clearInterval(gEye);
+    if (!document.hidden && document.body.classList.contains('open') && gSeen()) seen += dt; if (seen >= GREAD) { gSaid = tag; clearInterval(gEye); }
+  }, 100);
+}
+async function gLook() { // the mark of an access that is not the one this phone saved there, written on the sheet; '' when there is none
+  const em = gTok.email || 'Google', b = await cloudRpc('gvault_get', {}, gTok.t); if (!gTok || (gTok.email || 'Google') !== em) return '';
+  if (!b || b.slice(-24) === LS.get('gMine', '') || LS.get('gTry', []).includes(b.slice(-24))) return '';
+  const e = $('#g-pass'); if (!e || !$('#sheet [data-a="gsaveok"]')) return gTag(em, b);
+  if (!$('#g-exists')) { const d = document.createElement('div'); d.className = 'alert amber'; d.id = 'g-exists'; const maybe = !LS.get('gMine', '') && !!LS.get('gSaved', '') && !gOtherAcc(em); /* saved by 101, which did not note which one it was */ d.innerHTML = `<b>${tr('Esta conta já guarda o acesso de uma família.')}</b>${tr(maybe ? 'Se for o desta, podes guardar por cima. Se for de outra família, é substituído.' : 'Só cabe um. Se guardares este, o anterior é substituído. Para outro bebé, usa outra conta Google ou «Guardar com nome e frase».')}`; e.closest('label').before(d); gShow(d); } // it comes in above the button: brought into view, or the person would not know
+  const tag = gTag(em, b); if (gSaid !== tag) gWatch(tag); return tag;
 }
 // the mark "saved in this account" of the other babies of this phone (the account is one for all)
 function gUnmark(em, sec) {
@@ -468,15 +490,18 @@ Object.assign(CLOUD_ACTIONS, {
   gsave() { if (!syncCfg || !syncCfg.sec) return; if (gTok) gSaveSheet(); else gStart('save'); },
   gget() { if (syncCfg) return toast('Este telemóvel já está ligado a uma família'); if (gTok) gLoad(); else gStart('get'); },
   async gsaveok() {
-    const p = $('#g-pass').value; if (!gTok || !syncCfg || !syncCfg.sec) return;
+    if (gBusy) return toast('A preparar…'); // a second tap while the first is still being answered is not a second answer
+    const p = $('#g-pass').value; if (!syncCfg || !syncCfg.sec) return; if (!gTok) return toast('A sessão expirou: inicia sessão outra vez');
     if (p.length < G_MIN) return toast(`A frase precisa de pelo menos ${G_MIN} caracteres`); if (p !== $('#g-pass2').value) return toast('As duas frases não coincidem');
-    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec;
-    try { if (await gHolds()) { toastOff(); const w = $('#g-exists'); if (w) w.scrollIntoView({ block: 'center' }); return; } // read first, then Guardar again
-      const k = await gKey(p), iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
-      await cloudRpc('gvault_put', { p_blob: cb64(o) }, gTok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
-      LS.set('gSaved', gTok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(gTok.email, syncCfg.sec); render(true); toastOff();
-      openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(gTok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
-    catch (e) { if (e.status === 401 && e.code !== '42501') { gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
+    toast('A preparar…'); const was = LS.get('gSaved', ''), old = gOtherAcc(gTok.email) ? was : '', sec0 = syncCfg.sec, said = gSaid, tok = gTok, form = $('#g-pass'), here = () => $('#g-pass') === form && document.body.classList.contains('open'), lock = on => ['#g-pass', '#g-pass2'].forEach(x => { const e = $(x); if (e && here()) e.readOnly = on; }); gBusy = true; lock(true); // the phrase sent is the one on the sheet
+    try { const k = await gKey(p), holds = await gLook(); if (gTok !== tok || !syncCfg || syncCfg.sec !== sec0) return toastOff(); if (holds && holds !== said) { const w = $('#g-exists'); if (!w || !here()) return toast('Esta conta já guarda o acesso de uma família.'); toastOff(); return gShow(w); } // read first, then Guardar again
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cu8(syncCfg.sec))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
+      LS.set('gTry', [...LS.get('gTry', []), cb64(o).slice(-24)].slice(-5)); await cloudRpc('gvault_put', { p_blob: cb64(o) }, tok.t); if (!syncCfg || syncCfg.sec !== sec0) return toast('O acesso ficou guardado, mas é da família anterior');
+      LS.set('gSaved', tok.email || 'Google'); LS.set('gMine', cb64(o).slice(-24)); gUnmark(tok.email, syncCfg.sec); render(true); toastOff();
+      if (document.body.classList.contains('open') && !here()) return toast($('#sheet [data-a="gsaveok"]') ? 'Ficou guardado com a frase anterior. Para a mudar, toca em Guardar.' : 'Acesso guardado'); // another sheet was opened meanwhile: it stays
+      openSheet(`<h3>Acesso guardado<button class="btn sm" data-a="close">Fechar</button></h3><p data-t>${tx('Num telemóvel novo: Mais › Família e partilha, "Recuperar com Google", a conta {a} e a frase que acabaste de escolher', { a: `<b data-notr>${esc(tok.email)}</b>` })}.</p><p class="mute">Ninguém consegue repor a frase. Aponta-a num sítio seguro.</p>${old && old !== 'Google' ? `<p class="mute" id="g-old" data-t>${tx('O acesso guardado em {a} continua no servidor e a funcionar. Para o apagar: «Apagar a conta Google do servidor», com essa conta.', { a: `<b data-notr>${esc(old)}</b>` })}</p>` : ''}`); }
+    catch (e) { if (e.status === 401 && e.code !== '42501') { if (gTok === tok) gTok = null; return toast('A sessão expirou: inicia sessão outra vez'); } toast('Não foi possível guardar: ' + (navigator.onLine ? 'tenta de novo' : 'sem rede')); }
+    finally { gBusy = false; lock(false); }
   },
   async ggetok() {
     const p = $('#g-pass').value; if (!gTok || !gBlob) return; if (p.length < G_OLD) return toast('Frase incorreta');
@@ -624,7 +649,7 @@ function ghMoveSheet(st, msg) {
   if (st === 'gh') return openSheet(`${head}<div class="alert amber"><b>Não foi possível ler o repositório do GitHub</b><span data-t>${tx('Erro: {a}. Nada foi mudado.', { a: esc(tr(msg || '?')) })}</span></div><p class="mute">Sem essa leitura, o que outro telemóvel enviou e este ainda não recebeu fica de fora da família.</p><button class="btn pri wide" data-a="ghmovego">Tentar de novo</button><button class="btn wide" style="margin-top:.5rem" data-a="ghmovego" data-v="local">Passar só com os registos deste telemóvel</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
   if (st === 'fail') return openSheet(`${head}<div class="alert red"><b>Não foi possível passar</b><span data-t>${tx('Erro: {a}. Nada foi mudado: este telemóvel continua ligado ao GitHub.', { a: esc(tr(msg || '?')) })}</span></div><button class="btn pri wide" data-a="ghmovego">Tentar de novo</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
   if (st === 'done') return openSheet(`${head}<div class="alert info" id="ghm-done"><b>Feito: este telemóvel está na família cifrada</b><span data-t>${tx('{a} registos enviados cifrados e confirmados no servidor. O GitHub foi desligado deste telemóvel.', { a: msg })}</span></div>${ghMove.noNote ? '<p class="mute">O token só deixa ler, por isso não ficou nenhum aviso no repositório: diz aos outros para não passarem também, e para entrarem com o teu convite.</p>' : ''}${ghWasHtml()}<p>Os outros telemóveis têm de entrar na família com um convite novo:</p><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>`);
-  openSheet(`${head}<p><span data-t>${tx('Este telemóvel tem {a} registos.', { a: ghLocalN() })}</span> <span>A app faz isto, por esta ordem:</span></p><p><b>Só um telemóvel passa.</b> <span>Os outros entram depois com o convite dele. Se outro já passou, pede-lhe o convite em vez de carregar aqui.</span></p><ol style="margin:.3rem 0 .8rem 1.2rem;line-height:1.5"><li>Ler uma última vez o repositório do GitHub.</li><li>Criar a família e enviar todos os registos cifrados.</li><li>Confirmar no servidor que estão lá todos.</li><li>Só então desligar o GitHub deste telemóvel.</li></ol><p class="mute">Se alguma coisa falhar, fica tudo como está.</p><button class="btn pri wide" data-a="ghmovego">Passar agora</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
+  openSheet(`${head}<p><span data-t>${tx('Este telemóvel tem {a} registos.', { a: ghLocalN() })}</span> <span>Nesta conta entram também o perfil do bebé e os apagados.</span> <span>A app faz isto, por esta ordem:</span></p><p><b>Só um telemóvel passa.</b> <span>Os outros entram depois com o convite dele. Se outro já passou, pede-lhe o convite em vez de carregar aqui.</span></p><ol style="margin:.3rem 0 .8rem 1.2rem;line-height:1.5"><li>Ler uma última vez o repositório do GitHub.</li><li>Criar a família e enviar todos os registos cifrados.</li><li>Confirmar no servidor que estão lá todos.</li><li>Só então desligar o GitHub deste telemóvel.</li></ol><p class="mute">Se alguma coisa falhar, fica tudo como está.</p><button class="btn pri wide" data-a="ghmovego">Passar agora</button><p class="mute" id="ghm-msg" style="margin-top:.7rem"></p>`);
 }
 // One window at a time, and nothing left behind: the family being made is noted before it is asked for, so that one left
 // by an app closed half way (or by an answer that was lost) is deleted from the server later. Never the one in use.
@@ -648,7 +673,11 @@ const GH_LOCK = () => 'ghmove:' + (typeof PROFILE === 'string' ? PROFILE : '');
 async function ghMove(localOnly, skipBig, mine) {
   if (ghMove.busy) return;
   if (!navigator.locks) return ghMoveDo(localOnly, skipBig, mine);
-  return navigator.locks.request(GH_LOCK(), { ifAvailable: true }, l => { if (!l) return void toast('Já está a passar noutra janela desta app'); LS.set('ghLock', 0); return ghMoveDo(localOnly, skipBig, mine); });
+  // the window of an app killed half way keeps its lock for an instant after the app is opened again: wait a little before
+  // saying that another window is at it (a tap that did nothing looked like the app being stuck)
+  if (ghMove.wait) return; ghMove.wait = true; const m = $('#ghm-msg'); const c = new AbortController(), T = setTimeout(() => c.abort(), 6000);
+  try { return await navigator.locks.request(GH_LOCK(), { signal: c.signal }, () => { clearTimeout(T); ghMove.wait = false; LS.set('ghLock', 0); adopt(); if (m && !document.body.classList.contains('open')) return; /* closed while it waited */ if (!ghOld()) return void render(true); return ghMoveDo(localOnly, skipBig, mine); }); }
+  catch (e) { if (!c.signal.aborted) throw e; toast('Já está a passar noutra janela desta app'); } finally { clearTimeout(T); ghMove.wait = false; }
 }
 async function ghMoveDo(localOnly, skipBig, mine) {
   if (!ghOld() || VIEWER() || ghMove.busy) return;
