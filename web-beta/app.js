@@ -242,13 +242,14 @@ const DEF = {
 function S() { const s = recs.get('settings') || {}; return { ...DEF, ...s, mods: { ...DEF.mods, ...(s.mods || {}) } }; }
 function setS(patch, quiet) { put({ ...(recs.get('settings') || { id: 'settings', k: 'settings' }), ...patch }, quiet); }
 const dobMs = () => { const d = S().dob; return d ? new Date(d + 'T00:00').getTime() : null; };
-const ageDays = () => { const d = dobMs(); return d == null || d > Date.now() ? null : Math.floor((Date.now() - d) / DAY); };
+// the age today, or on another day
+const ageDays = (at = Date.now()) => { const d = dobMs(); return d == null || d > at ? null : pdCount(d, day0(at)); }; // days of the calendar: the hour that changes in October is not a day
 // a name the person wrote is never translated nor put into Brazilian spelling; only the default one is
 const nameHtml = n => n && n !== 'Bebé' ? '<span data-notr>' + esc(n) + '</span>' : esc(tr(n));
 // the page exists only in Portuguese: said before opening it in another language
 const privLink = () => `<a class="lnk" href="privacidade.html" target="_blank" rel="noopener">${LANG === 'pt' || LANG === 'pt-BR' ? 'Política de privacidade' : tr('Política de privacidade (em português)')}</a>`;
-function ageText() {
-  const a = ageDays(); if (a == null) return S().dob ? 'Previsto para ' + dmy(dobMs()) : 'Data de nascimento por definir';
+function ageText(at) {
+  const a = ageDays(at); if (a == null) return S().dob ? 'Previsto para ' + dmy(dobMs()) : 'Data de nascimento por definir';
   if (a < 14) return a + (a === 1 ? ' dia' : ' dias');
   if (a < 84) return Math.floor(a / 7) + ' semanas' + (a % 7 ? ' e ' + a % 7 + 'd' : '');
   const m = Math.floor(a / 30.4375);
@@ -670,6 +671,8 @@ function repRange(mode) {
   else { last = Math.min(today, day0(repP.b || today)); from = Math.min(last, day0(repP.a || pdDayAdd(last, -29))); }
   return { from, last, to: pdDayAdd(last, 1), n: pdCount(from, last) + 1, day: mode === 'day' };
 }
+// the age that goes with a period is the one of its last day, never before the birth
+const repAt = P => Math.max(Math.min(Date.now(), P.to - 1), Math.min(Date.now(), dobMs() ?? 0));
 function repHtml() {
   const r = repRange(), k = repP.k;
   return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['14', '14 dias'], ['30', '30 dias'], ['c', 'Desde a consulta'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>${k === 'c' && lastVisit() == null ? visitWhy() : ''}
@@ -912,17 +915,39 @@ function medGroups(doses) {
   return [...G.values()];
 }
 // Colours of the stools in a period: how many of each; the ones a doctor should see, one by one.
-function stoolLines(from, to) {
+function stoolLines(from, to, alarm) {
   const a = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((x, y) => x.ts - y.ts), red = c => { const x = COLS.find(y => y[0] === c); return !!(x && x[3]); }, by = {};
   for (const r of a) (by[r.col] = by[r.col] || []).push(r);
+  if (alarm) return Object.keys(by).filter(red).map(c => tr(lab(c)) + ', ' + by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; '));
   return Object.keys(by).sort((x, y) => red(y) - red(x) || by[y].length - by[x].length).map(c => red(c) ? tr(lab(c)) + (LANG === 'fr' ? ' : ' : ': ') + by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; ') : tx(by[c].length === 1 ? '{a}: {n} fralda' : '{a}: {n} fraldas', { a: tr(lab(c)), n: by[c].length }));
+}
+// What a doctor asks first: was there fever, was there a colour of stool to worry about. "None" is said, and so is "not measured".
+function alertLines(from, to) {
+  const T = pdIn(pctx(), list('temp'), from, to).sort((a, b) => a.ts - b.ts), F = T.filter(t => t.c >= 38), C = pdIn(pctx(), list('nappy'), from, to).some(r => r.d && r.col), R = stoolLines(from, to, true), v = '38' + UM + ' °C';
+  return [tx('Febre ({v} ou mais): {a}', { v, a: F.length ? F.map(t => `${dmy(t.ts)} ${hm(t.ts)}, ${dc(t.c, 1)}${UM} °C`).join('; ') : tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') }),
+    tx('Fezes com cor de alerta: {a}', { a: R.length ? R.join('. ') : tr(C ? 'nenhuma registada' : 'sem cores registadas') })];
+}
+// The sleep that began the day before: why the longest one is more than the total (T-63).
+const longLine = st => st.some(t => t.longest - t.sleep >= MIN) ? [tr('O sono mais longo de um dia pode ter começado na véspera: conta-se inteiro, e no total só as horas desse dia.')] : [];
+// The summary in six lines, always in the same order; each one opens its chart.
+function sumRows(P) {
+  const st = pdDays(pctx(), P.from, P.last), M = k => pdMean(st, k), n = M('feeds').n, one = P.day ? st[0] : null, G = medGroups(medDoses(P.from, P.to)), T = st.flatMap(s => s.temps), F = st.filter(s => s.temps.some(t => t.c >= 38)).length, mx = T.length ? dc(Math.max(...T.map(t => t.c)), 1) + UM + ' °C' : '', NO = tr('sem registos'), g = growthLast('kg', P.to);
+  const v = k => one ? one[k] : M(k).v, has = one ? one.rec : n, per = one ? '' : ' ' + tr('por dia');
+  return [
+    ['feeds', 'feed', 'Alimentação', has ? tx(one && one.feeds === 1 ? '{a} refeição' : '{a} refeições', { a: dc(r1(v('feeds'))) }) + per + ' · ' + tx('biberão {a} ml, peito {b} min', { a: Math.round(v('ml')) + UM, b: Math.round(v('breastMin')) }) : NO],
+    ['sleep', 'sleep', 'Sono', has || one && one.sleep ? dur(v('sleep')) + per + ' · ' + tx('mais longo {a}', { a: dur(v('longest')) }) : NO],
+    ['nappy', 'nappy', 'Fraldas', has ? tx('{a} xixi e {b} cocó', { a: dc(r1(v('wet'))), b: dc(r1(v('dirty'))) }) + per : NO],
+    ['temp', 'temp', 'Temperatura', !T.length ? NO : one ? tx('máxima {a}', { a: mx }) + (F ? ' · ' + tr('Febre') : '') : [F ? tx(F === 1 ? 'febre em {n} dia' : 'febre em {n} dias', { n: F }) : tr('sem febre'), tx('máxima {a}', { a: mx })].join(' · ')],
+    ['temp', 'med', 'Medicação', G.length ? G.map(x => tx(x.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: tr(x.name), n: x.a.length })).join(' · ') : NO],
+    ['grow', 'med', 'Crescimento', g ? tx('{a} a {b}', { a: dc(g.v) + UM + ' kg', b: dmy(g.ts) }) : tr('sem medições')]
+  ];
 }
 // mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().
 function summaryText(mode) {
   const s = S(), P = typeof mode === 'object' ? mode : repRange(mode), st = pdDays(pctx(), P.from, P.last);
   const name = s.name ? s.name : tx('Bebé');
   const L = [P.day ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(P.last) }) : tx('{a}: resumo de {b} a {c}', { a: name, b: dmy(P.from), c: dmy(P.last) }),
-    s.dob ? tx('{a} (nascido a {b})', { a: tr(ageText()), b: dmy(dobMs()) }) : tr(ageText()), ''];
+    s.dob ? tx('{a} (nascido a {b})', { a: tr(ageText(repAt(P))), b: dmy(dobMs()) }) : tr(ageText()), '', tx('Alertas') + ':', ...alertLines(P.from, P.to).map(x => '- ' + x), ''];
   for (const x of st) {
     const when = x.today ? tx('{a} (até agora)', { a: dmy(x.d0) }) : dmy(x.d0);
     if (!x.rec) { L.push(x.sleep ? tx('{a}: sem registos, além de {b} de sono que vinham da véspera', { a: when, b: dur(x.sleep) }) : tx('{a}: sem registos', { a: when })); continue; }
@@ -930,13 +955,13 @@ function summaryText(mode) {
     const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
     L.push(tx(`{a}: {b} ${feedW(x.feeds)} ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
   }
-  if (!P.day) L.push('', ...avgLines(st));
+  L.push(...longLine(st)); if (!P.day) L.push('', ...avgLines(st));
   const md = medDoses(P.from, P.to);
   L.push('', tx('Medicação') + ':', ...(md.length ? md.map(d => `- ${dmy(d.ts)} ${hm(d.ts)} ${d.name}: ${d.dose}${d.note ? '. ' + d.note : ''}`) : ['- ' + tx('Sem medicação registada neste período.')]));
   const extra = ['temp', 'sym', 'note'].flatMap(k => pdIn(pctx(), list(k), P.from, P.to)).sort((a, b) => a.ts - b.ts);
   if (extra.length) { L.push('', tx('Temperaturas, sintomas e notas') + ':'); extra.forEach(r => { const [a, b] = describeT(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
   const stools = stoolLines(P.from, P.to); if (stools.length) L.push('', tx('Cor das fezes') + ':', ...stools.map(x => '- ' + x));
-  const g = list('growth')[0]; if (g) L.push('', tx('Último registo de crescimento ({a}): {b}', { a: dmy(g.ts), b: describeT(g)[1] }));
+  const g = growthRows(P.to); if (g.length) L.push('', tx('Crescimento') + ':', ...g.reverse().map(x => `- ${dmy(x.ts)}${x.age ? ' (' + x.age + ')' : ''}: ${x.c.filter(c => c.t).map(c => c.n + ' ' + c.t + (c.p ? ' (' + tx('percentil {a}', { a: c.p }) + ')' : '')).join(' · ')}`));
   const qs = list('q').filter(q => !q.done); if (qs.length) { L.push('', tx('Perguntas para a consulta') + ':'); qs.forEach(q => L.push('- ' + q.text)); }
   L.push('', tx('Registo feito pelos pais, apenas informativo') + '.');
   return L.join('\n');
@@ -1070,7 +1095,11 @@ const A = {
   },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
-  summary(d) { const day = d.v === 'day', t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
+  summary(d) { const day = d.v === 'day', P = repRange(day ? 'day' : d.v), t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<div class="card sumr">${sumRows(P).map(([k, c, t, x]) => { const go = k === 'grow' || day || repP.k !== 'x' || d.v === 'week', b = `<span class="dot" style="background:var(--${c})"></span><span class="grow"><b>${t}</b><small data-t>${esc(emText(x))}</small></span>`; return go ? `<button data-a="sumgo" data-v="${k}" data-m="${day ? 'day' : d.v === 'week' ? '7' : repP.k}">${b}<i aria-hidden="true">›</i></button>` : `<div>${b}</div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div><h4>Em texto</h4><textarea id="sumtx" readonly style="min-height:30dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea>`); },
+  sumgo(d) {
+    closeSheet(); if (d.v === 'grow') return EXTRA_ACTIONS.grgrow(); tab = 'hist'; hsub = 'week'; grOff = 0; grReset(); grP = d.m === 'day' ? 1 : grVal(d.m); if (!GR_PER.includes(grP)) grP = 7; if (grP === 1) grOff = pdCount(day0(viewDay), day0(Date.now())); render(true);
+    const c = $(`[data-gr="${d.v}"]`); if (c) { c.scrollIntoView({ block: 'start' }); scrollBy(0, -$('#hdr').offsetHeight - 8); } else scrollTo(0, 0);
+  },
   sumcopy() { copy($('#sumtx').value); },
   sumshare() { navigator.share({ title: 'Resumo: ' + S().name, text: $('#sumtx').value }).catch(() => { }); },
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },

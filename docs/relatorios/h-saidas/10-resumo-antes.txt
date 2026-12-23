@@ -1,0 +1,25 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js resumo
+✗ PDF pela ordem do plano: alertas, medicação, crescimento, médias, curvas, dia a dia · "Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pais na app. Apenas informativo. Gerado a 23/12/2026 às 15:00.\nÚltimos 7 dias: 17/12/2026 a 23/12/2026\nDia\nRefeições\nPeito (min)\nBiberão (ml)\nSono\nMais longo\nXixi\nCocó\nTemp. máx.\n17/12\n5\n45\n210\n10h 55m\n9h 30m\n4\n2\n\n18/12\n5\n48\n220\n12h 15m\n9h 30m\n5\n2\n\n19/12\n5\n48\n230\n10h 50m\n9h 10m\n5\n3\n\n20/12\n5\n42\n190\n11h 55m\n9h 10m\n4\n2\n38,6 °C\n21/12\n5\n51\n250\n11h 15m\n9h 20m\n5\n2\n37,0 °C\n22/12\n5\n45\n210\n11h 50m\n9h 20m\n5\n2\n\n23/12\n3\n30\n130\n8h 05m\n8h 10m\n2\n2\n\nMédia\n4,7\n44\n206\n11h 00m\n9h 10m\n4,3\n2,1\n\nMedicação e vitaminas\nVitamina D: registada e
+✗ alertas: todas as febres com hora, 37 °C de fora, 38,0 dentro, e a cor de alerta · "Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pais na app. Apenas informativo. Gerado a 23/12/2026 às 15:00.\nÚltimos 7 dias: 17/12/2026 a 23/12/2026\nDia\nRefeições\nPeito (min)\nBiberão (ml)\nSono\nMais longo\nXixi\nCocó\nTemp. máx.\n17/12\n5\n45\n210\n10h 55m\n9h 30m\n4\n2\n\n18/12\n5\n48\n220\n12h 15m\n9h 30m\n5\n2\n\n19/12\n5\n48\n230\n10h 50m\n9h 10m\n5\n3\n\n20/12\n5\n42\n190\n11h 55m\n9h 10m\n4\n2\n38,6 °C\n21/12\n5\n51\n250\n11h 15m\n9h 20m\n5\n2\n37,0 °C\n22/12\n5\n45\n210\n11h 50m\n9h 20m\n5\n2\n\n23/12\n3"
+✗ T-53 PDF: tabela com data, idade, peso, comprimento, PC e percentil de cada um · []
+✗ T-53 resumo: as quatro medições com idade e percentis · "emp. máx. 38,6 °C · Paracetamol, Paracetamol\n21/12/2026: 5 refeições (3 ao peito, 51 min; 2 de biberão, 250 ml) · sono 11h 15m (mais longo 9h 20m) · fraldas 5 xixi / 2 cocó · temp. máx. 37,0 °C\n22/12/2026: 5 refeições (3 ao peito, 45 min; 2 de biberão, 210 ml) · sono 11h 50m (mais longo 9h 20m) · fraldas 5 xixi / 2 cocó\n23/12/2026: 3 refeições (2 ao peito, 30 min; 1 de biberão, 130 ml) · sono 8h 05m (mais longo 8h 10m) · fraldas 2 xixi / 2 cocó\n\nMédias diárias: 4,7 refeições · 206 ml de biberão · sono 11h 00m · 4,3 xixi / 2,1 cocó\n\nTemperaturas, sintomas e notas:\n- 20/12/2026 14:05 38,6 °C: Febre\n- 21/12/2026 09:00 37,0 °C\n\nCor das fezes: amarelo, amarelo, amarelo, amarelo, amare
+✗ T-53 ligação: as quatro medições com idade e percentis · ""
+✗ T-71 cada cor uma vez, com quantas fraldas; só a de alerta tem data · ["Cor das fezes: amarelo, amarelo, amarelo, amarelo, amarelo, amarelo, vermelho, amarelo, amarelo, amarelo, amarelo, amarelo, amarelo, amarelo, amarelo"]
+✗ T-63 PDF e resumo dizem porque o sono mais longo passa o total
+✗ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois · ["Bebé: resumo diário de 25/11/2026\n3 meses e 1 sem. (nascido a 13/09/2026)\n\n25/11/2026: 5 refeições (3 ao peito, 48 min; 2 de biberão, 190 ml) · sono 10h 50m (mais longo 9h 10m) · fraldas 5 xixi / 2 cocó · temp. máx. 38,0 °C\n\nTemperaturas, sintomas e notas:\n- 25/11/2026 09:00 38,0 °C: Febre\n\nCor das fezes: amarelo, amarelo\n\nÚltimo registo de crescimento (20/12/2026): 5,85 kg · 61 cm · PC 40 cm\n\nRegisto feito pelos pais, apenas informativo.","Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pais na app. Apenas informativo. Gerado a 23/12/2026 às 15:00.\nÚltimos 7 dias: 17/12/2026 a 23/12/2026\nDia\nRefeições\nPeito (min)\nBiberão (ml)\nS
+✗ idade às 23:30, com a mudança da hora pelo meio: 100 dias certos, 14 semanas · 101
+✗ resumo em seis linhas, sempre pela mesma ordem · []
+✗ cada linha abre o seu gráfico, no período do resumo · ["TypeError: Cannot read properties of null (reading 'click')"]
+✗ no resumo de um dia passado, a linha abre o gráfico desse dia · "TypeError: Cannot read properties of null (reading 'click')"
+✓ resumo: sem erros
+✗ T-28 pt, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação · [["Biberão (ml)","Peso (kg)","Comprimento (cm)","Perímetro cefálico (cm)"],[]]
+✗ T-28 en, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação · [["Bottle (ml)","Weight (kg)","Length (cm)","Head circumference (cm)"],[]]
+✗ T-28 es, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação · [["Biberón (ml)","Peso (kg)","Longitud (cm)","Perímetro cefálico (cm)"],[]]
+✗ T-28 fr, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação · [["Biberon (ml)","Poids (kg)","Taille (cm)","Périmètre crânien (cm)"],[]]
+✓ resumo e PDF com 0 dias: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✗ sem registos, os alertas dizem que não há medições, não que está tudo bem
+✓ resumo e PDF com 1 dia: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✓ resumo e PDF com 90 dias: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✓ resumo, letra a 200%: nada cortado nem sobreposto
+
+5/22

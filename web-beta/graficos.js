@@ -20,16 +20,22 @@ const WHO_ALL = Object.fromEntries(['m', 'f'].map(x => [x, { kg: whoTab('Peso (k
 // the chart follows the sex in the baby profile; boys when it is not set (said on the screen)
 const whoS = () => S().sex === 'f' ? 'f' : 'm', whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
 const WHO = { get kg() { return WHO_ALL[whoS()].kg; }, get cm() { return WHO_ALL[whoS()].cm; }, get hc() { return WHO_ALL[whoS()].hc; } };
-function growthPoints(key) {
+function growthPoints(key, to = Infinity) {
   const dob = dobMs(), s = S(), pts = []; if (dob == null) return pts;
   if (key === 'kg' && s.bw) pts.push([0, +s.bw, dob]); if (key === 'cm' && s.bl) pts.push([0, +s.bl, dob]);
   for (const g of [...list('growth')].reverse()) if (g[key]) pts.push([(g.ts - dob) / DAY / 30.4375, +g[key], g.ts]);
-  return pts.filter(p => p[0] >= 0 && p[0] <= WHO_MAX + 0.5).sort((a, b) => a[0] - b[0]);
+  return pts.filter(p => p[2] < to && p[0] >= 0 && p[0] <= WHO_MAX + 0.5).sort((a, b) => a[0] - b[0]);
 }
 // The newest measurement, whatever the age: { ts, v, m: age in months or null, birth }. The curves stop at 24 months, the measurements do not.
-function growthLast(key) {
-  const dob = dobMs(), s = S(), g = list('growth').find(x => +x[key] > 0), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0);
-  return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 ? { ts: dob, v: b, m: 0, birth: true } : null;
+function growthLast(key, to = Infinity) {
+  const dob = dobMs(), s = S(), g = list('growth').find(x => +x[key] > 0 && x.ts < to), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0);
+  return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 && !(dob >= to) ? { ts: dob, v: b, m: 0, birth: true } : null;
+}
+// Every measurement before a date, the one at birth too: { ts, age, c: weight, length and head, each { n: name, t: value, p: percentile } } (T-53)
+function growthRows(to = Infinity) {
+  const s = S(), dob = dobMs(), R = list('growth').filter(g => g.ts < to && (+g.kg > 0 || +g.cm > 0 || +g.hc > 0)).map(g => ({ ts: g.ts, kg: g.kg, cm: g.cm, hc: g.hc }));
+  if (dob != null && dob < to && dob <= Date.now() && (+s.bw > 0 || +s.bl > 0)) R.push({ ts: dob, kg: s.bw, cm: s.bl, birth: 1 });
+  return R.sort((a, b) => a.ts - b.ts).map(g => ({ ts: g.ts, age: g.birth ? tr('ao nascer') : dob == null || g.ts < dob ? '' : tr(ageText(g.ts)), c: [['kg', 'Peso'], ['cm', 'Comprimento'], ['hc', 'PC']].map(([k, n]) => { const v = +g[k], q = v > 0 && dob != null ? pctOf(k, (g.ts - dob) / DAY / 30.4375, v) : null; return { n: tr(n), t: v > 0 ? dc(v) + UM + (k === 'kg' ? ' kg' : ' cm') : '', p: q == null ? '' : pctTxt(q) }; }) }));
 }
 // What changed since the measurement before (the one at birth counts): "Mais 320 g desde 15/11/2026, em 30 dias." (T-64)
 function growthDelta(key) {
@@ -243,11 +249,14 @@ function vGraphs() {
 }
 
 // ---------- growth curves (Bebé › Peso) ----------
+// Round values for the scale, in the units of the app: [value written, value in kg or cm] (T-75, T-28)
+const growthUnit = key => IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
+function growthAxis(key, lo, hi) { const f = IMPERIAL ? key === 'kg' ? 2.20462 : 1 / 2.54 : 1, a = lo * f, b = hi * f, st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 8) || 20, o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push([+v.toFixed(1), v / f]); return o; }
 function growthCard(key) {
-  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 250, R = 30, cv = v => IMPERIAL ? key === 'kg' ? v * 2.20462 : v / 2.54 : v, un = IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
+  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 250, R = 30, un = growthUnit(key);
   const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 14 + (hi - v) / (hi - lo) * (H0 - 14 - 30), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
-  let g = area(0, 4, 'w1') + area(1, 3, 'w2'); const a = cv(lo), b = cv(hi), st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 7) || 20;
-  for (let v = Math.ceil(a / st) * st; v <= b; v += st) { const yy = y(lo + (v - a) / (b - a) * (hi - lo)); g += `<line class="gl" x1="${GL}" x2="${GW - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${GL - 5}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${dc(+v.toFixed(1))}</text>`; }
+  let g = area(0, 4, 'w1') + area(1, 3, 'w2');
+  for (const [v, q] of growthAxis(key, lo, hi)) { const yy = y(q); g += `<line class="gl" x1="${GL}" x2="${GW - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${GL - 5}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${dc(+v.toFixed(1))}</text>`; }
   for (let m = 0; m <= mx; m += mx === 6 ? 1 : mx === 12 ? 2 : 4) g += `<text x="${x(m).toFixed(1)}" y="${H0 - 14}" text-anchor="middle">${m}</text>`; g += `<text x="${GW - R}" y="${H0 - 1}" text-anchor="end">${esc(tr('idade em meses'))}</text><text x="0" y="9">${un}</text>`;
   g += PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${(y(d[mx][j]) + 4).toFixed(1)}">P${p}</text>`).join('');
   if (pts.length > 1) g += `<polyline class="ln me" pathLength="1" points="${pts.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>`;

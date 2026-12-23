@@ -20,7 +20,9 @@ const S = {
   febre: [['claro-pt', {}, async p => { await go(p, 'hist', 'week'); await card(p, 'temp'); }], ['escuro-en', { theme: 'night', lang: 'en', units: 'i' }, async p => { await go(p, 'hist', 'week'); await card(p, 'temp'); }],
     ['madrugada-pt', { theme: 'dawn' }, async p => { await go(p, 'hist', 'week'); await card(p, 'gap'); }], ['claro-es-200', { lang: 'es', font: 200 }, async p => { await go(p, 'hist', 'week'); await card(p, 'temp'); }]],
   crescimento: [['claro-pt-9-meses', { set: { dob: '2026-03-20', bw: 3.2 } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED], ['escuro-fr-9-meses', { theme: 'night', lang: 'fr', set: { dob: '2026-03-20', bw: 3.2 } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED],
-    ['madrugada-pt-30-meses', { theme: 'dawn', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED], ['claro-en-30-meses', { lang: 'en', units: 'i', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED]]
+    ['madrugada-pt-30-meses', { theme: 'dawn', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED], ['claro-en-30-meses', { lang: 'en', units: 'i', set: { dob: '2024-06-20' } }, async p => { await go(p, 'health', '', 'growth'); }, 0, () => MED]],
+  resumo: [['claro-pt', {}, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['escuro-es', { theme: 'night', lang: 'es' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }],
+    ['madrugada-pt', { theme: 'dawn' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }], ['claro-fr-200', { lang: 'fr', font: 200, units: 'i' }, async p => { await p.evaluate(() => A.summary({ v: 'per' })); }]]
 };
 const MED = [{ k: 'growth', ts: new Date(2026, 8, 20, 10).getTime(), kg: 8.1, cm: 69.5, hc: 44 }, { k: 'growth', ts: new Date(2026, 10, 20, 10).getTime(), kg: 8.6, cm: 71.5, hc: 44.8 }, { k: 'growth', ts: new Date(2026, 11, 18, 10).getTime(), kg: 8.92, cm: 73, hc: 45.2 }];
 (async () => {
@@ -29,5 +31,5 @@ const MED = [{ k: 'growth', ts: new Date(2026, 8, 20, 10).getTime(), kg: 8.1, cm
     const p = await phone(b, s.url, { dsf: 2, ...o }); await seed(p, [...(n ? days(n, o.at || (o.theme === 'dim' ? NOITE : NOW)) : []), ...(extra ? extra() : [])]); await f(p); await p.waitForTimeout(500);
     const file = path.join(dir, `h-${step}-${when}-${name}.png`); await p.screenshot({ path: file }); out.push(file); if (p.errs.length) console.log(name, p.errs); await p.context().close();
   }
-  await b.close(); s.close(); require('child_process').execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfor f in sys.argv[1:]: Image.open(f).convert("RGB").quantize(96).save(f, optimize=True)', ...out]); console.log(out.length + ' capturas');
+  await b.close(); s.close(); require('child_process').execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfor f in sys.argv[1:]: Image.open(f).convert("RGB").quantize(256, 1).save(f, optimize=True)', ...out]); console.log(out.length + ' capturas');
 })();

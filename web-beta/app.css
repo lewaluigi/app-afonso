@@ -711,3 +711,10 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .dose>li{padding:var(--s2) 0;border-top:1px solid var(--line)}
 .dose .dn{display:flex;flex-wrap:wrap;gap:0 var(--s2);align-items:baseline}
 .dose ul li{display:flex;flex-wrap:wrap;gap:0 var(--s3);font-variant-numeric:tabular-nums;font-size:var(--t-ui);padding:.1rem 0}.dose ul li b{font-weight:500}.dose ul li span{color:var(--mute)}
+/* the summary in six lines; each opens its chart */
+.sumr{padding:0 var(--s4)}
+.sumr>*{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--tap);padding:var(--s2) 0;background:none;border:0;border-radius:0;color:inherit;text-align:start;font:inherit}
+.sumr>*+*{border-top:1px solid var(--line)}
+.sumr .dot{flex:none;width:.7rem;height:.7rem;border-radius:50%}
+.sumr .grow{flex:1;min-width:0}.sumr b,.sumr small{display:block}.sumr small{color:var(--mute);font-variant-numeric:tabular-nums}
+.sumr i{font-style:normal;color:var(--mute)}
