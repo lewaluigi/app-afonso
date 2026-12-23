@@ -5,8 +5,8 @@ Ramo `prep-104-numeros`, a partir de `7a8d2c2`. Nada publicado. Saídas: `e-nume
 ## O que falhou, ficou de fora ou não está garantido
 
 - **`facil`: 819 de 820, uma falha intermitente que já existia.** «um puxão não conta como toque». No código antigo falharam 2 em 820 na mesma máquina; sozinha passa. Causa provável, pelo código: a app ignora toques durante 400 ms depois de um puxão (`app.js`, `Date.now() - pulled < 400`) e o ensaio manda o toque num pedido à parte, que com a máquina cheia chega mais tarde. Não corrigi: o código e o ensaio não são desta tarefa.
-- **`tempo`: falhou no fim (primeira pergunta 415 ms, limite 250).** A máquina tinha uma carga de 13 a 30 em 4 processadores. Alternando os dois, 8 vezes cada: o código antigo passou os 250 ms em 5 e este em 3. Noutras corridas deste ramo passou, com 132, 198 e 244 ms. Falta vê-lo verde numa máquina livre.
-- **`tempo`, `facil` e `linguas` foram corridos num commit antes do último.** O último só mudou a regra de «hora y media» em `nlu.js`.
+- **`tempo`: falhou na verificação por zonas (primeira pergunta 415 ms, limite 250) e passou depois, no último código (180 ms).** A máquina tinha uma carga de 13 a 30 em 4 processadores. Alternando os dois, 8 vezes cada: o código antigo passou os 250 ms em 5 e este em 3. Noutras corridas deste ramo passou, com 132, 198 e 244 ms. Convém vê-lo numa máquina livre.
+- **`facil` e `linguas` foram corridos antes da última mudança de código (`5412176`).** Essa só mudou a regra de «hora y media» em `nlu.js`.
 - **Um erro meu que a voz apanhou.** «durmió hora y media» passou a ser lido como pergunta de média, e a voz perdeu 2 registos em 20000 frases em espanhol com ruído forte. Corrigido e com ensaio. A voz voltou a zero.
 - **Da zona voz não corri tudo**: faltam `mic-extras`, `aprender`, `corrigir`, `vosk`, `vosk-oferta`, `hora-entre`, `pixel-94`, `repetidas`, `ponta-a-ponta` e `conversas`. Da zona dados corri só o que abre o PDF ou o resumo, e do `dados102e` só `presoEFecha` e `semVersao`.
 - **No código antigo, os ensaios de T-24 e T-25 param no primeiro botão que não existe.** Provam que a função faltava, não cada pormenor.
