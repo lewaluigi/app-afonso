@@ -30,7 +30,7 @@ module.exports = ({ add, app, A, V }) => {
   for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima', 'e12-simulador', 'e13-verificacao', 'e14-motor', 'e15-campos', 'e16-vindos-da-101']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
-  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
+  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);

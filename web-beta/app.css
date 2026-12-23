@@ -277,6 +277,10 @@ ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 .bars i{display:block;background:var(--c);border-radius:var(--s1) var(--s1) .15rem .15rem;min-height:2px}
 .bars i.b2{background:var(--c2);border-radius:.15rem;margin-top:1px}
 .blab{text-align:center;font-size:var(--t-cap);color:var(--mute);margin-top:.2rem}
+.blab em{display:block;margin:0 calc(var(--s2) / -2);font-style:normal;line-height:1.15;overflow-wrap:anywhere}
+.bars .nod{color:var(--mute)}
+.trend .hd{gap:var(--s2)}.trend .hd .mute{text-align:right}
+.reps .f:last-of-type{margin-bottom:var(--s1)}.reps small{color:var(--mute)}.reps .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:0 var(--s2)}.reps .dates .f{margin-top:0;margin-bottom:var(--s1)}.reps .seg button{min-height:2.75rem}
 
 /* ---------- Bebé: checklists, charts ---------- */
 .chk{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) .1rem;border-bottom:1px solid var(--line)}

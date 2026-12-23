@@ -4,6 +4,7 @@ Corre-se com Node, sem dependências:
 
 - `node tests/assistente/nlu.test.js [--falhas] [ficheiro]`: compreensão das perguntas (`web-beta/nlu.js`). Mostra, por língua, três números: certo (responde e acerta), esclarecimento (pergunta «queres saber X ou Y?» ou diz que não percebeu) e errado com confiança (responde e erra). Falha se o errado com confiança passar de 3%.
 - `node tests/assistente/respostas.test.js [url]`: respostas no navegador (`web-beta/answer.js`), com a versão de testes servida em `url` (por omissão `http://127.0.0.1:8767/`, por exemplo `python3 -m http.server 8767 -d web-beta`): conteúdo, traduções, mudança de período e tipo, esclarecimentos, vocabulário aprendido, modo só de leitura e texto do utilizador sempre escapado.
+- `node tests/assistente/numeros.test.js [url]`: números certos (T-02, T-03, T-04, T-05, T-09, T-10, T-12, T-13, T-17, T-24, T-25). Compara o que se lê na Semana, no Dia, no PDF, no resumo e no assistente com um cálculo independente, em 200 conjuntos de dados de sementes fixas (`NUM_N=20` faz menos, `NUM_SO=casos` só os casos, `NUM_T=T-03` só um).
 - `node tests/assistente/app.test.js [url]`: o assistente ligado na app (botão Perguntar, folha, voltar, barra de baixo, "Percebi mal", Mais › Dados, interruptor, modo só de leitura).
 - `node tests/assistente/guia.test.js [url]`: guia nas 5 línguas (tema certo, fonte visível, sem doses, contacto primeiro com sinais de alarme).
 - `node tests/assistente/registo.test.js [url]`: registo com perguntas de seguimento ("o bebé acabou de comer"), nas 4 línguas da app.
