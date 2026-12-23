@@ -1503,7 +1503,7 @@ function ledgerParse(text, now, ctx) {
       all(PR + '(?<![a-z])' + BT + '\\s+(?:de |of )' + NM + NP, 0);
       all('(?<![a-z])(?:' + BT + '|' + MK + '(?: materno| materna| artificial| maternel)?|bebeu|bebio|drank|bu)\\s+(?:de |of )?' + NM + NP, 30);
       return v; };
-    const ORS = / (?:soro|suero|serum|oral|orale|bioral|pedialyte|dioralyte|adiaril|electrolit\w*|electrolyt\w*|re?h?idrat\w*|rehydrat\w*|sro|ors) /; // rehydration: more than 30 ml, and not milk
+    const ORS = / (?:soro|suero|serum|oral|orale|bioral|pedialyte|dioralyte|adiaril|electrolit\w*|electrolyt\w*|re?h?idrat\w*|rehydrat\w*|sro|ors|redrate|dioralite|hidraplex|sueroral|adiarin|alhydrate|sumos?|sucos?|zumos?|juices?|jus|aguas?|water|eau|cha|tea|infusion|tisane|te) /; // rehydration, water and juice: more than 30 ml, and not milk
     const ors = q => clauses[q] && ORS.test(' ' + lgNorm(lgWords(clauses[q])).replace(/[^a-z0-9]+/g, ' ') + ' ');
     const mg = [...String(text).matchAll(/(\d+(?:[.,]\d+)?)\s*(?:mg|mcg|mili?grama|milligram|miligramo)/gi)].map(m => parseFloat(m[1].replace(',', '.')));
     for (const r of out) if (r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && !r._hv && ((r._cs || []).some(ors) || (r.ml <= 30 || mg.includes(r.ml)) && !(r._cs || []).some(q => said(q).includes(r.ml)))) r._hv = { f: 'med', v: r.ml }; }
