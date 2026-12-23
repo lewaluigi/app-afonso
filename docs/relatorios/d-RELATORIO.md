@@ -133,6 +133,11 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - **Decisão:** numa frase com mg por ml, um biberão pequeno dito só com «bebeu 20 ml» leva o aviso, mesmo sendo leite. É um toque a mais, contra o risco de guardar um medicamento como leite.
 - **Fica por resolver:** em mãos livres, depois do aviso, responder «confirmo» ou «é leite» não grava nem é explicado. «Sim» grava.
 
+**Décima terceira ronda** (`d-verificador-doses-13.md`, sobre `12c6de2`): **aprovada, com uma reserva**.
+
+- **Reserva:** «brufen 40 mg/ml, 3 ml e redrate 60 ml» grava um biberão de 60 ml sem aviso. Acontece com sumo e com marcas de soro que a app não conhece. A dose do medicamento fica certa.
+- **Decisão:** a 103 sai assim para os testes, porque nenhuma dose fica errada, e os nomes entram na 104.
+
 ## Emulador, segunda ronda (T-103r)
 
 A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
@@ -326,3 +331,11 @@ No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando corr
 - **Causa:** está no ensaio. Lia o texto da folha 300 ms depois de a abrir, e o aviso «Esta conta já guarda o acesso de uma família» só aparece quando o servidor responde. Num computador lento, o aviso chegava depois dessa leitura, mas ainda a tempo de estar à vista antes do toque em «Guardar».
 - **Prova:** com a resposta do servidor atrasada 500 ms e 1,5 s antes do toque, o ensaio antigo falha sempre da mesma maneira. O novo lê a folha logo antes do toque e passa.
 - **A app não mudou.** Com o toque dado 350 ms depois de preencher, sem tempo para ler o aviso, também não substitui em silêncio.
+
+## Emulador, terceira ronda (sobre `12c6de2`)
+
+- **Resultado:** 64 de 65 no APK de testes ([51335066108](https://github.com/lewaluigi/app-afonso/actions/runs/51335066108)) e 62 de 63 na segunda corrida ([51339395564](https://github.com/lewaluigi/app-afonso/actions/runs/51339395564)). O APK novo não saiu.
+- **O que falhou:** só «telemóvel cheio (menos de 10 MB livres)», que é uma condição do ensaio e não uma resposta da app. O telemóvel ficou com 16 384 KB livres nas duas.
+- **Causa provável:** é espaço que o sistema guarda para si. A app já não conseguia abrir a base e avisou, e os pontos seguintes do telemóvel cheio passaram.
+- **O que mudou:** o ensaio tenta escrever mais 1 MB e só aceita o telemóvel como cheio se o sistema responder «sem espaço». O código da app não mudou.
+- **Também no mesmo commit:** os ensaios `morta`, `respostas` e `tempo` deixam de falhar por uma pausa da máquina (`e-diario.md`).
