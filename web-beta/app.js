@@ -393,7 +393,7 @@ function badField(n, msg) {
 }
 function fieldOk() { const e = $('#err'); if (e) e.remove(); for (const x of document.querySelectorAll('#sheet [aria-invalid]')) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); } }
 // a hint that does not fit gives way to a shorter one; the whole of it is in the aria-label (T-31)
-const HINTS = { 'Escreve, fala ou pergunta': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala o que aconteceu': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala a tua pergunta': ['A tua pergunta', 'Escreve'], 'Escreve uma pergunta': ['A tua pergunta', 'Escreve'], 'Outra quantidade (ml)': ['Outra (ml)'] };
+const HINTS = { 'Escreve, fala ou pergunta': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala o que aconteceu': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala a tua pergunta': ['A tua pergunta', 'Escreve'], 'Escreve uma pergunta': ['A tua pergunta', 'Escreve'], 'Outra quantidade (ml)': ['Outra (ml)'], 'Avó, Ama': ['Avó'] };
 let hintCv;
 function fitHints(root) {
   for (const el of root.querySelectorAll('input[placeholder]')) {

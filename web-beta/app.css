@@ -719,3 +719,24 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .sumr .dot{flex:none;width:.7rem;height:.7rem;border-radius:50%}
 .sumr .grow{flex:1;min-width:0}.sumr b,.sumr small{display:block}.sumr small{color:var(--mute);font-variant-numeric:tabular-nums}
 .sumr i{font-style:normal;color:var(--mute)}
+/* The smallest phones (320 px) with the letter at 200%: the space around the text does not grow with the letter, and a word
+   that would not fit in the line whole has a slightly smaller letter (never under 1.4 times the normal one) instead of being cut (T-106l) */
+#view,#sheet,#hdr{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}
+@container (max-width: 12rem){
+  :is(.card,.alert,.mrow,.tl li,.kv,.lgrow,.empty){padding-inline:min(var(--s3),4cqw)}
+  .btn,.chips button,.seg button,.dawnx{padding-inline:min(var(--s2),3cqw)}
+  .mrow{gap:var(--s1)}.mrow .chev{font-size:1rem}
+  #view .quick.tiles .val{font-size:min(var(--t-num),14.5cqw)}
+  .alert,.btn,.chips button,#sheet h3{hyphenate-limit-chars:12 5 4}
+  h2,h3,summary{font-size:min(var(--t-h2),10.4cqw)}
+  .btn.wide{font-size:min(var(--t-body),8.4cqw)}.btn.sm{font-size:min(var(--t-ui),8.4cqw)}
+  input:is([type=text],[type=search],:not([type])){padding-inline:min(var(--s3),3.4cqw)}
+  input:is([type=datetime-local],[type=date]){font-size:min(var(--t-body),5.9cqw)}
+  .row:has(>#lgwtime){flex-wrap:wrap}.row:has(>#lgwtime)>.mute{flex:1 1 100%!important}
+  #hdr .name{font-size:min(var(--t-h1),13cqw)}
+}
+:root[data-dawn] body{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}
+@container (max-width: 12rem){
+  :root[data-dawn] #view .run .t b,:root[data-dawn] .btn{font-size:min(var(--t-body),9.6cqw)}
+}
+@media (max-width:350px){#nav button{font-size:min(var(--t-cap),5.4vw)}}
