@@ -22,10 +22,11 @@
 ✓ T-24 fr: sem consulta com data, a app diz o que falta e mostra 30 dias
 ✓ T-24 fr: o botão leva às consultas
 ✓ T-24 consulta dada como feita mas sem data: diz que falta a data
+✓ T-24 uma vacina feita sem data não é uma consulta sem data
 ✓ T-24 consulta há mais de 92 dias: os gráficos param aos 92, dizem-no, e o PDF leva tudo
 ✓ 92 dias: as datas por baixo não se sobrepõem
 ✓ T-24 fr, letra a 100%: os cinco períodos cabem
 ✓ T-24 pt, letra a 200%: os cinco períodos cabem
 ✓ T-24 es, letra a 100%xl: os cinco períodos cabem
 
-28/28
+29/29

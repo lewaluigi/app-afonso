@@ -22,10 +22,11 @@
 ✗ T-24 fr: sem consulta com data, a app diz o que falta e mostra 30 dias · ["",7]
 ✗ T-24 fr: o botão leva às consultas
 ✗ T-24 consulta dada como feita mas sem data: diz que falta a data · ""
+✗ T-24 uma vacina feita sem data não é uma consulta sem data · ""
 ✗ T-24 consulta há mais de 92 dias: os gráficos param aos 92, dizem-no, e o PDF leva tudo · [7,7,"17/12/2026"]
 ✗ 92 dias: as datas por baixo não se sobrepõem · [1]
 ✓ T-24 fr, letra a 100%: os cinco períodos cabem
 ✗ T-24 pt, letra a 200%: os cinco períodos cabem · [["palavra partida","10,9h","10,9h"],["palavra partida","12,3h","12,3h"],["palavra partida","10,8h","10,8h"],["palavra partida","11,9h","11,9h"],["palavra partida","11,3h","11,3h"],["palavra partida","11,8h","11,8h"],["palavra partida","8,1h","8,1h"],["palavra partida","17","Q 17"],["palavra partida","18","S 18"],["palavra partida","19","S 19"],["palavra partida","20","D 20"],["palavra partida","21","S 21"],["palavra partida","22","T 22"],["palavra partida","23","Q 23"],["palavra partida","média","média 206"],["palavra partida","210","210"],["palavra partida","220","220"],["palavra partida","230","230"],["palavra partida","190","190"],["palavra partida","250","250"],["palavra partida","130",
 ✗ T-24 es, letra a 100%xl: os cinco períodos cabem · [["palavra partida","10,9h","10,9h"],["palavra partida","12,3h","12,3h"],["palavra partida","10,8h","10,8h"],["palavra partida","11,9h","11,9h"],["palavra partida","11,3h","11,3h"],["palavra partida","11,8h","11,8h"],["campo cortado","Escribe, habla o pregunta"]]
 
-5/28
+5/29

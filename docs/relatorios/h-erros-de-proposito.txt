@@ -1,0 +1,25 @@
+Primeira passagem: 19 de 20. O que escapou («uma vacina feita passa por consulta feita sem data») deu um caso novo ao ensaio periodo; os dois erros das consultas correram depois disso.
+
+a febre só conta acima de 38,0 · febre · apanhado · ✗ T-52 febre e dois medicamentos: a mais alta, em que dias houve febre, e 38,0 conta como febre · {"h":"Que temperatura teve e que medicação tomou?","big":"38,6 °C","sub"
+as tomas desenhadas seis horas ao lado · febre · apanhado · ✗ T-52 as tomas estão por baixo das temperaturas, à hora certa, uma linha por medicamento · [["paracetamol","Vitamina D"],[186.79908799247508,196.99852176970498,229.39673
+os medicamentos que não cabem no desenho somem da tabela · febre · apanhado · ✗ T-52 só medicação, sete medicamentos: cinco no desenho, todos na lista e na tabela, e a app di-lo · {"h":"Que medicação tomou?","big":"14 tomas","sub":"Sem temperaturas
+o traço do intervalo é a média e não o do meio · febre · apanhado · ✗ T-64 7 dias de registos, período de 7: um ponto por intervalo, um traço por dia, e a tabela com o do meio, o mais longo e quantos · [{"dots":29,"mid":7,"rows":["qui 17/
+a última medição pára nos 24 meses · crescimento · apanhado · ✗ T-13 T-64 30 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"12,4 kg 01/06/2026","sub":"Mais 950 g desde 01/06/2026, em 1
+a diferença de peso é para o nascimento e não para a medição anterior · crescimento · apanhado · ✗ T-13 T-64 9 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"8,92 kg 18/12/2026","sub":"De cada 100 raparigas da mesma ida
+escala do crescimento sem valores redondos · crescimento · apanhado · ✗ T-75 9 meses, kg: a escala vai de passo certo em passo certo · [2.3,4.3,6.3,8.3,10.3]
+o PDF de um dia passado leva a medição mais nova · resumo · apanhado · ✗ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois · ["Bebé: resumo diário de 25/11/2026\n10 semanas e 3d (nascido a 13/09/2026)\n\nAlertas
+a idade do resumo é sempre a de hoje · resumo · apanhado · ✗ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois · ["Bebé: resumo diário de 25/11/2026\n3 meses e 1 sem. (nascido a 13/09/2026)\n\nAlerta
+o PDF imperial com a tabela em ml · resumo · apanhado · ✗ T-28 pt, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação · [["Biberão (ml)"],[]]
+fezes vermelhas fora dos alertas · resumo · apanhado · ✗ alertas: todas as febres com hora, 37 °C de fora, 38,0 dentro, e a cor de alerta · "Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feit
+sem medições, o alerta diz que não houve febre · resumo · apanhado · ✗ sem registos, os alertas dizem que não há medições, não que está tudo bem
+a idade conta horas e não dias do calendário · resumo · apanhado · ✗ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois · ["Bebé: resumo diário de 25/11/2026\n10 semanas e 4d (nascido a 13/09/2026)\n\nAlertas
+14 dias são 13 · periodo · apanhado · ✗ T-24 14 dias: o PDF e o resumo levam o mesmo período · [13,"11/12/2026","Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pai
+hoje entra nas médias · contas · apanhado · ✗ T-05 T-10 T-17 1 dia: gráficos, PDF, resumo e assistente iguais à conta à parte (38 comparações) · ["gráfico sleep, média de 7 dias: a app diz «false», a conta à parte 
+o peito de outra hora volta a vir com 10 minutos · outros · apanhado · ✗ T-35 peito de outra hora: minutos e lado vazios, e sem minutos não guarda nada · ["10,0","",1,false]
+Ligar 112 no fim da folha · outros · apanhado · ✗ T-27 ajuda urgente, letra 100%, day: «Ligar 112» vê-se sem deslizar e está antes da lista · {"y":780,"b":828,"h":844,"before":false}
+uma mamada esquecida é guardada sem perguntar · outros · apanhado · ✗ T-41 mamada de 170 min: guarda e pergunta se foi mesmo · [170,false,""]
+CSV com caracteres invisíveis · outros · apanhado · ✗ T-77 CSV em unidades imperiais: sem caracteres invisíveis, texto em oz e °F e colunas em métrico · "kind,start,end,logged_by,summary,detail,ml,left_min,right_min,temp_c
+desde a consulta conta também as vacinas · periodo · apanhado · ✗ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): 24 dias no gráfico e na tabela, com a média certa · [["Dia","7 dias","14 dias","30 dias
+uma vacina feita passa por consulta feita sem data · periodo · apanhado · ✗ T-24 uma vacina feita sem data não é uma consulta sem data · "Há consultas dadas como feitas, mas sem data. Escreve a data da última consulta para veres o que aconteceu
+
+21 de 21 apanhados
