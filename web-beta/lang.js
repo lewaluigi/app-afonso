@@ -1633,6 +1633,7 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 ["Ver mais {n}", "Show {n} more", "Ver {n} más", "Voir {n} de plus"],
 ["A mostrar {n} de {m} registos.", "Showing {n} of {m} entries.", "Se muestran {n} de {m} registros.", "{n} notes affichées sur {m}."],
 // 106: desenho e gráficos
+["Avó", "Grandma", "Abuela", "Mamie"],
 ["{a} xixi · {b} cocó", "{a} wet · {b} dirty", "{a} pis · {b} caca", "{a} pipi · {b} selles"],
 ["temperatura", "temperature", "temperatura", "température"],
 ["sem medição", "not taken", "sin medir", "non prise"],

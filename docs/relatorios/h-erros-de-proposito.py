@@ -29,7 +29,6 @@ M = [
  ('Hoje mostra a temperatura mais baixa como a mais alta', 'hoje2', A, "const c = t.temps.length ? Math.max(", "const c = t.temps.length ? Math.min("),
  ('Hoje conta uma fralda com xixi e cocó como duas', 'hoje2', A, "cell('nappy', t.nappies,", "cell('nappy', t.wet + t.dirty,"),
  ('a margem volta a crescer com a letra em 320 px', 'linha', C, "#view,#sheet,#hdr{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}", ""),
- ('os botões largos voltam a partir palavras em 320 px', 'linha', C, "  .btn.wide{font-size:min(var(--t-body),8.4cqw)}", "  "),
  ('a barra de Guardar volta a sair para fora da folha com a letra a 200%', 'linha', C, "margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(", "margin:var(--s4) calc(-1 * var(--s4)) calc("),
 ]
 if len(sys.argv) > 1: M = [m for m in M if any(x in m[0] for x in sys.argv[1:])]

@@ -739,6 +739,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
   input:is([type=datetime-local],[type=date]){font-size:min(var(--t-body),5.9cqw)}
   .row:has(>#lgwtime){flex-wrap:wrap}.row:has(>#lgwtime)>.mute{flex:1 1 100%!important}
   #hdr .name{font-size:min(var(--t-h1),13cqw)}
+  .big-num{font-size:min(3.6rem,27cqw)}.big-num input{max-width:100%}
 }
 :root[data-dawn] body{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}
 @container (max-width: 12rem){
