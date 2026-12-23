@@ -44,6 +44,8 @@ const C = [
   ['T-07', 'pt', 'mama', 'Desculpa, era na direita', 'm1', { s0: 'R', s1: 'R', lm: 0, rm: 12 }], ['T-07', 'pt', 'mama', 'Afinal foram 20 minutos', 'm1', { lm: 20, end: at('14:20') }], ['T-07', 'pt', 'sono', 'Afinal acordou às 13h40', 's1', { end: at('13:40') }],
   ['T-07', 'pt', 'sono', 'Engano, adormeceu às 12h15', 's1', { ts: at('12:15') }], ['T-07', 'pt', 'med', 'Engano, foi brufen', 'd1', { name: 'Brufen' }], ['T-07', 'pt', 'med', 'O ben-u-ron foi às 9 e meia, não às 10', 'd1', { ts: at('09:30') }],
   ['T-07', 'pt', 'med', 'A dose foi 3 ml, não 2,5', 'd1', { dose: '3 ml' }], ['T-07', 'pt', 'med', 'Afinal a febre era 37,8', 't1', { c: 37.8 }], ['T-07', 'pt', 'misto', 'A fralda afinal foi às 11h30', 'n1', { ts: at('11:30') }], ['T-07', 'pt', 'noite', 'Afinal foi às 10 e meia', 'b1', { ts: at('22:30', 21) }],
+  // «só dei»: a dose muda e o nome fica; «às 4 e meia» às 15:00 não pode ser a que ainda não chegou
+  ['T-07', 'pt', 'med', 'Afinal só dei 3 ml de ben-u-ron', 'd1', { dose: '3 ml' }], ['T-07', 'pt', 'bib', 'Afinal foi às 4 e meia', 'b1', { ts: at('04:30') }],
   // já está assim, ou não há registo que sirva: nada muda e nada nasce
   ['T-07', 'pt', 'med', 'Não foi brufen, foi ben-u-ron', null], ['T-07', 'pt', 'nada', 'Engano, era cocó', null], ['T-07', 'pt', 'bib', 'Afinal foi de manhã', null],
   ['T-07', 'pt-BR', 'xixi', 'Errei, era cocô', 'n1', { w: 0, d: 1 }], ['T-07', 'pt-BR', 'bib', 'Foi às 10h45, não às 11', 'b1', { ts: at('10:45') }],
@@ -54,7 +56,7 @@ const C = [
   ['T-55', 'es', 'bib', 'En realidad fueron 120', 'b1', { ml: 120 }], ['T-55', 'es', 'bib', 'Borra el último registro', 'b1', DEL], ['T-55', 'fr', 'bib', "Finalement c'était 120", 'b1', { ml: 120 }], ['T-55', 'fr', 'bib', 'Supprime le dernier enregistrement', 'b1', DEL]
 ];
 // o que não é uma correção segue o caminho de sempre
-const NAO = [['bib', 'Biberão de 120 às 14'], ['misto', 'Afinal o cocó tinha sangue'], ['bib', 'Afinal não respira bem'], ['bib', 'Foi ao médico hoje'], ['bib', 'Quantos biberões foram ontem?'], ['bib', 'Mudei a fralda, tinha xixi'], ['bib', 'Apaga todos os registos']];
+const NAO = [['bib', 'Biberão de 120 às 14'], ['misto', 'Afinal o cocó tinha sangue'], ['bib', 'Afinal não respira bem'], ['xixi', 'Engano, está roxo e não respira'], ['med', 'Afinal tem 39,9 de febre e não acorda'], ['med', 'Engano, engoliu 2 comprimidos'], ['med', 'Engano, dei 3 doses a mais de ben-u-ron'], ['bib', 'Foi ao médico hoje'], ['bib', 'Quantos biberões foram ontem?'], ['bib', 'Mudei a fralda, tinha xixi'], ['bib', 'Apaga todos os registos']];
 const TIRA = r => { const o = { ...r }; delete o.u; delete o.by; return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); };
 const vivo = p => p.evaluate(() => [...recs.values()].filter(r => r.k && r.k !== 'cfg' && !r.x && r.ts).map(r => ({ ...r })));
 const semear = async (p, S) => { await p.evaluate(S => { for (const r of [...recs.values()]) if (r.k && r.ts && !r.x) put({ ...r, x: 1 }, true); for (const r of S) { recs.delete(r.id); put({ ...r }, true); } LS.set('lgLast', []); document.body.classList.remove('open'); render(true); }, S); };

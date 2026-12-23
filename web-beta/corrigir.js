@@ -272,7 +272,10 @@ function scOpen(text, voice) {
   let q = null; try { q = scRead(text); } catch (e) { return false; } if (!q) return false;
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
   if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
-  if (typeof nluParse === 'function' && !(q.kinds.length === 1 && q.kinds[0] === 'temp') && !q.del) { let P = null; try { P = nluParse(String(text).replace(/\d+/g, ' '), null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return false; }
+  // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)
+  if (typeof nluParse === 'function' && !q.del) { let P = null; const s = String(text).replace(/\d+/g, ' ').replace(/\b(febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature|graus|degrees|grados|degr[eé]s)\b/gi, m => q.kinds.length === 1 && q.kinds[0] === 'temp' ? ' ' : m); try { P = nluParse(s, null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return false; }
+  // too much of a medicine is never a value to put right in silence
+  if (/\b(a mais|demais|demasiad[oa]s?|de mas|overdose|sobredos\w*|surdos\w*|too much|too many|extra dose|de trop|engoliu|swallowed|se trago|avale)\b/.test(lgNorm(text)) && /\b(ml|gotas?|dose|doses|dosis|comprimidos?|pastillas?|tablets?|pills?|comprimes?|drops|gouttes|medic\w*|remedio|xarope)\b/.test(lgNorm(text))) return false;
   const now = Date.now(), H = scFind(q, now);
   if (q.soft && !(H[0] && H[0].o && now - (H[0].r.end || H[0].r.ts) < 6 * 3600e3)) return false;
   if (q.bare && !H.length) return false;

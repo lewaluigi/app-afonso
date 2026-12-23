@@ -322,6 +322,9 @@
   ✗ T-60 pt «Xixi oito horas da manhã»
       esperado nappy x- 08:00?
       ficou    nappy x- 15:00
+  ✗ T-11 pt «Mamou 12 minutos na esquerda e 6 na direita há 40 minutos»
+      esperado breast E12 D6 14:20-14:38
+      ficou    breast E6 D6 14:20-14:32
   ✗ T-07 pt [xixi] «Enganei-me, era cocó» não abriu a correção: Percebi 1 registo Cancelar Enganei-me, era cocó Corrigir o texto Fralda: cocó Hoje × Guardar Toca num registo para o cor
   ✗ T-07 pt [xixi] «Engano, tinha xixi e cocó» não abriu a correção: Percebi 1 registo Cancelar Engano, tinha xixi e cocó Corrigir o texto Fralda: xixi e cocó Hoje × Guardar Toca num regist
   ✗ T-07 pt [xixi] «Afinal também tinha cocó» não abriu a correção: Percebi 1 registo Cancelar Afinal também tinha cocó Corrigir o texto Fralda: cocó Hoje × Guardar Toca num registo para o
@@ -341,6 +344,8 @@
   ✗ T-07 pt [med] «Afinal a febre era 37,8» não abriu a correção: Percebi 1 registo Cancelar Afinal a febre era 37,8 Corrigir o texto 37,8 °C Hoje × Guardar Toca num registo para o corri
   ✗ T-07 pt [misto] «A fralda afinal foi às 11h30» não abriu a correção: Xixi, cocó ou os dois? Cancelar Fralda · 15:00 Xixi Cocó Os dois Saltar Guardar já 1 de 1
   ✗ T-07 pt [noite] «Afinal foi às 10 e meia» não abriu a correção: Não percebi nenhum registo Cancelar 1 parte ficou por perceber Afinal foi às 10 e meia Corrigir o texto Não percebi: «
+  ✗ T-07 pt [med] «Afinal só dei 3 ml de ben-u-ron» não abriu a correção: Percebi 1 registo Cancelar Afinal só dei 3 ml de ben-u-ron Corrigir o texto Afinal só Ben-u-ron 3 ml · dado Hoje × Guard
+  ✗ T-07 pt [bib] «Afinal foi às 4 e meia» não abriu a correção: Não percebi nenhum registo Cancelar 1 parte ficou por perceber Afinal foi às 4 e meia Corrigir o texto Não percebi: «A
   ✗ T-07 pt [med] «Não foi brufen, foi ben-u-ron» devia dizer que nada mudou: Percebi 2 registos Cancelar Não foi brufen, foi ben-u-ron Corrigir o texto Não Brufen dado Hoje × Ben-u-ron dado Hoje × 
   ✗ T-07 pt [nada] «Engano, era cocó» devia dizer que nada mudou: Percebi 1 registo Cancelar Engano, era cocó Corrigir o texto Fralda: cocó Hoje × Guardar Toca num registo para o corrigi
   ✗ T-55 pt [bib] «Afinal foram 120» não abriu a correção: Não percebi nenhum registo Cancelar 1 parte ficou por perceber Afinal foram 120 Corrigir o texto Não percebi: «Afinal 
@@ -352,15 +357,19 @@
   ✗ T-07 «Biberão de 120 às 14» tratada como correção (sem)
   ✗ T-07 «Afinal o cocó tinha sangue» tratada como correção (sem)
   ✗ T-07 «Afinal não respira bem» tratada como correção (sem)
+  ✗ T-07 «Engano, está roxo e não respira» tratada como correção (sem)
+  ✗ T-07 «Afinal tem 39,9 de febre e não acorda» tratada como correção (sem)
+  ✗ T-07 «Engano, engoliu 2 comprimidos» tratada como correção (sem)
+  ✗ T-07 «Engano, dei 3 doses a mais de ben-u-ron» tratada como correção (sem)
   ✗ T-07 «Foi ao médico hoje» tratada como correção (sem)
   ✗ T-07 «Quantos biberões foram ontem?» tratada como correção (sem)
   ✗ T-07 «Mudei a fralda, tinha xixi» tratada como correção (sem)
   ✗ T-07 «Apaga todos os registos» tratada como correção (sem)
-  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951303371,"end":1797951303371,"id":"0mxytyo2nv2yq","u":1797951603551,"by":"Mãe"}]
-  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyoc5wpb9","u":1797951603893,"by":"Mãe"}]
-  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951604057,"end":1797951604057,"id":"0mxytyomln6p0","u":1797951604269,"by":"Mãe"}]
-  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951604454,"m":"bottle","ml":30,"id":"0mxytyoy1ip2a","u":1797951604681,"by":"Mãe"}]
-  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951604869,"m":"bottle","ml":40,"id":"0mxytyp9ljfy3","u":1797951605097,"by":"Mãe"}]
+  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951303814,"end":1797951303814,"id":"0mxytyoexyh1k","u":1797951603993,"by":"Mãe"}]
+  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyonr1wb1","u":1797951604311,"by":"Mãe"}]
+  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951604450,"end":1797951604450,"id":"0mxytyowtlwfz","u":1797951604637,"by":"Mãe"}]
+  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951604779,"m":"bottle","ml":30,"id":"0mxytyp5ooadq","u":1797951604956,"by":"Mãe"}]
+  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951605099,"m":"bottle","ml":40,"id":"0mxytypeiivsd","u":1797951605274,"by":"Mãe"}]
   ✗ T-06 pt-BR «O perímetro cefálico deu 41,2»
       esperado growth hc41.2 15:00
       ficou    temp 41.2 15:00
@@ -754,9 +763,9 @@
   ✗ T-55 fr [bib] «Finalement c'était 120» não abriu a correção: Je n'ai compris aucune note Annuler 1 partie n'a pas été comprise Finalement c'était 120 Corriger le texte Pas compris
   ✗ T-55 fr [bib] «Supprime le dernier enregistrement» não abriu a correção: Je n'ai compris aucune note Annuler 1 partie n'a pas été comprise Supprime le dernier enregistrement Corriger le texte
   T-06: 0/14
-  T-07: 2/39
+  T-07: 2/45
   T-08: 0/14
-  T-11: 4/14
+  T-11: 4/15
   T-14: 0/14
   T-15: 0/14
   T-16: 2/14
@@ -773,4 +782,4 @@
   T-58: 1/13
   T-60: 1/18
   T-74: 0/14
-Percebe (104): 29/318
+Percebe (104): 29/325
