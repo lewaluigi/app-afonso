@@ -291,7 +291,7 @@ ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 .gr .tk{fill:var(--fill)}
 .gr circle{stroke:var(--card);stroke-width:2}
 .gr .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.gr .now{opacity:.72}
+.gr .now{opacity:.55}
 .grv.sel .gr .b{opacity:.38}
 .grv.sel .gr .b[data-on]{opacity:1}
 .grv.sel .gr [data-on] circle{r:7px}
@@ -302,6 +302,7 @@ ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 .grv.sel+.grr{color:var(--ink);font-weight:650}
 .grc .legend i.k2{background:var(--c2)}
 .grc .legend i.ka{height:0;width:1.1rem;border-top:2px dashed var(--mute);border-radius:0;background:none;vertical-align:middle}
+.grc .legend i.kn{background:var(--c);opacity:.55}
 .grt{margin-top:var(--s1)}
 .grt summary{min-height:2.75rem;display:flex;align-items:center;color:var(--mute);font-size:var(--t-sub);cursor:pointer;list-style:none}
 .grt summary::-webkit-details-marker{display:none}
@@ -314,6 +315,7 @@ ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 @keyframes grf{from{opacity:0;transform:translateX(14px)}}
 .grw.back{animation:grb .26s var(--ease) both}
 .grw.fwd{animation:grf .26s var(--ease) both}
+.reps .f:last-of-type{margin-bottom:var(--s1)}.reps small{color:var(--mute)}.reps .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:0 var(--s2)}.reps .dates .f{margin-top:0;margin-bottom:var(--s1)}.reps .seg button{min-height:2.75rem}
 
 /* ---------- Bebé: checklists, charts ---------- */
 .chk{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) .1rem;border-bottom:1px solid var(--line)}

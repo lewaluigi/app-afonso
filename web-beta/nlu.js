@@ -174,9 +174,25 @@ const NLU_KINDS = [
 const NLU_KIND_ORDER = ['dirty', 'wet', 'bottle', 'breast', 'solid', 'pump', 'tummy', 'nap', 'sleep', 'temp', 'med', 'vax', 'weight', 'height', 'bath', 'nappy', 'feed', 'appt', 'note'];
 const NLU_NAPPY = /\b(fraldas?|mudas?|nappy|nappies|diapers?|panal(?:es)?|couches?)\b/;
 
+const NLU_MON = {}; // name of the month -> 0 to 11
+['janeiro january enero janvier', 'fevereiro february febrero fevrier', 'marco march marzo mars', 'abril april avril', 'maio may mayo mai', 'junho june junio juin', 'julho july julio juillet', 'agosto august aout', 'setembro september septiembre setiembre septembre', 'outubro october octubre octobre', 'novembro november noviembre novembre', 'dezembro december diciembre decembre'].forEach((l, i) => l.split(' ').forEach(w => { NLU_MON[w] = i; }));
+const NLU_MONS = Object.keys(NLU_MON).join('|');
 const NLU_WD = { segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6, domingo: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, domingo_: 0, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 0 };
 // Periods: each match gives { p, n?, wd?, i } (i: position, so "hoje e ontem" keeps its order).
+const NLU_ORD = '(?::00)?(?: ?(?:st|nd|rd|th|er))?'; // "3rd", "1er"; and "a 3 de novembro", read as a clock time before the month was seen
 const NLU_PERIODS = [
+  // dates: "de 1 a 7 de novembro", "3 de novembro (de 2026)", "november 3rd", "desde novembro", "em novembro", "no dia 15", "na segunda", "ha 3 dias"
+  ['span', new RegExp('\\b(?:(?:de|do|entre|from|between|del|du|depuis|since|desde)(?: el| le| the| o| os)?(?: dias?| days?| jours?)? )?(\\d{1,2})' + NLU_ORD + '(?: (?:de |of )?(' + NLU_MONS + '))? (?:a|ao|e|to|and|al|y|et|au|until|ate)(?: o| el| le| the)?(?: dia)? (\\d{1,2})' + NLU_ORD + ' (?:de |of )?(' + NLU_MONS + ')(?: (?:de |del )?(20\\d\\d))?\\b')],
+  ['date', new RegExp('\\b(?:(desde|since|depuis) )?(?:(?:em|a|no|on|el|le|du|de|o|the) )?(?:(?:dia|the|el|le) )?(\\d{1,2})' + NLU_ORD + ' (?:de |of )?(' + NLU_MONS + ')(?: (?:de |del )?(20\\d\\d))?\\b')],
+  ['dateEn', new RegExp('\\b(?:(since) )?(?:on )?(' + NLU_MONS + ') (?:the )?(\\d{1,2})' + NLU_ORD + '(?: (20\\d\\d))?(?! ?(?:ml|oz|min|graus|kg|g|cm))\\b')],
+  ['mon', new RegExp('\\b(?:(desde|since|depuis) |(?:em|in|en|durante|during|pendant|de|of|do|no|au|este|this|ce|o|todo o|whole|all) )(?:(?:o |el |le )?(?:mes|mois|month) (?:de |of |d )?)?(?:todo |all |tout )?(' + NLU_MONS + ')(?: (?:de |del )?(20\\d\\d|passado|last|pasado|dernier))?\\b')],
+  ['mon', new RegExp('()\\b(' + NLU_MONS.split('|').filter(m => !/^(may|march|mars|mai|marco|marzo|abril|maio)$/.test(m)).join('|') + ')(?: (?:de |del )?(20\\d\\d))?\\b')],
+  ['dayN', /\b(?:(desde o|since the|desde el|depuis le) (?:dia )?|(?:no|do|on the|el|le) (?:dia )?|dia )(\d{1,2})(?::00)?(?: ?(?:st|nd|rd|th|er))?(?! ?(?:ml|oz|min|graus|kg|g|cm|h|vezes|times|fois|veces|dias|days|jours|semanas|weeks|semaines|meses|months|mois|ultim\w*|derni\w*|primeir\w*|premi\w*|primer\w*)\b)\b(?!:)/],
+  ['agoD', /\b(?:ha|faz|hace|il y a) (\d{1,3}) (?:dias|jours)\b(?! (?:que|sem|without|sin|sans|qu)\b)|\b(\d{1,3}) days ago\b/],
+  ['wd', /\b(?:na|no|nesta|neste|nessa|desta|on|last|this past|el|le) (?:passada |ultima |last )?(segunda|terca|quarta|quinta|sexta|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: feira)?(?! (?:vez|time|fois|semana|week|dose|toma)\b)(?: (?:passad[oa]|pasado|dernier))?\b/],
+  ['30d', /\b(?:(?:n?o|el|en el) )?ultimo mes\b|\b(?:in |over |during )?the (?:last|past) month\b|\bpast month\b|\b(?:le |ce |au cours du )?dernier mois\b/],
+  ['year', /\b(este ano|neste ano|this year|cette annee)\b/],
+  ['lastyear', /\b(ano passado|last year|ano pasado|l an dernier|annee derniere|l an passe|annee passee)\b/],
   ['d2', /\b(anteontem|antes de ontem|day before yesterday|anteayer|antes de ayer|avant hier)\b/],
   ['yday', /\b(ontem|yesterday|ayer|hier)\b/],
   ['today', /\b(hoje|today|hoy|aujourd hui|aujourd|este dia|ce jour|ate agora|so far)\b/],
@@ -184,14 +200,15 @@ const NLU_PERIODS = [
   ['morning', /\b(esta manha|de manha|this morning|in the morning|esta manana|por la manana|ce matin|le matin)\b/],
   ['afternoon', /\b(esta tarde|a tarde|this afternoon|in the afternoon|por la tarde|cet apres midi|l apres midi)\b/],
   ['dawn', /\b(madrugada|de madrugada|early hours|small hours|middle of the night|petit matin|au petit matin|en pleine nuit)\b/],
-  ['lastH', /\b(?:nas |in the |en las |dans les |durante as |over the )?(?:ultimas?|last|past|ultimas|dernieres?) (\d+) ?(?:min|h)?\b/],
-  ['lastDfr', /\b(?:ces |les )?(\d+) (?:derniers|dernieres) jours\b/],
+  ['lastD', /\b(?:n?os |in the |over the |en los |dans les |les |durante os )?(?:ultim[oa]s?|last|past|derniers?|dernieres?) (\d+) (dias|days|jours|semanas?|weeks?|semaines?|meses|months?|mois)\b/],
+  ['lastD', /\b(?:n?os |n?as |ces |les |los |las |the )?(\d+) (?:ultim[oa]s|derniers|dernieres|last) (dias|days|jours|semanas?|weeks?|semaines?|meses|months?|mois)\b/],
+  ['lastH', /\b(?:nas |in the |en las |dans les |durante as |over the )?(?:ultimas?|last|past|ultimas|dernieres?) (\d+)(?: ?(?:min|h)\b|(?= ?(?:$|ours\b|oras\b|eures\b|hs\b)))/],
   ['lastHfr', /\b(?:les |des )?(\d+) (?:dernieres|derniers) (?:heures|h|min)\b/],
   ['lastH1', /\b(?:na |in the |en la |dans la )?(?:ultima hora|last hour|past hour|derniere heure)\b/],
   ['7d', /\b(ultimos? 7 dias|ultima semana|last 7 days|past 7 days|past week|7 derniers jours|derniere semaine|ultimos siete dias)\b/],
-  ['lastweek', /\b(semana passada|a passada|com a passada|la pasada|que la pasada|la anterior|a anterior|the one before|na semana passada|semana anterior|last week|the week before|previous week|semana pasada|la semana pasada|semaine derniere|la semaine derniere|semaine precedente)\b/],
+  ['lastweek', /\b(semana passada|a passada|com a passada|la pasada|que la pasada|la anterior|a anterior|the one before|na semana passada|semana anterior|last week|the week before|previous week|semana pasada|la semana pasada|semaine derniere|la semaine derniere|semaine precedente|semaine passee)\b/],
   ['week', /\b(esta semana|essa semana|nesta semana|desta semana|dessa semana|nessa semana|this week|esta semana|cette semaine|da semana|por semana|per week|a la semana|par semaine)\b/],
-  ['lastmonth', /\b(mes passado|last month|mes pasado|mois dernier)\b/],
+  ['lastmonth', /\b(mes passado|mes anterior|last month|previous month|mes pasado|mois dernier|mois passe|mois precedent)\b/],
   ['month', /\b(este mes|neste mes|this month|ce mois)\b/],
   ['since', /\b(?:desde|since|depuis) (?:a |o |el |la |le )?(segunda|terca|quarta|quinta|sexta|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/],
   ['birthX', /\b(?:ao nascer|at birth|al nacer|a la naissance)\b/],
@@ -240,36 +257,83 @@ function nluMatchAll(defs, n, lang) {
   return out.sort((a, b) => a.i - b.i || b.m[0].length - a.m[0].length);
 }
 
-function nluEntities(n, lang, vocab) {
+// ---------- medicines by name ----------
+// A medicine named in a question is never swapped for another one. The names come from the records and the settings
+// (opt.meds) and from the common names below; spelling, accents and language do not matter ("Vitamin D", "vitamina d"),
+// the medicine does: a brand and its substance are not taken as the same thing.
+const NLU_MED_ONE = [[/\bbe[mn][ -]?[ou][ -]?r[ou][mn]\b/g, 'benuron'], [/\bibuprofen\w*/g, 'ibuprofeno'], [/\bparacetam\w*/g, 'paracetamol'], [/\bamoxi(?:cil\w*)?\b/g, 'amoxicilina'], [/\b(?:vitaminas?|vitamins?|vitamines?|vit)[ .-]+([bcdk]\d{0,2}|[ae]\d{0,2}(?= *(?:$|[?.!,;]| (?:hoje|ontem|today|yesterday|hoy|ayer|hier|aujourd|esta|this|cette|nos|nas|em|in|en)\b)))(?![a-z0-9])/g, 'vitamina_$1'], [/\b(?:vitaminas?|vitamins?|vitamines?)\b/g, 'vitamina'], [/\b(?:dolly prane|doli prane)\b/g, 'doliprane'], [/\bcal ?poll?\b/g, 'calpol'], [/\b(?:iron|hierro)\b/g, 'ferro'], [/\bprobiotic\w*|\bprobiotique\w*/g, 'probiotico'], [/\bsimethicone\b|\bsimeticon\w*/g, 'simeticone'], [/\bcortison\w*/g, 'cortisona'], [/\bantibiotic\w*|\bantibiotique\w*/g, 'antibiotico']];
+const NLU_MED_KNOWN = new Set('benuron ibuprofeno paracetamol amoxicilina brufen nurofen advil motrin calpol tylenol panadol doliprane efferalgan dafalgan apiretal dalsy junifen termalgin aspirina aspirine aspirin nolotil cetirizina cetirizine zyrtec aerius desloratadina loratadina clavamox augmentin azitromicina zithromax cefaclor cefuroxima ventilan salbutamol ventolin prednisolona betametasona celestone omeprazol gaviscon infacol aerom simeticone colimil biogaia reuteri probiotico ferro ferrum benadryl antibiotico cortisona vigantol dedrops melatonina'.split(' '));
+const NLU_MED_GEN = /^(gotas?|xaropes?|comprimidos?|supositorios?|solucao|suspensao|saquetas?|ampolas?|pomada|creme|oral|infantil|pediatric\w*|crianca|junior|baby|bebe|bebes|mg|ml|ui|iu|mcg|g|de|da|do|das|dos|e|the|of|para|for|com|sem|drops|syrup|jarabe|sirop|gouttes|medica\w*|medicin\w*|remedios?|dose|doses|manha|noite|tarde|dia|diaria|\d.*)$/;
+function nluMedCanon(s) { let x = nluFlat(s).replace(/['’`´()/+]/g, ' ').replace(/\s+/g, ' ').trim(); for (const [re, to] of NLU_MED_ONE) x = x.replace(re, to); return x; }
+const nluMedWords = s => nluMedCanon(s).split(/[^a-z0-9_]+/).filter(Boolean);
+// The words that identify a medicine: "Paracetamol 40 mg/ml xarope" is "paracetamol". A name made only of general words keeps them.
+function nluMedToks(name) { const a = nluMedWords(name), b = a.filter(w => !NLU_MED_GEN.test(w)); return b.length ? b : a; }
+// Does this record name answer to what was asked? All the words asked that belong to the name must be in it.
+const nluMedIs = (name, m) => { const T = nluMedToks(name); return m.toks.some(alt => alt.every(w => T.includes(w) || w === 'vitamina' && T.some(t => t.startsWith('vitamina')))); };
+// What was asked: { q: as it was written, toks: [[words of one medicine], ...], near: names it may be a misspelling of }, or null.
+function nluMedAsk(raw, names, n) {
+  names = names || []; const W = nluMedWords(raw), out = [], add = t => { if (!out.some(x => x.join() === t.join())) out.push(t); };
+  // a whole name from the records first: "Soro fisiologico" is one medicine, not two words
+  const all = names.map(nluMedToks).filter(t => t.length), used = new Set();
+  for (const t of [...all].sort((a, b) => b.length - a.length)) if (t.every(w => W.includes(w)) && !(t.length === 1 && !t[0].startsWith('vitamina') && !NLU_MED_KNOWN.has(t[0]) && nluKnown(t[0])) && !t.every(w => used.has(w))) { add(t); t.forEach(w => used.add(w)); }
+  for (const w of W) if (!used.has(w) && (NLU_MED_KNOWN.has(w) || w.startsWith('vitamina') || w.length >= 4 && all.some(t => t.includes(w)) && !nluKnown(w))) { add([w]); used.add(w); }
+  if (out.some(t => t[0].startsWith('vitamina_'))) for (let i = out.length - 1; i >= 0; i--) if (out[i].length === 1 && out[i][0] === 'vitamina') out.splice(i, 1);
+  // the name as the person wrote it, to say it back: "Aerius", "ibuprofen"
+  const asWritten = t => String(raw).split(/[\s,;?!.]+/).find(x => { const c = nluMedWords(x); return c.length === 1 && c[0] === t || nluFlat(x) === t; }) || t;
+  if (out.length) return { q: out.map(t => t.length === 1 && !t[0].includes('_') ? asWritten(t[0]) : t.join(' ').replace(/_(\w+)/g, (m, a) => ' ' + a.toUpperCase())).join(', '), toks: out };
+  // a word after "dei", "dose de", "medicamento" that is nothing the app knows: a medicine it does not know, or a misspelt one
+  const F = nluFlat(raw).replace(/[^a-z0-9]+/g, ' ').trim();
+  const re = /\b(?:dei|demos|deram|deu|dado|dada|dar|tomou|tomado|tomada|gave|given|give|took|taken|had|di|dimos|dio|dado|tomo|tomado|donne|donnee|pris|prise|doses?|dosis|tomas? de|toma|prises? de|medicament\w*|medicin\w*|remedio|xarope|syrup|jarabe|sirop)(?: (?:lhe|ao bebe|a bebe|him|her|the baby|al bebe|au bebe|le|lui|me|ja|of|de|da|do|d|o|a|os|as|the|el|la|los|las|l|du|des|any|some|algum|alguma|dose|doses|dosis|toma))* ([a-z][a-z0-9]{3,})\b/g;
+  let m, w = null; while ((m = re.exec(F))) { if (!nluKnown(m[1]) && !NLU_MED_GEN.test(m[1])) { w = m[1]; break; } re.lastIndex = m.index + 3; }
+  // or any unknown word that is almost the name of a medicine in the records or of a common one
+  const near = x => { const lim = x.length >= 7 ? 2 : 1, c = names.filter(nm => nluMedToks(nm).some(t => t.length >= 4 && nluDist(x, t, lim) <= lim)); return c.length ? c : null; };
+  if (!w) for (const x of F.split(' ')) if (x.length >= 5 && !nluKnown(x) && (near(x) || [...NLU_MED_KNOWN].some(k => k.length >= 6 && nluDist(x, k, 1) <= 1))) { w = x; break; }
+  return w ? { q: asWritten(w), toks: [[w]], near: near(w) || [], unsure: true } : null;
+}
+
+// the patterns that need a number are not tried (nor built, on the first question) when there is none
+const NLU_PERIODS0 = NLU_PERIODS.filter(p => !['span', 'date', 'dateEn', 'dayN', 'agoD', 'lastD', 'lastH', 'lastHfr'].includes(p[0]));
+function nluEntities(n, lang, vocab, medAsk) {
   const ent = { kinds: [], periods: [], qty: [], nums: [], cmp: [] };
   const ks = nluMatchAll(NLU_KINDS, n, lang).map(x => x.k);
   if (vocab) for (const w in vocab) if (new RegExp('\\b' + w.replace(/[^a-z0-9 ]/g, '') + '\\b').test(n)) ks.push(vocab[w]);
   if (NLU_NAPPY.test(n)) ks.push('nappy');
+  // a word that is nothing the app knows only counts as a medicine when no other kind of record was named
+  if (medAsk && !(medAsk.unsure && ks.some(k => k !== 'med'))) { ent.med = medAsk; if (!ks.includes('med')) ks.push('med'); }
   ent.kinds = [...new Set(ks)].sort((a, b) => NLU_KIND_ORDER.indexOf(a) - NLU_KIND_ORDER.indexOf(b));
   // "mudas de fralda com cocó" is dirty; "fralda" alone is any nappy
   ent.kind = ent.kinds[0] || null;
   if (ent.kinds.includes('wet') && ent.kinds.includes('dirty')) ent.kind = 'nappy';
+  // "quantos ml de paracetamol": the millilitres are of the medicine, not of a bottle
+  if (ent.kinds.includes('med') && ['bottle', 'feed', 'solid'].includes(ent.kind) && (ent.med || !/\b(biber\w*|bibero\w*|mamadeiras?|bottles?|formula|sopas?|papas?|comeu|bebeu|mamou)\b/.test(n))) ent.kind = 'med';
   // periods, in the order said
   const seen = new Set();
   const spans = [];
-  for (const x of nluMatchAll(NLU_PERIODS, n, lang)) {
+  for (const x of nluMatchAll(/\d/.test(n) ? NLU_PERIODS : NLU_PERIODS0, n, lang)) {
     const a = x.i, b = x.i + x.m[0].length;
     if (spans.some(([c, d]) => a >= c && b <= d)) continue; // inside a longer period ("noite passada", "semana passada")
+    // two readings share words ("da semana" and "semana passada"): the longer one is the period
+    const lastS = spans[spans.length - 1]; if (lastS && a < lastS[1]) { if (b - a <= lastS[1] - lastS[0]) continue; spans.pop(); ent.periods.pop(); seen.clear(); }
     if (x.k === 'birthX') continue; // "ao nascer" is about birth weight, not a period
     spans.push([a, b]);
     let p = { p: x.k, i: x.i };
-    if (x.k === 'lastDfr') p = { p: 'lastD', n: +x.m[1], i: x.i };
+    const y4 = v => /^20\d\d$/.test(v || '') ? +v : undefined, okD = v => +v >= 1 && +v <= 31;
+    if (x.k === 'lastD') { const v = +x.m[1], u = x.m[2]; if (!(v > 0)) continue; p = { p: 'lastD', n: v * (/^(sem|week)/.test(u) ? 7 : /^m/.test(u) ? 30 : 1), i: x.i }; if (p.n > 3660) { spans.pop(); continue; } if (p.n === 7 || p.n === 30) p = { p: p.n + 'd', i: x.i }; }
+    if (x.k === 'span') { if (!okD(x.m[1]) || !okD(x.m[3])) { spans.pop(); continue; } const m2 = NLU_MON[x.m[4]], m1 = x.m[2] ? NLU_MON[x.m[2]] : m2; p = { p: 'span', d: +x.m[1], mo: m1, d2: +x.m[3], mo2: m2, y: y4(x.m[5]), i: x.i }; }
+    if (x.k === 'date' || x.k === 'dateEn') { const D = x.k === 'date', dd = D ? x.m[2] : x.m[3]; if (!okD(dd)) { spans.pop(); continue; } p = { p: 'date', d: +dd, mo: NLU_MON[D ? x.m[3] : x.m[2]], y: y4(x.m[4]), since: !!x.m[1], i: x.i }; }
+    if (x.k === 'mon') p = { p: 'mon', mo: NLU_MON[x.m[2]], y: y4(x.m[3]), since: !!x.m[1], i: x.i };
+    if (x.k === 'dayN') { if (!okD(x.m[2])) { spans.pop(); continue; } p = { p: 'date', d: +x.m[2], since: !!x.m[1], i: x.i }; }
+    if (x.k === 'agoD') p = { p: 'agoD', n: +(x.m[1] || x.m[2]), i: x.i };
+    if (x.k === 'wd') p = { p: 'wd', wd: NLU_WD[x.m[1]], i: x.i };
     if (x.k === 'lastHfr') p = { p: 'lastH', n: /min/.test(x.m[0]) ? +x.m[1] / 60 : +x.m[1], i: x.i };
-    if (x.k === 'lastH') { const v = +x.m[1]; if (!(v > 0)) continue; p = { p: 'lastH', n: /min/.test(x.m[0]) ? v / 60 : v, i: x.i }; if (/\bdias\b|\bdays\b|\bjours\b|\bdias\b/.test(n.slice(x.i, x.i + x.m[0].length + 6))) p = { p: 'lastD', n: v, i: x.i }; }
+    if (x.k === 'lastH') { const v = +x.m[1]; if (!(v > 0)) continue; p = { p: 'lastH', n: /min/.test(x.m[0]) ? v / 60 : v, i: x.i }; }
     if (x.k === 'lastH1') p = { p: 'lastH', n: 1, i: x.i };
     if (x.k === 'since') p = { p: 'since', wd: NLU_WD[x.m[1]] != null ? NLU_WD[x.m[1]] : 0, i: x.i };
     // "ultimos 3 dias", "last 3 days"
-    const key = p.p + (p.n || '') + (p.wd || '');
+    const key = [p.p, p.n, p.wd, p.d, p.mo, p.y].join('/');
     if (seen.has(key)) continue; seen.add(key);
     ent.periods.push(p);
   }
-  const ld = /\b(?:ultimos?|last|past|ultimos|derniers?) (\d+) (?:dias|days|jours)\b/.exec(n);
-  if (ld) { ent.periods = ent.periods.filter(p => p.p !== 'lastH'); ent.periods.push({ p: 'lastD', n: +ld[1], i: ld.index }); }
   // overlapping matches: "noite passada" is night, not also "last"; "esta noite" not also "today"
   // one stretch of text is one period ("últimos 7 dias" is not also "last N days")
   ent.periods = ent.periods.filter((p, i, a) => a.findIndex(x => x.i === p.i) === i);
@@ -293,7 +357,9 @@ function nluEntities(n, lang, vocab) {
 
 // ---------- intents ----------
 // Each cue adds to an intent's score. Patterns run on the normalised text of any of the four languages.
-const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|como|porque|onde|sera|e normal|when|how|what|which|why|where|is|does|did|has|can|should|do|cuando|cuanto|cuantos|cuantas|cual|como|por que|porque|donde|es normal|quand|combien|quel|quelle|comment|pourquoi|ou|est ce|est il|a t il|c est)\b/;
+// Asking to see something is a question too: "mostra o que comeu ontem", "show me", "muéstrame", "montre-moi" (T-12).
+const NLU_REQ = /^(?:(?:por favor|please|sil te plait|s il te plait|s il vous plait|sil vous plait|ola|hello|hola|bonjour) )*(?:(?:me |nos )?mostra(?:r|s|me)?|(?:me |nos )?mostre|(?:me |nos )(?:diz|diga|fala)|diz (?:me|nos)|diga me|podes (?:me )?(?:mostrar|dizer)|pode (?:me )?(?:mostrar|dizer)|(?:ver|lista|listar|list|liste|lister) (?:o|a|os|as|me|the|all|todas|todos|toda|todo|el|la|las|los|le|les|toutes|tous|tout)|(?:quero|queria|gostava de|gostaria de|quiero|quisiera|querria) (?:ver|saber)|da me (?:o|a|os|as|uma)|show|tell me|let me (?:see|know)|give me (?:the|a|all)|(?:i want|i would like|i d like) to (?:see|know)|can you (?:show|tell)|muestra(?:me|r)?|ensena(?:me)?|dime|dame (?:el|la|los|las|un|una)|montre(?:r)?|affiche(?:r)?|dis moi|donne moi (?:le|la|les|un|une)|(?:je veux|je voudrais|j aimerais) (?:voir|savoir)|peux tu (?:me )?(?:montrer|dire)|(?:resumo|resume|resumen|summary|bilan) (?:de|do|da|dos|das|del|du|of|des)(?: (?:the|la|el|las|los|les|esta|este|this|cette|ce))? ?(?:hoje|ontem|dia|noite|semana|mes|ultim\w*|today|yesterday|day|night|week|month|last|hoy|ayer|noche|jour\w*|hier|nuit|semaine|mois|derni\w*|\d+))\b/;
+const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|o que|a que|como|porque|onde|sera|e normal|when|how|what|which|why|where|is|does|did|has|can|should|do|cuando|cuanto|cuantos|cuantas|cual|cuales|a que|lo que|como|por que|porque|donde|es normal|quand|combien|quel|quelle|quels|quelles|a quel|a quelle|qu est ce|qu a|ce qu|comment|pourquoi|ou|est ce|est il|a t il|c est)\b/;
 // ---------- signs of danger to life ----------
 // Not breathing, breathing badly, blue or purple, not reacting, a seizure, choking: the answer is only "call now".
 const NLU_SEVERE = /\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|respira mal|custa a respirar|dificuldade (?:em |a |para )?respirar|falta de ar|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|geme ao respirar|roxo|roxa|roxos|roxas|arroxead\w*|azul|azuis|azulad\w*|nao reage|nao responde|nao acorda|inconsciente|desmai\w*|convuls\w*|ataque|engasg\w*|sufoc\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can not breathe|breathing (?:fast|badly|strange\w*|weird\w*)|blue|purple|unresponsive|will not wake|can not wake|not waking|unconscious|limp|floppy|seizure|fitting|choking|choked|no respira|le cuesta respirar|dificultad para respirar|morad\w*|no reacciona|no se despierta|convulsi\w*|se atragant\w*|atragantad\w*|se ahoga|ahogandose|ne respire|respire mal|mal a respirer|difficulte a respirer|bleu|bleue|bleus|violet\w*|ne reagit|ne se reveille|inconscient\w*|s etouffe|etouff\w*)\b/;
@@ -333,7 +399,7 @@ const NLU_CUES = {
     [/\b(ultim[oa]s?|last|most recent|latest|ultimo|ultima|dernier|derniere|la derniere fois|a ultima vez|the last time|la ultima vez)\b/, 3],
     [/\b(quando (?:e que )?(?:(?:ele|ela|o bebe|a bebe|a menina|o menino|lhe) )?(?:foi|fez|comeu|mamou|bebeu|dormiu|adormeceu|acordou|tomou|teve|mudei|mudaram|trocaram|demos|dei|tomou)|when (?:did|was|were|has)|cuando (?:(?:el|ella|el bebe|la bebe) )?(?:fue|hizo|comio|mamo|bebio|durmio|se durmio|desperto|tomo|le di|cambie)|quand (?:a t il|est ce qu il a|est ce qu elle a|est ce qu on a|ai je|avons nous|a eu|est il|a til|a telle)|quand (?:il|elle) a)\b/, 4],
     [/\b(ha quanto tempo|a quanto tempo|faz quanto tempo|hace cuanto(?: tiempo)?|ca fait combien de temps|cela fait combien de temps|quanto tempo faz|desde quando nao|how long (?:since|ago|has it been)|when was the last|cuanto (?:tiempo )?hace|desde cuando no|depuis combien de temps|il y a combien de temps|depuis quand)\b/, 5],
-    [/\b((?:a )?que horas (?:\w+ )?(?:foi|fez|comeu|mamou|adormeceu|acordou|dormiu)|what time did|a que hora (?:fue|hizo|comio|mamo|se durmio|desperto)|a quelle heure (?:a t il|est il|a til|il a|elle a|s est il|sest il|s est elle|sest elle|sil est|til))\b/, 4]
+    [/\b((?:a )?que horas (?:\w+ )?(?:foi|fez|comeu|mamou|adormeceu|acordou|dormiu|dei|demos|deram|deu|tomou)|what time (?:did|was)|a que hora (?:\w+ )?(?:fue|hizo|comio|mamo|se durmio|desperto|di|dimos|dio|tomo)|a quelle heure (?:ai je|avons nous|on a|a t on|j ai)|a quelle heure (?:a t il|est il|a til|il a|elle a|s est il|sest il|s est elle|sest elle|sil est|til))\b/, 4]
   ],
   next: [
     [/\b(proxim[oa]s?|next|upcoming|siguiente|proxim[oa]|prochain\w*|a seguir|daqui a quanto|em quanto tempo|falta quanto|faltam quantas|quanto falta|how long until|how soon|cuanto falta|dans combien)\b/, 3],
@@ -413,6 +479,22 @@ function nluScore(n0, ent, lang, q) {
   const topic = nluMatchAll(NLU_HELP, n, lang)[0];
   if (sc.help) { if (topic) sc.help += 3; else if (!/\b(app|aplicac|aplicativo|aplicacion|application)\b/.test(n)) sc.help = Math.max(0, sc.help - 4); }
   if (topic && !sc.help && (q || /\b(como|how|comment|onde|where|donde|ou)\b/.test(n)) && ['share', 'export', 'install', 'backup', 'widget', 'theme', 'lang', 'viewer', 'privacy', 'remind'].includes(topic.k) && !data) sc.help = 5;
+  const asksWhen = /^(?:\w+ ){0,2}(?:quando|when|cuando|quand|a que horas?|que horas|what time|a quelle heure)\b/.test(n); if (sc.medgiven && asksWhen) { sc.last = Math.max(sc.last || 0, sc.medgiven) + 2; delete sc.medgiven; } // "quand est-ce que je lui ai donné ..."
+  // a medicine: "dei paracetamol hoje?" asks whether it was given; "que dose dei" asks for the last one (what dose to give is for the guide)
+  if (sc.medgiven && sc.total && /\b(quant[ao]s|how (?:many|much|often)|cuant[ao]s|combien)\b/.test(n)) { sc.total += 2; delete sc.medgiven; } // "how many times did I give"
+  if (sc.medgiven && /^(?:que|quais|qual|which|what|quels?|quelles?|cuales?|cual)\b.{0,20}\b(?:medic|remed|vitamin|dose|dosis)/.test(n)) { sc.total = sc.medgiven; delete sc.medgiven; }
+  if (k === 'med' && q && !/\b(devo|deve|posso|pode|should|can|may|debo|debe|puedo|puede|dois|doit|peux|peut|faut|preciso|need)\b/.test(n)) {
+    if (!sc.last && !sc.next && /\b(dose|doses|dosis|how much|quanto|cuanto|combien)\b/.test(n) && !(sc.total && (hasP || /\b(quant[ao]s|how many|cuant[ao]s|vezes|times|veces|fois|combien de)\b/.test(n)))) { sc.last = 5; delete sc.total; }
+    if (!sc.last && !sc.total && !sc.next && !sc.trend && !sc.compare && !sc.summary && !sc.medgiven && /\b(dei|demos|deram|deu|tomou|gave|give|given|took|had|di|dimos|dio|tomo|donne|pris|dado|dada)\b/.test(n)) sc[asksWhen ? 'last' : 'medgiven'] = 5;
+  }
+  if (k === 'med' && q && sc.medgiven === 5 && /^(?:que|quais|qual|which|what|quels?|quelles?|cuales?|cual)\b/.test(n)) { sc.total = 5; delete sc.medgiven; } // "que medicamentos tomou"
+  // temperatures of a period: "teve febre no último mês?", "a mais alta em novembro"
+  if (k === 'temp' && !(sc.alarm >= 6)) {
+    if (/\b(mais alt[ao]|maxim[ao]|highest|max|mas alt[ao]|plus haute?|plus elevee?)\b/.test(n)) { sc.total = 6 + (sc.last || 0); delete sc.last; delete sc.guide; }
+    else if (q && hasP && !sc.last && !sc.total && !sc.trend && !sc.compare && /\b(teve|houve|had|have|any|tuvo|ha tenido|hubo|a eu|eu)\b/.test(n)) { sc.total = 6; delete sc.guide; delete sc.said; }
+  }
+  // "mostra as fraldas de ontem", "o que comeu ontem": what there is in the period
+  if (data && !sc.last && !sc.total && !sc.next && !sc.trend && !sc.compare && !sc.summary && !sc.growth && !sc.help && !sc.normal && !(sc.guide >= 3) && !sc.medgiven && (NLU_REQ.test(n0) || /^(?:\w+ )?(?:o que|que|what|lo que|qu est ce qu\w*|ce qu\w*)\b/.test(n) && /\b(comeu|bebeu|mamou|tomou|ate|eat|drink|drank|fed|comio|bebio|tomo|mange|bu|pris|tete)\b/.test(n))) sc.total = 5;
   // a statement with a record and a number, said without a question, is something to log
   if (sc.said && data && !q && !sc.last && !sc.total && !sc.trend && !sc.normal && !(sc.guide >= 3)) sc.log = (sc.log || 0) + 3 + (ent.qty.length || ent.at ? 2 : 0);
   delete sc.said;
@@ -425,10 +507,12 @@ function nluScore(n0, ent, lang, q) {
   for (const c of ['chat_hi', 'chat_thanks', 'chat_bye', 'chat_ok']) if (sc[c] && words > 6) sc[c] -= 3;
   if (sc.chat_tired && (data || sc.guide >= 3) && !/\b(eu|i am|i m|me siento|estoy|je suis|j en peux|estou|ando)\b/.test(n)) sc.chat_tired -= 3;
   if (sc.chat_hi && words > 2) { const rest = Object.keys(sc).filter(x => !x.startsWith('chat') && sc[x] > 0); if (rest.length) sc.chat_hi = 0; }
+  // "are the bottles going up or down?", "tem andado a dormir menos?": only about something that is logged
+  if (data && (/\b(a (?:aumentar|diminuir|subir|descer|crescer)|aumentando|diminuindo|subindo|caindo|descendo|going (?:up|down)|increasing|decreasing|rising|dropping|aumentando|disminuyendo|subiendo|bajando|(?:augmente|diminue|baisse)(?:nt)?)\b/.test(n) || /\b(?:a|andado a|andou a|anda a) (?:dormir|comer|mamar|beber|fazer) (?:mais|menos)\b/.test(n))) sc.trend = (sc.trend || 0) + 4;
   // a bare question with a record kind and nothing else: "e o cocó?", "fraldas hoje?"
   if (data && !(sc.guide >= 3) && !Object.keys(sc).some(x => sc[x] > 0 && x !== 'guide')) {
     sc._bare = 1;
-    if (hasP) sc.total = 3; else if (k === 'vax' || k === 'appt') { sc.next = 2.4; sc.last = 2; } else { sc.last = 2.4; sc.total = 2; }
+    if (hasP) sc.total = ent.periods.some(p => ['7d', '30d', 'lastD', 'week', 'lastweek', 'month', 'lastmonth', 'mon', 'span', 'year', 'lastyear', 'since', 'date', 'agoD', 'wd'].includes(p.p)) ? 5 : 3; else if (k === 'vax' || k === 'appt') { sc.next = 2.4; sc.last = 2; } else { sc.last = 2.4; sc.total = 2; }
   }
   // a care topic asked as a question goes to the guide when nothing else is asked
   if (q && !data && !Object.keys(sc).some(x => sc[x] > 0)) sc.guide = 1.5;
@@ -440,12 +524,27 @@ function nluScore(n0, ent, lang, q) {
 const NLU_NAMES = { chat_hi: 'chat', chat_thanks: 'chat', chat_tired: 'chat', chat_bye: 'chat', chat_ok: 'chat' };
 // ctx: the previous turn ({ intent, ent, t }) for follow-ups; vocab: words this family taught the assistant (word -> kind).
 const data0 = ent => !!ent.kind && ent.kind !== 'note';
+// "medicação da semana passada", "fraldas nos últimos 7 dias", "próxima dose do paracetamol", "média de sono": only the kind
+// and a stretch of days (or "next", "average"). Nothing that happened lasts a week, so it asks; it never is a record.
+const NLU_GLUE = /\b(de|da|do|das|dos|d|a|o|as|os|em|na|no|nas|nos|e|the|of|for|in|on|and|la|el|las|los|del|en|y|du|des|le|les|l|et|au|por|per|par|dia|day|jour|total|resumo|resumen|summary|resume|bilan|lista|list|liste|numero|number|nombre|registos?|registros?|entries|notes)\b/g;
+function nluNoun(n, ent, raw, lang) {
+  if (!ent.kind || ent.qty.length || ent.at) return false;
+  const long = ent.periods.some(p => ['7d', '30d', 'lastD', 'week', 'lastweek', 'month', 'lastmonth', 'mon', 'span', 'year', 'lastyear', 'since'].includes(p.p)), ask = /\b(proxim[oa]s?|next|siguientes?|prochaine?s?|ultim[oa]s?|last|derniere?s?|medias?(?= de\b| diari| por\b| hoje\b| hoy\b|$)|average|promedio|moyenne)\b/g;
+  if (/\b(?:y|e) medi[ao]\b/.test(n)) return false; // "durmió hora y media": a half, not an average
+  if (!long && !ask.test(n)) return false;
+  let r = n; for (const [a, b] of [...ent.spans].sort((x, y) => y[0] - x[0])) r = r.slice(0, a) + ' ' + r.slice(b);
+  for (const [, re, ls] of NLU_KINDS) if (!ls || ls.includes(lang)) r = r.replace(new RegExp(re.source, 'g'), ' ');
+  r = r.replace(new RegExp(NLU_NAPPY.source, 'g'), ' ').replace(ask, ' ');
+  if (ent.med) { const T = new Set(ent.med.toks.flat().flatMap(t => t.split('_'))); r = r.split(' ').filter(w => !T.has(w) && !nluMedWords(w).some(x => T.has(x))).join(' '); }
+  return !r.replace(NLU_GLUE, ' ').trim();
+}
 function nluParse(text, ctx, opt) {
   opt = opt || {};
   const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
   const { n, lang } = nluNorm(raw, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));
-  const q = /\?\s*$/.test(raw) || NLU_Q.test(n);
-  const ent = nluEntities(n, lang, opt.vocab);
+  let q = /\?\s*$/.test(raw) || NLU_Q.test(n) || NLU_REQ.test(n);
+  const ent = nluEntities(n, lang, opt.vocab, nluMedAsk(raw, opt.meds, n));
+  if (!q) q = nluNoun(n, ent, raw, lang);
   let { sc, bare, topic } = nluScore(n, ent, lang, q);
   ent.topic = topic;
   let chat = null;
@@ -462,6 +561,7 @@ function nluParse(text, ctx, opt) {
     const prev = ctx.ent || {};
     const nent = { ...prev, ...Object.fromEntries(Object.entries(ent).filter(([k, v]) => v != null && !(Array.isArray(v) && !v.length))) };
     if (!ent.kind) { nent.kind = prev.kind || null; nent.kinds = prev.kinds || []; }
+    if (!ent.med) nent.med = !ent.kind && nent.kind === 'med' ? prev.med || null : null; // the medicine asked before goes on only while the talk is about it
     if (!ent.periods.length) nent.periods = prev.periods || [];
     if (!ent.cmp.length) nent.cmp = []; // "e ontem?" after "está a dormir mais?" drops the comparison words
     let intent = ctx.intent;
@@ -503,7 +603,7 @@ function nluParse(text, ctx, opt) {
   if (conf < 0.25 && !alts.length) { top = 'unknown'; if (data0(ent)) alts = ent.periods.length ? ['total', 'last'] : ['last', 'total']; else if (ent.periods.length) alts = ['summary', 'total']; else if (q && n.split(' ').length >= 3) alts = ['guide', 'help']; }
   // a period said but not understood: ask between the two likeliest instead of assuming today
   let palts = null;
-  if (['total', 'compare', 'summary', 'trend'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
+  if (['total', 'compare', 'summary', 'trend', 'medgiven'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
   if (top === 'alarm' && NLU_SEVERE.test(n)) ent.severe = true;
   return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
@@ -530,8 +630,8 @@ function nluPeriodDoubt(n, ent) {
   if (/\b(boa noite|good night|buenas noches|bonne nuit|bom dia|good morning|buenos dias|boa tarde|buenas tardes)\b/.test(r)) return null;
   const seen = (ent.periods || []).map(p => p.p), hints = [];
   for (const [code, re] of NLU_PHINT) if (re.test(r)) {
-    if (seen.includes(code) || code === 'night' && seen.includes('dawn') || code === 'week' && seen.some(x => ['lastweek', '7d'].includes(x)) || code === 'week' && hints.includes('lastweek')) continue;
-    if (code === 'lastD' && seen.some(x => ['lastD', '7d', 'week', 'lastweek'].includes(x))) continue;
+    if (seen.includes(code) || code === 'night' && seen.includes('dawn') || code === 'week' && seen.some(x => ['lastweek', '7d', 'lastD'].includes(x)) || code === 'week' && hints.includes('lastweek')) continue;
+    if (code === 'lastD' && seen.some(x => ['lastD', '7d', '30d', 'week', 'lastweek', 'agoD', 'date', 'span'].includes(x))) continue;
     hints.push(code);
   }
   if (!hints.length) return null;
@@ -554,8 +654,18 @@ function nluRange(p, now) {
     case 'afternoon': return [day(0, 12), Math.min(day(0, 19), now)];
     case 'dawn': { const h = new Date(now).getHours(); return h < 6 ? [today, now] : [today, day(0, 6)]; }
     case 'lastH': return [now - p.n * H, now];
-    case 'lastD': return [now - p.n * 24 * H, now];
-    case '7d': return [day(-7), now];
+    // "últimos N dias": N calendar days, today included, as on the screens
+    case 'lastD': return [day(1 - Math.max(1, Math.round(p.n))), now];
+    case '7d': return [day(-6), now];
+    case '30d': return [day(-29), now];
+    case 'agoD': return [day(-p.n), day(1 - p.n)];
+    case 'wd': { let back = (new Date(now).getDay() - p.wd + 7) % 7; if (!back) back = 7; return [day(-back), day(1 - back)]; }
+    // without a year: the most recent one that has begun
+    case 'mon': { const n0 = new Date(now), y = p.y || (p.mo <= n0.getMonth() ? n0.getFullYear() : n0.getFullYear() - 1); return [new Date(y, p.mo, 1).getTime(), p.since ? now : Math.min(now, new Date(y, p.mo + 1, 1).getTime())]; }
+    case 'date': { const n0 = new Date(now); let a = new Date(p.y || n0.getFullYear(), p.mo == null ? n0.getMonth() : p.mo, p.d); if (!p.y && a.getTime() > now) a = p.mo == null ? new Date(n0.getFullYear(), n0.getMonth() - 1, p.d) : new Date(n0.getFullYear() - 1, p.mo, p.d); return [a.getTime(), p.since ? now : Math.min(now, new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1).getTime())]; }
+    case 'span': { const n0 = new Date(now), at = (y, m, d) => new Date(y, m, d).getTime(); let y2 = p.y || n0.getFullYear(); if (!p.y && at(y2, p.mo2, 1) > now) y2--; let y1 = p.mo > p.mo2 ? y2 - 1 : y2; return [at(y1, p.mo, p.d), Math.min(now, at(y2, p.mo2, p.d2 + 1))]; }
+    case 'year': return [new Date(new Date(now).getFullYear(), 0, 1).getTime(), now];
+    case 'lastyear': { const y = new Date(now).getFullYear(); return [new Date(y - 1, 0, 1).getTime(), new Date(y, 0, 1).getTime()]; }
     case 'week': { const wd = (new Date(now).getDay() + 6) % 7; return [day(-wd), now]; }
     case 'lastweek': { const wd = (new Date(now).getDay() + 6) % 7; return [day(-wd - 7), day(-wd)]; }
     case 'month': { const x = new Date(today); x.setDate(1); return [x.getTime(), now]; }
@@ -570,10 +680,10 @@ function nluRange(p, now) {
 // The vocabulary is read from the rules themselves (every word the patterns above know), plus the common
 // words of each language, so that ordinary words are never "corrected" into baby words.
 const NLU_COMMON = {
-  pt: 'a o as os um uma uns umas de do da dos das em no na nos nas por pelo pela para com sem e ou que se eu tu ele ela nos vos eles elas me te lhe lhes meu minha meus minhas teu tua seu sua nosso nossa este esta isto esse essa isso aquele aquela aquilo ja nao sim mais menos muito muita pouco tem ter teve tinha ser foi era sao esta estou estava estao fica ficou vai vou foi fez faz fazer dar deu dei disse diz pode posso devo deve quero queria sei acho anda agora hoje ontem amanha depois antes ainda sempre nunca tambem so assim bem mal entao porque quando quanto como onde qual quais quem tudo nada todo toda todos todas outro outra mesmo mesma dia dias noite noites hora horas vez vezes semana mes ano filho filha neto neta netos netas avo avos mae pai mamae papai marido mulher nora genro sogra bebe nenem crianca menino menina casa cama colo agua coisa coisas certo errado bom boa grande pequeno tempo minuto minutos manha tarde gente voce voces aqui ali la acordado acordada direito melhor pior normal entre sobre ate desde durante contra cada algum alguma nenhum nenhuma muitos muitas poucos poucas tenho tens temos tinham estive esteve estamos estive dormir comer beber mamar fazer dizer saber querer poder dever ficar passar levar trazer deixar chamar chorar acordar deitar sentar andar falar olhar ver vi viu ouvir tomar tirar meter usar mudar trocar pesar medir crescer nascer nasceu nascido nascida comeu bebeu dormiu ficou parece parecia acontece aconteceu preciso precisa favor obrigado obrigada ajuda ajudar dizer meia meio quarto horas minutos segundos primeiro primeira segunda terceiro ultimo ultima proximo proxima novo nova velho velha forte fraco quente frio rapido devagar cedo tarde muitas vezes porque nada outra vez ainda nao registo registos registro registros registar registrar apagar'.split(' '),
-  en: 'a an the of in on at to for with and or but is are was were be been am do does did have has had not no yes my your his her our their he she it we they you i me him us them this that these those there here what when where which who why how many much more less very so too also just only still again now today yesterday tomorrow day days night nights hour hours time times week month year mum mom dad wife husband daughter son grandson granddaughter grandma grandpa baby babies kid child home bed thing things good bad big small little ok okay right wrong after before since ago about from up down out over get got give gave go went come came make made take took know think want need can could should would will just been being every each any some all other same then than between about above below during against each every some any none many few lots have having has had been being sleep eat drink feed make say know want need keep stay pass bring leave call cry wake lie sit walk talk look see saw seen hear take put use change weigh measure grow born ate drank slept stayed seems seemed happen happened please thanks help half quarter past minutes seconds first second third last next new old strong weak hot cold fast slow early late really actually maybe probably anyway still again though although because while entry entries record records delete both either neither another together'.split(' '),
-  es: 'a el la los las un una unos unas de del al en con sin por para y o que se yo tu el ella nosotros ellos ellas me te le les lo mi mis tu tus su sus nuestro este esta esto ese esa eso aquel ya no si mas menos muy mucho mucha poco tiene tener tuvo tenia ser fue era son esta estoy estaba estan va voy hizo hace hacer dar dio di dijo puede puedo debo debe quiero queria se creo ahora hoy ayer manana despues antes todavia siempre nunca tambien solo asi bien mal entonces porque cuando cuanto como donde cual quien todo nada otro otra mismo misma dia dias noche noches hora horas vez veces semana mes ano hijo hija nieto nieta abuela abuelo madre padre mama papa marido mujer nuera yerno bebe nino nina casa cama agua cosa cosas bueno buena grande pequeno tiempo minuto minutos tarde gente usted ustedes aqui alli normal entre sobre hasta desde durante contra cada algun alguna ningun ninguna muchos muchas pocos pocas tengo tienes tenemos estuve estuvo estamos dormir comer beber mamar hacer decir saber querer poder deber quedar pasar llevar traer dejar llamar llorar despertar acostar sentar andar hablar mirar ver vi vio oir tomar sacar meter usar cambiar pesar medir crecer nacer nacio nacido nacida comio bebio durmio quedo parece parecia pasa paso necesito necesita favor gracias ayuda ayudar media medio cuarto horas minutos segundos primero primera segundo tercero ultimo ultima proximo proxima nuevo nueva viejo vieja fuerte debil caliente frio rapido despacio temprano tarde lleva llevo duerma duerme coma come registro registros borrar'.split(' '),
-  fr: 'a au aux le la les un une des de du en dans avec sans par pour et ou que qui se je tu il elle nous vous ils elles me te lui leur mon ma mes ton ta tes son sa ses notre ce cette cet ces ca cela deja ne pas oui non plus moins tres beaucoup peu a ai as avons avez ont avait etre est suis es sommes sont etait va vais fait faire donne donner dit peut peux dois doit veux voulais sais crois maintenant aujourd hui hier demain apres avant encore toujours jamais aussi seulement ainsi bien mal alors parce quand combien comment ou quel quelle quels quelles qui tout rien autre meme jour jours nuit nuits heure heures fois semaine mois an fils fille petit petite enfant bebe maman papa mari femme mamie papi grand mere pere maison lit eau chose choses bon bonne grand temps minute minutes matin soir gens ici la normal entre sur sous jusqu depuis pendant contre chaque quelque aucun aucune beaucoup ai avez avons eu ete etre dormir manger boire teter faire dire savoir vouloir pouvoir devoir rester passer porter amener laisser appeler pleurer reveiller coucher asseoir marcher parler regarder voir vu entendre prendre mettre utiliser changer peser mesurer grandir naitre ne nee mange bu dormi reste semble semblait arrive arrivee besoin plait merci aide aider demi demie quart heures minutes secondes premier premiere deuxieme troisieme dernier derniere prochain prochaine nouveau nouvelle vieux vieille fort faible chaud froid vite lentement tot tard vraiment peut etre encore supprimer enregistrement installer application telephone'.split(' ')
+  pt: 'lista listar mostra mostrar mostre a o as os um uma uns umas de do da dos das em no na nos nas por pelo pela para com sem e ou que se eu tu ele ela nos vos eles elas me te lhe lhes meu minha meus minhas teu tua seu sua nosso nossa este esta isto esse essa isso aquele aquela aquilo ja nao sim mais menos muito muita pouco tem ter teve tinha ser foi era sao esta estou estava estao fica ficou vai vou foi fez faz fazer dar deu dei disse diz pode posso devo deve quero queria sei acho anda agora hoje ontem amanha depois antes ainda sempre nunca tambem so assim bem mal entao porque quando quanto como onde qual quais quem tudo nada todo toda todos todas outro outra mesmo mesma dia dias noite noites hora horas vez vezes semana mes ano filho filha neto neta netos netas avo avos mae pai mamae papai marido mulher nora genro sogra bebe nenem crianca menino menina casa cama colo agua coisa coisas certo errado bom boa grande pequeno tempo minuto minutos manha tarde gente voce voces aqui ali la acordado acordada direito melhor pior normal entre sobre ate desde durante contra cada algum alguma nenhum nenhuma muitos muitas poucos poucas tenho tens temos tinham estive esteve estamos estive dormir comer beber mamar fazer dizer saber querer poder dever ficar passar levar trazer deixar chamar chorar acordar deitar sentar andar falar olhar ver vi viu ouvir tomar tirar meter usar mudar trocar pesar medir crescer nascer nasceu nascido nascida comeu bebeu dormiu ficou parece parecia acontece aconteceu preciso precisa favor obrigado obrigada ajuda ajudar dizer meia meio quarto horas minutos segundos primeiro primeira segunda terceiro ultimo ultima proximo proxima novo nova velho velha forte fraco quente frio rapido devagar cedo tarde muitas vezes porque nada outra vez ainda nao registo registos registro registros registar registrar apagar'.split(' '),
+  en: 'a an the list show tell see know want like of in on at to for with and or but is are was were be been am do does did have has had not no yes my your his her our their he she it we they you i me him us them this that these those there here what when where which who why how many much more less very so too also just only still again now today yesterday tomorrow day days night nights hour hours time times week month year mum mom dad wife husband daughter son grandson granddaughter grandma grandpa baby babies kid child home bed thing things good bad big small little ok okay right wrong after before since ago about from up down out over get got give gave go went come came make made take took know think want need can could should would will just been being every each any some all other same then than between about above below during against each every some any none many few lots have having has had been being sleep eat drink feed make say know want need keep stay pass bring leave call cry wake lie sit walk talk look see saw seen hear take put use change weigh measure grow born ate drank slept stayed seems seemed happen happened please thanks help half quarter past minutes seconds first second third last next new old strong weak hot cold fast slow early late really actually maybe probably anyway still again though although because while entry entries record records delete both either neither another together'.split(' '),
+  es: 'a el la saliendo salir bajando subiendo lista listar muestra muestrame ensena ensename dime dame quiero quisiera saber los las un una unos unas de del al en con sin por para y o que se yo tu el ella nosotros ellos ellas me te le les lo mi mis tu tus su sus nuestro este esta esto ese esa eso aquel ya no si mas menos muy mucho mucha poco tiene tener tuvo tenia ser fue era son esta estoy estaba estan va voy hizo hace hacer dar dio di dijo puede puedo debo debe quiero queria se creo ahora hoy ayer manana despues antes todavia siempre nunca tambien solo asi bien mal entonces porque cuando cuanto como donde cual quien todo nada otro otra mismo misma dia dias noche noches hora horas vez veces semana mes ano hijo hija nieto nieta abuela abuelo madre padre mama papa marido mujer nuera yerno bebe nino nina casa cama agua cosa cosas bueno buena grande pequeno tiempo minuto minutos tarde gente usted ustedes aqui alli normal entre sobre hasta desde durante contra cada algun alguna ningun ninguna muchos muchas pocos pocas tengo tienes tenemos estuve estuvo estamos dormir comer beber mamar hacer decir saber querer poder deber quedar pasar llevar traer dejar llamar llorar despertar acostar sentar andar hablar mirar ver vi vio oir tomar sacar meter usar cambiar pesar medir crecer nacer nacio nacido nacida comio bebio durmio quedo parece parecia pasa paso necesito necesita favor gracias ayuda ayudar media medio cuarto horas minutos segundos primero primera segundo tercero ultimo ultima proximo proxima nuevo nueva viejo vieja fuerte debil caliente frio rapido despacio temprano tarde lleva llevo duerma duerme coma come registro registros borrar'.split(' '),
+  fr: 'a au aux blesser liste lister affiche afficher montre montrer dis donne voudrais voir savoir le la les un une des de du en dans avec sans par pour et ou que qui se je tu il elle nous vous ils elles me te lui leur mon ma mes ton ta tes son sa ses notre ce cette cet ces ca cela deja ne pas oui non plus moins tres beaucoup peu a ai as avons avez ont avait etre est suis es sommes sont etait va vais fait faire donne donner dit peut peux dois doit veux voulais sais crois maintenant aujourd hui hier demain apres avant encore toujours jamais aussi seulement ainsi bien mal alors parce quand combien comment ou quel quelle quels quelles qui tout rien autre meme jour jours nuit nuits heure heures fois semaine mois an fils fille petit petite enfant bebe maman papa mari femme mamie papi grand mere pere maison lit eau chose choses bon bonne grand temps minute minutes matin soir gens ici la normal entre sur sous jusqu depuis pendant contre chaque quelque aucun aucune beaucoup ai avez avons eu ete etre dormir manger boire teter faire dire savoir vouloir pouvoir devoir rester passer porter amener laisser appeler pleurer reveiller coucher asseoir marcher parler regarder voir vu entendre prendre mettre utiliser changer peser mesurer grandir naitre ne nee mange bu dormi reste semble semblait arrive arrivee besoin plait merci aide aider demi demie quart heures minutes secondes premier premiere deuxieme troisieme dernier derniere prochain prochaine nouveau nouvelle vieux vieille fort faible chaud froid vite lentement tot tard vraiment peut etre encore supprimer enregistrement installer application telephone'.split(' ')
 };
 let NLU_VOC = null;
 function nluVocab() {
@@ -595,6 +705,8 @@ function nluVocab() {
   for (const l in NLU_NUM) for (const w in NLU_NUM[l].w) { words.add(w); if (w.length >= 4) domain.add(w); }
   // (and the written forms themselves: "gramos" is grams, never "grados")
   for (const l in NLU_SHORT) for (const k in NLU_SHORT[l]) { if (/^[a-z]{4,}$/.test(k)) words.add(k); for (const w of String(NLU_SHORT[l][k]).split(' ')) if (w) words.add(w); }
+  for (const w of NLU_MED_KNOWN) words.add(w); // names of medicines are never "corrected" into something else
+  for (const w in NLU_MON) words.add(w);
   for (const l in NLU_COMMON) for (const w of NLU_COMMON[l]) words.add(w);
   for (const st of stems) if (st.length >= 5) domain.add(st); // stems are targets too: "mamda" is near "mamad(a)"
   const byLen = new Map(); for (const w of domain) { const k = w.length; if (!byLen.has(k)) byLen.set(k, []); byLen.get(k).push(w); }
@@ -670,4 +782,4 @@ function nluRepair(toks, lang) {
   return out.filter(t => t !== '');
 }
 
-if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities, nluRepair, nluNearest, nluKey, nluKnown, nluVocab };
+if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities, nluRepair, nluNearest, nluKey, nluKnown, nluVocab, nluMedAsk, nluMedToks, nluMedIs };

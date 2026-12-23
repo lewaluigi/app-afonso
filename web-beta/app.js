@@ -208,7 +208,7 @@ function put(r, quiet) {
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); const saved = persist(b); if (!saved) fullAt = Date.now(); if (typeof jrPut === 'function') jrPut(r, saved); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); const saved = persist(b); if (!saved) fullAt = Date.now(); if (typeof jrPut === 'function') jrPut(r, saved && !unsaved.size); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
@@ -315,25 +315,11 @@ function nextSide() {
   return (f.s1 || (f.lm > 0 ? 'L' : 'R')) === 'L' ? 'R' : 'L';
 }
 const sideName = s => s === 'L' ? 'Esquerda' : s === 'R' ? 'Direita' : 'Ambas';
-function dayStats(d0) {
-  const d1 = addDays(d0, 1), now = Date.now(), inD = r => r.ts >= d0 && r.ts < d1;
-  const feeds = list('feed').filter(inD), nap = list('nappy').filter(inD);
-  let sleep = 0, longest = 0;
-  for (const s of list('sleep')) {
-    const e = s.end || now, ov = Math.min(e, d1, now) - Math.max(s.ts, d0);
-    if (ov > 0) { sleep += ov; longest = Math.max(longest, e - s.ts); }
-  }
-  const temps = list('temp').filter(inD);
-  return {
-    feeds: feeds.length, breast: feeds.filter(f => f.m === 'breast').length, bottle: feeds.filter(f => f.m === 'bottle').length,
-    breastMin: sum(feeds, f => (f.lm || 0) + (f.rm || 0)), ml: sum(feeds.filter(f => f.m === 'bottle'), 'ml'),
-    sleep, longest, wet: nap.filter(n => n.w).length, dirty: nap.filter(n => n.d).length,
-    pumpMl: sum(list('pump').filter(inD), 'ml'), tummy: sum(list('tummy').filter(inD), t => (t.end || now) - t.ts),
-    maxTemp: temps.length ? Math.max(...temps.map(t => t.c)) : null, meds: list('med').filter(inD)
-  };
-}
+// Days, sums and averages come from periodos.js, for the screens, the PDF, the summary, the link and the assistant alike.
+const pctx = () => pdCtx(list, Date.now());
+const dayStats = d0 => pdDayOf(pctx(), d0);
 function medStatus(m) {
-  const last = list('med').find(r => r.mid === m.id || r.name === m.name), now = Date.now();
+  const last = list('med').find(r => pdMedOf(r, m)), now = Date.now();
   let due;
   if ((m.everyH || 24) >= 24) {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), t = new Date(); t.setHours(h, mi, 0, 0);
@@ -530,7 +516,7 @@ function vHome() {
   h += '</div>';
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn);
-  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0], md = medList()[0], ns = nextSide();
+  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), la = list('nappy')[0], lt = list('temp')[0], md = medList()[0], ns = nextSide();
   const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `Mama, ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão, ${dc(lf.ml || 0)}${UM} ml` : 'Sólidos') + ', às ' + hm(lf.ts) : '';
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
   // No record yet: the value line says so in plain words instead of an abbreviation.
@@ -540,7 +526,7 @@ function vHome() {
   h += `<div class="quick tiles">
     ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'A decorrer' : ago(lf && lf.ts), rf ? 'Mama ' + sideName(rf.segs[rf.segs.length - 1].s).toLowerCase() : esc(feedSub))}
     ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir' : 'Acordado', ago(rs ? rs.ts : ls && ls.end), rs ? 'Desde as ' + hm(rs.ts) : ls ? 'Dormiu ' + dur(ls.end - ls.ts) : '')}
-    ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')}
+    ${dawn ? tile('nappy', 'Fralda', 'Última fralda', ago(la && la.ts), '') : tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')/* at night only the number is seen: it is any nappy (T-13) */}
     ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : none, lt ? agoH(lt.ts) : '')}
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
@@ -554,7 +540,7 @@ function vHome() {
   const recent = dayEvents(day0(now)), part = (n, one, many) => `<span>${n} ${n === 1 ? one : many}</span>`;
   h += `<h2 class="h2day">Hoje</h2>`;
   if (recent.length) h += `<p class="daysum">${[part(t.feeds, 'refeição', 'refeições'), t.sleep ? `<span>${dur(t.sleep)} de sono</span>` : '', part(t.wet, 'xixi', 'xixi'), part(t.dirty, 'cocó', 'cocós'), t.ml ? `<span>${dc(t.ml)}${UM} ml em biberão</span>` : ''].filter(Boolean).join(' · ')}</p>`;
-  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje.</p>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute intro">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute intro">Ainda sem registos hoje.</p>`;
   return h;
 }
 
@@ -605,6 +591,7 @@ function vHist() {
   if (hsub === 'week') return tabs + vGraphs();
   return tabs + vDay();
 }
+const sleepOverlap = d0 => { const C = pctx(), d1 = pdDayAdd(d0, 1), a = pdOver(C, list('sleep'), d0, d1); return a.reduce((n, r) => n + pdTime(C, [r], d0, d1), 0) - pdTime(C, a, d0, d1) >= MIN; };
 function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
@@ -623,6 +610,7 @@ function vDay() {
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
   <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  ${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
@@ -633,19 +621,48 @@ function tlRow(r, fresh) {
 }
 
 // the charts of the "Gráficos" tab and of Bebé › Peso, and the WHO tables, are in graficos.js
+// ---------- the period of what goes to the paediatrician: PDF, text summary and link ----------
+// 7 days, 30 days or two dates; kept while the app is open. Today is the last day of the first two.
+let repP = { k: '7', a: 0, b: 0 };
+const isoD = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const REP_MAX = 366;
+function repRange(mode) {
+  const today = day0(Date.now()); let from, last = today;
+  if (mode === 'day') from = last = day0(viewDay);
+  else if (mode === 'week' || repP.k === '7') from = pdDayAdd(today, -6);
+  else if (repP.k === '30') from = pdDayAdd(today, -29);
+  else { last = Math.min(today, day0(repP.b || today)); from = Math.min(last, day0(repP.a || pdDayAdd(last, -29))); }
+  return { from, last, to: pdDayAdd(last, 1), n: pdCount(from, last) + 1, day: mode === 'day' };
+}
+function repHtml() {
+  const r = repRange(), k = repP.k;
+  return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['30', '30 dias'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>
+    ${k === 'x' ? `<div class="dates"><label class="f"><span>De</span><input type="date" data-rep="a" value="${isoD(r.from)}" max="${isoD(Date.now())}"></label><label class="f"><span>Até</span><input type="date" data-rep="b" value="${isoD(r.last)}" max="${isoD(Date.now())}"></label></div>` : ''}<small>De ${dmy(r.from)} a ${dmy(r.last)}</small></div>`;
+}
+// The period changed: what is on screen (the Week page, the summary, the link) follows.
+function repChanged() { const sh = $('#sheet'); if (document.body.classList.contains('open') && $('#sumtx') && $('.reps', sh)) A.summary({ v: 'per' }); else if (document.body.classList.contains('open') && $('[data-a="sharemake"]', sh)) shareSheet(false); render(true); }
+document.addEventListener('change', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.rep; if (!k) return;
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(e.target.value), r = repRange(); let a = r.from, b = r.last; if (!m) return repChanged();
+  const t = Math.min(day0(Date.now()), new Date(+m[1], m[2] - 1, +m[3]).getTime()); if (k === 'a') { a = t; if (b < a) b = a; } else { b = t; if (a > b) a = b; }
+  if (pdCount(a, b) >= REP_MAX) { if (k === 'a') b = pdDayAdd(a, REP_MAX - 1); else a = pdDayAdd(b, 1 - REP_MAX); toast('No máximo um ano de cada vez'); }
+  repP = { k: 'x', a, b }; repChanged();
+});
+
 const RED_FLAGS = ['Febre de 38,0 °C ou mais num bebé com menos de 3 meses', 'Dificuldade em respirar, gemido, pausas na respiração, ou lábios ou pele azulados, acinzentados ou muito pálidos', 'Muito sonolento, mole ou difícil de acordar; choro fraco ou muito agudo', 'Recusa alimentar-se, ou muito menos fraldas com xixi do que o habitual', 'Vómitos repetidos, ou vómito verde ou com sangue', 'Sangue nas fezes, fezes pretas depois dos primeiros dias, ou fezes brancas/pálidas', 'Uma convulsão', 'Moleirinha (fontanela) saliente ou afundada', 'Manchas na pele que não desaparecem ao pressionar com um copo', 'Pele ou olhos amarelos a alastrar ou a agravar', 'Sentes que algo está seriamente errado'];
 function urgentHtml() {
   return `<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>${callRow()}`;
 }
+let healthN = 40; // how many rows of the health list are open; "Ver mais" opens 40 more
 function vHealth() {
   const s = S(), subs = [['log', 'Saúde'], s.mods.growth && ['growth', 'Peso'], s.mods.appts && ['appts', 'Consultas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Leite']].filter(Boolean);
   let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="sub" data-v="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (sub === 'log') {
     h += assistHome();
-    const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts).slice(0, 40);
+    const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
     h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Dar outra vez'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
-    <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
+    <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
     h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
     ${growthCard(growthTab)}
@@ -800,7 +817,7 @@ function readDraft() {
     if (x.t === 'ch' || x.t === 'col') { const v = $(`.chips[data-n="${x.n}"]`, sh).dataset.val; if (v) draft[x.n] = v; else delete draft[x.n]; continue; }
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
-    else if (x.t === 'dt') { if (el.value) draft[x.n] = new Date(el.value).getTime(); else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
+    else if (x.t === 'dt') { if (el.value) { const o = [+el.dataset.t, draft[x.n]].find(t => t > 0 && toLocal(t) === el.value); draft[x.n] = o ? Math.floor(o / MIN) * MIN : new Date(el.value).getTime(); /* not touched: the same moment, also in the hour that happens twice in October (T-103o) */ } else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
     else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
@@ -848,26 +865,52 @@ function medSheet() {
 // Each line is put together already in the app's language: labels by key, values as parameters, and the parents' own
 // words (notes, symptoms, questions, medicine names) exactly as they were written.
 const describeT = describe; // describe() already gives the app's language
+// Every dose given in a period, oldest first: name, dose, day and hour. A dose that was not written down is said, never left out.
+function medDoses(from, to) {
+  const cfg = S().meds;
+  return pdIn(pctx(), list('med'), from, to).sort((a, b) => a.ts - b.ts).map(r => { const m = cfg.find(x => x.id === r.mid); return { ts: r.ts, name: String(r.name || m && m.name || '').trim() || tx('Medicação sem nome'), dose: String(r.dose || '').trim() || tx('dose não registada'), note: String(r.note || '').trim(), r }; });
+}
+// The same medicine written with other capitals or accents is one medicine; the way it was last written is what shows.
+function medGroups(doses) {
+  const G = new Map(); for (const d of doses) { const k = pdName(d.name) || d.name; if (!G.has(k)) G.set(k, { name: d.name, a: [] }); const g = G.get(k); g.name = d.name; g.a.push(d); }
+  return [...G.values()];
+}
+// Colours of the stools in a period: how many of each; the ones a doctor should see, one by one.
+function stoolLines(from, to) {
+  const a = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((x, y) => x.ts - y.ts), red = c => { const x = COLS.find(y => y[0] === c); return !!(x && x[3]); }, by = {};
+  for (const r of a) (by[r.col] = by[r.col] || []).push(r);
+  return Object.keys(by).sort((x, y) => red(y) - red(x) || by[y].length - by[x].length).map(c => red(c) ? tr(lab(c)) + (LANG === 'fr' ? ' : ' : ': ') + by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; ') : tx(by[c].length === 1 ? '{a}: {n} fralda' : '{a}: {n} fraldas', { a: tr(lab(c)), n: by[c].length }));
+}
+// mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().
 function summaryText(mode) {
-  const s = S(), today = day0(Date.now()), end = mode === 'day' ? viewDay : today, n = mode === 'day' ? 1 : 7, days = [...Array(n)].map((_, i) => addDays(end, i - n + 1));
+  const s = S(), P = typeof mode === 'object' ? mode : repRange(mode), st = pdDays(pctx(), P.from, P.last);
   const name = s.name ? s.name : tx('Bebé');
-  const L = [mode === 'day' ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(end) }) : tx('{a}: resumo semanal de {b} a {c}', { a: name, b: dmy(days[0]), c: dmy(end) }),
+  const L = [P.day ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(P.last) }) : tx('{a}: resumo de {b} a {c}', { a: name, b: dmy(P.from), c: dmy(P.last) }),
     s.dob ? tx('{a} (nascido a {b})', { a: tr(ageText()), b: dmy(dobMs()) }) : tr(ageText()), ''];
-  const st = days.map(dayStats);
-  days.forEach((d, i) => {
-    const x = st[i], extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? x.meds.map(m => m.name).join(', ') : ''].filter(Boolean).join(' · ');
-    const p = { a: dmy(d), b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
+  for (const x of st) {
+    const when = x.today ? tx('{a} (até agora)', { a: dmy(x.d0) }) : dmy(x.d0);
+    if (!x.rec) { L.push(x.sleep ? tx('{a}: sem registos, além de {b} de sono que vinham da véspera', { a: when, b: dur(x.sleep) }) : tx('{a}: sem registos', { a: when })); continue; }
+    const extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? medGroups(medDoses(x.d0, x.d1)).map(g => g.name + (g.a.length > 1 ? ' ×' + g.a.length : '')).join(', ') : ''].filter(Boolean).join(' · ');
+    const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
     L.push(tx(`{a}: {b} refeições ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
-  });
-  if (n > 1) L.push('', tx('Médias diárias: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { a: dc(r1(sum(st, 'feeds') / n)), b: Math.round(sum(st, 'ml') / n) + UM, c: dur(sum(st, 'sleep') / n), d: dc(r1(sum(st, 'wet') / n)), e: dc(r1(sum(st, 'dirty') / n)) }));
-  const from = days[0], to = addDays(end, 1), inR = r => r.ts >= from && r.ts < to;
-  const extra = ['temp', 'sym', 'note'].flatMap(k => list(k)).filter(inR).sort((a, b) => a.ts - b.ts);
+  }
+  if (!P.day) L.push('', ...avgLines(st));
+  const md = medDoses(P.from, P.to);
+  L.push('', tx('Medicação') + ':', ...(md.length ? md.map(d => `- ${dmy(d.ts)} ${hm(d.ts)} ${d.name}: ${d.dose}${d.note ? '. ' + d.note : ''}`) : ['- ' + tx('Sem medicação registada neste período.')]));
+  const extra = ['temp', 'sym', 'note'].flatMap(k => pdIn(pctx(), list(k), P.from, P.to)).sort((a, b) => a.ts - b.ts);
   if (extra.length) { L.push('', tx('Temperaturas, sintomas e notas') + ':'); extra.forEach(r => { const [a, b] = describeT(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
-  const stools = list('nappy').filter(r => inR(r) && r.d && r.col); if (stools.length) L.push('', tx('Cor das fezes: {a}', { a: stools.map(r => tr(lab(r.col))).reverse().join(', ') }));
+  const stools = stoolLines(P.from, P.to); if (stools.length) L.push('', tx('Cor das fezes') + ':', ...stools.map(x => '- ' + x));
   const g = list('growth')[0]; if (g) L.push('', tx('Último registo de crescimento ({a}): {b}', { a: dmy(g.ts), b: describeT(g)[1] }));
   const qs = list('q').filter(q => !q.done); if (qs.length) { L.push('', tx('Perguntas para a consulta') + ':'); qs.forEach(q => L.push('- ' + q.text)); }
   L.push('', tx('Registo feito pelos pais, apenas informativo') + '.');
   return L.join('\n');
+}
+// The averages of a stretch of days, and how many days they come from.
+function avgLines(st) {
+  const M = k => pdMean(st, k), n = M('feeds').n;
+  if (!n) return [tx('Sem médias: não há dias completos com registos neste período.')];
+  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: dc(r1(M('feeds').v)), b: Math.round(M('ml').v) + UM, c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
+    ...(st.some(d => d.today || !d.rec) ? [tx('O dia de hoje e os dias sem registos não entram nas médias.')] : [])];
 }
 function download(name, text, type) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { toast('Transferência indisponível aqui: usa Copiar'); }
@@ -885,7 +928,9 @@ function csv() {
 const A = {
   tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } if (d.v === 'more') msub = ''; tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
-  sub(d) { if (sub !== d.v) enter = true; sub = d.v; render(true); },
+  morehealth() { healthN += 40; render(true); },
+  repper(d) { if (d.v === 'x' && repP.k !== 'x') { const r = repRange(); repP = { k: 'x', a: r.from, b: r.last }; } else repP = { ...repP, k: d.v }; repChanged(); },
+  sub(d) { if (sub !== d.v) { enter = true; healthN = 40; } sub = d.v; render(true); },
   hsub(d) { if (hsub !== d.v) enter = true; hsub = d.v; render(true); },
   msub(d) { enter = true; msub = d.v || ''; render(true); scrollTo({ top: 0 }); },
   openask() { if (ASK_ON()) return ASK_ACTIONS.askopen(); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); const el = $('#askq'); if (el) el.focus(); },
@@ -959,7 +1004,7 @@ const A = {
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
-  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
+  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
@@ -988,7 +1033,7 @@ const A = {
   },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
-  summary(d) { const t = summaryText(d.v); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3><textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
+  summary(d) { const day = d.v === 'day', t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
   sumcopy() { copy($('#sumtx').value); },
   sumshare() { navigator.share({ title: 'Resumo: ' + S().name, text: $('#sumtx').value }).catch(() => { }); },
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
