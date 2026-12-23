@@ -25,7 +25,7 @@ const LG = {
     temp: /\b(temperatura|febre|graus)\b/, med: /\b(vitaminas?|medic(?!os?\b|as?\b)\w*|gotas|remedio|xarope|paracetamol|ben-?u-?ron|benuron|brufen|ibuprofeno|supositorio|dipirona|tylenol|antibiotico|dose)\b/,
     sym: /\b(vomit\w*|bolc\w*|bolsou|golf\w*|toss\w*|tosse|diarreia|ranho|nariz|mancha|borbulha\w*|chorou|choro|choroso|colica\w*|soluc\w*|engasg\w*|sangue|irritad\w*|rabugent\w*|prisao de ventre|obstip\w*|febril)\b/,
     tummy: /\b(brucos|barriga para baixo|barriguinha para baixo)\b/, pump: /\b(extrai|extracao|bomba|extrair|tirei leite|tirei \d+ ?ml)\b/, weight: /\b(pesa|pesou|peso|quilos|kg)\b/, len: /\b(mede|mediu|comprimento|centimetros|cm|altura)\b/,
-    noteCue: /\b(sorri\w*|riu|riu-se|ri-se|gargalh\w*|bem[- ]disposto|bem[- ]disposta|contente|feliz|palr\w*|passe\w*|agarr\w*|brinc\w*|olh\w*|rebol\w*|sentou|sentou-se|gatinh\w*|dente|dentes|pediatra|consulta|vacina\w*|visita|rabugent\w*|agitad[oa]s?|calm[oa]s?|irritad[oa]s?|irrequiet[oa]s?|chorao|chorona|choramingas|birrent[oa]s?|resmung\w*|impacient\w*|manhos[oa]s?)\b/, bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
+    noteCue: /\b(medic[oa]|sorri\w*|riu|riu-se|ri-se|gargalh\w*|bem[- ]disposto|bem[- ]disposta|contente|feliz|palr\w*|passe\w*|agarr\w*|brinc\w*|olh\w*|rebol\w*|sentou|sentou-se|gatinh\w*|dente|dentes|pediatra|consulta|vacina\w*|visita|rabugent\w*|agitad[oa]s?|calm[oa]s?|irritad[oa]s?|irrequiet[oa]s?|chorao|chorona|choramingas|birrent[oa]s?|resmung\w*|impacient\w*|manhos[oa]s?)\b/, bath: /\b(banho|banhinho)\b/, andHalf: /^e meia$/, plusHalf: /(\d+) (?:graus )?e meio\b/,
     col: { yellow: /\bamarel/, green: /\b(verde|esverdead)/, brown: /\b(castanh|marrom|acastanhad)/, black: /\b(pret|negr)/, red: /\bvermelh/, white: /\b(branc|esbranquic|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*|diarreic\w*)/, soft: /\b(mole|moles|pastos\w*|cremos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*|caroc\w*)/, formed: /\b(formad\w*|consistente|firme|normal)\b/, hard: /\b(dur[oa]s?|bolinhas?|ressequid\w*|seco|seca)\b/, mucousy: /\b(muco|ranhos\w*|catarro)\b/ },
     dose: /(\d+(?:p\d)?|meio|meia)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|saquetas?)\b/,
@@ -79,7 +79,7 @@ const LG = {
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic(?!os?\b|as?\b)\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
     sym: /\b(vomit\w*|regurgit\w*|bocanada|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b(saque|me saque|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
-    noteCue: /\b(sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|revision|vacun\w*|visita|grunon\w*|humor|calmad[oa]s?|inquiet[oa]s?|irritable|irritad[oa]s?|quejic[oa]s?|mimos[oa]s?)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
+    noteCue: /\b(medico|sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|revision|vacun\w*|visita|grunon\w*|humor|calmad[oa]s?|inquiet[oa]s?|irritable|irritad[oa]s?|quejic[oa]s?|mimos[oa]s?)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(\d+(?:p\d)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
@@ -803,12 +803,14 @@ function lgLeft(c, recs, L, out) {
 // stays, in yellow, with the reason, for the person to confirm; nothing is guessed in its place.
 const LG_TW = /^(\d.*|e|and|y|et|a|h|las|la|del|el|apres-midi|apres|midi|pm|am|horas?|hours?|heures?|min\w*|minutes?|minutos?|ago|da|de|du|of|in|the|manha|tarde|noite|madrugada|morning|afternoon|evening|night|am|pm|matin|soir|manana|noche|meia|half|quart|cuarto|media|demie?|um|uma|un|une|an)$/;
 const PREP0 = /^(as|a|pelas|pela|at|around|about|by|vers|hacia|sobre)$/;
-const LG_COUNTED = /^(cocos?|xixis?|poos?|wees?|pees?|poops?|pipis?|cacas?|chichis?|lados?|mamas?|maminhas?|peitos?|sides?|breasts?|lados|pechos?|tetas?|cotes?|seins?|gotas?|drops?|gouttes?|comprimidos?|tablets?|vezes|times|veces|fois|fraldas?|biberoes|biberao|mamadas?|dias?|days?|semanas?|weeks?|meses|months?|anos|years?|ml|kg|cm|g|graus|degrees|grados|degres|oz|lb|lbs|vitamina|vitamin)$/;
+const LG_COUNTED = /^(cocos?|xixis?|poos?|wees?|pees?|poops?|pipis?|cacas?|chichis?|lados?|mamas?|maminhas?|peitos?|sides?|breasts?|lados|pechos?|tetas?|cotes?|seins?|gotas?|drops?|gouttes?|comprimidos?|tablets?|vezes|times|veces|fois|fraldas?|biberoes|biberao|mamadas?|dias?|days?|semanas?|weeks?|meses|months?|anos|years?|ml|kg|cm|g|graus|degrees|grados|degres|oz|lb|lbs|vitamina|vitamin|vacinas?|vacunas?|vaccines?|vaccins?|colher\w*|cucharad\w*|spoon\w*|cuilleres?|medidas?|scoops?|cazos?|cacitos?|dosettes?|mesures?)$/;
 const LG_TWORDS = /\b(horas?|minutos?|hours?|minutes?|mins?|heures?|ago|hace|il y a|meia hora|um quarto)\b/;
 function lgUnsure(L, c, recs, now) {
   recs = recs.filter(r => !r._unk && !r._hq && !r._all && !r._many); if (!recs.length) return;
   const n0 = lgNorm(lgWords(c)), t = lgTime(L, L === LG.en ? lgEnClock(n0) : n0, now), two = t.ts != null && lgTime(L, t.n, now).ts != null;
   const d = lgDur(L, t.n), used = new Set();
+  // "esquerda 14 minutos e direita 5 minutos": the minutes of the second side are taken, not a time heard wrong (T-56)
+  { const sd = recs.find(r => r.lm > 0 && r.rm > 0); if (sd) d.rest = d.rest.replace(/\b(\d+) (?:min\w*)\b/g, (m, v) => +v === sd.lm || +v === sd.rm ? v : m); }
   for (const r of recs) for (const k of ['ml', 'kg', 'cm', 'hc', 'c', 'lm', 'rm', 'dose']) if (r[k] != null) String(r[k]).split(/[^\d.,]+/).filter(Boolean).forEach(v => { used.add(String(parseFloat(String(v).replace(',', '.')))); if (k === 'kg' || k === 'c' || k === 'hc') { const [a, b] = String(r[k]).split('.'); used.add(a); if (b) used.add(String(+b.padEnd(3, '0'))); used.add(b); } });
   const W = d.rest.split(' ').filter(Boolean), left = W.filter((w, k) => /^\d/.test(w) && !used.has(String(parseFloat(w.replace(/[,p]/, '.')))) && !(W[k - 1] && /^(breast|sleep|tummy|pump|bath)$/.test(lgKindW(L, W[k - 1]) || '') && !/^\d/.test(W[k + 1] || '')) /* "mamou dez na esquerda": how long, its unit lost; asked, not a time */ && !(W[k + 1] && LG_COUNTED.test(W[k + 1])) && !(W[k - 1] && /^(das|dos|nas|nos|ambas|ambos|both|los|las|deux|les)$/.test(W[k - 1]) && +w === 2) && !(+w === 1 && W[k + 1] && !/^\d/.test(W[k + 1])));
   // "a temperatura estava nos 37,4 há 1 hora 90 min": a length of time no record takes is a time heard wrong
@@ -1096,7 +1098,7 @@ const LG_CALMED = t => LG_NOFEVER.test(lgNorm(t)) && !/(^|[^\d])(3[89]|4[0-2])([
 // saline in the nose is care given, not a symptom (T-57)
 const LG_SALINE = /\b(soro|saline|suero|serum)\b/;
 // a visit said as the place ("na consulta", "at the doctor") is not one more thing that happened (T-54)
-const LG_VISIT = /^(consulta|pediatra|visita|doctor|checkup|check-up|visit|revision|pediatre|visite|consultation|centro|saude)$/;
+const LG_VISIT = /^(medico|medica|consulta|pediatra|visita|doctor|checkup|check-up|visit|revision|pediatre|visite|consultation|centro|saude)$/;
 
 // "as gotas para as cólicas", "drops for colic": a medicine known only by what it is for keeps those words (T-74)
 function lgMedFor(cw) {

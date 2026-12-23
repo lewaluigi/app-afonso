@@ -1,0 +1,245 @@
+# Frases dos achados da auditoria (versão 104), inventadas para o teste percebe.test.js: código língua|frase|o que a app tem de guardar.
+# Relógio: terça-feira, 22/12/2026, 15:00 em Lisboa. «1d 21:00» é ontem às 21:00. «?» no fim: a hora é perguntada antes de guardar.
+T-06 pt|O perímetro cefálico deu 41,2|growth hc41.2 15:00
+T-06 pt|Cabeça com 38 cm|growth hc38 15:00
+T-06 pt|Perímetro da cabeça: 37,5|growth hc37.5 15:00
+T-06 pt|Mediram a cabeça e tem 40 cm|growth hc40 15:00
+T-06 pt|Pesou 6,1 kg, tem 62 cm e perímetro cefálico de 41|growth kg6.1 15:00 + growth cm62 15:00 + growth hc41 15:00
+T-06 pt|PC de 39|growth hc39 15:00
+T-06 pt-BR|O perímetro cefálico deu 41,2|growth hc41.2 15:00
+T-06 pt-BR|A cabeça mede 38 cm|growth hc38 15:00
+T-06 en|Head circumference was 40.5 cm|growth hc40.5 15:00
+T-06 en|His head measures 39 cm|growth hc39 15:00
+T-06 es|El perímetro cefálico es de 40,5|growth hc40.5 15:00
+T-06 es|La cabeza mide 39 cm|growth hc39 15:00
+T-06 fr|Périmètre crânien de 40,5|growth hc40.5 15:00
+T-06 fr|Tour de tête 39 cm|growth hc39 15:00
+T-08 pt|Adormeceu às 11 da noite e acordou às 7|sleep 1d 23:00-07:00
+T-08 pt|Adormeceu ontem às 9 da noite e acordou às 5|sleep 1d 21:00-05:00
+T-08 pt|Dormiu desde as 10 da noite até às 6 da manhã|sleep 1d 22:00-06:00
+T-08 pt|Adormeceu às 13 e acordou às 14h20|sleep 13:00-14:20
+T-08 pt|Adormeceu à meia-noite e acordou hoje às 6 e meia|sleep 00:00-06:30
+T-08 pt|Ficou a dormir às 9 e meia da manhã e acordou às 11|sleep 09:30-11:00
+T-08 pt-BR|Pegou no sono às 10 da noite e acordou às 6|sleep 1d 22:00-06:00
+T-08 pt-BR|Dormiu às 13 e acordou às 14h20|sleep 13:00-14:20
+T-08 en|Fell asleep at 9 pm and woke up at 5 am|sleep 1d 21:00-05:00
+T-08 en|Went down at 1 pm and woke at 2:20|sleep 13:00-14:20
+T-08 es|Se durmió a las 9 de la noche y se despertó a las 5|sleep 1d 21:00-05:00
+T-08 es|Se durmió a las 13 y se despertó a las 14:20|sleep 13:00-14:20
+T-08 fr|S'est endormie à 21h et s'est réveillée à 5h|sleep 1d 21:00-05:00
+T-08 fr|Elle s'est endormie à 13h et s'est réveillée à 14h20|sleep 13:00-14:20
+T-11 pt|Mamou 7 minutos em cada peito|breast E7 D7 14:46-15:00
+T-11 pt|Quinze minutos de cada lado|breast E15 D15 14:30-15:00
+T-11 pt|Mamou 6 na esquerda e 11 na direita|breast E6 D11 14:43-15:00
+T-11 pt|Mamou 9 minutos à direita e depois 4 à esquerda|breast E4 D9 14:47-15:00
+T-11 pt|Deu mama às 13, oito minutos em cada mama|breast E8 D8 13:00-13:16
+T-11 pt|Mama esquerda 14 minutos e direita 5 minutos|breast E14 D5 14:41-15:00
+T-11 pt-BR|Mamou 7 minutos em cada peito|breast E7 D7 14:46-15:00
+T-11 pt-BR|Mamou 6 no esquerdo e 11 no direito|breast E6 D11 14:43-15:00
+T-11 en|Nursed 7 minutes on each breast|breast E7 D7 14:46-15:00
+T-11 en|Breastfed 6 minutes on the left then 11 on the right|breast E6 D11 14:43-15:00
+T-11 es|Mamó 7 minutos en cada pecho|breast E7 D7 14:46-15:00
+T-11 es|Mamó 6 minutos en el izquierdo y 11 en el derecho|breast E6 D11 14:43-15:00
+T-11 fr|A tété 7 minutes de chaque côté|breast E7 D7 14:46-15:00
+T-11 fr|A tété 6 minutes à gauche et 11 à droite|breast E6 D11 14:43-15:00
+T-14 pt|Biberão de 180 mas só bebeu 130|bottle 130ml 15:00
+T-14 pt|Fiz um biberão de 120 e ela só tomou 70|bottle 70ml 15:00
+T-14 pt|Preparei 150 ml e bebeu apenas 90|bottle 90ml 15:00
+T-14 pt|Biberão de 200 mas deixou 60|bottle 140ml 15:00
+T-14 pt|Biberão de 160 às 11, bebeu metade|bottle 80ml 11:00
+T-14 pt|Dei um biberão de 90 às 10 mas só mamou 40|bottle 40ml 10:00
+T-14 pt-BR|Mamadeira de 180 mas só tomou 130|bottle 130ml 15:00
+T-14 pt-BR|Mamadeira de 200 mas sobrou 60|bottle 140ml 15:00
+T-14 en|Made a 180 ml bottle but she only drank 130|bottle 130ml 15:00
+T-14 en|Bottle of 200 but he left 60|bottle 140ml 15:00
+T-14 es|Biberón de 180 pero solo tomó 130|bottle 130ml 15:00
+T-14 es|Biberón de 200 pero dejó 60|bottle 140ml 15:00
+T-14 fr|Biberon de 180 mais elle n'a bu que 130|bottle 130ml 15:00
+T-14 fr|Biberon de 200 mais il a laissé 60|bottle 140ml 15:00
+T-15 pt|Começou a mamar às 13h10 e parou às 13h32|breast E0 D0 13:10-13:32
+T-15 pt|Pegou na mama esquerda às 11 e largou às 11h18|breast E18 D0 11:00-11:18
+T-15 pt|Começou a mamar na direita às 9 e terminou às 9 e 20|breast E0 D20 09:00-09:20
+T-15 pt|Mamou da esquerda, começou às 12h05 e acabou às 12h30|breast E25 D0 12:05-12:30
+T-15 pt|Início da mamada às 14h e fim às 14h25|breast E0 D0 14:00-14:25
+T-15 pt|Começou a mamar às 10 para as 2 e acabou às 2 e 5|breast E0 D0 13:50-14:05
+T-15 pt-BR|Começou a mamar às 13h10 e parou às 13h32|breast E0 D0 13:10-13:32
+T-15 pt-BR|Começou a mamar no peito direito às 9 e terminou às 9h20|breast E0 D20 09:00-09:20
+T-15 en|Started nursing at 1:10 and stopped at 1:32|breast E0 D0 13:10-13:32
+T-15 en|Began feeding on the left at 11 and finished at 11:18|breast E18 D0 11:00-11:18
+T-15 es|Empezó a mamar a las 13:10 y paró a las 13:32|breast E0 D0 13:10-13:32
+T-15 es|Comenzó a mamar del izquierdo a las 11 y acabó a las 11:18|breast E18 D0 11:00-11:18
+T-15 fr|A commencé à téter à 13h10 et a arrêté à 13h32|breast E0 D0 13:10-13:32
+T-15 fr|A commencé la tétée à gauche à 11h et a terminé à 11h18|breast E18 D0 11:00-11:18
+T-16 pt|Biberão de 90 às duas menos um quarto|bottle 90ml 13:45
+T-16 pt|Xixi às onze menos vinte|nappy x- 10:40
+T-16 pt|Fez cocó às dez menos cinco|nappy -c 09:55
+T-16 pt|Mamou na esquerda 10 minutos à uma menos um quarto|breast E10 D0 12:45-12:55
+T-16 pt|Biberão de 60 às dez para as nove|bottle 60ml 08:50
+T-16 pt|Fralda com xixi a um quarto para as doze|nappy x- 12:00?
+T-16 pt-BR|Fez xixi às quinze para as onze|nappy x- 10:45
+T-16 pt-BR|Mamadeira de 90 às dez para as duas|bottle 90ml 13:50
+T-16 en|Bottle of 90 at a quarter to two|bottle 90ml 13:45
+T-16 en|Wet nappy at twenty to eleven|nappy x- 10:40
+T-16 es|Biberón de 90 a las dos menos cuarto|bottle 90ml 13:45
+T-16 es|Hizo pis a las once menos veinte|nappy x- 10:40
+T-16 fr|Biberon de 90 à deux heures moins le quart|bottle 90ml 13:45
+T-16 fr|Pipi à onze heures moins vingt|nappy x- 10:40
+T-18 pt|38,1 no rabinho|temp 38.1 15:00
+T-18 pt|Trinta e sete e nove no rabo|temp 37.9 15:00
+T-18 pt|Trinta e seis e oito debaixo do braço|temp 36.8 15:00
+T-18 pt|Medi 37,4 no ouvido às 13|temp 37.4 13:00
+T-18 pt|37 e 2 na testa|temp 37.2 15:00
+T-18 pt|Trinta e oito e meio no rabinho às 11|temp 38.5 11:00
+T-18 pt-BR|Trinta e sete e nove no bumbum|temp 37.9 15:00
+T-18 pt-BR|37,2 na testa|temp 37.2 15:00
+T-18 en|37.9 in the bottom|temp 37.9 15:00
+T-18 en|38.1 in his ear at 1 pm|temp 38.1 13:00
+T-18 es|37,9 en el culito|temp 37.9 15:00
+T-18 es|38,1 en la axila a las 13|temp 38.1 13:00
+T-18 fr|37,9 dans les fesses|temp 37.9 15:00
+T-18 fr|38,1 sous le bras à 13h|temp 38.1 13:00
+T-19 pt|Acordou há 10 minutos, tinha adormecido à uma|sleep 13:00-14:50
+T-19 pt|Acordou às 14h, adormeceu às 12h30|sleep 12:30-14:00
+T-19 pt|Acordou agora, adormeceu às 13h|sleep 13:00-15:00
+T-19 pt|Acordou às 6 da manhã, tinha adormecido às 11 da noite|sleep 1d 23:00-06:00
+T-19 pt|Acordou há um quarto de hora|sleep 14:45-14:45?
+T-19 pt|Despertou às 13h30|sleep 13:30-13:30?
+T-19 pt-BR|Acordou faz 10 minutos, tinha dormido à uma|sleep 13:00-14:50
+T-19 pt-BR|Acordou às 14h, adormeceu às 12h30|sleep 12:30-14:00
+T-19 en|Woke up 10 minutes ago, had fallen asleep at 1|sleep 13:00-14:50
+T-19 en|Woke at 2 pm, fell asleep at 12:30|sleep 12:30-14:00
+T-19 es|Se despertó hace 10 minutos, se había dormido a la una|sleep 13:00-14:50
+T-19 es|Se despertó a las 14, se durmió a las 12:30|sleep 12:30-14:00
+T-19 fr|S'est réveillée il y a 10 minutes, elle s'était endormie à 13h|sleep 13:00-14:50
+T-19 fr|S'est réveillé à 14h, il s'était endormi à 12h30|sleep 12:30-14:00
+T-20 pt|Dei-lhe o paracetamol ontem às cinco da tarde|med [Paracetamol] 1d 17:00
+T-20 pt|Dei brufen anteontem às 9 da noite|med [Brufen] 2d 21:00
+T-20 pt|Ontem às 11 da noite dei 3 ml de ben-u-ron|med [Ben-u-ron]3 ml 1d 23:00
+T-20 pt|Tomou o antibiótico hoje às 8 da manhã|med [Antibiótico] 08:00
+T-20 pt|Dei 2,5 ml de brufen ontem ao jantar|med [Brufen]2,5 ml 1d 20:00?
+T-20 pt|Dei ben-u-ron esta madrugada às 4|med [Ben-u-ron] 04:00
+T-20 pt|Dei ben-u-ron para a febre às 13h|med [Ben-u-ron] 13:00
+T-20 pt|Dei as gotas ontem às 9 da noite|med [Gotas] 1d 21:00
+T-20 pt|Dei o ben-u-ron no biberão às 9|med [Ben-u-ron] 09:00
+T-20 pt-BR|Dei o paracetamol ontem às cinco da tarde|med [Paracetamol] 1d 17:00
+T-20 pt-BR|Dei dipirona ontem à noite às 11|med [Dipirona] 1d 23:00
+T-20 en|Gave paracetamol yesterday at 5 pm|med [Paracetamol] 1d 17:00
+T-20 en|Gave 2.5 ml of ibuprofen last night at 11|med [Ibuprofen]2.5 ml 1d 23:00
+T-20 es|Le di paracetamol ayer a las cinco de la tarde|med [Paracetamol] 1d 17:00
+T-20 es|Le di dalsy anoche a las 11|med [Dalsy] 1d 23:00
+T-20 fr|J'ai donné du doliprane hier à 17h|med [Doliprane] 1d 17:00
+T-20 fr|Doliprane avant-hier à 21h|med [Doliprane] 2d 21:00
+T-21 pt|A fralda estava seca|nappy --seca 15:00
+T-21 pt|Mudei a fralda às 13, estava seca|nappy --seca 13:00
+T-21 pt|Troquei a fralda e não tinha nada|nappy --seca 15:00
+T-21 pt|Fralda sem nada às 9|nappy --seca 09:00
+T-21 pt|Fralda sem xixi e sem cocó|nappy --seca 15:00
+T-21 pt|A fralda estava com cocó seco|nappy -chard 15:00
+T-21 pt-BR|A fralda estava seca|nappy --seca 15:00
+T-21 pt-BR|Troquei a fralda e estava sequinha|nappy -- 15:00
+T-21 en|The nappy was dry|nappy --seca 15:00
+T-21 en|Dry diaper at 11|nappy --seca 11:00
+T-21 es|El pañal estaba seco|nappy --seca 15:00
+T-21 fr|La couche était sèche|nappy --seca 15:00
+T-22 pt|Três fraldas de xixi, às 7, às 10 e às 13|nappy x- 07:00 + nappy x- 10:00 + nappy x- 13:00
+T-22 pt|Duas fraldas de cocó, uma às 9 e outra às 12|nappy -c 09:00 + nappy -c 12:00
+T-22 pt|Fez xixi duas vezes, às 8 e às 11 e meia|nappy x- 08:00 + nappy x- 11:30
+T-22 pt|Dois biberões de 90, um às 9 e outro às 12|bottle 90ml 09:00 + bottle 90ml 12:00
+T-22 pt|Dei ben-u-ron duas vezes, às 6 e às 14|med [Ben-u-ron] 06:00 + med [Ben-u-ron] 14:00
+T-22 pt|Duas fraldas, uma de xixi às 8 e outra de cocó às 11|nappy x- 08:00 + nappy -c 11:00
+T-22 pt|Mudei três fraldas com xixi|nappy x- 15:00? + nappy x- 15:00? + nappy x- 15:00?
+T-22 pt-BR|Duas fraldas de cocô, uma às 9 e outra às 12|nappy -c 09:00 + nappy -c 12:00
+T-22 pt-BR|Fez xixi duas vezes, às 8 e às 11|nappy x- 08:00 + nappy x- 11:00
+T-22 en|Two dirty nappies, one at 9 and another at 12|nappy -c 09:00 + nappy -c 12:00
+T-22 en|Three wet diapers, at 7, 10 and 1 pm|nappy x- 07:00 + nappy x- 10:00 + nappy x- 13:00
+T-22 es|Dos pañales de caca, uno a las 9 y otro a las 12|nappy -c 09:00 + nappy -c 12:00
+T-22 es|Hizo pis dos veces, a las 8 y a las 11|nappy x- 08:00 + nappy x- 11:00
+T-22 fr|Deux couches de caca, une à 9h et l'autre à 12h|nappy -c 09:00 + nappy -c 12:00
+T-22 fr|Pipi deux fois, à 8h et à 11h|nappy x- 08:00 + nappy x- 11:00
+T-23 pt|Bebeu 30 ml de água às 13|note "Bebeu 30 ml de água às 13" 13:00
+T-23 pt|Dei-lhe um bocadinho de água|note "Dei-lhe um bocadinho de água" 15:00
+T-23 pt|Biberão de água com 40 ml|note "Biberão de água com 40 ml" 15:00
+T-23 pt|Tomou 50 ml de chá de camomila|note "Tomou 50 ml de chá de camomila" 15:00
+T-23 pt|Deu dois goles de água|note "Deu 2 goles de água" 15:00
+T-23 pt|Água 20 ml|note "Água 20 ml" 15:00
+T-23 pt|Biberão de 120 com água e leite em pó|bottle 120ml 15:00
+T-23 pt-BR|Bebeu 30 ml de água às 13|note "Bebeu 30 ml de água às 13" 13:00
+T-23 pt-BR|Mamadeira de água com 40 ml|note "Mamadeira de água com 40 ml" 15:00
+T-23 en|Drank 30 ml of water at 1 pm|note "Drank 30 ml of water at 1 pm" 13:00
+T-23 en|A bottle of water, 40 ml|note "A bottle of water 40 ml" 15:00
+T-23 es|Bebió 30 ml de agua a las 13|note "Bebió 30 ml de agua a las 13" 13:00
+T-23 es|Biberón de agua de 40 ml|note "Biberón de agua de 40 ml" 15:00
+T-23 fr|A bu 30 ml d'eau à 13h|note "A bu 30 ml d'eau à 13h" 13:00
+T-23 fr|Biberon d'eau de 40 ml|note "Biberon d'eau de 40 ml" 15:00
+T-54 pt|Na consulta pesou 5,2 kg|growth kg5.2 15:00
+T-54 pt|Hoje na consulta pesou 5,2 kg e mediu 58 cm|growth kg5.2 15:00 + growth cm58 15:00
+T-54 pt|No pediatra pesaram-no, 6,3 kg|growth kg6.3 15:00
+T-54 pt|Pesou 4,8 kg no centro de saúde|growth kg4.8 15:00
+T-54 pt|Consulta dos dois meses: 5,2 kg, 58 cm e 39 de cabeça|growth kg5.2 15:00 + growth cm58 15:00 + growth hc39 15:00
+T-54 pt|Na visita ao médico mediu 61 cm|growth cm61 15:00
+T-54 en|At the doctor he weighed 5.2 kg|growth kg5.2 15:00
+T-54 en|Weighed 5.2 kg at the checkup|growth kg5.2 15:00
+T-54 es|En la consulta pesó 5,2 kg|growth kg5.2 15:00
+T-54 es|En el pediatra pesó 5,2 kg y midió 58 cm|growth kg5.2 15:00 + growth cm58 15:00
+T-54 fr|Chez le pédiatre il pesait 5,2 kg|growth kg5.2 15:00
+T-54 fr|À la consultation il pèse 5,2 kg|growth kg5.2 15:00
+T-57 pt|Levou a vacina hoje às 10|note "Levou a vacina hoje" 10:00
+T-57 pt|Pus soro no nariz às 9|note "Pus soro no nariz às 9" 09:00
+T-57 pt|Limpei o nariz com soro|note "Limpei o nariz com soro" 15:00
+T-57 pt|Levou duas vacinas às 11|note "Levou 2 vacinas" 11:00
+T-57 pt|Soro fisiológico nas narinas às 13|note "Soro fisiológico nas narinas às 13" 13:00
+T-57 pt|Vacina dos dois meses|note "Vacina dos 2 meses" 15:00
+T-57 en|Had his vaccine at 10|note "Had his vaccine" 10:00
+T-57 en|Saline drops in the nose at 9|med [Drops in the nose] 09:00
+T-57 es|Le pusieron la vacuna a las 10|note "Pusieron la vacuna" 10:00
+T-57 es|Suero en la nariz a las 9|note "Suero en la nariz a las 9" 09:00
+T-57 fr|Vaccin à 10h|note "Vaccin" 10:00
+T-57 fr|Sérum dans le nez à 9h|note "Sérum dans le nez à 9h" 09:00
+T-58 pt|Já não tem febre|note "Já não tem febre" 15:00
+T-58 pt|Já não está com febre|note "Já não está com febre" 15:00
+T-58 pt|A febre já passou|note "A febre já passou" 15:00
+T-58 pt|Está sem febre desde as 10|note "Está sem febre desde as 10" 10:00
+T-58 pt|A febre baixou|note "A febre baixou" 15:00
+T-58 pt|Não tem febre|note "Não tem febre" 15:00
+T-58 pt|Tem febre de 38,5|temp 38.5 15:00
+T-58 en|He no longer has a fever|note "He no longer has a fever" 15:00
+T-58 en|The fever has gone|note "The fever has gone" 15:00
+T-58 es|Ya no tiene fiebre|note "Ya no tiene fiebre" 15:00
+T-58 es|La fiebre ya pasó|note "La fiebre ya pasó" 15:00
+T-58 fr|Il n'a plus de fièvre|note "Il n'a plus de fièvre" 15:00
+T-58 fr|La fièvre est tombée|note "La fièvre tombée" 15:00
+T-60 pt|Mamou na direita 10 minutos hoje de manhã|breast E0 D10 09:00-09:10?
+T-60 pt|Biberão de 120 ao almoço|bottle 120ml 13:00?
+T-60 pt|Fez cocó esta tarde|nappy -c 15:00?
+T-60 pt|Xixi ontem à noite|nappy x- 1d 21:30?
+T-60 pt|Bebeu 90 ml ao pequeno-almoço|bottle 90ml 08:30?
+T-60 pt|Fez cocó de madrugada|nappy -c 03:00?
+T-60 pt|Fez xixi na segunda-feira às 10 da manhã|nappy x- 1d 10:00
+T-60 en|Bottle of 120 at lunchtime|bottle 120ml 13:00?
+T-60 en|Pooped this morning|nappy -c 09:00?
+T-60 es|Biberón de 120 al mediodía|bottle 120ml 12:00
+T-60 es|Hizo caca esta mañana|nappy -c 09:00?
+T-60 fr|Biberon de 120 ce matin|bottle 120ml 09:00?
+T-60 fr|Caca hier soir|nappy -c 1d 20:30?
+T-21 es|Pañal sin nada a las 11|nappy --seca 11:00
+T-21 fr|Couche vide à 11h|nappy --seca 11:00
+T-54 pt|Consulta dos quatro meses: 6,9 kg|growth kg6.9 15:00
+T-54 es|Consulta de los dos meses: 5,2 kg|growth kg5.2 15:00
+T-20 en|Gave calpol for the fever at 9 am|med [Calpol] 09:00
+T-20 es|Le di apiretal para la fiebre a las 9|med [Apiretal] 09:00
+T-20 fr|Doliprane pour la fièvre à 9h|med [Doliprane] 09:00
+T-56 pt|Mama esquerda 14 minutos e direita 5 minutos|breast E14 D5 14:41-15:00
+T-56 pt|Levou duas vacinas às 11|note "Levou 2 vacinas" 11:00
+T-56 pt|Tomou 2 colheres de sopa|solid sopa 15:00
+T-56 pt|Biberão com 90 de água e 3 medidas|bottle 90ml 15:00
+T-56 pt|Biberão de 120 com 120 de água e 4 medidas de leite|bottle 120ml 15:00
+T-56 pt|Tem 37 e meio de febre|temp 37.5 15:00
+T-56 en|Breastfed left 14 minutes and right 5 minutes|breast E14 D5 14:41-15:00
+T-56 es|Pecho izquierdo 14 minutos y derecho 5 minutos|breast E14 D5 14:41-15:00
+T-56 fr|Sein gauche 14 minutes et droit 5 minutes|breast E14 D5 14:41-15:00
+T-56 fr|Biberon de 120 avec 120 ml d'eau et 4 dosettes de lait|bottle 120ml 15:00
+T-56 en|Bottle of 120 with 120 ml of water and 4 scoops of milk|bottle 120ml 15:00
+T-56 es|Biberón de 120 con 120 ml de agua y 4 cazos de leche|bottle 120ml 15:00
+T-74 pt|Dei gotas para os olhos às 9|med [Gotas para os olhos] 09:00
+T-74 pt|Gotas para o nariz às 10|med [Gotas para o nariz] 10:00
+T-54 pt|Foi ao médico às 10|note "Foi ao médico" 10:00
