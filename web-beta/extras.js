@@ -637,13 +637,13 @@ function buildReport(mode) {
   // 3. every measurement up to the last day of the period: value and percentile, with the age on that day
   const GR_ROWS = growthRows(P.to);
   if (GR_ROWS.length) {
-    head('Crescimento'); const H = ['Data', 'Idade', 'Peso', 'Percentil', 'Comprimento', 'Percentil', 'PC', 'Percentil'].map(c => tr(c)), B = GR_ROWS.map(g => [dmy(g.ts), g.age, ...g.c.flatMap(c => [c.t, c.p])].map(unitText)), w = H.map((h, k) => Math.max(d.width(h, 8.5, true), ...B.map(b => d.width(b[k], 9.5)))), gap = Math.min(24, (R - L - w.reduce((a, b) => a + b, 0)) / 7), X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
+    head('Crescimento'); const H = ['Idade', 'Data', 'Peso', 'Percentil', 'Comprimento', 'Percentil', 'PC', 'Percentil'].map(c => tr(c)), B = GR_ROWS.map(g => [g.age || '–', dmy(g.ts), ...g.c.flatMap(c => [c.t, c.p])].map(unitText)), w = H.map((h, k) => Math.max(d.width(h, 8.5, true), ...B.map(b => d.width(b[k], 9.5)))), gap = Math.min(24, (R - L - w.reduce((a, b) => a + b, 0)) / 7), X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
     const gh = () => { H.forEach((h, k) => d.text(X[k], y, h, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; }; gh();
     for (const b of B) { if (y > END) { more(); gh(); } b.forEach((t, k) => d.text(X[k], y, t, 9.5)); y += 14; }
     y += 12;
   }
   // 4. the averages, and how many days they come from
-  if (!P.day) { head('Médias'); const [a, ...b] = avgLines(st); para(a); for (const t of b) para(t, 8.5, false, MUTE); y += 8; }
+  if (!P.day) { head('Por dia, em média'); const [a, ...b] = avgLines(st), Mn = k => pdMean(st, k).v, nd = pdMean(st, 'feeds').n; para(nd ? tx(nd === 1 ? 'De {n} dia completo com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó' : 'De {n} dias completos com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó', { n: nd, a: dc(r1(Mn('feeds'))), b: Math.round(Mn('ml')) + UM, c: Math.round(Mn('breastMin')), d: dur(Mn('sleep')), e: dc(r1(Mn('wet'))), f: dc(r1(Mn('dirty'))) }) : a); for (const t of b) para(t, 8.5, false, MUTE); y += 8; }
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // 5. the curves: the newest measurement at any age, the chart up to 6 months, then all of them

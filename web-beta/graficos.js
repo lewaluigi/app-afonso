@@ -112,7 +112,7 @@ const grAvgTxt = (M, a, v) => a ? tx(a.n === 1 ? 'média de {n} dia: {a}' : 'mé
 
 // ---------- drawing ----------
 const grStep = n => n > 60 ? 21 : n > 31 ? 14 : 7; // a date under every so many days, so that they do not touch
-const GW = 340, GL = 34, GR_ = 8, GT = 18, GB = 32;
+const GW = 340, GL = 34, GR_ = 8, GT = 26, GB = 38;
 // a clean scale: 3 or 4 steps from zero
 function grScale(mx) { const raw = Math.max(mx, 1e-9) / 3, e = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * e).find(k => k >= raw - 1e-9), s = mx <= 3 ? 1 : st, top = Math.max(s, Math.ceil(mx / s - 1e-9) * s); return { top, t: [...Array(Math.round(top / s) + 1)].map((_, i) => i * s) }; }
 const grBar = (x, w, y0, y1, cls) => { const h = y0 - y1; if (h <= 0) return ''; const r = Math.min(4, w / 2, h); return `<path class="${cls}" d="M${x.toFixed(1)} ${y0.toFixed(1)}V${(y1 + r).toFixed(1)}Q${x.toFixed(1)} ${y1.toFixed(1)} ${(x + r).toFixed(1)} ${y1.toFixed(1)}H${(x + w - r).toFixed(1)}Q${(x + w).toFixed(1)} ${y1.toFixed(1)} ${(x + w).toFixed(1)} ${(y1 + r).toFixed(1)}V${y0.toFixed(1)}Z"/>`; };
@@ -123,7 +123,7 @@ const grAt = (d0, t, L = GL) => L + (t - d0) / (pdDayAdd(d0, 1) - d0) * (GW - L 
 
 // bars, one per day (or, for one day, one per record at its hour)
 function grBars(id, M, st, avg) {
-  const H0 = 168, one = st.length === 1, P = [], K = M.k || 1; let g = '', mx = 0, top = '';
+  const H0 = 182, one = st.length === 1, P = [], K = M.k || 1; let g = '', mx = 0, top = '';
   if (one) {
     const E = M.ev(st[0]); mx = Math.max(...E.map(e => e[1] / K), 0); const sc = grScale(mx), [y, ax] = grY(sc, H0); g = ax + grHours(H0);
     E.forEach((e, i) => { const x = grAt(st[0].d0, e[0]); g += `<g class="b" data-i="${i}">${grBar(Math.min(GW - GR_ - 8, Math.max(GL, x - 4)), 8, y(0), y(e[1] / K), 'f1')}</g>`; P.push({ x, r: `${hm(e[0])} · ${M.f(e[1])}${e[2] ? ' · ' + e[2] : ''}`, row: [hm(e[0]), M.f(e[1])] }); });
@@ -138,7 +138,7 @@ function grBars(id, M, st, avg) {
       else b = grBar(cx - w / 2, w, y(0), y(h), 'f1');
       if (n <= 7 && !M.side) top += `<text class="v" x="${cx.toFixed(1)}" y="${(y(h) - 5).toFixed(1)}" text-anchor="middle">${esc(grN(M === GR_M.ml && !IMPERIAL || M === GR_M.min ? Math.round(h) : h))}</text>`;
     } else if (!s.before) b = `<text x="${cx.toFixed(1)}" y="${(y(0) - 4).toFixed(1)}" text-anchor="middle">–</text>`;
-    g += `<g class="b${s.today ? ' now' : ''}" data-i="${i}">${b}</g>` + (n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : i < 2 ? 'start' : 'middle'}">${grDm(s.d0)}</text>` : '');
+    g += `<g class="b${s.today ? ' now' : ''}" data-i="${i}">${b}</g>` + (n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 30}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${(i === n - 1 ? GW : Math.max(GL + 24, cx)).toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${grDm(s.d0)}</text>` : '');
     const val = v == null ? tr('sem registos') : grSay(M, v), more = v == null ? '' : M.w(s); P.push({ x: cx, no: s.before, r: `${grDay(s.d0)}${s.today ? ' (' + tr('até agora') + ')' : ''} · ${val}${more ? ' · ' + more : ''}`, row: [grDay(s.d0), val, ...(M.leg ? (M.parts || M.side)(s).map(q => v == null ? '' : M.f(q)) : [])] });
   });
   if (avg && !M.side && avg.n > 1) g += `<line class="avg" x1="${GL}" x2="${GW - GR_}" y1="${y(avg.v / K).toFixed(1)}" y2="${y(avg.v / K).toFixed(1)}"/>`;
@@ -163,7 +163,7 @@ function grLine(st) {
   return { g, P, H0 };
 }
 // The days under a drawing whose left edge is at L: weekday and number, or a date every so often.
-const grDaysX = (st, H0, x) => st.map((s, i) => { const cx = x((s.d0 + s.d1) / 2), n = st.length; return n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : i < 2 ? 'start' : 'middle'}">${grDm(s.d0)}</text>` : ''; }).join('');
+const grDaysX = (st, H0, x) => st.map((s, i) => { const cx = x((s.d0 + s.d1) / 2), n = st.length; return n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 30}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${(i === n - 1 ? GW : Math.max(GL + 24, cx)).toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${grDm(s.d0)}</text>` : ''; }).join('');
 // Temperature, with the line of 38 °C, and under it one line for each medicine with a mark at each dose, on the same hours (T-52).
 const GR_MEDS = 5;
 function grTemp(st, G) {
@@ -192,11 +192,11 @@ function grFever(st) {
 }
 // The time between feeds: a dot for each gap and a short line for the middle one of the day.
 function grGaps(M, st, avg) {
-  const H0 = 178, P = [], K = 36e5, A = st.flatMap(s => s.gaps.map(g => g.ms / K)), [y, ax] = grY(grScale(Math.max(...A)), H0), n = st.length, sl = (GW - GL - GR_) / n, cx = i => GL + sl * (i + .5), r = n <= 7 ? 4 : n <= 31 ? 2.5 : 1.7; let g = ax;
+  const H0 = 192, P = [], K = 36e5, A = st.flatMap(s => s.gaps.map(g => g.ms / K)), [y, ax] = grY(grScale(Math.max(...A)), H0), n = st.length, sl = (GW - GL - GR_) / n, cx = i => GL + sl * (i + .5), r = n <= 7 ? 4 : n <= 31 ? 2.5 : 1.7; let g = ax;
   const rows = st.map((s, i) => { const v = M.v(s); if (s.before) return null;
     let b = ''; for (const q of s.gaps) { b += `<g class="b${s.today ? ' now' : ''}" data-i="${P.length}"><circle class="f1" cx="${cx(i).toFixed(1)}" cy="${y(q.ms / K).toFixed(1)}" r="${r}"/></g>`; P.push({ x: cx(i), y: y(q.ms / K), r: `${grDay(s.d0)} · ${hm(q.a)} → ${hm(q.b)} · ${M.f(q.ms)}` }); }
     if (v == null) g += `<text x="${cx(i).toFixed(1)}" y="${(y(0) - 4).toFixed(1)}" text-anchor="middle">–</text>`; else { const w = Math.min(15, sl * .45); g += b + `<line class="mid" x1="${(cx(i) - w).toFixed(1)}" x2="${(cx(i) + w).toFixed(1)}" y1="${y(v / K).toFixed(1)}" y2="${y(v / K).toFixed(1)}"/>`; }
-    return [grDay(s.d0), v == null ? tr(s.rec ? 'sem intervalos' : 'sem registos') : M.f(v), v == null ? '' : M.f(Math.max(...s.gaps.map(q => q.ms))), v == null ? '' : String(s.gaps.length)]; }).filter(Boolean);
+    return [grDay(s.d0), v == null ? s.rec ? '–' : tr('sem registos') : M.f(v), v == null ? '' : M.f(Math.max(...s.gaps.map(q => q.ms))), v == null ? '' : String(s.gaps.length)]; }).filter(Boolean);
   if (avg && avg.n > 1) g += `<line class="avg" x1="${GL}" x2="${GW - GR_}" y1="${y(avg.v / K).toFixed(1)}" y2="${y(avg.v / K).toFixed(1)}"/>`;
   return { g: g + grDaysX(st, H0, t => cx(st.findIndex(s => t >= s.d0 && t < s.d1))) + `<text x="${GL - 5}" y="9" text-anchor="end">h</text>`, P, H0, rows };
 }
@@ -253,12 +253,13 @@ function vGraphs() {
 const growthUnit = key => IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
 function growthAxis(key, lo, hi) { const f = IMPERIAL ? key === 'kg' ? 2.20462 : 1 / 2.54 : 1, a = lo * f, b = hi * f, st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 8) || 20, o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push([+v.toFixed(1), v / f]); return o; }
 function growthCard(key) {
-  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 250, R = 30, un = growthUnit(key);
-  const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 14 + (hi - v) / (hi - lo) * (H0 - 14 - 30), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
+  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 270, R = 32, un = growthUnit(key);
+  const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 26 + (hi - v) / (hi - lo) * (H0 - 26 - 38), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
   let g = area(0, 4, 'w1') + area(1, 3, 'w2');
   for (const [v, q] of growthAxis(key, lo, hi)) { const yy = y(q); g += `<line class="gl" x1="${GL}" x2="${GW - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${GL - 5}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${dc(+v.toFixed(1))}</text>`; }
-  for (let m = 0; m <= mx; m += mx === 6 ? 1 : mx === 12 ? 2 : 4) g += `<text x="${x(m).toFixed(1)}" y="${H0 - 14}" text-anchor="middle">${m}</text>`; g += `<text x="${GW - R}" y="${H0 - 1}" text-anchor="end">${esc(tr('idade em meses'))}</text><text x="0" y="9">${un}</text>`;
-  g += PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${(y(d[mx][j]) + 4).toFixed(1)}">P${p}</text>`).join('');
+  for (let m = 0; m <= mx; m += mx === 6 ? 1 : mx === 12 ? 2 : 4) g += `<text x="${x(m).toFixed(1)}" y="${H0 - 22}" text-anchor="middle">${m}</text>`; g += `<text x="${GW - R}" y="${H0 - 3}" text-anchor="end">${esc(tr('idade em meses'))}</text><text x="0" y="9">${un}</text>`;
+  let py = Infinity; const PY = PCT.map((p, j) => py = Math.min(y(d[mx][j]) + 4, py - 18)); // the names of the curves do not touch
+  g += PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${PY[j].toFixed(1)}">P${p}</text>`).join('');
   if (pts.length > 1) g += `<polyline class="ln me" pathLength="1" points="${pts.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>`;
   const u = key === 'kg' ? ' kg' : ' cm', P = pts.map((p, i) => { g += `<g class="b" data-i="${i}"><circle class="f1" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4.500"/></g>`; const q = pctOf(key, p[0], p[1]), v = dc(p[1]) + UM + u; return { x: x(p[0]), y: y(p[1]), r: `${dmy(p[2])} · ${v}${q == null ? '' : ' · ' + tx('percentil {a}', { a: pctTxt(q) })}`, row: [dmy(p[2]), v, q == null ? '' : pctTxt(q)] }; });
   // the newest measurement there is, also after the end of the curves; and the table has them all
