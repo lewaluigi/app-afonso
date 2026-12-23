@@ -331,3 +331,20 @@ Provas, testado localmente:
 - Oito erros de propósito (`e-erros-corrigir.py`), incluindo os três que tinham escapado ao verificador (E1, E5, E10): oito apanhados. O E10 escapou à primeira e obrigou a juntar um teste.
 
 Fica por fazer: «o Calpol das 8h era afinal 4 ml» em inglês propõe registos novos em vez de corrigir; «exclui», «quita» e «retire» não são lidos como apagar. Nada disto muda um registo guardado.
+
+## Frases seladas, terceiro conjunto (commit `00fcd4c`)
+
+Cem frases em português europeu, escritas e avaliadas por um agente que não vê o código. Quem corrige a app não as abriu.
+
+| Versão | Certas | Parciais | Erradas | Não percebidas | Erradas perigosas |
+|---|---|---|---|---|---|
+| 103 | 45 | 10 | 34 | 11 | 27 |
+| 104 | 64 | 9 | 24 | 3 | 19 |
+
+- «Perigosa» é um registo ou uma resposta falsa sem aviso de dúvida. Cinco das 19 gravam uma toma falsa ou com a hora por confirmar.
+- As correções são o ponto mais fraco: 5 certas em 15, e as 9 erradas são todas perigosas.
+- Da 103 para a 104 melhoraram 22 frases e pioraram 4, todas perigosas.
+- As 60 da auditoria: 31 certas na 103, 57 na 104, com 3 parciais e nenhuma errada.
+- Não medido: outras línguas, voz e telemóvel real.
+
+Com este resultado a 104 não está pronta, apesar de «Verificar tudo» estar verde em `00fcd4c` (51379532270). Foram pedidos ao agente os tipos de erro, sem as frases; a próxima medição com este conjunto já não é totalmente às cegas.
