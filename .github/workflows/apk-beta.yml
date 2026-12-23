@@ -171,6 +171,14 @@ jobs:
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
           s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
+          # version 103: the records never go to Google through Android's own automatic backup (Android 6 to 11: allowBackup;
+          # Android 12 or later: dataExtractionRules). A direct transfer between two phones of the person is still allowed.
+          assert s.count('android:allowBackup="true"') == 1 and 'dataExtractionRules' not in s and 'fullBackupContent' not in s
+          s = s.replace('android:allowBackup="true"', 'android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules"', 1)
+          import os
+          x = os.path.join(os.path.dirname(p), 'res', 'xml'); os.makedirs(x, exist_ok=True)
+          doms = ['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref']
+          open(os.path.join(x, 'data_extraction_rules.xml'), 'w', encoding='utf-8').write('<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n' + ''.join('        <exclude domain="%s" path="." />\n' % d for d in doms) + '    </cloud-backup>\n</data-extraction-rules>\n')
           open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
           PY
           grep -n "enableOnBackInvokedCallback\|launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"
@@ -264,6 +272,8 @@ jobs:
           echo "expected $want"; echo "apk      $got"
           [ -n "$want" ] && [ "$want" = "$got" ] || { echo "::error::APK is not signed with the fixed key"; exit 1; }
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          # the finished APK itself: Android's automatic backup is off (tools/ver-copia-android.sh)
+          sh "$GITHUB_WORKSPACE/tools/ver-copia-android.sh" "$AAPT" "$APK"
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }
@@ -298,14 +308,17 @@ jobs:
       apk: testes
       artefacto: apk-novo
       simular: ${{ startsWith(inputs.erro, 'E6') && 'nunca arranca' || startsWith(inputs.erro, 'E7') && 'só arranca à segunda' || '' }}
+  # Nothing is published unless «Verificar tudo» ended green on this exact commit (tools/porta-verificar.js).
+  verificado:
+    uses: ./.github/workflows/porta.yml
   # reached only when nothing blocks: shows, in the runs with a deliberate error, whether the publication would go on
   porta:
-    needs: [apk, emulador]
+    needs: [apk, emulador, verificado]
     runs-on: ubuntu-latest
     steps:
       - run: echo "Nothing blocks the publication of this APK"
   publicar:
-    needs: [apk, emulador, porta]
+    needs: [apk, emulador, porta, verificado]
     # only from main: a build started by hand on another branch is a check, not a release
     if: github.ref == 'refs/heads/main' && inputs.erro == ''
     runs-on: ubuntu-latest

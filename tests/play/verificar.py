@@ -139,7 +139,7 @@ for d in ['web-beta']:
     ok('Fica na tua conta Google e pode voltar ao telemóvel se reinstalares a app.' in sec('telemovel'), f'{d}/privacidade.html: a cópia do Android pode voltar ao reinstalar')
     ok('um resumo (SHA-256) da chave que autoriza a escrita, que não permite descobrir a chave' in sec('servidor') and re.search(r"sha256", open('supabase/schema.sql').read(), re.I), f'{d}/privacidade.html: o servidor guarda só um resumo da chave de escrita (como no schema.sql)')
     ok('o nome, a fotografia do perfil e o identificador da conta Google' in sec('servidor'), f'{d}/privacidade.html: a conta Google traz também a fotografia do perfil')
-    ok('Se usaste a recuperação com Google, o telemóvel guarda o endereço de email dessa conta, para o mostrar.' in sec('telemovel') and "LS.set('gSaved', gTok.email" in open(d + '/cloud.js').read(), f'{d}/privacidade.html: o email da conta Google fica no telemóvel')
+    ok('Se usaste a recuperação com Google, o telemóvel guarda o endereço de email dessa conta, para o mostrar.' in sec('telemovel') and re.search(r"LS\.set\('gSaved', g?[tT]ok\.email", open(d + '/cloud.js').read()), f'{d}/privacidade.html: o email da conta Google fica no telemóvel')
     ok('Sem cifra, o servidor guarda apenas: ' in sec('servidor'), f'{d}/privacidade.html: diz que estes dados estão no servidor sem cifra')
     ok('A conta criada com o Google é a exceção: identifica-te' in h and 'não tem dados nenhuns' not in h, f'{d}/privacidade.html: os direitos sobre a conta Google')
     # (quarta verificação da 102) the texts of what was dictated: said, with the numbers of the code
@@ -151,6 +151,15 @@ for d in ['web-beta']:
     # versão 103: the old GitHub sync cannot be connected any more, and the page says what moving does and does not do
     ok('já não pode ser ligada' in sec('github') and 'Passar para a família cifrada' in sec('github'), f'{d}/privacidade.html: a sincronização antiga já não pode ser ligada e há um botão para sair dela')
     ok(re.search(r'<b>não apaga</b> o repositório', sec('github')) and 'Delete this repository' in sec('apagar'), f'{d}/privacidade.html: passar para a família não apaga o repositório, e como o apagar')
+    # versão 103: only on the phone unless the person turns something on; the internal copies, the deleted and Android's backup
+    sv = open(d + '/salvar.js').read(); T = sec('telemovel')
+    ok('De origem, nenhum registo sai do telemóvel' in h and 'A partir da versão 103 da app Android, a app diz ao Android para não incluir os dados dela na cópia automática' in T and 'Atualizar a app não apaga essa cópia' in T, f'{d}/privacidade.html: nada sai de origem; a cópia do Android está desligada, e a antiga não desaparece sozinha')
+    ok(all('android:allowBackup="false"' in open(w).read() and 'ver-copia-android.sh' in open(w).read() for w in ['.github/workflows/apk-beta.yml', 'docs/live/apk.yml']), 'os dois workflows do APK desligam a cópia do Android e confirmam-no no APK final')
+    k = re.search(r'SV_KEEP = \{ diaria: (\d+), atualizacao: (\d+), importar: (\d+)', sv)
+    ok(k and f'uma por dia (as {k.group(1)} mais recentes)' in T and k.group(2) == k.group(3) and f'(as {k.group(2)} mais recentes de cada)' in T and 'até 180 dias' in T and re.search(r'\b180\b', sv) and 'Não têm cifra própria' in T, f'{d}/privacidade.html: as cópias internas, com os números do código, e que não têm cifra')
+    ok('SV_TRASH = 30 * SV_DAY' in sv and 'O registo fica 30 dias em «Apagados recentemente»' in T and 'mas não do armazenamento' in T, f'{d}/privacidade.html: os apagados ficam 30 dias na lista e o conteúdo não sai')
+    ok('fica 30 dias em «Recuperar dados»' in T and '«Apagar já»' in sec('apagar') and 'Apagar já' in sv, f'{d}/privacidade.html: a cópia do bebé removido e como a apagar já')
+    ok('«Ficar só neste telemóvel»' in sec('github') and 'Ficar só neste telemóvel' in open(d + '/app.js').read() + sv, f'{d}/privacidade.html: a opção de ficar só no telemóvel existe com esse nome')
     js = open(d + '/app.js').read() + open(d + '/extras.js').read()
     ok(not re.search(r'sy-token|sy-repo|view-token|tryConnect|copycode|viewcode', js), f'{d}: a app já não tem o formulário nem as funções para ligar um repositório')
     ok('data-a="ghmove">Passar para a família cifrada' in js and 'ghmovego' in app, f'{d}: a app tem o botão de que a privacidade fala')

@@ -2,6 +2,39 @@
 /* Baby tracker. Local-first: everything is saved on the phone at once,
    then merged with a private GitHub repo (see sync section). */
 
+// ---------- half an update ----------
+// The service worker of 102 and earlier can serve the page of one version with the files of another (a page kept apart
+// for "/?code=…" or "/?a=feed"). Without the files this one needs nothing may run, and above all nothing may be written:
+// the old pages kept are dropped and everything is asked for again; without internet, it is said instead of a white page.
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function') {
+  (async () => {
+    const say = () => {
+      const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+      document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+      document.querySelector('#half h1').textContent = t[0]; document.querySelector('#half p').textContent = t[1]; const b = document.querySelector('#half button'); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+    };
+    try {
+      const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) return say(); sessionStorage.setItem('half', n + 1);
+      // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+      // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+      // still there to say it the next time.
+      if (window.caches) {
+        const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+        for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+        const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+        try {
+          for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+          const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+          const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+        } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+      }
+      location.reload();
+    } catch (e) { say(); }
+  })();
+  throw new Error('half an update: the page is loaded again');
+}
+try { sessionStorage.removeItem('half'); } catch (e) { }
+
 // ---------- helpers ----------
 const $ = (s, e = document) => e.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -141,6 +174,7 @@ addEventListener('storage', e => {
 });
 const unsaved = new Set(); let fullAt = 0; // months with records that are only on the screen: the phone has no room for them
 function persist(b, quiet) { // false when the phone has no room and the records of this bucket were not written
+  if (SV.lock.has(b)) { unsaved.add(b); return false; } // what was there cannot be read and is not set aside yet: nothing is written over it
   diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
   const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
   return ok;
@@ -174,7 +208,7 @@ function put(r, quiet) {
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); const saved = persist(b); if (!saved) fullAt = Date.now(); if (typeof jrPut === 'function') jrPut(r, saved); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
@@ -264,7 +298,8 @@ function clean(r) {
   return r;
 }
 function load() {
-  for (const b of LS.get('buckets', [])) { onDisk.set(b, rawOf(b)); for (const r0 of LS.get('b:' + b, [])) { const r = clean(r0); if (r) recs.set(r.id, r); } }
+  for (const [b, l] of svBoot()) { onDisk.set(b, rawOf(b)); for (const r0 of l) { const r = clean(r0); if (r && !(recs.has(r.id) && (recs.get(r.id).u || 0) > (r.u || 0))) recs.set(r.id, r); } }
+  for (const b of SV.bad) persist(b); // the original is set aside: what could still be read takes its place
   let seeded = false;
   SEED_APPT.forEach(([id, cat, title, when, m]) => { if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat, title, when, m, u: 0 }); seeded = true; } });
   SEED_MILE.forEach((title, i) => { const id = 'm-' + p2(i); if (!recs.has(id)) { recs.set(id, { id, k: 'mile', title, o: i, u: 0 }); seeded = true; } });
@@ -350,12 +385,15 @@ let toastT;
 function toast(msg, id, undo) {
   if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
   const el = $('#toast');
-  el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + `<button data-a="edit" data-id="${esc(id)}">Editar</button>` : '');
+  el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + (undo === 'del' ? '' : `<button data-a="edit" data-id="${esc(id)}">Editar</button>`) : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
 }
 const toastOff = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); }; // what the sheet says is not covered by the message before it
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
-function closeSheet() { if (!me) return; document.body.classList.remove('open'); draft = null; }
+function closeSheet() {
+  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); return; } // ("Recuperar dados" opened from the welcome: back to it)
+  if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
+  document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
 // One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,
@@ -474,7 +512,7 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
-  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${typeof bkWarnHtml === 'function' ? bkWarnHtml() : ''}</div>`;
+  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
 
@@ -640,8 +678,8 @@ function ghCardHtml() {
   return `<p><b>Ligado ao repositório</b> <code data-notr>${esc(syncCfg.repo)}</code></p><small style="display:block">Sincronização antiga por GitHub.</small><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
-      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>`}
-      <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="unsync">Desligar</button></div>`;
+      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>${JOIN_OUT}`}
+      <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
   ['family', 'family', 'Família e partilha', ['Sincronização entre telemóveis', 'Cópias de segurança', 'Convidar alguém só para ver'], 'nappy'],
@@ -693,7 +731,7 @@ function vMoreAll() {
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() : ghCardHtml() + (cloudOn() ? cloudEraseHtml() : '')}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
-  <h2>Dados</h2><div class="card"><button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
+  <h2>Dados</h2><div class="card">${VIEWER() ? '' : '<button class="btn wide" data-a="svopen" style="margin-bottom:.6rem">Recuperar dados</button>'}<button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem"><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
   <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
@@ -753,7 +791,7 @@ function editSheet(r, isNew) {
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
-    <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="del">Apagar</button>'}</div>`);
+    <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="delask">Apagar</button>'}</div>`);
   draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
 }
 function readDraft() {
@@ -861,7 +899,7 @@ const A = {
   settheme(d) { themed(() => { LS.set('theme', d.v); applyTheme(); render(true); }); },
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
-  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); },
+  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) svFirst(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
   setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },
@@ -938,9 +976,13 @@ const A = {
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
     if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida');
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast('Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
+  // deleting always asks first, and can be undone (T-01)
+  delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
+  delno() { const b = $('#sheet .savebar'); if (b && b.dataset.was) { b.innerHTML = b.dataset.was; b.style.flexWrap = ''; trDom(b); const c = $('[data-a="delask"]', b); if (c) c.focus({ preventScroll: true }); } else { document.body.classList.remove('open'); } },
+  delgo(d) { document.body.classList.remove('open'); const r = recs.get(d.v); if (!r || r.x) return; haptic([10, 60, 10]); put({ ...r, x: 1 }); toast('Apagado', r.id, 'del'); },
   del() {
     const r = draft; document.body.classList.remove('open'); draft = null;
-    const go = () => { put({ ...(recs.get(r.id) || r), x: 1 }); toast('Apagado'); }; haptic([10, 60, 10]);
+    const go = () => { put({ ...(recs.get(r.id) || r), x: 1 }); toast('Apagado', r.id, 'del'); }; haptic([10, 60, 10]);
     const row = $(`#view li[data-id="${r.id}"]`) || ($(`#view [data-id="${r.id}"]`) || { closest() { } }).closest('.chk');
     if (row && motionOK()) { row.style.height = row.offsetHeight + 'px'; setTimeout(() => row.classList.add('out'), 220); setTimeout(go, 600); } else go();
   },
@@ -998,7 +1040,7 @@ document.addEventListener('change', async e => {
 // data/YYYY-MM.json (events by month of creation). Merge rule: per record, the latest edit wins;
 // deletions are kept as tombstones (x:1) so they propagate.
 let syncCfg = LS.get('sync', null), shas = LS.get('shas', {});
-const dirty = new Map(LS.get('dirty', []).map(b => [b, 1]));
+const dirty = new Map(svArr(LS.get('dirty', [])).map(b => [b, 1]));
 const syncSt = { busy: false, err: '', last: LS.get('lastSync', 0) };
 let syncT;
 function touch(b) { dirty.set(b, (dirty.get(b) || 0) + 1); LS.set('dirty', [...dirty.keys()]); if (syncCfg) { clearTimeout(syncT); syncT = setTimeout(syncNow, 2500); } }
@@ -1064,7 +1106,7 @@ async function syncNow(manual) {
 }
 
 // ---------- reminders ----------
-const notified = new Set(LS.get('notified', []));
+const notified = new Set(svArr(LS.get('notified', [])));
 async function checkNotify() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   if (S().shift && S().shift !== me) return;
@@ -1078,13 +1120,14 @@ async function checkNotify() {
 // ---------- start ----------
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
-if (!googleReturn() && !joinFromLink()) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab
 }
 setInterval(tick, 1000);
-addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY > 28), { passive: true });
+// two limits, further apart than what the header shrinks, whatever the text size: shrinking the header moves the page a few pixels back, and with a single limit it went on and off without end
+addEventListener('scroll', () => { const c = $('#hdr').classList; c.toggle('compact', scrollY > (c.contains('compact') ? 8 : 8 + 3 * parseFloat(getComputedStyle(document.documentElement).fontSize))); }, { passive: true });
 {
   const sh = $('#sheet'); let y0 = null, dy = 0;
   sh.addEventListener('pointerdown', e => {
@@ -1154,8 +1197,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { navig
     if (!li) return; const el = li, id = el.dataset.id, r = recs.get(id);
     if (lock === 1) { swiped = Date.now(); }
     if (lock === 1 && dx < -96 && r && !r.x) {
-      el.style.transition = 'transform .22s ease-in'; el.style.transform = 'translateX(-110%)'; li = null; lock = 0;
-      LS.set('swHint', 3); haptic([10, 60, 10]); setTimeout(() => { put({ ...r, x: 1 }); toast('Apagado', id, true); }, 200);
+      reset(); LS.set('swHint', 3); haptic(); const [a, b] = describe(r);
+      openSheet(`<h3>Apagar este registo?</h3><p data-t><b>${esc(a)}</b>${b ? '<br>' + esc(b) : ''}<br>${esc(dmy(r.ts) + ' ' + hm(r.ts))}</p><small class="mute" style="display:block">Fica 30 dias em Apagados recentemente.</small><div class="row savebar"><button class="btn" data-a="close">Cancelar</button><button class="btn red" style="flex:1" data-a="delgo" data-v="${esc(id)}">Apagar</button></div>`);
     } else reset();
   };
   addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', reset, { passive: true });

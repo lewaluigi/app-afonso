@@ -101,13 +101,30 @@ Depois de passar, o teste confirma:
 - **Falhas:** envio a falhar a meio (D1), servidor que perde um registo sem avisar (D2, a confirmação apanha e diz quantos faltam), GitHub que recusa o token (D3), servidor que não cria a família (D4) e sem rede (D5). Em todas: continua no GitHub, nada apagado, nada às claras a mais, e a família a meio é apagada.
 - **Visita** em modo só de leitura (E) e **as três línguas** (F).
 
+### O terceiro par de testers (22/12, instâncias novas)
+
+**Tester de dados:** 388 verificações certas, 0 registos perdidos e 0 duplicados. Encontrou dois avisos errados, os dois corrigidos: sem espaço, a nota que a própria app deixa no repositório podia impedi-la de passar depois; e uma família começada e não acabada só era limpa na passagem seguinte.
+
+**Tester adversarial:** não conseguiu perder nem duplicar nada, nem ligar o GitHub outra vez, com a app morta em cada um dos 12 pedidos. Encontrou seis falhas:
+
+| Falha | Agora |
+|---|---|
+| **Média.** Um erro passageiro do GitHub (503, 429) ao gravar a nota deixava os dois telemóveis criar uma família cada um | Para e pede para tentar de novo. Fica uma só família |
+| **Média.** O fim da passagem substituía outra folha onde se estivesse a escrever | A folha aberta fica, e o fim é dito numa linha |
+| «Desligar» a meio deixava a nota esquecida no repositório | A nota é tirada |
+| Dois erros antigos da sincronização por traduzir em inglês, espanhol e francês | Traduzidos |
+| Em português do Brasil, «Crie» e «Confirme» onde a app dizia o que ela própria faz | Os passos passaram ao infinitivo («Criar a família…») |
+| Um registo escrito à mão num ficheiro, sem hora de mudança, ficava fora da família sem aviso | Recebe a hora do próprio registo e passa |
+
+Apontou também três testes que não verificavam nada: corrigidos. Os ensaios dele estão em `tests/assistente/passagem2/14-adversarial.js`. Mudei um: com um token só de leitura (403), a nota não pode ser deixada, por isso dois telemóveis podem na mesma criar duas famílias. **Isto continua assim**; a folha final passou a dizê-lo e a pedir que se avise os outros.
+
 ## Testes
 
 ### Testado aqui (este contentor)
 
 | Teste | Resultado | Saída |
 |---|---|---|
-| `tests/assistente/migrar.test.js` | 90/90, exit 0 | `b-testes-saida.txt` |
+| `tests/assistente/migrar.test.js` | 100/100, exit 0 | `b-testes-saida.txt` |
 | Os outros 29 testes de `tests/assistente/` e `tests/voz/ponta-a-ponta.test.js` | RESULTADO_OUTROS | `b-testes-saida.txt` |
 | `dados-live.test.js` contra o live 101 (`6c48a05`) e o live 100 (`15163dd`) | RESULTADO_LIVE | `b-testes-saida.txt` |
 | `tests/play/verificar.py` | RESULTADO_PLAY | `b-testes-saida.txt` |

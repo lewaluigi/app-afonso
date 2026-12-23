@@ -1,0 +1,62 @@
+Guião do verificador independente: acaso.js todas <semente> <sequências> <passos>
+
+— todas
+✓ semente 112 · AA:19 BB:13 CC:5
+✓ semente 113 · AA:16 BB:11 CC:15
+✓ semente 114 · AA:30 BB:10
+✓ semente 115 · AA:12 BB:45 CC:5
+✓ semente 116 · AA:21 BB:16 CC:18
+✓ semente 117 · AA:15 BB:8
+✓ semente 118 · AA:23 BB:24 CC:5
+✓ semente 119 · AA:23 BB:24 CC:8
+✓ semente 120 · AA:21 BB:11 CC:5
+{"editar":14,"reg":46,"reg2":16,"estragar":44,"importar":57,"adicionar":22,"remover":18,"reporUm":28,"reabrir":23,"mudar":33,"exportar":21,"importarOutro":26,"atualizar":19,"apagar":38} verificações 405
+✓ fim
+
+1/1 passaram
+— todas
+✓ semente 300 · AA:37 BB:5 CC:5
+✓ semente 301 · AA:12 BB:28 CC:12
+✓ semente 302 · AA:12 BB:13 CC:5
+✓ semente 303 · AA:26 BB:5
+✓ semente 304 · AA:26 BB:8 CC:5
+✓ semente 305 · AA:25 BB:6 CC:13
+✓ semente 306 · AA:19 BB:8 CC:7
+✓ semente 307 · AA:12 BB:9 CC:7
+✓ semente 308 · AA:18 BB:10 CC:14
+{"reg":33,"apagar":58,"importarOutro":15,"reabrir":25,"reg2":19,"reporUm":19,"estragar":38,"adicionar":23,"editar":22,"importar":33,"mudar":39,"atualizar":28,"exportar":29,"remover":24} verificações 405
+✓ fim
+
+1/1 passaram
+— todas
+✓ semente 400 · AA:18 BB:8 CC:8
+✓ semente 401 · AA:19 BB:10 CC:11
+✓ semente 402 · AA:21 BB:8
+✓ semente 403 · AA:32 BB:6 CC:13
+✓ semente 404 · AA:21 BB:13 CC:5
+✓ semente 405 · AA:22 BB:18 CC:6
+✓ semente 406 · AA:22 BB:5 CC:5
+✓ semente 407 · AA:47 BB:5
+✓ semente 408 · AA:20 BB:8 CC:23
+{"reg":33,"importarOutro":19,"mudar":47,"apagar":54,"estragar":46,"exportar":20,"adicionar":27,"editar":10,"importar":49,"reporUm":24,"atualizar":16,"reg2":23,"remover":20,"reabrir":17} verificações 405
+✓ fim
+
+1/1 passaram
+
+
+Depois da terceira verificação
+
+— todas
+✓ semente 1000 · AA:20 BB:5 CC:26
+✓ semente 1001 · AA:25 BB:5 CC:31
+✓ semente 1002 · AA:36 BB:19 CC:5
+✓ semente 1003 · AA:25 BB:14 CC:5
+✓ semente 1004 · AA:26 BB:17 CC:5
+✓ semente 1005 · AA:39 BB:5
+✓ semente 1006 · AA:17 BB:24 CC:12
+✓ semente 1007 · AA:23 BB:10 CC:5
+✓ semente 1008 · AA:18 BB:18 CC:5
+{"importar":38,"apagar":45,"reabrir":26,"mudar":37,"reg":42,"reg2":29,"adicionar":27,"remover":21,"exportar":30,"estragar":39,"reporUm":14,"atualizar":21,"editar":12,"importarOutro":24} verificações 405
+✓ fim
+
+1/1 passaram

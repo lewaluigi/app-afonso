@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -39,8 +40,12 @@ jobs:
       - name: Report
         if: always()
         run: '[ -f voz-essencial.md ] && cat voz-essencial.md >> "$GITHUB_STEP_SUMMARY"; [ -f saidas/conversas.md ] && cat saidas/conversas.md >> "$GITHUB_STEP_SUMMARY" || true'
+  # Nothing is published unless «Verificar tudo» ended green on this exact commit (tools/porta-verificar.js).
+  verificado:
+    uses: ./.github/workflows/porta.yml
   deploy:
-    needs: voz-essencial
+    needs: [voz-essencial, verificado]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

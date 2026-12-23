@@ -1,0 +1,10 @@
+const h=require('./h');(async()=>{const b=await h.chromium.launch(),p=await h.ctx(b,{serviceWorkers:'allow'});await h.onboard(p);
+await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(3000);await p.reload();await p.waitForTimeout(1500);
+await p.context().setOffline(true);await p.reload();await p.waitForTimeout(2000);console.log('offline carrega',(await h.txt(p)).slice(0,100));
+await h.tap(p,'[data-a=q][data-v=feed]');await h.tap(p,'[data-a=bottle][data-v="120"]');
+await h.tap(p,'[data-a=q][data-v=nappy]');await h.tap(p,'[data-a=nappy][data-v=w]');
+await h.addBaby(p,'Bebé B','Mãe');console.log('bebé B offline:',(await h.txt(p)).slice(0,60));
+await h.tap(p,'[data-a=q][data-v=nappy]');await h.tap(p,'[data-a=nappy][data-v=d]');
+const pg=p.context();await p.close();const p2=await pg.newPage();await p2.goto(h.URL);await p2.waitForTimeout(2000);
+await pg.setOffline(false);await p2.reload();await p2.waitForTimeout(1500);
+console.log('A',h.slim(await h.recsOf(p2,'btb:'.slice(0,0)+'bt:')),'B',h.slim(await h.recsOf(p2,'bt2:')));console.log(await h.txt(p2,'#view'));await b.close()})();

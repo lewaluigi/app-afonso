@@ -229,7 +229,7 @@ body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
 #sheet .grab{width:2.4rem;height:.32rem;border-radius:var(--r-xs);background:var(--mute);opacity:.35;margin:0 auto var(--s-tight);padding:var(--s2) 0;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
 #sheet h3{font-size:var(--t-h1);font-weight:800;margin:0 0 var(--s3);display:flex;justify-content:space-between;align-items:center;gap:var(--s2);touch-action:none}
-#sheet h3{overflow-wrap:break-word}#sheet h3>.btn{flex:none}
+#sheet h3{overflow-wrap:anywhere;hyphens:auto}#sheet h3>.btn{flex:none}
 @container (max-width: 17rem){#sheet h3{flex-wrap:wrap}}
 #sheet h4{margin:var(--s4) var(--s1) var(--s2);font-size:var(--t-sub);color:var(--mute);font-weight:650}
 #sheet p{margin-bottom:var(--s3)}
@@ -246,8 +246,8 @@ ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
 ul.list .t{font-weight:650}
 ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-#toast span{flex:1}
-#toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:var(--grip)}
+#toast{flex-wrap:wrap}#toast span{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
+#toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
 
 /* ---------- Diário: day, 24-hour clock, week ---------- */
 .daynav{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0 var(--s3)}

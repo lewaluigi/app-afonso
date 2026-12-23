@@ -26,7 +26,7 @@ function nbKnown(L) {
 // one reading: higher is better
 function nbScore(text, conf, now) {
   const L = typeof lgL === 'function' ? lgL() : null, ws = nbWords(text).map(nbKey).filter(Boolean);
-  if (!ws.length) return { s: -99, good: 0, unk: 0, bad: 0, known: 0, conf };
+  if (!ws.length) return { s: -99, near: -99, good: 0, unk: 0, bad: 0, known: 0, conf };
   const kn = nbKnown(L), miss = ws.filter(w => !kn(w)).length, known = 1 - miss / ws.length;
   let recs = []; try { recs = typeof ledgerParse === 'function' ? ledgerParse(text, now || Date.now()) : []; } catch (e) { recs = []; }
   const good = recs.filter(r => !r._unk).length, unk = recs.filter(r => r._unk).length;
@@ -37,8 +37,10 @@ function nbScore(text, conf, now) {
   const c = typeof conf === 'number' && conf >= 0 ? conf : null;
   // how likely the words are in what parents say (frases.js), when the model of the language is there
   const lm = typeof frScore === 'function' ? frScore(text).avg : 0;
-  const s = 2 * good - 3 * unk - 3 * bad - 1.2 * miss - 0.5 * hq + 2 * known + (c == null ? 0 : 1.5 * c) + (lm ? 1.2 * Math.max(-5, lm) + 3 : 0);
-  return { s: Math.round(s * 100) / 100, good, unk, bad, known: Math.round(known * 100) / 100, conf: c };
+  // near: the score without that model, to tell which readings are close. The model only chooses: it is loaded a moment
+  // after the page, and what is offered to the person cannot depend on that.
+  const near = 2 * good - 3 * unk - 3 * bad - 1.2 * miss - 0.5 * hq + 2 * known + (c == null ? 0 : 1.5 * c), s = near + (lm ? 1.2 * Math.max(-5, lm) + 3 : 0);
+  return { s: Math.round(s * 100) / 100, near, good, unk, bad, known: Math.round(known * 100) / 100, conf: c };
 }
 // The words of b that are not in a, as ranges of a's words: [{ at, len, alt }]
 function nbDiff(a, b) {
@@ -60,12 +62,12 @@ function nbDiff(a, b) {
 function nbPick(alts, now) {
   const L = (alts || []).filter(a => a && String(a.text || '').trim()).slice(0, NB_MAX);
   if (L.length < 2) return L.length ? { text: L[0].text, i: 0, alts: L.map(a => ({ ...a, s: null })), diffs: [] } : null;
-  const sc = L.map((a, k) => { const r = nbScore(a.text, a.conf, now); return { text: a.text, conf: a.conf, ...r, s: Math.round((r.s - 0.3 * k) * 100) / 100 }; });
+  const sc = L.map((a, k) => { const r = nbScore(a.text, a.conf, now); return { text: a.text, conf: a.conf, ...r, s: Math.round((r.s - 0.3 * k) * 100) / 100, near: r.near - 0.3 * k }; });
   let b = 0; sc.forEach((a, k) => { if (a.s > sc[b].s) b = k; });
   const best = sc[b], diffs = [];
   // close readings (within 1.5 points): their different words become choices on the confirmation
   for (const [k, a] of sc.entries()) {
-    if (k === b || a.s < best.s - 1.5) continue;
+    if (k === b || a.near < best.near - 1.5) continue;
     for (const d of nbDiff(best.text, a.text)) {
       const o = diffs.find(x => x.at === d.at && x.len === d.len);
       if (o) { if (!o.opts.includes(d.alt)) o.opts.push(d.alt); } else diffs.push({ at: d.at, len: d.len, words: nbWords(best.text).slice(d.at, d.at + d.len).join(' '), opts: [d.alt] });
