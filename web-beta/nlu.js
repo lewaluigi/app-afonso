@@ -291,6 +291,8 @@ function nluMedAsk(raw, names, n) {
   return w ? { q: asWritten(w), toks: [[w]], near: near(w) || [], unsure: true } : null;
 }
 
+// the patterns that need a number are not tried (nor built, on the first question) when there is none
+const NLU_PERIODS0 = NLU_PERIODS.filter(p => !['span', 'date', 'dateEn', 'dayN', 'agoD', 'lastD', 'lastH', 'lastHfr'].includes(p[0]));
 function nluEntities(n, lang, vocab, medAsk) {
   const ent = { kinds: [], periods: [], qty: [], nums: [], cmp: [] };
   const ks = nluMatchAll(NLU_KINDS, n, lang).map(x => x.k);
@@ -307,7 +309,7 @@ function nluEntities(n, lang, vocab, medAsk) {
   // periods, in the order said
   const seen = new Set();
   const spans = [];
-  for (const x of nluMatchAll(NLU_PERIODS, n, lang)) {
+  for (const x of nluMatchAll(/\d/.test(n) ? NLU_PERIODS : NLU_PERIODS0, n, lang)) {
     const a = x.i, b = x.i + x.m[0].length;
     if (spans.some(([c, d]) => a >= c && b <= d)) continue; // inside a longer period ("noite passada", "semana passada")
     // two readings share words ("da semana" and "semana passada"): the longer one is the period
