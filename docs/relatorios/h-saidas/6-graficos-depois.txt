@@ -1,0 +1,53 @@
+# node tests/assistente/desenho.test.js graficos
+✓ T-62 pt, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora
+✓ T-70 pt: uma só refeição escreve-se no singular
+✓ T-63 pt: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê
+✓ T-72 pt: no Relógio as fraldas não tapam o texto do centro
+✓ dia e relógio, pt: sem erros
+✓ T-62 pt-BR, night: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora
+✓ T-70 pt-BR: uma só refeição escreve-se no singular
+✓ T-63 pt-BR: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê
+✓ T-72 pt-BR: no Relógio as fraldas não tapam o texto do centro
+✓ dia e relógio, pt-BR: sem erros
+✓ T-62 en, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora
+✓ T-70 en: uma só refeição escreve-se no singular
+✓ T-63 en: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê
+✓ T-72 en: no Relógio as fraldas não tapam o texto do centro
+✓ dia e relógio, en: sem erros
+✓ T-62 es, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora
+✓ T-70 es: uma só refeição escreve-se no singular
+✓ T-63 es: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê
+✓ T-72 es: no Relógio as fraldas não tapam o texto do centro
+✓ dia e relógio, es: sem erros
+✓ T-62 fr, dawn: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora
+✓ T-70 fr: uma só refeição escreve-se no singular
+✓ T-63 fr: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê
+✓ T-72 fr: no Relógio as fraldas não tapam o texto do centro
+✓ dia e relógio, fr: sem erros
+✓ T-29 pt: sem registos há uma frase e nenhum gráfico de zeros
+✓ T-29 pt, day, letra a 100%: 8 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela
+✓ T-65 pt: os dias da semana estão na língua
+✓ T-29 pt: xixi e cocó têm legenda com nome e cores diferentes
+✓ gráficos, pt: sem erros
+✓ T-29 pt-BR: sem registos há uma frase e nenhum gráfico de zeros
+✓ T-29 pt-BR, dim, letra a 100%: 8 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela
+✓ T-65 pt-BR: os dias da semana estão na língua
+✓ T-29 pt-BR: xixi e cocó têm legenda com nome e cores diferentes
+✓ gráficos, pt-BR: sem erros
+✓ T-29 en: sem registos há uma frase e nenhum gráfico de zeros
+✓ T-29 en, night, letra a 200%: 8 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela
+✓ T-65 en: os dias da semana estão na língua
+✓ T-29 en: xixi e cocó têm legenda com nome e cores diferentes
+✓ gráficos, en: sem erros
+✓ T-29 es: sem registos há uma frase e nenhum gráfico de zeros
+✓ T-29 es, dawn, letra a 100%: 8 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela
+✓ T-65 es: os dias da semana estão na língua
+✓ T-29 es: xixi e cocó têm legenda com nome
+✓ gráficos, es: sem erros
+✓ T-29 fr: sem registos há uma frase e nenhum gráfico de zeros
+✓ T-29 fr, day, letra a 200%: 8 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela
+✓ T-65 fr: os dias da semana estão na língua
+✓ T-29 fr: xixi e cocó têm legenda com nome e cores diferentes
+✓ gráficos, fr: sem erros
+
+50/50

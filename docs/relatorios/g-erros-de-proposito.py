@@ -1,33 +1,40 @@
-# Erros de propósito dos gráficos (tarefa G): cada um numa cópia da pasta web-beta; graficos.test.js tem de falhar.
-# Uso, na raiz do repositório: python3 docs/relatorios/g-erros-de-proposito.py
-import subprocess, tempfile, shutil, os, sys, concurrent.futures as cf
-G = 'graficos.js'
-M = [
- ('a noite que passa da meia-noite conta toda no primeiro dia', G, "const a = Math.max(s.ts, d0), b = Math.min(s.end || now, d1, now);", "const a = s.ts, b = s.ts >= d0 && s.ts < d1 ? s.end || now : 0;"),
- ('o dia de hoje entra nas médias', G, "part: d === today || d === first", "part: false"),
- ('um dia sem registos conta como zero', G, "v: s => s.has ? s.N.length : null", "v: s => s.N.length"),
- ('os biberões contam o leite do peito em minutos', G, "ml: sum(F.filter(f => f.m === 'bottle'), 'ml')", "ml: sum(F.filter(f => f.m === 'bottle'), 'ml') + sum(F.filter(f => f.m === 'breast'), f => f.lm || 0)"),
- ('o intervalo entre refeições conta falhas de mais de 12 horas', G, "f.ts - q <= 12 * H", "f.ts - q <= 1200 * H"),
- ('as noites e as sestas trocadas', G, "const n = s.type === 'night';", "const n = s.type !== 'night';"),
- ('o percentil ao contrário', G, "(z > 0 ? 1 - q : q) * 100", "(z > 0 ? q : 1 - q) * 100"),
- ('percentil dos rapazes para as raparigas', G, "const whoS = () => S().sex === 'f' ? 'f' : 'm'", "const whoS = () => 'm'"),
- ('percentil inventado depois dos 24 meses', G, "if (m < 0 || m > WHO_MAX || !(v > 0)) return null; const T", "m = Math.min(m, WHO_MAX); const T"),
- ('as onças mostradas como ml', G, "ml => ml / 29.5735", "ml => ml"),
- ('os dias de 23 e de 25 horas deslocados', G, "const d = addDays(end, i - p + 1);", "const d = end + (i - p + 1) * 864e5;"),
- ('o período anterior mostra os mesmos dias', G, "end = addDays(today, -back * p)", "end = addDays(today, -back)"),
- ('sem descrição para leitores de ecrã', G, 'role="img" aria-label="${esc(say)}"', ''),
+# Erros de propósito das regras do código (tools/regras.js): cada um tem de ser apanhado, e pela regra certa.
+# Uso: python3 docs/relatorios/g-erros-de-proposito.py   (faz tudo numa cópia, em /tmp)
+import os, shutil, subprocess, sys, tempfile
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+E = [
+  ('H1 nome do bebé em HTML sem esc()', 'html', 'web-beta/app.js', None, "\nconst mau1 = b => `<b>${b.name}</b>`;\n"),
+  ('H2 nota de um registo sem esc(), dentro de uma condição', 'html', 'web-beta/extras.js', None, "\nconst mau2 = r => `<p>${r.note ? r.note : ''}</p>`;\n"),
+  ('H3 texto ouvido, num modelo dentro de outro', 'html', 'web-beta/conversa.js', None, "\nconst mau3 = L => `<ul>${L.map(x => `<li>${x.text}</li>`).join('')}</ul>`;\n"),
+  ('H4 cor escrita à mão', 'tokens', 'web-beta/app.css', None, "\n.mau{color:#123456}\n"),
+  ('H5 tamanho de letra fora das variáveis', 'tokens', 'web-beta/app.css', None, "\n.mau{font-size:1.3rem}\n"),
+  ('H6 espaço fora das variáveis', 'tokens', 'web-beta/app.css', None, "\n.mau{padding:.37rem}\n"),
+  ('H7 frase nova sem tradução', 'textos', 'web-beta/app.js', None, "\nconst mau7 = () => toast('Frase que ninguém traduziu');\n"),
+  ('H8 travessão duplo', 'textos', 'web-beta/app.js', None, "\nconst mau8 = 'Uma frase \u2014 com travessão';\n"),
+  ('H9 sw.js com a versão antiga', 'versao', 'web-beta/sw.js', ("const V = PRE + '", "const V = PRE + '1"), None),
+  ('H10 a app mudou e a versão não subiu', 'versao', 'web-beta/app.js', None, "\n// mudança\n"),
+  ('H11 live com a mesma versão e um ficheiro diferente', 'versao', 'web/app.js', None, "\n// só no live\n"),
+  ('H12 ficheiro novo fora da lista do sw.js', 'ficheiros', 'web-beta/index.html', ('<script src="caixa.js">', '<script src="novo.js"></script><script src="caixa.js">'), None),
+  ('H13 exceção que já não é precisa', 'excecoes', 'tools/regras-excecoes.json', ('[\n', '[\n{"regra":"html","ficheiro":"app.js","texto":"nada disto existe","razao":"x"},\n'), None),
+  ('H15 parte nova da verificação sem explicação', 'mapa', 'tools/verificar-lista.js', ("add('publicacao', 'regras'", "add('publicacao', 'novidade', ['node']); add('publicacao', 'regras'"), None),
+  ('H16 guião com a versão errada', 'mapa', 'docs/GUIAO-5-MINUTOS.md', ('Versão 1', 'Versão 9'), None),
+  ('H17 a mesma constante declarada duas vezes num ficheiro', 'sintaxe', 'web-beta/cloud.js', None, "\nconst CLOUD = 1;\n"),
+  ('H18 a mesma constante em dois ficheiros da página', 'sintaxe', 'web-beta/qr.js', None, "\nconst LS = 1;\n"),
+  ('H14 nameHtml() deixa de escapar o nome', 'html', 'web-beta/app.js', ("'<span data-notr>' + esc(n) +", "'<span data-notr>' + n +"), None),
 ]
-if len(sys.argv) > 1: M = [m for m in M if any(x in m[0] for x in sys.argv[1:])]
-def run(a):
-    i, (n, f, x, y) = a
-    with tempfile.TemporaryDirectory() as d:
-        w = d + '/web'; shutil.copytree('web-beta', w); s = open(f'{w}/{f}').read()
-        if x not in s: return n, 'NÃO APLICADO', ''
-        open(f'{w}/{f}', 'w').write(s.replace(x, y, 1))
-        r = subprocess.run(['node', 'tests/assistente/graficos.test.js'], capture_output=True, text=True, timeout=600, env={**os.environ, 'APP': w})
-        bad = [l.strip() for l in r.stdout.split('\n') if '✗' in l]
-        return n, 'apanhado' if r.returncode and bad else 'PASSOU SEM SER APANHADO', (bad or [''])[0][:170]
-with cf.ThreadPoolExecutor(int(os.environ.get('TRABALHOS', 3))) as ex:
-    R = []
-    for r in ex.map(run, enumerate(M)): R.append(r); print(' · '.join(r), flush=True)
-print(f"\n{sum(r[1] == 'apanhado' for r in R)} de {len(R)} apanhados"); sys.exit(any(r[1] != 'apanhado' for r in R))
+T = tempfile.mkdtemp(prefix='regras-'); ok = 0
+def run(d): p = subprocess.run(['node', 'tools/regras.js', '--raiz', d], cwd=d, capture_output=True, text=True); return p.returncode, p.stdout
+def git(d, *a): subprocess.run(['git', '-C', d, '-c', 'user.name=x', '-c', 'user.email=x@x', *a], check=True, capture_output=True)
+base = os.path.join(T, 'base'); os.makedirs(base)
+for x in ('web-beta', 'tools', '.github'): shutil.copytree(os.path.join(R, x), os.path.join(base, x))
+shutil.copytree(os.path.join(R, 'docs'), os.path.join(base, 'docs'), ignore=shutil.ignore_patterns('relatorios'))
+shutil.copytree(os.path.join(R, 'web-beta'), os.path.join(base, 'web')) # published: the live is the same
+git(base, 'init', '-q'); git(base, 'add', '-A'); git(base, 'commit', '-qm', 'publicado'); git(base, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+c, o = run(base); print('sem erros: ' + ('passa' if c == 0 else 'FALHA\n' + o)); assert c == 0
+for nome, regra, f, sub, junta in E:
+    d = os.path.join(T, nome.split()[0]); shutil.copytree(base, d); p = os.path.join(d, f); s = open(p, encoding='utf8').read()
+    if sub: assert sub[0] in s, nome; s = s.replace(sub[0], sub[1], 1)
+    else: s += junta
+    open(p, 'w', encoding='utf8').write(s); c, o = run(d); hit = c != 0 and ('✗ ' + regra in o or (regra == 'excecoes' and 'já não é precisa' in o)); ok += hit
+    print(('apanhado  ' if hit else 'ESCAPOU   ') + nome); shutil.rmtree(d)
+shutil.rmtree(T); print(f'\n{ok} de {len(E)} apanhados'); sys.exit(ok != len(E))

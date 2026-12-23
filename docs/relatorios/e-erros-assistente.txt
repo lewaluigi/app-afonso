@@ -1,0 +1,32 @@
+APANHADO  E1 o dia volta a entrar no nome do medicamento (T-20): 2 falhas. ✗ T-20 pt «Tomou o antibiótico hoje às 8 da manhã»
+APANHADO  E2 «para a febre» volta a ser outro registo e fica com a hora do medicamento (T-20): 5 falhas. ✗ T-20 pt «Dei ben-u-ron para a febre às 13h»
+APANHADO  E3 «menos um quarto» ignorado (T-16): 12 falhas. ✗ T-16 pt «Biberão de 90 às duas menos um quarto»
+APANHADO  E4 a cabeça volta a ser febre ou altura (T-06): 14 falhas. ✗ T-06 pt «O perímetro cefálico deu 41,2»
+APANHADO  E5 a água conta como leite (T-23): 8 falhas. ✗ T-23 pt «Bebeu 30 ml de água às 13»
+APANHADO  E6 o que preparei conta como bebido (T-14): 14 falhas. ✗ T-14 pt «Biberão de 180 mas só bebeu 130»
+APANHADO  E7 acordar não fecha o sono da mesma frase (T-08): 13 falhas. ✗ T-08 pt «Adormeceu às 11 da noite e acordou às 7»
+APANHADO  E8 corrigir muda logo, sem o botão (T-07): 30 falhas. ✗ T-07 pt [xixi] «Enganei-me, era cocó» mudou dados sem confirmar
+APANHADO  E9 a hora corrigida cai no futuro ou no dia errado (T-07): 1 falhas. ✗ T-07 pt [bib] «Afinal foi às 4 e meia»
+APANHADO  E10 apagar sem confirmar (T-55): 7 falhas. ✗ T-55 pt [bib] «Apaga o último registo» mudou dados sem confirmar
+APANHADO  E11 corrigir a dose muda o nome (med): 4 falhas. ✗ T-104d pt «corrige a dose para 3 ml» {"del":false,"pri":"","H":[]}
+APANHADO  E12 duas fraldas com duas horas viram uma (T-22): 15 falhas. ✗ T-22 pt «Três fraldas de xixi, às 7, às 10 e às 13»
+APANHADO  E13 a parte do dia fica sem perguntar a hora (T-60): 13 falhas. ✗ T-60 pt «Mamou na direita 10 minutos hoje de manhã»
+APANHADO  E14 um sinal de alarme passa por correção (T-07): 2 falhas. ✗ T-07 «Engano, está roxo e não respira» tratada como correção (true)
+APANHADO  E15 sono de zero minutos guardado (T-19): 3 falhas. ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951301350,"end":1797951301350,"id":"0mxytymkj3we2","u":1797951601603,"by":"Mãe"}]
+APANHADO  E17 um medicamento sem registo cai noutro ao corrigir (med): 16 falhas. ✗ T-104x pt sem registo: «engano, o Vitamina C foi às 9» → {"del":false,"pri":"scok","H":[{"de":"Vitamina K","hora":"11:41","same":false,"para":{"name
+APANHADO  E18 um medicamento sem registo cai noutro ao apagar (med): 32 falhas. ✗ T-104c pt «apaga o último ben-u-ron» propõe ["Brufen 10:00"], esperado []
+APANHADO  E19 «had», «teve» sozinhos voltam a ser correção (med): 11 falhas. ✗ T-104a pt «O último ben-u-ron foi às 14h» propõe mudar {"del":false,"pri":"","H":[]}
+APANHADO  E20 a dúvida volta a ter «Corrigir» como botão principal (med): 4 falhas. ✗ T-104a pt «O último biberão foi às 8h30» o botão principal devia ser o do registo novo: {"del":false,"pri":"scok","H":[{"de":"feed90","hora":"08:10"
+APANHADO  E21 a hora dita ao apagar é ignorada (med): 7 falhas. ✗ T-104c pt «apaga o biberão das 5» propõe ["feed90 08:10","feed80 05:00"], esperado ["feed80 05:00"]
+APANHADO  E22 a pergunta por um xarope vira pergunta por qualquer medicamento (med): 18 falhas. ✗ T-104b «Quando foi o último xarope da tosse?» → Última toma: Paracetamol há 5h 00m Às 10:00, hoje. Dose: 2,5 ml Registada por Mãe. Registar agora
+APANHADO  E23 «dois ml e meio» volta a ser 2 ml (med): 5 falhas. ✗ T-104e pt «Dei dois ml e meio de paracetamol às 14h» ficou bottle2 + [Meio paracetamol], esperado [Paracetamol]2,5 ml
+APANHADO  E24 ml de um medicamento desconhecido é biberão (med): 5 falhas. ✗ T-104e pt «Dei 5 ml de Fluimucil às 14h» ficou bottle5, esperado [Fluimucil]5 ml
+APANHADO  E25 a dose em mg perde-se (med): 9 falhas. ✗ T-104l pt «engano, o paracetamol foi 250 mg» {"del":false,"pri":"","H":[]}
+APANHADO  E26 «não dei» fica como toma (med): 9 falhas. ✗ T-104g pt «Não dei o paracetamol» ficou [Não o paracetamol], esperado note
+APANHADO  E27 o nome fica «Paracetamol para» (med): 1 falhas. ✗ T-104d en «correct the Brufen to 3 ml» {"del":false,"pri":"","H":[]}
+APANHADO  E28 dois medicamentos na mesma frase lidos como um (med): 12 falhas. ✗ T-104i pt «Dei brufen, 2 ml, e paracetamol, 3 ml, às 14h» ficou [Brufen paracetamol]2 ml + [Brufen]3 ml, esperado [Brufen]2 ml + [Paracetamol]3 ml
+APANHADO  E29 o mesmo medicamento a duas horas só dá uma toma (med): 15 falhas. ✗ T-104j pt «Dei paracetamol às 8 e às 12» ficou Paracetamol 08:00, esperado Paracetamol 08:00 + Paracetamol 12:00
+APANHADO  E30 na confirmação, o nome dito não escolhe o medicamento (med): 37 falhas. ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «o brufen foi 3 ml» ficou null, esperado Brufen 3 ml 09:00 + Paracetamol 4 ml 10:0
+APANHADO  E31 «é 5 e não 50» sem a unidade da dose (med): 11 falhas. ✗ T-104k pt «Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10» + «são 5 e não 4» ficou não usada, esperado Brufen 2 ml 09:00 + Paracetamol 5 ml 10:
+APANHADO  E16 «rabinho» volta a ser banho (T-18): 2 falhas. ✗ T-18 pt «38,1 no rabinho»
+Todos apanhados

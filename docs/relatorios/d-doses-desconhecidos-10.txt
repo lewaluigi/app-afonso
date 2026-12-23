@@ -1,0 +1,74 @@
+desc.js do verificador (décima ronda), com o aviso novo contado. old = 9096195, mid = d096ce6, new = correção
+plan | desconhecido, conhecido {"n":120,"old":72,"mid":120,"new":0} reg: 0 
+plan | conhecido, desconhecido {"n":120,"old":64,"mid":60,"new":0} reg: 0 
+plan | conhecido, desconhecido, conhecido {"n":120,"old":16,"mid":0,"new":0} reg: 0 
+plan | desconhecido e conhecido {"n":64,"old":16,"mid":0,"new":0} reg: 0 
+plan | conhecido e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+plan | conhecido e desconhecido e conhecido {"n":64,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido, e conhecido {"n":64,"old":36,"mid":8,"new":0} reg: 0 
+plan | conhecido, e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+plan | conhecido, e desconhecido, e conhecido {"n":64,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido. conhecido {"n":120,"old":72,"mid":24,"new":0} reg: 0 
+plan | conhecido. desconhecido {"n":120,"old":64,"mid":8,"new":0} reg: 0 
+plan | conhecido. desconhecido. conhecido {"n":120,"old":64,"mid":8,"new":0} reg: 0 
+plan | desconhecido; conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+plan | conhecido; desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+plan | conhecido; desconhecido; conhecido {"n":48,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido, depois conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+plan | conhecido, depois desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+plan | conhecido, depois desconhecido, depois conhecido {"n":48,"old":6,"mid":12,"new":0} reg: 0 
+plan | desconhecido and conhecido {"n":24,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+plan | conhecido and desconhecido and conhecido {"n":24,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido, and conhecido {"n":24,"old":16,"mid":8,"new":0} reg: 0 
+plan | conhecido, and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+plan | conhecido, and desconhecido, and conhecido {"n":24,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido y conhecido {"n":16,"old":2,"mid":0,"new":0} reg: 0 
+plan | conhecido y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+plan | conhecido y desconhecido y conhecido {"n":16,"old":2,"mid":4,"new":0} reg: 0 
+plan | desconhecido, y conhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido, y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+plan | conhecido, y desconhecido, y conhecido {"n":16,"old":2,"mid":4,"new":0} reg: 0 
+plan | desconhecido et conhecido {"n":16,"old":6,"mid":0,"new":0} reg: 0 
+plan | conhecido et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido et desconhecido et conhecido {"n":16,"old":4,"mid":8,"new":0} reg: 0 
+plan | desconhecido, et conhecido {"n":16,"old":12,"mid":8,"new":0} reg: 0 
+plan | conhecido, et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+plan | conhecido, et desconhecido, et conhecido {"n":16,"old":4,"mid":8,"new":0} reg: 0 
+talk | desconhecido, conhecido {"n":120,"old":72,"mid":120,"new":0} reg: 0 
+talk | conhecido, desconhecido {"n":120,"old":64,"mid":60,"new":0} reg: 0 
+talk | conhecido, desconhecido, conhecido {"n":120,"old":44,"mid":0,"new":0} reg: 0 
+talk | desconhecido e conhecido {"n":64,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+talk | conhecido e desconhecido e conhecido {"n":64,"old":36,"mid":40,"new":0} reg: 0 
+talk | desconhecido, e conhecido {"n":64,"old":36,"mid":8,"new":0} reg: 0 
+talk | conhecido, e desconhecido {"n":64,"old":34,"mid":4,"new":0} reg: 0 
+talk | conhecido, e desconhecido, e conhecido {"n":64,"old":22,"mid":12,"new":0} reg: 0 
+talk | desconhecido. conhecido {"n":120,"old":72,"mid":24,"new":0} reg: 0 
+talk | conhecido. desconhecido {"n":120,"old":40,"mid":0,"new":0} reg: 0 
+talk | conhecido. desconhecido. conhecido {"n":120,"old":40,"mid":0,"new":0} reg: 0 
+talk | desconhecido; conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+talk | conhecido; desconhecido {"n":48,"old":26,"mid":4,"new":0} reg: 0 
+talk | conhecido; desconhecido; conhecido {"n":48,"old":18,"mid":12,"new":0} reg: 0 
+talk | desconhecido, depois conhecido {"n":48,"old":28,"mid":8,"new":0} reg: 0 
+talk | conhecido, depois desconhecido {"n":48,"old":16,"mid":0,"new":0} reg: 0 
+talk | conhecido, depois desconhecido, depois conhecido {"n":48,"old":16,"mid":0,"new":0} reg: 0 
+talk | desconhecido and conhecido {"n":24,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+talk | conhecido and desconhecido and conhecido {"n":24,"old":14,"mid":16,"new":0} reg: 0 
+talk | desconhecido, and conhecido {"n":24,"old":16,"mid":8,"new":0} reg: 0 
+talk | conhecido, and desconhecido {"n":24,"old":12,"mid":0,"new":0} reg: 0 
+talk | conhecido, and desconhecido, and conhecido {"n":24,"old":8,"mid":4,"new":0} reg: 0 
+talk | desconhecido y conhecido {"n":16,"old":0,"mid":0,"new":0} reg: 0 
+talk | conhecido y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+talk | conhecido y desconhecido y conhecido {"n":16,"old":10,"mid":12,"new":0} reg: 0 
+talk | desconhecido, y conhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido, y desconhecido {"n":16,"old":10,"mid":4,"new":0} reg: 0 
+talk | conhecido, y desconhecido, y conhecido {"n":16,"old":8,"mid":8,"new":0} reg: 0 
+talk | desconhecido et conhecido {"n":16,"old":4,"mid":0,"new":0} reg: 0 
+talk | conhecido et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido et desconhecido et conhecido {"n":16,"old":10,"mid":12,"new":0} reg: 0 
+talk | desconhecido, et conhecido {"n":16,"old":12,"mid":8,"new":0} reg: 0 
+talk | conhecido, et desconhecido {"n":16,"old":8,"mid":0,"new":0} reg: 0 
+talk | conhecido, et desconhecido, et conhecido {"n":16,"old":6,"mid":4,"new":0} reg: 0 
+frases 1728

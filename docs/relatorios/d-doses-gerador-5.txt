@@ -1,0 +1,52 @@
+Gerador do verificador, semente 555001 (massa.js 555001 7)
+frases 4826 erros js 0
+{
+ "plan|ERR-S>OK": 867,
+ "talk|ERR-S>OK": 892,
+ "plan|OK>OK": 3231,
+ "talk|OK>OK": 3231,
+ "plan|ERR-A>OK": 324,
+ "talk|ERR-A>OK": 299,
+ "plan|ERR-S>ERR-A": 48,
+ "talk|ERR-S>ERR-A": 48,
+ "plan|FALTA>FALTA": 74,
+ "talk|FALTA>FALTA": 74,
+ "plan|ERR-S>ERR-S": 131,
+ "talk|ERR-S>ERR-S": 131,
+ "plan|FALTA>OK": 94,
+ "talk|FALTA>OK": 94,
+ "plan|ERR-A>ERR-S": 35,
+ "talk|ERR-A>ERR-S": 35,
+ "plan|ERR-S>FALTA": 1,
+ "talk|ERR-S>FALTA": 1,
+ "plan|ERR-A>ERR-A": 14,
+ "talk|ERR-A>ERR-A": 14,
+ "plan|OK>ERR-A": 7,
+
+Respostas à pergunta (resp.js; V faladas, W escritas)
+4046 {
+  'V aviso': 958,
+  'W aviso': 958,
+  'V certo': 2792,
+  'W certo': 2792,
+  'V dúbio': 296,
+  'W dúbio': 296
+} erros js 0 []
+aviso en N e meio 16 V«twenty one and a half»→33 ml [aviso] | W«twenty one and a half»→33 ml [aviso] | V«twenty-four and a half»→33 ml [aviso]
+
+Respostas enganadoras (resp5.js)
+813 { aviso: 1311, certo: 288, 'ERRADO?': 25, mantida: 2 } erros js 0
+
+Correções (conf5.js e conf.js juntos)
+  'não (antes não)': 6,
+  'certo (antes certo)': 37,
+  'certo (antes não)': 1,
+  'MUDOU (antes certo)': 1,
+  'certo (antes IGUAL)': 12,
+  'IGUAL (antes IGUAL)': 13,
+  'MUDOU (antes MUDOU)': 7,
+  'certo (antes MUDOU)': 10,
+  'não (antes MUDOU)': 1,
+  'não (antes IGUAL)': 2,
+  'MUDOU (antes IGUAL)': 1
+} erros []

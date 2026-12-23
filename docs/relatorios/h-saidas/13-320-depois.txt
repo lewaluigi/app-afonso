@@ -1,0 +1,35 @@
+✓ T-26 T-30 T-31 T-68 T-69 T-79 pt, letra a 100%, 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, pt 100% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 fr, letra a 100%, 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, fr 100% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 en, letra a 100% e «Grande», 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, en 100% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 fr, letra a 100% e «Muito grande», 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, fr 100% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 es, letra a 100%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, es 100% 320 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 pt, letra a 200%, 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, pt 200% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 pt-BR, letra a 200%, 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, pt-BR 200% 390 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 pt, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, pt 200% 320 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 pt-BR, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, pt-BR 200% 320 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 en, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, en 200% 320 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 es, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, es 200% 320 px: sem erros
+✓ T-26 T-30 T-31 T-68 T-69 T-79 fr, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais
+✓ linha, fr 200% 320 px: sem erros
+✓ T-67 medicamento que nunca foi dado: «Marcar como dado»
+✓ T-67 depois de dado: «Dar outra vez»
+✓ T-30 T-81 medicação nos Lembretes: o nome cabe inteiro e «Ativo» é o mesmo interruptor, com o nome à vista
+✓ T-66 en: o botão de trocar de lado está na língua
+✓ T-80 en: o medicamento tem o mesmo nome no cartão e na lista
+✓ T-66 es: o botão de trocar de lado está na língua
+✓ T-80 es: o medicamento tem o mesmo nome no cartão e na lista
+✓ T-66 fr: o botão de trocar de lado está na língua
+✓ T-80 fr: o medicamento tem o mesmo nome no cartão e na lista
+
+33/33

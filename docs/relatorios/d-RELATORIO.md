@@ -2,6 +2,20 @@
 
 Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pasta; onde a saída não foi guardada, está escrito. «Local» é o Chromium desta máquina, com o APK imitado; «GitHub» é o workflow «Verificar tudo»; «emulador» é o Android do GitHub. Nada foi testado num telemóvel real.
 
+
+## Doses com duas casas decimais (T-103q), o defeito mais grave desta ronda
+
+«Dei 1,25 ml de paracetamol» ficava guardado **25 ml**. Acontecia com qualquer dose escrita com duas casas decimais (0,25, 0,75, 1,25, 3,75), nas cinco línguas. **Existe também na 102, que está no live.** Ditas por extenso também falhavam: «um vírgula vinte e cinco ml» dava 25 ml, «dois ml e meio» dava 2 ml num biberão, «um vírgula cinco ml» dava 5 ml.
+
+- Encontrou-o o verificador independente da 104. No código antigo falham 192 das 416 verificações do ensaio. A 103 já estava aprovada e parou por causa dele.
+- Causa: a regra que lê a dose só aceitava uma casa decimal, e os números por extenso eram lidos aos bocados.
+- Correção: `vfDose()` em `vozfix.js` põe a quantidade em algarismos antes de tudo; a regra da dose em `ledger.js` aceita as casas todas; duas leituras possíveis («2x5 ml», «2 ou 3 ml») ficam sempre por confirmar.
+- A primeira correção (`f41ada4`) foi **reprovada** por outro verificador (`d-verificador-doses.md`): juntava dois valores num só («febre de 38 vírgula 5 e 5 ml de brufen» dava 38,55 ml). Foi refeita. No gerador dele, com sementes novas, as frases certas que ficavam erradas sem aviso passaram de 731 (em 5243) para 0 (em 3676). Sobra «brufen ,5 ml», que tem duas leituras e agora pergunta.
+- Uma dose acima de 15 ml de uma só vez passa a ser sempre confirmada: é o aspeto que têm dois números colados.
+- Prova: `tests/assistente/doses.test.js`, 416 verificações, incluindo os casos do verificador. Saídas em `d-doses.txt` e `d-doses-gerador.txt`.
+- Por corrigir na 103 (fica para a 104): «250 mg» guarda o medicamento sem a dose e pergunta; alguns nomes que a app não conhece, como amoxicilina, ficam como biberão com os ml certos.
+- Registos antigos: a app não os muda. Quem ditou ou escreveu doses com duas casas decimais deve revê-las no Diário.
+
 ## O que mudou
 
 | Alínea | O que faz agora | Onde | Teste |
@@ -22,6 +36,111 @@ Os números têm o comando e a saída guardada nos ficheiros `d-*.txt` desta pas
 Nos dois APK publicados da versão 102 (live e testes), `allowBackup` estava **ligado** e não havia regras de extração: o Android podia mandar os registos, sem cifra, para a conta Google da pessoa. Saída em `d-apk-102-allowbackup.txt`. A partir da 103: `allowBackup=false`, `fullBackupContent=false` e, para o Android 12 ou superior, regras que excluem tudo da cópia para a nuvem. A compilação falha se o APK final não o cumprir.
 
 Uma cópia que o Android tenha feito antes **não desaparece** com a atualização: apaga-se na conta Google (Google Drive › Cópias de segurança).
+
+### Segunda ronda do verificador e pergunta própria sobre a dose
+
+O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem edições). Ficou corrigido:
+
+- O peso, a altura e a temperatura ditados antes da dose já não se juntam a ela («pesa cinco vírgula dois cinco ml» dá 5,2 kg e 5 ml).
+- Os minutos de uma hora nunca são a dose («às 10 e meia gotas de vitamina D» fica às 10:30, sem dose).
+- «Point» como palavra comum em inglês já não é uma vírgula.
+- «Dois ml e meio» fica inteiro também depois de uma hora ou de um dia.
+- A vírgula colada só conta para o medicamento, nunca para o leite.
+- **A pergunta fala da dose.** Antes dizia «Não percebi bem a hora». Agora diz «Não percebi bem a dose. Foi 30 ml?», com «Sim», «Deixar sem dose» e um campo para escrever outra. Quem saltar a pergunta vê o aviso na confirmação, antes de guardar. Pergunta sempre acima de 15 ml ou de 25 unidades.
+
+| Prova | Antes (`9096195`) | Agora |
+|---|---|---|
+| `doses.test.js` (783 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 783 |
+| Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
+
+Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
+
+**Terceira ronda** (`d-verificador-doses-3.md`, sobre `fd14995`): reprovada, e corrigida.
+
+- Uma resposta falada sem «ml» guardava outra dose («um vírgula cinco» ficava 5 ml, «não foram 30 ml, foram 3 ml» ficava 30). Agora a quantidade dita ganha ao «sim», a negada não conta, e o que não se percebe deixa o aviso.
+- «Às 9h37 graus de febre» volta a ser temperatura.
+- «Tinha febre e dei um vírgula cinco ml» dá 1,5 ml.
+- «Brufen 40 mg/ml, 2,5 ml»: o que vem escrito no frasco não é dose.
+- Gerador do verificador com a semente 80808, 4526 frases: 0 certas que passaram a erradas sem aviso (`d-doses-gerador-3.txt`).
+
+**Quarta ronda** (`d-verificador-doses-4.md`, sobre `f0900ae`): reprovada, e corrigida com outro método.
+
+- A resposta à pergunta da dose aceita só uma quantidade e palavras neutras. Uma hora, uma segunda quantidade, miligramas ou outra palavra («sim, às 5», «3 em vez de 30») não mudam nada: a app diz que não percebeu e o aviso fica. O preço é perguntar mais vezes.
+- «100 mg em 5 ml de brufen» mantém os 5 ml, e «brufen às 9,5 ml» são 5 ml às 9.
+- Na confirmação, «não foram 5 ml, foram 3 ml» muda o registo que tem 5 ml, e mais nenhum.
+- Programa do verificador com 4046 respostas, faladas e escritas: 2879 certas, 871 com aviso, 296 sem resposta única, 0 erradas (`d-doses-gerador-4.txt`). Em `f0900ae` eram 440 as diferentes do esperado, nas duas formas juntas.
+
+**Quinta ronda** (`d-verificador-doses-5.md`, sobre `4964dbc`): reprovada, e corrigida.
+
+- «it was .5 ml» e «foram ,5 ml» dão 0,5 ml, e não 5 ml.
+- «sim, à 1», «a dose 2», «sete e meia», «dei uma» e «não foram 3 ml» deixam o aviso.
+- «dei 100 mg/5 ml de brufen e bebeu 120 ml» mantém os 5 ml: o leite já não conta como a outra dose do brufen.
+- «não foram 5 ml, foram 10 gotas» guarda 10 gotas. «no, it was 3 ml, not 5 ml» já não muda o outro medicamento.
+- Das 813 respostas feitas para enganar ficam 25 leituras, faladas e escritas, que o verificador marcou como duvidosas e que a app aceita: «cento e vinte», «zero vírgula zero cinco», «a half», «one and a half» e «2 doses» escrito. São o que a pessoa disse. Saídas em `d-doses-gerador-5.txt`.
+
+**Sexta ronda** (`d-verificador-doses-6.md`, sobre `db53040` e `4f41de6`): reprovada, e corrigida com uma regra mais prudente.
+
+- «100 mg/5 ml» tanto pode ser o frasco como a dose. A app passa a perguntar sempre «Não percebi bem a dose. Foi 5 ml?» e nunca deixa o medicamento sem dose em silêncio.
+- Na semente em que o verificador perdia 230 doses («brufen 100 mg/5 ml e bebeu 120 ml» e formas parecidas) perdem-se 0 (`d-doses-gerador-6.txt`).
+- «não, não foram 5 ml, foram 3 ml» muda só o brufen, também com leite na mesma lista.
+- **Continua errado, como antes:** «paracetamol 40 mg/ml, e dei 2,5 ml» dá o paracetamol sem dose e um biberão de 2,5 ml. Vê-se na confirmação.
+
+**Sétima ronda** (`d-verificador-doses-7.md`, sobre `d99c2c7`): reprovada, e corrigida.
+
+- «brufen 40 mg/ml, 3 ml e biberão de 120 ml» dá 3 ml de brufen e 120 ml de leite. A vírgula que ficava depois do frasco separava a dose do nome.
+- A pergunta do frasco é feita só ao medicamento desse frasco, e «4 g por 30 ml» (a medida do leite em pó) deixou de contar como frasco.
+- Um ensaio meu da sexta ronda exigia a pergunta a todos os medicamentos da frase. Estava largo demais: em «100 mg/5 ml de brufen e meio ml de vitamina D», a vitamina D é clara. Passou a exigir a pergunta ao medicamento do frasco.
+
+**Oitava ronda** (`d-verificador-doses-8.md`, sobre `f524191`): reprovada, e corrigida com uma regra mais simples.
+
+- Limitar a pergunta ao medicamento do frasco, como fiz na sétima ronda, calou frases erradas. Desfiz essa parte. Agora, dita a concentração de um frasco, a app pergunta a dose de **todos** os medicamentos da frase, mesmo quando não encontrou dose nenhuma («Qual foi a dose?»). Pergunta mais vezes do que o preciso, e foi de propósito.
+- Os testes que na sétima ronda exigiam «sem pergunta» na vitamina D e no paracetamol passaram a exigir a pergunta. É uma mudança de decisão, não um acerto dos testes à app.
+- «dei vitamina D e brufen 3 ml», sem frasco, dá os 3 ml à vitamina D. Já era assim na 102. Na 103 a app passou a perguntar; a separação certa dos dois medicamentos vem na 104.
+
+**Nona ronda** (`d-verificador-doses-9.md`, sobre `3b95277`): reprovada por uma falha, e corrigida.
+
+- «amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml» dava um biberão de 4 ml sem aviso, porque a app não conhece a amoxicilina. O texto do frasco só é agora retirado quando o medicamento desse frasco é conhecido. Continua a sair um biberão falso (5 ml, como na 102), mas com aviso.
+- Em conversa, com a dose por dizer, «3 ml» mudava o biberão de 120 ml para 3 ml. Passou a ser a dose do medicamento. Já era assim na 102.
+- «meio», sozinho e sem dose à vista, deixou de gravar 0,5 ml: pode querer dizer meia dose.
+- As perguntas em conversa apareciam em português nas outras línguas. Estão traduzidas.
+
+**Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
+
+**Décima ronda** (`d-verificador-doses-10.md`, sobre `d096ce6`): reprovada por duas falhas, e corrigida.
+
+- **Medicamento desconhecido separado por vírgula.** «amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml» dava um biberão de 4 ml sem aviso. Em rondas anteriores corrigi uma ligação de cada vez, e sobrava sempre outra. Agora a regra não olha para a ligação: numa frase com mg por ml, um leite sem palavra de leite por perto leva sempre o aviso «Isto pode ser um medicamento, e não leite: confirma». Nas 1728 frases do verificador, por texto e em conversa, ficam zero biberões falsos sem aviso (`d-doses-desconhecidos-10.txt`). O biberão falso continua a aparecer, mas com aviso.
+- **A primeira versão desta correção não chegava.** Só avisava até 30 ml, e «novalgina 50 mg/ml» dava um biberão de 50 ml calado. Foi a contagem do verificador que o mostrou. O limite saiu.
+- **Resposta a outra pergunta.** Com «Quanto tempo mamou?» por responder, «15» passava o brufen a 15 ml sem aviso. Agora uma quantidade dita sozinha só muda a dose quando não pode ser de outro registo: outro medicamento, um leite até 30 ml ou, sem unidade, minutos, hora, peso, altura ou temperatura. Senão a app diz que não sabe qual corrigir e não muda nada. Em mãos livres di-lo em voz alta e volta a ouvir.
+- **Horas com «e».** «às nove e trinta», «9 e 15», «nueve y cuarto» e «9h et demie» deixam de cortar a frase, e a dose volta a aparecer na pergunta.
+- **Prova:** `doses.test.js` com 66 casos novos, 849/849. No código de `d096ce6` falham 55.
+- **Fica por resolver, já assim antes:** «não 3 ml» sem vírgula, «3 ml às 9» e «tomou 3 ml» ainda mudam o leite, com o aviso da dose no medicamento.
+
+**Décima primeira ronda** (`d-verificador-doses-11.md`, sobre `f8b15bd`): reprovada por uma falha, e corrigida.
+
+- **A falha:** bastava «bebé» ou uma palavra de leite por perto para o aviso não aparecer. «dei ao bebé amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml» gravava um biberão de 4 ml calado.
+- **A correção:** a app deixa de olhar para as palavras à volta e olha para a quantidade. Até 30 ml, ou igual ao número do frasco, leva sempre o aviso, a não ser que essa quantidade seja dita como leite («biberão de 15 ml», «15 ml de leite»). Acima de 30 ml não avisa, porque nenhuma dose chega lá. Isto tira os avisos a mais em «tomou 120 ml».
+- **Também mudou:** o aviso passa a ser lido em voz alta em mãos livres. «foram 4», com um sono no rascunho, já não muda a dose. O mesmo com um leite até quatro vezes a quantidade dita.
+- **Prova:** nas 276 leituras que o verificador escreveu para atacar a regra, os biberões falsos calados passaram de 164 para 0; nas 1728 da décima ronda continuam em 0 (`d-doses-desconhecidos-11.txt`). `doses.test.js`: 874/874; no código de `f8b15bd` falham 23.
+- **Fica por resolver, já assim antes e sempre com pergunta:** «brufen 40 mg/ml, 3 ml e 15 ml de leite», sem «bebeu», dá um segundo medicamento «Brufen leite». Em francês, «neuf heures et quart» ainda corta a frase.
+
+**Décima segunda ronda** (`d-verificador-doses-12.md`, sobre `c6227d0`): reprovada por duas falhas, e corrigida.
+
+- **«amoxicilina 250 mg/5 ml com leite 4 ml»** contava como leite dito. Até 30 ml, a app só aceita agora «4 ml de leite» ou «biberão de 4 ml». «Com leite», «no biberão» e «antes do biberão» são maneiras de dar um medicamento.
+- **Soro oral de 50 ml** dito na mesma frase passava a biberão sem aviso. Falha minha, da ronda anterior, ao deixar de avisar acima de 30 ml. O soro e as marcas mais comuns levam aviso em qualquer quantidade.
+- **«1 miligrama por mililitro»**, no singular e por extenso, não era reconhecido. Agora é, também com «um» e «one».
+- **Uma resposta sem unidade** («foram 10») em «Corrigir a falar» só muda a dose se não houver mais nenhum registo na folha.
+- **Prova:** as três contagens do verificador dão 0 biberões falsos sem aviso: 552 leituras (eram 394), 276 leituras e 1728 frases (`d-doses-desconhecidos-12.txt`). `doses.test.js`: 888/888.
+- **Decisão:** numa frase com mg por ml, um biberão pequeno dito só com «bebeu 20 ml» leva o aviso, mesmo sendo leite. É um toque a mais, contra o risco de guardar um medicamento como leite.
+- **Fica por resolver:** em mãos livres, depois do aviso, responder «confirmo» ou «é leite» não grava nem é explicado. «Sim» grava.
+
+## Emulador, segunda ronda (T-103r)
+
+A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
+
+Falharam dois pontos, ambos com o telemóvel cheio:
+
+- **Da app:** sem espaço, o Android pode não abrir nenhuma base e o erro não diz porquê. A cópia interna falhava sem aviso. Agora a app avisa em Hoje, e o aviso sai quando a cópia se volta a fazer. Ensaio: `salvar.test.js`, T-103r, que falha no código antigo.
+- **Do ensaio:** o Android apaga caches quando falta espaço, e ficavam 16 MB livres em vez de menos de 10. O ensaio enche outra vez até ficar cheio.
 
 ## O que os testers encontraram antes de publicar
 
@@ -47,11 +166,24 @@ Um ensaio meu também tentou sair para o servidor real e foi recusado pela rede 
 
 A primeira publicação da 103 nos testes (`7a8d2c2`) falhou no emulador (51226680419, parte 6). O ensaio mexia no armazenamento da app e parava-a logo a seguir; a mudança ainda não tinha chegado ao disco e a app reabria como estava. A falha era do ensaio, mas a causa é real e existe **em todas as versões, também no live**: o browser só escreve o localStorage no disco segundos depois, até cerca de um minuto com várias escritas seguidas. Um registo feito mesmo antes de o telemóvel se desligar, ou de a app ser fechada à força, perdia-se sem aviso. É também a explicação do registo que faltou, 1 em 605, numa corrida anterior.
 
-Correção: cada mudança passa, no mesmo instante, também para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica 6 horas, só no telemóvel, e a 102 ignora-o.
+Correção: cada mudança passa também, no mesmo instante, para uma segunda base (IndexedDB, que escreve logo). Ao abrir, o que faltar volta a entrar, só no bebé certo e só se o resto estiver intacto. Com dados estragados, nada entra sozinho: a app propõe e a pessoa decide. O diário fica só no telemóvel e a 102 ignora-o.
 
-A primeira volta no GitHub (51233908885) falhou em cinco ensaios, e a app é que foi corrigida, não os ensaios: (1) se o diário não estiver carregado, registar não pode dar erro; (2) o diário comparava só a hora de cada registo e podia repor uma versão que já não valia. Agora cada mudança tem um número, guardado também junto dos registos: se o disco já o tem, o diário não mexe em nada.
+**A primeira versão desta correção foi reprovada** pelo verificador independente (`d-verificador-5.md`, sem edições, commit `8c70793`), com duas perdas e uma mistura de bebés rara. Esse commit chegou a ser enviado para os testes antes de eu ter o veredicto. A publicação do site foi cancelada antes de sair. O desenho foi refeito:
 
-Prova local, com o processo inteiro do Chromium morto (`tests/assistente/salvar2/morta.js`): 0 em 10 no código antigo; no novo passam todas (`d-morta-antes-depois.txt`). Oito erros de propósito em `d-erros-103m-saida.txt`. O M6 escapou na primeira volta, porque o ensaio só olhava para o ecrã e não para o armazenamento; o ensaio foi reforçado. O emulador tem um ensaio próprio (6z).
+| Achado | Agora | Ensaio (`morta.js`, T-103n) |
+|---|---|---|
+| A1 registar logo ao reabrir fazia perder o registo que ia voltar | Cada abertura da app tem a sua contagem | registaLogo, semBase |
+| A2 bebé criado pela 102 no lugar de outro recebia os registos do antigo | Um lugar sem marca, com coisas de uma versão antiga, não recebe nada | lugar102, doisSemCopia |
+| M1 telemóvel cheio: um registo que não coube perdia-se se a seguir coubesse outra mudança | A contagem só avança quando nada está à espera de espaço | cheio |
+| M2 segundo bebé só aberto 7 horas depois | O que os registos ainda não têm espera por esse bebé, até 30 dias | outroDepois |
+| M3 app morta outra vez logo depois de reabrir | O que volta a entrar fica no diário até estar nos registos | duasMortes |
+| M4 segundo bebé criado e app morta: desaparecia | A lista de bebés também passa pelo diário | bebeNovo |
+| B1 primeiro registo depois de atualizar | Reconhece o estado que a versão antiga deixou | depois102 |
+| B2 dois toques criavam dois bebés | O segundo toque não conta | sem ensaio próprio |
+
+Prova local, com o processo inteiro do Chromium morto: 0 em 10 no código antigo; no novo passam todas. Dezasseis erros de propósito em `d-erros-103m-saida.txt`: oito escaparam na primeira volta, porque os ensaios não chegavam à situação que diziam testar. Os ensaios foram reforçados e apanham agora os dezasseis.
+
+**No Android do emulador** (51241893918, ainda com a primeira versão): o registo feito 1,5 s antes de a app ser parada estava lá; o feito no mesmo instante não. A escrita passou depois a fechar-se sem esperar pela página. O mesmo ensaio parou com o telemóvel cheio, porque tentava ler as cópias sem haver espaço. Passou a lê-las antes e depois de encher.
 
 ## O que o verificador independente encontrou
 
@@ -101,6 +233,46 @@ Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.
 
 Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. Uma quarta leitura independente, só a esta correção, no commit 98a11a5, deu parecer favorável à publicação no live (`d-verificador-4.md`, sem edições): sem regressões, sem mistura de bebés por outros caminhos, e 22 sequências novas (990 verificações) sem falhas.
 
+**A segunda versão também foi reprovada** (`d-verificador-6.md`, sem edições, commit `6240632`). Não chegou a ser enviada para os testes.
+
+| Achado | Agora | Ensaio (`morta.js`, T-103p) | Antes / depois |
+|---|---|---|---|
+| C1 depois de recuperar de uma cópia, ou de recusar, o diário deixava de repor registos | O que foi escrito já neste lugar volta sempre; o resto espera pela decisão da pessoa | aposRecuperar, aposSaltar | `n1` / `n1,novo` |
+| C2 tudo perdido e dois bebés: o segundo voltava sem o que foi registado depois da cópia | Ao abrir um bebé a partir da cópia, entra também o que o diário tem dele | segundoComCopia | `n2` / `n2,x2` |
+| Outro bebé vazio da 102 no mesmo lugar | A marca conta o lugar todo | doisVazios | passa nos dois; protege contra voltar atrás |
+
+**A terceira versão foi aprovada** para os testes (`d-verificador-7.md`, sem edições, commit `0139338`), com duas perdas raras que já existiam: D1 (três bebés, tudo perdido, e o terceiro aberto antes do segundo: o segundo volta sem o que foi feito depois da cópia) e D2 (começar outro bebé depois de recusar recuperar, e a app morrer meio segundo depois).
+
+Ficam conhecidos, com gravidade baixa: C3 (duas mudanças do perfil, com a app morta entre elas, perdem a primeira), C4 (remover um bebé, criar outro no mesmo lugar e a app morrer em 4 segundos traz o removido de volta, sem mistura) e C5 (200 registos no mesmo instante).
+
+## Horas de doses e registos por mostrar (T-103o)
+
+A caça aos erros, 30 dias simulados com dois bebés e dois telemóveis (`d-caca-103.md`, sem edições), não encontrou registos perdidos nem misturados. Encontrou quatro erros, que o código da 102 também tem (o D não foi corrido lá):
+
+| Erro | Exemplo | Agora |
+|---|---|---|
+| A. «Ontem» era menos 24 horas, errado à volta da mudança da hora | 25/10 às 00:10, «dei paracetamol 2,5 ml às 23:40» ficava às 00:10 | Conta dias de calendário |
+| B. Na hora repetida de outubro, os formulários gravavam uma hora a menos | Dose às 01:30 ficava uma hora antes | Se a hora não foi mexida, fica o momento certo |
+| C. Sem espaço nenhum, trocar de bebé reabria o mesmo, sem aviso | | Avisa e não troca |
+| D. O que chegava do outro telemóvel só contava depois de o envio acabar | «Quando foi o último paracetamol?» dizia que não havia | Conta logo que chega |
+
+Prova: `tests/assistente/caca/casos.js`, 11 de 27 no código antigo e 27 de 27 no novo (`d-casos-103.txt`). Um caso da semente 10 ficou por explicar: com o telemóvel cheio, o simulador não viu o aviso; os dados ficaram certos.
+
+## Os oito pontos pedidos, e o que os prova
+
+| Ponto | Prova | Onde foi testado |
+|---|---|---|
+| a) sem nada ligado, nenhum registo sai | `soaqui`, e o «Verificar tudo» recusa qualquer pedido para fora | Local e GitHub |
+| b) GitHub antigo: família cifrada ou só neste telemóvel | `migrar`, zona `passagem`, `perdas` cena ficar_so | Local e GitHub, com servidor imitado |
+| c) apagar com confirmação, «Anular» e 30 dias (T-01) | `salvar-1` cena apagar, `dados-aviso-anular` | Local e GitHub |
+| d) cópias internas que nunca trocam uma boa por uma má | `salvar-1` cenas copias e espaco, `juntar` cenas sete_dias e alterado | Local, GitHub e emulador (parte 6) |
+| e) dados em falta ou estragados | `salvar-2`, `perdas` cenas oito_meses e registos_invalidos | Local, GitHub e emulador (parte 6) |
+| f) formatos 63, 81, 83, 101, 102 e JSON, sem duplicar nem misturar | `salvar-3`, `salvar-4`, `juntar-*`, `versao-63/81/83/101` | Local e GitHub; a 101 também no emulador |
+| g) reinstalar e recuperar da pasta | `salvar-4` cena pasta | Local e GitHub, com o Android imitado; emulador: ver o estado abaixo |
+| h) `allowBackup` desligado no APK final | `tools/ver-copia-android.sh`, que faz falhar a compilação | GitHub, no APK de testes compilado |
+
+Nada disto foi testado num telemóvel real.
+
 ## Fica por resolver
 
 - Se a app for morta exatamente no primeiro pedido com que se recompõe de uma atualização, e a seguir não houver rede, não abre até voltar a haver rede. Os registos não se perdem.
@@ -109,6 +281,7 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 - Se faltar só a lista de marcos de origem, sem nada escrito pela pessoa, a app diz «Faltam registos» sem ser preciso. Preferiu-se avisar a mais.
 - Um mês que passe a dizer exatamente «lista vazia», ou um registo alterado sem o ficheiro deixar de se ler, não se distingue de uma mudança normal, e a app não o propõe recuperar. A cópia interna com os valores certos fica guardada, mas «Recuperar» não troca os valores, porque a hora do registo é a mesma. É preciso corrigir à mão.
 - Um registo apagado com o relógio do telemóvel mais de 30 dias atrasado não aparece em «Apagados recentemente».
+- Um registo feito no mesmo instante em que o telemóvel se desliga pode perder-se: a escrita leva alguns milissegundos, mais num telemóvel lento.
 - Se o telemóvel se desligar segundos depois de repor ou importar uma cópia, é preciso repetir a reposição: o diário das últimas mudanças só guarda os registos, não as importações. Um telemóvel sem IndexedDB fica sem esse diário.
 - O servidor sabe qual vacina ou marco da lista foi mudado, e quando. A página de privacidade e os avisos dizem-no agora.
 - A página de privacidade só existe em português e tem campos por preencher (responsável, contacto, região).
@@ -137,4 +310,19 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 - `passagem-adversarial` falhou em duas execuções do GitHub (51141713171 e 51161785401), sempre com 90 s à espera do fim da passagem. Causa provável, reproduzida com um ensaio próprio mas não observada diretamente no GitHub: se a app morre a meio da passagem e volta a abrir logo, o fecho da janela morta ainda está preso, e o toque em «Passar» dava só um aviso e não fazia mais nada. Era um defeito da app. Agora espera até 6 segundos antes de dizer que há outra janela a passar. Ensaios: `14-adversarial.js fecho` (falhava antes da correção) e `fechoduas`.
 - `salvar-2` falhou uma vez no GitHub (51161785401): o ensaio procurava as letras «g2» no identificador para saber de que bebé era o registo, e essas letras também aparecem ao acaso na parte da hora. Passou a comparar com os registos do outro bebé. O resultado esperado não mudou.
 - `adversarial7` falhou uma vez no GitHub (51187668904) e passou sozinho. O ensaio matava a app logo a seguir a mandar remover um bebé. Desde a 103, a app escreve primeiro a cópia e só depois apaga, por isso numa máquina lenta a morte chegava antes de a remoção começar: o bebé e a chave dele ficavam inteiros, como devem. O ensaio passou a esperar pelo início do apagar, com o mesmo resultado esperado, e juntou-se `mortaAntes`, que prova que nada se perde no outro caso. Os dois passaram dez vezes seguidas nesta máquina.
+- `facil`, «um puxão não conta como toque», falhou no GitHub (51253013910) e passou sozinha. A app ignora toques durante 400 ms depois de um puxão, porque o toque do browser vem logo a seguir. O ensaio pedia o toque de fora da página, e com a máquina cheia chegava tarde. Com um atraso forçado de 500 ms falha sempre. Agora sai da própria página quando o dedo levanta, e apanha a app se lhe tirarmos a proteção.
+- `morta-7`, «segundoComCopia», falhou uma vez com a máquina cheia («list is not defined»). O ensaio tomava o «voltar» do histórico pela página nova, a mesma causa de `lingua-escolha`. Agora marca a página antiga e espera pela seguinte.
+- `lingua-escolha` falhou uma vez no GitHub (51245523684) e passou sozinha. A app recua no histórico antes de trocar de bebé, e o ensaio tomava esse recuo pela página nova. Reproduzido com a página 600 ms mais lenta: falha antes, 56 em 56 depois. O ensaio passou a esperar pelo segundo bebé.
 - `voz` («navegador sem voz: mensagem clara», 51206999254) e `facil` («com a folha deslocada, puxar não fecha (sem barra de Guardar)», 51213662452) falharam uma vez cada no GitHub e passaram sozinhos. A causa é a mesma: os ensaios mediam o ecrã ao fim de um tempo fixo, com a animação ainda no princípio, porque a máquina partilhada estava sem desenhar. Reproduzido parando a animação no instante 0: a mensagem está escrita na página mas lê-se vazia, e a barra «Guardar» está fora do ecrã, com o mesmo erro. Em 1138 tentativas com a animação livre não falhou nenhuma. Que a máquina do GitHub esteve parada nesses momentos é a explicação provável, não foi observado. Os ensaios passaram a esperar pelo fim da animação, até 15 segundos, e exigem o mesmo que antes.
+
+## Falha de ponta a ponta explicada (T-103s)
+
+A parte `ponta-a-ponta` falhou uma vez no GitHub (51277885784, no ramo da 104): «elle a dormi à quatre heures 1 heure», em francês, ficou guardado como nota. Não foi acaso. A app lia 4:01 em vez de «às 4, durante 1 hora», e o erro só se via a certas horas do dia, quando o conjunto calhava depois das 4 da manhã. O erro já existia na 103 e nas anteriores. Corrigido na 103, com 4 casos em `hora-entre.test.js`: 3 falham no código antigo e passam no novo.
+
+## Falha de `adversarial5` explicada («Atualizar acesso na conta Google»)
+
+No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando correu sozinho.
+
+- **Causa:** está no ensaio. Lia o texto da folha 300 ms depois de a abrir, e o aviso «Esta conta já guarda o acesso de uma família» só aparece quando o servidor responde. Num computador lento, o aviso chegava depois dessa leitura, mas ainda a tempo de estar à vista antes do toque em «Guardar».
+- **Prova:** com a resposta do servidor atrasada 500 ms e 1,5 s antes do toque, o ensaio antigo falha sempre da mesma maneira. O novo lê a folha logo antes do toque e passa.
+- **A app não mudou.** Com o toque dado 350 ms depois de preencher, sem tempo para ler o aviso, também não substitui em silêncio.

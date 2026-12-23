@@ -1,0 +1,18 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js outros
+✗ T-27 ajuda urgente, letra 100%, day: «Ligar 112» vê-se sem deslizar e está antes da lista · {"y":780,"b":828,"h":844,"before":false}
+✗ T-27 ajuda urgente, letra 200%xl, day: «Ligar 112» vê-se sem deslizar e está antes da lista · {"y":3157,"b":3268,"h":844,"before":false}
+✗ T-27 ajuda urgente, letra 100%, dawn: «Ligar 112» vê-se sem deslizar e está antes da lista · {"y":780,"b":828,"h":844,"before":false}
+✗ T-27 folha que abre com febre: «Ligar 112» vê-se sem deslizar · {"y":924,"b":972,"h":844,"before":false}
+✗ T-35 peito de outra hora: minutos e lado vazios, e sem minutos não guarda nada · ["10,0","",1,false]
+✗ T-35 com 12 minutos à direita guarda só isso · null
+✗ T-44 «Ontem» muda o dia e mantém a hora, também se se tocar duas vezes · null
+✗ T-41 mamada de 170 min: guarda e pergunta se foi mesmo · [170,false,""]
+✗ T-41 «Acertar os minutos» abre o registo · ""
+✓ T-41 mamada de 40 min: não pergunta
+✓ outros: sem erros
+✗ T-76 97,5 ml com vírgula em Hoje, no resumo e nas listas · ["eição1h 00mBiberão, 97,5 ml, ","eito; 1 de biberão, 97.5 ml) ","",""]
+✗ T-45 «Só ver» diz como obter o código
+✗ T-77 CSV em unidades imperiais: sem caracteres invisíveis, texto em oz e °F e colunas em métrico · "kind,start,end,logged_by,summary,detail,ml,left_min,right_min,temp_c,wet,dirty,colour,kg,cm,head_cm,text\nfeed,23/12/2026 14:00,,Mãe,Biberão · 118.294⁠ ml,Fórmula,118.294,,,,,,,,,,\ntemp,23/12/2026 14:00,,Mãe,\"38,0⁠ °C\",Febre,,,,38,,,,,,,\ngrowth,23/12/2026 14:00,,Mãe,Crescimento,\"5,4⁠ kg · 58,5⁠ cm\",,,,,,,,5.4,58.5,,"
+✗ T-80 pt-BR: «Ecrã inicial» é «Tela inicial» · "Ecrã inicial"
+
+2/15

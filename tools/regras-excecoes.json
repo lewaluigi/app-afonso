@@ -6,7 +6,6 @@
 {"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:1.5rem", "razao": "valor com uma só utilização; mudá-lo mudava o ecrã e esta arrumação não muda nada"},
 {"regra": "tokens", "ficheiro": "app.css", "texto": "padding:2px", "razao": "valor com uma só utilização; mudá-lo mudava o ecrã e esta arrumação não muda nada"},
 {"regra": "tokens", "ficheiro": "app.css", "texto": "gap:2px", "razao": "valor com uma só utilização; mudá-lo mudava o ecrã e esta arrumação não muda nada"},
-{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:clamp(11px,.6875rem,14px)", "razao": "texto dentro de um desenho SVG, que encolhe com ele"},
 {"regra": "tokens", "ficheiro": "app.css", "texto": "margin:-.3rem -.3rem -.3rem -.425rem", "razao": "compensa a margem do botão ao lado"},
 {"regra": "tokens", "ficheiro": "app.css", "texto": "padding-left:1.25rem", "razao": "valor com uma só utilização; mudá-lo mudava o ecrã e esta arrumação não muda nada"},
 {"regra": "tokens", "ficheiro": "app.css", "texto": "padding-left:1.1rem", "razao": "valor com uma só utilização; mudá-lo mudava o ecrã e esta arrumação não muda nada"},
@@ -32,5 +31,17 @@
 {"regra": "html", "ficheiro": "app.js", "texto": "inp('Nome', 'name', s.name)", "razao": "inp() passa o valor por esc()"},
 {"regra": "html", "ficheiro": "cloud.js", "texto": "{ a: msg }", "razao": "é uma contagem de registos"},
 {"regra": "html", "ficheiro": "graficos.js", "texto": "grSvg(R.H0", "razao": "grSvg() passa a descrição por esc()"},
-{"regra": "html", "ficheiro": "qr.js", "texto": "n + 2 * q", "razao": "número"}
+{"regra": "html", "ficheiro": "qr.js", "texto": "n + 2 * q", "razao": "número"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:min(1em,24px)", "razao": "limite em píxeis para a letra a 200%, medido em desenho.test.js (106)"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "padding:0 min(var(--s3),14px)", "razao": "limite em píxeis para a letra a 200%, medido em desenho.test.js (106)"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "padding:min(var(--s2),12px) min(var(--s3),14px)", "razao": "limite em píxeis para a letra a 200%, medido em desenho.test.js (106)"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "padding:0 min(var(--s4),18px)", "razao": "limite em píxeis para a letra a 200%, medido em desenho.test.js (106)"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:min(3.6rem,27cqw)", "razao": "limite em píxeis para a letra a 200%, medido em desenho.test.js (106)"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "margin-left:-2px", "razao": "centra o traço de 4 px na hora dele"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:clamp(12.6px,calc(var(--t-chart) * 1.05),16px)", "razao": "texto dentro de um desenho SVG, que encolhe com ele"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:14px", "razao": "texto dentro de um desenho SVG, em ecrãs estreitos"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:16px", "razao": "texto dentro de um desenho SVG, em ecrãs estreitos"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "margin-right:.4rem", "razao": "compensa o losango rodado da legenda"},
+{"regra": "tokens", "ficheiro": "app.css", "texto": "font-size:1rem", "razao": "seta com a letra a 200%"},
+{"regra": "html", "ficheiro": "graficos.js", "texto": "y(q.ms / K).toFixed(1)", "razao": "número"}
 ]

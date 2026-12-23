@@ -1,0 +1,6 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js hoje1
+✗ T-106h1 pt: a próxima refeição está em Hoje, com a conta feita à mão · ""
+✓ T-106h1 o assistente diz a mesma hora
+✗ hoje1: o ensaio correu · "page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')"
+
+1/3

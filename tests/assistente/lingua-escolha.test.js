@@ -50,6 +50,7 @@ const ready = p => p.waitForFunction(() => document.readyState === 'complete' &&
   // a second baby added later keeps the language
   await p2.evaluate(() => { document.body.classList.remove('open'); });
   await Promise.all([p2.waitForNavigation().catch(() => { }), p2.evaluate(() => EXTRA_ACTIONS.babyadd())]);
+  await p2.waitForFunction(() => typeof PROFILE !== 'undefined' && PROFILE === '2', null, { timeout: 20000 }); // (the step back in the history, before the new page, also counts as a navigation)
   await ready(p2);
   check('segundo bebé com a mesma língua', await p2.evaluate(() => [PROFILE, LANG].join()) === '2,fr');
 

@@ -46,7 +46,9 @@ const RULES = {
   sintaxe() { // a name declared twice, in one file or in two of the same page, leaves the whole file out and the app does not open
     const vm = require('vm'), seen = new Map();
     for (const f of JS) { checks++; try { new vm.Script(fs.readFileSync(path.join(W, f), 'utf8'), { filename: f }); } catch (e) { fail('sintaxe', 'web-beta/' + (e.stack || '').split('\n')[0], e.message); } }
-    for (const [, f] of rd('web-beta/index.html').matchAll(/<script src="([^"?]+)/g)) if (fs.existsSync(path.join(W, f))) for (const m of fs.readFileSync(path.join(W, f), 'utf8').matchAll(/^(?:const|let|class|(?:async )?function\*?) +([\w$]+)/gm)) { checks++; if (seen.has(m[1]) && seen.get(m[1]) !== f) fail('sintaxe', 'web-beta/' + f, `«${m[1]}» já está declarado em ${seen.get(m[1])}`); seen.set(m[1], f); }
+    // one function may be in two files when its text is the same in both (halfUp: either file may be the old one)
+    const corpo = (n, f) => (new RegExp('^(?:async )?function ' + n.replace(/\$/g, '\\$') + '\\([\\s\\S]*?\\n\\}\\n', 'm').exec(fs.readFileSync(path.join(W, f), 'utf8')) || [f])[0], igual = (n, a, b) => corpo(n, a) === corpo(n, b);
+    for (const [, f] of rd('web-beta/index.html').matchAll(/<script src="([^"?]+)/g)) if (fs.existsSync(path.join(W, f))) for (const m of fs.readFileSync(path.join(W, f), 'utf8').matchAll(/^(?:const|let|class|(?:async )?function\*?) +([\w$]+)/gm)) { checks++; if (seen.has(m[1]) && seen.get(m[1]) !== f && !igual(m[1], f, seen.get(m[1]))) fail('sintaxe', 'web-beta/' + f, `«${m[1]}» já está declarado em ${seen.get(m[1])}`); seen.set(m[1], f); }
   },
   versao() {
     const v = verOf(rd('web-beta/extras.js')), sw = rd('web-beta/sw.js'), vs = +(/const V = [^\n]*?(\d+)'/.exec(sw) || [])[1]; checks++;

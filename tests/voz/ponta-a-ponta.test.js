@@ -48,6 +48,9 @@ const sameRec = (g, r) => { const a = canon(g), b = canon(r); return a.t === b.t
 
 // "woke" is saved by closing the running sleep at that time
 const closes = (g, r) => { const a = canon(g), b = canon(r); return b.t === 'woke' && a.t === 'sleep' && near(a.end, b.ts); };
+// T-19 (104, decision of the version, not a looser check): woke up with no sleep running and no start said is kept as the
+// note "Acordou" at that time, never as a sleep of zero minutes, and the confirmation has to have said "Acordou"
+const wokeNote = (g, r, row) => r.k === 'sleep' && r._woke && !r._upd && r.end === r.ts && g.k === 'note' && near(g.ts, r.end) && !!g.text && row.includes(g.text);
 
 async function page(b, lang) {
   const ctx = await b.newContext({ locale: lang === 'pt' ? 'pt-PT' : lang, viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), errs = [];
@@ -96,7 +99,7 @@ let srv;
       let st = await waitSheet(p, 6000);
       if (st === 'lgwsave') { await idle(p); await p.click('#sheet [data-a="lgwsave"]'); st = await waitSheet(p, 2000); }
       const S = out.byScen[sc] = out.byScen[sc] || { n: 0, ok: 0 }; S.n++; out.n++;
-      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, heard: ($('#lgtext') || {}).value || '', ref: lgSortPlan(lgPlan(text, lgCtx && lgCtx.t || Date.now(), { talk: true })).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
+      const view = await p.evaluate(text => ({ draft: lgDraft.map(r => ({ ...r })), shown: document.querySelectorAll('#sheet .lgrow').length, rows: [...document.querySelectorAll('#sheet .lgrow')].map(x => x.innerText), heard: ($('#lgtext') || {}).value || '', ref: lgSortPlan(lgPlan(text, lgCtx && lgCtx.t || Date.now(), { talk: true })).recs, eng: LS.get('micEngine', {}).engine, calls: window.__nano.calls.length }), text);
       if (sc === 'vosk') await pg.ctx.setOffline(false);
       const bad = [];
       if (st !== 'lgsave') { if (view.ref.length) bad.push('sem confirmação'); }
@@ -117,8 +120,8 @@ let srv;
         const saved = keep.length ? await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)) : [];
         if (await live(p) !== c0 + keep.length - keep.filter(r => r._upd).length && !keep.some(r => r._upd)) bad.push(`registos novos: ${await live(p) - c0} em vez de ${keep.length}`);
         if (saved.length !== keep.length) bad.push(`guardados ${saved.length} de ${keep.length}`);
-        view.draft = keep;
-        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k])) bad.push('guardado diferente da confirmação: ' + JSON.stringify([canon(r), canon(view.draft[k])])); });
+        view.rows = view.rows.filter((x, k) => !view.draft[k] || !view.draft[k]._unk); view.draft = keep;
+        saved.forEach((r, k) => { if (Object.keys(r).some(x => x[0] === '_' && x !== '_upd')) bad.push('marca de trabalho guardada'); if (view.draft[k] && !sameRec(r, view.draft[k]) && !closes(r, view.draft[k]) && !wokeNote(r, view.draft[k], view.rows[k] || '')) bad.push('guardado diferente da confirmação: ' + JSON.stringify([canon(r), canon(view.draft[k])])); });
         // Anular, one phrase in ten
         if (i % 10 === 3 && keep.length) { await p.click('#toast [data-a="lgundo"]').catch(() => bad.push('sem botão Anular')); await p.waitForTimeout(60); if (await live(p) !== c0) bad.push('Anular não desfez'); }
       }

@@ -1,0 +1,20 @@
+# node tests/assistente/desenho.test.js hoje1
+✓ T-106h1 pt: a próxima refeição está em Hoje, com a conta feita à mão
+✓ T-106h1 o assistente diz a mesma hora
+✓ T-106h1 os quatro botões continuam primeiro, e a linha fica por baixo deles
+✓ T-106h1 enquanto mama não há previsão
+✓ T-106h1 o ecrã de madrugada não muda
+✓ T-106h1 pt: sem erros
+✓ T-106h1 pt-BR: a próxima refeição está em Hoje, com a conta feita à mão
+✓ T-106h1 pt-BR: sem erros
+✓ T-106h1 en: a próxima refeição está em Hoje, com a conta feita à mão
+✓ T-106h1 en: sem erros
+✓ T-106h1 es: a próxima refeição está em Hoje, com a conta feita à mão
+✓ T-106h1 es: sem erros
+✓ T-106h1 fr: a próxima refeição está em Hoje, com a conta feita à mão
+✓ T-106h1 fr: sem erros
+✓ T-106h1 depois da hora: «Pode estar na hora de comer»
+✓ T-106h1 sem registos: não inventa uma hora
+✓ T-106h1 com 4 refeições: não inventa uma hora
+
+17/17

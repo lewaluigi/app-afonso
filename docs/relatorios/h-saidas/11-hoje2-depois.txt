@@ -1,0 +1,16 @@
+# node tests/assistente/desenho.test.js hoje2
+✓ T-106h2 pt: os quatro números de hoje, contados à mão
+✓ T-106h2 a lista de hoje continua inteira, a um toque de corrigir
+✓ T-106h2 os números só informam: nenhum botão novo
+✓ T-106h2 pt: sem erros
+✓ T-106h2 en: os quatro números de hoje, contados à mão
+✓ T-106h2 en: sem erros
+✓ T-106h2 es: os quatro números de hoje, contados à mão
+✓ T-106h2 es: sem erros
+✓ T-106h2 fr: os quatro números de hoje, contados à mão
+✓ T-106h2 fr: sem erros
+✓ T-106h2 imperiais: 290 ml são 9,8 oz e 38,4 °C são 101,1 °F
+✓ T-106h2 um de cada: no singular, e sem temperatura diz «sem medição»
+✓ T-106h2 sem registos hoje: nenhum zero, só a frase
+
+13/13

@@ -1,0 +1,53 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js graficos
+✗ T-62 pt, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora · [[0,16,13],[0,16,12],[0,16,10],[0,16,7],[0,16,4],[0,16,1]]
+✗ T-70 pt: uma só refeição escreve-se no singular · "1refeições · 90 ml6h 00msono9h 00mmais longo6 / 3xixi / cocó"
+✗ T-63 pt: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê · "1refeições · 90 ml6h 00msono9h 00mmais longo6 / 3xixi / cocó"
+✗ T-72 pt: no Relógio as fraldas não tapam o texto do centro · {"dots":6,"over":2,"w":true}
+✓ dia e relógio, pt: sem erros
+✗ T-62 pt-BR, night: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora · [[0,16,13],[0,16,12],[0,16,10],[0,16,7],[0,16,4],[0,16,1]]
+✗ T-70 pt-BR: uma só refeição escreve-se no singular · "1refeições · 90 ml6h 00msono9h 00mmais longo6 / 3xixi / cocô"
+✗ T-63 pt-BR: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê · "1refeições · 90 ml6h 00msono9h 00mmais longo6 / 3xixi / cocô"
+✗ T-72 pt-BR: no Relógio as fraldas não tapam o texto do centro · {"dots":6,"over":2,"w":true}
+✓ dia e relógio, pt-BR: sem erros
+✗ T-62 en, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora · [[0,16,13],[0,16,12],[0,16,10],[0,16,7],[0,16,4],[0,16,1]]
+✗ T-70 en: uma só refeição escreve-se no singular · "1feeds · 90 ml6h 00msleep9h 00mlongest6 / 3wet / dirty"
+✗ T-63 en: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê · "1feeds · 90 ml6h 00msleep9h 00mlongest6 / 3wet / dirty"
+✗ T-72 en: no Relógio as fraldas não tapam o texto do centro · {"dots":6,"over":1,"w":true}
+✓ dia e relógio, en: sem erros
+✗ T-62 es, day: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora · [[0,16,13],[0,16,12],[0,16,10],[0,16,7],[0,16,4],[0,16,1]]
+✗ T-70 es: uma só refeição escreve-se no singular · "1tomas · 90 ml6h 00msueño9h 00mmás largo6 / 3pis / caca"
+✗ T-63 es: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê · "1tomas · 90 ml6h 00msueño9h 00mmás largo6 / 3pis / caca"
+✗ T-72 es: no Relógio as fraldas não tapam o texto do centro · {"dots":6,"over":1,"w":true}
+✓ dia e relógio, es: sem erros
+✗ T-62 fr, dawn: as 6 fraldas do dia veem-se na barra das 24 horas, à sua hora · [[0,16,13],[0,16,12],[0,16,10],[0,16,7],[0,16,4],[0,16,1]]
+✓ T-70 fr: uma só refeição escreve-se no singular
+✗ T-63 fr: 6 horas de sono no dia e 9 no mais longo, e a app diz porquê · "1repas · 90 ml6h 00msommeil9h 00mle plus long6 / 3pipi / selles"
+✗ T-72 fr: no Relógio as fraldas não tapam o texto do centro · {"dots":6,"over":2,"w":true}
+✓ dia e relógio, fr: sem erros
+✗ T-29 pt: sem registos há uma frase e nenhum gráfico de zeros · [35,""]
+✗ T-29 pt, day, letra a 100%: 0 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela · []
+✗ T-65 pt: os dias da semana estão na língua
+✗ T-29 pt: xixi e cocó têm legenda com nome e cores diferentes · {}
+✓ gráficos, pt: sem erros
+✗ T-29 pt-BR: sem registos há uma frase e nenhum gráfico de zeros · [35,""]
+✗ T-29 pt-BR, dim, letra a 100%: 0 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela · []
+✗ T-65 pt-BR: os dias da semana estão na língua
+✗ T-29 pt-BR: xixi e cocó têm legenda com nome e cores diferentes · {}
+✓ gráficos, pt-BR: sem erros
+✗ T-29 en: sem registos há uma frase e nenhum gráfico de zeros · [35,""]
+✗ T-29 en, night, letra a 200%: 0 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela · []
+✗ T-65 en: os dias da semana estão na língua
+✗ T-29 en: xixi e cocó têm legenda com nome e cores diferentes · {}
+✓ gráficos, en: sem erros
+✗ T-29 es: sem registos há uma frase e nenhum gráfico de zeros · [35,""]
+✗ T-29 es, dawn, letra a 100%: 0 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela · []
+✗ T-65 es: os dias da semana estão na língua
+✗ T-29 es: xixi e cocó têm legenda com nome · {}
+✓ gráficos, es: sem erros
+✗ T-29 fr: sem registos há uma frase e nenhum gráfico de zeros · [35,""]
+✗ T-29 fr, day, letra a 200%: 0 gráficos com texto de 12 px ou mais, dentro do ecrã, e com tabela · []
+✗ T-65 fr: os dias da semana estão na língua
+✗ T-29 fr: xixi e cocó têm legenda com nome e cores diferentes · {}
+✓ gráficos, fr: sem erros
+
+11/50

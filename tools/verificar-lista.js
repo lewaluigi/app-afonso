@@ -15,11 +15,13 @@ module.exports = ({ add, app, A, V }) => {
   add('salvar', 'soaqui', ['node', A('soaqui')]);
   for (const [k, c] of [['1', 'cheio_estragado,idb_pendurada,oito_meses,registos_invalidos,lista_bebes'], ['2', 'remover_sem_copia,remover_a_registar,relogio_bebe_removido,apagado_idb_falha_uma_vez,saltar_e_voltar,svid_estragado,copias_ilegiveis,esconder_no_arranque,idb_volta'], ['3', 'github_repor,aviso_apagado,segundo_telemovel,fecha_logo,ficar_so,apagados_todos,base_futura,ficheiro_futuro,valores_estranhos']]) add('salvar', 'perdas-' + k, ['node', 'tests/assistente/salvar2/perdas.js', c], { t: 90 });
   for (const [k, c] of [['1', 'cinco_minutos_depois,repartido,versao_antiga,so_apagados,vazio_com_apagados,remover_estragado'], ['2', 'outro_bebe,pendente,sete_dias,alterado,duas_vezes,mal_escrita,repor_na_familia,chavetas,familia_sem_copias,lugar_ocupado'], ['3', 'removido_repartido,rui_fica,saltar_relogio,vazio_da_lista,da_lista_o_mais_recente,so_na_antiga,saltado_fica,doze_soltas,vazio_dois_no_lugar,vazio_so_o_segundo,dois_lugares']]) add('salvar', 'juntar-' + k, ['node', 'tests/assistente/salvar2/juntar.js', c], { t: 90 }); // o que o verificador independente encontrou
-  for (const [k, c] of [['1', 'registo'], ['2', 'varios,editar,cronometro,outroBebe,lugar,numero'], ['3', 'primeiroUso,apagadoAntes,estragado']]) add('salvar', 'morta-' + k, ['node', 'tests/assistente/salvar2/morta.js', c], { t: 60 }); // T-103m: a app morta logo depois de um registo
-  for (const f of ['atualizar-partida', 'corte', 'voltar', 'aviso-anular', 'linguas']) add('salvar', 'dados-' + f, ['node', `tests/assistente/salvar2/${f}.js`], { t: 90 });
+  for (const [k, c] of [['1', 'registo'], ['2', 'varios,editar,cronometro,outroBebe,lugar,numero'], ['3', 'primeiroUso,apagadoAntes,estragado'], ['4', 'registaLogo,semBase,cheio,depois102,lugar102,perfilFamilia'], ['5', 'outroDepois,duasMortes'], ['6', 'bebeNovo,doisSemCopia,primeiroSemBase,estragadoPerdido'], ['7', 'aposRecuperar,segundoComCopia'], ['8', 'aposSaltar,doisVazios']]) add('salvar', 'morta-' + k, ['node', 'tests/assistente/salvar2/morta.js', c], { t: 60 }); // T-103m: a app morta logo depois de um registo
+  for (const f of ['atualizar-partida', 'corte', 'voltar', 'aviso-anular', 'linguas']) add('salvar', 'dados-' + f, ['node', `tests/assistente/salvar2/${f}.js`], { t: f === 'atualizar-partida' ? 240 : 90 });
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
   for (const [n, f, x] of [['sem-acesso', '04-casos', 'token404'], ['por-ler', '06-mais', 'semLerApagar'], ['outro-bebe', '06-mais', 'outroBebe'], ['token-expirado', '08-token-expirado'], ['outro-ja-passou', '09-outro-ja-passou'], ['marca', '13-marca'], ['adversarial', '14-adversarial']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem2/' + f + '.js', ...(x ? [x] : [])]);
+  // T-103o: o que a caça aos erros encontrou (mudança da hora, hora repetida, trocar de bebé sem espaço, recebido e não mostrado)
+  for (const [k, c] of [['1', 'AC'], ['2', 'BD']]) add('dados', 'caca-casos-' + k, ['node', 'tests/assistente/caca/casos.js', 'web-beta', c]);
   for (const v of ['63', '81', '83', '101']) add('dados', 'versao-' + v, ['bash', 'tests/assistente/versoes.sh', v]);
   // o ensaio do tester de dados independente, em cinco partes
   for (const [k, c] of DADOS102) add('dados', 'dados102-' + k, ['node', A('dados102'), c]);
@@ -30,9 +32,13 @@ module.exports = ({ add, app, A, V }) => {
   for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima', 'e12-simulador', 'e13-verificacao', 'e14-motor', 'e15-campos', 'e16-vindos-da-101']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
-  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas');
+  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
+  app('assistente', 'medicamentos', { t: 60 }); // um medicamento nunca é trocado por outro (104): registar, perguntar, corrigir e apagar entre nomes parecidos
+  app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
+  app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
+  app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
-  app('app', 'caixa'); add('app', 'graficos', ['node', A('graficos')]);
+  add('app', 'caixa', ['node', A('caixa')]); add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador

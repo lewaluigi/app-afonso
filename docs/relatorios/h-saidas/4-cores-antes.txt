@@ -1,0 +1,19 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js cores
+✗ T-78 claro: 820 textos em 14 ecrãs com contraste de 4,5 ou mais · [["Hoje a mamar",3.06,"→ Direita","sec"],["Alimentar",4.05,"sugerido","EM"],["Perguntar",4.15,"Refeições · hoje","SMALL"]]
+✗ T-82 claro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir · {"action":"","sleep":"#5856d6","poo":"","sym":"#9a5220","nav":"rgb(88, 86, 214)","undef":["--c2"],"bar":"#f3f1f6","bg":"#f2f2f7"}
+✗ claro: a barra do navegador tem a cor do fundo · {"action":"","sleep":"#5856d6","poo":"","sym":"#9a5220","nav":"rgb(88, 86, 214)","undef":["--c2"],"bar":"#f3f1f6","bg":"#f2f2f7"}
+✓ claro: sem erros
+✓ T-78 escuro: 820 textos em 14 ecrãs com contraste de 4,5 ou mais
+✗ T-82 escuro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir · {"action":"","sleep":"#9299dc","poo":"","sym":"#c98d68","nav":"rgb(146, 153, 220)","undef":["--c2"],"bar":"#0f0b08","bg":"#0f0b08"}
+✓ escuro: a barra do navegador tem a cor do fundo
+✓ escuro: sem erros
+✗ T-78 ainda mais escuro: 706 textos em 14 ecrãs com contraste de 4,5 ou mais · [["Leite guardado",4.32,"Usar em 47h 59m","badge ok"],["Alimentar",4.32,"Usar em 47h 59m","badge ok"],["Alimentar",4.13,"sugerido","EM"],["Fralda",4.32,"Usar em 47h 59m","badge ok"],["Temperatura",4.32,"Usar em 47h 59m","badge ok"],["Perguntar",4.32,"Usar em 47h 59m","badge ok"]]
+✗ T-82 ainda mais escuro: a cor do que se toca não é a do sono, e nenhuma variável fica por definir · {"action":"","sleep":"#7a7fb0","poo":"","sym":"#9b7052","nav":"rgb(122, 127, 176)","undef":["--c2"],"bar":"#090604","bg":"#090604"}
+✓ ainda mais escuro: a barra do navegador tem a cor do fundo
+✓ ainda mais escuro: sem erros
+✓ T-78 madrugada: 600 textos em 14 ecrãs com contraste de 4,5 ou mais
+✗ T-82 madrugada: a cor do que se toca não é a do sono, e nenhuma variável fica por definir · {"action":"","sleep":"#d65038","poo":"","sym":"#c98d68","nav":"rgb(214, 80, 56)","undef":["--c2"],"bar":"#0f0b08","bg":"#000"}
+✗ madrugada: a barra do navegador tem a cor do fundo · {"action":"","sleep":"#d65038","poo":"","sym":"#c98d68","nav":"rgb(214, 80, 56)","undef":["--c2"],"bar":"#0f0b08","bg":"#000"}
+✓ madrugada: sem erros
+
+8/16

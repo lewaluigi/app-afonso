@@ -11,7 +11,7 @@ const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : nul
 const LANGS = ['pt', 'pt-BR', 'en', 'es', 'fr'], AGES = quick ? [122] : [21, 122, 274];
 const fails = []; let checked = 0;
 
-// Everything the app shows, gathered in the page: [where, text]
+// Everything the app shows, gathered in the page: [where, text, true when it is inside a chart (.grc card or svg.gr drawing)]
 const COLLECT = () => {
   window.__seen = window.__seen || [];
   window.__grab = where => {
@@ -21,8 +21,8 @@ const COLLECT = () => {
     for (const m of document.querySelectorAll('.micask')) roots.push(m);
     for (const r of roots) {
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
-      while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('[data-notr],script,style') || !n.nodeValue.trim()) continue; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') continue; out.push([where, n.nodeValue.trim()]); }
-      for (const el of r.querySelectorAll('[aria-label],[placeholder],[title]')) for (const a of ['aria-label', 'placeholder', 'title']) { const v = el.getAttribute(a); if (v && !el.closest('[data-notr]')) out.push([where + ' @' + a, v]); }
+      while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('[data-notr],script,style') || !n.nodeValue.trim()) continue; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') continue; out.push([where, n.nodeValue.trim(), !!p.closest('.grc,svg.gr')]); }
+      for (const el of r.querySelectorAll('[aria-label],[placeholder],[title]')) for (const a of ['aria-label', 'placeholder', 'title']) { const v = el.getAttribute(a); if (v && !el.closest('[data-notr]')) out.push([where + ' @' + a, v, !!el.closest('.grc,svg.gr')]); }
       for (const ta of r.querySelectorAll('textarea')) if (!ta.hasAttribute('data-notr') || ta.id === 'sumtx') out.push([where + ' (texto)', ta.value]);
     }
     window.__seen.push(...out); return out.length;
@@ -143,18 +143,30 @@ const COLLECT = () => {
       // names, units, abbreviations and brands are the same in every language
       const SAME = new Set(W('sns oms dgs nhs aap unicef espghan cdc who pdf json csv apk ios android chrome safari google github min ml kg cm i-size bcg vhb dtpa hib vip menb pn mmr vasprr rotavírus hexavalente pentavalente pneumocócica meningocócica healthychildren bebé women newborn health service friendly leche league'));
       const out = [];
+      // The short days of the week of this language, written here by hand, and only where a chart writes them: alone or with the
+      // number of the day (the axis), or right before a date (the table, the sentence, the label). Anywhere else, or in
+      // another language, the same letters are a word like the others («qui» is French, «vie» is French, «sex» is English).
+      const WDS = { pt: 'dom seg ter qua qui sex sáb', 'pt-BR': 'dom seg ter qua qui sex sáb', en: 'sun mon tue wed thu fri sat', es: 'dom lun mar mié jue vie sáb', fr: 'dim lun mar mer jeu ven sam' }, WD = WDS[LANG].split(' ').join('|');
+      const axis = new RegExp(`^(?:${WD})(?: \\d{1,2})?$`, 'i'), dated = new RegExp(`(^|[^a-zà-ÿœæ])(?:${WD})(?= \\d\\d/\\d\\d(?!\\d))`, 'gi');
+      const days = (t, chart) => !chart ? t : axis.test(t.trim()) ? '' : t.replace(dated, '$1');
+      // and in those places a day of another language always fails, even when the word exists here too («vie» in French)
+      const alien = Object.values(WDS).join(' ').split(' ').filter(w => !WDS[LANG].split(' ').includes(w)).join('|'), axisX = new RegExp(`^(${alien})(?: \\d{1,2})?$`, 'i'), datedX = new RegExp(`(?:^|[^a-zà-ÿœæ])(${alien})(?= \\d\\d/\\d\\d(?!\\d))`, 'gi');
+      const wrong = (t, chart) => !chart ? [] : [...(axisX.exec(t.trim()) || []).slice(1), ...[...t.matchAll(datedX)].map(m => m[1])];
+      // controls: in a chart, the day of another language is caught; out of a chart, this one's own is too; a word on the axis as well
+      const CTL = { pt: [['ven 12/03', true], ['ven', true], ['qui 12/03', false], ['qui', false]], en: [['vie 12/03', true], ['qui 12', true]], es: [['qui 12/03', true], ['qui', true], ['vie 12/03', false]], fr: [['vie 12/03', true], ['sex 12/03', true], ['sex', true], ['ven 12/03', false]] }[LANG.slice(0, 2)].map(([t, c]) => ['controlo dos dias', t, c]);
       // control: the case that slipped through before (a colour chip with its warning sign, left in Portuguese) must be caught
       if (!LANG.startsWith('pt')) seen = [...seen, ['controlo', 'Vermelho ⚠'], ['controlo', 'Branco / pálido ⚠']];
-      for (const [where, text] of seen) {
+      seen = [...seen, ...CTL]; for (const [where, text, chart] of seen) {
         // a word of another language fails; a text the translator could not translate fails if any word in it is
         // not the parents' own and not of this language
         const missed = where.startsWith('Sem tradução');
-        const ws = W(text).filter(w => !own.has(w) && !userW.has(w) && !SAME.has(w) && (missed || others.some(l => D[l].has(w))));
+        const ws = W(days(text, chart)).filter(w => !own.has(w) && !userW.has(w) && !SAME.has(w) && (missed || others.some(l => D[l].has(w)))).concat(wrong(text, chart));
         if (ws.length) out.push({ where, text, words: ws });
       }
-      const ctl = out.filter(x => x.where === 'controlo');
+      const cd = out.filter(x => x.where === 'controlo dos dias').length; if (cd !== CTL.length) out.push({ where: 'controlo', text: `os dias da semana de outra língua, ou fora dos gráficos, passaram: ${cd} de ${CTL.length} apanhados`, words: [] });
+      const ctl = out.filter(x => x.where === 'controlo' && x.words.length);
       if (!LANG.startsWith('pt') && ctl.length !== 2) out.push({ where: 'controlo', text: 'o teste deixou passar "Vermelho ⚠"', words: [] });
-      return out.filter(x => x.where !== 'controlo' || x.words.length === 0);
+      return out.filter(x => x.where !== 'controlo dos dias' && (x.where !== 'controlo' || x.words.length === 0));
     }, [seen, user]);
     checked += seen.length;
     for (const x of bad) fails.push({ lang, age, theme, ...x });

@@ -1,0 +1,25 @@
+# node tests/assistente/desenho.test.js resumo
+✓ PDF pela ordem do plano: alertas, medicação, crescimento, médias, curvas, dia a dia
+✓ alertas: todas as febres com hora, 37 °C de fora, 38,0 dentro, e a cor de alerta
+✓ T-53 PDF: tabela com data, idade, peso, comprimento, PC e percentil de cada um
+✓ T-53 resumo: as quatro medições com idade e percentis
+✓ T-53 ligação: as quatro medições com idade e percentis
+✓ T-71 cada cor uma vez, com quantas fraldas; só a de alerta tem data
+✓ T-63 PDF e resumo dizem porque o sono mais longo passa o total
+✓ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois
+✓ idade às 23:30, com a mudança da hora pelo meio: 100 dias certos, 14 semanas
+✓ resumo em seis linhas, sempre pela mesma ordem
+✓ cada linha abre o seu gráfico, no período do resumo
+✓ no resumo de um dia passado, a linha abre o gráfico desse dia
+✓ resumo: sem erros
+✓ T-28 pt, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação
+✓ T-28 en, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação
+✓ T-28 es, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação
+✓ T-28 fr, imperial: nem ml, kg, cm ou °C no PDF, no resumo e na ligação
+✓ resumo e PDF com 0 dias: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✓ sem registos, os alertas dizem que não há medições, não que está tudo bem
+✓ resumo e PDF com 1 dia: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✓ resumo e PDF com 90 dias: sem undefined, NaN nem texto fora da folha ou por cima de outro
+✓ resumo, letra a 200%: nada cortado nem sobreposto
+
+22/22

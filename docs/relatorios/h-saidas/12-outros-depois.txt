@@ -1,0 +1,18 @@
+# node tests/assistente/desenho.test.js outros
+✓ T-27 ajuda urgente, letra 100%, day: «Ligar 112» vê-se sem deslizar e está antes da lista
+✓ T-27 ajuda urgente, letra 200%xl, day: «Ligar 112» vê-se sem deslizar e está antes da lista
+✓ T-27 ajuda urgente, letra 100%, dawn: «Ligar 112» vê-se sem deslizar e está antes da lista
+✓ T-27 folha que abre com febre: «Ligar 112» vê-se sem deslizar
+✓ T-35 peito de outra hora: minutos e lado vazios, e sem minutos não guarda nada
+✓ T-35 com 12 minutos à direita guarda só isso
+✓ T-44 «Ontem» muda o dia e mantém a hora, também se se tocar duas vezes
+✓ T-41 mamada de 170 min: guarda e pergunta se foi mesmo
+✓ T-41 «Acertar os minutos» abre o registo
+✓ T-41 mamada de 40 min: não pergunta
+✓ outros: sem erros
+✓ T-76 97,5 ml com vírgula em Hoje, no resumo e nas listas
+✓ T-45 «Só ver» diz como obter o código
+✓ T-77 CSV em unidades imperiais: sem caracteres invisíveis, texto em oz e °F e colunas em métrico
+✓ T-80 pt-BR: «Ecrã inicial» é «Tela inicial»
+
+15/15

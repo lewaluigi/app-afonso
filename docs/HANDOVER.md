@@ -65,12 +65,15 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-- **Feito:** 102 no live. 103 no repositório e no ramo de trabalho (o código da 103 está em `web-beta/`; o `web/` continua na 102).
-- **A meio:** a 103 nos testes. A primeira publicação (`7a8d2c2`) pôs o site, mas o emulador falhou e por isso não saiu APK. O ensaio parava a app antes de o WebView escrever no disco; a mesma causa fazia perder um registo feito mesmo antes de a app ser morta, em todas as versões. Está corrigida (T-103m, `tests/assistente/salvar2/morta.js`).
-- **Próximo comando:** ver «Verificar tudo» do último commit de `ccr-19acc4e3-t9x3ul`; se estiver verde, `git push origin <esse commit>:main`, esperar pelo emulador e confirmar o `afonso-beta.apk` com data nova; depois a etiqueta `pronta-103`.
-- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza. Uma versão pronta leva uma etiqueta `pronta-10x`, para poder ir ao live sozinha.
-- **Ramos com trabalho por juntar:** `prep-104-numeros` (períodos, PDF, perguntas), `prep-104-assistente` (compreensão dos registos), `prep-105` (caixa negra e voz, já com a 103), `prep-106` (gráficos, ainda sem a 103 final), `prep-107` (guias e regras do código, ainda sem a 103 final).
-- **Falhas por explicar:** nenhuma. As duas de 23/12 (`voz` e `facil`) estão explicadas em `docs/relatorios/d-RELATORIO.md`.
+- **Feito:** 102 no live (`web/`, congelado). A 103 está completa em `web-beta/`, no ramo `ccr-19acc4e3-t9x3ul`. A parte dos dados foi aprovada pelo verificador independente (`d-verificador-7.md`).
+- **A meio:** fechar as doses da 103 (T-103q). O verificador reprovou doze rondas seguidas (`d-verificador-doses.md` a `-12.md`), quase todas por frases com o frasco dito (mg por ml). O último commit do ramo corrige a décima segunda. Falta a décima terceira ronda e «Verificar tudo» verde no último commit do ramo.
+- **Atenção ao site de testes:** o `main` está em `9096195`, uma 103 anterior que ainda tem erros de dose. O `afonso-beta.apk` ainda não tem data nova: o emulador falhou nesse commit por dois pontos do telemóvel cheio, já corrigidos.
+- **Dose errada, também no live:** «1,25 ml» fica «25 ml», e em «vitamina D e brufen 3 ml» os 3 ml vão para a vitamina D. O live (102) continua com os dois defeitos até o dono autorizar.
+- **Próximo comando:** com a ronda aprovada e a verificação verde, `git push origin <esse commit>:main`, esperar pelo emulador, confirmar o `afonso-beta.apk` com data nova, pôr a etiqueta `pronta-103` e provar numa cópia que publicar a partir dela não leva nada das seguintes.
+- **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza.
+- **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
+- **Ramos com trabalho por juntar:** `prep-104` (já com as doses da 103; falta `prep-104-assistente`), `prep-105` (caixa negra, voz e comparação com o Whisper), `prep-106` (design e gráficos), `prep-107` (guias, regras do código e endereço). Cada um recebe o anterior quando este estiver fechado.
+- **Falhas por explicar:** nenhuma no GitHub. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
@@ -86,7 +89,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Como a 103 guarda os dados** (`web-beta/salvar.js`):
 
 - Cópias internas em IndexedDB (`bebe-interno-…`), por bebé: diárias, antes de atualizar, antes de importar ou repor. Uma cópia vazia ou estragada nunca toma o lugar de uma boa.
-- Diário das últimas mudanças em IndexedDB (`bebe-agora-…`): o localStorage só chega ao disco segundos depois (até um minuto, com várias escritas seguidas), por isso cada `put()` passa também por `jrPut()`. Ao abrir, `jrApply()` repõe o que faltar, só no bebé certo e só com o resto intacto.
+- Diário das últimas mudanças em IndexedDB (`bebe-agora-…`): o localStorage só chega ao disco segundos depois (até um minuto, com várias escritas seguidas), por isso cada `put()` passa também por `jrPut()`. Ao abrir, `jrApply()` repõe o que faltar, só no bebé certo e só com o resto intacto. Cada abertura numera as suas mudanças e `jrs` guarda, por abertura, a última que ficou nos registos. O que ainda não está nos registos espera até 30 dias; o resto sai ao fim de 6 horas.
 - Arranque: dados em falta ou estragados ficam guardados à parte (`svBoot`) antes de qualquer escrita, e a app propõe recuperar.
 - Apagar é `put({...r, x: 1})`; o apagado fica 30 dias em «Apagados recentemente».
 - Cópia automática do Android para a Google: desligada a partir da 103; `tools/ver-copia-android.sh` confirma-o no APK final.

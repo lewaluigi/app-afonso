@@ -1,0 +1,40 @@
+✗ T-106r: a recomposição é a mesma em app.js e i18n.js
+✓ T-106r ?code=abc, 150 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 150 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 150 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 150 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?a=feed, 150 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?a=feed, 150 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?a=feed, 150 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?a=feed, 150 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?code=abc, 400 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 400 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 400 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 400 ms: com rede outra vez, os registos voltam todos ao ecrã
+✗ T-106r ?a=feed, 400 ms: na abertura a seguir à atualização os registos estão no ecrã · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40182,"ms":40182},["pdEnd is not defined","pdGaps is not defined"]]
+✗ T-106r ?a=feed, 400 ms: o ecrã nunca fica vazio mais de 5 s · {"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40182,"ms":40182}
+✓ T-106r ?a=feed, 400 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✗ T-106r ?a=feed, 400 ms: com rede outra vez, os registos voltam todos ao ecrã · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP\nAlimentar\nÚltima refeição\n10m\nBiberão, 120 ml, às 08:21\nDormir\nAcordado\n2h 10m\nDormiu 1h 00m\nFralda\nÚltimo xixi\n1h 40m\nCocó há 1h 40m\n","vazio":5329,"ms":5531},["pdEnd is not defined","half an update: the page is loaded again","pdEnd is not defined","half an update: the page is loaded again","LS is not defined"]]
+✗ T-106r ?code=abc, 100 ms, ficam velhos app.js: na abertura a seguir à atualização os registos estão no ecrã · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40100,"ms":40100},["pdEnd is not defined","pdGaps is not defined"]]
+✗ T-106r ?code=abc, 100 ms, ficam velhos app.js: o ecrã nunca fica vazio mais de 5 s · {"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40100,"ms":40100}
+✗ T-106r ?code=abc, 100 ms, ficam velhos app.js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40148,"ms":40148},["pdEnd is not defined","pdGaps is not defined"]]
+✓ T-106r ?code=abc, 100 ms, ficam velhos app.js: com rede outra vez, os registos voltam todos ao ecrã
+✗ T-106r ?a=feed, 100 ms, ficam velhos app.js: na abertura a seguir à atualização os registos estão no ecrã · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40147,"ms":40147},["pdEnd is not defined","pdGaps is not defined"]]
+✗ T-106r ?a=feed, 100 ms, ficam velhos app.js: o ecrã nunca fica vazio mais de 5 s · {"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40147,"ms":40147}
+✗ T-106r ?a=feed, 100 ms, ficam velhos app.js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40042,"ms":40042},["pdEnd is not defined","pdGaps is not defined"]]
+✓ T-106r ?a=feed, 100 ms, ficam velhos app.js: com rede outra vez, os registos voltam todos ao ecrã
+✗ T-106r ?code=abc, 100 ms, ficam velhos (app|i18n).js: na abertura a seguir à atualização os registos estão no ecrã · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40110,"ms":40110},["pdEnd is not defined","pdGaps is not defined"]]
+✗ T-106r ?code=abc, 100 ms, ficam velhos (app|i18n).js: o ecrã nunca fica vazio mais de 5 s · {"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40110,"ms":40110}
+✗ T-106r ?code=abc, 100 ms, ficam velhos (app|i18n).js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco · [{"v":106,"n":21,"t":"Zebedeu\n11 semanas e 2d\nP","vazio":40183,"ms":40183},["pdEnd is not defined","pdGaps is not defined"]]
+✓ T-106r ?code=abc, 100 ms, ficam velhos (app|i18n).js: com rede outra vez, os registos voltam todos ao ecrã
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at espera (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/j106/tests/assistente/salvar2/atualizar-partida.js:24:331)
+    at async /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/j106/tests/assistente/salvar2/atualizar-partida.js:25:122 {
+  log: []
+}
+
+Node.js v22.23.5

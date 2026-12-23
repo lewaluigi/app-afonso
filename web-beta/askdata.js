@@ -3,16 +3,18 @@
    storage or the clock. Each question builds a context with adCtx({ list, now, settings, dob }), where
    list(k) is the app's own list (newest first, current baby only, deleted records already left out).
    Every function returns null (or a result with n = 0) when there is nothing to work with: the answer
-   then says so, and never fills the gap with a guess. All amounts are metric; the screen converts units. */
+   then says so, and never fills the gap with a guess. All amounts are metric; the screen converts units.
+   Counting, adding up and averaging is done by periodos.js, the same as on the screens and in the PDF. */
 
+if (typeof require === 'function' && typeof module === 'object') Object.assign(globalThis, require('./periodos.js')); // (in the tests with node; in the app it is its own script)
 const AD_MIN = 60e3, AD_H = 3600e3, AD_DAY = 864e5;
 const adDay0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const adAddDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
-const adMedian = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const adMedian = a => pdMedian(a);
 const adMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
 // Night sleep: marked as night, or (unmarked) starting between 19:00 and 05:59.
-const adIsNight = r => r.type ? r.type === 'night' : (h => h >= 19 || h < 6)(new Date(r.ts).getHours());
+const adIsNight = r => pdIsNight(r);
 const AD_BATH = /\b(banho|banhos|bath|bathed|bano|banar|bain|baigne)\b/i;
 
 // Which records a kind means, and whether they last (have a start and an end).
@@ -33,50 +35,46 @@ function adCtx(o) {
   const recs = kind => {
     const d = AD_KINDS[kind]; if (!d) return [];
     const key = '@' + kind; if (cache[key]) return cache[key];
-    let a = L(d.src).filter(r => !d.f || d.f(r));
+    let a = L(d.src).filter(r => (!d.f || d.f(r)) && !(kind === 'med' && o.med && !o.med(r)));
     if (d.also) a = a.concat(L(d.also).filter(r => !d.f || d.f(r))).sort((x, y) => (y.ts || 0) - (x.ts || 0));
     return cache[key] = a;
   };
   // where the records start: days before that are "not tracked", not "zero"
   let first = Infinity; for (const k of ['feed', 'sleep', 'nappy', 'pump', 'med', 'temp', 'tummy', 'note']) { const a = L(k); if (a.length) first = Math.min(first, a[a.length - 1].ts); }
-  return { now, recs, L, settings: o.settings || {}, dob: o.dob == null ? null : o.dob, first: isFinite(first) ? first : null };
+  return { now, recs, L, med: o.med || null, settings: o.settings || {}, dob: o.dob == null ? null : o.dob, first: isFinite(first) ? first : null };
 }
 
 // End of a record that lasts; a running timer ends now.
-const adEnd = (D, r) => r.end != null ? r.end : r.k === 'sleep' || r.k === 'tummy' || r.k === 'feed' && r.m === 'breast' && r.segs ? D.now : r.ts;
+const adEnd = pdEnd;
 const adRunning = (D, kind) => { const a = D.recs(kind); return adSpan(kind) ? a.find(r => r.end == null && (r.k !== 'feed' || r.segs)) || null : null; };
 // Minutes of a breastfeed: what was recorded on each side, or start to end.
-const adBreastMin = (D, r) => (r.lm || 0) + (r.rm || 0) || Math.max(0, adEnd(D, r) - r.ts) / AD_MIN;
+const adBreastMin = pdBreastMin;
 
 // ---------- single records ----------
 // The newest record of a kind (for sleep: the newest that started, running or not). With done: only finished ones.
-function adLast(D, kind, done) {
-  const a = D.recs(kind);
+// With from and to: the newest one that started in that period.
+function adLast(D, kind, done, from, to) {
+  const a = from == null ? D.recs(kind) : pdIn(D, D.recs(kind), from, to);
   const r = done ? a.find(x => !adSpan(kind) || x.end != null) : a[0];
   return r ? { r, ts: r.ts, end: adSpan(kind) ? adEnd(D, r) : null, running: adSpan(kind) && r.end == null, ago: D.now - r.ts } : null;
 }
 
 // ---------- in a period ----------
 // Records that start in [from, to). For things that last, also those that started before and run into it.
-function adIn(D, kind, from, to) {
-  return D.recs(kind).filter(r => r.ts >= from && r.ts < to || adSpan(kind) && r.ts < from && adEnd(D, r) > from);
-}
-const adCount = (D, kind, from, to) => D.recs(kind).filter(r => r.ts >= from && r.ts < to).length;
-// Time spent in [from, to): only the part inside the period counts, and a running timer counts up to now.
-function adDuration(D, kind, from, to) {
-  let ms = 0; for (const r of adIn(D, kind, from, to)) ms += Math.max(0, Math.min(adEnd(D, r), to, D.now) - Math.max(r.ts, from));
-  return ms;
-}
+function adIn(D, kind, from, to) { const a = D.recs(kind), e = pdTo(D, to); return a.filter(r => r.ts >= from && r.ts < e || adSpan(kind) && r.ts < from && adEnd(D, r) > from); }
+const adCount = (D, kind, from, to) => pdIn(D, D.recs(kind), from, to).length;
+// Time spent in [from, to): only the part inside the period counts, what overlaps counts once, and a running timer counts up to now.
+const adDuration = (D, kind, from, to) => pdTime(D, D.recs(kind), from, to);
 // What a kind adds up to in a period: count always; ml, minutes and time where they make sense.
 function adTotals(D, kind, from, to) {
-  const a = D.recs(kind).filter(r => r.ts >= from && r.ts < to), out = { n: a.length, from, to };
-  if (kind === 'bottle' || kind === 'pump' || kind === 'feed') { const b = a.filter(r => r.ml > 0); out.ml = b.reduce((s, r) => s + r.ml, 0); out.nml = b.length; }
+  const a = pdIn(D, D.recs(kind), from, to), out = { n: a.length, from, to };
+  if (kind === 'bottle' || kind === 'pump' || kind === 'feed') { const b = a.filter(r => r.ml > 0 && (kind !== 'feed' || r.m === 'bottle')); out.ml = b.reduce((s, r) => s + r.ml, 0); out.nml = b.length; }
   if (kind === 'feed') { out.breast = a.filter(r => r.m === 'breast').length; out.bottle = a.filter(r => r.m === 'bottle').length; out.solid = a.filter(r => r.m === 'solid').length; }
   if (kind === 'breast' || kind === 'feed') out.min = Math.round(a.filter(r => r.m === 'breast').reduce((s, r) => s + adBreastMin(D, r), 0));
   if (kind === 'breast') { out.lm = Math.round(a.reduce((s, r) => s + (r.lm || 0), 0)); out.rm = Math.round(a.reduce((s, r) => s + (r.rm || 0), 0)); }
-  if (kind === 'sleep' || kind === 'nap' || kind === 'night' || kind === 'tummy') { out.ms = adDuration(D, kind, from, to); out.n = adIn(D, kind, from, to).length; }
+  if (kind === 'sleep' || kind === 'nap' || kind === 'night' || kind === 'tummy') { out.ms = adDuration(D, kind, from, to); out.n = pdStretches(D, D.recs(kind), from, to).length; }
   if (kind === 'nappy') { out.wet = a.filter(r => r.w).length; out.dirty = a.filter(r => r.d).length; }
-  if (kind === 'temp' && a.length) { out.max = Math.max(...a.map(r => r.c || 0)); out.fever = a.filter(r => r.c >= 38).length; }
+  if (kind === 'temp' && a.length) { out.max = Math.max(...a.map(r => r.c || 0)); out.maxAt = a.find(r => r.c === out.max).ts; out.fever = a.filter(r => r.c >= 38).length; out.feverDays = new Set(a.filter(r => r.c >= 38).map(r => adDay0(r.ts))).size; }
   out.running = !!adRunning(D, kind) && adEnd(D, adRunning(D, kind)) > from;
   return out;
 }
@@ -87,28 +85,21 @@ const adValue = (D, kind, from, to, metric) => { const t = adTotals(D, kind, fro
 // ---------- gaps between records ----------
 // Start-to-start gaps in [from, to). Gaps under 10 minutes (one feed in two records) or over 12 hours (nothing logged) are left out.
 function adGaps(D, kind, from, to) {
-  const st = D.recs(kind).filter(r => r.ts >= from && r.ts < to).map(r => r.ts).sort((a, b) => a - b), g = [];
-  for (let i = 1; i < st.length; i++) { const d = st[i] - st[i - 1]; if (d >= 10 * AD_MIN && d <= 12 * AD_H) g.push({ ms: d, a: st[i - 1], b: st[i] }); }
+  const g = pdGaps(D, D.recs(kind), from, to).filter(x => x.a >= from);
   if (!g.length) return { n: 0 };
   const ms = g.map(x => x.ms), mx = g.reduce((a, b) => b.ms > a.ms ? b : a), mn = g.reduce((a, b) => b.ms < a.ms ? b : a);
   return { n: g.length, mean: adMean(ms), median: adMedian(ms), max: mx.ms, maxAt: [mx.a, mx.b], min: mn.ms, minAt: [mn.a, mn.b] };
 }
-// The longest single stretch of something that lasts (sleep, a feed), within [from, to). Two sleeps less than 5 minutes apart count as one.
-function adLongest(D, kind, from, to) {
-  const a = adIn(D, kind, from, to).map(r => [r.ts, adEnd(D, r)]).sort((x, y) => x[0] - y[0]), m = [];
-  for (const s of a) { const p = m[m.length - 1]; if (p && s[0] - p[1] <= 5 * AD_MIN) p[1] = Math.max(p[1], s[1]); else m.push([...s]); }
-  if (!m.length) return null;
-  const b = m.reduce((x, y) => y[1] - y[0] > x[1] - x[0] ? y : x);
-  return { ms: b[1] - b[0], from: b[0], to: b[1] };
-}
+// The longest single stretch of something that lasts (sleep, a feed) that touches [from, to), whole. Overlapping records are one stretch.
+const adLongest = (D, kind, from, to) => pdLongest(D, D.recs(kind), from, to);
 // Sleep in [from, to) split into day (07:00 to 19:00) and night (19:00 to 07:00), by the clock, whatever the record type.
 function adSleepSplit(D, from, to) {
-  let day = 0, night = 0;
-  for (const r of adIn(D, 'sleep', from, to)) {
-    let a = Math.max(r.ts, from); const b = Math.min(adEnd(D, r), to, D.now);
+  let day = 0, night = 0; const at = (d0, h) => { const x = new Date(d0); x.setHours(h); return x.getTime(); };
+  for (const [s0, s1] of pdStretches(D, D.recs('sleep'), from, to)) {
+    let a = Math.max(s0, from); const b = Math.min(s1, to);
     while (a < b) {
-      const d0 = adDay0(a), h = (a - d0) / AD_H, edge = h < 7 ? d0 + 7 * AD_H : h < 19 ? d0 + 19 * AD_H : adAddDays(d0, 1) + 7 * AD_H, e = Math.min(b, edge);
-      if (h >= 7 && h < 19) day += e - a; else night += e - a;
+      const d0 = adDay0(a), m = at(d0, 7), n = at(d0, 19), isDay = a >= m && a < n, e = Math.min(b, a < m ? m : isDay ? n : at(pdDayAdd(d0, 1), 7));
+      if (isDay) day += e - a; else night += e - a;
       a = e;
     }
   }
@@ -116,21 +107,25 @@ function adSleepSplit(D, from, to) {
 }
 
 // ---------- days ----------
-// Whole days, oldest first, ending with the day before "today" (or with today when today is set). Days before the records begin are marked untracked.
+// The last n calendar days, oldest first: up to yesterday, or with today as the last one (opt.today). A day without any
+// record of any kind is marked untracked and has no value: it is "no data", not zero.
 function adDays(D, kind, n, opt) {
-  opt = opt || {}; const t0 = adDay0(D.now), out = [], metric = opt.metric || adMetric(kind);
-  for (let i = n - (opt.today ? 1 : 0); i >= (opt.today ? 0 : 1); i--) {
-    const a = adAddDays(t0, -i), b = adAddDays(a, 1), tracked = D.first != null && b > D.first;
-    out.push({ d0: a, v: tracked ? adValue(D, kind, a, Math.min(b, D.now), metric) : null, tracked, today: a === t0 });
-  }
+  opt = opt || {}; const t0 = adDay0(D.now); return adDaysOf(D, kind, pdDayAdd(t0, opt.today ? 1 - n : -n), opt.today ? t0 : pdDayAdd(t0, -1), opt.metric);
+}
+function adDaysOf(D, kind, first, last, metric) {
+  metric = metric || adMetric(kind); const out = [];
+  for (let a = adDay0(first); a <= last; a = pdDayAdd(a, 1)) { const b = pdDayAdd(a, 1), tracked = pdBegan(D, a, b), v = tracked || adSpan(kind) ? adValue(D, kind, a, b, metric) : null; out.push({ d0: a, v: tracked || v > 0 ? v : null, tracked, rec: tracked, today: D.now >= a && D.now < b }); }
   return out;
 }
-// Mean per tracked day over the last n whole days. Needs at least min days with records.
+// Mean per day over the last n days, as on the screens: the days are the same 7 (today is one of them), and the mean is of
+// those already over and with records. With opt.whole: the last n whole days, ending yesterday. Needs at least min days.
 function adAvgPerDay(D, kind, n, opt) {
-  opt = opt || {}; const days = adDays(D, kind, n, opt).filter(d => d.tracked), min = opt.min || 3;
-  if (days.length < min) return { n: days.length, avg: null, days };
+  opt = opt || {}; return adAvgOf(opt.whole ? adDays(D, kind, n, opt) : adDays(D, kind, n, { ...opt, today: true }), opt.min == null ? 3 : opt.min);
+}
+function adAvgOf(all, min) {
+  const days = pdFull(all); if (!days.length || days.length < min) return { n: days.length, avg: null, days };
   const v = days.map(d => d.v);
-  return { n: days.length, avg: adMean(v), median: adMedian(v), max: Math.max(...v), min: Math.min(...v), days };
+  return { n: days.length, avg: pdMean(all, 'v').v, median: adMedian(v), max: Math.max(...v), min: Math.min(...v), days };
 }
 // Recent days against the days before: last 3 whole days against the 4 before them, or this week against last week.
 function adTrend(D, kind, opt) {
@@ -149,8 +144,8 @@ function adCompare(D, kind, A, B, metric) {
   metric = metric || adMetric(kind);
   const a = adTotals(D, kind, A[0], A[1]), b = adTotals(D, kind, B[0], B[1]);
   const va = a[metric] || 0, vb = b[metric] || 0;
-  // a period before the records began is not a zero
-  const ta = D.first != null && A[1] > D.first, tb = D.first != null && B[1] > D.first;
+  // a period without any record is not a zero
+  const ta = pdHas(D, A[0], A[1]), tb = pdHas(D, B[0], B[1]);
   return { a, b, va, vb, metric, diff: va - vb, ok: ta && tb, partialA: A[1] >= D.now - AD_MIN };
 }
 
@@ -158,7 +153,7 @@ function adCompare(D, kind, A, B, metric) {
 function adStreak(D, test, maxDays) {
   const t0 = adDay0(D.now); let n = 0;
   if (test(t0, Math.min(adAddDays(t0, 1), D.now))) n = 1;
-  for (let i = 1; i <= (maxDays || 60); i++) { const a = adAddDays(t0, -i); if (D.first == null || adAddDays(a, 1) <= D.first) break; if (!test(a, adAddDays(a, 1))) break; n++; }
+  for (let i = 1; i <= (maxDays || 60); i++) { const a = pdDayAdd(t0, -i), b = pdDayAdd(t0, 1 - i); if (D.first == null || b <= D.first) break; if (!test(a, b)) break; n++; }
   return n;
 }
 
@@ -174,7 +169,7 @@ function adNextFeed(D, kind) {
 function adNextMeds(D) {
   const out = [];
   for (const m of (D.settings.meds || []).filter(m => m.on !== false && m.name)) {
-    const last = D.recs('med').find(r => r.mid === m.id || r.name === m.name) || null;
+    const last = D.recs('med').find(r => pdMedOf(r, m)) || null;
     let due;
     if ((m.everyH || 24) >= 24) {
       const [h, mi] = String(m.at || '09:00').split(':').map(Number), t = new Date(D.now); t.setHours(h, mi, 0, 0);
@@ -196,7 +191,7 @@ function adNextAppt(D, kind) {
 function adPatterns(D) {
   const t0 = adDay0(D.now), from = adAddDays(t0, -7), out = {};
   const g = adGaps(D, 'feed', from, t0); out.feedGap = g.n >= 8 ? g.median : null;
-  const starts = []; for (let i = 1; i <= 7; i++) { const a = adAddDays(t0, -i), w0 = a + 17 * AD_H, w1 = adAddDays(a, 1) + 2 * AD_H; const n = D.recs('sleep').filter(r => r.ts >= w0 && r.ts < w1 && adEnd(D, r) - r.ts >= 2 * AD_H).sort((x, y) => x.ts - y.ts)[0]; if (n) starts.push(((n.ts - a) / AD_MIN)); }
+  const starts = []; for (let i = 1; i <= 7; i++) { const a = pdDayAdd(t0, -i), w0 = new Date(a).setHours(17), w1 = new Date(pdDayAdd(a, 1)).setHours(2); const n = D.recs('sleep').filter(r => r.ts >= w0 && r.ts < w1 && adEnd(D, r) - r.ts >= 2 * AD_H).sort((x, y) => x.ts - y.ts)[0]; if (n) { const h = new Date(n.ts); starts.push(h.getHours() * 60 + h.getMinutes() + (n.ts >= pdDayAdd(a, 1) ? 1440 : 0)); } }
   out.bedtime = starts.length >= 4 ? adMedian(starts) : null; // minutes after midnight of that day (can pass 1440)
   const sl = adAvgPerDay(D, 'sleep', 7, { min: 4 }); out.sleepDay = sl.avg;
   const wet = adAvgPerDay(D, 'wet', 7, { min: 4 }); out.wetDay = wet.avg;
