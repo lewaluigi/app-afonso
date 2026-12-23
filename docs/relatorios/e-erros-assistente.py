@@ -29,6 +29,10 @@ E = [
  ('E25 a dose em mg perde-se', L, "if (mg && !dm && !sp)", "if (false)", 'med'),
  ('E26 «não dei» fica como toma', L, "else if (isMed && /(?:^| )(?:nao", "else if (false && /(?:^| )(?:nao", 'med'),
  ('E27 o nome fica «Paracetamol para»', C, "while (W.length && !real(W[W.length - 1])) W.pop();", "", 'med'),
+ ('E28 dois medicamentos na mesma frase lidos como um', L, "s = lgTwoMeds(s, L, lc);", "", 'med'),
+ ('E29 o mesmo medicamento a duas horas só dá uma toma', L, "s = lgMedTimes(s, L, lc);", "", 'med'),
+ ('E30 na confirmação, o nome dito não escolhe o medicamento', C, "if (mine.length) ofNamed = mine; else if", "if (false) ofNamed = mine; else if", 'med'),
+ ('E31 «é 5 e não 50» sem a unidade da dose', C, "return x && n(o) === n(r.dose) && n(x) !== n(o) ? [x, o] : null;", "return null;", 'med'),
  ('E16 «rabinho» volta a ser banho', V, "medico medica rabinho rabinhos", "medico medica", 'T-18'),
 ]
 root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip(); so = sys.argv[1:]; mau = 0
