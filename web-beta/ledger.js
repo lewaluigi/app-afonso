@@ -1552,7 +1552,12 @@ function lgDoubt(text, now, ctx, recs) {
   // the readings: without the pauses; with a pause before each time (it goes with the next action); with a pause after
   // each time (it goes with the action before)
   const W = fixed.split(/\s+/).filter(Boolean), T = W.map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));
-  const tEnd = k => { k++; while (k < T.length && LG_TW.test(T[k].f || '') && !lgKindW(L, T[k].f || '') && !/[.,;!?]$/.test(T[k - 1].w)) k++; return k; };
+  const tEnd = k => { k++; while (k < T.length && LG_TW.test(T[k].f || '') && !lgKindW(L, T[k].f || '') && !/[.,;!?]$/.test(T[k - 1].w)) k++;
+    // "at 8 o'clock in the morning", "à 2h45 de l'après-midi": the part of the day is still the same time
+    const DP = /^(l['’ ]?)?(morning|afternoon|evening|night|manha|tarde|noite|madrugada|manana|noche|matin|soir|nuit|apres-midi)$/, JN = /^(o['’ ]?clock|inthe|in|the|at|a|da|de|la|pela|por|du|le|l)$/;
+    let e = k; while (e < T.length && e < k + 4 && !/[.,;!?]$/.test(T[e - 1].w) && JN.test(T[e].f)) e++;
+    if (e < T.length && !/[.,;!?]$/.test(T[e - 1].w) && DP.test(T[e].f)) { k = e + 1; while (k < T.length && T[k].f === T[e].f) k++; } else if (k < T.length && !/[.,;!?]$/.test(T[k - 1].w) && /^o['’ ]?clock$/.test(T[k].f)) k++;
+    return k; };
   const starts = []; for (let k = 1; k < T.length; k++) if (lgTimeAt(L, T, k) && !(T[k].f === 'a' && T[k - 1].f === 'y') && !/[.,;!?]$/.test(T[k - 1].w) && !(starts.length && k < tEnd(starts[starts.length - 1]))) starts.push(k);
   // only a time between two actions, with no pause and no other time between them, can be either one's
   const act = k => !!(lgKindW(L, T[k].f || '') || T[k].f && k + 1 < T.length && lgKindW(L, T[k].f + ' ' + T[k + 1].f));
