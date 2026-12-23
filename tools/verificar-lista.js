@@ -34,6 +34,7 @@ module.exports = ({ add, app, A, V }) => {
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
   app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
+  app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
   app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   // voz
