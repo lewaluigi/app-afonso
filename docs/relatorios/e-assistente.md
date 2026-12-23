@@ -416,3 +416,5 @@ Corrigido também, já vinha da 103: «acordou com febre e dei ben-u-ron 4 ml» 
 As frases do verificador, depois da correção (deixaram de ser cegas): defeitos e variações 75, dos quais 1 difere só na forma da unidade (microgramas); doses 136 de 159 certas (antes 126); dia a dia 131 de 153 (antes 129); zonas atacadas 76 de 109 (antes 53). Duas que pioravam nesta passagem foram corrigidas a seguir.
 
 Por corrigir: horas «7h» lidas como 19:00 quando a frase só tem uma hora; «meia dúzia de ml» sem dose; dois medicamentos com duas horas e duas doses na mesma frase; supositório com mg.
+
+Erros de propósito nesta ronda: 12 de 12 apanhados (`e-erros-104x.py` e `.txt`).
