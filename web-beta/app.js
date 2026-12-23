@@ -595,6 +595,7 @@ function dayEvents(d0) {
   const d1 = addDays(d0, 1);
   return [...EVENT_KINDS, 'growth'].flatMap(k => list(k)).filter(r => r.ts >= d0 && r.ts < d1 || r.k === 'sleep' && r.ts < d0 && (r.end || Date.now()) > d0).sort((a, b) => b.ts - a.ts);
 }
+const feedW = n => n === 1 ? 'refeição' : 'refeições';
 function clockSvg(d0) {
   const d1 = addDays(d0, 1), now = Date.now(), C = 110, R = 78, ev = dayEvents(d0);
   const ang = t => (Math.max(d0, Math.min(t, d1)) - d0) / DAY * 2 * Math.PI - Math.PI / 2, pt = (a, r) => `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`;
@@ -603,12 +604,12 @@ function clockSvg(d0) {
   for (const r of ev) {
     if (r.k === 'sleep') g += `<path d="${arc(r.ts, r.end || now, R)}" fill="none" style="stroke:var(--sleep)" stroke-width="18"/>`;
     else if (r.k === 'feed') g += `<path d="M${pt(ang(r.ts), R - 15)}L${pt(ang(r.ts), R + 15)}" style="stroke:var(--feed)" stroke-width="4" stroke-linecap="round"/>`;
-    else if (r.k === 'nappy') { const a = ang(r.ts); g += `<circle cx="${(C + (R - 26) * Math.cos(a)).toFixed(1)}" cy="${(C + (R - 26) * Math.sin(a)).toFixed(1)}" r="4" style="fill:var(--nappy)"/>`; }
+    else if (r.k === 'nappy') { const a = ang(r.ts); g += `<circle cx="${(C + (R - 16) * Math.cos(a)).toFixed(1)}" cy="${(C + (R - 16) * Math.sin(a)).toFixed(1)}" r="4" style="fill:var(--nappy)"/>`; }
   }
-  for (const hh of [0, 6, 12, 18]) { const a = hh / 24 * 2 * Math.PI - Math.PI / 2; g += `<text x="${(C + (R + 22) * Math.cos(a)).toFixed(1)}" y="${(C + (R + 22) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="fill:var(--mute);font-size:11px;font-weight:600">${p2(hh)}</text>`; }
-  if (d0 === day0(now)) g += `<path d="M${pt(ang(now), R - 22)}L${pt(ang(now), R + 12)}" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
+  for (const hh of [0, 6, 12, 18]) { const a = hh / 24 * 2 * Math.PI - Math.PI / 2; g += `<text x="${(C + (R + 22) * Math.cos(a)).toFixed(1)}" y="${(C + (R + 22) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="fill:var(--mute);font-size:12px;font-weight:600">${p2(hh)}</text>`; }
+  if (d0 === day0(now)) g += `<path d="M${pt(ang(now), R - 12)}L${pt(ang(now), R + 12)}" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
   const t = dayStats(d0);
-  return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}<text x="${C}" y="${C - 4}" text-anchor="middle" style="fill:var(--ink);font-size:24px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 18}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')} · ${t.feeds} ${tr('refeições')}</text></svg>`;
+  return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}<text x="${C}" y="${C - 6}" text-anchor="middle" style="fill:var(--ink);font-size:22px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 12}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')}</text><text x="${C}" y="${C + 28}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${t.feeds} ${tr(feedW(t.feeds))}</text></svg>`;
 }
 function vHist() {
   const tabs = `<div class="sub">${[['day', 'Dia'], ['clock', 'Relógio'], ['week', 'Gráficos']].map(([k, l]) => `<button data-a="hsub" data-v="${k}" class="${hsub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -616,6 +617,9 @@ function vHist() {
   return tabs + vDay();
 }
 const sleepOverlap = d0 => { const C = pctx(), d1 = pdDayAdd(d0, 1), a = pdOver(C, list('sleep'), d0, d1); return a.reduce((n, r) => n + pdTime(C, [r], d0, d1), 0) - pdTime(C, a, d0, d1) >= MIN; };
+// the longest sleep is counted whole and the total only inside the day: when that gives a longer part than the whole, say why (T-63)
+const LONG_WHY = 'O sono mais longo passou pela meia-noite: conta-se inteiro aqui, e no total só as horas deste dia.';
+const longNote = t => t.longest - t.sleep >= MIN ? `<p class="mute intro">${LONG_WHY}</p>` : '';
 function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
@@ -629,12 +633,12 @@ function vDay() {
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
   if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>`;
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
-  ${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  ${longNote(t)}${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
@@ -917,7 +921,7 @@ function summaryText(mode) {
     if (!x.rec) { L.push(x.sleep ? tx('{a}: sem registos, além de {b} de sono que vinham da véspera', { a: when, b: dur(x.sleep) }) : tx('{a}: sem registos', { a: when })); continue; }
     const extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? medGroups(medDoses(x.d0, x.d1)).map(g => g.name + (g.a.length > 1 ? ' ×' + g.a.length : '')).join(', ') : ''].filter(Boolean).join(' · ');
     const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
-    L.push(tx(`{a}: {b} refeições ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
+    L.push(tx(`{a}: {b} ${feedW(x.feeds)} ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
   }
   if (!P.day) L.push('', ...avgLines(st));
   const md = medDoses(P.from, P.to);

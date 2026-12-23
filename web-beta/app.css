@@ -262,7 +262,7 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .bar24 i{position:absolute;top:0;bottom:0;display:block}
 .bar24 .sl{background:var(--sleep);opacity:.85;top:var(--s2);bottom:var(--s2);border-radius:var(--s1)}
 .bar24 .fd{background:var(--feed);min-width:3px;top:0;height:1.4rem}
-.bar24 .np{background:var(--nappy);width:3px;bottom:0;top:auto;height:1rem}
+.bar24 .np{background:var(--nappy);min-width:4px;margin-left:-2px;bottom:0;top:auto;height:1rem}
 .bar24 .tm{background:var(--tummy);min-width:3px;top:var(--s5);height:.6rem}
 .bar24 .nowl{width:2px;background:var(--red)}
 .hours{display:flex;justify-content:space-between;font-size:var(--t-cap);color:var(--mute);margin:.2rem .1rem 0;font-variant-numeric:tabular-nums}
@@ -296,7 +296,7 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .grs+.btn{margin-top:var(--s3)}
 .grv{margin:var(--s2) 0 0;touch-action:pan-y;cursor:pointer;border-radius:var(--r-sm);-webkit-user-select:none;user-select:none}
 .gr{width:100%;height:auto;display:block;overflow:visible}
-.gr text{fill:var(--mute);font-size:clamp(12px,var(--t-chart),16px);font-variant-numeric:tabular-nums}
+.gr text{fill:var(--mute);font-size:clamp(12.6px,calc(var(--t-chart) * 1.05),16px);font-variant-numeric:tabular-nums}
 .gr text.v{fill:var(--ink);font-weight:650;stroke:var(--card);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
 .gr .gl{stroke:var(--line);stroke-width:1}
 .gr .ax{stroke:var(--mute);stroke-width:1}
@@ -692,3 +692,6 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 /* a round button is never squeezed, and a time shows whole in a 12-hour clock too (T-68, T-69) */
 #sheet [data-a="lgwmic"],#sheet [data-a="askmic"],#sheet .mic{flex:none!important;min-width:var(--tap)}
 #sheet input[type=time]{min-width:max-content}
+/* the drawing is 340 units wide: where it is shown smaller its letter is larger, so that it is read at 12 px or more (T-29) */
+@container (max-width:21.5rem){.gr text{font-size:14px}}
+@container (max-width:19rem){.gr text{font-size:16px}}
