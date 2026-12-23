@@ -695,3 +695,5 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 /* the drawing is 340 units wide: where it is shown smaller its letter is larger, so that it is read at 12 px or more (T-29) */
 @container (max-width:21.5rem){.gr text{font-size:14px}}
 @container (max-width:19rem){.gr text{font-size:16px}}
+.reps .seg{flex-wrap:wrap}.reps .seg button{flex:1 1 auto;white-space:nowrap;padding-inline:var(--s2)}
+.alert.info .btn{margin-top:var(--s3);background:var(--card)}

@@ -655,17 +655,24 @@ function tlRow(r, fresh) {
 let repP = { k: '7', a: 0, b: 0 };
 const isoD = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
 const REP_MAX = 366;
+// The newest appointment before today with a date written (T-24): the day it was, or null. Vaccines are not appointments; the one
+// of today does not count, so that during it the period is the one since the visit before.
+function lastVisit() { const t = day0(Date.now()), L = list('appt').filter(r => r.cat !== 'vax' && r.date > 0 && r.date < t).map(r => day0(r.date)); return L.length ? Math.max(...L) : null; }
+// without one the choice is there, and says what is missing
+const visitWhy = () => { const n = list('appt').filter(r => r.cat !== 'vax' && r.done && !r.date).length; return `<div class="alert info soft" id="no-visit" style="--c:var(--action)">${n ? 'Há consultas dadas como feitas, mas sem data.' : 'Ainda não há nenhuma consulta passada com data.'} <span>Escreve a data da última consulta para veres o que aconteceu desde esse dia.</span> <span>Por agora estão aqui os últimos 30 dias.</span>${VIEWER() || !S().mods.appts ? '' : '<button class="btn wide" data-a="govisit">Ir para Consultas</button>'}</div>`; };
 function repRange(mode) {
   const today = day0(Date.now()); let from, last = today;
   if (mode === 'day') from = last = day0(viewDay);
   else if (mode === 'week' || repP.k === '7') from = pdDayAdd(today, -6);
-  else if (repP.k === '30') from = pdDayAdd(today, -29);
+  else if (repP.k === '14') from = pdDayAdd(today, -13);
+  else if (repP.k === '30' || repP.k === 'c' && lastVisit() == null) from = pdDayAdd(today, -29);
+  else if (repP.k === 'c') from = Math.max(lastVisit(), pdDayAdd(today, 1 - REP_MAX));
   else { last = Math.min(today, day0(repP.b || today)); from = Math.min(last, day0(repP.a || pdDayAdd(last, -29))); }
   return { from, last, to: pdDayAdd(last, 1), n: pdCount(from, last) + 1, day: mode === 'day' };
 }
 function repHtml() {
   const r = repRange(), k = repP.k;
-  return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['30', '30 dias'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>
+  return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['14', '14 dias'], ['30', '30 dias'], ['c', 'Desde a consulta'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>${k === 'c' && lastVisit() == null ? visitWhy() : ''}
     ${k === 'x' ? `<div class="dates"><label class="f"><span>De</span><input type="date" data-rep="a" value="${isoD(r.from)}" max="${isoD(Date.now())}"></label><label class="f"><span>Até</span><input type="date" data-rep="b" value="${isoD(r.last)}" max="${isoD(Date.now())}"></label></div>` : ''}<small>De ${dmy(r.from)} a ${dmy(r.last)}</small></div>`;
 }
 // The period changed: what is on screen (the Week page, the summary, the link) follows.
@@ -958,6 +965,7 @@ const A = {
   tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } if (d.v === 'more') msub = ''; tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
   morehealth() { healthN += 40; render(true); },
+  govisit() { document.body.classList.remove('open'); tab = 'health'; sub = 'appts'; enter = true; render(true); scrollTo(0, 0); },
   repper(d) { if (d.v === 'x' && repP.k !== 'x') { const r = repRange(); repP = { k: 'x', a: r.from, b: r.last }; } else repP = { ...repP, k: d.v }; repChanged(); },
   sub(d) { if (sub !== d.v) { enter = true; healthN = 40; } sub = d.v; render(true); },
   hsub(d) { if (hsub !== d.v) enter = true; hsub = d.v; render(true); },

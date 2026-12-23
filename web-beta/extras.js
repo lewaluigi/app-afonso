@@ -1097,7 +1097,7 @@ Object.assign(EXTRA_ACTIONS, {
       <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
   }
 });
-VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('morehealth');
+VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('govisit'); VIEW_OK.add('morehealth');
 // the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
 ['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'askmore', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
 

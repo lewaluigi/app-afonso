@@ -58,7 +58,9 @@ function pctSay(key, p) {
 }
 
 // ---------- state ----------
-let grP = 0, grOff = 0, grMove = 0;
+// The period: 1, 7, 14 or 30 days, or 'c', since the last appointment (lastVisit). GR_MAX: more days than this do not fit side by side.
+let grP = 0, grOff = 0, grMove = 0; const GR_PER = [1, 7, 14, 30, 'c'], GR_MAX = 92;
+const grVal = v => v === 'c' ? 'c' : +v, grSpan = () => { if (grP !== 'c') return grP; const v = lastVisit(); return v == null ? 30 : Math.min(GR_MAX, pdCount(v, day0(Date.now())) + 1); };
 const grSel = {}, grOpen = new Set(), GR = {}; // GR[id]: the points on screen, { x, y, r: text, row: cells of the table }
 const grLoc = () => ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT';
 const grWk = d => { try { return new Date(d).toLocaleDateString(grLoc(), { weekday: 'short' }).replace(/\.$/, '').slice(0, 3); } catch (e) { return ''; } };
@@ -96,6 +98,7 @@ const grSay = (M, v) => (M.one || M.f)(v);
 const grAvgTxt = (M, a, v) => a ? tx(a.n === 1 ? 'média de {n} dia: {a}' : 'média de {n} dias: {a}', { n: a.n, a: v || grSay(M, a.v) }) : tr('sem média: ainda não há dias completos');
 
 // ---------- drawing ----------
+const grStep = n => n > 60 ? 21 : n > 31 ? 14 : 7; // a date under every so many days, so that they do not touch
 const GW = 340, GL = 34, GR_ = 8, GT = 18, GB = 32;
 // a clean scale: 3 or 4 steps from zero
 function grScale(mx) { const raw = Math.max(mx, 1e-9) / 3, e = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * e).find(k => k >= raw - 1e-9), s = mx <= 3 ? 1 : st, top = Math.max(s, Math.ceil(mx / s - 1e-9) * s); return { top, t: [...Array(Math.round(top / s) + 1)].map((_, i) => i * s) }; }
@@ -115,14 +118,14 @@ function grBars(id, M, st, avg) {
   }
   mx = Math.max(...st.map(s => M.side ? Math.max(...M.side(s)) : (M.v(s) || 0) / K), avg && !M.side ? avg.v / K : 0); const sc = grScale(mx), [y, ax] = grY(sc, H0), n = st.length, sl = (GW - GL - GR_) / n; g = ax;
   st.forEach((s, i) => {
-    const cx = GL + sl * (i + .5), v = s.before ? null : M.v(s), h = v == null ? null : v / K, w = Math.min(24, sl - 2); let b = '';
+    const cx = GL + sl * (i + .5), v = s.before ? null : M.v(s), h = v == null ? null : v / K, w = Math.min(24, Math.max(sl - 2, sl * .7)); let b = '';
     if (v != null) {
-      if (M.side) { const [a, c] = M.side(s), q = Math.min(12, (sl - 3) / 2); b = grBar(cx - q - 1, q, y(0), y(a), 'f1') + grBar(cx + 1, q, y(0), y(c), 'f2'); }
+      if (M.side) { const [a, c] = M.side(s), q = Math.min(12, Math.max((sl - 3) / 2, sl * .35)); b = grBar(cx - q - (n > 30 ? 0 : 1), q, y(0), y(a), 'f1') + grBar(cx + (n > 30 ? 0 : 1), q, y(0), y(c), 'f2'); }
       else if (M.parts) { const [a, c] = M.parts(s).map(x => x / K), k = a && c ? 2 : 0; b = (a ? c ? `<rect class="f1" x="${(cx - w / 2).toFixed(1)}" width="${w.toFixed(1)}" y="${y(a).toFixed(1)}" height="${(y(0) - y(a)).toFixed(1)}"/>` : grBar(cx - w / 2, w, y(0), y(a), 'f1') : '') + (c ? grBar(cx - w / 2, w, y(a) - k, Math.min(y(a) - k - 1, y(a + c)), 'f2') : ''); }
       else b = grBar(cx - w / 2, w, y(0), y(h), 'f1');
       if (n <= 7 && !M.side) top += `<text class="v" x="${cx.toFixed(1)}" y="${(y(h) - 5).toFixed(1)}" text-anchor="middle">${esc(grN(M === GR_M.ml && !IMPERIAL || M === GR_M.min ? Math.round(h) : h))}</text>`;
     } else if (!s.before) b = `<text x="${cx.toFixed(1)}" y="${(y(0) - 4).toFixed(1)}" text-anchor="middle">–</text>`;
-    g += `<g class="b${s.today ? ' now' : ''}" data-i="${i}">${b}</g>` + (n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % 7 === 0 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i > n - 3 ? 'end' : i < 2 ? 'start' : 'middle'}">${grDm(s.d0)}</text>` : '');
+    g += `<g class="b${s.today ? ' now' : ''}" data-i="${i}">${b}</g>` + (n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : i < 2 ? 'start' : 'middle'}">${grDm(s.d0)}</text>` : '');
     const val = v == null ? tr('sem registos') : grSay(M, v), more = v == null ? '' : M.w(s); P.push({ x: cx, no: s.before, r: `${grDay(s.d0)}${s.today ? ' (' + tr('até agora') + ')' : ''} · ${val}${more ? ' · ' + more : ''}`, row: [grDay(s.d0), val, ...(M.leg ? (M.parts || M.side)(s).map(q => v == null ? '' : M.f(q)) : [])] });
   });
   if (avg && !M.side && avg.n > 1) g += `<line class="avg" x1="${GL}" x2="${GW - GR_}" y1="${y(avg.v / K).toFixed(1)}" y2="${y(avg.v / K).toFixed(1)}"/>`;
@@ -136,12 +139,12 @@ function grDots(st, rows) {
 }
 // the 24 hours of each day, one line per day: the night from left to right, the naps in between
 function grLine(st) {
-  const L0 = st.length > 1 ? 46 : GL, n = st.length, one = n === 1, rh = one ? 30 : n <= 7 ? 18 : 6, gp = one ? 0 : n <= 7 ? 8 : 3, T = 20, H0 = T + n * (rh + gp) + (one ? 6 : 0) + 16, P = []; let g = '';
+  const L0 = st.length > 1 ? 46 : GL, n = st.length, one = n === 1, rh = one ? 30 : n <= 7 ? 18 : n <= 14 ? 11 : n <= 31 ? 6 : 4, gp = one ? 0 : n <= 7 ? 8 : n <= 14 ? 5 : n <= 31 ? 3 : 1, T = 20, H0 = T + n * (rh + gp) + (one ? 6 : 0) + 16, P = []; let g = '';
   for (const k of [0, 6, 12, 18, 24]) { const x = L0 + k / 24 * (GW - L0 - GR_); g += `<line class="gl" x1="${x}" x2="${x}" y1="${T - 4}" y2="${H0 - 16}"/>`; } g += grHours(H0, 11, L0) + (n > 7 ? grHours(H0, H0 - 2, L0) : '');
   let i = 0; [...st].reverse().forEach((s, k) => { // the newest day on top
     const y = T + k * (rh + gp), blk = s.sl.map(b => { const x0 = grAt(s.d0, b.a, L0), x1 = grAt(s.d0, b.b, L0), w = Math.max(1.5, x1 - x0), rc = `<rect class="${b.night ? 'f1' : 'f2'}" x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${rh}" rx="${Math.min(3, w / 2)}"/>`; if (!one) return rc; const at = hm(b.from) + (b.to ? ' ' + tr('às') + ' ' + hm(b.to) : ''), kd = tr(b.night ? 'Sono da noite' : 'Sesta'), ln = dur((b.to || Date.now()) - b.from); P.push({ x: (x0 + x1) / 2, x0, x1, r: `${at} · ${kd}, ${ln}`, row: [at, kd, ln] }); return `<g class="b" data-i="${i++}">${rc}</g>`; }).join('');
     if (one) { g += `<rect class="tk" x="${L0}" y="${y}" width="${GW - L0 - GR_}" height="${rh}" rx="3"/>` + blk; return; }
-    const w = s.sleep ? GR_M.sleep.w(s) : tr(s.rec ? 'sem sono registado' : 'sem registos'); g += `<g class="b" data-i="${i}"><rect class="tk" x="${L0}" y="${y}" width="${GW - L0 - GR_}" height="${rh}" rx="${n <= 7 ? 3 : 1}"/>${blk}</g>` + (n <= 7 ? `<text x="0" y="${y + rh / 2 + 4}">${esc(grWk(s.d0))} ${new Date(s.d0).getDate()}</text>` : k % 7 === 0 ? `<text x="0" y="${y + rh / 2 + 4}">${grDm(s.d0)}</text>` : ''); i++;
+    const w = s.sleep ? GR_M.sleep.w(s) : tr(s.rec ? 'sem sono registado' : 'sem registos'); g += `<g class="b" data-i="${i}"><rect class="tk" x="${L0}" y="${y}" width="${GW - L0 - GR_}" height="${rh}" rx="${n <= 7 ? 3 : 1}"/>${blk}</g>` + (n <= 7 ? `<text x="0" y="${y + rh / 2 + 4}">${esc(grWk(s.d0))} ${new Date(s.d0).getDate()}</text>` : n <= 14 ? `<text x="0" y="${y + rh / 2 + 4}">${grDm(s.d0)}</text>` : k % 7 === 0 ? `<text x="0" y="${y + rh / 2 + 4}">${grDm(s.d0)}</text>` : ''); i++;
     P.push({ y: y + rh / 2, no: s.before, r: `${grDay(s.d0)}${s.today ? ' (' + tr('até agora') + ')' : ''} · ${w}`, row: [grDay(s.d0), s.sl.map(b => hm(b.a) + ' ' + tr('às') + ' ' + (b.b === s.d1 ? '24:00' : hm(b.b))).join(', ') || w] });
   });
   return { g, P, H0 };
@@ -152,7 +155,7 @@ function grTemp(st) {
   for (let c = lo; c <= hi; c += step) g += `<line class="gl" x1="${GL}" x2="${GW - GR_}" y1="${y(c).toFixed(1)}" y2="${y(c).toFixed(1)}"/><text x="${GL - 5}" y="${(y(c) + 4).toFixed(1)}" text-anchor="end">${dc(r1(cv(c)))}</text>`;
   g += `<line class="avg" x1="${GL}" x2="${GW - GR_}" y1="${y(38).toFixed(1)}" y2="${y(38).toFixed(1)}"/>`; if (L.length > 1) g += `<polyline class="ln" points="${L.map(t => x(t.ts).toFixed(1) + ',' + y(t.c).toFixed(1)).join(' ')}"/>`;
   L.forEach((t, i) => { g += `<g class="b" data-i="${i}"><circle class="f1" cx="${x(t.ts).toFixed(1)}" cy="${y(t.c).toFixed(1)}" r="4.500"/></g>`; const v = dc(t.c, 1) + UM + ' °C', d = st.length > 1 ? grDay(t.ts) + ' ' : ''; P.push({ x: x(t.ts), y: y(t.c), r: `${d}${hm(t.ts)} · ${v}${t.c >= 38 ? ' · ' + tr('Febre') : ''}`, row: [d + hm(t.ts), v] }); });
-  if (st.length === 1) g += grHours(H0); else st.forEach((s, i) => { const cx = GL + 6 + (i + .5) / st.length * (GW - GL - GR_ - 12); if (st.length <= 7) g += `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>`; else if ((st.length - 1 - i) % 7 === 0) g += `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i > 27 ? 'end' : 'middle'}">${grDm(s.d0)}</text>`; });
+  if (st.length === 1) g += grHours(H0); else st.forEach((s, i) => { const cx = GL + 6 + (i + .5) / st.length * (GW - GL - GR_ - 12); if (st.length <= 7) g += `<text x="${cx.toFixed(1)}" y="${H0 - GB + 13}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 26}" text-anchor="middle">${new Date(s.d0).getDate()}</text>`; else if ((st.length - 1 - i) % grStep(st.length) === 0) g += `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === st.length - 1 ? 'end' : i < 2 ? 'start' : 'middle'}">${grDm(s.d0)}</text>`; });
   return { g, P, H0, L };
 }
 
@@ -166,9 +169,9 @@ function grCard(id, c, q, big, sub, R, o = {}) {
     <details class="grt"${grOpen.has(id) ? ' open' : ''}><summary>${esc(tr('Ver como tabela'))}</summary><div class="grx"><table><thead><tr>${o.head.map(h => `<th scope="col">${esc(tr(h))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div></details></div>`;
 }
 function grMetric(id, st, pv) {
-  const M = GR_M[id], one = st.length === 1, p = st.length, prev = grAvg(M, pv); if (!st.some(s => M.on(s)) && (one || !pv.some(s => M.on(s)))) return '';
+  const M = GR_M[id], one = st.length === 1, p = st.length, pn = pv.length, prev = grAvg(M, pv); if (!st.some(s => M.on(s)) && (one || !pv.some(s => M.on(s)))) return '';
   if (!st.some(s => M.on(s))) return `<div class="card grc" data-t style="--c:var(--${M.c})"><h3>${esc(tr(M.q))}</h3><p class="mute grs">${esc(tr('Sem registos neste período.'))}</p></div>`;
-  const cmp = prev && tx(one || p === 7 ? '7 dias anteriores: {a} por dia' : '30 dias anteriores: {a} por dia', { a: grSay(M, prev.v) }), cmpG = prev && tx(one || p === 7 ? '7 dias anteriores: {a}' : '30 dias anteriores: {a}', { a: grSay(M, prev.v) }), vs = M.mean ? cmpG : cmp;
+  const cmp = prev && tx(pn === 1 ? 'dia anterior: {a}' : '{n} dias anteriores: {a} por dia', { n: pn, a: grSay(M, prev.v) }), cmpG = prev && tx(pn === 1 ? 'dia anterior: {a}' : '{n} dias anteriores: {a}', { n: pn, a: grSay(M, prev.v) }), vs = M.mean ? cmpG : cmp;
   if (one) {
     const s = st[0], v = M.v(s) || 0, sub = [M.w(s), vs].filter(Boolean).join(' · '), unit = s.today && !M.mean ? tr('até agora') : M.mean ? tr('o mais habitual') : '';
     if (id === 'sleep') return grCard(id, M.c, M.q, grSay(M, v), sub, grLine(st), { unit, leg: grLeg(M.leg), head: ['Hora', 'Sono', 'Duração'] });
@@ -181,10 +184,12 @@ function grMetric(id, st, pv) {
   return grCard(id, M.c, M.q, grSay(M, avg ? avg.v : M.v(last)), sub, grBars(id, M, st, avg), { unit: !avg ? last.today ? tr('hoje, até agora') : grDay(last.d0) : M.mean ? tr('o mais habitual') : tr('por dia, em média'), leg: grLeg(M.leg, avg ? M.mean ? tx(avg.n === 1 ? 'intervalo do meio, em {n} dia' : 'intervalo do meio, em {n} dias', { n: avg.n }) : grAvgTxt(M, avg) : '', avg && avg.n > 1 && !M.side, st[p - 1].today), head: ['Dia', M.leg ? 'Total' : 'Valor', ...(M.leg || [])] });
 }
 function vGraphs() {
-  if (!grP) { const v = LS.get('grP', 7); grP = [1, 7, 30].includes(v) ? v : 7; }
-  const p = grP, st = grDays(p, grOff * p), pv = p === 1 ? grDays(7, grOff + 1) : grDays(p, (grOff + 1) * p), first = grFirst(), a = st[0].d0, z = st[p - 1].d0, today = day0(Date.now());
+  if (!grP) { const v = LS.get('grP', 7); grP = GR_PER.includes(v) ? v : 7; }
+  const p = grSpan(), cv = grP === 'c', none = cv && lastVisit() == null, st = grDays(p, grOff * p), pv = p === 1 ? grDays(7, grOff + 1) : grDays(p, (grOff + 1) * p), first = grFirst(), a = st[0].d0, z = st[p - 1].d0, today = day0(Date.now());
   const lbl = p === 1 ? (a === today ? tr('Hoje') : a === pdDayAdd(today, -1) ? tr('Ontem') : grWk(a)) + ' ' + dmy(a) : tx('{a} a {b}', { a: grDm(a), b: grDm(z) }), more = first != null && a > first;
-  let h = `<div class="sub" role="group" aria-label="Período">${[[1, 'Dia'], [7, '7 dias'], [30, '30 dias']].map(([k, l]) => `<button data-a="grp" data-v="${k}" class="${p === k ? 'on' : ''}" aria-pressed="${p === k}">${l}</button>`).join('')}</div>
+  if (none) { grOff = 0; }
+  let h = `<div class="sub grsub" role="group" aria-label="Período">${[[1, 'Dia'], [7, '7 dias'], [14, '14 dias'], [30, '30 dias'], ['c', 'Consulta', 'Desde a última consulta']].map(([k, l, a]) => `<button data-a="grp" data-v="${k}" class="${grP === k ? 'on' : ''}" aria-pressed="${grP === k}"${a ? ` aria-label="${a}"` : ''}>${l}</button>`).join('')}</div>
+  ${none ? visitWhy() : ''}${cv && !none ? `<p class="mute intro">${pdCount(lastVisit(), day0(Date.now())) + 1 > GR_MAX ? tx('A última consulta foi a {a}. Os gráficos mostram os últimos {n} dias; o PDF e o resumo levam tudo.', { a: dmy(lastVisit()), n: GR_MAX }) : tx('Desde a última consulta, a {a}.', { a: dmy(lastVisit()) })}</p>` : ''}
   <div class="daynav"><button data-a="grnav" data-v="1" aria-label="Período anterior"${more ? '' : ' disabled style="opacity:.3"'}>‹</button><b data-t>${esc(lbl)}</b><button data-a="grnav" data-v="-1" aria-label="Período seguinte"${grOff ? '' : ' disabled style="opacity:.3"'}>›</button></div>`;
   const sec = (t, ...c) => { const x = c.join(''); return x ? `<h2>${t}</h2>${x}` : ''; }; let b = '';
   b += sec('Comer', grMetric('ml', st, pv), grMetric('min', st, pv), grMetric('feeds', st, pv), grMetric('gap', st, pv)); b += sec('Dormir', grMetric('sleep', st, pv), p > 1 && st.some(s => s.sleep) ? grCard('line', 'sleep', 'A que horas dormiu?', '', tr('Cada linha é um dia, da meia-noite à meia-noite.'), grLine(st), { leg: grLeg(['Noite', 'Sestas']), head: ['Dia', 'Horas de sono'] }) : ''); b += sec('Fraldas', grMetric('nappy', st, pv));
@@ -240,8 +245,8 @@ function grNear(v, cx, cy) {
 })();
 const grReset = () => { for (const k in grSel) delete grSel[k]; };
 Object.assign(EXTRA_ACTIONS, {
-  grp(d) { const v = +d.v; if (![1, 7, 30].includes(v)) return; if (v !== grP) { grP = v; grOff = 0; grReset(); LS.set('grP', v); enter = true; } render(true); },
-  grnav(d) { const s = +d.v > 0 ? 1 : -1, f = grFirst(); if (s < 0 && !grOff || s > 0 && (f == null || pdDayAdd(Date.now(), 1 - (grOff + 1) * grP) <= f)) return; grOff += s; grMove = s; grReset(); render(true); },
+  grp(d) { const v = grVal(d.v); if (!GR_PER.includes(v)) return; if (v !== grP) { grP = v; grOff = 0; grReset(); LS.set('grP', v); enter = true; } render(true); },
+  grnav(d) { const s = +d.v > 0 ? 1 : -1, f = grFirst(); if (s < 0 && !grOff || s > 0 && (f == null || pdDayAdd(Date.now(), 1 - (grOff + 1) * grSpan()) <= f)) return; grOff += s; grMove = s; grReset(); render(true); },
   grgrow() { tab = 'health'; sub = 'growth'; growthTab = 'kg'; enter = true; render(true); scrollTo(0, 0); }
 });
 ['grp', 'grnav', 'grgrow'].forEach(a => VIEW_OK.add(a));

@@ -1,0 +1,31 @@
+# node tests/assistente/desenho.test.js periodo
+✓ T-24 14 dias: 14 dias no gráfico e na tabela, com a média certa
+✓ T-24 14 dias: o PDF e o resumo levam o mesmo período
+✓ 14 dias: sem erros
+✓ T-24 30 dias: 30 dias no gráfico e na tabela, com a média certa
+✓ T-24 30 dias: o PDF e o resumo levam o mesmo período
+✓ 30 dias: sem erros
+✓ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): 24 dias no gráfico e na tabela, com a média certa
+✓ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): o PDF e o resumo levam o mesmo período
+✓ desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): sem erros
+✓ T-24 no próprio dia da consulta conta desde a anterior: 15 dias no gráfico e na tabela, com a média certa
+✓ T-24 no próprio dia da consulta conta desde a anterior: o PDF e o resumo levam o mesmo período
+✓ no próprio dia da consulta conta desde a anterior: sem erros
+✓ T-24 pt: sem consulta com data, a app diz o que falta e mostra 30 dias
+✓ T-24 pt: o botão leva às consultas
+✓ T-24 pt-BR: sem consulta com data, a app diz o que falta e mostra 30 dias
+✓ T-24 pt-BR: o botão leva às consultas
+✓ T-24 en: sem consulta com data, a app diz o que falta e mostra 30 dias
+✓ T-24 en: o botão leva às consultas
+✓ T-24 es: sem consulta com data, a app diz o que falta e mostra 30 dias
+✓ T-24 es: o botão leva às consultas
+✓ T-24 fr: sem consulta com data, a app diz o que falta e mostra 30 dias
+✓ T-24 fr: o botão leva às consultas
+✓ T-24 consulta dada como feita mas sem data: diz que falta a data
+✓ T-24 consulta há mais de 92 dias: os gráficos param aos 92, dizem-no, e o PDF leva tudo
+✓ 92 dias: as datas por baixo não se sobrepõem
+✓ T-24 fr, letra a 100%: os cinco períodos cabem
+✓ T-24 pt, letra a 200%: os cinco períodos cabem
+✓ T-24 es, letra a 100%xl: os cinco períodos cabem
+
+28/28
