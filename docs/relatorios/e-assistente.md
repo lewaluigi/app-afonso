@@ -291,3 +291,7 @@ Sem mudança de fundo. Os inventados sobem de 1 para 3 em pt e de 1 para 2 em en
 - Se o registo já está como a correção diz, a app responde que já está assim e nada muda.
 - Frases com sinal de alarme, ou com medicamento a mais, nunca são correções.
 - «O último registo», sem nada guardado agora mesmo, é o mais recente pela hora.
+
+## Primeira pergunta mais rápida (T-104w)
+
+No GitHub, a parte `respostas` falhou por 0,1 ms num limite de 100 ms (51286066781, «quand a-t-il tété ?», 100,1 ms). Não era só a máquina: a 104 passou a montar o vocabulário e a procurar nomes de medicamentos dentro da primeira pergunta, e a primeira resposta passou de 27 para 51 ms nesta máquina (`askRun`, 3874 registos, medido uma vez em cada versão). A app faz agora essa preparação sozinha, 1,2 s depois de abrir e com ela parada. Nas três medições seguintes a primeira resposta levou 12, 16 e 17 ms. O limite de 100 ms não mudou; o ensaio passou a esperar pela preparação, como acontece com quem usa a app. Quem perguntar no primeiro segundo ainda apanha a resposta lenta.

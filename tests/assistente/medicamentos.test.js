@@ -5,6 +5,9 @@
    ml e saquetas de um medicamento; T-104f: o leite dito ao lado não é a dose;
    T-104g: «não dei», «esqueci-me de dar» não é uma toma; T-104h: «o último X foi às 8» regista X às 8;
    T-104i: dois medicamentos na mesma frase são duas tomas, cada uma com o seu nome e a sua dose;
+   T-104j: o mesmo medicamento a horas diferentes na mesma frase são tantas tomas quantas as horas;
+   T-104k: na confirmação com vários medicamentos, a resposta mexe só no que foi dito, ou diz que não sabe qual;
+   T-104l: «é 5 e não 50», «não é X, é Y» depois de guardar propõe corrigir o registo, e não criar outro;
    T-104x: a verificação genérica, centenas de combinações de nomes parecidos nas cinco línguas.
    Uso: node tests/assistente/medicamentos.test.js [endereço] */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -22,6 +25,11 @@ const pagina = async (b, url, l) => {
     // o que uma frase da barra propõe mudar: null se segue o caminho de sempre
     window.cor = f => { document.body.classList.remove('open'); const x = JSON.stringify([...recs.values()]); if (!scOpen(f)) return null; const pri = document.querySelector('#sheet .btn.pri'); if (x !== JSON.stringify([...recs.values()])) throw Error('mudou sem confirmar'); return { del: !!SC.q.del, pri: pri ? pri.dataset.a : '', H: SC.H.map(h => ({ de: h.r.name || h.r.k + (h.r.ml || ''), hora: hm(h.r.ts), same: !!h.same, para: h.o ? { name: h.o.name, dose: h.o.dose, ml: h.o.ml, ts: hm(h.o.ts) } : null })) }; };
     window.per = q => { askState.ctx = null; if (!document.querySelector('#askout')) openSheet(askSheetHtml()); askRun(q); const c = document.querySelector('#askout').cloneNode(true); c.querySelectorAll('.askq,.askint,.asksugg,.askspeak,.askmiss').forEach(x => x.remove()); c.querySelectorAll('*').forEach(x => x.append(' ')); return c.textContent.replace(/\s+/g, ' '); };
+    const linha = R => R.map(r => [r.name || r.k, r.dose || r.ml || '', hm(r.ts)].filter(Boolean).join(' ')).join(' + ');
+    window.lerh = f => linha(lgPlan(f, Date.now(), {}).recs);
+    // a resposta falada na folha de confirmação: null se diz que não sabe qual (e nada mudou)
+    window.resp = (t, x) => { const R = lgPlan(t, Date.now(), {}).recs; lgCtx = { text: t, vfix: 0 }; lgDraft = R; const antes = linha(R), u = vfAnswer(x), q = lgCtx.vfix; if (!q && linha(lgDraft) !== antes) throw Error('mudou sem dizer'); return u && q ? linha(lgDraft) : u ? null : 'não usada'; };
+    window.respR = (R, x) => { lgDraft = R.map((r, i) => ({ id: 'd' + i, ...r })); lgCtx = { text: '', vfix: 0 }; vfAnswer(x); return lgDraft.map(r => [r.name, r.dose, hm(r.ts)].join(' ')); };
     window.ler = f => lgPlan(f, Date.now(), {}).recs.map(r => r._unk ? 'NÃO PERCEBI' : r.k === 'med' ? `[${r.name}]${r.dose || ''}` : r.k === 'feed' ? (r.m || '') + (r.ml || '') : r.k).join(' + ');
   }); return p;
 };
@@ -33,6 +41,8 @@ const NOVO = [
   ['en', BB, 'Had 120 ml at 1pm'], ['en', BR, 'Had 2.5 ml of Calpol at 2pm'], ['en', FX, 'Had a poo at 2'], ['en', BB, 'The last feed was at 1'], ['en', BR, 'The last Calpol was at 2pm'], ['en', BR, 'Had Smecta at 11'],
   ['es', BR, 'El último Apiretal fue a las 2'], ['es', FX, 'Tuvo caca a las 2'], ['es', BB, 'Tuvo 100 ml a las 13h'], ['fr', BB, 'La dernière tétée était à 13h'], ['fr', FX, 'Il avait fait caca à 13h30'], ['fr', BR, 'Le dernier Doliprane était à 14h']
 ];
+// na dúvida (uma hora perto da de um registo) mostra-se a correção, mas o botão principal é «É um registo novo»
+const DUVIDA = [['pt', BB, 'O último biberão foi às 8h30'], ['pt-BR', BB, 'A última mamadeira foi às 8h30'], ['es', BB, 'El último biberón fue a las 8:30'], ['fr', BB, 'Le dernier biberon était à 8h30']];
 // T-104c: apagar: [língua, registos, frase, o que se propõe: lista de «nome hora», null: não é apagar, []: não encontrou]
 const APAGA = [
   ['pt', BR, 'apaga o último ben-u-ron', []], ['pt', BR, 'apaga o último ferro', []], ['pt', PS, 'tira o paracetamol', ['Paracetamol 10:00']], ['en', BB, "delete the 5 o'clock bottle", ['feed80 05:00']], ['pt', FX, 'apaga o último sono', []], ['pt', FR, 'apaga o último sono', ['sleep 10:00']], ['pt', FR, 'apaga o último cocó', ['nappy 09:00']], ['pt', FX, 'apaga o último cocó', []],
@@ -63,6 +73,25 @@ const LE = [
   ['g', 'pt', 'Não dei o paracetamol', 'note'], ['g', 'pt', 'Esqueci-me de dar a vitamina D', 'note'], ['g', 'pt', 'Não dei brufen mas dei paracetamol às 14h', 'note + [Paracetamol]'], ['g', 'en', "Didn't give Calpol", 'note'], ['g', 'en', 'Forgot to give the vitamin D', 'note'], ['g', 'es', 'No le di el Dalsy', 'note'], ['g', 'es', 'Se me olvidó darle el Dalsy', 'note'], ['g', 'fr', "Je n'ai pas donné le Doliprane", 'note'], ['g', 'fr', "J'ai oublié de donner la vitamine D", 'note'], ['g', 'pt', 'Dei brufen às 14h, não chorou', '[Brufen] + sym'],
   ['h', 'pt', 'O último paracetamol foi às 8h00', '[Paracetamol]'], ['h', 'en', 'The last Calpol was at 2pm', '[Calpol]'], ['h', 'es', 'El último Apiretal fue a las 2', '[Apiretal]'], ['h', 'fr', 'Le dernier Doliprane était à 14h', '[Doliprane]'], ['h', 'en', 'Gave cough syrup 5 ml at 7:13', '[Syrup for cough]5 ml'], ['h', 'pt', 'Dei paracetamol 250 mg supositório 1 às 14h', '[Paracetamol]250 mg']
 ];
+// T-104j: [língua, frase, «nome dose hora» de cada toma]
+const VARIAS = [
+  ['pt', 'Dei paracetamol às 8 e às 12', 'Paracetamol 08:00 + Paracetamol 12:00'], ['pt', 'Dei 2,5 ml de brufen às 8h e às 14h', 'Brufen 2,5 ml 08:00 + Brufen 2,5 ml 14:00'], ['pt', 'Dei brufen às 7, às 11 e às 14', 'Brufen 07:00 + Brufen 11:00 + Brufen 14:00'], ['pt', 'Dei brufen às 8 e outra vez às 13, 5 ml de cada vez', 'Brufen 5 ml 08:00 + Brufen 5 ml 13:00'], ['pt', 'Dei brufen e paracetamol às 8 e às 14', 'Brufen 08:00 + Paracetamol 08:00 + Brufen 14:00 + Paracetamol 14:00'], ['pt', 'Dei vitamina D às 9 e ao meio-dia', 'Vitamina D 09:00 + Vitamina D 12:00'], ['pt', 'Dei 2 ml de brufen às 8 e 3 ml às 14h', 'Brufen 2 ml 08:00 + Brufen 3 ml 14:00'],
+  // a segunda hora é de outra ação, ou é a parte dos minutos
+  ['pt', 'Dei brufen às 7 e às 7 e 40 mudei a fralda', 'Brufen 07:00 + nappy 07:40'], ['pt', 'Dei 3 gotas de vitamina D às 9 e meia e às 10 e um quarto fez cocó', 'Vitamina D 3 gotas 09:30 + nappy 10:15'], ['pt', 'Dei brufen às 8, às 9, xixi', 'Brufen 08:00 + nappy 09:00'], ['en', 'Gave 4 ml of Calpol around 9 and 2.5 ml at 1', 'Calpol 4 ml 09:00 + Calpol 2.5 ml 13:00'], ['en', 'Calpol 5 ml at 9:20 and 3.5 ml at 11:40', 'Calpol 5 ml 09:20 + Calpol 3.5 ml 11:40'], ['es', 'Le di 4 ml de Dalsy a las 9 y a las 9 y 50 hizo caca', 'Dalsy 4 ml 09:00 + nappy 09:50'],
+  ['pt', 'Dei brufen às 10 e 20', 'Brufen 10:20'], ['pt', 'Dei brufen às 8 e às 9 dei paracetamol', 'Brufen 08:00 + Paracetamol 09:00'], ['pt-BR', 'Dei 10 gotas de dipirona às 8h e às 14h', 'Dipirona 10 gotas 08:00 + Dipirona 10 gotas 14:00'], ['en', 'Gave 5 ml of Calpol at 8am and 1pm', 'Calpol 5 ml 08:00 + Calpol 5 ml 13:00'], ['en', 'Gave Calpol at 8 and again at 12', 'Calpol 08:00 + Calpol 12:00'], ['es', 'Le di 5 ml de Dalsy a las 8 y a las 12', 'Dalsy 5 ml 08:00 + Dalsy 5 ml 12:00'], ['fr', "J'ai donné 5 ml de Doliprane à 8h et à 12h", 'Doliprane 5 ml 08:00 + Doliprane 5 ml 12:00']
+];
+// T-104k: [língua, o que está por confirmar, resposta, como fica (null: diz que não sabe e nada muda)]
+const D2 = { pt: 'Dei 2 ml de brufen às 9 e 4 ml de paracetamol às 10', en: 'Gave 2 ml of Calpol at 9 and 4 ml of ibuprofen at 10', es: 'Le di 2 ml de Dalsy a las 9 y 4 ml de Apiretal a las 10', fr: "J'ai donné 2 ml de Doliprane à 9h et 4 ml d'Advil à 10h" };
+const RESP = [
+  ['pt', D2.pt, 'o brufen foi 3 ml', 'Brufen 3 ml 09:00 + Paracetamol 4 ml 10:00'], ['pt', D2.pt, 'tira o brufen', 'Paracetamol 4 ml 10:00'], ['pt', D2.pt, 'o paracetamol foi às 11', 'Brufen 2 ml 09:00 + Paracetamol 4 ml 11:00'], ['pt', D2.pt, 'não era brufen, era ibuprofeno', 'Ibuprofeno 2 ml 09:00 + Paracetamol 4 ml 10:00'], ['pt', D2.pt, 'são 5 e não 4', 'Brufen 2 ml 09:00 + Paracetamol 5 ml 10:00'], ['pt', D2.pt, 'foram 5 ml', null], ['pt', D2.pt, 'o aerius foi 3 ml', null], ['pt', D2.pt, 'tira o aerius', null],
+  ['pt', 'Dei 2 ml de brufen às 8 e às 12', 'o brufen das 8 foi 3 ml', 'Brufen 3 ml 08:00 + Brufen 2 ml 12:00'], ['pt', 'Dei 2 ml de brufen às 8 e às 12', 'tira o brufen das 12', 'Brufen 2 ml 08:00'], ['pt', 'Dei 2 ml de brufen às 8 e às 12', 'tira o brufen', null], ['pt', 'Dei 2 ml de brufen às 8 e às 12', 'o brufen foi 3 ml', null], ['pt', 'Dei 50 ml de brufen às 9', 'é 5 e não 50', 'Brufen 5 ml 09:00'], ['pt-BR', D2.pt, 'o paracetamol foi 5 ml', 'Brufen 2 ml 09:00 + Paracetamol 5 ml 10:00'],
+  ['en', D2.en, 'the Calpol was 3 ml', 'Calpol 3 ml 09:00 + Ibuprofen 4 ml 10:00'], ['en', D2.en, 'remove the ibuprofen', 'Calpol 2 ml 09:00'], ['en', D2.en, "it's 5 not 4", 'Calpol 2 ml 09:00 + Ibuprofen 5 ml 10:00'], ['es', D2.es, 'el Dalsy fue 3 ml', 'Dalsy 3 ml 09:00 + Apiretal 4 ml 10:00'], ['es', D2.es, 'quita el Apiretal', 'Dalsy 2 ml 09:00'], ['fr', D2.fr, "le Doliprane c'était 3 ml", 'Doliprane 3 ml 09:00 + Advil 4 ml 10:00'], ['fr', D2.fr, "enlève l'Advil", 'Doliprane 2 ml 09:00'], ['fr', D2.fr, "c'est 5 et pas 4", 'Doliprane 2 ml 09:00 + Advil 5 ml 10:00']
+];
+// T-104l: depois de guardar: como T-104d (a hora do registo, e o que fica)
+const PRES = [
+  ['pt', BR, 'é 5 e não 2,5', ['10:00', { dose: '5 ml' }]], ['pt', BR, 'é cinco e não dois e meio', ['10:00', { dose: '5 ml' }]], ['pt', [M('Brufen', '10:00', '50 ml')], 'é 5 e não 50', ['10:00', { dose: '5 ml', name: 'Brufen' }]], ['pt', BR, 'não é brufen, é paracetamol', ['10:00', { name: 'Paracetamol', dose: '2,5 ml' }]], ['pt', BR, 'não era brufen, era paracetamol', ['10:00', { name: 'Paracetamol' }]], ['pt', BR, 'é 5 e não 50', null], ['pt', BB, 'são 120 e não 90', ['08:10', { ml: 120 }]], ['pt-BR', BR, 'são 5 e não 2,5', ['10:00', { dose: '5 ml' }]],
+  ['en', BR, "it's 5 not 2.5", ['10:00', { dose: '5 ml' }]], ['en', BR, "it's Calpol, not Brufen", ['10:00', { name: 'Calpol' }]], ['en', BB, "it's 120 and not 90", ['08:10', { ml: 120 }]], ['es', BR, 'son 5 y no 2,5', ['10:00', { dose: '5 ml' }]], ['es', BR, 'no es Brufen, es Apiretal', ['10:00', { name: 'Apiretal' }]], ['fr', BR, "c'est 5 et pas 2,5", ['10:00', { dose: '5 ml' }]], ['fr', BR, "ce n'est pas du Brufen, c'est du Doliprane", ['10:00', { name: 'Doliprane' }]]
+];
 // T-104x: nomes parecidos, da mesma família ou da mesma forma. Em cada grupo pergunta-se por um com todos os outros gravados
 const G = [['Paracetamol', 'Ben-u-ron', 'Brufen', 'Ibuprofeno', 'Nurofen'], ['Vitamina D', 'Vitamina C', 'Vitamina K', 'D3'], ['Xarope da tosse', 'Xarope do nariz', 'Pomada', 'Supositório'], ['Gotas para o nariz', 'Gotas para os olhos', 'Soro fisiológico', 'Soro oral'], ['Aero-OM', 'Aerius', 'Atarax', 'Augmentin'], ['Amoxicilina', 'Azitromicina', 'Clavamox', 'Neo-Sinefrina'], ['Ferro', 'Zinco', 'Magnésio', 'Smecta'], ['Zolnex', 'Zolmax', 'Fenistil', 'Fluimucil']];
 const Q = {
@@ -72,14 +101,19 @@ const Q = {
   es: { p: n => [`¿Cuándo le di ${n}?`, `¿Ya le di ${n} hoy?`], c: n => [`error, el ${n} fue a las 9`, `El último ${n} fue a las 2`], d: n => [`borra el último ${n}`] },
   fr: { p: n => [`Quand ai-je donné ${n} ?`, `Quand était le dernier ${n} ?`], c: n => [`erreur, le ${n} était à 9h`, `Le dernier ${n} était à 14h`], d: n => [`supprime le dernier ${n}`] }
 };
+const RG = { pt: n => [`o ${n} foi 3 ml`, `tira o ${n}`], 'pt-BR': n => [`o ${n} foi 3 ml`, `tira o ${n}`], en: n => [`the ${n} was 3 ml`, `remove the ${n}`], es: n => [`el ${n} fue 3 ml`, `quita el ${n}`], fr: n => [`le ${n} c'était 3 ml`, `enlève le ${n}`] };
 (async () => {
   const s = /^http/.test(process.argv[2] || '') ? null : await serve(), url = s ? `http://127.0.0.1:${s.address().port}/` : process.argv[2], b = await chromium.launch();
   try {
     for (const l of ['pt', 'pt-BR', 'en', 'es', 'fr']) {
       const p = await pagina(b, url, l), cor = (R, f) => p.evaluate(([R, f]) => { sem(R); return cor(f); }, [R, f]), nomes = r => r.H.map(h => `${h.de} ${h.hora}`);
       for (const [, R, f] of NOVO.filter(x => x[0] === l)) { const r = await cor(R, f); ok('T-104a', !r || r.pri === 'scnew', `${l} «${f}» propõe mudar ${JSON.stringify(r)}`); }
+      for (const [, R, f] of DUVIDA.filter(x => x[0] === l)) { const r = await cor(R, f); ok('T-104a', r && r.H.length && r.pri === 'scnew', `${l} «${f}» o botão principal devia ser o do registo novo: ${JSON.stringify(r)}`); }
       for (const [, R, f, e] of APAGA.filter(x => x[0] === l)) { const r = await cor(R, f), g = r && r.del ? nomes(r) : r ? ['correção'] : null; ok('T-104c', JSON.stringify(g) === JSON.stringify(e), `${l} «${f}» propõe ${JSON.stringify(g)}, esperado ${JSON.stringify(e)}`); }
       for (const [, R, f, e] of CORR.filter(x => x[0] === l)) { const r = await cor(R, f), h = r && r.H.find(x => x.para); ok('T-104d', e ? h && h.hora === e[0] && Object.keys(e[1]).every(k => h.para[k] === e[1][k]) : !h, `${l} «${f}» ${JSON.stringify(r)}`); }
+      for (const [, f, e] of VARIAS.filter(x => x[0] === l)) { const g = await p.evaluate(f => { sem([]); return lerh(f); }, f); ok('T-104j', g === e, `${l} «${f}» ficou ${g}, esperado ${e}`); }
+      for (const [, t, x, e] of RESP.filter(x => x[0] === l)) { const g = await p.evaluate(([t, x]) => { sem([]); return resp(t, x); }, [t, x]); ok('T-104k', g === e, `${l} «${t}» + «${x}» ficou ${g}, esperado ${e}`); }
+      for (const [, R, f, e] of PRES.filter(x => x[0] === l)) { const r = await cor(R, f), h = r && r.H.find(x => x.para); ok('T-104l', e ? h && h.hora === e[0] && Object.keys(e[1]).every(k => h.para[k] === e[1][k]) : !h, `${l} «${f}» ${JSON.stringify(r)}`); }
       for (const [t, , f, e] of LE.filter(x => x[1] === l)) { const g = await p.evaluate(f => { sem([]); return ler(f); }, f); ok('T-104' + t, g === e, `${l} «${f}» ficou ${g}, esperado ${e}`); }
       if (l === 'pt') { // os casos do verificador
         for (const [R, f] of [[[M('Paracetamol', '10:00')], 'Quando foi o último xarope da tosse?'], [[M('Paracetamol', '10:00')], 'Já dei Neo-Sinefrina hoje?'], [[M('Paracetamol', '10:00')], 'Quantas vezes dei xarope da tosse este mês?'], [[M('Paracetamol', '10:00')], 'Quando dei o supositório?']]) { const a = await p.evaluate(([R, f]) => { sem(R); return per(f); }, [R, f]); ok('T-104b', /Não há nenhum registo de/.test(a) && !/\bSim\b|10:00/.test(a), `«${f}» → ${a.slice(0, 140)}`); }
@@ -88,6 +122,9 @@ const Q = {
       // a genérica: cada nome com e sem registo dele, entre os parecidos
       for (const g of G) for (const nome of g) {
         const outros = g.filter(x => x !== nome).map((x, i) => M(x, `1${i}:41`)), com = [...outros, M(nome, '08:17')], r = await p.evaluate(([outros, com, P, C, D]) => ({ sem: [P.map(q => { sem(outros); return per(q); }), [...C, ...D].map(f => { sem(outros); return cor(f); })], com: [P.map(q => { sem(com); return per(q); }), [...C, ...D].map(f => { sem(com); return cor(f); })] }), [outros, com, Q[l].p(nome), Q[l].c(nome), Q[l].d(nome)]);
+        // o mesmo na confirmação, antes de guardar
+        { const li = R => R.map(r => [r.name, r.dose, new Date(r.ts).toISOString().slice(11, 16)].join(' ')), A = li(outros), J = JSON.stringify, k = await p.evaluate(([o, c, x]) => x.map(x => [respR(o, x), respR(c, x)]), [outros, com, RG[l](nome)]);
+          for (const i of [0, 1]) { ok('T-104x', J(k[i][0]) === J(A), `${l} confirmação sem ${nome}: «${RG[l](nome)[i]}» → ${J(k[i][0])}`); ok('T-104x', J(k[i][1]) === J(i ? A : [...A, `${nome} 3 ml 08:17`]), `${l} confirmação: «${RG[l](nome)[i]}» → ${J(k[i][1])}`); } }
         const fs = [...Q[l].c(nome), ...Q[l].d(nome)], nc = Q[l].c(nome).length;
         Q[l].p(nome).forEach((q, i) => { ok('T-104x', !/1\d:41/.test(r.sem[0][i].replace(/«[^»]*»/g, '')) , `${l} sem registo: «${q}» → ${r.sem[0][i].slice(0, 150)}`); ok('T-104x', !/1\d:41/.test(r.com[0][i]) && (/0?8:17/.test(r.com[0][i]) || /Quantas/.test(q)), `${l} com registo: «${q}» → ${r.com[0][i].slice(0, 150)}`); });
         fs.forEach((f, i) => { const a = r.sem[1][i], c = r.com[1][i]; ok('T-104x', !a || !a.H.length, `${l} sem registo: «${f}» → ${JSON.stringify(a)}`); ok('T-104x', !c || c.H.every(h => h.de === nome), `${l} com registo: «${f}» → ${JSON.stringify(c)}`); if (i >= nc) ok('T-104x', c && c.del && c.H.length === 1, `${l} não propõe apagar: «${f}» → ${JSON.stringify(c)}`); });

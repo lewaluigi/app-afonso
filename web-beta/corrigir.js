@@ -58,9 +58,20 @@ function vfRead(text, draft, now) {
   const del = new RegExp(`^(${V.del})$`), skip = new RegExp(`^(${V.skip})$`);
   // the kinds named in the answer, and the records of those kinds
   const named = new Set(flat.map(w => w && lgKindW(L, w)).filter(Boolean));
-  const ofNamed = idx.filter(i => named.has(vfKind(D[i])));
+  let ofNamed = idx.filter(i => named.has(vfKind(D[i])));
+  // a medicine said by its name is that one, never another ("o brufen foi 3 ml" with two medicines to confirm)
+  let q = null; try { q = scRead(String(text)); const w = !q && scWhich(L, String(text), SC_W[lc]); if (w) q = { which: w.at, x: w.rest }; } catch (e) { }
+  const bare = toks.filter((w, j) => !del.test(flat[j]) && !skip.test(w) && !skip.test(flat[j])).join(' '), M = scMeds(q && !q.old && q.which ? q.x : bare), hit = (i, A) => D[i].k === 'med' && A.some(m => nluMedIs(D[i].name || '', m)), at = q && (q.which || q.del && scAt(L, q.x)) || null;
+  // "não era brufen, era paracetamol", "é 5 e não 50": the record that has the wrong value takes the right one
+  if (q && q.old && !q.del) {
+    const O = scMeds(q.old), set = [];
+    for (const i of idx) { if (O.length ? !hit(i, O) : !!scMeds(q.x).length && !hit(i, scMeds(q.x))) continue; const ds = scDose(D[i], q), was = scChange(L, D[i], ds ? ds[1] : q.old, false, now || Date.now()), ch = scChange(L, D[i], ds ? ds[0] : q.x, q.also, now || Date.now()); if ((O.length || was && !Object.keys(was).length) && ch && Object.keys(ch).length) set.push({ i, ch }); }
+    if (set.length === 1) return { del: [], set }; if (set.length > 1 || O.length) return { why: 'which' };
+  }
+  const mine = M.length ? idx.filter(i => hit(i, M) && (!at || scIsAt(D[i], at))) : [];
+  if (mine.length) ofNamed = mine; else if (M.length && (flat.some(w => del.test(w)) || /\d/.test(lgNorm(vozFix(String(text), LANG))))) return { why: 'which' };
   if (flat.some(w => del.test(w))) {
-    const out = ofNamed.length ? ofNamed : idx.length === 1 ? idx : [];
+    const out = ofNamed.length ? ofNamed : idx.length === 1 ? idx : []; if (mine.length > 1) return { why: 'which' }; // two doses of the same: which one has to be said
     return out.length ? { del: out, set: [] } : { why: 'which' };
   }
   // the answer without its small words (and without an article left at the start)
@@ -68,8 +79,11 @@ function vfRead(text, draft, now) {
   while (j0 >= 0 && j0 < toks.length && V.lead && new RegExp(`^(${V.lead})$`).test(toks[j0])) { keep[j0] = false; j0 = keep.indexOf(true); }
   const body = toks.filter((w, j) => keep[j]).join(' '), bodyK = new Set(toks.filter((w, j) => keep[j]).map(w => lgKindW(L, lgNorm(w).replace(/[^a-z]/g, ''))).filter(Boolean));
   if (!body) return { why: 'none' };
+  // "o xarope da tosse foi 3 ml": the name says which record; the value is what comes after "foi"
+  if (mine.length && !at && !(q && q.old)) { const s = String(text), m = new RegExp(`^(.+?)[,\\s]+(?:${SC_W[lc].cop}|${SC_IS[lc]})\\s(.+)$`).exec(lgFlatS(s)); if (m && scMeds(m[1]).length && !scMeds(m[2]).length) { const v = s.slice(m[0].length - m[2].length), set = mine.map(i => ({ i, ch: scChange(L, D[i], v, false, now || Date.now()) })).filter(x => x.ch && Object.keys(x.ch).length); if (set.length) return set.length === 1 ? { del: [], set } : { why: 'which' }; } }
+  if (mine.length && at) { const set = mine.map(i => ({ i, ch: scChange(L, D[i], q.x, q.also, now || Date.now()) })).filter(x => x.ch && Object.keys(x.ch).length); return set.length === 1 ? { del: [], set } : { why: set.length ? 'which' : 'none' }; }
   // read with the record's action word, unless the answer already says one of its kind ("foi só xixi")
-  const cand = (ofNamed.length ? ofNamed : idx).map(i => { let ch = null; for (const kw of vfWords(L, D[i])) { ch = vfProbe(L, kw, body, now || Date.now(), bodyK.has(vfKind(D[i])), D[i]); if (ch) break; } return ch ? { i, ch } : null; }).filter(Boolean);
+  const cand = (ofNamed.length ? ofNamed : idx).map(i => { let ch = null; for (const kw of vfWords(L, D[i])) { ch = vfProbe(L, kw, body, now || Date.now(), bodyK.has(vfKind(D[i])), D[i]); if (ch) break; } if (ch && mine.length) { delete ch.name; delete ch.mid; if (!Object.keys(ch).length) ch = null; } return ch ? { i, ch } : null; }).filter(Boolean);
   if (!cand.length) return { why: 'none' };
   if (cand.length === 1) return { del: [], set: cand };
   // several fit: a time goes to the one whose time was not sure (yellow), when there is exactly one
@@ -94,7 +108,7 @@ function vfApply(res, draft) {
 // From the confirmation: the answer, applied and shown again (read again in mãos livres)
 function vfAnswer(text) {
   if (!VC_ON() || !lgCtx) return false;
-  text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/(^|\s)[.,](?=\d)/g, LANG === 'en' ? '$10.' : '$10,');
+  text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/(^|\s)[.,](?=\d)/g, LANG === 'en' ? '$10.' : '$10,').replace(/^\s*(?:não|nao|no|non)\s*,\s*(?=(?:não|nao|no|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s)/iu, '');
   // "não foram 5 ml, foram 3 ml": the value denied says which record it is. One record with it: that one changes and no other; none or two: asked
   const D = /^\s*(?:(?:não|nao|no|non|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s+)(?!it was\s|c['’](?:é|e)tait\s)(.*?\d.*?)(?:\s*[,;]\s+(?:mas |but |sino |mais )?|\s+(?:mas|but|sino|mais)\s+|\s+(?=(?:foram|foi|era|eram|fueron|fue|it was|c['’](?:é|e)tait)\s))(.*\d.*)$/iu.exec(vozFix(text, LANG));
   // ("no, it was 3 ml, not 5 ml": the "no" is an answer and the denied value comes last. Not this)
@@ -152,6 +166,7 @@ const SC_W = {
     del: /^(?:(?:oups|non|erreur|stp)[\s,.!]+)*(?:efface|effacer|supprime|supprimer|enleve|enlever|annule|annuler)\b/, end: /\b(s'est reveillee?|reveillee?|fini|termine|jusqu)\b/, all: /\b(tout|tous|toutes)\b/
   }
 };
+const SC_IS = { pt: '(?:e|sao)', en: "(?:is|are|it is)", es: '(?:es|son)', fr: "(?:c'est|ce sont|sont|est)" };
 const SC_KINDS = ['feed', 'nappy', 'sleep', 'temp', 'med', 'pump', 'growth', 'tummy', 'sym', 'note'];
 let SC = null, scPass = false;
 const scNorm = s => lgNorm(s).replace(/[^a-z0-9' -]/g, ' ');
@@ -162,7 +177,7 @@ function scKinds(L, t) {
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
-const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
+const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|mesmo|foi|foram|era|eram|e|sao|is|are|s|es|son|est|sont|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
 // the words that are neither a value nor a little word: "sangue" in "o cocó tinha sangue"
 function scExtra(L, t) {
   const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, VAL = [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, L.med, ...Object.values(L.col), ...Object.values(L.cons)], out = []; let val = 0;
@@ -231,17 +246,18 @@ function scRead(text) {
   // "a fralda afinal foi às 11h30": the word in the middle, right after what it speaks of
   if (!strong && !weak && (m = new RegExp(`^([^,;.\\d]{2,30}?)[,\\s]+(?:${Q.mid})[,\\s]+(?=${Q.cop}\\s)`).exec(lgFlatS(rest))) && scKinds(L, m[1]).length && !L.starters.test(m[1].split(' ')[0])) { weak = true; rest = rest.slice(0, m[1].length) + ' ' + rest.slice(m[0].length); }
   // "o biberão das 5 foi 100 ml", "the 5 o'clock bottle was 100": the hour says which record it is, not what changes
-  let which = null; { const w = scWhich(L, rest, Q); if (w) { which = w.at; rest = w.rest; } }
+  // "é 5 e não 50", "não é brufen, é paracetamol": said in the present, only when the wrong value is said too
+  const CO = `(?:${Q.cop}|${SC_IS[lc]})`; let which = null; { const w = scWhich(L, rest, Q); if (w) { which = w.at; rest = w.rest; } }
   const F = lgFlatS(rest); let x = rest, old = null, subj = '';
   // "o último biberão foi às 10h30": what it speaks of, before "foi"
   { const s = new RegExp(`^((?:(?:o|a|os|as|the|el|la|los|las|le|les|l')\\s?)?[^,;.\\d]{2,40}?)\\s${Q.cop}\\s`).exec(F); if (s && scKinds(L, s[1]).length && !L.starters.test(s[1].split(' ')[0])) subj = s[1]; else if (s && Q.last.test(s[1])) subj = s[1]; }
   const cut = (i, n) => rest.slice(i, n);
-  if ((m = new RegExp(`^(.*?)(?:^|\\s)${lc === 'en' ? "(?:it )?(?:was not|wasn't|were not|weren't|not)" : lc === 'fr' ? "(?:ce )?(?:n'etait pas|n'etaient pas|pas)" : `${Q.not} ${Q.cop}`}\\s(.+?)[,;.]?\\s(?:(?:mas|e|pero|sino|but|mais|et)\\s)?(?:sim\\s)?${Q.cop}\\s(.+)$`).exec(F))) { const a = F.length - m[3].length, b = m.index + m[0].indexOf(m[2], m[1].length + 3); swap = true; old = cut(b, b + m[2].length); x = cut(a); if (m[1].trim()) subj = subj || m[1]; }
+  if ((m = new RegExp(`^(.*?)(?:^|\\s)${lc === 'en' ? "(?:it )?(?:was not|wasn't|were not|weren't|is not|isn't|it's not|not)" : lc === 'fr' ? "(?:ce )?(?:n'etait pas|n'etaient pas|n'est pas|pas)" : `${Q.not} ${CO}`}\\s(.+?)[,;.]?\\s(?:(?:mas|e|pero|sino|but|mais|et)\\s)?(?:sim\\s)?${CO}\\s(.+)$`).exec(F))) { const a = F.length - m[3].length, b = m.index + m[0].indexOf(m[2], m[1].length + 3); swap = true; old = cut(b, b + m[2].length); x = cut(a); if (m[1].trim()) subj = subj || m[1]; }
   else if ((m = new RegExp(`^(?:${Q.inst})\\s?(.+?)[,;]?\\s(${Q.cop}\\s.+)$`).exec(F))) { swap = true; old = cut(m[0].length - m[2].length - 1 - m[1].length - 0, m[0].length - m[2].length - 1).replace(/[,;]$/, ''); x = cut(F.length - m[2].length); }
-  else if ((m = new RegExp(`^(.+?)[,;]?\\s(?:(?:e|y|and|et)\\s)?(?:${Q.not}\\s(?:${Q.cop}\\s)?|(?:${Q.inst})\\s?)(.+)$`).exec(F)) && m[1].trim()) { old = cut(F.length - m[2].length); x = cut(0, m[1].length); }
+  else if ((m = new RegExp(`^(.+?)[,;]?\\s(?:(?:e|y|and|et)\\s)?(?:${Q.not}\\s(?:${CO}\\s)?|(?:${Q.inst})\\s?)(.+)$`).exec(F)) && m[1].trim()) { old = cut(F.length - m[2].length); x = cut(0, m[1].length); }
   // "corrige o paracetamol para brufen": the name it has, and the one it should have
   if (strong && !old && (m = /^(\D+?)\s(?:para|pra|por|to|a|en|par)\s(\D+)$/.exec(F)) && scMeds(m[1]).length === 1 && scMeds('dei ' + m[2]).length === 1) { swap = true; old = rest.slice(0, m[1].length); x = rest.slice(F.length - m[2].length); subj = ''; }
-  const copX = new RegExp(`^(?:${Q.cop})\\s`).test(lgFlatS(x)), hasCop = copX || !!subj, lastX = Q.last.test(subj) && hasCop, did = Q.did.test(lgFlatS(x) + ' ') && !subj;
+  const copX = new RegExp(`^(?:${old ? CO : Q.cop})\\s`).test(lgFlatS(x)), hasCop = copX || !!subj, lastX = Q.last.test(subj) && hasCop, did = Q.did.test(lgFlatS(x) + ' ') && !subj;
   const values = scValues(L, x), kinds = scKinds(L, subj || x);
   if (!strong && !(weak && (hasCop || values)) && !(old && (hasCop || swap)) && !lastX && !(copX && values && !did)) {
     // "afinal mamou na direita": a correction only of a record of the same kind just made, and the person says
@@ -309,6 +325,14 @@ function scRecs(q, now) {
   return [...new Set([...last, ...all])];
 }
 const scMore = (L, t) => { const Q = SC_W[lgLc(L)]; return scExtra(L, t).filter(w => (!L.starters.test(w) || /^(sym|note|bath)$/.test(lgKindW(L, w))) && !Q.last.test(w) && !Q.rec.test(w) && !Q.also.test(w) && !Q.end.test(w) && !/^(tinha|teve|had|tenia|tuvo|avait|s'est|s'etait|it's|o'clock|clock|oclock)$/.test(w)); };
+// "é 5 e não 50" of a dose of 50 ml: the unit is the one the dose has
+function scDose(r, q) {
+  if (r.k !== 'med' || !r.dose || !q.old || typeof lgDoseHeard !== 'function') return null;
+  const lc = lgLc(lgL()), NW = (NLU_NUM[lc] || NLU_NUM.pt).w, u = String(r.dose).replace(/^[\d.,\s/]+/, ''), n = s => parseFloat(String(s).replace(',', '.')), skip = new RegExp(`^(?:${VC_W[lc].skip})$`);
+  // only a number, in figures or in words, after the little words
+  const num = s => { const W = String(s).toLowerCase().replace(/’/g, "'").replace(/[,.;:!?]+(?=\s|$)/g, ' ').split(/\s+/).filter(Boolean); while (W.length && skip.test(W[0])) W.shift(); return W.length && W.every((w, i) => /^\d+(?:[.,]\d+)?$/.test(w) || NW[lgNorm(w)] != null || /^(?:mei[oa]|medi[oa]|half|demie?|v[ií]rgula|ponto|point|coma|punto|virgule)$/.test(w) || i && /^(?:e|y|and|et|a)$/.test(w)) ? lgDoseHeard(W.join(' ') + ' ' + u, r.dose) : null; };
+  const o = u && num(q.old), x = o && num(q.x); return x && n(o) === n(r.dose) && n(x) !== n(o) ? [x, o] : null;
+}
 function scFind(q, now) {
   const L = lgL(), R = scRecs(q, now), W = ' ' + scNorm(q.x + ' ' + (q.old || '') + ' ' + q.text) + ' ';
   const named = q.kinds.length ? R.filter(r => q.kinds.includes(vfKind(r)) || r.k === 'feed' && q.kinds.includes('feed') || q.kinds.some(k => /^(weight|height)$/.test(k)) && r.k === 'growth' || q.kinds.includes('temp') && r.k === 'temp') : R;
@@ -324,7 +348,7 @@ function scFind(q, now) {
   const more = scMore(L, q.x);
   const hits = [], fam = k => /^(breast|bottle|solid|feed)$/.test(k) ? 'feed' : /^(weight|height|head|growth)$/.test(k) ? 'growth' : /^(temp|sym)$/.test(k) ? 'temp' : k === 'woke' ? 'sleep' : k;
   for (const r of pool.slice(0, 40)) {
-    let ch = scChange(L, r, q.x, q.also, now), och = q.old ? scChange(L, r, q.old, false, now) : null, om = 0;
+    const D = scDose(r, q); let ch = scChange(L, r, D ? D[0] : q.x, q.also, now), och = q.old ? scChange(L, r, D ? D[1] : q.old, false, now) : null, om = 0;
     if (och) om = Object.keys(och).length ? 0 : 1; // what it is said not to be is what the record has
     if (!ch) continue;
     // the name only changes when it is the name that was wrong: a name no record has, said with an hour or a dose, is of no record

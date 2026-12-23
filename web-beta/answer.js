@@ -669,3 +669,8 @@ Object.assign(ASK_ACTIONS, {
   askforget() { openSheet(`<h3>Apagar o que o assistente aprendeu?<button class="btn sm" data-a="close">Cancelar</button></h3><p>Apaga as palavras que ensinaste ao assistente e as perguntas mais frequentes, só neste telemóvel. Os registos do bebé ficam como estão.</p><button class="btn red wide" data-a="askforgetok">Apagar</button>`); },
   askforgetok() { LS.set('askVocab', {}); LS.set('askFreq', {}); closeSheet(); toast('O assistente esqueceu o que tinha aprendido'); render(true); }
 });
+// The words the assistant knows are put together once, with the app idle and not inside the first question (T-104w)
+if (typeof window !== 'undefined' && typeof document !== 'undefined') window.addEventListener('load', () => setTimeout(() => {
+  const go = () => { try { for (const q of ['quando mamou', 'quand a-t-il tété']) nluParse(q); nluMedAsk('dei brufen', ['Paracetamol']); window.askWarm = true; } catch (e) { /* the first question does it */ } };
+  typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 3000 }) : go();
+}, 1200));

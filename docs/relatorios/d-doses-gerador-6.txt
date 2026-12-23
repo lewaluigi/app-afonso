@@ -1,0 +1,61 @@
+Gerador do verificador, semente 1231231, com as formas da falha da sexta ronda (massa.js 1231231 7)
+frases 6060 erros js 0
+{
+ "plan|OK>OK": 3917,
+ "talk|OK>OK": 3917,
+ "plan|ERR-A>OK": 517,
+ "talk|ERR-A>OK": 498,
+ "plan|ERR-S>OK": 1115,
+ "talk|ERR-S>OK": 1134,
+ "plan|ERR-S>ERR-S": 237,
+ "talk|ERR-S>ERR-S": 237,
+ "plan|FALTA>FALTA": 71,
+ "talk|FALTA>FALTA": 71,
+ "plan|ERR-S>ERR-A": 55,
+ "talk|ERR-S>ERR-A": 55,
+ "plan|FALTA>OK": 99,
+ "talk|FALTA>OK": 99,
+ "plan|ERR-A>ERR-S": 34,
+ "talk|ERR-A>ERR-S": 34,
+ "plan|ERR-A>ERR-A": 14,
+ "talk|ERR-A>ERR-A": 14,
+ "plan|OK>ERR-A": 1,
+ "talk|OK>ERR-A": 1
+}
+
+Respostas à pergunta (resp.js)
+4046 {
+  'V aviso': 958,
+  'W aviso': 958,
+  'V certo': 2792,
+  'W certo': 2792,
+  'V dúbio': 296,
+  'W dúbio': 296
+} erros js 0 []
+aviso en N e meio 16 V«twenty one and a half»→33 ml [aviso] | W«twenty one and a half»→33 ml [aviso] | V«twenty-four and a half»→33 ml [aviso]
+
+Correções (conf6.js)
+79 {
+  'certo (antes IGUAL)': 10,
+  'MUDOU (antes MUDOU)': 9,
+  'certo (antes certo)': 20,
+  'certo (antes MUDOU)': 8,
+  'certo (antes não)': 4,
+  'MUDOU (antes certo)': 1,
+  'não (antes não)': 23,
+  'IGUAL (antes IGUAL)': 2,
+  'não (antes certo)': 1,
+  'não (antes IGUAL)': 1
+} erros []
+
+Correções (conf7.js)
+60 {
+  'certo (antes IGUAL)': 6,
+  'certo (antes certo)': 19,
+  'IGUAL (antes IGUAL)': 2,
+  'certo (antes MUDOU)': 10,
+  'MUDOU (antes MUDOU)': 4,
+  'certo (antes não)': 6,
+  'MUDOU (antes IGUAL)': 1,
+  'não (antes não)': 12
+} erros []
