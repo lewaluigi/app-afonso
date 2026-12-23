@@ -568,7 +568,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askq{margin:0;align-self:flex-end;max-width:85%;background:var(--fill);border-radius:var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg);padding:var(--s2) var(--s3);font-size:var(--t-ui)}
 .askint{display:flex;flex-direction:column;gap:var(--s1)}
 .askint small{font-weight:600;color:color-mix(in srgb,var(--c,var(--mute)) 80%,var(--ink))}
-.chips.mini{gap:var(--s1);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s4));padding:0 var(--s4)}.chips.mini::-webkit-scrollbar{display:none}
+.chips.mini{gap:var(--s1);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * min(var(--s4),5vw));padding:0 min(var(--s4),5vw)}.chips.mini::-webkit-scrollbar{display:none}
 .chips.mini button{flex:none}
 .chips.mini button{min-height:var(--tap);font-size:var(--t-sub);padding:0 var(--s3)}
 .chips.mini button.on{background:var(--c,var(--ink));color:var(--card)}
@@ -648,7 +648,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .big-num input{font:inherit;color:inherit;width:4.2ch;text-align:center;background:transparent;border:0;border-bottom:3px solid var(--btn);border-radius:0;padding:0;margin:0;min-height:0}
 .big-num input:focus{outline:none;border-bottom-color:var(--action)}
 /* Guardar stays at the bottom of the sheet, above the keyboard */
-#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * var(--s4)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
+#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
 
 /* ---------- encrypted backup (version 99) ---------- */
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
