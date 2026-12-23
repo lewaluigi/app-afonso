@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (562 verificações, 120 pela pergunta e pela confirmação) | 245 | 562 |
+| `doses.test.js` (562 verificações, 106 pela pergunta e pela confirmação) | 245 | 562 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
