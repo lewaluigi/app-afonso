@@ -6,6 +6,7 @@
      html        nenhum dado escrito pela família entra em HTML sem esc()
      tokens      cores, tamanhos de letra, cantos e espaços só com as variáveis de app.css
      textos      cada frase mostrada tem tradução em lang.js; sem travessões duplos
+     endereco    o endereço da app (APK, workflows, pastas do site) é sempre o mesmo: os registos estão presos a ele
      mapa        cada parte da verificação está explicada em docs/MAPA-DE-TESTES.md; o guião diz a versão certa
    Uso: node tools/regras.js [--raiz pasta] [--so html,tokens] [--base commit]
    Cada falha diz o ficheiro, a linha e o que fazer. As exceções estão em tools/regras-excecoes.json, cada uma com a sua razão. */
@@ -99,6 +100,25 @@ const RULES = {
       for (const { i, v } of lx(f).strs) { const b = s.slice(Math.max(0, i - 8), i); if (!/(?:\btr|\btx|\btoast)\($/.test(b)) continue; checks++; if (!pt(v) || rows.has(v) || rows.has(v + '{a}') || rows.has(v.replace(/\.$/, '')) || okEx('textos', f, v)) continue; fail('textos', `web-beta/${f}:${lineOf(s, i)}`, `«${v.slice(0, 100)}» não tem linha em lang.js`); }
     }
     for (const f of [...JS.filter(f => !/^kb-|^sw|^lang/.test(f))]) { const s = fs.readFileSync(path.join(W, f), 'utf8'); for (const { i, v } of [...lx(f).strs, ...lx(f).tpls.map(t => ({ i: t.i, v: t.parts.join('') }))]) if (/[\wà-ú)] ?— ?[\wà-ú]|[a-zà-ú] -- [a-zà-ú]/i.test(v) && !okEx('textos', f, v)) fail('textos', `web-beta/${f}:${lineOf(s, i)}`, `travessão duplo em «${v.slice(0, 90)}»`); }
+  },
+  endereco() { // docs/ARQUITETURA.md, «O endereço não muda». The workflows build the address from the name of the repository: it is worked out here as GitHub does
+    const SITE = 'https://lewaluigi.github.io/app-afonso/', W0 = '.github/workflows/', por = 'os registos dos telemóveis estão presos ao endereço antigo (docs/ARQUITETURA.md)';
+    const git = cp.spawnSync('git', ['-C', R, 'remote', 'get-url', 'origin'], { encoding: 'utf8' }).stdout || '', repo = arg('--repo', process.env.GITHUB_REPOSITORY || (/([^/:]+\/[^/]+?)(?:\.git)?\s*$/.exec(git) || [])[1] || 'lewaluigi/app-afonso'), [dono, nome] = repo.split('/');
+    const real = v => v.trim().replace(/^(['"])(.*)\1$/, '$2').replace(/\$\{\{\s*github\.repository_owner\s*\}\}/g, dono).replace(/\$\{\{\s*github\.event\.repository\.name\s*\}\}/g, nome).replace(/\$\{\{\s*github\.repository\s*\}\}/g, repo);
+    checks++; if (repo !== 'lewaluigi/app-afonso') fail('endereco', 'GitHub', `o repositório chama-se «${repo}» e tem de se chamar «lewaluigi/app-afonso»: ${por}`);
+    for (const [f, quer, sufixo] of [[W0 + 'apk.yml', SITE], ['docs/live/apk.yml', SITE], [W0 + 'aab-play.yml', SITE], [W0 + 'apk-beta.yml', SITE + 'beta/', 1]]) {
+      const t = rd(f), U = [...t.matchAll(/^\s*(?:export\s+)?["']?APP_URL["']?\s*[:=]\s*(.+)$/gm)], L = lineOf(t, U[0] ? U[0].index : 0); checks += 4;
+      if (U.length !== 1 || /APP_URL=/.test(t)) fail('endereco', f, `APP_URL tem de ser dito uma só vez (está ${U.length})`); else if (real(U[0][1]) !== quer) fail('endereco', `${f}:${L}`, `o APK passava a abrir «${real(U[0][1])}» em vez de «${quer}»: ${por}`);
+      const S = [...t.matchAll(/"server"\s*:\s*(\{[^}]*\}?[^}\n]*\})/g)].map(m => m[1].replace(/\s/g, '')); if (S.length !== 1 || S[0] !== '{"url":"${APP_URL}","androidScheme":"https"}') fail('endereco', f, `o "server" do APK tem de ser só { "url": "\${APP_URL}", "androidScheme": "https" }: ${por}`);
+      const id = [...t.matchAll(/"appId"\s*:\s*"([^"]*)"/g)].map(m => m[1]); if (id.length !== 1 || id[0] !== 'pt.afonso.tracker') fail('endereco', f, 'o "appId" tem de ser «pt.afonso.tracker»: com outro, o Android instala uma segunda app, vazia');
+      const sf = [...t.matchAll(/applicationIdSuffix\s+"([^"]*)"/g)].map(m => m[1]); if (sufixo ? sf.length !== 1 || sf[0] !== '.beta' : sf.length) fail('endereco', f, `o applicationIdSuffix é «${sf.join(', ') || 'nenhum'}»: ${sufixo ? 'nos testes tem de ser «.beta»' : 'o live não tem'}`); }
+    for (const [f, q] of [[W0 + 'apk-beta.yml', 'testes'], ['docs/live/apk.yml', 'live']]) { checks++; if (!new RegExp(`^\\s*sh \\S*tools/ver-endereco-apk\\.sh" "\\$APK" ${q}\\s*$`, 'm').test(rd(f))) fail('endereco', f, `falta ver o endereço no APK pronto (sh tools/ver-endereco-apk.sh "$APK" ${q})`); }
+    checks++; for (const x of ['live) quer=' + SITE + ' ;;', 'testes) quer=' + SITE + 'beta/ ;;']) if (!rd('tools/ver-endereco-apk.sh').includes(x)) fail('endereco', 'tools/ver-endereco-apk.sh', `o endereço esperado mudou (falta «${x}»): ${por}`);
+    const pg = rd(W0 + 'pages.yml'); checks++; for (const x of ['mkdir site && cp -r web/. site/\n', 'mkdir site/beta && cp -r "$([ -d web-beta ] && echo web-beta || echo web)"/. site/beta/\n', 'path: site\n']) if (!pg.includes(x)) fail('endereco', W0 + 'pages.yml', `o live fica na raiz do site e os testes em beta/ (falta «${x.trim()}»): ${por}`);
+    for (const f of fs.readdirSync(path.join(R, W0))) { checks++; const t = real(rd(W0 + f)); for (const m of t.matchAll(/https?:\/\/[^\s"'`\/]*\.github\.io[^\s"'`]*/g)) if (!m[0].startsWith(SITE)) fail('endereco', `${W0 + f}:${lineOf(t, m.index)}`, `«${m[0]}» não é o endereço da app: ${por}`); if (/\bcname\b/i.test(t)) fail('endereco', W0 + f, `um domínio próprio muda o endereço: ${por}`); }
+    for (const d of ['', 'web/', 'web-beta/']) { checks++; if (fs.existsSync(path.join(R, d + 'CNAME'))) fail('endereco', d + 'CNAME', `um domínio próprio muda o endereço: ${por}`); }
+    for (const d of ['web/', 'web-beta/']) if (fs.existsSync(path.join(R, d + 'manifest.webmanifest'))) { checks++; const m = JSON.parse(rd(d + 'manifest.webmanifest')); if (m.start_url !== './' || m.scope !== './' || m.id !== undefined) fail('endereco', d + 'manifest.webmanifest', 'start_url e scope têm de ser «./», e sem id: a app instalada pelo browser abria noutro sítio'); }
+    for (const [f, x] of [['docs/ARQUITETURA.md', '\n## O endereço não muda\n'], ['docs/HANDOVER.md', '**O endereço não muda:**']]) { checks++; const i = rd(f).indexOf(x); if (i < 0 || !rd(f).slice(i, i + 400).includes(SITE)) fail('endereco', f, `falta o aviso de que ${SITE} não pode mudar`); }
   },
   mapa() {
     const m = rd('docs/MAPA-DE-TESTES.md'), names = [...m.matchAll(/`([\w*-]+)`/g)].map(x => x[1]), parts = [], add = (z, n) => parts.push([z, n]);

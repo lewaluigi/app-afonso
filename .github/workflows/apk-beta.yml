@@ -274,6 +274,8 @@ jobs:
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           # the finished APK itself: Android's automatic backup is off (tools/ver-copia-android.sh)
           sh "$GITHUB_WORKSPACE/tools/ver-copia-android.sh" "$AAPT" "$APK"
+          # and it opens the one address the records of the phones are kept under
+          sh "$GITHUB_WORKSPACE/tools/ver-endereco-apk.sh" "$APK" testes
           "$AAPT" dump badging "$APK" | grep -E "^package|targetSdkVersion|sdkVersion|debuggable|uses-permission" || true
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q WidgetProvider || { echo "::error::widget missing from the APK"; exit 1; }
           "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml | grep -q RECORD_AUDIO || { echo "::error::microphone permission missing from the APK"; exit 1; }

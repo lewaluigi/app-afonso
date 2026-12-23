@@ -16,6 +16,7 @@ Quem a usa hoje: o dono do repositório e a família do irmão, com um bebé rea
 - **Sem IA externa paga.** O assistente e a compreensão de voz são locais (regras em `nlu.js`, `ledger.js`, Gemini Nano do próprio telemóvel onde existir, Vosk para voz sem internet).
 - **Segredos:** nunca criar, ler, copiar ou escrever chaves, tokens ou palavras-passe. A chave publicável do Supabase em `cloud.js` é pública por desenho. A chave de assinatura está nos secrets do GitHub e não se muda.
 - **Supabase real:** não correr SQL. Acrescenta-se a `supabase/schema.sql` e o dono corre-o (ou pede ao Claude da conversa principal).
+- **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas do site, porque os registos dos telemóveis estão presos a este endereço. Também não se torna o repositório privado nem se desliga o Pages. `node tools/regras.js --so endereco` falha se o endereço mudar no APK ou nos workflows. Pormenores em [ARQUITETURA.md](ARQUITETURA.md), «O endereço não muda».
 - Textos novos têm tradução nas 5 línguas (pt-PT, pt-BR derivado, en, es, fr) por chaves em `lang.js`. O teste de dicionários tem de ficar sem falhas.
 - Em cada alteração visível: subir a versão (`APP_VER` em `extras.js` e a cache em `sw.js`) e acrescentar uma entrada às novidades.
 

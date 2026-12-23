@@ -65,6 +65,24 @@ Outras coisas que convém saber antes de mexer na sincronização:
 7. **A app nunca inventa** um valor, um lado ou uma hora. O que não sabe, pergunta.
 8. **Nada sai do telemóvel sem um toque da pessoa**, além da sincronização cifrada que ela ligou.
 9. **A política de segurança (CSP) do `index.html` não se alarga.**
+10. **O endereço https://lewaluigi.github.io/app-afonso/ não muda**, nem o nome do utilizador, do repositório ou das pastas. Ver «O endereço não muda».
+
+## O endereço não muda
+
+A app está no GitHub Pages, sem domínio próprio, e vai continuar assim. O endereço é **https://lewaluigi.github.io/app-afonso/** e o da versão de testes é o mesmo com `beta/` no fim. **Nunca se muda o nome do utilizador, o do repositório nem o das pastas do site.** Os registos estão no telemóvel, presos a este endereço, e o APK abre-o a ele.
+
+| Se mudar | O que acontece |
+|---|---|
+| O nome do utilizador (`lewaluigi`), ou passar a haver um domínio próprio | O telemóvel vê um sítio novo e a app abre **vazia**. Os registos ficam guardados no endereço antigo, onde a app já não chega. Um domínio próprio faz o mesmo, porque o GitHub passa a reencaminhar para ele |
+| O nome do repositório (`app-afonso`) ou a pasta `beta/` | Os registos continuam no telemóvel, mas o endereço que os APK e os atalhos abrem deixa de existir. A app fica presa à última versão guardada, sem atualizações, e não abre se o telemóvel a tiver limpado |
+| O repositório passar a privado, ou o Pages ser desligado | Igual: o endereço deixa de responder. No plano gratuito do GitHub, um repositório privado não tem Pages |
+| O `appId` do APK (`pt.afonso.tracker`, com `.beta` nos testes) | O Android instala uma segunda app, vazia, ao lado da antiga |
+
+Atenção: os workflows montam o endereço com o nome do repositório. **Mudar o nome no GitHub muda o endereço do APK seguinte sem ninguém tocar num ficheiro.**
+
+O que o impede: `node tools/regras.js --so endereco` calcula o endereço como o GitHub o faz e falha se for outro. Corre dentro de «Verificar tudo», e por isso bloqueia a publicação. Depois de o APK estar feito, `tools/ver-endereco-apk.sh` lê o endereço que ficou lá dentro e recusa publicá-lo se não for este. Nenhuma das duas impede alguém de mudar o nome nas definições do GitHub: só impedem a publicação seguinte.
+
+Se um dia tiver mesmo de mudar, primeiro cada telemóvel precisa de uma cópia que abra no endereço novo (a família cifrada, ou a pasta das cópias com a frase-passe), confirmada uma a uma. Só depois se muda.
 
 ## As três bases do telemóvel
 

@@ -33,7 +33,7 @@ No GitHub, o workflow `verificar.yml` corre tudo, uma máquina por zona, em cada
 | `app` | `caixa`, `graficos` | caixa negra sem dados do bebé e com códigos estáveis, gráficos iguais às contas feitas à parte |
 | `voz` | ver «Voz, em pormenor» | do microfone ao registo, nas cinco línguas |
 | `atualizacao` | `atualizar`, `sw-apk` | a versão nova chega a todos e nenhum registo se perde pelo caminho |
-| `publicacao` | `regras`, `porta`, `emulador-arranque`, `ficheiro-cifrado`, `play` | regras do código, nada sai sem «Verificar tudo» verde no mesmo commit (`porta`), veredicto do emulador, cópia sem nada às claras, pacote da Play |
+| `publicacao` | `regras`, `endereco`, `porta`, `emulador-arranque`, `ficheiro-cifrado`, `play` | regras do código, nada sai sem «Verificar tudo» verde no mesmo commit (`porta`), veredicto do emulador, cópia sem nada às claras, pacote da Play |
 
 ## Que teste guarda cada invariante
 
@@ -52,6 +52,7 @@ No GitHub, o workflow `verificar.yml` corre tudo, uma máquina por zona, em cada
 | Mudanças de dois telemóveis no mesmo registo juntam-se, e uma correção nunca fica num vaivém | `dados102b-*` (cenas `definicoes`, `mesmoRegisto`, `folhaAberta`), `dados102c-*` (cenas `respostaPerdida`, `oscila`), `adversarial7`, `adversarial8`, `dados102d-*` |
 | Nada do bebé vai para a caixa negra | `caixa`, `npal` |
 | Textos traduzidos | `regras`, `linguas`, `brasil` |
+| O endereço da app não muda (APK, workflows, pastas do site) | `regras`, `endereco` |
 | Cores e tamanhos vêm das variáveis | `regras` |
 | `web/` igual a `web-beta/` no live, versão subida | `regras` |
 
