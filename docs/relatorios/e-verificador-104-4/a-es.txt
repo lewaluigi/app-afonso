@@ -1,0 +1,54 @@
+es|rico|C 22T13:40 3,5 ml|corrige el Dalsy de las 13:40 a tres y medio
+es|rico|C 22T07:30 2,5 ml|el Dalsy de esta mañana fue dos y medio, corrige
+es|rico|C 22T07:30 2,5 ml|corrige el Dalsy de las siete y media de la mañana a 2,5 ml
+es|rico|C 22T10:15 5 ml|corrige el Apiretal a cinco ml
+es|rico|C 22T10:15 4,5 ml|perdón, el Apiretal fue cuatro y medio
+es|rico|C 21T14:00 3 ml|cambia el Apiretal de ayer a 3 ml
+es|rico|C 21T20:00 3 ml|corrige el Dalsy de anoche a tres ml
+es|rico|C 21T08:00 3 ml|corrige el Dalsy de ayer por la mañana a 3 ml
+es|rico|C 20T15:00 4 ml|corrige el Apiretal del domingo a 4 ml
+es|rico|C 20T15:00 4 ml|corrige el Apiretal de hace 2 días a cuatro ml
+es|rico|C 22T13:40 13:55|cambia la hora del Dalsy de las 13:40 a las 13:55
+es|rico|C 22T13:40 Apiretal|el medicamento de las 13:40 fue Apiretal, no Dalsy
+es|rico|C 22T18:15 100|el último biberón fue de cien ml
+es|rico|C 22T14:20 150|corrige el biberón de las 14:20 a ciento cincuenta
+es|rico|C 22T06:45 100|corrige el primer biberón de hoy a 100 ml
+es|rico|C 21T07:00 90|corrige el primer biberón de ayer a 90 ml
+es|rico|C 21T19:30 130|corrige el último biberón de ayer a 130 ml
+es|rico|C 22T10:30 120|corrige el segundo biberón de hoy a 120 ml
+es|rico|C 22T14:20 120|corrige el biberón anterior al último a 120 ml
+es|rico|C 22T18:15 80|corrige el último biberón, fueron 10 ml menos
+es|rico|C 22T19:10 1,5 ml|corrige el último Dalsy a la mitad
+es|rico|C 22T19:10 6 ml|corrige el último Dalsy al doble
+es|rico|C 22T08:10 38.1|corrige la temperatura de las 8:10 a 38,1
+es|rico|C 21T18:00 38.5|corrige la fiebre de ayer a 38,5
+es|rico|C 22T17:30 d=0|el pañal de las 17:30 solo tenía pis
+es|rico|C 22T15:00 17:00|la siesta de la tarde terminó a las 17h
+es|rico|C 21T21:30 22:00|corrige el sueño de la noche, se durmió a las 22h
+es|rico|C 22T16:45 lm|la última toma de pecho fue la izquierda
+es|rico|D 22T13:40|borra el Dalsy del mediodía
+es|rico|D 22T10:15|borra el Apiretal de hoy
+es|rico|D 21T14:00|borra el Apiretal de ayer por la tarde
+es|rico|D 20T15:00|elimina el Apiretal de anteayer
+es|rico|D 21T08:00|borra el primer Dalsy de ayer
+es|rico|D 22T13:40|borra el segundo Dalsy de hoy
+es|rico|D 22T15:00|borra la siesta de esta tarde
+es|rico|D 22T09:00|borra la siesta de la mañana
+es|rico|D 21T21:30|borra el sueño de anoche
+es|rico|D 22T10:50|borra el pañal con caca de esta mañana
+es|rico|D 22T12:30|borra la nota del vómito
+es|rico|0|borra el Dalsy del viernes
+es|rico|0|no borres el Dalsy
+es|rico|0|no cambies el biberón de las 14:20
+es|rico|0|al final no borres nada
+es|rico/g|C 22T10:15 5 ml|corrige el ibuprofeno a cinco ml
+es|rico/g|C 22T08:00 5,5 ml|corrige la amoxicilina de hoy a cinco ml y medio
+es|rico/g|C 21T09:00 5 ml|corrige la amoxicilina de la mañana de ayer a 5 ml
+es|rico/g|0|corrige el antibiótico a 5 ml
+es|rico/g|0|corrige el jarabe de la tos a cinco ml
+es|rico/g|0|borra el Ventolin
+es|pouco|C 22T12:00 3,5 ml|el Apiretal no fue 3, fue tres y medio
+es|pouco|C 22T16:00 0,5 ml|corrige el Dalsy a medio ml
+es|pouco|C 22T16:00 1,25 ml|corrige el Dalsy a uno coma veinticinco ml
+es|pouco|C 22T16:00 7,5 ml|corrige el Dalsy a siete y medio
+es|pouco|D 22T13:00|borra la siesta

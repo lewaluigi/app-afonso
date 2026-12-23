@@ -70,6 +70,13 @@ const semear = async (p, S) => { await p.evaluate(S => { for (const r of [...rec
       for (const [t, , f, e] of F.filter(x => x[1] === l)) { const g = await ler(p, f); ok(t, g === e, `${l} «${f}»\n      esperado ${e}\n      ficou    ${g}`); }
       for (const [t, , set, f, id, ch] of C.filter(x => x[1] === l && (!SO || x[0] === SO))) {
         await semear(p, B[set]); const antes = await vivo(p), T = `${l} [${set}] «${f}»`;
+        // o que a pessoa vê: a lista com o registo certo para abrir, e nada muda
+        if (await p.evaluate(() => typeof scDirect !== 'undefined')) {
+          await p.evaluate(f => { scDirect = false; lgSubmit(f); }, f); await p.waitForTimeout(60);
+          const v = await p.evaluate(() => ({ prop: !!document.querySelector('#sheet [data-a="scok"]'), ids: [...document.querySelectorAll('#sheet [data-a="edit"]')].map(b => b.dataset.id) }));
+          ok(t, !v.prop && (!id || v.ids.includes(id)) && JSON.stringify((await vivo(p)).map(TIRA)) === JSON.stringify(antes.map(TIRA)), T + ' a lista devia ter o registo certo, sem propor nada: ' + JSON.stringify(v));
+          await p.evaluate(() => { scDirect = true; closeSheet(); }); await p.waitForTimeout(60); await semear(p, B[set]);
+        }
         await p.evaluate(f => { lgSubmit(f); }, f); await p.waitForTimeout(60);
         const meio = await vivo(p); if (JSON.stringify(meio.map(TIRA)) !== JSON.stringify(antes.map(TIRA))) { ok(t, false, T + ' mudou dados sem confirmar'); continue; }
         const folha = await p.evaluate(() => document.body.classList.contains('open') ? (document.querySelector('#sheet') || document.body).innerText : ''), btn = p.locator('[data-a="scok"]');

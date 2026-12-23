@@ -21,6 +21,7 @@ const pagina = async (b, url, l) => {
   await p.addInitScript(l => { localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); localStorage.setItem('btp:lang', JSON.stringify(l)); }, l);
   p.on('pageerror', e => { fails++; console.log('  ✗ erro na página: ' + e.message); }); await p.goto(url); await p.waitForFunction(() => typeof scOpen === 'function' && typeof askRun === 'function' && typeof put === 'function');
   await p.evaluate(() => {
+    if (typeof scDirect !== 'undefined') scDirect = true; // a leitura das correções, que a app já não propõe por si (ver T-104w em corrigir-guardado)
     window.sem = R => { recs.clear(); cache = {}; R.forEach((r, i) => recs.set('n' + i, { id: 'n' + i, by: 'Mãe', u: 1, ...r })); cache = {}; LS.set('lgLast', []); document.body.classList.remove('open'); if (typeof askState !== 'undefined') askState.ctx = null; };
     // o que uma frase da barra propõe mudar: null se segue o caminho de sempre
     window.cor = f => { document.body.classList.remove('open'); const x = JSON.stringify([...recs.values()]); if (!scOpen(f)) return null; const pri = document.querySelector('#sheet .btn.pri'); if (x !== JSON.stringify([...recs.values()])) throw Error('mudou sem confirmar'); return { del: !!SC.q.del, pri: pri ? pri.dataset.a : '', H: SC.H.map(h => ({ de: h.r.name || h.r.k + (h.r.ml || ''), hora: hm(h.r.ts), same: !!h.same, para: h.o ? { name: h.o.name, dose: h.o.dose, ml: h.o.ml, ts: hm(h.o.ts) } : null })) }; };

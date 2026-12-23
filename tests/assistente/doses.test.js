@@ -3,7 +3,7 @@
    em várias ordens da frase, tem de aparecer inteira no registo; se a app não a perceber, a dose fica vazia, nunca outra.
      node tests/assistente/doses.test.js [endereço da app de testes] */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const DIR = path.join(__dirname, '../../web-beta');
+const DIR = path.resolve(process.env.PARA || path.join(__dirname, '../../web-beta'));
 const QS = ['0,25', '0,5', '0,75', '1', '1,25', '1,5', '1,75', '2', '2,25', '2,5', '3,75', '4,125', '5', '6,25', '7,5', '10', '12,5', '12,25', '15'];
 const F = {
   pt: [',', ['Dei {q} ml de paracetamol às 14h', 'Paracetamol {q} ml às 14:00', 'Tomou {q}ml de brufen há 20 minutos', 'Às 9 dei-lhe {q} ml de ibuprofeno', 'Brufen, {q} mililitros'], ['Dei {q} gotas de vitamina D', 'Vitamina D {q} gotas às 9']],
@@ -36,6 +36,16 @@ const NEGADA = {
   pt: [['Dei 4 ml de brufen às 17h, não 2,5 ml', 4], ['Dei 4 ml de brufen, não 2,5 ml, às 17h', 4], ['dei brufen 4 ml e não 2,5 ml', 4], ['dei 1,25 ml de brufen às 9h, não 5 ml', 1.25], ['dei 4 ml de brufen não 2,5 ml', 2.5]],
   'pt-BR': [['Dei 4 ml de novalgina às 17h, não 2,5 ml', 4]], es: [['Le di 4 ml de Dalsy a las 17h, no 2,5 ml', 4], ['di Dalsy 4 ml y no 2,5 ml', 4]],
   en: [['I gave 4 ml of Calpol at 5pm, not 2.5 ml', 4], ['gave 4 ml of Calpol, not 2.5', 4]], fr: [["J'ai donné 4 ml de Doliprane à 17h, pas 2,5 ml", 4], ['Doliprane 4 ml et pas 2,5 ml', 4]]
+};
+// T-103u: miligramas com a parte decimal por extenso, a começar no ponto, ou com espaço nos milhares (e a dose grande é perguntada);
+// dois nomes e depois duas doses; o que era para dar e o que foi tomado. [frase, [dose de cada medicamento], perguntada]
+const EXTENSO = {
+  pt: [['Dei um vírgula vinte e cinco mg de prednisolona às 16h', ['1,25 mg']], ['dei zero vírgula cinco mg de prednisolona', ['0,5 mg']], ['dei zero vírgula zero cinco mg de prednisolona', ['0,05 mg']], ['.625 mg de prednisolona', ['0,625 mg']], [',25 mg de prednisolona', ['0,25 mg']], ['dei 1 500 mg de paracetamol', ['1500 mg'], 1], ['dei 1.250 mg de paracetamol', ['1250 mg'], 1], ['dei 250 mg de paracetamol', ['250 mg'], 0],
+    ['dei brufen e ben-u-ron às 16h, 5 ml e 3 ml', ['5 ml', '3 ml'], 1], ['dei brufen e ben-u-ron às 16h, 5 e 3 ml', ['5 ml', '3 ml'], 1], ['Dei brufen e ben-u-ron às 16h, cinco ml e três ml respetivamente', ['5 ml', '3 ml'], 1], ['Era para dar 5 ml de brufen mas só tomou 3 ml', ['3 ml'], 1], ['dei 5 ml de brufen mas só tomou 3 ml', ['3 ml'], 1]],
+  'pt-BR': [['Dei ibuprofeno e dipirona às 16h, 5 ml e 3 ml', ['5 ml', '3 ml'], 1]],
+  en: [['gave zero point five mg of prednisolone', ['0.5 mg']], ['gave one point two five mg of prednisolone', ['1.25 mg']], ['gave twenty-five mg of prednisolone', ['25 mg']], ['gave Nurofen and Calpol at 4pm, 5 ml and 3 ml', ['5 ml', '3 ml'], 1], ['I was meant to give 5 ml of Nurofen but she only took 3 ml', ['3 ml'], 1]],
+  es: [['di uno coma veinticinco mg de prednisolona', ['1,25 mg']], ['di cero coma cinco mg de prednisolona', ['0,5 mg']], ['di Dalsy y Apiretal a las 16h, 5 ml y 3 ml', ['5 ml', '3 ml'], 1], ['Era para darle 5 ml de Dalsy pero solo tomó 3 ml', ['3 ml'], 1]],
+  fr: [['donné un virgule vingt-cinq mg de prednisolone', ['1,25 mg']], ['donné zéro virgule cinq mg de prednisolone', ['0,5 mg']], ['donné 1 500 mg de paracetamol', ['1500 mg'], 1], ["J'ai donné trois ml et demi d'Advil", ['3,5 ml']], ['donné Advil et Doliprane à 16h, 5 ml et 3 ml', ['5 ml', '3 ml'], 1]]
 };
 const FRASCO = {
   pt: [['brufen 100 mg/5 ml e bebeu 120 ml', 5], ['brufen 100 mg/5 ml, bebeu 120 ml', 5], ['brufen 100 mg/5 ml bebeu 120 ml', 5], ['bebeu 120 ml depois dei 100 mg/5 ml de brufen', 5], ['dei 100 mg/5 ml de brufen depois bebeu 120 ml', 5], ['dei 100 mg/5 ml de brufen mas só bebeu 60 ml', 5], ['dei 100 mg/5 ml de brufen e meio ml de vitamina D', 5], ['brufen 100 mg/5 ml às 9, 2,5 ml', 2.5], ['brufen (100 mg/5 ml), 3 ml', 3], ['dei 2,5 ml de brufen 100 mg/5 ml', 2.5], ['dei 100 mg/5 ml de brufen', 5]],
@@ -88,6 +98,7 @@ const PERG = [['pt', '9 e meia gotas de vitamina D'], ['pt', 'às 8 e 30 vírgul
     const all = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); const R = ledgerParse(t, +n), A = lgAsks(R); return R.map((r, i) => ({ k: r.k, dose: r.dose, ml: r.ml, c: r.c, cm: r.cm, kg: r.kg, hq: A.some(a => a.i === i && a.f === 'dose'), h: hm(r.ts) })); }, t);
     // sexta ronda (d-verificador-doses-6.md): «100 mg/5 ml» pode ser o frasco ou a dose. Nunca fica sem dose em silêncio: há sempre a pergunta
     // T-103t: the amount after "não" is what it was not. Never saved in its place, nor as a second dose; and it is asked
+    for (const [t, D, q] of EXTENSO[lang] || []) { const r = await all(t), M = r.filter(x => x.k === 'med'), good = JSON.stringify(M.map(x => x.dose)) === JSON.stringify(D) && (q == null || M.every(x => !!x.hq === !!q)) && !r.some(x => x.k === 'feed'); good ? ok++ : bad++; if (!good) console.log(`✗ T-103u ${lang} «${t}» deu ${JSON.stringify(r)}, esperado ${JSON.stringify(D)}`); }
     for (const [t, d] of NEGADA[lang] || []) { const r = await all(t), M = r.filter(x => x.k === 'med'), good = M.length === 1 && num(M[0].dose) === d && M[0].hq; good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103t ${lang} «${t}» → ${JSON.stringify(r)}`); }
     for (const [t, d] of FRASCO[lang] || []) { const r = await all(t), M = r.filter(x => x.k === 'med'), good = M.length > 0 && M.every(x => x.dose) && M.some(x => x.hq && num(x.dose) === d); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q frasco ${lang} «${t}» → ${JSON.stringify(r)}`); }
     // sétima e oitava rondas (d-verificador-doses-7.md e -8.md): dito o frasco, pergunta-se a dose de todos os medicamentos da frase, com ou sem dose encontrada;

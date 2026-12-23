@@ -23,7 +23,7 @@ function askPeriodLabel(p) {
     case 'date': return p.since ? `desde ${askD(r[0])}` : askD(r[0]); case 'agoD': return askD(r[0]);
     case 'wd': return `${ASK_WD[p.wd]}, ${askD(r[0])}`; case 'span': return `${askD(r[0])} a ${askD(pdDayAdd(r[1] - 1, 0))}`;
     case '30d': return 'últimos 30 dias'; case 'year': return 'este ano'; case 'lastyear': return 'ano passado';
-    case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return 'esta noite';
+    case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return p.last ? 'noite passada' : 'esta noite';
     case 'morning': return 'esta manhã'; case 'afternoon': return 'esta tarde'; case 'dawn': return 'de madrugada';
     case 'lastH': return p.n === 1 ? 'última hora' : `últimas ${Math.round(p.n)} horas`; case 'lastD': return `últimos ${p.n} dias`;
     case '7d': return 'últimos 7 dias'; case 'week': return 'esta semana'; case 'lastweek': return 'semana passada';

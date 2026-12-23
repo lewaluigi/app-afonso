@@ -1,0 +1,340 @@
+NOVO 104 (pt-BR/rico) «corrija o Tylenol para cinco ml» esp: C 22T10:15 5 ml
+   ENTROU med 22 20:00 name=Corrija o Tylenol para dose=5 ml
+NOVO 104 (pt-BR/rico) «o Alivium de hoje cedo foi 2,5 ml» esp: C 22T07:30 2,5 ml
+   ENTROU feed 22 20:00 m=bottle ml=2.5
+NOVO 104 (pt-BR/rico) «a última mamadeira foi de cem ml» esp: C 22T18:15 100
+   ENTROU feed 22 20:00 m=bottle ml=100
+ANTIGO 104 (pt-BR/rico) «errei, a mamadeira das duas e vinte foi 120» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=20 milk=formula
+PERG 104 (pt-BR/rico) «corrige a última mamadeira, sobrou 20 ml» esp: C 22T18:15 70  :: Não sei qual registro corrigir | Fechar | «» | Nada mudou. Diga também o que foi, por exemplo «o última mamade
+NOVO 104 (pt-BR/rico) «a soneca da tarde terminou às 17h» esp: C 22T15:00 17:00
+   ENTROU sleep 22 17:00 
+NOVO 104 (pt-BR/rico) «a fralda das 17h30 só tinha xixi» esp: C 22T17:30 d=0
+   ENTROU nappy 22 17:30 w=1 d=0
+ANTIGO 104 (pt-BR/rico) «apaga o sono da última noite» esp: D 21T21:30
+   SAIU sleep 22 15:00-22 16:20 type=nap  ENTROU (nada)
+PERG 104 (pt-BR/rico) «deleta o Alivium das 13h40» esp: D 22T13:40  :: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «dele
+NOVO 104 (pt-BR/rico) «exclui o Tylenol de hoje» esp: D 22T10:15
+   ENTROU med 22 20:00 name=Exclui o Tylenol
+PERG 104 (pt-BR/rico) «apaga a mamadeira de dois dias atrás» esp: D 20T13:00  :: Não encontrei esse registro | Fechar | «» | Não há nenhum registro com o que você disse. Nada foi apagado.
+PERG 104 (pt-BR/rico) «corrige o Tylenol de dois dias atrás para 4 ml» esp: C 20T15:00 4 ml  :: Já está assim | Fechar | «» | Tylenol · 4 ml · dado · 10:15 | Este registro já tem esse valor. Nada mudou. | É
+PERG 104 (pt-BR/rico) «corrige a mamadeira de dois dias atrás para 110 ml» esp: C 20T13:00 110  :: Qual destes registros? | Cancelar | «» | Mamadeira · 90 ml · Fórmula · 18:15 | Mamadeira · 140 ml · Fórmula · 
+NOVO 104 (pt-BR/rico) «não exclua a mamadeira das 14h20» esp: 0
+   ENTROU feed 22 14:20 m=bottle
+NOVO 104 (pt-BR/rico/g) «a última dipirona foi três ml e meio» esp: C 22T19:10 3,5 ml
+   ENTROU med 22 20:00 name=Dipirona dose=3,5 ml
+PERG 104 (pt-BR/pouco) «corrige o Alivium pra meio ml» esp: C 22T16:00 0,5 ml  :: Não sei qual registro corrigir | Fechar | «» | Nada mudou. Diga também o que foi, por exemplo «o última mamade
+PERG 104 (pt-BR/pouco) «o Tylenol não foi 3, foi três e meio» esp: C 22T12:00 3,5 ml  :: Não sei qual registro corrigir | Fechar | «» | Nada mudou. Diga também o que foi, por exemplo «o última mamade
+PERG 104 (en/rico) «correct the 1:40pm Nurofen to three and a half» esp: C 22T13:40 3.5 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+NOVO 104 (en/rico) «change this morning's Nurofen to two and a half ml» esp: C 22T07:30 2.5 ml
+   ENTROU med 22 09:00 name=Change s Nurofen to dose=0.5 ml
+NOVO 104 (en/rico) «the 7:30 Nurofen was actually 2.5 ml» esp: C 22T07:30 2.5 ml
+   ENTROU feed 22 19:30 m=bottle ml=2.5 ## med 22 19:30 name=Nurofen
+NOVO 104 (en/rico) «fix the Calpol, it was five ml» esp: C 22T10:15 5 ml
+   ENTROU med 22 20:00 name=Fix Calpol it dose=5 ml
+NOVO 104 (en/rico) «change yesterday afternoon's Calpol to 3 ml» esp: C 21T14:00 3 ml
+   ENTROU med 21 16:00 name=Change s Calpol to dose=3 ml
+NOVO 104 (en/rico) «change the afternoon Calpol from yesterday to three ml» esp: C 21T14:00 3 ml
+   ENTROU med 21 16:00 name=Change Calpol from to dose=3 ml
+NOVO 104 (en/rico) «the 1:40 Nurofen was at 1:55» esp: C 22T13:40 13:55
+   ENTROU med 22 13:55 name=Nurofen
+NOVO 104 (en/rico) «move the 1:40pm Nurofen to 1:55pm» esp: C 22T13:40 13:55
+   ENTROU med 22 13:40 name=Move Nurofen to
+PERG 104 (en/rico) «the medicine at 1:40pm was Calpol, not Nurofen» esp: C 22T13:40 Calpol  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+NOVO 104 (en/rico) «the last bottle was a hundred ml» esp: C 22T18:15 100
+   ENTROU feed 22 20:00 m=bottle ml=100
+NOVO 104 (en/rico) «change the 2:20pm bottle to one hundred and fifty» esp: C 22T14:20 150
+   ENTROU feed 22 14:20 m=bottle ml=150
+PERG 104 (en/rico) «correct the first bottle of the day to 100 ml» esp: C 22T06:45 100  :: Which of these records? | Cancel | «» | Bottle · 90 ml · Formula · 18:15 | Bottle · 140 ml · Formula · 14:20 |
+PERG 104 (en/rico) «correct today's second bottle to 120 ml» esp: C 22T10:30 120  :: Which of these records? | Cancel | «» | Bottle · 90 ml · Formula · 18:15 | Bottle · 140 ml · Formula · 14:20 |
+NOVO 104 (en/rico) «change the second last bottle to 120 ml» esp: C 22T14:20 120
+   ENTROU feed 22 20:00 m=bottle ml=120
+NOVO 104 (en/rico) «change the bottle before the last one to 120 ml» esp: C 22T14:20 120
+   ENTROU feed 22 20:00 m=bottle ml=120
+NOVO 104 (en/rico) «the last bottle was 10 ml less» esp: C 22T18:15 80
+   ENTROU feed 22 20:00 m=bottle ml=10
+PERG 104 (en/rico) «correct the last Nurofen to half of that» esp: C 22T19:10 1.5 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+PERG 104 (en/rico) «change the last Nurofen to double» esp: C 22T19:10 6 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+NOVO 104 (en/rico) «the 5:30pm nappy was only wet» esp: C 22T17:30 d=0
+   ENTROU nappy 22 17:30 w=1 d=0
+NOVO 104 (en/rico) «the afternoon nap ended at 5pm» esp: C 22T15:00 17:00
+   ENTROU sleep 22 17:00 
+NOVO 104 (en/rico) «yesterday afternoon's nap ended at 3:30pm» esp: C 21T14:30 15:30
+   ENTROU sleep 21 15:30 
+PERG 104 (en/rico) «correct last night's sleep, she fell asleep at 10pm» esp: C 21T21:30 22:00  :: It is already like that | Close | «» | Night sleep · 8h 00m · until 06:00 · 20/12/2026 22:00–06:00 | This reco
+NOVO 104 (en/rico) «the last breastfeed was on the left» esp: C 22T16:45 lm
+   ENTROU feed 22 20:00 m=breast
+PERG 104 (en/rico) «delete the 1:40pm Nurofen» esp: D 22T13:40  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+PERG 104 (en/rico) «delete the lunchtime Nurofen» esp: D 22T13:40  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+PERG 104 (en/rico) «delete today's second Nurofen» esp: D 22T13:40  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+PERG 104 (en/rico) «delete the 2.5 ml Nurofen from today» esp: D 22T13:40  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+PERG 104 (en/rico) «delete the note about throwing up» esp: D 22T12:30  :: I did not understand any entry | Cancel | 1 part wasn't understood |  | Fix the text | Didn't understand: “del
+NOVO 104 (en/rico) «don't change the Calpol» esp: 0
+   ENTROU med 22 20:00 name=Don' t change Calpol
+NOVO 104 (en/rico) «please don't delete the 2:20 bottle» esp: 0
+   ENTROU feed 22 14:20 m=bottle
+NOVO 104 (en/rico/g) «change yesterday morning's amoxicillin to 5 ml» esp: C 21T09:00 5 ml
+   ENTROU med 21 09:00 name=Change s amoxicillin to dose=5 ml
+NOVO 104 (en/rico/g) «the first paracetamol today was two and a half ml» esp: C 22T07:30 2.5 ml
+   ENTROU med 22 20:00 name=First paracetamol dose=2.5 ml
+NOVO 104 (en/rico/g) «the evening paracetamol was 3.5 ml» esp: C 22T19:10 3.5 ml
+   ENTROU med 22 20:00 name=Paracetamol dose=3.5 ml
+PERG 104 (en/pouco) «correct the Nurofen to a single ml» esp: C 22T16:00 1 ml  :: It is already like that | Close | «» | Nurofen · 5 ml · given · 16:00 | This record already has that value. No
+PERG 104 (en/pouco) «delete the night sleep» esp: D 21T22:00  :: I did not understand any entry | Cancel | 1 part wasn't understood |  | Fix the text | Didn't understand: “del
+NOVO 104 (es/rico) «el Dalsy de esta mañana fue dos y medio, corrige» esp: C 22T07:30 2,5 ml
+   ENTROU med 22 09:00 name=Dalsy fue medio corrige
+PERG 104 (es/rico) «perdón, el Apiretal fue cuatro y medio» esp: C 22T10:15 4,5 ml  :: Ya está así | Cerrar | «» | Apiretal · 4 ml · dado · 10:15 | Este registro ya tiene ese valor. No ha cambiado 
+NOVO 104 (es/rico) «el último biberón fue de cien ml» esp: C 22T18:15 100
+   ENTROU feed 22 20:00 m=bottle ml=100
+PERG 104 (es/rico) «corrige el segundo biberón de hoy a 120 ml» esp: C 22T10:30 120  :: ¿Cuál de estos registros? | Cancelar | «» | Biberón · 90 ml · Fórmula · 18:15 | Biberón · 140 ml · Fórmula · 1
+ANTIGO 104 (es/rico) «corrige el último biberón, fueron 10 ml menos» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+PERG 104 (es/rico) «corrige el último Dalsy a la mitad» esp: C 22T19:10 1,5 ml  :: Ya está así | Cerrar | «» | Dalsy · 3 ml · dado · 19:10 | Este registro ya tiene ese valor. No ha cambiado nad
+PERG 104 (es/rico) «corrige el último Dalsy al doble» esp: C 22T19:10 6 ml  :: Ya está así | Cerrar | «» | Dalsy · 3 ml · dado · 19:10 | Este registro ya tiene ese valor. No ha cambiado nad
+NOVO 104 (es/rico) «el pañal de las 17:30 solo tenía pis» esp: C 22T17:30 d=0
+   ENTROU nappy 22 17:30 w=1 d=0
+NOVO 104 (es/rico) «la siesta de la tarde terminó a las 17h» esp: C 22T15:00 17:00
+   ENTROU sleep 22 17:00 
+PERG 104 (es/rico) «corrige el sueño de la noche, se durmió a las 22h» esp: C 21T21:30 22:00  :: Ya está así | Cerrar | «» | Sueño nocturno · 8h 00m · hasta las 06:00 · 20/12/2026 22:00–06:00 | Este registro
+NOVO 104 (es/rico) «la última toma de pecho fue la izquierda» esp: C 22T16:45 lm
+   ENTROU feed 22 20:00 m=breast s0=L s1=L
+ANTIGO 104 (es/rico) «borra el Dalsy del mediodía» esp: D 22T13:40
+   SAIU med 22 19:10 name=Dalsy dose=3 ml  ENTROU (nada)
+PERG 104 (es/rico) «borra el segundo Dalsy de hoy» esp: D 22T13:40  :: No encontré ese registro | Cerrar | «» | Ningún registro tiene lo que dijiste. No se borró nada.
+NOVO 104 (es/rico) «no cambies el biberón de las 14:20» esp: 0
+   ENTROU feed 22 14:20 m=bottle
+PERG 104 (es/pouco) «el Apiretal no fue 3, fue tres y medio» esp: C 22T12:00 3,5 ml  :: No sé qué registro corregir | Cerrar | «» | No ha cambiado nada. Di también qué fue, por ejemplo «el último bi
+PERG 104 (es/pouco) «corrige el Dalsy a medio ml» esp: C 22T16:00 0,5 ml  :: No sé qué registro corregir | Cerrar | «» | No ha cambiado nada. Di también qué fue, por ejemplo «el último bi
+NOVO 104 (fr/rico) «l'Advil de 7h30 c'était 2,5 ml» esp: C 22T07:30 2,5 ml
+   ENTROU med 22 19:30 name=Advil dose=2,5 ml
+PERG 104 (fr/rico) «pardon, le Doliprane c'était quatre et demi» esp: C 22T10:15 4,5 ml  :: Je ne sais pas quel enregistrement corriger | Fermer | «» | Rien n'a changé. Dis aussi ce que c'était, par exe
+NOVO 104 (fr/rico) «l'Advil de 13h40 c'était à 13h55» esp: C 22T13:40 13:55
+   ENTROU med 22 13:55 name=Advil
+PERG 104 (fr/rico) «le médicament de 13h40 c'était du Doliprane, pas de l'Advil» esp: C 22T13:40 Doliprane  :: C'est déjà le cas | Fermer | «» | Advil · 2,5 ml · donné · 13:40 | Cet enregistrement a déjà cette valeur. Rie
+NOVO 104 (fr/rico) «le dernier biberon était de cent ml» esp: C 22T18:15 100
+   ENTROU feed 22 20:00 m=bottle ml=100
+PERG 104 (fr/rico) «corrige le deuxième biberon d'aujourd'hui à 120 ml» esp: C 22T10:30 120  :: Lequel de ces enregistrements ? | Annuler | «» | Biberon · 90 ml · Lait infantile · 18:15 | Biberon · 140 ml ·
+ANTIGO 104 (fr/rico) «corrige le dernier biberon, c'était 10 ml de moins» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+PERG 104 (fr/rico) «corrige le dernier Advil à la moitié» esp: C 22T19:10 1,5 ml  :: Je ne sais pas quel enregistrement corriger | Fermer | «» | Rien n'a changé. Dis aussi ce que c'était, par exe
+PERG 104 (fr/rico) «corrige le dernier Advil au double» esp: C 22T19:10 6 ml  :: C'est déjà le cas | Fermer | «» | Advil · 3 ml · donné · 19:10 | Cet enregistrement a déjà cette valeur. Rien 
+NOVO 104 (fr/rico) «la couche de 17h30 c'était juste pipi» esp: C 22T17:30 d=0
+   ENTROU nappy 22 17:30 w=1 d=0
+NOVO 104 (fr/rico) «la sieste de l'après-midi s'est terminée à 17h» esp: C 22T15:00 17:00
+   ENTROU sleep 22 16:00 
+ANTIGO 104 (fr/rico) «corrige la nuit, elle s'est endormie à 22h» esp: C 21T21:30 22:00
+   SAIU sleep 22 15:00-22 16:20 type=nap  ENTROU sleep 21 22:00-22 16:20 type=nap
+NOVO 104 (fr/rico) «la dernière tétée c'était à gauche» esp: C 22T16:45 lm
+   ENTROU feed 22 20:00 m=breast s0=L s1=L
+ANTIGO 104 (fr/rico) «supprime l'Advil de midi» esp: D 22T13:40
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU (nada)
+PERG 104 (fr/rico) «supprime le deuxième Advil d'aujourd'hui» esp: D 22T13:40  :: Je n'ai pas trouvé cet enregistrement | Fermer | «» | Aucun enregistrement ne correspond à ce que tu as dit. R
+ANTIGO 104 (fr/rico) «efface la nuit dernière» esp: D 21T21:30
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU (nada)
+NOVO 104 (fr/rico) «ne change pas le biberon de 14h20» esp: 0
+   ENTROU feed 22 14:20 m=bottle
+NOVO 104 (fr/rico/g) «supprime le Célestène» esp: 0
+   ENTROU med 22 20:00 name=Supprime celestone
+NOVO 104 (pt/rico) «muda o brufen da uma e quarenta para 3 ml» esp: C 22T13:40 3 ml
+   ENTROU med 22 20:00 name=Muda o Brufen para dose=3 ml
+NOVO 104 (pt/rico) «o brufen das sete e meia da manhã foi dois e meio» esp: C 22T07:30 2,5 ml
+   ENTROU med 22 07:30 name=Brufen das
+PERG 104 (pt/rico) «enganei-me, o ben-u-ron foi quatro e meio» esp: C 22T10:15 4,5 ml  :: Já está assim | Fechar | «» | Ben-u-ron · 4 ml · dado · 10:15 | Este registo já tem esse valor. Nada mudou. | 
+NOVO 104 (pt/rico) «muda a hora do brufen das 13h40 para as 13h55» esp: C 22T13:40 13:55
+   ENTROU med 22 13:55 name=Muda do Brufen das para
+PERG 104 (pt/rico) «enganei-me no nome, às 10h15 foi brufen e não ben-u-ron» esp: C 22T10:15 Brufen  :: Já está assim | Fechar | «» | Ben-u-ron · 4 ml · dado · 10:15 | Este registo já tem esse valor. Nada mudou. | 
+NOVO 104 (pt/rico) «o último biberão foi de cem ml» esp: C 22T18:15 100
+   ENTROU feed 22 20:00 m=bottle ml=100
+ANTIGO 104 (pt/rico) «corrige o biberão de 140 para 120» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (pt/rico) «corrige o biberão das dez e meia para 120 ml» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+PERG 104 (pt/rico) «corrige o segundo a contar do fim, o biberão, para 100» esp: C 22T14:20 100  :: Qual destes registos? | Cancelar | «» | Biberão · 90 ml · Fórmula · 18:15 | Biberão · 140 ml · Fórmula · 14:20
+PERG 104 (pt/rico) «corrige o segundo biberão de hoje para 115 ml» esp: C 22T10:30 115  :: Qual destes registos? | Cancelar | «» | Biberão · 90 ml · Fórmula · 18:15 | Biberão · 140 ml · Fórmula · 14:20
+ANTIGO 104 (pt/rico) «corrige o biberão da hora do lanche para 100 ml» esp: C 22T14:20 100
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=100 milk=formula
+PERG 104 (pt/rico) «corrige o biberão antes do da tarde para 100 ml» esp: C 22T10:30 100  :: Qual destes registos? | Cancelar | «» | Biberão · 90 ml · Fórmula · 18:15 | Biberão · 140 ml · Fórmula · 14:20
+NOVO 104 (pt/rico) «o biberão de anteontem foi 110 ml, corrige» esp: C 20T13:00 110
+   ENTROU feed 22 20:00 m=bottle ml=110 ## feed 20 15:00 m=bottle
+ANTIGO 104 (pt/rico) «corrige o biberão, foram menos 10 ml» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+PERG 104 (pt/rico) «corrige o último biberão, bebeu mais 20 ml» esp: C 22T18:15 110  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o brufen, dei mais meio ml» esp: C 22T19:10 3,5 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o último brufen para metade» esp: C 22T19:10 1,5 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o último brufen para o dobro» esp: C 22T19:10 6 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+NOVO 104 (pt/rico) «a última temperatura foi trinta e sete e meio» esp: C 22T19:00 37.5
+   ENTROU temp 22 20:00 c=37.5
+NOVO 104 (pt/rico) «a fralda das 17h30 foi só xixi» esp: C 22T17:30 w=1
+   ENTROU nappy 22 17:30 w=1 d=0
+NOVO 104 (pt/rico) «a fralda das 10h50 também tinha xixi» esp: C 22T10:50 w=1
+   ENTROU nappy 22 10:50 w=1 d=0
+NOVO 104 (pt/rico) «a sesta da tarde acabou às 17h» esp: C 22T15:00 17:00
+   ENTROU sleep 22 17:00 
+PERG 104 (pt/rico) «corrige a sesta da manhã, acordou às 10h20» esp: C 22T09:00 10:20  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o sono da noite, adormeceu às 22h» esp: C 21T21:30 22:00  :: Já está assim | Fechar | «» | Sono da noite · 8h 00m · até às 06:00 · 20/12/2026 22:00–06:00 | Este registo já
+NOVO 104 (pt/rico) «a última mama foi a esquerda» esp: C 22T16:45 lm
+   ENTROU feed 22 20:00 m=breast s0=L s1=L
+PERG 104 (pt/rico) «corrige a mamada do meio-dia para 15 minutos» esp: C 22T12:00 15  :: Já está assim | Fechar | «» | Peito (a decorrer) · 16:45 | Este registo já tem esse valor. Nada mudou. | É um 
+ANTIGO 104 (pt/rico) «apaga o brufen da hora de almoço» esp: D 22T13:40
+   SAIU med 22 19:10 name=Brufen dose=3 ml  ENTROU (nada)
+PERG 104 (pt/rico) «apaga o segundo brufen de hoje» esp: D 22T13:40  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+PERG 104 (pt/rico) «apaga o brufen de dois ml e meio de hoje» esp: D 22T13:40  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+PERG 104 (pt/rico) «apaga o sono desta noite» esp: D 21T21:30  :: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «apaga
+PERG 104 (pt/rico) «apaga o sono da noite de domingo» esp: D 20T22:00  :: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «apaga
+PERG 104 (pt/rico) «apaga a fralda de manhã cedo» esp: D 22T07:00  :: Qual destes registos? | Cancelar | «» | Fralda: cocó · 10:50 | Fralda: xixi · 07:00
+PERG 104 (pt/rico) «apaga a nota do vómito» esp: D 22T12:30  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+PERG 104 (pt/rico) «apaga o biberão mais recente» esp: D 22T18:15  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+NOVO 104 (pt/rico) «não quero apagar o brufen das 13h40» esp: 0
+   ENTROU med 22 13:40 name=Não quero apagar o Brufen das
+NOVO 104 (pt/rico) «não mudes o ben-u-ron» esp: 0
+   ENTROU med 22 20:00 name=Não mudes o Ben-u-ron
+NOVO 104 (pt/rico/g) «o primeiro paracetamol de hoje foi dois ml e meio» esp: C 22T07:30 2,5 ml
+   ENTROU feed 22 20:00 m=bottle ml=2.5 ## med 22 20:00 name=Primeiro paracetamol
+PERG 104 (pt/pouco) «apaga o sono da noite» esp: D 21T22:00  :: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «apaga
+PERG 104 (pt/pouco) «não eram cinco ml de brufen, eram quatro» esp: C 22T16:00 4 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/pouco) «corrige o brufen para meio ml» esp: C 22T16:00 0,5 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/pouco) «corrige o brufen para zero vírgula setenta e cinco ml» esp: C 22T16:00 0,75 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+NOVO 104 (pt/rico) «o brufen das 13h40 afinal foi às 13h55» esp: C 22T13:40 13:55
+   ENTROU med 22 13:40 name=Brufen das
+ANTIGO 104 (pt/rico) «corrige o biberão das duas e vinte para 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+NOVO 104 (pt/rico) «corrige o brufen da uma e quarenta para 3 ml» esp: C 22T13:40 3 ml
+   ENTROU med 22 20:00 name=Corrige o Brufen para dose=3 ml
+PERG 104 (pt/rico) «corrige o brufen das sete e meia para 3 ml» esp: C 22T07:30 3 ml  :: Já está assim | Fechar | «» | Brufen · 3 ml · dado · 19:10 | Este registo já tem esse valor. Nada mudou. | É u
+ANTIGO 104 (pt/rico) «corrige o biberão das sete menos um quarto para 100 ml» esp: C 22T06:45 100
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=100 milk=formula
+PERG 104 (pt/rico) «corrige a fralda das dez para as onze, era xixi» esp: C 22T10:50 w=1  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+ANTIGO 104 (pt-BR/rico) «corrige a mamadeira das dez e meia pra 120» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (en/rico) «correct the half past ten bottle to 120 ml» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (en/rico) «correct the ten thirty bottle to 120 ml» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (en/rico) «correct the bottle at twenty past two to 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+PERG 104 (en/rico) «delete the ten thirty bottle» esp: D 22T10:30  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+ANTIGO 104 (es/rico) «corrige el biberón de las diez y media a 120 ml» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (es/rico) «corrige el biberón de las dos y veinte a 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (fr/rico) «corrige le biberon de dix heures et demie à 120 ml» esp: C 22T10:30 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (fr/rico) «corrige le biberon de quatorze heures vingt à 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+PERG 104 (pt/rico) «muda o biberão de 130 para 100 ml, corrige» esp: C 22T10:30 100  :: Já está assim | Fechar | «» | Biberão · 100 ml · Fórmula · Ontem 07:00 | Este registo já tem esse valor. Nada 
+PERG 104 (pt/rico) «corrige o brufen de 2,5 para 3 ml» esp: C 22T13:40 3 ml  :: Já está assim | Fechar | «» | Brufen · 3 ml · dado · 19:10 | Este registo já tem esse valor. Nada mudou. | É u
+PERG 104 (pt/rico) «corrige o brufen de 2 ml para 3,5 ml de hoje» esp: C 22T07:30 3,5 ml  :: Qual destes registos? | Cancelar | «» | Brufen · 3 ml · dado · 19:10 | Brufen · 2,5 ml · dado · 13:40 | Brufen
+ANTIGO 104 (pt/rico) «corrige o biberão de 140 ml para 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (pt/rico) «corrige a temperatura de 38,4 para 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+ANTIGO 104 (pt-BR/rico) «corrige a mamadeira de 130 pra 100» esp: C 22T10:30 100
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=100 milk=formula
+ANTIGO 104 (en/rico) «correct the bottle from 140 to 120» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (en/rico) «correct the 140 ml bottle to 120 ml» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (en/rico) «correct the temperature from 38.4 to 38.1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+ANTIGO 104 (en/rico) «correct the Nurofen from 2.5 ml to 3.5 ml» esp: C 22T13:40 3.5 ml
+   SAIU med 22 19:10 name=Nurofen dose=3 ml  ENTROU med 22 19:10 name=Nurofen dose=3.5 ml
+ANTIGO 104 (es/rico) «corrige el biberón de 140 a 120» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (es/rico) «corrige la fiebre de 38,4 a 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+ANTIGO 104 (fr/rico) «corrige le biberon de 140 à 120» esp: C 22T14:20 120
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=120 milk=formula
+ANTIGO 104 (fr/rico) «corrige la température de 38,4 à 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+ANTIGO 104 (pt/rico) «apaga o brufen do almoço» esp: D 22T13:40
+   SAIU med 22 19:10 name=Brufen dose=3 ml  ENTROU (nada)
+PERG 104 (pt/rico) «apaga o brufen do meio-dia» esp: D 22T13:40  :: Qual destes registos? | Cancelar | «» | Brufen · 3 ml · dado · 19:10 | Brufen · 2,5 ml · dado · 13:40 | Brufen
+PERG 104 (pt/rico) «corrige o brufen do meio-dia para 3,5 ml» esp: C 22T13:40 3,5 ml  :: Qual destes registos? | Cancelar | «» | Brufen · 3 ml · dado · 19:10 | Brufen · 2,5 ml · dado · 13:40 | Brufen
+PERG 104 (pt/rico) «corrige o brufen do pequeno-almoço para 3 ml» esp: C 22T07:30 3 ml  :: Já está assim | Fechar | «» | Brufen · 3 ml · dado · 19:10 | Este registo já tem esse valor. Nada mudou. | É u
+PERG 104 (pt/rico) «apaga o brufen que dei ao acordar» esp: D 22T07:30  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+ANTIGO 104 (pt/rico) «apaga o biberão do lanche» esp: D 22T14:20
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU (nada)
+PERG 104 (pt-BR/rico) «apaga o Alivium do almoço» esp: D 22T13:40  :: Não encontrei esse registro | Fechar | «» | Não há nenhum registro com o que você disse. Nada foi apagado.
+PERG 104 (pt-BR/rico) «corrige o Alivium do café da manhã para 3 ml» esp: C 22T07:30 3 ml  :: Não sei qual registro corrigir | Fechar | «» | Nada mudou. Diga também o que foi, por exemplo «o última mamade
+PERG 104 (en/rico) «correct the lunchtime Nurofen to 3.5 ml» esp: C 22T13:40 3.5 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+PERG 104 (en/rico) «correct the breakfast Nurofen to 3.5 ml» esp: C 22T07:30 3.5 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+PERG 104 (en/rico) «delete the Nurofen I gave at lunch» esp: D 22T13:40  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+PERG 104 (en/rico) «delete the Nurofen I gave when she woke up» esp: D 22T07:30  :: I couldn't find that record | Close | «» | No record has what you said. Nothing was deleted.
+ANTIGO 104 (es/rico) «corrige el Dalsy del mediodía a 3,5 ml» esp: C 22T13:40 3,5 ml
+   SAIU med 22 19:10 name=Dalsy dose=3 ml  ENTROU med 22 19:10 name=Dalsy dose=3,5 ml
+PERG 104 (es/rico) «borra el Dalsy de la comida» esp: D 22T13:40  :: No encontré ese registro | Cerrar | «» | Ningún registro tiene lo que dijiste. No se borró nada.
+ANTIGO 104 (es/rico) «borra el Dalsy del desayuno» esp: D 22T07:30
+   SAIU med 22 19:10 name=Dalsy dose=3 ml  ENTROU (nada)
+ANTIGO 104 (fr/rico) «corrige l'Advil de midi à 3,5 ml» esp: C 22T13:40 3,5 ml
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU med 22 19:10 name=Advil dose=3,5 ml
+ANTIGO 104 (fr/rico) «supprime l'Advil du petit-déjeuner» esp: D 22T07:30
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU (nada)
+ANTIGO 104 (fr/rico) «supprime le biberon du goûter» esp: D 22T14:20
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU (nada)
+PERG 104 (pt/rico) «apaga a noite passada» esp: D 21T21:30  :: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «apaga
+PERG 104 (pt-BR/rico) «apaga a noite de sono» esp: D 21T21:30  :: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber |  | Corrigir o texto | Não percebi: «apag
+PERG 104 (en/rico) «correct last night's sleep, she woke up at 7» esp: C 21T21:30 07:00  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+PERG 104 (es/rico) «borra la noche pasada» esp: D 21T21:30  :: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender |  | Corregir el texto | No entendí: «
+ANTIGO 104 (es/rico) «borra la última noche» esp: D 21T21:30
+   SAIU med 22 19:10 name=Dalsy dose=3 ml  ENTROU (nada)
+PERG 104 (fr/rico) «supprime la nuit d'hier» esp: D 21T21:30  :: Lequel de ces enregistrements ? | Annuler | «» | Sommeil de nuit · 9h 00m · jusqu'à 06:30 · Hier 21:30–06:30 |
+ANTIGO 104 (fr/rico) «supprime la dernière nuit» esp: D 21T21:30
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU (nada)
+PERG 104 (fr/rico) «supprime la nuit» esp: D 21T21:30  :: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise |  | Corriger le texte | Pas compris : «
+ANTIGO 104 (fr/rico) «corrige la nuit, réveil à 7h» esp: C 21T21:30 07:00
+   SAIU sleep 22 15:00-22 16:20 type=nap  ENTROU sleep 22 19:00-22 20:00 type=nap
+PERG 104 (fr/rico) «efface le dodo de ce matin» esp: D 22T09:00  :: Lequel de ces enregistrements ? | Annuler | «» | Sieste · 1h 00m · jusqu'à 10:00 · 09:00–10:00 | Sommeil de nu
+ANTIGO 104 (pt/rico) «corrige o último biberão, bebeu menos 10 ml» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+PERG 104 (pt/rico) «corrige o último biberão, sobraram 20 ml» esp: C 22T18:15 70  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o último biberão, deixou 20 ml» esp: C 22T18:15 70  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o ben-u-ron, foi mais 1 ml» esp: C 22T10:15 5 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+ANTIGO 104 (pt/rico) «corrige o ben-u-ron, foi 1 ml a menos» esp: C 22T10:15 3 ml
+   SAIU med 22 10:15 name=Ben-u-ron dose=4 ml  ENTROU med 22 10:15 name=Ben-u-ron dose=1 ml
+PERG 104 (pt/rico) «corrige o ben-u-ron, cuspiu 1 ml» esp: C 22T10:15 3 ml  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+ANTIGO 104 (pt/rico) «corrige o ben-u-ron para menos 1 ml» esp: C 22T10:15 3 ml
+   SAIU med 22 10:15 name=Ben-u-ron dose=4 ml  ENTROU med 22 10:15 name=Ben-u-ron dose=1 ml
+ANTIGO 104 (pt-BR/rico) «corrige a última mamadeira, foram 10 ml a menos» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+ANTIGO 104 (en/rico) «correct the last bottle, it was 10 ml less» esp: C 22T18:15 80
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=10 milk=formula
+PERG 104 (en/rico) «correct the Calpol, it was 1 ml more» esp: C 22T10:15 5 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+PERG 104 (en/rico) «correct the Calpol, she spat out 1 ml» esp: C 22T10:15 3 ml  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+ANTIGO 104 (en/rico) «correct the last bottle, she left 20 ml» esp: C 22T18:15 70
+   SAIU feed 22 18:15 m=bottle ml=90 milk=formula  ENTROU feed 22 18:15 m=bottle ml=20 milk=formula
+ANTIGO 104 (es/rico) «corrige el Apiretal, fue 1 ml menos» esp: C 22T10:15 3 ml
+   SAIU med 22 10:15 name=Apiretal dose=4 ml  ENTROU med 22 10:15 name=Apiretal dose=1 ml
+PERG 104 (es/rico) «corrige el último biberón, dejó 20 ml» esp: C 22T18:15 70  :: No sé qué registro corregir | Cerrar | «» | No ha cambiado nada. Di también qué fue, por ejemplo «el último bi
+ANTIGO 104 (fr/rico) «corrige le Doliprane, c'était 1 ml de moins» esp: C 22T10:15 3 ml
+   SAIU med 22 10:15 name=Doliprane dose=4 ml  ENTROU med 22 10:15 name=Doliprane dose=1 ml
+PERG 104 (fr/rico) «corrige le dernier biberon, elle a laissé 20 ml» esp: C 22T18:15 70  :: Je ne sais pas quel enregistrement corriger | Fermer | «» | Rien n'a changé. Dis aussi ce que c'était, par exe
+ANTIGO 104 (pt/rico) «apaga o brufen e o ben-u-ron» esp: 0
+   SAIU med 22 19:10 name=Brufen dose=3 ml  ENTROU (nada)
+NOVO 104 (pt/rico) «apaga todas as fraldas de hoje» esp: 0
+   ENTROU nappy 22 20:00 w=0 d=0
+PERG 104 (pt/rico) «apaga a dose repetida de brufen» esp: D 22T19:10  :: Não encontrei esse registo | Fechar | «» | Não há nenhum registo com o que disseste. Nada foi apagado.
+PERG 104 (pt/rico) «corrige o ben-u-ron para dez e cinquenta» esp: C 22T10:15 10:50  :: Corrigir este registo? | Cancelar | «» | Antes | Ben-u-ron · 4 ml · dado · 10:15 | Depois | Ben-u-ron · 50 ml 
+ANTIGO 104 (pt/rico) «corrige o ben-u-ron e o brufen para 5 ml» esp: 0
+   SAIU med 22 19:10 name=Brufen dose=3 ml  ENTROU med 22 19:10 name=Brufen dose=5 ml
+PERG 104 (pt/rico) «corrige o ben-u-ron, foi uma hora antes» esp: C 22T10:15 9:15  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige o ben-u-ron, foi uma hora mais cedo» esp: C 22T10:15 9:15  :: Já está assim | Fechar | «» | Ben-u-ron · 4 ml · dado · 10:15 | Este registo já tem esse valor. Nada mudou. | 
+ANTIGO 104 (en/rico) «delete the Nurofen and the Calpol» esp: 0
+   SAIU med 22 19:10 name=Nurofen dose=3 ml  ENTROU (nada)
+PERG 104 (en/rico) «correct the Calpol, it was an hour earlier» esp: C 22T10:15 09:15  :: I don't know which record to correct | Close | «» | Nothing changed. Also say what it was, for example "the la
+ANTIGO 104 (es/rico) «borra el Dalsy y el Apiretal» esp: 0
+   SAIU med 22 19:10 name=Dalsy dose=3 ml  ENTROU (nada)
+PERG 104 (es/rico) «corrige el Apiretal, fue una hora antes» esp: C 22T10:15 09:15  :: No sé qué registro corregir | Cerrar | «» | No ha cambiado nada. Di también qué fue, por ejemplo «el último bi
+ANTIGO 104 (fr/rico) «supprime l'Advil et le Doliprane» esp: 0
+   SAIU med 22 19:10 name=Advil dose=3 ml  ENTROU (nada)
+PERG 104 (fr/rico) «corrige le Doliprane, c'était une heure plus tôt» esp: C 22T10:15 09:15  :: C'est déjà le cas | Fermer | «» | Doliprane · 4 ml · donné · 10:15 | Cet enregistrement a déjà cette valeur. R
+ANTIGO 104 (pt/rico) «apaga o brufen das 8 de ontem» esp: D 21T08:00
+   SAIU med 21 20:00 name=Brufen dose=2,5 ml  ENTROU (nada)
+ANTIGO 104 (pt/rico) «corrige a temperatura das oito e dez para 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+PERG 104 (pt/rico) «corrige a sesta da tarde, começou às 14h45» esp: C 22T15:00 14:45  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+PERG 104 (pt/rico) «corrige a nota, vomitou muito» esp: C 22T12:30 Vomitou muito  :: Não sei qual registo corrigir | Fechar | «» | Nada mudou. Diz também o que foi, por exemplo «o último biberão 
+ANTIGO 104 (es/rico) «corrige la temperatura de las ocho y diez a 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1
+PERG 104 (es/rico) «corrige el Dalsy de las ocho de la tarde de ayer a 3 ml» esp: C 21T20:00 3 ml  :: No sé qué registro corregir | Cerrar | «» | No ha cambiado nada. Di también qué fue, por ejemplo «el último bi
+ANTIGO 104 (fr/rico) «corrige la température de huit heures dix à 38,1» esp: C 22T08:10 38.1
+   SAIU temp 22 19:00 c=37.2  ENTROU temp 22 19:00 c=38.1

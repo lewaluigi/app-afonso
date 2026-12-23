@@ -1,0 +1,11 @@
+pt|brufen=5 ml;ben-u-ron=3 ml|Brufen e ben-u-ron às 16h, 5 ml e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Dei brufen e ben-u-ron às 16h, 5 ml e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Dei brufen e ben-u-ron, 5 ml e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Às 16h dei brufen e ben-u-ron, 5 ml e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Dei brufen e ben-u-ron às 16h, 5 e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Dei brufen e ben-u-ron às 16h, cinco ml e três ml respetivamente
+pt-BR|ibuprofeno=5 ml;dipirona=3 ml|Dei ibuprofeno e dipirona às 16h, 5 ml e 3 ml
+en|nurofen=5 ml;calpol=3 ml|Nurofen and Calpol at 4pm, 5 ml and 3 ml
+en|nurofen=5 ml;calpol=3 ml|Gave Nurofen and Calpol, 5 ml and 3 ml
+es|dalsy=5 ml;apiretal=3 ml|Le di Dalsy y Apiretal a las 16h, 5 ml y 3 ml
+fr|advil=5 ml;doliprane=3 ml|Advil et Doliprane à 16h, 5 ml et 3 ml

@@ -331,3 +331,51 @@ Provas, testado localmente:
 - Oito erros de propósito (`e-erros-corrigir.py`), incluindo os três que tinham escapado ao verificador (E1, E5, E10): oito apanhados. O E10 escapou à primeira e obrigou a juntar um teste.
 
 Fica por fazer: «o Calpol das 8h era afinal 4 ml» em inglês propõe registos novos em vez de corrigir; «exclui», «quita» e «retire» não são lidos como apagar. Nada disto muda um registo guardado.
+
+## Frases seladas, terceiro conjunto (commit `00fcd4c`)
+
+Cem frases em português europeu, escritas e avaliadas por um agente que não vê o código. Quem corrige a app não as abriu.
+
+| Versão | Certas | Parciais | Erradas | Não percebidas | Erradas perigosas |
+|---|---|---|---|---|---|
+| 103 | 45 | 10 | 34 | 11 | 27 |
+| 104 | 64 | 9 | 24 | 3 | 19 |
+
+- «Perigosa» é um registo ou uma resposta falsa sem aviso de dúvida. Cinco das 19 gravam uma toma falsa ou com a hora por confirmar.
+- As correções são o ponto mais fraco: 5 certas em 15, e as 9 erradas são todas perigosas.
+- Da 103 para a 104 melhoraram 22 frases e pioraram 4, todas perigosas.
+- As 60 da auditoria: 31 certas na 103, 57 na 104, com 3 parciais e nenhuma errada.
+- Não medido: outras línguas, voz e telemóvel real.
+
+Com este resultado a 104 não está pronta, apesar de «Verificar tudo» estar verde em `00fcd4c` (51379532270). Foram pedidos ao agente os tipos de erro, sem as frases; a próxima medição com este conjunto já não é totalmente às cegas.
+
+## Quarto verificador (`e-verificador-104-4.md`, reprovou `00fcd4c`)
+
+Sete defeitos novos de gravidade 1: cinco a corrigir e apagar por texto (R1 a R5) e dois de doses em registos novos (R6 e R7).
+
+**Decisão: corrigir e apagar por texto deixa de propor a mudança.** Foram quatro reprovações seguidas nesta parte, com causas diferentes, e as regras mandam retirá-la ao fim de três. Uma frase como «corrige o biberão das dez e meia para 120 ml» abre agora a lista «Qual destes registos?»; a pessoa toca no registo e corrige-o ou apaga-o ela própria. Nada muda sozinho e nada é proposto. Custa um toque a mais. A leitura continua no código, desligada (`scDirect`, em `corrigir.js`), e os ensaios continuam a cobri-la.
+
+**Doses, corrigidas na causa:**
+
+- Miligramas com a parte decimal por extenso, a começar no ponto ou com espaço nos milhares: «um vírgula vinte e cinco mg» gravava 25 mg e grava 1,25 mg; «1 500 mg» gravava 500 mg e grava 1500 mg, a perguntar (R6).
+- «Dei brufen e ben-u-ron às 16h, 5 ml e 3 ml»: a primeira dose é do primeiro nome, e pergunta sempre (R7).
+- Já vinham da 102 e da 103: «era para dar 5 ml mas só tomou 3 ml» gravava 5 ml e um biberão de 3 ml; «cuspiu 3 ml» criava um biberão; «trois ml et demi d'Advil» gravava um biberão de 3 ml.
+- «Dei 2 ml de brufen e não quis comer» perdia a toma na 104 (regressão que nenhum verificador viu).
+- «Dei brufen ontem à noite?», perguntado à noite, negava a toma das 23:07.
+
+**Os 19 tipos de erro perigoso das frases seladas** (T-104v): o que é para dar mais tarde não fica como dado; «às 2» de um medicamento pergunta se foi de tarde ou de madrugada; o que fala de um registo já feito mostra os registos; a refeição recusada é uma nota; as horas de uma lista ficam cada uma no seu registo; «Outra hora» mantém o dia dito.
+
+Provas, testado localmente:
+
+| Ensaio | Agora | Código de `00fcd4c` |
+|---|---|---|
+| `node tests/assistente/corrigir-guardado.test.js` | 343 de 343 | falha |
+| `node tests/assistente/doses.test.js` | 985 de 985 | 960 de 985 |
+| As 457 frases do verificador e as suas 61 más (`frases.js`) | nenhuma propõe mexer num registo antigo | 61 mexiam mal |
+| Erros de propósito (`e-erros-104v.py`) | 14 de 14 apanhados | |
+
+Nos erros de propósito, voltar a ligar a proposta automática escapou à primeira, porque o próprio ensaio a desligava; o ensaio passou a verificar como a app abre. Estão incluídos os quatro erros que tinham escapado ao verificador e mudavam o que a app faz (M2, M7, M8, M9).
+
+O ensaio `doses` ignorava a variável `PARA`, que escolhe a pasta a testar. Uma corrida «no código antigo» estava na verdade a testar o novo. Está corrigido e o resultado da tabela já é o certo.
+
+**Fica por fazer:** «supositório de 125 mg» guarda «1 supositório» e perde os 125 mg (já existia); «muda» e «change» não são lidos como correção; «quantos ml de brufen dei ontem?» mostra o número de tomas e a lista, sem a soma.

@@ -1443,7 +1443,7 @@ function ledgerParse(text, now, ctx) {
       if (dm) { const q = /^\d/.test(dm[1]) ? lgNum(dm[1]) : /^uma?$/.test(dm[1]) ? 1 : 0.5; const u = /^(ml|mililitros|millilitres)$/.test(dm[2]) ? 'ml' : dm[2]; r.dose = `${String(q).replace('.', typeof LANG === 'string' && LANG === 'en' ? '.' : ',')} ${u}`; }
       else if (!sp && !mg && L === LG.pt && /\bsupositorio\b/.test(n)) r.dose = '1 supositório'; // a suppository is one
       let big3 = false; // "1.250 mg" is a thousand and more, "1,125 mg" is one and a bit: the sign says which, and the thousand is asked
-      if (mg && !dm && !sp) { const EN = typeof LANG === 'string' && LANG === 'en'; const th = /^[1-9]\d?p\d{3}$/.test(mg[1]) && new RegExp(`(?<![\\d.,])${mg[1].replace('p', EN ? ',' : '\\.')}(?!\\d)`).test(raw); if (th) big3 = true;  r.dose = `${th ? mg[1].replace('p', '') : mg[1].replace('p', EN ? '.' : ',')} ${/^(ui|iu)$/.test(mg[2]) ? mg[2].toUpperCase() : mg[2]}`; }
+      if (mg && !dm && !sp) { const EN = typeof LANG === 'string' && LANG === 'en'; const th = /^[1-9]\d?p\d{3}$/.test(mg[1]) && new RegExp(`(?<![\\d.,])${mg[1].replace('p', EN ? ',' : '\\.')}(?!\\d)`).test(raw); if (th || /(?:\b(?:virgula|ponto|coma|punto|virgule|point|comma)|\d|[.,]) ?$/.test(lgNorm(raw).slice(0, mg.index))) big3 = true; r.dose = `${th ? mg[1].replace('p', '') : mg[1].replace('p', EN ? '.' : ',')} ${/^(ui|iu)$/.test(mg[2]) ? mg[2].toUpperCase() : mg[2]}`; }
       // "2x5 ml", "duas vezes 2,5 ml", "2 ou 3 ml": two readings of a dose are always asked, never chosen in silence
       const x2 = dm && /(?:^|[^\da-z.,:])\d+(?:p\d+)? ?(?:x|×|\*|vez(?:es)?(?: de)?|times|veces|fois|ou|or|o|a|to|-|–)? ?$/.test(rest.slice(0, rest.indexOf(dm[0]))) || dm && /\b(?:entre|between) \d+(?:p\d+)? (?:e|y|et|and) \d/.test(n) || dm && /\b(?:\d+|duas|tres|two|three|dos|deux|trois) (?:vezes|times|veces|fois)\b|\b(?:twice|o dobro|the double|el doble)\b/.test(n);
       // and so is a dose no baby is given in one go: a number joined to another ("8 e 30 vírgula 5 ml") looks like this
@@ -1973,7 +1973,7 @@ function lgSubmit(text, voice) {
   // the repairs learned on this phone (aprender.js), then the model of baby phrases (frases.js)
   const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
   lgBegin(text, voice); lgRepaired(heard, fx); if (voice) { lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : []; }
-  const plan = lgPlanCopy(text);
+  let plan = lgPlanCopy(text); if (typeof scAfter === 'function') try { plan = scAfter(text, plan, Date.now()); } catch (e) { }
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, text)) return lgNano(text, plan);
@@ -2231,7 +2231,7 @@ function lgDoseRead(text, cur) {
 // An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.
 function lgSetWhen(r, a, v) {
   const now = Date.now(), key = r._upd ? 'end' : 'ts', len = !r._upd && r.end != null ? r.end - r.ts : null;
-  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); return x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
+  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); return !r._upd && day0(r[key]) < day0(now) ? lgMk(r[key], 0, +m[1], +m[2], now) : x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
   if (!(t > 0)) return;
   if (a.why === 'start') { if (r.end != null && t > r.end) t = lgYest(t); r.ts = t; } // the start of a sleep: its end stays
   else { r[key] = t; if (len != null) r.end = Math.min(t + len, now); }
