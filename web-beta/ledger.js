@@ -1636,7 +1636,7 @@ function lgwApply(a, v) {
     case 'pick': if (v === 'b') lgSetVal(r, a.field, a.b); a.answered = 1; break;
     case 'kind': if (v === 'b') lgDraft[a.i] = { ...a.alt }; a.answered = 1; break;
     case 'when': lgSetWhen(r, a, v); break;
-    case 'dose': { const d = v === 'y' || v === 'none' ? v : lgDoseHeard(v, r.dose) || (/^\d.*\p{L}/u.test(v) && parseFloat(v) > 0 && !/\d\s*(?:-|ou|or|o|a|to)\s*\d/.test(v) ? v : null); if (d) { lgSetDose(r, d); a.answered = 1; } break; } // (what is not an amount changes nothing: the warning stays)
+    case 'dose': { const d = v === 'y' || v === 'none' ? v : lgDoseHeard(v, r.dose) || (/^\d+(?:[.,]\d+)?\s*(?:colher\p{L}*|cuchar\p{L}*|(?:tea|table)?spoons?|tsp|cuill\p{L}*|saquetas?|sachets?|sobres?|puffs?|inala\p{L}*|jatos?|p[ií]lulas?|pills?|doses?|dosis)$/iu.test(String(v).trim()) && parseFloat(v) > 0 ? String(v).trim() : null); if (d) { lgSetDose(r, d); a.answered = 1; } break; } // (what is not an amount changes nothing: the warning stays)
     case 'whom': if (a.between && typeof lrnTimeVote === 'function') lrnTimeVote(v === 'b' ? 'next' : 'prev'); if (v === 'b') { const ids = a.ids || [...new Set([a.i, a.j])]; ids.forEach((k, n) => { if (lgDraft[k]) lgDraft[k] = { ...lgDraft[k], ts: a.b[n].ts, end: a.b[n].end, _t: a.b[n]._t }; if (lgDraft[k] && lgDraft[k].end == null) delete lgDraft[k].end; }); } a.answered = 1; break;
   }
 }
@@ -1645,21 +1645,25 @@ function lgSetDose(r, v) {
   if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40);
   delete r._dq;
 }
-// What was said or written about a dose in doubt: 'y' (it is right), 'none' (leave it out), the amount, or null when it is not
-// clear. The amount goes before a "sim", and in "não foram 30 ml, foram 3 ml" the dose is the one that is not denied
+// What was said or written about a dose in doubt: 'y' (it is right), 'none' (leave it out), the amount, or null. Only what
+// can be read in one way counts: one amount and words that say nothing else ("sim, foram 3", "não, dois e meio"). A time, a
+// second amount, milligrams or any other word ("às 5 da tarde", "3 em vez de 30", "de 8 em 8 horas") leave the dose in doubt,
+// with its warning: a wrong answer kept in silence is worse than asking again
+const LG_DOSE_OK = new RegExp('^(?:' + 'sim|si|yes|yeah|oui|ok|certo|nao|no|not|non|pas|ah|afinal|na|verdade|foram|foi|eram|era|sao|e|fueron|fue|son|es|it|was|were|is|he|she|had|c|cetait|etait|ce|n|dei|deu|di|gave|i|donne|so|apenas|only|just|solo|seulement|mas|but|pero|mais|de|of|o|a|the|el|la|le|l|d|dose|dosis|bem|isso|exato|exacto' + ')$');
 function lgDoseHeard(text, cur) {
-  const sep = LANG === 'en' ? '.' : ',', unit = String(cur || '').replace(/^[\d.,\s]+/, '') || 'ml', t = String(text || '').trim().replace(/[\s.!?]+$/, '').replace(/^[.,](?=\d)/, '0' + sep), n0 = lgNorm(t);
-  if (/\b(?:sem|sin|sans|without(?: a)?|no) (?:a |la )?(?:dose|dosis)\b/.test(n0)) return 'none';
-  if (/(?:^|\s)\d+(?:p\d+)?\s*(?:-|–|ou|or|o|a|to|x|vezes|times|veces|fois)\s*\d/.test(lgNorm(vozFix(t, LANG)))) return null; // "2 ou 3 ml": still in doubt
-  const re = new RegExp(lgL().dose.source, 'g'), end = new RegExp(VF_DU, 'iu'), parts = t.split(/[,;](?!\d)\s*|\s+(?=(?:mas|but|pero|mais)\s)|(?<!(?:^|\s)(?:não|nao|no))\s+(?=(?:foram|foi|fueron|fue|it was|c['’]était)\s)/iu).filter(x => x && x.trim());
-  const vals = []; let u0 = null;
-  for (const x of parts) { const w = x.trim(), neg = /(?:^|\s)(?:não|nao|no|not|non|pas|wasn['’]?t|n['’]était)(?=\s|$)/iu.test(w), body = w.replace(/^(?:sim|s[ií]|yes|yeah|oui|ok|não|nao|no|non)\s+(?=\S)/iu, '');
-    let z = lgNorm(vozFix(end.test(body) ? body : body.replace(/\s*(?:só|so|apenas|only|just|solo|sólo|seulement)$/iu, '') + ' ' + unit, LANG)), m = [...z.matchAll(re)]; if (!m.length && !end.test(body)) { z = lgNorm(body); const q = /(?:^|\s)(\d+(?:p\d+)?)(?=\s|$)/.exec(z); if (q) m = [[q[0], q[1], unit]]; }
-    for (const q of m) { const v = /^\d/.test(q[1]) ? lgNum(q[1]) : 0.5, f = String(v).replace('.', sep) + ' ' + q[2].replace(/^(?:mililitros|millilitres?)$/, 'ml'); if (v > 0) vals.push({ v, f, neg }); } }
-  const now = parseFloat(String(cur || '').replace(',', '.')); let ok = vals.filter(x => !x.neg); if (!ok.length && vals.length === 1 && vals[0].v !== now) ok = vals;
-  const uniq = [...new Map(ok.map(x => [x.v, x])).values()]; if (uniq.length > 1 && vals.some(x => x.neg)) for (const d of vals.filter(x => x.neg)) { const k = uniq.findIndex(x => x.v === d.v); if (k >= 0) uniq.splice(k, 1); }
-  if (uniq.length === 1) return uniq[0].f; if (uniq.length > 1 || vals.length) return null;
-  return lgYesNo(text) === true && n0.split(' ').length <= 4 ? 'y' : null;
+  const sep = LANG === 'en' ? '.' : ',', unit = String(cur || '').replace(/^[\d.,\s]+/, '') || 'ml', now = parseFloat(String(cur || '').replace(',', '.'));
+  const t = String(text || '').trim().replace(/[\s.!?]+$/, '').replace(/^[.,](?=\d)/, '0' + sep), n0 = lgNorm(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(?:deixar? |leave (?:it )?|dejar |laisser )?(?:sem|sin|sans|without(?: a)?|no) (?:a |la )?(?:dose|dosis)$/.test(n0)) return 'none';
+  if (LANG !== 'fr' && /\bmais\b/.test(n0)) return null; // "mais 2 ml" is more, not but
+  if (lgYesNo(text) === true && n0.split(' ').every(w => LG_DOSE_OK.test(w)) && !/\b(?:nao|no|not|non|pas)\b/.test(n0)) return 'y';
+  // each part said: "não foram 30 ml" | "foram 3 ml"
+  const one = x => { const w = x.trim(), neg = /(?:^|\s)(?:não|nao|no|not|non|pas|wasn['’]?t)(?=\s|$)/iu.test(w), z = lgNorm(vozFix(new RegExp(VF_DU, 'iu').test(w) ? w : w + ' ' + unit, LANG)).replace(/['’,;.]/g, ' ').replace(/\s+/g, ' ').trim(), m = [...z.matchAll(new RegExp(lgL().dose.source, 'g'))];
+    if (m.length > 1) return null; const left = (m[0] ? z.replace(m[0][0], ' ') : z.replace(new RegExp('\\s' + lgNorm(unit) + '$'), '')).trim(); if (left && !left.split(/\s+/).every(y => LG_DOSE_OK.test(y))) return null;
+    return m[0] ? { v: /^\d/.test(m[0][1]) ? lgNum(m[0][1]) : 0.5, u: m[0][2].replace(/^(?:mililitros|millilitres?)$/, 'ml'), neg } : { neg }; };
+  const P = t.split(/[,;](?!\d)\s*|\s+(?=(?:mas|but|pero|mais)\s)|(?<!(?:^|\s)(?:não|nao|no))\s+(?=(?:foram|foi|fueron|fue|it was|c['’]était)\s)/iu).filter(x => x && x.trim()).map(one); if (!P.length || P.includes(null)) return null;
+  const V = P.filter(x => x.v != null), yes = V.filter(x => !x.neg), no = V.filter(x => x.neg); // ("não 3 ml", with nothing else, is "não: 3 ml" only when it is another amount)
+  const r = yes.length === 1 && no.every(x => x.v === now && x.v !== yes[0].v) ? yes[0] : !yes.length && no.length === 1 && P.length === 1 && no[0].v !== now ? no[0] : null;
+  return r && r.v > 0 ? String(r.v).replace('.', sep) + ' ' + r.u : null;
 }
 // An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.
 function lgSetWhen(r, a, v) {
