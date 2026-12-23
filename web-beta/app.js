@@ -6,31 +6,34 @@
 // The service worker of 102 and earlier can serve the page of one version with the files of another (a page kept apart
 // for "/?code=…" or "/?a=feed"). Without the files this one needs nothing may run, and above all nothing may be written:
 // the old pages kept are dropped and everything is asked for again; without internet, it is said instead of a white page.
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function') {
-  (async () => {
-    const say = () => {
-      const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
-      document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
-      document.querySelector('#half h1').textContent = t[0]; document.querySelector('#half p').textContent = t[1]; const b = document.querySelector('#half button'); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
-    };
-    try {
-      const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) return say(); sessionStorage.setItem('half', n + 1);
-      // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
-      // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
-      // still there to say it the next time.
-      if (window.caches) {
-        const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
-        for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
-        const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
-        try {
-          for (const [k, u] of kept) await (await caches.open(k)).delete(u);
-          const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
-          const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
-        } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
-      }
-      location.reload();
-    } catch (e) { say(); }
-  })();
+// (the same text as in i18n.js, which may be the old one when this file is new, and the other way round: atualizar-partida.js checks it)
+async function halfUp() {
+  const say = wait => {
+    const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+    document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+  };
+  const slow = setTimeout(say, 1000, true);
+  try {
+    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+    // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+    // still there to say it the next time.
+    if (window.caches) {
+      const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+      const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+      try {
+        for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+      } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+    }
+    location.reload();
+  } catch (e) { clearTimeout(slow); say(); }
+}
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof vGraphs !== 'function') {
+  halfUp();
   throw new Error('half an update: the page is loaded again');
 }
 try { sessionStorage.removeItem('half'); } catch (e) { }
@@ -596,6 +599,8 @@ function dayEvents(d0) {
   const d1 = addDays(d0, 1);
   return [...EVENT_KINDS, 'growth'].flatMap(k => list(k)).filter(r => r.ts >= d0 && r.ts < d1 || r.k === 'sleep' && r.ts < d0 && (r.end || Date.now()) > d0).sort((a, b) => b.ts - a.ts);
 }
+// a number of feeds, or an average: what is written as 1 is singular
+const feedN = v => { const a = dc(r1(v)); return tx(a === '1' ? '{a} refeição' : '{a} refeições', { a }); };
 const feedW = n => n === 1 ? 'refeição' : 'refeições';
 function clockSvg(d0) {
   const d1 = addDays(d0, 1), now = Date.now(), C = 110, R = 78, ev = dayEvents(d0);
@@ -934,7 +939,7 @@ function sumRows(P) {
   const st = pdDays(pctx(), P.from, P.last), M = k => pdMean(st, k), n = M('feeds').n, one = P.day ? st[0] : null, G = medGroups(medDoses(P.from, P.to)), T = st.flatMap(s => s.temps), F = st.filter(s => s.temps.some(t => t.c >= 38)).length, mx = T.length ? dc(Math.max(...T.map(t => t.c)), 1) + UM + ' °C' : '', NO = tr('sem registos'), g = growthLast('kg', P.to);
   const v = k => one ? one[k] : M(k).v, has = one ? one.rec : n, per = one ? '' : ' ' + tr('por dia');
   return [
-    ['feeds', 'feed', 'Alimentação', has ? tx(one && one.feeds === 1 ? '{a} refeição' : '{a} refeições', { a: dc(r1(v('feeds'))) }) + per + ' · ' + tx('biberão {a} ml, peito {b} min', { a: Math.round(v('ml')) + UM, b: Math.round(v('breastMin')) }) : NO],
+    ['feeds', 'feed', 'Alimentação', has ? feedN(v('feeds')) + per + ' · ' + tx('biberão {a} ml, peito {b} min', { a: Math.round(v('ml')) + UM, b: Math.round(v('breastMin')) }) : NO],
     ['sleep', 'sleep', 'Sono', has || one && one.sleep ? dur(v('sleep')) + per + ' · ' + tx('mais longo {a}', { a: dur(v('longest')) }) : NO],
     ['nappy', 'nappy', 'Fraldas', has ? tx('{a} xixi e {b} cocó', { a: dc(r1(v('wet'))), b: dc(r1(v('dirty'))) }) + per : NO],
     ['temp', 'temp', 'Temperatura', !T.length ? NO : one ? tx('máxima {a}', { a: mx }) + (F ? ' · ' + tr('Febre') : '') : [F ? tx(F === 1 ? 'febre em {n} dia' : 'febre em {n} dias', { n: F }) : tr('sem febre'), tx('máxima {a}', { a: mx })].join(' · ')],
@@ -970,7 +975,7 @@ function summaryText(mode) {
 function avgLines(st) {
   const M = k => pdMean(st, k), n = M('feeds').n;
   if (!n) return [tx('Sem médias: não há dias completos com registos neste período.')];
-  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: dc(r1(M('feeds').v)), b: Math.round(M('ml').v) + UM, c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
+  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: feedN(M('feeds').v), b: Math.round(M('ml').v) + UM, c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
     ...(st.some(d => d.today || !d.rec) ? [tx('O dia de hoje e os dias sem registos não entram nas médias.')] : [])];
 }
 function download(name, text, type) {

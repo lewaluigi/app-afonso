@@ -40,8 +40,13 @@ function pdfText(bytes) {
 }
 const pdfOf = async (p, mode) => pdfText(await p.evaluate(m => { let o = null; const f = pdfDoc; return Array.from(buildReport(m)); }, mode));
 const pdfAll = pages => pages.flat().map(i => i.t).join('\n');
+// the cells on the same line of the PDF as the first text that fits
+const rowAt = (pages, f) => { for (const pg of pages) { const a = pg.find(f); if (a) return pg.filter(i => Math.abs(i.y - a.y) < 1).sort((x, y) => x.x - y.x).map(i => i.t).filter(t => t !== ''); } return []; };
 const pick = async (p, v) => { await p.evaluate(() => { if (document.body.classList.contains('open')) closeSheet(); tab = 'hist'; hsub = 'week'; render(true); }); await p.click(`#view [data-a="repper"][data-v="${v}"]`, { timeout: 2000 }); };
 const setDates = async (p, a, b) => { await pick(p, 'x'); for (const [k, v] of [['b', b], ['a', a], ['b', b]]) await p.$eval(`#view [data-rep="${k}"]`, (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, v); };
+
+// The charts of the Week page (106): the table of each one, and whether a day before the first record or without records is drawn or written as zero.
+const weekRows = p => p.evaluate(() => { tab = 'hist'; hsub = 'week'; render(true); const o = {}; for (const c of document.querySelectorAll('#view [data-gr]')) { const g = [...c.querySelectorAll('svg g.b')], rows = [...c.querySelectorAll('tbody tr')].map(r => [...r.children].map(x => emText(x.textContent))); o[c.dataset.gr] = { big: c.querySelector('.grn b') ? emText(c.querySelector('.grn b').textContent) : '', leg: emText((c.querySelector('.legend') || {}).textContent || ''), rows, before: g.length - g.filter(x => x.querySelector('path')).length, zero: rows.some(r => /^0( |$)/.test(r[1])) || [...c.querySelectorAll('svg text.v')].some(x => x.textContent === '0') }; } return o; });
 
 // ---------- 1. the cases ----------
 const NOW = '2026-12-23T10:30:00', T = (d, h, m = 0) => new Date(2026, 11, 23 + d, h, m).getTime();
@@ -122,9 +127,9 @@ const CASES = {
     const p = await open(b, 'pt', NOW), R = []; for (let h = 1; h <= 22; h += 3) R.push({ k: 'feed', m: 'bottle', ts: T(-1, h), ml: 100 }); R.push({ k: 'feed', m: 'bottle', ts: T(0, 7), ml: 100 }); await seed(p, R, SET);
     await p.evaluate(() => { tab = 'hist'; hsub = 'week'; render(true); }); const w = clean(await p.$eval('#view', e => e.innerText)).replace(/\s+/g, ' ');
     ok(/média de 1 dia: 800/.test(w) && /média de 1 dia: 8 /.test(w), 'T-05 Semana: a média é do dia completo, 800 ml e 8 refeições: ' + w.slice(0, 700)); ok(/até agora/.test(w), 'T-05 Semana: hoje diz «até agora»');
-    ok((await p.$$('#view .bars .nod')).length === 20, 'T-05 Semana: os 5 dias sem registos não mostram zero');
-    const pages = await pdfOf(p), row = pages[0].filter(i => i.b && Math.abs(i.y - (pages[0].find(x => /^Média/.test(x.t)) || {}).y) < 1).map(i => i.t); ok(/1 dia/.test(row[0]) && row[1] === '8' && row[3] === '800', 'T-05 PDF: ' + row.join(' | '));
-    ok(/22\/12\/2026/.test(pdfAll(pages)) && /23\/12\/2026 \(até agora\)/.test(pdfAll(pages)) && pages[0].filter(i => i.t === 'sem registos').length === 5, 'T-05 PDF: 5 dias «sem registos» e hoje «até agora»');
+    const nod = await weekRows(p); ok(['ml', 'feeds'].every(k => nod[k] && nod[k].before === 5 && !nod[k].zero), 'T-05 Semana: os 5 dias sem registos não mostram zero: ' + JSON.stringify(nod));
+    const pages = await pdfOf(p), row = rowAt(pages, x => /^Média \(/.test(x.t)); ok(/1 dia/.test(row[0]) && row[1] === '8' && row[3] === '800', 'T-05 PDF: ' + row.join(' | '));
+    ok(/22\/12\/2026/.test(pdfAll(pages)) && /23\/12\/2026 \(até agora\)/.test(pdfAll(pages)) && pages.flat().filter(i => i.t === 'sem registos').length === 5, 'T-05 PDF: 5 dias «sem registos» e hoje «até agora»');
     const s = clean(await p.evaluate(() => summaryText('week'))); ok(/de 1 dia completo com registos: 8 refeições · 800 ml/.test(s) && (s.match(/: sem registos/g) || []).length === 5, 'T-05 resumo: ' + s);
     const r = await ask(p, 'em média quantos ml de biberão por dia'); ok(/^800 ml$/.test(clean(r.big)) && /Conta de 1 dia completo/.test(r.all), 'T-05 assistente: ' + r.all);
     // nothing but today: no average at all, instead of a wrong one
@@ -132,17 +137,20 @@ const CASES = {
     ok(!p.errs.length, 'T-05 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
   'T-09': async b => {
-    const p = await open(b, 'pt', NOW), G = [[-240, 3.4], [-150, 4.9], [-5, 8.35]].map(([d, kg]) => ({ k: 'growth', ts: T(d, 10), kg })), s9 = { ...SET, dob: '2026-03-20' };
+    const p = await open(b, 'pt', NOW), G = [[-240, 3.4], [-150, 4.9], [-5, 8.35]].map(([d, kg]) => ({ k: 'growth', ts: T(d, 10), kg })), s9 = { ...SET, dob: '2024-03-20' }; // 32 months: past the end of the curves (24 months since the 106)
     const see = async () => { await p.evaluate(() => { tab = 'health'; hesub = 'growth'; }).catch(() => { }); await p.evaluate(() => { for (const v of ['growth', 'cresc']) { const e = document.querySelector(`#view [data-a="sub"][data-v="${v}"]`); if (e) e.click(); } }); return clean(await p.$eval('#view', e => e.innerText)); };
     await seed(p, G, s9); await p.evaluate(() => { tab = 'health'; render(true); }); let v = await see();
-    ok(/A última medição, de 18\/12\/2026, foi 8,35 kg, sem percentil: as curvas desta app vão até aos 6 meses/.test(v), 'T-09 ecrã: a última é a de 9 meses, sem percentil: ' + v.slice(0, 900));
+    ok(/A última medição, de 18\/12\/2026, foi 8,35 kg, sem percentil: as curvas desta app vão até aos 24 meses/.test(v), 'T-09 ecrã: a última é a de 32 meses, sem percentil: ' + v.slice(0, 900));
     let pdf = pdfAll(await pdfOf(p)); ok(/Última medição: 8,35 kg, a 18\/12\/2026\. Sem percentil/.test(pdf) && !/Última medição: 4,9/.test(pdf), 'T-09 PDF: ' + (pdf.match(/Última medição.*/) || ['não há'])[0]);
-    ok(/18\/12\/2026 8,35 kg/.test(pdf) && /4,9 kg/.test(pdf), 'T-09 PDF: a lista das medições tem todas');
+    const T3 = await pdfOf(p); ok([['18/12/2026', '8,35 kg'], ['26/07/2026', '4,9 kg'], ['27/04/2026', '3,4 kg']].every(([d, w]) => { const l = rowAt(T3, x => x.t === d); return l.includes(d) && l.includes(w); }), 'T-09 PDF: a tabela das medições tem todas, cada peso na linha da sua data: ' + JSON.stringify(rowAt(T3, x => x.t === '18/12/2026')));
     // each language, on the screen: the sentence comes out whole
     for (const [l, w] of [['en', /The last measurement, on 18\/12\/2026, was 8\.35 kg, without a percentile|The last measurement, on 18\/12\/2026, was 8\.35 kg, no percentile/], ['es', /La última medición, del 18\/12\/2026, fue 8,35 kg, sin percentil/], ['fr', /La dernière mesure, du 18\/12\/2026, était de 8,35 kg, (?:sans|pas de) percentile/]]) { const p2 = await open(b, l, NOW); await seed(p2, G, s9); const t = clean(await p2.evaluate(() => { tab = 'health'; render(true); const e = document.querySelector('#view [data-a="sub"][data-v="growth"]'); if (e) e.click(); return document.querySelector('#view').innerText; })); ok(w.test(t) && !/Linhas|medições/.test(t), `T-09 ${l} ecrã: ` + (t.match(/.*8[.,]35 kg,.*/) || ['não aparece'])[0]); await p2.context().close(); }
-    await seed(p, G.slice(2), s9); pdf = pdfAll(await pdfOf(p)); ok(/Última medição: 8,35 kg/.test(pdf), 'T-09 PDF só com um peso de 9 meses: tem página de crescimento');
+    await seed(p, G.slice(2), s9); pdf = pdfAll(await pdfOf(p)); ok(/Última medição: 8,35 kg/.test(pdf), 'T-09 PDF só com um peso de 32 meses: tem página de crescimento');
     const r = await ask(p, 'quanto pesa?'); ok(/8,35 kg/.test(clean(r.big)) && /Sem percentil/.test(r.all), 'T-09 assistente: ' + r.all);
     await seed(p, [{ k: 'growth', ts: T(-10, 10), kg: 4.2 }], { ...SET, dob: '2026-11-13' }); pdf = pdfAll(await pdfOf(p)); ok(/Última medição: 4,2 kg, a 13\/12\/2026\. .*percenti[ls]/i.test(pdf) && !/Sem percentil/.test(pdf), 'T-09 com 1 mês o percentil continua: ' + (pdf.match(/Última medição.*/) || [''])[0]);
+    // 9 months, 8,35 kg, a boy: between two lines of the published WHO table (9 months: P15 8,0 kg, P50 8,9 kg), so there is a percentile
+    await seed(p, G, { ...SET, sex: 'm', dob: '2026-03-20' }); await p.evaluate(() => { tab = 'health'; render(true); }); v = await see(); ok(/A última medição, de 18\/12\/2026, foi 8,35 kg, entre os percentis 15 e 50/.test(v), 'T-09 ecrã: aos 9 meses a última medição tem percentil: ' + v.slice(0, 900));
+    pdf = pdfAll(await pdfOf(p)); ok(/Última medição: 8,35 kg, a 18\/12\/2026/.test(pdf) && !/Sem percentil/.test(pdf) && !/Última medição: 4,9/.test(pdf), 'T-09 PDF aos 9 meses: ' + (pdf.match(/Última medição.*/) || ['não há'])[0]);
     ok(!p.errs.length, 'T-09 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
   'T-10': async b => {
@@ -180,7 +188,7 @@ const CASES = {
   },
   'T-17': async b => {
     const p = await open(b, 'pt', NOW), R = []; for (let d = -12; d <= 0; d++) for (let h = 1; h < (d ? 24 : 10); h += 3) R.push({ k: 'feed', m: 'bottle', ts: T(d, h), ml: 100 }); await seed(p, R, SET);
-    await p.evaluate(() => { tab = 'hist'; hsub = 'week'; render(true); }); const bars = await p.$$eval('#view .trend', e => [...e[2].querySelectorAll('.bars span')].map(x => +x.textContent)), sum = bars.reduce((a, x) => a + x, 0);
+    const bars = (await weekRows(p)).ml.rows.map(x => +clean(x[1]).replace(/ ml$/, '')), sum = bars.reduce((a, x) => a + x, 0);
     let r = await ask(p, 'Quantos ml de biberão nos últimos 7 dias?'); ok(bars.length === 7 && clean(r.big) === sum + ' ml' && sum === 5100, `T-17 o assistente e as 7 barras dizem o mesmo: ${r.big} e ${sum}`);
     r = await ask(p, 'Quantos ml de biberão nos últimos 3 dias?'); ok(clean(r.big) === '1900 ml', 'T-17 «últimos 3 dias» são 3 dias: ' + r.big); ok(/17\/12 a 23\/12/.test((await ask(p, 'Quantos biberões nos últimos 7 dias?')).period), 'T-17 as datas do período estão à vista');
     ok(!p.errs.length, 'T-17 sem erros na consola: ' + p.errs[0]); await p.context().close();
@@ -189,7 +197,7 @@ const CASES = {
     const p = await open(b, 'pt', NOW), R = medRecs(); for (let d = -29; d <= 0; d++) { for (let h = 1; h < (d ? 24 : 10); h += 3) R.push({ k: 'feed', m: 'bottle', ts: T(d, h), ml: 100 }); R.push({ k: 'temp', ts: T(d, 8), c: 36.5 }, { k: 'note', ts: T(d, 7), text: 'Nota comprida do dia ' + d + ', com muitas palavras para ver se cabe numa linha do relatório ou se tem de passar para a seguinte sem ficar por cima de nada' }, { k: 'nappy', ts: T(d, 6), w: 1, d: 1, col: 'yellow' }); }
     R.push({ k: 'med', ts: T(-4, 10), name: 'Suspensão oral de amoxicilina com ácido clavulânico', dose: '2,5 ml de 12 em 12 horas durante 8 dias, como disse a pediatra na consulta', note: 'Bolçou um pouco a seguir' });
     await seed(p, R, SET); await pick(p, '30'); let pages = await pdfOf(p), t = pdfAll(pages);
-    ok(/Período: 24\/11\/2026 a 23\/12\/2026/.test(t) && pages[0].filter(i => i.x < 60 && /^\d\d\/\d\d\/2026$/.test(i.t)).length === 29, 'T-24 PDF de 30 dias: os 30 dias na tabela');
+    ok(/Período: 24\/11\/2026 a 23\/12\/2026/.test(t) && [...Array(30).keys()].every(i => { const d = dmy(T(-i, 12)), l = pages.flatMap(pg => pg.filter(x => x.t === d + (i ? '' : ' (até agora)') && x.x < 60).map(x => pg.filter(y => Math.abs(y.y - x.y) < 1).sort((a, b) => a.x - b.x).map(y => y.t))).filter(r => r.length >= 8); return l.length === 1 && l[0][1] === (i ? '8' : '3') && l[0][3] === (i ? '800' : '300'); }), 'T-24 PDF de 30 dias: os 30 dias na tabela');
     ok(/Vitamina D: 30 tomas/.test(t) && (t.match(/ 09:05\s+3 gotas/g) || []).length === 30, 'T-24 PDF: as 30 tomas da vitamina, sem cortes'); ok((t.match(/36,5 °C/g) || []).length >= 30 && /39,2 °C/.test(t), 'T-24 PDF: todas as temperaturas (antes, só as últimas 24)');
     ok([...Array(30).keys()].every(i => t.includes(`do dia ${-i},`)), 'T-24 PDF: todas as notas (antes, só as últimas 12)');
     // nothing on top of anything: each text against the others of the same line, the margins and the line below
@@ -256,11 +264,15 @@ async function oracle(b) {
   const eq = (sd, where, got, want) => { cmp++; got = clean(got).trim(); if (got !== String(want)) { (diff[where] = diff[where] || []).push(`conjunto ${sd}: ${where}: a app diz «${got}», o cálculo independente «${want}»`); } };
   for (let sd = 1; sd <= N; sd++) {
     const D = make(sd), X = truth(D); await p.clock.setSystemTime(new Date(D.now)); await seed(p, D.R, SET); const w = X.days(7), m = X.days(30);
-    // the Week page
-    const S = await p.evaluate(() => { tab = 'hist'; hsub = 'week'; render(true); return [...document.querySelectorAll('#view .trend')].map(c => ({ avg: c.querySelector('.hd .mute').textContent, v: [...c.querySelectorAll('.bars > div')].map(x => x.querySelector('span').textContent), l: [...c.querySelectorAll('.blab span')].map(x => x.textContent) })); });
-    const avgT = (l, f, ks) => { const a = ks.map(k => X.mean(l, k)); return a[0].n ? `média de ${a[0].n} ${a[0].n === 1 ? 'dia' : 'dias'}: ` + a.map(x => f(x.v)).join(' / ') : 'sem média: ainda não há dias completos'; };
-    const hrs = v => one(v / 60) + 'h', cards = [[x => hrs(x.sleep), avgT(w, hrs, ['sleep']), x => x.any || x.sleep > 0], [x => one(x.feeds), avgT(w, one, ['feeds']), x => x.any], [x => String(x.ml), avgT(w, v => String(Math.round(v)), ['ml']), x => x.any], [x => x.wet + '/' + x.dirty, avgT(w, one, ['wet', 'dirty']), x => x.any]];
-    cards.forEach(([f, a, show], i) => { const c = S[i] || { v: [], avg: '', l: [] }; eq(sd, `Semana, gráfico ${i + 1}`, c.v.join(' '), w.map(x => show(x) ? f(x) : '–').join(' ')); eq(sd, `Semana, média ${i + 1}`, c.avg, a); });
+    // the Week page: the table of each chart, its large number and its average, day by day since the first record
+    const S = await weekRows(p), t0 = Math.min(...D.R.map(x => x.ts)), seen = w.filter(x => x.t >= t0 || new Date(x.t).toDateString() === new Date(t0).toDateString());
+    const say = (v, a, z) => `${v} ${String(v) === '1' ? a : z}`, some = x => x.any, long = x => x.any || x.sleep > 0;
+    for (const [id, k, f, show] of [['ml', 'ml', v => Math.round(v) + ' ml', some], ['min', 'bm', v => Math.round(v) + ' min', some], ['feeds', 'feeds', v => say(one(v), 'vez', 'vezes'), some], ['sleep', 'sleep', H, long], ['nappy', 'nap', v => say(one(v), 'fralda', 'fraldas'), some]]) {
+      const c = S[id]; if (!w.some(x => x[k] > 0)) { eq(sd, `Semana, ${id}`, c ? 'há gráfico' : '', ''); continue; } if (!c) { eq(sd, `Semana, ${id}`, 'não há gráfico', 'gráfico'); continue; }
+      const N = id === 'nappy'; eq(sd, `Semana, ${id}, dias`, c.rows.map(q => [q[1], ...(N ? q.slice(2) : [])].join('/')).join(' '), seen.map(x => (show(x) ? [f(x[k]), ...(N ? [x.wet, x.dirty] : [])] : ['sem registos', ...(N ? ['', ''] : [])]).join('/')).join(' '));
+      const g = X.mean(w, k), last = [...w].reverse().find(show); eq(sd, `Semana, ${id}, número`, c.big, f(g.n ? g.v : last[k]));
+      eq(sd, `Semana, ${id}, média`, (c.leg.match(/média de .*?(?=hoje, até agora|$)/) || [''])[0], g.n ? `média de ${g.n} ${g.n === 1 ? 'dia' : 'dias'}: ${f(g.v)}` : '');
+    }
     // one day on the Day page
     const pickD = X.mid(-(sd % 9)), dx = X.per(pickD, X.mid(-(sd % 9) + 1)), dv = await p.evaluate(t => { viewDay = t; hsub = 'day'; render(true); return [...document.querySelectorAll('#view .count b')].map(e => e.textContent).join(' | '); }, pickD);
     eq(sd, 'Dia', dv, [dx.feeds, H(dx.sleep), H(dx.longest), `${dx.wet} / ${dx.dirty}`].join(' | '));
@@ -273,8 +285,8 @@ async function oracle(b) {
       eq(sd, `PDF de ${k} dias, tabela`, T1.map(x => x.join('|')).join('\n'), l.map(x => (x.any ? [day(x), x.feeds, Math.round(x.bm), x.ml, H(x.sleep), H(x.longest), x.wet, x.dirty, ...(x.temp != null ? [x.temp.toFixed(1).replace('.', ',') + ' °C'] : [])] : [day(x), tail(x)]).join('|')).join('\n'));
       const g = z => X.mean(l, z), nn = g('feeds').n; eq(sd, `PDF de ${k} dias, média`, (lines.find(x => /^Média \(/.test(x[0])) || []).join('|'), nn ? [`Média (${nn} ${nn === 1 ? 'dia' : 'dias'})`, one(g('feeds').v), Math.round(g('bm').v), Math.round(g('ml').v), H(g('sleep').v), H(g('longest').v), one(g('wet').v), one(g('dirty').v)].join('|') : '');
       const doses = l.flatMap(x => x.meds).sort((a, c) => a.ts - c.ts); eq(sd, `PDF de ${k} dias, tomas`, it.map(i => i.t).filter(t => /^\d\d\/\d\d\/\d{4} \d\d:\d\d\s+(\d,5 ml|3 gotas|dose não registada)$/.test(t)).map(t => t.replace(/\s+/g, ' ')).sort().join('\n'), doses.map(x => `${dmy(x.ts)} ${hm(x.ts)} ${x.dose || 'dose não registada'}`).sort().join('\n'));
-      const L = clean(text).split('\n'); eq(sd, `Resumo de ${k} dias, dias`, L.filter(x => /^\d\d\/\d\d\/\d{4}.*?: /.test(x)).map(x => x.replace(/( · temp\. .*| · (?:Vitamina|Paracetamol|Ben).*)$/, '')).join('\n'), l.map(x => day(x) + ': ' + (x.any ? `${x.feeds} refeições (${x.breast} ao peito${x.bm ? `, ${Math.round(x.bm)} min` : ''}; ${x.bottle} de biberão, ${x.ml} ml) · sono ${H(x.sleep)} (mais longo ${H(x.longest)}) · fraldas ${x.wet} xixi / ${x.dirty} cocó` : tail(x))).join('\n'));
-      eq(sd, `Resumo de ${k} dias, médias`, L.find(x => /médias?.*dias? completos?/i.test(x)) || '', nn ? `Médias por dia, de ${nn} ${nn === 1 ? 'dia completo' : 'dias completos'} com registos: ${one(g('feeds').v)} refeições · ${Math.round(g('ml').v)} ml de biberão · sono ${H(g('sleep').v)} · ${one(g('wet').v)} xixi / ${one(g('dirty').v)} cocó` : 'Sem médias: não há dias completos com registos neste período.');
+      const L = clean(text).split('\n'); eq(sd, `Resumo de ${k} dias, dias`, L.filter(x => /^\d\d\/\d\d\/\d{4}.*?: /.test(x)).map(x => x.replace(/( · temp\. .*| · (?:Vitamina|Paracetamol|Ben).*)$/, '')).join('\n'), l.map(x => day(x) + ': ' + (x.any ? `${say(x.feeds, 'refeição', 'refeições')} (${x.breast} ao peito${x.bm ? `, ${Math.round(x.bm)} min` : ''}; ${x.bottle} de biberão, ${x.ml} ml) · sono ${H(x.sleep)} (mais longo ${H(x.longest)}) · fraldas ${x.wet} xixi / ${x.dirty} cocó` : tail(x))).join('\n'));
+      eq(sd, `Resumo de ${k} dias, médias`, L.find(x => /médias?.*dias? completos?/i.test(x)) || '', nn ? `Médias por dia, de ${nn} ${nn === 1 ? 'dia completo' : 'dias completos'} com registos: ${say(one(g('feeds').v), 'refeição', 'refeições')} · ${Math.round(g('ml').v)} ml de biberão · sono ${H(g('sleep').v)} · ${one(g('wet').v)} xixi / ${one(g('dirty').v)} cocó` : 'Sem médias: não há dias completos com registos neste período.');
       eq(sd, `Resumo de ${k} dias, tomas`, L.filter(x => /^- .*(gotas|ml|dose não registada)$/.test(x)).join('\n'), doses.map(x => `- ${dmy(x.ts)} ${hm(x.ts)} ${x.name}: ${x.dose || 'dose não registada'}`).join('\n'));
     }
     // the assistant: the number in large
