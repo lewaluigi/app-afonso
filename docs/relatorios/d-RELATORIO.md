@@ -122,6 +122,8 @@ Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha 
 | C2 tudo perdido e dois bebés: o segundo voltava sem o que foi registado depois da cópia | Ao abrir um bebé a partir da cópia, entra também o que o diário tem dele | segundoComCopia | `n2` / `n2,x2` |
 | Outro bebé vazio da 102 no mesmo lugar | A marca conta o lugar todo | doisVazios | passa nos dois; protege contra voltar atrás |
 
+**A terceira versão foi aprovada** para os testes (`d-verificador-7.md`, sem edições, commit `0139338`), com duas perdas raras que já existiam: D1 (três bebés, tudo perdido, e o terceiro aberto antes do segundo: o segundo volta sem o que foi feito depois da cópia) e D2 (começar outro bebé depois de recusar recuperar, e a app morrer meio segundo depois).
+
 Ficam conhecidos, com gravidade baixa: C3 (duas mudanças do perfil, com a app morta entre elas, perdem a primeira), C4 (remover um bebé, criar outro no mesmo lugar e a app morrer em 4 segundos traz o removido de volta, sem mistura) e C5 (200 registos no mesmo instante).
 
 ## Horas de doses e registos por mostrar (T-103o)
