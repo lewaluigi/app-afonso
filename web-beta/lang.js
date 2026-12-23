@@ -1173,6 +1173,8 @@ TR.push(["Voltar a ler", "Read again", "Volver a leer", "Relire"],
 ["Hora deduzida: depois das {a}", "Time worked out: after {a}", "Hora deducida: después de las {a}", "Heure déduite : après {a}"],
 ["Falta a hora a que adormeceu", "The time they fell asleep is missing", "Falta la hora a la que se durmió", "Il manque l'heure d'endormissement"],
 /* 104: assistente */
+["Não encontrei esse registo", "I couldn't find that record", "No encontré ese registro", "Je n'ai pas trouvé cet enregistrement"],
+["Não há nenhum registo com o que disseste. Nada foi apagado.", "No record has what you said. Nothing was deleted.", "Ningún registro tiene lo que dijiste. No se borró nada.", "Aucun enregistrement ne correspond à ce que tu as dit. Rien n'a été supprimé."],
 ["De manhã ou à tarde?", "Morning or afternoon?", "¿De la mañana o de la tarde?", "Le matin ou l'après-midi ?"],
 ["De manhã ou à tarde? Ficou {a}", "Morning or afternoon? Set to {a}", "¿De la mañana o de la tarde? Quedó {a}", "Le matin ou l'après-midi ? Mis à {a}"],
 ["Não disseste a hora certa: ficou {a}", "You did not say the exact time: set to {a}", "No dijiste la hora exacta: quedó {a}", "Tu n'as pas dit l'heure exacte : mise à {a}"],
