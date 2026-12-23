@@ -653,7 +653,7 @@ function repRange(mode) {
 function repHtml() {
   const r = repRange(), k = repP.k;
   return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['30', '30 dias'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>
-    ${k === 'x' ? `<div class="row"><label class="f" style="flex:1"><span>De</span><input type="date" data-rep="a" value="${isoD(r.from)}" max="${isoD(Date.now())}"></label><label class="f" style="flex:1"><span>Até</span><input type="date" data-rep="b" value="${isoD(r.last)}" max="${isoD(Date.now())}"></label></div>` : ''}<small>De ${dmy(r.from)} a ${dmy(r.last)}</small></div>`;
+    ${k === 'x' ? `<div class="dates"><label class="f"><span>De</span><input type="date" data-rep="a" value="${isoD(r.from)}" max="${isoD(Date.now())}"></label><label class="f"><span>Até</span><input type="date" data-rep="b" value="${isoD(r.last)}" max="${isoD(Date.now())}"></label></div>` : ''}<small>De ${dmy(r.from)} a ${dmy(r.last)}</small></div>`;
 }
 // The period changed: what is on screen (the Week page, the summary, the link) follows.
 function repChanged() { const sh = $('#sheet'); if (document.body.classList.contains('open') && $('#sumtx') && $('.reps', sh)) A.summary({ v: 'per' }); else if (document.body.classList.contains('open') && $('[data-a="sharemake"]', sh)) shareSheet(false); render(true); }
