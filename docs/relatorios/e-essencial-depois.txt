@@ -1,4 +1,4 @@
-≈ 577 frases com ruído ou com duas leituras possíveis ficaram com a outra leitura, a amarelo e com pergunta (permitido, não conta como falha). Exemplos:
+≈ 576 frases com ruído ou com duas leituras possíveis ficaram com a outra leitura, a amarelo e com pergunta (permitido, não conta como falha). Exemplos:
   ≈ ambiguas-0 «biberon à onze heures quarante cinq ml»: ml de bottle: 45 em vez de 5
   ≈ ambiguas-0 «biberon à onze heures quarante deux ml»: ml de bottle: 42 em vez de 2
   ≈ ambiguas-0 «biberon à neuf heures vingt sept ml»: ml de bottle: 27 em vez de 7
@@ -6,7 +6,7 @@
   ≈ ambiguas-0 «biberon à dix heures quarante sept ml»: ml de bottle: 47 em vez de 7
 # Voz essencial: registos perdidos e a mais
 
-Gerado por `node tests/voz/correr.js --essencial` (20000 frases por língua e nível). Os dois números têm de ser zero.
+Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/noite/ass/zv/voz-essencial.md` (20000 frases por língua e nível). Os dois números têm de ser zero.
 
 | Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Gerado por `node tests/voz/correr.js --essencial` (20000 frases por língua e n�
 | en | forte | 20000 | 0 | 0 | 0 | 19 | 12,9% |
 | es | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,7% |
 | es | leve | 20000 | 0 | 0 | 0 | 4 | 14,3% |
-| es | forte | 20000 | 0 | 0 | 0 | 22 | 14,5% |
+| es | forte | 20000 | 0 | 0 | 0 | 23 | 14,5% |
 | fr | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,9% |
 | fr | leve | 20000 | 0 | 0 | 0 | 3 | 14,6% |
 | fr | forte | 20000 | 0 | 0 | 0 | 24 | 14,7% |
@@ -51,7 +51,7 @@ Gerado por `node tests/voz/correr.js --essencial` (20000 frases por língua e n�
 | pares-1 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-1 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | pt | 277/280 | 0 | 0 | 0 | 0 | 0 |
-| pares-2 | pt-BR | 277/280 | 0 | 0 | 0 | 0 | 0 |
+| pares-2 | pt-BR | 278/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | en | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | es | 280/280 | 0 | 0 | 0 | 0 | 0 |
 | pares-2 | fr | 280/280 | 0 | 0 | 0 | 0 | 0 |
@@ -72,4 +72,5 @@ Gerado por `node tests/voz/correr.js --essencial` (20000 frases por língua e n�
 | ambiguas-2 | fr | 40/80 | 0 | 0 | 0 | 0 | 0 |
 
 **Tudo a zero.**
+
 

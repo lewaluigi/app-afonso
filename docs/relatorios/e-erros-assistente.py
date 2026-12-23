@@ -17,7 +17,7 @@ E = [
  ('E12 duas fraldas com duas horas viram uma', L, "s = lgManyTimes(s, L, lc);", "", 'T-22'),
  ('E13 a parte do dia fica sem perguntar a hora', L, "t.part ? { why: 'part', opts: t.part }", "false ? { why: 'part', opts: t.part }", 'T-60'),
  ('E14 um sinal de alarme passa por correção', C, "if (P && P.intent === 'alarm') return false;", "", 'T-07'),
- ('E15 sono de zero minutos guardado', L, "if (o.k === 'sleep' && o.end != null && !(o.end > o.ts) && !o.id) o =", "if (false) o =", 'T-19'),
+ ('E15 sono de zero minutos guardado', L, "if (lgNoStart(o)) o =", "if (false) o =", 'T-19'),
  ('E16 «rabinho» volta a ser banho', V, "medico medica rabinho rabinhos", "medico medica", 'T-18'),
 ]
 root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip(); so = sys.argv[1:]; mau = 0
