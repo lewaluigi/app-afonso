@@ -34,7 +34,7 @@ module.exports = ({ add, app, A, V }) => {
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
-  app('app', 'caixa'); add('app', 'graficos', ['node', A('graficos')]);
+  app('app', 'caixa'); add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador

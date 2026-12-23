@@ -375,7 +375,9 @@ function toast(msg, id, undo) {
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
 }
 const toastOff = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); }; // what the sheet says is not covered by the message before it
-function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
+// an older message that would lie over the sheet that opens goes away; the entry itself stays in the list, where it can be changed (T-38)
+function toastFit() { const t = $('#toast'); if (t.classList.contains('on') && t.offsetTop + t.offsetHeight > innerHeight - $('#sheet').offsetHeight) toastOff(); }
+function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); toastFit(); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() {
   if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away

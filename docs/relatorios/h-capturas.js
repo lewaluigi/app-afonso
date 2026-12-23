@@ -1,0 +1,20 @@
+'use strict';
+/* Capturas antes e depois da 106, a 390 px e deviceScaleFactor 2, só com dados inventados.
+   Uso: APP=<pasta web-beta> node docs/relatorios/h-capturas.js <passo> <antes|depois> */
+const L = require('../../tests/assistente/desenho/lib.js'), { phone, seed, days, path } = L;
+const [step, when] = process.argv.slice(2), NOW = '2026-12-23T15:00:00', NOITE = '2026-12-23T03:10:00';
+const home = p => p.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; render(true); });
+const go = (p, t, h, s) => p.evaluate(([t, h, s]) => { document.body.classList.remove('open'); tab = t; if (h) hsub = h; if (s) sub = s; render(true); scrollTo(0, 0); }, [t, h, s]);
+const card = (p, id) => p.evaluate(id => { const e = document.querySelector(`[data-gr="${id}"]`) || document.querySelector(id); if (e) { e.scrollIntoView({ block: 'start' }); scrollBy(0, -80); } }, id);
+const S = {
+  aviso: [['claro-pt', { font: 200 }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }], ['claro-fr', { font: 200, size: 'xl', lang: 'fr' }, async p => { await home(p); await p.evaluate(() => A.repbottle({})); }],
+    ['escuro-pt', { theme: 'night' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }], ['madrugada-pt', { theme: 'dawn' }, async p => { await home(p); await p.evaluate(() => { A.repbottle({}); A.q({ v: 'temp' }); }); }]]
+};
+(async () => {
+  const s = await L.serve(), b = await L.chromium.launch(), dir = path.join(__dirname, 'capturas'), out = [];
+  for (const [name, o, f, n = 30, extra] of S[step.replace(/^\d+-/, '')]) {
+    const p = await phone(b, s.url, { dsf: 2, ...o }); await seed(p, [...days(n, o.at || (o.theme === 'dim' ? NOITE : NOW)), ...(extra ? extra() : [])]); await f(p); await p.waitForTimeout(500);
+    const file = path.join(dir, `h-${step}-${when}-${name}.png`); await p.screenshot({ path: file }); out.push(file); if (p.errs.length) console.log(name, p.errs); await p.context().close();
+  }
+  await b.close(); s.close(); require('child_process').execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfor f in sys.argv[1:]: Image.open(f).convert("RGB").quantize(96).save(f, optimize=True)', ...out]); console.log(out.length + ' capturas');
+})();

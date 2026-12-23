@@ -1,0 +1,27 @@
+# node tests/assistente/desenho.test.js aviso
+✓ T-33 biberão registado, letra a 100%, 390 px, pt: o aviso não passa de um terço do ecrã e os botões tocam-se
+✓ T-39 T-33 registo apagado, letra a 100%, 390 px, pt: o aviso tem só «Anular»
+✓ apagar e anular, letra a 100%, 390 px, pt: o registo volta
+✓ aviso, letra a 100%, 390 px, pt: sem erros
+✓ T-33 biberão registado, letra a 150%, 390 px, es: o aviso não passa de um terço do ecrã e os botões tocam-se
+✓ T-39 T-33 registo apagado, letra a 150%, 390 px, es: o aviso tem só «Anular»
+✓ apagar e anular, letra a 150%, 390 px, es: o registo volta
+✓ aviso, letra a 150%, 390 px, es: sem erros
+✓ T-33 biberão registado, letra a 200%, 390 px, pt: o aviso não passa de um terço do ecrã e os botões tocam-se
+✓ T-39 T-33 registo apagado, letra a 200%, 390 px, pt: o aviso tem só «Anular»
+✓ apagar e anular, letra a 200%, 390 px, pt: o registo volta
+✓ aviso, letra a 200%, 390 px, pt: sem erros
+✓ T-33 biberão registado, letra a 200% e «Muito grande», 390 px, fr: o aviso não passa de um terço do ecrã e os botões tocam-se
+✓ T-39 T-33 registo apagado, letra a 200% e «Muito grande», 390 px, fr: o aviso tem só «Anular»
+✓ apagar e anular, letra a 200% e «Muito grande», 390 px, fr: o registo volta
+✓ aviso, letra a 200% e «Muito grande», 390 px, fr: sem erros
+✓ T-33 biberão registado, letra a 200% e «Muito grande», 320 px, en: o aviso não passa de um terço do ecrã e os botões tocam-se
+✓ T-39 T-33 registo apagado, letra a 200% e «Muito grande», 320 px, en: o aviso tem só «Anular»
+✓ apagar e anular, letra a 200% e «Muito grande», 320 px, en: o registo volta
+✓ aviso, letra a 200% e «Muito grande», 320 px, en: sem erros
+✓ T-38 aviso ainda à vista e folha da temperatura, day, letra a 100%: nenhum botão da folha fica tapado
+✓ T-38 aviso ainda à vista e folha da temperatura, dawn, letra a 100%: nenhum botão da folha fica tapado
+✓ T-38 aviso ainda à vista e folha da temperatura, dawn, letra a 150%: nenhum botão da folha fica tapado
+✓ T-38 aviso ainda à vista e folha da temperatura, day, letra a 200%: nenhum botão da folha fica tapado
+
+24/24
