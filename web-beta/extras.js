@@ -355,7 +355,7 @@ function runCommand(c) {
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
     case 'sleep': if (running('sleep')) return none('O sono já está a contar'); A.q({ v: 'sleep' }); return true;
     case 'tummy': A.q({ v: 'tummy' }); return true;
-    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); A.given({ v: m.id }); return true; }
+    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); lgBegin(c.n, true); lgDraft = []; lgW = null; EXTRA_ACTIONS.mdadd({ v: m.name }); return true; }
   }
   return false;
 }

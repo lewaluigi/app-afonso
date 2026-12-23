@@ -493,7 +493,7 @@ askRun = function (text) {
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', mdCard(text) + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.

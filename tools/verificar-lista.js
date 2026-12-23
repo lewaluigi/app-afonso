@@ -33,6 +33,8 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
+  for (const k of ['b', 'c', 'd', 'e']) add('assistente', 'rede-' + k, ['node', A('rede'), '{url}', '--so500', '--conj=rede-500' + k + '.json'], { t: 45 });
+  app('assistente', 'rede', { t: 60 }); // T-103t: nenhum medicamento dito ou escrito é gravado sem confirmação própria nem se perde sem aviso
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);

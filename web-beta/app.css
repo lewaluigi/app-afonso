@@ -602,3 +602,18 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* a title that opens something is a full touch target; a date never breaks in the middle */
 summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
 .nw{white-space:nowrap}
+
+/* ---------- the confirmation of a medicine (rede.js) ---------- */
+.mdf{display:block;margin:0 0 .7rem;font-size:var(--t-sub);color:var(--mute)}
+#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1.7rem;font-weight:700;color:var(--ink)}
+#sheet .mdf .mdin.mdd{font-size:1.15rem}
+#sheet .mdf .mdin[type=time]{font-size:1.5rem;padding-right:.3rem}
+#sheet .mdlack .mdin{box-shadow:inset 0 0 0 2px var(--amber);background:var(--amberbg)}
+.mdwhen,.mdbar{flex-wrap:wrap}
+.mdwhen .mdf{flex:1 1 9.5rem}
+.mdb{flex:1 1 8rem;hyphens:none}
+.mdwarn{color:var(--amber);font-weight:600;margin:.2rem 0 .6rem}
+.mdsaid{color:var(--mute);font-size:var(--t-body);margin:.6rem 0;overflow-wrap:anywhere}
+.mdbig{font-size:1.4rem;font-weight:700;margin:.4rem 0;overflow-wrap:anywhere}
+.mdmiss,.mdtwin{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber);overflow-wrap:anywhere}
+.mdmiss p,.mdtwin p{margin:.2rem 0 .5rem}

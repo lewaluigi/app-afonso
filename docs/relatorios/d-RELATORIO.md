@@ -352,3 +352,35 @@ No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando corr
 | `app.js` dentro do APK publicado | igual ao do commit | comparado com `cmp` |
 
 O site de testes não foi aberto a partir desta sessão: a rede não o permite. Nada foi testado num telemóvel real.
+
+## Rede de segurança dos medicamentos (T-103t)
+
+Pedida pelo dono em 23/12, em vez de mais regras por frase. Código: `web-beta/rede.js` e `web-beta/palavras.js`. Tudo o que está nesta secção foi testado localmente, em Chromium sem ecrã. Nada foi testado num telemóvel real.
+
+**O que faz**
+
+- Um medicamento dito ou escrito só é gravado depois de uma confirmação própria: nome, dose e hora em letra grande, com a frase original por baixo. Com várias tomas, há uma confirmação para cada uma. Em mãos livres, cada toma precisa do seu «sim».
+- A dose fica vazia se a frase tiver mais do que uma quantidade, uma negação ou correção, dois medicamentos, ou uma dose fora do habitual para a app. Os botões mostram só quantidades que estão na frase. A dose precisa de unidade, e uma hora no futuro é recusada.
+- Se a frase falar de um medicamento e nenhum registo o tiver, a app avisa e propõe registar. O aviso também aparece depois dos conselhos de saúde.
+- Se já houver uma toma do mesmo medicamento até 30 minutos antes ou depois, a app pergunta.
+- Cancelar diz qual a toma que não ficou registada.
+- A app nunca diz se uma dose é segura nem sugere quantidades.
+
+**Como sabe que se falou de um medicamento**, por esta ordem: uma lista de nomes; palavras gerais («xarope», «antibiótico», «gotas») e unidades que só os medicamentos têm; uma palavra que não é corrente na língua; e uma parte da frase com um verbo de dar, uma quantidade pequena ou uma hora, sem nada que a explique (leite, comida, fralda, sono). Esta última regra, sozinha e sem lista nenhuma, apanhou 1300 das 1586 frases com toma dos quatro primeiros conjuntos.
+
+**Frases cegas.** Cinco conjuntos de 500 frases, em cinco línguas, escritos por agentes que não viram o código. Cada conjunto é cego só na primeira passagem. As saídas estão em `d-rede-cegas.txt`.
+
+| Conjunto | Gravadas sem confirmação | Perdidas sem aviso | Dose errada já escrita |
+|---|---|---|---|
+| 1 | 1 (um nome com dois espaços, que o teste não reconheceu) | 59 | 4 |
+| 2 | 0 | 43 | 0 |
+| 3 | 0 | 6 | 0 |
+| 4 | 0 | 17 | 0 |
+| 5 | 0 | 4 (duas frases, lidas por texto e em conversa) | 0 |
+| Os cinco, depois das correções | 0 | 0 | 0 |
+
+As contagens são por leitura: cada frase de texto é lida também como conversa contínua. Uma toma perdida conta uma vez por leitura.
+
+**O que custa ao utilizador.** Nas 1701 frases normais de voz, sem medicamento, a app avisa sem razão em 19 (1,1%). Nas frases normais escritas de propósito para enganar, avisa em cerca de uma em cada seis. Na maior parte das tomas a dose tem de ser tocada ou escrita: a regra pedida esvazia-a sempre que há mais do que uma quantidade na frase, mesmo que a outra seja leite ou temperatura.
+
+**Erros de propósito:** `d-erros-103t.py`, saída em `d-erros-103t.txt`.
