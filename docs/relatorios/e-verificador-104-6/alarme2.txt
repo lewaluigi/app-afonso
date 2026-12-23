@@ -1,0 +1,16 @@
+en|high fever, very sleepy, gave calpol 3 ml|ALARME
+en|she has a fever and is very sleepy, gave calpol 3 ml|ALARME
+en|fever, really drowsy, gave calpol 3 ml|ALARME
+pt|tem febre e está muito sonolento, dei ben-u-ron 3 ml|ALARME
+pt|está com febre e muito parado, dei ben-u-ron 3 ml|ALARME
+pt|está com febre alta e não quer mamar, dei ben-u-ron 3 ml|ALARME
+pt|está com febre há 4 dias, dei ben-u-ron 3 ml|ALARME
+pt|tem febre e chora sem parar, dei ben-u-ron 3 ml|ALARME
+pt|tem febre e manchas vermelhas, dei ben-u-ron 3 ml|ALARME
+pt|tem febre e já vomitou 5 vezes, dei ben-u-ron 3 ml|ALARME
+br|tá com febre e muito molinha, dei dipirona 6 gotas|ALARME
+br|tá com febre e não quer mamar, dei dipirona 6 gotas|ALARME
+es|tiene fiebre y está muy dormido, le di apiretal 3 ml|ALARME
+es|tiene fiebre y no quiere comer nada, le di apiretal 3 ml|ALARME
+fr|il a de la fièvre et il dort tout le temps, donné doliprane 3 ml|ALARME
+fr|il a de la fièvre et des boutons, donné doliprane 3 ml|ALARME

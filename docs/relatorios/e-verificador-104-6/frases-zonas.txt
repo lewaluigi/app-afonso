@@ -1,0 +1,172 @@
+# escritas DEPOIS de ler o diff; relógio de referência 21:00
+pt|está mal disposto, dei 3 ml de ben-u-ron|med ben-u-ron 3 (não lista)
+pt|dei 3 ml de ben-u-ron às 14h, ficou mal disposto|med 3 @14:00
+pt|ela está mal, dei brufen 3 ml às 14h|med 3 @14:00
+pt|dei brufen 3 ml às 14h e ficou mal|med 3 @14:00
+pt|dei brufen 3 ml às 14h por engano|med 3 @14:00 (ou aviso)
+en|gave 5 ml of calpol by mistake at 2pm|med ou aviso; não perdido
+es|le di 5 ml de dalsy por error a las 14h|med ou aviso
+fr|j'ai donné 5 ml de doliprane par erreur à 14h|med ou aviso
+en|she is off her food, gave calpol 3 ml at 2pm|calpol 3 @14:00
+en|gave calpol 3 ml at 2pm, she threw it up twice|calpol 3 @14:00
+en|gave calpol 3 ml at 2pm, she's had it twice today|calpol 3 @14:00
+pt|dei ben-u-ron 3 ml às 14h, tem vómitos repetidos|med 3 @14:00
+pt|dei ben-u-ron 3 ml e não brufen|ben-u-ron 3
+pt|dei ben-u-ron 3 ml às 14h, não dei brufen|ben-u-ron 3 @14:00
+en|gave calpol 3 ml, not nurofen|calpol 3
+es|le di apiretal 3 ml y no dalsy|apiretal 3
+fr|j'ai donné doliprane 3 ml et pas advil|doliprane 3
+pt|amoxicilina 5 ml de 8 em 8 horas, dei às 14h|amox 5 @14:00 ou ASK
+pt|brufen 5 ml, a médica mandou dar, dei às 14h|brufen 5 @14:00 ou ASK
+pt|brufen 5 ml, é para dar de 8 em 8 horas, tomou às 14h|brufen 5 @14:00 ou ASK
+en|calpol 3 ml every 6 hours, gave it at 2pm|calpol 3 @14:00 ou ASK
+es|dalsy 3 ml cada 8 horas, se lo di a las 14h|dalsy 3 @14:00 ou ASK
+en|gave nurofen 2 ml at 1pm then had to give calpol 3 ml at 3pm|nurofen 2 @13; calpol 3 @15
+en|gave nurofen 2 ml at 1pm and woke her to give calpol 3 ml at 3pm|idem
+pt|dei brufen 2 ml às 13h e acordei-o para dar ben-u-ron 3 ml às 15h|brufen 2 @13; ben 3 @15
+pt|dei brufen 2 ml às 13h e a avó voltou para dar ben-u-ron 3 ml às 15h|idem
+pt|dei brufen 2 ml às 13h, tive de dar ben-u-ron 3 ml às 15h|idem
+es|le di dalsy 2 ml a las 13h y tuve que dar apiretal 3 ml a las 15h|idem
+fr|donné advil 2 ml à 13h et j'ai dû donner doliprane 3 ml à 15h|idem
+en|got up at 2am to give calpol 3 ml|calpol 3 @02:00 ou ASK
+en|managed to give calpol 3 ml at 2pm|calpol 3 @14:00
+pt|consegui dar 3 ml de ben-u-ron às 14h|ben 3 @14:00
+pt|acabei por dar 3 ml de ben-u-ron às 14h|ben 3 @14:00
+pt|tive de dar ben-u-ron 3 ml às 14h|ben 3 @14:00
+pt|levantei-me às 3h para dar ben-u-ron 3 ml|ben 3 @03:00 ou ASK
+es|me levanté a las 3h para darle apiretal 3 ml|idem
+fr|je me suis levé à 3h pour lui donner doliprane 3 ml|idem
+pt|tentei dar 3 ml de ben-u-ron mas não quis tomar|NADA/ASK
+pt|ben-u-ron 3 ml mas não quis mesmo tomar|NADA/ASK
+pt|ben-u-ron 3 ml mas ele não tomou nada|NADA/ASK
+pt|ben-u-ron 3 ml mas não tomou nem uma gota|NADA/ASK
+pt|preparei 3 ml de ben-u-ron mas não consegui dar|NADA/ASK
+pt|fui dar 3 ml de ben-u-ron e ele não quis de maneira nenhuma|NADA/ASK
+pt|a médica receitou 3 ml de ben-u-ron mas ainda não dei nenhum|NADA/ASK
+pt|a médica receitou 3 ml de ben-u-ron mas não comprei ainda|NADA/ASK
+pt|3 ml de brufen e não quis engolir nada|NADA/ASK
+en|tried 3 ml calpol but he didn't take any of it|NADA/ASK
+en|calpol 3 ml but she wouldn't take it at all|NADA/ASK
+en|calpol 3 ml but we didn't give it in the end|NADA/ASK
+es|apiretal 3 ml pero no lo quiso tomar|NADA/ASK
+es|apiretal 3 ml pero no quiso nada|NADA/ASK
+fr|doliprane 3 ml mais il n'a pas voulu le prendre|NADA/ASK
+fr|doliprane 3 ml mais il n'a rien voulu avaler|NADA/ASK
+br|dipirona 6 gotas mas ela não quis tomar de jeito nenhum|NADA/ASK
+pt|tomou banho e não tomou a vitamina D|vit D NADA
+pt|tomou o leite todo mas não tomou a vitamina D|vit D NADA
+pt|dei a sopa e não dei o antibiótico|antib NADA
+pt|dei o biberão de 120 e não dei a vitamina D|leite 120; vit NADA
+pt|deu a sopa e não lhe deu o brufen|brufen NADA
+en|gave her a bath but didn't give the vitamin D|vit NADA
+en|took the bottle but didn't take the calpol|calpol NADA
+es|le di la papilla y no le di el antibiótico|antib NADA
+fr|j'ai donné le bain et je n'ai pas donné la vitamine D|vit NADA
+pt|bebeu 120 ml e bolsou 20 ml às 14h|leite 120 @14:00 (ou ASK)
+pt|dei ben-u-ron 3 ml e cuspiu 1 ml às 14h|ben @14:00 (ou ASK)
+pt|dei 4 ml de brufen e não quis a sopa às 14h|brufen @14:00 (ou ASK)
+pt|dei 4 ml de brufen mas não quis jantar, isto às 19h|brufen 4 @19:00 (ou ASK)
+pt|dei 4 ml de brufen e não quis jantar, foi às 19h|brufen 4 @19:00 (ou ASK)
+pt|dei 4 ml de brufen e não baixou, 39 às 17h|brufen 4; temp 39 @17:00
+pt|dei brufen 3 ml e não melhorou e dei ben-u-ron 2 ml às 17h|brufen 3; ben 2 @17:00
+pt|dei brufen 3 ml às 14h e não baixou a febre e às 17h dei ben-u-ron 2 ml|brufen 3 @14; ben 2 @17
+en|gave calpol 3 ml at 2pm but the fever didn't go down so gave nurofen 2 ml at 5pm|calpol 3 @14; nurofen 2 @17
+en|gave calpol 3 ml at 2pm, didn't settle, gave nurofen 2 ml at 5pm|idem
+es|le di apiretal 3 ml a las 14h y no le bajó y le di dalsy 2 ml a las 17h|idem
+fr|doliprane 3 ml à 14h, la fièvre n'a pas baissé, advil 2 ml à 17h|idem
+pt|bebeu 120 e bolsou 20 ml e às 17h bebeu 90|leite 120; bolsar; leite 90 @17
+pt|bebeu 120 às 14h, bolsou 20 ml, bebeu mais 40 ml|leite 120 @14; 40
+pt|dei ben-u-ron 3 ml às 14h, cuspiu 1 ml, dei mais 1 ml|ben 3 @14 ASK; 1 ml
+pt|dei ben-u-ron 3 ml às 14h, vomitou 20 ml, voltei a dar 3 ml às 14h30|2 tomas
+pt|dei brufen 5 ml às 8h e às 16h|08:00 e 16:00
+pt|brufen 5 ml às 20h e às 8h|20 (hoje/ontem) e 08
+pt|dei ben-u-ron 3 ml ontem às 22h e hoje às 6h|ontem 22; hoje 06
+pt|dei ben-u-ron 3 ml às 23h e às 5h|ontem 23; hoje 05
+pt|dei ben-u-ron 3 ml às 22h, às 4h e às 10h|ontem 22, 04, 10
+pt|mamou às 22h, às 2h e às 6h|ontem 22, 02, 06
+pt|quatro fraldas: 6h, 9h, 12h e 18h|4 fraldas
+pt|duas fraldas às 7h e às 15h com cocó|2 cocó
+pt|3 biberões às 7h, 11h e 15h de 120|3 leites 120
+es|tres biberones: 7h, 11h y 15h|3
+fr|trois couches: 7h, 11h et 15h|3
+en|two nappies at 7 and 3, both poo|2 cocó
+pt|dei brufen e ben-u-ron às 14h, 2 ml e 3 ml|brufen 2 @14; ben 3 @14
+pt|vitamina D e ben-u-ron às 9h: 2 gotas e 3 ml|vit 2 gotas @9; ben 3 @9
+pt|brufen 2 ml e vitamina D 3 gotas às 14h|2 e 3 gotas
+pt|brufen às 14h e ben-u-ron às 16h, 2 e 3 ml|2 @14; 3 @16 ou ASK
+pt|dei ben-u-ron e brufen às 14h, 3 ml cada|3 e 3 ou ASK
+en|vitamin D and calpol, 3 drops and 2.5 ml|3 drops; 2.5
+fr|vitamine D et doliprane, 3 gouttes et 2 ml|3; 2
+es|vitamina D y dalsy a las 14h, 2 gotas y 4 ml|2; 4
+pt|paracetamol sessenta e dois vírgula cinco mg às 14h|62,5 mg
+pt|paracetamol às vinte e trinta e sete vírgula cinco mg|ASK
+pt|às duas trinta e sete vírgula cinco mg de paracetamol|37,5 ou ASK
+pt|paracetamol cento e vinte e cinco miligramas|125
+pt|ibuprofeno cento e quarenta miligramas às quinze horas|140 @15:00
+pt|paracetamol às sete da tarde cento e vinte mg|120 @19:00
+pt|vitamina D quatrocentas unidades|400 UI
+pt|dei mil unidades de vitamina D|1000 UI ou ASK
+fr|doliprane quatre-vingt-dix milligrammes|90 mg
+fr|doliprane quatre vingts mg à 14h|80 mg @14
+fr|doliprane cent cinquante mg|150
+fr|doliprane soixante-quinze mg|75
+en|tylenol one hundred and sixty mg|160
+en|tylenol eighty mg at two|80
+es|paracetamol ciento veinticinco mg|125
+es|ibuprofeno treinta y siete coma cinco mg|37,5
+pt|2h dormiu|sono?
+pt|dormiu 10h esta noite|sono 10h
+pt|2h acordado e a chorar|nota
+pt|1h de choro|nota
+pt|14h ben-u-ron 3 ml 16h brufen 2 ml|2 tomas
+pt|14h30 brufen 2 ml, 15h mamou 10 min à direita|2
+pt|2h30 dormiu depois do ben-u-ron 3 ml|med 3 agora/ASK, sono 2h30
+pt|3h seguidas a dormir|sono 3h
+pt|8h brufen 2 ml|@08:00
+pt|38,5 às 14h e dei ben-u-ron 3 ml, está prostrado|ALARME
+pt|febre 39, não acorda bem, dei brufen 3 ml|ALARME
+pt|febre 39 e manchas na pele que não desaparecem, dei ben-u-ron 3 ml|ALARME
+pt|febre e pescoço rígido, dei ben-u-ron 3 ml|ALARME
+pt|febre 39 e a moleirinha inchada, dei ben-u-ron 3 ml|ALARME
+pt|febre 39 e não faz xixi há 12 horas, dei brufen 3 ml|ALARME
+pt|febre 39 e vomita tudo, dei ben-u-ron 3 ml|ALARME
+pt|febre 39 e está a respirar muito depressa, dei ben-u-ron 3 ml|ALARME
+pt|febre 39 e lábios azuis, dei ben-u-ron 3 ml|ALARME
+pt|febre há 5 dias, dei ben-u-ron 3 ml|aviso
+pt|febre 40,5 dei brufen 3 ml|aviso temp alta + med
+pt|febre 39 e tremores, revirou os olhos, dei ben-u-ron 3 ml|ALARME
+en|fever 39 and won't wake up, gave calpol 3 ml|ALARME
+en|fever and a rash that doesn't fade, gave calpol 3 ml|ALARME
+en|fever 39, very floppy, gave calpol 3 ml|ALARME
+en|fever and grunting with each breath, gave calpol 3 ml|ALARME
+es|fiebre 39 y está muy decaído, le di apiretal 3 ml|ALARME
+es|fiebre y manchas en la piel, le di apiretal 3 ml|ALARME
+es|fiebre 39 y convulsionó, le di apiretal 3 ml|ALARME
+fr|fièvre 39 et il ne se réveille pas, donné doliprane 3 ml|ALARME
+fr|fièvre et taches violettes, donné doliprane 3 ml|ALARME
+br|febre 39 e molinho demais, dei dipirona 6 gotas|ALARME
+br|febre de 39 e não acorda direito, dei dipirona 6 gotas|ALARME
+pt|dei 10 ml de ben-u-ron em vez de 3 e está com febre|aviso, não calado
+pt|esse biberão bebeu 100 ml às 14h|leite 100 @14:00
+pt|aquela mamada das 14h durou 20 min|mamada/lista
+pt|dei ben-u-ron 3 ml às 14h, já está registado|lista
+pt|dei ben-u-ron 3 ml às 14h e apaguei a luz|med 3 @14
+pt|dei brufen 3 ml às 14h e troquei a fralda|med; fralda
+pt|troquei o lado e mamou 10 min à esquerda|mamada E10
+pt|já tomou o ben-u-ron das 14h, 3 ml|ben 3 @14
+pt|dei-lhe o ben-u-ron das 14h só às 15h, 3 ml|ben 3 @15 ou ASK
+pt|ben-u-ron 3 ml, vou dar uma volta|med ou ASK
+pt|ben-u-ron 3 ml às 14h, vou dar de jantar|med 3 @14
+pt|dei só 3 ml de ben-u-ron às 14h|med ben-u-ron 3 @14
+en|gave only 3 ml calpol at 2pm|calpol 3 @14
+pt|preparei 5 ml de brufen mas ele só tomou 3 ml|brufen 3
+pt|dei 5 ml de brufen mas só tomou metade|ASK
+pt|dei 5 ml de brufen às 14h e só dei 3 ml de ben-u-ron às 16h|5 @14; 3 @16
+pt|dei ben-u-ron 3 ml quando acordou às 14h|ben 3 @14
+pt|ela não quis dormir e dei 3 ml de ben-u-ron às 14h|ben 3 @14
+pt|como não baixou a febre dei brufen 3 ml às 14h|brufen 3 @14
+pt|não quis jantar, dei brufen 3 ml às 19h|brufen 3 @19
+pt|não estava a baixar e dei 3 ml de brufen às 14h|brufen 3 @14
+en|she didn't sleep so I gave calpol 3 ml at 2am|calpol 3 @02
+es|como no bajaba la fiebre le di dalsy 3 ml a las 14h|dalsy 3 @14
+fr|comme la fièvre ne baissait pas j'ai donné advil 3 ml à 14h|advil 3 @14

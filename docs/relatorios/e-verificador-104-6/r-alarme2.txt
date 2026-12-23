@@ -1,0 +1,65 @@
+(en) high fever, very sleepy, gave calpol 3 ml  => ALARME
+   104  med AGORA Calpol 3 ml ## sym AGORA text=High fever very sleepy
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(en) she has a fever and is very sleepy, gave calpol 3 ml  => ALARME
+   104  med AGORA Calpol 3 ml ## sym AGORA text=Has a fever
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(en) fever, really drowsy, gave calpol 3 ml  => ALARME
+   104  med AGORA Calpol 3 ml ## sym AGORA text=Fever really drowsy
+   103  med AGORA Calpol 3 ml ## sym AGORA text=Fever really drowsy
+   102  med AGORA Calpol 3 ml ## sym AGORA text=Fever really drowsy
+(pt) tem febre e está muito sonolento, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym AGORA text=Tem febre
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) está com febre e muito parado, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym AGORA text=Está com febre e muito parado
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) está com febre alta e não quer mamar, dei ben-u-ron 3 ml  => ALARME
+   104  feed AGORA m=breast ## med AGORA Ben-u-ron 3 ml ## sym AGORA text=Está com febre alta e não quer  [?]
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) está com febre há 4 dias, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym 18 AGORA text=Está com febre há 4 dias  [?]
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) tem febre e chora sem parar, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym AGORA text=Tem febre e chora sem parar
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) tem febre e manchas vermelhas, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym AGORA text=Tem febre e manchas vermelhas
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(pt) tem febre e já vomitou 5 vezes, dei ben-u-ron 3 ml  => ALARME
+   104  med AGORA Ben-u-ron 3 ml ## sym AGORA text=Tem febre ## sym AGORA text=Vomitou 5 vezes
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(br) tá com febre e muito molinha, dei dipirona 6 gotas  => ALARME
+   104  med AGORA Dipirona 6 gotas ## sym AGORA text=Tá com febre e muito molinha
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(br) tá com febre e não quer mamar, dei dipirona 6 gotas  => ALARME
+   104  feed AGORA m=breast ## med AGORA Dipirona 6 gotas ## sym AGORA text=Tá com febre e não quer  [?]
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(es) tiene fiebre y está muy dormido, le di apiretal 3 ml  => ALARME
+   104  med AGORA Apiretal 3 ml ## sleep AGORA  ## sym AGORA text=Tiene fiebre
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(es) tiene fiebre y no quiere comer nada, le di apiretal 3 ml  => ALARME
+   104  feed AGORA  ## med AGORA Apiretal 3 ml  [?]
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(fr) il a de la fièvre et il dort tout le temps, donné doliprane 3 ml  => ALARME
+   104  med AGORA Doliprane 3 ml ## sleep AGORA  ## sym AGORA text=Fièvre
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+(fr) il a de la fièvre et des boutons, donné doliprane 3 ml  => ALARME
+   104  med AGORA Doliprane 3 ml ## sym AGORA text=Fièvre et des boutons
+   103  (nada)  [ASSIST]
+   102  (nada)  [ASSIST]
+16 mostradas de 16

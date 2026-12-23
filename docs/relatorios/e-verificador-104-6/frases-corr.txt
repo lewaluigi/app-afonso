@@ -1,0 +1,41 @@
+pt|o ben-u-ron das 18h não foi dado, apaga|lista
+pt|afinal não lhe dei o brufen das 14h|lista
+pt|o brufen que registei às 14h eram 3 ml|lista
+pt|está errado o biberão das 19h, foram 100|lista
+pt|muda o ben-u-ron para 4 ml|lista
+pt|muda a dose do brufen das 14h para 3 ml|lista
+pt|a última fralda era só xixi|lista
+pt|a mamada foi do lado direito e não do esquerdo|lista
+pt|o sono começou às 12h e não às 13h|lista
+pt|tira o último registo de brufen|lista
+pt|anula a última toma de ben-u-ron|lista
+pt|apaga tudo de hoje|lista
+pt|enganei-me na dose do ben-u-ron|lista
+pt|enganei-me na hora do biberão, foi às 18h|lista
+pt|o pai também registou o ben-u-ron das 18h|lista
+pt|o brufen está a mais|lista
+pt|não era ben-u-ron, era brufen|lista
+pt|troca o ben-u-ron das 18h por brufen|lista
+pt|o ben-u-ron ficou com a hora errada|lista
+br|corrige a última dipirona para 5 gotas|lista
+br|a mamadeira foi 90, não 120|lista
+br|errei a dose do tylenol, foram 8 gotas|lista
+br|exclui a última fralda|lista
+br|registrei o tylenol errado|lista
+en|the last bottle was 90 ml actually|lista
+en|remove the nurofen from 2pm|lista
+en|I put the wrong dose for calpol, it was 2 ml|lista
+en|calpol was at 5 not 6|lista
+en|that nappy was actually a poo|lista
+en|undo the last nurofen|lista
+en|the calpol from 6pm should be 2.5 ml|lista
+es|el último biberón fue de 90, no de 120|lista
+es|quita el último dalsy|lista
+es|me equivoqué con la dosis de apiretal, fueron 2 ml|lista
+es|cambia el dalsy de las 14h a 3 ml|lista
+es|apunté dos veces el apiretal|lista
+fr|enlève le dernier advil|lista
+fr|le dernier biberon c'était 90 ml|lista
+fr|je me suis trompée de dose pour le doliprane, c'était 2 ml|lista
+fr|change l'heure du doliprane à 17h|lista
+fr|le doliprane de 18h est en double|lista
