@@ -63,11 +63,11 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
 - **Feito:** 102 no live. 103 no repositório e no ramo de trabalho (o código da 103 está em `web-beta/`; o `web/` continua na 102).
-- **A meio:** a 103 nos testes. A primeira publicação (`7a8d2c2`) pôs o site, mas o emulador falhou e por isso não saiu APK. O ensaio parava a app antes de o WebView escrever no disco; a mesma causa fazia perder um registo feito mesmo antes de a app ser morta, em todas as versões. Está corrigida (T-103m, `tests/assistente/salvar2/morta.js`).
+- **A meio:** a 103 nos testes. O diário que evita perder um registo quando a app morre logo a seguir foi reprovado duas vezes pelo verificador independente e refeito; a terceira versão (`0139338`) foi aprovada (`d-verificador-5.md` a `-7.md`). A caça aos erros de 30 dias encontrou horas de doses erradas à volta da mudança da hora, já corrigidas (`d-caca-103.md`, T-103o).
 - **Próximo comando:** ver «Verificar tudo» do último commit de `ccr-19acc4e3-t9x3ul`; se estiver verde, `git push origin <esse commit>:main`, esperar pelo emulador e confirmar o `afonso-beta.apk` com data nova; depois a etiqueta `pronta-103`.
 - **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza. Uma versão pronta leva uma etiqueta `pronta-10x`, para poder ir ao live sozinha.
-- **Ramos com trabalho por juntar:** `prep-104-numeros` (períodos, PDF, perguntas), `prep-104-assistente` (compreensão dos registos), `prep-105` (caixa negra e voz, já com a 103), `prep-106` (gráficos, ainda sem a 103 final), `prep-107` (guias e regras do código, ainda sem a 103 final).
-- **Falhas por explicar:** nenhuma. As duas de 23/12 (`voz` e `facil`) estão explicadas em `docs/relatorios/d-RELATORIO.md`.
+- **Ramos com trabalho por juntar:** `prep-104` (103 e números juntos; falta `prep-104-assistente`), `prep-105` (caixa negra e voz, já com `prep-104`), `prep-106` (gráficos, a receber `prep-104` e os passos do plano de design), `prep-107` (guias e regras do código, ainda sem a 103 final).
+- **Falhas por explicar:** nenhuma. As de 23/12 (`voz`, `facil` duas vezes, `lingua-escolha`) estão explicadas em `docs/relatorios/d-RELATORIO.md`.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
@@ -83,7 +83,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Como a 103 guarda os dados** (`web-beta/salvar.js`):
 
 - Cópias internas em IndexedDB (`bebe-interno-…`), por bebé: diárias, antes de atualizar, antes de importar ou repor. Uma cópia vazia ou estragada nunca toma o lugar de uma boa.
-- Diário das últimas mudanças em IndexedDB (`bebe-agora-…`): o localStorage só chega ao disco segundos depois (até um minuto, com várias escritas seguidas), por isso cada `put()` passa também por `jrPut()`. Ao abrir, `jrApply()` repõe o que faltar, só no bebé certo e só com o resto intacto.
+- Diário das últimas mudanças em IndexedDB (`bebe-agora-…`): o localStorage só chega ao disco segundos depois (até um minuto, com várias escritas seguidas), por isso cada `put()` passa também por `jrPut()`. Ao abrir, `jrApply()` repõe o que faltar, só no bebé certo e só com o resto intacto. Cada abertura numera as suas mudanças e `jrs` guarda, por abertura, a última que ficou nos registos. O que ainda não está nos registos espera até 30 dias; o resto sai ao fim de 6 horas.
 - Arranque: dados em falta ou estragados ficam guardados à parte (`svBoot`) antes de qualquer escrita, e a app propõe recuperar.
 - Apagar é `put({...r, x: 1})`; o apagado fica 30 dias em «Apagados recentemente».
 - Cópia automática do Android para a Google: desligada a partir da 103; `tools/ver-copia-android.sh` confirma-o no APK final.
