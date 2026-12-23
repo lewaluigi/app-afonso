@@ -517,6 +517,12 @@ function tick() {
 function alertHtml(a) {
   return `<div class="alert ${a.lvl}" data-seen="a:${esc(a.id)}" role="${a.lvl === 'info' ? 'status' : 'alert'}"><b>${esc(a.t)}</b>${esc(a.x)}${a.gh ? `<div class="row"><button class="btn pri sm" data-a="ghmove">Passar para a família cifrada</button></div>` : ''}${a.call || a.med ? `<div class="row">${a.call ? `<a class="btn red sm" href="tel:808242424">SNS 24 · 808 24 24 24</a><a class="btn sm" href="tel:112">Ligar 112</a><button class="btn sm" data-a="emcard">O que dizer</button>` : ''}${a.med ? `<button class="btn pri sm" data-a="given" data-v="${esc(a.med)}">Marcar como dado</button>` : ''}</div>` : ''}</div>`;
 }
+// When the next feed is likely: the same estimate the assistant gives (adNextFeed: the last one plus the middle gap of the
+// last 48 hours, from at least 5 feeds). Under the four buttons, so that none of them changes place. (plan, section 4)
+function nextFeedHtml(now, rf) {
+  const nf = rf ? null : adNextFeed(askCtx()); if (!nf || !nf.at || now - nf.last.ts > 12 * H) return '';
+  return `<p class="nextf"><b>${nf.at < now - 10 * MIN ? 'Pode estar na hora de comer' : tx('Próxima refeição por volta das {a}', { a: hm(nf.at) })}</b> <small>${tx('Intervalo habitual: {a}. É uma estimativa.', { a: dur(nf.gap) })}</small></p>`;
+}
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
   let h = '';
@@ -558,6 +564,7 @@ function vHome() {
     ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : none, lt ? agoH(lt.ts) : '')}
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
+  if (!simple) h += nextFeedHtml(now, rf);
   // Everything that is not one of the four main buttons waits behind "Mais registos".
   if (ASK_ON()) h += `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>`;
   h += `<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>`;

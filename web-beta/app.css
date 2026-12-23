@@ -719,6 +719,8 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .sumr .dot{flex:none;width:.7rem;height:.7rem;border-radius:50%}
 .sumr .grow{flex:1;min-width:0}.sumr b,.sumr small{display:block}.sumr small{color:var(--mute);font-variant-numeric:tabular-nums}
 .sumr i{font-style:normal;color:var(--mute)}
+/* the next feed, under the four buttons */
+.nextf{margin:var(--s3) var(--s1) var(--s3);display:flex;flex-wrap:wrap;gap:0 var(--s2);align-items:baseline}.nextf b{font-weight:650}.nextf small{color:var(--mute);margin:0}
 /* The smallest phones (320 px) with the letter at 200%: the space around the text does not grow with the letter, and a word
    that would not fit in the line whole has a slightly smaller letter (never under 1.4 times the normal one) instead of being cut (T-106l) */
 #view,#sheet,#hdr{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}
