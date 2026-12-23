@@ -371,12 +371,12 @@ once(SV_ACTIONS); Object.assign(EXTRA_ACTIONS, SV_ACTIONS);
 // records is kept with them (jrs). A change the records say they have never comes in; one they do not have stays here until
 // it does. What comes in is a change of this boot from then on: if the phone dies again, it is still here.
 // j: the mark of the baby (jrId). A place without records of its own that has no mark was filled by an older version of
-// the app: nothing here is its. A place with nothing at all lost everything, or is new. o: the records as an older version
-// left them, for the first opening after the update. The list of babies goes through here as well.
+// the app: nothing here is its. A place with nothing at all lost everything, or is new. o: the place as an older version
+// left it, for the first opening after the update. The list of babies goes through here as well.
 const JR_KEEP = 6 * 3600e3, JR_PRE = LS_BASE + 'p:', JR = { db: null, q: new Map(), opening: null, boot: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), n: 0 };
 { // the place as the disk has it, before anything of this opening is written
   const pre = LS_BASE + PROFILE + ':'; let k = []; try { k = Object.keys(localStorage).filter(x => x.startsWith(pre)).sort(); } catch (e) { }
-  JR.empty = !k.length || k.includes(pre + 'jrV'); JR.fresh = !JR.empty && !k.includes(pre + 'jrId'); const b = JR.fresh ? k.filter(x => x.startsWith(pre + 'b:')) : []; JR.o = b.length ? svHash(b.map(x => x + localStorage.getItem(x)).join('')) : '';
+  JR.empty = !k.length || k.includes(pre + 'jrV'); JR.fresh = !JR.empty && !k.includes(pre + 'jrId'); JR.o = JR.fresh ? svHash(k.map(x => x + localStorage.getItem(x)).join('')) : '';
 }
 function jrDb() {
   if (JR.db) return Promise.resolve(JR.db); if (JR.opening) return JR.opening;
