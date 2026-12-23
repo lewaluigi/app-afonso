@@ -304,6 +304,24 @@
   ✗ T-54 pt «Foi ao médico às 10»
       esperado note "Foi ao médico" 10:00
       ficou    med [Ao médico] 10:00
+  ✗ T-74 pt «Dei 2 colheres de brufen às 9»
+      esperado med [Brufen]2 colheres 09:00
+      ficou    med [Colheres Brufen] 09:00?
+  ✗ T-74 pt «Dei uma colher de chá de xarope às 8»
+      esperado med [Xarope]1 colher de chá 08:00
+      ficou    med [Colher chá xarope] 08:00
+  ✗ T-74 pt «Uma saqueta de paracetamol às 13h»
+      esperado med [Paracetamol]1 saqueta 13:00
+      ficou    med [Saqueta paracetamol] 13:00
+  ✗ T-74 pt «Dei meia saqueta de brufen às 10»
+      esperado med [Brufen]0,5 saqueta 10:00
+      ficou    med [Meia saqueta Brufen]0,5 saqueta 10:00
+  ✗ T-60 pt «Dei ben-u-ron 9 da noite de ontem»
+      esperado med [Ben-u-ron] 1d 21:00?
+      ficou    med [Ben-u-ron ontem] 1d 15:00?
+  ✗ T-60 pt «Xixi oito horas da manhã»
+      esperado nappy x- 08:00?
+      ficou    nappy x- 15:00
   ✗ T-07 pt [xixi] «Enganei-me, era cocó» não abriu a correção: Percebi 1 registo Cancelar Enganei-me, era cocó Corrigir o texto Fralda: cocó Hoje × Guardar Toca num registo para o cor
   ✗ T-07 pt [xixi] «Engano, tinha xixi e cocó» não abriu a correção: Percebi 1 registo Cancelar Engano, tinha xixi e cocó Corrigir o texto Fralda: xixi e cocó Hoje × Guardar Toca num regist
   ✗ T-07 pt [xixi] «Afinal também tinha cocó» não abriu a correção: Percebi 1 registo Cancelar Afinal também tinha cocó Corrigir o texto Fralda: cocó Hoje × Guardar Toca num registo para o
@@ -338,11 +356,11 @@
   ✗ T-07 «Quantos biberões foram ontem?» tratada como correção (sem)
   ✗ T-07 «Mudei a fralda, tinha xixi» tratada como correção (sem)
   ✗ T-07 «Apaga todos os registos» tratada como correção (sem)
-  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951312288,"end":1797951312288,"id":"0mxytyv1qqkta","u":1797951612590,"by":"Mãe"}]
-  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyvni4t9i","u":1797951613374,"by":"Mãe"}]
-  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951613765,"end":1797951613765,"id":"0mxytyw9233yq","u":1797951614150,"by":"Mãe"}]
-  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951614511,"m":"bottle","ml":30,"id":"0mxytywomkl3d","u":1797951614710,"by":"Mãe"}]
-  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951615006,"m":"bottle","ml":40,"id":"0mxytyx5mwc9m","u":1797951615322,"by":"Mãe"}]
+  ✗ T-19 «Acordou há 5 minutos» guardou [{"k":"sleep","ts":1797951303371,"end":1797951303371,"id":"0mxytyo2nv2yq","u":1797951603551,"by":"Mãe"}]
+  ✗ T-19 «Despertou às 13h30» guardou [{"k":"sleep","ts":1797946200000,"end":1797946200000,"id":"0mxytyoc5wpb9","u":1797951603893,"by":"Mãe"}]
+  ✗ T-19 «Acordou agora» guardou [{"k":"sleep","ts":1797951604057,"end":1797951604057,"id":"0mxytyomln6p0","u":1797951604269,"by":"Mãe"}]
+  ✗ T-23 «Bebeu 30 ml de água» guardou [{"k":"feed","ts":1797951604454,"m":"bottle","ml":30,"id":"0mxytyoy1ip2a","u":1797951604681,"by":"Mãe"}]
+  ✗ T-23 «Dei-lhe um chá, 40 ml» guardou [{"k":"feed","ts":1797951604869,"m":"bottle","ml":40,"id":"0mxytyp9ljfy3","u":1797951605097,"by":"Mãe"}]
   ✗ T-06 pt-BR «O perímetro cefálico deu 41,2»
       esperado growth hc41.2 15:00
       ficou    temp 41.2 15:00
@@ -409,6 +427,12 @@
   ✗ T-23 pt-BR «Mamadeira de água com 40 ml»
       esperado note "Mamadeira de água com 40 ml" 15:00
       ficou    bottle 40ml 15:00
+  ✗ T-74 pt-BR «Dei uma ampola de dipirona às 9»
+      esperado med [Dipirona]1 ampola 09:00
+      ficou    med [Ampola Dipirona] 09:00
+  ✗ T-74 pt-BR «Dei 2 colheres de paracetamol às 13h»
+      esperado med [Paracetamol]2 colheres 13:00
+      ficou    med [Colheres paracetamol] 13:00?
   ✗ T-07 pt-BR [xixi] «Errei, era cocô» não abriu a correção: Percebi 1 registro Cancelar Errei, era cocô Corrigir o texto Fralda: cocô Hoje × Salvar Toque num registro para o corrig
   ✗ T-07 pt-BR [bib] «Foi às 10h45, não às 11» não abriu a correção: Não percebi nenhum registro Cancelar 1 parte ficou por perceber Foi às 10h45, não às 11 Corrigir o texto Não percebi: 
   ✗ T-55 pt-BR [bib] «Na verdade foram 120» não abriu a correção: Não percebi nenhum registro Cancelar 1 parte ficou por perceber Na verdade foram 120 Corrigir o texto Não percebi: «ve
@@ -506,6 +530,15 @@
   ✗ T-56 en «Bottle of 120 with 120 ml of water and 4 scoops of milk»
       esperado bottle 120ml 15:00
       ficou    bottle 120ml 15:00? + nappy -c 15:00
+  ✗ T-74 en «Gave a teaspoon of calpol at 9 am»
+      esperado med [Calpol]1 teaspoon 09:00
+      ficou    nappy -c 15:00 + med [Calpol] 09:00
+  ✗ T-74 en «Gave 2 teaspoons of ibuprofen at 1 pm»
+      esperado med [Ibuprofen]2 teaspoons 13:00
+      ficou    nappy -c 15:00? + med [Ibuprofen] 13:00
+  ✗ T-60 en «Pooped ten in the morning»
+      esperado nappy -c 10:00?
+      ficou    nappy -c 15:00?
   ✗ T-07 en [xixi] «Mistake, it was poo» não abriu a correção: I understood 1 entry Cancel Mistake, it was poo Fix the text Nappy: dirty Today × Save Tap an entry to correct it. Check
   ✗ T-07 en [bib] «The last bottle was at 10:30, not 11» não abriu a correção: Which milk? Cancel Formula Breast milk Skip Save now 1 of 1
   ✗ T-07 en [med] «Sorry, it was ibuprofen» não abriu a correção: I understood 1 entry Cancel Sorry, it was ibuprofen Fix the text Sorry it ibuprofen given Today × Save Tap an entry to c
@@ -601,6 +634,15 @@
   ✗ T-56 es «Biberón de 120 con 120 ml de agua y 4 cazos de leche»
       esperado bottle 120ml 15:00
       ficou    bottle 120ml 15:00 + bottle 4ml 15:00?
+  ✗ T-74 es «Le di una cucharadita de dalsy a las 9»
+      esperado med [Dalsy]1 cucharadita 09:00
+      ficou    med [Cucharadita Dalsy] 09:00
+  ✗ T-74 es «Le di 2 cucharadas de paracetamol a las 13»
+      esperado med [Paracetamol]2 cucharadas 13:00
+      ficou    med [Cucharadas paracetamol] 13:00?
+  ✗ T-60 es «Pis 10 de la mañana»
+      esperado nappy x- 10:00?
+      ficou    nappy x- 15:00?
   ✗ T-07 es [xixi] «Me equivoqué, era caca» não abriu a correção: He entendido 1 registro Cancelar Me equivoqué, era caca Corregir el texto Pañal: caca Hoy × Guardar Toca un registro par
   ✗ T-07 es [bib] «No fue a las 11, fue a las 10:30» não abriu a correção: No he entendido ningún registro Cancelar 1 parte quedó sin entender No fue a las 11, fue a las 10:30 Corregir el texto
   ✗ T-55 es [bib] «En realidad fueron 120» não abriu a correção: No he entendido ningún registro Cancelar 1 parte quedó sin entender En realidad fueron 120 Corregir el texto No entend
@@ -698,6 +740,15 @@
   ✗ T-56 fr «Biberon de 120 avec 120 ml d'eau et 4 dosettes de lait»
       esperado bottle 120ml 15:00
       ficou    bottle 120ml 15:00 + med [Ttes lait] 15:00?
+  ✗ T-74 fr «J'ai donné une cuillère de doliprane à 9h»
+      esperado med [Doliprane]1 cuillère 09:00
+      ficou    med [Cuillère Doliprane] 09:00
+  ✗ T-74 fr «Un sachet de doliprane à 13h»
+      esperado med [Doliprane]1 sachet 13:00
+      ficou    med [Sachet Doliprane] 13:00
+  ✗ T-60 fr «Caca 9 heures du matin»
+      esperado nappy -c 09:00?
+      ficou    nappy -c 15:00
   ✗ T-07 fr [xixi] «Je me suis trompé, c'était caca» não abriu a correção: J'ai compris 1 note Annuler Je me suis trompé, c'était caca Corriger le texte Couche : selles Aujourd'hui × Enregistrer 
   ✗ T-07 fr [bib] «C'était à 10h30, pas à 11h» não abriu a correção: Je n'ai compris aucune note Annuler 1 partie n'a pas été comprise C'était à 10h30, pas à 11h Corriger le texte Pas com
   ✗ T-55 fr [bib] «Finalement c'était 120» não abriu a correção: Je n'ai compris aucune note Annuler 1 partie n'a pas été comprise Finalement c'était 120 Corriger le texte Pas compris
@@ -720,6 +771,6 @@
   T-56: 0/12
   T-57: 5/12
   T-58: 1/13
-  T-60: 1/13
-  T-74: 0/2
-Percebe (104): 29/301
+  T-60: 1/18
+  T-74: 0/14
+Percebe (104): 29/318

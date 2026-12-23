@@ -243,3 +243,22 @@ T-56 es|Biberón de 120 con 120 ml de agua y 4 cazos de leche|bottle 120ml 15:00
 T-74 pt|Dei gotas para os olhos às 9|med [Gotas para os olhos] 09:00
 T-74 pt|Gotas para o nariz às 10|med [Gotas para o nariz] 10:00
 T-54 pt|Foi ao médico às 10|note "Foi ao médico" 10:00
+# dose dita em colheres, saquetas e ampolas: fica a quantidade e não entra no nome
+T-74 pt|Dei 2 colheres de brufen às 9|med [Brufen]2 colheres 09:00
+T-74 pt|Dei uma colher de chá de xarope às 8|med [Xarope]1 colher de chá 08:00
+T-74 pt|Uma saqueta de paracetamol às 13h|med [Paracetamol]1 saqueta 13:00
+T-74 pt|Dei meia saqueta de brufen às 10|med [Brufen]0,5 saqueta 10:00
+T-74 pt-BR|Dei uma ampola de dipirona às 9|med [Dipirona]1 ampola 09:00
+T-74 pt-BR|Dei 2 colheres de paracetamol às 13h|med [Paracetamol]2 colheres 13:00
+T-74 en|Gave a teaspoon of calpol at 9 am|med [Calpol]1 teaspoon 09:00
+T-74 en|Gave 2 teaspoons of ibuprofen at 1 pm|med [Ibuprofen]2 teaspoons 13:00
+T-74 es|Le di una cucharadita de dalsy a las 9|med [Dalsy]1 cucharadita 09:00
+T-74 es|Le di 2 cucharadas de paracetamol a las 13|med [Paracetamol]2 cucharadas 13:00
+T-74 fr|J'ai donné une cuillère de doliprane à 9h|med [Doliprane]1 cuillère 09:00
+T-74 fr|Un sachet de doliprane à 13h|med [Doliprane]1 sachet 13:00
+# hora com a parte do dia e sem «às»
+T-60 pt|Dei ben-u-ron 9 da noite de ontem|med [Ben-u-ron] 1d 21:00?
+T-60 pt|Xixi oito horas da manhã|nappy x- 08:00?
+T-60 en|Pooped ten in the morning|nappy -c 10:00?
+T-60 es|Pis 10 de la mañana|nappy x- 10:00?
+T-60 fr|Caca 9 heures du matin|nappy -c 09:00?

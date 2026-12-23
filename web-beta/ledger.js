@@ -752,6 +752,8 @@ function lgLeft(c, recs, L, out) {
   if (!ks.includes('note')) for (let i = 1; i < f.length; i++) if (LG_VISIT.test(f[i]) && f.slice(Math.max(0, i - 2), i).some(w => /^(na|no|da|do|a|ao|em|at|in|en|la|el|al|del|de|chez|le|the)$/.test(w))) skip[i] = true;
   // "gotas para os olhos", "creme nos dentes": where or what a medicine is for belongs to the medicine
   if (ks.includes('med')) for (let i = 2; i < f.length; i++) if (!/^\d/.test(f[i]) && !L.starters.test(f[i]) && f.slice(Math.max(0, i - 3), i).some((w, k, a) => /^(para|pra|contra|for|pour|contre|nos|nas|no|na|in|on|en|dans|sur)$/.test(w) && a.slice(k + 1).every(x => /^(o|a|os|as|the|el|la|los|las|le|les|l|his|her)$/.test(x)))) skip[i] = true;
+  // "una ampolla", "meia saqueta": how much of the medicine
+  if (ks.includes('med')) for (let i = 0; i < f.length; i++) if (LG_SPOON.test('1 ' + f[i])) { skip[i] = true; if (i) skip[i - 1] = true; }
   if (L === LG.fr) for (let i = 1; i < f.length; i++) if (f[i] === 'tete' && /^(de|la|sa)$/.test(f[i - 1])) skip[i] = true; // "tour de tête"
   // the action each word names: on its own, or with the next words when they name none by themselves ("fez uma sesta", "esteve de brucos")
   for (let i = 0; i < f.length; i++) {
@@ -1024,7 +1026,10 @@ function lgForms0(s, L, lc) {
 }
 function lgForms(text, L) {
   const lc = lgLc(L); let s = String(text || '');
-  try { s = lgForms0(s, L, lc); s = lgClockBack(s, lc); s = lgOnlyDrank(s, lc); s = lgStartStop(s, L, lc); s = lgManyTimes(s, L, lc); s = lgMedWhy(s, L); s = lgSwap(s, LG_RECIPE, (m, f, o) => /\d{2}/.test(m[2]) ? o.slice(m.index, m.index + m[1].length + m[2].length) : null); } catch (e) { return String(text || ''); }
+  try { s = lgForms0(s, L, lc); s = lgClockBack(s, lc);
+    // "9 e meia da noite" with no "às": 9h30
+    s = lgSwap(s, /\b(\d{1,2}) (?:e meia|y media|et demie?) (?=(?:da|de la|du) (?:manha|tarde|noite|madrugada|manana|noche|matin|soir)\b)/g, m => m[1] + 'h30 ');
+    s = lgOnlyDrank(s, lc); s = lgStartStop(s, L, lc); s = lgManyTimes(s, L, lc); s = lgMedWhy(s, L); s = lgSwap(s, LG_RECIPE, (m, f, o) => /\d{2}/.test(m[2]) ? o.slice(m.index, m.index + m[1].length + m[2].length) : null); } catch (e) { return String(text || ''); }
   return s;
 }
 
@@ -1056,6 +1061,14 @@ const LG_PARTS = {
 function lgPart(L, n, now, day) {
   // (the day already taken out: "hier soir" is "soir" here)
   if (day != null) n += (String(n).match(/\b(manha|tarde|noite|madrugada|manana|noche|morning|afternoon|evening|matin|soir|apres[- ]midi)\b/g) || []).map(w => ' zz ' + w).join('');
+  // "ten in the morning", "8 da noite" with no "às": that hour is the one asked about; "45 da manhã" is the end of a time
+  // cut in two, not a part of the day. "Dormiu 2 horas da tarde" says how long
+  const N = /(?:^| )(\d{1,2})( ?h(?:oras?|eures?)?| o clock| hours?)?(?: ?(?:e |et |y )?(\d\d|meia|media|demie?))? (?:da|de la|in the|at|du|de l|do) (?:(manha|madrugada|manana|morning|matin)|tarde|noite|noche|afternoon|evening|night|soir|apres[- ]midi)\b/.exec(n);
+  if (N && !(N[2] && /\b(dorm\w*|sono|sesta|soneca|cochil\w*|slept|sleep|nap\w*|siesta|sieste)\b/.test(n))) {
+    let h = +N[1], mi = N[3] ? +N[3] || 30 : 0; if (h < 1 || h > 12 || mi > 59) return null;
+    if (N[4] || /(?:noite|noche|night)$/.test(N[0]) && (h <= 5 || h === 12)) h %= 12; else if (h < 12) h += 12;
+    const d = new Date(day != null ? day : now); d.setHours(h, mi, 0, 0); if (d.getTime() > now) d.setDate(d.getDate() - 1); return { ts: d.getTime(), opts: [d.getTime()] };
+  }
   const p = LG_PARTS[lgLc(L)].find(x => x[0].test(n)); if (!p && day == null) return null;
   const at = (h, d0) => { const d = new Date(d0); d.setHours(Math.floor(h), Math.round(h % 1 * 60), 0, 0); return d.getTime(); }, hs = p ? p.slice(1) : [9, 15, 21];
   let base = day != null ? day : now;
@@ -1067,6 +1080,11 @@ function lgPart(L, n, now, day) {
 }
 // how the time was said, never part of the name of a medicine or a food: "ontem", "hoje de manhã", "ao almoço", "há bocado"
 const LG_WHENW = { pt: /^(ontem|anteontem|antontem|hoje|agora|agorinha|bocado|bocadinho|pouco|ha|faz|almoco|jantar|lanche|esta|este|desta|deste|nesta|neste|cedo|dia|dias|feira|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|domingo|passada|passado|meio-dia|meia-noite|mesmo|logo|depois|antes|entretanto|afinal|noitinha|tardinha|manhazinha)$/, es: /^(ayer|anteayer|antier|anoche|hoy|ahora|rato|ratito|poco|hace|almuerzo|cena|merienda|desayuno|esta|este|dia|dias|lunes|martes|miercoles|jueves|viernes|sabado|domingo|pasado|mediodia|medianoche|mismo|despues|antes|luego|ya)$/, en: /^(yesterday|today|tonight|last|this|now|just|earlier|before|after|lunch|lunchtime|dinner|breakfast|tea|bedtime|day|days|monday|tuesday|wednesday|thursday|friday|saturday|sunday|noon|midday|midnight|already|then|later|while|ago|on)$/, fr: /^(hier|avant-hier|avant|apres|aujourd|hui|maintenant|tantot|tout|heure|dejeuner|petit-dejeuner|diner|gouter|ce|cet|cette|jour|jours|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|dernier|midi|minuit|matin|nuit|deja|puis|ensuite)$/ };
+
+// a dose said in spoons, sachets or ampoules: the number (or "uma", "meia") and the unit, with "de chá" and the like
+const LG_SPOON = /\b(\d{1,2}(?:p\d)?|uma|una|une|un|one|a|meia|media|half(?: an?)?|demie?)[ -](colher(?:es)?(?:zinhas?)?(?: (?:de|das? de) (?:cha|cafe|sopa|sobremesa))?|cucharad(?:it)?as?|(?:tea|table)spoons?|spoons?(?:fuls?)?|cuilleres?(?: a (?:cafe|soupe))?|saquetas?|sobres?|sachets?|ampolas?|ampollas?|ampoules?|carteiras?|unidoses?)\b/;
+// the unit as it was written, with its accents
+const lgSpoonW = (raw, u) => { const W = String(raw).split(/[\s-]+/), U = u.split(' '); for (let i = 0; i + U.length <= W.length; i++) if (U.every((x, k) => lgNorm(W[i + k]).replace(/[^a-z]/g, '') === x)) return W.slice(i, i + U.length).join(' ').replace(/[.,;:!?]+$/, ''); return u; };
 
 // ---------- what is not what it looks like (104) ----------
 // Head circumference said with its number: "perímetro cefálico 39,5", "39 de cabeça", "a cabeça mede 39" (T-06). Returns the
@@ -1267,8 +1285,12 @@ function ledgerParse(text, now, ctx) {
     else if (L.len.test(n) && pick(30, 110) != null && !L.weight.test(n)) add({ k: 'growth', cm: pick(30, 110) });
     else if (isMed && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres)\b/g, ''))) {
       const dm = (ds => { if (ds.length < 2) return ds[0] || null; const mi = (medHit ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : -1) >= 0 ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : (L.med.exec(rest) || { index: -1 }).index; return mi < 0 ? ds[0] : (gap => ds.reduce((x, y) => gap(y) < gap(x) ? y : x))(y => mi < y.index ? y.index - mi : Math.max(0, mi - y.index - y[0].length)); })([...rest.matchAll(new RegExp(L.dose.source, 'g'))]) /* two amounts: the one next to the medicine is its dose */, drop = new RegExp(`\\b(${L.dose.source.replace(/\\b$/, '')})\\b|\\b(dose|${L.fillers.source.replace(/^\^\(|\)\$$/g, '')})\\b`);
+      // "dei 2 colheres de brufen", "uma saqueta": how many, said with a word that is not in L.dose, is the dose and never part of the name
+      let sp = dm ? null : LG_SPOON.exec(lgNorm(raw)); if (sp) { const of = /^ (?:de |of |d |du |del )(?:the |la |l )?([a-z-]+)/.exec(lgNorm(raw).slice(sp.index + sp[0].length)); if (of && !L.med.test(of[1]) && !(medHit && lgNorm(medHit.name).includes(of[1]))) sp = null; } // ("2 colheres de papa" is food)
+      if (sp || dm && /^(meia|meio|media|medio|half|demi)/.test(dm[0])) for (const w of lgNorm((sp || dm)[0]).split(' ')) { const k = cw.findIndex(x => lgNorm(x.w).replace(/[^a-z0-9]/g, '') === w); if (k >= 0) cw.splice(k, 1); }
       const r = { k: 'med' };
       if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const FOR = lgMedFor(cw), nm = FOR || lgWhat(cw.filter(x => !LG_WHENW[lgLc(L)].test(x.f) && !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et|am|pm|oclock|horas?|hours?|heures?|ha|hace|ago|faz|outra|outro|vez|novamente|novo|ainda|otra|nuevo|again|another|an|other|once|more|encore|nouveau|autre|dose|toma|prise|ao|aos|al|au)\b/); const vit = /^vitamin[ae]?s?$/i.test(nm || '') && /\b(vitamin[ae]? (?:[dkc] ?\d?|b ?\d{1,2}))(?= |$|[,.;])/i.exec(raw); r.name = lgMedSpell((vit ? vit[1] : nm || (x => x ? x.w.charAt(0).toUpperCase() + x.w.slice(1).replace(/[,.;:]+$/, '') : '')(cw.find(x => /^(gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f))) || raw).slice(0, 60)); } // the letter of a vitamin is part of its name ("d" is a small word in French)
+      if (sp) r.dose = `${/^\d/.test(sp[1]) ? sp[1].replace('p', typeof LANG === 'string' && LANG === 'en' ? '.' : ',') : /^(meia|meio|media|medio|half|demie?)/.test(sp[1]) ? (typeof LANG === 'string' && LANG === 'en' ? '0.5' : '0,5') : 1} ${lgSpoonW(raw, sp[2])}`;
       if (dm) { const q = /^\d/.test(dm[1]) ? lgNum(dm[1]) : 0.5; const u = /^(ml|mililitros|millilitres)$/.test(dm[2]) ? 'ml' : dm[2]; r.dose = `${String(q).replace('.', typeof LANG === 'string' && LANG === 'en' ? '.' : ',')} ${u}`; }
       add(r);
     }
