@@ -2176,7 +2176,12 @@ function lgSetDose(r, v) {
 // second amount, milligrams or any other word ("às 5 da tarde", "3 em vez de 30", "de 8 em 8 horas") leave the dose in doubt,
 // with its warning: a wrong answer kept in silence is worse than asking again
 const LG_DOSE_OK = new RegExp('^(?:' + 'sim|si|yes|yeah|oui|ok|certo|nao|no|not|non|pas|ah|afinal|na|verdade|foram|foi|eram|era|sao|e|fueron|fue|son|es|it|was|were|is|he|she|had|c|cetait|etait|ce|n|dei|deu|di|gave|i|donne|so|apenas|only|just|solo|seulement|mas|but|pero|mais|de|of|o|a|the|el|la|le|l|d|dose|dosis|bem|isso|exato|exacto' + ')$');
+// (a dose is not a bottle: the spoken-Portuguese rule that reads "50 ml" as "biberão de 50 ml" stays out of the answer)
 function lgDoseHeard(text, cur) {
+  if (typeof ptFala !== 'function') return lgDoseRead(text, cur);
+  const was = ptFala.off; ptFala.off = true; try { return lgDoseRead(text, cur); } finally { ptFala.off = was; }
+}
+function lgDoseRead(text, cur) {
   const sep = LANG === 'en' ? '.' : ',', unit = String(cur || '').replace(/^[\d.,\s]+/, '') || 'ml', now = parseFloat(String(cur || '').replace(',', '.'));
   const t = String(text || '').trim().replace(/[\s.!?]+$/, '').replace(/(?<=^|\s)[.,](?=\d)|(?<=,)\.(?=\d)/g, '0' + sep), n0 = lgNorm(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^(?:deixar? |leave (?:it )?|dejar |laisser )?(?:sem|sin|sans|without(?: a)?|no) (?:a |la )?(?:dose|dosis)$/.test(n0)) return 'none';
