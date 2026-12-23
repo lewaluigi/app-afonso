@@ -94,15 +94,16 @@ function vfApply(res, draft) {
 // From the confirmation: the answer, applied and shown again (read again in mãos livres)
 function vfAnswer(text) {
   if (!VC_ON() || !lgCtx) return false;
-  text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '');
+  text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/(^|\s)[.,](?=\d)/g, LANG === 'en' ? '$10.' : '$10,');
   // "não foram 5 ml, foram 3 ml": the value denied says which record it is. One record with it: that one changes and no other; none or two: asked
-  const D = /^\s*(?:(?:não|nao|no|non|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)[\s,]+)(.*?\d.*?)(?:\s*[,;]\s+(?:mas |but |sino |mais )?|\s+(?:mas|but|sino|mais)\s+|\s+(?=(?:foram|foi|era|eram|fueron|fue|it was|c['’](?:é|e)tait)\s))(.*\d.*)$/iu.exec(vozFix(text, LANG));
-  if (D) { const nums = x => (lgNorm(x).match(/(?<![\d:h])\d+(?:p\d+)?(?![\d:h]|\s?(?:h|horas?|hours?|heures?|min\w*)\b)/g) || []).map(lgNum), A = nums(D[1]), B = nums(D[2]);
+  const D = /^\s*(?:(?:não|nao|no|non|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s+)(?!it was\s|c['’](?:é|e)tait\s)(.*?\d.*?)(?:\s*[,;]\s+(?:mas |but |sino |mais )?|\s+(?:mas|but|sino|mais)\s+|\s+(?=(?:foram|foi|era|eram|fueron|fue|it was|c['’](?:é|e)tait)\s))(.*\d.*)$/iu.exec(vozFix(text, LANG));
+  // ("no, it was 3 ml, not 5 ml": the "no" is an answer and the denied value comes last. Not this)
+  if (D && !/^\s*(?:não|nao|no|non|not|pas)\s/iu.test(D[2])) { const nums = x => (lgNorm(x).match(/(?<![\d:h])\d+(?:p\d+)?(?![\d:h]|\s?(?:h|horas?|hours?|heures?|min\w*)\b)/g) || []).map(lgNum), A = nums(D[1]), B = nums(D[2]);
     // only an amount for an amount: "não foram 5 ml de brufen, foram 90 ml de leite" is another record
     const bare = x => lgNorm(x).replace(/['’.,;]/g, ' ').split(/\s+/).filter(Boolean).every(w => /^\d+(?:p\d+)?$/.test(w) || LG_DOSE_OK.test(w) || /^(?:ml|mililitros|millilitres?|gotas?|drops?|gouttes?|comprimidos?|tablets?|graus|grados|degrees|degres|kg|quilos?|kilos?|cm)$/.test(w));
     if (A.length === 1 && B.length === 1 && bare(D[1]) && bare(D[2])) {
-      const F = ['dose', 'ml', 'c', 'kg', 'cm'], hit = []; lgDraft.forEach(r => { if (!r._unk) for (const f of F) if (r[f] != null && parseFloat(String(r[f]).replace(',', '.')) === A[0]) hit.push([r, f]); });
-      if (hit.length === 1) { const [r, f] = hit[0]; if (f === 'dose') { r.dose = String(B[0]).replace('.', LANG === 'en' ? '.' : ',') + ' ' + (String(r.dose).replace(/^[\d.,\s]+/, '') || 'ml'); delete r._dq; if (B[0] > 15 && / ml$/.test(r.dose)) r._dq = 1; } else r[f] = B[0]; lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1; toast(tr('Corrigido.')); lgSheet(); return true; }
+      const F = ['dose', 'ml', 'c', 'kg', 'cm'], hit = []; lgDraft.forEach(r => { if (!r._unk) for (const f of F) if (r[f] != null && parseFloat(String(r[f]).replace(',', '.')) === A[0]) hit.push([r, f]); if (!r._unk && r.end && Math.round((r.end - r.ts) / 6e4) === A[0] && !new RegExp(VF_DU, 'iu').test(D[1])) hit.push([]); }); // ("não foram 10, foram 15": the ten minutes or the 10 ml?)
+      if (hit.length === 1 && hit[0].length) { const [r, f] = hit[0]; if (f === 'dose') { r.dose = String(B[0]).replace('.', LANG === 'en' ? '.' : ',') + ' ' + ((new RegExp('\\d\\s*(' + VF_DU + ')', 'iu').exec(D[2]) || [])[1] || String(r.dose).replace(/^[\d.,\s]+/, '') || 'ml'); delete r._dq; if (B[0] > 15 && / ml$/.test(r.dose)) r._dq = 1; } else r[f] = B[0]; lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1; toast(tr('Corrigido.')); lgSheet(); return true; }
       toast(tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».')); return true;
     } }
   const res = vfRead(text, lgDraft, Date.now());

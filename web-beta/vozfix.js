@@ -79,8 +79,14 @@ function vfDose(s, L) {
   const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, flat = w => VF_FLAT(w.toLowerCase()), sep = L === 'en' ? '.' : ',', out = v => String(v).replace('.', sep);
   const val = w => { if (/^\d+$/.test(w)) return +w; const f = flat(w); return /^(zero|cero|oh)$/.test(f) ? 0 : typeof N[f] === 'number' ? N[f] : null; };
   const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && lgL().med.test(lgNorm(s));
-  // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when another amount is there: "100 mg/5 ml de brufen" alone keeps its 5 ml
-  if (med) { const x = s.replace(/(?<![\p{L}\d])\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|miligramas|milligrams?|miligramos|milligrammes?)\s*(?:\/|por|per|par)\s*(?:\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])\s*[,;]?/giu, ' '); if (x !== s && new RegExp(`(?:\\d|[\\p{L}]{2,})\\s*${VF_DU}`, 'iu').test(x)) s = x; }
+  // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when the same part of the sentence has
+  // another amount: "100 mg/5 ml de brufen" keeps its 5 ml, also with "e bebeu 120 ml" or another medicine after it
+  if (med) {
+    const amt = new RegExp(`(?:\\d|(?<![\\p{L}])(?!(?:em|in|en|de|da|do|as|of|the|les|las|los|par|por|per)\\s)[\\p{L}]{2,})\\s*${VF_DU}`, 'iu'), cut = /[;!?]|[.,](?!\d)|\s(?:e|y|et|and)\s+(?!mei[oa]|medi[oa]|demi|half|a half)/giu;
+    s = s.replace(/(?<![\p{L}\d])\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|miligramas|milligrams?|miligramos|milligrammes?)\s*(?:\/|por|per|par)\s*(\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])\s*[,;]?/giu, (m, q, at, all) => {
+      const a = all.slice(0, at), b = all.slice(at + m.length); if (!q) return amt.test(a + ' ' + b) ? ' ' : m;
+      const A = a.split(cut).pop(), B = b.split(cut)[0]; return amt.test(A + ' ' + B) ? ' ' : m; });
+  }
   // "brufen às 9,5 ml": an hour is never 9,5; the space after the comma was lost
   s = s.replace(new RegExp(`((?:^|\\s)(?:[àa]s|a las?|at)\\s+(?:[01]?\\d|2[0-3])),(\\d{1,2}(?:[.,]\\d+)?\\s*${VF_DU})`, 'giu'), '$1, $2');
   // what comes before is a time ("às", "a la", "quarter past", "hoje de manhã") or the first part of a longer number ("vinte e")
