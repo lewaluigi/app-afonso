@@ -14,6 +14,33 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 - «Mamou 15 minutos, fez cocó e adormeceu às três menos dez»: o sono fica às 14:50, mas a mamada fica até às 15:00, sem hora dita.
 - Nas conversas longas simuladas há erros que já existiam e continuam (tabela em baixo).
 
+- Na pergunta «Quando foi o último Nariz?», um nome que é uma palavra comum só é reconhecido quando a frase fala de dar ou tomar («já dei Nariz hoje?»). Sem isso a app diz que não percebeu, não responde com outro medicamento.
+- «Apaga o sono da noite» não é reconhecido. «Apaga o último sono» é.
+- «O biberão das 5 foi 100», sem «engano» nem «corrige», pergunta a hora em vez de propor a correção.
+- Em francês, «Quand était le dernier Fer ?» pergunta o que se quer saber, já com o nome certo.
+- «Dei 120 ml de Zolnex»: uma quantidade a partir de 30 ml de um nome que a app não conhece continua a ser um biberão (pode ser uma marca de leite). Vê-se na confirmação.
+
+## Os defeitos do verificador independente (D1, D3 a D10)
+
+O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: ANTES_MED. Agora: DEPOIS_MED. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
+
+| Defeito | Causa | Correção | Teste |
+|---|---|---|---|
+| D1 um registo novo substituía um antigo | «Had», «teve», «tuvo» e «avait» contavam como correção. Um medicamento sem registo passava para todos os registos | Sem palavra de correção a frase regista. Só se propõe corrigir um registo até 45 minutos ao lado, com «É um registo novo» como botão principal. Um nome dito tem de ser o do registo | T-104a, T-104h |
+| D3 a pergunta respondia com outro medicamento | Nomes de palavras comuns (xarope, gotas), de duas letras ou com hífen eram deitados fora, e a pergunta ficava sobre todos | O nome é lido inteiro (`nluMedRuns`). Sem registo, a app diz que não há e mostra os que há | T-104b |
+| D4 apagar propunha outro registo | O apagar só olhava para o tipo, e «enlevé», «quita» e «tira» eram apagar | Filtra por tipo, nome, hora, dia, quantidade e xixi ou cocó. Se nada serve, diz que não encontrou. Os verbos que também são tirar a fralda ou a chupeta pedem «o último» ou «o registo», ou o nome de um medicamento | T-104c |
+| D5, D6 nome mudado para «Paracetamol para», «Minutos direita» | O que sobrava da frase era o nome novo | O nome só muda quando é o nome que estava errado. Minutos e lados nunca são de um medicamento | T-104d |
+| D7 a dose em mg perdia-se | Só ml, gotas e comprimidos eram dose | Lê mg, mcg e UI | T-104e |
+| D8 «dois ml e meio» dava 2 ml e «Meio paracetamol», e «dois e meio ml» dava 0,5 ml | A metade era lida à parte | `lgHalves` junta a quantidade antes de ler o resto, nas 5 línguas | T-104e |
+| D9, D10 ml ou saqueta de um medicamento davam biberão ou nota | A app só conhecia alguns nomes | Mais nomes conhecidos, e qualquer nome desconhecido com uma dose (`lgDoseOf`) | T-104e |
+
+Encontrei e corrigi também, com a mesma causa:
+- «Dei brufen e 120 ml de leite» ficava «Brufen leite, 120 ml». Agora são dois registos (T-104f).
+- «Não dei o paracetamol» e «Esqueci-me de dar a vitamina D» ficavam como toma dada. Agora são nota (T-104g). Já era assim na 103.
+- «Engano, foram 5 ml», com uma dose de 2,5 ml e um biberão de 90, propunha o biberão. Agora propõe a dose (T-104d).
+
+T-104x é a verificação genérica: 33 nomes parecidos em 8 grupos, nas 5 línguas, com e sem registo do nome dito, em perguntas, correções e apagar. São 2244 verificações, e nenhuma toca noutro medicamento.
+
 ## As 60 frases da auditoria, pela interface
 
 Antes: 31 certas, 7 parciais, 19 erradas, 3 não percebidas. Depois: **57 certas, 3 parciais, 0 erradas**. Relógio: 22/12/2026, 15:00. A classificação é minha, com os critérios da auditoria. Estas frases eram conhecidas enquanto corrigia: a medida independente é a das 100 frases do tester, que não abri.
@@ -232,7 +259,7 @@ O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe
 | fr | leve | 14,6% | 14,6% |
 | fr | forte | 14,7% | 14,7% |
 
-Só es com ruído forte sobe 0,1 pontos: horas mal ouvidas («alas nueve y 45 de la noche se despertó») que antes ficavam erradas e sem aviso agora ficam certas e perguntadas.
+AMARELO_NOTA
 
 ### Conversas longas (5000 por língua, antes → depois)
 
