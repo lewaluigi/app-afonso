@@ -205,7 +205,7 @@ function put(r, quiet) {
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
-  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); if (!persist(b)) fullAt = Date.now(); jrPut(r); touch(b); scheduleNativeSoon(); if (!quiet) render();
+  const b = bucketOf(r); if (typeof edNote === 'function') edNote(self ? null : was, r); prev.set(r.id, { was, now: { ...r } }); const saved = persist(b); if (!saved) fullAt = Date.now(); if (typeof jrPut === 'function') jrPut(r, saved); touch(b); scheduleNativeSoon(); if (!quiet) render();
   return r;
 }
 // Vaccine calendars other than the Portuguese one. Each entry: id, title, when, age in months.
