@@ -66,6 +66,9 @@ E = [
  ('D54 o bebé reaberto só traz uma das cópias dele', S, "svPut(f.m.baby.id ? [", "svPut(false ? [", J('removido_repartido')),
  ('D55 saltar com o relógio adiantado cala o futuro', S, "return v > Date.now() + 36e5 ? 0 : v;", "return v;", J('saltar_relogio')),
  ('D56 num telemóvel vazio voltam apagados', S, "else if (!bkHasData()) { const has", "else if (false) { const has", J('vazio_da_lista')),
+ # da terceira
+ ('D57 num telemóvel vazio, a proposta junta os bebés todos do lugar', S, "return m => !!l && here(m) && (m.key === l.key || svSameBaby(m.baby, l.baby));", "return here;", J('vazio_dois_no_lugar,vazio_so_o_segundo')),
+ ('D58 reabrir só vê as cópias do mesmo lugar', S, "(m.pre === f.m.pre || m.gone) && m.baby.id", "m.pre === f.m.pre && m.baby.id", J('dois_lugares')),
 ]
 LIVE = tempfile.mkdtemp()
 for v, c in {63: 'a0b32f2', 81: '8e3010d', 83: '6ddb9be', 101: '6c48a05', 102: '81bf9bf'}.items():
