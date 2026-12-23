@@ -89,7 +89,7 @@ Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.
 | R2 um bebé que esteve em dois lugares, reaberto da cópia antiga, voltava incompleto | Corrigido (juntar dois_lugares) |
 | R3 bebé removido volta a ser proposto, se a marca interna se perdeu e o nome mudou antes | Por resolver: propõe a mais, não se perde nada |
 
-Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. A correção do R1 e do R2 não teve uma quarta leitura independente: a condição que ele pôs foi corrigir o R1, ensaiar os dois casos e repetir estes conjuntos, e foi o que se fez.
+Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. Uma quarta leitura independente, só a esta correção, no commit 98a11a5, deu parecer favorável à publicação no live (`d-verificador-4.md`, sem edições): sem regressões, sem mistura de bebés por outros caminhos, e 22 sequências novas (990 verificações) sem falhas.
 
 ## Fica por resolver
 
