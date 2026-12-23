@@ -8,7 +8,7 @@ Ramo `junta-106`. Ponto de partida: junção com a 104 em d7d63b7. O código ant
 2. **Passo 11, «só os três últimos registos em Hoje»: não foi feito.** Esconder os outros punha a correção do 4.º registo de hoje a mais toques.
 3. **T-106r, atualização a meio: fica um caso por cobrir.** Se `app.js` e `i18n.js` ficarem ambos velhos com outros ficheiros novos, o ecrã continua vazio até reabrir a app. Reproduzido só à força (6 falhas em 41); em 43 voltas com atrasos ao acaso não aconteceu. Tirei esse cenário do ensaio, com a nota escrita nele. Os registos não se perdem.
 4. **O defeito T-106r existe também na 104 e na 105** (não têm a correção de `i18n.js`). Se alguma sair antes da 106, a correção devia ir com ela.
-5. **`tempo` não ficou provado nesta máquina.** Limites: 250 ms na primeira pergunta e 100 ms nas outras. Com carga acima de 13 em 4 processadores passa e falha ao acaso, também no código antigo: em 3 corridas de cada, passaram 2 da 106, 0 da 9891142 e 1 da 7a8d2c2. Repetir com a máquina livre.
+5. **`tempo` não ficou provado nesta máquina.** Limites: 250 ms na primeira pergunta e 100 ms nas outras. Com carga acima de 13 em 4 processadores passa e falha ao acaso, também no código antigo: em 3 corridas de cada, passaram 2 da 106, 0 da 9891142 e 1 da 7a8d2c2. Mais tarde, com carga 8, a 106 passou 2 em 3 (falhou uma pergunta, 182 ms). Repetir com a máquina livre.
 6. **Capturas:** as do passo 6 «antes» são da junção (d7d63b7), já com `graficos.js`. As dos passos 3 a 9 têm só 96 cores. As «antes» do passo 11 são da 3a3ba38.
 7. `docs/MAPA-DE-TESTES.md`, de que o verificador fala, não existe no repositório.
 8. Nada foi visto num telemóvel real (secção 5).
@@ -47,12 +47,16 @@ O ensaio `contas` compara ecrã, gráficos, PDF, resumo e assistente com uma con
 | juntar-3, vazio_so_o_segundo | ensaio: `waitForNavigation` apanhava a entrada do histórico de fechar a folha, e não o recarregamento 400 ms depois. A 105 falha da mesma maneira | espera de 0,9 s antes |
 | juntar-3, dois_lugares | ensaio: escrevia a marca 1,5 s depois de remover, no instante em que a app volta a limpar o lugar | espera de 2,5 s |
 | salvar-4, remover | ensaio: igual ao primeiro, ao abrir a folha | espera de 0,9 s |
-| dados-corte | ensaio: esperava 8 s fixos e a última recarga chegava aos 8,2 a 8,7 s com carga. Não há ciclo: no máximo 3 aberturas | espera pelo estado final, até 40 s |
+| dados-corte | ensaio: esperava 8 s fixos e a última recarga chegava aos 8,2 a 8,7 s com carga. Não há ciclo: no máximo 3 aberturas | espera pelo estado final, até 40 s, e lê outra vez se a página recarregar nesse instante |
 | tempo | carga da máquina (secção 1, ponto 5) | nada |
 
-Nenhum resultado esperado mudou nestes ensaios, só esperas. Depois das correções: as duas cenas de `juntar` 10 em 10, `remover` 6 em 6, `corte` 24/24 duas vezes seguidas.
+Nenhum resultado esperado mudou nestes ensaios, só esperas. Depois das correções: as duas cenas de `juntar` 10 em 10, `remover` 6 em 6, `corte` 24/24 nas duas corridas com a forma final (as formas intermédias da espera ainda falharam; uma ficou pendurada 25 minutos e a causa exata não ficou provada: agora cada leitura tem limite de 5 s).
 
-@@FINAL@@
+**Última passagem, na versão final da app:** `app` 36/36, `registo` 77/77, `brasil` 5512/5512, `dados-corte` 24/24, `linguas` completa 0 avisos em 894 259 textos, `desenho` 315/315, `numeros` 194/194 com 0 diferenças em 7594 comparações. `juntar-3` 12/12, `salvar-4` 14/14 e `facil` 820/820 passaram um commit antes (depois só mudaram o tamanho do número na folha da temperatura em ecrãs estreitos, a tradução de «Avó» e o ensaio do corte). As zonas inteiras não foram repetidas depois das correções.
+
+Esta ronda apanhou mais dois erros meus, já corrigidos: a folha da Temperatura mais larga do que o ecrã a 200% em 320 px, e «Avó» sem tradução na dica encurtada.
+
+**Erros de propósito:** 27 de 27 apanhados (`h-erros-de-proposito.py` e `.txt`). Retirei um, o limite de letra dos botões largos em 320 px: sem ele nenhum ecrã medido falha, por isso é só uma segunda proteção sem ensaio próprio.
 
 ## 3. Achados de gravidade 3 e 4
 

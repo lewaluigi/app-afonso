@@ -1,5 +1,3 @@
-Primeira passagem: 19 de 20. O que escapou («uma vacina feita passa por consulta feita sem data») deu um caso novo ao ensaio periodo; os dois erros das consultas correram depois disso.
-
 a febre só conta acima de 38,0 · febre · apanhado · ✗ T-52 febre e dois medicamentos: a mais alta, em que dias houve febre, e 38,0 conta como febre · {"h":"Que temperatura teve e que medicação tomou?","big":"38,6 °C","sub"
 as tomas desenhadas seis horas ao lado · febre · apanhado · ✗ T-52 as tomas estão por baixo das temperaturas, à hora certa, uma linha por medicamento · [["paracetamol","Vitamina D"],[186.79908799247508,196.99852176970498,229.39673
 os medicamentos que não cabem no desenho somem da tabela · febre · apanhado · ✗ T-52 só medicação, sete medicamentos: cinco no desenho, todos na lista e na tabela, e a app di-lo · {"h":"Que medicação tomou?","big":"14 tomas","sub":"Sem temperaturas
@@ -13,13 +11,19 @@ o PDF imperial com a tabela em ml · resumo · apanhado · ✗ T-28 pt, imperial
 fezes vermelhas fora dos alertas · resumo · apanhado · ✗ alertas: todas as febres com hora, 37 °C de fora, 38,0 dentro, e a cor de alerta · "Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feit
 sem medições, o alerta diz que não houve febre · resumo · apanhado · ✗ sem registos, os alertas dizem que não há medições, não que está tudo bem
 a idade conta horas e não dias do calendário · resumo · apanhado · ✗ T-61 dia passado: idade e medição desse dia, no texto e no PDF, sem nada depois · ["Bebé: resumo diário de 25/11/2026\n10 semanas e 4d (nascido a 13/09/2026)\n\nAlertas
+desde a consulta conta também as vacinas · periodo · apanhado · ✗ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): 24 dias no gráfico e na tabela, com a média certa · [["Dia","7 dias","14 dias","30 dias
+uma vacina feita passa por consulta feita sem data · periodo · apanhado · ✗ T-24 uma vacina feita sem data não é uma consulta sem data · "Há consultas dadas como feitas, mas sem data. Escreve a data da última consulta para veres o que aconteceu
 14 dias são 13 · periodo · apanhado · ✗ T-24 14 dias: o PDF e o resumo levam o mesmo período · [13,"11/12/2026","Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pai
 hoje entra nas médias · contas · apanhado · ✗ T-05 T-10 T-17 1 dia: gráficos, PDF, resumo e assistente iguais à conta à parte (38 comparações) · ["gráfico sleep, média de 7 dias: a app diz «false», a conta à parte 
 o peito de outra hora volta a vir com 10 minutos · outros · apanhado · ✗ T-35 peito de outra hora: minutos e lado vazios, e sem minutos não guarda nada · ["10,0","",1,false]
 Ligar 112 no fim da folha · outros · apanhado · ✗ T-27 ajuda urgente, letra 100%, day: «Ligar 112» vê-se sem deslizar e está antes da lista · {"y":780,"b":828,"h":844,"before":false}
 uma mamada esquecida é guardada sem perguntar · outros · apanhado · ✗ T-41 mamada de 170 min: guarda e pergunta se foi mesmo · [170,false,""]
 CSV com caracteres invisíveis · outros · apanhado · ✗ T-77 CSV em unidades imperiais: sem caracteres invisíveis, texto em oz e °F e colunas em métrico · "kind,start,end,logged_by,summary,detail,ml,left_min,right_min,temp_c
-desde a consulta conta também as vacinas · periodo · apanhado · ✗ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): 24 dias no gráfico e na tabela, com a média certa · [["Dia","7 dias","14 dias","30 dias
-uma vacina feita passa por consulta feita sem data · periodo · apanhado · ✗ T-24 uma vacina feita sem data não é uma consulta sem data · "Há consultas dadas como feitas, mas sem data. Escreve a data da última consulta para veres o que aconteceu
+a próxima refeição soma o intervalo ao agora e não à última · hoje1 · apanhado · ✗ T-106h1 pt: a próxima refeição está em Hoje, com a conta feita à mão · "Próxima refeição por volta das 17:55 Intervalo habitual: 2h 55m. É uma estimativa."
+a próxima refeição por cima dos quatro botões · hoje1 · apanhado · ✗ T-106h1 os quatro botões continuam primeiro, e a linha fica por baixo deles
+Hoje mostra a temperatura mais baixa como a mais alta · hoje2 · apanhado · ✗ T-106h2 pt: os quatro números de hoje, contados à mão · ["4 refeições 290 ml em biberão","7h 45m sono","3 fraldas 2 xixi · 2 cocó","37,2 °C temperatura a mais alta"]
+Hoje conta uma fralda com xixi e cocó como duas · hoje2 · apanhado · ✗ T-106h2 pt: os quatro números de hoje, contados à mão · ["4 refeições 290 ml em biberão","7h 45m sono","4 fraldas 2 xixi · 2 cocó","38,4 °C temperatura a mais alta"]
+a margem volta a crescer com a letra em 320 px · linha · apanhado · ✗ T-26 T-30 T-31 T-68 T-69 T-79 pt, letra a 200%, 320 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais · [["Gráficos","texto fora da caixa","Desde a consulta"],[
+a barra de Guardar volta a sair para fora da folha com a letra a 200% · linha · apanhado · ✗ T-26 T-30 T-31 T-68 T-69 T-79 pt, letra a 200%, 390 px: 20 ecrãs sem nada cortado, partido ou pequeno de mais · [["Temperatura","folha mais larga do que o ecrã",403],["
 
-21 de 21 apanhados
+27 de 27 apanhados
