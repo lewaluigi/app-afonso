@@ -75,10 +75,35 @@ const VF_PLAIN = {
 // "um vírgula vinte e cinco ml", "dois ml e meio", "2 e meio ml", "1 1/2 ml", ",5 ml", "one point two five ml". Read by
 // halves, each of these gave another dose. Only next to a unit, and never the hour that comes before ("às 2 e meia gotas").
 const VF_DU = '(?:mls?|mililitros?|millilit(?:re|er)s?|gotas?|gotinhas?|drops?|gouttes?|supositórios?|supositorios?|suppositor(?:y|ies)|suppositoires?|comprimidos?|tablets?|pills?|comprimés?|comprimes?|saquetas?|sobres?|sachets?|colher(?:es)?|cucharad(?:it)?as?|spoons?|(?:tea|table)spoons?|cuill[eè]res?)(?![\\p{L}\\d])';
+// Milligrams said with a decimal in words ("um vírgula vinte e cinco mg"), written from the point (".625 mg") or with a space in
+// the thousands ("1 500 mg"): one number, before anything reads only its last part
+function vfMg(s, L) {
+  const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, sep = L === 'en' ? '.' : ',', TH = L === 'en' ? ',' : '.', U = '(?=\\s*(?:mg|miligramas?|milligram(?:me)?s?|miligramos?|mcg|microgramas?|micrograms?|ui|iu|unidades|units)(?![\\p{L}]))';
+  const v = w => { if (/^\d+$/.test(w)) return w; const f = VF_FLAT(w.toLowerCase()); return /^(zero|cero|oh)$/.test(f) ? '0' : typeof N[f] === 'number' && N[f] === Math.floor(N[f]) && N[f] < 100 ? String(N[f]) : null; };
+  // the words of a number to its digits: "vinte e cinco" 25, "zero cinco" 05, "two five" 25
+  const num = t => { let o = '', ten = false; for (const w of t.toLowerCase().split(/[\s-]+/).filter(Boolean)) { if (/^(e|y|et|and)$/.test(w)) { if (!ten) return null; continue; } const x = v(w); if (x == null) return null; if (ten && x.length === 1 && x !== '0') o = o.slice(0, -1) + x; else o += x; ten = /^[2-9]0$/.test(x) && !/^\d/.test(w); } return o || null; };
+  const w = '[\\p{L}\\d]+', C = '(?:v[ií]rgula|ponto|coma|punto|virgule|point|comma)';
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,])(?:(${w})\\s+)?${C}\\s+((?:${w}[\\s-]+){0,4}?${w})${U}`, 'giu'), (m, a, b) => { const d = num(b), i = a ? v(a) : '0'; return d == null ? m : i == null ? `${a} 0${sep}${d}` : i + sep + d; });
+  s = s.replace(new RegExp(`(?<![\\d.,])[.,](\\d+)${U}`, 'giu'), (m, d) => `0${sep}${d}`);
+  return s.replace(new RegExp(`(?<![\\d.,:h]|(?<![\\p{L}])(?:[àa]s?|at|las?|pelas|vers)\\s)([1-9]\\d?)[ \\u00a0\\u202f](\\d{3})${U}`, 'giu'), (m, a, b) => a + TH + b);
+}
+// "brufen e ben-u-ron às 16h, 5 ml e 3 ml": the first dose is of the first name. "era para dar 5 ml de brufen mas só tomou 3 ml":
+// what counts is what was taken. Both are written the plain way, and the dose is asked before it is kept
+function vfTwo(s, L) {
+  if (typeof scMeds !== 'function') return s; const D = '(\\d+(?:[.,]\\d+)?)', U = '(ml|mg|gotas?|drops?|gouttes?)', A = '(?:e|y|et|and)', m1 = t => scMeds(VF_FLAT(t.toLowerCase())).length > 0 || lgL().med.test(lgNorm(t)), v = t => parseFloat(t.replace(',', '.'));
+  const w = s.replace(new RegExp(`(?<![\\p{L}\\d])(?=(\\p{L}[\\p{L}-]*))\\1\\s+${A}\\s+(\\p{L}[\\p{L}-]*)((?:\\s+(?:[àa]s?|at|a\\s+las?)\\s*\\d{1,2}(?:[:h]\\d{0,2})?(?:\\s*[ap]m)?)?)\\s*,?\\s+${D}\\s*${U}?\\s+${A}\\s+${D}\\s*${U}(?![\\p{L}])(?:\\s+(?:respe[c]?tivamente|respectively|respectivement))?`, 'giu'),
+    (m, a, b, h, x, ux, y, uy) => { if (!m1(a) || !m1(b)) return m; VF_ASK = true; return `${a} ${x} ${ux || uy}${h} ${{ pt: 'e', en: 'and', es: 'y', fr: 'et' }[L] || 'e'} ${b} ${y} ${uy}${h}`; });
+  const G = { pt: ['(?:era|eram|devia|tinha)\\s+(?:para|de|que|pra)?\\s*(?:lhe\\s+)?(?:dar|tomar)', '(?:de|do|da)', '(?:mas|e|s[oó] que|por[eé]m)', '(?:s[oó]|apenas)\\s+(?:lhe\\s+)?(?:tomou|bebeu|engoliu|dei|aceitou|quis)', 'dei'], en: ["(?:(?:i\\s+)?(?:was|were)\\s+(?:meant|supposed|going)|(?:i\\s+)?(?:had|wanted))\\s+to\\s+(?:give|take|have)", 'of', '(?:but|and)', '(?:(?:he|she)\\s+)?only\\s+(?:took|had|drank|swallowed|gave)', 'gave'],
+    es: ['(?:era|eran|hab[ií]a|ten[ií]a)\\s+(?:para|que)\\s+(?:dar(?:le)?|tomar)', '(?:de|del)', '(?:pero|y)', '(?:s[oó]lo|solamente)\\s+(?:se\\s+)?(?:tom[oó]|bebi[oó]|trag[oó]|di)', 'di'], fr: ["(?:il\\s+fallait|je\\s+devais|on\\s+devait|c'[eé]tait\\s+pour)\\s+(?:lui\\s+)?donner", "(?:de|du|d['’])", '(?:mais|et)', "(?:(?:il|elle)\\s+)?(?:n['’](?:en\\s+)?a\\s+(?:pris|bu|aval[eé])\\s+que|a\\s+seulement\\s+(?:pris|bu|aval[eé])|j'ai\\s+donn[eé]\\s+seulement)", 'donné'] }[L] || null;
+  if (!G) return w;
+  return w.replace(new RegExp(`(?:(${G[0]})\\s+)?(?<![\\d.,])${D}\\s*${U}((?:\\s+${G[1]})?\\s*[\\p{L}-]+)((?:\\s+(?:[àa]s?|at|a\\s+las?)\\s*\\d{1,2}(?:[:h]\\d{0,2})?)?)\\s*,?\\s+(?:${G[2]}\\s+)?${G[3]}\\s+${D}\\s*(${U.slice(1)}(?![\\p{L}])`, 'giu'),
+    (m, was, x, ux, med, h, y, uy) => { if (!m1(med) || !(v(y) < v(x)) || ux.toLowerCase() !== uy.toLowerCase()) return m; VF_ASK = true; return `${was ? G[4] + ' ' : ''}${y} ${uy}${med}${h}`; });
+}
 function vfDose(s, L) {
+  if (L === 'fr') s = s.replace(/(\b(?:mls?|mg|demie?|gouttes?)\s+)d['’](?=(\p{L}+))/giu, (m, a, w) => typeof scMeds === 'function' && scMeds(VF_FLAT(w.toLowerCase())).length ? a + 'de ' : m); // ("trois ml et demi d'Advil")
   const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, flat = w => VF_FLAT(w.toLowerCase()), sep = L === 'en' ? '.' : ',', out = v => String(v).replace('.', sep);
   const val = w => { if (/^\d+$/.test(w)) return +w; const f = flat(w); return /^(zero|cero|oh)$/.test(f) ? 0 : typeof N[f] === 'number' ? N[f] : null; };
-  const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && lgL().med.test(lgNorm(s));
+  const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && (lgL().med.test(lgNorm(s)) || typeof scMeds === 'function' && scMeds(VF_FLAT(s.toLowerCase())).length > 0);
   // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when the same part of the sentence has
   // another amount. Whenever a bottle is said, the dose of every medicine in the sentence is asked (VF_BOTTLE: the volumes
   // said), found or not: which amount belongs to which medicine cannot be told for sure. Only medicines come in mg/ml, so a
@@ -156,7 +181,7 @@ function vozFix(text, lang) {
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
   if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
-  VF_ASK = false; VF_BOTTLE = null; s = vfDose(s, L);
+  VF_ASK = false; VF_BOTTLE = null; s = s.replace(L === 'es' ? /\ba partir de (?=las? \d)/gi : L === 'fr' ? /(^|\s)[àa] partir de (?=\d)/gi : /\ba partir d(?=as \d)/gi, L === 'es' ? 'a ' : L === 'fr' ? '$1à ' : 'às§').replace(/às§as /g, 'às '); s = vfTwo(vfDose(vfMg(s, L), L), L);
   s = vfAfter(s, L);
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
@@ -452,6 +477,7 @@ function vozFix(text, lang) {
   let oc = vfCorrect(o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2'), L);
   // "às 13: 34 ml": a colon left without its minutes
   oc = oc.replace(/\b(\d{1,2}):\s+([0-5]\d)\b(?!\s*(?:ml|mls|mililitros?|millilitres?|gotas|gouttes|drops|graus|grados|degr[eé]s|degrees|g|gramas|gramos|grammes|grams|kg)\b)/gi, '$1:$2').replace(/\b(\d{1,2}):(?=\s|$)/g, '$1'); // ("22: 50" is 22:50)
+  oc = vfTwo(oc, L); // (once more: the numbers in words are digits only now)
   return L === 'es' ? oc.replace(/\s+o sea\b/gi, '') : oc;
 }
 // Dictation errors that change the sound of a word, from the real phones: the general shape, never a list of sentences.

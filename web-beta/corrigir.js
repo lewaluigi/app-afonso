@@ -297,6 +297,8 @@ function scRead(text) {
     if (/^(?:\S+[\s,.!]+)*?enlevée?s?\b/i.test(t) && !/^(?:\S+[\s,.!]+)*?enlève/i.test(t)) return null;
     const verb = m[0].trim().split(/[\s,.!]+/).slice(-2).join(' ');
     if ((Q.off.test(verb) || Q.off.test(verb.split(' ').pop())) && !Q.last.test(r) && !Q.rec.test(r) && !scMeds(r).length) return null;
+    // "elimina a vitamina D das 10h, não chegou a ser dada": why, after the comma
+    { const g = /^([^,;.]{3,})[,;.]\s*(?:porque |pois |ja que |because |porque |car |parce que )?(?:nao|not|it was|was|wasn't|he |she |no |n'|elle |il |esta|era|foi|e que|fue|es que)\b/.exec(r); if (g && (scKinds(L, g[1]).length || scMeds(g[1]).length)) return { del: true, kinds: scKinds(L, g[1]), text: t, x: g[1] }; }
     if (/[a-z][,;.]\s*[a-z]/.test(r) || new RegExp(`\\s${Q.cop}\\s`).test(' ' + r + ' ') && !Q.rec.test(r)) return null;
     return Q.last.test(r) || Q.rec.test(r) || kinds.length || scMeds(r).length || scAt(L, r) || !r ? { del: true, kinds, text: t, x: r } : null;
   }
@@ -407,6 +409,11 @@ function scVal(L, q, r) {
   const half = /(?:^|\s)(?:e|y|and|et)\s(?:mei[oa]|medi[oa]|(?:a )?half|demie?)$/.test(lgFlatS(w)), num = /^\d+(?:[.,]\d+)?$/.test(lgFlatS(w).replace(/\s(?:e|y|and|et)\s\S+( half)?$/, ''));
   return num && (half || q.val) ? vozFix(s + ' ' + u, LANG) : q.val && w !== s ? w : null;
 }
+// "o creme não era de ervilhas, era de alho-francês": only the ingredient, the dish is the one it was
+function scFood(r, q) {
+  if (r.k !== 'feed' || r.m !== 'solid' || !r.food || !q.old) return null; const last = s => String(s).trim().replace(/[.,;!]+$/, '').split(/\s+/).pop(), a = last(q.old), b = last(q.x), W = r.food.split(/\s+/), i = W.findIndex(w => scNorm(w).trim() === scNorm(a).trim());
+  return i >= 0 && b && /^[^\d]{3,}$/.test(b) && W.length > 1 ? { food: W.map((w, k) => k === i ? b : w).join(' ') } : null;
+}
 function scFind(q, now) {
   const L = lgL(), Q0 = SC_W[lgLc(L)], R = scRecs(q, now), W = ' ' + scNorm(q.x + ' ' + (q.old || '') + ' ' + q.text) + ' ';
   const named = q.kinds.length ? R.filter(r => q.kinds.includes(vfKind(r)) || r.k === 'feed' && q.kinds.includes('feed') || q.kinds.some(k => /^(weight|height)$/.test(k)) && r.k === 'growth' || q.kinds.includes('temp') && r.k === 'temp') : R;
@@ -431,7 +438,7 @@ function scFind(q, now) {
   for (const r of pool.slice(0, 40)) {
     if (mg && r.k !== 'med') continue;
     if (deg && r.k !== 'temp') continue;
-    const D = scDose(r, q), vx = r.k === 'med' && r.dose && !D ? scVal(L, q, r) : null; let ch = scChange(L, r, D ? D[0] : vx || q.x, q.also, now), och = q.old ? scChange(L, r, D ? D[1] : q.old, false, now) : null, om = 0;
+    const D = scDose(r, q), vx = r.k === 'med' && r.dose && !D ? scVal(L, q, r) : null; let ch = scFood(r, q) || scChange(L, r, D ? D[0] : vx || q.x, q.also, now), och = q.old ? scChange(L, r, D ? D[1] : q.old, false, now) : null, om = 0;
     if (och) om = Object.keys(och).length ? 0 : 1; // what it is said not to be is what the record has
     if (!ch) continue;
     // the name only changes when it is the name that was wrong: a name no record has, said with an hour or a dose, is of no record
@@ -488,10 +495,101 @@ function scFindDel(L, q, named) { const q0 = q;
 }
 const SC_NOUN = { sleep: /\b(sono|sonos|sesta|sestas|soneca|nap|naps|sleep|sueno|siesta|sieste|dodo|sommeil)\b/, feed: /\b(biber[ao]o|bibe|mamadeira|mamada|mamadas|bottle|bottles|feed|feeding|nursing|breastfeeds?|breastfeeding|breast feed|biberon|biberones|tetee|tetees|toma de leche|peito)\b/, nappy: /\b(fraldas?|nappy|nappies|diapers?|panal|panales|couches?)\b/, temp: /\b(febre|temperatura|fever|temperature|fiebre|fievre)\b/, pump: /\b(extracao|extracoes|extraccion|pumping|tirage)\b/, growth: /\b(peso|altura|weight|height|talla|poids|taille)\b/, bath: /\b(banhos?|bath|bano|bain)\b/, note: /\b(notas?|notes?)\b/ };
 const scLine = r => { const [a, b] = describe(r), d = day0(r.ts) === day0(Date.now()) ? '' : lgDayLabel(r.ts) + ' '; return [a, b, tr(d.trim()) + (d ? ' ' : '') + hm(r.ts) + (r.end > r.ts ? '–' + hm(r.end) : '')].filter(Boolean).join(' · '); };
+// ---------- a sentence that is not a plain new record ----------
+// It speaks of a record already made ("está repetido", "baralhei os peitos", "a última fralda também tinha xixi"), or of what
+// is still to be given ("daqui a duas horas dou"). Read the usual way both would write down something that did not happen, so
+// neither is proposed as a record: the person opens the right one, or says that it is new.
+const SC_TALK = {
+  pt: { of: /\b(?:repetid[oa]s?|duplicad[oa]s?|em duplicado|(?:registad|registrad|apontad|anotad|marcad|escrit)[oa]s? (?:mal|duas vezes|a dobrar)|(?:mal|duas vezes) (?:registad|registrad|apontad|anotad|marcad|escrit)[oa]s?|ja (?:tinha|tinham|estava|estavam|esta|foi) (?:registad|registrad|apontad|anotad|marcad)[oa]s?|(?:registei|registrei|apontei|anotei|marquei|escrevi) mal|enganei(?:-me)?|me enganei|enganou-se|baralhei|confundi|troquei (?:o lado|os lados|os peitos|o nome|os nomes|a hora|as horas|os medicamentos|os remedios)|(?:apaga|elimina|exclui|remove|anula)(?:r|-[oa]s?)?|nao (?:chegou a ser|foi) (?:dad|tomad|feit)[oa]s?)\b/,
+    not: /(?:\be|,)\s+nao\s+(?:as|ao|a|era|foi|\d)/, hour: 'd[aeo]s?', is: '(?:§e|era|foi|tinha|levava|estava)', later: /\b(?:daqui a|dentro de|amanha|mais logo|logo (?:a noite|a tarde|as|dou|tenho|temos)|proxim[oa] (?:toma|dose)|toca (?:a )?dar|(?:tenho|temos|tem|falta|faltam|e preciso|e para|preciso) (?:de |que )?(?:lhe )?(?:dar|tomar)|vou (?:lhe )?dar|vamos (?:lhe )?dar)\b/, past: /\b(?:dei|demos|deu|deram|tomou|tomaram|foi dad[oa]|dad[oa]|acabei de|ja tomou)\b/ },
+  en: { of: /\b(?:duplicated?|(?:logged|recorded|entered|written|put down|noted) (?:twice|wrong|wrongly|incorrectly)|already (?:logged|recorded|entered|noted)|is (?:repeated|a duplicate)|(?:mixed|muddled) up|i got (?:it|the \w+) wrong|(?:delete|erase|remove) (?:it|one|that|the)|was(?:n't| not| never) (?:actually )?given|never got (?:it|given))\b/,
+    not: /(?:\band|,)\s+not\s+(?:at|\d)/, hour: "of|from", is: "(?:is|was|had)", later: /\b(?:tomorrow|later (?:today|on|tonight)|next (?:dose|one)|in (?:an?|\w+|\d+) hours?(?: time)?|(?:have|has|need|needs|got) to (?:give|take|have)|(?:going to|gonna|will|i'll|we'll) (?:give|take|have)|due (?:at|in))\b/, past: /\b(?:gave|given|took|had|taken|just|already)\b/ },
+  es: { of: /\b(?:repetid[oa]s?|duplicad[oa]s?|(?:registrad|apuntad|anotad|marcad|escrit)[oa]s? (?:mal|dos veces)|(?:mal|dos veces) (?:registrad|apuntad|anotad|marcad|escrit)[oa]s?|ya (?:habia|estaba|estaban|esta) (?:registrad|apuntad|anotad|marcad)[oa]s?|(?:registre|apunte|anote|marque|escribi) mal|me equivoque|me he equivocado|me lie|confundi|(?:borra|elimina|anula)(?:r|l[oa]s?)?|no (?:llego a|se le|fue) (?:tomar(?:l[oa])?|darsel[oa]|dio|dad[oa]))\b/,
+    not: /(?:\by|,)\s+no\s+(?:a|era|fue|\d)/, hour: 'de l[ao]s?|del', is: '(?:es|era|fue|tenia)', later: /\b(?:dentro de|en (?:un|una|dos|tres|cuatro|seis|ocho|\d+) horas?|manana (?:le|toca|hay|tengo)|mas tarde|luego (?:le|toca|hay)|proxim[oa] (?:toma|dosis)|toca dar(?:le)?|(?:tengo|tenemos|tiene|hay) que (?:dar|tomar)(?:le)?|falta dar(?:le)?|voy a dar(?:le)?|vamos a dar(?:le)?|le dare|le daremos)\b/, past: /\b(?:di|dimos|dio|dieron|tomo|tomado|dado|acabo de|ya le)\b/ },
+  fr: { of: /\b(?:en double|deux fois (?:note|enregistre)e?s?|(?:notee?|enregistree?|ecrite?|marquee?)s? (?:deux fois|en double)|mal (?:note|enregistre|ecrit|marque)e?s?|deja (?:note|enregistre|marque)e?s?|je me suis trompee?|j'ai (?:confondu|melange|inverse)|(?:supprime|efface|annule)[rz]?(?:-(?:en|le|la))?|n'a pas ete donnee?|jamais ete donnee?)\b/,
+    not: /(?:\bet|,)\s+(?:non |pas )(?:a|\d)/, hour: "de|d'", is: "(?:est|etait|avait|c'est|c'etait)", later: /\b(?:demain|plus tard|dans (?:une?|deux|trois|quatre|six|huit|\d+) heures?|prochaine? (?:prise|dose)|(?:il faut|je dois|on doit|il faudra|faut) (?:lui )?(?:re)?donner|(?:je vais|on va) (?:lui )?donner|je (?:lui )?donnerai|a donner)\b/, past: /\b(?:j'ai donne|on a donne|a pris|a eu|pris|donnee?|vient de)\b/ }
+};
+// what to do with a sentence scRead did not take: { list } the records it may speak of, { later }, { q, H } a correction, or null
+function scTalk(text, now) {
+  const L = lgL(), lc = lgLc(L), T = SC_TALK[lc], Q = SC_W[lc], f = lgFlatS(String(text).trim()); if (!f || /\?\s*$/.test(f) || f.split(/\s+/).length > 26) return null;
+  // the wrong value said, and a record that has exactly that one: "tomou às 10h20 e não às 11h"
+  if (T.not.test(f)) { let q = null, H = []; try { q = scRead({ pt: 'engano, ', en: 'mistake, ', es: 'error, ', fr: 'erreur, ' }[lc] + text); if (q && !q.del && q.old) H = scFind(q, now).filter(h => h.o && !h.same && (h.om || scAt(L, q.old) && scAt(L, q.old).ts != null)); } catch (e) { H = []; } if (H.length) { q.text = String(text); q.pick = H.length > 1; return { q, H }; } }
+  const meds = scMeds(f), kinds = scKinds(L, f), fe = lgFlatS(String(text).trim().replace(/(^|\s)[éÉ](?=\s)/g, '$1§e')), w = new RegExp(`^(?:o|a|the|el|la|le|l'|that|esse|essa|aquele|aquela)\\s?[^,;.\\d]{3,30}? (?:${T.hour})\\s?\\d{1,2}(?:[:h]\\d{0,2})?\\s?${T.is}\\s`).test(fe + ' ');
+  // ("apaga todos os registos", "remove the nappy, had poo": scRead saw the order to delete and left it where it goes)
+  const dl = Q.del.exec(f), about = T.of.test(dl ? f.slice(dl[0].length) : f) || Q.last.test(f) && Q.also.test(f) || w && kinds.length > 0 || T.not.test(f) && meds.length > 1;
+  if (about) {
+    // which ones: of the kinds and medicines named, and at the hour said when there is one
+    let R = scRecs({ kinds, when: null }, now).filter(r => now - (r.end || r.ts) < 7 * DAY && (!kinds.length || kinds.includes(vfKind(r)) || r.k === 'feed' && kinds.includes('feed'))); if (meds.length || R.some(r => r.k === 'med' && scNorm(r.name || '').split(' ').some(w => w.length > 3 && f.includes(w)))) R = R.filter(r => r.k === 'med' && (meds.some(m => nluMedIs(r.name || '', m)) || scNorm(r.name || '').split(' ').some(w => w.length > 3 && f.includes(w))));
+    const hr = [...f.matchAll(/(?<![\d.,])(\d{1,2})(?:\s?[h:]\s?(\d{2}))?(?!\s?(?:ml|mg|g|kg|cm|min|gotas?|drops?|gouttes?|[.,]\d)|\d)/g)].map(m => [+m[1], +(m[2] || 0)]).filter(h => h[0] < 25), at = r => hr.some(([h, m]) => [r.ts, r.end].some(t => { if (!t) return false; const d = new Date(t); return d.getHours() % 12 === h % 12 && Math.abs(d.getMinutes() - m) <= 15; }));
+    const near = R.filter(at); return { list: (near.length ? near : R).slice(0, 5) };
+  }
+  // "dei brufen e não tomou": the last word is that it was not taken
+  if ((meds.length || lgFlatS(text).match(L.med)) && { pt: /\s(?:e|mas)\s+(?:ele |ela )?nao (?:o |a )?(?:quis|tomou|engoliu|aceitou|bebeu)$/, en: /\s(?:and|but)\s+(?:he |she )?(?:did not|didn't|didnt|would not|wouldn't) (?:take|swallow|drink|want) ?(?:it)?$/, es: /\s(?:y|pero)\s+no (?:lo |la |se lo |se la )?(?:quiso|tomo|trago|acepto|bebio)$/, fr: /\s(?:et|mais)\s+(?:il |elle )?(?:ne )?(?:l'a|n'a|n'en a) pas (?:pris|voulu|avale|bu)$/ }[lc].test(f.replace(/[.!\s]+$/, ''))) return { later: true };
+  // ("próxima dose de paracetamol" asks when)
+  // still to be given: with nothing in the sentence that was given
+  if (T.later.test(f) && !lgIsQuestion(text) && (/\d/.test(f) || !/\b(?:proxim[oa]|next|prochaine?)\b/.test(f))) { let D = []; try { D = ledgerParse(String(text), now) || []; } catch (e) { } if (D.some(r => r.k === 'med')) return T.past.test(f) ? null : { later: true }; }
+  return null;
+}
+function scTalkOpen(text, voice, X) {
+  SC = { q: { del: false, x: '', kinds: [] }, voice, H: [], i: 0, text: String(text), later: !!X.later }; const said = `<p class="mute" style="margin-top:0" data-notr>«${esc(SC.text.slice(0, 200))}»</p>`;
+  if (X.later) return openSheet(`<h3>Ainda não foi dado?<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>Parece ser para dar mais tarde. Só fica registado como dado se já foi.</p><div class="row savebar"><button class="btn" data-a="scnew">Já foi dado</button><button class="btn pri" style="flex:1" data-a="scnote">Guardar como nota</button></div>`);
+  openSheet(`<h3>${X.list.length ? 'Qual destes registos?' : 'Não encontrei esse registo'}<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>${X.list.length ? 'Parece falar de um registo já feito. Abre-o para o corrigir ou apagar.' : 'Parece falar de um registo já feito, mas não o encontro. Nada mudou.'}</p>${X.list.map(r => `<button class="btn wide" style="margin-top:.4rem;text-align:left" data-a="edit" data-id="${esc(r.id)}"><span data-t>${esc(scLine(r))}</span></button>`).join('')}<div class="row" style="margin-top:.6rem"><button class="btn" style="flex:1" data-a="scnew">É um registo novo</button></div>`);
+}
+
+// ---------- what the reading of a new record leaves in doubt ----------
+const SC_AFTER = {
+  pt: { then: /(?:[\s,;.]+(?:e|mas|porem|so que)|[,;.])\s+(?:ele |ela |o bebe |a bebe |depois |ainda )*nao (?:quis (?:comer|mamar|dormir|leite|biberao|mama|a |o |nada)|comeu|mamou|dormiu|adormeceu|fez|arrotou|vomitou|bolsou|chorou)(?! (?:tudo|muito|mais|bem|quase|so))\b/, refuse: /^(?:(?:ele|ela|o bebe|a bebe|hoje|ainda)\s)*nao (?:lhe )?(?:comeu|mamou|bebeu|tomou|dormiu|quis|aceitou|fez|dei|demos)(?! (?:tudo|muito|mais|bem|quase|so))\b/, but: /[,;.]?\s(?:mas|porem|e depois|em vez disso)\s|[,;.]\s/, tail: /[,;.]\s*(?:mas )?(?:isto |isso |ja )?(?:foi|era|aconteceu)\s+(?:n[oa] |n?esta )?/, bit: /^(?:so|apenas|quase|metade|pouco|tudo|bem|mal|um bocad\w*|uma parte|nem)\b/, all: /\b(?:sempre|todas?|cada)\b/ },
+  en: { then: /(?:[\s,;.]+(?:and|but)|[,;.])\s+(?:he |she |baby |then |still )*(?:did not|didn't|didnt|refused to|would not|wouldn't) (?:want to )?(?:eat|nurse|feed|sleep|nap|poo|wee|burp|vomit|cry|want (?:milk|food|any|the))(?! (?:all|much|more|well|it all))\b/, refuse: /^(?:(?:he|she|baby|today|still)\s)*(?:did not|didn't|didnt|refused|would not|wouldn't)(?: \w+)?(?! (?:all|much|more|well|it all))\b/, but: /[,;.]?\s(?:but|and then|instead)\s|[,;.]\s/, tail: /[,;.]\s*(?:but )?(?:that|this|it)(?:'s| was| happened)\s+(?:on |last )?/, bit: /^(?:only|just|almost|half|a little|all of|barely|most)\b/, all: /\b(?:all|always|each|every)\b/ },
+  es: { then: /(?:[\s,;.]+(?:y|pero)|[,;.])\s+(?:el |ella |el bebe |la bebe |luego |todavia )*no (?:quiso (?:comer|mamar|dormir|leche|biberon|pecho|la |el |nada)|(?:se )?(?:comio|mamo|durmio)|hizo|eructo|vomito|lloro)(?! (?:todo|mucho|mas|bien|casi))\b/, refuse: /^(?:(?:el|ella|el bebe|la bebe|hoy|todavia)\s)*no (?:se |le |quiso )?(?:comio|mamo|bebio|tomo|durmio|quiso|acepto|hizo|di|dimos|comer|mamar|tomar)(?! (?:todo|mucho|mas|bien|casi))\b/, but: /[,;.]?\s(?:pero|y luego|en su lugar)\s|[,;.]\s/, tail: /[,;.]\s*(?:pero )?(?:esto |eso )?(?:fue|era|paso)\s+(?:el |la )?/, bit: /^(?:solo|apenas|casi|la mitad|mitad|poco|todo|bien|mal|un poco)\b/, all: /\b(?:siempre|tod[ao]s|cada)\b/ },
+  fr: { then: /(?:[\s,;.]+(?:et|mais)|[,;.])\s+(?:il |elle |bebe |ensuite )*(?:n'a pas|n'a rien) (?:voulu (?:manger|teter|dormir|de |le |la )|mange|tete|dormi|fait|vomi|pleure)(?! (?:tout|beaucoup|plus|bien|presque))\b/, refuse: /^(?:(?:il|elle|bebe|aujourd'hui)\s)*(?:n'a (?:pas|rien)|n'a pas voulu|je n'ai pas) (?:mange|bu|tete|pris|dormi|voulu|fait|donne)(?! (?:tout|beaucoup|plus|bien|presque))\b/, but: /[,;.]?\s(?:mais|et puis|a la place)\s|[,;.]\s/, tail: /[,;.]\s*(?:mais )?(?:ca |cela |c')?(?:etait|c'etait|s'est passe)\s+(?:le )?/, bit: /^(?:seulement|juste|presque|la moitie|moitie|peu|tout|bien|mal|un peu)\b/, all: /\b(?:toujours|toutes?|chaque)\b/ }
+};
+// Runs on the plan of a sentence just typed or said (not on a long talk): puts right what is certain, and asks the rest
+function scAfter(text, plan, now) {
+  let R = plan.recs; if (!R || !R.length || R.some(r => r._upd)) return plan; now = now || Date.now();
+  const L = lgL(), lc = lgLc(L), A = SC_AFTER[lc], s = String(text), f = lgFlatS(s), n0 = R.length, doubt = r => { if (!r._hq) r._hq = { why: 'noise' }; }; let chg = false;
+  const one = t => { try { return (ledgerParse(t, now) || []).filter(r => !r._unk); } catch (e) { return []; } };
+  // "não comeu o iogurte, mas mamou": what was refused is a note
+  if (A.refuse.test(f)) { const c = A.but.exec(f), a = c ? s.slice(0, c.index) : s, b = c ? s.slice(c.index + c[0].length) : '', B = b ? one(b) : []; if (!R.every(r => r.k === 'note' || r.k === 'sym') && (!b || B.length)) { const nt = { k: 'note', ts: now, text: a.trim().slice(0, 200), _t: false }; R = [nt, ...B]; chg = true; } }
+  // "dei 5 ml de brufen e cuspiu 3 ml": the 3 ml are not a bottle. How much it took is asked
+  { const g = /[\s,;.]+(?:e|mas|and|but|y|pero|et|mais)?\s*(?:ele |ela |he |she |il |elle |el |ella )?(?:cuspiu|deitou fora|bolsou|vomitou|entornou|entornei|spat|spit|threw up|spilled|spilt|dribbled|escupio|tiro|vomito|regurgito|derramo|a recrache|a vomi|a crache|a regurgite)(?: (?:out|up|fora))? (?:uns |cerca de |about |unos |environ )?[\d.,]+ ?ml\b.*$/.exec(f); if (!chg && g && g.index > 2 && s.length === f.length && R.some(r => r.k === 'med' || r.k === 'feed')) { const B = one(s.slice(0, g.index)), z = B[B.length - 1]; if (z && (z.k === 'med' || z.k === 'feed')) { if (z.k === 'med') z._dq = 1; R = [...B, { k: 'note', ts: now, text: s.slice(g.index).replace(/^[\s,;.]+/, '').replace(/^(?:e|mas|and|but|y|pero|et|mais)\s+/i, '').slice(0, 200), _t: false }]; chg = true; } } }
+  // "dei 2 ml de brufen e não quis comer": what did not happen is a note, and what was given stays
+  { const g = A.then.exec(f); if (!chg && g && g.index > 2 && s.length === f.length) { const B = one(s.slice(0, g.index)).filter(r => r.k !== 'note'), b = s.slice(g.index).replace(/^[\s,;.]+/, ''), c = A.but.exec(lgFlatS(b)); if (B.length) { const C = c ? one(b.slice(c.index + c[0].length)) : []; R = [...B, { k: 'note', ts: now, text: (c && C.length ? b.slice(0, c.index) : b).replace(/^(?:e|y|and|et|mas|but|pero|mais)\s+/i, '').slice(0, 200), _t: false }, ...C]; chg = true; } } }
+  // "dei brufen 2 ml às 9 e daqui a 8 horas dou outra vez": what comes later is a note, and never the hour of what was given
+  { const g = SC_TALK[lc].later.exec(f); if (!chg && g && g.index > 6 && R.some(r => r.k === 'med')) { const c = /[\s,;.]+(?:e|y|and|et)?\s*$/.exec(f.slice(0, g.index)), i = c ? c.index : g.index, B = one(s.slice(0, i)); if (s.length === f.length && B.length && B.some(r => r.k === 'med')) { R = [...B, { k: 'note', ts: now, text: s.slice(g.index).trim().slice(0, 200), _t: false }]; chg = true; } } }
+  // "cocó às 7h, xixi às 11h30": each piece is a record, with its own hour
+  const P = s.split(/\s*[,;]\s+/).filter(Boolean); if (!chg && P.length > 1 && P.length > R.filter(r => !r._unk).length) { const X = P.map(one); if (X.every(x => x.length === 1 && x[0]._t && x[0]._clk && x[0].k !== 'note') && new Set(X.map(x => x[0].ts)).size === P.length) { R = X.map(x => x[0]); chg = true; } }
+  // "quatro fraldas ontem: 8h, 11h, 16h e 20h, sempre com cocó"
+  if (R.length > 1 && R.every(r => r.k === R[0].k && r._hq && r._many)) { const H = [...f.matchAll(/(?<![\d.,])(\d{1,2})\s?(?:h|:)\s?(\d{2})?(?!\d)/g)].map(m => [+m[1], +(m[2] || 0)]).filter(h => h[0] < 24); if (H.length === R.length) { const d = day0(R[0].ts), w = R.some(r => r.w), k = R.some(r => r.d), all = A.all.test(f); R.forEach((r, i) => { r.ts = lgMk(d, 0, H[i][0], H[i][1], now); delete r._hq; r._t = true; if (r.k === 'nappy' && all) { r.w = w ? 1 : 0; r.d = k ? 1 : 0; } }); chg = true; } }
+  // "dormiu meia hora e acordou às 10h15": the hour of waking is its end
+  { const z = R.find(r => r.k === 'sleep' && r.end && !r._t), v = R.find(r => r._k === 'woke' && r._clk); if (z && v && z.end > v.ts) { const len = z.end - z.ts; z.end = v.ts; z.ts = v.ts - len; z._t = true; R = R.filter(r => r !== v); chg = true; } }
+  // "puré às 11h20, comeu só metade": what is said of a meal is not another
+  for (let i = 1; i < R.length; i++) if (R[i].k === 'feed' && R[i].m === 'solid' && !R[i]._t && R[i - 1].k === 'feed' && R[i - 1].m === 'solid' && A.bit.test(lgFlatS(R[i].food || ''))) { R[i - 1].note = [R[i - 1].note, R[i].food].filter(Boolean).join('. '); R.splice(i--, 1); chg = true; }
+  // "pesou 6,9 kg, isto foi no sábado": the day said at the end is of what comes before
+  { const m = A.tail.exec(f); const tl = m && f.slice(m.index); if (m && R.every(r => r._unk || day0(r.ts) === day0(now)) && R.some(r => !r._unk)) { const d = f.slice(m.index + m[0].length), D = { pt: ['o de '], en: ['the one from ', 'the one '], es: ['el de ', 'el del '], fr: ['celui de ', "celui d'"] }[lc].map(x => scDay(L, x + d, true)).find(x => x && x.is); if (D && D.is) R = R.filter(r => !r._unk || !tl.includes(lgFlatS(r.text || '§'))); if (D && D.is) for (const r of R) { for (let n = 1; n < 9; n++) { const t = new Date(r.ts); t.setDate(t.getDate() - n); if (D.is(+t)) { const len = r.end ? r.end - r.ts : 0; r.ts = +t; if (r.end) r.end = r.ts + len; break; } } doubt(r); chg = true; } } }
+  // one with no hour among others that have it: the hour is asked, never now in silence
+  if (R.length > 1 && !(L.now && L.now.test(lgNorm(s)))) R.forEach((r, i) => { if (R.length <= 4 && i > 0 && !r._t && !r._hq && !r._unk && !r._lead && r.k !== 'note' && R[i - 1]._t && R[i + 1] && R[i + 1]._t && R[i + 1]._clk) { doubt(r); chg = true; } });
+  // a medicine "às 2", said in the afternoon, may have been at two in the morning
+  R.forEach(r => { if (r.k !== 'med' || r._hq || !r._clk || r._fx) return; const d = new Date(r.ts), h = d.getHours(), b = r.ts - 12 * H; if (h >= 13 && h <= 18 && day0(b) === day0(r.ts) && !new RegExp(`(?<!\\d)${h}(?!\\d)`).test(f) && !/\b(?:tarde|afternoon|pm|p\.m|tarde|apres-midi|depois do almoco|after lunch)\b/.test(f)) { r._hq = { why: 'part', opts: [r.ts, b] }; chg = true; } });
+  if (!chg) return plan;
+  const asks = lgAsks(R), W = asks.filter(a => a.f === 'when'); for (const a of W) a.opts = lgWhenOpts(R[a.i], now);
+  if (plan.recs.words && R !== plan.recs) R.words = R.length === n0 ? plan.recs.words : null;
+  return { ...plan, recs: R, asks: asks.filter(a => a.f === 'dose').concat(W, (R.length === n0 ? plan.asks || [] : []).filter(a => a.f === 'whom'), asks.filter(a => a.f !== 'when' && a.f !== 'dose')) };
+}
 // Shows what would change. Returns false when the sentence is not a correction (it is read the usual way).
+// Proposing the change itself ("de 90 para 120 ml") is off: four independent checks found sentences that would change or
+// delete the wrong record, or write a wrong value. The app shows the records and the person opens the right one.
+let scDirect = false;
+// the records a correction may speak of: of the kinds and medicines said, the ones it seems to be first, never only those
+function scList(q, H, text, now) {
+  const L = lgL(), f = lgFlatS(String(text)), meds = scMeds(f), kinds = [...new Set([...(q.kinds || []), ...scKinds(L, f)])], all = scRecs({ kinds: [], when: null }, now).filter(r => now - (r.end || r.ts) < 7 * DAY);
+  if (!meds.length && !kinds.length && /\b(?:noite|night|noche|nuit)\b/.test(f)) kinds.push('sleep');
+  const is = r => r.k === 'med' ? meds.some(m => nluMedIs(r.name || '', m)) || !meds.length && kinds.includes('med') : kinds.includes(vfKind(r)) || r.k === 'feed' && kinds.includes('feed'), R = all.filter(is), hit = H.map(h => h.r);
+  return [...new Map([...hit, ...(R.length ? R : hit.length || meds.length || kinds.length ? [] : all)].map(r => [r.id, r])).values()].sort((a, b) => (b.end || b.ts) - (a.end || a.ts)).slice(0, 12);
+}
 function scOpen(text, voice) {
   if (scPass || !me || VIEWER()) return false;
-  let q = null; try { q = scRead(text); } catch (e) { return false; } if (!q) return false;
+  let q = null; try { q = scRead(text); } catch (e) { return false; }
+  if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { scTalkOpen(text, voice, { list: scList(X.q, X.H, text, Date.now()) }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
   if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
   // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)
@@ -507,6 +605,7 @@ function scOpen(text, voice) {
     if (!near.length || own.length) return false; H.length = 0; H.push(...near);
   }
   if (!H.length && !q.strong && !q.old && !q.del && scMore(lgL(), q.x).length) return false; // "afinal o cocó tinha sangue": says more than a value
+  if (!scDirect) { scTalkOpen(text, voice, { list: scList(q, H, text, now) }); return true; }
   SC = { q, voice, H, i: q.pick && H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true;
 }
 // a dose this big is asked about, as in a new record (ledger.js): "2,5" heard as "25"
@@ -526,6 +625,7 @@ function scSheet() {
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   scalt(d) { if (!SC || !SC.H[+d.v]) return; SC.i = +d.v; scSheet(); },
+  scnote() { if (!SC) return; const s = SC; SC = null; document.body.classList.remove('open'); put({ k: 'note', ts: Date.now(), text: s.text.slice(0, 600) }); toast('Guardado como nota'); render(); },
   scnew() { if (!SC) return; const s = SC; SC = null; document.body.classList.remove('open'); scPass = true; try { lgSubmit(s.text, s.voice); } finally { scPass = false; } },
   scok() {
     if (!SC) return; const h = SC.H[SC.i], del = SC.q.del; SC = null; if (!h) return;

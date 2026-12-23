@@ -109,7 +109,7 @@ function nluTimes(n, lang) {
   ];
   for (const [re, to] of R) n = n.replace(re, to);
   // "às 3h", "a las 3", "vers 3 h", "at 3": a clock time without minutes
-  n = n.replace(new RegExp('\\b(' + P + ') (\\d{1,2})(?: ?h\\b| horas?\\b| heures?\\b| o clock\\b)?(?![:\\d.]| ?(?:ml|oz|lb|inch|min|kg|g|cm|graus|degrees|grados|degres|dias|days|jours|semanas|weeks|meses|months|vezes|times|fois))', 'g'), '$1 $2:00');
+  n = n.replace(new RegExp('\\b(' + P + ') (\\d{1,2})(?: ?h\\b| horas?\\b| heures?\\b| o clock\\b)?(?![:\\d.]| ?(?:ml|oz|lb|inch|min|kg|g|cm|graus|degrees|grados|degres|dias|days|jours|semanas|weeks|meses|months|vezes|times|fois|derniers|dernieres|ultimos|ultimas))', 'g'), '$1 $2:00');
   return n;
 }
 
@@ -196,7 +196,7 @@ const NLU_PERIODS = [
   ['d2', /\b(anteontem|antes de ontem|day before yesterday|anteayer|antes de ayer|avant hier)\b/],
   ['yday', /\b(ontem|yesterday|ayer|hier)\b/],
   ['today', /\b(hoje|today|hoy|aujourd hui|aujourd|este dia|ce jour|ate agora|so far)\b/],
-  ['night', /\b(esta noite|essa noite|nesta noite|nessa noite|a noite|durante a noite|de noite|noite passada|last night|tonight|overnight|at night|the night|esta noche|anoche|la noche|por la noche|de noche|cette nuit|la nuit|de nuit|nuit derniere)\b/],
+  ['night', /\b(esta noite|essa noite|nesta noite|nessa noite|a noite|durante a noite|de noite|noite passada|last night|tonight|overnight|at night|the night|esta noche|anoche|la noche|por la noche|de noche|cette nuit|la nuit derniere|la derniere nuit|la nuit|de nuit|nuit derniere)\b/],
   ['morning', /\b(esta manha|de manha|this morning|in the morning|esta manana|por la manana|ce matin|le matin)\b/],
   ['afternoon', /\b(esta tarde|a tarde|this afternoon|in the afternoon|por la tarde|cet apres midi|l apres midi)\b/],
   ['dawn', /\b(madrugada|de madrugada|early hours|small hours|middle of the night|petit matin|au petit matin|en pleine nuit)\b/],
@@ -387,6 +387,8 @@ function nluEntities(n, lang, vocab, medAsk) {
   // one stretch of text is one period ("últimos 7 dias" is not also "last N days")
   ent.periods = ent.periods.filter((p, i, a) => a.findIndex(x => x.i === p.i) === i);
   ent.periods.sort((a, b) => a.i - b.i);
+  // "ontem à noite", "last night", "anoche": one night, the one that has ended, also when it is asked in the evening
+  { const y = ent.periods.findIndex(p => p.p === 'yday'), g = ent.periods.find(p => p.p === 'night'); if (g) { if (y >= 0 && /^(?:ontem (?:a|de|durante a) noite|yesterday (?:at )?night|ayer (?:por|en) la noche)\b/.test(n.slice(ent.periods[y].i))) { g.last = true; ent.periods.splice(y, 1); } else if (/^(?:last night|anoche|(?:a )?noite passada|(?:la )?nuit derniere|la derniere nuit)\b/.test(n.slice(g.i))) g.last = true; } }
   ent.daily = NLU_DAILY.test(n);
   ent.spans = spans;
   // quantities and plain numbers
@@ -700,7 +702,7 @@ function nluRange(p, now) {
     case 'today': return [today, now];
     case 'yday': return [day(-1), today];
     case 'd2': return [day(-2), day(-1)];
-    case 'night': { const h = new Date(now).getHours(); return h < 12 ? [day(-1, 19), Math.min(day(0, 7), now)] : h >= 19 ? [day(0, 19), now] : [day(-1, 19), day(0, 7)]; }
+    case 'night': { const h = new Date(now).getHours(); return h < 12 ? [day(-1, 19), Math.min(day(0, 7), now)] : h >= 19 && !p.last ? [day(0, 19), now] : [day(-1, 19), day(0, 7)]; }
     case 'morning': return [day(0, 6), Math.min(day(0, 12), now)];
     case 'afternoon': return [day(0, 12), Math.min(day(0, 19), now)];
     case 'dawn': { const h = new Date(now).getHours(); return h < 6 ? [today, now] : [today, day(0, 6)]; }
