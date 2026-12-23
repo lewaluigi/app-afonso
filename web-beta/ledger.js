@@ -902,6 +902,8 @@ function lgStartStop(s, L, lc) {
   const re = new RegExp('(^|[.;]\\s?|,\\s)([^.;]*?)\\b' + LG_TM[lc] + '((?:\\s[^.;]{0,50}?)??)[,;]?\\s' + J + '(?:' + END + ')\\s(?:so |solo |only |ja )?' + T2, 'g');
   return lgSwap(s, re, (m, f, src) => {
     const kinds = t => lgFlatS(t).split(/[^a-z-]+/).map(w => w && lgKindW(L, w)).filter(k => k && !/^(height|weight)$/.test(k)), OK = /^(breast|sleep|tummy|pump|bottle|solid|bath)$/;
+    // "fed at 3 for 10 minutes, then from 3:30 till 5 slept": the end belongs to the start right before it
+    if (/\b(?:from|between|das|desde(?: as| las?)?|de(?: las?)?|entre(?: as| las?)?|depuis)\s\d/.test(m[4].replace(/\d+ ?(?:ml|min\w*|graus)\b/g, ' '))) return null;
     let head = m[2]; for (const [a, b] of VERBS) head = head.replace(a, b);
     const K = [...new Set(kinds(head))], R = kinds(m[4]); if (!K.length && R.length) { head += ''; K.push(R[0]); }
     // one action only: "acordou às 8, mamou às 9 e acabou às 9h20" keeps what came before it (its own part of the phrase)
@@ -949,7 +951,7 @@ const LG_MANY = {
   fr: { n: { couches: 'couche', cacas: 'caca', pipis: 'pipi', selles: 'selle', biberons: 'biberon', tetees: 'tétée', siestes: 'sieste', doses: 'dose', suppositoires: 'suppositoire', fois: '' }, s: 'caca|pipi|biberon|couche', c: { deux: 2, trois: 3, quatre: 4, cinq: 5 }, one: "(?:une?|l'? ?(?:une?|autre)|1|(?:une? )?autre|(?:la|le) (?:premiere?|deuxieme|seconde?|troisieme|derniere?))", j: '(?:et |puis |et puis )?', ago: 'il y a \\d+ (?:heures?|min\\w*)|maintenant', at: 'vers' }
 };
 function lgManyTimes(s, L, lc) {
-  const M = LG_MANY[lc], NN = Object.keys(M.n), CN = Object.keys(M.c).concat('[2-5]').join('|'), HEAD = new RegExp(`(^|[^a-z0-9])(?:(${CN})\\s((?:big |de |wet |dirty )?)(${NN.join('|')}|${M.s})|(twice))\\b`, 'g'), AFTER = /(?:^|\s)(?:as|a|ao|pelas?|das|ate|las?|at|around|about|vers|e|y|et|and|ha|hace|h|horas?|hours?|heures?|:)\s?$/;
+  const M = LG_MANY[lc], NN = Object.keys(M.n), CN = Object.keys(M.c).concat('[2-5]').join('|'), HEAD = new RegExp(`(^|[^a-z0-9.,])(?:(${CN})\\s((?:big |de |wet |dirty )?)(${NN.join('|')}|${M.s})|(twice))\\b`, 'g'), AFTER = /(?:^|\s)(?:as|a|ao|pelas?|das|ate|las?|at|around|about|vers|e|y|et|and|ha|hace|h|horas?|hours?|heures?|:)\s?$/;
   if (lc === 'en') { const f0 = lgFlatS(s); if (HEAD.test(f0)) s = lgEnClock(s); HEAD.lastIndex = 0; }
   const TMX = `(?:${LG_TM[lc]}|${M.ago})`, ITEM = new RegExp(`(?:[,;:]\\s?|\\s)${M.j}${M.one}((?:\\s(?!${M.one}\\b)[^\\s,;:.]+){0,6}?)\\s(${TMX})`, 'g'), LIST = new RegExp(`(?:[,;:]\\s?|\\s)${M.j}(${TMX})`, 'g');
   // "3 fraldas: 2 de xixi e 1 de cocó": each kind with its own count
@@ -1307,7 +1309,8 @@ function ledgerParse(text, now, ctx) {
       add(r);
     }
     else if (L.solid.test(n) || L.feed.test(n)) {
-      const food = lgWhat(cw.filter((x, k) => !/^\d/.test(x.f) && !(LG_U.some(([, re]) => re.test(x.f)) && cw[k - 1] && /^\d/.test(cw[k - 1].f))), L, new RegExp(`\\b(${['comeu', 'almocou', 'jantou', 'lanchou', 'ate', 'had', 'comio', 'mange', 'a', 'acabou', 'just', 'de', 'comer', 'eat', 'manger', 'as', 'at', 'las', 'vers', 'ha', 'hace', 'ago', 'min', 'minutos', 'horas?', 'hours?', 'h', 'manha', 'tarde', 'noite', 'madrugada', 'morning', 'afternoon', 'evening', 'night', 'manana', 'noche', 'matin', 'soir', 'midi', 'in', 'the', 'da', 'del', 'du', 'pelas', 'por', 'volta', 'around', 'about', 'sobre', 'hacia', 'am', 'pm', 'oh', 'solidos?', 'solides?', 'solids?', 'comida', 'food', 'some', 'something', 'algo', 'alguma?', 'algum', 'uns', 'umas', 'une?', 'una', 'des', 'quelque', 'chose'].join('|')})\\b`));
+      const MEAL = /^(almoco|jantar|lanche|pequeno-almoco|almuerzo|cena|merienda|desayuno|lunch|lunchtime|dinner|breakfast|dejeuner|diner|gouter|petit-dejeuner)$/, ATM = /^(ao|no|al|at|for|au|la)$/; // "ao almoço" is when, not what
+      const food = lgWhat(cw.filter((x, k) => !(MEAL.test(x.f) && cw[k - 1] && ATM.test(cw[k - 1].f)) && !(ATM.test(x.f) && cw[k + 1] && MEAL.test(cw[k + 1].f)) && !/^\d/.test(x.f) && !(LG_U.some(([, re]) => re.test(x.f)) && cw[k - 1] && /^\d/.test(cw[k - 1].f))), L, new RegExp(`\\b(${['comeu', 'almocou', 'jantou', 'lanchou', 'ate', 'had', 'comio', 'mange', 'a', 'acabou', 'just', 'de', 'comer', 'eat', 'manger', 'as', 'at', 'las', 'vers', 'ha', 'hace', 'ago', 'min', 'minutos', 'horas?', 'hours?', 'h', 'manha', 'tarde', 'noite', 'madrugada', 'morning', 'afternoon', 'evening', 'night', 'manana', 'noche', 'matin', 'soir', 'midi', 'in', 'the', 'da', 'del', 'du', 'pelas', 'por', 'volta', 'around', 'about', 'sobre', 'hacia', 'am', 'pm', 'oh', 'solidos?', 'solides?', 'solids?', 'comida', 'food', 'some', 'something', 'algo', 'alguma?', 'algum', 'uns', 'umas', 'une?', 'una', 'des', 'quelque', 'chose'].join('|')})\\b`));
       // the amount eaten, when said with its unit ("120 g de sopa", "80 gramas")
       const gi = cw.findIndex((x, k) => /^\d+(p\d+)?$/.test(x.f) && cw[k + 1] && /^(g|gr|grs|gramas|gramos|grams|grammes)$/.test(cw[k + 1].f)), gv = gi >= 0 ? +cw[gi].f.replace('p', '.') : 0;
       if (food && L.solid.test(n)) add({ k: 'feed', m: 'solid', food: food.slice(0, 80), ...(gv > 0 && gv < 2000 ? { g: gv } : {}) }); else if (/\b(solid[oe]?s?|papa|papinha|papilla|puree)\b/.test(n)) add({ k: 'feed', m: 'solid' }); else add({ k: 'feed' });
