@@ -22,6 +22,21 @@ const X = {
 // duas leituras possíveis: tem de perguntar; a hora antes da dose não é dose; o leite fica como estava
 const AMB = ['dei 2x5 ml de brufen', 'dei duas vezes 2,5 ml de brufen', 'dei 2 ou 3 ml de brufen', 'dei entre 2 e 3 ml de brufen'];
 const IGUAL = [['às 2 e meia dei 5 ml de brufen', 'med', 5, '14:30'], ['bebeu 90 ml às 2 e meia', 'feed', 90, '14:30'], ['dei 5 ml de brufen e meia hora depois mudei a fralda', 'med', 5], ['bebeu 120 ml e meia hora depois adormeceu', 'feed', 120], ['biberão de 120 ml às 10 e um quarto', 'feed', 120, '10:15']];
+// dois valores na mesma frase: nunca se juntam num só (os que uma primeira correção estragava) [língua, frase, {campo: valor}]
+const HORA = [['pt', 'às 10 e meia gotas de vitamina D', '10:30'], ['pt', 'às 10:30 gotas de vitamina D', '10:30'], ['pt-BR', 'às 10 e meia gotas de vitamina D', '10:30'], ['es', 'a las 10 y media gotas de vitamina D', '10:30'], ['en', 'at half past 10 drops of vitamin D', '10:30']];
+const DOIS = [
+  // segunda ronda do verificador (d-verificador-doses-2.md): peso e dose, «point» palavra comum, «N ml e meio» depois da hora ou do dia, vírgula no leite
+  ['pt', 'pesa cinco vírgula dois cinco ml de brufen', { kg: 5.2, dose: 5 }], ['pt', 'pesa 7 vírgula 20 e 9 ml de paracetamol', { kg: 7.2, dose: 9 }], ['pt-BR', 'pesa cinco vírgula dois cinco ml de dipirona', { kg: 5.2, dose: 5 }], ['en', 'weighs five point two five ml of calpol', { kg: 5.2, dose: 5 }], ['es', 'pesa cinco coma dos cinco ml de apiretal', { kg: 5.2, dose: 5 }], ['fr', 'pèse cinq virgule deux cinq ml de doliprane', { kg: 5.2, dose: 5 }],
+  ['en', 'at that point 5 ml of calpol', { dose: 5 }], ['en', 'at this point 5 ml of calpol', { dose: 5 }], ['en', 'at one point 5 ml of calpol', { dose: 5 }], ['en', 'calpol point five ml', { dose: 0.5 }],
+  ['pt', 'às nove dois ml e meio de brufen', { dose: 2.5 }], ['pt', 'hoje dois ml e meio de brufen', { dose: 2.5 }], ['pt', 'esta manhã dois ml e meio de brufen', { dose: 2.5 }], ['fr', 'ce matin deux ml et demi de doliprane', { dose: 2.5 }], ['en', 'last night twelve ml and a half of calpol', { dose: 12.5 }], ['es', 'esta mañana dos ml y medio de apiretal', { dose: 2.5 }],
+  ['pt', 'bebeu ,50 ml e brufen 5 ml', { ml: 50, dose: 5 }], ['pt', 'biberão ,75 ml, brufen 5 ml', { ml: 75, dose: 5 }],
+  ['pt', 'febre de 38 vírgula 5 e 5 ml de brufen', { c: 38.5, dose: 5 }], ['pt', 'febre de trinta e oito vírgula cinco e cinco ml de brufen', { c: 38.5, dose: 5 }], ['pt', 'pesa cinco vírgula dois e cinco ml de paracetamol', { kg: 5.2, dose: 5 }],
+  ['pt', 'dei vinte e dois vírgula cinco ml de paracetamol', { dose: 22.5 }], ['fr', 'donné dix-sept virgule cinq ml de paracétamol', { dose: 17.5 }], ['pt', 'bebeu noventa e cinco vírgula cinco ml', { ml: 95.5 }], ['en', 'gave thirty one point five ml of paracetamol', { dose: 31.5 }],
+  ['pt', 'leite ,90 ml', { ml: 90 }], ['pt', 'vitamina D3, 5 ml', { dose: 5 }], ['pt', 'vitamina K2, 5 ml', { dose: 5 }], ['es', 'pañal a la 1, 5 ml de apiretal', { dose: 5 }], ['es', 'cambié el pañal a la una y media gota de vitamina D', { h: '13:00' }],
+  ['pt', 'temperatura 38½', { c: 38 }], ['pt', 'às 2 1/2 comprimido de brufen', { dose: 0.5, h: '14:00' }], ['en', 'gave half a tablet of ibuprofen', { dose: 0.5 }], ['en', 'gave a quarter of a tablet of ibuprofen', { dose: 0.25 }], ['en', 'calpol point five ml', { dose: 0.5 }]
+];
+// uma dose que nenhum bebé toma de uma vez, ou uma vírgula fora do sítio: tem de perguntar
+const PERG = [['pt', '9 e meia gotas de vitamina D'], ['pt', 'às 8 e 30 vírgula 5 ml de brufen'], ['pt', 'brufen ,5 ml'], ['pt', 'dei 1, 25 ml de paracetamol'], ['pt', 'dei 2-3 ml de brufen'], ['en', 'at half past 6 6 ml of calpol'], ['pt', 'hoje de manhã 10 e meio comprimido de brufen']];
 (async () => {
   let srv, url = process.argv[2];
   if (!url) { srv = http.createServer((q, r) => { const f = path.join(DIR, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }); await new Promise(o => srv.listen(0, '127.0.0.1', o)); url = `http://127.0.0.1:${srv.address().port}/`; }
@@ -37,13 +52,25 @@ const IGUAL = [['às 2 e meia dei 5 ml de brufen', 'med', 5, '14:30'], ['bebeu 9
       if (r.length === 1 && m.length === 1 && !m[0].dose) { vazia++; console.log(`  · ${lang} «${t}»: sem dose (a pedir)`); return; }
       if (r.length === 1 && m.length === 1 && num(m[0].dose) === num(q)) ok++; else { bad++; console.log(`  ✗ T-103q ${lang} «${t}» → ${JSON.stringify(r)}`); }
     });
-    const go = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); return ledgerParse(t, +n).map(r => ({ k: r.k, dose: r.dose, ml: r.ml, hq: r._hq && r._hq.why, h: hm(r.ts), unk: r._unk })); }, t);
+    const go = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); const R = ledgerParse(t, +n), A = lgAsks(R); return R.map((r, i) => ({ k: r.k, dose: r.dose, ml: r.ml, hq: A.some(a => a.i === i && a.f === 'dose'), h: hm(r.ts), unk: r._unk })); }, t);
     for (const [t, q] of X[lang] || []) { const r = await go(t), good = r.length === 1 && r[0].k === 'med' && num(r[0].dose) === q; good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q ${lang} «${t}» → ${JSON.stringify(r)}`); }
+    const all = t => p.evaluate(t => { const n = new Date(); n.setHours(15, 0, 0, 0); const R = ledgerParse(t, +n), A = lgAsks(R); return R.map((r, i) => ({ k: r.k, dose: r.dose, ml: r.ml, c: r.c, kg: r.kg, hq: A.some(a => a.i === i && a.f === 'dose'), h: hm(r.ts) })); }, t);
+    for (const [l, t, w] of DOIS) if (l === lang) { const r = await all(t), good = Object.keys(w).every(k => r.some(x => k === 'h' ? x.h === w.h : x[k] != null && num(x[k]) === w[k])); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q ${lang} «${t}» → ${JSON.stringify(r)}`); }
+    for (const [l, t] of PERG) if (l === lang) { const r = await all(t), good = r.some(x => x.k === 'med' && (x.hq || !x.dose)); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q sem pergunta ${lang} «${t}» → ${JSON.stringify(r)}`); }
+    // os minutos de uma hora nunca são a dose
+    for (const [l, t, h] of HORA) if (l === lang) { const r = await all(t), m = r.filter(x => x.k === 'med'), good = m.length > 0 && m.every(x => !/^(?:30|0[.,]5)/.test(x.dose || '')) && m.some(x => x.h === h); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q hora lida como dose ${lang} «${t}» → ${JSON.stringify(r)}`); }
     if (lang === 'pt') {
       for (const t of AMB) { const r = await go(t), good = r.some(x => x.k === 'med' && x.hq); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q sem pergunta «${t}» → ${JSON.stringify(r)}`); }
       for (const [t, k, v, h] of IGUAL) { const r = await go(t), x = r.find(y => y.k === k), good = x && num(k === 'med' ? x.dose : x.ml) === v && (!h || x.h === h); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q «${t}» → ${JSON.stringify(r)}`); }
     }
     await c.close();
+  }
+  // no ecrã: a dúvida é perguntada pela dose, a resposta é a que fica, e quem não responde vê o aviso antes de guardar
+  for (const [lang, t, q, faz, w] of [['pt', 'brufen ,5 ml', 'Não percebi bem a dose. Foi 0,5 ml?', { texto: '5' }, '5 ml'], ['pt', 'brufen ,5 ml', 'Foi 0,5 ml?', { texto: '2,5 ml' }, '2,5 ml'], ['pt', 'brufen ,5 ml', 'Foi 0,5 ml?', { v: 'y' }, '0,5 ml'], ['pt', 'brufen 30 ml', 'Foi 30 ml?', { v: 'none' }, undefined], ['pt', 'brufen 30 ml', 'Foi 30 ml?', { voz: 'três ml' }, '3 ml'], ['pt', 'brufen 30 ml', 'Foi 30 ml?', { voz: 'dois vírgula cinco ml' }, '2,5 ml'], ['en', 'gave 30 ml of calpol', 'Was it 30 ml?', { voz: 'two point five ml' }, '2.5 ml'], ['pt-BR', 'dipirona 30 ml', 'Foi 30 ml?', { texto: '3' }, '3 ml'], ['es', 'apiretal 30 ml', '¿Fue 30 ml?', { v: 'y' }, '30 ml'], ['fr', 'doliprane 30 ml', "C'était 30 ml", { texto: '3' }, '3 ml'], ['pt', 'brufen 30 ml', 'Foi 30 ml?', { salta: 1 }, 'aviso']]) {
+    const c = await b.newContext({ locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = await c.newPage(); await p.route(u => !u.href.startsWith(url), r => r.abort()); await p.addInitScript(l => { localStorage.setItem('btp:lang', JSON.stringify(l)); localStorage.setItem('bt:me', '"Mãe"'); }, lang); await p.goto(url); await p.waitForFunction(() => typeof lgFlow === 'function');
+    const r = await p.evaluate(([t, faz]) => { try { lgCtx = { text: t }; lgFlow(lgPlan(t, Date.now())); const q = $('#sheet h3').textContent;
+      if (faz.salta) { EXTRA_ACTIONS.lgwskip(); } else if (faz.v) EXTRA_ACTIONS.lgwans({ v: faz.v }); else if (faz.texto) { $('#lgwtext').value = faz.texto; EXTRA_ACTIONS.lgwskip(); } else lgwHear(faz.voz); return { q, dose: lgDraft[0].dose, folha: $('#sheet').textContent }; } catch (e) { return { erro: String(e) }; } }, [t, faz]);
+    const good = (r.q || '').includes(q) && (w === 'aviso' ? /dose: ficou 30 ml/.test(r.folha) : r.dose === w); good ? ok++ : bad++; if (!good) console.log(`  ✗ T-103q ecrã ${lang} «${t}» ${JSON.stringify(faz)} → ${JSON.stringify(r).slice(0, 300)}`); await c.close();
   }
   await b.close(); if (srv) srv.close(); console.log(`Doses (T-103q): ${ok}/${ok + bad + vazia} certas, ${vazia} sem dose, ${bad} erradas`); process.exit(bad || vazia ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
