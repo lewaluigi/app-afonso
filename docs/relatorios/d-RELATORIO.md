@@ -339,3 +339,16 @@ No GitHub, em `f524191`, este ensaio falhou uma vez (59/60) e passou quando corr
 - **Causa provável:** é espaço que o sistema guarda para si. A app já não conseguia abrir a base e avisou, e os pontos seguintes do telemóvel cheio passaram.
 - **O que mudou:** o ensaio tenta escrever mais 1 MB e só aceita o telemóvel como cheio se o sistema responder «sem espaço». O código da app não mudou.
 - **Também no mesmo commit:** os ensaios `morta`, `respostas` e `tempo` deixam de falhar por uma pausa da máquina (`e-diario.md`).
+
+## Fecho da 103 (`f72eac4`)
+
+| O quê | Resultado | Onde |
+|---|---|---|
+| «Verificar tudo» | verde | [51345831415](https://github.com/lewaluigi/app-afonso/actions/runs/51345831415) |
+| Emulador, com o APK anterior e o ensaio corrigido | verde | [51345856941](https://github.com/lewaluigi/app-afonso/actions/runs/51345856941) |
+| Compilação, emulador com o APK novo e publicação | verde, 65 de 65 | [51352642642](https://github.com/lewaluigi/app-afonso/actions/runs/51352642642) |
+| `afonso-beta.apk` | v201, versão 103, 23/12 às 14:52 UTC | Release `apk` |
+| Cópia automática do Android | desligada no APK final (`allowBackup=false` e regras do Android 12) | registo da mesma compilação |
+| `app.js` dentro do APK publicado | igual ao do commit | comparado com `cmp` |
+
+O site de testes não foi aberto a partir desta sessão: a rede não o permite. Nada foi testado num telemóvel real.
