@@ -116,7 +116,7 @@ const LG = {
 };
 // Names of medicines the app knows in every language: they are a medicine wherever they are said ("5 ml de amoxicilina"
 // is never a bottle). Any other name counts when it comes with the amount of a medicine (lgDoseOf).
-const LG_MEDN = 'amoxicilina|amoxicillin|amoxicilline|amoxicillina|paracetamol|acetaminophen|ibuprofen|ibuprofeno|ibuprofene|brufen|benuron|ben-u-ron|calpol|nurofen|tylenol|advil|motrin|panadol|doliprane|efferalgan|dafalgan|apiretal|dalsy|junifen|termalgin|clavamox|augmentin|azitromicina|azithromycin|zithromax|cefaclor|cefuroxima|ventilan|ventolin|salbutamol|prednisolona|prednisolone|betametasona|celestone|cetirizina|cetirizine|zyrtec|aerius|desloratadina|loratadina|loratadine|omeprazol|omeprazole|gaviscon|infacol|aero-om|aerom|simeticone|simethicone|colimil|biogaia|probiotico|probioticos|probiotic|probiotics|probiotique|probiotiques|benadryl|vigantol|smecta|fenistil|bisolvon|motilium|atarax|melatonina|melatonin|melatonine|nasomet|rhinomer|uvesterol';
+const LG_MEDN = 'amoxicilina|amoxicillin|amoxicilline|amoxicillina|paracetamol|acetaminophen|ibuprofen|ibuprofeno|ibuprofene|brufen|benuron|ben-u-ron|calpol|nurofen|tylenol|advil|motrin|panadol|doliprane|efferalgan|dafalgan|apiretal|dalsy|junifen|termalgin|clavamox|augmentin|azitromicina|azithromycin|zithromax|cefaclor|cefuroxima|ventilan|ventolin|salbutamol|prednisolona|prednisolone|betametasona|celestone|cetirizina|cetirizine|zyrtec|aerius|desloratadina|loratadina|loratadine|omeprazol|omeprazole|gaviscon|infacol|aero-om|aerom|simeticone|simethicone|colimil|biogaia|probiotico|probioticos|probiotic|probiotics|probiotique|probiotiques|benadryl|vigantol|smecta|fenistil|bisolvon|motilium|atarax|melatonina|melatonin|melatonine|nasomet|rhinomer|uvesterol|antibiotico|antibioticos|antibiotic|antibiotics|antibiotique|antibiotiques|ferro|hierro|zinco';
 for (const k of ['pt', 'en', 'es', 'fr']) LG[k].med = new RegExp(`${LG[k].med.source}|\\b(?:${LG_MEDN})\\b`);
 LG['pt-BR'] = LG.pt;
 const lgL = () => LG[typeof LANG === 'string' && LG[LANG] ? LANG : 'pt'];
@@ -1035,6 +1035,8 @@ function lgHalves(s, lc) {
   s = lgSwap(s, new RegExp(`\\b${num} ${half} (?:de |of )?${U}\\b`, 'g'), (m, f, o) => v(m[1]) + un(o, m, m[2], m[0].length - m[2].length));
   return lgSwap(s, new RegExp(`\\b${num} ?${U} ${half}\\b(?! ?(?:comprimid|tablet|comprime|saqueta|sachet|sobre|colher|hora|hour|heure|min))`, 'g'), (m, f, o) => v(m[1]) + un(o, m, m[2], m[0].indexOf(m[2], m[1].length)));
 }
+// "esqueci-me de dar a vitamina": it was not given (read before the misheard words are put right, which would glue "me de")
+const lgForgot = s => { const lc = lgLc(lgL()); return lgSwap(s, { pt: /\b(?:esqueci(?:-me| me)?|esquecemo-nos|esquecemos) (?:de )?(?:lhe )?dar(?:-lhe)?(?= )/g, en: /\b(?:i |we )?forgot to give(?: (?:him|her))?(?= )/g, es: /\b(?:me |se me )?(?:olvide|olvido) (?:de )?dar(?:le)?(?= )/g, fr: /\b(?:j'ai|on a|nous avons) oublie de (?:lui )?donner(?= )/g }[lc], () => ({ pt: 'não dei', en: "didn't give", es: 'no le di', fr: "je n'ai pas donné" }[lc])); };
 function lgForms0(s, L, lc) {
   // measured at a visit: the visit (and the age it is for) is where it was, not one more value ("consulta dos 2 meses: 5,2 kg")
   if (/\d ?(?:kg|cm|quilos?|kilos?|lb)\b/.test(lgFlatS(s))) s = lgSwap(s, LG_ATVISIT[lc], () => ' ').replace(/^[\s,:]+/, '');
@@ -1042,6 +1044,10 @@ function lgForms0(s, L, lc) {
   { const f = lgFlatS(s).replace(/p(?=\d)/g, '.'); if (!lgWordKinds(L, f).length && /\d ?min/.test(f) && (LG_EACH.test(f) || L.left.test(' ' + f + ' ') && L.right.test(' ' + f + ' ')) && !L.sym.test(f)) s = { pt: 'mamou ', es: 'mamó ', en: 'breastfed ', fr: 'a tété ' }[lc] + s; }
   // "2 ml e meio", "dois e meio ml", "two and a half ml": one amount, 2,5 ml (never 2 ml and a half of something else, nor 0,5 ml)
   s = lgHalves(s, lc);
+  // "cough syrup", "nose drops": what it is for goes after, as in "drops for the nose", so it stays in the name
+  if (lc === 'en') s = lgSwap(s, /\b(cough|colic|eye|ear|nose|nasal|teething|allergy|reflux|saline) (syrup|drops|medicine|spray)\b/g, m => m[2] + ' for ' + m[1]);
+  // "o último paracetamol foi às 8", "the last bottle was at 1": a record of that hour, said as the last one
+  s = lgSwap(s, { pt: /^(?:[oa] )?ultim[ao] (?:toma de |dose de |vez que )?([^,;.\d?]{2,40}?) foi (?=(?:as?|ao|ha|ontem|hoje|de|\d)\b)/g, en: /^(?:the )?last ([^,;.\d?]{2,40}?) was (?=(?:at|yesterday|today|this|around|\d)\b)/g, es: /^(?:el |la )?ultim[ao] (?:toma de |dosis de |vez que )?([^,;.\d?]{2,40}?) fue (?=(?:a|al|hace|ayer|hoy|\d)\b)/g, fr: /^(?:le |la )?derniere? (?:prise de |dose de |fois que )?([^,;.\d?]{2,40}?) (?:etait|a ete) (?=(?:a|hier|il y a|\d)\b)/g }[lc], (m, f, o) => { const i = m[0].indexOf(m[1], m[0].search(/ultim|last|dernier/) + 5); return o.slice(m.index + i, m.index + i + m[1].length) + ' '; });
   // "dei brufen e 120 ml de leite": the milk is a bottle of its own, never the dose of the medicine said before it
   s = lgSwap(s, /(,? (?:e|and|y|et|mais|plus|depois|then|luego|puis) |, )((?:\d{2,3}|\d{1,2}p\d) ?(?:ml|mililitros|millilitres?) (?:de |of |du |d')?(?:breast |formula )?(?:leite|leche|lait|milk|formula)\b)/g, (m, f, o) => { const b = f.slice(0, m.index); return (L.med.test(' ' + b + ' ') || lgDoseOf(b, L)) && ![L.bottle, L.pump].some(re => re.test(' ' + b.replace(/\b(?:ml|mililitros|millilitres)\b/g, ' ') + ' ')) ? o.slice(m.index, m.index + m[1].length) + { pt: 'biberão de ', en: 'bottle of ', es: 'biberón de ', fr: 'biberon de ' }[lc] + o.slice(m.index + m[1].length, m.index + m[0].length) : null; });
   // "la couche était sèche": how the nappy was, in one piece
@@ -1169,7 +1175,7 @@ function ledgerParse(text, now, ctx) {
   now = now || Date.now(); ctx = ctx || {};
   const L = lgL(), out = [];
   text = lgAgoJoin(String(text || ''));
-  const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(text, typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
+  const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
   const guess = typeof VF_GUESS === 'object' ? VF_GUESS.slice() : []; // values rebuilt from garbled words: highlighted
   // the numbers and the known words read again in the mended words
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
@@ -1321,6 +1327,8 @@ function ledgerParse(text, now, ctx) {
     else if (IMPERIAL && L.temp.test(n) && pick(93, 109) != null) add({ k: 'temp', c: uOut('c', pick(93, 109)) });
     else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL ? uOut('kg', pick(3, 55)) : pick(1.5, 25) });  const cmM = /(\d+(?:p\d+)?)\s?(?:cm|centimetros|centimetres|centimeters|centimetres)\b/.exec(rest); if (cmM && +cmM[1] >= 30 && +cmM[1] <= 110) add({ k: 'growth', cm: +cmM[1] }); }
     else if (L.len.test(n) && pick(30, 110) != null && !L.weight.test(n)) add({ k: 'growth', cm: pick(30, 110) });
+    // "não dei o paracetamol", "didn't give Calpol": nothing was given, so there is no dose to save, only what was said
+    else if (isMed && /(?:^| )(?:nao (?:lhe )?(?:dei|demos|deu|tomou|quis|bebeu|consegui dar)|(?:did not|didn t|have not|haven t|hasn t|has not|never) (?:give|gave|given|take|taken|have|had)|no (?:le |se |la |lo )*(?:di|dimos|dio|he dado|hemos dado|ha tomado|tomo|quiso)|n (?:ai|a|avons|as) pas (?:encore )?(?:donne|pris|voulu)|pas donne)(?: |$)/.test(lgNorm(raw))) add({ k: 'note', text: lgAsSaid(raw), _k: 'note', _all: 1 });
     else if (isMed && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres)\b/g, ''))) {
       // "90 ml de leite" in the same words as a medicine is what was drunk, never its dose
       const mk = /(?<![\dp])(\d+(?:p\d+)?) ?(?:ml|mililitros|millilitres?) (?:de |of |du |d )?(?:leite|leche|lait|milk|formula)\b(?: (?:materno|materna|maternel|adaptado|artificial))?/.exec(n);
@@ -1331,7 +1339,7 @@ function ledgerParse(text, now, ctx) {
       let sp = dm ? null : LG_SPOON.exec(lgNorm(raw)); if (sp) { const of = /^ (?:de |of |d |du |del )(?:the |la |l )?([a-z-]+)/.exec(lgNorm(raw).slice(sp.index + sp[0].length)); if (of && of[1] !== doseOf && !L.med.test(of[1]) && !(medHit && lgNorm(medHit.name).includes(of[1]))) sp = null; } // ("2 colheres de papa" is food)
       if (sp || dm && /^(meia|meio|media|medio|half|demi)/.test(dm[0])) for (const w of lgNorm((sp || dm)[0]).split(' ')) { const k = cw.findIndex(x => lgNorm(x.w).replace(/[^a-z0-9]/g, '') === w); if (k >= 0) cw.splice(k, 1); }
       const mg = LG_MG.exec(lgNorm(raw)); // "250 mg": the dose when no millilitres or drops were said, and never part of the name
-      if (mg) for (let i = cw.length - 1; i >= 0; i--) if (LG_MG.test(cw[i].f) || LG_MG.test('1 ' + cw[i].f)) { cw.splice(i, 1); if (i && /^\d/.test(cw[i - 1].f)) cw.splice(i - 1, 1); }
+      if (mg) for (let i = cw.length - 1; i >= 0; i--) if (cw[i] && (LG_MG.test(cw[i].f) || LG_MG.test('1 ' + cw[i].f))) { const q = i && /^\d[\dp.,]*$/.test(cw[i - 1].f) ? 1 : 0; cw.splice(i - q, 1 + q); i -= q; }
       const r = { k: 'med' };
       if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const FOR = lgMedFor(cw), nm = FOR || lgWhat(cw.filter(x => !LG_WHENW[lgLc(L)].test(x.f) && !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et|am|pm|oclock|horas?|hours?|heures?|ha|hace|ago|faz|outra|outro|vez|novamente|novo|ainda|otra|nuevo|again|another|an|other|once|more|encore|nouveau|autre|dose|toma|prise|ao|aos|al|au)\b/); const vit = /^vitamin[ae]?s?$/i.test(nm || '') && /\b(vitamin[ae]? (?:[dkc] ?\d?|b ?\d{1,2}))(?= |$|[,.;])/i.exec(raw); r.name = lgMedSpell((vit ? vit[1] : nm || (x => x ? x.w.charAt(0).toUpperCase() + x.w.slice(1).replace(/[,.;:]+$/, '') : '')(cw.find(x => /^(gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f))) || (dm && /^(supositor|suppositor|comprim|tablet)/.test(dm[2]) ? dm[2][0].toUpperCase() + dm[2].slice(1) : raw)).slice(0, 60)); } // the letter of a vitamin is part of its name ("d" is a small word in French)
       if (sp) r.dose = `${/^\d/.test(sp[1]) ? sp[1].replace('p', typeof LANG === 'string' && LANG === 'en' ? '.' : ',') : /^(meia|meio|media|medio|half|demie?)/.test(sp[1]) ? (typeof LANG === 'string' && LANG === 'en' ? '0.5' : '0,5') : 1} ${lgSpoonW(raw, sp[2])}`;
@@ -1615,7 +1623,7 @@ function lgPlan(text, now, ctx) {
 // added in yellow, to confirm. Nothing is decided in the person's place.
 function lgDoubt(text, now, ctx, recs) {
   const raw = String(text || '').trim(), L = lgL(), LNG = typeof LANG === 'string' ? LANG : 'pt';
-  const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgAgoJoin(raw), LNG) : raw);
+  const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgAgoJoin(lgForgot(raw)), LNG) : raw);
   // the readings: without the pauses; with a pause before each time (it goes with the next action); with a pause after
   // each time (it goes with the action before)
   const W = fixed.split(/\s+/).filter(Boolean), T = W.map(w => ({ w, f: lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, '') }));

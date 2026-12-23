@@ -145,7 +145,7 @@ let SC = null, scPass = false;
 const scNorm = s => lgNorm(s).replace(/[^a-z0-9' -]/g, ' ');
 // the kinds of record a text names ("o último biberão", "era cocó"), in the order said
 function scKinds(L, t) {
-  const W = scNorm(t).split(/\s+/).filter(Boolean), out = [];
+  const W = scNorm(t).split(/\s+/).filter(w => w && !/^\d*(ml|mililitros?|millilitres?|oz)$/.test(w)), out = [];
   for (let i = 0; i < W.length; i++) { let k = lgKindW(L, W[i]); if (!k && W[i + 1]) k = lgKindW(L, W[i] + ' ' + W[i + 1]); if (k === 'woke') k = 'sleep'; if (k && !out.includes(k)) out.push(k); }
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
@@ -183,9 +183,10 @@ function scIsAt(r, at) {
 function scWhich(L, rest, Q) {
   const lc = lgLc(L), tryIt = s => {
     const F = lgFlatS(s), H = "(?:\\d{1,2}(?:[h:.]\\d{2}|h)?(?:\\s?(?:am|pm|horas?|hours?|heures?|h|o'clock))?(?:\\s(?:da|de la|du|in the|of the)\\s(?:manha|tarde|noite|madrugada|manana|noche|matin|soir|morning|afternoon|evening))?|meio[- ]dia|meia[- ]noite|midday|noon|midnight|mediodia|medianoche|midi|minuit)";
-    let m = new RegExp(`^([^,;.\\d]{2,40}?)\\s((?:das|da|as|ao|a|de las|de la|a las|del|at|from|of|de|d')\\s?${H})\\s(?=${Q.cop}\\s)`).exec(F);
+    let m = new RegExp(`^([^,;.\\d]{2,40}?)\\s((?:das|da|as|ao|a|de las|de la|a las|del|at|from|of|de|d')\\s?${H})\\s(?=(?:${Q.cop}|para|pra|to|a|en)\\s)`).exec(F);
     if (m && scKinds(L, m[1]).length + scMeds(m[1]).length) return { at: scAt(L, m[2]), rest: s.slice(0, m[1].length) + ' ' + s.slice(m[0].length) };
-    if (lc === 'en' && (m = new RegExp(`^(the\\s)?(${H})\\s([^,;.\\d]{2,30}?)\\s(?=${Q.cop}\\s)`).exec(F)) && scKinds(L, m[3]).length + scMeds(m[3]).length) return { at: scAt(L, 'at ' + m[2]), rest: 'the ' + m[3] + ' ' + s.slice(m[0].length) };
+    // "corrige o biberão das 5 para 100 ml"
+    if (lc === 'en' && (m = new RegExp(`^(the\\s)?(${H})\\s([^,;.\\d]{2,30}?)\\s(?=(?:${Q.cop}|para|pra|to|a|en)\\s)`).exec(F)) && scKinds(L, m[3]).length + scMeds(m[3]).length) return { at: scAt(L, 'at ' + m[2]), rest: 'the ' + m[3] + ' ' + s.slice(m[0].length) };
     return null;
   };
   let w = tryIt(rest); if (!w) { const v = vozFix(rest, LANG); if (v !== rest) w = tryIt(v); }
@@ -207,7 +208,7 @@ function scRead(text) {
     // also mean "take off" need the record to be said ("o último", "o registo"), and what comes after a noun is a new sentence
     if (/^(?:\S+[\s,.!]+)*?enlevée?s?\b/i.test(t) && !/^(?:\S+[\s,.!]+)*?enlève/i.test(t)) return null;
     const verb = m[0].trim().split(/[\s,.!]+/).slice(-2).join(' ');
-    if ((Q.off.test(verb) || Q.off.test(verb.split(' ').pop())) && !Q.last.test(r) && !Q.rec.test(r)) return null;
+    if ((Q.off.test(verb) || Q.off.test(verb.split(' ').pop())) && !Q.last.test(r) && !Q.rec.test(r) && !scMeds(r).length) return null;
     if (/[a-z][,;.]\s*[a-z]/.test(r) || new RegExp(`\\s${Q.cop}\\s`).test(' ' + r + ' ') && !Q.rec.test(r)) return null;
     return Q.last.test(r) || Q.rec.test(r) || kinds.length || scMeds(r).length || scAt(L, r) || !r ? { del: true, kinds, text: t, x: r } : null;
   }
@@ -294,7 +295,7 @@ function scRecs(q, now) {
   const all = (q.kinds.includes('bath') ? ['bath'] : SC_KINDS).flatMap(k => list(k)).filter(r => r.ts && r.ts <= now + MIN && now - at(r) <= (q.kinds.length ? 7 : 1) * DAY).sort((a, b) => at(b) - at(a)).slice(0, 60);
   return [...new Set([...last, ...all])];
 }
-const scMore = (L, t) => { const Q = SC_W[lgLc(L)]; return scExtra(L, t).filter(w => (!L.starters.test(w) || /^(sym|note|bath)$/.test(lgKindW(L, w))) && !Q.last.test(w) && !Q.rec.test(w) && !Q.also.test(w) && !Q.end.test(w) && !/^(tinha|teve|had|tenia|tuvo|avait|s'est|s'etait|it's)$/.test(w)); };
+const scMore = (L, t) => { const Q = SC_W[lgLc(L)]; return scExtra(L, t).filter(w => (!L.starters.test(w) || /^(sym|note|bath)$/.test(lgKindW(L, w))) && !Q.last.test(w) && !Q.rec.test(w) && !Q.also.test(w) && !Q.end.test(w) && !/^(tinha|teve|had|tenia|tuvo|avait|s'est|s'etait|it's|o'clock|clock|oclock)$/.test(w)); };
 function scFind(q, now) {
   const L = lgL(), R = scRecs(q, now), W = ' ' + scNorm(q.x + ' ' + (q.old || '') + ' ' + q.text) + ' ';
   const named = q.kinds.length ? R.filter(r => q.kinds.includes(vfKind(r)) || r.k === 'feed' && q.kinds.includes('feed') || q.kinds.some(k => /^(weight|height)$/.test(k)) && r.k === 'growth' || q.kinds.includes('temp') && r.k === 'temp') : R;
@@ -320,6 +321,9 @@ function scFind(q, now) {
     hits.push({ r, o, om });
     if (hits.filter(h => h.o).length >= 4) break;
   }
+  // "engano, foram 5 ml": of a bottle of 90 and a dose of 2 ml, it speaks of the dose. A record whose amount would become
+  // more than four times bigger or smaller is not proposed when another one fits
+  { const v = r => r.ml || (/^(\d+(?:[.,]\d+)?) ?ml/.exec(r.dose || '') || []).slice(1).map(x => parseFloat(x.replace(',', '.')))[0] || 0, far = h => h.o && v(h.r) && v(h.o) && Math.abs(Math.log(v(h.o) / v(h.r))) > 1.4 ? 1 : 0; if (hits.some(h => h.o && !far(h) && v(h.r) !== v(h.o))) for (let i = hits.length - 1; i >= 0; i--) if (far(hits[i])) hits.splice(i, 1); }
   const good = hits.filter(h => h.o), om = good.filter(h => h.om);
   if (!good.length || hits[0].same && !q.old) return hits.length && hits[0].same ? [hits[0]] : good;
   return (om.length ? [...om, ...good.filter(h => !h.om)] : good).slice(0, 3);
