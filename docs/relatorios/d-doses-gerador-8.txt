@@ -1,0 +1,25 @@
+Gerador do verificador, semente 611201 (massa.js 611201 5)
+frases 5293 erros js 0
+{
+ "plan|OK>OK": 3092,
+ "talk|OK>OK": 3092,
+ "plan|ERR-A>OK": 650,
+ "talk|ERR-A>OK": 595,
+ "plan|ERR-S>OK": 816,
+ "talk|ERR-S>OK": 831,
+ "plan|FALTA>OK": 340,
+ "talk|FALTA>OK": 380,
+ "plan|ERR-S>ERR-A": 43,
+ "talk|ERR-S>ERR-A": 43,
+ "plan|FALTA>FALTA": 124,
+ "talk|FALTA>FALTA": 124,
+ "plan|ERR-S>ERR-S": 189,
+ "talk|ERR-S>ERR-S": 189,
+ "plan|ERR-A>ERR-S": 26,
+ "talk|ERR-A>ERR-S": 26,
+ "plan|ERR-A>ERR-A": 10,
+ "talk|ERR-A>ERR-A": 10,
+ "plan|OK>ERR-A": 3,
+ "talk|OK>ERR-A": 3
+}
+família | n | certas antes | certas agora | melhorou | regr. valor errado (sem aviso) | regr. ficou sem valor | errada antes e agora sem aviso

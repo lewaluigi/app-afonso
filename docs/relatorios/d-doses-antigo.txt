@@ -71,6 +71,19 @@
   ✗ T-103q frasco pt «dei 100 mg/5 ml de brufen» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco de quem «dei vitamina D. Às 10 brufen 100 mg/5 ml, 3 ml» → vitamina:-:false|brufen:5 ml:false
   ✗ T-103q frasco de quem «dei 4 ml de paracetamol às 9. Dei 3 ml de brufen 100 mg/5 ml às 10» → paracetamol:4 ml:false|brufen:3 ml:false
+  ✗ T-103q frasco de quem «dei vitamina D e brufen 3 ml» → vitamina:3 ml:false
+  ✗ T-103q frasco de quem «dei 3 ml de brufen e vitamina D» → vitamina:3 ml:false
+  ✗ T-103q frasco de quem «benuron 100 mg/5 ml, dei 3 ml» → ben-u-ron:5 ml:false
+  ✗ T-103q frasco de quem «brufen 100 mg/5 ml, dei 3 ml. Paracetamol 120 mg/5 ml, dei 4 ml» → brufen:5 ml:false|paracetamol:5 ml:false
+  ✗ T-103q frasco de quem «dei vitamina D e brufen 100 mg/5 ml, 3 ml» → vitamina:5 ml:false
+  ✗ T-103q frasco de quem «dei 3 ml de brufen 100 mg/5 ml e vitamina D» → vitamina:5 ml:false
+  ✗ T-103q frasco de quem «brufen 40 mg/ml, só 3 ml e biberão de 120 ml» → brufen:-:false
+  ✗ T-103q frasco de quem «brufen 40 mg/ml, cerca de 3 ml e biberão de 120 ml» → brufen:-:false
+  ✗ T-103q frasco de quem «paracetamol 40 mg/ml, 38,5 graus, 3 ml» → paracetamol:-:false
+  ✗ T-103q frasco de quem «paracetamol 100 mg/ml, 15 ml de leite materno» → paracetamol:-:false
+  ✗ T-103q frasco de quem «brufem 100 mg/5 ml, dei 3 ml» → brufen:5 ml:false
+  ✗ T-103q frasco de quem «brufene 100 mg/5 ml, dei 3 ml» → brufen:5 ml:false
+  ✗ T-103q frasco de quem «bem uron 100 mg/5 ml, dei 3 ml» → ben-u-ron:5 ml:false
   ✗ T-103q pt «brufen 40 mg/ml, 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q pt «brufen 40 mg/ml, 3 ml e biberão de 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q pt «brufen 40 mg/ml, três ml e bebeu 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"}]
@@ -492,4 +505,4 @@
   ✗ T-103q fica em dúvida escrita fr «pas 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
   ✗ T-103q fica em dúvida falada fr «la dose 2» → {"antes":"5 ml","dose":"5 ml","aviso":false}
   ✗ T-103q fica em dúvida escrita fr «la dose 2» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
-Doses (T-103q): 265/759 certas, 0 sem dose, 494 erradas
+Doses (T-103q): 267/774 certas, 0 sem dose, 507 erradas
