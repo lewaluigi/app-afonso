@@ -9,7 +9,7 @@
    - "Recuperar dados": every copy found, of any version. "Apagados recentemente": 30 days, only a list of this phone. */
 const SV_DB = 'bebe-interno-' + LS_BASE, SV_DAY = 24 * 3600e3, SV_KEEP = { diaria: 7, atualizacao: 3, importar: 3 }, SV_TRASH = 30 * SV_DAY, SV_LOOSE = 20;
 let SV_MAX = 40e6, SV_WAIT = 5000; // characters, all babies together; how long the store may take to open (ms)
-const SV = { booted: false, bad: [], miss: [], rej: 0, got: 0, lock: new Set(), capt: null, pend: null, full: false, noidb: false, ready: null, done: false, hung: 0 };
+const SV = { booted: false, bad: [], miss: [], rej: 0, got: 0, lock: new Set(), capt: null, pend: null, full: false, fail: false /* the last internal copy was not made, for another reason than the quota */, noidb: false, ready: null, done: false, hung: 0 };
 const svLive = r => !!r && typeof r === 'object' && !r.x && r.u > 0 && r.id !== 'settings';
 const svHash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
 const svArr = v => Array.isArray(v) ? v : [];
@@ -63,9 +63,9 @@ function svCopy(why, arr, o = {}) {
       const last = o.gone ? null : (await svMetas()).find(m => m.pre === pre && !m.gone && m.why !== 'estragado');
       if (last && why === 'diaria' && last.why === 'diaria' && last.sum === svHash(text) && last.baby.id === meta.baby.id && await svRead(last)) { await svTx('readwrite', m => { m.put({ ...last, at }); }); } // nothing changed: the same copy, still of its day (so that the next one does not take its place)
       else await svWrite(meta, text);
-      if (!o.pre) { if (!SV.last && (NATIVE || standalone()) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); SV.last = at; SV.full = false; } await svPrune().catch(() => { });
+      if (!o.pre) { if (!SV.last && (NATIVE || standalone()) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); SV.last = at; const w = SV.full || SV.fail; SV.full = SV.fail = false; if (w) renderBkWarn(); } await svPrune().catch(() => { });
       return { ok: true, key: meta.key, n: meta.n };
-    } catch (e) { if (svNoRoom(e)) SV.full = true; else SV.noidb = true; renderBkWarn(); return { ok: false, err: svNoRoom(e) ? 'full' : 'no-idb' }; }
+    } catch (e) { if (svNoRoom(e)) SV.full = true; else { SV.noidb = true; if (window.indexedDB) SV.fail = true; } /* a full Android may not open any store at all, with an error that does not say why (T-103r) */ renderBkWarn(); return { ok: false, err: svNoRoom(e) ? 'full' : 'no-idb' }; }
   });
 }
 // Which copies go. Never the newest of a baby, nor one with something that the newest does not have (unless there are
@@ -216,9 +216,10 @@ const svN = n => tx(n === 1 ? '{n} registo' : '{n} registos', { n });
 const svBabyHtml = b => nameHtml(b.name || 'Bebé') + (b.dob ? ' <span class="nw">(' + esc(babyWhen(b.dob)) + ')</span>' : '');
 const svRow = (m, btns, more) => `<li><div class="b" data-t><div class="t">${esc(bkWhen(m.at))}</div><div class="s">${svBabyHtml(m.baby)} · ${esc(svN(m.n))}</div><div class="s">${esc(tr(SV_WHY[m.why] || m.why))}${more ? ' · ' + esc(more) : ''}</div></div>${btns}</li>`;
 const svBack = () => { if (me) return closeSheet(); recs.get('settings') ? A.who() : welcome(); };
+const SV_FAIL = 'A cópia interna não se fez. Vê se o telemóvel tem espaço livre e abre a app outra vez.';
 function svWarnHtml() {
   if (!svOn()) return ''; const w = (t, b) => `<div class="bkwarn" role="alert"><span>${tr(t)}</span><button class="btn sm" data-a="${b}">${tr('Ver')}</button></div>`;
-  return SV.pend ? w('Faltam registos neste telemóvel, ou não se conseguem ler.', 'svoffer') : SV.full ? w('Não há espaço para as cópias internas. Liberta espaço no telemóvel.', 'svopen') : '';
+  return SV.pend ? w('Faltam registos neste telemóvel, ou não se conseguem ler.', 'svoffer') : SV.full ? w('Não há espaço para as cópias internas. Liberta espaço no telemóvel.', 'svopen') : SV.fail ? w(SV_FAIL, 'svopen') : '';
 }
 function svOffer() {
   const p = SV.pend; if (!p) return svBack();
@@ -263,7 +264,7 @@ async function svSheet() {
   const ids = profIds(), here = m => m.pre === LS.pre && !m.gone, /* (one that may be of another baby is asked about before anything goes in: bkOther) */ mine = l.filter(here), rest = l.filter(m => !here(m) && (m.gone || !ids.includes(m.pre.slice(LS_BASE.length, -1)) || m.pre === LS.pre)), folder = bkFolderOk(), nd = svDel().length;
   openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>
     <p class="mute">${tr('Recuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.')}</p>
-    ${SV.full ? `<div class="alert amber" data-t><b>${tr('Não há espaço para as cópias internas. Liberta espaço no telemóvel.')}</b></div>` : ''}
+    ${SV.full || SV.fail ? `<div class="alert amber" data-t><b>${tr(SV.full ? 'Não há espaço para as cópias internas. Liberta espaço no telemóvel.' : SV_FAIL)}</b></div>` : ''}
     <button class="btn wide" data-a="svtrash">${tr('Apagados recentemente')} (${nd})</button>
     <h4 class="apart">${tr('Cópias neste telemóvel')}</h4>
     ${err ? `<div class="alert amber" data-t>${tr('Este telemóvel não deixa guardar cópias internas.')}</div>` : mine.length ? `<ul class="list" id="sv-list">${mine.map(m => svRow(m, `<button class="btn sm" data-a="svget" data-v="${esc(m.key)}" aria-label="${esc(tr('Recuperar') + ': ' + bkWhen(m.at))}">${tr('Recuperar')}</button>`)).join('')}</ul>` : `<p class="mute">${tr('Ainda não há cópias internas.')}</p>`}

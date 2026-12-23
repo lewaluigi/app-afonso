@@ -37,6 +37,15 @@ Nos dois APK publicados da versão 102 (live e testes), `allowBackup` estava **l
 
 Uma cópia que o Android tenha feito antes **não desaparece** com a atualização: apaga-se na conta Google (Google Drive › Cópias de segurança).
 
+## Emulador, segunda ronda (T-103r)
+
+A execução 51265742296, sobre `9096195`, provou no Android 16 (API 36) o que faltava: um registo feito e a app parada à força 0 ms depois está lá; os dados da 101 abrem iguais (241 de 241); dados apagados ou estragados recuperam-se com um toque; desinstalar, instalar e recuperar da pasta com a frase-passe devolve os 242 registos; `ALLOW_BACKUP` não está no APK instalado.
+
+Falharam dois pontos, ambos com o telemóvel cheio:
+
+- **Da app:** sem espaço, o Android pode não abrir nenhuma base e o erro não diz porquê. A cópia interna falhava sem aviso. Agora a app avisa em Hoje, e o aviso sai quando a cópia se volta a fazer. Ensaio: `salvar.test.js`, T-103r, que falha no código antigo.
+- **Do ensaio:** o Android apaga caches quando falta espaço, e ficavam 16 MB livres em vez de menos de 10. O ensaio enche outra vez até ficar cheio.
+
 ## O que os testers encontraram antes de publicar
 
 Dois testers, em cópias limpas e sem ver o raciocínio de quem escreveu o código. Os relatórios estão sem edições em `d-tester-1-perdas.md` e `d-tester-2-ecras.md`. Todos os defeitos abaixo foram corrigidos na 103, menos os que estão em «Fica por resolver». Cada correção tem um ensaio que falha no commit 150ceee e passa agora (`tests/assistente/salvar2/`).
@@ -206,5 +215,6 @@ Nada disto foi testado num telemóvel real.
 - `salvar-2` falhou uma vez no GitHub (51161785401): o ensaio procurava as letras «g2» no identificador para saber de que bebé era o registo, e essas letras também aparecem ao acaso na parte da hora. Passou a comparar com os registos do outro bebé. O resultado esperado não mudou.
 - `adversarial7` falhou uma vez no GitHub (51187668904) e passou sozinho. O ensaio matava a app logo a seguir a mandar remover um bebé. Desde a 103, a app escreve primeiro a cópia e só depois apaga, por isso numa máquina lenta a morte chegava antes de a remoção começar: o bebé e a chave dele ficavam inteiros, como devem. O ensaio passou a esperar pelo início do apagar, com o mesmo resultado esperado, e juntou-se `mortaAntes`, que prova que nada se perde no outro caso. Os dois passaram dez vezes seguidas nesta máquina.
 - `facil`, «um puxão não conta como toque», falhou no GitHub (51253013910) e passou sozinha. A app ignora toques durante 400 ms depois de um puxão, porque o toque do browser vem logo a seguir. O ensaio pedia o toque de fora da página, e com a máquina cheia chegava tarde. Com um atraso forçado de 500 ms falha sempre. Agora sai da própria página quando o dedo levanta, e apanha a app se lhe tirarmos a proteção.
+- `morta-7`, «segundoComCopia», falhou uma vez com a máquina cheia («list is not defined»). O ensaio tomava o «voltar» do histórico pela página nova, a mesma causa de `lingua-escolha`. Agora marca a página antiga e espera pela seguinte.
 - `lingua-escolha` falhou uma vez no GitHub (51245523684) e passou sozinha. A app recua no histórico antes de trocar de bebé, e o ensaio tomava esse recuo pela página nova. Reproduzido com a página 600 ms mais lenta: falha antes, 56 em 56 depois. O ensaio passou a esperar pelo segundo bebé.
 - `voz` («navegador sem voz: mensagem clara», 51206999254) e `facil` («com a folha deslocada, puxar não fecha (sem barra de Guardar)», 51213662452) falharam uma vez cada no GitHub e passaram sozinhos. A causa é a mesma: os ensaios mediam o ecrã ao fim de um tempo fixo, com a animação ainda no princípio, porque a máquina partilhada estava sem desenhar. Reproduzido parando a animação no instante 0: a mensagem está escrita na página mas lê-se vazia, e a barra «Guardar» está fora do ecrã, com o mesmo erro. Em 1138 tentativas com a animação livre não falhou nenhuma. Que a máquina do GitHub esteve parada nesses momentos é a explicação provável, não foi observado. Os ensaios passaram a esperar pelo fim da animação, até 15 segundos, e exigem o mesmo que antes.
