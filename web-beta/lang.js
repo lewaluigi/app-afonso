@@ -1608,6 +1608,12 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 ["Ver mais {n}", "Show {n} more", "Ver {n} más", "Voir {n} de plus"],
 ["A mostrar {n} de {m} registos.", "Showing {n} of {m} entries.", "Se muestran {n} de {m} registros.", "{n} notes affichées sur {m}."],
 // 106: desenho e gráficos
+["Mais {a} desde {b}, em {n} dia.", "{a} more since {b}, in {n} day.", "{a} más desde el {b}, en {n} día.", "{a} de plus depuis le {b}, en {n} jour."],
+["Mais {a} desde {b}, em {n} dias.", "{a} more since {b}, in {n} days.", "{a} más desde el {b}, en {n} días.", "{a} de plus depuis le {b}, en {n} jours."],
+["Menos {a} desde {b}, em {n} dia.", "{a} less since {b}, in {n} day.", "{a} menos desde el {b}, en {n} día.", "{a} de moins depuis le {b}, en {n} jour."],
+["Menos {a} desde {b}, em {n} dias.", "{a} less since {b}, in {n} days.", "{a} menos desde el {b}, en {n} días.", "{a} de moins depuis le {b}, en {n} jours."],
+["Igual desde {b}, em {n} dia.", "The same since {b}, in {n} day.", "Igual desde el {b}, en {n} día.", "Pareil depuis le {b}, en {n} jour."],
+["Igual desde {b}, em {n} dias.", "The same since {b}, in {n} days.", "Igual desde el {b}, en {n} días.", "Pareil depuis le {b}, en {n} jours."],
 ["Que temperatura teve e que medicação tomou?", "What was the temperature, and which medication?", "¿Qué temperatura tuvo y qué medicación tomó?", "Quelle température et quel traitement ?"],
 ["Que medicação tomou?", "Which medication was given?", "¿Qué medicación tomó?", "Quel traitement a été donné ?"],
 ["febre em {n} dia", "fever on {n} day", "fiebre en {n} día", "fièvre sur {n} jour"],

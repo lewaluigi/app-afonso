@@ -1,0 +1,30 @@
+# APP=<app do commit 7a8d2c2> node tests/assistente/desenho.test.js crescimento
+✗ T-13 T-64 9 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está . Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":1,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-75 9 meses, kg: a escala vai de passo certo em passo certo · [2.3,4.1,5.9,7.6,9.4]
+✓ crescimento, 9 meses: sem erros
+✗ T-13 T-64 9 meses, cm: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m4451586571315508597Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está . Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":1,"ax":["0m","1m","2m","3m","4m","5m","6m","44","51","58","65","71","3","15","50","85","97"]}
+✗ T-75 9 meses, cm: a escala vai de passo certo em passo certo · [44,51,58,65,71]
+✓ crescimento, 9 meses: sem erros
+✗ T-13 T-64 9 meses, hc: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m3134384245315508597Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está . Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":1,"ax":["0m","1m","2m","3m","4m","5m","6m","31","34","38","42","45","3","15","50","85","97"]}
+✗ T-75 9 meses, hc: a escala vai de passo certo em passo certo · [31,34,38,42,45]
+✓ crescimento, 9 meses: sem erros
+✗ T-13 T-64 30 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97).  Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":0,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-75 30 meses, kg: a escala vai de passo certo em passo certo · [2.3,4.1,5.9,7.6,9.4]
+✓ crescimento, 30 meses: sem erros
+✗ T-13 T-64 só o peso ao nascer, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está entre os percentis 15 e 50. Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":1,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-75 só o peso ao nascer, kg: a escala vai de passo certo em passo certo · [2.3,4.1,5.9,7.6,9.4]
+✓ crescimento, só o peso ao nascer: sem erros
+✗ T-13 T-64 baixou de peso, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está entre os percentis 15 e 50. Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":2,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-75 baixou de peso, kg: a escala vai de passo certo em passo certo · [2.3,4.1,5.9,7.6,9.4]
+✓ crescimento, baixou de peso: sem erros
+✗ T-13 T-64 mediu ontem e hoje, igual, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97). A última medição está entre os percentis 15 e 50. Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":2,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-75 mediu ontem e hoje, igual, kg: a escala vai de passo certo em passo certo · [2.3,4.1,5.9,7.6,9.4]
+✓ crescimento, mediu ontem e hoje, igual: sem erros
+✗ T-13 30 meses: diz que as curvas param aos 24, mostra só os pontos até lá e a tabela leva as outras · {"big":"","sub":"","txt":"0m1m2m3m4m5m6m2,34,15,97,69,4315508597Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. Linhas tracejadas: curvas de crescimento da OMS para raparigas (percentis 3, 15, 50, 85 e 97).  Para conversar com o pediatra, não é um diagnóstico.","rows":[],"dots":0,"ax":["0m","1m","2m","3m","4m","5m","6m","2,3","4,1","5,9","7,6","9,4","3","15","50","85","97"]}
+✗ T-13 30 meses: nos Gráficos também está a última medição · "DiaRelógioSemanaÚltimos 7 dias\n  Sono por diamédia 0h0h0h0h0h0h0h0hQ 17S 18S 19D 20S 21T 22Q 23\n  Refeições por diamédia 00000000Q 17S 18S 19D 20S 21T 22Q 23\n  Volume de biberão (ml)média 00000000Q 17S 18S 19D 20S 21T 22Q 23\n  Fraldas: xixi / cocómédia 00/00/00/00/00/00/00/0Q 17S 18S 19D 20S 21T 22Q 23\n  PDF para o pediatraResumo em texto\n  Ligação para o pediatra"
+✗ T-64 en, métrico: a diferença está na língua e nas unidades · ""
+✗ T-64 es, métrico: a diferença está na língua e nas unidades · ""
+✗ T-64 fr, métrico: a diferença está na língua e nas unidades · ""
+✗ T-64 en, imperial: a diferença está na língua e nas unidades · ""
+
+7/27

@@ -1,0 +1,30 @@
+# node tests/assistente/desenho.test.js crescimento
+✓ T-13 T-64 9 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 9 meses, kg: a escala vai de passo certo em passo certo
+✓ crescimento, 9 meses: sem erros
+✓ T-13 T-64 9 meses, cm: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 9 meses, cm: a escala vai de passo certo em passo certo
+✓ crescimento, 9 meses: sem erros
+✓ T-13 T-64 9 meses, hc: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 9 meses, hc: a escala vai de passo certo em passo certo
+✓ crescimento, 9 meses: sem erros
+✓ T-13 T-64 30 meses, kg: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 30 meses, kg: a escala vai de passo certo em passo certo
+✓ crescimento, 30 meses: sem erros
+✓ T-13 T-64 só o peso ao nascer, kg: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 só o peso ao nascer, kg: a escala vai de passo certo em passo certo
+✓ crescimento, só o peso ao nascer: sem erros
+✓ T-13 T-64 baixou de peso, kg: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 baixou de peso, kg: a escala vai de passo certo em passo certo
+✓ crescimento, baixou de peso: sem erros
+✓ T-13 T-64 mediu ontem e hoje, igual, kg: a última medição de todas, a diferença para a anterior e a tabela inteira
+✓ T-75 mediu ontem e hoje, igual, kg: a escala vai de passo certo em passo certo
+✓ crescimento, mediu ontem e hoje, igual: sem erros
+✓ T-13 30 meses: diz que as curvas param aos 24, mostra só os pontos até lá e a tabela leva as outras
+✓ T-13 30 meses: nos Gráficos também está a última medição
+✓ T-64 en, métrico: a diferença está na língua e nas unidades
+✓ T-64 es, métrico: a diferença está na língua e nas unidades
+✓ T-64 fr, métrico: a diferença está na língua e nas unidades
+✓ T-64 en, imperial: a diferença está na língua e nas unidades
+
+27/27

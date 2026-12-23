@@ -31,6 +31,13 @@ function growthLast(key) {
   const dob = dobMs(), s = S(), g = list('growth').find(x => +x[key] > 0), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0);
   return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 ? { ts: dob, v: b, m: 0, birth: true } : null;
 }
+// What changed since the measurement before (the one at birth counts): "Mais 320 g desde 15/11/2026, em 30 dias." (T-64)
+function growthDelta(key) {
+  const g = list('growth').filter(x => +x[key] > 0), s = S(), dob = dobMs(), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0); if (!g.length) return '';
+  const p = g[1] ? { ts: g[1].ts, v: +g[1][key] } : b > 0 && dob != null && dob < g[0].ts ? { ts: dob, v: b } : null; if (!p) return '';
+  const n = pdCount(day0(p.ts), day0(g[0].ts)), v = +(g[0][key] - p.v).toFixed(3), a = Math.abs(v), t = key !== 'kg' ? dc(a) + UM + ' cm' : IMPERIAL ? a < .45 ? Math.round(a * 35.274) + ' oz' : dc(a) + UM + ' kg' : Math.round(a * 1000) + ' g';
+  return tx((v > 0 ? 'Mais {a} desde {b}' : v < 0 ? 'Menos {a} desde {b}' : 'Igual desde {b}') + (n === 1 ? ', em {n} dia.' : ', em {n} dias.'), { a: t, b: dmy(p.ts), n });
+}
 // Where it is on the WHO curves, in words; without a percentile, why.
 const growthWhere = (key, l) => l.m == null ? 'sem percentil: falta a data de nascimento' : band(key, l.m, l.v) || (l.m > WHO_MAX ? 'sem percentil: as curvas desta app vão até aos 24 meses' : 'sem percentil: a data é anterior ao nascimento');
 function growthLine(key) {
@@ -228,7 +235,7 @@ function vGraphs() {
   b += sec('Comer', grMetric('ml', st, pv), grMetric('min', st, pv), grMetric('feeds', st, pv), grMetric('gap', st, pv)); b += sec('Dormir', grMetric('sleep', st, pv), p > 1 && st.some(s => s.sleep) ? grCard('line', 'sleep', 'A que horas dormiu?', '', tr('Cada linha é um dia, da meia-noite à meia-noite.'), grLine(st), { leg: grLeg(['Noite', 'Sestas']), head: ['Dia', 'Horas de sono'] }) : ''); b += sec('Fraldas', grMetric('nappy', st, pv));
   b += sec(st.some(s => s.temps.length) ? 'Temperatura' : 'Medicação', grFever(st));
   if (!b) b = `<div class="card empty">${first == null ? 'Ainda não há registos para mostrar. Os gráficos aparecem com o primeiro registo.' : 'Sem registos neste período.'}</div>`;
-  const gp = growthPoints('kg').pop(); if (gp && S().mods.growth) { const pc = pctOf('kg', gp[0], gp[1]); b += sec('Crescimento', `<div class="card grc" data-t style="--c:var(--med)"><h3>${esc(tr('Quanto pesa?'))}</h3><p class="grn"><b>${dc(gp[1])}${UM} kg</b> <span>${grDm(gp[2])}</span></p>${pc != null ? `<p class="mute grs">${esc(pctSay('kg', pc))}</p>` : ''}<button class="btn wide" data-a="grgrow">${esc(tr('Ver as curvas de crescimento'))}</button></div>`); }
+  const gl = growthLast('kg'), gp = gl && [gl.m, gl.v, gl.ts]; if (gp && S().mods.growth) { const pc = gp[0] == null ? null : pctOf('kg', gp[0], gp[1]); b += sec('Crescimento', `<div class="card grc" data-t style="--c:var(--med)"><h3>${esc(tr('Quanto pesa?'))}</h3><p class="grn"><b>${dc(gp[1])}${UM} kg</b> <span>${grDm(gp[2])}</span></p><p class="mute grs">${esc([growthDelta('kg'), pc != null ? pctSay('kg', pc) : ''].filter(Boolean).join(' '))}</p><button class="btn wide" data-a="grgrow">${esc(tr('Ver as curvas de crescimento'))}</button></div>`); }
   h += `<div class="grw ${grMove > 0 ? 'back' : grMove < 0 ? 'fwd' : ''}">${b}</div>`; grMove = 0;
   return h + `<p class="mute intro">O dia de hoje ainda não acabou e não entra na média. Um dia sem registos também não.</p><h2>Para a consulta</h2>${repHtml()}
   <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="per">Resumo em texto</button></div>
@@ -239,7 +246,7 @@ function vGraphs() {
 function growthCard(key) {
   const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 250, R = 30, cv = v => IMPERIAL ? key === 'kg' ? v * 2.20462 : v / 2.54 : v, un = IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
   const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 14 + (hi - v) / (hi - lo) * (H0 - 14 - 30), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
-  let g = area(0, 4, 'w1') + area(1, 3, 'w2'); const a = cv(lo), b = cv(hi), st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 5) || 20;
+  let g = area(0, 4, 'w1') + area(1, 3, 'w2'); const a = cv(lo), b = cv(hi), st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 7) || 20;
   for (let v = Math.ceil(a / st) * st; v <= b; v += st) { const yy = y(lo + (v - a) / (b - a) * (hi - lo)); g += `<line class="gl" x1="${GL}" x2="${GW - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${GL - 5}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${dc(+v.toFixed(1))}</text>`; }
   for (let m = 0; m <= mx; m += mx === 6 ? 1 : mx === 12 ? 2 : 4) g += `<text x="${x(m).toFixed(1)}" y="${H0 - 14}" text-anchor="middle">${m}</text>`; g += `<text x="${GW - R}" y="${H0 - 1}" text-anchor="end">${esc(tr('idade em meses'))}</text><text x="0" y="9">${un}</text>`;
   g += PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${(y(d[mx][j]) + 4).toFixed(1)}">P${p}</text>`).join('');
@@ -248,9 +255,10 @@ function growthCard(key) {
   // the newest measurement there is, also after the end of the curves; and the table has them all
   const last = growthLast(key), q = last && last.m != null ? pctOf(key, last.m, last.v) : null, T = { kg: 'Quanto pesa?', cm: 'Quanto mede?', hc: 'Que tamanho tem a cabeça?' }[key];
   const sub = !S().dob ? tr('Define a data de nascimento nas Definições para ver as medições.') : !last ? tr('Ainda sem medições. Junta a primeira no botão abaixo.') : q == null ? tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.' : pctSay(key, q);
+  const sub2 = growthDelta(key);
   const rows = [...list('growth')].reverse().filter(g => +g[key] > 0 && (dobMs() == null || g.ts > dobMs() + WHO_MAX * 30.4375 * DAY + DAY * 15)).map(g => [dmy(g.ts), dc(g[key]) + UM + u, '']);
   const note = `<small>${esc([growthLine(key), tr(S().sex === 'f' ? 'Faixas cinzentas: as curvas da OMS para raparigas. A linha do meio é o percentil 50: metade está acima e metade abaixo.' : 'Faixas cinzentas: as curvas da OMS para rapazes. A linha do meio é o percentil 50: metade está acima e metade abaixo.'), S().sex ? '' : tr('O sexo não está definido no perfil do bebé: a app usa as curvas dos rapazes.'), age > WHO_MAX ? tr('As curvas vão até aos 24 meses. As medições seguintes estão na tabela e na lista abaixo.') : '', tr('Conta mais seguir a sua curva ao longo do tempo do que o número de um só dia. Para conversar com o pediatra, não é um diagnóstico.')].filter(Boolean).join(' '))}</small>`;
-  return grCard('g' + key, 'med', T, last ? dc(last.v) + UM + u : '', sub, { g, P, H0, rows: P.map(p => p.row).concat(rows) }, { unit: last ? dmy(last.ts) : '', after: note, head: ['Dia', 'Valor', 'Percentil'], say: [tr(T), last && dc(last.v) + UM + u, sub].filter(Boolean).join('. ') });
+  return grCard('g' + key, 'med', T, last ? dc(last.v) + UM + u : '', [sub2, sub].filter(Boolean).join(' '), { g, P, H0, rows: P.map(p => p.row).concat(rows) }, { unit: last ? dmy(last.ts) : '', after: note, head: ['Dia', 'Valor', 'Percentil'], say: [tr(T), last && dc(last.v) + UM + u, sub].filter(Boolean).join('. ') });
 }
 
 // ---------- touch: a tap shows the nearest value, a swipe changes the period ----------
