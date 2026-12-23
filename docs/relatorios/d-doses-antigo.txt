@@ -69,7 +69,26 @@
   ✗ T-103q frasco pt «brufen (100 mg/5 ml), 3 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco pt «dei 2,5 ml de brufen 100 mg/5 ml» → [{"k":"med","dose":"2,5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco pt «dei 100 mg/5 ml de brufen» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q frasco de quem «dei vitamina D. Às 10 brufen 100 mg/5 ml, 3 ml» → vitamina:-:false|brufen:5 ml:false
+  ✗ T-103q frasco de quem «dei 4 ml de paracetamol às 9. Dei 3 ml de brufen 100 mg/5 ml às 10» → paracetamol:4 ml:false|brufen:3 ml:false
+  ✗ T-103q frasco de quem «dei vitamina D e brufen 3 ml» → vitamina:3 ml:false
+  ✗ T-103q frasco de quem «dei 3 ml de brufen e vitamina D» → vitamina:3 ml:false
+  ✗ T-103q frasco de quem «benuron 100 mg/5 ml, dei 3 ml» → ben-u-ron:5 ml:false
+  ✗ T-103q frasco de quem «brufen 100 mg/5 ml, dei 3 ml. Paracetamol 120 mg/5 ml, dei 4 ml» → brufen:5 ml:false|paracetamol:5 ml:false
+  ✗ T-103q frasco de quem «dei vitamina D e brufen 100 mg/5 ml, 3 ml» → vitamina:5 ml:false
+  ✗ T-103q frasco de quem «dei 3 ml de brufen 100 mg/5 ml e vitamina D» → vitamina:5 ml:false
+  ✗ T-103q frasco de quem «brufen 40 mg/ml, só 3 ml e biberão de 120 ml» → brufen:-:false
+  ✗ T-103q frasco de quem «brufen 40 mg/ml, cerca de 3 ml e biberão de 120 ml» → brufen:-:false
+  ✗ T-103q frasco de quem «paracetamol 40 mg/ml, 38,5 graus, 3 ml» → paracetamol:-:false
+  ✗ T-103q frasco de quem «paracetamol 100 mg/ml, 15 ml de leite materno» → paracetamol:-:false
+  ✗ T-103q frasco de quem «brufem 100 mg/5 ml, dei 3 ml» → brufen:5 ml:false
+  ✗ T-103q frasco de quem «brufene 100 mg/5 ml, dei 3 ml» → brufen:5 ml:false
+  ✗ T-103q frasco de quem «bem uron 100 mg/5 ml, dei 3 ml» → ben-u-ron:5 ml:false
   ✗ T-103q pt «brufen 40 mg/ml, 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
+  ✗ T-103q pt «brufen 40 mg/ml, 3 ml e biberão de 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
+  ✗ T-103q pt «brufen 40 mg/ml, três ml e bebeu 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «brufen 40 mg/ml, 3 ml e bebeu 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «brufen 100 mg/5 ml, 3 ml e bebeu 120 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"}]
   ✗ T-103q pt «febre um vírgula cinco ml de brufen» → [{"k":"sym","hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q pt «tinha febre e dei um vírgula cinco ml de brufen» → [{"k":"sym","hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q pt «pesa seis quilos e dei um vírgula cinco ml de brufen» → [{"k":"growth","kg":6,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
@@ -121,6 +140,7 @@
   ✗ T-103q pt-BR «Tomou 12,25ml de paracetamol há 20 minutos» → [{"k":"med","name":"Paracetamol","dose":"25 ml"}]
   ✗ T-103q frasco pt-BR «dipirona 100 mg/5 ml e bebeu 120 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q frasco pt-BR «bebeu 120 ml depois dei 100 mg/5 ml de dipirona» → [{"k":"feed","ml":120,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q pt-BR «dipirona 40 mg/ml, 3 ml e mamadeira de 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q hora lida como dose pt-BR «às 10 e meia gotas de vitamina D» → [{"k":"med","dose":"0,5 gotas","hq":false,"h":"10:00"}]
   ✗ T-103q en «Gave 0.25 ml of paracetamol at 2pm» → [{"k":"med","name":"Paracetamol","dose":"25 ml"}]
   ✗ T-103q en «Ibuprofen 0.25 ml at 9am» → [{"k":"med","name":"Ibuprofen","dose":"25 ml"}]
@@ -159,6 +179,7 @@
   ✗ T-103q frasco en «drank 120 ml then gave 120 mg/5 ml of calpol» → [{"k":"feed","ml":120,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco en «gave 120 mg/5 ml of calpol but only drank 60 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"},{"k":"feed","ml":60,"hq":false,"h":"15:00"}]
   ✗ T-103q frasco en «calpol 120 mg/5 ml, 2.5 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q en «calpol 40 mg/ml, 3 ml and a bottle of 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q en «calpol 120mg/5ml 2.5 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «calpol point five ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «last night twelve ml and a half of calpol» → [{"k":"med","dose":"12 ml","hq":false,"h":"15:00"}]
@@ -200,6 +221,7 @@
   ✗ T-103q es «le di cero coma cinco ml de ibuprofeno» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco es «apiretal 100 mg/5 ml y tomó 120 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q frasco es «tomó 120 ml después le di 100 mg/5 ml de apiretal» → [{"k":"feed","ml":120,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q es «apiretal 40 mg/ml, 3 ml y biberón de 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q es «apiretal 100 mg/ml 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q es «esta mañana dos ml y medio de apiretal» → [{"k":"feed","ml":2,"hq":false,"h":"15:00"},{"k":"med","hq":false,"h":"15:00"}]
   ✗ T-103q hora lida como dose es «a las 10 y media gotas de vitamina D» → [{"k":"med","dose":"0,5 gotas","hq":false,"h":"10:00"}]
@@ -235,6 +257,7 @@
   ✗ T-103q fr «donné deux et demi ml de paracétamol» → [{"k":"med","dose":"0,5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q frasco fr «doliprane 100 mg/5 ml et bu 120 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q frasco fr «bu 120 ml puis donné 100 mg/5 ml de doliprane» → [{"k":"feed","ml":120,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q fr «doliprane 40 mg/ml, 3 ml et biberon de 120 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"note","hq":false,"h":"15:00"},{"k":"feed","ml":3,"hq":false,"h":"15:00"},{"k":"feed","ml":120,"hq":false,"h":"15:00"}]
   ✗ T-103q fr «avait de la fièvre et j'ai donné un virgule cinq ml de doliprane» → [{"k":"sym","hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q fr «doliprane 24 mg/ml 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q fr «ce matin deux ml et demi de doliprane» → [{"k":"med","dose":"2 ml","hq":false,"h":"15:00"}]
@@ -356,6 +379,15 @@
   ✗ T-103q correção «dei 2,5 ml de brufen» «não foram 2,5 ml, foram 3,5 ml» → |2,5 ml
   ✗ T-103q correção «temperatura 38,5» «não era 38,5, era 37,5» → 38.5|
   ✗ T-103q correção «bebeu 120 ml de fórmula e dei 5 ml de brufen» «não foram 7 ml, foram 3 ml» → 7|5 ml
+  ✗ T-103q desconhecido «amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml» → [{"k":"feed","ml":5,"q":true},{"k":"med","dose":"3 ml","q":false}]
+  ✗ T-103q desconhecido «clavamox 400 mg/5 ml, 4 ml às 9. Ben-u-ron 40 mg/ml, 3 ml às 10» → [{"k":"feed","ml":5,"q":true},{"k":"med","q":true},{"k":"feed","ml":3,"q":false}]
+  ✗ T-103q desconhecido «brufen 3 ml e clavamox 400 mg/5 ml, 4 ml» → [{"k":"med","dose":"3 ml","q":true},{"k":"med","dose":"4 ml","q":false}]
+  ✗ T-103q dose por dizer «brufen 100 mg/5 ml e biberão de 120 ml» «3 ml» → |5 ml|false
+  ✗ T-103q dose por dizer «brufen 100 mg/5 ml e biberão de 120 ml» «foram 2,5 ml» → |5 ml|false
+  ✗ T-103q dose por dizer «benuron 100 mg/5 ml, dei 3 ml. Bebeu 90 ml» «sim» → 90|5 ml|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «meio» → 60|-|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «meio ml» → 60|-|false
+  ✗ T-103q dose por dizer «paracetamol 100 mg/ml, 60 ml de leite» «90 ml» → 90|-|false
   ✗ T-103q correção pt «bebeu 120 ml de fórmula e dei 5 ml de brufen» «não, não foram 5 ml, foram 3 ml» → 5 ml
   ✗ T-103q correção pt «dei 5 gotas de paracetamol» «não foram 5 gotas, foram 3 ml» → 5 gotas
   ✗ T-103q correção pt «dei 5 ml de brufen» «não foram 5 ml, foram ,5 ml» → 5 ml
@@ -482,4 +514,4 @@
   ✗ T-103q fica em dúvida escrita fr «pas 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
   ✗ T-103q fica em dúvida falada fr «la dose 2» → {"antes":"5 ml","dose":"5 ml","aviso":false}
   ✗ T-103q fica em dúvida escrita fr «la dose 2» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
-Doses (T-103q): 264/748 certas, 0 sem dose, 484 erradas
+Doses (T-103q): 267/783 certas, 0 sem dose, 516 erradas
