@@ -261,34 +261,75 @@ function nluMatchAll(defs, n, lang) {
 // A medicine named in a question is never swapped for another one. The names come from the records and the settings
 // (opt.meds) and from the common names below; spelling, accents and language do not matter ("Vitamin D", "vitamina d"),
 // the medicine does: a brand and its substance are not taken as the same thing.
-const NLU_MED_ONE = [[/\bbe[mn][ -]?[ou][ -]?r[ou][mn]\b/g, 'benuron'], [/\bibuprofen\w*/g, 'ibuprofeno'], [/\bparacetam\w*/g, 'paracetamol'], [/\bamoxi(?:cil\w*)?\b/g, 'amoxicilina'], [/\b(?:vitaminas?|vitamins?|vitamines?|vit)[ .-]+([bcdk]\d{0,2}|[ae]\d{0,2}(?= *(?:$|[?.!,;]| (?:hoje|ontem|today|yesterday|hoy|ayer|hier|aujourd|esta|this|cette|nos|nas|em|in|en)\b)))(?![a-z0-9])/g, 'vitamina_$1'], [/\b(?:vitaminas?|vitamins?|vitamines?)\b/g, 'vitamina'], [/\b(?:dolly prane|doli prane)\b/g, 'doliprane'], [/\bcal ?poll?\b/g, 'calpol'], [/\b(?:iron|hierro)\b/g, 'ferro'], [/\bprobiotic\w*|\bprobiotique\w*/g, 'probiotico'], [/\bsimethicone\b|\bsimeticon\w*/g, 'simeticone'], [/\bcortison\w*/g, 'cortisona'], [/\bantibiotic\w*|\bantibiotique\w*/g, 'antibiotico']];
-const NLU_MED_KNOWN = new Set('benuron ibuprofeno paracetamol amoxicilina brufen nurofen advil motrin calpol tylenol panadol doliprane efferalgan dafalgan apiretal dalsy junifen termalgin aspirina aspirine aspirin nolotil cetirizina cetirizine zyrtec aerius desloratadina loratadina clavamox augmentin azitromicina zithromax cefaclor cefuroxima ventilan salbutamol ventolin prednisolona betametasona celestone omeprazol gaviscon infacol aerom simeticone colimil biogaia reuteri probiotico ferro ferrum benadryl antibiotico cortisona vigantol dedrops melatonina'.split(' '));
+const NLU_MED_ONE = [[/\baero[ -]?om\b/g, 'aerom'], [/\bbe[mn][ -]?[ou][ -]?r[ou][mn]\b/g, 'benuron'], [/\bibuprofen\w*/g, 'ibuprofeno'], [/\bparacetam\w*/g, 'paracetamol'], [/\bamoxi(?:cil\w*)?\b/g, 'amoxicilina'], [/\b(?:vitaminas?|vitamins?|vitamines?|vit)[ .-]+([bcdk]\d{0,2}|[ae]\d{0,2}(?= *(?:$|[?.!,;]| (?:hoje|ontem|today|yesterday|hoy|ayer|hier|aujourd|esta|this|cette|nos|nas|em|in|en)\b)))(?![a-z0-9])/g, 'vitamina_$1'], [/\b(?:vitaminas?|vitamins?|vitamines?)\b/g, 'vitamina'], [/\b(?:dolly prane|doli prane)\b/g, 'doliprane'], [/\bcal ?poll?\b/g, 'calpol'], [/\b(?:iron|hierro)\b/g, 'ferro'], [/\bprobiotic\w*|\bprobiotique\w*/g, 'probiotico'], [/\bsimethicone\b|\bsimeticon\w*/g, 'simeticone'], [/\bcortison\w*/g, 'cortisona'], [/\bantibiotic\w*|\bantibiotique\w*/g, 'antibiotico'],
+  // the form of a medicine is the same word in every language
+  [/\b(?:xaropes?|syrups?|jarabes?|sirops?)\b/g, 'xarope'], [/\b(?:gotas?|gotinhas?|gotitas?|drops?|gouttes?)\b/g, 'gotas'], [/\b(?:pomadas?|ointments?|pommades?)\b/g, 'pomada'], [/\b(?:cremes?|creams?|cremas?)\b/g, 'creme'], [/\b(?:supositorios?|suppositor\w+)\b/g, 'supositorio'], [/\b(?:comprimidos?|tablets?|pills?|pastillas?|comprimes?)\b/g, 'comprimido'], [/\b(?:saquetas?|sachets?|sobres)\b/g, 'saqueta']];
+const NLU_MED_FORM = new Set(['xarope', 'gotas', 'pomada', 'creme', 'supositorio', 'comprimido', 'saqueta']);
+const NLU_MED_STOP = /^(da|de|do|das|dos|e|a|o|as|os|the|of|para|pra|for|com|sem|del|la|el|los|las|le|les|des|du|l|d|y|et|and|pour|contre|contra|with|mg|ml|ui|iu|mcg|g|\d.*)$/;
+const NLU_MED_KNOWN = new Set('benuron ibuprofeno paracetamol amoxicilina brufen nurofen advil motrin calpol tylenol panadol doliprane efferalgan dafalgan apiretal dalsy junifen termalgin aspirina aspirine aspirin nolotil cetirizina cetirizine zyrtec aerius desloratadina loratadina clavamox augmentin azitromicina zithromax cefaclor cefuroxima ventilan salbutamol ventolin prednisolona betametasona celestone omeprazol gaviscon infacol aerom simeticone colimil biogaia reuteri probiotico ferro ferrum benadryl antibiotico cortisona vigantol dedrops melatonina zinco zinc magnesio magnesium colirio smecta fenistil bepanthene atarax motilium bisolvon magnesia'.split(' '));
 const NLU_MED_GEN = /^(gotas?|xaropes?|comprimidos?|supositorios?|solucao|suspensao|saquetas?|ampolas?|pomada|creme|oral|infantil|pediatric\w*|crianca|junior|baby|bebe|bebes|mg|ml|ui|iu|mcg|g|de|da|do|das|dos|e|the|of|para|for|com|sem|drops|syrup|jarabe|sirop|gouttes|medica\w*|medicin\w*|remedios?|dose|doses|manha|noite|tarde|dia|diaria|\d.*)$/;
 function nluMedCanon(s) { let x = nluFlat(s).replace(/['’`´()/+]/g, ' ').replace(/\s+/g, ' ').trim(); for (const [re, to] of NLU_MED_ONE) x = x.replace(re, to); return x; }
 const nluMedWords = s => nluMedCanon(s).split(/[^a-z0-9_]+/).filter(Boolean);
 // The words that identify a medicine: "Paracetamol 40 mg/ml xarope" is "paracetamol". A name made only of general words keeps them.
 function nluMedToks(name) { const a = nluMedWords(name), b = a.filter(w => !NLU_MED_GEN.test(w)); return b.length ? b : a; }
+// every word of a name but the little ones and the strengths: "Xarope da tosse" is "xarope" and "tosse"
+const nluMedFull = name => { const a = nluMedWords(name), b = a.filter(w => !NLU_MED_STOP.test(w)); return b.length ? b : a; };
 // Does this record name answer to what was asked? All the words asked that belong to the name must be in it.
-const nluMedIs = (name, m) => { const T = nluMedToks(name); return m.toks.some(alt => alt.every(w => T.includes(w) || w === 'vitamina' && T.some(t => t.startsWith('vitamina')))); };
+const nluMedIs = (name, m) => { const T = [...nluMedToks(name), ...nluMedFull(name)]; return m.toks.some(alt => alt.every(w => T.includes(w) || w === 'vitamina' && T.some(t => t.startsWith('vitamina')))); };
+// The words of a question that are not the name of anything: who, when, how many, and the verbs of giving
+const NLU_MED_CUT = new Set(('quando quantas quantos quanto qual quais que quem como onde porque foi foram era esta estava ha houve ultimo ultima ultimos ultimas proximo proxima primeiro primeira dei demos deram deu dar dado dada dados dadas tomou toma tomas tomado tomada tomar levou pus pusemos meti administrei ja ainda hoje ontem anteontem agora vez vezes dia dias semana semanas mes meses ano hora horas minutos noite manha tarde madrugada dose doses medicamento medicamentos medicacao remedio remedios bebe filho filha ele ela lhe ao aos na no nas nos em ate desde esta este estes estas esse essa isto isso passado passada passados passadas mais menos so tambem registo registos registro registros a as o os um uma uns umas e ou se me eu tu nos posso podes pode devo deve preciso falta total media por pela pelo pelas pelos cada mesmo antes depois entre com sem ml mg gramas quero saber ver mostra diz diga diz-me ' +
+  'when what which who how many much time times did do does was were is are has have had i we he she it him her baby last latest next first give gave given giving take took taken any some today yesterday now this that these those week weeks month months day days year hour hours minute minutes night morning afternoon evening tonight dose doses medicine medicines medication meds in on at the a an and or since until already yet again ago so far been there record records show me tell my his to from often about per each average total can should could may us our ever once twice ' +
+  'cuando cuantas cuantos cuanto cual cuales quien fue fueron era ultimo ultima ultimos ultimas proximo proxima le di dimos dio dieron dar dado dada tomo tomado tomada tome he hemos ha han ya hoy ayer anteayer ahora vez veces dia dias semana mes meses hora horas noche manana tarde dosis medicamento medicamentos medicina medicinas medicacion bebe nino nina el ella lo la los las un una unos unas y o se en al hasta desde este esta estos estas pasado pasada mas menos solo tambien registro registros puedo debo total cada antes despues ' +
+  'quand quel quelle quels quelles combien qui comment est ce est-ce a-t-il a-t-elle j ai ai-je avons avez a t il elle on lui leur je nous vous dernier derniere derniers dernieres prochain prochaine etait ete donne donnee donnes donner pris prise prises prendre deja encore hier aujourd hui aujourd\'hui maintenant fois jour jours semaine mois heure heures nuit matin soir midi apres-midi medicament medicaments bebe le la les l un une et ou si dans au aux en depuis jusque cette cet ces passe passee plus moins seulement aussi enregistrement enregistrements puis-je dois par chaque avant apres total').split(/\s+/));
+// English puts what a medicine is for before it: "cough syrup". So the words said together are one name: "Xarope da
+// tosse", "Soro oral", "Ben-u-ron Forte", "nose drops". A piece of the question, cut at every word of the list above.
+function nluMedRuns(raw) {
+  const R = String(raw).replace(/\b([dl])['’](?=\p{L})/giu, '$1 ').split(/\s+/).filter(Boolean), out = []; let run = null, link = 0;
+  for (let i = 0; i < R.length; i++) {
+    const f = nluFlat(R[i]).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''), end = /[,;?!.:]$/.test(R[i]);
+    if (!f) { run = null; continue; }
+    const why = /^(para|pra|for|pour|contra|contre)$/.test(f), of = /^(de|da|do|das|dos|del|du|des|d|of|l|o|a|os|as|la|le|les|el|los|las|the)$/.test(f);
+    if (run && (why || of)) { link = Math.max(link, why ? 2 : 1); continue; }
+    if (NLU_MED_CUT.has(f) || why || of || /^\d+([.,:h]\d*)?(ml|mg|g)?$/.test(f)) { run = null; link = 0; continue; }
+    if (!run) { run = []; out.push(run); link = 0; }
+    run.push({ w: R[i].replace(/[,;?!.:]+$/, ''), f, link, i }); link = 0; if (end) run = null;
+  }
+  // the vitamins are one word with their letter ("vitamina d")
+  return out.map(r => { const last = r[r.length - 1].i, more = /^vit(amin\w*)?$/.test(nluFlat(r[r.length - 1].w)) && R[last + 1] && /^[a-ek]\d{0,2}[?.,!]?$/i.test(R[last + 1]) ? last + 1 : last, said = R.slice(r[0].i, more + 1).join(' ').replace(/[,;?!.:]+$/, ''); return { said, r, c: nluMedWords(said).filter(w => !NLU_MED_STOP.test(w)) }; }).filter(x => x.c.length);
+}
 // What was asked: { q: as it was written, toks: [[words of one medicine], ...], near: names it may be a misspelling of }, or null.
-function nluMedAsk(raw, names, n) {
-  names = names || []; const W = nluMedWords(raw), out = [], add = t => { if (!out.some(x => x.join() === t.join())) out.push(t); };
-  // a whole name from the records first: "Soro fisiologico" is one medicine, not two words
-  const all = names.map(nluMedToks).filter(t => t.length), used = new Set();
-  for (const t of [...all].sort((a, b) => b.length - a.length)) if (t.every(w => W.includes(w)) && !(t.length === 1 && !t[0].startsWith('vitamina') && !NLU_MED_KNOWN.has(t[0]) && nluKnown(t[0])) && !t.every(w => used.has(w))) { add(t); t.forEach(w => used.add(w)); }
-  for (const w of W) if (!used.has(w) && (NLU_MED_KNOWN.has(w) || w.startsWith('vitamina') || w.length >= 4 && all.some(t => t.includes(w)) && !nluKnown(w))) { add([w]); used.add(w); }
-  if (out.some(t => t[0].startsWith('vitamina_'))) for (let i = out.length - 1; i >= 0; i--) if (out[i].length === 1 && out[i][0] === 'vitamina') out.splice(i, 1);
-  // the name as the person wrote it, to say it back: "Aerius", "ibuprofen"
-  const asWritten = t => String(raw).split(/[\s,;?!.]+/).find(x => { const c = nluMedWords(x); return c.length === 1 && c[0] === t || nluFlat(x) === t; }) || t;
-  if (out.length) return { q: out.map(t => t.length === 1 && !t[0].includes('_') ? asWritten(t[0]) : t.join(' ').replace(/_(\w+)/g, (m, a) => ' ' + a.toUpperCase())).join(', '), toks: out };
+function nluMedAsk(raw, names) {
+  names = names || []; const W = nluMedWords(raw), full = names.map(nluMedFull).filter(t => t.length).sort((a, b) => b.length - a.length), out = [], said = [];
+  // a question about giving something: there, common words may be a name too ("Nariz", "Tosse")
+  const about = /\b(medic\w*|remedios?|doses?|dosis|toma|tomas|prises?|dei|demos|dado|dada|deu|gave|given|give|di|dimos|donne|donnee)\b/.test(W.join(' ')) || W.some(w => NLU_MED_FORM.has(w));
+  const solid = w => NLU_MED_KNOWN.has(w) || w.startsWith('vitamina'), odd = w => !nluKnown(w) && !NLU_MED_GEN.test(w) || /^(forte?|plus|max|oral|rectal|rapid)$/.test(w);
+  const runs = nluMedRuns(raw);
+  for (const { said: s, r, c } of runs) {
+    // the longest name of the records that is all in these words
+    const hit = full.find(t => t.every(w => c.includes(w)) && (t.length > 1 || solid(t[0]) || NLU_MED_FORM.has(t[0]) || odd(t[0]) || about));
+    const part = c.filter(w => solid(w) || w.length >= 4 && odd(w) && full.some(t => t.includes(w)));
+    const base = hit || (part.length ? part : c.filter(w => NLU_MED_FORM.has(w))); if (!base.length) continue;
+    const T = [...base], strong = base.some(solid), pos = w => r.find(x => nluMedWords(x.w).includes(w));
+    // the other words said with it: part of the name, unless they are what a known medicine is for ("paracetamol para a febre")
+    for (const w of c) if (!T.includes(w)) { const p = pos(w); if (strong ? odd(w) && (!p || !p.link) : !(p && p.link === 2 && hit && !hit.every(x => NLU_MED_FORM.has(x)))) T.push(w); }
+    if (!out.some(x => x.join() === T.join())) { out.push(T); said.push(s); }
+  }
+  if (out.length) return { q: said.join(', '), toks: out, ...(out.every(t => /^(pomada|creme)$/.test(t[0])) ? { unsure: true } : {}) };
+  const asWritten = t => String(raw).split(/[\s,;?!.]+/).find(x => { const c = nluMedWords(x); return c.length === 1 && c[0] === t || nluFlat(x) === t; }) || t, all = names.map(nluMedToks);
   // a word after "dei", "dose de", "medicamento" that is nothing the app knows: a medicine it does not know, or a misspelt one
   const F = nluFlat(raw).replace(/[^a-z0-9]+/g, ' ').trim();
-  const re = /\b(?:dei|demos|deram|deu|dado|dada|dar|tomou|tomado|tomada|gave|given|give|took|taken|had|di|dimos|dio|dado|tomo|tomado|donne|donnee|pris|prise|doses?|dosis|tomas? de|toma|prises? de|medicament\w*|medicin\w*|remedio|xarope|syrup|jarabe|sirop)(?: (?:lhe|ao bebe|a bebe|him|her|the baby|al bebe|au bebe|le|lui|me|ja|of|de|da|do|d|o|a|os|as|the|el|la|los|las|l|du|des|any|some|algum|alguma|dose|doses|dosis|toma))* ([a-z][a-z0-9]{3,})\b/g;
-  let m, w = null; while ((m = re.exec(F))) { if (!nluKnown(m[1]) && !NLU_MED_GEN.test(m[1])) { w = m[1]; break; } re.lastIndex = m.index + 3; }
+  const re = /\b(?:dei|demos|deram|deu|dado|dada|dar|tomou|tomado|tomada|gave|given|give|took|taken|had|di|dimos|dio|dado|tomo|tomado|donne|donnee|pris|prise|doses?|dosis|tomas? de|toma|prises? de|medicament\w*|medicin\w*|remedio|xarope|syrup|jarabe|sirop)(?: (?:lhe|ao bebe|a bebe|him|her|the baby|al bebe|au bebe|le|lui|me|ja|of|de|da|do|d|o|a|os|as|the|el|la|los|las|l|du|des|any|some|algum|alguma|dose|doses|dosis|toma))* ([a-z][a-z0-9]+)\b/g;
+  let m, w = null; while ((m = re.exec(F))) { if (m[1].length >= 4 && !nluKnown(m[1]) && !NLU_MED_GEN.test(m[1])) { w = m[1]; break; } re.lastIndex = m.index + 3; }
   // or any unknown word that is almost the name of a medicine in the records or of a common one
   const near = x => { const lim = x.length >= 7 ? 2 : 1, c = names.filter(nm => nluMedToks(nm).some(t => t.length >= 4 && nluDist(x, t, lim) <= lim)); return c.length ? c : null; };
   if (!w) for (const x of F.split(' ')) if (x.length >= 5 && !nluKnown(x) && (near(x) || [...NLU_MED_KNOWN].some(k => k.length >= 6 && nluDist(x, k, 1) <= 1))) { w = x; break; }
-  return w ? { q: asWritten(w), toks: [[w]], near: near(w) || [], unsure: true } : null;
+  if (w) { const u = runs.find(x => x.c.includes(w)); return { q: u ? u.said : asWritten(w), toks: [u ? u.c : [w]], near: near(w) || [], unsure: true }; }
+  // "o último Smecta", "a dose de D3", "dei Neo-Sinefrina": a name with nothing the app knows, not a misspelling of one of its words
+  const last = /\b(ultim[ao]s?|last|latest|dernier\w*|proxim[ao]|next|prochaine?)\b/.test(F);
+  const u = about || last ? runs.find(x => x.c.some(y => y.length >= 2 && !nluKnown(y) && !NLU_MED_GEN.test(y) && (/\d/.test(y) || /-/.test(x.said) || y.length >= 3 && !nluNearest(y)))) : null;
+  // what was given is what comes right after the verb, even a word the app knows ("já dei Tosse hoje?"): it is not "any medicine"
+  const g = u || runs.find(x => new RegExp(`\\b(?:dei|demos|deram|gave|given|give|di|dimos|dio|donne|donnee)(?: (?:lhe|le|lui|him|her|the|o|a|os|as|el|la|los|las|du|de|des))* ${nluFlat(x.said).replace(/[^a-z0-9]+/g, ' ').trim()}\\b`).test(F));
+  return g ? { q: g.said, toks: [g.c], near: [], unsure: true } : null;
 }
 
 // the patterns that need a number are not tried (nor built, on the first question) when there is none
@@ -299,7 +340,9 @@ function nluEntities(n, lang, vocab, medAsk) {
   if (vocab) for (const w in vocab) if (new RegExp('\\b' + w.replace(/[^a-z0-9 ]/g, '') + '\\b').test(n)) ks.push(vocab[w]);
   if (NLU_NAPPY.test(n)) ks.push('nappy');
   // a word that is nothing the app knows only counts as a medicine when no other kind of record was named
-  if (medAsk && !(medAsk.unsure && ks.some(k => k !== 'med'))) { ent.med = medAsk; if (!ks.includes('med')) ks.push('med'); }
+  // ("última toma de Smecta": the "toma" of a named medicine is not a feed)
+  const tomaOf = medAsk && medAsk.unsure && new RegExp(`\\btomas? (?:de|da|do|del) (?:la |el |a |o )?${nluFlat(medAsk.q).replace(/-/g, '').replace(/[^a-z0-9]+/g, ' ').trim()}\\b`).test(nluFlat(n).replace(/[^a-z0-9]+/g, ' '));
+  if (medAsk && !(medAsk.unsure && !tomaOf && ks.some(k => k !== 'med'))) { ent.med = medAsk; if (!ks.includes('med')) ks.push('med'); }
   ent.kinds = [...new Set(ks)].sort((a, b) => NLU_KIND_ORDER.indexOf(a) - NLU_KIND_ORDER.indexOf(b));
   // "mudas de fralda com cocó" is dirty; "fralda" alone is any nappy
   ent.kind = ent.kinds[0] || null;
@@ -535,15 +578,17 @@ function nluNoun(n, ent, raw, lang) {
   let r = n; for (const [a, b] of [...ent.spans].sort((x, y) => y[0] - x[0])) r = r.slice(0, a) + ' ' + r.slice(b);
   for (const [, re, ls] of NLU_KINDS) if (!ls || ls.includes(lang)) r = r.replace(new RegExp(re.source, 'g'), ' ');
   r = r.replace(new RegExp(NLU_NAPPY.source, 'g'), ' ').replace(ask, ' ');
-  if (ent.med) { const T = new Set(ent.med.toks.flat().flatMap(t => t.split('_'))); r = r.split(' ').filter(w => !T.has(w) && !nluMedWords(w).some(x => T.has(x))).join(' '); }
+  if (ent.med) { const T = new Set(ent.med.toks.flat().flatMap(t => t.split('_'))); r = r.split(' ').filter(w => !T.has(w) && !ent.med.toks.some(t => t.join('') === w) && !nluMedWords(w).some(x => T.has(x))).join(' '); }
   return !r.replace(NLU_GLUE, ' ').trim();
 }
 function nluParse(text, ctx, opt) {
   opt = opt || {};
   const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
-  const { n, lang } = nluNorm(raw, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));
+  // (a name with a hyphen goes as one word: its pieces are never put together with the words around it)
+  const medAsk = nluMedAsk(raw, opt.meds), one = medAsk && /-/.test(medAsk.q) ? medAsk.q.split(', ').reduce((s, q) => s.replace(q, q.replace(/-/g, '')), raw) : raw;
+  const { n, lang } = nluNorm(one, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));
   let q = /\?\s*$/.test(raw) || NLU_Q.test(n) || NLU_REQ.test(n);
-  const ent = nluEntities(n, lang, opt.vocab, nluMedAsk(raw, opt.meds, n));
+  const ent = nluEntities(n, lang, opt.vocab, medAsk);
   if (!q) q = nluNoun(n, ent, raw, lang);
   let { sc, bare, topic } = nluScore(n, ent, lang, q);
   ent.topic = topic;
@@ -782,4 +827,4 @@ function nluRepair(toks, lang) {
   return out.filter(t => t !== '');
 }
 
-if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities, nluRepair, nluNearest, nluKey, nluKnown, nluVocab, nluMedAsk, nluMedToks, nluMedIs };
+if (typeof module === 'object' && module.exports) module.exports = { nluParse, nluNorm, nluRange, nluEntities, nluRepair, nluNearest, nluKey, nluKnown, nluVocab, nluMedAsk, nluMedToks, nluMedFull, nluMedIs, nluMedAsk };
