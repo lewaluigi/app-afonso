@@ -2126,7 +2126,7 @@ function lgDoseHeard(text, cur) {
 // An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.
 function lgSetWhen(r, a, v) {
   const now = Date.now(), key = r._upd ? 'end' : 'ts', len = !r._upd && r.end != null ? r.end - r.ts : null;
-  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); return !r._upd && day0(r[key]) < day0(now) ? lgMk(r[key], 0, +m[1], +m[2], now) : x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
+  let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); const hp = new Date(r[key]).getHours(), nx = hp >= 18 && +m[1] < 7 ? 1 : hp < 7 && +m[1] >= 18 ? -1 : 0, y = lgMk(r[key], nx, +m[1], +m[2], now); return !r._upd && day0(r[key]) < day0(now) ? (y > now + 5 * 60e3 ? lgMk(r[key], 0, +m[1], +m[2], now) : y) : x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
   if (!(t > 0)) return;
   if (a.why === 'start') { if (r.end != null && t > r.end) t = lgYest(t); r.ts = t; } // the start of a sleep: its end stays
   else { r[key] = t; if (len != null) r.end = Math.min(t + len, now); }

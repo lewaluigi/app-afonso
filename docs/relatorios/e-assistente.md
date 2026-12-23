@@ -379,3 +379,21 @@ Nos erros de propósito, voltar a ligar a proposta automática escapou à primei
 O ensaio `doses` ignorava a variável `PARA`, que escolhe a pasta a testar. Uma corrida «no código antigo» estava na verdade a testar o novo. Está corrigido e o resultado da tabela já é o certo.
 
 **Fica por fazer:** «supositório de 125 mg» guarda «1 supositório» e perde os 125 mg (já existia); «muda» e «change» não são lidos como correção; «quantos ml de brufen dei ontem?» mostra o número de tomas e a lista, sem a soma.
+
+## Frases seladas, segunda medição (commit `9abb063`)
+
+As mesmas 100 frases, o mesmo diário e os mesmos resultados esperados, medidos pelo mesmo agente. «Mostra a lista» conta à parte: a app não muda nada e o registo certo estava lá nas 9.
+
+| | Certas | Parciais | Erradas | Não percebidas | Mostra a lista | Perigosas |
+|---|---|---|---|---|---|---|
+| 103 | 45 | 10 | 34 | 11 | | 27 |
+| `00fcd4c` | 64 | 9 | 24 | 3 | | 19 |
+| `9abb063` | 66 | 9 | 13 | 3 | 9 | 8 |
+| `9abb063`, as 19 de tipo revelado | 8 | 0 | 7 | 0 | 4 | 7 |
+| `9abb063`, as outras 81 | 58 | 9 | 6 | 3 | 5 | 1 |
+
+- Auditoria (60): 53 certas, 3 parciais, 4 mostram a lista, nenhuma errada.
+- Duas das 8 perigosas gravavam uma toma falsa. Uma das 8 é nova: a hora escrita em «Outra hora» depois da meia-noite ficava um dia antes.
+- **O agente apontou, com razão, que alguns arranjos estavam colados aos exemplos.** A correção seguinte (T-104y2) olha para a construção da frase (`SC_BUILT` e `SC_LIST`, em `corrigir.js`) e foi testada com variantes próprias em várias línguas.
+- O aviso «1 registo guardado · Anular» tapava o primeiro registo da lista; agora sai quando a lista abre.
+- Ficam 80 frases de tipo por revelar para a medição seguinte.
