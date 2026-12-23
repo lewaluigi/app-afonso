@@ -1,0 +1,40 @@
+Gerador do verificador, semente 424242
+frases 3653 erros js 0
+{
+ "plan|OK>OK": 2246,
+ "talk|OK>OK": 2246,
+ "plan|ERR-A>OK": 249,
+ "talk|ERR-A>OK": 221,
+ "plan|ERR-S>OK": 912,
+ "talk|ERR-S>OK": 940,
+ "plan|FALTA>OK": 30,
+ "talk|FALTA>OK": 30,
+ "plan|ERR-S>ERR-S": 105,
+ "talk|ERR-S>ERR-S": 105,
+ "plan|FALTA>FALTA": 40,
+ "talk|FALTA>FALTA": 40,
+ "plan|ERR-S>ERR-A": 51,
+ "talk|ERR-S>ERR-A": 51,
+
+Respostas à pergunta da dose (resp.js do verificador, 4046 respostas; V faladas, W escritas)
+4046 {
+  'V certo': 2879,
+  'W certo': 2879,
+  'V aviso': 871,
+  'W aviso': 871,
+  'V dúbio': 296,
+  'W dúbio': 296
+} erros js 0 []
+
+Correções na confirmação (conf.js do verificador)
+   o: feed m10/0 21:00-21:10 [certo]
+100 {
+  'certo (antes IGUAL)': 20,
+  'certo (antes MUDOU)': 10,
+  'certo (antes certo)': 40,
+  'não (antes MUDOU)': 1,
+  'certo (antes não)': 6,
+  'IGUAL (antes IGUAL)': 6,
+  'não (antes não)': 13,
+  'MUDOU (antes MUDOU)': 4
+} erros []

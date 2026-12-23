@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (562 verificações, 120 pela pergunta e pela confirmação) | 245 | 562 |
+| `doses.test.js` (630 verificações, pelo texto, pela pergunta e pela confirmação) | 251 | 630 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -62,6 +62,13 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - «Tinha febre e dei um vírgula cinco ml» dá 1,5 ml.
 - «Brufen 40 mg/ml, 2,5 ml»: o que vem escrito no frasco não é dose.
 - Gerador do verificador com a semente 80808, 4526 frases: 0 certas que passaram a erradas sem aviso (`d-doses-gerador-3.txt`).
+
+**Quarta ronda** (`d-verificador-doses-4.md`, sobre `f0900ae`): reprovada, e corrigida com outro método.
+
+- A resposta à pergunta da dose aceita só uma quantidade e palavras neutras. Uma hora, uma segunda quantidade, miligramas ou outra palavra («sim, às 5», «3 em vez de 30») não mudam nada: a app diz que não percebeu e o aviso fica. O preço é perguntar mais vezes.
+- «100 mg em 5 ml de brufen» mantém os 5 ml, e «brufen às 9,5 ml» são 5 ml às 9.
+- Na confirmação, «não foram 5 ml, foram 3 ml» muda o registo que tem 5 ml, e mais nenhum.
+- Programa do verificador com 4046 respostas, faladas e escritas: 2879 certas, 871 com aviso, 296 sem resposta única, 0 erradas (`d-doses-gerador-4.txt`). Em `f0900ae` eram 440 as diferentes do esperado, nas duas formas juntas.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
