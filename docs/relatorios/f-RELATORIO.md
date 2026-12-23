@@ -75,6 +75,7 @@ OUTRAS
 - **Mais › Ajuda › «Palavras não percebidas»**: por frequência, com «Copiar». A lista que trouxeres vira testes em `tests/voz/conjuntos/reais.txt`.
 - Uma queda ou uma pancada na cabeça fica como nota, mesmo com «temos de ir às urgências» antes. Na 101 «ele bateu com a cabeça» não dava nada.
 - **Travão novo:** as frases que já saem certas ficam numa lista (`falado-pt-certas.json`) e não podem voltar atrás (parte `falado-pt` da verificação).
+- **Três frases saíram do travão ao juntar a 104, e continuam contadas como erradas:** «soro no nariz, estava cheio de ranhoca» (a 104 guarda o soro como nota, porque não é uma dose), «papinha de inhame ao almoço, lambeu a colher» e «a fralda da noite vinha com cocó e a roupa toda suja» (a 104 pergunta a hora quando só se disse «ao almoço» ou «da noite»). O resultado esperado não foi mudado. O registo não se perde em nenhuma das três.
 
 Defeito antigo corrigido: «mamada 10 minutos à 1» perdia a mamada.
 

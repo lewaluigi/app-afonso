@@ -90,7 +90,7 @@ const LG = {
     starters: /^(j|je|il|elle|on|est|etait|fait|tete|bu|pris|mange|vomi|regurgite|dormi|endormi|reveille|reveillee|donne|tire|change|eu|pese|mesure|pleure|tousse|souri|ri|attrape|gazouille|mis|allaite)$/,
     nouns: /^(couche|biberon|bain|sieste|tetee|temperature|fievre|poids|taille|degres|temps|tire-lait|pipi|caca|dodo|selle|selles|puree|soupe|compote|endormi|endormie|rendormi|rendormie)$/,
     joiners: /^(et|aussi)$/, then: /^(et puis|puis|ensuite|et ensuite|apres|plus tard|et aussi|aussi)$/,
-    at: /\b(?:a|vers|aux alentours de|autour de)\s(\d{1,2})(?!\d)\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?![p\d])(?:(?<=\d[:h]\d\d)(?!\s?(?:graus|grados|degrees|degres|cm|centim|kg|quilos|kilos|mls?\b|mililit|millilit|de (?:temperatura|febre|fiebre|fievre|temperature)))|(?!\s?(?:graus|grados|degrees|degres|gotas|gouttes|drops|ml|kg|cm|g\b|quilos|kilos|de (?:temperatura|febre|fiebre|fievre|temperature)))))?(?:\set\s(demie?|quart))?(?:(?<=\d[:h]\d\d)(?!\s?(?:graus|grados|degrees|degres|cm|centim|kg|quilos|kilos|mls?\b|mililit|millilit|de (?:temperatura|febre|fiebre|fievre|temperature)))|(?!\s?(?:min|ml)))/,
+    at: /\b(?:a|vers|aux alentours de|autour de)\s(\d{1,2})(?!\d)\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?![p\d])(?:(?<=\d[:h]\d\d)(?!\s?(?:graus|grados|degrees|degres|cm|centim|kg|quilos|kilos|mls?\b|mililit|millilit|de (?:temperatura|febre|fiebre|fievre|temperature)))|(?!\s?(?:heures?\b|graus|grados|degrees|degres|gotas|gouttes|drops|ml|kg|cm|g\b|quilos|kilos|de (?:temperatura|febre|fiebre|fievre|temperature)))))?(?:\set\s(demie?|quart))?(?:(?<=\d[:h]\d\d)(?!\s?(?:graus|grados|degrees|degres|cm|centim|kg|quilos|kilos|mls?\b|mililit|millilit|de (?:temperatura|febre|fiebre|fievre|temperature)))|(?!\s?(?:min|ml)))/,
     range: /\bde\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?(?:\s(?:du matin|du soir|de l apres-midi|de l apres midi))?\s(?:a|jusqu a)\s(\d{1,2})\s?(?:heures?|h|:)(?:\s?(\d{1,2})(?!\d))?(?:\set\s(demie?|quart))?/,
     ago: /\bil y a\s(?:environ\s|a peu pres\s|presque\s)?(\d+(?:p\d)?|une|un)\s?-?(h|heures?|min\w*|m)\b/,
     vague: /\b(tout a l heure|il y a (?:un )?(?:moment|peu)|a l instant|tantot)\b/,
@@ -2152,17 +2152,20 @@ function lgSetDose(r, v) {
 const LG_DOSE_OK = new RegExp('^(?:' + 'sim|si|yes|yeah|oui|ok|certo|nao|no|not|non|pas|ah|afinal|na|verdade|foram|foi|eram|era|sao|e|fueron|fue|son|es|it|was|were|is|he|she|had|c|cetait|etait|ce|n|dei|deu|di|gave|i|donne|so|apenas|only|just|solo|seulement|mas|but|pero|mais|de|of|o|a|the|el|la|le|l|d|dose|dosis|bem|isso|exato|exacto' + ')$');
 function lgDoseHeard(text, cur) {
   const sep = LANG === 'en' ? '.' : ',', unit = String(cur || '').replace(/^[\d.,\s]+/, '') || 'ml', now = parseFloat(String(cur || '').replace(',', '.'));
-  const t = String(text || '').trim().replace(/[\s.!?]+$/, '').replace(/^[.,](?=\d)/, '0' + sep), n0 = lgNorm(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const t = String(text || '').trim().replace(/[\s.!?]+$/, '').replace(/(?<=^|\s)[.,](?=\d)|(?<=,)\.(?=\d)/g, '0' + sep), n0 = lgNorm(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^(?:deixar? |leave (?:it )?|dejar |laisser )?(?:sem|sin|sans|without(?: a)?|no) (?:a |la )?(?:dose|dosis)$/.test(n0)) return 'none';
   if (LANG !== 'fr' && /\bmais\b/.test(n0)) return null; // "mais 2 ml" is more, not but
+  // "à 1", "a la una", "la dosis 2", "sete e meia", "dei uma": an hour, which dose, or one of something. Not an amount
+  const NUM1 = '(?:\\d|um|uma|un|una|uno|one|une|dois|duas|dos|two|deux|tres|three|trois|quatro|cuatro|four|quatre|cinco|five|cinq|seis|six|sete|siete|seven|sept|oito|ocho|eight|huit|nove|nueve|nine|neuf|dez|diez|ten|dix|onze|once|doze|doce)', un = '(?:mls?|mililitros?|millilit|gotas?|drops?|gouttes?|comprimidos?|tablets?|supp?osit|saquetas?)';
+  if (new RegExp(`(?:^| )(?:a|as|at|la|las|le|el|the|na|nas|de|of|dose|dosis) ${NUM1}`).test(n0) || /(?:^|[^\d.,])0\d|\d[.,]\d{3}(?!\d)|\s(?:e|y|et|and)$|^n[ãa]o é\s/i.test(t) || new RegExp(`(?:^| )(?:um|uma|un|una|uno|one|une)(?! (?:${un}|virgula|ponto|coma|punto|point|virgule|e mei|y medi|et demi|and a half))(?: |$)`).test(n0) || new RegExp(`(?:^| )meia(?! ${un})(?: |$)`).test(n0) || new RegExp(`^(?:(?:${LG_DOSE_OK.source.slice(4, -2)}) )*(?:e|y|et|and) (?:meio|meia|medio|media|demi|half)`).test(n0)) return null;
   if (lgYesNo(text) === true && n0.split(' ').every(w => LG_DOSE_OK.test(w)) && !/\b(?:nao|no|not|non|pas)\b/.test(n0)) return 'y';
   // each part said: "não foram 30 ml" | "foram 3 ml"
   const one = x => { const w = x.trim(), neg = /(?:^|\s)(?:não|nao|no|not|non|pas|wasn['’]?t)(?=\s|$)/iu.test(w), z = lgNorm(vozFix(new RegExp(VF_DU, 'iu').test(w) ? w : w + ' ' + unit, LANG)).replace(/['’,;.]/g, ' ').replace(/\s+/g, ' ').trim(), m = [...z.matchAll(new RegExp(lgL().dose.source, 'g'))];
     if (m.length > 1) return null; const left = (m[0] ? z.replace(m[0][0], ' ') : z.replace(new RegExp('\\s' + lgNorm(unit) + '$'), '')).trim(); if (left && !left.split(/\s+/).every(y => LG_DOSE_OK.test(y))) return null;
-    return m[0] ? { v: /^\d/.test(m[0][1]) ? lgNum(m[0][1]) : /^uma?$/.test(m[0][1]) ? 1 : 0.5, u: m[0][2].replace(/^(?:mililitros|millilitres?)$/, 'ml'), neg } : { neg }; };
+    return m[0] ? { v: /^\d/.test(m[0][1]) ? lgNum(m[0][1]) : /^uma?$/.test(m[0][1]) ? 1 : 0.5, u: m[0][2].replace(/^(?:mililitros|millilitres?)$/, 'ml'), neg, only: /^(?:nao|no|non)$|^no it was$|^non c ?etait$/.test(left) } : { neg }; };
   const P = t.split(/[,;](?!\d)\s*|\s+(?=(?:mas|but|pero|mais)\s)|(?<!(?:^|\s)(?:não|nao|no))\s+(?=(?:foram|foi|fueron|fue|it was|c['’]était)\s)/iu).filter(x => x && x.trim()).map(one); if (!P.length || P.includes(null)) return null;
-  const V = P.filter(x => x.v != null), yes = V.filter(x => !x.neg), no = V.filter(x => x.neg); // ("não 3 ml", with nothing else, is "não: 3 ml" only when it is another amount)
-  const r = yes.length === 1 && no.every(x => x.v === now && x.v !== yes[0].v) ? yes[0] : !yes.length && no.length === 1 && P.length === 1 && no[0].v !== now ? no[0] : null;
+  const V = P.filter(x => x.v != null), yes = V.filter(x => !x.neg), no = V.filter(x => x.neg); // ("não 3 ml", with nothing else, is "não: 3 ml" only when it is another amount; "não foram 3 ml", "not 3 ml", "pas 3 ml" deny it)
+  const r = yes.length === 1 && no.every(x => x.v === now && x.v !== yes[0].v) ? yes[0] : !yes.length && no.length === 1 && P.length === 1 && no[0].only && no[0].v !== now ? no[0] : null;
   return r && r.v > 0 ? String(r.v).replace('.', sep) + ' ' + r.u : null;
 }
 // An answer about an uncertain time: kept ("sim"), now, or a time; the record keeps its length.

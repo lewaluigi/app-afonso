@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (630 verificações, pelo texto, pela pergunta e pela confirmação) | 251 | 630 |
+| `doses.test.js` (726 verificações, pelo texto, pela pergunta e pela confirmação) | 264 | 726 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -69,6 +69,14 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - «100 mg em 5 ml de brufen» mantém os 5 ml, e «brufen às 9,5 ml» são 5 ml às 9.
 - Na confirmação, «não foram 5 ml, foram 3 ml» muda o registo que tem 5 ml, e mais nenhum.
 - Programa do verificador com 4046 respostas, faladas e escritas: 2879 certas, 871 com aviso, 296 sem resposta única, 0 erradas (`d-doses-gerador-4.txt`). Em `f0900ae` eram 440 as diferentes do esperado, nas duas formas juntas.
+
+**Quinta ronda** (`d-verificador-doses-5.md`, sobre `4964dbc`): reprovada, e corrigida.
+
+- «it was .5 ml» e «foram ,5 ml» dão 0,5 ml, e não 5 ml.
+- «sim, à 1», «a dose 2», «sete e meia», «dei uma» e «não foram 3 ml» deixam o aviso.
+- «dei 100 mg/5 ml de brufen e bebeu 120 ml» mantém os 5 ml: o leite já não conta como a outra dose do brufen.
+- «não foram 5 ml, foram 10 gotas» guarda 10 gotas. «no, it was 3 ml, not 5 ml» já não muda o outro medicamento.
+- Das 813 respostas feitas para enganar ficam 25 leituras, faladas e escritas, que o verificador marcou como duvidosas e que a app aceita: «cento e vinte», «zero vírgula zero cinco», «a half», «one and a half» e «2 doses» escrito. São o que a pessoa disse. Saídas em `d-doses-gerador-5.txt`.
 
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
@@ -253,3 +261,7 @@ Nada disto foi testado num telemóvel real.
 - `morta-7`, «segundoComCopia», falhou uma vez com a máquina cheia («list is not defined»). O ensaio tomava o «voltar» do histórico pela página nova, a mesma causa de `lingua-escolha`. Agora marca a página antiga e espera pela seguinte.
 - `lingua-escolha` falhou uma vez no GitHub (51245523684) e passou sozinha. A app recua no histórico antes de trocar de bebé, e o ensaio tomava esse recuo pela página nova. Reproduzido com a página 600 ms mais lenta: falha antes, 56 em 56 depois. O ensaio passou a esperar pelo segundo bebé.
 - `voz` («navegador sem voz: mensagem clara», 51206999254) e `facil` («com a folha deslocada, puxar não fecha (sem barra de Guardar)», 51213662452) falharam uma vez cada no GitHub e passaram sozinhos. A causa é a mesma: os ensaios mediam o ecrã ao fim de um tempo fixo, com a animação ainda no princípio, porque a máquina partilhada estava sem desenhar. Reproduzido parando a animação no instante 0: a mensagem está escrita na página mas lê-se vazia, e a barra «Guardar» está fora do ecrã, com o mesmo erro. Em 1138 tentativas com a animação livre não falhou nenhuma. Que a máquina do GitHub esteve parada nesses momentos é a explicação provável, não foi observado. Os ensaios passaram a esperar pelo fim da animação, até 15 segundos, e exigem o mesmo que antes.
+
+## Falha de ponta a ponta explicada (T-103s)
+
+A parte `ponta-a-ponta` falhou uma vez no GitHub (51277885784, no ramo da 104): «elle a dormi à quatre heures 1 heure», em francês, ficou guardado como nota. Não foi acaso. A app lia 4:01 em vez de «às 4, durante 1 hora», e o erro só se via a certas horas do dia, quando o conjunto calhava depois das 4 da manhã. O erro já existia na 103 e nas anteriores. Corrigido na 103, com 4 casos em `hora-entre.test.js`: 3 falham no código antigo e passam no novo.
