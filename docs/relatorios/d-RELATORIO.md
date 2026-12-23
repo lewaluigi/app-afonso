@@ -50,7 +50,7 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (774 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 774 |
+| `doses.test.js` (783 verificações, pelo texto, pela pergunta e pela confirmação) | 267 | 783 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
@@ -97,7 +97,23 @@ Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 - Os testes que na sétima ronda exigiam «sem pergunta» na vitamina D e no paracetamol passaram a exigir a pergunta. É uma mudança de decisão, não um acerto dos testes à app.
 - «dei vitamina D e brufen 3 ml», sem frasco, dá os 3 ml à vitamina D. Já era assim na 102. Na 103 a app passou a perguntar; a separação certa dos dois medicamentos vem na 104.
 
+**Nona ronda** (`d-verificador-doses-9.md`, sobre `3b95277`): reprovada por uma falha, e corrigida.
+
+- «amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml» dava um biberão de 4 ml sem aviso, porque a app não conhece a amoxicilina. O texto do frasco só é agora retirado quando o medicamento desse frasco é conhecido. Continua a sair um biberão falso (5 ml, como na 102), mas com aviso.
+- Em conversa, com a dose por dizer, «3 ml» mudava o biberão de 120 ml para 3 ml. Passou a ser a dose do medicamento. Já era assim na 102.
+- «meio», sozinho e sem dose à vista, deixou de gravar 0,5 ml: pode querer dizer meia dose.
+- As perguntas em conversa apareciam em português nas outras línguas. Estão traduzidas.
+
 **Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
+
+**Décima ronda** (`d-verificador-doses-10.md`, sobre `d096ce6`): reprovada por duas falhas, e corrigida.
+
+- **Medicamento desconhecido separado por vírgula.** «amoxicilina 250 mg/5 ml, 4 ml, brufen 3 ml» dava um biberão de 4 ml sem aviso. Em rondas anteriores corrigi uma ligação de cada vez, e sobrava sempre outra. Agora a regra não olha para a ligação: numa frase com mg por ml, um leite sem palavra de leite por perto leva sempre o aviso «Isto pode ser um medicamento, e não leite: confirma». Nas 1728 frases do verificador, por texto e em conversa, ficam zero biberões falsos sem aviso (`d-doses-desconhecidos-10.txt`). O biberão falso continua a aparecer, mas com aviso.
+- **A primeira versão desta correção não chegava.** Só avisava até 30 ml, e «novalgina 50 mg/ml» dava um biberão de 50 ml calado. Foi a contagem do verificador que o mostrou. O limite saiu.
+- **Resposta a outra pergunta.** Com «Quanto tempo mamou?» por responder, «15» passava o brufen a 15 ml sem aviso. Agora uma quantidade dita sozinha só muda a dose quando não pode ser de outro registo: outro medicamento, um leite até 30 ml ou, sem unidade, minutos, hora, peso, altura ou temperatura. Senão a app diz que não sabe qual corrigir e não muda nada. Em mãos livres di-lo em voz alta e volta a ouvir.
+- **Horas com «e».** «às nove e trinta», «9 e 15», «nueve y cuarto» e «9h et demie» deixam de cortar a frase, e a dose volta a aparecer na pergunta.
+- **Prova:** `doses.test.js` com 66 casos novos, 849/849. No código de `d096ce6` falham 55.
+- **Fica por resolver, já assim antes:** «não 3 ml» sem vírgula, «3 ml às 9» e «tomou 3 ml» ainda mudam o leite, com o aviso da dose no medicamento.
 
 ## Emulador, segunda ronda (T-103r)
 

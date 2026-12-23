@@ -106,9 +106,22 @@ function vfApply(res, draft) {
   return res.set.length + res.del.length;
 }
 // From the confirmation: the answer, applied and shown again (read again in mãos livres)
+function vfWhich() {
+  const m = tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».'); toast(m);
+  if (typeof lgHands === 'function' && lgHands()) lgSay(m.replace(/[«»]/g, '')).then(() => { if (lgCtx) lgSheet(); }); // said, then read and listen again
+  return true;
+}
 function vfAnswer(text) {
   if (!VC_ON() || !lgCtx) return false;
   text = String(text || '').replace(/^\s*(?:(?:mas|but|pero|mais)\s+)?(?:afinal|na verdade|na realidade|al final|en realidad|finalement|en fait|actually|in fact)[\s,]+(?=\S)/iu, '').replace(/(^|\s)[.,](?=\d)/g, LANG === 'en' ? '$10.' : '$10,').replace(/^\s*(?:não|nao|no|non)\s*,\s*(?=(?:não|nao|no|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s)/iu, '');
+  // a dose is being asked and only a small amount is said: it is the dose, never the milk ("3 ml" with a bottle of 120 ml in the same draft)
+  { const Q = lgDraft.filter(r => r._dq && r.k === 'med'), v = Q.length && !/^\s*(?:não|nao|no|non|not|pas)\s/iu.test(text) ? lgDoseHeard(text, Q[0].dose) : null;
+    if (v && v !== 'y' && v !== 'none' && !(parseFloat(v.replace(',', '.')) > 15) && !lgAsks(lgDraft).some(a => a.f === 'ml')) {
+      // it may be something else: another medicine, a small amount of milk or, with no unit said ("15"), the minutes, the hour, the temperature or the
+      // weight of another record. A dose is never changed on a guess
+      const bare = !new RegExp(VF_DU, 'iu').test(text), else_ = lgDraft.some(r => r !== Q[0] && !r._unk && (r.k === 'med' || r.ml > 0 && r.ml <= 30 || bare && (r.c || r.kg || r.cm || r.k !== 'sleep' && r.end > r.ts)));
+      if (else_ || bare && lgAsks(lgDraft).some(a => a.f === 'min' || a.f === 'when')) return vfWhich();
+      lgSetDose(Q[0], v); lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1; toast(tr('Corrigido.')); lgSheet(); return true; } }
   // "não foram 5 ml, foram 3 ml": the value denied says which record it is. One record with it: that one changes and no other; none or two: asked
   const D = /^\s*(?:(?:não|nao|no|non|not|it wasn['’]?t|it was not|ce n['’](?:é|e)tait pas|c['’](?:é|e)tait pas|pas)\s+)(?!it was\s|c['’](?:é|e)tait\s)(.*?\d.*?)(?:\s*[,;]\s+(?:mas |but |sino |mais )?|\s+(?:mas|but|sino|mais)\s+|\s+(?=(?:foram|foi|era|eram|fueron|fue|it was|c['’](?:é|e)tait)\s))(.*\d.*)$/iu.exec(vozFix(text, LANG));
   // ("no, it was 3 ml, not 5 ml": the "no" is an answer and the denied value comes last. Not this)
@@ -121,11 +134,7 @@ function vfAnswer(text) {
       toast(tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».')); return true;
     } }
   const res = vfRead(text, lgDraft, Date.now());
-  if (res.why === 'which') {
-    const m = tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».'); toast(m);
-    if (typeof lgHands === 'function' && lgHands()) lgSay(m.replace(/[«»]/g, '')).then(() => { if (lgCtx) lgSheet(); }); // said, then read and listen again
-    return true;
-  }
+  if (res.why === 'which') return vfWhich();
   if (res.why) return false;
   vfApply(res, lgDraft); lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1;
   toast(res.del.length && !res.set.length ? tr('Tirei.') : tr('Corrigido.'));

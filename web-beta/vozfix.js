@@ -89,12 +89,17 @@ function vfDose(s, L) {
     const amt = new RegExp(`(?:\\d|(?<![\\p{L}])(?!(?:em|in|en|de|da|do|as|of|the|les|las|los|par|por|per)\\s)[\\p{L}]{2,})\\s*${VF_DU}`, 'iu'), BR = '\u0001';
     const milk = new RegExp(`[\\p{L}\\d.,]+\\s*${VF_DU}\\s+(?:(?:de |of |du |d['’])(?:leite|leche|milk|lait|f[oó]rmula|formula|[aá]gua|agua|water|eau|breast)|(?:formula|milk|breast))(?![\\p{L}])`, 'giu'); // "15 ml de leite" is not the dose
     const cut = t => t.replace(/[;!?]|\.(?!\d)/g, BR)
-      .replace(/([\p{L}\d]+)?\s(?:e|y|et|and)\s+(?=(mei[oa]|medi[oa]|demie?|(?:a )?half)?)/giu, (m, w, h) => h && w && val(w) != null ? m : (w || '') + BR) // ("dois e meio" is one number)
+      .replace(/([\p{L}\d]+)?\s(?:e|y|et|and)\s+(?=(mei[oa]|medi[oa]|demie?|(?:a )?half)?)/giu, (m, w, h, off, all) => { const n = w && val(w.replace(/h$/i, '')) != null; if (h && n) return m; // ("dois e meio" is one number)
+        // "às nove e trinta", "9 e um quarto", "nueve y cuarto", "9h et quart": one time. "às 9 e 3 ml" is a time and an amount
+        const x = /^(?:(?:um |un |a )?(?:quarto|cuarto|quart|quarter)|([\p{L}\d]+))(?![\p{L}\d.,]*\d)(?!\s*(?:mls?|gotas?|drops?|gouttes?|comprimidos?|tablets?|mililitros?|millilit\p{L}+)(?![\p{L}]))/iu.exec(all.slice(off + m.length));
+        return n && x && (x[1] == null || val(x[1]) != null) ? m : (w || '') + BR; })
       .replace(/(?<![\p{L}])(?:depois|entretanto|mas|then|after|but|después|despues|luego|pero|puis|ensuite|après|mais|bebeu|bebia|tomou|mamou|comeu|drank|drink|ate|fed|bebió|bebio|tomó|comió|mamó|bu|mangé|tété)(?![\p{L}])/giu, BR).split(BR);
     s = s.replace(CONC, (m, q, at, all) => {
       const near = cut(all.slice(0, at)).pop() + ' ' + cut(' ' + all.slice(at + m.length))[0];
       VF_BOTTLE.push(q ? q.trim() + ' ml' : ''); VF_BOTTLE.mg.push(parseFloat(m.replace(',', '.')));
-      return med && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
+      // the medicine of this bottle has to be one the app knows: "amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml" lost the first one in silence
+      const nn = lgNorm(near), known = lgL().med.test(nn) || lgMeds().some(x => nn.includes(lgNorm(x.name).split(' ')[0]));
+      return med && known && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
     // "brufen 40 mg/ml, 3 ml e biberão": the comma left behind would part the dose from its medicine
     // ("só 3 ml", "cerca de 3 ml" too; "15 ml de leite" is milk, and the comma stays)
     s = s.replace(/\s*\u0002(\s*[,;:)]+)?(\s*(?:só|apenas|cerca de|uns|umas|mais ou menos|only|just|about|around|solo|sólo|unos|unas|seulement|environ)(?=\s))?(?=\s*([\p{L}\d]*))/giu, (m, c, a, w) => /^\d/.test(w) || val(w) != null || /^(?:mei[oa]|medi[oa]|demie?|half)$/i.test(w) ? ' ' : (c || ' ') + (a || ''));
