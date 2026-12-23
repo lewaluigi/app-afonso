@@ -62,10 +62,20 @@ const vfNear1 = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.
 const VF_STARS = { pt: { m: 'mamada', c: 'cocó', x: 'xixi', b: 'biberão', f: 'fralda' }, en: { p: 'poo', b: 'bottle', w: 'wee' }, es: { c: 'caca', p: 'pis', m: 'toma' }, fr: { c: 'caca', p: 'pipi', t: 'tétée' } };
 // Words that say the quantity is of milk (an absurd "120.000 litros" next to them is 120 ml)
 const VF_MILK = /(leite|leche|lait|milk|biber|bottle|mamadeira|f[oó]rmula|formule|formula|bebeu|bebió|bebio|tomó|tomo|drank|a bu|beb[eé]u|ml)/i;
+// Everyday words of the baby's body, things and moods that no list of actions has (104, T-18): real words, never cut in
+// two nor changed into the nearest action word ("rabinho" is not "banho", "arroto" is not "arroz", "bottom" is not
+// "bottle", "braços" is not "bruços").
+const VF_PLAIN = {
+  pt: VF_W('medida medidas debaixo baixou dormido adormecido limpa limpas sequinha sequinho enxuta medico medica rabinho rabinhos rabo rabos bumbum nalga nalgas virilha virilhas cocozao xixizao dedo dedos dedinho dedinhos perna pernas perninha perninhas braco bracos bracinho bracinhos pescoco orelha orelhas orelhinha ouvido ouvidos sovaco axila testa bochecha bochechas umbigo barriguinha gengiva gengivas cabelo cabelinho unha unhas carrinho carrinhos fraldario parque parquinho espreguicadeira cadeirinha alcofa berco chupeta chucha pomada toalhita toalhitas sozinha sozinho arroto arrotos arrotinho gargalhada gargalhadas gargalhadinha suado suada suadinho suadinha febrao cansadinho cansadinha acordado acordada adormecido adormecida sossegado sossegada termometro seringa'),
+  en: VF_W('scoop scoops teaspoon teaspoons tablespoon tablespoons teaspoonful teaspoonfuls sachet sachets ampoule ampoules longer bottom bottoms bum armpit forehead bouncer spoon spoons spoonful spoonfuls sleepy playmat stood stand standing cot crib pram buggy dummy pacifier sweaty thermometer syringe tired unsettled gums cheeks'),
+  es: VF_W('cazo cazos cacito cacitos medida medidas acabo acabe termino termine paro pare comenzo empezo solto dormido bajo medico culito culete nalgas dedo dedito deditos parque despierto despierta sobaco axila oido oreja orejas frente mejilla mejillas encias cuello brazo brazos pierna piernas carrito cuna chupete pomada toallitas eructo eructos sudado sudada termometro jeringa'),
+  fr: VF_W('dosette dosettes mesure mesures tombee seche medecin cote cotes fesses derriere aisselle oreille oreilles front joue joues gencives cuisse cuisses bras jambe jambes promenade promenades tapis histoire histoires eveille eveillee poussette berceau tetine sucette pommade lingettes rot rots transpire transpiree thermometre seringue')
+};
 function vozFix(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
+  if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
   { const H = VF_HEDGE[L]; if (H) s = s.replace(new RegExp('(^|[\\s,;])(?:' + H + ')(?=\\s*(?:[,;.!?]|$))', 'giu'), '$1'); }
@@ -158,7 +168,7 @@ function vozFix(text, lang) {
     T = T.filter((t, i) => !(i && t.f.length >= 7 && t.f === T[i - 1].f && /^[a-z]+$/.test(t.f) && !known(t.f) && M0[t.f] == null && !GV.has(t.f))); // the same glued word twice
     // "vingt etun", "vinte euma", "veinte yuna": the "and" of a number glued to its unit, too short for the cut below
     for (let i = 1; i < T.length; i++) { const m = /^(e|y|et)(um|uma|un|una|une)$/.exec(T[i].f); if (m && NW[T[i - 1].f] >= 20 && NW[T[i - 1].f] < 100 && NW[T[i - 1].f] % 10 === 0) T.splice(i, 1, { w: T[i].w.slice(0, m[1].length), f: m[1], fix: 1 }, { w: T[i].w.slice(m[1].length), f: m[2], fix: 1 }); }
-    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M0[f] != null || GV.has(f)) continue;
+    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || (VF_PLAIN[L] || VF_PLAIN.pt).has(f) || M0[f] != null || GV.has(f)) continue;
       if (T[i + 1] && DOM.has(f + T[i + 1].f) || T[i - 1] && DOM.has(T[i - 1].f + f) || [...DOM].some(d => d.length > f.length && d.startsWith(f))) continue; // "mamade mamadeira": a word started
       let best = null; const tm = /^(meia|media|demie|quarto|cuarto|quart)/.exec(f);
       if (tm && [T[i - 1], T[i - 2]].some(x => x && /^(e|y|et)$/.test(x.f)) && f.length - tm[0].length >= 4) { T.splice(i, 1, { w: T[i].w.slice(0, tm[0].length), f: tm[0], fix: 1 }, { w: T[i].w.slice(tm[0].length), f: f.slice(tm[0].length), fix: 1 }); i++; continue; } // "uma hora e meiasoluçou"
