@@ -68,6 +68,14 @@ const CASES = {
     await seed(p, [{ k: 'med', ts: T(0, 9, 10), name: 'vitamina d', dose: '3 gotas' }], SET); const g = await p.evaluate(() => medStatus(S().meds[0])); ok(g.last && g.last.name === 'vitamina d', 'T-02 a mesma vitamina escrita com minúsculas conta como dada');
     ok(!p.errs.length, 'T-02 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
+  'T-02 línguas': async b => {
+    for (const [l, none, per, taps] of [['en', 'dose not logged', /Period: 24\/11\/2026 to 23\/12\/2026/, /Paracetamol: 3 doses/], ['es', 'dosis no registrada', /Periodo: 24\/11\/2026 a 23\/12\/2026|Período: 24\/11\/2026 a 23\/12\/2026/, /Paracetamol: 3 dosis/], ['fr', 'dose non notée', /24\/11\/2026 au 23\/12\/2026/, /Paracetamol\s?: 3 prises/], ['pt-BR', 'dose não registrada', /Período: 24\/11\/2026 a 23\/12\/2026/, /Paracetamol: 3 (?:tomas|doses)/]]) {
+      const p = await open(b, l, NOW); await seed(p, medRecs(), SET); await pick(p, '30'); const pdf = pdfAll(await pdfOf(p)), s = clean(await p.evaluate(() => summaryText(repRange()))), k = clean(await p.evaluate(() => shareText()));
+      ok(per.test(pdf) && taps.test(pdf) && /22\/12\/2026 23:40\s+2,5 ml/.test(pdf) && pdf.includes(none), `T-02 ${l} PDF: período, tomas, dose e «${none}»: ` + pdf.slice(0, 200).replace(/\n/g, ' | ') + (pdf.match(/Paracetamol.*/) || [''])[0]);
+      ok(s.includes('22/12/2026 23:40 Paracetamol: 2,5 ml') || s.includes('22/12/2026 23:40 Paracetamol : 2,5 ml'), `T-02 ${l} resumo: dose e hora`); ok(s.includes(none) && k.includes(none), `T-02 ${l} resumo e ligação dizem «${none}»`);
+      const miss = await p.evaluate(() => [...trMissing].filter(x => !/Vitamina D|Paracetamol|Ben-u-ron/.test(x))); ok(!miss.length, `T-02 ${l}: sem frases por traduzir: ` + miss.slice(0, 4).join(' ; ')); ok(!p.errs.length, `T-02 ${l} sem erros na consola: ` + p.errs[0]); await p.context().close();
+    }
+  },
   'T-03': async b => {
     const p = await open(b, 'pt', NOW); await seed(p, medRecs(), SET); const q = x => ask(p, x); let r;
     r = await q('Quantas vezes dei paracetamol este mês?'); ok(r.big === '2' && !/Vitamina/.test(r.all), 'T-03 contagem só do paracetamol: ' + r.all);
@@ -77,7 +85,7 @@ const CASES = {
     r = await q('quando dei benuron'); ok(/12:10/.test(r.all), 'T-03 «benuron» é «Ben-u-ron»: ' + r.all);
     r = await q('Já dei paracetamol hoje?'); ok(/Ainda não/.test(r.big) && /Paracetamol: ainda não foi dada hoje/.test(r.all), 'T-03 já dei paracetamol hoje: ' + r.all);
     r = await q('Já dei a vitamina hoje?'); ok(/09:05/.test(r.all) && /Vitamina D/.test(r.all), 'T-03 já dei a vitamina: ' + r.all);
-    for (const [x, name] of [['Quando foi a última toma de ibuprofeno?', 'ibuprofeno'], ['Quantas vezes dei brufen esta semana?', 'brufen'], ['Já dei Aerius hoje?', 'aerius'], ['Quando dei a vitamina K?', 'vitamina K'], ['Quando dei o Xyzal?', 'xyzal'], ['Próxima dose de ibuprofeno?', 'ibuprofeno'], ['Que dose de ibuprofeno dei?', 'ibuprofeno']]) {
+    for (const [x, name] of [['Quando foi a última toma de ibuprofeno?', 'ibuprofeno'], ['Quantas vezes dei brufen esta semana?', 'brufen'], ['Já dei Aerius hoje?', 'Aerius'], ['Quando dei a vitamina K?', 'vitamina K'], ['Quando dei o Xyzal?', 'Xyzal'], ['Próxima dose de ibuprofeno?', 'ibuprofeno'], ['Que dose de ibuprofeno dei?', 'ibuprofeno']]) {
       r = await q(x); ok(r.all.includes(`Não há nenhum registo de «${name}»`) && !r.big && !/\d\d:\d\d|gotas|2,5 ml/.test(r.all), `T-03 «${x}»: diz que não há, sem dar a toma de outro: ` + r.all);
     }
     r = await q('quando dei paracetmol'); ok(!r.big && r.opts.includes('Paracetamol'), 'T-03 nome mal escrito: pergunta em vez de escolher: ' + r.all);
@@ -91,7 +99,7 @@ const CASES = {
     r = await p.evaluate(() => { askState.ctx = null; askRun('Quantas vezes dei paracetamol hoje?'); askRun('e ontem?'); return document.querySelector('#askout').textContent; }); ok(/Paracetamol/.test(r) && !/Vitamina/.test(r) && /2,5 ml/.test(r), 'T-03 «e ontem?» continua no paracetamol: ' + r.slice(0, 200));
     // the other languages
     for (const [x, re] of [['How many times did I give paracetamol this month?', /^2$/], ['¿Cuántas veces di paracetamol este mes?', /^2$/], ["Combien de fois j'ai donné du paracétamol ce mois-ci ?", /^2$/]]) { r = await q(x); ok(re.test(r.big) && !/Vitamina/.test(r.all), `T-03 «${x}»: ` + r.all); }
-    for (const x of ['When did I last give ibuprofen?', '¿Cuándo di ibuprofeno?', "Quand ai-je donné de l'ibuprofène ?"]) { r = await q(x); ok(/Não há nenhum registo de «ibuprofeno»/.test(r.all) && !r.big, `T-03 «${x}»: ` + r.all); }
+    for (const x of ['When did I last give ibuprofen?', '¿Cuándo di ibuprofeno?', "Quand ai-je donné de l'ibuprofène ?"]) { r = await q(x); ok(/Não há nenhum registo de «[^»]*ibuprof[eè]n[eo]?»/.test(r.all) && !r.big, `T-03 «${x}»: ` + r.all); }
     r = await q('Quand est-ce que je lui ai donné du paracétamol ?'); ok(/23:40/.test(r.all) && /2,5 ml/.test(r.all), 'T-03 «quand est-ce que je lui ai donné»: ' + r.all);
     // the old assistant (when the new one is switched off) goes by the same rules
     r = await p.evaluate(() => { const a = dataAnswer('Quando foi a última toma de paracetamol?'), b = dataAnswer('Já dei ibuprofeno hoje?'); return JSON.stringify([a, b]); }); ok(/Paracetamol/.test(r) && /23:40/.test(r) && /Não há nenhum registo de «ibuprofeno»/.test(r), 'T-03 assistente antigo: ' + r);

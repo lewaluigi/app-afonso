@@ -278,7 +278,9 @@ function nluMedAsk(raw, names, n) {
   for (const t of [...all].sort((a, b) => b.length - a.length)) if (t.every(w => W.includes(w)) && !(t.length === 1 && !t[0].startsWith('vitamina') && !NLU_MED_KNOWN.has(t[0]) && nluKnown(t[0])) && !t.every(w => used.has(w))) { add(t); t.forEach(w => used.add(w)); }
   for (const w of W) if (!used.has(w) && (NLU_MED_KNOWN.has(w) || w.startsWith('vitamina') || w.length >= 4 && all.some(t => t.includes(w)) && !nluKnown(w))) { add([w]); used.add(w); }
   if (out.some(t => t[0].startsWith('vitamina_'))) for (let i = out.length - 1; i >= 0; i--) if (out[i].length === 1 && out[i][0] === 'vitamina') out.splice(i, 1);
-  if (out.length) return { q: out.map(t => t.join(' ').replace(/_(\w+)/g, (m, a) => ' ' + a.toUpperCase())).join(', '), toks: out };
+  // the name as the person wrote it, to say it back: "Aerius", "ibuprofen"
+  const asWritten = t => String(raw).split(/[\s,;?!.]+/).find(x => { const c = nluMedWords(x); return c.length === 1 && c[0] === t || nluFlat(x) === t; }) || t;
+  if (out.length) return { q: out.map(t => t.length === 1 && !t[0].includes('_') ? asWritten(t[0]) : t.join(' ').replace(/_(\w+)/g, (m, a) => ' ' + a.toUpperCase())).join(', '), toks: out };
   // a word after "dei", "dose de", "medicamento" that is nothing the app knows: a medicine it does not know, or a misspelt one
   const F = nluFlat(raw).replace(/[^a-z0-9]+/g, ' ').trim();
   const re = /\b(?:dei|demos|deram|deu|dado|dada|dar|tomou|tomado|tomada|gave|given|give|took|taken|had|di|dimos|dio|dado|tomo|tomado|donne|donnee|pris|prise|doses?|dosis|tomas? de|toma|prises? de|medicament\w*|medicin\w*|remedio|xarope|syrup|jarabe|sirop)(?: (?:lhe|ao bebe|a bebe|him|her|the baby|al bebe|au bebe|le|lui|me|ja|of|de|da|do|d|o|a|os|as|the|el|la|los|las|l|du|des|any|some|algum|alguma|dose|doses|dosis|toma))* ([a-z][a-z0-9]{3,})\b/g;
@@ -286,7 +288,7 @@ function nluMedAsk(raw, names, n) {
   // or any unknown word that is almost the name of a medicine in the records or of a common one
   const near = x => { const lim = x.length >= 7 ? 2 : 1, c = names.filter(nm => nluMedToks(nm).some(t => t.length >= 4 && nluDist(x, t, lim) <= lim)); return c.length ? c : null; };
   if (!w) for (const x of F.split(' ')) if (x.length >= 5 && !nluKnown(x) && (near(x) || [...NLU_MED_KNOWN].some(k => k.length >= 6 && nluDist(x, k, 1) <= 1))) { w = x; break; }
-  return w ? { q: w, toks: [[w]], near: near(w) || [] , unsure: true } : null;
+  return w ? { q: asWritten(w), toks: [[w]], near: near(w) || [], unsure: true } : null;
 }
 
 function nluEntities(n, lang, vocab, medAsk) {

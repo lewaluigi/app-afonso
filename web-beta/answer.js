@@ -150,7 +150,7 @@ function askTotalMed(R, A, range, lab) {
   A.lead = `${ASK_KIND.med} · ${lab}`; A.big = String(ds.length); A.lines = [];
   if (M) A.ctx.push(M.label + '.');
   if (!ds.length) A.ctx.push('Sem registos neste período.');
-  else if (!M || G.length > 1) A.ctx.push(G.map(g => tx('{a}: {n}', { a: g.name, n: g.a.length })).join(' · ') + '.');
+  else if (!M || G.length > 1) A.ctx.push(G.map(g => `${g.name}${LANG === 'fr' ? ' : ' : ': '}${g.a.length}`).join(' · ') + '.');
   if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
   for (const d of [...ds].reverse()) A.lines.push(['med', askDoseLine(d, G.length > 1)]);
   A.why = 'São as tomas registadas neste período, da mais recente para a mais antiga.'; A.sugg = askSugg('med', 'total', R.periods[0] && R.periods[0].p); if (!VIEWER()) A.act = { a: 'q', v: 'med', label: 'Registar agora' };
@@ -181,7 +181,7 @@ function askTotal(D, k, R, A) {
     const y0 = pdDayAdd(Date.now(), -1), yt = new Date(y0).setHours(new Date().getHours(), new Date().getMinutes(), new Date().getSeconds()), yv = adValue(D, k, y0, yt, metric);
     if (D.first != null && D.first < yt && pdHas(D, y0, pdDayAdd(y0, 1))) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
   } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) { A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); A.ctx.push(askDays(av.n)); } }
-  else if (k !== 'temp' && range[1] - range[0] > 1.5 * DAY && !['lastH', 'night', 'dawn', 'morning', 'afternoon', 'birth'].includes(per.p)) { const av = adAvgOf(adDaysOf(D, k, range[0], range[1] - 1, metric), 1); if (av.avg != null) A.ctx.push(`Média por dia: ${askVal(k, av.avg, metric)}. ${askDays(av.n)}`); }
+  else if (k !== 'temp' && range[1] - range[0] > 1.5 * DAY && !['lastH', 'night', 'dawn', 'morning', 'afternoon', 'birth'].includes(per.p)) { const av = adAvgOf(adDaysOf(D, k, range[0], range[1] - 1, metric), 1); if (av.avg != null) A.ctx.push(tx('Média por dia: {a}. {b}', { a: askVal(k, av.avg, metric), b: askDays(av.n) })); }
   if (!['30d', 'lastmonth', 'mon', 'lastyear', 'year', 'span', 'date', 'wd', 'agoD'].includes(per.p)) { A.chart = askDayChart(D, k, metric); A.metric = metric; }
   A.why = 'Somei os registos deste período. Um sono que passa a meia-noite conta só a parte dentro do período.';
   A.sugg = askSugg(k, 'total', per.p);

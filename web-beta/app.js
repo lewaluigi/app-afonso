@@ -946,7 +946,7 @@ function medGroups(doses) {
 function stoolLines(from, to) {
   const a = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((x, y) => x.ts - y.ts), red = c => { const x = COLS.find(y => y[0] === c); return !!(x && x[3]); }, by = {};
   for (const r of a) (by[r.col] = by[r.col] || []).push(r);
-  return Object.keys(by).sort((x, y) => red(y) - red(x) || by[y].length - by[x].length).map(c => red(c) ? tx('{a}: {b}', { a: tr(lab(c)), b: by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; ') }) : tx(by[c].length === 1 ? '{a}: {n} fralda' : '{a}: {n} fraldas', { a: tr(lab(c)), n: by[c].length }));
+  return Object.keys(by).sort((x, y) => red(y) - red(x) || by[y].length - by[x].length).map(c => red(c) ? tr(lab(c)) + (LANG === 'fr' ? ' : ' : ': ') + by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; ') : tx(by[c].length === 1 ? '{a}: {n} fralda' : '{a}: {n} fraldas', { a: tr(lab(c)), n: by[c].length }));
 }
 // mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().
 function summaryText(mode) {
