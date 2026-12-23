@@ -385,7 +385,7 @@ function jrDb() {
 const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); if (JR.empty) LS.set('jrV', 1, true); LS.set('jrId', v, true); } return v; };
 const jrMark = pre => { try { localStorage.setItem(pre + 'jrId', JSON.stringify(newId())); } catch (e) { } }; // a new baby: its mark is there from the start
 const jrTx = (d, mode, fn) => new Promise((ok, no) => { let t; try { t = d.transaction('r', mode, { durability: 'strict' }); } catch (e) { JR.db = null; return no(e); } let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('r')); });
-const jrSend = d => { if (!JR.q.size) return Promise.resolve(); const l = [...JR.q.values()]; JR.q.clear(); return jrTx(d, 'readwrite', s => { for (const e of l) s.put(e); }).catch(() => { }); };
+const jrSend = d => { if (!JR.q.size) return Promise.resolve(); const l = [...JR.q.values()]; JR.q.clear(); return jrTx(d, 'readwrite', s => { for (const e of l) s.put(e); if (s.transaction.commit) s.transaction.commit(); /* asked for now, without waiting for the page to be free */ }).catch(() => { }); };
 const jrMap = pre => { try { const m = JSON.parse(localStorage.getItem(pre + 'jrs')); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } };
 const jrSet = (pre, m) => { if (!LS.off) try { localStorage.setItem(pre + 'jrs', JSON.stringify(m)); } catch (e) { } };
 const jrHas = (e, m) => +m[e.boot] >= e.n; // the records on the disk have this change
@@ -398,7 +398,7 @@ const jrAll = async () => (await Promise.race([jrDb().then(d => jrTx(d, 'readonl
 const jrDrop = f => jrDb().then(d => jrTx(d, 'readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return; if (f(k.value)) k.delete(); k.continue(); }; })).catch(() => { });
 const jrWipe = (pre, hurry) => { for (const [k, e] of [...JR.q]) if (e.pre === pre) JR.q.delete(k); const p = jrDrop(e => e.pre === pre); return hurry ? Promise.race([p, new Promise(k => setTimeout(k, 1000))]) : p; };
 async function jrApply(after) { // after: the person has just recovered this baby from a copy
-  if (!svOn()) return 0; const all = (await jrAll()).filter(e => e.boot !== JR.boot && typeof e.boot === 'string'); if (!svOn()) return 0; if (!after) jrLost(all);
+  if (!svOn()) return 0; const all = (await jrAll()).filter(e => e.boot !== JR.boot && typeof e.boot === 'string'); if (!svOn()) return 0; if (!after) await jrLost(all);
   let l = all.filter(e => e.pre === LS.pre && typeof e.r === 'string' && (after || !jrHas(e, jrMap(LS.pre)))); const cur = LS.get('jrId', ''), sv = LS.get('svId', '');
   if (after) l = l.filter(e => sv && e.sv === sv && e.key !== LS.pre + 'settings'); // (the profile is the recovery's to decide: this one may be older than the family's)
   else if (SV.bad.length || SV.miss.length || SV.rej) return 0; // records damaged or missing are another matter: svCheck proposes, the person decides
@@ -413,8 +413,8 @@ async function jrApply(after) { // after: the person has just recovered this bab
   if (in_.length) { cache = {}; scheduleNativeSoon(); render(); } return in_.length;
 }
 // a baby made right before the phone died: its records are here and the list of babies does not have it
-function jrLost(all) {
-  const e = all.find(x => x.pre === JR_PRE && Array.isArray(x.l)); if (!e || jrHas(e, jrMap(JR_PRE))) return; const now = profIds(), more = e.l.filter(x => /^[2-9]$/.test(x) && !now.includes(x) && all.some(y => y.pre === LS_BASE + x + ':'));
+async function jrLost(all) { // (with everything lost and copies of it here, it is svCheck that proposes it)
+  const e = all.find(x => x.pre === JR_PRE && Array.isArray(x.l)); if (!e || jrHas(e, jrMap(JR_PRE))) return; const cp = JR.empty ? await svMetas() : [], now = profIds(), more = e.l.filter(x => /^[2-9]$/.test(x) && !now.includes(x) && all.some(y => y.pre === LS_BASE + x + ':') && !cp.some(m => m.pre === LS_BASE + x + ':'));
   if (more.length && now.length + more.length <= 6) { profSave([...now, ...more]); render(); }
 }
 // what the records have goes after some hours; what they do not have waits for its baby to be opened (no more than 30 days)

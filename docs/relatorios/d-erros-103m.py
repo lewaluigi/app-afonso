@@ -5,11 +5,11 @@ R = os.getcwd(); T = sys.argv[1]
 E = [
  ('M1', 'app.js', "if (typeof jrPut === 'function') jrPut(r, saved && !unsaved.size); touch(b);", "touch(b);", 'morta.js', 'varios'),
  ('M2', 'salvar.js', "l = l.filter(e => e.j === cur || JR.fresh && JR.o && e.o === JR.o);", "l = l;", 'morta.js', 'lugar,lugar102'),
- ('M3', 'salvar.js', "else if (SV.bad.length || SV.miss.length || SV.rej) return 0;", "", 'morta.js', 'estragado'),
- ('M4', 'salvar.js', " && e.key !== LS.pre + 'settings');", ");", 'perdas.js', 'segundo_telemovel'),
+ ('M3', 'salvar.js', "else if (SV.bad.length || SV.miss.length || SV.rej) return 0;", "", 'morta.js', 'estragadoPerdido'),
+ ('M4', 'salvar.js', " && e.key !== LS.pre + 'settings');", ");", 'morta.js', 'perfilFamilia'),
  ('M5', 'salvar.js', "if (l.length && ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet())) return 0;", "", 'juntar.js', 'vazio_dois_no_lugar,outro_bebe'),
  ('M6', 'salvar.js', "if (diskIn(b, JSON.stringify(a))) { persist(b); touch(b); }", "diskIn(b, JSON.stringify(a));", 'morta.js', 'varios'),
- ('M7', 'salvar.js', "all.filter(e => e.pre === LS.pre && typeof", "all.filter(e => typeof", 'morta.js', 'outroBebe'),
+ ('M7', 'salvar.js', "all.filter(e => e.pre === LS.pre && typeof", "all.filter(e => typeof", 'morta.js', 'doisSemCopia'),
  ('M8', 'salvar.js', "  jrApply(true).catch(() => 0);\n", "", 'morta.js', 'estragado'),
  ('M9', 'app.js', "saved && !unsaved.size", "saved", 'morta.js', 'cheio'),
  ('M10', 'salvar.js', "(after || !jrHas(e, jrMap(LS.pre)))", "true", 'morta.js', 'numero'),
@@ -18,7 +18,7 @@ E = [
  ('M13', 'salvar.js', "if (!after) jrLost(all);", "", 'morta.js', 'bebeNovo'),
  ('M14', 'salvar.js', "|| JR.fresh && JR.o && e.o === JR.o", "", 'morta.js', 'depois102'),
  ('M15', 'salvar.js', "{ ...jrMap(pre), [JR.boot]: n }", "{ ...Object.fromEntries(Object.keys(jrMap(pre)).map(k => [k, 1e9])), [JR.boot]: n }", 'morta.js', 'registaLogo'),
- ('M16', 'salvar.js', "|| k.includes(pre + 'jrV')", "", 'morta.js', 'semBase'),
+ ('M16', 'salvar.js', "|| k.includes(pre + 'jrV')", "", 'morta.js', 'primeiroSemBase'),
 ]
 def um(e):
     n, f, a, b, t, c = e; d = f'{T}/{n}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/tests/assistente'); shutil.copytree(R + '/web-beta', d + '/web-beta'); shutil.copytree(R + '/tests/assistente', d + '/tests/assistente', dirs_exist_ok=True)
