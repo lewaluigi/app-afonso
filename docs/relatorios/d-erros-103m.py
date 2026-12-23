@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 R = os.getcwd(); T = sys.argv[1]
 E = [
  ('M1', 'app.js', "if (typeof jrPut === 'function') jrPut(r, saved && !unsaved.size); touch(b);", "touch(b);", 'morta.js', 'varios'),
- ('M2', 'salvar.js', "l = l.filter(e => e.j === cur || JR.fresh && JR.o && e.o === JR.o);", "l = l;", 'morta.js', 'lugar,lugar102'),
+ ('M2', 'salvar.js', "l = l.filter(e => e.j === cur || JR.fresh && JR.o && e.o === JR.o);", "l = l;", 'morta.js', 'lugar102'),
  ('M3', 'salvar.js', "else if (SV.bad.length || SV.miss.length || SV.rej) return 0;", "", 'morta.js', 'estragadoPerdido'),
  ('M4', 'salvar.js', " && e.key !== LS.pre + 'settings');", ");", 'morta.js', 'perfilFamilia'),
  ('M5', 'salvar.js', "if (l.length && ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet())) return 0;", "", 'juntar.js', 'vazio_dois_no_lugar,outro_bebe'),
