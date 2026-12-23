@@ -50,12 +50,20 @@ O verificador reprovou também `8e0bafa` (`d-verificador-doses-2.md`, sem ediç�
 
 | Prova | Antes (`9096195`) | Agora |
 |---|---|---|
-| `doses.test.js` (450 verificações, 11 pelo ecrã) | 231 | 450 |
+| `doses.test.js` (562 verificações, 120 pela pergunta e pela confirmação) | 245 | 562 |
 | Gerador do verificador, 4244 frases (semente 90210): certas que passaram a erradas sem aviso | | 0 (6 com pergunta) |
 
 Saídas: `d-doses.txt`, `d-doses-antigo.txt` e `d-doses-gerador-2.txt`.
 
-**Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
+**Terceira ronda** (`d-verificador-doses-3.md`, sobre `fd14995`): reprovada, e corrigida.
+
+- Uma resposta falada sem «ml» guardava outra dose («um vírgula cinco» ficava 5 ml, «não foram 30 ml, foram 3 ml» ficava 30). Agora a quantidade dita ganha ao «sim», a negada não conta, e o que não se percebe deixa o aviso.
+- «Às 9h37 graus de febre» volta a ser temperatura.
+- «Tinha febre e dei um vírgula cinco ml» dá 1,5 ml.
+- «Brufen 40 mg/ml, 2,5 ml»: o que vem escrito no frasco não é dose.
+- Gerador do verificador com a semente 80808, 4526 frases: 0 certas que passaram a erradas sem aviso (`d-doses-gerador-3.txt`).
+
+**Fica por corrigir, e já era assim antes:** «afinal foram 3 ml» na mesma frase guarda a primeira dose; «quarenta e quatro ml e meio» por extenso perde a dose. Com dois medicamentos por confirmar, «o brufen foi 3 ml» responde que não sabe qual corrigir. Ficam para a 104. A confirmação mostra sempre a dose antes de guardar.
 
 ## Emulador, segunda ronda (T-103r)
 

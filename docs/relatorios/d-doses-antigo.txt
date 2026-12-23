@@ -58,6 +58,11 @@
   ✗ T-103q pt «dei 1/2 comprimido de brufen» → [{"k":"med","dose":"2 comprimido","hq":false,"h":"15:00"}]
   ✗ T-103q pt «dei 1 1/2 comprimidos de brufen» → [{"k":"med","dose":"2 comprimidos","hq":false,"h":"15:00"}]
   ✗ T-103q pt «dei 2½ ml de brufen» → [{"k":"med","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «tinha febre e dei um vírgula cinco ml de brufen» → [{"k":"sym","hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «pesa seis quilos e dei um vírgula cinco ml de brufen» → [{"k":"growth","kg":6,"hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «medicamento um vírgula cinco ml de brufen» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q pt «às dez dois ml e meio de brufen» → [{"k":"med","dose":"2 ml","hq":false,"h":"10:00"}]
+  ✗ T-103q pt «brufen 40 mg/ml 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q pt «às nove dois ml e meio de brufen» → [{"k":"med","dose":"2 ml","hq":false,"h":"09:00"}]
   ✗ T-103q pt «hoje dois ml e meio de brufen» → [{"k":"med","dose":"2 ml","hq":false,"h":"15:00"}]
   ✗ T-103q pt «esta manhã dois ml e meio de brufen» → [{"k":"feed","ml":2,"hq":false,"h":"15:00"},{"k":"med","hq":false,"h":"15:00"}]
@@ -135,6 +140,7 @@
   ✗ T-103q en «gave 1 1/2 ml of ibuprofen» → [{"k":"med","dose":"2 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «gave 2 ml and a half of paracetamol» → [{"k":"feed","ml":2,"hq":false,"h":"15:00"},{"k":"med","hq":false,"h":"15:00"}]
   ✗ T-103q en «gave .5 ml of ibuprofen» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q en «calpol 120mg/5ml 2.5 ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «calpol point five ml» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «last night twelve ml and a half of calpol» → [{"k":"med","dose":"12 ml","hq":false,"h":"15:00"}]
   ✗ T-103q en «gave half a tablet of ibuprofen» → [{"k":"med","dose":"1 tablet","hq":false,"h":"15:00"}]
@@ -173,6 +179,7 @@
   ✗ T-103q es «le di uno coma veinticinco ml de paracetamol» → [{"k":"med","dose":"25 ml","hq":false,"h":"15:00"}]
   ✗ T-103q es «le di dos y medio ml de ibuprofeno» → [{"k":"med","dose":"0,5 ml","hq":false,"h":"15:00"}]
   ✗ T-103q es «le di cero coma cinco ml de ibuprofeno» → [{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q es «apiretal 100 mg/ml 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q es «esta mañana dos ml y medio de apiretal» → [{"k":"feed","ml":2,"hq":false,"h":"15:00"},{"k":"med","hq":false,"h":"15:00"}]
   ✗ T-103q hora lida como dose es «a las 10 y media gotas de vitamina D» → [{"k":"med","dose":"0,5 gotas","hq":false,"h":"10:00"}]
   ✗ T-103q fr «Donné 0,25 ml de paracétamol à 14h» → [{"k":"med","name":"Paracétamol","dose":"25 ml"}]
@@ -205,6 +212,8 @@
   ✗ T-103q fr «donné deux ml et demi de paracétamol» → [{"k":"feed","ml":2,"hq":false,"h":"15:00"},{"k":"med","hq":false,"h":"15:00"}]
   ✗ T-103q fr «donné un virgule vingt-cinq ml de paracétamol» → [{"k":"med","dose":"25 ml","hq":false,"h":"15:00"}]
   ✗ T-103q fr «donné deux et demi ml de paracétamol» → [{"k":"med","dose":"0,5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q fr «avait de la fièvre et j'ai donné un virgule cinq ml de doliprane» → [{"k":"sym","hq":false,"h":"15:00"},{"k":"med","dose":"5 ml","hq":false,"h":"15:00"}]
+  ✗ T-103q fr «doliprane 24 mg/ml 2,5 ml» → [{"k":"med","hq":false,"h":"15:00"},{"k":"feed","ml":2.5,"hq":false,"h":"15:00"}]
   ✗ T-103q fr «ce matin deux ml et demi de doliprane» → [{"k":"med","dose":"2 ml","hq":false,"h":"15:00"}]
   ✗ T-103q ecrã pt «brufen ,5 ml» {"texto":"5"} → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
   ✗ T-103q ecrã pt «brufen ,5 ml» {"texto":"2,5 ml"} → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
@@ -217,4 +226,93 @@
   ✗ T-103q ecrã es «apiretal 30 ml» {"v":"y"} → {"q":"He entendido 1 registroCancelar","dose":"30 ml","folha":"He entendido 1 registroCancelar\n    \n    \n    apiretal 30 mlCorregir el textoapiretal 30 mlVolver a leer\n    Apiretal30 ml · dadoHoy×\n    \n    Guardar\n    Toca un registro para corregirlo. Confirma las horas.Lo entendí mal"}
   ✗ T-103q ecrã fr «doliprane 30 ml» {"texto":"3"} → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
   ✗ T-103q ecrã pt «brufen 30 ml» {"salta":1} → {"q":"Percebi 1 registoCancelar","dose":"30 ml","folha":"Percebi 1 registoCancelar\n    \n    \n    brufen 30 mlCorrigir o textobrufen 30 mlVoltar a ler\n    Brufen30 ml · dadoHoje×\n    \n    Guardar\n    Toca num registo para o corrigir. Confirma as horas.Percebi mal"}
-Doses (T-103q): 231/450 certas, 0 sem dose, 219 erradas
+  ✗ T-103q resposta falada pt «três ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «três ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «cinco» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «cinco» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «um vírgula cinco» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «um vírgula cinco» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «zero vírgula cinco» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «zero vírgula cinco» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «dois vírgula 5» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «dois vírgula 5» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «dois e meio» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «dois e meio» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «meio ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «meio ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não foram 30 ml, foram 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não foram 30 ml, foram 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não foram 30, foram 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não foram 30, foram 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não, foram 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não, foram 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não, 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não, 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «sim, foram 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «sim, foram 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta escrita pt «sim» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta escrita pt «sim, 30 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «não foram 30 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «não foram 30 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «2 ou 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «2 ou 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «abc» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «abc» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «0» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «0» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «,5» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «,5» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «sem dose» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «sem dose» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt «deixar sem dose» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt «deixar sem dose» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q correção «não foram 30 ml, foram 3 ml» → {"dose":"30 ml","name":"Brufen","n":1}
+  ✗ T-103q correção «na verdade foram 2,5 ml» → {"dose":"2,5 ml","name":"Brufen na verdade","n":1}
+  ✗ T-103q resposta falada pt-BR «um vírgula cinco» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt-BR «um vírgula cinco» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt-BR «não foram 30 ml, foram 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt-BR «não foram 30 ml, foram 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt-BR «sim, 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt-BR «sim, 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada pt-BR «não» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita pt-BR «não» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «two and a half» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «two and a half» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «two point five» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «two point five» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «point five ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «point five ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «not 30 ml, 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «not 30 ml, 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «yes, 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «yes, 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta escrita en «yes» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «no» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «no» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada en «no dose» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita en «no dose» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada es «uno coma cinco» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita es «uno coma cinco» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada es «dos y medio» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita es «dos y medio» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada es «no fueron 30 ml, fueron 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita es «no fueron 30 ml, fueron 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada es «sí, 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita es «sí, 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta escrita es «sí» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada es «sin dosis» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita es «sin dosis» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada fr «un virgule cinq» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita fr «un virgule cinq» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada fr «deux et demi» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita fr «deux et demi» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada fr «ce n'était pas 30 ml, c'était 3 ml» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita fr «ce n'était pas 30 ml, c'était 3 ml» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada fr «oui, 3» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita fr «oui, 3» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta escrita fr «oui» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+  ✗ T-103q resposta falada fr «sans dose» → {"dose":"30 ml","aviso":false}
+  ✗ T-103q resposta escrita fr «sans dose» → {"erro":"TypeError: Cannot set properties of null (setting 'value')"}
+Doses (T-103q): 245/562 certas, 0 sem dose, 317 erradas
