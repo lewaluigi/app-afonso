@@ -224,8 +224,10 @@ const BROWSER = (o) => {
   // a browser without speech recognition: says so
   const ctx = await b.newContext(), q = await ctx.newPage(); await q.addInitScript(() => { for (const k of ['webkitSpeechRecognition', 'SpeechRecognition']) Object.defineProperty(window, k, { value: undefined, configurable: true }); });
   await q.addInitScript(() => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; localStorage.setItem('bt:me', '"Mãe"'); localStorage.setItem('bt:ver', '9999'); localStorage.setItem('bt:lang', '"pt"'); sessionStorage.setItem('s', 1); });
+  const qe = []; q.on('pageerror', e => qe.push(e.message)); q.on('framenavigated', f => qe.push('página: ' + f.url())); // (falhou uma vez no GitHub sem se saber porquê, 51206999254: se voltar, diz tudo)
   await q.goto(url); await q.waitForTimeout(300); await q.click('#lbar [data-a="lgmic"]');
   await q.waitForFunction(() => /não tem reconhecimento de voz/.test(document.querySelector('#toast').innerText), null, { timeout: 2000 }).catch(() => { });
-  ok(/não tem reconhecimento de voz/.test(await q.locator('#toast').innerText()), 'navegador sem voz: mensagem clara');
+  const qm = await q.locator('#toast').innerText(); if (!/não tem reconhecimento de voz/.test(qm)) console.log('✗ estado: ' + JSON.stringify(await q.evaluate(() => { const t = document.querySelector('#toast'); return { toast: t.outerHTML, lingua: LANG, me, micLog: LS.get('micLog', []), folha: document.body.className + ' ' + document.querySelector('#sheet').innerText.slice(0, 200), barra: document.querySelector('#lbar').outerHTML.slice(0, 400), t: performance.now() }; }).catch(e => e.message)) + ' ' + JSON.stringify(qe));
+  ok(/não tem reconhecimento de voz/.test(qm), 'navegador sem voz: mensagem clara');
   console.log(`${n - fails}/${n} verificações passaram`); await b.close(); process.exit(fails ? 1 : 0);
 })();
