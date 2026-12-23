@@ -295,7 +295,7 @@ function svPut(arr, baby) {
     for (const k of ['country', 'theme', 'size', 'ver', 'me']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(pre + k, v); }
     if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); if (sv) localStorage.setItem(pre + 'svId', JSON.stringify(sv)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()]));
   } catch (e) { profWipe(id); return openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>${bkFullHtml()}`); }
-  jrMark(pre); profSave([...profIds(), id]); jrWipe(pre, 1).then(() => profGo(id));
+  jrMark(pre); profSave([...profIds(), id]); jrWipe(pre, 1, sv).then(() => profGo(id));
 }
 async function svFind(key) { const m = (await svMetas()).find(x => x.key === key), l = m && await svRead(m); if (!l) toast('Esta cópia não se consegue ler'); return l ? { m, l } : null; }
 // a copy goes in like any other (bkTry asks when it may be of another baby)
@@ -346,7 +346,7 @@ const SV_ACTIONS = {
     await svIn(svBody(l, f.m.baby, mine));
   },
   // (with all that the other copies of that baby know: once it is open again, they are not its own any more)
-  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.m.baby.id ? [...(await svUnion((await svMetas()).filter(m => (m.pre === f.m.pre || m.gone) && m.baby.id === f.m.baby.id && m.why !== 'estragado'))).by.values()].map(o => o.r) : f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
+  async svnew(d) { const f = await svFind(d.v); if (f) svPut(f.m.baby.id ? [...(await svUnion((await svMetas()).filter(m => (m.pre === f.m.pre || m.gone) && m.baby.id === f.m.baby.id && m.why !== 'estragado'))).by.values()].map(o => o.r).concat(await jrOf(f.m.baby.id)) : f.l, { ...f.m.baby, id: f.m.baby.bk, sv: f.m.baby.id }); },
   async svnow(d) { await svDrop([d.v]); toast('Apagado'); await svSheet(); },
   svone(d) { svRevive([d.v]); toast('Reposto'); svTrash(); },
   svundel() { const n = svRevive(bkDead); bkDead = []; const o = $('#bk-out'), h = `<div class="alert info" id="bk-msg"><b>${bkDone(n)}</b></div>`; if (o) bkOut(h); else { document.body.classList.remove('open'); toast(bkDone(n)); } },
@@ -396,14 +396,18 @@ function jrPut(r, saved) { if (svOn()) jrAdd(LS.pre, r.id, { j: jrId(), sv: LS.g
 const jrBabies = (l, saved) => { if (svOn()) jrAdd(JR_PRE, 'list', { l }, saved); };
 const jrAll = async () => (await Promise.race([jrDb().then(d => jrTx(d, 'readonly', s => s.getAll())), new Promise((k, no) => setTimeout(() => no(new Error('timeout')), SV_WAIT))])) || [];
 const jrDrop = f => jrDb().then(d => jrTx(d, 'readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return; if (f(k.value)) k.delete(); k.continue(); }; })).catch(() => { });
-const jrWipe = (pre, hurry) => { for (const [k, e] of [...JR.q]) if (e.pre === pre) JR.q.delete(k); const p = jrDrop(e => e.pre === pre); return hurry ? Promise.race([p, new Promise(k => setTimeout(k, 1000))]) : p; };
+// (sv: what is of that baby stays)
+const jrWipe = (pre, hurry, sv) => { const gone = e => e.pre === pre && !(sv && e.sv === sv); for (const [k, e] of [...JR.q]) if (gone(e)) JR.q.delete(k); const p = jrDrop(gone); return hurry ? Promise.race([p, new Promise(k => setTimeout(k, 1000))]) : p; };
+// the last changes of the baby a copy is of (sv: its mark), for when it is opened from that copy: made after it, only here
+const jrOf = async sv => { if (!/^[0-9a-f]{16}$/.test(sv)) return []; try { return (await jrAll()).filter(e => e.sv === sv && typeof e.r === 'string').map(e => JSON.parse(e.r)).filter(r => r && r.id !== 'settings'); } catch (e) { return []; } };
 async function jrApply(after) { // after: the person has just recovered this baby from a copy
   if (!svOn()) return 0; const all = (await jrAll()).filter(e => e.boot !== JR.boot && typeof e.boot === 'string'); if (!svOn()) return 0; if (!after) await jrLost(all);
   let l = all.filter(e => e.pre === LS.pre && typeof e.r === 'string' && (after || !jrHas(e, jrMap(LS.pre)))); const cur = LS.get('jrId', ''), sv = LS.get('svId', '');
   if (after) l = l.filter(e => sv && e.sv === sv && e.key !== LS.pre + 'settings'); // (the profile is the recovery's to decide: this one may be older than the family's)
   else if (SV.bad.length || SV.miss.length || SV.rej) return 0; // records damaged or missing are another matter: svCheck proposes, the person decides
   else if (JR.empty) { // everything was lost, or nothing was ever here: only if there is no copy at all to propose
-    if (l.length && ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet())) return 0; const last = l.sort((a, b) => b.at - a.at)[0]; l = l.filter(e => e.j === last.j); if (last && last.sv && !sv) LS.set('svId', last.sv);
+    if (l.length && ((await svMetas()).some(m => m.pre === LS.pre) || await bkKeyGet())) l = l.filter(e => e.j === cur); /* what was written here since is this baby's; the rest waits for the person to choose (svAfter) */
+    else { const last = l.sort((a, b) => b.at - a.at)[0]; l = l.filter(e => e.j === last.j); if (last && last.sv && !sv) LS.set('svId', last.sv); }
   } else l = l.filter(e => e.j === cur || JR.fresh && JR.o && e.o === JR.o);
   l = l.filter(e => e.key !== LS.pre + 'settings' || e.at > LS.get('svFam', 0)); // (joining a family: its profile wins over the one that was here)
   const by = new Map(), in_ = []; for (const e of l) { let r = null; try { r = clean(JSON.parse(e.r)); } catch (x) { } if (!r || (recs.get(r.id) || {}).u >= r.u) continue; const b = bucketOf(r); by.set(b, [...(by.get(b) || []), r]); in_.push(r.id); }

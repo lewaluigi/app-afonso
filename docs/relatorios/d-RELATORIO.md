@@ -114,6 +114,29 @@ Só às últimas correções, no commit 01ea3d6. Relatório em `d-verificador-3.
 
 Os guiões dele, repetidos por mim depois da correção, passam 24 em 25 (falha só o R3), e 9 sequências ao acaso novas passam todas. Uma quarta leitura independente, só a esta correção, no commit 98a11a5, deu parecer favorável à publicação no live (`d-verificador-4.md`, sem edições): sem regressões, sem mistura de bebés por outros caminhos, e 22 sequências novas (990 verificações) sem falhas.
 
+**A segunda versão também foi reprovada** (`d-verificador-6.md`, sem edições, commit `6240632`). Não chegou a ser enviada para os testes.
+
+| Achado | Agora | Ensaio (`morta.js`, T-103p) | Antes / depois |
+|---|---|---|---|
+| C1 depois de recuperar de uma cópia, ou de recusar, o diário deixava de repor registos | O que foi escrito já neste lugar volta sempre; o resto espera pela decisão da pessoa | aposRecuperar, aposSaltar | `n1` / `n1,novo` |
+| C2 tudo perdido e dois bebés: o segundo voltava sem o que foi registado depois da cópia | Ao abrir um bebé a partir da cópia, entra também o que o diário tem dele | segundoComCopia | `n2` / `n2,x2` |
+| Outro bebé vazio da 102 no mesmo lugar | A marca conta o lugar todo | doisVazios | passa nos dois; protege contra voltar atrás |
+
+Ficam conhecidos, com gravidade baixa: C3 (duas mudanças do perfil, com a app morta entre elas, perdem a primeira), C4 (remover um bebé, criar outro no mesmo lugar e a app morrer em 4 segundos traz o removido de volta, sem mistura) e C5 (200 registos no mesmo instante).
+
+## Horas de doses e registos por mostrar (T-103o)
+
+A caça aos erros, 30 dias simulados com dois bebés e dois telemóveis (`d-caca-103.md`, sem edições), não encontrou registos perdidos nem misturados. Encontrou quatro erros, que o código da 102 também tem (o D não foi corrido lá):
+
+| Erro | Exemplo | Agora |
+|---|---|---|
+| A. «Ontem» era menos 24 horas, errado à volta da mudança da hora | 25/10 às 00:10, «dei paracetamol 2,5 ml às 23:40» ficava às 00:10 | Conta dias de calendário |
+| B. Na hora repetida de outubro, os formulários gravavam uma hora a menos | Dose às 01:30 ficava uma hora antes | Se a hora não foi mexida, fica o momento certo |
+| C. Sem espaço nenhum, trocar de bebé reabria o mesmo, sem aviso | | Avisa e não troca |
+| D. O que chegava do outro telemóvel só contava depois de o envio acabar | «Quando foi o último paracetamol?» dizia que não havia | Conta logo que chega |
+
+Prova: `tests/assistente/caca/casos.js`, 11 de 27 no código antigo e 27 de 27 no novo (`d-casos-103.txt`). Um caso da semente 10 ficou por explicar: com o telemóvel cheio, o simulador não viu o aviso; os dados ficaram certos.
+
 ## Os oito pontos pedidos, e o que os prova
 
 | Ponto | Prova | Onde foi testado |
