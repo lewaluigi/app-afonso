@@ -750,6 +750,8 @@ function lgLeft(c, recs, L, out) {
   if (ks.includes('nappy')) for (let i = 0; i < f.length; i++) if (Object.values(L.cons).concat(Object.values(L.col)).some(re => re.test(' ' + f[i] + ' '))) skip[i] = true;
   // "na consulta", "at the doctor's": where it was, not one more thing
   if (!ks.includes('note')) for (let i = 1; i < f.length; i++) if (LG_VISIT.test(f[i]) && f.slice(Math.max(0, i - 2), i).some(w => /^(na|no|da|do|a|ao|em|at|in|en|la|el|al|del|de|chez|le|the)$/.test(w))) skip[i] = true;
+  // "gotas para os olhos", "creme nos dentes": where or what a medicine is for belongs to the medicine
+  if (ks.includes('med')) for (let i = 2; i < f.length; i++) if (!/^\d/.test(f[i]) && !L.starters.test(f[i]) && f.slice(Math.max(0, i - 3), i).some((w, k, a) => /^(para|pra|contra|for|pour|contre|nos|nas|no|na|in|on|en|dans|sur)$/.test(w) && a.slice(k + 1).every(x => /^(o|a|os|as|the|el|la|los|las|le|les|l|his|her)$/.test(x)))) skip[i] = true;
   if (L === LG.fr) for (let i = 1; i < f.length; i++) if (f[i] === 'tete' && /^(de|la|sa)$/.test(f[i - 1])) skip[i] = true; // "tour de tête"
   // the action each word names: on its own, or with the next words when they name none by themselves ("fez uma sesta", "esteve de brucos")
   for (let i = 0; i < f.length; i++) {
@@ -982,9 +984,27 @@ function lgManyTimes(s, L, lc) {
   return s;
 }
 const lgWordKinds = (L, t) => { const W = String(t).split(/[^a-z0-9-]+/).filter(Boolean); return W.map(w => lgKindW(L, w)).filter(k => k && !/^(height|weight|temp)$/.test(k)); };
+// "biberão de 120 com 120 de água e 4 medidas": how it was made, not amounts of its own
+const LG_RECIPE = /\b(bibero[ne]s?|biberao|mamadeira|bottle)\b([^,.;]{0,30}?),? (?:com|con|with|avec|feito com|hecho con|made with|fait avec) \d{2,3} ?(?:ml )?(?:de |of |d'\s?)(?:agua|water|eau)(?: morna| fervida| tibia| tiede)?(?:,? (?:e|y|and|et|mais|\+) \d{1,2} (?:medidas?|colheres|scoops?|cazos?|cacitos?|dosettes?|mesures?)(?: rasas?)?(?: (?:de|of) (?:leite|po|leche|polvo|milk|formula|powder|lait|poudre)(?: em po| en polvo| en poudre)?)?)?/g;
+// "ben-u-ron para a febre às 9", "brufen no biberão às 9": what a medicine is for, or what it was given in, is not one
+// more thing that happened, and the time after it is the medicine's (T-20)
+const LG_FORWHAT = {
+  pt: /\s(?:(?:para|pra|contra|por causa d[aeo]s?|por ter|por estar com)\s(?:a\s|o\s|as\s|os\s|baixar a\s)?(?:febre|dor(?:es)?(?: de \w+)?|tosse|constipacao|nariz entupido|febres|dentes|colicas?|vomitos?|refluxo|azia)|(?:no|com o|dentro do|misturado no) (?:biberao|leite|mamadeira)|na (?:mamadeira|papa|sopa))(?=\s(?:as|ao|a|ha|pelas|ontem|hoje|esta|de)\s|\s?[,.;]|\s?$)/g,
+  en: /\s(?:(?:for|because of|against)\s(?:the\s|a\s|his\s|her\s)?(?:fever|temperature|pain|teething|teeth|cough|cold|colic|reflux)|in (?:the|his|her) (?:bottle|milk|food))(?=\s(?:at|around|about|yesterday|today|this|last|\w+ (?:hours?|minutes?) ago)(?:\s|$)|\s?[,.;]|\s?$)/g,
+  es: /\s(?:(?:para|contra|por)\s(?:la\s|el\s|los\s|las\s|bajar la\s)?(?:fiebre|dolor(?:es)?|tos|dientes|colicos?|vomitos?|reflujo)|en (?:el biberon|la leche|la papilla))(?=\s(?:a|ayer|hoy|esta|hace)\s|\s?[,.;]|\s?$)/g,
+  fr: /\s(?:(?:pour|contre|a cause de)\s(?:la\s|le\s|les\s|l'\s?|faire baisser la\s)?(?:fievre|douleurs?|toux|rhume|dents|coliques|vomissements?|reflux)|dans (?:le biberon|le lait|sa puree))(?=\s(?:a|vers|hier|ce|il)\s|\s?[,.;]|\s?$)/g
+};
+function lgMedWhy(s, L) {
+  const re = LG_FORWHAT[lgLc(L)], M = lgMeds().map(x => lgNorm(x.name).split(' ')[0]).filter(w => w.length > 2);
+  return lgSwap(s, re, m => {
+    const before = lgFlatS(m.input).slice(0, m.index), part = before.slice(Math.max(before.search(/[^,.;]*$/), 0));
+    const w = part.split(/\s+/).filter(x => x && (L.med.test(' ' + lgNorm(x) + ' ') || M.includes(lgNorm(x)))); if (!w.length) return null;
+    return w.every(x => /^(gotas?|gotinhas|drops?|gouttes?|remedio|medicamento|medicina|medicine|xarope|jarabe|syrup|sirop|medicament)$/.test(lgNorm(x))) && !/(?:biber|leit|mamad|papa|sopa|bottle|milk|food|leche|papil|lait|puree)/.test(m[0]) ? null : /^\s(?:de|of) \d/.test(lgFlatS(m.input).slice(m.index + m[0].length)) ? '. ' + m[0].trim().split(' ').pop() : ' '; // "gotas para as cólicas" is its name; "por causa da febre de 38,5" also says the fever
+  });
+}
 function lgForms(text, L) {
   const lc = lgLc(L); let s = String(text || '');
-  try { s = lgClockBack(s, lc); s = lgOnlyDrank(s, lc); s = lgStartStop(s, L, lc); s = lgManyTimes(s, L, lc); } catch (e) { return String(text || ''); }
+  try { s = lgClockBack(s, lc); s = lgOnlyDrank(s, lc); s = lgStartStop(s, L, lc); s = lgManyTimes(s, L, lc); s = lgMedWhy(s, L); s = lgSwap(s, LG_RECIPE, (m, f, o) => /\d{2}/.test(m[2]) ? o.slice(m.index, m.index + m[1].length + m[2].length) : null); } catch (e) { return String(text || ''); }
   return s;
 }
 
@@ -1062,7 +1082,7 @@ const LG_VISIT = /^(consulta|pediatra|visita|doctor|checkup|check-up|visit|revis
 
 // "as gotas para as cólicas", "drops for colic": a medicine known only by what it is for keeps those words (T-74)
 function lgMedFor(cw) {
-  const u = cw.findIndex((x, k) => /^(gotas|gotinhas|remedio|medicamento|medicina|xarope|jarabe|drops|medicine|syrup|gouttes|sirop|medicament)$/.test(x.f) && !(cw[k - 1] && /^\d/.test(cw[k - 1].f)) && cw[k + 1] && /^(para|pra|contra|for|pour|contre)$/.test(cw[k + 1].f)); if (u < 0) return '';
+  const u = cw.findIndex((x, k) => /^(gotas|gotinhas|remedio|medicamento|medicina|xarope|jarabe|drops|medicine|syrup|gouttes|sirop|medicament)$/.test(x.f) && !(cw[k - 1] && /^\d/.test(cw[k - 1].f)) && cw[k + 1] && /^(para|pra|contra|for|pour|contre|nos|nas|no|na|in|on|en|dans)$/.test(cw[k + 1].f)); if (u < 0) return '';
   const o = []; for (let k = u; k < cw.length && o.length < 6; k++) { const f = cw[k].f; if (k > u + 1 && (!f || /^\d/.test(f) || /^(as|a|at|vers|las)$/.test(f) && !(cw[k + 1] && /^[a-z]{3,}$/.test(cw[k + 1].f) && !LG_WHENW.pt.test(cw[k + 1].f)) || Object.values(LG_WHENW).some(re => re.test(f)))) break; o.push(cw[k].w); }
   return o.length > 2 ? o.join(' ') : '';
 }
@@ -1226,7 +1246,7 @@ function ledgerParse(text, now, ctx) {
     else if (isMed && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres)\b/g, ''))) {
       const dm = (ds => { if (ds.length < 2) return ds[0] || null; const mi = (medHit ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : -1) >= 0 ? rest.indexOf(lgNorm(medHit.name).split(' ')[0]) : (L.med.exec(rest) || { index: -1 }).index; return mi < 0 ? ds[0] : (gap => ds.reduce((x, y) => gap(y) < gap(x) ? y : x))(y => mi < y.index ? y.index - mi : Math.max(0, mi - y.index - y[0].length)); })([...rest.matchAll(new RegExp(L.dose.source, 'g'))]) /* two amounts: the one next to the medicine is its dose */, drop = new RegExp(`\\b(${L.dose.source.replace(/\\b$/, '')})\\b|\\b(dose|${L.fillers.source.replace(/^\^\(|\)\$$/g, '')})\\b`);
       const r = { k: 'med' };
-      if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const FOR = lgMedFor(cw), nm = FOR || lgWhat(cw.filter(x => !LG_WHENW[lgLc(L)].test(x.f) && !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et|am|pm|oclock|horas?|hours?|heures?|ha|hace|ago|faz|outra|outro|vez|novamente|novo|ainda|otra|nuevo|again|another|an|other|once|more|encore|nouveau|autre|dose|toma|prise|ao|aos|al|au)\b/); const vit = /^vitamin[ae]?s?$/i.test(nm || '') && /\b(vitamin[ae]? (?:[dkc] ?\d?|b ?\d{1,2}))(?= |$|[,.;])/i.exec(raw); r.name = lgMedSpell((vit ? vit[1] : nm || raw).slice(0, 60)); } // the letter of a vitamin is part of its name ("d" is a small word in French)
+      if (medHit) { r.mid = medHit.id; r.name = medHit.name; } else { const FOR = lgMedFor(cw), nm = FOR || lgWhat(cw.filter(x => !LG_WHENW[lgLc(L)].test(x.f) && !/^\d/.test(x.f) && !/^(ml|mililitros|millilitres|gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f)), L, /\b(de|of|del|du|des|lhe|him|her|le|at|around|about|by|as|pelas|a|las|la|vers|sobre|hacia|in|the|morning|evening|afternoon|night|madrugada|manha|tarde|noite|manana|noche|matin|soir|apres-midi|da|y|e|and|et|am|pm|oclock|horas?|hours?|heures?|ha|hace|ago|faz|outra|outro|vez|novamente|novo|ainda|otra|nuevo|again|another|an|other|once|more|encore|nouveau|autre|dose|toma|prise|ao|aos|al|au)\b/); const vit = /^vitamin[ae]?s?$/i.test(nm || '') && /\b(vitamin[ae]? (?:[dkc] ?\d?|b ?\d{1,2}))(?= |$|[,.;])/i.exec(raw); r.name = lgMedSpell((vit ? vit[1] : nm || (x => x ? x.w.charAt(0).toUpperCase() + x.w.slice(1).replace(/[,.;:]+$/, '') : '')(cw.find(x => /^(gotas?|drops?|gouttes?|supositorios?|suppositor\w*|comprimidos?|tablets?)$/.test(x.f))) || raw).slice(0, 60)); } // the letter of a vitamin is part of its name ("d" is a small word in French)
       if (dm) { const q = /^\d/.test(dm[1]) ? lgNum(dm[1]) : 0.5; const u = /^(ml|mililitros|millilitres)$/.test(dm[2]) ? 'ml' : dm[2]; r.dose = `${String(q).replace('.', typeof LANG === 'string' && LANG === 'en' ? '.' : ',')} ${u}`; }
       add(r);
     }
@@ -1678,6 +1698,7 @@ function lgRoute(text) {
 }
 function lgSubmit(text, voice) {
   text = String(text || '').trim(); if (!text) return;
+  if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   const to = lgRoute(text);
   if (to === 'ask') return askOpen(text.slice(0, 300));
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); return; }
@@ -1694,6 +1715,7 @@ function lgSubmit(text, voice) {
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
 function lgTalk(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER()) return;
+  if (typeof scOpen === 'function' && scOpen(text, true)) return;
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
   lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];
   const plan = lgPlan(lgCtx.text, Date.now(), { talk: true });
@@ -1736,7 +1758,7 @@ function lgBrief(r) {
   if (r._upd) s = tr('Acordou');
   else if (r.k === 'feed' && r.m === 'breast') s = tr('Peito');
   else if (r.k === 'feed' && r.m === 'bottle') s = r.ml > 0 ? tx('Biberão de {a} ml', { a: r.ml }) : tr('Biberão');
-  else if (r.k === 'nappy') s = tr(r.w && r.d ? 'Fralda com xixi e cocó' : r.d ? 'Fralda com cocó' : r.w ? 'Fralda com xixi' : 'Fralda');
+  else if (r.k === 'nappy') s = tr(r.w && r.d ? 'Fralda com xixi e cocó' : r.d ? 'Fralda com cocó' : r.w ? 'Fralda com xixi' : r.note === tr('Seca') ? 'Fralda seca' : 'Fralda');
   else s = describe(r)[0];
   const words = lgCtx && lgCtx.words && r._cs ? lgNorm(r._cs.map(c => (lgCtx.words[c] || []).join(' ')).join(' ')) : '';
   const ago = Math.round((now - at) / MIN), short = t => { const d = new Date(t); return d.getMinutes() ? hm(t).replace(/^0/, '') : String(d.getHours()); };
@@ -1841,7 +1863,7 @@ function lgSpoken(r) {
   let s = '';
   if (r.k === 'feed' && r.m === 'breast') { const sd = r.side || (r.s0 && r.s1 ? (r.s0 !== r.s1 ? 'B' : r.s1) : r.lm > 0 && r.rm > 0 ? 'B' : r.lm > 0 ? 'L' : r.rm > 0 ? 'R' : null); s = sd === 'L' ? tr('Peito à esquerda') : sd === 'R' ? tr('Peito à direita') : sd === 'B' ? tr('Peito dos dois lados') : tr('Peito'); if (m > 0) s += ', ' + tx('{a} minutos', { a: m }); }
   else if (r.k === 'feed' && r.m === 'bottle') { s = r.ml > 0 ? tx('Biberão de {a} ml', { a: r.ml }) : tr('Biberão'); if (r.milk) s += ', ' + low(tr(r.milk === 'breast' ? 'Leite materno' : 'Fórmula')); }
-  else if (r.k === 'nappy') { s = tr(r.w && r.d ? 'Fralda com xixi e cocó' : r.d ? 'Fralda com cocó' : r.w ? 'Fralda com xixi' : 'Fralda'); const d = [r.col, r.cons].filter(Boolean).map(k => low(tr(lab(k)))); if (d.length) s += (LANG === 'en' ? ', ' : ' ') + d.join(' '); }
+  else if (r.k === 'nappy') { s = tr(r.w && r.d ? 'Fralda com xixi e cocó' : r.d ? 'Fralda com cocó' : r.w ? 'Fralda com xixi' : r.note === tr('Seca') ? 'Fralda seca' : 'Fralda'); const d = [r.col, r.cons].filter(Boolean).map(k => low(tr(lab(k)))); if (d.length) s += (LANG === 'en' ? ', ' : ' ') + d.join(' '); }
   else { const [x, y] = describe(r); s = [x, y].filter(Boolean).join(', '); }
   return s + ' ' + at;
 }
