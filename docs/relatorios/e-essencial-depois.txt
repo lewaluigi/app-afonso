@@ -6,7 +6,7 @@
   ≈ ambiguas-0 «biberon à dix heures quarante sept ml»: ml de bottle: 47 em vez de 7
 # Voz essencial: registos perdidos e a mais
 
-Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/noite/ass/zv/voz-essencial.md` (20000 frases por língua e nível). Os dois números têm de ser zero.
+Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/noite/ass/ess-j.md` (20000 frases por língua e nível). Os dois números têm de ser zero.
 
 | Língua | Ruído | Frases | Perdidos | A mais | Inventados | Hora errada | Horas a amarelo |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home
 | en | forte | 20000 | 0 | 0 | 0 | 19 | 12,9% |
 | es | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,7% |
 | es | leve | 20000 | 0 | 0 | 0 | 4 | 14,3% |
-| es | forte | 20000 | 0 | 0 | 0 | 23 | 14,5% |
+| es | forte | 20000 | 0 | 0 | 0 | 22 | 14,5% |
 | fr | nenhum | 20000 | 0 | 0 | 0 | 0 | 14,9% |
 | fr | leve | 20000 | 0 | 0 | 0 | 3 | 14,6% |
 | fr | forte | 20000 | 0 | 0 | 0 | 24 | 14,7% |
@@ -72,5 +72,4 @@ Gerado por `node tests/voz/correr.js --essencial --relatorio /tmp/claude-0/-home
 | ambiguas-2 | fr | 40/80 | 0 | 0 | 0 | 0 | 0 |
 
 **Tudo a zero.**
-
 

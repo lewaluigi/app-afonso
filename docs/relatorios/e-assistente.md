@@ -26,7 +26,7 @@ Base: 7a8d2c2. Ramo: prep-104-assistente. Só `web-beta/` e testes; o formato do
 
 ## Os defeitos do verificador independente (D1, D3 a D10)
 
-O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: 1XXX/YYY. Agora: ZZZ/YYY. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
+O teste é `tests/assistente/medicamentos.test.js`. No código antes desta correção: 1779/3130. Agora: 3130/3130. Saídas em `e-medicamentos-antes.txt` e `e-medicamentos-depois.txt`. D2 («1,25 ml») não é desta parte.
 
 | Defeito | Causa | Correção | Teste |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Antes: 31 certas, 7 parciais, 19 erradas, 3 não percebidas. Depois: **57 certas
 
 ## Os achados, um a um
 
-O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe-frases.txt`. Total: 29/325 no código antigo, 369/369 no novo (o antigo faz menos verificações porque não chega a abrir a correção). Saídas: `e-percebe-antes.txt` e `e-percebe-depois.txt`. Em T-11, T-16, T-18, T-19 e T-21, 4 ou 5 das frases em pt-PT falham no código antigo; as outras já passavam e ficam como guarda.
+O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe-frases.txt`. Total: 29/325 no código antigo, 371/371 no novo (o antigo faz menos verificações porque não chega a abrir a correção). Saídas: `e-percebe-antes.txt` e `e-percebe-depois.txt`. Em T-11, T-16, T-18, T-19 e T-21, 4 ou 5 das frases em pt-PT falham no código antigo; as outras já passavam e ficam como guarda.
 
 ### T-20
 - Causa: «Ontem», «hoje de manhã» e «para a febre» eram palavras do nome do medicamento, e a hora do motivo ficava noutro registo.
@@ -246,15 +246,15 @@ O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe
 ### T-60
 - Causa: A parte do dia não era lida e ficava a hora atual.
 - Correção: Fica uma hora provável dessa parte do dia, sempre perguntada, com opções. «9 da noite» sem «às» propõe as 21:00.
-- Teste: `percebe.test.js --so T-60`, antes 1/18, depois 18/18.
+- Teste: `percebe.test.js --so T-60`, antes 1/18, depois 20/20.
 - Exemplo, antes → depois: «Biberão de 120 ao almoço»: 15:00 → 13:00, perguntada.
 
 ## Provas de não regressão
 
 - `correr.js --essencial`: «Tudo a zero», 20000 frases por língua e ruído. reais.txt 24/24. Saídas em `e-essencial-antes.txt` e `e-essencial-depois.txt`.
 - Ponta-a-ponta: 650/650.
-- Zonas voz, assistente e línguas: tudo verde. `linguas.test.js --rapido`: 164379 textos, 0 com palavras de outra língua.
-- Depois da última corrida do essencial e da ponta-a-ponta só mudou `corrigir.js`, na recusa de frases com alarme ou medicamento a mais. Voltei a correr percebe, corrigir, registo, brasil, línguas e os erros de propósito.
+- Zonas voz, assistente e línguas: tudo verde. `linguas.test.js --rapido`: 188788 textos, 0 com palavras de outra língua (corrida antes da última junção).
+- Essencial, ponta-a-ponta, conversas, medicamentos, doses (791/791), percebe, corrigir, pergunta-periodo, números, brasil, conversa, registo, voz, hora-entre, repetidas e nlu correram sobre a junção final (83575d2). Respostas (662/662), guia, nano, aprender, mic-extras, línguas e as 60 frases correram no commit 7881d50, antes da última correção e da última junção.
 
 ### Horas a amarelo (essencial)
 
@@ -276,23 +276,23 @@ O teste é `tests/assistente/percebe.test.js`, com frases inventadas em `percebe
 | fr | leve | 14,6% | 14,6% |
 | fr | forte | 14,7% | 14,7% |
 
-AMARELO_NOTA
+Sobe só em es com ruído forte, de 14,4% para 14,5%, e não ficou resolvido. Nas frases que comparei uma a uma, a subida é a app a dizer que a hora do medicamento veio da ação ao lado, em vez de usar a hora atual em silêncio.
 
 ### Conversas longas (5000 por língua, antes → depois)
 
 | Língua | Registos perdidos | A mais sem destaque | Inventados | Trocados sem destaque | Hora errada sem amarelo | Horas a amarelo | Conversas certas |
 |---|---|---|---|---|---|---|---|
-| pt | 54 → 54 | 31 → 31 | 1 → 3 | 136 → 135 | 230 → 231 | 9142 → 9112 | 66,6% → 66,6% |
-| pt-BR | 76 → 75 | 44 → 44 | 2 → 2 | 236 → 238 | 236 → 238 | 9070 → 9027 | 65,6% → 65,7% |
-| en | 32 → 32 | 85 → 85 | 1 → 2 | 202 → 203 | 259 → 259 | 9656 → 9662 | 52,2% → 52,3% |
-| es | 64 → 65 | 41 → 41 | 3 → 3 | 172 → 174 | 217 → 217 | 9197 → 9197 | 55,3% → 55,3% |
-| fr | 131 → 131 | 47 → 47 | 5 → 5 | 242 → 246 | 292 → 294 | 10163 → 10158 | 51,2% → 51,2% |
+| pt | 54 → 54 | 31 → 31 | 1 → 3 | 136 → 135 | 230 → 231 | 9142 → 9115 | 66,6% → 66,6% |
+| pt-BR | 76 → 75 | 44 → 44 | 2 → 2 | 236 → 238 | 236 → 238 | 9070 → 9029 | 65,6% → 65,7% |
+| en | 32 → 32 | 85 → 84 | 1 → 2 | 202 → 201 | 259 → 259 | 9656 → 9663 | 52,2% → 52,3% |
+| es | 64 → 63 | 41 → 41 | 3 → 3 | 172 → 173 | 217 → 217 | 9197 → 9199 | 55,3% → 55,3% |
+| fr | 131 → 132 | 47 → 47 | 5 → 5 | 242 → 241 | 292 → 292 | 10163 → 10157 | 51,2% → 51,2% |
 
 Sem mudança de fundo. Os inventados sobem de 1 para 3 em pt e de 1 para 2 em en, em cerca de 34 mil ações por língua: a duração de um intervalo («das 6 e 15 às 6 e 30») fica no sono da frase seguinte. Nos casos que vi, a hora já estava errada antes e continua a amarelo.
 
 ### Erros de propósito
 
-16 em 16 apanhados: `python3 docs/relatorios/e-erros-assistente.py`, saída em `e-erros-assistente.txt`. Na primeira corrida passaram 3 (E9, E11, E14). Acrescentei os testes que faltavam. Nessa altura apareceu um erro verdadeiro, já corrigido: «Afinal tem 39,9 de febre e não acorda» era tratada como correção e não como alarme.
+31 em 31 apanhados: `python3 docs/relatorios/e-erros-assistente.py`, saída em `e-erros-assistente.txt`. Na primeira corrida passaram 3 (E9, E11, E14). Acrescentei os testes que faltavam. Nessa altura apareceu um erro verdadeiro, já corrigido: «Afinal tem 39,9 de febre e não acorda» era tratada como correção e não como alarme.
 
 ## Teste existente alterado: a rever
 
