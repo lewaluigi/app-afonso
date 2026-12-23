@@ -24,7 +24,7 @@ E = [
  ('E20 a dúvida volta a ter «Corrigir» como botão principal', C, "${q.unsure ? `<button", "${false ? `<button", 'med'),
  ('E21 a hora dita ao apagar é ignorada', C, "R = R.filter(r => scIsAt(r, at));", "", 'med'),
  ('E22 a pergunta por um xarope vira pergunta por qualquer medicamento', N, "(part.length ? part : c.filter(w => NLU_MED_FORM.has(w)))", "(part)", 'med'),
- ('E23 «dois ml e meio» volta a ser 2 ml', L, "s = lgHalves(s, lc);", "", 'med'),
+ ('E23 «dois ml e meio» volta a ser 2 ml', V, "|| long(all, off) ? m : `${i}${sep}5 ${u}`; });", "|| long(all, off) ? m : m; });", 'med'),
  ('E24 ml de um medicamento desconhecido é biberão', L, "|| !!medHit || !!doseOf", "|| !!medHit", 'med'),
  ('E25 a dose em mg perde-se', L, "if (mg && !dm && !sp)", "if (false)", 'med'),
  ('E26 «não dei» fica como toma', L, "else if (isMed && /(?:^| )(?:nao", "else if (false && /(?:^| )(?:nao", 'med'),
