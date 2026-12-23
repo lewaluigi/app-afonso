@@ -118,7 +118,7 @@ const SC_W = {
   pt: {
     strong: /^(?:(?:ups|oops|opa|ai|ah|oh|desculpa|desculpem|nao)[\s,.!]+)*(?:(?:foi|houve|ha) (?:um )?)?(?:engano(?: meu)?|enganei-me|enganei|enganamo-nos|errei|erro(?: meu)?|errado|esta (?:errado|mal)|correcao|corrige|corrigir|corrijo|retifico|emenda|emendar|quero corrigir)\b[\s,.:;!-]*/,
     mid: 'afinal|alias|na verdade', weak: /^(?:(?:ups|oops|ah|oh)[\s,.!]+)?(?:afinal(?: de contas)?|alias|desculpa|perdao|na verdade|na realidade|ou melhor|melhor dizendo|quer dizer|nao(?=\s*,))[\s,.:;!-]+/,
-    cop: '(?:foi|foram|era|eram|tinha|teve|e|sao)', not: 'nao', also: /\btambem\b/, inst: '(?:em vez|ao contrario|no lugar) d[aeo]s?', last: /\b(ultim[ao]|anterior|de ha pouco|que (?:acabei|registei|escrevi|guardei|pus))\b/, rec: /\b(registos?|registros?|isso|isto|esse|este|que (?:acabei|registei|escrevi|guardei|pus))\b/,
+    cop: '(?:foi|foram|era|eram|tinha|teve)', not: 'nao', also: /\btambem\b/, inst: '(?:em vez|ao contrario|no lugar) d[aeo]s?', last: /\b(ultim[ao]|anterior|de ha pouco|que (?:acabei|registei|escrevi|guardei|pus))\b/, rec: /\b(registos?|registros?|isso|isto|esse|este|que (?:acabei|registei|escrevi|guardei|pus))\b/,
     del: /^(?:(?:ups|nao|engano|enganei-me|por favor|podes)[\s,.!]+)*(?:apaga|apagar|apague|elimina|eliminar|remove|remover|anula|anular|deita fora|tira|desfaz)\b/, end: /\b(acordou|acabou|terminou|ate as|parou)\b/, all: /\b(tudo|todos|todas)\b/
   },
   en: {
@@ -150,17 +150,19 @@ function scKinds(L, t) {
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
-// only values and little words, no action: "foram 120", "era na direita", "foi às 10h30"
-function scValues(L, t) {
-  const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, W = scNorm(t).split(/\s+/).filter(Boolean); if (!W.length) return false; let val = 0;
-  for (const w of W) {
-    if (/^\d/.test(w) || NW[w] != null || [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, ...Object.values(L.col), ...Object.values(L.cons)].some(re => re.test(' ' + w + ' ')) || L.med.test(' ' + w + ' ')) { val++; continue; }
-    if (L.starters.test(w) && !/^(foi|era|was|is|fue|est|etait|a|had|tinha|teve|esta)$/.test(w)) return false;
-    if (LG_LINK.test(w) || L.fillers.test(w) || LG_TW.test(w) || PREP0.test(w) || LG_UNIT.test(w) || LG_WHENW[lgLc(L)].test(w) || /^(so|apenas|mesmo|foi|foram|era|eram|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas)$/.test(w)) continue;
-    return false;
+const SC_SMALL = /^(so|apenas|mesmo|foi|foram|era|eram|only|just|it|was|were|solo|fue|fueron|eran|seulement|c|etait|leite|leche|milk|lait|lado|side|cote|mama|peito|breast|pecho|sein|hoje|cerca|volta|por|min|ml|the|los|las|nao|not|no|pas|hora|horas|hour|heure|dose|dosis|para|pour|to|for)$/;
+// the words that are neither a value nor a little word: "sangue" in "o cocó tinha sangue"
+function scExtra(L, t) {
+  const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, VAL = [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, L.med, ...Object.values(L.col), ...Object.values(L.cons)], out = []; let val = 0;
+  for (const w of scNorm(t).split(/\s+/).filter(Boolean)) {
+    if (/^\d/.test(w) || NW[w] != null || VAL.some(re => re.test(' ' + w + ' '))) { val++; continue; }
+    if (LG_LINK.test(w) || L.fillers.test(w) || LG_TW.test(w) || PREP0.test(w) || LG_UNIT.test(w) || LG_WHENW[lgLc(L)].test(w) || SC_SMALL.test(w)) continue;
+    out.push(w);
   }
-  return val > 0;
+  out.val = val; return out;
 }
+// only values and little words, no action: "foram 120", "era na direita", "foi às 10h30"
+const scValues = (L, t) => { const e = scExtra(L, t); return e.val > 0 && e.every(w => /^(is|est|a|had|tinha|teve|esta)$/.test(w)); };
 // What a sentence of the bar corrects, or null when it is not a correction: { del } or { x, old, kinds, soft }
 function scRead(text) {
   const L = lgL(), lc = lgLc(L), Q = SC_W[lc], t = String(text || '').normalize('NFC').trim(); if (!t || /\?\s*$/.test(t) || t.split(/\s+/).length > 26) return null;
@@ -189,7 +191,7 @@ function scRead(text) {
     if (!(weak && kinds.length && /^(afinal|al final|en realidad|actually|en fait|finalement|na verdade)/.test(f))) return null;
     return { x, old, kinds, soft: true, text: t, also: Q.also.test(lgFlatS(x)) };
   }
-  return { x, old, kinds, text: t, also: Q.also.test(lgFlatS(x)), bare: !strong && !weak && !old && !lastX };
+  return { x, old, kinds, strong, text: t, also: Q.also.test(lgFlatS(x)), bare: !strong && !weak && !old && !lastX };
 }
 // the changes a value makes in one record: only what is different from what it has
 function scChange(L, r, body, also, now) {
@@ -239,6 +241,7 @@ function scRecs(q, now) {
   const all = SC_KINDS.flatMap(k => list(k)).filter(r => r.ts && r.ts <= now + MIN && now - at(r) <= (q.kinds.length ? 7 : 1) * DAY).sort((a, b) => at(b) - at(a)).slice(0, 60);
   return [...new Set([...last, ...all])];
 }
+const scMore = (L, t) => { const Q = SC_W[lgLc(L)]; return scExtra(L, t).filter(w => (!L.starters.test(w) || /^(sym|note|bath)$/.test(lgKindW(L, w))) && !Q.last.test(w) && !Q.rec.test(w) && !Q.also.test(w) && !Q.end.test(w) && !/^(tinha|teve|had|tenia|tuvo|avait|s'est|s'etait|it's)$/.test(w)); };
 function scFind(q, now) {
   const L = lgL(), R = scRecs(q, now), W = ' ' + scNorm(q.x + ' ' + (q.old || '') + ' ' + q.text) + ' ';
   const named = q.kinds.length ? R.filter(r => q.kinds.includes(vfKind(r)) || r.k === 'feed' && q.kinds.includes('feed') || q.kinds.some(k => /^(weight|height)$/.test(k)) && r.k === 'growth' || q.kinds.includes('temp') && r.k === 'temp') : R;
@@ -246,13 +249,15 @@ function scFind(q, now) {
   const meds = named.filter(r => r.k === 'med' && r.name && W.includes(' ' + scNorm(r.name).trim().split(' ')[0]));
   const pool = meds.length ? meds : named;
   if (q.del) return pool.slice(0, 3).map(r => ({ r }));
-  const hits = [];
+  // every word said has to be in the change: "o cocó tinha sangue" is more than a nappy with poo, so it is not a correction
+  const more = scMore(L, q.x);
+  const hits = [], fam = k => /^(breast|bottle|solid|feed)$/.test(k) ? 'feed' : /^(weight|height|head|growth)$/.test(k) ? 'growth' : /^(temp|sym)$/.test(k) ? 'temp' : k === 'woke' ? 'sleep' : k;
   for (const r of pool.slice(0, 40)) {
     let ch = scChange(L, r, q.x, q.also, now), och = q.old ? scChange(L, r, q.old, false, now) : null, om = 0;
     if (och) om = Object.keys(och).length ? 0 : 1; // what it is said not to be is what the record has
     if (!ch) continue;
     if (!Object.keys(ch).length) { hits.push({ r, same: 1, om }); continue; }
-    const o = scApply(r, ch); if (!o || !scDiff(r, o).length || !clean({ ...o })) continue;
+    const o = scApply(r, ch), said = o ? ' ' + scNorm([o.name, o.food].filter(Boolean).join(' ')) + ' ' : ''; if (more.some(w => !said.includes(w) && !(lgKindW(L, w) && !/^(sangue|sangre|sang|blood\w*)$/.test(w) && fam(lgKindW(L, w)) === fam(vfKind(r))))) continue; if (!o || !scDiff(r, o).length || !clean({ ...o })) continue;
     hits.push({ r, o, om });
     if (hits.filter(h => h.o).length >= 4) break;
   }
@@ -265,9 +270,13 @@ const scLine = r => { const [a, b] = describe(r), d = day0(r.ts) === day0(Date.n
 function scOpen(text, voice) {
   if (scPass || !me || VIEWER()) return false;
   let q = null; try { q = scRead(text); } catch (e) { return false; } if (!q) return false;
+  // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
+  if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
+  if (typeof nluParse === 'function' && !(q.kinds.length === 1 && q.kinds[0] === 'temp') && !q.del) { let P = null; try { P = nluParse(String(text).replace(/\d+/g, ' '), null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return false; }
   const now = Date.now(), H = scFind(q, now);
   if (q.soft && !(H[0] && H[0].o && now - (H[0].r.end || H[0].r.ts) < 6 * 3600e3)) return false;
   if (q.bare && !H.length) return false;
+  if (!H.length && !q.strong && !q.old && !q.del && scMore(lgL(), q.x).length) return false; // "afinal o cocó tinha sangue": says more than a value
   SC = { q, voice, H, i: 0, text: String(text) }; scSheet(); return true;
 }
 function scSheet() {
