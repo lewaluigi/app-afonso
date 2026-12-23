@@ -132,6 +132,7 @@ async function cloudSync(manual) {
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
       if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } for (const [id, l] of was) if (l) held.add(id); full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
+      if (touched.size) { cache = {}; render(); } // what came counts at once, without waiting for what this phone still has to send (T-103o)
       if (!unsaved.size) LS.set('csince', Math.max(since, last)); if (rows.length < 500) break; // (with records only on the screen, the place waits: once sent, they are read again from here)
     }
     if (!full) { cloudSync.over = Date.now(); if (all) LS.set('cfull', 1); }

@@ -854,7 +854,7 @@ function readDraft() {
     if (x.t === 'ch' || x.t === 'col') { const v = $(`.chips[data-n="${x.n}"]`, sh).dataset.val; if (v) draft[x.n] = v; else delete draft[x.n]; continue; }
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
-    else if (x.t === 'dt') { if (el.value) draft[x.n] = new Date(el.value).getTime(); else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
+    else if (x.t === 'dt') { if (el.value) { const o = [+el.dataset.t, draft[x.n]].find(t => t > 0 && toLocal(t) === el.value); draft[x.n] = o ? Math.floor(o / MIN) * MIN : new Date(el.value).getTime(); /* not touched: the same moment, also in the hour that happens twice in October (T-103o) */ } else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
     else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
@@ -1013,7 +1013,7 @@ const A = {
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
-  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
+  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }

@@ -94,7 +94,7 @@ function nanoCheck(o, now) {
       const type = one(it.type, NANO_TYPES, 'type'); if (!type) throw new Error('type');
       // when: a clock time in the last 24 hours, or minutes ago; otherwise now
       let ts = now; const told = it.time != null || it.minutes_ago != null;
-      if (it.time != null) { const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(it.time)); if (!m) throw new Error('time=' + it.time); const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); ts = d.getTime(); if (ts > now + 5 * MIN) ts -= DAY; }
+      if (it.time != null) { const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(it.time)); if (!m) throw new Error('time=' + it.time); const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); ts = d.getTime(); if (ts > now + 5 * MIN) { d.setDate(d.getDate() - 1); ts = d.getTime(); } }
       else if (it.minutes_ago != null) ts = now - num(it.minutes_ago, 0, 1440, 'minutes_ago') * MIN;
       const dur = num(it.duration_min, 1, type === 'sleep' ? 900 : type === 'tummy' ? 120 : 180, 'duration_min');
       const side = one(it.side, ['L', 'R', 'B'], 'side'), unit = one(it.unit, ['ml', 'oz'], 'unit');
