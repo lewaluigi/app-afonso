@@ -105,7 +105,7 @@ function vfAnswer(text) {
     if (v && v !== 'y' && v !== 'none' && !(parseFloat(v.replace(',', '.')) > 15) && !lgAsks(lgDraft).some(a => a.f === 'ml')) {
       // it may be something else: another medicine, a small amount of milk or, with no unit said ("15"), the minutes, the hour, the temperature or the
       // weight of another record. A dose is never changed on a guess
-      const bare = !new RegExp(VF_DU, 'iu').test(text), else_ = lgDraft.some(r => r !== Q[0] && !r._unk && (r.k === 'med' || r.ml > 0 && r.ml <= 30 || bare && (r.c || r.kg || r.cm || r.k !== 'sleep' && r.end > r.ts)));
+const bare = !new RegExp(VF_DU, 'iu').test(text), nv = parseFloat(v.replace(',', '.')), else_ = lgDraft.some(r => r !== Q[0] && !r._unk && (r.k === 'med' || r.ml > 0 && (r.ml <= 30 || r.ml <= nv * 4) || bare && (r.c || r.kg || r.cm || r._t || r.end > r.ts)));
       if (else_ || bare && lgAsks(lgDraft).some(a => a.f === 'min' || a.f === 'when')) return vfWhich();
       lgSetDose(Q[0], v); lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1; toast(tr('Corrigido.')); lgSheet(); return true; } }
   // "não foram 5 ml, foram 3 ml": the value denied says which record it is. One record with it: that one changes and no other; none or two: asked
