@@ -9,3 +9,6 @@ Comando: `CACA_RITMO=2 node tests/assistente/caca/caca.js web-beta <semente> 30`
 | 41 e 42 | 8 diferenças em cada | Defeito da app: a lista somava duas vezes sonos sobrepostos | Sem diferenças |
 | 43 | 5 diferenças | Defeito do ensaio: um telemóvel apagou e anulou sem rede, e o outro apagou sem saber. São mudanças ao mesmo tempo, e o registo pode ficar | As 5 desapareceram (`5f433de`) |
 | 43, outra vez | 1 diferença | Defeito do ensaio: com o telemóvel cheio, trocar de bebé mostrou «Armazenamento cheio: exporta os dados», e o ensaio só conhecia «O telemóvel está sem espaço» | Aceita os dois avisos; sem aviso, continua a falhar |
+| 43 e 44 | Com o ensaio corrigido, sobre o código da app de `5f433de` | | Sem diferenças nas duas |
+
+Falta repetir com sementes novas sobre o commit final da 104, depois de junto o trabalho do assistente.
