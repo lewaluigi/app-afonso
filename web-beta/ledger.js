@@ -1874,14 +1874,21 @@ function lgRoute(text) {
 // Half an update: this file is new and rede.js, or the app.js that warns when a sheet is closed, is still missing or old. Nothing
 // is read or kept from a sentence without the net of medicines: it is said, and what was said stays in the box.
 const LG_NET = 1;
-function lgHalf(text, broke) {
-  if (!broke && typeof mdGate === 'function' && typeof APP_NET === 'number') return false;
-  const T = { pt: 'A atualização da app ficou a meio e a frase não foi registada. Liga à internet, fecha a app e abre-a outra vez.', 'pt-BR': 'A atualização do app ficou pela metade e a frase não foi registrada. Conecte-se à internet, feche o app e abra de novo.', en: 'The app update stopped halfway and the sentence was not logged. Connect to the internet, close the app and open it again.', es: 'La actualización de la app se quedó a medias y la frase no se ha registrado. Conéctate a internet, cierra la app y ábrela otra vez.', fr: "La mise à jour de l'app s'est arrêtée à mi-chemin et la phrase n'a pas été notée. Connectez-vous à internet, fermez l'app et rouvrez-la." };
-  const el = $('#lgin'); if (el && text) el.value = text; alert((T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt) + (text ? '\n\n«' + text + '»' : '')); return true;
+const LG_HALF = { pt: 'A atualização da app ficou a meio e a frase não foi registada. Liga à internet, fecha a app e abre-a outra vez.', 'pt-BR': 'A atualização do app ficou pela metade e a frase não foi registrada. Conecte-se à internet, feche o app e abra de novo.', en: 'The app update stopped halfway and the sentence was not logged. Connect to the internet, close the app and open it again.', es: 'La actualización de la app se quedó a medias y la frase no se ha registrado. Conéctate a internet, cierra la app y ábrela otra vez.', fr: "La mise à jour de l'app s'est arrêtée à mi-chemin et la phrase n'a pas été notée. Connectez-vous à internet, fermez l'app et rouvrez-la." };
+function lgHalf(text) {
+  if (typeof mdGate === 'function' && typeof APP_NET === 'number') return false;
+  return lgKeep(text, LG_HALF);
 }
-// an error halfway through a sentence never makes it vanish: it is said, and the sentence goes back to the box
-function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { if (e instanceof ReferenceError) lgHalf(String(text || '').trim(), true); throw e; } }
-function lgTalk(text) { try { lgTalk1(text); } catch (e) { if (e instanceof ReferenceError) lgHalf(String(text || '').trim(), true); throw e; } }
+// the sentence goes back to the box, and the message says why; always true
+function lgKeep(text, T) { const el = $('#lgin'); if (el && text) el.value = text; alert((T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt) + (text ? '\n\n«' + text + '»' : '')); return true; }
+// Any error halfway through a sentence is said, and the sentence never vanishes. A name that does not exist is a file that did
+// not arrive (an update cut halfway); any other error is the app's own, and the message does not speak of updates.
+function lgBroke(text, e) {
+  text = String(text || '').trim(); if (e instanceof ReferenceError) return lgKeep(text, LG_HALF);
+  return lgKeep(text, { pt: 'Algo correu mal na app e a frase não foi registada. Está outra vez na caixa de escrever: tenta de novo, ou regista com os botões.', 'pt-BR': 'Algo deu errado no app e a frase não foi registrada. Ela está de novo na caixa de texto: tente outra vez ou registre com os botões.', en: 'Something went wrong in the app and the sentence was not logged. It is back in the text box: try again, or log it with the buttons.', es: 'Algo ha fallado en la app y la frase no se ha registrado. Está otra vez en el cuadro de texto: inténtalo de nuevo o regístralo con los botones.', fr: "Un problème est survenu dans l'app et la phrase n'a pas été notée. Elle est de nouveau dans la zone de texte : réessayez, ou notez avec les boutons." });
+}
+function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }
+function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
@@ -1914,7 +1921,7 @@ async function lgNano(text, plan) {
   let c = null; try { c = await nanoUnderstand(text, Date.now()); } catch (e) { c = null; }
   if (bar) bar.classList.remove('busy');
   if (lgCtx) lgCtx.nano = c ? lgSnap(c.recs) : null;
-  lgFlow(c ? lgMerge(plan, c.recs) : plan);
+  try { lgFlow(c ? lgMerge(plan, c.recs) : plan); } catch (e) { lgBroke(lgCtx && (lgCtx.shown || lgCtx.heard) || text, e); throw e; } // (too late for lgSubmit and lgTalk to see it)
 }
 
 // ---------- a long talk (conversa.js): one sheet with a summary, the words, the records by time and the questions ----------

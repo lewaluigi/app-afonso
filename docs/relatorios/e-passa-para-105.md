@@ -39,3 +39,12 @@
 - «it has 5 ml of calpol» com a dose escrita: vai vazia.
 - «às 14h e 7 à menina» lida 14:07: fica 14:00 e avisa a segunda toma.
 - «brufen às 10h e ben-u-ron às 14h» com a hora trocada: ficam os dois, 10:00 e 14:00, com o pedido para confirmar a hora.
+
+## Do sexto verificador da rede da 103 (d-verificador-rede-6.md)
+
+Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina» / «and 7 to my son». Ficam para a 105:
+
+- «le da 5 ml de dalsy» (presente) traz a dose 5 ml em vez de a deixar por confirmar.
+- «je lui ai donné 5 ml de doliprane» deixa a dose vazia sem necessidade.
+- «às 14h e 7 no hospital»: a hora fica certa (14:07), mas a dose vai vazia com aviso, porque o 7 também conta como quantidade. Já era assim.
+- «il a bu de la javel à 15h» perde-se sem aviso (não é um medicamento).

@@ -252,8 +252,16 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
-// "às 14h e 7 à menina": what comes after the number is somebody, so it is another dose and not 14:07 ("e 20 à tarde" are minutes)
-const mdFor = (T, k) => { if (!/^(?:a|ao|aos|as|al|para|pra|pro|to|for|pour|au|aux)$/.test(T[k] || '')) return false; let j = k + 1; while (/^(?:o|a|os|as|la|le|l|el|los|las|the|his|her|my|meu|minha|mi|su|mon|ma|son|sa|outro|outra|other|otro|autre)$/.test(T[j] || '')) j++; return /^[a-z]{2,}$/.test(T[j] || '') && !MD1_WHEN.has(T[j]) && !/^(?:horas?|hours?|heures?|uma?|una?|une|one|duas|dos|deux|two|tres|trois|three)$/.test(T[j]); };
+// "às 14h e 7 à menina", "e 7 na menina", "and 7 to my son": what comes after the number is somebody, so it is another dose and
+// not 14:07. "e 20 à tarde", "e 7 no hospital" and "e 7 na cama" are minutes. A word that is not known counts as somebody:
+// then the dose is left empty and the person is told, instead of an hour nobody said.
+const MD_FOR_DET = /^(?:o|a|os|as|la|le|l'?|el|los|las|the|his|her|my|your|our|meu|minha|teu|tua|seu|sua|nosso|nossa|mi|tu|su|mon|ma|ton|ta|son|sa|outro|outra|other|otro|otra|autre)$/, MD_FOR_ONE = /^(?:son|her|outro|outra|other|otro|otra|autre)$/;
+const MD_FOR_AT = new Set('domingo segunda terca quarta quinta sexta sabado semana altura hora mesma mesmo dia madrugada vespera hospital centro clinica farmacia urgencia urgencias consulta creche escola infantario casa sala quarto cozinha varanda jardim parque praia piscina rua carro carrinho autocarro onibus comboio trem aviao metro barco viagem hotel restaurante cafe loja supermercado shopping banco cama berco colo cadeira cadeirinha sofa chao banho banheiro almoco jantar lanche ceia mamada sesta soneca sono boca barriga seringa colher copo biberao mamadeira leite papa papinha sopa iogurte agua sumo suco maximo minimo total fim final inicio comeco meio'.split(' '));
+const mdFor = (T, k) => {
+  const p = T[k] || '', at = /^(?:na|no|nas|nos)$/.test(p); if (!at && !/^(?:a|ao|aos|as|al|para|pra|pro|to|for|pour|au|aux)$/.test(p)) return false;
+  const word = w => /^[a-z]{2,}$/.test(w || '') && !MD1_WHEN.has(w) && !/^(?:e|y|et|and|ou|or|mas|but|pero|mais)$/.test(w); let j = k + 1; while (MD_FOR_DET.test(T[j] || '') && word(T[j + 1])) j++;
+  const w = T[j]; return word(w) && (!MD_FOR_DET.test(w) || MD_FOR_ONE.test(w)) && !(at && MD_FOR_AT.has(w)) && !/^(?:horas?|hours?|heures?|uma?|una?|une|one|duas|dos|deux|two|tres|trois|three)$/.test(w);
+};
 // A simple sentence. Only then does the dose come already written. No list of dangerous words is ever complete ("parte dos 5 ml",
 // "com 5 ml de água", "sobraram 5 ml"), so the lists are of what changes nothing, and the sentence must also have the shape:
 // one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
