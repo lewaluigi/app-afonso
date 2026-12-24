@@ -372,7 +372,7 @@ Pedida pelo dono em 23/12, em vez de mais regras por frase. Código: `web-beta/r
 
 **Frases cegas.** Conjuntos de 500 frases, em cinco línguas, escritos por agentes que não viram o código. Cada conjunto é cego só na primeira passagem. As saídas estão em `d-rede-cegas.txt`.
 
-| Conjunto | Gravadas sem confirmação | Perdidas sem aviso (leituras) | Frases com perda | Dose errada já escrita |
+| Conjunto (500 frases, primeira passagem) | Gravadas sem confirmação | Perdidas sem aviso (leituras) | Frases com perda | Dose errada já escrita |
 |---|---|---|---|---|
 | 1 | 1 (um nome com dois espaços, que o teste não reconheceu) | 59 | | 4 |
 | 2 | 0 | 43 | | 0 |
@@ -382,9 +382,9 @@ Pedida pelo dono em 23/12, em vez de mais regras por frase. Código: `web-beta/r
 | 6 | 0 | 5 | 3 | 0 |
 | 7 | 0 | 11 | 5 | 0 |
 | 8 | 0 | 5 | 3 | 0 |
-| 9 | a preencher | | | |
+| 9 | 0 | 4 | 3 | 0 |
 
-As contagens são por leitura: cada frase de texto é lida também como conversa contínua. Os conjuntos 5 a 8 mostram porque foi precisa a garantia por construção: por mais regras que haja, ficavam sempre 2 a 5 frases em 500.
+As contagens são por leitura: cada frase de texto é lida também como conversa contínua. No conjunto 9 houve ainda 4 leituras em que só apareceu a linha discreta com «Registar toma». Depois das correções, os nove conjuntos dão zero perdidas. Os conjuntos 5 a 9 mostram porque foi precisa a garantia por construção: por mais regras que haja, ficavam sempre 2 a 5 frases em 500.
 
 **O que custa ao utilizador.** Em 1701 frases normais de voz, sem medicamento, a app faz uma pergunta sem razão em 24 (1,4%). A linha discreta aparece em cerca de uma em cada cinco. Nas frases normais escritas de propósito para enganar, a pergunta aparece em cerca de uma em cada quatro. Na maior parte das tomas a dose tem de ser tocada ou escrita: a regra pedida esvazia-a sempre que há mais do que uma quantidade na frase, mesmo que a outra seja leite ou temperatura.
 
@@ -400,5 +400,34 @@ As contagens são por leitura: cada frase de texto é lida também como conversa
 | G6 Em mãos livres, um «sim» gravava com a folha já fechada | Fechar a folha desliga o microfone e a confirmação | G6, R24 |
 
 Também tinham ficado por apanhar cinco dos erros que o verificador pôs de propósito (m7, m8, m9, m12 e m13): têm agora teste (R25 a R29).
+
+**Segundo verificador independente: reprovada.** O relatório está em `d-verificador-rede-2.md`, sem edições, sobre o commit 2f749d7. Em 2361 leituras, nenhuma toma foi gravada sem confirmação. Havia dois defeitos:
+
+| Defeito | Correção | Teste |
+|---|---|---|
+| R1 Numa pergunta curta com «?», 17 frases perdiam a toma sem aviso | Uma pergunta que fala de um medicamento avisa sempre, ou diz «Esta pergunta não registou nenhuma toma», com o botão «Registar toma» | R1 em `rede.test.js`, erro R31 |
+| R2 Em 19 frases, a hora ou o dia já vinham errados e sem alerta (já era assim em f72eac4) | «anoche a las 9» e «há 1h30» ficam certas; quando sobra na frase um dia ou uma hora por usar, a confirmação pede «Confirma também a hora» | R2, erro R32 |
+
+O erro m8, que tinha passado, tem agora teste próprio (R26).
+
+**Terceiro verificador independente: reprovada por um defeito.** O relatório está em `d-verificador-rede-3.md`, sem edições, sobre o commit c9f17b8. Em 3618 leituras, zero tomas gravadas sem confirmação, zero perdidas sem aviso e nada pior do que em f72eac4.
+
+| Defeito | Correção | Teste |
+|---|---|---|
+| D1 Em 37 frases, a única quantidade não era a dose («dei parte dos 5 ml», «com 5 ml de água», «sobraram 5 ml»), e a confirmação já a trazia escrita sem aviso (já era assim, e pior, em f72eac4) | A dose só vem escrita se a frase for simples: quem deu, um medicamento, uma quantidade e quando. Com qualquer outra palavra fica vazia, com a quantidade dita num botão | D1 em `rede.test.js`, erro R33 |
+
+**Confirmação do mesmo verificador: reprovada por uma variante do mesmo defeito.** Relatório em `d-verificador-rede-4.md`, sobre o commit 74e6752. O convite passou. Em 29 frases, como «dei brufen às 14h, 5 ml de antibiótico», todas as palavras eram inofensivas, mas a quantidade era de outra coisa (D1b). A regra passou a exigir também a forma da frase: a quantidade encostada ao nome, um só medicamento, um só momento, e quem deu antes do verbo. Teste: D1 em `rede.test.js`, erros R33 e R34.
+
+**Segunda confirmação: aprovada, com uma ressalva.** Relatório em `d-verificador-rede-5.md`, sobre o commit fba3329: 2736 leituras, zero gravadas sem confirmação, zero perdidas. A ressalva eram três frases raras («dei meio 5 ml de brufen»), em que a dose ainda vinha escrita. Pela regra do dono, uma dose errada sem aviso corrige-se antes de publicar: corrigido a seguir, com «há 5 ml», «dá 5 ml» (ninguém disse que foi dado) e «às 14h e 3 à menina» (outra toma, e não 14:03).
+
+Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta das palavras que não mudam nada, e tudo o resto esvazia a dose. O custo é um toque a mais em quase todas as frases compridas.
+
+**Passam para a versão seguinte (não reprovam):** as horas e dias errados da lista única do terceiro verificador (127 frases, 103 delas com pedido para confirmar a hora em todos os modos e 11 sem alerta em nenhum, como «às 14h da véspera» e «às 14.30»), «brufen às 10h e ben-u-ron às 14h» que abre o segundo com a hora do primeiro e avisa que falta o outro, e os restantes menores do mesmo relatório.
+
+**«Verificar tudo» 51484107604 (74e6752), vermelho em duas zonas, explicado.** Na zona «copia», duas frases novas do convite usavam `{n}` em vez de `{a}`, a forma deste ficheiro, e a verificação das traduções não as reconhecia: corrigido na app. Na zona «dados», a folha nova que explica porque não chegou nenhum registo, pedida pelo dono, abria ao entrar numa família vazia e o robô não a fechava: o teste passou a confirmar o texto e a fechá-la com o botão, como faz uma pessoa. As outras zonas passaram.
+
+**Convite da família (pedido de 24/12).** Relatório em `d-convite.md`. No teste com dois telemóveis simulados, com o código antigo, quem convida tem 23 registos, o browser recebe 23 e a app da Mãe fica com 0: é o problema que o utilizador viu. Na 103, o convite aberto num browser Android mostra primeiro «Copiar código», para colar na app. O histórico do browser continua a guardar a ligação completa, o que uma página não consegue apagar; o «Ler QR» dentro da app, na 104, evita passar pelo browser.
+
+**Falha da zona «salvar» no GitHub (execução 51469224430, commit 2f749d7), explicada.** A parte `dados-voltar` correu às 00:05, hora de Lisboa. O teste cria registos a partir de «há 10 minutos» e desliza um deles na lista de hoje. A essa hora o registo mais recente é de ontem, às 23:55, e a lista de hoje está vazia: o teste não tinha em que tocar. Com o relógio parado, a mesma lista tem 17 linhas às 23:50, 0 às 00:05 e 1 às 00:12, o que também explica porque passou na repetição. A app estava certa e nenhum registo se perdeu. O teste corre agora num fuso em que são 14 horas; o que verifica não mudou.
 
 **Erros de propósito:** `d-erros-103t.py`, saída em `d-erros-103t.txt`.

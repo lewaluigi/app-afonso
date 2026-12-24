@@ -250,13 +250,42 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
+// A simple sentence. Only then does the dose come already written. No list of dangerous words is ever complete ("parte dos 5 ml",
+// "com 5 ml de água", "sobraram 5 ml"), so the lists are of what changes nothing, and the sentence must also have the shape:
+// one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
+const mdSet = s => new Set(s.split(' '));
+const MD1_GAVE = mdSet('dei demos deu deram pus gave given di dio dimos dieron puse donne mis'), MD1_TOOK = mdSet('tomou levou tomado had took tomo pris prise');
+const MD1_FAM = mdSet('pai mae avo avozinha vovo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo mamie papy papi maman nounou tata');
+const MD1_KID = mdSet('bebe menino menina filho filha baby boy girl nene nino nina');
+const MD1_SMALL = mdSet('dado dada foi has ha o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se um una uma un an une j ai il elle on lui l d du avons por en this just esta este cette ce est ete');
+const MD1_NOW = mdSet('agora now ahora maintenant'), MD1_WHEN = mdSet('hoje ontem manha tarde noite madrugada pelas pela today yesterday last morning afternoon evening night tonight noon midday midnight am pm h hoy ayer anoche manana noche mediodia medianoche hier matin soir midi minuit aujourd hui');
+const MD1_GENW = mdSet('xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine gotas');
+function mdSimple(t) {
+  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, src = mdFlat(t).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\bapres[- ]midi\b/g, 'soir').replace(/\bmeio[- ]dia\b/g, 'noon').replace(/\bmeia[- ]noite\b/g, 'midnight').replace(/½/g, ' 1/2 ');
+  const AGO = src.match(new RegExp(MD_AGO.source, 'g')) || [], f = src.replace(new RegExp(MD_AGO.source, 'g'), ' now '); if (/[^a-z0-9\s,.;:'\/-]/.test(f)) return false;
+  const T = f.match(/\d+(?:[.,]\d+)*(?:\/\d+)?|[a-z]+|[,.;:]/g) || [], isN = w => /^\d/.test(w || '') || typeof NW[w] === 'number' || /^(?:mil|mille|thousand|cem|cento|cien|ciento|cents?|hundred|virgula|ponto|coma|punto|virgule|point|comma)$/.test(w || ''), half = w => /^(?:mei[oa]|medi[oa]|half|demie?|cuarto|quart|quarter)$/.test(w || ''), and = w => /^(?:e|y|et|and)$/.test(w || '');
+  const N = mdNames(), key = N.list.length === 1 ? new Set(N.list[0].key.split(' ')) : null; if (N.list.length > 1) return false;
+  const isM = (w, i) => key ? key.has(w) && (w.length > 2 || i > 0 && key.has(T[i - 1]) && T[i - 1].length > 2) || key.has('vitamina') && MD1_GENW.has(w) && /^vitamin/.test(w) : MD1_GENW.has(w), M = T.map(isM), m0 = M.indexOf(true), m1 = M.lastIndexOf(true); if (m0 < 0 || M.slice(m0, m1 + 1).includes(false)) return false;
+  const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'), U = T.map((w, i) => i).filter(i => !M[i] && du.test(T[i])); if (U.length !== 1) return false;
+  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) && q0 === U[0] /* "meio 5 ml" is not 5 ml */ || and(T[q0 - 1]) && isN(T[q0 - 2]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
+  const gap = q1 < m0 ? T.slice(q1 + 1, m0) : m1 < q0 ? T.slice(m1 + 1, q0) : null; if (!gap || !(q1 < m0 ? gap.length < 3 && gap.every(w => /^(?:de|do|da|of|the|la|le|du|d|l|o|a|el)$/.test(w)) : !gap.length || gap.length === 1 && /^[,:]$/.test(gap[0]))) return false;
+  // one moment: an hour, "now", "two hours ago", or a day and a part of the day that go with one hour
+  const R = mdRead(t).H, now = T.filter(w => MD1_NOW.has(w)).length; if (new Set(R.map(h => h.h * 60 + h.m)).size > 1 || now > 1 || now && (R.length || T.some(w => MD1_WHEN.has(w) && w !== 'hoje' && w !== 'today' && w !== 'hoy'))) return false;
+  const HR = /^(?:h|hs|hrs?|horas?|hours?|heures?)$/; // ("5 ml por dia", "3 dias" are not a moment)
+  let w0 = -1, w1 = -1; const verb = T.findIndex(w => MD1_GAVE.has(w)), kid = new Set(mdKey(S().name || '').trim().split(' '));
+  const val = w => /^\d/.test(w) ? parseFloat(w.replace(',', '.')) : NW[w];
+  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
+    if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
+    if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
+    if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) && !(val(T[i + 1]) < 5) /* "às 14h e 3 à menina" is another dose, not 14:03 */ || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
+    return false; }
+  return !(w0 >= 0 && w0 < Math.min(q0, m0) && w1 > Math.max(q1, m1)); // the time on one side only: "de manhã dei 5 ml de brufen à noite"
+}
 // The dose that can go to the confirmation already written; '' when the person has to choose or write it
 function mdDose(r) {
   if (!r.dose) return ''; if (r._mdman === r.dose) return r.dose; // (written or chosen by the person)
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
-  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p)) return '';
-  // "125 mg supositório": the strength of each one, with nobody saying how many. It is chosen, never taken as given
-  if (/^(?:mg|mcg|ui)$/.test(R.Q[0].u) && new RegExp('\\b(?:' + MD_UNIT.un + ')\\b').test(mdFlat(t))) return '';
+  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || !mdSimple(t)) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
 }
 const mdPlain = r => { const R = mdRead(mdSaid()); return !R.no && !R.many && R.Q.length === 1 && !mdOdd(mdDoseParts(r.dose)); };

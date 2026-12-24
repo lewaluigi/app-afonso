@@ -7,11 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 E = [
  ('R1 grava sem passar pela confirmação', 'ledger.js', 'if (mdGate()) return;', ''),
- ('R2 a negação e a correção não esvaziam a dose', 'rede.js', '|| R.no || R.many ||', '|| R.many ||'),
- ('R3 duas quantidades não esvaziam a dose', 'rede.js', 'R.Q.length !== 1', 'R.Q.length < 1'),
- ('R4 dois medicamentos não esvaziam a dose', 'rede.js', '|| names.size > 1 || meds.size > 1 ||', '||'),
+ ('R2 a negação e a correção não esvaziam a dose', 'rede.js', '|| R.no || MD_UNSURE.test(mdFlat(t)) || R.many ||', '|| R.many ||', '|| mdOdd(p) || !mdSimple(t)) return', '|| mdOdd(p)) return'),
+ ('R3 duas quantidades não esvaziam a dose', 'rede.js', 'R.Q.length !== 1', 'R.Q.length < 1', '|| mdOdd(p) || !mdSimple(t)) return', '|| mdOdd(p)) return'),
+ ('R4 dois medicamentos não esvaziam a dose', 'rede.js', '|| names.size > 1 || meds.size > 1 ||', '||', '|| mdOdd(p) || !mdSimple(t)) return', '|| mdOdd(p)) return'),
  # há duas guardas para isto: a antiga (r._dq, posta por ledger.js) e a nova (mdOdd). Tirar só uma não muda nada no ecrã; tiram-se as duas
- ('R5 dose fora do habitual já escrita', 'rede.js', '|| mdOdd(p)) return', ') return', 'if (r._dq || r._hv ||', 'if ('),
+ ('R5 dose fora do habitual já escrita', 'rede.js', '|| mdOdd(p) || !mdSimple(t)) return', '|| !mdSimple(t)) return', 'if (r._dq || r._hv ||', 'if ('),
  ('R6 sem aviso depois dos conselhos de saúde', 'answer.js', 'mdCard(text) + `', '`'),
  ('R7 a mesma toma à mesma hora não pergunta', 'rede.js', 'Math.abs(x.ts - r.ts) <= 30 * 60e3', 'false'),
  ('R8 um «sim» só guarda tudo em mãos livres', 'rede.js', "const mdOk = r =>", "const mdOk = r => lgHands() || (r =>", ),
@@ -22,7 +22,7 @@ E = [
  ('R13 letra pequena', 'app.css', '#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1.7rem', '#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1rem'),
  ('R15 parte por explicar sem aviso', 'rede.js', 'if (!out.length) for (const c of mdLooseLeft', 'if (false) for (const c of mdLooseLeft'),
  ('R16 segunda toma sem aviso', 'rede.js', "out.push({ key: '+', name: '', plus: 1 })", "void 0"),
- ('R17 23:40 dito depois da meia-noite fica com a hora de agora', 'rede.js', 'x.setDate(x.getDate() - 1); ts', 'ts'),
+ ('R17 23:40 dito depois da meia-noite fica com a hora de agora', 'rede.js', '[at(x, h.m, 0), at(x, h.m, 1)]).filter(t => t <= now + 60e3)', '[at(x, h.m, 0), now]).filter(t => t <= now + 60e3)'),
  ('R18 toma contada dentro de uma pergunta (G1)', 'rede.js', 'if (mdTold(t)) return false;', ''),
  ('R19 o aviso só lê 300 letras (G2)', 'answer.js', "askState.full = String(text || '').trim();", "askState.full = text = String(text || '').trim().slice(0, 300);"),
  ('R20 «Guardar sem dose» por baixo da barra (G3)', 'app.css', '#sheet .mdbar{position:static;box-shadow:none}', '#sheet .mdbar{margin-top:-7rem;height:9rem}'),
@@ -38,6 +38,8 @@ E = [
  ('R30 sem a linha «não percebi nenhum medicamento»', 'rede.js', "return m + mdNone(!!m);", "return m;"),
  ('R31 uma pergunta que fala de um medicamento não diz nada', 'rede.js', "if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask') : '';", "if (mdOnlyAsk(text)) return '';"),
  ('R32 hora duvidosa sem pedido para a confirmar', 'rede.js', "${r._hq || tm.ask || R.H.length > 1 ||", "${r._hq || R.H.length > 1 ||"),
+ ('R33 dose escrita em frases que não são simples (D1)', 'rede.js', '|| mdOdd(p) || !mdSimple(t)) return', '|| mdOdd(p)) return'),
+ ('R34 a quantidade longe do nome conta como dose (D1b)', 'rede.js', "if (!gap || !(q1 < m0", "if (false && !(q1 < m0"),
  ('R14 nome desconhecido sem aviso', 'rede.js', 'for (const w of mdStrange(text))', 'for (const w of [])'),
 ]
 SO = sys.argv[1].split(',') if len(sys.argv) > 1 else None
