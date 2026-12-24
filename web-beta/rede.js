@@ -343,8 +343,10 @@ function mdDose(r) {
   if (!r.dose) return '';
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
   if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t) || !mdSimple(t)) return '';
-  const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
+  const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? mdSpelt(r.dose) : '';
 }
+// the sentence is read without accents; what is shown, and written when it is chosen, has them
+const mdSpelt = d => mdL() === 'pt' ? d.replace(/\bsupositorio(?=s?\b)/, 'supositório') : mdL() === 'fr' ? d.replace(/\bcomprime(?=s?$)/, 'comprimé') : d;
 const mdSign = r => [r.name || '', r.dose || '', r.ts].join('|'), mdOk = r => r._mdok != null && r._mdok === mdSign(r);
 const mdIs = (r, m) => { const a = mdKey(r.name).trim(), b = m.key; return !!a && (a === b || (' ' + a + ' ').includes(' ' + b + ' ') || (' ' + b + ' ').includes(' ' + a + ' ') || a.split(' ').some(x => b.split(' ').some(y => x.length > 4 && !/^vitamin/.test(x) && mdNear(x, y)))); };
 // medicines said that no record of the draft has
@@ -534,7 +536,9 @@ const mdTold = t => {
 };
 // "quantos ml de brufen posso dar?", "can I give 5 ml of Calpol?": a question about the dose of a medicine, not about the doses already given
 const mdDoseAsk = t => {
-  const f = mdFlat(t); if (MD_TOLD.test(f.replace(/\b(?:je|tu|on)(?: (?:lui|leur))? donnes?\b/g, ' ')) /* "je donne" is not "donné" */ || /\b(?:ultim[oa]s?|last|latest|derni\w+|hoje|hoy|today|aujourd|ontem|ayer|yesterday|hier|esta (?:semana|noite|noche)|this week|cette (?:semaine|nuit))\b/.test(f)) return false;
+  const f = mdFlat(t); if (MD_TOLD.test(f.replace(/\b(?:je|tu|on)(?: (?:lui|leur))? donnes?\b/g, ' ')) /* "je donne" is not "donné" */ || /\b(?:ultim[oa]s?|last|latest|derni\w+|hoje|hoy|today|aujourd|ontem|ayer|yesterday|hier|esta (?:semana|noite|noche)|this week|cette (?:semaine|nuit)|(?:est[ea]|este|this|ce) (?:mes|month|mois)|did (?:i|we|he|she|they|you) (?:give|have|take|get))\b/.test(f)) return false;
+  // "próxima dose de brufen?" asks when, and the entries know it; "quantos ml na próxima dose" asks how much
+  if (/\b(?:proxim[oa]|next|siguiente|prochaine?)\b/.test(f) && !mdRead(t).Q.length && !/\b(?:quantos?|quantidade|cuantos?|cantidad|combien|how much|how many|quantite|ml|mg)\b/.test(f)) return false;
   const N = mdNamed(t); return !!(N.list.length || N.gen) && (/\b(?:quant\w*|cuant\w*|combien|how (?:much|many)|dos(?:e|es|is|agem|age|ificacion)|posologi\w*)\b/.test(f) || mdRead(t).Q.length > 0);
 };
 const mdOnlyAsk = t => { if (mdTold(t)) return false; const R = mdRead(t); return (/\?\s*$/.test(t) || lgIsQuestion(t)) && !R.Q.length && !R.H.length && !/[,.;!?]\s*\S|\s(?:e|y|et|and|mas|pero|mais|but)\s/i.test(String(t).trim()); };
