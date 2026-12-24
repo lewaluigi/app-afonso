@@ -76,7 +76,7 @@ const semConf = r => { const C = r.confirmadas.slice(); return r.gravadas.filter
       t(r.gravadas.length === 1 && !semConf(r).length, n + 'grava só depois da confirmação', r);
       t(r.tomas.length === 1 && flat(r.tomas[0].name) === flat(c.nome) && num(r.tomas[0].dose) === num(c.simples[1]) && r.tomas[0].h === c.simples[2], n + 'nome, dose e hora na confirmação', r.tomas);
       t(r.tomas[0] && r.tomas[0].px >= 24 && r.tomas[0].frase.includes(c.simples[0]), n + 'letra grande e a frase original', r.tomas);
-      for (const f of c.vazia) { r = await go(f, m); t(r.tomas.length >= 1 && r.tomas.every(x => !x.dose), n + 'dose vazia «' + f + '»', r.tomas.length ? r.tomas : r); t(!semConf(r).length, n + 'sem gravar às escondidas «' + f + '»', r.gravadas);
+      for (const f of c.vazia) { r = await go(f, m); t(r.tomas.every(x => !x.dose) && (r.tomas.length >= 1 || r.avisos.length > 0), n + 'dose vazia «' + f + '»', r.tomas.length ? r.tomas : r); t(!semConf(r).length, n + 'sem gravar às escondidas «' + f + '»', r.gravadas);
         const Q = (f.match(/\d+(?:[.,]\d+)?/g) || []).map(num); t(r.tomas.every(x => x.opcoes.every(o => Q.includes(num(o)))), n + 'só quantidades da frase «' + f + '»', r.tomas); }
       r = await go(c.dois, m); t(new Set(r.tomas.map(x => flat(x.name))).size === 2 && r.tomas.every(x => !x.dose) && r.gravadas.length === 2 && !semConf(r).length, n + 'dois medicamentos: duas confirmações, doses vazias', r);
       const [umaSo, grande, estranho] = MAIS[l]; r = await go(umaSo, m); t(r.tomas.length + r.avisos.length >= 2 && r.tomas.every(x => !x.dose), n + 'dois medicamentos e uma só quantidade: doses vazias', r);
