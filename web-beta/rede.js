@@ -42,7 +42,7 @@ const MD_NO = {
   fr: /\b(?:non|pas|ne|ni|jamais|aucune?|pardon|erreur|trompee?|plutot|en fait|au lieu|je veux dire|corrig\w*|mais|presque|failli|devais|fallait|finalement|recrach\w*|crache\w*|vomi\w*|regurgit\w*|seulement|moitie)\b|\bn'/
 };
 // said, but not given, or not that much: the dose is left for the person to write
-const MD_UNSURE = /\b(?:esqueci\w*|recus\w+|ia dar|iamos dar|ia-lhe dar|menos (?:de|do) que|menos de|mais (?:de|do) que|mais de|a dobrar|o dobro|forg[eo]t\w*|refus\w+|going to give|about to give|less than|more than|double|olvid\w+|rechaz\w+|iba a dar\w*|mas de|el doble|oubli\w+|allais (?:lui )?donner|moins de|plus de|le double)\b/;
+const MD_UNSURE = /\b(?:esqueci\w*|recus\w+|ia dar|iamos dar|ia-lhe dar|menos (?:de|do) que|menos de|mais (?:de|do) que|mais de|a dobrar|o dobro|forg[eo]t\w*|refus\w+|going to give|about to give|less than|more than|double|under|skip\w*|saltou|saltei|pulou|pulei|olvid\w+|rechaz\w+|iba a dar\w*|mas de|el doble|oubli\w+|allais (?:lui )?donner|moins de|plus de|le double)\b/;
 const MD_MORE = { pt: /\b(?:outr[oa]s?|de novo|novamente|ambos|ambas|os dois|as duas|repeti\w*|segund[oa]|volt(?:ei|ou|amos) a|torn(?:ei|ou|amos) a|idem|igual|o mesmo)\b/, en: /\b(?:another|again|both|second|repeat\w*|other one|ditto|the same|same again)\b/, es: /\b(?:otr[oa]s?|de nuevo|ambos|ambas|los dos|las dos dosis|repeti\w*|segund[oa]|volvi(?:o|mos)? a|idem|igual|lo mismo)\b/, fr: /\b(?:autres?|encore|a nouveau|de nouveau|les deux|deuxieme|seconde?|redonne\w*|repris\w*|remis\w*|retour|idem|pareil|la meme chose)\b/ };
 const MD_MILK = /\b(?:leite|leche|lait|milk|formula|formule|biberao|biberoes|biberon\w*|mamadeira|bottles?|mamou|mamo|mama|mamada|peito|pecho|tete|tetee|sein|breast\w*|nursed|fed|feed|agua|water|eau|bomba|tirei|extra\w+|pump\w*|express\w*|cha|sumo|jugo|zumo|juice|jus|papa|sopa)\b/;
 
@@ -219,13 +219,25 @@ function mdRead(text) {
   }
   return { Q, H, many: many || each, more, no: MD_NO[L].test(mdFlat(text)) };
 }
+// Words of time that this reading does not turn into an hour: the person is asked to look at it
+const MD_TODD = /\b(?:anteontem|antes de ontem|anteayer|antier|antes de ayer|avant-hier|avant hier|day before|(?:segunda|terca|quarta|quinta|sexta)(?:-| )feira|(?:na|esta|ultima) (?:segunda|terca|quarta|quinta|sexta)|sabado|domingo|(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semana|week|semaine|(?:ha|faz|hace|il y a) \S+ (?:dias?|jours?|noites?|noches?|nuits?)|(?:days?|nights?) ago|menos|moins|quarter to|(?:five|ten|twenty|twenty-five) to|para (?:as|a|la|las)(?= (?:\d|um|uma|dua|tre|qua|cin|sei|set|oit|nov|dez|onz|doz|una|dos|och|nue|die|onc|doc))|(?:um|un|y|et|a) (?:quarto|cuarto|quart|quarter)|cette nuit|esta madrugada|de madrugada|overnight)\b/;
+const MD_LATE = /\b(?:tarde|noite|noche|anoche|evening|afternoon|tonight|night|soir|apres-midi)\b/;
+// The hour of a dose, read a second time. { w } another moment, when the sentence can only mean that one; { ask } when the two readings differ
+function mdTime(r) {
+  const t = mdBase(), f = mdFlat(t), R = mdRead(t), one = new Set(R.H.map(h => h.h * 60 + h.m)).size, said = one === 1 || !one && (MD_AGO.test(f) || MD_AGOH.test(f)) || !one && MD_YDAY.test(f), w = mdWhen(t, lgCtx && lgCtx.t || Date.now()), h = new Date(r.ts).getHours();
+  const off = said && one < 2 && Math.abs(w - r.ts) > 120e3, sure = R.H.every(x => x.x) || MD_YDAY.test(f), solo = lgDraft.filter(x => !x._unk).length === 1 && !(lgCtx.said2 || []).length && !lgCtx.edited;
+  return { w: off && one + (MD_AGO.test(f) || MD_AGOH.test(f) ? 1 : 0) > 0 && sure && solo && !MD_TODD.test(f) ? w : null, ask: off || MD_TODD.test(f) || h > 4 && h < 12 && MD_LATE.test(f) };
+}
 // The moment a sentence speaks of: one hour, "há 2 horas", "ontem". An hour with no half of the day is the last one that has passed
 function mdWhen(text, now) {
-  const H = mdRead(text).H.filter((h, i, A) => A.findIndex(x => x.h === h.h && x.m === h.m) === i), f = mdFlat(text), D = MD_YDAY.test(f), at = (h, m, back) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, m, 0, 0); return +d; };
+  const f = mdFlat(text), g0 = MD_AGOH.exec(f); if (g0) return now - (+g0[1] * 60 + +g0[2]) * 60e3;
+  const N = MD_YNIGHT.test(f), H = mdRead(text).H.map(h => N && !h.x && h.h > 4 && h.h < 12 ? { ...h, h: h.h + 12, x: true } : h).filter((h, i, A) => A.findIndex(x => x.h === h.h && x.m === h.m) === i), D = MD_YDAY.test(f), at = (h, m, back) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, m, 0, 0); return +d; };
   if (H.length === 1) { const h = H[0]; if (D) return Math.min(at(h.h, h.m, 1), now); const C = [h.h, ...(h.x ? [] : [(h.h + 12) % 24])]; return Math.max(...C.flatMap(x => [at(x, h.m, 0), at(x, h.m, 1)]).filter(t => t <= now + 60e3)); }
   const g = MD_AGO.exec(f); if (!H.length && g) { const a = g.slice(1).find(Boolean) || '', hr = /h(?:or|eur|our)?/.test(a.replace(/^.*?(?=\b(?:h\b|hor|heur|hour|min))/, '')), half = /^(?:(?:uns|umas|unos|unas|about|environ|cerca de)\s+)?(?:meia|media|half|une demi|demi)/.test(a), n = half ? 0.5 : /^(?:an?|uma?|una?|une)\b/.test(a) ? 1 : (mdRead(a.replace(/\b(?:h|hs|hrs?|hor\w*|heure\w*|hour\w*|min\w*)\b.*/, '') + ' ml').Q[0] || {}).v; if (n > 0) return now - (n + (/ (?:e|y|et|and) (?:a )?(?:meia|media|demie?|half)\b/.test(a) && n % 1 === 0 ? 0.5 : 0)) * (hr ? 3600e3 : 60e3); }
   return D ? at(new Date(now).getHours(), new Date(now).getMinutes(), 1) : now;
 }
+const MD_YNIGHT = /\b(?:anoche|last night|hier soir|yesterday evening|ontem a noite|ontem de noite|ayer (?:por|en|a) la noche)\b/;
+const MD_AGOH = /\b(?:ha|faz|hace|il y a)\s+(\d{1,2})\s?h\s?(\d\d)\b/;
 const MD_YDAY = /\b(?:ontem|ayer|anoche|yesterday|last night|hier)\b/;
 const MD_AGO = /\b(?:ha|faz|hace|il y a)\s+((?:\S+\s+){1,4}?(?:h|hs|hrs?|horas?|heures?|min\w*)\b(?:\s+(?:e|y|et)\s+(?:meia|media|demie?))?)|\b((?:half an|an|a|[\d.,]+|[a-z]+)(?:\s+and a half)?\s+(?:h|hrs?|hours?|mins?|minutes?)(?:\s+and a half)?)\s+ago\b/;
 const mdDoseParts = d => { const m = /^\s*(\d+(?:[.,]\d+)?)\s*(\S+)?/.exec(String(d || '')); if (!m) return null; const w = mdFlat(m[2] || ''); let u = ''; for (const k in MD_UNIT) if (new RegExp('^(?:' + MD_UNIT[k] + ')$').test(w)) u = k; return { v: parseFloat(m[1].replace(',', '.')), u }; };
@@ -281,7 +293,7 @@ function mdTwin(r, i) {
 
 // ---------- the steps before saving ----------
 // the name alone, when words of the sentence came with it ("Brufen não", "quase o Brufen")
-function mdClean(r) { if (r._mdman2 === r.name) return r.name || ''; const M = mdNamed(r.name || '').list; if (M.length === 1) return mdKey(M[0].name) === mdKey(r.name) ? r.name : M[0].name; /* the same name keeps the letters the person used */ if (M.length) { const o = lgDraft.filter(x => x !== r && x.k === 'med'); return (M.find(m => !o.some(x => mdIs(x, m) && mdNamed(x.name || '').list.length === 1)) || M[0]).name; } const n = String(r.name || '').trim(); return n.split(/\s+/).length > 4 || MD_NO[mdL()].test(mdFlat(n)) ? '' : n; }
+function mdClean(r) { if (r._mdman2 === r.name) return r.name || ''; { const v = /^(?:\S{1,3} )?(vitamin\p{L}*)((?: \S+)*)$/iu.exec(String(r.name || '').trim()); if (v && !mdNamed(r.name).list.length) return v[1].charAt(0).toUpperCase() + v[1].slice(1); } const M = mdNamed(r.name || '').list; if (M.length === 1) return mdKey(M[0].name) === mdKey(r.name) ? r.name : M[0].name; /* the same name keeps the letters the person used */ if (M.length) { const o = lgDraft.filter(x => x !== r && x.k === 'med'); return (M.find(m => !o.some(x => mdIs(x, m) && mdNamed(x.name || '').list.length === 1)) || M[0]).name; } const n = String(r.name || '').trim(); return n.split(/\s+/).length > 4 || MD_NO[mdL()].test(mdFlat(n)) ? '' : n; }
 let mdCur = null; // { i } a dose to confirm, { ask } a medicine with no record, { bottle: i }
 // true when there is still something to confirm: nothing is saved yet
 function mdGate() {
@@ -301,7 +313,7 @@ function mdAsk() {
 }
 const mdDay = ts => { const d = new Date(ts), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 function mdOpen(i) {
-  const r = lgDraft[i], t = mdSaid(), R = mdRead(t); mdCur = { i };
+  const r = lgDraft[i], t = mdSaid(), R = mdRead(t); mdCur = { i }; const tm = mdTime(r); if (tm.w && !r._mdw && !r._mdin) r.ts = tm.w; r._mdw = 1;
   const dose = r._mdin ? r._mdin.dose : mdDose(r), name = r._mdin ? r._mdin.name : mdClean(r), ts = r.ts, twin = mdTwin(r, i);
   // the amounts of the sentence, as they were said, for the person to choose from: never any other
   const other = lgDraft.flatMap(x => x.k === 'med' ? [] : [x.c, x.kg, x.cm]).filter(v => v != null), chips = [...new Map(R.Q.filter(q => q.v > 0 && !(!q.u && other.includes(q.v)) && q.u !== 'x' && !(q.u === 'ml' && q.v > 30)).map(q => [mdNum(q.v) + q.u, q])).values()].slice(0, 6).map(q => `${mdNum(q.v)}${q.u ? ' ' + (q.w === 'mils' ? 'ml' : q.w) : ''}`);
@@ -314,7 +326,7 @@ function mdOpen(i) {
     <label class="mdf${dose ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
     ${!dose ? `<p class="mdwarn">A dose não ficou clara. Escolhe a que foi dada ou escreve-a.</p>${chips.length ? `<div class="row lgwopts">${chips.map(c => `<button class="btn" data-a="mdchip" data-v="${esc(c)}" data-notr>${esc(c)}</button>`).join('')}</div>` : ''}` : ''}
     <div class="row mdwhen"><label class="mdf">Hora<input id="mdtime" class="mdin" type="time" value="${hm(ts)}"></label><label class="mdf">Dia<input id="mdday" class="mdin mdd" type="date" value="${mdDay(ts)}"></label></div>
-    ${r._hq || R.H.length > 1 || R.H.length && !mine ? `<p class="mdwarn">Confirma também a hora.</p>` : ''}
+    ${r._hq || tm.ask || R.H.length > 1 || R.H.length && !mine ? `<p class="mdwarn">Confirma também a hora.</p>` : ''}
     ${more ? `<p class="mdwarn" data-notr>${esc([left.length ? tx('Na frase há outra hora: {a}.', { a: left.map(hh).join(', ') }) : '', leftQ.length > T.filter(x => !x.dose).length && !R.no ? tx('Na frase há outra quantidade: {a}.', { a: leftQ.map(q => q.s).join(', ') }) : '', R.many || R.more ? tr('Na frase há mais do que uma vez.') : ''].filter(Boolean).join(' '))} ${esc(tr('Se houve outra toma, toca em «Mais uma toma».'))}</p><button class="btn sm" data-a="mdmore">Mais uma toma</button>` : ''}
     <p class="mdsaid" data-notr>«${esc(mdQuote(r))}»</p>
     ${!dose ? `<button class="btn wide mdnd" data-a="mdnodose">Guardar sem dose</button>` : ''}
@@ -373,14 +385,20 @@ const mdShow = r => ({ ...r, name: mdClean(r), dose: mdOk(r) ? r.dose : mdDose(r
 // told and asked in one breath, with no comma: "dei ben-u-ron há 2 horas posso dar brufen", "he had calpol an hour ago when can he have more"
 const MD_TOLD = /\b(?:dei|demos|deu|deram|tomou|levou|pus|pos|dado|gave|given|had|took|taken|di|dio|dimos|tomo|tomado|puse|donne|pris|mis|prise)\b/;
 const MD_QCUE = /\b(?:ja|quando|quanto|quantos|quantas|qual|que|se|did|do|does|when|how|what|which|have|has|if|was|ya|cuando|cuanto|cuantos|cuantas|cual|si|quand|combien|quel|quelle|deja|est-ce|a-t-|ai-je|as-tu|avons-nous)\b/;
-const mdTold = t => { const f = mdFlat(t).trim(), m = MD_TOLD.exec(f); if (!m || MD_QCUE.test(f.slice(0, m.index))) return false; const b = f.slice(m.index + m[0].length); return !/\?\s*$/.test(f) || b.split(/\s+/).length > 7 || MD_AGO.test(b) || /\b(?:posso|pode|podemos|devo|e perigoso|faz mal|quando|quanto|que|can|should|is it|what|when|how|puedo|puede|debo|cuando|cuanto|es|peux|peut|faut|dois|quand|combien|est-ce|que faire)\b/.test(b); };
+const mdTold = t => {
+  const f = mdFlat(t).trim(), m = MD_TOLD.exec(f); if (!m) return false; const pre = f.slice(0, m.index), b = f.slice(m.index + m[0].length), n = f.split(/\s+/).length;
+  if (/\b(?:se|if|si|depois de|apos|after|despues de|apres)\b(?:\s+\S+){0,4}\s*$/.test(pre) && /\S/.test(pre.replace(/\b(?:se|if|si)\b.*$/, ''))) return true; // "posso dar brufen se dei ben-u-ron há 2 horas"
+  const cue = MD_QCUE.exec(pre), early = cue && pre.slice(0, cue.index).trim().split(/\s+/).filter(Boolean).length < 2, ja = cue && /^(?:ja|ya|deja)$/.test(cue[0]);
+  if (early && !ja) return false; if (ja) return n > 7;
+  return !/\?\s*$/.test(f) || n > 6 || MD_AGO.test(b);
+};
 const mdOnlyAsk = t => { if (mdTold(t)) return false; const R = mdRead(t); return (/\?\s*$/.test(t) || lgIsQuestion(t)) && !R.Q.length && !R.H.length && !/[,.;!?]\s*\S|\s(?:e|y|et|and|mas|pero|mais|but)\s/i.test(String(t).trim()); };
 // The line on the confirmation and under an answer
 // under the health advice nothing was read as a record: any piece with an hour, or a small number that is not a question, is asked
 function mdCardPart(text) {
   const p = mdLoose(text).map(c => c.t)[0] || (!lgIsQuestion(text) && mdFew(text) ? String(text).slice(0, 90) : ''); return p ? [{ key: p, name: '', part: p }] : [];
 }
-function mdCard(text) { if (!me || VIEWER() || mdOnlyAsk(text)) return ''; const N = mdNamed(text), M = N.list.length ? N.list : N.gen ? [{ key: '', name: '' }] : mdCardPart(text); if (!M.length) return lgIsQuestion(text) ? '' : mdLine('Não percebi nenhum medicamento nesta frase.', 'mdask'); return M.map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdask" data-v="${esc(m.name)}">Registar toma</button></div>`).join(''); }
+function mdCard(text) { if (!me || VIEWER()) return ''; const N = mdNamed(text); if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask') : ''; const M = N.list.length ? N.list : N.gen ? [{ key: '', name: '' }] : mdCardPart(text); if (!M.length) return lgIsQuestion(text) ? '' : mdLine('Não percebi nenhum medicamento nesta frase.', 'mdask'); return M.map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdask" data-v="${esc(m.name)}">Registar toma</button></div>`).join(''); }
 // By construction: when something in the sentence is left unexplained, the sheet says that no medicine was understood in it (a line, not a question)
 const mdLine = (s, a) => `<div class="mdnone"><p class="mute">${s}</p><button class="btn sm" data-a="${a}" data-v="">Registar toma</button></div>`;
 function mdNone(card) {
