@@ -185,6 +185,8 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     launch(); await sleep(8000); shot('aberta');
     // the published APK broken is why the new one is being published: said, and the new one is the one that has to work
     if (NEW && !usedVar && !inFront()) { ok('ℹ 1. o APK publicado abre', false, resumed(), true); useNew(); launch(); await sleep(8000); shot('aberta-novo'); }
+    // the services of Android itself gone: the system restarted, and why is only in its own log
+    if (/Can't find service/.test(resumed())) log('o próprio Android reiniciou; o que diz o registo do sistema (pid do system_server agora: ' + sh('pidof system_server').trim() + '):\n' + sh('logcat -d -b main -b system -b crash | grep -E -A25 "FATAL EXCEPTION IN SYSTEM|WATCHDOG|Fatal signal|system_server.*(died|crash)|Zygote.*(Exit|exit)|lowmemorykiller|VM exiting|has died" | cut -c1-220 | tail -140'));
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
