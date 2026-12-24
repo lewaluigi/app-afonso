@@ -73,5 +73,22 @@ module.exports = [
   ['es', 'tomó un biberón de noventa ml y una gota de vitamina d', [{ t: 'bottle', ml: 90 }, { t: 'med', med: 'Vitamina D', dose: '1 gota' }]],
   ['fr', 'a bu quatre-vingts ml et une goutte de vitamine d', [{ t: 'bottle', ml: 80 }, { t: 'med', med: 'Vitamine D', dose: '1 goutte' }]],
   // «vitamina k2» ficava com o nome da vitamina D da lista de medicação da família
-  ['pt', 'dei 3 gotas de vitamina k2', [{ t: 'med', med: 'vitamina k2', dose: '3 gotas' }]]
+  ['pt', 'dei 3 gotas de vitamina k2', [{ t: 'med', med: 'vitamina k2', dose: '3 gotas' }]],
+  // T-104y: ir à consulta é um registo à parte (a 104 perdia-o quando havia medidas), e a idade nunca é o peso («com 2 meses pesou 5,2 kg» dava 2 kg)
+  ['pt', 'foi à consulta dos quatro meses, pesou 6 quilos e 300 e mede 62 cm', [{ t: 'note' }, { t: 'weight', kg: 6.3 }, { t: 'height', cm: 62 }]],
+  ['pt', 'foi à consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt-BR', 'foi na consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['en', 'went to the 2 month checkup, weighed 5.2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'com 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'aos 4 meses pesa 6,1 kg e mede 62 cm', [{ t: 'weight', kg: 6.1 }, { t: 'height', cm: 62 }]],
+  ['pt-BR', 'com 3 meses pesou 5,9 kg', [{ t: 'weight', kg: 5.9 }]],
+  ['es', 'con 2 meses pesó 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['en', 'at 2 months weighed 5.2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['fr', 'à 2 mois pèse 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'fomos à consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'às 2 semanas pesou 4,1 kg', [{ t: 'weight', kg: 4.1 }]],
+  ['es', 'fui a la consulta de los 2 meses y pesó 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['fr', 'allés à la consultation des 2 mois, pèse 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'na consulta dos 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]]
 ];

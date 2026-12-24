@@ -23,6 +23,7 @@ const NAO = {
   es: ['limpié con lejía', 'compré detergente', 'bebió 100 ml', 'no bebió lejía', 'comió una pila de puré', 'tomó 90 y limpié con lejía'],
   fr: ["j'ai nettoyé à la javel", 'acheté de la lessive', 'il a bu 100 ml', 'il a mangé pile à 8h', "j'ai mis une lessive et il a bu 90 ml", "il n'a pas bu de javel"]
 };
+const QUEDA = { pt: ['caiu da cama', 'caiu da cama às 14h', 'a bebé caiu do sofá e bateu com a cabeça', 'caiu da cadeira'], 'pt-BR': ['caiu da cama às 14h', 'caiu do sofá'], en: ['she fell off the bed at 2pm', 'fell off the sofa'], es: ['se cayó de la cama a las 14h', 'se cayó del sofá'], fr: ['il est tombé du lit à 14h', 'il est tombé du canapé'] };
 const NOME = { pt: /lix|deterg|pilha|lou?iça|veneno/i, 'pt-BR': /sanit|amaci|deterg|desinf|lix/i, en: /bleach|battery|washing|pod|detergent/i, es: /lej|pila|deterg|lavava/i, fr: /javel|pile|vaisselle|d[ée]terg/i };
 (async () => {
   const srv = http.createServer((q, a) => { const f = path.join(W, path.normalize(decodeURIComponent(q.url.split('?')[0].replace(/\/$/, '/index.html')))); fs.readFile(f, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': TP[path.extname(f)] || 'application/octet-stream' }); a.end(e ? '' : b); }); });
@@ -42,6 +43,8 @@ const NOME = { pt: /lix|deterg|pilha|lou?iça|veneno/i, 'pt-BR': /sanit|amaci|de
       { const t = PERGUNTA[lang], r = await ve(t, como); ok(r.severo && r.numero && r.caixa === t, `${como} (${lang}) «${t}»`, r); }
       for (const t of NAO[lang]) { const r = await ve(t, como); ok(!r.severo, `${como} (${lang}) «${t}» não é alarme`, r); }
     }
+    // T-104y: uma queda nunca é um medicamento («caiu do sofá» lia-se «ca» + «iu do sofá», uma unidade de «sofá»), e escrita vai para o assistente
+    for (const t of QUEDA[lang]) { const r = await p.evaluate(t => ({ para: lgRoute(t), rs: lgPlan(t, Date.now(), { talk: true }).recs.map(r => ({ k: r.k, nome: r.name })) }), t); ok(r.para === 'ask' && !r.rs.some(x => x.k === 'med'), `(${lang}) «${t}» nunca é um medicamento`, r); }
     ok(!errs.length, `(${lang}) sem erros na página`, errs); await c.close();
   }
   await b.close(); srv.close(); console.log(`Tóxicos engolidos (T-104x): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

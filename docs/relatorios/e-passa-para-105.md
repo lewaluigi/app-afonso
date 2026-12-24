@@ -45,3 +45,9 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 - «le da 5 ml de dalsy» (presente) traz a dose 5 ml em vez de a deixar por confirmar.
 - «je lui ai donné 5 ml de doliprane» deixa a dose vazia sem necessidade.
 - «às 14h e 7 no hospital»: a hora fica certa (14:07), mas a dose vai vazia com aviso, porque o 7 também conta como quantidade. Já era assim.
+
+## Da revisão da 104 (24/12, T-104y)
+
+- «Caiu da cama às 14h e dei 5 ml de brufen» fica uma só toma, com o nome «Caiu cama Brufen» e a hora da queda. A 103 faz o mesmo. A toma pede sempre confirmação no ecrã.
+- Na conversa contínua, «engasgou-se com o leite» fica como sintoma e uma queda como «Não percebi», sem o número de emergência. Escritas na barra, vão para o assistente com o aviso. Já era assim na 103.
+- «Consulta dos 2 meses: 5,2 kg», com dois pontos: o peso fica certo e a visita aparece em «Não percebi».
