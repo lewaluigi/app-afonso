@@ -1,0 +1,34 @@
+# O que passa da 104 para a 105
+
+24/12/2026. São falhas de interpretação. Nenhuma grava um medicamento sem confirmação: a folha «Confirma a toma» mostra sempre o nome, a dose e a hora, e um medicamento falado sem toma é avisado (`rede.js`). Regra do dono: na 104 não se escrevem regras para frases soltas.
+
+## Horas
+
+| O quê | Exemplo | O que acontece |
+|---|---|---|
+| E6 do sexto verificador | «dei antibiótico 5 ml de 12 em 12 horas às 8h30 da manhã» | A toma fica agora, e a folha pede «Confirma também a hora». Num biberão («bebeu 100 ml e bolsou 10 ml às 14h») fica agora sem perguntar |
+| E7 | «dei ben-u-ron 3 ml e brufen 2 ml às 14h», em conversa contínua | O primeiro fica agora; a confirmação pede a hora |
+| E8 | «dei brufen 5 ml às 19h e às 7h», escrito às 21:00 | Duas tomas às 19:00; cada uma pede confirmação |
+| «7h» à noite | «dei brufen às 7h», às 21:00 | Fica 19:00, a hora mais recente. Igual na 103 |
+| «last nite» | «gave melatonin 1mg at 7:45 last nite» | 07:45 em vez de 19:45, sem pedir para confirmar a hora |
+| Hora só em palavras, sem «às» | «one twenty», «seis mils, ten fifteen» | Fica agora, com o pedido para confirmar a hora |
+| Outra toma mais tarde | «dei brufen 3 ml às 14h e às 22h tenho de dar outra vez» | Propõe também a das 22:00, com o pedido para confirmar a hora |
+| Hora de verão do Chile | setembro | 10 diferenças de um dia em 3900 comparações, nos períodos |
+
+## Doses e nomes
+
+| O quê | Exemplo | O que acontece |
+|---|---|---|
+| «meia dúzia de ml» | «dei meia dúzia de ml de brufen» | O número não é lido como 6 |
+| Supositório em mg | «ben-u-ron 125 mg supositório» | A dose vai vazia, com «125 mg» para escolher. Falta perceber que foi um |
+| Nome com palavras a mais | «Marchou o remédio tosse», «Vit D cedinho», «Das dou» | A pessoa vê o nome e pode corrigi-lo |
+| Dois nomes, um negado | «smecta non, tiorfan oui» | Propõe o negado, com a dose vazia, e depois pergunta pelo outro |
+| Falou-se do medicamento sem o dar | «acabou o vigantol», «doctor prescribed omeprazole 2.5ml once a day» | Propõe uma toma. «Não foi dada» não grava nada. A 103 só avisava |
+
+## Outros
+
+- O aviso de registos repetidos não corre em `lgTalk` (conversa contínua). Nos medicamentos, a confirmação avisa que já há uma toma igual.
+- «bebió lejía» e «il a bu de la javel» ficam como refeição, sem alarme. **É a primeira a tratar na 105**: é um sinal de perigo que a app não reconhece. Igual na 103.
+- Sinais de alarme que nem a 103 nem a 104 reconhecem: «febre e pescoço rígido», «fever 39 and won't wake up», «febre e está cinzento».
+- Atualização a meio: uma vez em seis, a primeira abertura mostra «pdDayAdd is not defined». A segunda abertura fica bem e os registos não mudam.
+- «Infacol 0.5ml before his 6am, 9am and 12pm bottles» cria também um biberão de 12 ml, visível na folha antes de guardar.
