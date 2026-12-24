@@ -166,14 +166,14 @@ async function cloudSync(manual) {
 let joinSeen = null, joinAgain = null;
 function joinTold(cfg, err) {
   const J = joinSeen; if (!J || J.cfg !== cfg || syncCfg !== cfg) return;
-  const n = [...J.ids].filter(id => { const r = recs.get(id); return r && !r.x && r.k !== 'settings'; }).length, bad = J.bad.size, came = n ? tx(n === 1 ? 'Recebido 1 registo.' : 'Recebidos {n} registos.', { n }) : '';
+  const n = [...J.ids].filter(id => { const r = recs.get(id); return r && !r.x && r.k !== 'settings'; }).length, bad = J.bad.size, came = n ? tx(n === 1 ? 'Recebido 1 registo.' : 'Recebidos {a} registos.', { a: n }) : '';
   if (!err) joinSeen = null;
   if (n && !err && !bad) { toast(came.slice(0, -1)); clearTimeout(toastT); toastT = setTimeout(toastOff, 8000); return; }
   if (err && J.told === n + err) return; J.told = n + err;
   const L = [];
   if (err) L.push(J.all ? (came || tr('A família ainda não tem registos.')) + ' ' + tr('Os registos deste telemóvel ainda não foram enviados.') : n ? came + ' ' + tr('Ainda faltam os restantes.') : tr('Ainda não chegou nenhum registo.'));
   else if (n) L.push(came);
-  if (bad) L.push(tx(bad === 1 ? 'Chegou 1 registo que este telemóvel não conseguiu ler.' : 'Chegaram {n} registos que este telemóvel não conseguiu ler.', { n: bad }) + ' ' + tr('Atualiza a app nos dois telemóveis. Se continuar, pede um convite novo.'));
+  if (bad) L.push(tx(bad === 1 ? 'Chegou 1 registo que este telemóvel não conseguiu ler.' : 'Chegaram {a} registos que este telemóvel não conseguiu ler.', { a: bad }) + ' ' + tr('Atualiza a app nos dois telemóveis. Se continuar, pede um convite novo.'));
   if (!err && !n && !bad) L.push(VIEWER() ? tr('Não chegou nenhum registo: a família ainda não tem nenhum, ou já foi apagada. Confirma com quem te convidou.') : tr('Não chegou nenhum registo, porque a família ainda não tem nenhum. Os que fizeres aqui passam a aparecer nos outros telemóveis.'));
   if (document.body.classList.contains('open')) { toast(L[0]); return; } // never over a sheet that is being filled in
   toastOff(); openSheet(`<h3>Ligado à família<button class="btn sm" data-a="close">Fechar</button></h3><div id="join-n" data-t>${err ? `<div class="alert amber"><b>${esc(tr(err))}</b>${L.map(esc).join('<br>')}</div>` : L.map(x => `<p>${esc(x)}</p>`).join('')}</div>${err ? '<button class="btn pri wide" data-a="syncnow">Sincronizar agora</button>' : ''}`);

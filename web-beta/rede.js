@@ -248,20 +248,35 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
-// A simple sentence: who gave it, one medicine, one amount and when, with no other word at all. Only then does the dose come
-// already written. Any other word ("parte dos 5 ml", "com 5 ml de água", "sobraram 5 ml") may change what the amount means, and
-// no list of such words is ever complete: so the list is of the words that change nothing, and the rest leaves the dose to be chosen.
-const MD_SIMPLE = new Set(('dei demos deu deram tomou levou pus dado dada foi tomado gave given had took got has di dio dimos dieron tomo puse dado donne pris prise ' +
-  'o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se un una um uma an une je j ai il elle on lui l d du avons ' +
-  'bebe menino menina filho filha baby boy girl nene nino nina pai mae avo avozinha vovo vo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo tia mamie papy papi maman nounou tata ' +
-  'hoje agora ontem esta este manha tarde noite madrugada dia pelas pela today now yesterday this last morning afternoon evening night tonight noon midday midnight am pm hoy ahora ayer anoche manana noche mediodia medianoche en hace ha faz ago aujourd hui maintenant hier matin soir midi minuit cette ce ' +
-  'xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine').split(' '));
+// A simple sentence. Only then does the dose come already written. No list of dangerous words is ever complete ("parte dos 5 ml",
+// "com 5 ml de água", "sobraram 5 ml"), so the lists are of what changes nothing, and the sentence must also have the shape:
+// one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
+const mdSet = s => new Set(s.split(' '));
+const MD1_GAVE = mdSet('dei demos deu deram pus gave given di dio dimos dieron puse donne mis'), MD1_TOOK = mdSet('tomou levou tomado had took tomo pris prise');
+const MD1_FAM = mdSet('pai mae avo avozinha vovo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo mamie papy papi maman nounou tata');
+const MD1_KID = mdSet('bebe menino menina filho filha baby boy girl nene nino nina');
+const MD1_SMALL = mdSet('dado dada foi has ha o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se um una uma un an une j ai il elle on lui l d du avons por en this just esta este cette ce est ete');
+const MD1_NOW = mdSet('agora now ahora maintenant'), MD1_WHEN = mdSet('hoje ontem manha tarde noite madrugada pelas pela today yesterday last morning afternoon evening night tonight noon midday midnight am pm h hoy ayer anoche manana noche mediodia medianoche hier matin soir midi minuit aujourd hui');
+const MD1_GENW = mdSet('xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine gotas');
 function mdSimple(t) {
-  const f = mdFlat(t).replace(/\bapres[- ]midi\b|\bil y a\b|\bmeio[- ]dia\b|\bmeia[- ]noite\b|\bpor (?=la (?:manana|tarde|noche))/g, ' '); if (/[^a-z0-9\s,.;:'\/½-]/.test(f)) return false;
-  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, own = new Set([...mdNames().list.map(x => x.key), mdKey(S().name || '')].join(' ').split(/[^a-z0-9]+/)), W = f.match(/[a-z]+/g) || [];
-  const unit = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + '|' + MD_TIMEU + ')$'), no = w => typeof NW[w] === 'number' || /^(?:mil|mille|thousand|cem|cento|cien|ciento|cents?|hundred|virgula|ponto|coma|punto|virgule|point|comma)$/.test(w), half = w => /^(?:mei[oa]|medi[oa]|half|demie?|cuarto|quart|quarter)$/.test(w || '');
-  const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'); if (W.filter(w => du.test(w) && !own.has(w)).length > 1) return false; // ("in a 5 ml syringe")
-  return W.every((w, i) => MD_SIMPLE.has(w) || own.has(w) || no(w) || unit.test(w) || half(w) && (unit.test(W[i + 1]) || /^(?:an?|un[ae]?)$/.test(W[i + 1]) && unit.test(W[i + 2]) || i > 0 && /^(?:e|y|et|and|a)$/.test(W[i - 1])) || /^(?:e|y|et|and)$/.test(w) && (no(W[i + 1]) || half(W[i + 1]) || W[i + 1] === 'a' && half(W[i + 2])) && i > 0 && (no(W[i - 1]) || unit.test(W[i - 1]) || W[i - 1] === 'h' || W[i - 1] === 'as' || W[i - 1] === 'las'));
+  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, src = mdFlat(t).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\bapres[- ]midi\b/g, 'soir').replace(/\bmeio[- ]dia\b/g, 'noon').replace(/\bmeia[- ]noite\b/g, 'midnight').replace(/½/g, ' 1/2 ');
+  const AGO = src.match(new RegExp(MD_AGO.source, 'g')) || [], f = src.replace(new RegExp(MD_AGO.source, 'g'), ' now '); if (/[^a-z0-9\s,.;:'\/-]/.test(f)) return false;
+  const T = f.match(/\d+(?:[.,]\d+)*(?:\/\d+)?|[a-z]+|[,.;:]/g) || [], isN = w => /^\d/.test(w || '') || typeof NW[w] === 'number' || /^(?:mil|mille|thousand|cem|cento|cien|ciento|cents?|hundred|virgula|ponto|coma|punto|virgule|point|comma)$/.test(w || ''), half = w => /^(?:mei[oa]|medi[oa]|half|demie?|cuarto|quart|quarter)$/.test(w || ''), and = w => /^(?:e|y|et|and)$/.test(w || '');
+  const N = mdNames(), key = N.list.length === 1 ? new Set(N.list[0].key.split(' ')) : null; if (N.list.length > 1) return false;
+  const isM = (w, i) => key ? key.has(w) && (w.length > 2 || i > 0 && key.has(T[i - 1]) && T[i - 1].length > 2) || key.has('vitamina') && MD1_GENW.has(w) && /^vitamin/.test(w) : MD1_GENW.has(w), M = T.map(isM), m0 = M.indexOf(true), m1 = M.lastIndexOf(true); if (m0 < 0 || M.slice(m0, m1 + 1).includes(false)) return false;
+  const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'), U = T.map((w, i) => i).filter(i => !M[i] && du.test(T[i])); if (U.length !== 1) return false;
+  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) || and(T[q0 - 1]) && isN(T[q0 - 2]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
+  const gap = q1 < m0 ? T.slice(q1 + 1, m0) : m1 < q0 ? T.slice(m1 + 1, q0) : null; if (!gap || !(q1 < m0 ? gap.length < 3 && gap.every(w => /^(?:de|do|da|of|the|la|le|du|d|l|o|a|el)$/.test(w)) : !gap.length || gap.length === 1 && /^[,:]$/.test(gap[0]))) return false;
+  // one moment: an hour, "now", "two hours ago", or a day and a part of the day that go with one hour
+  const R = mdRead(t).H, now = T.filter(w => MD1_NOW.has(w)).length; if (new Set(R.map(h => h.h * 60 + h.m)).size > 1 || now > 1 || now && (R.length || T.some(w => MD1_WHEN.has(w) && w !== 'hoje' && w !== 'today' && w !== 'hoy'))) return false;
+  const HR = /^(?:h|hs|hrs?|horas?|hours?|heures?)$/; // ("5 ml por dia", "3 dias" are not a moment)
+  let w0 = -1, w1 = -1; const verb = T.findIndex(w => MD1_GAVE.has(w)), kid = new Set(mdKey(S().name || '').trim().split(' '));
+  for (let i = 0; i < T.length; i++) { const w = T[i]; if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
+    if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
+    if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
+    if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
+    return false; }
+  return !(w0 >= 0 && w0 < Math.min(q0, m0) && w1 > Math.max(q1, m1)); // the time on one side only: "de manhã dei 5 ml de brufen à noite"
 }
 // The dose that can go to the confirmation already written; '' when the person has to choose or write it
 function mdDose(r) {

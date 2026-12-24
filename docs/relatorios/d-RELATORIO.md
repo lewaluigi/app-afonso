@@ -416,9 +416,13 @@ O erro m8, que tinha passado, tem agora teste próprio (R26).
 |---|---|---|
 | D1 Em 37 frases, a única quantidade não era a dose («dei parte dos 5 ml», «com 5 ml de água», «sobraram 5 ml»), e a confirmação já a trazia escrita sem aviso (já era assim, e pior, em f72eac4) | A dose só vem escrita se a frase for simples: quem deu, um medicamento, uma quantidade e quando. Com qualquer outra palavra fica vazia, com a quantidade dita num botão | D1 em `rede.test.js`, erro R33 |
 
+**Confirmação do mesmo verificador: reprovada por uma variante do mesmo defeito.** Relatório em `d-verificador-rede-4.md`, sobre o commit 74e6752. O convite passou. Em 29 frases, como «dei brufen às 14h, 5 ml de antibiótico», todas as palavras eram inofensivas, mas a quantidade era de outra coisa (D1b). A regra passou a exigir também a forma da frase: a quantidade encostada ao nome, um só medicamento, um só momento, e quem deu antes do verbo. Teste: D1 em `rede.test.js`, erros R33 e R34.
+
 Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta das palavras que não mudam nada, e tudo o resto esvazia a dose. O custo é um toque a mais em quase todas as frases compridas.
 
 **Passam para a versão seguinte (não reprovam):** as horas e dias errados da lista única do terceiro verificador (127 frases, 103 delas com pedido para confirmar a hora em todos os modos e 11 sem alerta em nenhum, como «às 14h da véspera» e «às 14.30»), «brufen às 10h e ben-u-ron às 14h» que abre o segundo com a hora do primeiro e avisa que falta o outro, e os restantes menores do mesmo relatório.
+
+**«Verificar tudo» 51484107604 (74e6752), vermelho em duas zonas, explicado.** Na zona «copia», duas frases novas do convite usavam `{n}` em vez de `{a}`, a forma deste ficheiro, e a verificação das traduções não as reconhecia: corrigido na app. Na zona «dados», a folha nova que explica porque não chegou nenhum registo, pedida pelo dono, abria ao entrar numa família vazia e o robô não a fechava: o teste passou a confirmar o texto e a fechá-la com o botão, como faz uma pessoa. As outras zonas passaram.
 
 **Convite da família (pedido de 24/12).** Relatório em `d-convite.md`. No teste com dois telemóveis simulados, com o código antigo, quem convida tem 23 registos, o browser recebe 23 e a app da Mãe fica com 0: é o problema que o utilizador viu. Na 103, o convite aberto num browser Android mostra primeiro «Copiar código», para colar na app. O histórico do browser continua a guardar a ligação completa, o que uma página não consegue apagar; o «Ler QR» dentro da app, na 104, evita passar pelo browser.
 
