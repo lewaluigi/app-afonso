@@ -52,3 +52,29 @@ Contagem feita com um guião fora do repositório, sobre as frases dos testes j�
 - Precisa de um verbo de beber, comer ou engolir (ou «na boca») junto do produto. «Limpei com lixívia», «comprei detergente», «não bebeu lixívia» e «a mãe bebeu álcool» não disparam.
 - Passados pela mesma leitura os 102377 textos entre aspas da pasta `tests/`, sem contar o teste novo, nenhum deu alarme (guião fora do repositório).
 - Champô e pasta de dentes engolidos não dão este aviso.
+
+## Os outros testes, no commit 76c39ad
+
+`node tools/verificar.js --parte varios,toxicos,rede,corrigir-guardado,medicamentos,percebe,doses,nlu,respostas,guia,corrigir,conversa,repetidas,frases,linguas --trabalhos 2`, com a máquina ocupada:
+
+```
+percebe             Percebe (104): 418/418
+medicamentos        Medicamentos (104): 3130/3130
+corrigir-guardado   Corrigir o que está guardado (T-104c): 486/486
+guia                112/112
+nlu                 97.2% certas, 2.8% com esclarecimento, 0.0% erradas (318 frases)
+respostas           661/662: uma resposta demorou 124.2 ms. Repetida sozinha: 662/662
+varios              109/109
+toxicos             393/393
+doses               1299/1299
+rede                1156/1156
+frases              33/33
+corrigir            138/138
+repetidas           138/138
+conversa            50/50
+linguas             814720 textos verificados, 0 com palavras de outra língua
+```
+
+`node tests/voz/correr.js --n 1500 --selados --sem-ponta --raiz <pasta>`: a 103 (3c1b154) tem 35 limites por cumprir e a 104 (76c39ad) tem 36. O que há a mais na 104 é o conjunto «afinar» em pt (98,3% de frases certas na 103, 91,7% na 104, com 1 registo perdido); em «errado com confiança», a 104 está pior em dois conjuntos selados e melhor em quatro. Com `--n 100`, a 104 antes desta lista (ed6d355) e depois (76c39ad) dão as mesmas tabelas de acerto: a diferença já vinha de antes. O tempo por frase não conta aqui, porque a máquina estava ocupada.
+
+Não foram corridas as zonas completas nem as sensíveis ao tempo (`salvar`, `atualizacao`, `base`).
