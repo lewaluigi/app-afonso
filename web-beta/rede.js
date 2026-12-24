@@ -248,11 +248,26 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
+// A simple sentence: who gave it, one medicine, one amount and when, with no other word at all. Only then does the dose come
+// already written. Any other word ("parte dos 5 ml", "com 5 ml de água", "sobraram 5 ml") may change what the amount means, and
+// no list of such words is ever complete: so the list is of the words that change nothing, and the rest leaves the dose to be chosen.
+const MD_SIMPLE = new Set(('dei demos deu deram tomou levou pus dado dada foi tomado gave given had took got has di dio dimos dieron tomo puse dado donne pris prise ' +
+  'o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se un una um uma an une je j ai il elle on lui l d du avons ' +
+  'bebe menino menina filho filha baby boy girl nene nino nina pai mae avo avozinha vovo vo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo tia mamie papy papi maman nounou tata ' +
+  'hoje agora ontem esta este manha tarde noite madrugada dia pelas pela today now yesterday this last morning afternoon evening night tonight noon midday midnight am pm hoy ahora ayer anoche manana noche mediodia medianoche en hace ha faz ago aujourd hui maintenant hier matin soir midi minuit cette ce ' +
+  'xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine').split(' '));
+function mdSimple(t) {
+  const f = mdFlat(t).replace(/\bapres[- ]midi\b|\bil y a\b|\bmeio[- ]dia\b|\bmeia[- ]noite\b|\bpor (?=la (?:manana|tarde|noche))/g, ' '); if (/[^a-z0-9\s,.;:'\/½-]/.test(f)) return false;
+  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, own = new Set([...mdNames().list.map(x => x.key), mdKey(S().name || '')].join(' ').split(/[^a-z0-9]+/)), W = f.match(/[a-z]+/g) || [];
+  const unit = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + '|' + MD_TIMEU + ')$'), no = w => typeof NW[w] === 'number' || /^(?:mil|mille|thousand|cem|cento|cien|ciento|cents?|hundred|virgula|ponto|coma|punto|virgule|point|comma)$/.test(w), half = w => /^(?:mei[oa]|medi[oa]|half|demie?|cuarto|quart|quarter)$/.test(w || '');
+  const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'); if (W.filter(w => du.test(w) && !own.has(w)).length > 1) return false; // ("in a 5 ml syringe")
+  return W.every((w, i) => MD_SIMPLE.has(w) || own.has(w) || no(w) || unit.test(w) || half(w) && (unit.test(W[i + 1]) || /^(?:an?|un[ae]?)$/.test(W[i + 1]) && unit.test(W[i + 2]) || i > 0 && /^(?:e|y|et|and|a)$/.test(W[i - 1])) || /^(?:e|y|et|and)$/.test(w) && (no(W[i + 1]) || half(W[i + 1]) || W[i + 1] === 'a' && half(W[i + 2])) && i > 0 && (no(W[i - 1]) || unit.test(W[i - 1]) || W[i - 1] === 'h' || W[i - 1] === 'as' || W[i - 1] === 'las'));
+}
 // The dose that can go to the confirmation already written; '' when the person has to choose or write it
 function mdDose(r) {
   if (!r.dose) return ''; if (r._mdman === r.dose) return r.dose; // (written or chosen by the person)
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
-  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p)) return '';
+  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || !mdSimple(t)) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
 }
 const mdPlain = r => { const R = mdRead(mdSaid()); return !R.no && !R.many && R.Q.length === 1 && !mdOdd(mdDoseParts(r.dose)); };
