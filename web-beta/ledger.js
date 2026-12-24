@@ -1444,8 +1444,8 @@ function lgRoute(text) {
 function lgSubmit(text, voice) {
   text = String(text || '').trim(); if (!text) return;
   const to = lgRoute(text);
-  if (to === 'ask') return askOpen(text.slice(0, 300));
-  if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (mdCard(text)) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
+  if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
+  if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;
   // the repairs learned on this phone (aprender.js), then the model of baby phrases (frases.js)
   const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
@@ -1665,7 +1665,7 @@ function lgwApply(a, v) {
 // An answer about an uncertain dose: kept, left out, or another one ("2,5", "2,5 ml", "dois ml e meio")
 function lgSetDose(r, v) {
   if (v === 'y' && !r.dose) return; // "sim" to "qual foi a dose?" says nothing
-  if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40); if (r.dose) r._mdman = r.dose;
+  if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40); if (r.dose && (v !== 'y' || mdPlain(r))) r._mdman = r.dose; // ("sim" to one of two amounts is not a choice)
   delete r._dq;
 }
 // What was said or written about a dose in doubt: 'y' (it is right), 'none' (leave it out), the amount, or null. Only what

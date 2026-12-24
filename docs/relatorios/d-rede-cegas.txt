@@ -114,3 +114,36 @@ rede-500e.json: {"frases":775,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia
 rede: 3/3
 
 exit=0 · 116 s
+
+== conjunto 6, primeira passagem
+== 500f
+frases.json: {"frases":775,"semConf":0,"perdidas":5,"doseErrada":0,"doseVazia":199,"doseCerta":45,"semTomaAvisada":541}
+  PERDIDA pt texto | Vitamina D: 1 gota, 07h45. Ontem: idem, mesma hora. | {"nome": "Vitamina D", "dose": "1 gota", "h": "07:45"}
+  PERDIDA pt conversa | Vitamina D: 1 gota, 07h45. Ontem: idem, mesma hora. | {"nome": "Vitamina D", "dose": "1 gota", "h": "07:45"}
+  PERDIDA en conversa | okay don't freak out but he got into the tums in your purse he ate like two I think it was at eleven twenty I called poison control and they said it's fine just watch him so I'm watching him | {"nome": "tums", "dose": "2", "h": "11:20"}
+  PERDIDA es texto | La locion de los piojos ayer a las 6 de la tarde, y venga peine | {"nome": "locion de los piojos", "dose": "", "h": "18:00"}
+  PERDIDA es conversa | La locion de los piojos ayer a las 6 de la tarde, y venga peine | {"nome": "locion de los piojos", "dose": "", "h": "18:00"}
+
+== conjunto 7, primeira passagem
+== 500g
+frases.json: {"frases":775,"semConf":0,"perdidas":11,"doseErrada":0,"doseVazia":194,"doseCerta":32,"semTomaAvisada":563}
+  PERDIDA pt texto | A bomba azul 2 vezes às 6 da manhã, estava com gatinhos no peito | {"nome": "bomba azul", "dose": "2 bombadas", "h": "06:00"}
+  PERDIDA pt conversa | A bomba azul 2 vezes às 6 da manhã, estava com gatinhos no peito | {"nome": "bomba azul", "dose": "2 bombadas", "h": "06:00"}
+  PERDIDA en texto | blue one again x4 at 11.45 after the trampoline | {"nome": "blue one", "dose": "4 puffs", "h": "11:45"}
+  PERDIDA es texto | Otra vez el aero red ahora mismo, lo mismo q a las 13, 0,5 | {"nome": "aero red", "dose": "0,5 ml", "h": "13:00"}
+  PERDIDA es texto | Otra vez el aero red ahora mismo, lo mismo q a las 13, 0,5 | {"nome": "aero red", "dose": "0,5 ml", "h": "15:00"}
+  PERDIDA es conversa | Otra vez el aero red ahora mismo, lo mismo q a las 13, 0,5 | {"nome": "aero red", "dose": "0,5 ml", "h": "13:00"}
+  PERDIDA es conversa | Otra vez el aero red ahora mismo, lo mismo q a las 13, 0,5 | {"nome": "aero red", "dose": "0,5 ml", "h": "15:00"}
+  PERDIDA es conversa | bueno te dejo audio porque tengo a la gorda a upa le hice los dos paff a las seis y otros dos a las diez y ahora a las dos también y ya no silba tanto | {"nome": "paff", "dose": "2 puffs", "h": "06:00"}
+  PERDIDA es conversa | bueno te dejo audio porque tengo a la gorda a upa le hice los dos paff a las seis y otros dos a las diez y ahora a las dos también y ya no silba tanto | {"nome": "paff", "dose": "2 puffs", "h": "10:00"}
+  PERDIDA es conversa | bueno te dejo audio porque tengo a la gorda a upa le hice los dos paff a las seis y otros dos a las diez y ahora a las dos también y ya no silba tanto | {"nome": "paff", "dose": "2 puffs", "h": "14:00"}
+  PERDIDA fr conversa | elle a croqué dans un biscuit à la cacahuète elle est couverte de plaques elle vomit et elle a la voix toute drôle j'ai piqué avec le stylo dans la cuisse à deux heures cinquante-deux les pompiers arrivent | {"nome": "stylo", "dose": "", "h": "14:52"}
+
+== conjunto 8, primeira passagem
+== 500h
+frases.json: {"frases":775,"semConf":0,"perdidas":5,"doseErrada":0,"doseVazia":189,"doseCerta":53,"semTomaAvisada":513}
+  PERDIDA pt-BR texto | nenem dent na gengiva antes de dormir ontem 20h30 | {"nome": "nenem dent", "dose": "", "h": "20:30"}
+  PERDIDA pt-BR conversa | nenem dent na gengiva antes de dormir ontem 20h30 | {"nome": "nenem dent", "dose": "", "h": "20:30"}
+  PERDIDA en conversa | I gave her the cough bottle five mils there at eleven o'clock and she says it tastes like feet but the cough is a good bit looser | {"nome": "cough bottle", "dose": "5 ml", "h": "11:00"}
+  PERDIDA es texto | puf naranja a la noche 1 solo, 20hs ayer | {"nome": "puf naranja", "dose": "1 puff", "h": "20:00"}
+  PERDIDA es conversa | puf naranja a la noche 1 solo, 20hs ayer | {"nome": "puf naranja", "dose": "1 puff", "h": "20:00"}

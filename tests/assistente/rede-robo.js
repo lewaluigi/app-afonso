@@ -19,7 +19,7 @@ async function abrir(b, url, lang) {
       const click = s => { const e = $('#sheet ' + s); if (!e) return false; e.click(); return true; };
       if (modo === 'conversa') lgTalk(t); else lgSubmit(t, modo === 'voz');
       for (let n = 0; n < 60 && document.body.classList.contains('open'); n++) {
-        const sh = $('#sheet'); out.ecras.push(txt(sh).slice(0, 400)); for (const c of sh.querySelectorAll('.mdmiss p')) aviso(txt(c));
+        const sh = $('#sheet'); out.ecras.push(txt(sh).slice(0, 400)); for (const c of sh.querySelectorAll('.mdmiss p')) aviso(txt(c)); if (sh.querySelector('.mdnone button')) out.linha = true;
         if ($('#mdname')) {
           const v = { name: $('#mdname').value, dose: $('#mddose').value, h: $('#mdtime').value, frase: txt(sh.querySelector('.mdsaid')), opcoes: [...sh.querySelectorAll('[data-a="mdchip"]')].map(txt), avisos: [...sh.querySelectorAll('.mdwarn')].map(txt), repetida: !!sh.querySelector('.mdtwin'), px: parseFloat(getComputedStyle($('#mddose')).fontSize) }; out.tomas.push(v);
           if (!v.name) $('#mdname').value = 'X'; if (/^[\d.,\s]+$/.test(v.dose)) $('#mddose').value = ''; const c = { name: $('#mdname').value.trim(), dose: $('#mddose').value.trim(), h: v.h };
