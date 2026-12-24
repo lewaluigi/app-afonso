@@ -426,6 +426,16 @@ Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta d
 
 **«Verificar tudo» 51484107604 (74e6752), vermelho em duas zonas, explicado.** Na zona «copia», duas frases novas do convite usavam `{n}` em vez de `{a}`, a forma deste ficheiro, e a verificação das traduções não as reconhecia: corrigido na app. Na zona «dados», a folha nova que explica porque não chegou nenhum registo, pedida pelo dono, abria ao entrar numa família vazia e o robô não a fechava: o teste passou a confirmar o texto e a fechá-la com o botão, como faz uma pessoa. As outras zonas passaram.
 
+**Depois de publicar nos testes (`9c47843`): três falhas encontradas por nós, corrigidas no ramo de trabalho.**
+
+| Falha | Quando acontece | Correção |
+|---|---|---|
+| Toma gravada sem confirmação, ou frase perdida com um erro | Só com a atualização da 102 cortada a meio, na abertura em que ficam ficheiros das duas versões (`ledger.js` antigo grava sem perguntar; sem `rede.js` ou com `vozfix.js` antigo a frase perde-se) | A app só abre com a rede completa e, se faltar, pede tudo outra vez. Uma frase que dê erro a meio volta à caixa, com um aviso |
+| «às 14h e 7 à menina» ficava 14:07 e a segunda toma sem aviso | Um número seguido de uma pessoa | A hora fica 14:00, a dose vazia e a folha avisa |
+| «it has 5 ml of calpol», «il a 5 ml de doliprane» com a dose escrita | Ter, sem ninguém dizer que deu | Dose vazia |
+
+Prova da primeira (T-103u, `tests/assistente/salvar2/misturas.js`): 140 de 160 no código publicado, 140 de 140 no corrigido (`d-misturas.txt`). O corrigido recompõe-se mais vezes e por isso tem menos verificações por mistura. Quando ficam antigos o `app.js` e o `ledger.js`, a app é nessa abertura a 102, com o comportamento da 102. As outras duas: S4 e P4 em `rede.test.js`.
+
 **Convite da família (pedido de 24/12).** Relatório em `d-convite.md`. No teste com dois telemóveis simulados, com o código antigo, quem convida tem 23 registos, o browser recebe 23 e a app da Mãe fica com 0: é o problema que o utilizador viu. Na 103, o convite aberto num browser Android mostra primeiro «Copiar código», para colar na app. O histórico do browser continua a guardar a ligação completa, o que uma página não consegue apagar; o «Ler QR» dentro da app, na 104, evita passar pelo browser.
 
 **Falha da zona «salvar» no GitHub (execução 51469224430, commit 2f749d7), explicada.** A parte `dados-voltar` correu às 00:05, hora de Lisboa. O teste cria registos a partir de «há 10 minutos» e desliza um deles na lista de hoje. A essa hora o registo mais recente é de ontem, às 23:55, e a lista de hoje está vazia: o teste não tinha em que tocar. Com o relógio parado, a mesma lista tem 17 linhas às 23:50, 0 às 00:05 e 1 às 00:12, o que também explica porque passou na repetição. A app estava certa e nenhum registo se perdeu. O teste corre agora num fuso em que são 14 horas; o que verifica não mudou.
