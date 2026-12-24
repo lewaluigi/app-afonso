@@ -13,6 +13,7 @@
 | «last nite» | «gave melatonin 1mg at 7:45 last nite» | 07:45 em vez de 19:45, sem pedir para confirmar a hora |
 | Hora só em palavras, sem «às» | «one twenty», «seis mils, ten fifteen» | Fica agora, com o pedido para confirmar a hora |
 | Outra toma mais tarde | «dei brufen 3 ml às 14h e às 22h tenho de dar outra vez» | Propõe também a das 22:00, com o pedido para confirmar a hora |
+| Lista única de `d-verificador-rede-3.md` | «dei brufen às 14h da véspera», «dei brufen às 14h de segunda» | Fica hoje às 14:00. A primeira não pede para confirmar a hora. Já ficam certas na 104: «às 14.30», «há meia horinha», «na noite passada às 3», «às três menos dez». As restantes não foram repetidas uma a uma |
 | Hora de verão do Chile | setembro | 10 diferenças de um dia em 3900 comparações, nos períodos |
 
 ## Doses e nomes
@@ -32,3 +33,9 @@
 - Sinais de alarme que nem a 103 nem a 104 reconhecem: «febre e pescoço rígido», «fever 39 and won't wake up», «febre e está cinzento».
 - Atualização a meio: uma vez em seis, a primeira abertura mostra «pdDayAdd is not defined». A segunda abertura fica bem e os registos não mudam.
 - «Infacol 0.5ml before his 6am, 9am and 12pm bottles» cria também um biberão de 12 ml, visível na folha antes de guardar.
+
+## Pedidos para a 105 que já ficaram resolvidos na 104
+
+- «it has 5 ml of calpol» com a dose escrita: vai vazia.
+- «às 14h e 7 à menina» lida 14:07: fica 14:00 e avisa a segunda toma.
+- «brufen às 10h e ben-u-ron às 14h» com a hora trocada: ficam os dois, 10:00 e 14:00, com o pedido para confirmar a hora.
