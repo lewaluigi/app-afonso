@@ -3,8 +3,9 @@
 // It does not try to understand more: it stands between what was understood and what is saved. Whatever the rest of the app
 // read in a sentence, typed or said (the long talk too):
 //  1. a medicine is only saved after its own confirmation: name, dose and hour in big letters, with the sentence below;
-//  2. the dose is left empty, to be chosen among the amounts of the sentence or written, when the sentence has more than one amount,
-//     a "no" or a correction, two medicines, an amount out of what is usual in the app, or when this reading and the other do not agree;
+//  2. the dose is never filled in: the amount heard is a button ("Ouvi: 5 ml") beside "Outra dose" and "Não sei a dose", and nothing is saved
+//     before one is chosen. There is no such button, and the dose is written, when the sentence has more than one amount, one that is not
+//     whole, a "no" or a correction, two medicines, an amount out of what is usual in the app, or when this reading and the other do not agree;
 //  3. a medicine named and in no record is said: "Falaste de brufen, mas não ficou nenhuma toma. Queres registar?";
 //  4. the same medicine at the same time as another one is asked about before it is saved.
 // It never says that a dose is safe and never suggests one: the only amounts shown are those of the sentence.
@@ -65,9 +66,11 @@ let MD_WL = '', MD_WS = null;
 function mdWords() {
   if (MD_WS && MD_WL === LANG) return MD_WS; const W = new Set(), add = t => { for (const w of mdFlat(t).match(/[a-z]{3,}/g) || []) W.add(w); }, walk = o => { if (typeof o === 'string') add(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }, l = mdL();
   try { if (l === 'pt') Object.keys(I18N.en).forEach(add); else walk(I18N[l]); } catch (e) { } try { walk(l === 'pt' ? KB : {}); } catch (e) { } try { for (const D of [VF_DOM, VF_FUN]) for (const w of D[l] || []) add(w); add(Object.keys(NLU_NUM[l].w).join(' ')); for (const w of nluVocab().words) W.add(w); } catch (e) { }
-  try { let w = ''; for (const m of PALAVRAS[l].matchAll(/([0-9A-Z])([a-z]*)/g)) { w = w.slice(0, parseInt(m[1], 36)) + m[2]; W.add(w); } } catch (e) { }
+  try { const P = PALAVRAS[l], n = P.length; let w = ''; for (let i = 0; i < n;) { const c = P.charCodeAt(i); if (!(c > 47 && c < 58 || c > 64 && c < 91)) { i++; continue; } let j = i + 1; while (j < n && P.charCodeAt(j) > 96) j++; w = w.slice(0, c < 58 ? c - 48 : c - 55) + P.slice(i + 1, j); W.add(w); i = j; } } catch (e) { }
   add(MD_COMMON[l]); try { add((MD_CARE[l] + ' ' + MD_LIFE[l]).replace(/\\[a-zA-Z][*+]?/g, ' ')); } catch (e) { } for (const o of [MD_NO, MD_MORE, MD_GEN]) add(o[l].source.replace(/\\./g, ' ')); add(MD_MILK.source); MD_WL = LANG; return MD_WS = W;
 }
+// made while nobody is touching the app, so that the first sentence or question does not wait for it (it was half of that time)
+if (typeof requestIdleCallback === 'function') addEventListener('load', () => requestIdleCallback(() => { try { mdWords(); } catch (e) { } }, { timeout: 3000 }));
 const MD_COMMON = {
   pt: 'abraco beijo beijinho colo mimo mimos volta voltas passeio banho bolacha bolachas banana pera maca papa sopa fruta iogurte agua colher brinquedo chupeta fralda fraldas roupa casa rua carro pai mae avo avos avozinha tia tio ama creche irmao irma medico medica doutor doutora farmacia farmaceutico hospital bebe menino menina filho filha dia dias manha tarde noite almoco jantar lanche pequeno antes depois logo agora ontem hoje cedo quase inteiro inteira pouco pouca pouquinho bocado bocadinho metade tudo toda todo todos coisa coisas ainda entretanto depressa devagar bem mal melhor pior muito muita mais menos sempre outra outro mesma mesmo minha minhas dele dela este esta isto isso aquele aquela porque quando como onde quem qual para pela pelo pelas pelos sobre entre desde sem com seringa boca nariz ouvido olho olhos febre tosse dentes dentinhos barriga dor dores colicas choro chorou chora dormiu acordou mamou comeu bebeu tomou deu demos dei vomitou cuspiu gostou queria parece acho penso tinha estava ficou foram seguir seguida direito esquerdo gramas quilos centimetros graus peso altura pediatra consulta enfermeira receita comprei comprar guardei tirei leite mamada biberao',
   en: 'hug kiss cuddle bath walk toy dummy pacifier nappy diaper clothes home house car dad mum mom granny grandma grandpa nana auntie uncle nanny nursery brother sister doctor nurse pharmacy hospital baby boy girl son daughter day days morning afternoon evening night lunch dinner breakfast snack before after soon now yesterday today early late almost whole little bit half all everything thing things still meanwhile slowly well bad better worse much more less always other same mine his her this that these those because when how where who which what about between since without with syringe mouth nose ear eyes fever cough teeth tooth tummy pain colic crying cried slept woke drank took gave given giving have spat liked wanted seems think guess was were stayed left right grams weight height appointment prescription bought buy milk feed bottle water banana apple pear porridge soup fruit yogurt biscuit toast him them they then just about around like from into over some very again back down first last next only once until while would could should really maybe please straight bedtime nap',
@@ -170,7 +173,7 @@ function mdRead(text) {
   const T = (mdFlat(text).replace(/½/g, ' 1/2 ').match(/\d+(?:[.,]\d+)*(?:\/\d+(?![\d.,]*\s*(?:ml|mg)))?|[a-zµ]+(?:'(?=[a-z]))?|[^\s\w]/g) || []);
   const num = w => w == null ? null : /^\d/.test(w) ? null : w in big ? big[w] : typeof NW[w] === 'number' ? NW[w] : null;
   const U = Object.entries(MD_UNIT).map(([u, r]) => [u, new RegExp('^(?:' + r + ')$')]), unit = w => { if (!w) return ''; for (const [u, r] of U) if (r.test(w)) return u; return new RegExp('^(?:' + MD_OTHER + ')$').test(w) ? 'x' : new RegExp('^(?:' + MD_TIMEU + ')$').test(w) ? 't' : ''; };
-  const Q = [], H = []; let many = false;
+  const Q = [], H = []; let other = false, many = false;
   const more = MD_MORE[L].test(mdFlat(text)), each = /\b(?:cada|each|chaque)\s+(?!\d)/.test(mdFlat(text));
   // hours: "às 8", "8h30", "14:00", "às oito e meia", "8 da manhã", "at 3pm"
   const BEFORE = /^(?:as|pelas|pela|at|las|la|vers|around|about|by|until|till|ate|desde|das|from|since|before|after|depuis)$/;
@@ -211,13 +214,13 @@ function mdRead(text) {
     if (u === 't' || /^(?:am|pm)$/.test(T[j] || '') || BEFORE.test(p || '') && !u || p === 'a' && T[i - 2] !== undefined && L === 'fr' && !u || L === 'fr' && p === 'a' && u === 't' || L === 'pt' && p === 'a' && !u && v <= 12.5) {
       let m = 0, q = j + (u === 't' || /^(?:am|pm)$/.test(T[j] || '') ? 1 : 0); // "8 h", "oito e meia", "8 e 20", "10h30"
       if (u === 't' && !BEFORE.test(p || '') && !(L === 'fr' && p === 'a') && /^(?:horas?|hours?|heures?|h)$/.test(T[j]) && /^(?:ha|faz|hace|em|in|en|cada|every|chaque|toutes|durante|for|pendant|dans|a|daqui|de)$/.test(p || '')) { i = j; continue; }
-      if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1])) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
+      if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1]) && !(mdFor(T, q + 2) && (other = true))) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
       if (v % 1 === 0.5) m = 30; hour(Math.floor(v) % 24, m, i, j, /^0\d/.test(w)); i = q - 1; continue;
     }
     if (/^(?:dia|day|jour|le)$/.test(p || '') && !u) { i = j - 1; continue; }
     Q.push({ v, u: u || '', s: s.replace(/ ([.,]) /g, '$1') + (u ? ' ' + T[j] : ''), w: u ? T[j] : '' }); i = u ? j : j - 1;
   }
-  return { Q, H, many: many || each, more, no: MD_NO[L].test(mdFlat(text)) };
+  return { Q, H, many: many || each, more: more || other, no: MD_NO[L].test(mdFlat(text)) };
 }
 // Words of time that this reading does not turn into an hour: the person is asked to look at it
 const MD_TODD = /\b(?:anteontem|antes de ontem|anteayer|antier|antes de ayer|avant-hier|avant hier|day before|(?:segunda|terca|quarta|quinta|sexta)(?:-| )feira|(?:na|esta|ultima) (?:segunda|terca|quarta|quinta|sexta)|sabado|domingo|(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semana|week|semaine|(?:ha|faz|hace|il y a) \S+ (?:dias?|jours?|noites?|noches?|nuits?)|(?:days?|nights?) ago|menos|moins|quarter to|(?:five|ten|twenty|twenty-five) to|para (?:as|a|la|las)(?= (?:\d|um|uma|dua|tre|qua|cin|sei|set|oit|nov|dez|onz|doz|una|dos|och|nue|die|onc|doc))|(?:um|un|y|et|a) (?:quarto|cuarto|quart|quarter)|cette nuit|esta madrugada|de madrugada|overnight)\b/;
@@ -248,6 +251,8 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
+// "às 14h e 7 à menina": what comes after the number is somebody, so it is another dose and not 14:07 ("e 20 à tarde" are minutes)
+const mdFor = (T, k) => { if (!/^(?:a|ao|aos|as|al|para|pra|pro|to|for|pour|au|aux)$/.test(T[k] || '')) return false; let j = k + 1; while (/^(?:o|a|os|as|la|le|l|el|los|las|the|his|her|my|meu|minha|mi|su|mon|ma|son|sa|outro|outra|other|otro|autre)$/.test(T[j] || '')) j++; return /^[a-z]{2,}$/.test(T[j] || '') && !MD1_WHEN.has(T[j]) && !/^(?:horas?|hours?|heures?|uma?|una?|une|one|duas|dos|deux|two|tres|trois|three)$/.test(T[j]); };
 // A simple sentence. Only then does the dose come already written. No list of dangerous words is ever complete ("parte dos 5 ml",
 // "com 5 ml de água", "sobraram 5 ml"), so the lists are of what changes nothing, and the sentence must also have the shape:
 // one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
@@ -272,21 +277,40 @@ function mdSimple(t) {
   const HR = /^(?:h|hs|hrs?|horas?|hours?|heures?)$/; // ("5 ml por dia", "3 dias" are not a moment)
   let w0 = -1, w1 = -1; const verb = T.findIndex(w => MD1_GAVE.has(w)), kid = new Set(mdKey(S().name || '').trim().split(' '));
   const val = w => /^\d/.test(w) ? parseFloat(w.replace(',', '.')) : NW[w];
-  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
+  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (/^(?:has|s|ve|ai|avons)$/.test(w) || L === 'fr' && w === 'a' && (/^(?:il|elle|on)$/.test(T[i - 1] || '') || MD1_KID.has(T[i - 1]) || kid.has(T[i - 1])) && !/^(?:h|heures?)$/.test(T[i + 2] || '')) { const x = T[/^(?:just|lui)$/.test(T[i + 1] || '') ? i + 2 : i + 1]; if (!MD1_TOOK.has(x) && !MD1_GAVE.has(x)) return false; } /* "it has 5 ml", "il a 5 ml": nor here */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
     if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
     if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
     if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) && !(val(T[i + 1]) < 5) /* "às 14h e 3 à menina" is another dose, not 14:03 */ || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
     return false; }
   return !(w0 >= 0 && w0 < Math.min(q0, m0) && w1 > Math.max(q1, m1)); // the time on one side only: "de manhã dei 5 ml de brufen à noite"
 }
-// The dose that can go to the confirmation already written; '' when the person has to choose or write it
+// An amount that is not whole: a decimal without its zero ("vírgula cinco ml", "point three", ".5", "o.5"), a quarter to add ("un ml y
+// cuarto"), two numbers side by side ("um, dois ml", "zero cinco ml"). Every reading of the app takes the number that is left, so
+// none disagrees: 5 ml instead of 0,5. The dose is then empty and no amount is offered to tap, because what was said is not known.
+function mdBroken(t) {
+  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, f = mdFlat(t).replace(/½/g, ' 1/2 ');
+  if (/(?:^|[^\d\s:])[.,]\d|(?:^|\s)[.,]\s*\d/.test(f)) return true; // (".5", "o,5", " . 3"; "às 14h, 5 ml" is whole)
+  const T = f.match(/\d+(?:[.,]\d+)*(?:\/\d+)?|[a-zµ]+|[^\s\w]/g) || [], PT = /^(?:virgula|ponto|coma|punto|virgule|point|comma)$/, and = /^(?:e|y|et|and)$/, un = /^(?:um|uma|un|una|une|a|an|one)$/, num = w => /^\d/.test(w || '') || typeof NW[w] === 'number' && !/^(?:mei[oa]|medi[oa]|half|demie?)$/.test(w) || /^(?:zero|cero)$/.test(w || '');
+  const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$');
+  for (let i = 0; i < T.length; i++) {
+    if (PT.test(T[i]) && !(num(T[i - 1]) && num(T[i + 1]))) return true; // ("point o five" too)
+    if (/^(?:zero|cero|0)$/.test(T[i]) && num(T[i + 1])) return true;
+    if (!du.test(T[i])) continue;
+    { let j = i + 1; if (and.test(T[j] || '')) { j++; if (un.test(T[j] || '')) j++; if (/^(?:quartos?|cuartos?|quarts?|quarters?|tercos?|tercios?|tiers|thirds?)$/.test(T[j] || '')) return true; } }
+    let q = i; while (q > 0 && (num(T[q - 1]) || PT.test(T[q - 1]) || and.test(T[q - 1]) && num(T[q - 2]))) q--;
+    if (q < i && T[q - 1] === ',' && num(T[q - 2]) && T[q - 3] !== ':') return true;
+  }
+  return false;
+}
+// what the person wrote or chose, and nothing else
+const mdChosen = r => r.dose && r._mdman === r.dose ? r.dose : '';
+// The amount that can be offered in the button "Ouvi: …"; '' when the person has to write it
 function mdDose(r) {
-  if (!r.dose) return ''; if (r._mdman === r.dose) return r.dose; // (written or chosen by the person)
+  if (!r.dose) return '';
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
-  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || !mdSimple(t)) return '';
+  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdBroken(t) || !mdSimple(t)) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
 }
-const mdPlain = r => { const R = mdRead(mdSaid()); return !R.no && !R.many && R.Q.length === 1 && !mdOdd(mdDoseParts(r.dose)); };
 const mdSign = r => [r.name || '', r.dose || '', r.ts].join('|'), mdOk = r => r._mdok != null && r._mdok === mdSign(r);
 const mdIs = (r, m) => { const a = mdKey(r.name).trim(), b = m.key; return !!a && (a === b || (' ' + a + ' ').includes(' ' + b + ' ') || (' ' + b + ' ').includes(' ' + a + ' ') || a.split(' ').some(x => b.split(' ').some(y => x.length > 4 && !/^vitamin/.test(x) && mdNear(x, y)))); };
 // medicines said that no record of the draft has
@@ -345,56 +369,58 @@ function mdAsk() {
 const mdDay = ts => { const d = new Date(ts), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 function mdOpen(i) {
   const r = lgDraft[i], t = mdSaid(), R = mdRead(t); mdCur = { i }; const tm = mdTime(r); if (tm.w && !r._mdw && !r._mdin) r.ts = tm.w; r._mdw = 1;
-  const dose = r._mdin ? r._mdin.dose : mdDose(r), name = r._mdin ? r._mdin.name : mdClean(r), ts = r.ts, twin = mdTwin(r, i);
-  // the amounts of the sentence, as they were said, for the person to choose from: never any other
-  const other = lgDraft.flatMap(x => x.k === 'med' ? [] : [x.c, x.kg, x.cm]).filter(v => v != null), chips = [...new Map(R.Q.filter(q => q.v > 0 && !(!q.u && other.includes(q.v)) && q.u !== 'x' && !(q.u === 'ml' && q.v > 30)).map(q => [mdNum(q.v) + q.u, q])).values()].slice(0, 6).map(q => `${mdNum(q.v)}${q.u ? ' ' + (q.w === 'mils' ? 'ml' : q.w) : ''}`);
+  const dose = r._mdin ? r._mdin.dose : mdChosen(r), none = !dose && !!(r._mdin ? r._mdin.none : r._mdnone), heard = (lgCtx && lgCtx.said2 || []).length ? '' : r._mdh != null ? r._mdh : (r._mdh = mdChosen(r) ? '' : mdDose(r)) /* (what the person writes later was not heard) */, name = r._mdin ? r._mdin.name : mdClean(r), ts = r.ts, twin = mdTwin(r, i);
   const T = lgDraft.filter(x => x.k === 'med'), used = lgDraft.filter(x => !x._unk).flatMap(x => [x.ts, x.end]).filter(Boolean).map(x => new Date(x)), hOk = h => used.some(d => d.getHours() % 12 === h.h % 12 && d.getMinutes() === h.m), left = R.H.filter(h => !hOk(h)), d0 = new Date(ts), mine = R.H.some(h => d0.getHours() % 12 === h.h % 12 && d0.getMinutes() === h.m);
   const amounts = lgDraft.flatMap(x => [x.k === 'med' && mdDoseParts(x.dose) ? mdDoseParts(x.dose).v : null, x.ml, x.c, x.kg, x.cm]).filter(v => v != null), leftQ = R.Q.filter(q => q.u !== 'x' && !amounts.some(v => Math.abs(v - q.v) < 1e-9)), more = left.length || R.many || R.more || leftQ.length > T.filter(x => !x.dose).length && !R.no;
   const n = T.indexOf(r) + 1, hh = h => `${String(h.h).padStart(2, '0')}:${String(h.m).padStart(2, '0')}`;
   openSheet(`<h3>${T.length > 1 ? tx('Confirma a toma {a} de {b}', { a: n, b: T.length }) : 'Confirma a toma'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
     ${twin ? `<div class="card mdtwin" role="alert"><b data-notr>${esc(tx('Já há uma toma de {a} às {b}.', { a: twin.name, b: hm(twin.ts) }) + (twin.dose ? ` (${twin.dose})` : ''))}</b><p>É outra toma ou é a mesma?</p></div>` : ''}
     <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>
-    <label class="mdf${dose ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
-    ${!dose ? `<p class="mdwarn">A dose não ficou clara. Escolhe a que foi dada ou escreve-a.</p>${chips.length ? `<div class="row lgwopts">${chips.map(c => `<button class="btn" data-a="mdchip" data-v="${esc(c)}" data-notr>${esc(c)}</button>`).join('')}</div>` : ''}` : ''}
+    <label class="mdf${dose || none ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
+    ${dose || none ? '' : `<p class="mdwarn">${heard ? 'Escolhe a dose que foi dada.' : 'A dose não ficou clara. Escreve a que foi dada.'}</p>`}
+    <div class="row lgwopts mdpick">${heard ? `<button class="btn${dose === heard ? ' pri' : ''}" data-a="mdheard" data-v="${esc(heard)}" aria-pressed="${dose === heard}" data-notr>${esc(tx('Ouvi: {a}', { a: heard }))}</button><button class="btn" data-a="mdother">Outra dose</button>` : ''}<button class="btn${none ? ' pri' : ''}" data-a="mdnodose" aria-pressed="${none}">Não sei a dose</button></div>
     <div class="row mdwhen"><label class="mdf">Hora<input id="mdtime" class="mdin" type="time" value="${hm(ts)}"></label><label class="mdf">Dia<input id="mdday" class="mdin mdd" type="date" value="${mdDay(ts)}"></label></div>
     ${r._hq || tm.ask || R.H.length > 1 || R.H.length && !mine ? `<p class="mdwarn">Confirma também a hora.</p>` : ''}
     ${more ? `<p class="mdwarn" data-notr>${esc([left.length ? tx('Na frase há outra hora: {a}.', { a: left.map(hh).join(', ') }) : '', leftQ.length > T.filter(x => !x.dose).length && !R.no ? tx('Na frase há outra quantidade: {a}.', { a: leftQ.map(q => q.s).join(', ') }) : '', R.many || R.more ? tr('Na frase há mais do que uma vez.') : ''].filter(Boolean).join(' '))} ${esc(tr('Se houve outra toma, toca em «Mais uma toma».'))}</p><button class="btn sm" data-a="mdmore">Mais uma toma</button>` : ''}
     <p class="mdsaid" data-notr>«${esc(mdQuote(r))}»</p>
-    ${!dose ? `<button class="btn wide mdnd" data-a="mdnodose">Guardar sem dose</button>` : ''}
     <div class="row savebar mdbar"><button class="btn mdb" data-a="mddrop">${twin ? 'É a mesma' : 'Não foi dada'}</button><button class="btn${R.no ? '' : ' pri'} mdb" data-a="mdok" data-v="${twin ? esc(twin.id || 'x') : ''}">${twin ? 'É outra, confirmar' : 'Confirmar toma'}</button></div>`);
-  mdHands(r, dose, twin);
+  mdHands(r, twin);
 }
-// hands-free: read aloud and answered with a clear "sim", only when nothing is missing. Anything else is done on the screen
-function mdHands(r, dose, twin) {
-  if (!lgHands()) return; const cur = mdCur, ok = dose && !twin;
-  lgSay(`${r.name || tr('um medicamento')}, ${dose || tr('sem dose')}, ${tx('às {a}', { a: hm(r.ts) })}. ` + (ok ? tr('Confirmas?') : twin ? tr('Já há uma toma a esta hora. Responde no ecrã.') : tr('Falta a dose. Escolhe-a no ecrã.'))).then(() => {
-    if (!ok || mdCur !== cur || !document.body.classList.contains('open') || !$('#mddose')) return;
-    micStart({ btn: null, input: null, quiet: true, onEnd(text) { if (mdCur === cur && document.body.classList.contains('open') && $('#mddose') && /^(?:sim|yes|yeah|yep|si|oui|confirmo|confirma|confirmar|confirm|je confirme)[.! ]*$/.test(mdFlat(text).trim())) EXTRA_ACTIONS.mdok({ v: '' }); } }); });
+// hands-free: the name and the hour are read aloud, never a dose. The dose is chosen on the screen, so no "sim" saves a medicine
+function mdHands(r, twin) {
+  if (lgHands()) lgSay(`${r.name || tr('um medicamento')}, ${tx('às {a}', { a: hm(r.ts) })}. ` + (twin ? tr('Já há uma toma a esta hora. Responde no ecrã.') : tr('Falta a dose. Escolhe-a no ecrã.')));
 }
 // what is written on the sheet, kept in the record. false when it cannot be used as it is
-function mdTake(r, noDose) {
+function mdTake(r) {
   const g = id => { const e = $(id); return e ? e.value.trim() : ''; }, name = g('#mdname'), dose = g('#mddose'), h = /^(\d\d):(\d\d)$/.exec(g('#mdtime')), d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(g('#mdday'));
   if (!name) { toast('Escreve o nome do medicamento'); $('#mdname').focus(); return false; }
-  if (!dose && !noDose) { toast('Escolhe ou escreve a dose, ou toca em «Guardar sem dose»'); return false; }
+  const none = !dose && !!$('#sheet .mdpick [data-a="mdnodose"].pri'); if (!dose && !none) { toast('Escolhe ou escreve a dose, ou toca em «Não sei a dose»'); return false; }
   if (dose && /^[\d.,\s]+$/.test(dose)) { toast('Escreve a unidade: ml, gotas, mg…'); $('#mddose').focus(); return false; }
   if (!h || !d) { toast('Indica a hora e o dia'); return false; }
   const old = new Date(r.ts), same = old.getHours() === +h[1] && old.getMinutes() === +h[2] && mdDay(r.ts) === g('#mdday'), ts = same ? r.ts : new Date(+d[1], +d[2] - 1, +d[3], +h[1], +h[2]).getTime();
   if (ts > Date.now() + 60e3) { toast('Essa hora ainda não chegou'); return false; }
-  if (name !== r.name) { delete r.mid; if (lgCtx) for (const m of mdNames().list) if (mdIs(r, m) && !mdIs({ name }, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); } r.name = r._mdman2 = name; if (dose) r.dose = r._mdman = dose; else { delete r.dose; delete r._mdman; } r.ts = ts; r._t = 1; delete r._hq; delete r._dq; delete r._hv; delete r._mdin; return true;
+  if (name !== r.name) { delete r.mid; if (lgCtx) for (const m of mdNames().list) if (mdIs(r, m) && !mdIs({ name }, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); } r.name = r._mdman2 = name; if (dose) r.dose = r._mdman = dose; else { delete r.dose; delete r._mdman; } r._mdnone = none ? 1 : 0; r.ts = ts; r._t = 1; delete r._hq; delete r._dq; delete r._hv; delete r._mdin; return true;
 }
 function mdNext() { if (lgDraft.some(r => !r._unk)) return EXTRA_ACTIONS.lgsave(); if (mdGate()) return; const t = lgDraft.length; mdCur = null; if (t) return lgSheet(); lgCtx = null; document.body.classList.remove('open'); toast('Nada para guardar'); }
-// "Confirmar toma" (and "Guardar sem dose")
-function mdGo(d, noDose) {
-  if (!mdCur || mdCur.i == null) return; const i = mdCur.i, r = lgDraft[i]; if (!r || !mdTake(r, noDose)) return; if (micCur) { micLast = null; micCur.stop('Confirmar'); }
+// the choice on the sheet: the amount in the field, or none
+function mdPick(v, none) {
+  const e = $('#mddose'); if (!e) return; if (v != null) e.value = v; const l = e.closest('.mdf'); if (l) l.classList.toggle('mdlack', !none && !e.value.trim());
+  for (const b of $('#sheet').querySelectorAll('.mdpick button')) { const on = b.dataset.a === 'mdnodose' ? !!none : b.dataset.a === 'mdheard' && !none && e.value.trim() === b.dataset.v; b.classList.toggle('pri', on); if (b.dataset.a !== 'mdother') b.setAttribute('aria-pressed', String(on)); }
+}
+addEventListener('input', e => { if (e.target && e.target.id === 'mddose') mdPick(null, false); });
+// "Confirmar toma"
+function mdGo(d) {
+  if (!mdCur || mdCur.i == null) return; const i = mdCur.i, r = lgDraft[i]; if (!r || !mdTake(r)) return; if (micCur) { micLast = null; micCur.stop('Confirmar'); }
   const t = mdTwin(r, i), seen = d && d.v || ''; if (t && (t.id || 'x') !== seen) return mdOpen(i); // the hour or the name written now fall on another one
   r._mdok = mdSign(r); mdNext();
 }
 Object.assign(EXTRA_ACTIONS, {
-  mdchip(d) { const e = $('#mddose'); if (!e) return; e.value = /^[\d.,]+$/.test(d.v) ? d.v + ' ' : d.v; if (/ $/.test(e.value)) { e.focus(); toast('Escreve a unidade: ml, gotas, mg…'); } const l = e.closest('.mdf'); if (l) l.classList.remove('mdlack'); for (const b of $('#sheet').querySelectorAll('[data-a="mdchip"]')) b.classList.toggle('pri', b.dataset.v === d.v); },
-  mdok(d) { mdGo(d, false); },
-  mdnodose() { const e = $('#mddose'), b = $('#sheet [data-a="mdok"]'); mdGo({ v: b ? b.dataset.v : '' }, !(e && e.value.trim())); },
+  mdheard(d) { mdPick(d.v, false); },
+  mdother() { mdPick('', false); const e = $('#mddose'); if (e) e.focus(); },
+  mdok(d) { mdGo(d); },
+  mdnodose() { mdPick('', true); },
   mddrop() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; if (!r) return; for (const m of mdNames().list) if (mdIs(r, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); (lgCtx.mdNo = lgCtx.mdNo || []).push(''); lgDraft.splice(mdCur.i, 1); lgCtx.edited = true; mdNext(); },
-  mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
+  mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value.trim(), none: !!$('#sheet .mdpick [data-a="mdnodose"].pri') }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
   mdback() { mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
   mdno() { if (!mdCur) return; if (mdCur.bottle != null) lgDraft[mdCur.bottle]._mdmilk = 1; else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; mdNext(); },
   mdyes() {
@@ -411,7 +437,7 @@ const MD_YN = /^(?:sim|s|yes|yeah|yep|si|oui|ok|okay|d'accord|claro|certo|confir
 // what is said to correct the draft is part of the sentence
 { const vf0 = vfAnswer; vfAnswer = function (text) { const c = lgCtx; if (!c) return vf0(text); if (MD_YN.test(mdFlat(text).trim())) return false; /* "sim" alone is an answer, never a new name */ const n = (c.said2 = c.said2 || []).push(String(text || '')); const r = vf0(text); if (!r) c.said2.splice(n - 1, 1); return r; }; }
 // how a dose shows while it is not confirmed
-const mdShow = r => ({ ...r, name: mdClean(r), dose: mdOk(r) ? r.dose : mdDose(r) || tr('dose por confirmar') });
+const mdShow = r => ({ ...r, name: mdClean(r), dose: mdOk(r) ? r.dose : mdChosen(r) || tr('dose por confirmar') });
 // a question with nothing told in it ("já dei brufen hoje?") is only a question
 // told and asked in one breath, with no comma: "dei ben-u-ron há 2 horas posso dar brufen", "he had calpol an hour ago when can he have more"
 const MD_TOLD = /\b(?:dei|demos|deu|deram|tomou|levou|pus|pos|dado|gave|given|had|took|taken|di|dio|dimos|tomo|tomado|puse|donne|pris|mis|prise)\b/;
