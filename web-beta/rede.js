@@ -462,6 +462,11 @@ const mdTold = t => {
   if (early && !ja) return false; if (ja) return n > 7;
   return !/\?\s*$/.test(f) || n > 6 || MD_AGO.test(b);
 };
+// "quantos ml de brufen posso dar?", "can I give 5 ml of Calpol?": a question about the dose of a medicine, not about the doses already given
+const mdDoseAsk = t => {
+  const f = mdFlat(t); if (MD_TOLD.test(f.replace(/\b(?:je|tu|on)(?: (?:lui|leur))? donnes?\b/g, ' ')) /* "je donne" is not "donné" */ || /\b(?:ultim[oa]s?|last|latest|derni\w+|hoje|hoy|today|aujourd|ontem|ayer|yesterday|hier|esta (?:semana|noite|noche)|this week|cette (?:semaine|nuit))\b/.test(f)) return false;
+  const N = mdNamed(t); return !!(N.list.length || N.gen) && (/\b(?:quant\w*|cuant\w*|combien|how (?:much|many)|dos(?:e|es|is|agem|age|ificacion)|posologi\w*)\b/.test(f) || mdRead(t).Q.length > 0);
+};
 const mdOnlyAsk = t => { if (mdTold(t)) return false; const R = mdRead(t); return (/\?\s*$/.test(t) || lgIsQuestion(t)) && !R.Q.length && !R.H.length && !/[,.;!?]\s*\S|\s(?:e|y|et|and|mas|pero|mais|but)\s/i.test(String(t).trim()); };
 // The line on the confirmation and under an answer
 // under the health advice nothing was read as a record: any piece with an hour, or a small number that is not a question, is asked

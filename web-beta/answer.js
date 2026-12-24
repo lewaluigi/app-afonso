@@ -66,6 +66,7 @@ function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
   if (P.intent === 'alarm') return askAlarm(P, A);
+  if (over == null && typeof mdDoseAsk === 'function' && mdDoseAsk(P.raw || '')) { A.lead = 'A app não indica doses de medicamentos.'; A.ctx.push('Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.'); A.why = 'A app só guarda as tomas que registas. Não indica doses.'; A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; return A; }
   // unsure: two readings and "something else"
   if (over == null && (P.alts && P.alts.length || P.palts)) return askClarify(P, A);
   if (P.intent === 'unknown') return askClarify(P, A);

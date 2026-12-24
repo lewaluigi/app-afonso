@@ -274,8 +274,8 @@ function kbBuild() {
 function kbSearch(q, age) {
   if (!kbIndex) kbBuild();
   const toks = [...new Set(kbTokens(q))]; if (!toks.length) return [];
-  const N = KB.length;
-  return kbIndex.map(x => {
+  const N = KB.length, M = typeof mdNamed === 'function' ? mdNamed(q) : null, med = !!M && (M.list.length > 0 || !!M.gen); // the amounts of milk never answer about a medicine
+  return kbIndex.filter(x => !(med && x.e.id === 'formula')).map(x => {
     let s = 0, hit = 0, strong = false;
     for (const t of toks) {
       const v = (x.t.has(t) ? 3 : 0) + (x.k.has(t) ? 4 : 0) + (x.b.has(t) ? 1 : 0); if (!v) continue;
