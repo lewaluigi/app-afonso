@@ -38,6 +38,7 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
   app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
+  app('assistente', 'dose-ouvida', { t: 420 }); // T-104x: a quantidade ouvida, o botão «Ouvi», «Voltar», a frase à vista, «papá» e as hipóteses
   app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
   app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
   app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
@@ -50,7 +51,9 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
-  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 }); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
+  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 });
+  for (const v of ['a998118', '9c47843', '3c1b154']) add('atualizacao', 'misturas-' + v, ['env', 'DE=' + v, 'node', 'tests/assistente/salvar2/misturas.js', '6'], { t: 600 }); // T-104x: com as versões de teste anteriores, em que a dose vinha escrita, e com a 103
+  add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);

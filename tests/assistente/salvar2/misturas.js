@@ -4,14 +4,20 @@
    Uso: node tests/assistente/salvar2/misturas.js [misturas ao acaso]   PARA=<pasta da app>  SEMENTE=<n> */
 const L = require('./lib-ecras.js'), http = require('http'), fs = require('fs'), path = require('path');
 const T = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
-const velha = process.env.LIVE && fs.existsSync(path.join(process.env.LIVE, 'v102/web')) ? path.join(process.env.LIVE, 'v102/web') : (() => { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v102-')); require('child_process').execSync(`git archive 81bf9bf web | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../../..') }); return path.join(d, 'web'); })();
+// T-104x: DE=<commit> mistura com outra versão que chegou a telemóveis (a998118 e 9c47843: a dose vinha escrita no campo; 3c1b154: a 103)
+const DE = process.env.DE || '', velha = DE ? (() => { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v-')); require('child_process').execSync(`git archive ${DE} web-beta | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../../..') }); return path.join(d, 'web-beta'); })() : process.env.LIVE && fs.existsSync(path.join(process.env.LIVE, 'v102/web')) ? path.join(process.env.LIVE, 'v102/web') : (() => { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v102-')); require('child_process').execSync(`git archive 81bf9bf web | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../../..') }); return path.join(d, 'web'); })();
 const nova = process.env.PARA || path.join(L.RAIZ, 'web-beta'), FRASE = 'dei 5 ml de brufen agora';
 let sd = +process.env.SEMENTE || 1031; const rnd = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648;
 const F = fs.readdirSync(nova).filter(f => /\.(js|css|html)$/.test(f) && !/^(sw|ver|privacidade|instalar)/.test(f)), muda = F.filter(f => !fs.existsSync(path.join(velha, f)) || !fs.readFileSync(path.join(velha, f)).equals(fs.readFileSync(path.join(nova, f))));
+// as três peças da rede de medicamentos; com as três velhas é a versão velha que trata a frase
+const velhaRede = +(/const APP_NET = (\d+)/.exec(fs.readFileSync(path.join(velha, 'app.js'), 'utf8')) || [0, 0])[1];
+const REDE = ['app.js', 'ledger.js', 'rede.js'];
 (async () => {
   const b = await L.chromium.launch({ args: ['--no-proxy-server'] });
   // um ficheiro velho de cada vez, um novo de cada vez, e misturas ao acaso
   const M = [...muda.map(f => ['só ' + f + ' velho', [f]]), ...muda.map(f => ['só ' + f + ' novo', muda.filter(x => x !== f)])];
+  // as três peças da rede de medicamentos, em todas as combinações
+  if (DE) for (let k = 1; k < 8; k++) for (const resto of [false, true]) { const v = REDE.filter((f, i) => k >> i & 1); M.push(['velhos: ' + v.join(' ') + (resto ? ' e o resto' : ''), resto ? [...muda.filter(f => !REDE.includes(f)), ...v] : v]); }
   for (let i = 0, n = +process.argv[2] || 24; i < n; i++) { const p = [.2, .5, .8][i % 3], v = muda.filter(() => rnd() < p); M.push(['ao acaso ' + i + ', velhos: ' + v.join(' '), v]); }
   const C = { 'com confirmação': 0, 'com aviso': 0, 'recompõe-se': 0, '102 inteira nas frases': 0 };
   for (const [nome, velhos] of M) for (const modo of ['texto', 'conversa']) {
@@ -26,8 +32,11 @@ const F = fs.readdirSync(nova).filter(f => /\.(js|css|html)$/.test(f) && !/^(sw|
     if (a.ecra > 60) {
       const e = await q.evaluate(([f, m]) => { try { m === 'conversa' ? lgTalk(f) : lgSubmit(f, false); } catch (e) { return e.message; } }, [FRASE, modo]); await q.waitForTimeout(500);
       for (let i = 0; i < 4; i++) { const k = await q.$('[data-a="lgsave"]:visible'); if (!k) break; await k.click().catch(() => { }); await q.waitForTimeout(350); if (await q.$('.mdbig:visible, [data-a="mdok"]:visible')) break; }
-      a = await est(); const t = await q.evaluate(() => document.body.innerText), conf = /Confirma a toma|Confirmar toma/.test(t), aviso = al.some(x => /ficou a meio/.test(x)), V = velhos.includes('ledger.js') && velhos.includes('app.js');
-      if (V) { C['102 inteira nas frases']++; } else { L.ok(id + ': nada gravado sem confirmação', a.meds === 0, [a, er.slice(0, 2)]); L.ok(id + ': a toma pede confirmação ou a app diz que não a registou', conf || aviso, [a, e, er.slice(0, 2), t.slice(-160)]); C[conf ? 'com confirmação' : 'com aviso']++; }
+      a = await est(); const t = await q.evaluate(() => document.body.innerText), conf = /Confirma a toma|Confirmar toma/.test(t), aviso = al.some(x => /ficou a meio/.test(x)), V = velhos.includes('ledger.js') && velhos.includes('app.js'), escrita = await q.evaluate(() => { const e = document.querySelector('#sheet #mddose'); return e ? e.value : ''; });
+      if (DE) { if (REDE.every(f => velhos.includes(f))) C['versão velha inteira na rede'] = (C['versão velha inteira na rede'] || 0) + 1; else L.ok(id + ': T-104x a dose não vem escrita', !escrita, [escrita]); L.ok(id + ': T-104x a frase não se perde', conf || aviso, [a, e, er.slice(0, 2), t.slice(-160)]); }
+      // uma app.js de antes da regra da dose (rede 1) não serve ao ledger.js novo: a frase volta à caixa e a app diz porquê
+      if (DE && velhaRede < 2 && velhos.includes('app.js') && !velhos.includes('ledger.js')) L.ok(id + ': T-104x com a app.js antiga a frase não é lida, e a app diz porquê', aviso && !conf, [a, er.slice(0, 2)]);
+      if (V && !DE) { C['102 inteira nas frases']++; } else { L.ok(id + ': nada gravado sem confirmação', a.meds === 0, [a, er.slice(0, 2)]); L.ok(id + ': a toma pede confirmação ou a app diz que não a registou', conf || aviso, [a, e, er.slice(0, 2), t.slice(-160)]); C[conf ? 'com confirmação' : 'com aviso']++; }
     }
     await c.close(); srv.close();
   }
