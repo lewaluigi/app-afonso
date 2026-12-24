@@ -1,0 +1,8 @@
+pt|A|dormiu das 10 às 11 e caiu da cama
+pt|A|caiu do sofá às 11 e mudei a fralda às 12
+pt|A|caiu do sofá às 10. bateu com a cabeça. fralda às 12
+pt|A|caiu do sofá às 10. ficou roxo
+pt|A|caiu do sofá. ficou roxo
+pt|A|caiu do sofá às 10 e não chorou
+pt|A|caiu do sofá e bateu com a cabeça
+en|A|fell off the bed at 10. stopped breathing

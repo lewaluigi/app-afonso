@@ -202,7 +202,14 @@ function vfAfter(s, L) {
   return s.replace(new RegExp(`[,.;]?\\s*(?<![\\p{L}])${was}\\s+(?=(?:\\d+(?:[.,]\\d+)?|[\\p{L}]+(?: (?:e|y|et|and) [\\p{L}]+)?)\\s*(${VF_DU}))`, 'giu'), (m, u, off, all) => new RegExp(`(?:\\d|\\s)${u.slice(0, 3)}`, 'iu').test(all.slice(0, off)) ? `, ${say} ` : m);
 }
 let VF_ASK = false, VF_BOTTLE = null; // an amount was put together from a comma out of place: the confirmation asks
+// "dois mil setecentos e quinze gramas": the thousands of a weight, said in words, are one number (read as 2 kg before)
+const VF_WEIGH = /(?<![\p{L}])(?:pes(?:a|ou|ava|o)|balan[çc]a|gramas?|gramos?|weigh\w*|weight|grams?|p[eè]se|pesait|poids|grammes?)(?![\p{L}])/iu;
 function vozFix(text, lang) {
+  const t = String(text || ''); if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
+  const L = vfLang(lang), a = L === 'pt' ? t.replace(/(?<![\p{L}])(duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)entas(?![\p{L}])/giu, '$1entos').replace(/(?<![\p{L}])quinhentas(?![\p{L}])/giu, 'quinhentos').replace(/(?<![\p{L}])duas mil(?![\p{L}])/giu, 'dois mil') : t;
+  return vozFix1(a, lang).replace(/(?<![\p{L}\d.,])(?:(\d{1,2}) )?(?:mil|mille|thousand)(?: (?:e|y|and|et))?(?: (\d{1,3}))?(?![\p{L}\d]|[.,]\d)/giu, (m, k, r) => String((k ? +k : 1) * 1000 + (r ? +r : 0)));
+}
+function vozFix1(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');

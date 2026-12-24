@@ -1,0 +1,161 @@
+pt|X|mamou 10 minutos à esquerda às 10h
+pt|X|bebeu 120 ml às 11h
+pt|X|fralda com cocó às 9h
+pt|X|xixi agora
+pt|X|adormeceu às 13h e acordou às 14h30
+pt|X|caiu num sono profundo às 13h
+pt|X|a chupeta caiu ao chão
+pt|X|o biberão caiu e entornou-se tudo, bebeu só 40 ml
+pt|X|caiu-lhe o primeiro coto umbilical
+pt|X|a febre caiu para 37,2
+pt|X|temperatura 38,4 às 10h
+pt|X|banho às 19h
+pt|X|comeu sopa de cenoura ao almoço
+pt|X|bebeu 90 ml às 8h, fralda às 9h, dormiu das 10 às 11
+pt|X|mamou à direita 12 min e depois bolsou um bocadinho
+pt|X|hoje caiu bem a sopa
+pt|X|ficou preso no trânsito, bebeu às 12h
+pt|X|consulta amanhã às 10h
+pt|X|o cabelo está a cair
+pt|X|levou a vacina dos 2 meses
+pt|X|tirei 80 ml de leite
+pt|X|pesa 6,3 kg
+pt|X|bateu palmas pela primeira vez
+pt|X|passeio no parque às 16h
+pt|X|quase não chorou hoje
+pt|X|bebeu tudo de uma vez, 150 ml
+pt|X|dormiu que nem uma pedra das 9 às 11
+pt|X|a noite caiu e ele ainda acordado
+pt|X|rebolou pela primeira vez no tapete
+pt|X|bateu com a mão na mesa a rir
+pt|X|foi ao chão o copo, bebeu 60 ml de água
+pt|X|a queda do cabelo é normal?
+pt|X|o irmão caiu da bicicleta mas o bebé está bem, bebeu 100 ml às 10h
+pt|X|não caiu nem se engasgou, mamou bem às 10h
+br|X|mamou 15 minutos no peito esquerdo às 10h
+br|X|tomou 120 ml de mamadeira às 11h
+br|X|fralda suja às 9h
+br|X|fez xixi agora
+br|X|dormiu das 13h às 14h30
+br|X|caiu no sono às 13h
+br|X|a chupeta caiu no chão
+br|X|derrubou a mamadeira, tomou só 40 ml
+br|X|o umbigo caiu hoje
+br|X|a febre caiu pra 37
+br|X|temperatura 38,2
+br|X|banho às 19h
+br|X|almoçou feijão com arroz
+br|X|mamou às 8h, troquei a fralda às 9h e dormiu às 10h
+br|X|golfou um pouquinho depois de mamar
+br|X|caiu a ficha que ele tá com sono
+br|X|tomou vacina hoje
+br|X|consulta na sexta às 10h
+br|X|tirei 80 ml de leite na bombinha
+br|X|tá pesando 6,3 kg
+br|X|bateu palminha
+br|X|passeio às 16h
+br|X|virou de bruços sozinho no tapete
+br|X|tomou tudo, 150 ml
+br|X|capotou no colo às 14h
+br|X|dormiu feito pedra
+br|X|caiu um dente
+br|X|mamou de 3 em 3 horas
+br|X|tá com cólica
+br|X|jantou às 19h
+br|X|apagou às 20h
+br|X|chorou muito mas passou
+en|X|breastfed 10 minutes left side at 10am
+en|X|bottle 120 ml at 11
+en|X|dirty nappy at 9
+en|X|wet nappy just now
+en|X|slept from 1pm to 2.30pm
+en|X|fell fast asleep at 1pm
+en|X|dropped off at 1pm
+en|X|dropped the bottle, only had 40 ml
+en|X|umbilical stump fell off today
+en|X|fever dropped to 37.2
+en|X|temperature 38.4 at 10am
+en|X|bath at 7pm
+en|X|had carrot soup for lunch
+en|X|fed at 8, nappy at 9, nap at 10
+en|X|spat up a little after feeding
+en|X|crashed out on my chest at 2pm
+en|X|doctor tomorrow at 10
+en|X|had her 8 week jabs
+en|X|pumped 80 ml
+en|X|weighs 6.3 kg
+en|X|clapped for the first time
+en|X|walk in the park at 4pm
+en|X|rolled over for the first time
+en|X|drank it all, 150 ml
+en|X|slept like a log
+en|X|dropped a feed today
+en|X|dropped her off at nursery at 9
+en|X|she's a bit poorly
+en|X|knocked back 100 ml at noon
+en|X|passed out milk drunk at 3pm
+en|X|hit a growth spurt, fed at 2 and 3
+en|X|knocked out by 8pm
+en|X|weight dropped a bit, 5.1 kg
+es|X|pecho izquierdo 10 minutos a las 10
+es|X|biberón de 120 ml a las 11
+es|X|pañal con caca a las 9
+es|X|pipí ahora
+es|X|durmió de 13h a 14:30
+es|X|cayó rendido a las 13h
+es|X|se cayó el chupete al suelo
+es|X|se me cayó el biberón, solo tomó 40 ml
+es|X|se le cayó el cordón umbilical
+es|X|le bajó la fiebre a 37,2
+es|X|temperatura 38,4 a las 10
+es|X|baño a las 19h
+es|X|comió puré de zanahoria
+es|X|comió a las 8, pañal a las 9 y siesta a las 10
+es|X|regurgitó un poco
+es|X|se quedó frito a las 14h
+es|X|cita mañana a las 10
+es|X|le pusieron la vacuna
+es|X|me saqué 80 ml
+es|X|pesa 6,3 kg
+es|X|aplaudió por primera vez
+es|X|paseo a las 16h
+es|X|se dio la vuelta por primera vez
+es|X|se lo tomó todo, 150 ml
+es|X|durmió como un tronco
+es|X|cayó dormida en brazos
+es|X|se me cayó el móvil mientras mamaba
+es|X|tiene gases
+es|X|cenó a las 19h
+es|X|lloró mucho pero ya pasó
+es|X|dio un golpe en la mesa riéndose
+fr|X|tété 10 minutes à gauche à 10h
+fr|X|biberon de 120 ml à 11h
+fr|X|couche avec caca à 9h
+fr|X|pipi maintenant
+fr|X|dormi de 13h à 14h30
+fr|X|tombé de sommeil à 13h
+fr|X|la tétine est tombée par terre
+fr|X|j'ai fait tomber le biberon, il a bu que 40 ml
+fr|X|le cordon est tombé
+fr|X|la fièvre est tombée à 37,2
+fr|X|température 38,4 à 10h
+fr|X|bain à 19h
+fr|X|mangé de la purée de carottes
+fr|X|bu à 8h, couche à 9h et sieste à 10h
+fr|X|régurgité un peu
+fr|X|il est tombé comme une masse à 14h
+fr|X|rendez-vous demain à 10h
+fr|X|vacciné aujourd'hui
+fr|X|tiré 80 ml
+fr|X|pèse 6,3 kg
+fr|X|elle a applaudi
+fr|X|promenade à 16h
+fr|X|il s'est retourné pour la première fois
+fr|X|il a tout bu, 150 ml
+fr|X|dormi comme un loir
+fr|X|ça tombe bien, elle a bu 100 ml à 12h
+fr|X|tombée endormie à 20h
+fr|X|elle a des coliques
+fr|X|dîné à 19h
+fr|X|la nuit est tombée, dodo à 20h
+fr|X|il a tapé dans ses mains

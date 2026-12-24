@@ -1,0 +1,127 @@
+# ronda 2, escrita depois de ler o diff: ataques ao botao e a queda no meio de outras accoes
+pt|N|mudei a fralda e dei vírgula cinco ml de brufen
+pt|N|mudei a fralda às 10 e dei 2, 5 ml de brufen
+pt|N|mudei a fralda às 10 e 2, 5 ml de brufen
+pt|N|mamou e tomou brufen e bebeu 5 ml
+pt|N|fralda, brufen, e 5 ml de leite
+pt|N|dei brufen e 5 ml de leite no biberão
+pt|N|dei 5 ml de leite e brufen
+pt|N|mudei a fralda, dei brufen, bebeu 5 ml
+pt|N|dei 5 ml de brufen e mamou e às 20h outra vez brufen
+pt|N|dei brufen 5 ml às 14h e às 20h
+pt|N|mudei a fralda e dei 5 ml de brufen e mais 2 depois
+pt|N|mudei a fralda e tentei dar 5 ml de brufen
+pt|N|tomou banho e devia ter tomado 5 ml de brufen
+pt|N|mudei a fralda e a avó diz que deu 5 ml de brufen
+pt|N|dormiu e acordou e não tomou os 5 ml de brufen
+pt|N|mudei a fralda e dei 5 ml de brufen ao irmão
+pt|N|dei 5 ml de brufen e bolsou tudo
+pt|N|mudei a fralda e dei 5 de brufen
+pt|N|mudei a fralda e dei-lhe um bocadinho dos 5 ml de brufen
+pt|N|mamou às 10 e dei 50 ml de brufen
+pt|B:5 ml|mamou 10 minutos à esquerda e dei 5 ml de brufen às 14h
+pt|B:3 ml|tomou banho às 19h e 3 ml de ben-u-ron às 20h
+pt|B:5 ml|dei 5 ml de brufen às 14h e mudei a fralda às 15h
+pt|N|mudei a fralda às 10 e dei 5 ml ou assim de brufen
+pt|N|mudei a fralda e dei zero vírgula cinco... cinco ml de brufen
+pt|N|mudei a fralda e dei brufen 5 ml não 3
+pt|N|dei 5 ml de brufen e troquei para ben-u-ron
+pt|N|dormiu 2 horas e meia e dei meio ml e 5 de brufen
+pt|AM|mudei a fralda às 10 caiu do sofá às 11 dei 5 ml de brufen às 12 e dormiu às 13
+pt|AM|mamou 120 ml às 9 e engasgou-se e dei 5 ml de brufen às 12
+pt|A|dormiu das 9 às 10 e caiu do berço e bebeu 90 ml às 11
+pt|A|às 11 caiu da cadeira, às 12 comeu sopa, às 13 dormiu
+pt|A|bebeu 100 ml às 9 fez cocó às 10 bateu com a cabeça às 11 tem 38,2 de febre
+pt|A|não está a respirar bem
+pt|A|está a respirar mal
+pt|A|está inconsciente
+pt|A|não reage
+pt|A|desmaiou
+pt|A|está roxo
+pt|A|está muito mole e não acorda
+pt|A|não consegue respirar
+pt|A|está com convulsões
+pt|A|mamou às 10 e tem os lábios azuis
+pt|A|mudei a fralda e depois a bebé perdeu os sentidos
+pt|A|tem uma moleirinha inchada e está prostrado
+pt|A|tem manchas roxas na pele e febre de 39
+pt|T|bebeu detergente às 10 e mudei a fralda às 11
+pt|T|mudei a fralda às 10 e lambeu o champô e engoliu lixívia às 11
+br|N|troquei a fralda e dei vírgula cinco ml de tylenol
+br|N|dei tylenol e 5 ml de leite na mamadeira
+br|N|troquei a fralda e quase dei 5 ml de tylenol
+br|N|mamou e dei 5 ml de tylenol pro irmão
+br|N|dei tylenol 5 ml às 14h e às 20h
+br|B:5 ml|troquei a fralda às 10h e dei 5 ml de tylenol às 14h
+br|A|tá respirando mal
+br|A|não consegue respirar
+br|A|tá inconsciente
+br|A|desmaiou
+br|A|tá com a boca roxa
+br|A|não acorda de jeito nenhum
+br|A|tá todo mole
+br|A|tá tendo convulsão
+br|A|mamou às 10 e a boca ficou azul
+br|AM|troquei a fralda às 10 caiu do berço às 11 dei 5 ml de tylenol às 12 e dormiu às 13
+br|A|dormiu das 9 às 10 e caiu da cama e tomou 90 ml às 11
+en|N|changed the nappy and gave point five ml of calpol
+en|N|gave calpol and 5 ml of milk in a bottle
+en|N|changed the nappy and nearly gave 5 ml of calpol
+en|N|nappy at 10 and gave 5 ml of calpol to his brother
+en|N|gave 5 ml calpol at 2 and at 8
+en|N|changed the nappy and gave calpol 5 ml no 3
+en|N|nursed and gave 5 calpol
+en|N|had milk and 5 ml and calpol
+en|B:5 ml|changed the nappy at 10 and gave 5 ml of calpol at 2pm
+en|A|struggling to breathe
+en|A|she's unconscious
+en|A|he passed out
+en|A|turned blue
+en|A|very floppy and not responding
+en|A|having a fit
+en|A|fed at 10 and can't wake her
+en|A|unresponsive
+en|A|breathing really fast and lips blue
+en|A|she fainted
+en|AM|nappy at 10 fell off the sofa at 11 gave 5 ml of calpol at 12 and slept at 1pm
+en|A|slept 9 to 10 and fell out of the cot and drank 90 ml at 11
+en|T|changed nappy at 10 and drank bleach at 11
+es|N|cambié el pañal y le di coma cinco ml de dalsy
+es|N|le di dalsy y 5 ml de leche en el biberón
+es|N|cambié el pañal y casi le doy 5 ml de dalsy
+es|N|pañal a las 10 y 5 ml de dalsy para su hermano
+es|N|le di dalsy 5 ml a las 14 y a las 20
+es|B:5 ml|cambié el pañal a las 10 y le di 5 ml de dalsy a las 14
+es|A|respira mal
+es|A|está inconsciente
+es|A|se desmayó
+es|A|se ha puesto azul
+es|A|no reacciona
+es|A|no puede respirar
+es|A|tiene convulsiones
+es|A|comió a las 10 y no se despierta
+es|A|está muy flojo y no responde
+es|A|perdió el conocimiento
+es|AM|pañal a las 10 se cayó del sofá a las 11 le di 5 ml de dalsy a las 12 y durmió a las 13
+es|A|durmió de 9 a 10 y se cayó de la cuna y tomó 90 ml a las 11
+fr|N|changé la couche et donné virgule cinq ml de doliprane
+fr|N|donné doliprane et 5 ml de lait au biberon
+fr|N|couche à 10h et failli donner 5 ml de doliprane
+fr|N|couche à 10h et 5 ml de doliprane pour son frère
+fr|N|donné doliprane 5 ml à 14h et à 20h
+fr|B:5 ml|changé la couche à 10h et donné 5 ml de doliprane à 14h
+fr|A|il respire mal
+fr|A|elle est inconsciente
+fr|A|il s'est évanoui
+fr|A|il est devenu tout bleu
+fr|A|il ne réagit plus
+fr|A|il n'arrive pas à respirer
+fr|A|il a des convulsions
+fr|A|tété à 10h et ne se réveille pas
+fr|A|elle a perdu connaissance
+fr|A|elle a du mal à respirer
+fr|A|il est tombé du lit
+fr|A|elle est tombée du canapé à 11h
+fr|A|il est tombé dans l'escalier
+fr|AM|couche à 10h il est tombé du canapé à 11h donné 5 ml de doliprane à 12h et dormi à 13h
+fr|A|dormi de 9h à 10h et tombé du berceau et bu 90 ml à 11h

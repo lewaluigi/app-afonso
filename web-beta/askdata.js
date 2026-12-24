@@ -31,7 +31,7 @@ const AD_KINDS = {
   nappy: { src: 'nappy' }, wet: { src: 'nappy', f: r => !!r.w }, dirty: { src: 'nappy', f: r => !!r.d },
   sleep: { src: 'sleep', span: true }, nap: { src: 'sleep', f: r => !adIsNight(r), span: true }, night: { src: 'sleep', f: adIsNight, span: true },
   temp: { src: 'temp' }, med: { src: 'med' }, pump: { src: 'pump' }, tummy: { src: 'tummy', span: true }, note: { src: 'note' }, sym: { src: 'sym' },
-  weight: { src: 'growth', f: r => r.kg > 0 }, height: { src: 'growth', f: r => r.cm > 0 },
+  weight: { src: 'growth', f: r => msGood('kg', r.kg, r.ts) }, height: { src: 'growth', f: r => msGood('cm', r.cm, r.ts) },
   vax: { src: 'appt', f: r => r.cat === 'vax' }, appt: { src: 'appt', f: r => r.cat !== 'vax' },
   bath: { src: 'note', f: r => AD_BATH.test((r.text || '') + ' ' + (r.note || '')), also: 'sym' }
 };

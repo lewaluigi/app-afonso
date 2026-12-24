@@ -500,7 +500,7 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
-  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>`;
+  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
 
@@ -565,7 +565,7 @@ function describe(r) {
     case 'sym': return [L('Sintoma'), r.text || ''];
     case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
-    case 'growth': return [L('Crescimento'), j(r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && L('PC') + ' ' + dc(r.hc) + UM + ' cm')];
+    case 'growth': return [L('Crescimento'), j(...['kg', 'cm', 'hc'].map(n => r[n] && (n === 'hc' ? L('PC') + ' ' : '') + dc(r[n]) + UM + (n === 'kg' ? ' kg' : ' cm') + (msGood(n, r[n], r.ts) ? '' : ' (' + L('por confirmar') + ')')))];
     default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
   }
 }
@@ -687,15 +687,15 @@ const WHO = { get kg() { return whoT().kg; }, get cm() { return whoT().cm; }, ge
 const whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
 const PCT = ['3', '15', '50', '85', '97'];
 function growthPoints(key) {
-  const dob = dobMs(), s = S(), pts = [];
+  const dob = dobMs(), pts = [];
   if (dob == null) return pts;
-  if (key === 'kg' && s.bw) pts.push([0, +s.bw]); if (key === 'cm' && s.bl) pts.push([0, +s.bl]);
-  for (const g of [...list('growth')].reverse()) if (g[key]) pts.push([(g.ts - dob) / DAY / 30.4375, +g[key]]);
+  if (key === 'kg' && msBw()) pts.push([0, msBw()]); if (key === 'cm' && msBl()) pts.push([0, msBl()]);
+  for (const g of [...list('growth')].reverse()) if (msGood(key, g[key], g.ts)) /* an impossible value never sets the scale (T-104p) */ pts.push([(g.ts - dob) / DAY / 30.4375, +g[key]]);
   return pts.filter(p => p[0] >= 0 && p[0] <= 6.5);
 }
 // The newest measurement, whatever the age: { ts, v, m: age in months or null, birth }. The chart stops at 6 months, the measurements do not.
 function growthLast(key) {
-  const dob = dobMs(), s = S(), g = list('growth').find(x => +x[key] > 0), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0);
+  const dob = dobMs(), g = list('growth').find(x => msGood(key, x[key], x.ts)), b = key === 'kg' ? msBw() : key === 'cm' ? msBl() : 0;
   return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 ? { ts: dob, v: b, m: 0, birth: true } : null;
 }
 // Where it is on the WHO curves, in words; without a percentile, why.
@@ -736,7 +736,7 @@ function vHealth() {
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Dar outra vez'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
-    h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
+    h += msWarnHtml() + `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
     <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). <span data-notr>${esc(growthLine(growthTab))}</span> ${s.dob ? '' : 'Define a data de nascimento nas Definições para ver as medições no gráfico.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
@@ -812,7 +812,7 @@ function vMoreAll() {
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
-    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div></div>
+    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div>${msWarnHtml('birth')}</div>
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
@@ -875,7 +875,7 @@ function fieldHtml(x, r) {
   }
 }
 function editSheet(r, isNew) {
-  draft = { ...r }; draftNew = !!isNew;
+  draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
@@ -890,7 +890,7 @@ function readDraft() {
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
     else if (x.t === 'dt') { if (el.value) { const o = [+el.dataset.t, draft[x.n]].find(t => t > 0 && toLocal(t) === el.value); draft[x.n] = o ? Math.floor(o / MIN) * MIN : new Date(el.value).getTime(); /* not touched: the same moment, also in the hour that happens twice in October (T-103o) */ } else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
-    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
+    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = el.dataset.t && el.dataset.t === el.value ? +el.dataset.v : uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
@@ -1091,7 +1091,7 @@ const A = {
     if (r.k === 'med' && !r.name) return toast('Indica o nome');
     if (r.k === 'stash' && !(r.ml > 0)) return toast('Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
-    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida');
+    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida'); if (msForm(r, () => A.save(), draftNew ? null : draft0)) return; // (grams in the kilos, millimetres, values in the wrong place: asked first)
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast('Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
@@ -1139,7 +1139,7 @@ document.addEventListener('change', async e => {
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');
-    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
+    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else if ((d.s === 'bw' || d.s === 'bl') && v !== '') { if (!(v > 0)) { el.value = nShow(uIn(d.s, S()[d.s])); return toast('Indica um número acima de zero'); } const x = uOut(d.s, v); if (msBirth(d.s, x, v)) { el.value = S()[d.s] ? nShow(uIn(d.s, S()[d.s])) : ''; return; } setS({ [d.s]: x }, true); render(true); } else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
     if (d.s === 'cal') render(true);
     renderHdr();
   } else if (d.m) {

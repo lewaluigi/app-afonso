@@ -75,11 +75,15 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 - **A meio:** 104, no ramo `prep-104`. Já tem a 103 junta (`3c1b154`: a dose de um medicamento nunca vem preenchida) e a lista do verificador que a reprovou (T-104x, em `e-lista-verificador-104x.md`) e a do verificador da 103 (`e-lista-verificador-103-7.md`: «papá» é quem deu e nunca comida) e a revisão antes do verificador (`e-revisao-104y.md`), por cima do trabalho da própria 104 (sexto verificador em `e-verificador-104-6.md`). Corrigir e apagar por texto: a app mostra os registos e a pessoa abre o certo (`scDirect` em `corrigir.js`; não ligar sem nova verificação). A 104 fecha com zero medicamentos gravados sem confirmação, zero registos perdidos sem aviso, nenhum erro perigoso novo em relação à 103, «Verificar tudo» verde no commit final e um último verificador com frases novas. As outras falhas de interpretação estão listadas em `docs/relatorios/e-passa-para-105.md`.
 - **Doses no live:** a 103 pede sempre confirmação da dose. Os defeitos da 102 (por exemplo, «1,25 ml» a ficar «25 ml») deixam de se aplicar a quem atualizar.
 - **Decisões do dono para a 104 (24/12, T-104z):** botão «Ouvi» também ao lado de outras ações, aviso de perigo nas quedas e nos engasgos da conversa contínua, e centro antivenenos só em Portugal. Feito e em prova: `docs/relatorios/e-decisoes-104z.md`. O dono autoriza publicar a 104 nos testes com «Verificar tudo» verde e o verificador a aprovar nesse commit.
+- **Pesos em gramas e medidas impossíveis (24/12, T-104p):** erro real da 103, pedido do dono para a 104. A app pergunta «Querias dizer 2,715 kg?» em todas as entradas, os registos antigos ficam como estão, com um aviso, e um valor impossível não entra no gráfico nem no PDF. Regras e prova: `docs/relatorios/e-medidas.md`.
+- **Oitava verificação (`e-verificador-104-8.md`):** reprovou `be58f14` por dois perigos seguidos ficarem só um na nota (B3) e por dois sinais graves perdidos (B4). Corrigidos junto com as medidas; falta o mesmo verificador confirmar no commit novo.
 - **Próximo comando:** `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-104`. Com ele verde e a 104 aprovada pelo verificador, juntar `prep-104` ao ramo de trabalho, esperar por «Verificar tudo» verde nesse commit e só então publicar nos testes.
 - **Live congelado na 103:** não alterar `web/`, não correr `publicar.sh`. O live só muda com o sim do dono.
 - **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
 - **Ramos com trabalho por juntar, por esta ordem:** `prep-104`, `prep-105` (já com a 104 corrigida), `prep-106` e `prep-107` (ainda sem as últimas correções da 104). Cada um recebe o anterior quando este estiver fechado.
 - **Falhas por explicar:** nenhuma. A de `dados-atualizar-partida` (51612416298, ecrã vazio 5,7 s com a rede lenta) era da app e está corrigida: há uma frase no ecrã enquanto abre. A de `dados-voltar` (51469224430) era do teste, logo depois da meia-noite. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
+
+**Plugins (24/12):** Superpowers e Frontend Design não estavam instalados na sessão; segue-se sem eles. Se vierem a estar: do primeiro só systematic-debugging, test-driven-development e verification-before-completion; o segundo só na 106 (gráficos, Hoje e resumos). O PLANO-DESIGN e as regras deste documento mandam sobre qualquer plugin.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
@@ -90,7 +94,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 | 104 | Números, PDF e assistente (T-02 a T-25) | Em preparação |
 | 105 | Caixa negra e voz em pt-PT | Em preparação |
 | 106 | Design e gráficos | Em preparação |
-| 107 | Arquitetura, guias e `tools/verificar.js` | Em preparação |
+| 107 | Arquitetura, guias e `tools/verificar.js`. Pedido de 24/12: duas skills de projeto em `.claude/skills/`, `erro-real` e `publicar`, com 60 linhas no máximo, que apontam para os documentos; a prova é um agente novo resolver um erro inventado numa cópia e dizer o que falta para publicar, sem publicar. Só depois de fechadas a 104, a 105 e a 106 | Em preparação |
 
 **Como a 103 guarda os dados** (`web-beta/salvar.js`):
 

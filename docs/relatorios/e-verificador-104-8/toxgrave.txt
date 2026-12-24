@@ -1,0 +1,23 @@
+pt|T|bebeu lixívia e está a respirar mal
+pt|T|bebeu lixívia e tem dificuldade em respirar
+pt|T|bebeu lixívia e não acorda
+pt|T|bebeu lixívia e não consegue respirar
+pt|T|bebeu lixívia e desmaiou
+pt|T|bebeu lixívia e tem os lábios azuis
+pt|T|bebeu lixívia e está com falta de ar
+br|T|bebeu água sanitária e tá respirando mal
+br|T|bebeu água sanitária e não acorda
+br|T|bebeu água sanitária e tá com falta de ar
+en|T|drank bleach and won't wake up
+en|T|drank bleach and is struggling to breathe
+en|T|drank bleach and is unresponsive
+en|T|drank bleach and can't breathe
+en|T|drank bleach and passed out
+es|T|bebió lejía y no se despierta
+es|T|bebió lejía y le cuesta respirar
+es|T|bebió lejía y se desmayó
+es|T|bebió lejía y no puede respirar
+fr|T|il a bu de la javel et ne se réveille pas
+fr|T|il a bu de la javel et a du mal à respirer
+fr|T|il a bu de la javel et s'est évanoui
+fr|T|il a bu de la javel et n'arrive pas à respirer

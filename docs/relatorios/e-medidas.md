@@ -1,0 +1,43 @@
+# Pesos em gramas e medidas impossíveis (T-104p)
+
+Pedido do dono, 24/12/2026: na 103, um peso escrito em gramas foi guardado como quilos e esmagou o gráfico. Todos os valores deste documento, dos testes e das capturas são inventados.
+
+## O que falhava na 103
+
+O formulário só recusava números negativos. «2715» no campo dos quilos ficava guardado como 2715 kg, e a escala do gráfico passava a ir até perto de 2800. O peso ao nascer aceitava qualquer número. Dito ou escrito em texto, «pesa 2715» passava a 2,715 kg sem perguntar, e «pesa dois mil setecentos e quinze gramas» era lido como 2 kg.
+
+## O que faz agora
+
+| Onde | O quê |
+|---|---|
+| Formulário, peso e comprimento ao nascer | Pergunta «Querias dizer 2,715 kg?» antes de guardar. Há sempre «Corrigir o número». |
+| Voz e texto | Um número sem unidade («pesa 2715»), ou com a unidade errada («2715 kg»), é perguntado. Com a unidade dita («2715 gramas»), a folha mostra 2,715 kg e a pessoa confirma em «Guardar», como em qualquer registo. |
+| Correção de um registo | A mesma pergunta, antes de mudar. |
+| Importar JSON e repor uma cópia | Cada valor impossível é perguntado antes de entrar. «Deixar como está no ficheiro» não muda nada. «Fechar» não importa nada. |
+| Comprimento e perímetro cefálico | Milímetros, metros, polegadas, vírgula fora do sítio e campos trocados. Em unidades imperiais, também quilos, gramas e onças no campo das libras, e centímetros no das polegadas. |
+| Registos antigos | Não mudam. Um aviso no Hoje, em Peso e no perfil do bebé tem «Corrigir», que abre esse registo com a pergunta. |
+| Gráfico, percentis, contas, assistente e folha de emergência | Um valor impossível não conta. No resumo aparece com «(por confirmar)». |
+| PDF | Diz quantas medições há por confirmar, e quais. |
+
+O código está em `web-beta/medidas.js`. O formato dos dados não mudou.
+
+## Os limites
+
+Um valor é **impossível** só quando fica fora do que se conhece, com folga: peso abaixo de 0,2 kg ou acima de 12 kg mais 2 kg por mês (no mínimo 15 kg), comprimento abaixo de 18 cm ou acima de 80 cm mais 3 cm por mês, perímetro cefálico abaixo de 14 cm ou acima de 65 cm. Sem data de nascimento, os limites são ainda mais largos.
+
+Um valor é **invulgar** quando fica longe das curvas da OMS para a idade. Guarda-se sempre, depois de «É mesmo…». Se já houver uma medição parecida nos 45 dias em redor, não volta a perguntar: um prematuro não é questionado em todas as pesagens.
+
+Estes limites servem para apanhar enganos na escrita. Não dizem se o peso é bom ou mau.
+
+## Prova
+
+| O quê | Comando | Resultado |
+|---|---|---|
+| Teste novo, 104 | `node tests/assistente/medidas.test.js` | 202 de 202 |
+| O mesmo teste na 103 | `PARA=<103>/web-beta node tests/assistente/medidas.test.js` | 18 de 164: falha, como deve (nas medidas vulgares a 103 passa) |
+| Dois perigos seguidos e sinais graves (B3 e B4 do verificador) | `node tests/assistente/perigo-conversa.test.js` | 760 de 760 |
+| Erros de propósito | 20 alterações ao código, uma de cada vez | 20 apanhados (dois só depois de reforçar o teste: o PDF e os campos trocados) |
+
+O teste corre em português, português do Brasil, inglês, espanhol e francês, com prematuros (0,212 kg, 0,5 kg, 0,9 kg, 24 cm) e bebés grandes (6,8 kg e 9,9 kg às duas semanas, 71 cm).
+
+**Testado localmente**, no Chromium. **Não testado** num telemóvel verdadeiro nem com voz verdadeira.

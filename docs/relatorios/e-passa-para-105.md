@@ -61,3 +61,17 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 - «Esta noite caiu da cama», dito à tarde, fica às 21:30 da véspera, para confirmar na folha.
 - «caiu para trás» fica escrito «caiu para 3».
 - «dormiu às 10h» sem fim, sem responder à pergunta, fica nota «Acordou»; «o papá deu a papa e o brufen» guarda «papá papa»; o botão «Ouvi» falta em frases claras com palavras fora da lista.
+
+## Da oitava verificação (`e-verificador-104-8.md`)
+
+- Alarmes falsos novos na conversa, sem perder registos: «a creche não responde», «liguei à pediatra e não responde», «ficou com a boca roxa» depois de mirtilos, «a barriga está mole».
+- Sem aviso: «se quedó muy flojito», «he passed out», «deixei cair o Tomás» (nome próprio). «Às 11 não acordava», depois de uma queda, grava «Acordou».
+- «está muito mole mamou às 10», sem pausa, fica uma só nota.
+- Sete ou mais perigos na mesma frase: o sétimo recebe o texto do primeiro.
+- «Triciclo», «Velotrol», «Columpio» e «Escadote» são propostos como medicamento. Nada é gravado sem confirmar.
+
+## Das medidas (T-104p)
+
+- «weighs 7 lb 4 oz», em texto, propõe um biberão vazio e deixa a frase em «Não percebi», à vista (igual na 103).
+- «measures 0.5 m», em inglês, fica em «Não percebi».
+- «corrige o peso para 3,2» mostra o registo para abrir, em vez de propor já o valor novo.

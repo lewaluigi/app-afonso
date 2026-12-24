@@ -43,6 +43,7 @@ function vfProbe(L, kw, body, now, own, rec) {
   let base = one(kw); if (!same(base)) base = { ts: got.ts, end: got.end };
   const ch = {};
   for (const f of VC_F) if (got[f] != null && JSON.stringify(got[f]) !== JSON.stringify(base[f])) ch[f] = got[f];
+  if (ch.kg != null && got._ms) ch._ms = got._ms;
   if (got.s0 !== base.s0 || got.s1 !== base.s1) { ch.s0 = got.s0; ch.s1 = got.s1; }
   if ((got.lm || 0) !== (base.lm || 0) || (got.rm || 0) !== (base.rm || 0)) { ch.lm = got.lm || 0; ch.rm = got.rm || 0; }
   if (got.end && got.end !== got.ts && (!base.end || got.end - got.ts !== base.end - base.ts)) ch._len = got.end - got.ts; // a length: "foram 20 minutos"
@@ -99,7 +100,7 @@ function vfApply(res, draft) {
     if (ch._len != null) { if (r.end) r.ts = r.end - ch._len; else r.end = r.ts + ch._len; }
     // one side said: the minutes go with it
     if (ch.s0 && ch.s0 === ch.s1 && !('lm' in ch) && ((r.lm || 0) > 0) !== ((r.rm || 0) > 0)) { const m = (r.lm || 0) + (r.rm || 0); r.lm = ch.s0 === 'L' ? m : 0; r.rm = ch.s0 === 'R' ? m : 0; }
-    for (const f in ch) if (f[0] !== '_') r[f] = ch[f];
+    for (const f in ch) if (f[0] !== '_') r[f] = ch[f]; if (ch._ms) r._ms = ch._ms; else if (ch.kg != null) delete r._ms;
     r._t = 1; r._vfix = 1;
   }
   for (const i of res.del.slice().sort((a, b) => b - a)) D.splice(i, 1);
@@ -344,7 +345,7 @@ function scChange(L, r, body, also, now) {
   let keep = toks.filter(w => !skip.test(w) && !skip.test(lgNorm(w)) && !Q.last.test(lgFlatS(w))); while (keep.length && lead.test(keep[0])) keep.shift();
   if (!keep.length) return null; const b = keep.join(' '), own = scKinds(L, b).includes(vfKind(r));
   let ch = null; for (const kw of vfWords(L, r)) { ch = vfProbe(L, kw, b, now, own, r); if (ch) break; }
-  if (!ch && r.k === 'growth' && /^\s*(?:\S+\s){0,3}\d+(?:[.,]\d+)?/.test(b)) { const v = parseFloat((/\d+(?:[.,]\d+)?/.exec(b) || ['0'])[0].replace(',', '.')), f = r.kg != null ? 'kg' : r.hc != null && r.cm == null ? 'hc' : 'cm'; if (v > 0 && (f === 'kg' ? v < 26 : v >= 25 && v <= 130)) ch = { [f]: v }; }
+  if (!ch && r.k === 'growth' && /^\s*(?:\S+\s){0,3}\d+(?:[.,]\d+)?/.test(b)) { const v = parseFloat((/\d+(?:[.,]\d+)?/.exec(b) || ['0'])[0].replace(',', '.')), f = r.kg != null ? 'kg' : r.hc != null && r.cm == null ? 'hc' : 'cm'; if (v > 0 && (f === 'kg' ? v < 26 : v >= 15 && v <= 130)) ch = { [f]: v }; }
   if (!ch && (r.k === 'note' || r.k === 'sym')) return null;
   if (!ch) return null;
   // the name is what is left without the little words, the units and the sides ("Paracetamol para", "Minutos direita")
@@ -374,8 +375,9 @@ function scChange(L, r, body, also, now) {
   return ch;
 }
 // the record with the change in it, and nothing else touched
+const SC_MS = new WeakMap(); // a weight said with no unit ("2715"): asked about before it is kept (medidas.js)
 function scApply(r, ch) {
-  const o = { ...r }, c = { ...ch }, end = c._end; delete c._end;
+  const o = { ...r }, c = { ...ch }, end = c._end, ms = c._ms; delete c._end; delete c._ms;
   if (c._at != null && r.k === 'sleep') { if (r.end && r.end <= c._at) o.end = c._at + (r.end - r.ts); o.ts = c._at; delete c._at; } // the start of a sleep: its end stays
   if (end != null) { if (end <= o.ts) return null; o.end = end; }
   const len = c._len; if (len != null && r.k === 'feed') { delete c._len; const sd = c.s0 ? (c.s0 !== c.s1 ? 'B' : c.s1) : lgSideOf(r), was = (r.lm || 0) + (r.rm || 0), m = Math.round(len / MIN); o.end = o.ts + len; if (c.lm || c.rm) { } else if (was > 0 && sd === 'B') { c.lm = Math.round(m * (r.lm || 0) / was); c.rm = m - c.lm; } else if (sd) { c.lm = sd === 'L' ? m : sd === 'B' ? Math.round(m / 2) : 0; c.rm = m - c.lm; } }
@@ -383,7 +385,7 @@ function scApply(r, ch) {
   if (o.k === 'nappy' && (o.w || o.d) && o.note === tr('Seca')) delete o.note;
   if (o.k === 'nappy' && !o.d && r.d) { delete o.col; delete o.cons; } // no poo: neither its colour nor how it was
   for (const k of Object.keys(o)) if (k[0] === '_' || o[k] === undefined) delete o[k];
-  if (o.end != null && r.end != null && o.end > Date.now() + MIN) o.end = Date.now();
+  if (o.end != null && r.end != null && o.end > Date.now() + MIN) o.end = Date.now(); if (ms) SC_MS.set(o, ms);
   return o;
 }
 const scDiff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => k !== 'u' && JSON.stringify(a[k]) !== JSON.stringify(b[k]));
@@ -699,7 +701,8 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
     if (del) { haptic([10, 60, 10]); put({ ...cur, x: 1 }); toast('Apagado', cur.id, 'del'); return render(); }
     // only the fields that were put right: what changed meanwhile on another phone stays
     const o = { ...cur }; for (const k of scDiff(h.r, h.o)) { if (h.o[k] === undefined) delete o[k]; else o[k] = h.o[k]; }
-    haptic(); put(o); LS.set('lgLast', [o.id]); toast('Corrigido.', o.id, true); render();
+    const keep = () => { document.body.classList.remove('open'); haptic(); const now = recs.get(o.id); if (!now || now.x) return toast('Este registo já não existe'); put(now === cur ? o : { ...now, ...Object.fromEntries(scDiff(cur, o).map(k => [k, o[k]])) }); LS.set('lgLast', [o.id]); toast('Corrigido.', o.id, true); render(); };
+    if (msCorr(o, cur, SC_MS.get(h.o), keep)) return; keep();
   }
 });
 if (typeof module === 'object' && module.exports) module.exports = { vfRead, vfApply };

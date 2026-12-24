@@ -311,15 +311,15 @@ function askNormal(D, k, R, P, A) {
 
 function askGrowth(D, k, A) {
   const L = adLast(D, k);
-  A.interp = { kind: k, period: { p: 'birth' } };
-  if (!L) { const s = S(); if (k === 'weight' && +s.bw > 0) { A.lead = 'Peso ao nascer'; A.big = `${dc(+s.bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', 'Ainda não há pesagens registadas.'); }
+  A.interp = { kind: k, period: { p: 'birth' } }; const pend = msPending().filter(x => (MS_OF[x.key] || x.key) === (k === 'weight' ? 'kg' : 'cm')); if (pend.length) A.ctx.push(msCount(pend.length) + ' ' + msLine(pend[0]) + '.');
+  if (!L) { const bw = msBw(); if (k === 'weight' && bw) { A.lead = 'Peso ao nascer'; A.big = `${dc(bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', pend.length ? 'Ainda não há uma medição que se possa usar.' : 'Ainda não há pesagens registadas.'); }
   const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
   A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
   if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
   if (k === 'weight') {
     const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
     if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
-    const bw = +S().bw; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
+    const bw = msBw(); if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
   }
   A.why = 'As curvas são as da OMS. Um ponto isolado diz pouco: o que conta é o andamento ao longo das semanas.';
   A.sugg = ['Quanto mede?', 'Quando é a próxima consulta?']; A.act = { a: 'tab', v: 'health', label: 'Ver o crescimento' };
