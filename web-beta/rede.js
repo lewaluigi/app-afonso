@@ -170,7 +170,7 @@ function mdRead(text) {
   const T = (mdFlat(text).replace(/½/g, ' 1/2 ').match(/\d+(?:[.,]\d+)*(?:\/\d+(?![\d.,]*\s*(?:ml|mg)))?|[a-zµ]+(?:'(?=[a-z]))?|[^\s\w]/g) || []);
   const num = w => w == null ? null : /^\d/.test(w) ? null : w in big ? big[w] : typeof NW[w] === 'number' ? NW[w] : null;
   const U = Object.entries(MD_UNIT).map(([u, r]) => [u, new RegExp('^(?:' + r + ')$')]), unit = w => { if (!w) return ''; for (const [u, r] of U) if (r.test(w)) return u; return new RegExp('^(?:' + MD_OTHER + ')$').test(w) ? 'x' : new RegExp('^(?:' + MD_TIMEU + ')$').test(w) ? 't' : ''; };
-  const Q = [], H = []; let many = false, loose = false; // loose: something that may be an hour and was not read as one
+  const Q = [], H = []; let many = false, loose = false, other = false; // loose: something that may be an hour and was not read as one
   const more = MD_MORE[L].test(mdFlat(text)), each = /\b(?:cada|each|chaque)\s+(?!\d)/.test(mdFlat(text));
   // hours: "às 8", "8h30", "14:00", "às oito e meia", "8 da manhã", "at 3pm"
   const BEFORE = /^(?:@|as|pelas|pela|at|las|la|vers|around|about|by|until|till|ate|desde|das|from|since|before|after|depuis)$/;
@@ -213,13 +213,13 @@ function mdRead(text) {
     if (u === 't' || /^(?:am|pm)$/.test(T[j] || '') || BEFORE.test(p || '') && !u || p === 'a' && T[i - 2] !== undefined && L === 'fr' && !u || L === 'fr' && p === 'a' && u === 't' || L === 'pt' && p === 'a' && !u && v <= 12.5) {
       const ap = /^(?:am|pm)$/.test(T[j] || ''); let m = 0, q = j + (u === 't' || ap ? 1 : 0); // after am or pm there are no minutes ("11 am y 2 disparos"); "8 h", "oito e meia", "8 e 20", "10h30"
       if (u === 't' && !BEFORE.test(p || '') && !(L === 'fr' && p === 'a') && /^(?:horas?|hours?|heures?|h)$/.test(T[j]) && /^(?:ha|faz|hace|em|in|en|cada|every|chaque|toutes|durante|for|pendant|dans|a|daqui|de)$/.test(p || '')) { if (p === 'de' && v < 25) loose = true; i = j; continue; } // ("son antibiotique de 13h")
-      if (ap) { /* the hour ends there */ } else if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1])) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
+      if (ap) { /* the hour ends there */ } else if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1]) && !(mdFor(T, q + 2) && (other = true))) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
       if (v % 1 === 0.5) m = 30; hour(Math.floor(v) % 24, m, i, j, /^0\d/.test(w)); i = q - 1; continue;
     }
     if (/^(?:dia|day|jour|le)$/.test(p || '') && !u) { i = j - 1; continue; }
     Q.push({ v, u: u || '', s: s.replace(/ ([.,]) /g, '$1') + (u ? ' ' + T[j] : ''), w: u ? T[j] : '' }); i = u ? j : j - 1;
   }
-  return { Q, H, loose: loose || !H.length && Q.some(q => !q.u && q.v > 0), many: many || each, more, no: MD_NO[L].test(mdFlat(text)) };
+  return { Q, H, loose: loose || !H.length && Q.some(q => !q.u && q.v > 0), many: many || each, more: more || other, no: MD_NO[L].test(mdFlat(text)) };
 }
 // Words of time that this reading does not turn into an hour: the person is asked to look at it
 const MD_TODD = /\b(?:anteontem|antes de ontem|anteayer|antier|antes de ayer|avant-hier|avant hier|day before|(?:segunda|terca|quarta|quinta|sexta)(?:-| )feira|(?:na|esta|ultima) (?:segunda|terca|quarta|quinta|sexta)|sabado|domingo|(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semana|week|semaine|(?:ha|faz|hace|il y a) \S+ (?:dias?|jours?|noites?|noches?|nuits?)|(?:days?|nights?) ago|menos|moins|quarter to|(?:five|ten|twenty|twenty-five) to|para (?:as|a|la|las)(?= (?:\d|um|uma|dua|tre|qua|cin|sei|set|oit|nov|dez|onz|doz|una|dos|och|nue|die|onc|doc))|(?:um|un|y|et|a) (?:quarto|cuarto|quart|quarter)|cette nuit|esta madrugada|de madrugada|overnight)\b/;
@@ -250,6 +250,8 @@ const mdBase = () => !lgCtx ? '' : lgCtx.typed ? lgCtx.text : lgCtx.heard || lgC
 const mdSaid = () => lgCtx ? [mdBase(), ...(lgCtx.said2 || [])].join('. ') : '';
 // the medicines named in what was heard and in what the app repaired (a word learned on this phone may be a name)
 function mdNames() { const a = mdNamed(mdSaid()), t = lgCtx && lgCtx.text; if (!t || t === mdBase()) return a; const b = mdNamed(t); for (const m of b.list) if (!a.list.some(x => x.key === m.key || mdIs({ name: x.name }, m))) a.list.push(m); return { list: a.list, gen: a.gen || b.gen }; }
+// "às 14h e 7 à menina": what comes after the number is somebody, so it is another dose and not 14:07 ("e 20 à tarde" are minutes)
+const mdFor = (T, k) => { if (!/^(?:a|ao|aos|as|al|para|pra|pro|to|for|pour|au|aux)$/.test(T[k] || '')) return false; let j = k + 1; while (/^(?:o|a|os|as|la|le|l|el|los|las|the|his|her|my|meu|minha|mi|su|mon|ma|son|sa|outro|outra|other|otro|autre)$/.test(T[j] || '')) j++; return /^[a-z]{2,}$/.test(T[j] || '') && !MD1_WHEN.has(T[j]) && !/^(?:horas?|hours?|heures?|uma?|una?|une|one|duas|dos|deux|two|tres|trois|three)$/.test(T[j]); };
 // A simple sentence. Only then does the dose come already written. No list of dangerous words is ever complete ("parte dos 5 ml",
 // "com 5 ml de água", "sobraram 5 ml"), so the lists are of what changes nothing, and the sentence must also have the shape:
 // one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
@@ -274,7 +276,7 @@ function mdSimple(t) {
   const HR = /^(?:h|hs|hrs?|horas?|hours?|heures?)$/; // ("5 ml por dia", "3 dias" are not a moment)
   let w0 = -1, w1 = -1; const verb = T.findIndex(w => MD1_GAVE.has(w)), kid = new Set(mdKey(S().name || '').trim().split(' '));
   const val = w => /^\d/.test(w) ? parseFloat(w.replace(',', '.')) : NW[w];
-  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
+  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (/^(?:has|s|ve|ai|avons)$/.test(w) || L === 'fr' && w === 'a' && (/^(?:il|elle|on)$/.test(T[i - 1] || '') || MD1_KID.has(T[i - 1]) || kid.has(T[i - 1])) && !/^(?:h|heures?)$/.test(T[i + 2] || '')) { const x = T[/^(?:just|lui)$/.test(T[i + 1] || '') ? i + 2 : i + 1]; if (!MD1_TOOK.has(x) && !MD1_GAVE.has(x)) return false; } /* "it has 5 ml", "il a 5 ml": nor here */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
     if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
     if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
     if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) && !(val(T[i + 1]) < 5) /* "às 14h e 3 à menina" is another dose, not 14:03 */ || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
