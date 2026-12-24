@@ -45,9 +45,9 @@ const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { laun
 const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 // what has to be gone through before the run counts as complete, by name: an end reached too early is not «passou»
-const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros'];
+const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros', '7. convite'];
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
-const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9 };
+const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2 };
 const went = [], did = {};
 const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
 
@@ -430,6 +430,24 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     launch(); await sleep(6000); cal = null; await pronto(); t = await folha(); shot('reinstalada'); const vazio = canon(await mem()).size; ok('6. reinstalada: vazia, com «recuperar dados» nas boas-vindas', vazio === 0 && !!await page.$('#sheet [data-a="svopen"]'), vazio + ' · ' + t.slice(0, 200));
     await tapEl('#sheet [data-a="svopen"]'); await sleep(1000); await tapEl('#sheet [data-a="svfolder"]'); await sleep(2000); const p = await escolher('reinstalada'); await sleep(3500); if (!inFront()) { launch(); await sleep(2000); } peek(shot('lista-da-pasta')); const ficheiros = await page.evaluate(() => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].map(x => x.dataset.v)); ok('6. reinstalada: a pasta escolhida mostra as cópias', ficheiros.length > 0, J([p, ficheiros]));
     const novo = fs0.filter(x => /^bebe-copia-\d{4}-/.test(x)).sort().pop(); await page.evaluate(v => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].find(x => x.dataset.v === v).click(), novo); await sleep(2500); await page.fill('#bk-rp', PASS); await page.evaluate(() => document.activeElement.blur()); await tapEl('[data-a="bkrestore"]'); await sleep(5000); d = cmp(A, await disco()); shot('recuperada-da-pasta'); ok('6. reinstalada: tudo recuperado da pasta, igual, registo a registo', igual(d), J(d));
+  });
+
+  // ---------- 7. a ligação do convite (#j=), como a câmara a abre ----------
+  // The camera hands the link to Android as a VIEW intent. The manifests of the APK (apk.yml, apk-beta.yml) have no intent
+  // filter for https, so up to 103 a browser is what opens it, with its own data: the app must be left as it was. Which
+  // one opened it is written down, not required: from 104 on ("Abrir na app") it may be the app. The code is made up.
+  await part('7. convite', async () => {
+    const cod = 'AF2.' + 'emulador'.repeat(6).slice(0, 43), p = await restart(), url = await p.evaluate(() => location.origin + location.pathname) + '#j=' + cod, fam = () => page.evaluate(() => !!syncCfg), antes = await fam();
+    const podem = [...new Set(sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${url}'`).match(/[\w.]+\/[\w.$]+/g) || [])]; log('quem pode abrir a ligação do convite:', podem.join(', ') || 'ninguém');
+    ok(`7. convite: o APK (${vname()}) ${podem.some(x => x.startsWith(PKG + '/')) ? 'declara-se' : 'não se declara'} capaz de abrir a ligação`, vname() > 103 || !podem.some(x => x.startsWith(PKG + '/')), podem.join(', ') || 'nenhuma atividade');
+    sh('input keyevent KEYCODE_HOME'); await sleep(1500); const saida = sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${url}'`, { timeout: 90000 }); await sleep(6000);
+    const frente = resumed(), at = (/([\w.]+)\/([\w.$]+)/.exec(frente) || [''])[0], nenhuma = /unable to resolve|No Activity found/i.test(saida), quem = nenhuma ? 'ninguém' : at.startsWith(PKG + '/') ? 'APK' : /launcher/i.test(at) || !at ? '' : 'browser'; peek(shot('convite-aberto'));
+    if (nenhuma) ok('ℹ 7. convite: este Android não tem browser, a ligação não abriu', false, saida.slice(0, 200), true);
+    else ok(`7. convite: ligação aberta por: ${quem || '?'}`, !!quem, at + ' · ' + saida.replace(/\s+/g, ' ').slice(0, 300));
+    const reg = sh(`logcat -d | grep -F '${cod}' | head -3`); ok('ℹ 7. convite: o código não fica no logcat do Android', !reg, reg ? 'aparece em: ' + reg.replaceAll(cod, '(código)').slice(0, 300) : 'não aparece', true);
+    if (quem === 'browser') { sh('am force-stop ' + at.split('/')[0]); await restart(); }
+    else await getPage();
+    ok('7. convite: a app não entrou em família nenhuma sem perguntar', await fam() === antes, JSON.stringify({ antes }));
   });
 
   finish(info, true);

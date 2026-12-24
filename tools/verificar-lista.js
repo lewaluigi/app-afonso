@@ -8,7 +8,7 @@ module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar'); add('sincronizacao', 'convite', ['node', A('convite')]);
   app('dados', 'dados');
   // dados seguros e só no telemóvel (103): apagar, cópias internas, estragos, recuperar, versões; e a rede
   for (const [k, c] of [['1', 'apagar,copias,espaco'], ['2', 'estragado,apagado'], ['3', 'versoes'], ['4', 'importar,remover,pasta']]) add('salvar', 'salvar-' + k, ['node', A('salvar'), c], { t: 60 });
@@ -33,6 +33,8 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
   app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
+  for (const k of ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) add('assistente', 'rede-' + k, ['node', A('rede'), '{url}', '--so500', '--conj=rede-500' + k + '.json'], { t: 45 });
+  app('assistente', 'rede', { t: 60 }); // T-103t: nenhum medicamento dito ou escrito é gravado sem confirmação própria nem se perde sem aviso
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
