@@ -24,7 +24,8 @@ const fecha = async (...l) => { for (const p of l) await p.context().close(); };
       const w = L.mundo(), P = await pai(w), c = await codigo(P), A = await mae(w), B = await web(w, c), t = await txt(B);
       ok('browser Android: diz primeiro «Tens a app instalada?» e onde colar o código', /Tens a app instalada\?/.test(t) && /Copia o código e cola-o na app em Mais › Família e partilha/.test(t), t);
       const bt = await B.evaluate(() => [...document.querySelectorAll('#sheet .btn')].map(x => [x.textContent, x.classList.contains('pri')]));
-      ok('«Copiar código» em destaque e primeiro, «Continuar no browser» em segundo', JSON.stringify(bt) === '[["Copiar código",true],["Continuar no browser",false]]', bt);
+      // 104, pedido do dono: «Abrir na app» passa a ser o primeiro e o que está em destaque; «Copiar código» fica logo a seguir, para quando a app não abrir (lerqr.test.js, T-104a1)
+      ok('«Abrir na app» em destaque e primeiro, depois «Copiar código», e «Continuar no browser» no fim', JSON.stringify(bt) === '[["Abrir na app",true],["Copiar código",false],["Continuar no browser",false]]', bt);
       if (await B.$('[data-a="invweb"]')) await toca(B, 'invweb'); await toca(B, 'linkjoin', 'Mãe', 300); await entrou(B); await espera(B, () => /Recebidos/.test(document.querySelector('#toast').textContent));
       const m = await B.textContent('#toast'); ok(`continuar no browser: «Recebidos ${N} registos»`, m === `Recebidos ${N} registos`, m);
       const n = [await guardados(P), await guardados(B), await guardados(A)]; ok(`o problema, contado: quem convida ${N}, browser ${N}, APK do outro telemóvel 0`, n.join() === [N, N, 0].join(), n); await fecha(P, A, B);

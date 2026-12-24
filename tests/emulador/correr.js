@@ -435,7 +435,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   // ---------- 7. a ligação do convite (#j=), como a câmara a abre ----------
   // The camera hands the link to Android as a VIEW intent. The manifests of the APK (apk.yml, apk-beta.yml) have no intent
   // filter for https, so up to 103 a browser is what opens it, with its own data: the app must be left as it was. Which
-  // one opened it is written down, not required: from 104 on ("Abrir na app") it may be the app. The code is made up.
+  // one opened it is written down, not required. The code is made up.
   await part('7. convite', async () => {
     const cod = 'AF2.' + 'emulador'.repeat(6).slice(0, 43), p = await restart(), url = await p.evaluate(() => location.origin + location.pathname) + '#j=' + cod, fam = () => page.evaluate(() => !!syncCfg), antes = await fam();
     const podem = [...new Set(sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${url}'`).match(/[\w.]+\/[\w.$]+/g) || [])]; log('quem pode abrir a ligação do convite:', podem.join(', ') || 'ninguém');
@@ -448,6 +448,24 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     if (quem === 'browser') { sh('am force-stop ' + at.split('/')[0]); await restart(); }
     else await getPage();
     ok('7. convite: a app não entrou em família nenhuma sem perguntar', await fam() === antes, JSON.stringify({ antes }));
+
+    // «Abrir na app» (104): the intent:// that the invite page opens, read by Android itself (am uses Intent.parseUri, as a
+    // browser does), with the app closed and with it open. The person is asked, and the code is nowhere in Android afterwards.
+    if (vname() < 104) return ok('ℹ 7. convite: este APK ainda não tem «Abrir na app»', false, String(vname()), true);
+    const c2 = 'AF2.' + 'abrirnaapp'.repeat(5).slice(0, 43), uri = `intent://convite#Intent;scheme=${PKG};package=${PKG};S.c=${c2};end`, limpo = t => String(t).replaceAll(c2, '(código)').replace(/\s+/g, ' ').slice(0, 300);
+    const quemAbre = sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${PKG}://convite'`); ok(`${SDK >= 28 ? '' : 'ℹ '}7. convite: o APK recebe o esquema próprio, e só ele`, (quemAbre.match(/[\w.]+\/[\w.$]+/g) || []).every(x => x.startsWith(PKG + '/')) && /InviteActivity/.test(quemAbre), quemAbre.slice(0, 200), SDK < 28); // (Android 6 has no «cmd package»)
+    if (!await page.evaluate(() => typeof invStart === 'function')) return ok('ℹ 7. convite: a página publicada ainda é anterior ao «Abrir na app»', false, 'só se testou o manifesto', true);
+    // what is on the screen: the question of this very code (compared inside the page), or it waits for the sheet that was open
+    const pergunta = async () => { for (let i = 0; i < 20; i++) { const x = await page.evaluate(c => { if (invHeld === c) { document.body.classList.remove('open'); return { espera: true }; } return { certo: pendingJoin === c, folha: document.body.classList.contains('open') ? document.querySelector('#sheet').innerText.slice(0, 80) : '', fam: !!syncCfg }; }, c2); if (x.certo && x.folha) return x; await sleep(700); if (i === 19) return x; } };
+    const abrir = async (nome, prep) => { await prep(); const out = sh(`am start -W '${uri}'`, { timeout: 90000 }); await sleep(4000); const naFrente = inFront(); await getPage(); cal = null; const x = antes ? { certo: true, folha: 'já em família' } : await pergunta(); peek(shot('convite-' + nome)); ok(`7. convite: «Abrir na app» com a app ${nome}: abre e pergunta, sem entrar`, naFrente && x.certo && !!x.folha && await fam() === antes, JSON.stringify(x) + ' · ' + limpo(out)); };
+    await abrir('fechada', async () => { sh(`am force-stop ${PKG}`); await sleep(1500); });
+    ok('7. convite: a página recebe o código uma só vez', await page.evaluate(async () => !((await window.Capacitor.nativePromise('Invite', 'take', {})) || {}).code), '');
+    await page.evaluate(() => closeSheet()); await restart(); await sleep(1500); ok('7. convite: depois de recusar e de abrir outra vez, já não pergunta', await page.evaluate(c => pendingJoin !== c && invHeld !== c, c2), '');
+    await abrir('aberta', async () => { await front(); });
+    const onde = [['logcat', 'logcat -d'], ['atividades', 'dumpsys activity activities'], ['recentes', 'dumpsys activity recents'], ['intents', 'dumpsys activity intents']].filter(([, c]) => +sh(`${c} | grep -F '${c2}' | grep -vc adbd`) > 0).map(x => x[0]); ok('7. convite: o código não fica no logcat nem no que o Android guarda da app', !onde.length, onde.join(', ') || 'não aparece');
+    await page.evaluate(() => closeSheet());
+    // «Ler QR»: Android asks for the camera only after the tap. Said, not required: the emulator may have no camera
+    if (!antes) { await page.evaluate(() => { tab = 'more'; msub = 'family'; render(true); }); await sleep(800); sh(`pm revoke ${PKG} android.permission.CAMERA`); await sleep(1500); if (!inFront()) launch(); await getPage(); cal = null; await page.evaluate(() => { closeSheet(); tab = 'more'; msub = 'family'; render(true); }); await sleep(800); await tapEl('#view [data-a="qrread"]'); await sleep(3500); const cam = resumed(); peek(shot('ler-qr')); ok('ℹ 7. convite: «Ler QR» faz o Android perguntar pela câmara', /permissioncontroller|packageinstaller/i.test(cam), cam.slice(0, 200), true); sh('input keyevent KEYCODE_BACK'); await sleep(2000); await front(); await getPage(); await page.evaluate(() => closeSheet()); }
   });
 
   finish(info, true);

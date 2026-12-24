@@ -410,6 +410,7 @@ function hUndo() {
 }
 addEventListener('popstate', () => {
   if (hLeft) return;
+  if (invBack()) return; // «Abrir na app» without the app: the browser came here, and nothing closes
   const d = hNow();
   if (hBusy) { hBusy = false; hAt = d; hSync(); return; }
   let n = hAt - d; hAt = d;
@@ -766,7 +767,7 @@ function ghCardHtml() {
   return `<p><b>Ligado ao repositório</b> <code data-notr>${esc(syncCfg.repo)}</code></p><small style="display:block">Sincronização antiga por GitHub.</small><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
-      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>${JOIN_OUT}`}
+      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="qrread">Ler QR</button></div>${JOIN_OUT}`}
       <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
@@ -1237,6 +1238,7 @@ async function checkNotify() {
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
 if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (NATIVE) invStart(); // «Abrir na app» (version 104): the app may have been opened by an invite
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab

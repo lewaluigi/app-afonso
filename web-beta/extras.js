@@ -1077,7 +1077,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
-['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry', 'qrread', 'qrpaste', 'invapp'].forEach(a => VIEW_OK.add(a));
 ['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------

@@ -32,3 +32,13 @@ A parte «7. convite» de `tests/emulador/correr.js` regista-o num Android a sé
 3. **App Links (a ligação abrir logo na app)** precisa de `/.well-known/assetlinks.json` na raiz do domínio. Em GitHub Pages, a raiz é o repositório `<dono>.github.io`, não este. Só vale a pena se esse repositório existir.
 4. **QR sem ligação.** Quando a app souber ler QR, pode haver um QR só com o código, para telemóveis com a app: a câmara do Android mostra texto e o browser não abre.
 5. **Convite que expira.** Hoje o código é a chave da família e não tem prazo. Por isso não há mensagem de «convite expirado». Um convite de uso único pede mudanças no servidor.
+
+## O que mudou na 104
+
+- **«Ler QR»**, em Mais › Família e partilha, ao lado de «Entrar na família». A câmara é pedida só ao tocar e a imagem é lida no telemóvel (`web-beta/jsqr.js`, jsQR 1.4.0, licença Apache 2.0 no próprio ficheiro). Só aceita um convite desta app: a ligação com o mesmo endereço ou o código simples. Qualquer outro QR dá um aviso e não abre nada. A câmara desliga-se ao ler, ao fechar, ao mudar de ecrã e ao sair da app.
+- **«Abrir na app»**, na página do convite num browser Android. É um `intent://` com o esquema próprio do pacote (testes ou live) e o código como extra. Se a app não abrir, a página continua lá com «Copiar código» em destaque.
+- **Do lado do Android** (`android-src-proximo/java/InviteActivity.java` e `InvitePlugin.java`): uma atividade sem ecrã recebe o convite, guarda-o só em memória e abre a app com um intent limpo. A página recebe o código uma vez e pergunta «Entrar nesta família?».
+- Num APK anterior à 104 ainda não há nenhum dos dois: «Ler QR» pede para atualizar e «Abrir na app» cai em «Copiar código».
+- O histórico do browser continua a guardar a ligação do convite quando este é aberto pela câmara do telemóvel. Com «Ler QR» isso não acontece.
+
+Testes: `tests/assistente/lerqr.test.js` (T-104q1 a q4, a1, a2, p, s), com um QR verdadeiro em vídeo como câmara do Chromium. A parte 7 de `tests/emulador/correr.js` abre o intent com a app fechada e aberta e procura o código no logcat e no `dumpsys`. **Essa parte ainda não correu**: o emulador só existe no GitHub.
