@@ -1,0 +1,1 @@
+[('VOZ', 1, '- regressao pt: 47/49', ['✗ regressao «dormiu das 10 às 11 e caiu da cama»: perdido: sleep; perdido: note'])]

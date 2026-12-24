@@ -1,0 +1,69 @@
+pt|A|mudei a fralda às 10 caiu do sofá
+pt|A|mudei a fralda caiu da cama
+pt|A|bebeu o leite todo caiu da cadeira e chorou
+pt|A|comeu a sopa às 12 caiu da cadeira às 12 e meia e dormiu às 13
+pt|A|bebeu 120 ml de leite às 10 caiu da cama às 11
+pt|A|tomou o biberão caiu do sofá
+pt|A|estava a mudar a fralda e caiu do trocador
+pt|A|estava a mudar a fralda caiu do trocador
+pt|A|ao mudar-lhe a fralda caiu do trocador
+pt|A|enquanto comia a papa caiu da cadeira
+pt|A|depois do leite caiu da cama
+pt|A|esta noite caiu da cama
+pt|A|de noite caiu do berço
+pt|A|bateu com a cabeça no copo
+pt|A|foi buscar o brinquedo caiu e bateu com a cabeça
+pt|A|está com febre caiu do sofá
+pt|A|caiu às 11 do sofá
+pt|A|caiu mal do sofá
+pt|A|caiu bem alto do escadote
+pt|A|caiu a noite passada da cama
+pt|A|caiu a bebé do sofá
+pt|A|caiu-me o bebé ao chão
+pt|A|caiu-lhe a cabeça contra a mesa
+pt|A|caiu para trás
+pt|A|caiu o bebé da cama
+pt|A|deixei cair o Tomás
+pt|A|deixei cair a menina
+pt|A|quase não respira
+pt|A|quase sufocou com o leite
+pt|A|não comeu caiu da cadeira
+pt|A|não dormiu bem caiu da cama
+pt|A|não chorou quando caiu da cama
+pt|A|ainda não mudei a fralda caiu do sofá às 11
+br|A|troquei a fralda caiu da cama
+br|A|tomou a mamadeira às 10 caiu do sofá às 11
+br|A|de noite caiu do berço
+br|A|não mamou caiu da cama
+br|A|caiu de cara no chão
+br|A|caiu o neném da cama
+en|A|changed the nappy fell off the bed
+en|A|had his bottle at 10 fell off the sofa at 11
+en|A|last night fell out of bed
+en|A|was changing his nappy and fell off the table
+en|A|reached for a toy fell off the chair
+en|A|didn't sleep fell off the bed
+en|A|had milk then fell down the stairs
+en|A|fell to the floor
+en|A|fell at 10 off the bed
+en|A|fell on the ice at mum's
+en|A|she fell over the toy
+en|A|had a fever fell off the couch
+en|A|he didn't cry when he fell off the bed
+en|A|took milk at 2 choked at 3
+es|A|cambié el pañal se cayó de la cama
+es|A|tomó el biberón a las 10 se cayó del sofá a las 11
+es|A|anoche se cayó de la cuna
+es|A|esta noche se cayó de la cama
+es|A|no durmió se cayó de la cama
+es|A|se cayó el niño de la cama
+es|A|no lloró cuando se cayó de la cama
+fr|A|changé la couche il est tombé du lit
+fr|A|bu son biberon à 10h il est tombé du canapé à 11h
+fr|A|cette nuit il est tombé du lit
+fr|A|cette nuit elle est tombée du lit
+fr|A|il est tombé à 10h du lit
+fr|A|pas dormi il est tombé du lit
+fr|A|il n'a pas pleuré quand il est tombé du lit
+fr|A|elle a pris son lait elle est tombée du canapé
+fr|A|il a chuté du canapé

@@ -153,7 +153,9 @@ function frRepair(text, lc, known) {
 function frFix(text, now, talk) {
   if (typeof NB_ON !== 'function' || !NB_ON()) return { text, fixes: [], offers: [] };
   try { if (typeof vozLexicon === 'function') frFamily(vozLexicon().family || []); } catch (e) { }
-  let r; try { const L = typeof lgL === 'function' ? lgL() : null, k = L && typeof nbKnown === 'function' ? nbKnown(L) : null; r = frRepair(text, undefined, L ? w => (k && k(w)) || typeof lgKnown === 'function' && lgKnown(L, w) : null); } catch (e) { return { text, fixes: [], offers: [] }; }
+  let r; try { const L = typeof lgL === 'function' ? lgL() : null, k = L && typeof nbKnown === 'function' ? nbKnown(L) : null; // what tells of a fall or of a sign of danger stays as it was said ("caiu do sofá" became "do sopa", T-104z)
+    const hz = typeof hurtAll === 'function' ? new Set(hurtAll(text).flatMap(x => frTok(text.slice(x.i, x.j + 24)))) : new Set();
+    r = frRepair(text, undefined, L ? w => hz.has(w) || (k && k(w)) || typeof lgKnown === 'function' && lgKnown(L, w) : null); } catch (e) { return { text, fixes: [], offers: [] }; }
   if (!r.fixes.length || typeof ledgerParse !== 'function') return { ...r, offers: [] };
   now = now || Date.now();
   const read = t => { try { const rs = talk && typeof lgPlan === 'function' ? lgPlan(t, now, { talk: true }).recs : ledgerParse(t, now); return { good: rs.filter(x => !x._unk), unk: rs.filter(x => x._unk).length }; } catch (e) { return null; } };

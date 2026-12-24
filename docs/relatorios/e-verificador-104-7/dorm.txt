@@ -1,0 +1,6 @@
+br|X|mamou às 8h, troquei a fralda às 9h e dormiu às 10h
+pt|X|mamou às 8h, mudei a fralda às 9h e dormiu às 10h
+pt|X|dormiu às 10h
+pt|X|adormeceu às 10h
+en|X|fed at 8, nappy at 9, slept at 10
+en|X|fell asleep at 10

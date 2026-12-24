@@ -52,3 +52,12 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 - O centro antivenenos dos outros países entra na 105. Até lá, fora de Portugal aparece só o número de emergência.
 - Francês: «à 10 jours il pesait 3,4 kg» guarda o peso certo e ainda uma nota repetida com a frase, e pergunta a hora. Nada se perde.
 - Botão «Ouvi»: «bebeu 120 ml às 10 e dei 5 ml de brufen» fica sem botão, por ter duas quantidades. Se o dono quiser, pode aparecer quando a outra quantidade é claramente leite.
+
+## Da sétima verificação (`e-verificador-104-7.md`)
+
+- Tóxicos por reconhecer: «comeu um comprimido da avó», o frasco inteiro do medicamento («bebeu tudo»), «a cápsula da máquina da loiça», nas cinco línguas.
+- Quedas e sinais por reconhecer: «deixei cair o Tomás» (nome próprio), «il m'a glissé des mains», «he passed out» sozinho (em inglês também quer dizer que adormeceu), «quase sufocou».
+- Alarmes falsos que ficam, sem perder registos: «o irmão caiu da bicicleta», «ficou com a boca azul do mirtilo».
+- «Esta noite caiu da cama», dito à tarde, fica às 21:30 da véspera, para confirmar na folha.
+- «caiu para trás» fica escrito «caiu para 3».
+- «dormiu às 10h» sem fim, sem responder à pergunta, fica nota «Acordou»; «o papá deu a papa e o brufen» guarda «papá papa»; o botão «Ouvi» falta em frases claras com palavras fora da lista.

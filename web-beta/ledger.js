@@ -1247,16 +1247,22 @@ function ledgerParse(text, now, ctx) {
   const d = lgDad(text); if (!d) return ledgerRead(text, now, ctx); const out = ledgerRead(d.text, now, ctx);
   for (const r of out) for (const f of ['text', 'note', 'name', 'food']) if (r[f]) r[f] = d.back(r[f]); return out;
 }
+const LG_ZZ = ['toxico', 'fumbre', 'wkarla', 'jivgup', 'hopwedy', 'brexnif']; // (one mark for each danger said, unlike one another)
 function ledgerRead(text, now, ctx) {
   now = now || Date.now(); ctx = ctx || {};
   const L = lgL(), out = [];
   text = String(text || '');
   // bleach and the like, swallowed: those words stay together as one, out of reach of the repairs and of the cuts, and become a note
-  let tox = typeof toxFind === 'function' ? toxFind(text) : null; if (!tox && typeof hurtFind === 'function') { tox = hurtFind(text); if (tox && tox.kind === 'choke') tox = null; } /* (a fall too: it was lost, or gave its hour to the nappy that came after) */ if (tox) { text = text.normalize('NFC'); tox.said = text.slice(tox.i, tox.j); const h = text.slice(0, tox.i); tox.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h); /* another matter: its own part */
-    const kind = x => x.split(/[^\p{L}\p{N}]+/u).some(w => w && (lgKindW(L, lgNorm(w)) || L.med.test(' ' + lgNorm(w) + ' '))); tox.own = tox.own || kind(h.split(/[.;:,!?\n]/).pop());
-    // what comes after it and is another action ("caiu da cama às 14h e mudei a fralda às 15h") is its own part too, with its own hour
-    let z = text.slice(tox.j); for (const m of z.matchAll(/(?:\s*[.;,!?](?!\d)\s*)?\s(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?(?:(?:depois|then|luego|despues|después|puis|ensuite|apres|après)\s+)?/giu)) if (/[.;,!?\p{L}]/u.test(m[0]) && kind(z.slice(m.index + m[0].length).split(/[.;,!?](?!\d)|\s(?:e|and|y|et)\s/iu)[0])) { z = z.slice(0, m.index) + ' zzcorte ' + z.slice(m.index + m[0].length); break; }
-    text = h + 'zztoxico' + z; }
+  // (a fall and the signs of danger too: they were lost, turned into something else, or gave their hour to the nappy that came after)
+  const tox = []; { const t0 = typeof toxFind === 'function' ? toxFind(text) : null, h0 = typeof hurtAll === 'function' ? hurtAll(text) : []; if (t0) tox.push({ ...t0 });
+    for (const x of h0) { const p = tox.find(y => x.i <= y.j && y.i <= x.j || x.i > y.j && HURT_GAP.test(nluFlat(text.normalize('NFC').slice(y.j, x.i)))); if (p) { p.i = Math.min(p.i, x.i); p.j = Math.max(p.j, x.j); } else if (x.kind !== 'choke') tox.push({ ...x }); }
+    tox.sort((a, b) => a.i - b.i); }
+  if (tox.length) { text = text.normalize('NFC'); const kind = x => x.split(/[^\p{L}\p{N}]+/u).some(w => w && (lgKindW(L, lgNorm(w)) || L.med.test(' ' + lgNorm(w) + ' ')));
+    for (let k = tox.length - 1; k >= 0; k--) { const x = tox[k], h = text.slice(0, x.i); x.said = text.slice(x.i, x.j); x.tag = 'zz' + (LG_ZZ[k] || 'toxico');
+      x.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h) || kind(h.split(/[.;:,!?\n]/).pop()); /* another matter: its own part */
+      // what comes after it and is another action ("caiu da cama às 14h e mudei a fralda às 15h") is its own part too, with its own hour
+      let z = text.slice(x.j); for (const m of z.matchAll(/(?:\s*[.;,!?](?!\d)\s*)?\s(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?(?:(?:depois|then|luego|despues|después|puis|ensuite|apres|après)\s+)?/giu)) { const q = z.slice(m.index + m[0].length); if (/^zz/.test(q)) break; if (/[.;,!?\p{L}]/u.test(m[0]) && kind(q.split(/[.;,!?](?!\d)|\s(?:e|and|y|et)\s/iu)[0])) { z = z.slice(0, m.index) + ' zzcorte ' + q; break; } }
+      text = h + x.tag + z; } }
   text = lgAgoJoin(text);
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
   const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK, bottles = typeof vozFix === 'function' ? VF_BOTTLE : null; // (a dose put together from a comma out of place)
@@ -1265,8 +1271,9 @@ function ledgerRead(text, now, ctx) {
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
   const clauses = ctx._clauses || lgClauses(lgAfter(L, lgForms(mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended, L)), L, !!ctx.talk);
   for (let k = 0; !ctx._clauses && k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zzmany/.test(x.f || '')); if (q >= 0 && q < clauses[k].length - 1) clauses.splice(k, 1, clauses[k].slice(0, q + 1), clauses[k].slice(q + 1)); }
-  if (tox && tox.own && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zztoxico/.test(x.f || '')); if (q > 0) { clauses.splice(k, 1, clauses[k].slice(0, q), clauses[k].slice(q)); break; } }
-  if (tox && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zzcorte/.test(x.f || '')); if (q >= 0) { clauses.splice(k, 1, ...[clauses[k].slice(0, q), clauses[k].slice(q + 1)].filter(c => c.length)); break; } }
+  if (tox.length && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { // (cut at each mark: what is before it is another action)
+    const c = clauses[k], q = c.findIndex((x, i) => /^zzcorte/.test(x.f || '') || i > 0 && /^zz/.test(x.f || '') && (tox.find(y => y.tag === x.f) || {}).own); if (q < 0) continue;
+    const cut = /^zzcorte/.test(c[q].f), l = [c.slice(0, q), c.slice(cut ? q + 1 : q)].filter(x => x.length); clauses.splice(k, 1, ...l); if (cut && !q) k--; }
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   if (!ctx._clauses && typeof VF_GUESS === 'object') for (const g of VF_GUESS) if (!guess.some(x => x.f === g.f && String(x.v) === String(g.v))) guess.push(g); // (an amount worked out: "deixou 50")
   const repDur = /(^| )(\d+) (min\w*|minutes?|horas?|hours?|heures?) \2 \3( |$)/.test(lgNorm(fixed));
@@ -1381,7 +1388,7 @@ function ledgerRead(text, now, ctx) {
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
     const head = told && !inh && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct;
     const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (o.m === 'bottle' && !c.some(x => x.st)) r._nv = 1; if (t.clk && told && !inh) { r._clk = 1; if (t.fx) r._fx = 1; } if (tail) r._tail = 1; if (head) r._head = 1; if (L.now && L.now.test(n0)) r._now = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].vs) r._vs = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
-    if (tox && /zztoxico/i.test(raw)) return void add({ k: 'note', text: lgAsSaid(raw).replace(/zztoxico/i, tox.said).replace(/^./u, x => x.toUpperCase()), _k: 'note', _all: 1 }); // (never a bottle or a meal)
+    if (tox.length && tox.some(y => raw.toLowerCase().includes(y.tag))) return void add({ k: 'note', text: lgAsSaid(raw).replace(/zz[a-z]+/gi, w => (tox.find(y => y.tag === w.toLowerCase()) || { said: w }).said).replace(/^./u, x => x.toUpperCase()), _k: 'note', _all: 1 }); // (never a bottle or a meal)
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n0) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0 && told && t.until) return add({ ...o, ts: ts - min * 60e3, end: ts }); // "dormiu 2 horas até ao meio-dia"

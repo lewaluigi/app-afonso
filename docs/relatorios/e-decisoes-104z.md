@@ -45,8 +45,20 @@ Casos nas cinco línguas em `tests/voz/conjuntos/regressao.js` («com 2 meses pe
 
 ## Provas (locais, 24/12)
 
-- Zonas inteiras: assistente 22/22, atualização 6/6, línguas 2/2, salvar 25/25. Voz 15/16 à primeira: o `voz-essencial` falhou porque «fell um asleep» passava por queda; corrigido na app e repetido, com tudo a zero.
+- Primeira volta: assistente 22/22, atualização 6/6, línguas 2/2, salvar 25/25. Voz 15/16: o `voz-essencial` falhou porque «fell um asleep» passava por queda. Corrigido e repetido com tudo a zero, mas essa volta ainda não tinha os dois casos de queda que juntei ao conjunto `regressao`; com eles, falhou no GitHub ([51630845478](https://github.com/lewaluigi/app-afonso/actions/runs/51630845478)). A falha era do ensaio: esse conjunto conta como perdido o que abre primeiro o aviso. Os dois casos passaram para `perigo-conversa.test.js`, que carrega no botão e verifica os registos.
 - Os casos novos falham no código anterior (`28b4a63`): perigo na conversa 220 de 368, dose ouvida 566 de 590.
 - Erros de propósito: 14 (M1 a M13 e M6b), 13 apanhados. O M12 (tirar só a conta das quantidades) não muda nada, porque os nomes e as palavras à volta já o impedem. Na primeira volta escaparam o M2 e o M6: os ensaios ficaram mais exigentes e passaram a apanhá-los.
+
+## Depois da sétima verificação (não aprovou o commit `a18b4a2`)
+
+As duas falhas que bloqueavam já existiam na 103. Foram corrigidas na causa:
+
+- **B1:** uma palavra como «fralda» ou «noite» antes de «caiu» calava a queda. Agora só conta como coisa que caiu quando abre a frase («a chucha caiu da cama»), e não depois de uma ação («mudei a fralda caiu da cama»).
+- **B2:** a conversa não via sinais graves. `hurtAll` reconhece-os na caixa, na conversa e no registo: respirar mal, lábios roxos, não acorda, não reage, desmaiou, muito mole, convulsões.
+- **112 sem condição** com tóxico e sinal grave, também nas dez frases que faltavam.
+- Vários perigos na mesma conversa ficam todos registados, cada um com a sua hora; antes só ficava o primeiro.
+- A correção de palavras já não muda o que conta o perigo («caiu do sofá» ficava «do sopa»).
+
+`perigo-conversa.test.js`: 688 de 688; no commit anterior, 561 de 688. Nas 161 frases do dia a dia do verificador, 1 alarme falso na conversa (eram 3).
 
 Falta: «Verificar tudo» neste commit, o verificador independente e o telemóvel real.

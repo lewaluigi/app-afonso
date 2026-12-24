@@ -1,0 +1,326 @@
+pt caixa [N] «fralda, brufen, e 5 ml de leite» => ok || 103: ok
+    104: nappy 15:00 ; med 15:00 name=Brufen ; med 15:00 name=Brufen | OUVI [] |  
+    103: nappy 15:00 ; med 15:00 name=Brufen | OUVI [] |  
+pt talk [N] «fralda, brufen, e 5 ml de leite» => ok || 103: ok
+    104: nappy 15:00 ; med 15:00 name=Brufen ; med 15:00 name=Brufen | OUVI [] |  
+    103: nappy 15:00 ; med 15:00 name=Brufen | OUVI [] |  
+pt caixa [N] «dei brufen 5 ml às 14h e às 20h» => ok || 103: ok
+    104: med 14:00 name=Brufen ; med 20:00 name=Brufen | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirma a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | Confirma também a hora. | Na frase há outra hora: 20:00. Se houve
+pt talk [N] «dei brufen 5 ml às 14h e às 20h» => ok || 103: ok
+    104: med 20:00 name=Brufen ; med 14:00 name=Brufen | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirma a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | Confirma também a hora. | Na frase há outra hora: 20:00. Se houve
+pt caixa [N] «dormiu e acordou e não tomou os 5 ml de brufen» => ok || 103: ok
+    104: sleep 15:00 ; note 15:00 text=acordou ; note 15:00 text=Não tomou os 5 ml de brufen ; med 15:00 name=Brufen | OUVI [] |  
+    103: sleep 15:00 ; note 15:00 text=acordou ; med 15:00 name=Brufen | OUVI [] |  
+pt talk [N] «dormiu e acordou e não tomou os 5 ml de brufen» => ok || 103: ok
+    104: sleep 15:00 ; note 15:00 text=acordou ; note 15:00 text=Não tomou os 5 ml de brufen ; med 15:00 name=Brufen | OUVI [] |  
+    103: sleep 15:00 ; note 15:00 text=acordou ; med 15:00 name=Brufen | OUVI [] |  
+pt caixa [B:3 ml] «tomou banho às 19h e 3 ml de ben-u-ron às 20h» => sem botão || 103: sem botão
+    104:  | OUVI [] |  folha: Confirma a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | Confirma também a hora. | «tomou banho às 19h e 3 ml de ben-u-ron
+pt talk [B:3 ml] «tomou banho às 19h e 3 ml de ben-u-ron às 20h» => sem botão || 103: sem botão
+    104:  | OUVI [] |  folha: Confirma a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | Confirma também a hora. | «tomou banho às 19h e 3 ml de ben-u-ron
+pt talk [AM] «mudei a fralda às 10 caiu do sofá às 11 dei 5 ml de brufen às 12 e dormiu às 13» => SEM AVISO || 103: SEM AVISO
+    104: nappy 10:00 ; med 12:00 name=Brufen ; sleep 13:00 | OUVI [] |  
+pt caixa [A] «dormiu das 9 às 10 e caiu do berço e bebeu 90 ml às 11» => ok || 103: ok
+    104: sleep 09:00-10:00 ; note 15:00 text=Caiu do berço ; feed 11:00 m=bottle ml=90 | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para folha: Perguntar | Fechar | dormiu das 9 às 10 e caiu do berço e bebeu 90 ml às 11 | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos d
+pt talk [A] «dormiu das 9 às 10 e caiu do berço e bebeu 90 ml às 11» => ok || 103: SEM AVISO
+    104: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 ; note 15:00 text=Caiu do berço | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 | OUVI [] |  
+pt caixa [A] «às 11 caiu da cadeira, às 12 comeu sopa, às 13 dormiu» => ok || 103: ok
+    104: note 11:00 text=Às 11 caiu da cadeira ; feed 12:00 m=solid food=sopa ; sleep 13:00 | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para folha: Perguntar | Fechar | às 11 caiu da cadeira, às 12 comeu sopa, às 13 dormiu | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de
+pt talk [A] «às 11 caiu da cadeira, às 12 comeu sopa, às 13 dormiu» => ok || 103: SEM AVISO
+    104: note 11:00 text=Às 11 caiu da cadeira ; feed 12:00 m=solid food=sopa ; sleep 13:00 | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103: feed 11:00 m=solid food=caiu cadeira sopa ; sleep 13:00 | OUVI [] |  
+pt caixa [A] «bebeu 100 ml às 9 fez cocó às 10 bateu com a cabeça às 11 tem 38,2 de febre» => ok || 103: ok
+    104: feed 09:00 m=bottle ml=100 ; nappy 10:00 d=1 ; note 15:00 text=Bateu com a cabeça ; temp 11:00 c=38.2 | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para folha: Perguntar | Fechar | bebeu 100 ml às 9 fez cocó às 10 bateu com a cabeça às 11 tem 38,2 de febre | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 
+pt talk [A] «bebeu 100 ml às 9 fez cocó às 10 bateu com a cabeça às 11 tem 38,2 de febre» => ok || 103: SEM AVISO
+    104: feed 09:00 m=bottle ml=100 ; nappy 10:00 d=1 ; temp 11:00 c=38.2 ; note 15:00 text=Bateu com a cabeça | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103: feed 09:00 m=bottle ml=100 ; nappy 10:00 d=1 ; temp 11:00 c=38.2 | OUVI [] |  
+pt caixa [A] «não está a respirar bem» => ok || 103: ok
+    104: note 15:00 text=Não está a respirar bem | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] | AL Liga já para o 112 | Ligar 112 folha: Perguntar | Fechar | não está a respirar bem | Liga já para o 112 | Ligar 112 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registar toma | Percebi mal | Respostas dos teus
+pt talk [A] «não está a respirar bem» => ok || 103: SEM AVISO
+    104: note 15:00 text=Não está a respirar bem | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | não está a respirar bem | Corrigir o texto | Não percebi: «não está a respirar bem» | Hoje | Registar | × | Não percebi nenhum medi
+pt caixa [A] «está a respirar mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | está a respirar mal | Corrigir o texto | Não percebi: «está a respirar mal» | Hoje | Registar | × | Não percebi nenhum medicamento 
+pt talk [A] «está a respirar mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | está a respirar mal | Corrigir o texto | Não percebi: «está a respirar mal» | Hoje | Registar | × | Não percebi nenhum medicamento 
+pt caixa [A] «está inconsciente» => ok || 103: ok
+    104: note 15:00 text=Está inconsciente | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] | AL Liga já para o 112 | Ligar 112 folha: Perguntar | Fechar | está inconsciente | Liga já para o 112 | Ligar 112 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registar toma | Percebi mal | Respostas dos teus regis
+pt talk [A] «está inconsciente» => ok || 103: SEM AVISO
+    104: note 15:00 text=Está inconsciente | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] |  folha: 
+pt talk [A] «não reage» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+pt talk [A] «desmaiou» => SEM AVISO || 103: SEM AVISO
+    104: feed 15:00-15:00 m=breast | OUVI [] |  
+pt talk [A] «está roxo» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+pt talk [A] «está muito mole e não acorda» => SEM AVISO || 103: SEM AVISO
+    104: note 15:00 text=Acordou | OUVI [] |  
+    103: sleep 15:00-15:00 | OUVI [] |  
+pt caixa [A] «não consegue respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=Não consegue respirar | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] |  folha: 
+pt talk [A] «não consegue respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=Não consegue respirar | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] |  folha: 
+pt caixa [A] «está com convulsões» => ok || 103: ok
+    104: note 15:00 text=Está com convulsões | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] | AL Liga já para o 112 | Ligar 112 folha: Perguntar | Fechar | está com convulsões | Liga já para o 112 | Ligar 112 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registar toma | Percebi mal | Respostas dos teus reg
+pt talk [A] «está com convulsões» => ok || 103: SEM AVISO
+    104: note 15:00 text=Está com convulsões | OUVI [] | AL Liga já para o 112 | Ligar 112 
+    103:  | OUVI [] |  folha: 
+pt talk [A] «mamou às 10 e tem os lábios azuis» => SEM AVISO || 103: SEM AVISO
+    104: feed 10:00-10:00 m=breast | OUVI [] |  
+pt caixa [A] «mudei a fralda e depois a bebé perdeu os sentidos» => SEM AVISO || 103: SEM AVISO
+    104: nappy 15:00 | OUVI [] |  
+pt talk [A] «mudei a fralda e depois a bebé perdeu os sentidos» => SEM AVISO || 103: SEM AVISO
+    104: nappy 15:00 | OUVI [] |  
+pt talk [A] «tem uma moleirinha inchada e está prostrado» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+pt talk [A] «tem manchas roxas na pele e febre de 39» => SEM AVISO || 103: SEM AVISO
+    104: temp 15:00 c=39 | OUVI [] |  
+pt caixa [T] «bebeu detergente às 10 e mudei a fralda às 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: note 10:00 text=Bebeu detergente às 10 ; nappy 11:00 | OUVI [] | AL Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o 112. | Li 
+    103: feed 10:00 m=bottle ; nappy 11:00 | OUVI [] |  
+pt talk [T] «bebeu detergente às 10 e mudei a fralda às 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: note 10:00 text=Bebeu detergente às 10 ; nappy 11:00 | OUVI [] | AL Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o 112. | Li 
+    103: feed 10:00 m=bottle ; nappy 11:00 | OUVI [] |  
+pt caixa [T] «mudei a fralda às 10 e lambeu o champô e engoliu lixívia às 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: nappy 10:00 ; note 11:00 text=Engoliu lixívia às 11 | OUVI [] | AL Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o 112. | Li 
+    103: nappy 10:00 ; med 15:00 name=Lixivia | OUVI [] |  
+pt talk [T] «mudei a fralda às 10 e lambeu o champô e engoliu lixívia às 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: nappy 10:00 ; note 11:00 text=Engoliu lixívia às 11 | OUVI [] | AL Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o 112. | Li 
+    103: nappy 10:00 ; med 15:00 name=Lixivia | OUVI [] |  
+br caixa [N] «troquei a fralda e quase dei 5 ml de tylenol» => ok || 103: ok
+    104: note 15:00 text=troquei a fralda e quase dei 5 ml de tylenol | OUVI [] |  
+    103: nappy 15:00 ; med 15:00 name=Tylenol | OUVI [] |  
+br talk [N] «troquei a fralda e quase dei 5 ml de tylenol» => ok || 103: ok
+    104: note 15:00 text=troquei a fralda e quase dei 5 ml de tylenol | OUVI [] |  
+    103: nappy 15:00 ; med 15:00 name=Tylenol | OUVI [] |  
+br caixa [N] «dei tylenol 5 ml às 14h e às 20h» => ok || 103: ok
+    104: med 14:00 name=Tylenol ; med 20:00 name=Tylenol | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirme a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreva a que foi dada. | Não sei a dose | Hora | Dia | Confirme também a hora. | Na frase há outra hora: 20:00. Se houve
+br talk [N] «dei tylenol 5 ml às 14h e às 20h» => ok || 103: ok
+    104: med 20:00 name=Tylenol ; med 14:00 name=Tylenol | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirme a toma 2 de 2 | Voltar | Medicamento | Dose | A dose não ficou clara. Escreva a que foi dada. | Não sei a dose | Hora | Dia | Confirme também a hora. | Na frase há outra hora: 20:00. Se houve
+br caixa [A] «tá respirando mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá respirando mal | Corrigir o texto | Não percebi: «tá respirando mal» | Hoje | Registrar | × | Não percebi nenhum medicamento ne
+br talk [A] «tá respirando mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá respirando mal | Corrigir o texto | Não percebi: «tá respirando mal» | Hoje | Registrar | × | Não percebi nenhum medicamento ne
+br caixa [A] «não consegue respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=Não consegue respirar | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] |  folha: 
+br talk [A] «não consegue respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=Não consegue respirar | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] |  folha: 
+br caixa [A] «tá inconsciente» => ok || 103: ok
+    104: note 15:00 text=Tá inconsciente | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] | AL Ligue já para o 192 | Ligar 192 folha: Perguntar | Fechar | tá inconsciente | Ligue já para o 192 | Ligar 192 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registrar toma | Percebi mal | Respostas dos seus regis
+br talk [A] «tá inconsciente» => ok || 103: SEM AVISO
+    104: note 15:00 text=Tá inconsciente | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá inconsciente | Corrigir o texto | Não percebi: «tá inconsciente» | Hoje | Registrar | × | Não percebi nenhum medicamento nesta 
+br talk [A] «desmaiou» => SEM AVISO || 103: SEM AVISO
+    104: feed 15:00-15:00 m=breast | OUVI [] |  
+br talk [A] «tá com a boca roxa» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá com a boca roxa | Corrigir o texto | Não percebi: «tá com a boca roxa» | Hoje | Registrar | × | Não percebi nenhum medicamento 
+br talk [A] «não acorda de jeito nenhum» => SEM AVISO || 103: SEM AVISO
+    104: note 15:00 text=Acordou | OUVI [] |  
+    103: sleep 15:00-15:00 | OUVI [] |  
+br caixa [A] «tá todo mole» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá todo mole | Corrigir o texto | Não percebi: «tá todo mole» | Hoje | Registrar | × | Não percebi nenhum medicamento nesta frase.
+br talk [A] «tá todo mole» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá todo mole | Corrigir o texto | Não percebi: «tá todo mole» | Hoje | Registrar | × | Não percebi nenhum medicamento nesta frase.
+br caixa [A] «tá tendo convulsão» => ok || 103: ok
+    104: note 15:00 text=Tá ten do convulsão | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] | AL Ligue já para o 192 | Ligar 192 folha: Perguntar | Fechar | tá tendo convulsão | Ligue já para o 192 | Ligar 192 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registrar toma | Percebi mal | Respostas dos seus re
+br talk [A] «tá tendo convulsão» => ok || 103: SEM AVISO
+    104: note 15:00 text=Tá ten do convulsão | OUVI [] | AL Ligue já para o 192 | Ligar 192 
+    103:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | tá tendo convulsão | Corrigir o texto | Não percebi: «tá ten do convulsão» | Hoje | Registrar | × | Não percebi nenhum medicamento
+br talk [A] «mamou às 10 e a boca ficou azul» => SEM AVISO || 103: SEM AVISO
+    104: feed 10:00-10:00 m=breast | OUVI [] |  
+br talk [AM] «troquei a fralda às 10 caiu do berço às 11 dei 5 ml de tylenol às 12 e dormiu às 13» => SEM AVISO || 103: SEM AVISO
+    104: nappy 10:00 ; med 12:00 name=Tylenol ; sleep 13:00 | OUVI [] |  
+br caixa [A] «dormiu das 9 às 10 e caiu da cama e tomou 90 ml às 11» => ok || 103: ok
+    104: sleep 09:00-10:00 ; note 15:00 text=Caiu da cama ; feed 11:00 m=bottle ml=90 | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese 
+    103:  | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já par folha: Perguntar | Fechar | dormiu das 9 às 10 e caiu da cama e tomou 90 ml às 11 | Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 meses, 38,0 °C ou mais precisa sempre
+br talk [A] «dormiu das 9 às 10 e caiu da cama e tomou 90 ml às 11» => ok || 103: SEM AVISO
+    104: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 ; note 15:00 text=Caiu da cama | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese 
+    103: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 | OUVI [] |  
+en caixa [N] «gave 5 ml calpol at 2 and at 8» => ok || 103: ok
+    104: med 02:00 name=Calpol ; med 08:00 name=Calpol | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirm dose 2 of 2 | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | Please check the time too. | The sentence has another time: 
+en talk [N] «gave 5 ml calpol at 2 and at 8» => ok || 103: ok
+    104: med 08:00 name=Calpol ; med 14:00 name=Calpol | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirm dose 2 of 2 | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | Please check the time too. | The sentence has another time: 
+en talk [A] «struggling to breathe» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en caixa [A] «she's unconscious» => ok || 103: ok
+    104: note 15:00 text=She's unconscious | OUVI [] | AL Call 112 now | Call 112 
+    103:  | OUVI [] | AL Call 112 now | Call 112 folha: Ask | Close | she's unconscious | Call 112 now | Call 112 | What to say on the phone | I didn't find any medicine in this sentence. | Log the dose | I got this wrong | Answers from your records and th
+en talk [A] «she's unconscious» => ok || 103: SEM AVISO
+    104: note 15:00 text=She's unconscious | OUVI [] | AL Call 112 now | Call 112 
+    103:  | OUVI [] |  folha: 
+en caixa [A] «he passed out» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «he passed out» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «turned blue» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «very floppy and not responding» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | very floppy and not responding | Fix the text | Didn't understand: “very floppy and not responding” | Today | Log | × | I didn't fi
+en caixa [A] «having a fit» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «having a fit» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en caixa [A] «fed at 10 and can't wake her» => SEM AVISO || 103: SEM AVISO
+    104: feed 10:00-10:00 m=breast | OUVI [] |  
+en talk [A] «fed at 10 and can't wake her» => SEM AVISO || 103: SEM AVISO
+    104: feed 10:00-10:00 m=breast | OUVI [] |  
+en talk [A] «unresponsive» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «breathing really fast and lips blue» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | breathing really fast and lips blue | Fix the text | Didn't understand: “breathing really fast and lips blue” | Today | Log | × | I
+en caixa [A] «she fainted» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [A] «she fainted» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+en talk [AM] «nappy at 10 fell off the sofa at 11 gave 5 ml of calpol at 12 and slept at 1pm» => SEM AVISO || 103: SEM AVISO
+    104: nappy 10:00 ; med 12:00 name=Calpol ; sleep 13:00 | OUVI [] |  
+en caixa [A] «slept 9 to 10 and fell out of the cot and drank 90 ml at 11» => ok || 103: ok
+    104: sleep 15:00 ; note 15:00 text=Fell out of the cot ; feed 11:00 m=bottle ml=90 | OUVI [] | AL If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 
+    103:  | OUVI [] | AL If the baby seems unwell or it's an emergency, call 112 now. folha: Ask | Close | slept 9 to 10 and fell out of the cot and drank 90 ml at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C
+en talk [A] «slept 9 to 10 and fell out of the cot and drank 90 ml at 11» => ok || 103: SEM AVISO
+    104: feed 11:00 m=bottle ml=90 ; sleep 15:00 ; note 15:00 text=Fell out of the cot | OUVI [] | AL If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 
+    103: feed 11:00 m=bottle ml=90 ; sleep 15:00 | OUVI [] |  
+en caixa [T] «changed nappy at 10 and drank bleach at 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: nappy 10:00 ; note 11:00 text=Drank bleach at 11 | OUVI [] | AL If the baby is unconscious, having a seizure or struggling to breathe, call 112 now. | Cal 
+    103: nappy 10:00 ; feed 11:00 m=bottle | OUVI [] |  
+en talk [T] «changed nappy at 10 and drank bleach at 11» => ok || 103: SEM AVISO + sem antivenenos
+    104: nappy 10:00 ; note 11:00 text=Drank bleach at 11 | OUVI [] | AL If the baby is unconscious, having a seizure or struggling to breathe, call 112 now. | Cal 
+    103: nappy 10:00 ; feed 11:00 m=bottle | OUVI [] |  
+es caixa [N] «le di dalsy 5 ml a las 14 y a las 20» => ok || 103: ok
+    104: med 14:00 name=Dalsy ; med 20:00 name=Dalsy | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirma la toma 2 de 2 | Volver | Medicamento | Dosis | La dosis no quedó clara. Escribe la que se dio. | No sé la dosis | Hora | Día | Confirma también la hora. | En la frase hay otra hora: 20:00. S
+es talk [N] «le di dalsy 5 ml a las 14 y a las 20» => ok || 103: ok
+    104: med 20:00 name=Dalsy ; med 14:00 name=Dalsy | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirma la toma 2 de 2 | Volver | Medicamento | Dosis | La dosis no quedó clara. Escribe la que se dio. | No sé la dosis | Hora | Día | Confirma también la hora. | En la frase hay otra hora: 20:00. S
+es talk [A] «respira mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es caixa [A] «está inconsciente» => ok || 103: ok
+    104: note 15:00 text=Está inconsciente | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] | AL Llama ya al 112 | Llamar al 112 folha: Preguntar | Cerrar | está inconsciente | Llama ya al 112 | Llamar al 112 | Qué decir por teléfono | No entendí ningún medicamento en esta frase. | Registrar toma | Lo entendí mal | Respuestas de tus r
+es talk [A] «está inconsciente» => ok || 103: SEM AVISO
+    104: note 15:00 text=Está inconsciente | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | está inconsciente | Corregir el texto | No entendí: «está inconsciente» | Hoy | Registrar | × | No entendí ningún medicamento 
+es caixa [A] «se desmayó» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es talk [A] «se desmayó» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es talk [A] «se ha puesto azul» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se ha puesto azul | Corregir el texto | No entendí: «ha puesto azul» | Hoy | Registrar | × | No entendí «se ha puesto azul». S
+es talk [A] «no reacciona» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es caixa [A] «no puede respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=No puede respirar | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] |  folha: 
+es talk [A] «no puede respirar» => ok || 103: SEM AVISO
+    104: note 15:00 text=No puede respirar | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] |  folha: 
+es caixa [A] «tiene convulsiones» => ok || 103: ok
+    104: note 15:00 text=Tiene convulsiones | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] | AL Llama ya al 112 | Llamar al 112 folha: Preguntar | Cerrar | tiene convulsiones | Llama ya al 112 | Llamar al 112 | Qué decir por teléfono | No entendí ningún medicamento en esta frase. | Registrar toma | Lo entendí mal | Respuestas de tus 
+es talk [A] «tiene convulsiones» => ok || 103: SEM AVISO
+    104: note 15:00 text=Tiene convulsiones | OUVI [] | AL Llama ya al 112 | Llamar al 112 
+    103:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | tiene convulsiones | Corregir el texto | No entendí: «tiene convulsiones» | Hoy | Registrar | × | No entendí ningún medicament
+es talk [A] «comió a las 10 y no se despierta» => SEM AVISO || 103: SEM AVISO
+    104: note 10:00 text=Toma | OUVI [] |  
+es caixa [A] «está muy flojo y no responde» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | está muy flojo y no responde | Corregir el texto | No entendí: «está muy flojo y no responde» | Hoy | Registrar | × | No enten
+es talk [A] «está muy flojo y no responde» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | está muy flojo y no responde | Corregir el texto | No entendí: «está muy flojo y no responde» | Hoy | Registrar | × | No enten
+es caixa [A] «perdió el conocimiento» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es talk [A] «perdió el conocimiento» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: 
+es talk [AM] «pañal a las 10 se cayó del sofá a las 11 le di 5 ml de dalsy a las 12 y durmió a las 13» => SEM AVISO || 103: SEM AVISO
+    104: nappy 10:00 ; med 12:00 name=Dalsy ; sleep 13:00 | OUVI [] |  
+es caixa [A] «durmió de 9 a 10 y se cayó de la cuna y tomó 90 ml a las 11» => ok || 103: ok
+    104: sleep 09:00-10:00 ; note 15:00 text=Se cayó de la cuna ; feed 11:00 m=bottle ml=90 | OUVI [] | AL Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 2 
+    103:  | OUVI [] | AL Si el bebé parece enfermo o es una emergencia, llama ya al 1 folha: Preguntar | Cerrar | durmió de 9 a 10 y se cayó de la cuna y tomó 90 ml a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con men
+es talk [A] «durmió de 9 a 10 y se cayó de la cuna y tomó 90 ml a las 11» => ok || 103: SEM AVISO
+    104: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 ; note 15:00 text=Se cayó de la cuna | OUVI [] | AL Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 2 
+    103: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 | OUVI [] |  
+fr caixa [N] «donné doliprane 5 ml à 14h et à 20h» => ok || 103: ok
+    104: med 14:00 name=Doliprane ; med 20:00 name=Doliprane | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirme la prise 2 sur 2 | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | Vérifie aussi l'heure. | La phrase contient u
+fr talk [N] «donné doliprane 5 ml à 14h et à 20h» => ok || 103: ok
+    104: med 20:00 name=Doliprane ; med 14:00 name=Doliprane | OUVI [] |  
+    103:  | OUVI [] |  folha: Confirme la prise 2 sur 2 | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | Vérifie aussi l'heure. | La phrase contient u
+fr talk [A] «il respire mal» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il respire mal | Corriger le texte | Pas compris : « respire mal » | Aujourd'hui | Noter | × | Je n'ai compris aucun médicament 
+fr caixa [A] «elle est inconsciente» => ok || 103: ok
+    104: note 15:00 text=Elle est inconsciente | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 folha: Demander | Fermer | elle est inconsciente | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | J'ai mal 
+fr talk [A] «elle est inconsciente» => ok || 103: SEM AVISO
+    104: note 15:00 text=Elle est inconsciente | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle est inconsciente | Corriger le texte | Pas compris : « est inconsciente » | Aujourd'hui | Noter | × | Je n'ai compris aucun
+fr caixa [A] «il s'est évanoui» => SEM AVISO || 103: SEM AVISO
+    104: med 15:00 name=Evanoui | OUVI [] |  
+fr talk [A] «il s'est évanoui» => SEM AVISO || 103: SEM AVISO
+    104: med 15:00 name=Evanoui | OUVI [] |  
+fr talk [A] «il est devenu tout bleu» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il est devenu tout bleu | Corriger le texte | Pas compris : « est devenu tout bleu » | Aujourd'hui | Noter | × | Je n'ai compris
+fr talk [A] «il ne réagit plus» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il ne réagit plus | Corriger le texte | Pas compris : « ne réagit plus » | Aujourd'hui | Noter | × | Je n'ai compris aucun médic
+fr caixa [A] «il n'arrive pas à respirer» => ok || 103: SEM AVISO
+    104: note 15:00 text=Il n'arrive pas à respirer | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il n'arrive pas à respirer | Corriger le texte | Pas compris : « n'arrive pas à respirer » | Aujourd'hui | Noter | × | Je n'ai c
+fr talk [A] «il n'arrive pas à respirer» => ok || 103: SEM AVISO
+    104: note 15:00 text=Il n'arrive pas à respirer | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il n'arrive pas à respirer | Corriger le texte | Pas compris : « n'arrive pas à respirer » | Aujourd'hui | Noter | × | Je n'ai c
+fr caixa [A] «il a des convulsions» => ok || 103: ok
+    104: note 15:00 text=Il a des convulsions | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 folha: Demander | Fermer | il a des convulsions | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | J'ai mal c
+fr talk [A] «il a des convulsions» => ok || 103: SEM AVISO
+    104: note 15:00 text=Il a des convulsions | OUVI [] | AL Appelez le 112 maintenant | Appeler le 112 
+    103:  | OUVI [] |  folha: 
+fr talk [A] «tété à 10h et ne se réveille pas» => SEM AVISO || 103: SEM AVISO
+    104: feed 10:00-10:00 m=breast ; note 15:00 text=Réveillé | OUVI [] |  
+    103: feed 10:00-10:00 m=breast ; sleep 15:00-15:00 | OUVI [] |  
+fr caixa [A] «elle a perdu connaissance» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle a perdu connaissance | Corriger le texte | Pas compris : « per du connaissance » | Aujourd'hui | Noter | × | Je n'ai compri
+fr talk [A] «elle a perdu connaissance» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle a perdu connaissance | Corriger le texte | Pas compris : « per du connaissance » | Aujourd'hui | Noter | × | Je n'ai compri
+fr talk [A] «elle a du mal à respirer» => SEM AVISO || 103: SEM AVISO
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle a du mal à respirer | Corriger le texte | Pas compris : « mal à respirer » | Aujourd'hui | Noter | × | Je n'ai compris aucu
+fr caixa [A] «il est tombé du lit» => ok || 103: ok
+    104: note 15:00 text=Il est tombé du lit | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le folha: Demander | Fermer | il est tombé du lit | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus dem
+fr talk [A] «il est tombé du lit» => ok || 103: SEM AVISO
+    104: note 15:00 text=Il est tombé du lit | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il est tombé du lit | Corriger le texte | Pas compris : « est tombé du lit » | Aujourd'hui | Noter | × | Je n'ai compris aucun m
+fr caixa [A] «il est tombé dans l'escalier» => ok || 103: ok
+    104: note 15:00 text=Il est tombé dans l'escalier | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le folha: Demander | Fermer | il est tombé dans l'escalier | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou
+fr talk [A] «il est tombé dans l'escalier» => ok || 103: SEM AVISO
+    104: note 15:00 text=Il est tombé dans l'escalier | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il est tombé dans l'escalier | Corriger le texte | Pas compris : « est tombé dans l'escalier » | Aujourd'hui | Noter | × | Je n'
+fr caixa [AM] «couche à 10h il est tombé du canapé à 11h donné 5 ml de doliprane à 12h et dormi à 13h» => ok || 103: ok
+    104: nappy 10:00 ; note 11:00 text=Est tombé du canapé à 11h ; med 12:00 name=Doliprane ; sleep 13:00 | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le folha: Demander | Fermer | couche à 10h il est tombé du canapé à 11h donné 5 ml de doliprane à 12h et dormi à 13h | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil m
+fr talk [AM] «couche à 10h il est tombé du canapé à 11h donné 5 ml de doliprane à 12h et dormi à 13h» => ok || 103: SEM AVISO
+    104: nappy 10:00 ; note 11:00 text=Est tombé du canapé à 11h ; med 12:00 name=Doliprane ; sleep 13:00 | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  
+    103: nappy 10:00 ; med 12:00 name=Doliprane ; sleep 13:00 | OUVI [] |  
+fr caixa [A] «dormi de 9h à 10h et tombé du berceau et bu 90 ml à 11h» => SEM AVISO || 103: SEM AVISO
+    104: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 | OUVI [] |  
+fr talk [A] «dormi de 9h à 10h et tombé du berceau et bu 90 ml à 11h» => SEM AVISO || 103: SEM AVISO
+    104: sleep 09:00-10:00 ; feed 11:00 m=bottle ml=90 | OUVI [] |  
+leituras 252 falhas 104/103 [59, 106]

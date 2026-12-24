@@ -105,8 +105,5 @@ module.exports = [
   ['es', 'pesó 5,2 kg a los 2 meses', [{ t: 'weight', kg: 5.2 }]],
   ['es', 'con 6 semanas mide 55 cm', [{ t: 'height', cm: 55 }]],
   ['fr', 'il pesait 5,2 kg à 2 mois', [{ t: 'weight', kg: 5.2 }]],
-  ['fr', 'à 6 semaines mesure 55 cm', [{ t: 'height', cm: 55 }]],
-  // T-104z: uma queda no meio de outras ações fica como nota, com a sua hora, e não leva a hora nem o nome às outras
-  ['pt', 'dormiu das 10 às 11 e caiu da cama', [{ t: 'sleep', at: '10:00', min: 60 }, { t: 'note' }]],
-  ['pt', 'caiu do sofá às 11 e mudei a fralda às 12', [{ t: 'note', at: '11:00' }, { t: 'nappy', at: '12:00' }]]
+  ['fr', 'à 6 semaines mesure 55 cm', [{ t: 'height', cm: 55 }]]
 ];

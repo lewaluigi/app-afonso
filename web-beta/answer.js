@@ -342,7 +342,7 @@ function askGuide(P, A) {
 // what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
 function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
 // the sentence itself says that the baby is unconscious, has a seizure or breathes badly
-const askGrave = t => NLU_SEVERE.test(nluFlat(t));
+const askGrave = t => NLU_SEVERE.test(nluFlat(t)) || typeof hurtFind === 'function' && !!(hurtFind(t) || {}).grave || /\bpassed out\b/i.test(t);
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
