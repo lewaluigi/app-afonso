@@ -1,0 +1,46 @@
+pt|M|-|bebeu 90 mil às 10 e pesa 5 kg
+pt|M|-|pesa 5 kg e bebeu 90 mil às 10
+pt|M|-|pesa 5 quilos e 200 gramas, bebeu 120 mil
+pt|M|-|dei 5 mil de brufen às 10, pesa 5200 gramas
+pt|M|-|pesa 5200 gramas e dei 5 mil de brufen às 10
+pt|M|-|pesa 5 mil e 200 gramas e tomou 5 ml de brufen às 10
+pt|M|-|pesa 5 mil gramas, bebeu 2 mil de brufen às 9
+pt|M|-|comeu 60 gramas de sopa e bebeu 30 mil às 12
+pt|M|-|pesa 5 kg, 2 mil 300 gramas a mais do que ao nascer
+pt|M|-|dei 5 mil 200 gramas de sopa
+pt|M|-|tomou 5 mil e 60 gramas de papa às 12, pesa 5 kg
+br|M|-|tá pesando 5 mil e 200 gramas e mamou às 11
+br|M|-|dei 3 mil de dipirona às 10, pesa 5 quilos
+es|M|-|pesa 5 mil 200 gramos y tomó 90 mil a las 10
+es|M|-|le di 5 mil de dalsy a las 10, pesa 5 kilos
+es|M|-|tomó 5 mil y 60 gramos de papilla, pesa 5 kg
+fr|M|-|pèse 5 mille 200 grammes et a bu 90 ml à 10h
+fr|M|-|donné 5 mille de doliprane à 10h, pèse 5 kilos
+pt|M|kg=5|pesa 5 kg, fralda, 11
+pt|M|kg=5|pesa 5 kg e dormiu 11
+pt|M|kg=5|pesa 5 kg e bebeu 90 e depois 11
+pt|M|kg=4.5|pesa 4,5 kg e fez cocó 10
+pt|M|-|pesa 5 kg, mamou às 11
+pt|M|-|pesa 5 kg, dei brufen 11
+en|M|-|weighs 5 kg, nappy, 11
+en|M|-|weighs 11 lb and nappy at 11
+en|M|-|weighs 11 lb, gave tylenol at 11
+en|M|-|weighs 11 lb nappy 11
+us|M|-|weighs 11 lb 8 oz, nappy at 8 and slept at 11
+us|M|-|weighs 11 pounds, 5 ml tylenol at 11, bottle 4 oz at 12
+pt|M|-|tem um galo na cabeça de 2 cm
+pt|M|-|bateu com a cabeça 3 cm de galo
+pt|M|-|arranhão na cabeça 1 cm
+pt|M|-|crosta na cabeça com 4 cm
+br|M|-|machucado na cabeça 2 cm
+en|M|-|bump on the head 2 cm
+en|M|-|bruise on his head, 3 cm
+es|M|-|chichón en la cabeza 2 cm
+fr|M|-|bosse à la tête 2 cm
+fr|M|-|tête 3 cm
+pt|M|hc=38|cabeça 38
+pt|M|hc=38.5|cabeça 38,5 cm às 10
+pt|M|-|cabeça 3 vezes para trás
+pt|M|-|dor de cabeça 2 horas
+pt|M|-|levantou a cabeça 5 minutos de bruços às 10
+en|M|-|head up 5 minutes tummy time at 10

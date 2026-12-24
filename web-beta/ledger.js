@@ -1206,7 +1206,7 @@ function lgGrow(L, t, pick, half) {
   if (L.len.test(t) && !L.weight.test(t) && pick(30, 110) == null) {
     const mm = one('mm|milimetros?|millimetres?|millimeters?'); if (mm >= 100) return { cm: +(mm / 10).toFixed(1) };
     const m = one('m|metros?|metres?|meters?'); if (m > 0 && m < 3) return { cm: +(m * 100).toFixed(1) };
-    const c = one('cm|centimetros?|centimetres?|centimeters?'); if (c > 0) return { cm: c };
+    const c = one('cm|centimetros?|centimetres?|centimeters?'); if (c > 0 && !(c < 15 && /\b(?:cabec\w*|head|cabeza|tete|galo|bump|lump|chichon|bosse)\b/.test(t))) return { cm: c }; /* ("um galo na cabeça de 2 cm" is a bump) */
     const b = /(?<![\dp])(\d{3,4})(?!p?\d)/.exec(t); if (b && +b[1] >= 200 && +b[1] <= 1300) return { cm: +b[1] };
   }
   return null;
@@ -1217,7 +1217,7 @@ function lgHead(L, n) {
   if (L.temp.test(m[0])) return null;
   let v = lgNum(m[1]); if (IMPERIAL && v >= 10 && v <= 24) v = uOut('cm', v);
   if (/^\D*\d{3}\s?(?:mm|mil)/.test(m[0]) && v >= 150 && v <= 650) v = +(v / 10).toFixed(1); /* millimetres, said as such */
-  if (!(v >= 25 && v <= 60 || v >= 200 && v <= 600 || v > 0 && v < 25 && /\d\s?(?:cm|cent)/.test(m[0]))) return null; // ("345", with no unit, is asked about: medidas.js)
+  if (!(v >= 25 && v <= 60 || v >= 200 && v <= 600 || v >= (/perim|circ|\btour\b|\bpc\b|\bhc\b/.test(m[0]) ? 1 : 15) && v < 25 && /\d\s?(?:cm|cent)/.test(m[0]))) return null; // ("345", with no unit, is asked about: medidas.js)
   return { v, n: (n.slice(0, m.index) + ' ' + n.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim() };
 }
 // Where a temperature is taken: "trinta e sete e seis no rabinho" (T-18)
@@ -1445,7 +1445,7 @@ function ledgerRead(text, now, ctx) {
     else if ((L.temp.test(n) || atPlace) && tempC != null || tempC != null && /^\D*\d\d (?:e|y|et) \d\D*$/.test(rest) && tempC % 1 && !d.ms || /^\D*\d\dp\d\D*$/.test(rest) && pick(35, 42) != null && !L.bottle.test(n) && !isMed) add({ k: 'temp', c: tempC != null ? tempC : pick(35, 42) });
     else if (IMPERIAL && L.temp.test(n) && pick(93, 109) != null) add({ k: 'temp', c: uOut('c', pick(93, 109)) });
     else if (!isMed && !L.bottle.test(n.replace(/\b(ml)\b/, '')) && (gw = lgGrow(L, rest, pick, half))) add({ k: 'growth', ...gw });
-    else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL ? uOut('kg', pick(3, 55) + half) : /\d ?(?:lbs?|pounds?|libras?|livres?)\b/.test(rest) ? Math.round((pick(3, 55) + half) * 45.359237) / 100 : pick(1.5, 25) + (pick(1.5, 25) % 1 ? 0 : half), ...(!ka && g != null && !lgGrams(rest, g) ? { _ms: { f: 'kg', v: g / 1000, raw: g, u: /\d ?(?:kg|quilos?|kilos?|kgs)\b/.test(rest) ? 1 : 0 } } : {}) });  const cmM = /(\d+(?:p\d+)?)\s?(?:cm|centimetros|centimetres|centimeters|centimetres)\b/.exec(rest); if (cmM && +cmM[1] >= 30 && +cmM[1] <= 110) add({ k: 'growth', cm: +cmM[1] }); }
+    else if (L.weight.test(n) && (pick(1.5, 25) != null || pick(1500, 25000) != null) && !isMed && !L.bottle.test(n.replace(/\b(ml)\b/, ''))) { const ka = L.kgAnd.exec(rest), g = pick(1500, 25000); add({ k: 'growth', kg: ka ? +ka[1] + +ka[2] / (ka[2].length === 3 ? 1000 : 100) : g != null ? g / 1000 : IMPERIAL && !/\d ?(?:kgs?|quilos?|kilos?)\b/.test(rest) ? uOut('kg', pick(3, 55) + half) : /\d ?(?:lbs?|pounds?|libras?|livres?)\b/.test(rest) ? Math.round((pick(3, 55) + half) * 45.359237) / 100 : pick(1.5, 25) + (pick(1.5, 25) % 1 ? 0 : half), ...(!ka && g != null && !lgGrams(rest, g) ? { _ms: { f: 'kg', v: g / 1000, raw: g, u: /\d ?(?:kg|quilos?|kilos?|kgs)\b/.test(rest) ? 1 : 0 } } : {}) });  const cmM = /(\d+(?:p\d+)?)\s?(?:cm|centimetros|centimetres|centimeters|centimetres)\b/.exec(rest); if (cmM && +cmM[1] >= 30 && +cmM[1] <= 110) add({ k: 'growth', cm: +cmM[1] }); }
     else if (L.len.test(n) && pick(30, 110) != null && !L.weight.test(n)) add({ k: 'growth', cm: pick(30, 110) + (pick(30, 110) % 1 ? 0 : half) });
     // "5 ml de soro": saline is not a bottle; what was done with it is in the words
     else if (LG_SALINE.test(n) && !isMed && /\d ?(?:ml|mililitros|millilitres?)\b/.test(n) && !L.bottle.test(n.replace(/\b(ml|mililitros|millilitres?)\b/g, '')) && !LG_MILKW.test(n)) add({ k: 'note', text: lgAsSaid(raw), _k: 'note', _all: 1 });

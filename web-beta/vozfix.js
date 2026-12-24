@@ -205,7 +205,12 @@ let VF_ASK = false, VF_BOTTLE = null; // an amount was put together from a comma
 // "dois mil setecentos e quinze gramas": the thousands of a weight, said in words, are one number (read as 2 kg before)
 const VF_WEIGH = /(?<![\p{L}])(?:pes(?:a|ou|ava|o)|balan[çc]a|gramas?|gramos?|weigh\w*|weight|grams?|p[eè]se|pesait|poids|grammes?)(?![\p{L}])/iu;
 // "670 milímetros" is a length (the "mili" was read as millilitres), and "7 lb 4 oz" is one weight, never a weight and a bottle
-const vfMeas = t => t.replace(/(\d+) ?(lbs?|pounds?|libras?|livres?)\.?,?(?: (?:and|e|y|et))? (\d{1,2}(?:[.,]\d+)?) ?(?:oz|ounces?|onças?|onzas?|onces?)(?![\p{L}])/giu, (m, a, u, b) => { const o = +b.replace(',', '.'); return o < 16 ? +(+a + o / 16).toFixed(3) + ' ' + u : m; });
+// (but "12 lb, 4 oz of formula at 10" is a weight and a bottle: after a comma or an "and" they are one only when nothing else follows)
+const VF_OZMILK = /^\s*(?:(?:of|de|du|d['’]|do|da|the|a|an|his|her|in|with|from|warm|full|expressed|breast|infant|baby|le|la|un)\s*)*(?:milk|breastmilk|formula|bottles?|feeds?|leite|f[óo]rmula|biber[ãa]o|mamadeiras?|mamad\w*|leche|biber[óo]n|tomas?|lait|biberon|t[ée]t[ée]e|water|[áa]gua|agua|eau)(?![\p{L}])/iu;
+const vfMeas = t => t.replace(/(\d+) ?(lbs?|pounds?|libras?|livres?)\.?(,)?(?: (and|e|y|et))? (\d{1,2}(?:[.,]\d+)?) ?(?:oz|ounces?|onças?|onzas?|onces?)(?![\p{L}])/giu, (m, a, u, comma, and, b, off, all) => {
+  const o = +b.replace(',', '.'), x = all.slice(off + m.length); if (o < 16 && VF_OZMILK.test(x) && !comma && !and) return m.replace(/(lbs?|pounds?|libras?|livres?)\.? ?(?=\d)/iu, '$1, '); if (!(o < 16) || VF_OZMILK.test(x) || (comma || and) && !/^\s*(?:$|[.,;!?](?!\d)|(?:and|e|y|et|but|mas|pero|mais|today|now|hoje|agora|hoy|ahora|maintenant)(?![\p{L}]))/iu.test(x)) return m;
+  return +(+a + o / 16).toFixed(3) + ' ' + u;
+});
 function vozFix(text, lang) { return vfMeas(vozFix2(vfMeas(String(text || '')), lang)).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 function vozFix2(t, lang) {
   if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
