@@ -35,7 +35,9 @@ E = [
  ('R27 dose mudada depois de confirmada (m9)', 'rede.js', "[r.name || '', r.dose || '', r.ts].join('|')", "[r.name || '', r.ts].join('|')"),
  ('R28 o atalho da vitamina grava logo (m12)', 'extras.js', "lgBegin(c.n, true); lgDraft = []; lgW = null; EXTRA_ACTIONS.mdadd({ v: m.name }); return true;", "A.given({ v: m.id }); return true;"),
  ('R29 passar pelo formulário dá a dose por certa (m13)', 'ledger.js', "if (r.k === 'med' && r.dose !== (lgDraft[i] || {}).dose)", "if (r.k === 'med')"),
- ('R30 sem a linha «não percebi nenhum medicamento»', 'rede.js', "return m || mdNone();", "return m;"),
+ ('R30 sem a linha «não percebi nenhum medicamento»', 'rede.js', "return m + mdNone(!!m);", "return m;"),
+ ('R31 uma pergunta que fala de um medicamento não diz nada', 'rede.js', "if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask') : '';", "if (mdOnlyAsk(text)) return '';"),
+ ('R32 hora duvidosa sem pedido para a confirmar', 'rede.js', "${r._hq || tm.ask || R.H.length > 1 ||", "${r._hq || R.H.length > 1 ||"),
  ('R14 nome desconhecido sem aviso', 'rede.js', 'for (const w of mdStrange(text))', 'for (const w of [])'),
 ]
 SO = sys.argv[1].split(',') if len(sys.argv) > 1 else None
