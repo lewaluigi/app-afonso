@@ -443,3 +443,15 @@ Prova da primeira (T-103u, `tests/assistente/salvar2/misturas.js`): 140 de 160 n
 **Falha da zona «salvar» no GitHub (execução 51469224430, commit 2f749d7), explicada.** A parte `dados-voltar` correu às 00:05, hora de Lisboa. O teste cria registos a partir de «há 10 minutos» e desliza um deles na lista de hoje. A essa hora o registo mais recente é de ontem, às 23:55, e a lista de hoje está vazia: o teste não tinha em que tocar. Com o relógio parado, a mesma lista tem 17 linhas às 23:50, 0 às 00:05 e 1 às 00:12, o que também explica porque passou na repetição. A app estava certa e nenhum registo se perdeu. O teste corre agora num fuso em que são 14 horas; o que verifica não mudou.
 
 **Erros de propósito:** `d-erros-103t.py`, saída em `d-erros-103t.txt`.
+
+**A dose nunca vem preenchida (T-103v, pedido do dono de 24/12).** O verificador da 104 mostrou que uma quantidade dita sem o zero («dei vírgula cinco ml», «point five») aparecia já escrita e dez vezes maior, e a 103 tinha a mesma falha nos medicamentos comuns. Em vez de mais regras por frase, a app deixou de escrever a dose:
+
+| Situação | Antes | Agora |
+|---|---|---|
+| Frase simples («dei 5 ml de brufen às 14h») | Dose já escrita, bastava confirmar | Campo vazio, com «Ouvi: 5 ml», «Outra dose» e «Não sei a dose». Sem escolher não se grava |
+| Quantidade incompleta, várias quantidades, negação, valor fora do habitual | Campo vazio com as quantidades da frase para tocar, ou, sem o zero, dose errada já escrita | Campo vazio e sem botão do que se ouviu: a pessoa escreve, ou toca em «Não sei a dose» |
+| Dose em dúvida | Pergunta «Foi 0,5 ml?» com um «Sim» | Não há pergunta: vai para a confirmação, com o campo vazio |
+| Mãos livres e conversa contínua | Um segundo «sim» gravava a toma | Nenhum «sim» grava um medicamento. A app diz o nome e a hora, nunca a dose, e pede a escolha no ecrã |
+| Corrigir o registo na lista | O formulário trazia a dose ouvida | Vem vazio, e a lista diz «dose por confirmar» |
+
+Mudou o resultado esperado de testes que pediam a dose já escrita, porque o dono mudou o que a app deve fazer; a razão está escrita em cada um. A resposta a perguntas como «quantos ml de brufen posso dar?» fica para a 104.

@@ -202,7 +202,7 @@ const ACOES = {
     for (let i = 0; i < 5 && await t.pg.$('#sheet [data-a="lgwsave"]'); i++) { nota('pergunta', { f, q: await js(t, () => document.querySelector('#sheet').innerText.slice(0, 200)) }); mais(conta, 'texto: a app perguntou'); await clica(t, '#sheet [data-a="lgwsave"]'); await dorme(10); }
     if (!await t.pg.$('body.open #sheet [data-a="lgsave"]')) { const s = await js(t, () => [document.body.classList.contains('open'), document.querySelector('#sheet').innerText.slice(0, 300), document.querySelector('#toast').innerText]); erro('texto sem folha para confirmar', { f, s }); return js(t, () => closeSheet()); }
     // um medicamento tem a sua própria confirmação (T-103t): é o toque nela que grava
-    let sel = '#sheet [data-a="lgsave"]'; if (await js(t, () => lgDraft.some(r => r.k === 'med'))) { await clica(t, sel); sel = await js(t, () => document.querySelector('#mddose') ? document.querySelector('#mddose').value ? '#sheet [data-a="mdok"]' : '#sheet [data-a="mdnodose"]' : ''); if (!sel) { erro('medicamento sem confirmação própria', { f }); return js(t, () => closeSheet()); } }
+    let sel = '#sheet [data-a="lgsave"]'; if (await js(t, () => lgDraft.some(r => r.k === 'med'))) { await clica(t, sel); sel = await js(t, () => document.querySelector('#mddose') ? ((document.querySelector('#sheet [data-a="mdheard"]') || document.querySelector('#sheet [data-a="mdnodose"]')).click(), '#sheet [data-a="mdok"]') : ''); if (!sel) { erro('medicamento sem confirmação própria', { f }); return js(t, () => closeSheet()); } }
     return cria(t, b, op, sel, x => { const y = { ...x, t0: ta - 3e3 }; return esp(y); }, ['s0', 's1', 'mid', 'loc']);
   },
   async editar(t, b, r) {
