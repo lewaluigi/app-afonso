@@ -1252,7 +1252,11 @@ function ledgerRead(text, now, ctx) {
   const L = lgL(), out = [];
   text = String(text || '');
   // bleach and the like, swallowed: those words stay together as one, out of reach of the repairs and of the cuts, and become a note
-  const tox = typeof toxFind === 'function' ? toxFind(text) : null; if (tox) { text = text.normalize('NFC'); tox.said = text.slice(tox.i, tox.j); const h = text.slice(0, tox.i); tox.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h); /* another matter: its own part */ text = h + 'zztoxico' + text.slice(tox.j); }
+  let tox = typeof toxFind === 'function' ? toxFind(text) : null; if (!tox && typeof hurtFind === 'function') { tox = hurtFind(text); if (tox && tox.kind === 'choke') tox = null; } /* (a fall too: it was lost, or gave its hour to the nappy that came after) */ if (tox) { text = text.normalize('NFC'); tox.said = text.slice(tox.i, tox.j); const h = text.slice(0, tox.i); tox.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h); /* another matter: its own part */
+    const kind = x => x.split(/[^\p{L}\p{N}]+/u).some(w => w && (lgKindW(L, lgNorm(w)) || L.med.test(' ' + lgNorm(w) + ' '))); tox.own = tox.own || kind(h.split(/[.;:,!?\n]/).pop());
+    // what comes after it and is another action ("caiu da cama às 14h e mudei a fralda às 15h") is its own part too, with its own hour
+    let z = text.slice(tox.j); for (const m of z.matchAll(/(?:\s*[.;,!?](?!\d)\s*)?\s(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?(?:(?:depois|then|luego|despues|después|puis|ensuite|apres|après)\s+)?/giu)) if (/[.;,!?\p{L}]/u.test(m[0]) && kind(z.slice(m.index + m[0].length).split(/[.;,!?](?!\d)|\s(?:e|and|y|et)\s/iu)[0])) { z = z.slice(0, m.index) + ' zzcorte ' + z.slice(m.index + m[0].length); break; }
+    text = h + 'zztoxico' + z; }
   text = lgAgoJoin(text);
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
   const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK, bottles = typeof vozFix === 'function' ? VF_BOTTLE : null; // (a dose put together from a comma out of place)
@@ -1262,6 +1266,7 @@ function ledgerRead(text, now, ctx) {
   const clauses = ctx._clauses || lgClauses(lgAfter(L, lgForms(mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended, L)), L, !!ctx.talk);
   for (let k = 0; !ctx._clauses && k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zzmany/.test(x.f || '')); if (q >= 0 && q < clauses[k].length - 1) clauses.splice(k, 1, clauses[k].slice(0, q + 1), clauses[k].slice(q + 1)); }
   if (tox && tox.own && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zztoxico/.test(x.f || '')); if (q > 0) { clauses.splice(k, 1, clauses[k].slice(0, q), clauses[k].slice(q)); break; } }
+  if (tox && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zzcorte/.test(x.f || '')); if (q >= 0) { clauses.splice(k, 1, ...[clauses[k].slice(0, q), clauses[k].slice(q + 1)].filter(c => c.length)); break; } }
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   if (!ctx._clauses && typeof VF_GUESS === 'object') for (const g of VF_GUESS) if (!guess.some(x => x.f === g.f && String(x.v) === String(g.v))) guess.push(g); // (an amount worked out: "deixou 50")
   const repDur = /(^| )(\d+) (min\w*|minutes?|horas?|hours?|heures?) \2 \3( |$)/.test(lgNorm(fixed));
@@ -1936,12 +1941,17 @@ function lgBroke(text, e) {
   text = String(text || '').trim(); if (e instanceof ReferenceError) return lgKeep(text, LG_HALF);
   return lgKeep(text, { pt: 'Algo correu mal na app e a frase não foi registada. Está outra vez na caixa de escrever: tenta de novo, ou regista com os botões.', 'pt-BR': 'Algo deu errado no app e a frase não foi registrada. Ela está de novo na caixa de texto: tente outra vez ou registre com os botões.', en: 'Something went wrong in the app and the sentence was not logged. It is back in the text box: try again, or log it with the buttons.', es: 'Algo ha fallado en la app y la frase no se ha registrado. Está otra vez en el cuadro de texto: inténtalo de nuevo o regístralo con los botones.', fr: "Un problème est survenu dans l'app et la phrase n'a pas été notée. Elle est de nouveau dans la zone de texte : réessayez, ou notez avec les boutons." });
 }
-// "bebeu lixívia", written or said in the middle of a long talk: the number to call comes before anything else. The sentence stays in the box
-// and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
+// "bebeu lixívia", "caiu da cama", "engasgou-se", written or said in the middle of a long talk: who to call comes before anything else. The sentence
+// stays in the box and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
 let lgToxPass = false;
 function lgTox(text, how) {
-  if (lgToxPass || typeof toxSaid !== 'function' || !toxSaid(text) || typeof askOpen !== 'function') return false;
-  askOpen(text); const el = $('#lgin'); if (el) el.value = text; if (askState.A) askState.A.how = how || {}; return true;
+  if (lgToxPass || typeof askOpen !== 'function') return false;
+  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text); if (!m) return false;
+  // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
+  const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
+  askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
+  try { askOpen(text); } finally { askState.danger = null; }
+  const el = $('#lgin'); if (el) el.value = text; return true;
 }
 function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }
 function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
@@ -1949,7 +1959,7 @@ function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
-  const to = lgRoute(text);
+  const to = lgToxPass ? 'log' : lgRoute(text);
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;

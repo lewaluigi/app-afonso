@@ -281,6 +281,20 @@ const MD1_KID = mdSet('bebe menino menina filho filha baby boy girl nene nino ni
 const MD1_SMALL = mdSet('pelo pela by par por su mi tu meu minha seu sua teu tua my his her mon ma son sa dado dada foi has ha o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se um una uma un an une j ai il elle on lui l d du avons por en this just esta este cette ce est ete');
 const MD1_NOW = mdSet('agora now ahora maintenant'), MD1_WHEN = mdSet('hoje ontem manha tarde noite madrugada pelas pela today yesterday last morning afternoon evening night tonight noon midday midnight am pm h hoy ayer anoche manana noche mediodia medianoche hier matin soir midi minuit aujourd hui');
 const MD1_GENW = mdSet('xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine gotas');
+// Ordinary things of the day, with no word that could change what is known about a dose: the only ones that may be next to the medicine in a sentence
+// for the button "Ouvi: …" to be there (owner's rule, 24/12: one medicine, one clear amount, right next to it). A word that is not here ("metade", "cuspiu",
+// "não", "mais") leaves the sentence without the button. The first list is the action itself, which each of the other parts must have.
+const MD1_ACT = mdSet('fralda fraldas xixi coco banho mudei mudamos mudou troquei trocamos trocou dormiu acordou adormeceu mamou mamadeira biberao peito leite sesta soneca nappy diaper wee pee poo poop bath slept woke napped nap nursed breastfed bottle milk panal pis pipi caca bano durmio desperto mamo cambie cambio biberon pecho leche siesta couche caca bain dormi reveille tete change biberon sein lait sieste');
+const MD1_ACT2 = mdSet('mama esquerda esquerdo direita direito durante minutos minuto min mins horas hora h hs hr hrs hours hour minutes minute heures heure for na no com with con avec bebeu bebio drank bu tomou fez had made hizo did fait teve tomo left right side breast izquierda izquierdo derecha derecho lado gauche droite cote changed gave deu dei e and y et depois then luego despues puis ensuite as pelas at a las vers desde das ate until hasta jusqu from to de of wet dirty suja molhada sucio mojado sale mouillee');
+// the part with the medicine, when all the other parts are such things; null when the sentence has nothing else, or something that is not known
+function mdAlone(t) {
+  const P = String(t).normalize('NFC').split(/(?<!\d)[,.;]\s*|[,.;](?!\d)\s*|\s(?:e|and|y|et)\s(?!(?:meia|meio|media|medio|half|demie?|quarto|cuarto|quart|um quarto|un quart|\d{1,2})\b)/iu).map(x => x.trim()).filter(Boolean); if (P.length < 2) return null;
+  const kid = new Set(mdKey(S().name || '').trim().split(' ')), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[mdL()] || NLU_NUM.pt).w : {};
+  const day = x => { const W = mdFlat(x).match(/\d+|[a-z]+/g) || [], num = w => /^\d/.test(w || '') || typeof NW[w] === 'number';
+    // a number is an hour or how long, never a loose one, which could be another dose
+    return W.some(w => MD1_ACT.has(w)) && !mdNamed(x).list.length && W.every((w, i) => MD1_ACT.has(w) || MD1_ACT2.has(w) || MD1_SMALL.has(w) || MD1_KID.has(w) || MD1_FAM.has(w) || MD1_NOW.has(w) || MD1_WHEN.has(w) || kid.has(w) || num(w) && (/^(?:h|hs|hrs?|horas?|hours?|heures?|min|mins|minut\w*|am|pm)$/.test(W[i + 1] || '') || /^(?:as|pelas|at|las|a|das|h|from|de|to|until|till|ate)$/.test(W[i - 1] || '') || num(W[i - 1]) || /^(?:e|and|y|et)$/.test(W[i - 1] || '') && num(W[i - 2])) || /^(?:meia|media|demie|half|past|quarter|quarto|cuarto|quart|noite|dia)$/.test(w)); };
+  const M = P.filter(x => !day(x)); return M.length === 1 ? M[0] : null;
+}
 function mdSimple(t) {
   const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, src = mdFlat(t).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\bapres[- ]midi\b/g, 'soir').replace(/\bdemi-heure\b/g, 'demi heure').replace(/\bje (?=(?:(?:lui|l'|leur) ?)?ai donne\b)/g, '').replace(/\b(agora|ahora|hoje|now)( (?:mesmo|mismo))\b/g, '$1').replace(/\b(?:and a half|half a)(?= (?:mls?|millilit\w*)\b)/g, x => x === 'half a' ? 'half' : 'and half').replace(/\bmeio[- ]dia\b/g, 'noon').replace(/\bmeia[- ]noite\b/g, 'midnight').replace(/½/g, ' 1/2 ');
   const AGO = src.match(new RegExp(MD_AGO.source, 'g')) || [], f = src.replace(new RegExp(MD_AGO.source, 'g'), ' now '); if (/[^a-z0-9\s,.;:'\/-]/.test(f)) return false;
@@ -342,7 +356,10 @@ function mdHeardTwo() {
 function mdDose(r) {
   if (!r.dose) return '';
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
-  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t) || !mdSimple(t)) return '';
+  if (r._dq || r._hv || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t)) return '';
+  // the sentence is only the medicine, or the other parts are ordinary things of the day ("troquei a fralda" is not a dose that was changed)
+  let one = t; if (!mdSimple(t)) { one = mdAlone(t); if (!one || lgDraft.filter(x => x.k === 'med').length !== 1 || !mdSimple(one)) return ''; }
+  if (mdRead(one).no || MD_UNSURE.test(mdFlat(one))) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? mdSpelt(r.dose) : '';
 }
 // the sentence is read without accents; what is shown, and written when it is chosen, has them

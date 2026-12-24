@@ -65,7 +65,7 @@ function askReading(P, over) {
 function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
-  if (typeof toxSaid === 'function' && toxSaid(P.raw || '')) { P.intent = A.intent = 'alarm'; (P.ent = P.ent || {}).severe = true; A.interp = null; } // (whatever else the sentence says)
+  const tox = typeof toxSaid === 'function' && toxSaid(P.raw || ''), dg = P.danger; if (tox || dg) { P.intent = A.intent = 'alarm'; P.ent = P.ent || {}; if (tox || dg.grave) P.ent.severe = true; A.interp = null; if (dg) A.how = dg.how; } // (whatever else the sentence says)
   if (P.intent === 'alarm') return askAlarm(P, A);
   if (over == null && typeof mdDoseAsk === 'function' && mdDoseAsk(P.raw || '')) { A.lead = 'A app não indica doses de medicamentos.'; A.ctx.push('Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.'); A.why = 'A app só guarda as tomas que registas. Não indica doses.'; A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; return A; }
   // unsure: two readings and "something else"
@@ -339,6 +339,10 @@ function askGuide(P, A) {
   return A;
 }
 
+// what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
+function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
+// the sentence itself says that the baby is unconscious, has a seizure or breathes badly
+const askGrave = t => NLU_SEVERE.test(nluFlat(t));
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
@@ -347,7 +351,9 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
-    if (typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '') && !P.q && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' };
+    // Portugal only, by the country and not by the language: the poison centre (gov.pt, inem.pt), after 112
+    if (c.tox && typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '')) { A.tox = c.tox; if (!askGrave(P.raw || P.n || '')) A.lead = `Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o ${c.e}.`; }
+    if (P.danger) askLogIt(P, A);
     A.sugg = []; return A;
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
@@ -357,6 +363,7 @@ function askAlarm(P, A) {
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Quando a pergunta fala de um sinal de alarme, a resposta começa sempre pelo contacto de emergência.';
   A.sugg = ['Quando procurar ajuda urgente?', 'O que dizer ao telefone?'];
+  if (P.danger) { askLogIt(P, A); A.sugg = []; }
   return A;
 }
 
@@ -490,7 +497,7 @@ function askRender(A, q) {
   let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
-  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a></div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
+  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc('Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.')}</span><a class="btn wide callbig" href="tel:800250250">Ligar 800 250 250</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
   else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
@@ -546,8 +553,8 @@ function askShow(P, over, q) {
 }
 // Asks a question typed or said. ctx keeps the previous question for "e ontem?".
 function askRun(text) {
-  const q = String(text || '').trim().slice(0, 300); if (!q) return null;
-  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q;
+  const dg = askState.danger, q = dg ? dg.q : String(text || '').trim().slice(0, 300); if (!q) return null;
+  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q; if (dg) P.danger = dg;
   askState.q = q;
   if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };
   askState.hist.push(q); if (askState.hist.length > 30) askState.hist.shift();
@@ -599,7 +606,7 @@ askRun = function (text) {
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', mdCard(text) + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' ? '' : mdCard(text)) /* (its button reads the whole sentence, medicines too) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.

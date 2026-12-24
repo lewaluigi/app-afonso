@@ -3,6 +3,7 @@
      1 «papá» é quem deu e não comida (regra do dono) · 2 uma resposta só com um número não muda o nome · 3 a quantidade dita aparece no botão «Ouvi»
      4 hipóteses com quantidades diferentes: sem botão · 7 «Registar toma» leva o nome da pergunta · 8 a mensagem não tapa «Guardar»
      9 sem «dado» enquanto a dose está por confirmar · 10 acentos na unidade · 11 uma pergunta na conversa não é uma toma
+     3b (dono, 24/12) o botão «Ouvi» também ao lado de outras ações, só com um medicamento e uma quantidade clara encostada a ele; na dúvida, sem botão
      V13 «Ouvi» escreve o que mostra · V15 «Voltar» não guarda a dose ouvida como escolhida · V7 a frase original está à vista
    Uso: node tests/assistente/dose-ouvida.test.js   PARA=<pasta da app> */
 process.env.TZ = 'Europe/Lisbon';
@@ -30,6 +31,19 @@ const OUVI = {
   es: [['le di 120 mg de paracetamol ahora mismo', '120 mg'], ['le di 2,5 ml de dalsy a las 11', '2,5 ml']],
   fr: [["je lui ai donné 4 ml d'advil à 13h", '4 ml'], ['elle a pris 2,5 ml de paracétamol il y a une demi-heure', '2,5 ml'], ['je lui ai donné 120 mg de paracétamol', '120 mg'], ['donné 2 comprimés de doliprane', '2 comprimés']] };
 const VAZIO = { pt: ['dei 2 comprimidos e meio frasco de brufen'], en: ['gave 5 ml of Calpol and a half came out', 'gave 5 ml of Calpol, spat half out', 'half the Calpol 5 ml came out'], fr: ['je donne 5 ml de doliprane', "je lui donne 5 ml de doliprane tous les jours"], es: [], 'pt-BR': [] };
+// 3b: com outras ações do dia na mesma frase. SIMB: [frase, o que o botão mostra]; NAOB: sem botão e campo vazio
+const SIMB = {
+  pt: [['mudei a fralda às 10 e dei 5 ml de brufen às 14h', '5 ml'], ['mamou às 10 na esquerda, dei 2,5 ml de brufen às 11 e dormiu das 12 às 13', '2,5 ml'], ['dormiu 40 minutos e dei 5 ml de brufen', '5 ml'], ['fez cocó às 9 e o pai deu 3 ml de paracetamol às 11', '3 ml']],
+  'pt-BR': [['troquei a fralda às 10 e dei 5 ml de dipirona às 14h', '5 ml'], ['mamou às 10 e o papai deu 6 ml de nurofen às 11', '6 ml']],
+  en: [['changed the nappy at 10 and gave 5 ml of calpol at 2pm', '5 ml'], ['she slept 40 minutes and I gave 2.5 ml of calpol', '2.5 ml']],
+  es: [['cambié el pañal a las 10 y le di 5 ml de dalsy a las 14', '5 ml'], ['durmió 40 minutos y le di 2,5 ml de dalsy', '2,5 ml']],
+  fr: [["j'ai changé la couche à 10h et j'ai donné 5 ml de doliprane à 14h", '5 ml'], ['il a dormi 40 minutes et je lui ai donné 2,5 ml de doliprane', '2,5 ml']] };
+const NAOB = {
+  pt: ['mudei a fralda e dei 5 ml de brufen e cuspiu metade', 'mudei a fralda e dei vírgula cinco ml de brufen', 'bebeu 120 ml às 10 e dei 5 ml de brufen', 'dei brufen e bebeu 5 ml de leite', 'mudei a fralda, dei 5 ml de brufen e vomitou', 'mudei a fralda e dei brufen às 14h, 5 ml', 'mudei a fralda e dei 5 ml de brufen e 3 de paracetamol', 'dei 5 ml de brufen e mamou só um pouco', 'mudei a fralda e dei 5 ml de brufen e 3'],
+  'pt-BR': ['troquei a fralda e dei 5 ml de dipirona e cuspiu', 'troquei a fralda e dei meio 5 ml de dipirona'],
+  en: ['changed the nappy and gave 5 ml of calpol but she spat it out', 'changed the nappy and gave point five ml of calpol', 'gave 5 ml of calpol and 3 ml of nurofen and changed the nappy'],
+  es: ['cambié el pañal y le di 5 ml de dalsy y escupió la mitad', 'cambié el pañal y le di coma cinco ml de dalsy'],
+  fr: ["j'ai changé la couche et j'ai donné 5 ml de doliprane mais il a recraché", "j'ai changé la couche et j'ai donné virgule cinq ml de doliprane"] };
 const NB = { pt: ['dei 2 ml de brufen', [['2', ['12', '2,5']]], ['dei 5 ml de brufen', [['5', ['vírgula 5']]]]], es: ['le di 2 ml de dalsy', [['2', ['12']]]], en: ['gave 2 ml of calpol', [['2', ['two point five']]]], fr: ['donné 2 ml de doliprane', [['2', ['12']]]], 'pt-BR': ['dei 2 ml de dipirona', [['2', ['12']]]] };
 const PERG = { pt: ['já dei brufen hoje?', 'Brufen'], 'pt-BR': ['já dei dipirona hoje?', 'Dipirona'], en: ['did I give calpol today?', 'Calpol'], es: ['¿ya le di dalsy hoy?', 'Dalsy'], fr: ["j'ai déjà donné du doliprane aujourd'hui ?", 'Doliprane'] };
 (async () => {
@@ -65,6 +79,8 @@ const PERG = { pt: ['já dei brufen hoje?', 'Brufen'], 'pt-BR': ['já dei dipiro
         // V13: o botão escreve o que mostra, e é isso que fica gravado
         await p.click('#sheet [data-a="mdheard"]'); r = await ve(); ok(r.campo === w, `V13 ${como} (${lang}) «${t}»: o campo fica com «${w}»`, r); await p.click('#sheet [data-a="mdok"]'); await p.clock.runFor(700); const g = await gravados(); ok(g.length === 1 && g[0].endsWith('|' + w), `V13 ${como} (${lang}) «${t}»: grava «${w}»`, g);
       }
+      for (const [t, w] of SIMB[lang]) { await diz(t, como); await ate(); let r = await ve(); ok(r.v === w && r.campo === '' && r.r.length > 1, `3b ${como} (${lang}) «${t}»: botão «Ouvi: ${w}», campo vazio e as outras ações`, r); if (!r.v) continue; await p.click('#sheet [data-a="mdok"]'); await p.clock.runFor(700); ok(!(await gravados()).length, `3b ${como} (${lang}) «${t}»: sem escolha não grava`); await p.click('#sheet [data-a="mdheard"]'); await p.click('#sheet [data-a="mdok"]'); await p.clock.runFor(700); for (let i = 0; i < 4 && !(await gravados()).length; i++) { const s = (await ha('[data-a="lgsave"]')) ? 'lgsave' : (await ha('[data-a="lgwsave"]')) ? 'lgwsave' : ''; if (!s) break; await p.click(`#sheet [data-a="${s}"]`); await p.clock.runFor(700); } const g = await gravados(); ok(g.length === 1 && g[0].endsWith('|' + w), `3b ${como} (${lang}) «${t}»: grava «${w}» uma vez`, g); }
+      for (const t of NAOB[lang]) { await diz(t, como); await ate(); const r = await ve(); ok(!r.v && !r.campo, `3b ${como} (${lang}) «${t}»: na dúvida, sem botão`, r); }
       for (const t of VAZIO[lang]) { await diz(t, como); await ate(); const r = await ve(); ok(!r.v && !r.campo, `3 ${como} (${lang}) «${t}»: sem botão`, r); }
       { const L = lang === 'pt' ? [[NB.pt[0], NB.pt[1]], NB.pt[2]] : [NB[lang]]; for (const [t, D] of L) { await diz(t, como, D); await ate(); let r = await ve(); ok(r.nome && !r.v && !r.campo, `4 ${como} (${lang}) «${t}» com outras hipóteses ${JSON.stringify(D)}: sem botão`, r); }
         const [t] = L[0], w = t.split(' ').pop(); await diz(t, como, [[w, [w + 'e']]]); await ate(); const r = await ve(); ok(r.v === '2 ml', `4 ${como} (${lang}) «${t}»: outra palavra sem número não tira o botão`, r); }

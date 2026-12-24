@@ -137,7 +137,7 @@ const trLines = s => LANG === 'pt' ? s : String(s).split('\n').map(tr).join('\n'
 // ---------- country: emergency numbers ----------
 // e: emergency number to call first; health: non-emergency medical advice line, when the country has a national one.
 const COUNTRIES = {
-  PT: { n: 'Portugal', e: '112', health: ['SNS 24', '808 24 24 24'] }, ES: { n: 'España', e: '112' }, FR: { n: 'France', e: '112', alt: '15 (SAMU)' }, GB: { n: 'United Kingdom', e: '999', health: ['NHS 111', '111'] },
+  PT: { n: 'Portugal', e: '112', health: ['SNS 24', '808 24 24 24'], tox: '800 250 250' }, ES: { n: 'España', e: '112' }, FR: { n: 'France', e: '112', alt: '15 (SAMU)' }, GB: { n: 'United Kingdom', e: '999', health: ['NHS 111', '111'] },
   IE: { n: 'Ireland', e: '112' }, DE: { n: 'Deutschland', e: '112', health: ['116 117', '116 117'] }, IT: { n: 'Italia', e: '112' }, CH: { n: 'Schweiz / Suisse', e: '144' }, AT: { n: 'Österreich', e: '112' },
   BE: { n: 'België / Belgique', e: '112' }, NL: { n: 'Nederland', e: '112' }, LU: { n: 'Luxembourg', e: '112' }, US: { n: 'United States', e: '911' }, CA: { n: 'Canada', e: '911' }, BR: { n: 'Brasil', e: '192' }, AU: { n: 'Australia', e: '000' },
   EU: { n: 'Europa (outro país)', e: '112' }, XX: { n: 'Outro país', e: '112', unsure: 1 }

@@ -39,6 +39,7 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
   app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
   app('assistente', 'dose-ouvida', { t: 420 }); // T-104x: a quantidade ouvida, o botão «Ouvi», «Voltar», a frase à vista, «papá» e as hipóteses
+  app('assistente', 'perigo-conversa'); // T-104z: quedas e engasgos na conversa contínua, e o centro antivenenos só em Portugal
   app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
   app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
   app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)

@@ -186,7 +186,12 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     // the published APK broken is why the new one is being published: said, and the new one is the one that has to work
     if (NEW && !usedVar && !inFront()) { ok('ℹ 1. o APK publicado abre', false, resumed(), true); useNew(); launch(); await sleep(8000); shot('aberta-novo'); }
     // the services of Android itself gone: the system restarted, and why is only in its own log
-    if (/Can't find service/.test(resumed())) log('o próprio Android reiniciou; o que diz o registo do sistema (pid do system_server agora: ' + sh('pidof system_server').trim() + '):\n' + sh('logcat -d -b main -b system -b crash | grep -E -A25 "FATAL EXCEPTION IN SYSTEM|WATCHDOG|Fatal signal|system_server.*(died|crash)|Zygote.*(Exit|exit)|lowmemorykiller|VM exiting|has died" | cut -c1-220 | tail -140'));
+    if (/Can't find service/.test(resumed())) {
+      const L = sh('logcat -d -v threadtime -b main -b system -b crash -b events').split('\n'), d = L.findIndex(x => /ServiceManager: service '.*' died/.test(x)), cut = x => x.slice(0, 260);
+      log(`o próprio Android reiniciou; ${L.length} linhas no registo, a primeira morte na ${d + 1}. O que veio antes:\n` + L.slice(Math.max(0, d - 90), d < 0 ? 90 : d + 3).map(cut).join('\n'));
+      log('sinais, exceções e memória:\n' + L.filter(x => /FATAL|Fatal signal|WATCHDOG|\bwatchdog\b|backtrace|Abort message|tombstone|lowmemory|OutOfMemory|Zygote.*exit|VM exiting|am_crash|am_wtf|SurfaceFlinger.*(?:died|error)/.test(x)).slice(0, 40).map(cut).join('\n'));
+      log('ficheiros da morte:\n' + sh('ls -l /data/tombstones /data/anr /data/system/dropbox 2>&1 | tail -30; dmesg 2>&1 | grep -iE "oom|killed|segfault|lowmem" | tail -20; cat /proc/meminfo | head -4'));
+    }
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');

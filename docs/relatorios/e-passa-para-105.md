@@ -48,5 +48,5 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 
 ## Da revisão da 104 (24/12, T-104y)
 
-- «Caiu da cama às 14h e dei 5 ml de brufen» fica uma só toma, com o nome «Caiu cama Brufen» e a hora da queda. A 103 faz o mesmo. A toma pede sempre confirmação no ecrã.
-- Na conversa contínua, «engasgou-se com o leite» fica como sintoma e uma queda como «Não percebi», sem o número de emergência. Escritas na barra, vão para o assistente com o aviso. Já era assim na 103.
+- As duas falhas que estavam aqui (a queda que entrava no nome do medicamento e a falta do aviso de perigo na conversa) foram corrigidas na 104: `e-decisoes-104z.md`.
+- O centro antivenenos dos outros países entra na 105. Até lá, fora de Portugal aparece só o número de emergência.
