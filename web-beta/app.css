@@ -89,6 +89,10 @@ select{appearance:auto}
 :root[data-beta] #hdr{padding-top:calc(var(--s5) + env(safe-area-inset-top))}
 
 /* ---------- page and tab bar ---------- */
+/* while the app is still arriving, on a slow connection: something to read instead of an empty screen. Gone as soon as there is a screen */
+#opening{visibility:hidden;max-width:30rem;margin:auto;padding:4rem 1.4rem;text-align:center;font-size:1.1rem;animation:opening 1ms 1.2s forwards}
+#view:not(:empty)~#opening{display:none}
+@keyframes opening{to{visibility:visible}}
 #view{max-width:35rem;margin:auto;padding:0 var(--s4);container-type:inline-size}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}

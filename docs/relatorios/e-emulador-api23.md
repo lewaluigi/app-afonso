@@ -1,6 +1,6 @@
-# Emulador API 23: o Android reinicia depois de abrir a app
+# Emulador API 23: o Android reiniciava depois de abrir a app
 
-Estado: **por explicar**. Não trava a 104.
+Estado: **causa encontrada e provada no registo** (execução [51615981830](https://github.com/lewaluigi/app-afonso/actions/runs/51615981830)). Não é da app nem da 103.
 
 ## O que se viu
 
@@ -8,18 +8,29 @@ Estado: **por explicar**. Não trava a 104.
 |---|---|---|
 | 51604658168, 1.ª tentativa (job 159514130376) | live 103 | O Android reiniciou nos 8 s depois de abrir a app («Can't find service: activity») |
 | 51604658168, 2.ª tentativa | o mesmo | Passou |
-| 51609608868 (job 159518476677) | variante de emulador da 102, de 22/12 | A mesma falha |
-| 51612767295 (job 159529032049) | live | A mesma falha: instalou às 15:18:17 e os serviços do Android morreram às 15:18:23 |
+| 51609608868 (job 159518476677) | variante de emulador da 102 | A mesma falha |
+| 51612767295 (job 159529032049) | live | A mesma falha |
+| 51615981830 | live | A mesma falha, agora com o registo inteiro |
 
-## O que está provado
+## A causa
 
-- O que morre é o `system_server` do Android do emulador, e com ele todos os serviços. No registo não há falha fatal do processo da app.
-- Não é novo da 103: a variante da 102, que tinha passado em 22/12 (job 157888050401), também falhou em 24/12.
-- O emulador e a imagem têm a mesma versão de 22/12 (37.3.10.0). O API 36 passou sempre.
-- Numa das falhas, depois do reinício a app abriu.
+A imagem do Android 6 cifra o disco no primeiro arranque. Quando acaba, o próprio Android pára e volta a abrir todos os serviços, e leva consigo as apps abertas. O sinal «já arrancou» (`sys.boot_completed`) chega antes de a cifra acabar.
 
-## O que falta
+```
+15:38:01.286 V CryptKeeper: Encryption progress: 90
+15:38:01.693 I ActivityManager: Displayed pt.afonso.tracker/.MainActivity: +919ms
+15:38:05.479 I Cryptfs : Encrypting group 47
+15:38:06.068 I Cryptfs : Encrypted to sector 788792320
+15:38:06.329 D Cryptfs : Just asked init to shut down class main
+15:38:06.339 I ServiceManager: service 'drm.drmManager' died
+```
 
-O registo guardado até aqui só mostra os serviços a morrer, não o motivo. O ensaio (`tests/emulador/correr.js`) passa a escrever as 90 linhas anteriores à primeira morte, os sinais e as faltas de memória.
-Hipótese ainda não provada: a app é aberta poucos segundos depois do arranque, com o Android ainda a acabar de se preparar.
-Não foi testado num telemóvel real com Android 6.
+A app abriu bem (919 ms) e não teve nenhuma falha. Passava ou falhava conforme abria antes ou depois do fim da cifra: em 22/12 abria cerca de 20 s depois do arranque, em 24/12 cerca de 14 s.
+
+## A correção
+
+`tests/emulador/correr.js` espera, no Android 6, que a cifra acabe e que os serviços voltem, antes de instalar o APK. O ensaio `tests/emulador/arranque.test.js` falha sem essa espera (158 de 159) e passa com ela (159 de 159).
+
+## Não testado
+
+Um telemóvel real com Android 6.

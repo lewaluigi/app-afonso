@@ -30,6 +30,8 @@ const langSet = v => { try { localStorage.setItem(LANG_KEY, JSON.stringify(v)); 
 let LANG = (() => { const s = langGet(); return LANGS[s] ? s : autoLang(); })();
 const I18N = {}, KB_L = {}, Q_L = {};
 document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
+// index.html has it in Portuguese; this is the first file to run, and the other files may still be on their way
+{ const o = document.querySelector && document.querySelector('#opening'), T = { 'pt-BR': 'Abrindo… Os registros estão salvos neste celular.', en: 'Opening… Your entries are safe on this phone.', es: 'Abriendo… Los registros están guardados en este móvil.', fr: 'Ouverture… Les notes sont conservées sur ce téléphone.' }; if (o && T[LANG]) o.textContent = T[LANG]; }
 
 // ---------- sentence translation ----------
 let trExact = null, trPat = null; const trCache = new Map();

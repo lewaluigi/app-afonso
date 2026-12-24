@@ -168,6 +168,14 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   // the new APK over the published one, when the published one does not work
   const useNew = () => { let out; try { out = adb(['install', '-r', NEW], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); } ok('1. o APK novo instala por cima do publicado que não funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]); sh('logcat -c'); swapped = true; return /Success/.test(out); };
   await part('1. instalar', async () => {
+    // Android 6 encrypts /data on its first start and, when it ends, restarts every service: the app opened in the middle of it would go with them
+    // (boot_completed is already 1). Seen in the runs of 24/12, docs/relatorios/e-emulador-api23.md
+    if (SDK < 24) {
+      const prop = k => sh('getprop ' + k), cifra = () => /^\d+$/.test(prop('vold.encrypt_progress')) && !/trigger_restart_framework/.test(prop('vold.decrypt')), t0 = Date.now();
+      let viu = false; while (cifra() && Date.now() - t0 < 240e3) { viu = true; await sleep(2000); }
+      if (viu) { let bem = 0; while (bem < 3 && Date.now() - t0 < 300e3) { bem = /found/.test(sh('service check activity')) && !/not found/.test(sh('service check activity') + sh('service check package')) && /^package:/.test(sh('pm path android')) ? bem + 1 : 0; await sleep(2000); } }
+      log(viu ? `o Android acabou de cifrar o disco e reiniciou os serviços; esperei ${Math.round((Date.now() - t0) / 1000)} s (vold.decrypt: ${prop('vold.decrypt')})` : `o Android não está a cifrar o disco (progresso «${prop('vold.encrypt_progress')}», vold.decrypt «${prop('vold.decrypt')}»)`);
+    }
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
     installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi || !!NEW);
