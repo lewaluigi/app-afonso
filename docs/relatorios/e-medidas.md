@@ -33,7 +33,7 @@ Estes limites servem para apanhar enganos na escrita. Não dizem se o peso é bo
 
 | O quê | Comando | Resultado |
 |---|---|---|
-| Teste novo, 104 | `node tests/assistente/medidas.test.js` | 238 de 238 |
+| Teste novo, 104 | `node tests/assistente/medidas.test.js` | 241 de 241 |
 | O mesmo teste na 103 | `PARA=<103>/web-beta node tests/assistente/medidas.test.js` | 18 de 188: falha, como deve (só passam as medidas vulgares) |
 | Dois perigos seguidos e sinais graves (B3 e B4 do verificador) | `node tests/assistente/perigo-conversa.test.js` | 760 de 760 |
 | Erros de propósito | 20 alterações ao código, uma de cada vez | 20 apanhados (dois só depois de reforçar o teste: o PDF e os campos trocados) |
@@ -52,6 +52,13 @@ O teste novo falha no `85ccd1e` (201 de 226). Mais nove erros de propósito, tod
 ## Décima verificação
 
 Confirmou V1, V2 e V3 e reprovou o `1da5986` (`e-verificador-104-10.md`) por um erro novo dessa correção (V4): «12 lb, 4 oz of formula at 10» juntava o peso e o biberão. Agora, com leite, fórmula ou biberão a seguir, são dois registos; depois de vírgula ou de «and», só se juntam quando nada mais vem a seguir. Corrigido também: com a app em libras, «weighs 3.4 kg» são quilos (na 103 gravava 1,54 kg sem perguntar), e «um galo na cabeça de 2 cm» não é uma medida do bebé.
+
+## «Verificar tudo» no `7c8400b`
+
+Vermelho ([51663259358](https://github.com/lewaluigi/app-afonso/actions/runs/51663259358)), por duas causas, ambas explicadas:
+
+- `conversas` (5000 conversas por língua, só no GitHub): «mide ochenta. y cinco cm», partido pelo ditado, propunha também uma medida de 5 cm. A app perguntaria antes de guardar, mas a medida não existe. O resto do número volta a ficar em «Não percebi», como na 103. Teste novo em `medidas.test.js`.
+- `facil`: falha do teste. Os dados inventados têm uma mamada às 20:46:12, e a página aberta no minuto seguinte via-a como a mais recente. O teste passa a retirar os registos inventados dos últimos três minutos.
 
 ## Atualização a meio
 

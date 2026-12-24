@@ -1206,7 +1206,7 @@ function lgGrow(L, t, pick, half) {
   if (L.len.test(t) && !L.weight.test(t) && pick(30, 110) == null) {
     const mm = one('mm|milimetros?|millimetres?|millimeters?'); if (mm >= 100) return { cm: +(mm / 10).toFixed(1) };
     const m = one('m|metros?|metres?|meters?'); if (m > 0 && m < 3) return { cm: +(m * 100).toFixed(1) };
-    const c = one('cm|centimetros?|centimetres?|centimeters?'); if (c > 0 && !(c < 15 && /\b(?:cabec\w*|head|cabeza|tete|galo|bump|lump|chichon|bosse)\b/.test(t))) return { cm: c }; /* ("um galo na cabeça de 2 cm" is a bump) */
+    const c = one('cm|centimetros?|centimetres?|centimeters?'); if (c > 0 && !(c < 18 && /^\s*(?:e|y|et|and)\s\d/.test(t)) /* ("ochenta. y cinco cm": the end of a number cut in two by the dictation) */ && !(c < 15 && /\b(?:cabec\w*|head|cabeza|tete|galo|bump|lump|chichon|bosse)\b/.test(t))) return { cm: c }; /* ("um galo na cabeça de 2 cm" is a bump) */
     const b = /(?<![\dp])(\d{3,4})(?!p?\d)/.exec(t); if (b && +b[1] >= 200 && +b[1] <= 1300) return { cm: +b[1] };
   }
   return null;

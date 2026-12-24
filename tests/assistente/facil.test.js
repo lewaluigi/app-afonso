@@ -26,7 +26,7 @@ async function page(b, lang, theme, big, h = 844) {
     window.__wake = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: t => { const l = { t, released: false, ev: [], addEventListener(e, f) { this.ev.push(f); }, release() { this.released = true; window.__wake.push('release'); this.ev.forEach(f => f()); return Promise.resolve(); } }; window.__wake.push('request:' + t); return Promise.resolve(l); } } });
   }, [lang, theme]);
   await p.goto('about:blank'); await p.goto(url); await p.waitForTimeout(400);
-  const dm = demo(122, Date.now());
+  const dm = demo(122, Date.now()); dm.recs = dm.recs.filter(r => !(r.ts > Date.now() - 180e3)); // (uma mamada inventada das 20:46 era mais recente do que a do teste, para quem abria a página às 20:47)
   await p.evaluate(([recs, s, big]) => { setS(s, true); for (const r of recs) put({ ...r }, true); if (big) document.documentElement.style.fontSize = '200%'; render(true); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds, solids: true }, big]);
   p.cdp = await ctx.newCDPSession(p);
   return p;

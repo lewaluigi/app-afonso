@@ -1,0 +1,34 @@
+us|M|-|she weighs 12 lb, 4 oz of formula at 10
+us|M|-|weighed 12 lbs, 5 ounces of milk at 1pm
+us|M|-|weighs 12 lb, 4 oz bottle at 10
+us|M|-|weighs 12 lb and 4 oz of breast milk at 10
+us|M|-|weighs 12 lb, 4 oz bottle at 10, 5 ml tylenol at 11
+us|M|-|weighs 12 pounds, 6 oz at 9, 5 oz at 12
+us|M|-|weighs 12 lb, drank 4 oz at 10
+us|M|-|weighs 12 lb. bottle 4 oz at 10
+us|N|-|weighs 3.4 kg
+us|N|-|weighs 5.5 kg
+us|M|-|weighs 5.2 kg
+us|S|-|weighs 7450 grams
+pt|M|-|pesa 5 kg, fralda às 10, leite 11
+pt|M|-|pesa 5 kg, comeu 11 bolachas
+pt|M|-|pesa 5 kg e 11 dias depois consulta
+pt|M|-|mamou 11, pesa 5 kg
+pt|M|-|pesa 5 kg e brufen 11 ml
+en|M|-|weighs 5 kg, 11 nappies
+pt|M|-|caiu e bateu com a cabeça, galo de 2 cm
+pt|M|-|caiu do sofá às 10 e tem um galo na cabeça de 3 cm
+pt|M|-|mudei a fralda às 10 e tem um galo na cabeça de 2 cm
+pt|M|-|bateu com a cabeça às 10 e vomitou, corte de 2 cm
+pt|M|-|mancha na cabeça 1 cm e febre 38,5 às 10
+en|M|-|fell and hit his head, bump 2 cm
+en|M|-|changed nappy at 10 and has a bump on the head 2 cm
+es|M|-|se cayó y tiene un chichón en la cabeza de 2 cm
+fr|M|-|il est tombé, bosse à la tête de 2 cm
+pt|M|-|mede 57 cm e bebeu 120 ml às 10
+pt|M|-|mede 570 milímetros e bebeu 120 mililitros às 10
+pt|M|-|mede 570 milímetros e tomou 5 mililitros de brufen às 10
+fr|M|-|mesure 570 millimètres et a pris 5 millilitres de doliprane à 10h
+en|M|-|length 570 millimeters, gave 5 milliliters of tylenol at 10
+es|M|-|mide 570 milímetros y tomó 5 mililitros de dalsy a las 10
+pt|M|-|pesa 11 libras e 8 onças, bebeu 90 ml às 8
