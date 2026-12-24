@@ -410,6 +410,18 @@ Também tinham ficado por apanhar cinco dos erros que o verificador pôs de prop
 
 O erro m8, que tinha passado, tem agora teste próprio (R26).
 
+**Terceiro verificador independente: reprovada por um defeito.** O relatório está em `d-verificador-rede-3.md`, sem edições, sobre o commit c9f17b8. Em 3618 leituras, zero tomas gravadas sem confirmação, zero perdidas sem aviso e nada pior do que em f72eac4.
+
+| Defeito | Correção | Teste |
+|---|---|---|
+| D1 Em 37 frases, a única quantidade não era a dose («dei parte dos 5 ml», «com 5 ml de água», «sobraram 5 ml»), e a confirmação já a trazia escrita sem aviso (já era assim, e pior, em f72eac4) | A dose só vem escrita se a frase for simples: quem deu, um medicamento, uma quantidade e quando. Com qualquer outra palavra fica vazia, com a quantidade dita num botão | D1 em `rede.test.js`, erro R33 |
+
+Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta das palavras que não mudam nada, e tudo o resto esvazia a dose. O custo é um toque a mais em quase todas as frases compridas.
+
+**Passam para a versão seguinte (não reprovam):** as horas e dias errados da lista única do terceiro verificador (127 frases, 103 delas com pedido para confirmar a hora em todos os modos e 11 sem alerta em nenhum, como «às 14h da véspera» e «às 14.30»), «brufen às 10h e ben-u-ron às 14h» que abre o segundo com a hora do primeiro e avisa que falta o outro, e os restantes menores do mesmo relatório.
+
+**Convite da família (pedido de 24/12).** Relatório em `d-convite.md`. No teste com dois telemóveis simulados, com o código antigo, quem convida tem 23 registos, o browser recebe 23 e a app da Mãe fica com 0: é o problema que o utilizador viu. Na 103, o convite aberto num browser Android mostra primeiro «Copiar código», para colar na app. O histórico do browser continua a guardar a ligação completa, o que uma página não consegue apagar; o «Ler QR» dentro da app, na 104, evita passar pelo browser.
+
 **Falha da zona «salvar» no GitHub (execução 51469224430, commit 2f749d7), explicada.** A parte `dados-voltar` correu às 00:05, hora de Lisboa. O teste cria registos a partir de «há 10 minutos» e desliza um deles na lista de hoje. A essa hora o registo mais recente é de ontem, às 23:55, e a lista de hoje está vazia: o teste não tinha em que tocar. Com o relógio parado, a mesma lista tem 17 linhas às 23:50, 0 às 00:05 e 1 às 00:12, o que também explica porque passou na repetição. A app estava certa e nenhum registo se perdeu. O teste corre agora num fuso em que são 14 horas; o que verifica não mudou.
 
 **Erros de propósito:** `d-erros-103t.py`, saída em `d-erros-103t.txt`.

@@ -183,7 +183,7 @@ function joinFail(e, code, asViewer, onJoin) {
   const why = !navigator.onLine ? 'Sem ligação à internet' : e && (e.status || e.code) && e.message || 'Sem ligação ao servidor'; toast(why);
   if (LS.get('pjoin', '')) return; // (pjTry says it, and tries again by itself)
   joinAgain = { code, asViewer, onJoin }; toastOff();
-  openSheet(`<h3>Não entraste na família<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert amber" id="join-fail"><b>${why}</b><span>Por isso não chegou nenhum registo, e este telemóvel não mudou nada.</span></div><button class="btn pri wide" data-a="joinretry">Tentar outra vez</button>`);
+  openSheet(`<h3>Não entraste na família<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert amber" id="join-fail"><b>${esc(why)}</b><span>Por isso não chegou nenhum registo, e este telemóvel não mudou nada.</span></div><button class="btn pri wide" data-a="joinretry">Tentar outra vez</button>`);
 }
 // Returns false, with everything as it was, when the phone has no room to note the family (the old sync would go on by itself).
 function cloudAttach(cfg) {

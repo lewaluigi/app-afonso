@@ -40,3 +40,10 @@ base: passou · rede: 699/699
 R2 a negação e a correção não esvaziam a dose · apanhado · ✗ T-103t pt texto dose vazia «enganei-me, brufen 4 ml» → [{"name":"Brufen","dose":"4 ml","h":"15:00","frase":"«enganei-me, brufen 4 ml»","opcoes":[],"avisos":[],"repetida
 R17 23:40 dito depois da meia-noite fica com a hora de agora · apanhado · ✗ T-103t pt texto nome, dose e hora na confirmação → [{"name":"Brufen","dose":"5 ml","h":"15:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":[],"avisos":["Confirma tam
 2 de 2 apanhados
+
+$ python3 docs/relatorios/d-erros-103t.py R5,R26,R33   (depois da terceira verificação)
+base: passou · rede: 741/741
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","dose":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":[],"avisos":[],"repetida":false
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+3 de 3 apanhados
