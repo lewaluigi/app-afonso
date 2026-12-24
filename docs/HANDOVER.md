@@ -1,6 +1,6 @@
 # Passagem de trabalho (handover)
 
-Atualizado a 23/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
+Atualizado a 24/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
 
 ## 1. O que é a app
 
@@ -62,7 +62,8 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-- **A correr agora (23/12, noite):** a 103 com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`), por cima de `f72eac4` e sem nada da 104. O dono autorizou um push para o `main`, só para os testes, depois de «Verificar tudo» verde nesse commit e de um verificador independente. A seguir refaz-se o `ccr-live-103` a partir desse commit exato. **O live não é publicado:** o dono testa primeiro no Pixel. Prova em `docs/relatorios/d-RELATORIO.md`, última secção.
+- **Equipa (24/12):** quem junta e faz push é um só; em cópias próprias estão o convite da família (aviso e «Copiar código», para a 103 se estiver pronto a tempo), a 104 e a seguir a 106. 105 e 107 só depois da 104 fechada.
+- **A correr agora (24/12, madrugada):** a 103 com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`), por cima de `f72eac4` e sem nada da 104. O dono autorizou um push para o `main`, só para os testes, depois de «Verificar tudo» verde nesse commit e de um verificador independente. A seguir refaz-se o `ccr-live-103` a partir desse commit exato. **O live não é publicado:** o dono testa primeiro no Pixel. Prova em `docs/relatorios/d-RELATORIO.md`, última secção.
 - **Feito:** 102 no live (`web/`, congelado). **103 pronta e publicada nos testes** no commit `f72eac4f21c4c06f2ab9be188245954769aac5d5`: «Verificar tudo» [51345831415](https://github.com/lewaluigi/app-afonso/actions/runs/51345831415), APK e emulador [51352642642](https://github.com/lewaluigi/app-afonso/actions/runs/51352642642) (65 de 65), `afonso-beta.apk` v201 de 23/12, 14:52 UTC. Dados aprovados em `d-verificador-7.md`, doses em `d-verificador-doses-13.md`.
 - **Etiqueta por criar:** a sessão não tem autorização para enviar etiquetas (erro 403). O dono, ou uma sessão que possa, corre `git tag -a pronta-103 f72eac4f21c4c06f2ab9be188245954769aac5d5 -m "103 pronta"` e `git push origin pronta-103`. Até lá, publica-se a partir desse commit, nunca do topo do ramo.
 - **Prova da publicação da 103:** `docs/relatorios/d-prova-publicacao-103.txt`. Publicar a partir desse commit não leva nada das versões seguintes.
@@ -72,7 +73,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 - **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza.
 - **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
 - **Ramos com trabalho por juntar, por esta ordem:** `prep-104`, `prep-105` (já com a 104 corrigida), `prep-106` e `prep-107` (ainda sem as últimas correções da 104). Cada um recebe o anterior quando este estiver fechado.
-- **Falhas por explicar:** nenhuma no GitHub. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
+- **Falhas por explicar:** nenhuma no GitHub. A de `dados-voltar` (51469224430) era do teste, logo depois da meia-noite. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
