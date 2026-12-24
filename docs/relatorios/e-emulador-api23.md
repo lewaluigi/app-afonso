@@ -31,6 +31,10 @@ A app abriu bem (919 ms) e não teve nenhuma falha. Passava ou falhava conforme 
 
 `tests/emulador/correr.js` espera, no Android 6, que a cifra acabe e que os serviços voltem, antes de instalar o APK. O ensaio `tests/emulador/arranque.test.js` falha sem essa espera (158 de 159) e passa com ela (159 de 159).
 
+Com a correção, o API 23 passou nas duas execuções lançadas de propósito: [51618984351](https://github.com/lewaluigi/app-afonso/actions/runs/51618984351) (esperou 33 s) e [51619003998](https://github.com/lewaluigi/app-afonso/actions/runs/51619003998) (29 s).
+
+Na segunda falhou o API 36, por outra razão, também do ensaio: ao encher o telemóvel, o Android apagou caches e devolveu 37 MB, e a verificação «telemóvel cheio» precisa de menos de 10. O ensaio passa a encher outra vez até não caber mais 1 MB. As verificações da app nessa parte passaram.
+
 ## Não testado
 
 Um telemóvel real com Android 6.

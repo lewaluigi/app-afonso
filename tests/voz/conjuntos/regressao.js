@@ -90,5 +90,23 @@ module.exports = [
   ['es', 'fui a la consulta de los 2 meses y pesó 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
   ['fr', 'allés à la consultation des 2 mois, pèse 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
   ['pt', 'consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
-  ['pt', 'na consulta dos 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]]
+  ['pt', 'na consulta dos 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  // T-104z: a idade antes ou depois da medida, em dias, semanas e meses, nas cinco línguas
+  ['pt', 'com 10 dias pesava 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['pt', 'pesou 5,2 kg aos 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'com 6 semanas mede 55 cm', [{ t: 'height', cm: 55 }]],
+  ['pt-BR', 'com 10 dias pesava 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['pt-BR', 'pesou 5,2 kg com 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['pt-BR', 'com 6 semanas mede 55 cm', [{ t: 'height', cm: 55 }]],
+  ['en', 'at 10 days she weighed 3.4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['en', 'weighed 5.2 kg at 2 months', [{ t: 'weight', kg: 5.2 }]],
+  ['en', 'at 6 weeks she measures 55 cm', [{ t: 'height', cm: 55 }]],
+  ['es', 'con 10 días pesaba 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['es', 'pesó 5,2 kg a los 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['es', 'con 6 semanas mide 55 cm', [{ t: 'height', cm: 55 }]],
+  ['fr', 'il pesait 5,2 kg à 2 mois', [{ t: 'weight', kg: 5.2 }]],
+  ['fr', 'à 6 semaines mesure 55 cm', [{ t: 'height', cm: 55 }]],
+  // T-104z: uma queda no meio de outras ações fica como nota, com a sua hora, e não leva a hora nem o nome às outras
+  ['pt', 'dormiu das 10 às 11 e caiu da cama', [{ t: 'sleep', at: '10:00', min: 60 }, { t: 'note' }]],
+  ['pt', 'caiu do sofá às 11 e mudei a fralda às 12', [{ t: 'note', at: '11:00' }, { t: 'nappy', at: '12:00' }]]
 ];

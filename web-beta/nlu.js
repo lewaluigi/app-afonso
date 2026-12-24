@@ -469,6 +469,8 @@ NLU_HURT.not = new RegExp(NLU_HURT.not.source.replace('OBJ', '(?:' + NLU_HURT.ob
 NLU_HURT.re = ['fall', 'choke', 'grave'].map(k => [k, new RegExp("(?<![a-z0-9'])(?:" + NLU_HURT[k] + ')(?![a-z0-9])', 'g')]);
 // the medicine for seizures, and a blocked nose
 NLU_HURT.cure = [/(?:remedi\w+|medic\w+|xarope|jarabe|gotas|traitement|tratamento|sirop|meds?|para|pra|for|contra|pour|pasta) (?:d[aeo]s? |de las? |las? |as? |les? |des |contre les )*$/, /^ (?:meds?|medic\w+|drops|syrup|plan)\b|^(?: \w+){0,2} (?:through|pelo|por la|par le) (?:(?:his|her|the|o|la|le) )?(?:nose|nariz|nez)\b/];
+// "fell um asleep", "fell fell asl eep", "caiu hum no sono": sleep, however the voice cut it, unless the place comes first ("fell off the bed asleep")
+NLU_HURT.nap = (v, after) => /^(?:fell|fallen|caiu|caido)$/.test(v) && !/^ (?:off|down|from|over|out|onto|on|into|d[aeo]s?|na|nas|pela)\b(?! sono)/.test(after) && /^(?:fell|fallen|u[mh]+|e+r+m?|oh|ah+n?|hum|h?m+|like|well|so|caiu|n?o){0,5}(?:a?sl?l?eep|aslee?p|sleep|sono)/.test(after.slice(0, 40).replace(/[^a-z]/g, ''));
 NLU_HURT.who = /\b(?:bebe|baby|menin[oa]|filh[oa]|nin[oa]|hij[oa]|boy|girl|son|daughter|fils|fille|ele|ela|he|she|ella|il|elle)\b/;
 // { kind, i, j: where the words are in the text (the verb, and the place or the thing said right after it) }, or null
 function hurtFind(text) {
@@ -479,7 +481,7 @@ function hurtFind(text) {
       const a = m.index, b = a + m[0].length, before = f.slice(0, a).split(/[.;:,!?\n]|\s(?:e|and|y|et|mas|but|pero|mais)\s/).pop(), after = f.slice(b);
       if (NLU_HURT.no.test(before)) continue;
       if (kind === 'grave' && (NLU_HURT.cure[0].test(before + (/\s$/.test(before) ? '' : ' ')) || NLU_HURT.cure[1].test(after))) continue;
-      if (kind === 'fall') { if (NLU_HURT.not.test(after)) continue; const w = before.trim().split(/\s+/).slice(-4).join(' '); if (new RegExp('\\b(?:' + NLU_HURT.obj + ')\\b').test(w) && !NLU_HURT.who.test(w) || typeof mdNamed === 'function' && typeof MD_NAMES === 'object' && w && mdNamed(w.split(' ').slice(-2).join(' ')).list.some(x => !x.odd)) continue; } // ("o Brufen caiu ao chão")
+      if (kind === 'fall') { if (NLU_HURT.not.test(after) || NLU_HURT.nap(m[0], after)) continue; const w = before.trim().split(/\s+/).slice(-4).join(' '); if (new RegExp('\\b(?:' + NLU_HURT.obj + ')\\b').test(w) && !NLU_HURT.who.test(w) || typeof mdNamed === 'function' && typeof MD_NAMES === 'object' && w && mdNamed(w.split(' ').slice(-2).join(' ')).list.some(x => !x.odd)) continue; } // ("o Brufen caiu ao chão")
       const tail = /^(?: (?:da|do|das|dos|de|no|na|nos|nas|ao|com|o|a|um|uma|pelas|pela|off|down|from|over|out|onto|on|of|in|with|the|his|her|a|some|del|la|el|los|las|al|por|con|en|su|du|des|dans|avec|sur|les|le|l'|une?)(?=[ ']|$))+[ ']?(?!as\b|at\b|las\b|\d)[a-z]{3,}/.exec(after), j = b + (tail && !/ (?:a|as|las|vers) \S+$/.test(tail[0]) ? tail[0].length : 0);
       const more = kind === 'fall' && /^,? (?:e|and|y|et) (?:bateu (?:com )?a cabeca|(?:hit|bumped|banged) (?:his|her|their|the) head|se golpeo(?: en)? la cabeza|s'est cogne la tete)/.exec(f.slice(j));
       if (!best || a < best.i || kind !== 'fall' && best.kind === 'fall') { const x = { kind, i: a, j: j + (more ? more[0].length : 0) }; best = !best || a < best.i ? { ...x, grave: kind !== 'fall' || !!(best && best.grave) } : { ...best, grave: true }; }

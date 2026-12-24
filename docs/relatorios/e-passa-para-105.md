@@ -50,3 +50,5 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 
 - As duas falhas que estavam aqui (a queda que entrava no nome do medicamento e a falta do aviso de perigo na conversa) foram corrigidas na 104: `e-decisoes-104z.md`.
 - O centro antivenenos dos outros países entra na 105. Até lá, fora de Portugal aparece só o número de emergência.
+- Francês: «à 10 jours il pesait 3,4 kg» guarda o peso certo e ainda uma nota repetida com a frase, e pergunta a hora. Nada se perde.
+- Botão «Ouvi»: «bebeu 120 ml às 10 e dei 5 ml de brufen» fica sem botão, por ter duas quantidades. Se o dono quiser, pode aparecer quando a outra quantidade é claramente leite.
