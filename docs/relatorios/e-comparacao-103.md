@@ -1,6 +1,6 @@
 # A 104 comparada com a 103
 
-24/12/2026. A 103 é a `c9f17b8`; a 104 tem a mesma rede de segurança e mais quatro mudanças nela, explicadas em baixo. Nada disto foi visto num telemóvel real nem com microfone.
+24/12/2026. A 103 é a `c9f17b8`; a 104 tem a mesma rede de segurança e mais cinco mudanças nela, explicadas em baixo. Nada disto foi visto num telemóvel real nem com microfone.
 
 Método: o mesmo robô (`tests/assistente/rede-robo.js`) escreve ou diz a frase, toca em Guardar e em Confirmar, e anota o que viu. Relógio fixo às 15:00, diário vazio. As frases são as dos nove conjuntos cegos (7075 leituras) e 2733 dos verificadores anteriores da 104 (5466 leituras). Guiões em `e-comparacao-103/`.
 
