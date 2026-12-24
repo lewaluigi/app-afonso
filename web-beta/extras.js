@@ -653,7 +653,7 @@ function buildReport(mode) {
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // growth page: the newest measurement at any age, the chart up to 6 months, then all of them
-  const keys = Object.keys(WHO).filter(k => growthLast(k)), pend = msPending();
+  const keys = Object.keys(WHO).filter(k => growthLast(k)), pend = typeof msPending === 'function' ? msPending() : [];
   if (keys.length || pend.length) {
     newPage('Crescimento'); let chart = false;
     if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }

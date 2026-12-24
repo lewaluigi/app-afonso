@@ -18,8 +18,8 @@ function ownAwake() {
 }
 function weightPoints() {
   const dob = dobMs(), pts = []; if (dob == null) return pts;
-  if (msBw()) pts.push({ d: 0, kg: msBw() });
-  for (const g of [...list('growth')].reverse()) if (msGood('kg', g.kg, g.ts)) pts.push({ d: (g.ts - dob) / DAY, kg: +g.kg });
+  const b0 = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (b0) pts.push({ d: 0, kg: b0 }); // (half an update: an older page has no medidas.js, and the app still has to open)
+  for (const g of [...list('growth')].reverse()) if (typeof msGood === 'function' ? msGood('kg', g.kg, g.ts) : g.kg > 0) pts.push({ d: (g.ts - dob) / DAY, kg: +g.kg });
   return pts.filter(p => p.d >= 0).sort((a, b) => a.d - b.d);
 }
 
@@ -97,7 +97,7 @@ function insights() {
     else add({ id: 'tummy', pr: 12, lvl: 'good', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'Objetivo diário de 30 minutos atingido.' });
   }
   // weight
-  const wp = weightPoints(), bw = msBw();
+  const wp = weightPoints(), bw = typeof msGood === 'function' ? msBw() : +S().bw || 0;
   if (wp.length) {
     const last = wp[wp.length - 1], prevPt = [...wp].reverse().find(p => last.d - p.d >= 7 && (p.d >= 4 || last.d >= 28));
     if (bw > 0 && last.d >= 14 && last.d <= 35 && last.kg < bw) add({ id: 'bw', pr: 85, lvl: 'watch', k: 'med', kb: 'peso', t: 'Peso ainda abaixo do peso ao nascer', x: `Última pesagem: ${dc(last.kg)}${UM} kg aos ${Math.round(last.d)} dias (nasceu com ${dc(bw)}${UM} kg). A maioria dos bebés recupera o peso de nascimento por volta das 2 semanas. Fala com o enfermeiro ou o pediatra.` });

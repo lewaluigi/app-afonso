@@ -32,7 +32,7 @@ async function halfUp() {
     location.reload();
   } catch (e) { clearTimeout(slow); say(); }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined') { // (the last five: the net of medicines, the ledger.js that asks it and the vozfix.js that both need)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function') { // (the last five: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }

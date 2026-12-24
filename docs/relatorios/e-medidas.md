@@ -38,6 +38,12 @@ Estes limites servem para apanhar enganos na escrita. Não dizem se o peso é bo
 | Dois perigos seguidos e sinais graves (B3 e B4 do verificador) | `node tests/assistente/perigo-conversa.test.js` | 760 de 760 |
 | Erros de propósito | 20 alterações ao código, uma de cada vez | 20 apanhados (dois só depois de reforçar o teste: o PDF e os campos trocados) |
 
+## Atualização a meio
+
+As zonas locais encontraram uma falha antes do verificador: com a página da versão anterior em cache e os outros ficheiros novos, faltava o `medidas.js` e a app não abria (`misturas`: 478 de 480). Agora a app nova reconhece essa mistura e volta a pedir os ficheiros, e os outros ficheiros funcionam sem ele. O ensaio `misturas.js` passou a guardar também um peso em cada mistura.
+
+No `ponta-a-ponta` (638 de 650), o robô não respondia à pergunta nova: o bebé do teste tem 4 meses e as frases dizem 3 kg ou 81 cm. Agora responde «É mesmo…», como uma pessoa, e o que se espera ver guardado não mudou.
+
 O teste corre em português, português do Brasil, inglês, espanhol e francês, com prematuros (0,212 kg, 0,5 kg, 0,9 kg, 24 cm) e bebés grandes (6,8 kg e 9,9 kg às duas semanas, 71 cm).
 
 **Testado localmente**, no Chromium. **Não testado** num telemóvel verdadeiro nem com voz verdadeira.

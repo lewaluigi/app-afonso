@@ -702,7 +702,7 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
     // only the fields that were put right: what changed meanwhile on another phone stays
     const o = { ...cur }; for (const k of scDiff(h.r, h.o)) { if (h.o[k] === undefined) delete o[k]; else o[k] = h.o[k]; }
     const keep = () => { document.body.classList.remove('open'); haptic(); const now = recs.get(o.id); if (!now || now.x) return toast('Este registo já não existe'); put(now === cur ? o : { ...now, ...Object.fromEntries(scDiff(cur, o).map(k => [k, o[k]])) }); LS.set('lgLast', [o.id]); toast('Corrigido.', o.id, true); render(); };
-    if (msCorr(o, cur, SC_MS.get(h.o), keep)) return; keep();
+    if (typeof msCorr === 'function' && msCorr(o, cur, SC_MS.get(h.o), keep)) return; keep();
   }
 });
 if (typeof module === 'object' && module.exports) module.exports = { vfRead, vfApply };
