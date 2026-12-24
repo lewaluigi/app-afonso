@@ -21,10 +21,10 @@ async function abrir(b, url, lang) {
       for (let n = 0; n < 60 && document.body.classList.contains('open'); n++) {
         const sh = $('#sheet'); out.ecras.push(txt(sh).slice(0, 400)); for (const c of sh.querySelectorAll('.mdmiss p')) aviso(txt(c)); if (sh.querySelector('.mdnone button')) out.linha = true;
         if ($('#mdname')) {
-          const v = { name: $('#mdname').value, dose: $('#mddose').value, h: $('#mdtime').value, frase: txt(sh.querySelector('.mdsaid')), opcoes: [...sh.querySelectorAll('[data-a="mdchip"]')].map(txt), avisos: [...sh.querySelectorAll('.mdwarn')].map(txt), repetida: !!sh.querySelector('.mdtwin'), px: parseFloat(getComputedStyle($('#mddose')).fontSize) }; out.tomas.push(v);
-          if (!v.name) $('#mdname').value = 'X'; if (/^[\d.,\s]+$/.test(v.dose)) $('#mddose').value = ''; const c = { name: $('#mdname').value.trim(), dose: $('#mddose').value.trim(), h: v.h };
+          const v = { name: $('#mdname').value, preenchida: $('#mddose').value, ouvi: (e => e ? e.dataset.v : '')(sh.querySelector('[data-a="mdheard"]')), h: $('#mdtime').value, frase: txt(sh.querySelector('.mdsaid')), opcoes: [...sh.querySelectorAll('.mdpick button')].map(e => e.dataset.a), avisos: [...sh.querySelectorAll('.mdwarn')].map(txt), dose: '', repetida: !!sh.querySelector('.mdtwin'), px: parseFloat(getComputedStyle($('#mddose')).fontSize) }; out.tomas.push(v);
+          if (!v.name) $('#mdname').value = 'X'; v.dose = v.ouvi; /* the amount offered; the field itself has to be empty */ if (v.preenchida) out.preenchidas = (out.preenchidas || []).concat([v.name + ' ' + v.preenchida]); click(v.ouvi ? '[data-a="mdheard"]' : '[data-a="mdnodose"]'); const c = { name: $('#mdname').value.trim(), dose: $('#mddose').value.trim(), h: v.h };
           if (resp && resp[out.tomas.length - 1]) { click('[data-a="' + resp[out.tomas.length - 1] + '"]'); continue; }
-          out.confirmadas.push(c); if (!(v.dose ? click('[data-a="mdok"]') : click('[data-a="mdnodose"]'))) break; continue; }
+          out.confirmadas.push(c); if (!click('[data-a="mdok"]')) break; continue; }
         if ($('#sheet [data-a="mdno"]')) { aviso(txt(sh.querySelector('.mdbig'))); click('[data-a="mdno"]'); continue; }
         if ($('#sheet [data-a="lgwsave"]')) { click('[data-a="lgwsave"]'); continue; }
         if (click('[data-a="lgsave"]')) continue; break; }
@@ -35,5 +35,5 @@ async function abrir(b, url, lang) {
 const dizer = async (p, t, modo, R, resp) => { p.erros.length = 0; let r; try { r = await p.evaluate(([t, m, R, a]) => window.__dizer(t, m, R, a), [t, modo || 'texto', R || [], resp || null]); } catch (e) { r = { ecras: [], tomas: [], avisos: [], confirmadas: [], gravadas: [], erro: e.message }; } if (p.erros.length) r.erro = p.erros.join(' · '); return r; };
 /* Para os outros testes: depois de Guardar, confirma cada toma como uma pessoa. Se a dose vier vazia, escreve a que a app tinha percebido
    (é isso que esses testes medem); as perguntas de medicamento sem toma respondem «Não houve toma». */
-const confirmar = async p => { for (let i = 0; i < 20; i++) { const k = await p.evaluate(() => { if (!document.body.classList.contains('open')) return 0; const s = document.querySelector('#sheet'), d = s.querySelector('#mddose'), g = q => { const e = s.querySelector('[data-a="' + q + '"]'); if (e) e.click(); return e ? 1 : 0; }; if (!d) return g('mdno'); const r = lgDraft[mdCur.i]; if (!d.value && r.dose) d.value = r.dose; return d.value ? g('mdok') : g('mdnodose'); }); if (!k) return i; await p.waitForTimeout(20); } return 20; };
+const confirmar = async p => { for (let i = 0; i < 20; i++) { const k = await p.evaluate(() => { if (!document.body.classList.contains('open')) return 0; const s = document.querySelector('#sheet'), d = s.querySelector('#mddose'), g = q => { const e = s.querySelector('[data-a="' + q + '"]'); if (e) e.click(); return e ? 1 : 0; }; if (!d) return g('mdno'); const r = lgDraft[mdCur.i]; if (!d.value && r.dose) d.value = r.dose; if (!d.value) g('mdnodose'); return g('mdok'); }); if (!k) return i; await p.waitForTimeout(20); } return 20; };
 module.exports = { abrir, dizer, confirmar };

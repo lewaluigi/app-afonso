@@ -1516,6 +1516,8 @@ function ledgerParse(text, now, ctx) {
     for (const r of out) if (r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && !r._hv && ((r._cs || []).some(ors) || (r.ml <= 30 || mg.includes(r.ml)) && !(r._cs || []).some(q => said(q).includes(r.ml)))) r._hv = { f: 'med', v: r.ml }; }
   return out;
 }
+// What is asked: a dose never is ("Foi 5 ml?" would accept what was heard), it is chosen in the confirmation of the medicine (rede.js)
+function lgAsksQ(recs) { return lgAsks(recs).filter(a => a.f !== 'dose'); }
 // What is still missing in each record, in order: what the follow-up questions ask (at most 3 in all).
 function lgAsks(recs) {
   const a = [];
@@ -1681,7 +1683,7 @@ function lgPlan(text, now, ctx) {
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   lgDupClear(recs);
-  const asks = on ? lgAsks(recs).filter(a => a.f === 'when').concat(whom, lgAsks(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
+  const asks = on ? lgAsksQ(recs).filter(a => a.f === 'when').concat(whom, lgAsksQ(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
   for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
   // the time asked as "de qual registo" is not asked again as "A que horas"
   for (let k = asks.length - 1; k >= 0; k--) if (asks[k].f === 'when' && recs[asks[k].i]._hq && recs[asks[k].i]._hq.why === 'which' && asks.some(w => w.f === 'whom' && (w.ids || [w.i, w.j]).includes(asks[k].i))) asks.splice(k, 1);
@@ -1837,7 +1839,7 @@ function lgMerge(plan, nano) {
   nano.forEach((x, n) => { if (!used.has(n) && !['note', 'sym'].includes(x.k) && !x._upd) recs.push({ ...x, _nano: 1, _hv: { f: 'nano' } }); }); // only the model found it: kept, in yellow
   const on = typeof ASK_ON !== 'function' || ASK_ON();
   const whom = (plan.asks || []).filter(a => a.f === 'whom');
-  return { text: plan.text, recs, asks: on ? whom.concat(conf, lgAsks(recs)) : whom.concat(conf) };
+  return { text: plan.text, recs, asks: on ? whom.concat(conf, lgAsksQ(recs)) : whom.concat(conf) };
 }
 
 // ---------- the text bar ----------
@@ -1873,10 +1875,10 @@ function lgRoute(text) {
 }
 // Half an update: this file is new and rede.js, or the app.js that warns when a sheet is closed, is still missing or old. Nothing
 // is read or kept from a sentence without the net of medicines: it is said, and what was said stays in the box.
-const LG_NET = 1;
+const LG_NET = 2;
 const LG_HALF = { pt: 'A atualização da app ficou a meio e a frase não foi registada. Liga à internet, fecha a app e abre-a outra vez.', 'pt-BR': 'A atualização do app ficou pela metade e a frase não foi registrada. Conecte-se à internet, feche o app e abra de novo.', en: 'The app update stopped halfway and the sentence was not logged. Connect to the internet, close the app and open it again.', es: 'La actualización de la app se quedó a medias y la frase no se ha registrado. Conéctate a internet, cierra la app y ábrela otra vez.', fr: "La mise à jour de l'app s'est arrêtée à mi-chemin et la phrase n'a pas été notée. Connectez-vous à internet, fermez l'app et rouvrez-la." };
 function lgHalf(text) {
-  if (typeof mdGate === 'function' && typeof APP_NET === 'number') return false;
+  if (typeof mdGate === 'function' && typeof APP_NET === 'number' && APP_NET >= 2) return false;
   return lgKeep(text, LG_HALF);
 }
 // the sentence goes back to the box, and the message says why; always true
@@ -1940,7 +1942,7 @@ const LG_ASK_RANK = { dose: -1, when: 0, whom: 0, pick: 0, kind: 0, type: 1, wha
 function lgTalkAsks() {
   const T = lgCtx && lgCtx.tq; if (!T) return [];
   const known = new Set(T.asks.map(lgwKey));
-  for (const a of (typeof ASK_ON !== 'function' || ASK_ON() ? lgAsks(lgDraft) : [])) if (!known.has(lgwKey(a))) { T.asks.push(a); known.add(lgwKey(a)); }
+  for (const a of (typeof ASK_ON !== 'function' || ASK_ON() ? lgAsksQ(lgDraft) : [])) if (!known.has(lgwKey(a))) { T.asks.push(a); known.add(lgwKey(a)); }
   const pend = T.asks.filter(a => lgDraft[a.i] && !T.seen.has(lgwKey(a)) && !lgwDone(a)).sort((a, b) => (LG_ASK_RANK[a.f] == null ? 3 : LG_ASK_RANK[a.f]) - (LG_ASK_RANK[b.f] == null ? 3 : LG_ASK_RANK[b.f]));
   return lgwGroup(pend, T.split).slice(0, Math.max(0, LGW_MAX - T.n));
 }
@@ -2025,7 +2027,7 @@ function lgFlow(plan) {
 function lgwPending() {
   // what is still missing, including what an answer brought up ("mama" asks the side and the minutes next)
   const known = new Set(lgW.asks.map(lgwKey));
-  for (const a of (typeof ASK_ON !== 'function' || ASK_ON() ? lgAsks(lgDraft) : [])) if (!known.has(lgwKey(a))) { lgW.asks.push(a); known.add(lgwKey(a)); }
+  for (const a of (typeof ASK_ON !== 'function' || ASK_ON() ? lgAsksQ(lgDraft) : [])) if (!known.has(lgwKey(a))) { lgW.asks.push(a); known.add(lgwKey(a)); }
   return lgW.asks.filter(a => !lgW.seen.has(lgwKey(a)) && !lgwDone(a));
 }
 function lgwNext() {
@@ -2067,7 +2069,7 @@ function lgSpoken(r) {
   else { const [x, y] = describe(r); s = [x, y].filter(Boolean).join(', '); }
   return s + ' ' + at;
 }
-function lgLine(r) { if (lgNoStart(r)) return tr('Acordou') + ' · ' + hm(r.end); const [x, y] = describe(r); return [x, y].filter(Boolean).join(' · ') + ' · ' + hm(r._upd ? r.end : r.ts); }
+function lgLine(r) { if (lgNoStart(r)) return tr('Acordou') + ' · ' + hm(r.end); const [x, y] = describe(r.k === 'med' ? mdShow(r) : r); return [x, y].filter(Boolean).join(' · ') + ' · ' + hm(r._upd ? r.end : r.ts); }
 // Likely answers from this baby's own records.
 function lgwLikely(a) {
   const step = a.f, fd = list('feed');
@@ -2122,7 +2124,7 @@ function lgwApply(a, v) {
 // An answer about an uncertain dose: kept, left out, or another one ("2,5", "2,5 ml", "dois ml e meio")
 function lgSetDose(r, v) {
   if (v === 'y' && !r.dose) return; // "sim" to "qual foi a dose?" says nothing
-  if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40); if (r.dose && (v !== 'y' || mdPlain(r))) r._mdman = r.dose; // ("sim" to one of two amounts is not a choice)
+  if (v === 'none') delete r.dose; else if (v !== 'y') r.dose = String(v).slice(0, 40); // (heard, not chosen: the confirmation of the medicine asks for it)
   delete r._dq;
 }
 // What was said or written about a dose in doubt: 'y' (it is right), 'none' (leave it out), the amount, or null. Only what
@@ -2210,7 +2212,7 @@ function lgSheet() {
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
-    const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r.k === 'med' ? mdShow(r) : r), hq = [r._dq ? r.dose ? tx('Não percebi bem a dose: ficou {a}. Confirma antes de guardar', { a: r.dose }) : tr('Falta a dose. Confirma antes de guardar') : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'med' ? tr('Isto pode ser um medicamento, e não leite: confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
+    const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r.k === 'med' ? mdShow(r) : r), hq = [r._dq ? tr('Falta a dose. Confirma antes de guardar') : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'med' ? tr('Isto pode ser um medicamento, e não leite: confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${r._hq ? ' lghq' : hq ? ' lghv' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   const u = lgDraft.length - n;
   openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
@@ -2278,7 +2280,7 @@ function lgUnkAs(i, k) {
 // Fixing one record of the draft: the usual form, and back to the confirmation. A change here counts as "percebi mal".
 function lgEdit(i) {
   const r = lgDraft[i]; if (!r || r._upd) return;
-  editSheet({ ...r, id: r.id || 'lg-draft' }, true);
+  editSheet({ ...r, ...(r.k === 'med' ? { dose: mdChosen(r) } : {}), id: r.id || 'lg-draft' }, true); // (a dose that was only heard is never filled in)
   const sh = $('#sheet'), row = sh && sh.querySelector('[data-a="save"]');
   if (row) { row.dataset.a = 'lgeditok'; row.dataset.v = i; row.textContent = tr('Feito'); }
   const h = sh && sh.querySelector('h3'); if (h && h.firstChild) h.firstChild.textContent = tr('Corrigir') + ' ';
@@ -2371,7 +2373,7 @@ Object.assign(EXTRA_ACTIONS, {
     if (r.k === 'temp' && !(r.c >= 30 && r.c <= 45)) return toast('Temperatura fora do intervalo (30 a 45 °C)');
     if (r.end && r.ts && r.end < r.ts) return toast('O fim tem de ser depois do início');
     if (r.id === 'lg-draft') delete r.id;
-    if (r.k === 'med' && r.dose !== (lgDraft[i] || {}).dose) { delete r._dq; r._mdman = r.dose; } // (written by the person)
+    if (r.k === 'med') { if (r.dose) { delete r._dq; r._mdman = r.dose; } else if (!r._mdman && (lgDraft[i] || {}).dose) r.dose = lgDraft[i].dose; else delete r._mdman; } // (written by the person; left empty, what was heard waits for the confirmation)
     r._t = 1; lgDraft[i] = r; lgUnkEd = null; if (lgCtx) lgCtx.edited = true; lgSheet();
   },
   lgreread() { lgReread(); },

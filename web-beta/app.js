@@ -32,12 +32,12 @@ async function halfUp() {
     location.reload();
   } catch (e) { clearTimeout(slow); say(); }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || typeof VF_BOTTLE === 'undefined') { // (the last three: the net of medicines, the ledger.js that asks it and the vozfix.js that both need)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof VF_BOTTLE === 'undefined') { // (the last three: the net of medicines, the ledger.js that asks it and the vozfix.js that both need)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
 try { sessionStorage.removeItem('half'); } catch (e) { }
-const APP_NET = 1; // this app.js warns when a sheet with a medicine is closed (ledger.js asks for it)
+const APP_NET = 2; // this app.js warns when a sheet with a medicine is closed (ledger.js asks for it)
 
 // ---------- helpers ----------
 const $ = (s, e = document) => e.querySelector(s);

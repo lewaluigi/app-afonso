@@ -632,8 +632,8 @@ function scAfter(text, plan, now) {
   // a medicine "às 2", said in the afternoon, may have been at two in the morning
   R.forEach(r => { if (r.k !== 'med' || r._hq || !r._clk || r._fx) return; const d = new Date(r.ts), h = d.getHours(), b = r.ts - 12 * H; if (h >= 13 && h <= 18 && day0(b) === day0(r.ts) && !new RegExp(`(?<!\\d)${h}(?!\\d)`).test(f) && !/\b(?:tarde|afternoon|pm|p\.m|tarde|apres-midi|depois do almoco|after lunch)\b/.test(f)) { r._hq = { why: 'part', opts: [r.ts, b] }; chg = true; } });
   if (!chg) return plan;
-  if (upd) return { ...plan, asks: [...lgAsks(R).filter(a => a.f === 'when' && !(plan.asks || []).some(b => b.i === a.i && b.f === 'when')).map(a => ({ ...a, opts: lgWhenOpts(R[a.i], now) })), ...(plan.asks || [])] };
-  const asks = lgAsks(R), W = asks.filter(a => a.f === 'when'); for (const a of W) a.opts = lgWhenOpts(R[a.i], now);
+  if (upd) return { ...plan, asks: [...lgAsksQ(R).filter(a => a.f === 'when' && !(plan.asks || []).some(b => b.i === a.i && b.f === 'when')).map(a => ({ ...a, opts: lgWhenOpts(R[a.i], now) })), ...(plan.asks || [])] };
+  const asks = lgAsksQ(R), W = asks.filter(a => a.f === 'when'); for (const a of W) a.opts = lgWhenOpts(R[a.i], now);
   if (plan.recs.words && R !== plan.recs) R.words = R.length === n0 ? plan.recs.words : null;
   return { ...plan, recs: R, asks: asks.filter(a => a.f === 'dose').concat(W, (R.length === n0 ? plan.asks || [] : []).filter(a => a.f === 'whom'), asks.filter(a => a.f !== 'when' && a.f !== 'dose')) };
 }
