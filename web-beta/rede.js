@@ -170,10 +170,10 @@ function mdRead(text) {
   const T = (mdFlat(text).replace(/½/g, ' 1/2 ').match(/\d+(?:[.,]\d+)*(?:\/\d+(?![\d.,]*\s*(?:ml|mg)))?|[a-zµ]+(?:'(?=[a-z]))?|[^\s\w]/g) || []);
   const num = w => w == null ? null : /^\d/.test(w) ? null : w in big ? big[w] : typeof NW[w] === 'number' ? NW[w] : null;
   const U = Object.entries(MD_UNIT).map(([u, r]) => [u, new RegExp('^(?:' + r + ')$')]), unit = w => { if (!w) return ''; for (const [u, r] of U) if (r.test(w)) return u; return new RegExp('^(?:' + MD_OTHER + ')$').test(w) ? 'x' : new RegExp('^(?:' + MD_TIMEU + ')$').test(w) ? 't' : ''; };
-  const Q = [], H = []; let many = false;
+  const Q = [], H = []; let many = false, loose = false; // loose: something that may be an hour and was not read as one
   const more = MD_MORE[L].test(mdFlat(text)), each = /\b(?:cada|each|chaque)\s+(?!\d)/.test(mdFlat(text));
   // hours: "às 8", "8h30", "14:00", "às oito e meia", "8 da manhã", "at 3pm"
-  const BEFORE = /^(?:as|pelas|pela|at|las|la|vers|around|about|by|until|till|ate|desde|das|from|since|before|after|depuis)$/;
+  const BEFORE = /^(?:@|as|pelas|pela|at|las|la|vers|around|about|by|until|till|ate|desde|das|from|since|before|after|depuis)$/;
   // the half of the day, when it is said ("às 2 da tarde", "at 2pm"); x: the hour can only be that one
   const hour = (h, m, at, to, exact) => { const a = T.slice(to, to + 7).join(' '), b = T.slice(Math.max(0, at - 5), at).join(' '), x = new RegExp('^(?:(?!(?:as|at|las|vers)\\b)\\S+ ){0,4}?' + MD_HALF).exec(a) || new RegExp(MD_HALF + ' (?:(?:as|at|a|las|la|vers|pelas|around|about) ?)*$').exec(b), k = x && x.slice(1).findIndex(Boolean); if (x && h <= 12) { if (k === 0 || k === 2 && h >= 5 && h < 12) h = h % 12 + 12; else if (h === 12 && k > 0) h = 0; } H.push({ h, m, x: exact || !!x || h > 12 || h === 0 }); };
   for (let i = 0; i < T.length; i++) {
@@ -182,6 +182,8 @@ function mdRead(text) {
     if (/^(?:meio|midi|noon|mediodia|midday|minuit|midnight|medianoche)$/.test(w) && (w !== 'meio' || n === 'dia' || n === '-' && T[i + 2] === 'dia')) { H.push({ h: /minuit|midnight|medianoche/.test(w) ? 0 : 12, m: 0, x: true }); if (w === 'meio') i += n === '-' ? 2 : 1; continue; }
     if (w === 'meia' && (n === 'noite' || n === '-' && T[i + 2] === 'noite')) { H.push({ h: 0, m: 0, x: true }); i += n === '-' ? 2 : 1; continue; }
     if (/^\d+$/.test(w) && +w < 25 && (n === ':' || n === 'h') && /^\d\d$/.test(T[i + 2] || '') && !unit(T[i + 3])) { hour(+w % 24, +T[i + 2], i, i + 3, /^0/.test(w)); i += 2; if (/^(?:am|pm)$/.test(T[i + 1] || '')) i++; continue; }
+    // "at 7.10", "1.55pm", "@ 0830": the two last figures are the minutes
+    { const g = /^(\d{1,2})\.(\d\d)$/.exec(w) || BEFORE.test(p || '') && /^([01]\d|2[0-3])(\d\d)$/.exec(w), z = n === '.' ? T[i + 2] : n, ap = /^(?:[ap]m|h)$/.test(z || ''); if (g && +g[1] < 25 && +g[2] < 60 && (ap || BEFORE.test(p || '') && !unit(n))) { hour(+g[1] % 24, +g[2], i, i + 1, /^0/.test(w)); if (ap) i = z === n ? i + 1 : i + 2; continue; } }
     let v = null, j = i, s = w, half = false;
     if (/^\d/.test(w)) { v = /\//.test(w) ? +w.split('/')[0] / +w.split('/')[1] : parseFloat(w.replace(',', '.')); if (/[.,]\d{3}$/.test(w) || /[.,].*[.,]/.test(w)) v = NaN; j = i + 1; }
     else if (HALF.test(w) && unit(n) && unit(n) !== 't') { v = 0.5; j = i + 1; half = true; }
@@ -209,15 +211,15 @@ function mdRead(text) {
     if (u === 't' && !/^(?:h|horas?|hours?|heures?)$/.test(T[j])) { i = j; if (p && AND.test(p)) continue; continue; }
     if (u === 't' && (T[j + 1] === 'ago' || p === 'a' && T[i - 2] === 'y')) { i = j; continue; }
     if (u === 't' || /^(?:am|pm)$/.test(T[j] || '') || BEFORE.test(p || '') && !u || p === 'a' && T[i - 2] !== undefined && L === 'fr' && !u || L === 'fr' && p === 'a' && u === 't' || L === 'pt' && p === 'a' && !u && v <= 12.5) {
-      let m = 0, q = j + (u === 't' || /^(?:am|pm)$/.test(T[j] || '') ? 1 : 0); // "8 h", "oito e meia", "8 e 20", "10h30"
-      if (u === 't' && !BEFORE.test(p || '') && !(L === 'fr' && p === 'a') && /^(?:horas?|hours?|heures?|h)$/.test(T[j]) && /^(?:ha|faz|hace|em|in|en|cada|every|chaque|toutes|durante|for|pendant|dans|a|daqui|de)$/.test(p || '')) { i = j; continue; }
-      if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1])) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
+      const ap = /^(?:am|pm)$/.test(T[j] || ''); let m = 0, q = j + (u === 't' || ap ? 1 : 0); // after am or pm there are no minutes ("11 am y 2 disparos"); "8 h", "oito e meia", "8 e 20", "10h30"
+      if (u === 't' && !BEFORE.test(p || '') && !(L === 'fr' && p === 'a') && /^(?:horas?|hours?|heures?|h)$/.test(T[j]) && /^(?:ha|faz|hace|em|in|en|cada|every|chaque|toutes|durante|for|pendant|dans|a|daqui|de)$/.test(p || '')) { if (p === 'de' && v < 25) loose = true; i = j; continue; } // ("son antibiotique de 13h")
+      if (ap) { /* the hour ends there */ } else if (/^\d\d$/.test(T[q] || '') && !unit(T[q + 1])) { m = +T[q]; q++; } else if (AND.test(T[q] || '')) { if (/^(?:meia|media|demie?)$/.test(T[q + 1] || '')) { m = 30; q += 2; } else if (/^(?:quarto|cuarto|quart)$/.test(T[q + 1] || '') || /^(?:um|un)$/.test(T[q + 1] || '') && /^quart/.test(T[q + 2] || '')) { m = 15; q += /^(?:um|un)$/.test(T[q + 1]) ? 3 : 2; } else { const x = /^\d+$/.test(T[q + 1] || '') ? +T[q + 1] : num(T[q + 1]); let y = num(T[q + 3]); if (x != null && x < 60 && !unit(T[q + 2]) && !BEFORE.test(T[q + 1])) { m = x; q += 2; if (x >= 20 && AND.test(T[q] || '') && y != null && y < 10 && !unit(T[q + 2])) { m += y; q += 2; } } } }
       if (v % 1 === 0.5) m = 30; hour(Math.floor(v) % 24, m, i, j, /^0\d/.test(w)); i = q - 1; continue;
     }
     if (/^(?:dia|day|jour|le)$/.test(p || '') && !u) { i = j - 1; continue; }
     Q.push({ v, u: u || '', s: s.replace(/ ([.,]) /g, '$1') + (u ? ' ' + T[j] : ''), w: u ? T[j] : '' }); i = u ? j : j - 1;
   }
-  return { Q, H, many: many || each, more, no: MD_NO[L].test(mdFlat(text)) };
+  return { Q, H, loose: loose || !H.length && Q.some(q => !q.u && q.v > 0), many: many || each, more, no: MD_NO[L].test(mdFlat(text)) };
 }
 // Words of time that this reading does not turn into an hour: the person is asked to look at it
 const MD_TODD = /\b(?:anteontem|antes de ontem|anteayer|antier|antes de ayer|avant-hier|avant hier|day before|(?:segunda|terca|quarta|quinta|sexta)(?:-| )feira|(?:na|esta|ultima) (?:segunda|terca|quarta|quinta|sexta)|sabado|domingo|(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semana|week|semaine|(?:ha|faz|hace|il y a) \S+ (?:dias?|jours?|noites?|noches?|nuits?)|(?:days?|nights?) ago|menos|moins|quarter to|(?:five|ten|twenty|twenty-five) to|para (?:as|a|la|las)(?= (?:\d|um|uma|dua|tre|qua|cin|sei|set|oit|nov|dez|onz|doz|una|dos|och|nue|die|onc|doc))|(?:um|un|y|et|a) (?:quarto|cuarto|quart|quarter)|cette nuit|esta madrugada|de madrugada|overnight)\b/;
@@ -226,7 +228,7 @@ const MD_LATE = /\b(?:tarde|noite|noche|anoche|evening|afternoon|tonight|night|s
 function mdTime(r) {
   const t = mdBase(), f = mdFlat(t), R = mdRead(t), one = new Set(R.H.map(h => h.h * 60 + h.m)).size, said = one === 1 || !one && (MD_AGO.test(f) || MD_AGOH.test(f)) || !one && MD_YDAY.test(f), w = mdWhen(t, lgCtx && lgCtx.t || Date.now()), h = new Date(r.ts).getHours();
   const off = said && one < 2 && Math.abs(w - r.ts) > 120e3, sure = R.H.every(x => x.x) || MD_YDAY.test(f), solo = lgDraft.filter(x => !x._unk).length === 1 && !(lgCtx.said2 || []).length && !lgCtx.edited;
-  return { w: off && one + (MD_AGO.test(f) || MD_AGOH.test(f) ? 1 : 0) > 0 && sure && solo && !MD_TODD.test(f) ? w : null, ask: off || MD_TODD.test(f) || h > 4 && h < 12 && MD_LATE.test(f) };
+  return { w: off && one + (MD_AGO.test(f) || MD_AGOH.test(f) ? 1 : 0) > 0 && sure && solo && !MD_TODD.test(f) ? w : null, ask: off || R.loose || MD_TODD.test(f) || h > 4 && h < 12 && MD_LATE.test(f) };
 }
 // The moment a sentence speaks of: one hour, "há 2 horas", "ontem". An hour with no half of the day is the last one that has passed
 function mdWhen(text, now) {
@@ -253,6 +255,8 @@ function mdDose(r) {
   if (!r.dose) return ''; if (r._mdman === r.dose) return r.dose; // (written or chosen by the person)
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
   if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p)) return '';
+  // "125 mg supositório": the strength of each one, with nobody saying how many. It is chosen, never taken as given
+  if (/^(?:mg|mcg|ui)$/.test(R.Q[0].u) && new RegExp('\\b(?:' + MD_UNIT.un + ')\\b').test(mdFlat(t))) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
 }
 const mdPlain = r => { const R = mdRead(mdSaid()); return !R.no && !R.many && R.Q.length === 1 && !mdOdd(mdDoseParts(r.dose)); };
@@ -294,6 +298,9 @@ function mdTwin(r, i) {
 // ---------- the steps before saving ----------
 // the name alone, when words of the sentence came with it ("Brufen não", "quase o Brufen")
 function mdClean(r) { if (r._mdman2 === r.name) return r.name || ''; { const v = /^(?:\S{1,3} )?(vitamin\p{L}*)((?: \S+)*)$/iu.exec(String(r.name || '').trim()); if (v && !mdNamed(r.name).list.length) return v[1].charAt(0).toUpperCase() + v[1].slice(1); } const M = mdNamed(r.name || '').list; if (M.length === 1) return mdKey(M[0].name) === mdKey(r.name) ? r.name : M[0].name; /* the same name keeps the letters the person used */ if (M.length) { const o = lgDraft.filter(x => x !== r && x.k === 'med'); return (M.find(m => !o.some(x => mdIs(x, m) && mdNamed(x.name || '').list.length === 1)) || M[0]).name; } const n = String(r.name || '').trim(); return n.split(/\s+/).length > 4 || MD_NO[mdL()].test(mdFlat(n)) ? '' : n; }
+// the name on the sheet is not the one that was said ("clavados" read as "Clavamox"): the person is asked to look at it
+const mdBare = w => w.replace(/(.)\1/g, '$1').replace(/[aeo]$/, '');
+const mdOther = name => { const S = new Set(mdKey(mdSaid() + ' ' + (lgCtx && lgCtx.text || '')).trim().split(' ').map(mdBare)); return mdKey(name).trim().split(' ').some(w => w.length > 3 && w !== 'vitamina' && !S.has(mdBare(w))); };
 let mdCur = null; // { i } a dose to confirm, { ask } a medicine with no record, { bottle: i }
 // true when there is still something to confirm: nothing is saved yet
 function mdGate() {
@@ -322,7 +329,7 @@ function mdOpen(i) {
   const n = T.indexOf(r) + 1, hh = h => `${String(h.h).padStart(2, '0')}:${String(h.m).padStart(2, '0')}`;
   openSheet(`<h3>${T.length > 1 ? tx('Confirma a toma {a} de {b}', { a: n, b: T.length }) : 'Confirma a toma'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
     ${twin ? `<div class="card mdtwin" role="alert"><b data-notr>${esc(tx('Já há uma toma de {a} às {b}.', { a: twin.name, b: hm(twin.ts) }) + (twin.dose ? ` (${twin.dose})` : ''))}</b><p>É outra toma ou é a mesma?</p></div>` : ''}
-    <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>
+    <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>${name && !r._mdin && r._mdman2 !== r.name && mdOther(name) ? `<p class="mdwarn">Este nome não está assim na frase. Confirma-o.</p>` : ''}
     <label class="mdf${dose ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
     ${!dose ? `<p class="mdwarn">A dose não ficou clara. Escolhe a que foi dada ou escreve-a.</p>${chips.length ? `<div class="row lgwopts">${chips.map(c => `<button class="btn" data-a="mdchip" data-v="${esc(c)}" data-notr>${esc(c)}</button>`).join('')}</div>` : ''}` : ''}
     <div class="row mdwhen"><label class="mdf">Hora<input id="mdtime" class="mdin" type="time" value="${hm(ts)}"></label><label class="mdf">Dia<input id="mdday" class="mdin mdd" type="date" value="${mdDay(ts)}"></label></div>

@@ -1566,6 +1566,7 @@ TR.push(
 ["Dose", "Dose", "Dosis", "Dose"],
 ["A dose não ficou clara. Escolhe a que foi dada ou escreve-a.", "The dose was not clear. Choose the one that was given or write it.", "La dosis no quedó clara. Elige la que se dio o escríbela.", "La dose n'est pas claire. Choisis celle qui a été donnée ou écris-la."],
 ["Confirma também a hora.", "Please check the time too.", "Confirma también la hora.", "Vérifie aussi l'heure."],
+["Este nome não está assim na frase. Confirma-o.", "This name is not in the sentence like this. Please check it.", "Este nombre no está así en la frase. Confírmalo.", "Ce nom n'est pas écrit ainsi dans la phrase. Vérifie-le."],
 ["Na frase há outra hora: {a}.", "The sentence has another time: {a}.", "En la frase hay otra hora: {a}.", "La phrase contient une autre heure : {a}."],
 ["Na frase há outra quantidade: {a}.", "The sentence has another amount: {a}.", "En la frase hay otra cantidad: {a}.", "La phrase contient une autre quantité : {a}."],
 ["Na frase há mais do que uma vez.", "The sentence says more than once.", "En la frase hay más de una vez.", "La phrase parle de plusieurs fois."],
