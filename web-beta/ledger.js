@@ -1081,13 +1081,13 @@ function lgTwoMeds(s, L, lc) {
   });
 }
 // "foi à consulta dos dois meses, pesou 4,8 kg": going there is what happened, so it stays as a note of its own, and so
-// does a visit with no "na" or "at the" before it ("consulta dos 2 meses: 5,2 kg") (T-104y)
+// does a visit with no "na" or "at the" before it ("consulta dos 2 meses, pesou 5,2 kg"); with a colon it is a heading (T-104y)
 // "com 2 meses pesou 5,2 kg", "at 4 months he weighs": the age is never the weight or the length (T-104y)
 const LG_AGE = /\b\d+(?:p\d+)? ?(?:dias?|days?|jours?|semanas?|weeks?|semaines?|mes|meses|months?|mois|anos?|years?|ans?)\b/g;
 const LG_WENT = { pt: /\b(?:foi|fui|fomos|foram|vai|vamos|levei(?: ?[- ]?[oa]s?)?|levamos|levamo[- ]l[oa]s?|levou|teve|tivemos|tive|viemos|veio|vim|voltamos|voltou)(?: (?:com )?(?:ele|ela|o bebe|a bebe|o menino|a menina|hoje|ontem|de manha|a tarde|la|so))*(?: (?:ao|a|as|na|no|da|do|uma|a uma))?\s*$/, es: /\b(?:fue|fui|fuimos|fueron|va|vamos|lleve|llevamos|llevo|tuvo|tuvimos|volvimos|venimos)(?: (?:con )?(?:el|ella|el bebe|la bebe|hoy|ayer|al bebe))*(?: (?:a|al|a la|de|de la|una|la))?\s*$/, en: /\b(?:went|gone|going|go|took|taken|had|came back|been)(?: (?:him|her|baby|the baby|today|yesterday))*(?: (?:to|for|from))?(?: (?:the|his|her|a|our))?\s*$/, fr: /\b(?:allee?s?|alle|emmenee?|amenee?|passee?s?|eu|sommes|revenue?s?)(?: (?:aujourd hui|hier|bebe))*(?: (?:a|de|la|sa|une))*\s*$/ };
 function lgForms0(s, L, lc) {
   // measured at a visit: the visit (and the age it is for) is where it was, not one more value ("consulta dos 2 meses: 5,2 kg")
-  if (/\d ?(?:kg|cm|quilos?|kilos?|lb)\b/.test(lgFlatS(s))) s = lgSwap(s, LG_ATVISIT[lc], (m, f, o) => LG_WENT[lc].test(f.slice(0, m.index)) || !/^(?:(?:hoje|hoy) )?(?:n[ao]s?|en|as?|at|chez|au) /.test(m[0]) ? o.slice(m.index, m.index + m[0].length).replace(/[\s,:]*$/, ', ') : ' ').replace(/^[\s,:]+/, '');
+  if (/\d ?(?:kg|cm|quilos?|kilos?|lb)\b/.test(lgFlatS(s))) s = lgSwap(s, LG_ATVISIT[lc], (m, f, o) => LG_WENT[lc].test(f.slice(0, m.index)) || !/:$/.test(m[0]) && !/^(?:(?:hoje|hoy) )?(?:n[ao]s?|en|as?|at|chez|au) /.test(m[0]) ? o.slice(m.index, m.index + m[0].length).replace(/[\s,:]*$/, ', ') : ' ').replace(/^[\s,:]+/, '');
   // "quinze minutos de cada lado" and nothing more is a breastfeed
   { const f = lgFlatS(s).replace(/p(?=\d)/g, '.'); if (!lgWordKinds(L, f).length && /\d ?min/.test(f) && (LG_EACH.test(f) || L.left.test(' ' + f + ' ') && L.right.test(' ' + f + ' ')) && !L.sym.test(f)) s = { pt: 'mamou ', es: 'mamó ', en: 'breastfed ', fr: 'a tété ' }[lc] + s; }
   // "dei brufen e duas colheres de papa": what was eaten is a meal, never part of the name of the medicine

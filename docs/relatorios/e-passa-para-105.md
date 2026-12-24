@@ -50,4 +50,3 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 
 - «Caiu da cama às 14h e dei 5 ml de brufen» fica uma só toma, com o nome «Caiu cama Brufen» e a hora da queda. A 103 faz o mesmo. A toma pede sempre confirmação no ecrã.
 - Na conversa contínua, «engasgou-se com o leite» fica como sintoma e uma queda como «Não percebi», sem o número de emergência. Escritas na barra, vão para o assistente com o aviso. Já era assim na 103.
-- «Consulta dos 2 meses: 5,2 kg», com dois pontos: o peso fica certo e a visita aparece em «Não percebi».
