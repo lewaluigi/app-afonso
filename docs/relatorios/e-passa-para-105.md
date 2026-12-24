@@ -75,3 +75,5 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 - «weighs 7 lb 4 oz», em texto, propõe um biberão vazio e deixa a frase em «Não percebi», à vista (igual na 103).
 - «measures 0.5 m», em inglês, fica em «Não percebi».
 - «corrige o peso para 3,2» mostra o registo para abrir, em vez de propor já o valor novo.
+- Da nona verificação (`e-verificador-104-9.md`): «mede sessenta e sete metros» grava 67 cm; «mede 0,67 m», «tá pesando 3184» e «tá medindo 670 mm» ficam em «Não percebi»; «o carrinho pesa 12 kg» fica como peso do bebé; importar -3 kg ou «2,715» em texto; um ficheiro com muitos valores impossíveis pergunta um a um; «muda o peso para 4120 gramas» cria um registo; textos da pergunta em unidades imperiais e sem data de nascimento; o campo do peso ao nascer fica com «abc».
+- Com a `app.js` da 103 e o resto novo, a pergunta «quanto pesa?» e o PDF falham até a atualização acabar.

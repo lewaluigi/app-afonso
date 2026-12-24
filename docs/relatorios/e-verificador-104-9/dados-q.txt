@@ -1,0 +1,18 @@
+início 101 [ 'afonso-v101' ]
+  caches [ 'afonso-v104' ]
+  101 -> 104: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  104 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 104: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 102 [ 'afonso-v102' ]
+  caches [ 'afonso-v104' ]
+  102 -> 104: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  104 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 104: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 103 [ 'afonso-v103' ]
+  caches [ 'afonso-v104' ]
+  103 -> 104: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  104 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 104: 944 registos, 0 em falta, 0 mudados, 0 erros 

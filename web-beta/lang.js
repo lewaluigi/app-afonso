@@ -1680,6 +1680,8 @@ TR.push(
 ["Essa hora ainda não chegou", "That time has not come yet", "Esa hora aún no ha llegado", "Cette heure n'est pas encore arrivée"],
 ["Nada para guardar", "Nothing to save", "Nada que guardar", "Rien à enregistrer"],
 ["Juntei outra toma: confirma-a a seguir", "Another dose was added: confirm it next", "Añadí otra toma: confírmala a continuación", "Une autre prise a été ajoutée : confirme-la ensuite"],
+["Nada foi guardado.", "Nothing was saved.", "No se guardó nada.", "Rien n'a été enregistré."],
+["Nada foi guardado, nem os outros registos da frase.", "Nothing was saved, nor the other entries in the phrase.", "No se guardó nada, tampoco los otros registros de la frase.", "Rien n'a été enregistré, ni les autres notes de la phrase."],
 ["Nada foi guardado. A toma de {a} não ficou registada.", "Nothing was saved. The dose of {a} was not logged.", "No se guardó nada. La toma de {a} no quedó registrada.", "Rien n'a été enregistré. La prise de {a} n'a pas été notée."]
 );
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }

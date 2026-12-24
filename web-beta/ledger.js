@@ -837,7 +837,7 @@ function lgUnsure(L, c, recs, now) {
   // "esquerda 14 minutos e direita 5 minutos": the minutes of the second side are taken, not a time heard wrong (T-56)
   { const sd = recs.find(r => r.lm > 0 && r.rm > 0); if (sd) d.rest = d.rest.replace(/\b(\d+) (?:min\w*)\b/g, (m, v) => +v === sd.lm || +v === sd.rm ? v : m); }
   for (const r of recs) for (const k of ['ml', 'kg', 'cm', 'hc', 'c', 'lm', 'rm', 'dose']) if (r[k] != null) String(r[k]).split(/[^\d.,]+/).filter(Boolean).forEach(v => { used.add(String(parseFloat(String(v).replace(',', '.')))); if (k === 'kg' || k === 'c' || k === 'hc') { const [a, b] = String(r[k]).split('.'); used.add(a); if (b) used.add(String(+b.padEnd(3, '0'))); used.add(b); } });
-  for (const r of recs) for (const [k, m] of [['kg', 1000], ['cm', 10], ['cm', 0.01], ['hc', 10]]) if (r[k] > 0) used.add(String(+(r[k] * m).toFixed(3))); // "2715 gramas", "500 mm": the number as it was said, not a time
+  for (const r of recs) for (const [k, m] of [['kg', 1000], ['cm', 10], ['cm', 0.01], ['hc', 10]]) if (r[k] > 0) used.add(String(+(r[k] * m).toFixed(3))); for (const r of recs) if (r.kg > 0) for (const d of [0, 1, 2, 3]) used.add(String(+(r.kg / 0.45359237).toFixed(d))); // "2715 gramas", "500 mm": the number as it was said, not a time
   const W = d.rest.split(' ').filter(Boolean), left = W.filter((w, k) => /^\d/.test(w) && !used.has(String(parseFloat(w.replace(/[,p]/, '.')))) && !(W[k - 1] && /^(breast|sleep|tummy|pump|bath)$/.test(lgKindW(L, W[k - 1]) || '') && !/^\d/.test(W[k + 1] || '')) /* "mamou dez na esquerda": how long, its unit lost; asked, not a time */ && !(W[k + 1] && LG_COUNTED.test(W[k + 1])) && !(W[k - 1] && /^(das|dos|nas|nos|ambas|ambos|both|los|las|deux|les)$/.test(W[k - 1]) && +w === 2) && !(+w === 1 && W[k + 1] && !/^\d/.test(W[k + 1])));
   // "a temperatura estava nos 37,4 há 1 hora 90 min": a length of time no record takes is a time heard wrong
   // "a little while ago went to sleep at 6 30": a vague time and a clock time for one action
@@ -1183,7 +1183,7 @@ const lgSpoonW = (raw, u) => { const W = String(raw).split(/[\s-]+/), U = u.spli
 // ---------- what is not what it looks like (104) ----------
 // Head circumference said with its number: "perímetro cefálico 39,5", "39 de cabeça", "a cabeça mede 39" (T-06). Returns the
 // value and the phrase without it.
-const LG_HEADN = '(\\d{2,3}(?:p\\d+)?)(?!p?\\d)(?:\\s?(?:cm|mm|milimetros?|millimetres?|millimeters?|centimetros?|centimetres?|centimeters?|inches|in)\\b)?(?!\\s?(?:graus|degrees|grados|degres|min|ml|gotas|horas?|h\\b|kg|c\\b))';
+const LG_HEADN = '(\\d{1,3}(?:p\\d+)?)(?!p?\\d)(?:\\s?(?:cm|mm|milimetros?|millimetres?|millimeters?|centimetros?|centimetres?|centimeters?|inches|in)\\b)?(?!\\s?(?:graus|degrees|grados|degres|min|ml|gotas|horas?|h\\b|kg|c\\b))';
 const LG_HEADW = {
   pt: ['(?:(?:o |a )?(?:perimetro|circunferencia|tamanho|medida) (?:cefalic[ao]|cranian[ao]|da cabec(?:a|inha))|\\bpc\\b|(?:a |de |da )?cabec(?:a|inha)\\b)', '(?:mede|mediu|media|tem|tinha|esta|estava|vai|deu|com|de|em|nos|e|foi|ja|agora|quase|uns|cerca|hoje|ficou)', '(?:de|do|da)'],
   es: ['(?:(?:el |la )?(?:perimetro|circunferencia|tamano|medida) (?:cefalic[ao]|craneal|craneano|de (?:la )?cabeza)|\\bpc\\b|(?:la |de )?cabeza\\b)', '(?:mide|midio|tiene|tenia|esta|estaba|va|con|de|en|es|fue|ya|ahora|casi|unos|hoy|por)', '(?:de|del)'],
@@ -1217,7 +1217,7 @@ function lgHead(L, n) {
   if (L.temp.test(m[0])) return null;
   let v = lgNum(m[1]); if (IMPERIAL && v >= 10 && v <= 24) v = uOut('cm', v);
   if (/^\D*\d{3}\s?(?:mm|mil)/.test(m[0]) && v >= 150 && v <= 650) v = +(v / 10).toFixed(1); /* millimetres, said as such */
-  if (!(v >= 25 && v <= 60 || v >= 200 && v <= 600 || v >= 15 && v < 25 && /\d\s?(?:cm|cent)/.test(m[0]))) return null; // ("345", with no unit, is asked about: medidas.js)
+  if (!(v >= 25 && v <= 60 || v >= 200 && v <= 600 || v > 0 && v < 25 && /\d\s?(?:cm|cent)/.test(m[0]))) return null; // ("345", with no unit, is asked about: medidas.js)
   return { v, n: (n.slice(0, m.index) + ' ' + n.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim() };
 }
 // Where a temperature is taken: "trinta e sete e seis no rabinho" (T-18)

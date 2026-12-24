@@ -39,7 +39,7 @@ function msLast(key, ts, id) {
 // What the number may have been, from the number as written (raw, in the units of the screen): grams, ounces, pounds,
 // a comma in the wrong place, millimetres, metres, inches. At most two, the likeliest first.
 function msGuess(key, raw, m, near) {
-  const r = +raw, C = key === 'kg' ? [r / 1000, IMPERIAL ? r : r * MS_LB, IMPERIAL ? r * MS_LB / 16 : null, r / 10, IMPERIAL ? r / 10 * MS_LB : null, r / 100] : [r / 10, r * 100, IMPERIAL ? r : r * 2.54, IMPERIAL ? r * 2.54 / 10 : null, r / 100];
+  const r = +raw, C = key === 'kg' ? [r / 1000, IMPERIAL ? r : r * MS_LB, IMPERIAL ? r * MS_LB / 16 : null, r / 10, IMPERIAL ? r / 10 * MS_LB : null, r / 100] : [r / 10, r * 100, IMPERIAL ? r : r * 2.54, IMPERIAL ? r * 2.54 / 10 : null, r / 100, r * 10];
   const now = uOut(key, r), out = [], fit = [v => near && v >= near.v * 0.75 && v <= near.v * 1.4, v => msLevel(key, v, m) === 0, v => !out.length && msLevel(key, v, m) === 1]; // near the last one, usual for the age, possible
   for (const ok of fit) if (!out.length) for (const c of C) {
     if (c == null || !(c > 0)) continue; const v = +c.toFixed(key === 'kg' ? 3 : 1); if (Math.abs(v - now) < 0.001 || out.includes(v)) continue;
@@ -52,19 +52,21 @@ function msGuess(key, raw, m, near) {
 function msAskOf(key, v, o) {
   const k = MS_OF[key] || key, birth = k !== key, m = o && 'm' in o ? o.m : birth ? 0 : msAge(o && o.ts), raw = o && o.raw != null ? o.raw : uIn(k, v), near = birth || o && o.alone ? null : msLast(k, o && o.ts || Date.now(), o && o.id);
   let lv = msLevel(k, v, m); if (lv === 1 && near && v >= near.v * 0.75 && v <= near.v * 1.4) lv = 0;
-  return lv ? { key, k, v: +v, raw, lv, sug: msGuess(k, raw, m, near) } : null;
+  if (!lv) return null; let sug = o && o.unit && lv === 1 ? [] : msGuess(k, raw, m, near);
+  // a possible value is what the person most likely meant: another one is offered only when it would be usual
+  if (lv === 1) sug = sug.filter(x => msLevel(k, x, m) === 0 || near && x >= near.v * 0.75 && x <= near.v * 1.4); return { key, k, v: +v, raw, lv, sug };
 }
 const msU = k => k === 'kg' ? 'kg' : 'cm';
 // "2,715 kg": in the units of the screen
 const msVal = (k, v) => unitText(dc(+(+v).toFixed(k === 'kg' ? 3 : 1)) + UM + ' ' + msU(k)).replace(/ /g, '\u00a0'); // (the number and its unit stay on the same line)
 const msRaw = q => dc(q.raw) + (q.nou ? '' : ' ' + uLabel('(' + msU(q.k) + ')').slice(1, -1));
 const msName = key => tr({ kg: 'Peso', cm: 'Comprimento', hc: 'Perímetro cefálico', bw: 'Peso ao nascer', bl: 'Comprimento ao nascer' }[key]);
-const msTitle = q => q.sug.length ? tx('Querias dizer {a}?', { a: msVal(q.k, q.sug[0]) }) : q.lv === 1 ? tx('É mesmo {a}?', { a: msVal(q.k, q.v) }) : tr('Este valor não é possível.');
+const msTitle = q => q.sug.length && q.lv === 2 ? tx('Querias dizer {a}?', { a: msVal(q.k, q.sug[0]) }) : q.lv === 1 ? tx('É mesmo {a}?', { a: msVal(q.k, q.v) }) : tr('Este valor não é possível.');
 const msSay = q => tx('{a}: está escrito {b}.', { a: msName(q.key), b: msRaw(q) }) + (q.lv === 1 && !q.nou ? ' ' + tr('É invulgar para esta idade. Confirma antes de guardar.') : '');
 let msQ = null; // the question on the screen: { q, yes(v), back() }
 // the question goes away; on the form, its own buttons come back
 function msBar() { const c = msQ, b = $('#sheet .savebar'); msQ = null; if (c && c.bar && b) { b.innerHTML = c.bar; b.style.flexWrap = ''; } }
-const msBtns = q => `<button class="btn" data-a="msfix">Corrigir o número</button>${q.lv === 1 && !q.nou ? `<button class="btn${q.sug.length ? '' : ' pri'}" style="flex:1" data-a="mskeep" data-notr>${esc(tx('É mesmo {a}', { a: msVal(q.k, q.v) }))}</button>` : ''}${q.sug.map((v, i) => `<button class="btn${i ? '' : ' pri'}" style="${q.lv === 1 && !i ? 'flex:1 1 100%;order:-1' : 'flex:1'}" data-a="msyes" data-v="${v}" data-notr>${esc(tx(i ? 'Era {a}' : 'Sim, {a}', { a: msVal(q.k, v) }))}</button>`).join('')}`;
+const msBtns = q => `<button class="btn"${q.lv === 1 && !q.nou && q.sug.length ? ' style="flex:1 1 100%;order:1"' : ''} data-a="msfix">Corrigir o número</button>${q.lv === 1 && !q.nou ? `<button class="btn" style="flex:1" data-a="mskeep" data-notr>${esc(tx('É mesmo {a}', { a: msVal(q.k, q.v) }))}</button>` : ''}${q.sug.map((v, i) => `<button class="btn${i || q.lv === 1 ? '' : ' pri'}" style="flex:1" data-a="msyes" data-v="${v}" data-notr>${esc(tx(i || q.lv === 1 ? 'Era {a}' : 'Sim, {a}', { a: msVal(q.k, v) }))}</button>`).join('')}`;
 // inside the form, in place of its buttons: the numbers stay on the screen
 function msInline(q, cb) {
   const b = $('#sheet .savebar'); if (!b) return; msQ = { q, ...cb, bar: b.innerHTML }; $('#toast').classList.remove('on'); // (it would cover the question)
@@ -72,10 +74,10 @@ function msInline(q, cb) {
   const p = $('.pri', b) || $('button', b); if (p) p.focus({ preventScroll: true }); if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
 }
 // on a sheet of its own. extra: what is said below; back: "Voltar" instead of "Fechar"
-function msSheet(q, cb) {
+function msSheet(q, cb) { // cb.gate: closing it loses what was said, and rede.js says so (mdLost)
   msQ = { q, ...cb, sheet: true };
   openSheet(`<h3><span data-notr>${esc(msTitle(q))}</span><button class="btn sm" data-a="${cb.back ? 'msback' : 'close'}">${cb.back ? 'Voltar' : 'Fechar'}</button></h3>
-    <p class="mute" id="ms-ask" role="alert" data-notr>${esc((cb.pre ? cb.pre + ' ' : '') + msSay(q))}</p><div id="ms-new" hidden><label class="f"><span data-notr>${esc(msName(q.key) + ' ' + uLabel('(' + msU(q.k) + ')'))}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" id="msnum" value="${esc(dc(q.raw))}"></label></div>
+    <p class="mute" id="ms-ask"${cb.gate ? ' data-gate="1"' : ''} role="alert" data-notr>${esc((cb.pre ? cb.pre + ' ' : '') + msSay(q))}</p><div id="ms-new" hidden><label class="f"><span data-notr>${esc(msName(q.key) + ' ' + uLabel('(' + msU(q.k) + ')'))}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" id="msnum" value="${esc(dc(q.raw))}"></label></div>
     <div class="row savebar" style="flex-wrap:wrap">${msBtns(q)}${cb.skip ? `<button class="btn wide" data-a="msskip">${esc(cb.skip)}</button>` : ''}</div>`);
 }
 Object.assign(EXTRA_ACTIONS, {
@@ -106,7 +108,7 @@ function msForm(r, again, was) {
   // one written in the place of the other: a head longer than the baby, or 50 kg and 3,4 cm
   if (!msSure.swap && !(was && MS_KEYS.every(k => was[k] === r[k]))) for (const [a, b] of [['kg', 'cm'], ['kg', 'hc'], ['cm', 'hc']]) {
     if (!(r[a] > 0 && r[b] > 0)) continue; const m = msAge(r.ts), lv = (k, v) => msLevel(k, v, m), now = lv(a, r[a]) + lv(b, r[b]);
-    if ((a === 'cm' ? r[b] > r[a] && now <= 2 : lv(a, r[a]) && lv(b, r[b]) === 2) && lv(a, r[b]) + lv(b, r[a]) <= now) { msSwap(r, a, b, again); return true; }
+    if ((a === 'cm' ? r[b] > r[a] && now <= 2 : lv(a, r[a]) && lv(b, r[b]) === 2 && lv(a, r[b]) < 2 && lv(b, r[a]) < 2) && lv(a, r[b]) + lv(b, r[a]) <= now) { msSwap(r, a, b, again); return true; }
   }
   for (const key of MS_KEYS) {
     if (!(r[key] > 0) || msSure[key] === r[key]) continue; const el = $(`#sheet [name="${key}"]`), raw = el ? pNum(el.value) : null;
@@ -140,12 +142,13 @@ function msDraft() {
 }
 function msOfDraft(r, key) {
   const g = r._ms && r._ms.f === key && r[key] === r._ms.v ? r._ms : null; if (g) return { key, k: key, v: r[key], raw: g.raw, lv: 2, nou: !g.u, sug: [r[key]] }; // a number with no unit, or with the wrong one
-  return msAskOf(key, r[key], { ts: r.ts, id: r.id });
+  return msAskOf(key, r[key], { ts: r.ts, id: r.id, unit: typeof lgCtx === 'object' && lgCtx && MS_UNIT[key === 'kg' ? 'kg' : 'cm'].test(lgFlatS(vozFix(lgCtx.text || '', LANG))) });
 }
+const MS_UNIT = { kg: /\d ?(?:kgs?|quilos?|kilos?|g|grs?|gram\w*|gramm\w*|lbs?|pounds?|libras?|livres?)\b/, cm: /\d ?(?:cm|mm|m|cent\w*|metros?|metres?|meters?|in|inch\w*)\b/ }; // the unit was said: the number is what it says
 const msNote = r => { if (r.k !== 'growth' || r._unk) return ''; for (const key of MS_KEYS) { if (!(r[key] > 0) || r._msok && r._msok[key] === r[key]) continue; const q = msOfDraft(r, key); if (q) return msTitle(q); } return ''; };
 function msGate() {
   const x = msDraft(); if (!x) return false; const r = lgDraft[x.i], k = x.q.key;
-  msSheet(x.q, { opt: { ts: r.ts, id: r.id }, back() { lgSheet(); }, yes(v) { r[k] = v; delete r._ms; r._msok = { ...(r._msok || {}), [k]: v }; if (typeof lgHands === 'function' && lgHands() && micCur) micCur.stop('Guardar'); EXTRA_ACTIONS.lgsave(); } });
+  msSheet(x.q, { gate: true, opt: { ts: r.ts, id: r.id }, back() { lgSheet(); }, yes(v) { r[k] = v; delete r._ms; r._msok = { ...(r._msok || {}), [k]: v }; if (typeof lgHands === 'function' && lgHands() && micCur) micCur.stop('Guardar'); EXTRA_ACTIONS.lgsave(); } });
   if (typeof lgHands === 'function' && lgHands()) lgSay(msTitle(x.q) + ' ' + tr('Responde no ecrã.')); return true;
 }
 // a correction of a saved record by voice or text: true when it was asked

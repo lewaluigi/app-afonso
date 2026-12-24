@@ -1,0 +1,26 @@
+pt|A|caiu do sofá às 10 e bateu com a cabeça
+pt|A|caiu do sofá às 10 e bateu com a cabeça no chão
+pt|A|caiu do sofá às 10 e bateu com a cabeça. fralda às 12
+pt|A|caiu do sofá às 10 e bateu com a cabeça às 11
+pt|A|caiu da cama às 9 e ficou roxo
+pt|A|caiu da cama às 9, ficou mole e desmaiou
+br|A|caiu do berço às 10 e bateu a cabeça
+br|A|caiu do berço às 10 e desmaiou, troquei a fralda às 11
+en|A|fell off the sofa at 10 and hit his head
+en|A|fell off the sofa at 10 and hit her head. nappy at 11
+en|A|fell off the bed at 10 and fainted
+es|A|se cayó del sofá a las 10 y se golpeó la cabeza
+es|A|se cayó de la cama a las 10 y se desmayó, pañal a las 11
+fr|A|tombé du canapé à 10h et s'est cogné la tête
+fr|A|il est tombé du lit à 10h et ne réagit pas, couche à 11h
+pt|AM|está roxo dei 5 ml de brufen às 11
+pt|AM|caiu da cama dei 5 ml de brufen às 11
+pt|AM|está mole dei-lhe brufen
+pt|AM|não acorda dei brufen às 9
+en|AM|she's floppy gave 5 ml of calpol at 11
+en|AM|fell off the bed gave 5 ml of calpol at 11
+es|AM|se cayó de la cama le di 5 ml de dalsy a las 11
+fr|AM|tombé du lit donné 5 ml de doliprane à 11h
+pt|A|não acorda mudei a fralda às 9
+pt|A|está muito mole mamou às 10
+pt|A|está muito mole bebeu 90 ml às 10

@@ -33,10 +33,21 @@ Estes limites servem para apanhar enganos na escrita. Não dizem se o peso é bo
 
 | O quê | Comando | Resultado |
 |---|---|---|
-| Teste novo, 104 | `node tests/assistente/medidas.test.js` | 202 de 202 |
-| O mesmo teste na 103 | `PARA=<103>/web-beta node tests/assistente/medidas.test.js` | 18 de 164: falha, como deve (nas medidas vulgares a 103 passa) |
+| Teste novo, 104 | `node tests/assistente/medidas.test.js` | 227 de 227 |
+| O mesmo teste na 103 | `PARA=<103>/web-beta node tests/assistente/medidas.test.js` | 18 de 188: falha, como deve (só passam as medidas vulgares) |
 | Dois perigos seguidos e sinais graves (B3 e B4 do verificador) | `node tests/assistente/perigo-conversa.test.js` | 760 de 760 |
 | Erros de propósito | 20 alterações ao código, uma de cada vez | 20 apanhados (dois só depois de reforçar o teste: o PDF e os campos trocados) |
+
+## Nona verificação
+
+O verificador reprovou o `85ccd1e` (`e-verificador-104-9.md`). Corrigido:
+
+- Fechar na pergunta do peso, depois de confirmar uma toma na mesma frase, diz agora que a toma não ficou registada (V1).
+- «670 milímetros» por extenso já não vira biberão (V2), e «7 lb 4 oz» é um só peso (V3).
+- Um valor possível é sempre o que a pessoa escreveu: a pergunta é «É mesmo 1,35 kg?», nenhum botão vem destacado, e outro número só aparece se for normal para a idade e a unidade não tiver sido dita.
+- 4120 com 563 já não anda em círculo, «perímetro cefálico 4,35 cm» é perguntado como cabeça, e «2 mil e 600 gramas» são 2,6 kg.
+
+O teste novo falha no `85ccd1e` (201 de 226). Mais nove erros de propósito, todos apanhados (um só depois de reforçar o teste). No `robustez`, o peso ao nascer inventado estava em gramas (3200) e passou a 3,2 kg; o que o teste exige não mudou.
 
 ## Atualização a meio
 
