@@ -1,4 +1,12 @@
 'use strict';
+// Half an update: the page of 102 or 103 does not bring periodos.js, and without it nothing opens. It is asked for right here.
+if (typeof pdIn !== 'function' && typeof document !== 'undefined' && document.readyState === 'loading' && !document.querySelector('script[src="periodos.js"]')) document.write('<script src="periodos.js"><\/script>');
+if (typeof addEventListener === 'function' && typeof document !== 'undefined') addEventListener('load', () => { // not even so (no internet): said, instead of an empty screen
+  if (typeof pdIn === 'function' || document.querySelector('#half')) return;
+  const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+  document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+  document.querySelector('#half h1').textContent = t[0]; document.querySelector('#half p').textContent = t[1]; const b = document.querySelector('#half button'); b.textContent = t[2]; b.addEventListener('click', () => location.reload());
+});
 /* Data engine for the local assistant. Pure functions over the records: nothing here reads the screen,
    storage or the clock. Each question builds a context with adCtx({ list, now, settings, dob }), where
    list(k) is the app's own list (newest first, current baby only, deleted records already left out).

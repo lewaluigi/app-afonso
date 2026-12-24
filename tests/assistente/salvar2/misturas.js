@@ -20,7 +20,7 @@ const F = fs.readdirSync(nova).filter(f => /\.(js|css|html)$/.test(f) && !/^(sw|
     await c.addInitScript(() => { if (localStorage.getItem('_sem')) return; const now = Date.now(), d = new Date(now).toISOString().slice(0, 7); localStorage.setItem('_sem', '1'); for (const [k, v] of Object.entries({ me: 'Mãe', ver: 999, lang: 'pt', recs: [{ id: 'settings', k: 'settings', name: 'Bebé', birth: d + '-01', u: 1 }, { id: 'velho', k: 'med', name: 'Ben-u-ron', dose: '2 ml', ts: now - 30 * 36e5, u: 1, by: 'Mãe' }] })) if (k !== 'recs') { localStorage.setItem('bt:' + k, JSON.stringify(v)); localStorage.setItem('btb:' + k, JSON.stringify(v)); } });
     await q.goto(`http://127.0.0.1:${srv.address().port}/`).catch(() => { }); await q.waitForTimeout(1300);
     const est = () => q.evaluate(() => ({ half: !!document.querySelector('#half'), ecra: document.body.innerText.trim().length, meds: (() => { try { return [...recs.values()].filter(r => r.k === 'med' && !r.x && /brufen/i.test(r.name || '')).length; } catch (e) { return -1; } })() })).catch(e => ({ e: e.message }));
-    const id = nome + ' [' + modo + ']'; let a = await est();
+    const id = nome + ' [' + modo + ']'; let a = await est(); for (let i = 0; i < 30 && !a.half && !(a.ecra > 60); i++) { await q.waitForTimeout(300); a = await est(); } // a app pode estar a pedir tudo outra vez
     if (a.half || /half an update/.test(er.join())) { C['recompõe-se']++; L.ok(id + ': diz que a atualização ficou a meio', a.half || a.ecra > 60, [a, er]); await c.close(); srv.close(); continue; }
     L.ok(id + ': a app abre com alguma coisa no ecrã', a.ecra > 60, [a, er.slice(0, 3)]);
     if (a.ecra > 60) {

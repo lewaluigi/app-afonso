@@ -1,4 +1,6 @@
 'use strict';
+// Half an update: the page of 102 or 103 does not bring periodos.js, and without it nothing opens. It is asked for right here.
+if (typeof pdIn !== 'function' && typeof document !== 'undefined' && document.readyState === 'loading' && !document.querySelector('script[src="periodos.js"]')) document.write('<script src="periodos.js"><\/script>');
 /* Answers of the local assistant: from what nlu.js understood and what askdata.js computes, a short answer with the
    important number in large, one line of context, a small 7-day chart where it helps, 2 or 3 follow-up questions,
    an action button when there is one, and on top the reading of the question ("Biberões · hoje") with one-tap
