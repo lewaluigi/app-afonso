@@ -1871,8 +1871,19 @@ function lgRoute(text) {
   }
   return lgIsQuestion(text) && !(lgEnReport(text) && lgPlanOnce(text).recs.length) ? 'askold' : 'log';
 }
-function lgSubmit(text, voice) {
-  text = String(text || '').trim(); if (!text) return;
+// Half an update: this file is new and rede.js, or the app.js that warns when a sheet is closed, is still missing or old. Nothing
+// is read or kept from a sentence without the net of medicines: it is said, and what was said stays in the box.
+const LG_NET = 1;
+function lgHalf(text, broke) {
+  if (!broke && typeof mdGate === 'function' && typeof APP_NET === 'number') return false;
+  const T = { pt: 'A atualização da app ficou a meio e a frase não foi registada. Liga à internet, fecha a app e abre-a outra vez.', 'pt-BR': 'A atualização do app ficou pela metade e a frase não foi registrada. Conecte-se à internet, feche o app e abra de novo.', en: 'The app update stopped halfway and the sentence was not logged. Connect to the internet, close the app and open it again.', es: 'La actualización de la app se quedó a medias y la frase no se ha registrado. Conéctate a internet, cierra la app y ábrela otra vez.', fr: "La mise à jour de l'app s'est arrêtée à mi-chemin et la phrase n'a pas été notée. Connectez-vous à internet, fermez l'app et rouvrez-la." };
+  const el = $('#lgin'); if (el && text) el.value = text; alert((T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt) + (text ? '\n\n«' + text + '»' : '')); return true;
+}
+// an error halfway through a sentence never makes it vanish: it is said, and the sentence goes back to the box
+function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { if (e instanceof ReferenceError) lgHalf(String(text || '').trim(), true); throw e; } }
+function lgTalk(text) { try { lgTalk1(text); } catch (e) { if (e instanceof ReferenceError) lgHalf(String(text || '').trim(), true); throw e; } }
+function lgSubmit1(text, voice) {
+  text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   const to = lgRoute(text);
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
@@ -1888,8 +1899,8 @@ function lgSubmit(text, voice) {
   lgFlow(plan);
 }
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
-function lgTalk(text) {
-  text = String(text || '').trim(); if (!text || !me || VIEWER()) return;
+function lgTalk1(text) {
+  text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
   lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];
@@ -1997,6 +2008,7 @@ function lgwDone(a) {
   return !!a.answered;
 }
 function lgFlow(plan) {
+  if (lgHalf(lgCtx && lgCtx.text)) return;
   // a long talk: the records in the order of their times, and everything on the confirmation, questions included
   if (lgCtx && lgCtx.talk) { plan = lgSortPlan(plan); lgDraft = plan.recs; lgCtx.words = plan.recs.words || null; lgCtx.tq = { asks: plan.asks.slice(), seen: new Set(), n: 0 }; lgW = null; return lgSheet(); }
   lgDraft = plan.recs; if (lgCtx) lgCtx.words = plan.recs.words || null;
