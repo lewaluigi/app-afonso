@@ -434,7 +434,7 @@ Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta d
 | «às 14h e 7 à menina» ficava 14:07 e a segunda toma sem aviso | Um número seguido de uma pessoa | A hora fica 14:00, a dose vazia e a folha avisa |
 | «it has 5 ml of calpol», «il a 5 ml de doliprane» com a dose escrita | Ter, sem ninguém dizer que deu | Dose vazia |
 
-Prova da primeira (T-103u, `tests/assistente/salvar2/misturas.js`): 140 de 160 no código publicado, 140 de 140 no corrigido (`d-misturas.txt`). O corrigido recompõe-se mais vezes e por isso tem menos verificações por mistura. Quando ficam antigos o `app.js` e o `ledger.js`, a app é nessa abertura a 102, com o comportamento da 102. As outras duas: S4 e P4 em `rede.test.js`.
+Prova da primeira (T-103u, `tests/assistente/salvar2/misturas.js`): 140 de 160 no código publicado, 140 de 140 no corrigido, e 176 de 176 com 24 misturas ao acaso (`d-misturas.txt`). O corrigido recompõe-se mais vezes e por isso tem menos verificações por mistura. Quando ficam antigos o `app.js` e o `ledger.js`, a app é nessa abertura a 102, com o comportamento da 102. As outras duas: S4 e P4 em `rede.test.js`.
 
 **Convite da família (pedido de 24/12).** Relatório em `d-convite.md`. No teste com dois telemóveis simulados, com o código antigo, quem convida tem 23 registos, o browser recebe 23 e a app da Mãe fica com 0: é o problema que o utilizador viu. Na 103, o convite aberto num browser Android mostra primeiro «Copiar código», para colar na app. O histórico do browser continua a guardar a ligação completa, o que uma página não consegue apagar; o «Ler QR» dentro da app, na 104, evita passar pelo browser.
 
