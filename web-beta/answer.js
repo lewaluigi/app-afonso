@@ -589,6 +589,7 @@ function askOpen(text) {
 askState.hist2 = []; // what was asked in this session and the first line of each answer
 const askRun0 = askRun;
 askRun = function (text) {
+  askState.full = String(text || '').trim();
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);

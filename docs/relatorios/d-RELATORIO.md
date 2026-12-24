@@ -368,19 +368,37 @@ Pedida pelo dono em 23/12, em vez de mais regras por frase. Código: `web-beta/r
 
 **Como sabe que se falou de um medicamento**, por esta ordem: uma lista de nomes; palavras gerais («xarope», «antibiótico», «gotas») e unidades que só os medicamentos têm; uma palavra que não é corrente na língua; e uma parte da frase com um verbo de dar, uma quantidade pequena ou uma hora, sem nada que a explique (leite, comida, fralda, sono). Esta última regra, sozinha e sem lista nenhuma, apanhou 1300 das 1586 frases com toma dos quatro primeiros conjuntos.
 
-**Frases cegas.** Cinco conjuntos de 500 frases, em cinco línguas, escritos por agentes que não viram o código. Cada conjunto é cego só na primeira passagem. As saídas estão em `d-rede-cegas.txt`.
+**Garantia por construção.** Nenhuma lista nem regra apanha todas as maneiras de dizer um medicamento. Por isso, quando sobra alguma coisa por explicar numa frase, a folha de confirmação diz «Não percebi nenhum medicamento nesta frase.», com o botão «Registar toma» ao lado. É uma linha discreta, que não interrompe. Com sinais de alarme aparece por baixo dos conselhos.
 
-| Conjunto | Gravadas sem confirmação | Perdidas sem aviso | Dose errada já escrita |
-|---|---|---|---|
-| 1 | 1 (um nome com dois espaços, que o teste não reconheceu) | 59 | 4 |
-| 2 | 0 | 43 | 0 |
-| 3 | 0 | 6 | 0 |
-| 4 | 0 | 17 | 0 |
-| 5 | 0 | 4 (duas frases, lidas por texto e em conversa) | 0 |
-| Os cinco, depois das correções | 0 | 0 | 0 |
+**Frases cegas.** Conjuntos de 500 frases, em cinco línguas, escritos por agentes que não viram o código. Cada conjunto é cego só na primeira passagem. As saídas estão em `d-rede-cegas.txt`.
 
-As contagens são por leitura: cada frase de texto é lida também como conversa contínua. Uma toma perdida conta uma vez por leitura.
+| Conjunto | Gravadas sem confirmação | Perdidas sem aviso (leituras) | Frases com perda | Dose errada já escrita |
+|---|---|---|---|---|
+| 1 | 1 (um nome com dois espaços, que o teste não reconheceu) | 59 | | 4 |
+| 2 | 0 | 43 | | 0 |
+| 3 | 0 | 6 | | 0 |
+| 4 | 0 | 17 | | 0 |
+| 5 | 0 | 4 | 2 | 0 |
+| 6 | 0 | 5 | 3 | 0 |
+| 7 | 0 | 11 | 5 | 0 |
+| 8 | 0 | 5 | 3 | 0 |
+| 9 | a preencher | | | |
 
-**O que custa ao utilizador.** Nas 1701 frases normais de voz, sem medicamento, a app avisa sem razão em 19 (1,1%). Nas frases normais escritas de propósito para enganar, avisa em cerca de uma em cada seis. Na maior parte das tomas a dose tem de ser tocada ou escrita: a regra pedida esvazia-a sempre que há mais do que uma quantidade na frase, mesmo que a outra seja leite ou temperatura.
+As contagens são por leitura: cada frase de texto é lida também como conversa contínua. Os conjuntos 5 a 8 mostram porque foi precisa a garantia por construção: por mais regras que haja, ficavam sempre 2 a 5 frases em 500.
+
+**O que custa ao utilizador.** Em 1701 frases normais de voz, sem medicamento, a app faz uma pergunta sem razão em 24 (1,4%). A linha discreta aparece em cerca de uma em cada cinco. Nas frases normais escritas de propósito para enganar, a pergunta aparece em cerca de uma em cada quatro. Na maior parte das tomas a dose tem de ser tocada ou escrita: a regra pedida esvazia-a sempre que há mais do que uma quantidade na frase, mesmo que a outra seja leite ou temperatura.
+
+**Primeiro verificador independente: reprovada.** O relatório está em `d-verificador-rede.md`, sem edições, sobre o commit 8c4060d. Nenhuma toma foi gravada sem confirmação, mas havia seis defeitos graves, todos corrigidos e com teste:
+
+| Defeito | Correção | Teste |
+|---|---|---|
+| G1 Uma toma contada na mesma frase que uma pergunta perdia-se sem aviso | A app distingue «já dei brufen?» de «dei brufen há 2 horas posso dar mais?» | G1 em `rede.test.js`, erro R18 |
+| G2 Com mais de 300 letras e um sinal de alarme, a toma do fim perdia-se | O aviso lê a frase inteira | G2, R19 |
+| G3 «Guardar sem dose» estava tapado e não se conseguia tocar | O botão subiu e a barra deixou de tapar o conteúdo | G3 com toque real, R20 |
+| G4 Aparecia uma letra de vitamina que ninguém disse | «a» e «e» só contam quando estão escritas como letra da vitamina | G4, R21 |
+| G5 «2 da tarde» ficava 02:00; «ontem» e «há 2 horas» eram ignorados | A hora do aviso lê a parte do dia, «ontem» e «há…» | G5, R22 e R23 |
+| G6 Em mãos livres, um «sim» gravava com a folha já fechada | Fechar a folha desliga o microfone e a confirmação | G6, R24 |
+
+Também tinham ficado por apanhar cinco dos erros que o verificador pôs de propósito (m7, m8, m9, m12 e m13): têm agora teste (R25 a R29).
 
 **Erros de propósito:** `d-erros-103t.py`, saída em `d-erros-103t.txt`.

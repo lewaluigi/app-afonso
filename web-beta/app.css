@@ -614,10 +614,13 @@ summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summar
 #sheet .mdf .mdin[type=time]{font-size:1.5rem;padding-right:.3rem}
 #sheet .mdlack .mdin{box-shadow:inset 0 0 0 2px var(--amber);background:var(--amberbg)}
 .mdwhen,.mdbar{flex-wrap:wrap}
+#sheet .mdbar{position:static;box-shadow:none} /* nothing is covered, and with big letters the dose and the hour are passed before the button */
+.mdnd{margin:0 0 .4rem}
 .mdwhen .mdf{flex:1 1 9.5rem}
 .mdb{flex:1 1 8rem;hyphens:none}
 .mdwarn{color:var(--amber);font-weight:600;margin:.2rem 0 .6rem}
 .mdsaid{color:var(--mute);font-size:var(--t-body);margin:.6rem 0;overflow-wrap:anywhere}
 .mdbig{font-size:1.4rem;font-weight:700;margin:.4rem 0;overflow-wrap:anywhere}
 .mdmiss,.mdtwin{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber);overflow-wrap:anywhere}
+.mdnone{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0 .8rem}.mdnone p{margin:0;flex:1}.mdnone .btn{flex:none}
 .mdmiss p,.mdtwin p{margin:.2rem 0 .5rem}
