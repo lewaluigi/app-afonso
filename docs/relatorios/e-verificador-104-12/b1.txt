@@ -1,0 +1,40 @@
+pt|M|-|mede cinquenta e sete centímetros
+pt|M|-|mede cinquenta. e sete centímetros
+pt|M|-|mede cinquenta, e sete cm
+pt|S|-|mede oitenta. e cinco cm
+pt|M|-|pesa 4 kg e mede 55 cm
+pt|M|-|mede 55 cm e pesa 4 kg
+pt|M|-|pesa 4 kg e 55 cm
+pt|M|-|pesa 4 kg, e 55 cm de comprimento
+pt|M|-|pesa 4 kg e mede 5,5 cm
+pt|M|-|pesa 4 kg e 5,5 cm de comprimento
+pt|M|-|mudei a fralda às 10 e mede 5 cm
+pt|M|-|mudei a fralda às 10. e 5,6 cm de comprimento
+pt|M|-|mede 55 cm e perímetro cefálico 38 cm
+pt|M|-|mede 55 cm e cabeça trinta. e oito cm
+pt|M|-|perímetro cefálico trinta. e oito cm
+pt|M|-|mede 5 cm
+pt|M|-|mede 55 cm e 5 mm
+pt|M|-|comprimento 55 cm, cabeça 38 cm e pesa 4,2 kg
+br|M|-|tá medindo cinquenta. e sete centímetros e pesa 4 quilos
+br|M|-|mede 57 cm, pesa 4,2 kg e mamou às 10
+en|M|-|length fifty. and seven cm
+en|M|-|length fifty seven cm and weighs 4 kg
+en|M|-|weighs 4 kg and length 55 cm
+en|M|-|weighs 4 kg and 55 cm long
+en|M|-|weighs 4 kg and 5.5 cm long
+en|M|-|length 55 cm and head 38 cm
+en|M|-|nappy at 10 and length 5.5 cm
+es|S|-|mide ochenta. y cinco cm
+es|M|-|mide cincuenta y siete cm y pesa 4 kg
+es|M|-|pesa 4 kg y mide 55 cm
+es|M|-|pesa 4 kg y 55 cm
+es|M|-|perímetro cefálico treinta. y ocho cm
+es|M|-|mide 55 cm y cabeza 38 cm
+fr|M|-|mesure cinquante. et sept cm
+fr|M|-|mesure cinquante-sept cm et pèse 4 kg
+fr|M|-|pèse 4 kg et mesure 55 cm
+fr|M|-|pèse 4 kg et 5,5 cm de taille
+fr|M|-|taille 55 cm et périmètre crânien 38 cm
+fr|S|-|mesure soixante et onze cm
+fr|S|-|mesure soixante. et onze cm
