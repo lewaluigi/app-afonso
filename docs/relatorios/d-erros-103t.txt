@@ -47,3 +47,21 @@ R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vaz
 R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
 R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
 3 de 3 apanhados
+
+Código do commit fba3329, com a segunda guarda da dose (mdSimple). R2, R3 e R4 tiram agora as duas guardas; só com a antiga fora, a nova chega (R2, R3 e R4 «passavam»).
+$ python3 docs/relatorios/d-erros-103t.py R2,R3,R4,R5,R26,R33,R34,R29
+base: passou · rede: 765/765
+R2 a negação e a correção não esvaziam a dose · apanhado · ✗ T-103t pt texto dose vazia «enganei-me, brufen 4 ml» → [{"name":"Brufen","dose":"4 ml","h":"15:00","frase":"«enganei-me, brufen 4 ml»","opcoes":[],"avisos":[],"repetida
+R3 duas quantidades não esvaziam a dose · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+R4 dois medicamentos não esvaziam a dose · apanhado · ✗ T-103t pt dois nomes e uma toma: dose vazia → [{"name":"Protovit","dose":"12 gotas","h":"15:00","frase":"«Gurosan para a mãe, Protovit para o bebé: 12 gotas 9h»","opcoe
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","dose":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":[],"avisos":[],"repetida":false
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R29 passar pelo formulário dá a dose por certa (m13) · apanhado · ✗ T-103t pt m13 passar pelo formulário não dá a dose por certa → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":"5 ml"
+R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+R34 a quantidade longe do nome conta como dose (D1b) · passou · rede: 762/762
+7 de 8 apanhados
+
+R34 não tinha uma frase em que só contasse a distância; junta «dei brufen às 14h, 5 ml esta noite»:
+base: passou · rede: 767/767
+R34 a quantidade longe do nome conta como dose (D1b) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei brufen às 14h, 5 ml esta noite» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei brufen às 14h, 5 ml esta noite»","opco
+1 de 1 apanhados

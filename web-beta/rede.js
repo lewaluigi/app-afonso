@@ -265,16 +265,17 @@ function mdSimple(t) {
   const N = mdNames(), key = N.list.length === 1 ? new Set(N.list[0].key.split(' ')) : null; if (N.list.length > 1) return false;
   const isM = (w, i) => key ? key.has(w) && (w.length > 2 || i > 0 && key.has(T[i - 1]) && T[i - 1].length > 2) || key.has('vitamina') && MD1_GENW.has(w) && /^vitamin/.test(w) : MD1_GENW.has(w), M = T.map(isM), m0 = M.indexOf(true), m1 = M.lastIndexOf(true); if (m0 < 0 || M.slice(m0, m1 + 1).includes(false)) return false;
   const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'), U = T.map((w, i) => i).filter(i => !M[i] && du.test(T[i])); if (U.length !== 1) return false;
-  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) || and(T[q0 - 1]) && isN(T[q0 - 2]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
+  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) && q0 === U[0] /* "meio 5 ml" is not 5 ml */ || and(T[q0 - 1]) && isN(T[q0 - 2]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
   const gap = q1 < m0 ? T.slice(q1 + 1, m0) : m1 < q0 ? T.slice(m1 + 1, q0) : null; if (!gap || !(q1 < m0 ? gap.length < 3 && gap.every(w => /^(?:de|do|da|of|the|la|le|du|d|l|o|a|el)$/.test(w)) : !gap.length || gap.length === 1 && /^[,:]$/.test(gap[0]))) return false;
   // one moment: an hour, "now", "two hours ago", or a day and a part of the day that go with one hour
   const R = mdRead(t).H, now = T.filter(w => MD1_NOW.has(w)).length; if (new Set(R.map(h => h.h * 60 + h.m)).size > 1 || now > 1 || now && (R.length || T.some(w => MD1_WHEN.has(w) && w !== 'hoje' && w !== 'today' && w !== 'hoy'))) return false;
   const HR = /^(?:h|hs|hrs?|horas?|hours?|heures?)$/; // ("5 ml por dia", "3 dias" are not a moment)
   let w0 = -1, w1 = -1; const verb = T.findIndex(w => MD1_GAVE.has(w)), kid = new Set(mdKey(S().name || '').trim().split(' '));
-  for (let i = 0; i < T.length; i++) { const w = T[i]; if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
+  const val = w => /^\d/.test(w) ? parseFloat(w.replace(',', '.')) : NW[w];
+  for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
     if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
     if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
-    if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
+    if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) && !(val(T[i + 1]) < 5) /* "às 14h e 3 à menina" is another dose, not 14:03 */ || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
     return false; }
   return !(w0 >= 0 && w0 < Math.min(q0, m0) && w1 > Math.max(q1, m1)); // the time on one side only: "de manhã dei 5 ml de brufen à noite"
 }

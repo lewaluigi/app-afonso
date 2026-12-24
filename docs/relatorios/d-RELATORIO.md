@@ -418,6 +418,8 @@ O erro m8, que tinha passado, tem agora teste próprio (R26).
 
 **Confirmação do mesmo verificador: reprovada por uma variante do mesmo defeito.** Relatório em `d-verificador-rede-4.md`, sobre o commit 74e6752. O convite passou. Em 29 frases, como «dei brufen às 14h, 5 ml de antibiótico», todas as palavras eram inofensivas, mas a quantidade era de outra coisa (D1b). A regra passou a exigir também a forma da frase: a quantidade encostada ao nome, um só medicamento, um só momento, e quem deu antes do verbo. Teste: D1 em `rede.test.js`, erros R33 e R34.
 
+**Segunda confirmação: aprovada, com uma ressalva.** Relatório em `d-verificador-rede-5.md`, sobre o commit fba3329: 2736 leituras, zero gravadas sem confirmação, zero perdidas. A ressalva eram três frases raras («dei meio 5 ml de brufen»), em que a dose ainda vinha escrita. Pela regra do dono, uma dose errada sem aviso corrige-se antes de publicar: corrigido a seguir, com «há 5 ml», «dá 5 ml» (ninguém disse que foi dado) e «às 14h e 3 à menina» (outra toma, e não 14:03).
+
 Não é mais uma lista de palavras perigosas. É o contrário: uma lista curta das palavras que não mudam nada, e tudo o resto esvazia a dose. O custo é um toque a mais em quase todas as frases compridas.
 
 **Passam para a versão seguinte (não reprovam):** as horas e dias errados da lista única do terceiro verificador (127 frases, 103 delas com pedido para confirmar a hora em todos os modos e 11 sem alerta em nenhum, como «às 14h da véspera» e «às 14.30»), «brufen às 10h e ben-u-ron às 14h» que abre o segundo com a hora do primeiro e avisa que falta o outro, e os restantes menores do mesmo relatório.
