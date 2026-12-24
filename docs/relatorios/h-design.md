@@ -131,3 +131,26 @@ O oráculo corrigido encontrou um erro verdadeiro da app: as médias escreviam �
 ## 5. O que não foi testado em telemóvel real
 
 Nada foi: tudo correu no Chromium, com ecrãs simulados. Falta ver num iPhone e num Android: letra grande do sistema, tocar e deslizar nos gráficos, abrir e partilhar o PDF, ligar para o 112 a partir da folha, brilho das cores de madrugada, e leitores de ecrã.
+
+## 6. Passagem de 24/12: a grelha inteira do plano (T-106g)
+
+Base cfbb726. Só mudaram `graficos.js` e `app.css`. O que é preciso noutros ficheiros está em `106-para-juntar.md`.
+
+**O que ficou por provar:** cada combinação de língua, letra (100% e 200%) e unidades corre num só dos quatro temas, à vez: são 20 das 80 combinações. O tema só muda cores, não a disposição. Só foi medido a 390 px; a 320 px corre o ensaio `graficos` (letra a 100%). Nada foi visto num telemóvel real. A letra dentro dos desenhos pára nos 16 px, de propósito: a 200% o resto do cartão cresce e a tabela tem os mesmos valores.
+
+| Falha encontrada | Correção |
+|---|---|
+| De madrugada, xixi e cocó tinham a mesma cor nas barras e na legenda | a segunda série (cocó, sestas) tem riscas, em todos os temas |
+| «Sestas» e «hoje, até agora» distinguiam-se só por um tom mais claro | hoje é um contorno, nas barras, nos pontos e na legenda |
+| Nos intervalos entre refeições, os pontos de hoje eram mais claros e a legenda não o dizia | entrou na legenda, quando há intervalos hoje |
+| A 200%, as barras do sono tapavam o fim de «dom 20», «seg 21»; em 14 dias as datas ficavam coladas | mais espaço para o nome; com letra grande, uma data em cada duas (todas na tabela) |
+| Num só dia, a linha tocava na palavra «Cocó» | começa depois do nome |
+| Em Fahrenheit a escala era 96,8, 98,6, 100,4, 102,2, e a 200% saía do cartão | valores redondos: 98, 100, 102 |
+| Só um dos gráficos dizia a unidade da escala | ml, oz, min, h, °C ou °F por cima da escala |
+| «Dia» com 41 px de largura para tocar («Day» com 43) | 44 px no mínimo |
+
+**Ensaio** `node tests/assistente/desenho.test.js grelha`: 5 línguas, letra a 100% e 200%, métricas e imperiais, com 0, 1, 7 e 90 dias e uma semana difícil (mais 1000 ml por dia num só biberão, sete medicamentos com nomes compridos, 40,9 °C), em todos os períodos e nas três curvas. Mede texto sobre texto ou sobre marcas, texto fora do cartão, letra abaixo de 12 px, segunda série e hoje sem sinal próprio, contraste, alvos de 44 px, escala sem unidade e, sem dados, nenhum desenho.
+- Código antigo: 20 de 45 (`h-saidas/14-grelha-antes.txt`). Nesse ficheiro, os avisos «marca com pouco contraste» nos pontos de hoje medem o contorno, que era da cor do cartão; a falha verdadeira é «hoje só mais claro».
+- Código novo: 45 de 45 (`h-saidas/14-grelha-depois.txt`).
+
+**Verificação** `node tools/verificar.js --parte desenho,graficos,numeros,facil,brasil,linguas --trabalhos 1`: 6 de 6 partes (`h-saidas/14-verificar.txt`). Nenhum resultado esperado mudou. Capturas: `capturas/h-14-antes-…` e `h-14-depois-…`.

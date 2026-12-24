@@ -1,0 +1,47 @@
+✗ T-106g pt, letra 100%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(88, 86, 214),1,1,none|color(srgb 0.593961 0.589098 0.900314),1,1,none"]
+✓ T-106g pt, 100%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt, letra 100%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none"]
+✓ T-106g pt, 100%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt, letra 200%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha · [250,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(214, 80, 56),1,1,none|color(srgb 0.536706 0.201961 0.142118),1,1,none","7|7|line|texto sobre uma marca|qua 23"]
+✓ T-106g pt, 200%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt, letra 200%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha · [274,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none","7|7|line|texto sobre uma marca|qua 23","7|7|temp|texto fora do cartão|100,4"]
+✓ T-106g pt, 200%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt: a escala em Fahrenheit tem valores redondos · ["96,8","98,6","100,4","102,2"]
+✗ T-106g pt-BR, letra 100%, métricas, night: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none"]
+✓ T-106g pt-BR, 100%, m, night: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt-BR, letra 100%, imperiais, dawn: desenhos sem sobreposições, cortes nem cor sozinha · [263,"0|1|alvo pequeno|Dia|41|44","1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(214, 80, 56),1,1,none|color(srgb 0.536706 0.201961 0.142118),1,1,none","7|7|line|texto sobre uma marca|dom 20"]
+✓ T-106g pt-BR, 100%, i, dawn: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt-BR, letra 200%, métricas, dim: desenhos sem sobreposições, cortes nem cor sozinha · [250,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none","7|7|line|texto sobre uma marca|qua 23"]
+✓ T-106g pt-BR, 200%, m, dim: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt-BR, letra 200%, imperiais, day: desenhos sem sobreposições, cortes nem cor sozinha · [274,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(88, 86, 214),1,1,none|color(srgb 0.593961 0.589098 0.900314),1,1,none","7|7|line|texto sobre uma marca|qua 23","7|7|temp|texto fora do cartão|100,4"]
+✓ T-106g pt-BR, 200%, i, day: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g pt-BR: a escala em Fahrenheit tem valores redondos · ["96,8","98,6","100,4","102,2"]
+✗ T-106g en, letra 100%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha · [241,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(214, 80, 56),1,1,none|color(srgb 0.536706 0.201961 0.142118),1,1,none","7|7|line|texto sobre uma marca|Wed 23"]
+✓ T-106g en, 100%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g en, letra 100%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha · [260,"0|1|alvo pequeno|Day|43|44","1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none"]
+✓ T-106g en, 100%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g en, letra 200%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha · [251,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(88, 86, 214),1,1,none|color(srgb 0.593961 0.589098 0.900314),1,1,none","7|7|line|texto sobre uma marca|Wed 23"]
+✓ T-106g en, 200%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g en, letra 200%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha · [275,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none","7|7|line|texto sobre uma marca|Wed 23","7|7|temp|texto fora do cartão|100.4"]
+✓ T-106g en, 200%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g en: a escala em Fahrenheit tem valores redondos · ["96.8","98.6","100.4","102.2"]
+✗ T-106g es, letra 100%, métricas, dim: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none"]
+✓ T-106g es, 100%, m, dim: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g es, letra 100%, imperiais, day: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(88, 86, 214),1,1,none|color(srgb 0.593961 0.589098 0.900314),1,1,none"]
+✓ T-106g es, 100%, i, day: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g es, letra 200%, métricas, night: desenhos sem sobreposições, cortes nem cor sozinha · [247,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none","7|7|line|texto sobre uma marca|mié 23"]
+✓ T-106g es, 200%, m, night: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g es, letra 200%, imperiais, dawn: desenhos sem sobreposições, cortes nem cor sozinha · [271,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(214, 80, 56),1,1,none|color(srgb 0.536706 0.201961 0.142118),1,1,none","7|7|line|texto sobre uma marca|mié 23","7|7|temp|texto fora do cartão|100,4"]
+✓ T-106g es, 200%, i, dawn: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g es: a escala em Fahrenheit tem valores redondos · ["96,8","98,6","100,4","102,2"]
+✗ T-106g fr, letra 100%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(88, 86, 214),1,1,none|color(srgb 0.593961 0.589098 0.900314),1,1,none"]
+✓ T-106g fr, 100%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g fr, letra 100%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha · [235,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none"]
+✓ T-106g fr, 100%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g fr, letra 200%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha · [250,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(214, 80, 56),1,1,none|color(srgb 0.536706 0.201961 0.142118),1,1,none","7|7|line|texto sobre uma marca|mer 23"]
+✓ T-106g fr, 200%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g fr, letra 200%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha · [274,"1|1|ml|escala sem unidade","1|7|ml|hoje só mais claro","1|7|gap|hoje sem legenda","1|7|gap|marca com pouco contraste|f1|1","7|1|sleep|segunda série só com outra cor|rgb(146, 153, 220),1,1,none|color(srgb 0.396706 0.404784 0.560235),1,1,none","7|7|line|texto sobre uma marca|mer 23","7|7|temp|texto fora do cartão|100,4"]
+✓ T-106g fr, 200%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✗ T-106g fr: a escala em Fahrenheit tem valores redondos · ["96,8","98,6","100,4","102,2"]
+
+20/45

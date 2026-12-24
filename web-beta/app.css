@@ -285,9 +285,10 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .tl li.swipe.go::after{opacity:1}
 
 /* ---------- charts (graficos.js): the colour of the kind of record in --c, a softer step of it for the second part ---------- */
-.grc{--c2:color-mix(in srgb,var(--c) 62%,var(--card))}
+.grc{--c2:var(--c);--h:var(--c2);--c3:color-mix(in srgb,var(--c2) 30%,var(--card))} /* the second kind of a chart: stripes of --c2 on --c3; --h: the pattern, set in the drawing (plain colour without it) */
 .grc[data-gr=nappy]{--c2:var(--poo)}
 .grc h3{margin:0}
+.grsub button{min-width:var(--tap)}
 .grn{margin:var(--s1) 0 0;line-height:1.15}
 .grn b{font-size:var(--t-num);font-weight:750;letter-spacing:-.02em}
 .grn span{color:var(--mute);font-size:var(--t-sub)}
@@ -301,11 +302,14 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .gr .ax{stroke:var(--mute);stroke-width:1}
 .gr .avg{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 4;pointer-events:none}
 .gr .f1{fill:var(--c)}
-.gr .f2{fill:var(--c2)}
+.gr .f2{fill:var(--h)}
+.gr circle.f2,.gr .h1{fill:var(--c2)}
+.gr .h0{fill:var(--c3)}
 .gr .tk{fill:var(--fill)}
 .gr circle{stroke:var(--card);stroke-width:2}
 .gr .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.gr .now path,.gr .now rect{opacity:.55}
+.gr .now path,.gr .now rect{fill-opacity:.25;stroke:var(--c);stroke-width:1.5} /* today: an outline, not only a paler colour */
+.gr .now .f2{stroke:var(--c2)}
 .grv.sel .gr .b{opacity:.38}
 .grv.sel .gr .b[data-on]{opacity:1}
 .grv.sel .gr [data-on] circle{r:7px}
@@ -314,9 +318,9 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .gr .w1,.gr .w2{fill:var(--mute);opacity:.1}
 .grr{margin:var(--s2) 0 0;min-height:1.5em;font-size:var(--t-ui);color:var(--mute)}
 .grv.sel+.grr{color:var(--ink);font-weight:650}
-.grc .legend i.k2{background:var(--c2)}
+.grc .legend i.k2{background:repeating-linear-gradient(45deg,var(--c2) 0 2px,var(--c3) 2px 4px)}
 .grc .legend i.ka{height:0;width:1.1rem;border-top:2px dashed var(--mute);border-radius:0;background:none;vertical-align:middle}
-.grc .legend i.kn{background:var(--c);opacity:.55}
+.grc .legend i.kn{background:color-mix(in srgb,var(--c) 25%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
 .grt{margin-top:var(--s1)}
 .grt summary{min-height:var(--tap);display:flex;align-items:center;color:var(--mute);font-size:var(--t-sub);cursor:pointer;list-style:none}
 .grt summary::-webkit-details-marker{display:none}
@@ -693,7 +697,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 #sheet [data-a="lgwmic"],#sheet [data-a="askmic"],#sheet .mic{flex:none!important;min-width:var(--tap)}
 #sheet input[type=time]{min-width:max-content}
 /* the drawing is 340 units wide: where it is shown smaller its letter is larger, so that it is read at 12 px or more (T-29) */
-@container (max-width:21.5rem){.gr text{font-size:14px}}
+@container (max-width:21.5rem){.gr text{font-size:14px}.gr text.alt{display:none}}
 @container (max-width:19rem){.gr text{font-size:16px}}
 .reps .seg{flex-wrap:wrap}.reps .seg button{flex:1 1 auto;white-space:nowrap;padding-inline:var(--s2)}
 .alert.info .btn{margin-top:var(--s3);background:var(--card)}
@@ -701,7 +705,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .gr .f0{fill:var(--card);stroke:var(--c)}
 .gr .fm{fill:var(--med);stroke:var(--card);stroke-width:1.5}
 .gr .mid{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
-.gr .now circle{opacity:.55}
+.gr .now circle{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .gr text.mn{fill:var(--ink);font-weight:600}
 .grc .legend i.km{background:var(--med);transform:rotate(45deg);border-radius:0;width:.55rem;height:.55rem;margin-right:.4rem}
 .grc .legend i.kd{border-radius:50%}

@@ -1,0 +1,46 @@
+✓ T-106g pt, letra 100%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt, 100%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt, letra 100%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt, 100%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt, letra 200%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt, 200%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt, letra 200%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt, 200%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt: a escala em Fahrenheit tem valores redondos
+✓ T-106g pt-BR, letra 100%, métricas, night: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt-BR, 100%, m, night: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt-BR, letra 100%, imperiais, dawn: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt-BR, 100%, i, dawn: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt-BR, letra 200%, métricas, dim: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt-BR, 200%, m, dim: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt-BR, letra 200%, imperiais, day: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g pt-BR, 200%, i, day: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g pt-BR: a escala em Fahrenheit tem valores redondos
+✓ T-106g en, letra 100%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g en, 100%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g en, letra 100%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g en, 100%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g en, letra 200%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g en, 200%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g en, letra 200%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g en, 200%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g en: a escala em Fahrenheit tem valores redondos
+✓ T-106g es, letra 100%, métricas, dim: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g es, 100%, m, dim: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g es, letra 100%, imperiais, day: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g es, 100%, i, day: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g es, letra 200%, métricas, night: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g es, 200%, m, night: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g es, letra 200%, imperiais, dawn: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g es, 200%, i, dawn: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g es: a escala em Fahrenheit tem valores redondos
+✓ T-106g fr, letra 100%, métricas, day: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g fr, 100%, m, day: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g fr, letra 100%, imperiais, night: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g fr, 100%, i, night: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g fr, letra 200%, métricas, dawn: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g fr, 200%, m, dawn: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g fr, letra 200%, imperiais, dim: desenhos sem sobreposições, cortes nem cor sozinha
+✓ T-106g fr, 200%, i, dim: contraste do texto de 4,5 ou mais, sem erros
+✓ T-106g fr: a escala em Fahrenheit tem valores redondos
+exit=0 · 461 s
