@@ -29,3 +29,8 @@ $ PARA=<9c47843>/web-beta node tests/assistente/salvar2/misturas.js 12   (códig
 misturas: {"com confirmação":20,"com aviso":16,"recompõe-se":20,"102 inteira nas frases":32}
 
 140/160 passaram
+
+$ node tests/assistente/salvar2/misturas.js 24   (código novo, com o ensaio a esperar que a app acabe de se recompor)
+misturas: {"com confirmação":20,"com aviso":12,"recompõe-se":40,"102 inteira nas frases":40}
+
+176/176 passaram
