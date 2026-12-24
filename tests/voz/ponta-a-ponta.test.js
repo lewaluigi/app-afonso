@@ -118,7 +118,7 @@ let srv;
         // the parts shown as "Não percebi: …" are not saved; with nothing else there is no Guardar
         const keep = view.draft.filter(r => !r._unk);
         if (!keep.length) { if (await p.locator('#sheet [data-a="lgsave"]').count()) bad.push('Guardar sem registos'); await clean(p); }
-        else await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60);
+        else { await p.click('#sheet [data-a="lgsave"]'); await require('../assistente/rede-robo.js').confirmar(p); } await p.waitForTimeout(60);
         const saved = keep.length ? await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)) : [];
         if (await live(p) !== c0 + keep.length - keep.filter(r => r._upd).length && !keep.some(r => r._upd)) bad.push(`registos novos: ${await live(p) - c0} em vez de ${keep.length}`);
         if (saved.length !== keep.length) bad.push(`guardados ${saved.length} de ${keep.length}`);
@@ -213,7 +213,7 @@ let srv;
         if (/Não ouvi nada/.test(v.toast)) bad.push('"Não ouvi nada" por cima da confirmação');
         if (v.heard.replace(/\s+/g, ' ').trim() !== text.replace(/\s+/g, ' ').trim()) bad.push('texto ouvido incompleto no topo: ' + v.heard); else if (v.hues < Math.min(n, 6)) bad.push(`${v.hues} cores no texto para ${n} registos`);
         const tx0 = (G.textos || {})[text0]; if (tx0) tx0.forEach((t, k) => { if (t && v.draft[k] && v.draft[k].text !== t) bad.push(`texto «${v.draft[k].text}» em vez de «${t}»`); });
-        if (st === 'lgsave') { const c0 = await live(p); await p.click('#sheet [data-a="lgsave"]'); await p.waitForTimeout(60); const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)); if (saved.length !== n) bad.push(`guardados ${saved.length} de ${n}`); if (saved.some(r => Object.keys(r).some(x => x[0] === '_'))) bad.push('marca de trabalho guardada'); }
+        if (st === 'lgsave') { const c0 = await live(p); await p.click('#sheet [data-a="lgsave"]'); await require('../assistente/rede-robo.js').confirmar(p); await p.waitForTimeout(60); const saved = await p.evaluate(() => LS.get('lgLast', []).map(id => recs.get(id)).filter(Boolean)); if (saved.length !== n) bad.push(`guardados ${saved.length} de ${n}`); if (saved.some(r => Object.keys(r).some(x => x[0] === '_'))) bad.push('marca de trabalho guardada'); }
         if (bad.length) fail(lang, 'guião ' + how, text, bad.join('; ')); else out.ok++;
         await idle(p); await clean(p);
       }

@@ -201,7 +201,9 @@ const ACOES = {
     if (SEMS.has('texto')) return; await casa(t); const [f, esp] = um(FRASES)(agora() + t.atraso); await t.pg.fill('#lgin', f); await t.pg.press('#lgin', 'Enter'); await dorme(15); const ta = agora() + t.atraso, op = 'texto: ' + f;
     for (let i = 0; i < 5 && await t.pg.$('#sheet [data-a="lgwsave"]'); i++) { nota('pergunta', { f, q: await js(t, () => document.querySelector('#sheet').innerText.slice(0, 200)) }); mais(conta, 'texto: a app perguntou'); await clica(t, '#sheet [data-a="lgwsave"]'); await dorme(10); }
     if (!await t.pg.$('body.open #sheet [data-a="lgsave"]')) { const s = await js(t, () => [document.body.classList.contains('open'), document.querySelector('#sheet').innerText.slice(0, 300), document.querySelector('#toast').innerText]); erro('texto sem folha para confirmar', { f, s }); return js(t, () => closeSheet()); }
-    return cria(t, b, op, '#sheet [data-a="lgsave"]', x => { const y = { ...x, t0: ta - 3e3 }; return esp(y); }, ['s0', 's1', 'mid', 'loc']);
+    // um medicamento tem a sua própria confirmação (T-103t): é o toque nela que grava
+    let sel = '#sheet [data-a="lgsave"]'; if (await js(t, () => lgDraft.some(r => r.k === 'med'))) { await clica(t, sel); sel = await js(t, () => document.querySelector('#mddose') ? document.querySelector('#mddose').value ? '#sheet [data-a="mdok"]' : '#sheet [data-a="mdnodose"]' : ''); if (!sel) { erro('medicamento sem confirmação própria', { f }); return js(t, () => closeSheet()); } }
+    return cria(t, b, op, sel, x => { const y = { ...x, t0: ta - 3e3 }; return esp(y); }, ['s0', 's1', 'mid', 'loc']);
   },
   async editar(t, b, r) {
     r = r || await escolhe(t, b); if (!r || !await abreRegisto(t, r)) return; const mud = {}, F = async (n, v) => t.pg.fill(`#sheet [name="${n}"]`, v), chip = async (n, v) => { if (r[n] === v) return; await clica(t, `#sheet [data-n="${n}"] [data-v="${v}"]`); mud[n] = v; }; let ts = null;

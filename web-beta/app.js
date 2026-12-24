@@ -379,7 +379,7 @@ function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="g
 function closeSheet() {
   if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
-  document.body.classList.remove('open'); draft = null; }
+  mdLost(); document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
 // One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,

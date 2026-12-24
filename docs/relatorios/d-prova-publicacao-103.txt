@@ -1,0 +1,36 @@
+Prova da publicação da 103 a partir do commit da 103, f72eac4 (etiqueta pronta-103, ainda só local; cópia sem remoto; nada foi publicado)
+$ git rev-parse HEAD
+f72eac4f21c4c06f2ab9be188245954769aac5d5
+$ sh docs/live/publicar.sh
+aab-play.yml gerado
+web/ igual a web-beta/
+[detached HEAD b520221] Live: web/ igual a web-beta/ e apk.yml igual ao apk-beta.yml com os nomes do live
+ 17 files changed, 1063 insertions(+), 176 deletions(-)
+ create mode 100644 web/salvar.js
+Agora: git push para o ramo ccr-*, esperar por «Verificar tudo» verde neste commit, e só depois git push origin HEAD:main (sem isso a porta recusa a publicação)
+$ git diff --name-only f72eac4 HEAD
+.github/workflows/aab-play.yml
+.github/workflows/apk.yml
+web/app.css
+web/app.js
+web/backup.js
+web/cloud.js
+web/corrigir.js
+web/extras.js
+web/i18n.js
+web/index.html
+web/lang.js
+web/ledger.js
+web/nano.js
+web/privacidade.html
+web/salvar.js
+web/sw.js
+web/vozfix.js
+$ diff -rq web web-beta
+iguais
+$ web/ comparado com o web-beta/ da etiqueta
+iguais
+$ versão
+APP_VER = 103
+$ ficheiros das versões seguintes (periodos.js, graficos.js, caixa*.js)
+nenhum

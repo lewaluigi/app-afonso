@@ -647,6 +647,8 @@ function scList(q, H, text, now) {
 }
 function scOpen(text, voice) {
   if (scPass || !me || VIEWER()) return false;
+  // it names a medicine and no dose of it is in the diary: there is nothing to put right, it is a dose to log (the safety net, rede.js)
+  try { const N = mdNamed(text), D = list('med').filter(r => Math.abs(Date.now() - r.ts) < 48 * 3600e3); if ((N.list.length || N.gen) && !D.some(r => !N.list.length || N.list.some(m => mdIs(r, m)))) return false; } catch (e) { }
   let q = null; try { q = scRead(text); } catch (e) { return false; }
   if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { scTalkOpen(text, voice, { list: scList(X.q, X.H, text, Date.now()) }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
