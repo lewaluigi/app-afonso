@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 E = [
  ('R1 grava sem passar pela confirmação', 'ledger.js', 'if (mdGate()) return;', ''),
- ('R2 a negação e a correção não esvaziam a dose', 'rede.js', '|| R.no || R.many ||', '|| R.many ||'),
+ ('R2 a negação e a correção não esvaziam a dose', 'rede.js', '|| R.no || MD_UNSURE.test(mdFlat(t)) || R.many ||', '|| R.many ||'),
  ('R3 duas quantidades não esvaziam a dose', 'rede.js', 'R.Q.length !== 1', 'R.Q.length < 1'),
  ('R4 dois medicamentos não esvaziam a dose', 'rede.js', '|| names.size > 1 || meds.size > 1 ||', '||'),
  # há duas guardas para isto: a antiga (r._dq, posta por ledger.js) e a nova (mdOdd). Tirar só uma não muda nada no ecrã; tiram-se as duas
@@ -22,7 +22,7 @@ E = [
  ('R13 letra pequena', 'app.css', '#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1.7rem', '#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1rem'),
  ('R15 parte por explicar sem aviso', 'rede.js', 'if (!out.length) for (const c of mdLooseLeft', 'if (false) for (const c of mdLooseLeft'),
  ('R16 segunda toma sem aviso', 'rede.js', "out.push({ key: '+', name: '', plus: 1 })", "void 0"),
- ('R17 23:40 dito depois da meia-noite fica com a hora de agora', 'rede.js', 'x.setDate(x.getDate() - 1); ts', 'ts'),
+ ('R17 23:40 dito depois da meia-noite fica com a hora de agora', 'rede.js', '[at(x, h.m, 0), at(x, h.m, 1)]).filter(t => t <= now + 60e3)', '[at(x, h.m, 0), now]).filter(t => t <= now + 60e3)'),
  ('R18 toma contada dentro de uma pergunta (G1)', 'rede.js', 'if (mdTold(t)) return false;', ''),
  ('R19 o aviso só lê 300 letras (G2)', 'answer.js', "askState.full = String(text || '').trim();", "askState.full = text = String(text || '').trim().slice(0, 300);"),
  ('R20 «Guardar sem dose» por baixo da barra (G3)', 'app.css', '#sheet .mdbar{position:static;box-shadow:none}', '#sheet .mdbar{margin-top:-7rem;height:9rem}'),
