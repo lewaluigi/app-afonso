@@ -238,6 +238,7 @@ ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
 ul.list .t{font-weight:650}
 ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+body.open:has(#sheet [data-a="lgsave"],#sheet .mdbar) #toast{top:calc(var(--s2) + env(safe-area-inset-top));bottom:auto} /* never over "Guardar" nor "Confirmar toma" */
 #toast{flex-wrap:wrap}#toast span{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
 #toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
 

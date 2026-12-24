@@ -46,6 +46,10 @@ const MD_NO = {
 const MD_UNSURE = /\b(?:esqueci\w*|recus\w+|ia dar|iamos dar|ia-lhe dar|menos (?:de|do) que|menos de|mais (?:de|do) que|mais de|a dobrar|o dobro|forg[eo]t\w*|refus\w+|going to give|about to give|less than|more than|double|under|skip\w*|saltou|saltei|pulou|pulei|olvid\w+|rechaz\w+|iba a dar\w*|mas de|el doble|oubli\w+|allais (?:lui )?donner|moins de|plus de|le double)\b/;
 const MD_MORE = { pt: /\b(?:outr[oa]s?|de novo|novamente|ambos|ambas|os dois|as duas|repeti\w*|segund[oa]|volt(?:ei|ou|amos) a|torn(?:ei|ou|amos) a|idem|igual|o mesmo)\b/, en: /\b(?:another|again|both|second|repeat\w*|other one|ditto|the same|same again)\b/, es: /\b(?:otr[oa]s?|de nuevo|ambos|ambas|los dos|las dos dosis|repeti\w*|segund[oa]|volvi(?:o|mos)? a|idem|igual|lo mismo)\b/, fr: /\b(?:autres?|encore|a nouveau|de nouveau|les deux|deuxieme|seconde?|redonne\w*|repris\w*|remis\w*|retour|idem|pareil|la meme chose)\b/ };
 const MD_MILK = /\b(?:leite|leche|lait|milk|formula|formule|biberao|biberoes|biberon\w*|mamadeira|bottles?|mamou|mamo|mama|mamada|peito|pecho|tete|tetee|sein|breast\w*|nursed|fed|feed|agua|water|eau|bomba|tirei|extra\w+|pump\w*|express\w*|cha|sumo|jugo|zumo|juice|jus|papa|sopa)\b/;
+// "papá", "o papa", "papa dio" and, in French, "papa" are somebody and not food ("comeu a papa"): "o papá deu 6 ml de nurofen" speaks of no milk
+const mdMilk = text => { const t = String(text || '').normalize('NFC').replace(/(^|[^\p{L}])pap[áÁ](?!\p{L})/giu, '$1 '), l = mdL(); let f = mdFlat(t);
+  if (l === 'fr') f = f.replace(/\bpapa\b/g, ' '); else f = f.replace(/\b(?:o|do|ao|pelo|el|al|del|mi|su|tu|meu|teu|seu) papa\b/g, ' ').replace(/\bpapa(?= (?:(?:lhe|le|la|lo|ja|ya|ha|se|me|nos) )*(?:deu|dei|pos|foi|dio|puso|dado|da)\b)/g, ' ');
+  return MD_MILK.test(f); };
 
 const mdL = () => { const l = String(typeof LANG === 'string' ? LANG : 'pt').slice(0, 2); return MD_GEN[l] ? l : 'pt'; };
 // one letter of difference in names of six letters, two in names of nine: how the phone hears them
@@ -160,13 +164,15 @@ function mdRead1(text) {
   const J = W.slice(1).map((x, i) => W[i] + x); // a name heard in two pieces ("bru fen")
   for (const n of MD_NAMES) { const q = n.replace(/[^a-z0-9]+/g, ' '), hit = q.includes(' ') ? k.includes(' ' + q + ' ') : W.find(x => x === q || mdNear(x, q) && !mdWords().has(x)) || q.length > 5 && J.find(x => x === q); if (!hit) continue; const h = typeof hit === 'string' && hit !== q && MD_SET.has(hit) ? hit : q; if (!has(h)) add(h, MD_SHOW[h] || (h === q ? n.charAt(0).toUpperCase() + n.slice(1) : h.charAt(0).toUpperCase() + h.slice(1))); } // ("hydrocortisone" is not shown as "Hidrocortisona")
   const f = mdFlat(text); for (const l of Object.keys(MD_GEN)) if (l === mdL()) for (const m of f.matchAll(new RegExp(MD_GEN[l].source, 'g'))) { const v = /^vitamin(?:as?|es?|s)? ([a-ek]\d{0,2})$/.exec(m[0]); if (v && mdLetter(text, v[1])) { const nm = { pt: 'Vitamina ', en: 'Vitamin ', es: 'Vitamina ', fr: 'Vitamine ' }[l] + v[1].toUpperCase(); if (!out.some(x => mdKey(x.name) === mdKey(nm))) add(mdKey(nm).trim(), nm); } }
-  const Q = mdRead(text).Q, pump = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'pump'), nap = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'nappy' && (r.w || r.d)), feed = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'feed'), gen = MD_FOR.test(f) || MD_GEN[mdL()].test(f.replace(pump ? /bombinha/g : /$^/, '').replace(nap ? /\b(?:cremes?|creminho|creams?|cremas?|cremita|pommades?|pomadas?)\b/g : /$^/, '')) || mdL() === 'es' && !feed && !MD_MILK.test(f) && /\btomas?\b(?= de las? \d)/.test(f) || Q.some(q => /^(?:mg|mcg|ui|gt|un)$/.test(q.u)) || Q.some(q => q.u === 'ml' && q.v <= 20) && !MD_MILK.test(f) || Q.some(q => q.u === 'col' && q.v <= 20) && !MD_MILK.test(f) && !mdRx(MD_CARE, mdL()).test(f);
+  const Q = mdRead(text).Q, pump = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'pump'), nap = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'nappy' && (r.w || r.d)), feed = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'feed'), gen = MD_FOR.test(f) || MD_GEN[mdL()].test(f.replace(pump ? /bombinha/g : /$^/, '').replace(nap ? /\b(?:cremes?|creminho|creams?|cremas?|cremita|pommades?|pomadas?)\b/g : /$^/, '')) || mdL() === 'es' && !feed && !mdMilk(text) && /\btomas?\b(?= de las? \d)/.test(f) || Q.some(q => /^(?:mg|mcg|ui|gt|un)$/.test(q.u)) || Q.some(q => q.u === 'ml' && q.v <= 20) && !mdMilk(text) || Q.some(q => q.u === 'col' && q.v <= 20) && !mdMilk(text) && !mdRx(MD_CARE, mdL()).test(f);
   for (const w of mdStrange(text)) if (!has(w) && !(typeof NLU_TOX === 'object' && NLU_TOX.has.test(w) /* bleach is no medicine */)) add(w, w.charAt(0).toUpperCase() + w.slice(1), 1);
   // what the rest of the app also takes for a medicine (its own words), when nothing here did
   let app = false; try { const n = lgNorm(text), m = lgL().med.exec(n); app = !!m && !/^(?:medic[oa]s?|medical|dose|dosis|gotas|drops|gouttes)$/.test(m[0]); } catch (e) { }
   return { list: out, gen: gen || app };
 }
 // ---------- the amounts and the hours of a sentence, on their own ----------
+// "half a ml", "three and a half ml", "half an hour ago" are numbers; "spat half out" and "and a half came out" are not
+const MD_HALFN = /\b(?:and a half|half an?|half)(?= (?:mls?|millilit\w*|hours?|teaspoons?|tablespoons?|spoonfuls?|tsps?|past)\b)/g;
 function mdRead(text) {
   const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, AND = /^(?:e|y|et|and)$/, PT = /^(?:virgula|ponto|coma|punto|virgule|point|comma)$/, HALF = /^(?:meio|meia|medio|media|half|demi|demie)$/, ART = /^(?:um|uma|un|una|une|uno|one|a|an)$/;
   const big = { zero: 0, cero: 0, mil: 1000, mille: 1000, thousand: 1000, cem: 100, cento: 100, cien: 100, ciento: 100, cent: 100, cents: 100, hundred: 100 };
@@ -224,7 +230,7 @@ function mdRead(text) {
     if (/^(?:dia|day|jour|le)$/.test(p || '') && !u) { i = j - 1; continue; }
     Q.push({ v, u: u || '', i, j, s: s.replace(/ ([.,]) /g, '$1') + (u ? ' ' + T[j] : ''), w: u ? T[j] : '' }); i = u ? j : j - 1;
   }
-  return { Q, H, T, loose: loose || !H.length && Q.some(q => !q.u && q.v > 0), many: many || each, more: more || other, no: MD_NO[L].test(mdFlat(text)) };
+  return { Q, H, T, loose: loose || !H.length && Q.some(q => !q.u && q.v > 0), many: many || each, more: more || other, no: MD_NO[L].test(L === 'en' ? mdFlat(text).replace(MD_HALFN, ' ') : mdFlat(text)) };
 }
 // Words of time that this reading does not turn into an hour: the person is asked to look at it
 const MD_TODD = /\b(?:anteontem|antes de ontem|anteayer|antier|antes de ayer|avant-hier|avant hier|day before|(?:segunda|terca|quarta|quinta|sexta)(?:-| )feira|(?:na|esta|ultima) (?:segunda|terca|quarta|quinta|sexta)|sabado|domingo|(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|miercoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semana|week|semaine|(?:ha|faz|hace|il y a) \S+ (?:dias?|jours?|noites?|noches?|nuits?)|(?:days?|nights?) ago|menos|moins|quarter to|(?:five|ten|twenty|twenty-five) to|para (?:as|a|la|las)(?= (?:\d|um|uma|dua|tre|qua|cin|sei|set|oit|nov|dez|onz|doz|una|dos|och|nue|die|onc|doc))|(?:um|un|y|et|a) (?:quarto|cuarto|quart|quarter)|cette nuit|esta madrugada|de madrugada|overnight)\b/;
@@ -270,19 +276,19 @@ const mdFor = (T, k) => {
 // one medicine said once, the amount right next to its name, one moment, and whoever gave it before the verb. The rest: chosen by hand.
 const mdSet = s => new Set(s.split(' '));
 const MD1_GAVE = mdSet('dei demos deu deram pus gave given di dio dimos dieron puse donne mis'), MD1_TOOK = mdSet('tomou levou tomado had took tomo pris prise');
-const MD1_FAM = mdSet('pai mae avo avozinha vovo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo mamie papy papi maman nounou tata');
+const MD1_FAM = mdSet('papai mamae padre madre mami pai mae avo avozinha vovo ama baba tia tio dad mum mom daddy mummy nan granny grandma grandad grandpa nanny papa mama abuela abuelo mamie papy papi maman nounou tata');
 const MD1_KID = mdSet('bebe menino menina filho filha baby boy girl nene nino nina');
-const MD1_SMALL = mdSet('dado dada foi has ha o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se um una uma un an une j ai il elle on lui l d du avons por en this just esta este cette ce est ete');
+const MD1_SMALL = mdSet('pelo pela by par por su mi tu meu minha seu sua teu tua my his her mon ma son sa dado dada foi has ha o a os as ao aos de do da lhe eu nos ele ela the i we ve s he she him her it of at to in on el la le lo los las les al yo se um una uma un an une j ai il elle on lui l d du avons por en this just esta este cette ce est ete');
 const MD1_NOW = mdSet('agora now ahora maintenant'), MD1_WHEN = mdSet('hoje ontem manha tarde noite madrugada pelas pela today yesterday last morning afternoon evening night tonight noon midday midnight am pm h hoy ayer anoche manana noche mediodia medianoche hier matin soir midi minuit aujourd hui');
 const MD1_GENW = mdSet('xarope jarabe sirop syrup medicamento medicine medicament medicina remedio antibiotico antibiotic antibiotique vitamina vitamin vitamine gotas');
 function mdSimple(t) {
-  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, src = mdFlat(t).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\bapres[- ]midi\b/g, 'soir').replace(/\bmeio[- ]dia\b/g, 'noon').replace(/\bmeia[- ]noite\b/g, 'midnight').replace(/½/g, ' 1/2 ');
+  const L = mdL(), NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, src = mdFlat(t).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\bapres[- ]midi\b/g, 'soir').replace(/\bdemi-heure\b/g, 'demi heure').replace(/\bje (?=(?:(?:lui|l'|leur) ?)?ai donne\b)/g, '').replace(/\b(agora|ahora|hoje|now)( (?:mesmo|mismo))\b/g, '$1').replace(/\b(?:and a half|half a)(?= (?:mls?|millilit\w*)\b)/g, x => x === 'half a' ? 'half' : 'and half').replace(/\bmeio[- ]dia\b/g, 'noon').replace(/\bmeia[- ]noite\b/g, 'midnight').replace(/½/g, ' 1/2 ');
   const AGO = src.match(new RegExp(MD_AGO.source, 'g')) || [], f = src.replace(new RegExp(MD_AGO.source, 'g'), ' now '); if (/[^a-z0-9\s,.;:'\/-]/.test(f)) return false;
   const T = f.match(/\d+(?:[.,]\d+)*(?:\/\d+)?|[a-z]+|[,.;:]/g) || [], isN = w => /^\d/.test(w || '') || typeof NW[w] === 'number' || /^(?:mil|mille|thousand|cem|cento|cien|ciento|cents?|hundred|virgula|ponto|coma|punto|virgule|point|comma)$/.test(w || ''), half = w => /^(?:mei[oa]|medi[oa]|half|demie?|cuarto|quart|quarter)$/.test(w || ''), and = w => /^(?:e|y|et|and)$/.test(w || '');
   const N = mdNames(), key = N.list.length === 1 ? new Set(N.list[0].key.split(' ')) : null; if (N.list.length > 1) return false;
   const isM = (w, i) => key ? key.has(w) && (w.length > 2 || i > 0 && key.has(T[i - 1]) && T[i - 1].length > 2) || key.has('vitamina') && MD1_GENW.has(w) && /^vitamin/.test(w) : MD1_GENW.has(w), M = T.map(isM), m0 = M.indexOf(true), m1 = M.lastIndexOf(true); if (m0 < 0 || M.slice(m0, m1 + 1).includes(false)) return false;
   const du = new RegExp('^(?:' + Object.values(MD_UNIT).join('|') + ')$'), U = T.map((w, i) => i).filter(i => !M[i] && du.test(T[i])); if (U.length !== 1) return false;
-  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) && q0 === U[0] /* "meio 5 ml" is not 5 ml */ || and(T[q0 - 1]) && isN(T[q0 - 2]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
+  let q0 = U[0], q1 = U[0]; while (q0 > 0 && (isN(T[q0 - 1]) || half(T[q0 - 1]) && q0 === U[0] /* "meio 5 ml" is not 5 ml */ || and(T[q0 - 1]) && isN(T[q0 - 2]) || L === 'en' && half(T[q0 - 1]) && and(T[q0 - 2]) && isN(T[q0 - 3]))) q0--; if (q0 === q1) return false; if (and(T[q1 + 1]) && half(T[q1 + 2])) q1 += 2;
   const gap = q1 < m0 ? T.slice(q1 + 1, m0) : m1 < q0 ? T.slice(m1 + 1, q0) : null; if (!gap || !(q1 < m0 ? gap.length < 3 && gap.every(w => /^(?:de|do|da|of|the|la|le|du|d|l|o|a|el)$/.test(w)) : !gap.length || gap.length === 1 && /^[,:]$/.test(gap[0]))) return false;
   // one moment: an hour, "now", "two hours ago", or a day and a part of the day that go with one hour
   const R = mdRead(t).H, now = T.filter(w => MD1_NOW.has(w)).length; if (new Set(R.map(h => h.h * 60 + h.m)).size > 1 || now > 1 || now && (R.length || T.some(w => MD1_WHEN.has(w) && w !== 'hoje' && w !== 'today' && w !== 'hoy'))) return false;
@@ -291,7 +297,7 @@ function mdSimple(t) {
   const val = w => /^\d/.test(w) ? parseFloat(w.replace(',', '.')) : NW[w];
   for (let i = 0; i < T.length; i++) { const w = T[i]; if (w === 'ha' && !MD1_TOOK.has(T[i + 1]) && T[i + 1] !== 'dado' || w === 'da' && !i) return false; /* "há 5 ml", "dá 5 ml": nobody said it was given */ if (/^(?:has|s|ve|ai|avons)$/.test(w) || L === 'fr' && w === 'a' && (/^(?:il|elle|on)$/.test(T[i - 1] || '') || MD1_KID.has(T[i - 1]) || kid.has(T[i - 1])) && !/^(?:h|heures?)$/.test(T[i + 2] || '')) { const x = T[/^(?:just|lui)$/.test(T[i + 1] || '') ? i + 2 : i + 1]; if (!MD1_TOOK.has(x) && !MD1_GAVE.has(x)) return false; } /* "it has 5 ml", "il a 5 ml": nor here */ if (i >= q0 && i <= q1 || M[i] || /^[,.;:]$/.test(w)) continue;
     if (MD1_WHEN.has(w) || isN(w) || half(w) && (and(T[i - 1]) || HR.test(T[i + 1] || '')) || HR.test(w)) { if (w0 < 0) w0 = i; w1 = i; continue; }
-    if (MD1_FAM.has(w)) { if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && !(i === verb - 2)) return false; continue; }
+    if (MD1_FAM.has(w)) { if (/^(?:pelo|pela|by|par|por)$/.test(T[i - 1] || '') || /^(?:pelo|pela|by|par|por)$/.test(T[i - 2] || '') && MD1_SMALL.has(T[i - 1])) continue; /* "dado pelo pai" */ if (verb < 0 || i > verb || verb > Math.min(q0, m0) || i !== verb - 1 && i !== verb - 2 && !T.slice(i + 1, verb).every(x => /^(?:lhe|le|lui|l|la|a|ja|ya|ha|se|lo)$/.test(x))) return false; continue; }
     if (MD1_NOW.has(w) || MD1_GAVE.has(w) || MD1_TOOK.has(w) || MD1_KID.has(w) || MD1_SMALL.has(w) || kid.has(w) || and(w) && (isN(T[i + 1]) && !(val(T[i + 1]) < 5) /* "às 14h e 3 à menina" is another dose, not 14:03 */ || half(T[i + 1])) && i > w0 && w0 >= 0) continue;
     return false; }
   return !(w0 >= 0 && w0 < Math.min(q0, m0) && w1 > Math.max(q1, m1)); // the time on one side only: "de manhã dei 5 ml de brufen à noite"
@@ -327,11 +333,16 @@ function mdDeny() {
 }
 // what the person wrote or chose, and nothing else
 const mdChosen = r => r.dose && r._mdman === r.dose ? r.dose : '';
+// The recogniser gave other readings with another amount ("2 ml", "12 ml"): nobody knows which one was said
+function mdHeardTwo() {
+  const nums = x => { const R = mdRead(x); return [...R.Q.map(q => q.v), ...R.H.map(h => h.h * 60 + h.m + 1e4)].join('|') + (mdBroken(x) ? '!' : ''); }, t = mdBase();
+  return !!(lgCtx && lgCtx.nb || []).some(d => (d.opts || []).some(o => { const i = t.indexOf(d.words); return nums(i < 0 || !d.words ? o : t.slice(0, i) + o + t.slice(i + d.words.length)) !== nums(i < 0 || !d.words ? d.words : t); }));
+}
 // The amount that can be offered in the button "Ouvi: …"; '' when the person has to write it
 function mdDose(r) {
   if (!r.dose) return '';
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
-  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdBroken(t) || !mdSimple(t)) return '';
+  if (r._dq || r._hv || R.no || MD_UNSURE.test(mdFlat(t)) || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t) || !mdSimple(t)) return '';
   const q = R.Q[0]; return p.u && q.u === p.u && Math.abs(q.v - p.v) < 1e-9 ? r.dose : '';
 }
 const mdSign = r => [r.name || '', r.dose || '', r.ts].join('|'), mdOk = r => r._mdok != null && r._mdok === mdSign(r);
@@ -346,7 +357,7 @@ function mdMissing() {
   // the word alone ("the cream and 2.5 ml of cetirizine"), when none of the medicines found is next to it
   if (M.length + out.length && !out.some(m => !m.name)) { const f = mdFlat(mdSaid()), nap = lgDraft.some(r => r.k === 'nappy' && (r.w || r.d)); for (const m of f.matchAll(MD_LONE[mdL()])) { const w = m[1], a = f.slice(Math.max(0, m.index - 22), m.index + m[0].length + 22), near = mdNamed(a).list; if (nap && /^(?:cre|poma|pomm|oint)/.test(w) || near.length || M.some(x => mdFlat(x.name).includes(w)) || out.some(x => x.key === w) || no.includes(w) || w === 'bombinha' && lgDraft.some(r => r.k === 'pump')) continue; out.push({ key: w, name: w }); } }
   // two doses said and one found: "4 ml ontem e hoje mais quatro"
-  if (M.length && !out.length && !R.no && !no.includes('+')) { const f = mdFlat(mdSaid()), k = mdRead(mdBase()).Q.filter(q => q.u === 'ml' && q.v <= 20).length, more = /\b(?:mais|mas|more|encore|autres?|otr[oa]s?|outr[oa]s?|another)\s+(\S+)/.exec(f), c = more && mdRead(more[1] + ' ml').Q.length; if (!MD_MILK.test(f) && k > M.length || (c || R.more || new Set(R.H.map(x => x.h * 60 + x.m)).size > 1 && !lgDraft.some(r => !r._unk && !/^(?:med|note|sym)$/.test(r.k))) && M.length < 2) out.push({ key: '+', name: '', plus: 1 }); }
+  if (M.length && !out.length && !R.no && !no.includes('+')) { const f = mdFlat(mdSaid()), k = mdRead(mdBase()).Q.filter(q => q.u === 'ml' && q.v <= 20).length, more = /\b(?:mais|mas|more|encore|autres?|otr[oa]s?|outr[oa]s?|another)\s+(\S+)/.exec(f), c = more && mdRead(more[1] + ' ml').Q.length; if (!mdMilk(mdSaid()) && k > M.length || (c || R.more || new Set(R.H.map(x => x.h * 60 + x.m)).size > 1 && !lgDraft.some(r => !r._unk && !/^(?:med|note|sym)$/.test(r.k))) && M.length < 2) out.push({ key: '+', name: '', plus: 1 }); }
   // a piece nobody can explain ("Granny gave the teething powder at 10")
   // a piece the app itself did not understand, with a number or an hour in it: said once, whatever it is
   if (!out.length) for (const r of lgDraft) if (r._unk && r.text && !no.includes(r.text)) { const R = mdRead(r.text), w = (mdFlat(r.text).match(/[a-z]{3,}/g) || []).filter(x => !MD_LITTLE[mdL()].has(x)); const few = mdFew(r.text); if (w.length && (few || R.H.length) && !mdBig(mdFlat(r.text)) && !mdRx(MD_CARE, mdL()).test(mdFlat(r.text))) { const p = String(r.text).slice(0, 90); if (!no.includes(p)) out.push({ key: p, name: '', part: p }); break; } }
@@ -362,7 +373,7 @@ function mdLooseLeft(text, has) {
 }
 const mdMissText = m => m && m.part ? tx('Não percebi «{a}». Se foi um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.part }) : m && m.plus ? tr('Parece haver mais uma toma nesta frase. Queres registar?') : m && m.odd ? tx('Não conheço «{a}». Se é um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.name }) : tx('Falaste de {a}, mas não ficou nenhuma toma. Queres registar?', { a: mdWhat(m) });
 // a small bottle in a sentence that never speaks of milk: most likely a medicine whose name was not known
-const mdBottle = r => r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && r.ml <= 20 && !r.milk && !r._mdmilk && (r.ml <= 5 || !MD_MILK.test(mdFlat(mdSaid())));
+const mdBottle = r => r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && r.ml <= 20 && !r.milk && !r._mdmilk && (r.ml <= 5 || !mdMilk(mdSaid()));
 // The same medicine at about the same time, in the diary or already confirmed here
 function mdTwin(r, i) {
   const m = { key: mdKey(r.name).trim() }; if (!m.key) return null; const near = x => x !== r && !(r._sid && x.id === r._sid) && x.k === 'med' && Math.abs(x.ts - r.ts) <= 30 * 60e3 && mdIs(x, m);
@@ -397,7 +408,7 @@ function mdOver() {
   const part = T.some(w => /^(?:metade|mitad|moitie|half|terco|tercos|tercios?|thirds?|tiers|quartos|cuartos|quarters?)$/.test(w)), left = T.some(w => /^(?:deix\w+|sobr\w+|rest\w+|left|dej\w+|qued\w+|laiss\w+)$/.test(w)), made = q => part && [2, 3, 4, 1.5, 4 / 3].some(d => V.some(v => Math.abs(v - q.v / d) < 0.1)) || left && R.Q.some(p => p !== q && (V.some(v => near(v, q.v - p.v)) || V.some(v => near(v, p.v - q.v))));
   const A = R.Q.filter(q => q.v > 0 && q.u !== 'x' && !(eat && made(q)) && !own(q)).filter(q => !loose(q) && !whole(q) && !sum && !(q.u && q.u !== 'ml' && !meds.length) && !(lack && (q.u && q.u !== 'ml' || q.v <= 20)) && !(K.Q.some(k => near(k.v, q.v)) && (eat || q.v < 30)) && !G.has(String(q.v).replace('.', '').padEnd(3, '0')) && !R.Q.some(p => V.some(v => near(v, p.v)) && fixed(p.i, q.i)));
   // the actions told as done
-  const W = mdFlat(t).replace(/[^a-z0-9' ]+/g, ' . ').split(/\s+/).filter(Boolean), KN = mdFlat(N), C = [];
+  const dad = typeof lgDad === 'function' ? lgDad(t) : null, W = mdFlat(dad ? dad.text : t).replace(/[^a-z0-9' ]+/g, ' . ').split(/\s+/).filter(Boolean), KN = mdFlat(N), C = [];
   W.forEach((w, i) => {
     if (/^\d/.test(w) || /^(?:ml|mililitros?|millilit\w+|oz|onca|kg|quilos|kilos|cm|peitos?|breasts?|boobs?|pechos?|tetas?|seins?)$/.test(w)) return; const k = MD_BATH.test(w) ? 'bath' : /^(?:adormec\w+|rendorm\w+|endormi\w*)$/.test(w) ? 'sleep' : lgKindW(L, w);
     if (!MD_ACT[k] || have.has(k) || k === 'pump' && have.has('bottle') || k === 'breast' && have.has('pump') || w === 'couche' && /couché/i.test(t) || C.includes(k) || KN.includes(w) || MD_REF[l].test(W.slice(Math.max(0, i - 6), i).join(' ') + ' ')) return; C.push(k); });
@@ -505,9 +516,11 @@ Object.assign(EXTRA_ACTIONS, {
 // ---------- where the rest of the app meets it ----------
 const MD_YN = /^(?:sim|s|yes|yeah|yep|si|oui|ok|okay|d'accord|claro|certo|confirmo|confirma|confirmar|confirm|je confirme|guarda|guardar|save|vale|nao|no|nope|non)[.!, ]*$/;
 // what is said to correct the draft is part of the sentence
-{ const vf0 = vfAnswer; vfAnswer = function (text) { const c = lgCtx; if (!c) return vf0(text); if (MD_YN.test(mdFlat(text).trim())) return false; /* "sim" alone is an answer, never a new name */ const n = (c.said2 = c.said2 || []).push(String(text || '')); const r = vf0(text); if (!r) c.said2.splice(n - 1, 1); return r; }; }
+{ const vf0 = vfAnswer; vfAnswer = function (text) { const c = lgCtx; if (!c) return vf0(text); if (MD_YN.test(mdFlat(text).trim())) return false; /* "sim" alone is an answer, never a new name */ const n = (c.said2 = c.said2 || []).push(String(text || '')); const r = vf0(text); if (!r) c.said2.splice(n - 1, 1); if (!r && mdOnlyNum(text) && lgDraft.some(x => x.k === 'med' && !mdOk(x))) { const m = tr('Falta a dose. Escolhe-a no ecrã.'); toast(m); if (lgHands()) lgSay(m); return true; } return r; }; }
+// "cinco", "foram 5": a number and nothing else. Of what, nobody said: it changes no name and no dose
+function mdOnlyNum(text) { const T = mdRead(text).T.filter(w => /[a-z0-9]/.test(w)), NW = (NLU_NUM[mdL()] || NLU_NUM.pt).w; return T.length > 0 && T.length < 8 && T.some(w => /^\d/.test(w) || typeof NW[w] === 'number') && T.every(w => /^\d/.test(w) || typeof NW[w] === 'number' || /^(?:foram|foi|eram|era|sao|fueron|fue|son|it|was|were|c'|c'etait|etait|ce|sim|si|yes|oui|e|y|and|et|virgula|ponto|coma|punto|virgule|point|meio|medio|demi|half|a)$/.test(w)); }
 // how a dose shows while it is not confirmed
-const mdShow = r => ({ ...r, name: mdClean(r), dose: mdOk(r) ? r.dose : mdChosen(r) || tr('dose por confirmar') });
+const mdShow = r => ({ ...r, name: mdClean(r), ...(mdOk(r) || mdChosen(r) ? { dose: mdOk(r) ? r.dose : mdChosen(r) } : { dose: tr('dose por confirmar'), _mdq: 1 }) });
 // a question with nothing told in it ("já dei brufen hoje?") is only a question
 // told and asked in one breath, with no comma: "dei ben-u-ron há 2 horas posso dar brufen", "he had calpol an hour ago when can he have more"
 const MD_TOLD = /\b(?:dei|demos|deu|deram|tomou|levou|pus|pos|dado|gave|given|had|took|taken|di|dio|dimos|tomo|tomado|puse|donne|pris|mis|prise)\b/;
@@ -531,9 +544,9 @@ function mdCardPart(text) {
   if (typeof toxSaid === 'function' && toxSaid(text)) return [];
   const p = mdLoose(text).map(c => c.t)[0] || (!lgIsQuestion(text) && mdFew(text) ? String(text).slice(0, 90) : ''); return p ? [{ key: p, name: '', part: p }] : [];
 }
-function mdCard(text) { if (!me || VIEWER()) return ''; const N = mdNamed(text); if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask') : ''; const M = N.list.length ? N.list : N.gen ? [{ key: '', name: '' }] : mdCardPart(text); if (!M.length) return lgIsQuestion(text) ? '' : mdLine('Não percebi nenhum medicamento nesta frase.', 'mdask'); return M.map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdask" data-v="${esc(m.name)}">Registar toma</button></div>`).join(''); }
+function mdCard(text) { if (!me || VIEWER()) return ''; const N = mdNamed(text); if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask', N.list.length === 1 ? N.list[0].name : '') : ''; const M = N.list.length ? N.list : N.gen ? [{ key: '', name: '' }] : mdCardPart(text); if (!M.length) return lgIsQuestion(text) ? '' : mdLine('Não percebi nenhum medicamento nesta frase.', 'mdask'); return M.map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdask" data-v="${esc(m.name)}">Registar toma</button></div>`).join(''); }
 // By construction: when something in the sentence is left unexplained, the sheet says that no medicine was understood in it (a line, not a question)
-const mdLine = (s, a) => `<div class="mdnone"><p class="mute">${s}</p><button class="btn sm" data-a="${a}" data-v="">Registar toma</button></div>`;
+const mdLine = (s, a, v) => `<div class="mdnone"><p class="mute">${s}</p><button class="btn sm" data-a="${a}" data-v="${esc(v || '')}">Registar toma</button></div>`;
 function mdNone(card) {
   if (!lgCtx || !me) return ''; const t = mdFlat(mdSaid()), l = mdL(), n = lgDraft.filter(r => r.k === 'med').length, M = card || n > 0, two = M && mdRead(mdSaid()).Q.filter(q => q.u !== 'x').length > n + (card ? 1 : 0), left = lgDraft.some(r => r._unk || r.k === 'note' || !M && r.k === 'sym') || !lgDraft.length;
   const W = M && !left ? [] : (t.replace(new RegExp(mdRx(MD_CARE, l).source, 'g'), ' ').replace(new RegExp(mdRx(MD_LIFE, l).source, 'g'), ' ').match(/[a-z]{4,}/g) || []).filter(w => !MD_LITTLE[l].has(w) && (left || !mdWords().has(w)));
