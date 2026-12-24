@@ -1225,7 +1225,10 @@ const LG_ANDHALF = /\b\d+ (?:(?:e|y|and|et) (?:a )?(?:meio|medio|half|demie?) (?
 function ledgerParse(text, now, ctx) {
   now = now || Date.now(); ctx = ctx || {};
   const L = lgL(), out = [];
-  text = lgAgoJoin(String(text || ''));
+  text = String(text || '');
+  // bleach and the like, swallowed: those words stay together as one, out of reach of the repairs and of the cuts, and become a note
+  const tox = typeof toxFind === 'function' ? toxFind(text) : null; if (tox) { text = text.normalize('NFC'); tox.said = text.slice(tox.i, tox.j); const h = text.slice(0, tox.i); tox.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h); /* another matter: its own part */ text = h + 'zztoxico' + text.slice(tox.j); }
+  text = lgAgoJoin(text);
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
   const doseAsk = typeof VF_ASK === 'boolean' && VF_ASK, bottles = typeof vozFix === 'function' ? VF_BOTTLE : null; // (a dose put together from a comma out of place)
   const guess = typeof VF_GUESS === 'object' ? VF_GUESS.slice() : []; // values rebuilt from garbled words: highlighted
@@ -1233,6 +1236,7 @@ function ledgerParse(text, now, ctx) {
   const LNG = typeof LANG === 'string' ? LANG : 'pt', mended = ctx._clauses ? null : lgRepair(fixed, L);
   const clauses = ctx._clauses || lgClauses(lgAfter(L, lgForms(mended !== fixed && typeof vozFix === 'function' ? vozFix(mended, LNG) : mended, L)), L, !!ctx.talk);
   for (let k = 0; !ctx._clauses && k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zzmany/.test(x.f || '')); if (q >= 0 && q < clauses[k].length - 1) clauses.splice(k, 1, clauses[k].slice(0, q + 1), clauses[k].slice(q + 1)); }
+  if (tox && tox.own && !ctx._clauses) for (let k = 0; k < clauses.length; k++) { const q = clauses[k].findIndex(x => /^zztoxico/.test(x.f || '')); if (q > 0) { clauses.splice(k, 1, clauses[k].slice(0, q), clauses[k].slice(q)); break; } }
   out.alts = ctx._clauses ? [] : clauses.alts || [];
   if (!ctx._clauses && typeof VF_GUESS === 'object') for (const g of VF_GUESS) if (!guess.some(x => x.f === g.f && String(x.v) === String(g.v))) guess.push(g); // (an amount worked out: "deixou 50")
   const repDur = /(^| )(\d+) (min\w*|minutes?|horas?|hours?|heures?) \2 \3( |$)/.test(lgNorm(fixed));
@@ -1347,6 +1351,7 @@ function ledgerParse(text, now, ctx) {
     if (ci > 0 && leadQ && !told && !hq && !t.vague) hq = { why: 'noise' };
     const head = told && !inh && t.end == null && firstAct >= 0 && tPos >= 0 && tPos <= firstAct;
     const add = o => { const r = { k: o.k, ts, ...o }; r._t = told; if (o.m === 'bottle' && !c.some(x => x.st)) r._nv = 1; if (t.clk && told && !inh) { r._clk = 1; if (t.fx) r._fx = 1; } if (tail) r._tail = 1; if (head) r._head = 1; if (L.now && L.now.test(n0)) r._now = 1; if (hq) r._hq = { ...hq }; if (inh) r._lead = 1; if (c[0] && c[0].thn) r._then = 1; if (c.some(x => x.pd)) r._pd = 1; if (c[0] && c[0].vs) r._vs = 1; if (c[0] && c[0].dup) r._dup = c[0].dup; if (LG_AGAIN_PROOF.test(' ' + c.map(x => x.f).join(' ') + ' ')) r._ag = 1; out.push(r); return r; };
+    if (tox && /zztoxico/i.test(raw)) return void add({ k: 'note', text: lgAsSaid(raw).replace(/zztoxico/i, tox.said).replace(/^./u, x => x.toUpperCase()), _k: 'note', _all: 1 }); // (never a bottle or a meal)
     const span = (o, min) => { // a record with a duration: the time said is the start; with no time it ended now
       if (end != null) return add({ ...o, ts, end: Math.min(end, now), ...(end - ts > 6 * 3600e3 && o.k !== 'sleep' || end - ts > 14 * 3600e3 || o.k === 'sleep' && end - ts > 6 * 3600e3 && L.slept.test(n) && !/noite|night|nuit|noche/.test(n0) ? { _hq: { why: 'noise' } } : {}) }); // a span too long for what it is: maybe a length and a time
       if (min > 0 && told && t.until) return add({ ...o, ts: ts - min * 60e3, end: ts }); // "dormiu 2 horas até ao meio-dia"
@@ -1906,10 +1911,18 @@ function lgBroke(text, e) {
   text = String(text || '').trim(); if (e instanceof ReferenceError) return lgKeep(text, LG_HALF);
   return lgKeep(text, { pt: 'Algo correu mal na app e a frase não foi registada. Está outra vez na caixa de escrever: tenta de novo, ou regista com os botões.', 'pt-BR': 'Algo deu errado no app e a frase não foi registrada. Ela está de novo na caixa de texto: tente outra vez ou registre com os botões.', en: 'Something went wrong in the app and the sentence was not logged. It is back in the text box: try again, or log it with the buttons.', es: 'Algo ha fallado en la app y la frase no se ha registrado. Está otra vez en el cuadro de texto: inténtalo de nuevo o regístralo con los botones.', fr: "Un problème est survenu dans l'app et la phrase n'a pas été notée. Elle est de nouveau dans la zone de texte : réessayez, ou notez avec les boutons." });
 }
+// "bebeu lixívia", written or said in the middle of a long talk: the number to call comes before anything else. The sentence stays in the box
+// and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
+let lgToxPass = false;
+function lgTox(text, how) {
+  if (lgToxPass || typeof toxSaid !== 'function' || !toxSaid(text) || typeof askOpen !== 'function') return false;
+  askOpen(text); const el = $('#lgin'); if (el) el.value = text; if (askState.A) askState.A.how = how || {}; return true;
+}
 function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }
 function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
+  if (lgTox(text, { voice })) return;
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   const to = lgRoute(text);
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
@@ -1927,6 +1940,7 @@ function lgSubmit1(text, voice) {
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
 function lgTalk1(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
+  if (lgTox(text, { talk: true })) return;
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
   lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];

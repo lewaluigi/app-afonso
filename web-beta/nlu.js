@@ -415,6 +415,41 @@ const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|o que|a que|como|p
 // Not breathing, breathing badly, blue or purple, not reacting, a seizure, choking: the answer is only "call now".
 const NLU_SEVERE = /\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|respira mal|custa a respirar|dificuldade (?:em |a |para )?respirar|falta de ar|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|geme ao respirar|roxo|roxa|roxos|roxas|arroxead\w*|azul|azuis|azulad\w*|nao reage|nao responde|nao acorda|inconsciente|desmai\w*|convuls\w*|ataque|engasg\w*|sufoc\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can not breathe|breathing (?:fast|badly|strange\w*|weird\w*)|blue|purple|unresponsive|will not wake|can not wake|not waking|unconscious|limp|floppy|seizure|fitting|choking|choked|no respira|le cuesta respirar|dificultad para respirar|morad\w*|no reacciona|no se despierta|convulsi\w*|se atragant\w*|atragantad\w*|se ahoga|ahogandose|ne respire|respire mal|mal a respirer|difficulte a respirer|bleu|bleue|bleus|violet\w*|ne reagit|ne se reveille|inconscient\w*|s etouffe|etouff\w*)\b/;
 
+// Bleach, detergent, a button battery and the like, swallowed: a verb of drinking or eating and, right after it, the product. Written
+// or said, a report or a question, it is danger to life and the answer is who to call. "Limpei com lixívia" and "comprei detergente"
+// have no such verb; "não bebeu lixívia" denies it, and "não sei se bebeu lixívia" does not.
+const NLU_TOX = {
+  // the products, and what may be said between the verb and the product
+  w: '(?:pastilhas?|tabletes?|capsulas?)(?: d[ao])?(?: maquina)?(?: de)?(?: lavar)?(?: a)? (?:loica|louca|roupa)|l[ie]xivi?[ae]|agua sanitaria|q ?boa|kiboa|candida|ambientador|perfume|agua raz|iman(?:es)?|hipoclorito|cloro|detergentes?|amaciador(?:es)?|amaciante|lava ?(?:loicas?|loucas?|tudo|roupas?)|limpa ?(?:vidros|fornos|moveis)|desentupidor|soda caustica|amoniaco|amonia|acido (?:muriatico|sulfurico|cloridrico)|desinfetante|desinfectante|aguarras|diluente|acetona|verniz|removedor|gasolina|gasoleo|petroleo|querosene|veneno|raticida|inseticida|insecticida|pesticida|herbicida|naftalina|anticongelante|pilha(?! de (?!botao|relogio))|bateria|beata|bituca|cigarros?|alcool|alcohol|produtos? (?:de limpeza|toxicos?|quimicos?)'
+    + '|bleach|detergents?|(?:laundry|washing|dishwasher|detergent|tide) (?:pods?|capsules?|tablets?|powder|liquid)|dish ?(?:soap|washing liquid)|washing up liquid|fabric (?:softener|conditioner)|(?:drain|oven|toilet|window|floor|bathroom|kitchen) cleaner|cleaner(?= at| today| just|$)|cleaning (?:products?|fluid|liquid|spray)|windex|ammonia|caustic soda|lye|white spirit|turpentine|paint thinner|nail (?:polish|varnish)(?: remover)?|acetone|petrol|gasoline|kerosene|lighter fluid|antifreeze|(?:rat )?poison|insecticide|pesticide|weed ?killer|moth ?balls?|disinfectant|magnets?|air freshener|hand sanitizer|rubbing alcohol|(?:button )?batter(?:y|ies)|cigarettes?|vape (?:liquid|juice)'
+    + '|lejia|lavandina|lavavajillas|suavizante|sosa caustica|desatascador|limpia ?(?:cristales|hornos)|quitagrasas|disolvente|quitaesmaltes?|esmalte|queroseno|matarratas|pila(?! de (?!boton|reloj))|cigarrillos?|colilla|acido clorhidrico|productos? (?:de limpieza|toxicos?|quimicos?)'
+    + '|javel|eau de javel|lessive|liquide vaisselle|(?:produit|tablette|pastille|capsule)s? (?:(?:pour|de) )?(?:lave ?)?(?:vaisselle|lave ?linge|lessive|menagers?|toxiques?|chimiques?|d entretien)|adoucissant|assouplissant|ammoniaque|soude caustique|deboucheur|detartrant|decapant|terebenthine|dissolvant|vernis|essence|petrole|antigel|mort aux rats|desherbant|naphtaline|desinfectant|parfum|aimants?|alcool|(?:une |la )pile(?: bouton)?|megots?',
+  v: 'bebeu|beberam|beber|bebido|a beber|bebendo|engoliu|engolir|engolido|ingeriu|ingerir|comeu|comido|a comer|comendo|provou|lambeu|lamber|chupou|trincou|mordeu|sorveu|tomou|tomado|drank|drunk|drinking|swallowed|swallowing|swallow|ate|eaten|eating|ingested|licked|licking|sipped|tasted|chewed|bit(?:ten)?|sucked|had (?:a (?:sip|drink|mouthful|bit)|some)|bebio|bebido|bebiendo|bebiera|trago|tragado|tragarse|tragando|comio|comiendo|ingirio|ingerido|lamio|chupo|mordio|probo|tomo|(?:a|ont|avoir|avait|aurait|ait) (?:(?:peut etre|deja|bien|sans doute|du) )?(?:bu|avale|mange|ingere|leche|goute|suce|croque)|bu|ingere|avaler|boire|manger|boit|avale|mange|vient de boire|en train de boire|ingestao|ingestion|ingesta',
+  m: "o|a|os|as|um|uma|uns|umas|de|do|da|dos|das|se|lhe|me|nos|pouco|pouquinho|bocado|bocadinho|goles?|golos?|copo|colher(?:es)?|trago|tragos|gotas?|garrafa|frasco|embalagem|resto|restos|agua|com|misturad[ao]|sem|querer|parte|metade|algum|alguma|meia|meio|muito|muita|ml|capsulas?|pastilhas?|pastillas?|tabletes?|saquetas?|maquina|liquido|produto|\\d+(?: \\d+)?|the|some|of|an?|little|bit|sip|sips|mouthful|mouthfuls|cup|glass|bottle|dishwasher|laundry|toilet|pool|kitchen|bathroom|spoonful|drops?|our|my|his|her|from|out|water|with|mixed|accidentally|half|el|la|los|las|le|les|un|una|unos|unas|del|al|poco|poquito|sorbos?|tragos?|vaso|botella|cucharada|sin|mezclad[ao]|parte|mitad|algo|capsula|l|d|du|des|une|en|peu|gorgees?|verre|bouteille|cuillere|gouttes?|eau|avec|melangee?|moitie|flacon|bidon|aussi|tambem|tambien|also|accidentalmente|accidentellement",
+  // "I drank", "posso beber", "the mother drank": not the baby
+  no: /(?:\b(?:nao|nem|nunca|no|not|didn t|didnt|hasn t|did not|never|pas|jamais|quase|almost|casi|presque|posso|podemos|podes|pode uma|mae|mother|mum|mom|madre|mere|maman|i|i have|i ve|we|puedo|podemos|puis je|je peux|j ai|j|eu|yo|can|may|should|safe to) )(?:(?:se|lhe|le|la|lo|o|a|has|have|had|ha|habia|even|encore|i|we|just|once|did|do|n|y|en) )*$/
+};
+NLU_TOX.has = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b');
+NLU_TOX.did = new RegExp('\\b(?:' + NLU_TOX.v + ')(?: (?:' + NLU_TOX.m + '))*? (?:' + NLU_TOX.w + ')\\b', 'g');
+NLU_TOX.mouth = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b(?: (?:' + NLU_TOX.m + '))*? (?:na|a|pela|in|into|inside|en|dans) (?:(?:a|la|sa|su|his|her|their|the) )?(?:boca|mouth|bouche)\\b');
+NLU_TOX.then = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b(?: (?:e|and|y|et))?(?: (?:ja|has|just|ha))*(?: (?:l|la|lo|se|se lo|se la|o|a))? (?:' + NLU_TOX.v + ')(?: (?:it|some|some of it|um pouco|un poco|un peu|tudo|todo|tout))?$');
+const nluToxFlat = t => nluFlat(t).replace(/[^a-z0-9]+/g, ' ');
+// what was swallowed: { w: the product, i, j: where the words are in the text (the verb and the product) }, or null
+function toxFind(text) {
+  const t = String(text || '').normalize('NFC'), C = [[]];
+  // the comma and the full stop separate what was drunk from what was cleaned with ("1,5" is one number)
+  for (let m, re = /[\p{L}\p{N}]+|[.;:,!?()\n«»"]/gu; (m = re.exec(t));) { if (/[\p{L}\p{N}]/u.test(m[0])) C[C.length - 1].push({ w: nluFlat(m[0]).replace(/[^a-z0-9]/g, ''), i: m.index, j: m.index + m[0].length }); else if (!/^\d[.,]\d/.test(t.slice(m.index - 1, m.index + 2))) C.push([]); }
+  for (const c of C) {
+    let s = ''; const at = c.map(x => { const p = s.length; s += (x.w || '-') + ' '; return p; }); s = s.trim(); if (!s || !NLU_TOX.has.test(s)) continue;
+    const got = m => { const e = m.index + m[0].length, a = at.findIndex((p, k) => p + (c[k].w || '-').length > m.index); let z = a; while (z + 1 < c.length && at[z + 1] < e) z++; return { w: NLU_TOX.has.exec(m[0])[0], i: c[a].i, j: c[z].j }; };
+    NLU_TOX.did.lastIndex = 0; for (let m; (m = NLU_TOX.did.exec(s));) if (!NLU_TOX.no.test(s.slice(0, m.index))) return got(m);
+    if (/\b(?:nao|nem|nunca|no|not|didn t|never|pas|jamais|i|eu|yo)\b/.test(s)) continue;
+    const m = NLU_TOX.mouth.exec(s) || !/\b(?:limp\w*|lav(?:ei|ou|amos|aram|o|e|ar|ado)|clean\w*|wash\w*|wip\w*|fregu\w*|nettoy\w*|desinfetei|desinfecte)\b/.test(s) && NLU_TOX.then.exec(s); if (m) return got(m);
+  }
+  return null;
+}
+const toxSaid = text => { const m = toxFind(text); return m ? m.w : ''; };
+
 const NLU_CUES = {
   alarm: [
     [NLU_SEVERE, 12],
@@ -498,6 +533,7 @@ function nluScore(n0, ent, lang, q) {
   let n = n0; for (const [a, b] of [...(ent.spans || [])].sort((x, y) => y[0] - x[0])) n = n.slice(0, a) + ' '.repeat(b - a) + n.slice(b);
   n = n.replace(/\s+/g, ' ').trim();
   for (const k in NLU_CUES) for (const [re, w] of NLU_CUES[k]) if (re.test(k === 'alarm' || k === 'fever' || k === 'summary' || k === 'chat_bye' || k === 'chat_hi' ? n0 : n)) sc[k] = (sc[k] || 0) + w;
+  if (NLU_TOX.has.test(nluToxFlat(n0)) && toxSaid(n0)) sc.alarm = (sc.alarm || 0) + 12; // (bleach and the like, swallowed)
   // fever words become an alarm only when said as a present problem, not when asking about past records
   if (sc.fever) { if (!sc.last && !sc.total && !sc.trend && !sc.compare && !/\b(ultim|last|registad|recorded|registr)/.test(n)) sc.alarm = (sc.alarm || 0) + sc.fever + (ent.qty.some(x => x.u === 'c' && x.v >= 38) || ent.nums.some(v => v >= 38 && v <= 42.5) ? 4 : 0); delete sc.fever; }
   const k = ent.kind, data = !!k && k !== 'note';
@@ -658,7 +694,7 @@ function nluParse(text, ctx, opt) {
   let palts = null;
   if (['total', 'compare', 'summary', 'trend', 'medgiven'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
-  if (top === 'alarm' && NLU_SEVERE.test(n)) ent.severe = true;
+  if (top === 'alarm' && (NLU_SEVERE.test(n) || toxSaid(n))) ent.severe = true;
   return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
 }
 

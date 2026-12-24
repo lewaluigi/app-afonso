@@ -41,3 +41,14 @@ Contagem feita com um guião fora do repositório, sobre as frases dos testes j�
 - Sem aviso, dos «vários registos»: «tomó 60 a las 10 y 90 a las 13», que fica inteira numa nota.
 - No conjunto selado, 38 das 45 ficam sem este aviso. As que foram lidas são «acordou» ou contagens dentro do mesmo registo; não foram lidas todas.
 - «biberão 100 ml e fralda com cocó às 13» fica com o biberão agora e a fralda às 13:00, sem aviso, nas cinco línguas: decide o dono se a hora vale também para o biberão.
+
+## Lixívia, detergente e outros tóxicos engolidos
+
+| Comando | Antes (commit 0b491ff) | Agora |
+|---|---|---|
+| `node tests/assistente/toxicos.test.js` | `Tóxicos engolidos (T-104x): 83/393` | `Tóxicos engolidos (T-104x): 393/393` |
+
+- O primeiro ecrã, escrito ou na conversa, com hora ou sem ela, manda ligar para o número de emergência que a app já usa no país. A frase fica na caixa. O botão «Registar o que aconteceu» faz uma nota com as palavras ditas, nunca um biberão, uma refeição ou um medicamento.
+- Precisa de um verbo de beber, comer ou engolir (ou «na boca») junto do produto. «Limpei com lixívia», «comprei detergente», «não bebeu lixívia» e «a mãe bebeu álcool» não disparam.
+- Passados pela mesma leitura os 102377 textos entre aspas da pasta `tests/`, sem contar o teste novo, nenhum deu alarme (guião fora do repositório).
+- Champô e pasta de dentes engolidos não dão este aviso.

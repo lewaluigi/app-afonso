@@ -38,6 +38,7 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
   app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
+  app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
   app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
   app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
   for (const k of ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) add('assistente', 'rede-' + k, ['node', A('rede'), '{url}', '--so500', '--conj=rede-500' + k + '.json'], { t: 45 });

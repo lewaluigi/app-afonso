@@ -161,7 +161,7 @@ function mdRead1(text) {
   for (const n of MD_NAMES) { const q = n.replace(/[^a-z0-9]+/g, ' '), hit = q.includes(' ') ? k.includes(' ' + q + ' ') : W.find(x => x === q || mdNear(x, q) && !mdWords().has(x)) || q.length > 5 && J.find(x => x === q); if (!hit) continue; const h = typeof hit === 'string' && hit !== q && MD_SET.has(hit) ? hit : q; if (!has(h)) add(h, MD_SHOW[h] || (h === q ? n.charAt(0).toUpperCase() + n.slice(1) : h.charAt(0).toUpperCase() + h.slice(1))); } // ("hydrocortisone" is not shown as "Hidrocortisona")
   const f = mdFlat(text); for (const l of Object.keys(MD_GEN)) if (l === mdL()) for (const m of f.matchAll(new RegExp(MD_GEN[l].source, 'g'))) { const v = /^vitamin(?:as?|es?|s)? ([a-ek]\d{0,2})$/.exec(m[0]); if (v && mdLetter(text, v[1])) { const nm = { pt: 'Vitamina ', en: 'Vitamin ', es: 'Vitamina ', fr: 'Vitamine ' }[l] + v[1].toUpperCase(); if (!out.some(x => mdKey(x.name) === mdKey(nm))) add(mdKey(nm).trim(), nm); } }
   const Q = mdRead(text).Q, pump = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'pump'), nap = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'nappy' && (r.w || r.d)), feed = typeof lgDraft !== 'undefined' && lgDraft.some(r => r.k === 'feed'), gen = MD_FOR.test(f) || MD_GEN[mdL()].test(f.replace(pump ? /bombinha/g : /$^/, '').replace(nap ? /\b(?:cremes?|creminho|creams?|cremas?|cremita|pommades?|pomadas?)\b/g : /$^/, '')) || mdL() === 'es' && !feed && !MD_MILK.test(f) && /\btomas?\b(?= de las? \d)/.test(f) || Q.some(q => /^(?:mg|mcg|ui|gt|un)$/.test(q.u)) || Q.some(q => q.u === 'ml' && q.v <= 20) && !MD_MILK.test(f) || Q.some(q => q.u === 'col' && q.v <= 20) && !MD_MILK.test(f) && !mdRx(MD_CARE, mdL()).test(f);
-  for (const w of mdStrange(text)) if (!has(w)) add(w, w.charAt(0).toUpperCase() + w.slice(1), 1);
+  for (const w of mdStrange(text)) if (!has(w) && !(typeof NLU_TOX === 'object' && NLU_TOX.has.test(w) /* bleach is no medicine */)) add(w, w.charAt(0).toUpperCase() + w.slice(1), 1);
   // what the rest of the app also takes for a medicine (its own words), when nothing here did
   let app = false; try { const n = lgNorm(text), m = lgL().med.exec(n); app = !!m && !/^(?:medic[oa]s?|medical|dose|dosis|gotas|drops|gouttes)$/.test(m[0]); } catch (e) { }
   return { list: out, gen: gen || app };
@@ -358,7 +358,7 @@ function mdMissing() {
 const mdWhat = m => m && m.name ? m.name : tr('um medicamento');
 // next to a medicine that was found, only a piece with a verb of giving counts
 function mdLooseLeft(text, has) {
-  return mdLoose(text).filter(c => (!has || c.sure && !mdNamed(c.t).list.length && !lgDraft.some(r => r.k === 'med' && r.name && mdFlat(c.t).includes(mdFlat(r.name).split(' ').find(w => w.length > 3) || mdFlat(r.name))))).map(c => c.t);
+  return mdLoose(text).filter(c => !(typeof toxSaid === 'function' && toxSaid(c.t)) && (!has || c.sure && !mdNamed(c.t).list.length && !lgDraft.some(r => r.k === 'med' && r.name && mdFlat(c.t).includes(mdFlat(r.name).split(' ').find(w => w.length > 3) || mdFlat(r.name))))).map(c => c.t);
 }
 const mdMissText = m => m && m.part ? tx('Não percebi «{a}». Se foi um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.part }) : m && m.plus ? tr('Parece haver mais uma toma nesta frase. Queres registar?') : m && m.odd ? tx('Não conheço «{a}». Se é um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.name }) : tx('Falaste de {a}, mas não ficou nenhuma toma. Queres registar?', { a: mdWhat(m) });
 // a small bottle in a sentence that never speaks of milk: most likely a medicine whose name was not known
@@ -528,6 +528,7 @@ const mdOnlyAsk = t => { if (mdTold(t)) return false; const R = mdRead(t); retur
 // The line on the confirmation and under an answer
 // under the health advice nothing was read as a record: any piece with an hour, or a small number that is not a question, is asked
 function mdCardPart(text) {
+  if (typeof toxSaid === 'function' && toxSaid(text)) return [];
   const p = mdLoose(text).map(c => c.t)[0] || (!lgIsQuestion(text) && mdFew(text) ? String(text).slice(0, 90) : ''); return p ? [{ key: p, name: '', part: p }] : [];
 }
 function mdCard(text) { if (!me || VIEWER()) return ''; const N = mdNamed(text); if (mdOnlyAsk(text)) return N.list.length || N.gen ? mdLine('Esta pergunta não registou nenhuma toma.', 'mdask') : ''; const M = N.list.length ? N.list : N.gen ? [{ key: '', name: '' }] : mdCardPart(text); if (!M.length) return lgIsQuestion(text) ? '' : mdLine('Não percebi nenhum medicamento nesta frase.', 'mdask'); return M.map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdask" data-v="${esc(m.name)}">Registar toma</button></div>`).join(''); }

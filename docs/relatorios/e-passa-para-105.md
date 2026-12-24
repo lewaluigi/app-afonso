@@ -28,7 +28,6 @@
 ## Outros
 
 - O aviso de registos repetidos não corre em `lgTalk` (conversa contínua). Nos medicamentos, a confirmação avisa que já há uma toma igual.
-- «bebió lejía» e «il a bu de la javel» ficam como refeição, sem alarme. **É a primeira a tratar na 105**: é um sinal de perigo que a app não reconhece. Igual na 103.
 - Sinais de alarme que nem a 103 nem a 104 reconhecem: «febre e pescoço rígido», «fever 39 and won't wake up», «febre e está cinzento».
 - Atualização a meio: uma vez em seis, a primeira abertura mostra «pdDayAdd is not defined». A segunda abertura fica bem e os registos não mudam.
 - «Infacol 0.5ml before his 6am, 9am and 12pm bottles» cria também um biberão de 12 ml, visível na folha antes de guardar.
@@ -46,4 +45,3 @@ Fechados na 104: o erro interno que fazia desaparecer a frase, e «e 7 na menina
 - «le da 5 ml de dalsy» (presente) traz a dose 5 ml em vez de a deixar por confirmar.
 - «je lui ai donné 5 ml de doliprane» deixa a dose vazia sem necessidade.
 - «às 14h e 7 no hospital»: a hora fica certa (14:07), mas a dose vai vazia com aviso, porque o 7 também conta como quantidade. Já era assim.
-- «il a bu de la javel à 15h» perde-se sem aviso (não é um medicamento).

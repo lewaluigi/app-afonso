@@ -65,6 +65,7 @@ function askReading(P, over) {
 function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
+  if (typeof toxSaid === 'function' && toxSaid(P.raw || '')) { P.intent = A.intent = 'alarm'; (P.ent = P.ent || {}).severe = true; A.interp = null; } // (whatever else the sentence says)
   if (P.intent === 'alarm') return askAlarm(P, A);
   if (over == null && typeof mdDoseAsk === 'function' && mdDoseAsk(P.raw || '')) { A.lead = 'A app não indica doses de medicamentos.'; A.ctx.push('Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.'); A.why = 'A app só guarda as tomas que registas. Não indica doses.'; A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; return A; }
   // unsure: two readings and "something else"
@@ -346,6 +347,7 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
+    if (typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '') && !P.q && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' };
     A.sugg = []; return A;
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
@@ -567,6 +569,7 @@ const ASK_ACTIONS = {
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
     if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { lgBegin(askState.A.logText, false); const plan = lgPlan(askState.A.logText); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
+    if (a.a === 'toxlog') { const h = askState.A.how || {}, t = askState.full || askState.q; const el = $('#lgin'); document.body.classList.remove('open'); lgToxPass = true; try { if (h.talk) lgTalk(t); else lgSubmit(t, h.voice); } finally { lgToxPass = false; } if (el && document.body.classList.contains('open')) el.value = ''; /* (the sheet has the words; without it they stay in the box) */ return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });

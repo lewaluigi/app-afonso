@@ -290,4 +290,4 @@ const kbGet = id => KB.find(e => e.id === id);
 // Words in a question that mean "do not read an article first, call".
 const KB_ALARM_PT = /nao respira|custa a respirar|dificuldade (em|a) respirar|falta de ar|azul|roxo|arroxead|convuls|nao acorda|nao reage|inconsciente|desmai|engasg|sufoc|caiu|queda|bateu (com )?a cabeca|sangue|mole|prostrad|febre|38|39|40|41/;
 
-const KB_ALARM = { test: n => KB_ALARM_PT.test(n) || !!(KB_LOC && Q_L[KB_LOC].alarm.test(n)) };
+const KB_ALARM = { test: n => typeof toxSaid === 'function' && !!toxSaid(n) || KB_ALARM_PT.test(n) || !!(KB_LOC && Q_L[KB_LOC].alarm.test(n)) };
