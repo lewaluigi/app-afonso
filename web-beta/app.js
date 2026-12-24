@@ -1238,7 +1238,7 @@ async function checkNotify() {
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
 if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
-if (NATIVE) invStart(); // «Abrir na app» (version 104): the app may have been opened by an invite
+if (NATIVE && typeof invStart === 'function') invStart(); // (a cloud.js of before, in an update cut halfway, has no invites: the clock and the sync below go on) «Abrir na app» (version 104): the app may have been opened by an invite
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab

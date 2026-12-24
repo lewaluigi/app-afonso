@@ -1,0 +1,43 @@
+# A lista do verificador que reprovou a 104 (T-104x)
+
+24/12/2026. Comandos corridos na raiz do repositório, com `NODE_PATH=/opt/node-tools/node_modules`. «Antes» é a pasta `web-beta/` do commit ed6d355, passada em `PARA=`.
+
+## Os pontos B1, B2, B6, B7 e B8
+
+| Comando | Antes | Agora |
+|---|---|---|
+| `node tests/assistente/varios.test.js` | `Vários registos, valores e erros (T-104x): 24/109` | `Vários registos, valores e erros (T-104x): 109/109` |
+
+- **B1.** A folha de confirmação, na conversa também, diz: «Na frase há mais do que ficou nos registos: 90, 120, 13:00, 15:00. Confere antes de guardar.», com o botão «Juntar registo». Compara as quantidades, as horas e as ações da frase com os registos: não há regras por frase. A app continua a gravar só o primeiro registo.
+- **B2.** Valores e horas certos nas cinco línguas. A parte de um biberão («só metade do biberão de 120») aparece como valor deduzido, para confirmar.
+- **B6.** O medicamento negado já não é proposto; o outro é, com a dose vazia.
+- **B7.** Com `cloud.js` de antes e `app.js` novo, o relógio e a sincronização continuam.
+- **B8.** Se a gravação não abrir, a app diz. Se gravar falhar uma vez, a app diz «Não ficou guardado. Tenta outra vez.» e o segundo toque grava tudo uma só vez.
+
+## As frases que protegem a dose vazia
+
+`node tests/assistente/doses.test.js`: `Doses (T-103q): 1299/1299 certas, 0 sem dose, 0 erradas`. Com cada proteção tirada de `mdDose` numa cópia (`PARA=<cópia>`), antes das últimas 10 verificações entrarem (eram 1289):
+
+| Proteção tirada | Antes | Agora |
+|---|---|---|
+| 4 negação e correção | não apanhada | `1264/1289 certas, 25 erradas` |
+| 4b forma da frase (`mdSimple`) | não apanhada | `1279/1289 certas, 10 erradas` |
+| 4c dose fora do habitual | não apanhada | `1288/1289 certas, 1 erradas` |
+| 4d todas | não apanhada | `1219/1289 certas, 70 erradas` |
+
+A proteção 4 só se vê com a leitura da forma desligada, porque as duas param os mesmos casos: o teste desliga-a para essas frases.
+
+## O que o aviso geral ainda não apanha
+
+Contagem feita com um guião fora do repositório, sobre as frases dos testes já existentes. Uma frase conta como «em falta» quando os registos esperados pelo teste são mais do que os que ficaram, ou outros.
+
+| Conjunto | Frases certas com aviso a mais | Frases em falta com aviso |
+|---|---|---|
+| vários registos | 0 de 12 | 27 de 28 |
+| frases | 17 de 406 | 13 de 15 |
+| regressão | 1 de 64 | (nenhuma em falta) |
+| conjunto selado | 17 de 740 | 7 de 45 |
+
+- Sem aviso, dos «vários registos»: «tomó 60 a las 10 y 90 a las 13», que fica inteira numa nota.
+- No conjunto selado, 38 das 45 ficam sem este aviso. As que foram lidas são «acordou» ou contagens dentro do mesmo registo; não foram lidas todas.
+- «biberão 100 ml e fralda com cocó às 13» fica com o biberão agora e a fralda às 13:00, sem aviso, nas cinco línguas: decide o dono se a hora vale também para o biberão.

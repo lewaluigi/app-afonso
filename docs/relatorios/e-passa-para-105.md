@@ -23,7 +23,6 @@
 | «meia dúzia de ml» | «dei meia dúzia de ml de brufen» | O número não é lido como 6 |
 | Supositório em mg | «ben-u-ron 125 mg supositório» | A dose vai vazia, com «125 mg» para escolher. Falta perceber que foi um |
 | Nome com palavras a mais | «Marchou o remédio tosse», «Vit D cedinho», «Das dou» | A pessoa vê o nome e pode corrigi-lo |
-| Dois nomes, um negado | «smecta non, tiorfan oui» | Propõe o negado, com a dose vazia, e depois pergunta pelo outro |
 | Falou-se do medicamento sem o dar | «acabou o vigantol», «doctor prescribed omeprazole 2.5ml once a day» | Propõe uma toma. «Não foi dada» não grava nada. A 103 só avisava |
 
 ## Outros

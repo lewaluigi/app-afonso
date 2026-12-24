@@ -1592,6 +1592,10 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 // --- the confirmation of a medicine (rede.js)
 TR.push(
 ["Leite ou medicamento?", "Milk or medicine?", "¿Leche o medicamento?", "Lait ou médicament ?"],
+["Na frase há mais do que ficou nos registos: {a}. Confere antes de guardar.", "The sentence has more than what was logged: {a}. Check before saving.", "En la frase hay más de lo que quedó en los registros: {a}. Compruébalo antes de guardar.", "La phrase contient plus que ce qui a été noté : {a}. Vérifie avant d'enregistrer."],
+["A gravação não abriu. Toca outra vez no microfone.", "The recording did not open. Tap the microphone again.", "La grabación no se abrió. Toca otra vez el micrófono.", "L'enregistrement ne s'est pas ouvert. Touche encore le micro."],
+["Não ficou guardado. Tenta outra vez.", "It was not saved. Try again.", "No se ha guardado. Inténtalo otra vez.", "Ce n'est pas enregistré. Réessaie."],
+["Juntar registo", "Add an entry", "Añadir registro", "Ajouter une note"],
 ["Falta uma toma?", "Is a dose missing?", "¿Falta una toma?", "Une prise manque ?"],
 ["{a} ml: foi leite ou um medicamento?", "{a} ml: was it milk or a medicine?", "{a} ml: ¿fue leche o un medicamento?", "{a} ml : lait ou médicament ?"],
 ["A app não indica doses de medicamentos.", "The app does not give medicine doses.", "La app no indica dosis de medicamentos.", "L'app n'indique pas de doses de médicaments."],
