@@ -42,7 +42,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
-  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
+  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 }); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);

@@ -58,18 +58,22 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Critérios de verde:** voz-essencial a zero (perdidos, a mais sem aviso, inventados, trocados sem aviso), regressão e `reais.txt` a 100%, ponta a ponta a 100%, testes antigos a passar, dicionários sem falhas, dados antigos sem perdas, workflows verdes, horas a amarelo nas conversas longas abaixo de 30%.
 
-## 6. Estado a 23/12/2026
+## 6. Estado a 24/12/2026
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
 - **Equipa (24/12):** quem junta e faz push é um só; em cópias próprias estão o convite da família (aviso e «Copiar código», para a 103 se estiver pronto a tempo), a 104 e a seguir a 106. 105 e 107 só depois da 104 fechada.
-- **A correr agora (24/12, madrugada):** a 103 com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`), por cima de `f72eac4` e sem nada da 104. O dono autorizou um push para o `main`, só para os testes, depois de «Verificar tudo» verde nesse commit e de um verificador independente. A seguir refaz-se o `ccr-live-103` a partir desse commit exato. **O live não é publicado:** o dono testa primeiro no Pixel. Prova em `docs/relatorios/d-RELATORIO.md`, última secção.
-- **Feito:** 102 no live (`web/`, congelado). **103 pronta e publicada nos testes** no commit `f72eac4f21c4c06f2ab9be188245954769aac5d5`: «Verificar tudo» [51345831415](https://github.com/lewaluigi/app-afonso/actions/runs/51345831415), APK e emulador [51352642642](https://github.com/lewaluigi/app-afonso/actions/runs/51352642642) (65 de 65), `afonso-beta.apk` v201 de 23/12, 14:52 UTC. Dados aprovados em `d-verificador-7.md`, doses em `d-verificador-doses-13.md`.
-- **Etiqueta por criar:** a sessão não tem autorização para enviar etiquetas (erro 403). O dono, ou uma sessão que possa, corre `git tag -a pronta-103 f72eac4f21c4c06f2ab9be188245954769aac5d5 -m "103 pronta"` e `git push origin pronta-103`. Até lá, publica-se a partir desse commit, nunca do topo do ramo.
+- **103 corrigida, publicada nos testes (24/12):** commit `9c4784384b05cc7be4cc47e055ac99b4b68f5ca7` no `main`, com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`) e o aviso do convite da família. «Verificar tudo» verde [51493956262](https://github.com/lewaluigi/app-afonso/actions/runs/51493956262); verificador independente: aprovada (`d-verificador-rede-5.md`); APK e emulador [51497528395](https://github.com/lewaluigi/app-afonso/actions/runs/51497528395). O dono autorizou só este push para o `main`.
+- **Fechar a 103 (24/12, a fazer):** o dono não quis publicar o `a998118` e autorizou pushes para o `main`, só para os testes, até a 103 ficar fechada; cada um exige «Verificar tudo» verde e o verificador a aprovar nesse commit exato. A regra nova (T-103v): a dose nunca vem preenchida. O que se ouviu é o botão «Ouvi: 5 ml», ao lado de «Outra dose» e «Não sei a dose»; sem escolher não se grava, e com uma quantidade incompleta não há botão. Mãos livres não gravam medicamentos: a dose escolhe-se no ecrã.
+- **Live por autorizar:** o `ccr-live-103` em `3b1be08` **não pode ir para o live**. É refeito, com `docs/live/publicar.sh`, a partir do commit final da 103 que ficar no `main`. O live só com o sim do dono, depois de testar no Pixel.
+- **Próximo comando:** com o «Verificar tudo» verde e o verificador a aprovar, `git push origin <commit>:main`; confirmar o `afonso-beta.apk` nos Releases; refazer o `ccr-live-103`.
+- **Passa para a 104:** a resposta a «quantos ml de brufen posso dar?» (hoje fala de fórmula), a lista completa do verificador da 104, o `defer` no arranque, a mesma regra da dose e o alarme da lixívia nas cinco línguas.
+- **A seguir na 104 (agente em cópia própria):** juntar `9c47843`, fechar a versão, «Ler QR» dentro da app e «Abrir na app» na página do convite (`d-convite.md`). Não se publica nos testes antes de a 103 estar no live. A 106 está pronta em `67b1d74`, à espera da 104; o que muda noutros ficheiros está em `106-para-juntar.md`.
+- **Feito:** 102 no live (`web/`, congelado). A primeira 103 saiu nos testes no commit `f72eac4f21c4c06f2ab9be188245954769aac5d5`: «Verificar tudo» [51345831415](https://github.com/lewaluigi/app-afonso/actions/runs/51345831415), APK e emulador [51352642642](https://github.com/lewaluigi/app-afonso/actions/runs/51352642642) (65 de 65), `afonso-beta.apk` v201 de 23/12, 14:52 UTC. Dados aprovados em `d-verificador-7.md`, doses em `d-verificador-doses-13.md`.
+- **Etiqueta por criar:** a sessão não tem autorização para enviar etiquetas (erro 403). O dono, ou uma sessão que possa, corre `git tag -a pronta-103 9c4784384b05cc7be4cc47e055ac99b4b68f5ca7 -m "103 pronta"` e `git push origin pronta-103`. Até lá, publica-se a partir desse commit, nunca do topo do ramo.
 - **Prova da publicação da 103:** `docs/relatorios/d-prova-publicacao-103.txt`. Publicar a partir desse commit não leva nada das versões seguintes.
 - **A meio:** 104, no ramo `prep-104`. O segundo verificador reprovou-a (`e-verificador-104-2.md`); as correções (T-104c) estão em `3443025`, com «Verificar tudo» verde [51352716400](https://github.com/lewaluigi/app-afonso/actions/runs/51352716400). Falta a aprovação do terceiro verificador.
 - **Doses no live:** na 102, «1,25 ml» pode ficar «25 ml», e em «vitamina D e brufen 3 ml» os 3 ml vão para a vitamina D. O live continua com os dois defeitos até o dono autorizar a 103.
-- **Próximo comando:** com a 104 aprovada, juntar `prep-104` ao ramo de trabalho, esperar por «Verificar tudo» verde nesse commit e fazer `git push origin <esse commit>:main`.
 - **Live congelado na 102:** não alterar `web/`, não correr `publicar.sh`. O dono testa a 103 no Pixel e só depois autoriza.
 - **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
 - **Ramos com trabalho por juntar, por esta ordem:** `prep-104`, `prep-105` (já com a 104 corrigida), `prep-106` e `prep-107` (ainda sem as últimas correções da 104). Cada um recebe o anterior quando este estiver fechado.
@@ -80,7 +84,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 | Versão | O quê | Estado |
 |---|---|---|
 | 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
-| 103 | Dados seguros e só no telemóvel | **Pronta e publicada nos testes em 23/12** (`f72eac4`, APK v201). Falta o teste do dono no Pixel. Prova: `docs/relatorios/d-RELATORIO.md` |
+| 103 | Dados seguros e só no telemóvel | **Publicada nos testes em 24/12** (`9c47843`, com a rede dos medicamentos e o convite). Falta o teste do dono no Pixel. Prova: `docs/relatorios/d-RELATORIO.md` |
 | 104 | Números, PDF e assistente (T-02 a T-25) | Em preparação |
 | 105 | Caixa negra e voz em pt-PT | Em preparação |
 | 106 | Design e gráficos | Em preparação |

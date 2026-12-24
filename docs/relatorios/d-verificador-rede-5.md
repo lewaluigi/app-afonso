@@ -59,3 +59,20 @@ Em f72eac4, todas estas gravavam sem confirmação. Na tabela da terceira ronda 
 
 ## O que não testei
 Telemóvel, câmara, APK e emulador reais; as 500 frases; a zona «salvar»; as frases antigas de alarme (`a2.js`); novos erros de propósito.
+
+## Adenda: a ressalva corrigida (commit 9c47843)
+
+**APROVADA**, sem ressalva. A diferença são quatro linhas em `mdSimple` e o comentário de sw.js.
+
+- **As três frases** com «meio», «medio» e «demi»: dose vazia, nos três modos. «dei meio ml de brufen» continua a trazer 0,5 ml.
+- **«há 5 ml de brufen», «dá 5 ml de brufen», «dá-lhe 5 ml...», «dá 5 ml de dipirona»:** dose vazia.
+- **«às 14h e 3 à menina»:** dose vazia, nas cinco línguas.
+- **Vizinhas** (`node n3.js ./vizinhas.js`): 28 frases nas cinco línguas, 84 passagens, 0 gravadas sem confirmação.
+- **Frases simples:** 20 de 21 com a dose certa, como em fba3329. «às 14h e meia» e «às 14h e 10» também a trazem, com a hora certa.
+- **`bash confirmar.sh`:** 2736 passagens, 0 gravadas sem confirmação, 0 tomas perdidas. Nos conjuntos antigos, no convite e nos dados, o resultado é igual ao de fba3329.
+
+Para a versão seguinte, não reprovam:
+1. «it has 5 ml of calpol», «le da 5 ml de dalsy a las 14h» e «il a 5 ml de doliprane» ainda trazem a dose. A quantidade é a do medicamento; a dúvida é se foi dada.
+2. «dei 5 ml de brufen às 14h e 7 à menina» e «le di 5 ml de dalsy a las 14h y 7 a la niña»: a dose da primeira criança está certa, mas a hora passa a 14:07 e a segunda toma não é avisada. A correção só apanha números abaixo de 5. Com 3, a hora também fica 14:03: em português só avisa da dose, em inglês pede ainda para confirmar a hora.
+
+`convite.test.js` e `rede.test.js` não foram repetidos neste commit. Continua por testar o que está na secção anterior.
