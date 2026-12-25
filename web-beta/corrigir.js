@@ -562,7 +562,7 @@ function scTalk(text, now) {
       if (h.length > 1) { const T = A.filter(r => now - r.ts < 36 * H && h.some(q => { const d = new Date(r.ts); return d.getHours() % 12 === q[0] % 12 && Math.abs(d.getMinutes() - q[1]) < 5; })); if (T.length) return { list: T.slice(0, 5) }; } } }
   // ("próxima dose de paracetamol" asks when)
   // still to be given: with nothing in the sentence that was given
-  if (T.later.test(f) && !lgIsQuestion(text) && (/\d/.test(f) || !/\b(?:proxim[oa]|next|prochaine?)\b/.test(f))) { let D = []; try { D = ledgerParse(String(text), now) || []; } catch (e) { } if (D.some(r => r.k === 'med')) { if (T.past.test(f.replace(/\b(?:quase (?:lhe )?dei|almost gave|casi le di)\b/g, ' '))) return null; // ("era para dar 5 ml mas só tomou 3" was given)
+  if (T.later.test(f) && !lgIsQuestion(text) && (/\d/.test(f) || !/\b(?:proxim[oa]|next|prochaine?)\b/.test(f))) { let D = []; const off = typeof ptFala === 'function' ? ptFala.off : null; if (off !== null) ptFala.off = true; /* (falado.js sets aside what is only planned: here it is what is looked for) */ try { D = ledgerParse(String(text), now) || []; } catch (e) { } finally { if (off !== null) ptFala.off = off; } if (D.some(r => r.k === 'med')) { if (T.past.test(f.replace(/\b(?:quase (?:lhe )?dei|almost gave|casi le di)\b/g, ' '))) return null; // ("era para dar 5 ml mas só tomou 3" was given)
       const g = T.later.exec(f), B = g && /[,;.]\s*[a-z ]*$/.test(f.slice(0, g.index)) ? (() => { try { return ledgerParse(String(text).slice(0, f.slice(0, g.index).search(/[,;.](?=[^,;.]*$)/)), now) || []; } catch (e) { return []; } })() : []; if (B.some(r => r.k === 'med' && r.dose && r._clk && r.ts <= now + 5 * MIN)) return null; return { later: true }; } }
   return null;
 }
