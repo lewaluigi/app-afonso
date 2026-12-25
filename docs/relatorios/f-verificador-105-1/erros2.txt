@@ -1,0 +1,4 @@
+1. a dose ouvida vem preenchida [dose-ouvida]: APANHADO · ✗ dose-ouvida                44 s  Dose ouvida (T-104x): 64/350
+4. com armazenamento cheio a caixa não dá lugar aos registos [caixa]: APANHADO · ✗ caixa                      30 s  83/84 verificações passaram
+10. a maioria das hipóteses troca com um só voto [hipoteses]: APANHADO · ✗ hipoteses                  24 s  Várias hipóteses: 19/20
+11. medicamento negado passa a contar como dado [medicamentos,perigo-conversa,falado-pt,rede]: NÃO APANHADO · 

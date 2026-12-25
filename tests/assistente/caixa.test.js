@@ -91,9 +91,8 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
       try { JSON.parse('{"note":"' + s.nota + '",,}'); } catch (e) { cxE('DAD-002', e); }
     }, SEGREDO); await p.waitForTimeout(500);
     const cru = await p.evaluate(() => { cxSave(); return localStorage.getItem('btp:caixa') + '\n' + cxText('') + '\n' + cxHtml(); }), low = cru.toLowerCase(), L = await caixa(p);
-    // from 105 on: VOZ-114, and only it, keeps the words the app did not understand and the sentence made anonymous
-    const v114 = L.filter(x => x.c === 'VOZ-114'), dit = v114.flatMap(x => [x.d.w, x.d.fr]).filter(Boolean).map(x => x.toLowerCase()); let semDito = low; for (const t of dit.sort((a, b) => b.length - a.length)) semDito = semDito.split(t).join('');
-    const mais = PALAVRAS.filter(w => !['zurrapa', 'esquerda'].includes(w) && dit.join(' ').includes(w)); ok(!mais.length && dit.every(t => t.length <= 300), 'VOZ-114 só tem palavras do ditado, nunca dos registos, dos nomes ou das chaves', mais);
+    // T-105l: VOZ-114 leva só quantas palavras não foram percebidas e o motor de voz; nunca as palavras nem a frase
+    const v114 = L.filter(x => x.c === 'VOZ-114'); ok(v114.every(x => Object.keys(x.d).every(k => k === 'pal' || k === 'motor')), 'VOZ-114 só tem o número de palavras e o motor de voz', JSON.stringify(v114)); let semDito = low;
     // a hora de cada linha ("t":1798173910545) pode ter o 7391 lá dentro: tira-se só esse campo, com os 13 algarismos certos; um 7391 em qualquer outro sítio continua a contar
     const semHora = t => t.replace(/"t":\d{13}(?=[,}])/g, '"t":0'); ok(PALAVRAS.some(w => semHora('{"t":1798173910545,"c":"sync-002","d":{"x":"dose 7391"}}').includes(w)) && !PALAVRAS.some(w => semHora('{"t":1798173910545,"c":"sync-002"}').includes(w)), 'a verificação distingue a hora de uma fuga');
     semDito = semHora(semDito);

@@ -1,0 +1,7 @@
+const fs=require('fs'),a=JSON.parse(fs.readFileSync('z-105.json')),z=JSON.parse(fs.readFileSync('z-104.json'));const base={};for(const o of a)if(o[2]==='só')base[o[0]]=[o[3],o[4]];
+const k=x=>x.split('|')[0];let n=0,lost=[],extra=0;const real=x=>k(x)!=='unk';
+for(let i=0;i<a.length;i++){const o=a[i],q=z[i];if(o[2]==='só')continue;for(const w of[4,5]){n++;const b=base[o[0]][w-4].filter(real).map(k);if(!b.length)continue;const has=(L,kk)=>L.some(x=>k(x)===kk);const miss=b.filter(kk=>!has(o[w],kk)),missZ=b.filter(kk=>!has(q[w],kk));if(miss.length&&!missZ.length)lost.push([o[3],w===4?'c':'t',o[w],q[w]])}}
+console.log('bases sem registo:',Object.entries(base).filter(e=>!e[1][0].filter(real).length).map(e=>e[0]));
+console.log(n,'leituras; registo real que a 104 tem e a 105 não:',lost.length);const sil=lost.filter(l=>!l[2].some(x=>k(x)==='unk'));console.log('sem «Não percebi»:',sil.length);fs.writeFileSync('z-perdidos.json',JSON.stringify(lost));
+const by={};for(const l of sil){(by[l[0]]=by[l[0]]||[]).push(l[1]+' 105='+l[2].join(' ; ')+' || 104='+l[3].join(' ; '))}const K=Object.keys(by);console.log(K.length,'frases');for(let i=0;i<K.length;i+=Math.max(1,Math.floor(K.length/70)))console.log('-',K[i],'\n    ',by[K[i]][0].slice(0,220));
+let ez=0,ea=0;for(let i=0;i<a.length;i++){if(a[i][2]==='só')continue;ez+=z[i][4].filter(real).length;ea+=a[i][4].filter(real).length}console.log('registos totais 105',ea,'104',ez);

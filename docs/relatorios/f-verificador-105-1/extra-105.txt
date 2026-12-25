@@ -1,0 +1,88 @@
+ok pt PT lgSubmit emergência 112 tel:112,tel:800250250 
+ok pt PT lgTalk emergência 112 tel:112,tel:800250250 
+ok pt FR lgSubmit emergência 112 tel:112 
+ok pt FR lgTalk emergência 112 tel:112 
+ok pt BR lgSubmit emergência 192 tel:192 
+ok pt BR lgTalk emergência 192 tel:192 
+ok pt US lgSubmit emergência 911 tel:911 
+ok pt US lgTalk emergência 911 tel:911 
+ok pt GB lgSubmit emergência 999 tel:999 
+ok pt GB lgTalk emergência 999 tel:999 
+ok pt-BR PT lgSubmit emergência 112 tel:112,tel:800250250 
+ok pt-BR PT lgTalk emergência 112 tel:112,tel:800250250 
+ok pt-BR BR lgSubmit emergência 192 tel:192 
+ok pt-BR BR lgTalk emergência 192 tel:192 
+ok en PT lgSubmit emergência 112 tel:112,tel:800250250 
+ok en PT lgTalk emergência 112 tel:112,tel:800250250 
+ok en GB lgSubmit emergência 999 tel:999 
+ok en GB lgTalk emergência 999 tel:999 
+ok en US lgSubmit emergência 911 tel:911 
+ok en US lgTalk emergência 911 tel:911 
+ok es ES lgSubmit emergência 112 tel:112 
+ok es ES lgTalk emergência 112 tel:112 
+ok es PT lgSubmit emergência 112 tel:112,tel:800250250 
+ok es PT lgTalk emergência 112 tel:112,tel:800250250 
+ok fr FR lgSubmit emergência 112 tel:112 
+ok fr FR lgTalk emergência 112 tel:112 
+ok fr PT lgSubmit emergência 112 tel:112,tel:800250250 
+ok fr PT lgTalk emergência 112 tel:112,tel:800250250 
+«pesou 6200» lgSubmit 
+    Querias dizer 6,2 kg? Voltar Peso: está escrito 6200. Corrigir o número Sim, 6,2 kg 
+    guardado: 5.9//
+«pesou 6200» lgTalk 
+    Querias dizer 6,2 kg? Voltar Peso: está escrito 6200. Corrigir o número Sim, 6,2 kg 
+    guardado: 5.9//
+«pesou 6200 gramas» lgSubmit 
+    Percebi 1 registo Cancelar pesou 6200 gramas Corrigir o texto Crescimento 6,2 kg Hoje × Guardar Toca num registo para o corrigir. Confirma as horas. Percebi mal 
+    guardado: 6.2// | 5.9//
+«pesou 6200 gramas» lgTalk 
+    Confirma o que percebi Cancelar Percebi 1 registo: crescimento agora. pesou 6200 gramas Corrigir o texto Crescimento 6,2 kg Hoje × Guardar Toca num registo para o corrigir. Confirma as horas. Corrigir a falar Percebi mal 
+    guardado: 6.2// | 5.9//
+«pesou 62 kg» lgSubmit 
+    Querias dizer 6,2 kg? Voltar Peso: está escrito 62 kg. Corrigir o número Sim, 6,2 kg 
+    guardado: 5.9//
+«pesou 62 kg» lgTalk 
+    Querias dizer 6,2 kg? Voltar Peso: está escrito 62 kg. Corrigir o número Sim, 6,2 kg 
+    guardado: 5.9//
+«pesou 620 gramas» lgSubmit 
+    É mesmo 0,62 kg? Voltar Peso: está escrito 0,62 kg. É invulgar para esta idade. Confirma antes de guardar. Corrigir o número É mesmo 0,62 kg 
+    guardado: 5.9//
+«pesou 620 gramas» lgTalk 
+    É mesmo 0,62 kg? Voltar Peso: está escrito 0,62 kg. É invulgar para esta idade. Confirma antes de guardar. Corrigir o número É mesmo 0,62 kg 
+    guardado: 5.9//
+«pesou 0,6 kg» lgSubmit 
+    É mesmo 0,6 kg? Voltar Peso: está escrito 0,6 kg. É invulgar para esta idade. Confirma antes de guardar. Corrigir o número É mesmo 0,6 kg 
+    guardado: 5.9//
+«pesou 0,6 kg» lgTalk 
+    É mesmo 0,6 kg? Voltar Peso: está escrito 0,6 kg. É invulgar para esta idade. Confirma antes de guardar. Corrigir o número É mesmo 0,6 kg 
+    guardado: 5.9//
+«mede 6 cm» lgSubmit 
+    Querias dizer 60 cm? Voltar Comprimento: está escrito 6 cm. Corrigir o número Sim, 60 cm 
+    guardado: 5.9//
+«mede 6 cm» lgTalk 
+    Querias dizer 60 cm? Voltar Comprimento: está escrito 6 cm. Corrigir o número Sim, 60 cm 
+    guardado: 5.9//
+«mede 620 cm» lgSubmit 
+    Querias dizer 62 cm? Voltar Comprimento: está escrito 620 cm. Corrigir o número Sim, 62 cm 
+    guardado: 5.9//
+«mede 620 cm» lgTalk 
+    Querias dizer 62 cm? Voltar Comprimento: está escrito 620 cm. Corrigir o número Sim, 62 cm 
+    guardado: 5.9//
+«mede 1,20 m» lgSubmit 
+    Não percebi nenhum registo Cancelar 1 parte ficou por perceber mede 1,20 m Corrigir o texto Não percebi: «mede 1,20 m» Hoje Registar × Não percebi nenhum medicamento nesta frase. Registar toma Toca em Registar para dizer o que foi 
+    guardado: 5.9//
+«mede 1,20 m» lgTalk 
+    Não percebi nenhum registo Cancelar 1 parte ficou por perceber mede 1,20 m Corrigir o texto Não percebi: «mede 1,20 m» Hoje Registar × Não percebi nenhum medicamento nesta frase. Registar toma Toca em Registar para dizer o que foi 
+    guardado: 5.9//
+«perímetro da cabeça 410 cm» lgSubmit 
+    Querias dizer 41 cm? Voltar Perímetro cefálico: está escrito 410 cm. Corrigir o número Sim, 41 cm 
+    guardado: 5.9//
+«perímetro da cabeça 410 cm» lgTalk 
+    Querias dizer 41 cm? Voltar Perímetro cefálico: está escrito 410 cm. Corrigir o número Sim, 41 cm 
+    guardado: 5.9//
+«pesou seis duzentos e cinquenta» lgSubmit 
+    Percebi 1 registo Cancelar pesou seis duzentos e cinquenta Corrigir o texto Na frase há mais do que ficou nos registos: duzentos e cinquenta. Confere antes de guardar. Juntar registo Crescimento 6 kg Hoje Não percebi bem a hora: f 
+    guardado: 6// | 5.9//
+«pesou seis duzentos e cinquenta» lgTalk 
+    Confirma o que percebi Cancelar Percebi 1 registo: crescimento. pesou seis duzentos e cinquenta Corrigir o texto Na frase há mais do que ficou nos registos: duzentos e cinquenta. Confere antes de guardar. Juntar registo Cresciment 
+    guardado: 6// | 5.9//

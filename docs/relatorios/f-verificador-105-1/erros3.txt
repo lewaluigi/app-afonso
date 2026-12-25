@@ -1,0 +1,6 @@
+2. 800 250 250 em todos os países [toxicos]: APANHADO · ✗ toxicos                     4 s  ✗ T-104x escrito (pt) «o que faço se ele bebeu lixívia?» · {"severo":false,"numero":false,"caixa":"o que faço
+9. o service worker deixa de guardar falado.js [sw-apk,misturas,porta]: APANHADO · ✗ sw-apk                     12 s  9/10 verificações passaram
+11. medicamento negado passa a contar como dado [dose-ouvida,varios,conversa-casos,pixel-94,numeros]: APANHADO · ✗ varios                     14 s  Vários registos, valores e erros (T-104x): 101/109
+2. 800 250 250 em todos os países [toxicos]: NÃO APANHADO · 
+2. 800 250 250 em todos os países [toxicos]: NÃO APANHADO · 
+2. 800 250 250 em todos os países [perigo-conversa]: APANHADO · ✗ perigo-conversa            13 s  Perigo na conversa (T-104z): 709/770

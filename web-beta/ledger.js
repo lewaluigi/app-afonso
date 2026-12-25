@@ -524,6 +524,11 @@ function lgClauses(text, L, talk) {
       let j = -1; const sigW = cur.slice(0, adj).map((x, k) => !/^(ml|mililitros|millilitres|oz)$/.test(x.f) && sigAt(cur, k)).lastIndexOf(true);
       for (let k = adj - 1; k > Math.max(sigW, cur.findIndex(x => x.st)); k--) if (L.joiners.test(cur[k].f) && !inTime(k) && !(cur[k - 1] && /^(kg|quilos?|kilos?)$/.test(cur[k - 1].f) && cur[k + 1] && /^\d/.test(cur[k + 1].f)) && !(cur[k + 1] && [...Object.values(L.col), ...Object.values(L.cons), L.left, L.right].some(re => re.test(' ' + cur[k + 1].f + ' ') || /^(with|com|con|avec)$/.test(cur[k + 1].f) && cur[k + 2] && re.test(' ' + cur[k + 2].f + ' ') || [L.left, L.right].includes(re) && /^(do|da|no|na|on|the|del|du|el|la|le|au)$/.test(cur[k + 1].f) && cur[k + 2] && (re.test(' ' + cur[k + 2].f + ' ') || /^(lado|side|cote|seio|peito|mama|pecho|sein)$/.test(cur[k + 2].f) && cur[k + 3] && re.test(' ' + cur[k + 3].f + ' '))))) { j = k; break; }
       if (j < 0 && adj < cur.length) { const next = cur.slice(adj); cur = cur.slice(0, adj); close(); cur = next; cur.push(t); continue; }
+      // the "não" of a dose goes with it: left behind ("fez xixi mas não | lhe dei brufen"), the dose would be one that was given
+      if (j < 0 && LG_GAVE.test(t.f)) {
+        let g = cur.length; while (g > 0 && LG_GLITIC.test(cur[g - 1].f)) g--; while (g > 1 && LG_NEG.test(cur[g - 2].f) && LG_NEG.test(cur[g - 1].f)) g--;
+        if (g > 1 && LG_NEG.test(cur[g - 1].f)) { const next = cur.slice(g - 1); cur = cur.slice(0, g - 1); while (cur.length > 1 && /^(mas|e|pero|y|but|and|mais|et)$/.test(cur[cur.length - 1].f)) cur.pop(); close(); cur = next; cur.push(t); continue; }
+      }
       if (j < 0) {
         const tStart = []; for (let k = Math.max(sigW, 0) + 1; k < cur.length; k++) {
           if (!lgTimeAt(L, cur, k)) continue;
@@ -789,6 +794,7 @@ function lgSaid(L, c, now, keepCase) {
 }
 // A part with no action said: worth a "Não percebi" only when something in it could be one heard wrong
 // (a number, or a word no list knows that looks like an action word), never for "foi feito" or "tranquilo".
+const LG_GAVE = /^(tomou|tomamos|dei|demos|deu|di|dio|dimos|tomo|gave|give|given|took|take|taken|had|have|donne|pris|pas|eu)$/, LG_NEG = /^(nao|nem|nunca|ainda|no|ni|todavia|not|never|didn'?t|hasn'?t|haven'?t|wasn'?t|did|has|have|n|ne|jamais)$/, LG_GLITIC = /^(lhe|o|a|me|se|le|la|lo|lui|l|ai|avons|ja|ya)$/;
 function lgHushed(c) {
   const W = c.filter(x => !/^[,.;:!?]$/.test(x.w)); if (!W.length || !W.every(x => /^\W*z_/.test(x.w) || !/\p{L}{3}/u.test(x.w))) return false;
   const t = ' ' + W.map(x => lgNorm(x.w.replace(/^\W*z_/, ''))).join(' ') + ' ';

@@ -77,7 +77,7 @@ function cx(code, d) {
     if (!CX_CODES[code]) return;
     // an error in a loop: at most 40 failures every 10 seconds
     if (cxFail(code)) { const now = Date.now(); if (now - cxBurst[0] > 1e4) cxBurst = [now, 0]; if (++cxBurst[1] > 40) { if (cxBurst[1] > 41) return; code = 'JS-004'; d = null; } }
-    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : code === 'VOZ-114' && (k === 'w' || k === 'fr') ? String(v).slice(0, 300) : cxTxt(v, true); }
+    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : cxTxt(v, true); }
     const x = { t: Date.now(), c: code }; if (Object.keys(o).length) x.d = o; cxNew.push(x); if (cxNew.length > CX_MAX) cxNew = cxNew.slice(-CX_MAX);
     // a failure is written at once (the page may be about to die); the rest together, half a second later
     if (cxFail(code)) cxSave(); else if (!cxTimer) cxTimer = setTimeout(cxSave, 500);

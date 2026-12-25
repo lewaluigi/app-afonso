@@ -1,7 +1,7 @@
 'use strict';
 /* Palavras não percebidas (version 105): the words of a dictation that made no difference. Not a repair, not a record,
-   not a known filler. They go, with the sentence made anonymous, to the "caixa negra" and to a list by frequency in
-   Mais › Ajuda, for the person to copy when they want; each list becomes tests (tests/voz/conjuntos/reais.txt).
+   not a known filler. They go to a list by frequency in Mais › Ajuda, for the person to copy when they want: only the
+   words, never the sentence nor names. The "caixa negra" gets how many they were, and no word.
    Nothing leaves the phone without a tap. A word that is in the family's records or names is never kept. */
 const NP_KEY = CX_KEY.replace('caixa', 'npal'), NP_MAX = 300;
 // what people say around the records and that is not a record: never "não percebida"
@@ -14,7 +14,7 @@ const NP_NOMES = new Set(('abel adelaide adelino adriana adriano afonso agostinh
   'abreu aguiar albuquerque almeida alves amaral amorim andrade antunes araujo assuncao azevedo baptista batista barbosa barros barroso bastos borges botelho braga brandao brito cabral caldeira camacho campos cardoso carneiro carvalho castro coelho cordeiro correia costa coutinho couto cruz cunha damasio dias domingues esteves faria fernandes ferraz ferreira figueiredo fonseca franco freire freitas furtado galvao garcia gaspar gomes goncalves gouveia guedes guerra guerreiro guimaraes jesus lacerda leal leitao leite lemos lima lobo lopes loureiro lourenco macedo machado maia magalhaes marques martins mascarenhas matias matos medeiros melo mendes mendonca menezes mesquita miranda monteiro morais moreira mota moura nascimento neto neves nobre nogueira nunes oliveira pacheco paiva parreira pascoal peixoto pereira pimentel pinheiro pinho pinto pires portela prates queiros quintela ramalho ramos rebelo reis resende ribeiro rocha rodrigues saldanha salgado salgueiro salvador sampaio santana santos saraiva seabra sequeira serrano silva silveira simoes soares sousa souza tavares teixeira teles torres trindade valente varela vasconcelos vaz veloso ventura vieira vilar ' +
   'massama queluz ericeira carcavelos odemira sines moita alcochete alverca vialonga rinchoa cacem agualva mem-martins sacavem moscavide telheiras benfica alvalade chelas marvila belem ajuda-lisboa campanha paranhos ramalde ermesinde rio-tinto espanha franca suica luxemburgo angola mocambique abrantes agueda albufeira alcobaca alentejo algarve almada amadora amarante aveiro barcelos barreiro beja braganca brasil brasilia caldas caminha cantanhede cascais chaves coimbra covilha elvas espinho estoril evora fafe faro fatima felgueiras figueira funchal fundao gaia gondomar gondoma guarda lagos lamego leiria lisboa loule loures lousa lousada mafra maiorca mangualde matosinhos mirandela montijo nazare obidos odivelas oeiras olhao ovar palmela penafiel peniche pombal portalegre portimao porto portugal povoa recife santarem seixal sesimbra setubal sintra tavira tomar tondela trofa valongo viana viseu vizela').split(/\s+/).filter(w => w.length > 2 && !/^(?:leite|neto|caminha|pinto|ponto|guarda|coelho|carneiro|lobo|cruz|reis|costa|serra)$/.test(w))); // (words of every day that are also surnames)
 // is it (or may it be) a person, a place or an address? The word is not kept then: better to lose a word than to keep a name
-const NP_ANTES = /^(o|a|os|as|ao|aos|do|da|dos|das|de|em|no|na|para|com|pelo|pela|dona|dom|sr|sra|senhor|senhora|menino|menina|doutor|doutora|dr|dra|enfermeir[oa]|professora?|educadora|tio|tia|primo|prima|avo|padrinho|madrinha|mano|mana|irmao|irma|vizinh[oa]|amig[oa]|hospital|clinica|creche|escola|rua|praia|cidade|santo|santa|sao|arroba|ponto|chama-se)$/;
+const NP_ANTES = /^(o|a|os|as|ao|aos|do|da|dos|das|de|em|no|na|para|com|pelo|pela|dona|dom|sr|sra|senhor|senhora|menino|menina|doutor|doutora|dr|dra|enfermeir[oa]|professora?|educadora|tio|tia|primo|prima|avo|padrinho|madrinha|mano|mana|irmao|irma|vizinh[oa]|amig[oa]|hospital|clinica|creche|escola|rua|praia|cidade|santo|santa|sao|arroba|ponto|chama-se|perto|junto)$/;
 // A sentence with a key, an address or a document in it: no word of it is kept. And of what the person says of themselves
 // ("tenho …", "estou …", "sou …", "divorciei-me") neither: it is not about the baby
 const NP_SEGREDO = /^(?:pass|password|passe|senha|senhas|wifi|wi-fi|pin|puk|codigo|codigos|login|utilizador|username|iban|nib|nif|niss|multibanco|mbway|cartao|contribuinte|passaporte|cidadao|matricula|apelido|apelidos|chamo-me|chama-se|chamas-te|avenida|travessa|praceta|largo|bairro|urbanizacao|lote|morada|andar|contacto|seguro|apolice|processo)$/;
@@ -56,13 +56,6 @@ function npUnused(text, o) {
   });
   return out;
 }
-// The sentence with nobody in it: words of the app's lists and small words stay, the ones not understood stay, numbers
-// become #, everything else (names, places, whatever was being talked about) becomes "…".
-function npAnon(text, un) {
-  const L = lgL(), V = lgVoc(L), lc = lgLc(L), FN = typeof VF_FUN === 'object' ? VF_FUN[lc] || new Set() : new Set(), FI = NP_FILL[lc] || new Set(), P = cxPrivate(true), U = new Set(un.map(x => x.f)), F = String(text || '').split(/\s+/).filter(Boolean).map(npBare);
-  const num = f => /\d/.test(f) || NP_NUM.test(f), keep = f => U.has(f) || L.left.test(f) || L.right.test(f) || FI.has(f) || FN.has(f) || V.all.has(f) || !!lgKindW(L, f);
-  return String(text || '').split(/\s+/).filter(Boolean).map((w, i) => { const f = F[i]; return !f ? w : num(f) || f === 'um' && (num(F[i - 1] || '') || num(F[i + 1] || '')) ? '#' : NP_NOMES.has(f) && !lgKindW(L, f) || U.has(f) && npName(L, F, i) ? '…' : P.has(w.toLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')) && !V.all.has(f) && !FI.has(f) || !keep(f) ? '…' : w; }).join(' ').replace(/(… ?){2,}/g, '… ').slice(0, 300);
-}
 const npGet = () => { try { const v = JSON.parse(localStorage.getItem(NP_KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
 // after a dictation, when the phone has nothing else to do
 function npNote(text, o) {
@@ -71,12 +64,12 @@ function npNote(text, o) {
     // a capital letter in the middle of a sentence is a name the app does not know (a cousin, a street): never kept
     const name = x => /^\p{Lu}/u.test(x.w) && x.i > 0 && !/[.!?…]$/.test(T[x.i - 1]);
     const L0 = lgL(), F = T.map(npBare), un = npUnused(text, o).filter(x => x.i >= a && x.i < z && !/\d/.test(x.f) && !NP_NUM.test(x.f) && x.f.length >= 3 && !P.has(x.w.toLowerCase()) && !name(x) && !npName(L0, F, x.i)); if (!un.length) return [];
-    const fr = npAnon(text, un), M = npGet(), t = Date.now();
-    for (const x of un) { const k = LANG + ':' + x.f, m = M[k] || { w: x.w.toLowerCase(), l: LANG, n: 0, fr: [] }; m.n++; m.t = t; m.mt = [...new Set(String(m.mt || '').split(' + ').concat(o && o.engine || '').filter(Boolean))].slice(-4).join(' + '); if (!m.fr.includes(fr)) m.fr = m.fr.concat(fr).slice(-3); M[k] = m; }
+    const M = npGet(), t = Date.now(); for (const k in M) if (M[k]) delete M[k].fr; // (a sentence is never kept)
+    for (const x of un) { const k = LANG + ':' + x.f, m = M[k] || { w: x.w.toLowerCase(), l: LANG, n: 0 }; m.n++; m.t = t; m.mt = [...new Set(String(m.mt || '').split(' + ').concat(o && o.engine || '').filter(Boolean))].slice(-4).join(' + '); M[k] = m; }
     // full: the ones said most stay, and a third of the room is for the latest, so that a new word can grow
     let L = Object.entries(M).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t); if (L.length > NP_MAX) { const k = Math.round(NP_MAX * 2 / 3), top = L.slice(0, k), rest = L.slice(k).sort((a, b) => b[1].t - a[1].t).slice(0, NP_MAX - k); L = top.concat(rest); }
     try { localStorage.setItem(NP_KEY, JSON.stringify(Object.fromEntries(L))); } catch (e) { }
-    cx('VOZ-114', { pal: un.length, w: un.map(x => x.w.toLowerCase()).slice(0, 12).join(', '), fr, motor: o && o.engine || '' }); return un;
+    cx('VOZ-114', { pal: un.length, motor: o && o.engine || '' }); return un;
   } catch (e) { cxE('JS-001', e); return []; }
 }
 // A long talk is looked at in pieces of 40 words, with 10 more on each side for the meaning, one piece at a time: the
@@ -89,11 +82,11 @@ function npLater(text, o) {
 
 // ---------- Mais › Ajuda › Palavras não percebidas ----------
 const npList = () => Object.values(npGet()).sort((a, b) => b.n - a.n || b.t - a.t);
-function npText() { const L = npList(); return `Palavras não percebidas · Versão ${APP_VER} · ${L.length}\n` + L.map(x => `${x.n}× ${x.w} · ${x.l} · ${x.mt || '?'}\n` + x.fr.map(f => '   ' + f).join('\n')).join('\n'); }
+function npText() { const L = npList(); return `Palavras não percebidas · Versão ${APP_VER} · ${L.length}\n` + L.map(x => `${x.n}× ${x.w} · ${x.l} · ${x.mt || '?'}`).join('\n'); }
 function npSheet() {
   const L = npList();
   openSheet(`<h3>Palavras não percebidas<button class="btn sm" data-a="close">Fechar</button></h3>
-    <p class="mute" style="margin-top:0">As palavras que disseste e que a app não usou em nenhum registo, com a frase sem os números nem os nomes que a app reconhece. Lê a lista antes de enviar a alguém. Só saem daqui se tocares em Copiar.</p>
+    <p class="mute" style="margin-top:0">As palavras que disseste e que a app não usou em nenhum registo, da mais frequente para a menos frequente. A frase não é guardada. Um nome pouco comum pode escapar: lê a lista antes de a enviar a alguém. Só saem daqui se tocares em Copiar.</p>
     ${L.length ? `<div class="row"><button class="btn pri" style="flex:1" data-a="npcopy">Copiar</button><button class="btn" data-a="npclear">Esvaziar</button></div>
-    <ul class="cx" id="npl">${L.slice(0, 100).map(x => `<li><div class="t" data-notr><b>${esc(x.w)}</b> ×${x.n}</div>${x.fr.slice(-1).map(f => `<div class="s" data-notr>${esc(f)}</div>`).join('')}</li>`).join('')}</ul>` : '<p class="empty">Nenhuma palavra por perceber.</p>'}`);
+    <ul class="cx" id="npl">${L.slice(0, 100).map(x => `<li><div class="t" data-notr><b>${esc(x.w)}</b> ×${x.n}</div></li>`).join('')}</ul>` : '<p class="empty">Nenhuma palavra por perceber.</p>'}`);
 }
