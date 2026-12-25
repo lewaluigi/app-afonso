@@ -1,0 +1,13 @@
+— relogio_nova
+✓ relógio 3 dias adiantado ao criar: aberta duas vezes, nada muda · []
+✓ relógio adiantado ao criar, perdeu os registos e registou depois (final nova): são propostos · [28,[28,0],true]
+— ida_e_volta_103
+✓ 103→105→104→105→103→104→105, com registos em cada passo · [[],null]
+— ida_e_volta_104
+✓ 104→105→104→105→104→104→105, com registos em cada passo · [[],null]
+— novo_limpo_true
+✓ bebé novo no lugar de outro (com nomes): sem marca, família, diário, chave nem registos do anterior · [["bt2:ver=9999","bt2:me=\"Mãe\""],0,0,[],[]]
+— novo_limpo_false
+✓ bebé novo no lugar de outro (sem nomes): sem marca, família, diário, chave nem registos do anterior · [["bt2:ver=9999","bt2:me=\"Mãe\""],0,0,[],[]]
+
+6/6 passaram

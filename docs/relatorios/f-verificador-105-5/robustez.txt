@@ -1,0 +1,48 @@
+  ✓ A: convite «só ver» num telemóvel com a Rita: avisa que já há dados de um bebé: Ver os registos desta família?Agora nãoEste telemóvel já tem dados de um bebé.Os registos de Rita não se misturam com os desta família: ela abre à parte, como outro bebé, e trocas entre os dois no nome do topo.Abrir à parte
+  ✓ A: a família só se pode ver à parte
+  ✓ A: um toque em «Ver registos» não mistura os dois bebés em silêncio: nome agora Rita; notas da Rita 0, da Rita 1, da Rita 2
+  ✓ A: o perfil da Rita não muda sem aviso: Rita
+  ✓ A: a família da Bia abre à parte, só para ver: {"n":"Bia","viewer":true,"t":["da Bia 0","da Bia 1"],"pj":null}
+  ✓ A: pelo código escrito também não mistura
+  ✓ A: sair do modo só de leitura não apaga os registos da Rita (aviso dado: (já saiu)): ficaram 3
+  ✓ B: armazenamento cheio: a app disse «Não há espaço neste telemóvel para estes registos.Nada foi m» e «Armazenamento cheio: exporta os dados», e depois de reabrir há 0 de 300 registos
+  ✓ C: guardar o acesso da Rita substituiu o da Bia no servidor, e a Bia continua a dizer: Acesso guardado na conta Google mae@example.com
+  ✓ C: (preparação) conta apagada a partir da Rita
+  ✓ C: depois de apagar a conta, a Bia não diz que o acesso está guardado nela: 
+  ✓ D: (preparação) família nova
+  ✓ D: família nova sem acesso guardado: a app avisa que não há forma de voltar (o acesso no servidor é o da família apagada):  Guardar acesso com GoogleGuardar com nome e fraseSem isto, se perderes o telemóvel e os convites, não há forma de volta
+  ✓ E: dois toques em «Apagar a conta do servidor»: um só pedido e nenhum erro: 1 pedidos, erros: 
+  ✓ E: dois toques em «Apagar do servidor» (nome e frase): apagado e a app não diz «incorretos»: A procurar…
+  ✓ E: dois toques em «Repor»: a mensagem final diz quantos entraram: 6 registos repostos37 já estavam iguais ou mais recentes neste telemóvel.
+  ✓ F: o número de registos do ficheiro não entra como HTML na folha (botão da app metido por um ficheiro): Cópia de 25/12/2026 20:41, com ? registos.
+  ✓ F: cópia com o sal danificado: a app diz alguma coisa: mensagem «Este ficheiro não é uma cópia da app ou está danificado.Nada foi mudado.», erros: 
+  ✓ F: verificação danificada com a palavra-passe certa: não diz que a palavra-passe está errada: Este ficheiro não é uma cópia da app ou está danificado.Nada foi mudado.
+  ✓ G: gémeos com o mesmo nome por omissão e a mesma data, identificadores diferentes: avisa antes de juntar: Esta cópia parece ser de outro bebé.A cópia é de Bebé (05/05/2026). O bebé aberto neste telemóvel é ; notas 2
+  ✓ N: mesmo nome e data, feita noutro telemóvel: pergunta antes de juntar: É o mesmo bebé?A cópia é de Rita (05/05/2026). O bebé aberto neste telemóvel é Rita (05/05/2026). O que se sabe bate certo, mas não chega para ter a certeza: po
+  ✓ N: «Não, cancelar» não muda nada
+  ✓ N: «Sim, é o mesmo» repõe: 3 registos repostos38 já estavam iguais ou mais recentes neste telemóvel.
+  ✓ N: já respondido para essa cópia: não volta a perguntar: 0 registos repostos41 já estavam iguais ou mais recentes neste telemóvel.
+  ✓ O: importar sem espaço: diz que não há espaço e nada muda: Importar JSONFecharNão há espaço neste telemóvel para estes registos.Nada foi mudado. Liberta espaço e tenta outra vez.
+  ✓ O: depois de reabrir, os registos de antes estão lá
+  ✓ O: sincronizar sem espaço: diz a falha, não «Sincronizado»
+  ✓ O: com espaço outra vez, chega tudo: 102 de 102
+  ✓ P: a rede falhou a meio: o que se vê está gravado: 499 no ecrã, 499 gravados
+  ✓ P: com rede outra vez e a app reaberta: 1300 de 1300
+  ✓ P: um telemóvel a que a versão antiga perdeu registos recupera-os sozinho: 1300 de 1300
+  ✓ Q: telemóvel novo, só com o nome: pergunta se é o mesmo bebé: É o mesmo bebé?A cópia é de Rita (05/05/2026). O bebé aberto neste telemóvel é Rita. O que se sabe bate certo, mas não c
+  ✓ Q: telemóvel novo, só com o nome: fica tudo o que a cópia tinha: ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3] | ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3]
+  ✓ Q: telemóvel novo, só com a data: pergunta se é o mesmo bebé: É o mesmo bebé?A cópia é de Rita (05/05/2026). O bebé aberto neste telemóvel é Bebé (05/05/2026). O que se sabe bate cer
+  ✓ Q: telemóvel novo, só com a data: fica tudo o que a cópia tinha: ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3] | ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3]
+  ✓ Q: telemóvel novo, com nome e data: fica tudo o que a cópia tinha: ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3] | ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3]
+  ✓ Q: telemóvel novo, vazio: fica tudo o que a cópia tinha: ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3] | ["Rita","2026-05-05",3.2,49,["vitd","parac"],true,true,true,3]
+  ✓ Q: o que já foi preenchido neste telemóvel, mais recente, não recua
+  ✓ R: com o relógio atrasado, a correção fica mais recente do que o registo corrigido
+  ✓ H: a vacina e o marco da cópia ficaram de fora (feito: false) e a app diz: 2 registos repostos35 já estavam iguais ou mais recentes neste telemóvel. 2 ficaram de fora: são registos que este bebé já tem com outros dados, como vacinas e marcos.
+  ✓ I: «Sair e apagar os dados deste telemóvel» apaga também a chave das cópias
+  ✓ J: dois toques em «Criar família»: famílias criadas no servidor: 1
+  ✓ K: na demonstração, apagar a conta não leva ao início de sessão (botão visível: true; pedidos: 0, a voltar para )
+  ✓ L: servidor sem responder há 20 s ao apagar a conta: a app diz alguma coisa: aviso «»
+  ✓ M en: folhas do Google por traduzir: 
+  ✓ M es: folhas do Google por traduzir: 
+  ✓ M fr: folhas do Google por traduzir: 
+47/47

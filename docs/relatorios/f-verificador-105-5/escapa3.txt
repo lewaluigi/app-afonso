@@ -1,0 +1,34 @@
+— simples104_Eva_so_tudo_menos_svId
+✓ perdeu tudo_menos_svId e escreveu na 104, Eva · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_so_registos_start_jrId
+✓ perdeu registos_start_jrId e escreveu na 104, Eva · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_so_registos
+✓ perdeu registos e escreveu na 104, Eva · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_so_tudo
+✓ perdeu tudo e escreveu na 104, Eva · {"propoe":[0,1],"marcaAntesDaPerda":false,"marca":true,"resta":0}
+— simples104_Eva_outroantes_tudo_menos_svId
+✓ perdeu tudo_menos_svId e escreveu na 104, Eva, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_outroantes_registos_start_jrId
+✓ perdeu registos_start_jrId e escreveu na 104, Eva, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_outroantes_registos
+✓ perdeu registos e escreveu na 104, Eva, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples104_Eva_outroantes_tudo
+✓ perdeu tudo e escreveu na 104, Eva, com outro removido antes · {"propoe":[0,1],"marcaAntesDaPerda":false,"marca":true,"resta":0}
+— simples103_semnome_so_tudo_menos_svId
+✓ perdeu tudo_menos_svId e escreveu na 103, sem nome · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_so_registos_start_jrId
+✓ perdeu registos_start_jrId e escreveu na 103, sem nome · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_so_registos
+✓ perdeu registos e escreveu na 103, sem nome · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_so_tudo
+✓ perdeu tudo e escreveu na 103, sem nome · {"propoe":[0,1],"marcaAntesDaPerda":false,"marca":true,"resta":0}
+— simples103_semnome_outroantes_tudo_menos_svId
+✓ perdeu tudo_menos_svId e escreveu na 103, sem nome, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_outroantes_registos_start_jrId
+✓ perdeu registos_start_jrId e escreveu na 103, sem nome, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_outroantes_registos
+✓ perdeu registos e escreveu na 103, sem nome, com outro removido antes · {"propoe":[28,0],"marcaAntesDaPerda":true,"marca":true,"resta":0}
+— simples103_semnome_outroantes_tudo
+✓ perdeu tudo e escreveu na 103, sem nome, com outro removido antes · {"propoe":[0,1],"marcaAntesDaPerda":false,"marca":true,"resta":0}
+
+16/16 passaram

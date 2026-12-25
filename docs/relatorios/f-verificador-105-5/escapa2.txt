@@ -1,0 +1,46 @@
+— vazia_103_semnomes
+✓ terceiro bebé no lugar, só escreve depois de atualizar (103, sem nomes) · {"copias":2,"marca":0,"removidas":2,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— vazia_104_nomes
+✓ terceiro bebé no lugar, só escreve depois de atualizar (104, com nomes) · {"copias":2,"marca":0,"removidas":2,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— vazia_104_semnomes
+✓ terceiro bebé no lugar, só escreve depois de atualizar (104, sem nomes) · {"copias":2,"marca":0,"removidas":2,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— perda104_Rui_copia_tudo_menos_svId_104
+✗ recuperado na 104, perdeu tudo_menos_svId (nota escrita na 104), Rui, com cópia depois de recuperar · {"propoe":null,"marca":false,"resta":26}
+— perda104_Rui_copia_tudo_menos_svId_105
+✓ recuperado na 104, perdeu tudo_menos_svId (nota escrita na 105), Rui, com cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_Rui_copia_registos_start_jrId_104
+✗ recuperado na 104, perdeu registos_start_jrId (nota escrita na 104), Rui, com cópia depois de recuperar · {"propoe":null,"marca":false,"resta":26}
+— perda104_Rui_copia_registos_start_jrId_105
+✓ recuperado na 104, perdeu registos_start_jrId (nota escrita na 105), Rui, com cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_Rui_copia_registos_menos_perfil_104
+✓ recuperado na 104, perdeu registos_menos_perfil (nota escrita na 104), Rui, com cópia depois de recuperar · {"propoe":[25,0],"marca":true,"resta":0}
+— perda104_Rui_copia_registos_menos_perfil_105
+✓ recuperado na 104, perdeu registos_menos_perfil (nota escrita na 105), Rui, com cópia depois de recuperar · {"propoe":[25,0],"marca":true,"resta":0}
+— perda104_Rui_semcopia_tudo_menos_svId_104
+✗ recuperado na 104, perdeu tudo_menos_svId (nota escrita na 104), Rui, sem cópia depois de recuperar · {"propoe":null,"marca":false,"resta":26}
+— perda104_Rui_semcopia_tudo_menos_svId_105
+✓ recuperado na 104, perdeu tudo_menos_svId (nota escrita na 105), Rui, sem cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_Rui_semcopia_registos_start_jrId_104
+✗ recuperado na 104, perdeu registos_start_jrId (nota escrita na 104), Rui, sem cópia depois de recuperar · {"propoe":null,"marca":false,"resta":26}
+— perda104_Rui_semcopia_registos_start_jrId_105
+✓ recuperado na 104, perdeu registos_start_jrId (nota escrita na 105), Rui, sem cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_Rui_semcopia_registos_menos_perfil_104
+✓ recuperado na 104, perdeu registos_menos_perfil (nota escrita na 104), Rui, sem cópia depois de recuperar · {"propoe":[25,0],"marca":true,"resta":0}
+— perda104_Rui_semcopia_registos_menos_perfil_105
+✓ recuperado na 104, perdeu registos_menos_perfil (nota escrita na 105), Rui, sem cópia depois de recuperar · {"propoe":[25,0],"marca":true,"resta":0}
+— perda104_semnome_copia_registos_104
+✓ recuperado na 104, perdeu registos (nota escrita na 104), sem nome, com cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_semnome_copia_registos_105
+✓ recuperado na 104, perdeu registos (nota escrita na 105), sem nome, com cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_semnome_semcopia_registos_104
+✓ recuperado na 104, perdeu registos (nota escrita na 104), sem nome, sem cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— perda104_semnome_semcopia_registos_105
+✓ recuperado na 104, perdeu registos (nota escrita na 105), sem nome, sem cópia depois de recuperar · {"propoe":[28,0],"marca":true,"resta":0}
+— fam_mes_103_nomes
+✓ família herdada, atualiza 40 dias depois (103, com nomes): para e pergunta · {"ligada":true,"jaMisturadosNaAntiga":31,"trafego":0}
+— fam_mes_104_nomes
+✓ família herdada, atualiza 40 dias depois (104, com nomes): para e pergunta · {"ligada":true,"jaMisturadosNaAntiga":31,"trafego":0}
+— fam_mes_104_semnomes
+✗ família herdada, atualiza 40 dias depois (104, sem nomes): para e pergunta · {"ligada":true,"jaMisturadosNaAntiga":31,"trafego":1}
+
+17/22 passaram

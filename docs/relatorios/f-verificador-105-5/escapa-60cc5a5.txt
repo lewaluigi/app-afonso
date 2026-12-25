@@ -1,0 +1,10 @@
+— tarde_103_semnomes
+✗ a janela antiga só guarda depois de a 105 ter olhado (103, sem nomes) · {"copias":2,"marca":1,"removidas":1,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:08 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+— tarde_104_semnomes
+✗ a janela antiga só guarda depois de a 105 ter olhado (104, sem nomes) · {"copias":2,"marca":1,"removidas":1,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:08 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+— vazia_104_semnomes
+✓ terceiro bebé no lugar, só escreve depois de atualizar (104, sem nomes) · {"copias":2,"marca":0,"removidas":2,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— fam_mes_104_nomes
+✓ família herdada, atualiza 40 dias depois (104, com nomes): para e pergunta · {"ligada":true,"jaMisturadosNaAntiga":31,"trafego":0}
+
+2/4 passaram

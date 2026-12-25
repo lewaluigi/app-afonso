@@ -81,6 +81,9 @@ Com os nove novos escaparam outros três à primeira. Ao apertar os testes apare
 ## O que não está garantido
 
 - **Marca errada sem prova.** Uma cópia só passa a ser «de outro bebé» se há a cópia de um bebé removido com os mesmos registos, ou se o nome e a data são os dois diferentes. Quem removeu o bebé anterior com «Remover mesmo assim» (sem cópia) fica como estava na 104. A «Faltam registos» diz sempre o nome e as datas.
+- **Atualizar mais de 30 dias depois de remover um bebé.** A cópia do removido já se apagou, e era a prova. Sem nomes, a marca errada escapa: a app pode propor registos do outro bebé, com as datas e «Bebé sem nome», e só entram se a pessoa tocar em «Recuperar». Com nomes, a marca é separada, mas a família herdada já não é detetada e continua a sincronizar.
+- **Bebé recuperado de «Apagados recentemente» na 104, que perdeu lá os registos e a data de criação e escreveu uma nota antes de atualizar.** A marca dele muda e as cópias deixam de ser propostas. Ficam em «Outros bebés», e nada se apaga.
+- **Bebés sem nome e uma janela antiga aberta.** Se ela só guardar depois de a 105 já ter olhado para o lugar, a app pode propor os registos do anterior, com as datas e «Bebé sem nome». Entre bebés sem nome, a família herdada também não é detetada.
 - **Família herdada sem prova.** A app só a deteta se o bebé anterior tinha nome e data de nascimento, diferentes dos do bebé novo, e se ainda há uma cópia dele (30 dias depois de removido). Sem isso, a sincronização continua e a app não pergunta.
 - **O que já foi enviado na 103 ou na 104 não volta.** A pergunta para a sincronização daí em diante. Os registos dos dois bebés já estão nessa família e no telemóvel, e não se separam.
 - **Os outros telemóveis dessa família** só perguntam se tiverem, eles próprios, a prova.
@@ -98,3 +101,5 @@ O relatório dele está em `f-verificador-105-4.md`, tal como o escreveu. Três 
 No `60cc5a5` falham todos; nesta versão passam todos.
 
 Ficam para a versão seguinte (nenhum perde, mistura ou grava registos sem confirmação): a app morta a meio de «Abrir como outro bebé» deixa um lugar ocupado, que não se vê, e a frase da ajuda não volta à caixa quando a caixa já tem outro texto (a app avisa).
+
+O verificador confirmou o `064251b` (`f-verificador-105-5.md`): aprovado. Os casos raros que ainda escapam estão em «O que não está garantido» e nenhum é pior do que na 104. Ficam também para a versão seguinte.
