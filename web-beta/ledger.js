@@ -835,7 +835,8 @@ function lgLeft(c, recs, L, out) {
   // "caca con mocos", "cocó com muco": how the poo was, not a symptom
   if (ks.includes('nappy')) for (let i = 0; i < f.length; i++) if (Object.values(L.cons).concat(Object.values(L.col)).some(re => re.test(' ' + f[i] + ' '))) skip[i] = true;
   // "na consulta", "at the doctor's": where it was, not one more thing
-  if (!ks.includes('note')) for (let i = 1; i < f.length; i++) if (LG_VISIT.test(f[i]) && !LG_WENT[lgLc(L)].test(f.slice(0, i).join(' ')) && f.slice(Math.max(0, i - 2), i).some(w => /^(na|no|da|do|a|ao|em|at|in|en|la|el|al|del|de|chez|le|the)$/.test(w))) skip[i] = true;
+  const cs = i => f[i] === 'saude' && f[i - 2] === 'centro' ? i - 2 : i; // "centro de saúde" is one place: "fomos ao centro de saúde" says they went, as "fomos ao médico" does
+  if (!ks.includes('note')) for (let i = 1; i < f.length; i++) if (LG_VISIT.test(f[i]) && !LG_WENT[lgLc(L)].test(f.slice(0, cs(i)).join(' ')) && f.slice(Math.max(0, i - 2), i).some(w => /^(na|no|da|do|a|ao|em|at|in|en|la|el|al|del|de|chez|le|the)$/.test(w))) skip[i] = true;
   // "gotas para os olhos", "creme nos dentes": where or what a medicine is for belongs to the medicine
   if (ks.includes('med')) for (let i = 2; i < f.length; i++) if (!/^\d/.test(f[i]) && !L.starters.test(f[i]) && f.slice(Math.max(0, i - 3), i).some((w, k, a) => /^(para|pra|contra|for|pour|contre|nos|nas|no|na|in|on|en|dans|sur)$/.test(w) && a.slice(k + 1).every(x => /^(o|a|os|as|the|el|la|los|las|le|les|l|his|her)$/.test(x)))) skip[i] = true;
   // "una ampolla", "meia saqueta": how much of the medicine
@@ -872,6 +873,7 @@ function lgLeft(c, recs, L, out) {
   if (/^(height|weight|temp)$/.test(kind[i])) { j = i; while (j > 0 && loose(j - 1) && !/^\d/.test(c[j - 1].f || '')) j--; if (j > 0 && /^\d/.test(c[j - 1].f || '') && !kind[j - 1]) { j--; while (j > 0 && loose(j - 1) && !/^\d/.test(c[j - 1].f || '')) j--; } }
   // "on the right breast seven drops of paracetamol": the dose said before the medicine is the medicine's
   if (kind[i] === 'med' && j === i) { let q = i; if (q > 0 && /^(of|de|d|du|del)$/.test(c[q - 1].f || '')) q--; if (q > 1 && /^(gotas?|drops?|gouttes?|ml|mililitros|millilitres|comprimidos?|tablets?|comprimes?)$/.test(c[q - 1].f || '') && /^\d/.test(c[q - 2].f || '')) j = q - 2; }
+  if (kind[i] === 'note' && cs(i) < j) j = cs(i);
   // "estaba de mal humor", "was really cranky", "esteve muito bem-disposto": the words of the state go with the note
   if (kind[i] === 'note' && j === i) while (j > 0 && /^(estava|esteve|estive|ficou|anda|andou|esta|e|foi|was|is|been|has|got|seemed|very|really|so|quite|a|bit|in|great|good|bad|estaba|estuvo|esta|anduvo|se|puso|muy|bastante|de|mal|buen|bon|mauvaise|bonne|tres|etait|a|ete|est|un|peu|super|muito|bem|todo|toda|bastante|um|pouco)$/.test(c[j - 1].f || '') && !kind[j - 1]) j--;
   // up to the next word of an action the records have

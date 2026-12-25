@@ -131,7 +131,7 @@ function ptFala(text) {
   R(`\\b(?:eram|seriam|devia ser|deviam ser) (?:(?:para ai|umas|ai|quase|perto das|mais ou menos) )*(${FALA_HM})(?= quando )`, 'às $1'); R('\\bquartinho de hora\\b', 'quarto de hora');
   R('\\bd[ao] matina\\b', 'da manhã'); R('\\bbibas\\b', 'biberão'); R(`(?<=^ *|[,.;?!] *)o-o (?=(?:as|a|ao) )`, 'dormiu ');
   R('\\b(dormiu [^,.;?!]*?(?:horas?|minutos?|hora e meia))(?:,| e)+ (?:ja )?acordou (?:agora|agora mesmo)\\b', '$1'); // the end is now already
-  R('\\b(bebeu|biberao de|mamou) ([^.;?!]*?)(?:,? (?:e )?(?:depois|a seguir|logo a seguir|e))+ mais (\\d{2,3}|cinquenta|quarenta|trinta|sessenta|setenta|oitenta|noventa|cem)(?: ?ml)?(?= *(?:$|[,.;]| as | e ))', (m, a, b, n) => falaRe(`(?:${FALA_AMT}|\\b\\d{2,3}\\b|\\b(?:quarenta|trinta)\\b)`).test(b) ? `${a} ${b}. bebeu ${n} ml` : m);
+  R('\\b(bebeu|biberao de|mamou) ([^.;?!]*?)(?:,? (?:e )?(?:depois|a seguir|logo a seguir|e))+ mais (\\d{2,3}|cinquenta|quarenta|trinta|sessenta|setenta|oitenta|noventa|cem)(?: ?ml)?(?= *(?:$|[,.;]| as | e ))', (m, a, b, n) => falaRe(`(?:${FALA_AMT}|\\b\\d{2,3}\\b|\\b(?:quarenta|trinta)\\b)`).test(b) ? `${/^mamou/i.test(a) && falaRe(`^(?:uns )?(?:${FALA_AMT})$`).test(b.trim()) ? 'bebeu' : a} ${b}. bebeu ${n} ml` : m); // ("mamou 100 e depois mais 50": both are what was drunk)
   R(`\\bfoi,? foi (?=(?:as|a|ao) )`, ''); R('\\b((?:fez|fazer) (?:um )?(?:xixi|coco)) (?:no|na|dentro do|durante o) (?:banho|banheira)\\b', '$1');
   R(`\\b(dormiu (?:das?|desde as?) ${FALA_HM} (?:ate )?(?:as|a|ao) (${FALA_HM})) e (?:quando|assim que|mal) acordou,? (?=comeu|bebeu|mamou|fez|tomou|papou|lanchou)`, '$1. por volta das $2 ');
   R('\\b((?:jantou|almocou|lanchou|comeu)(?: [^,.;?!]*)?), (?:comeu|papou) (?:tudo|tudinho|tudo tudo)(?:,| e era| era)+ (?=\\p{L})', '$1 ');
@@ -139,6 +139,9 @@ function ptFala(text) {
   { const H = `(?:as|a|ao|pelas|pelo) ${FALA_HM}(?: da (?:manha|tarde|noite|madrugada))?`, O = '(?:(?:uma |outra |um |outro )?(?:mamada|biberao|fralda|banho|sesta|xixi|coco)\\b)';
     R(`\\b(${H}),? e (?!(?:xixi|coco)\\b)(?=${O}[^,.;?!]{0,30}? ${H})`, '$1. '); R(`\\b(${H}),? (?=ha (?:tipo |cerca de |uns |umas |mais ou menos )*(?:\\d+|\\p{L}+) (?:minutos|horas?) ${O})`, '$1. '); }
   // two bottles, each with its own hour: "bebeu 90 às duas e 120 às quatro"
+  // "bebeu 60 às 10, 90 às 13 e 120 às 15": a list of three or more, each amount with its time (never in a sentence with a medicine)
+  if (!lgL().med.test(lgNorm(s))) { const UM = `(?:de )?(?:${FALA_AMT}|\\d{2,3})(?: ?ml| mililitros)?,? (?:as|a|ao) ${FALA_HM}${FALA_PER}(?= *(?:[,.;?!]|$)| e )`; // ("às 13 e 120" is a time and an amount: the time ends where another part begins)
+    R(`\\b(bebeu|mamou|tomou|papou|biberao|mamadeira) (${UM}(?:(?:,? e|,) ${UM}){2,})(?= *(?:[,.;?!]|$| e ))`, (m, v, l) => { const P = l.match(falaRe(UM)) || []; return P.length < 3 || /^(?:mamou|tomou)$/i.test(v) && P.some(x => /^(?:de )?\d/i.test(x) && !(parseInt(x.replace(/^de /i, ''), 10) >= 50)) ? m : P.map(x => `bebeu ${x.replace(/^de /i, '').replace(/^(\S+(?: e \S+)*?)(?: ?ml| mililitros)?(?=,? (?:às|as|à|a|ao) )/iu, '$1 ml')}`).join('. '); }); }
   R(`\\b((?:bebeu|mamou|tomou|papou|dei(?:-lhe)?|biberao de)) ((?:${FALA_AMT})(?: ?ml)?) ((?:as|a|ao) ${FALA_HM}${FALA_PER}),? e (?=(?:(?:${FALA_AMT}))(?: ?ml)? (?:as|a|ao) ${FALA_HM}\\b)`, '$1 $2 $3. bebeu ');
   R(`\\b(?:costuma|costumava|normalmente|costumam) (?:ele |ela )?(?:beber|bebe|mamar|mama|comer|come|tomar|toma) (?:${FALA_AMT})(?: ?ml)?(?=,? (?:mas|e|so que) )`, mark);
   R(`\\b(?:fiz|preparei|fizemos|aqueci|fiz-lhe|preparei-lhe) (?:um |o )?biberao (?:de |com )(?:(?:${FALA_AMT}))(?: ?ml)?,? (?:e|mas|e ele|e ela) (?:(?:ele|ela|o bebe|a bebe) )?(?:so )?(?:bebeu|mamou|tomou) (?:so )?(?=(?:(?:${FALA_AMT}))\\b)`, 'bebeu ');
@@ -270,7 +273,7 @@ function ptFala(text) {
   R(`\\b(biberao) (${T1}),? (?:de )?(${FALA_AMT})(?: ml| mililitros)?,? (?:e )?(?:depois )?outro (${T1}),? (?:de )?(${FALA_AMT})\\b`, 'biberão $3 ml $2, biberão $5 ml $4');
   // two medicines, each with its time: "tomou a vitamina de manhã e o antibiótico ao meio-dia"
   // "o benuron, cinco mililitros": the dose, with only a pause or the time between
-  R(`\\b(ben-?u-?ron|benurao|brufen|paracetamol|xarope|antibiotico|ibuprofeno)((?:,| ahn| hum| agora| ja)*(?: (?:as|a|ao|ha) (?:${FALA_HM}|[^,.;]{1,12} (?:minutos|horas?))${FALA_PER})?,? )(?<! e )((?!e |ml |mililitros |gotas |cento|vinte e|trinta e|quarenta e|cinquenta e)(?:\\d+(?:[.,]\\d+)?|\\p{L}+(?: e mei[oa])?) (?:ml|mililitros|gotas))\\b(?! (?:de|do|da) )`, (m, a, b, c) => `${/^benur/i.test(falaFlat(a)) ? 'ben-u-ron' : a} ${c}${/\d|\p{L}{4}/u.test(b) ? b.replace(/,/g, '').trimEnd() : ''}`);
+  R(`\\b(ben-?u-?ron|benurao|brufen|paracetamol|xarope|antibiotico|ibuprofeno)((?:,| ahn| hum| agora| ja)*(?: (?:as|a|ao|ha) (?:${FALA_HM}|[^,.;]{1,12} (?:minutos|horas?))${FALA_PER})?,? )(?<! e )((?!e |ml |mililitros |gotas |cento|vinte e|trinta e|quarenta e|cinquenta e)(?:\\d+(?:[.,]\\d+)?|\\p{L}+(?: e mei[oa])?) (?:ml|mililitros|gotas)(?: e mei[oa](?! (?:hora|duzia)))?)\\b(?! (?:de|do|da) )(?! e mei[oa])`, (m, a, b, c) => !(/^\d/.test(c) || num(c.split(' ')[0])) ? m : `${/^benur/i.test(falaFlat(a)) ? 'ben-u-ron' : a} ${c}${/\d|\p{L}{4}/u.test(b) ? b.replace(/,/g, '').trimEnd() : ''}`);
   // "xixi à uma e às duas e meia cocó": each with its own time
   R(`\\b(xixi|coco) ((?:as|a|ao) ${FALA_HM}) e ((?:as|a|ao) ${FALA_HM}) (xixi|coco)\\b(?! (?:as|a|ao) )`, 'fralda com $1 $2. fralda com $4 $3');
   // "às dez e meia caminha": put to bed
@@ -350,7 +353,7 @@ function ptFala(text) {
   // a question; "quando acordou às três fez xixi" is not one: it says when
   { const V = '(?:mamou|bebeu|acordou|dormiu|comeu|fez|adormeceu)', Q = '(?:e que |foi que )', E = '(?:(?:ele|ela|o bebe|a bebe) )?';
     R(`\\b(?:a que horas|quantas vezes|quanto tempo|quanto) (?:e que |foi que )?${E}${V}\\b[^.;?!]*?${FIM}`, mark); R(`\\bquando (?:${Q}${E}${V}\\b[^.;?!]*?${FIM}|${E}${V}(?: \\p{L}+){0,2} (?:pela |a )ultima vez)`, mark); R(`^ *quando ${E}${V} *\\??(?= *$)`, mark); }
-  s = s.trim(); return /^\p{Lu}/u.test(String(text || '').trim()) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  s = s.trim(); return /^\p{Lu}/u.test(String(text || '').trim()) ? s.replace(/^(z_)?(.)/u, (m, z, c) => (z || '') + c.toUpperCase()) : s; // the mark stays "z_": "Z_Vou" was a word nobody knew
 }
 const falaFlat = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // The small forms of the words of the records ("caminha", "molinho", "aguinha", "sequinha"): the plain word

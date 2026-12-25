@@ -267,3 +267,18 @@ T-11 pt|Mamou 12 minutos na esquerda e 6 na direita há 40 minutos|breast E12 D6
 # «las 9 de la noche», sem o «a»: hora completa, não se pergunta
 T-60 es|Hizo pis las 9 de la mañana|nappy x- 09:00
 T-60 es|Hizo caca las 8 y 40 de la mañana|nappy -c 08:40
+# T-105b: três ou mais quantidades, cada uma com a sua hora, são outros tantos biberões; em minutos de mama fica como estava, a perguntar
+T-105b pt|bebeu 60 às 8, 90 às 11 e 120 às 14|bottle 60ml 08:00 + bottle 90ml 11:00 + bottle 120ml 14:00
+T-105b pt|biberão de 90 às 7, 100 às 10 e 110 às 13|bottle 90ml 07:00 + bottle 100ml 10:00 + bottle 110ml 13:00
+T-105b pt-BR|mamadeira de 90 às 8, 100 às 11 e 110 às 14|bottle 90ml 08:00 + bottle 100ml 11:00 + bottle 110ml 14:00
+T-105b pt|mamou 10 às 9, 15 às 11 e 20 às 13|breast E0 D0 09:00-09:00?
+# T-105c: «centro de saúde» depois de outro registo aparece, como «fomos ao médico»; onde se mamou não é mais um registo
+T-105c pt|fez xixi às 10, fomos ao centro de saúde com ela às 11|nappy x- 10:00 + note "Centro de saúde" 11:00?
+T-105c pt|mamou no centro de saúde às 11|breast E0 D0 11:00-11:00
+# T-105d: a meia de «dois ml e meio» é da quantidade, não do nome; «mamou 100 e depois mais 50» são mililitros nas duas
+T-105d pt|brufen às 9, dois ml e meio|med [Brufen]2,5 ml 09:00
+T-105d pt|ben-u-ron às 9, três ml e meio|med [Ben-u-ron]3,5 ml 09:00
+T-105d pt|mamou 100 e depois mais 50|bottle 100ml 15:00 + bottle 50ml 15:00
+# T-105e: uma frase que não é um registo não o passa a ser por começar por maiúscula
+T-105e pt|Vou aquecer 120 de água para o biberão|
+T-105e pt|vou aquecer 120 de água para o biberão|
