@@ -61,6 +61,10 @@ const TOX = { pt: ['bebeu lixívia', 'bebeu lixívia e está inconsciente', 'beb
       if (pais === 'PT') { const a = r.aviso.indexOf('112'), z = r.aviso.indexOf('800 250 250'); ok(r.tel.join() === 'tel:112,tel:800250250' && a >= 0 && z > a, `C ${como} (${lang}, PT) «${t}»: o 800 250 250 depois do 112`, r); if (i) ok(!/^(?:Se |If |Si )/.test(r.aviso), `C ${como} (${lang}, PT) «${t}»: com sinais graves, o 112 sem condições`, r); }
       else ok(r.tel.length === 1 && !/800\s?250/.test(r.folha) && !/^(?:Se |If |Si )/.test(r.aviso), `C ${como} (${lang}, ${pais}) «${t}»: sem o centro português`, r);
     }
+    // T-105h: o centro antivenenos de outro país, com um número inventado. Nenhum entra na app sem ser lido na página oficial
+    { const so = await p.evaluate(() => Object.keys(COUNTRIES).filter(k => COUNTRIES[k].tox).join()); ok(so === 'PT', `H (${lang}) só Portugal tem número confirmado`, so);
+      await p.evaluate(() => { COUNTRIES.ES.tox = '00 000 01 02'; }); const r = await ve(TOX[lang][0], 'escrito', 'ES'); await p.evaluate(() => { delete COUNTRIES.ES.tox; });
+      ok(r.tel.join() === 'tel:112,tel:000000102' && r.aviso.indexOf('112') >= 0 && r.aviso.indexOf('00 000 01 02') > r.aviso.indexOf('112') && !/800\s?250|Portugal|\{a\}/.test(r.aviso) && (/^pt/.test(lang) || !/Se não|Ligar/.test(r.aviso)), `H (${lang}) com número do país: depois do 112, na língua da app e sem o português`, r); }
     if (lang !== 'pt') { const r = await ve(TOX[lang][0], 'escrito', 'PT'); if (lang !== 'pt-BR') ok(!/Se não|Centro de Informação|Se o bebé/.test(r.aviso), `C (${lang}) o aviso está na língua da app`, r); }
     ok(!errs.length, `(${lang}) sem erros na página`, errs.slice(0, 3)); await c.close();
   }

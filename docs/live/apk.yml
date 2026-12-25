@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apk.yml', 'android-res/**', 'android-src/**', 'android-src-beta/**', 'android-src-testes/**', 'android-src-proximo/**']
+    # only this file: docs/live/publicar.sh changes it at every live version. With the android-src folders here, publishing
+    # the test version also built and would have published the live APK (24/12, stopped by hand)
+    paths: ['.github/workflows/apk.yml']
 permissions:
   contents: write
   actions: read

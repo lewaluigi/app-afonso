@@ -44,6 +44,9 @@ const ex = (conclusion, o = {}) => ({ id: 1, head_sha: S, status: conclusion ? '
     for (const j of js) ok(`${f}: «${j}» espera pela porta`, [].concat(w.jobs[j].needs).includes('verificado') && !/always|failure|cancelled/.test(w.jobs[j].if || ''), w.jobs[j].needs);
     if (f.endsWith('pages.yml')) ok(`${f}: só publica a partir do main`, w.jobs.deploy.if === "github.ref == 'refs/heads/main'");
     const solto = Object.entries(w.jobs).filter(([k, j]) => !js.includes(k) && (j.steps || []).some(s => /deploy-pages/.test(s.uses || '') || PUB.test(s.run || ''))).map(([k]) => k); ok(`${f}: nenhum outro trabalho publica`, !solto.length, solto); }
+  // T-105g: publicar nos testes nunca pode arrancar o APK do live (aconteceu a 24/12 com a android-src-proximo)
+  { const on = y('docs/live/apk.yml'), p = ((on.on || on.true || {}).push || {}).paths; ok('docs/live/apk.yml: só arranca quando o próprio ficheiro muda', JSON.stringify(p) === '[".github/workflows/apk.yml"]', p);
+    ok('docs/live/publicar.sh: muda sempre o apk.yml', /echo "# live: versão .*>> \.github\/workflows\/apk\.yml/.test(fs.readFileSync(path.join(ROOT, 'docs/live/publicar.sh'), 'utf8'))); }
   const outros = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(f => !pub['.github/workflows/' + f] && f !== 'apk.yml' && new RegExp('deploy-pages|' + PUB.source).test(fs.readFileSync(path.join(ROOT, '.github/workflows', f), 'utf8'))); ok('nenhum outro workflow publica o site ou o APK', !outros.length, outros);
   console.log(`\n${n - bad}/${n}`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

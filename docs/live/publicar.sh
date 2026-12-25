@@ -4,6 +4,8 @@
 set -e
 rm -rf web && cp -r web-beta web
 cp docs/live/apk.yml .github/workflows/apk.yml
+# muda sempre, para o APK do live sair em cada publicação do live, e só nela
+echo "# live: versão $(sed -n 's/^const APP_VER = \([0-9]*\);.*/\1/p' web/extras.js)" >> .github/workflows/apk.yml
 python3 tools/gerar-aab.py  # o da Play Store sai sempre do apk.yml
 diff -rq web web-beta && echo "web/ igual a web-beta/"
 git add -A web .github/workflows/apk.yml .github/workflows/aab-play.yml

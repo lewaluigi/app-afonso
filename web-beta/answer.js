@@ -359,7 +359,8 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
-    // Portugal only, by the country and not by the language: the poison centre (gov.pt, inem.pt), after 112
+    // by the country and not by the language: the poison centre, after the emergency number. Only in the countries whose
+    // number was read on an official page (docs/relatorios/f-antivenenos.md); the others keep the emergency number alone
     if (c.tox && typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '')) { A.tox = c.tox; if (!askGrave(P.raw || P.n || '')) A.lead = `Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o ${c.e}.`; }
     if (P.danger) askLogIt(P, A);
     A.sugg = []; return P.danger ? A : askAlarmLog(P, A); // (a danger said has its own button, askLogIt)
@@ -505,7 +506,7 @@ function askRender(A, q) {
   let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
-  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc('Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.')}</span><a class="btn wide callbig" href="tel:800250250">Ligar 800 250 250</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
+  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc(EM() === COUNTRIES.PT ? 'Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.' : tx('Se não, liga já para o centro antivenenos: {a}.', { a: A.tox }))}</span><a class="btn wide callbig" href="tel:${A.tox.replace(/\D/g, '')}">${esc(tx('Ligar {a}', { a: A.tox }))}</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
   else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
