@@ -337,15 +337,15 @@ function mdBroken(t) {
 // "não foi ben-u-ron, foi brufen", "not Tylenol, it was Motrin", "smecta non, tiorfan oui": when one medicine is denied and another is not,
 // the dose proposed is the other's, with no amount
 const MD_DENY = new RegExp("(?:^|[^a-z'])(?:nao|nem|no|not|ni|pas|non|wasnt|didnt|isnt|[a-z]+n't)(?: (?:foi|era|e|dei|deu|demos|lhe|tomou|o|a|os|as|do|da|it|was|is|the|gave|give|given|took|take|any|any of|her|him|fue|es|di|dio|le|la|el|del|al|tomo|c'etait|etait|donne|pris|du|de|des|d'|l'|lui|un|une|um|uma))*[ ']*$");
-const MD_GAVEN = /\b(?:tomou|tomei|dei|demos|deu|dei-lhe|di|dio|dimos|tomo|gave|given|took|taken|had|donne|donnee|pris|prise)\b/, MD_DENY1 = new RegExp(MD_DENY.source.replace('gave|give|given|took|take', 'gave|give|given|took|take|taken|had|have|been|lui|ai|avons|prendre|prise|donnee|me|se|lo|toma|tomado|dado|tomado'));
+const MD_GAVEN = /\b(?:tomou|tomei|dei|demos|deu|dei-lhe|di|dio|dimos|tomo|gave|given|took|taken|had|donne|donnee|pris|prise)\b/, MD_WHEN = '(?:hoje|ainda|ontem|agora|tambem|nada|mais|nenhum|nenhuma|outra|esta|de|manha|tarde|noite|vez|dose|doses|gota|gotas|ml|mg|xarope|today|yet|yesterday|tonight|more|this|morning|afternoon|evening|some|of|dose|drops|hoy|ayer|todavia|aun|esta|manana|noche|gotas|aujourdhui|hier|encore|plus|ce|matin|soir|gouttes|(?:as|at|a las) (?:[a-z]+|\\d+[h:]?\\d*)|\\d+(?:[.,]\\d+)?)', MD_DENY1 = new RegExp(MD_DENY.source.replace('(?:nao|nem|', '(?:nao|nem|nunca|ninguem|never|nobody|nadie|jamais|personne|').replace('(?: (?:foi|', '(?: (?:' + MD_WHEN + '|foi|').replace('gave|give|given|took|take', 'gave|give|given|took|take|taken|had|have|been|lui|ai|avons|prendre|prise|donnee|me|se|lo|toma|tomado|dado|tomado'));
 // The only thing said of a medicine is that it was not given ("fez xixi mas não lhe dei brufen"): a note, never a dose
 function mdDeny1() {
-  if (!lgCtx) return; const said = mdSaid(), f = mdFlat(said).replace(/\s+/g, ' ');
+  if (!lgCtx) return; const said = mdSaid(), f = mdFlat(said).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/aujourd'hui/g, 'aujourdhui').replace(/\s+/g, ' ');
   for (const r of lgDraft.filter(r => r.k === 'med')) {
-    const w = mdFlat(mdClean(r) || r.name).split(/[^a-z0-9]+/).filter(x => x.length > 2 && !/^(?:nao|nem|not|pas|dei|the|les?|ben)$/.test(x))[0]; if (!w) continue;
-    const at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); if (!at.length || !at.every(x => MD_DENY1.test(f.slice(0, x.index)))) continue;
-    const z = at[at.length - 1]; if (MD_GAVEN.test(f.slice(z.index + z[0].length))) continue; // "não dei às nove, dei às dez"
-    const part = said.split(/[.,;!?]+(?!\d)|\s(?:e|mas|and|but|y|pero|et|mais)\s/i).find(x => mdFlat(x).includes(z[0])) || said, t = part.trim().slice(0, 300);
+    const w = mdFlat(mdClean(r) || r.name).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').split(/[^a-z0-9]+/).filter(x => x.length > 2 && !/^(?:nao|nem|not|pas|dei|the|les?|ben)$/.test(x))[0]; if (!w) continue;
+    const at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); if (!at.length || !at.every(x => { const d = MD_DENY1.exec(f.slice(0, x.index)); return d && d[0].split(MD_GAVEN).length < 3; } /* (a second verb of giving is another matter: "não dei às oito dei brufen às nove") */)) continue;
+    const z = at[at.length - 1]; if (MD_GAVEN.test(f.slice(z.index + z[0].length).replace(/^ (?:was |has been )?(?:given|taken)\b/, ''))) continue; // "não dei às nove, dei às dez"
+    const part = said.split(/[.,;!?]+(?!\d)|\s(?:e|mas|and|but|y|pero|et|mais)\s/i).find(x => mdFlat(x).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').includes(z[0])) || said, t = part.trim().slice(0, 300);
     const n = { k: 'note', ts: r.ts, text: t.charAt(0).toUpperCase() + t.slice(1) }; for (const k of ['_t', '_ci', '_cs', '_src']) if (r[k] !== undefined) n[k] = r[k]; lgDraft.splice(lgDraft.indexOf(r), 1, n);
   }
 }

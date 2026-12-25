@@ -1,0 +1,22 @@
+pt|dada|tomou brufen às oito e não tomou brufen às duas
+pt|dada|tomou brufen às oito não tomou brufen às duas
+pt|dada|tomou o antibiótico às oito e não tomou às duas
+pt|dada|tomou o antibiótico às oito e não tomou o antibiótico às duas
+pt|dada|tomou o antibiótico às oito, não tomou o das duas
+pt|dada|tomou o antibiótico às oito mas não tomou o antibiótico das duas
+pt|dada|tomou brufen e ben-u-ron e não tomou o antibiótico
+pt|dada|tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina
+pt|dada|mamou às nove, tomou brufen às dez e não tomou a vitamina
+pt|dada|mamou às nove, tomou a vitamina às dez e não tomou o antibiótico
+pt|dada|bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina
+pt|dada|já tomou o antibiótico às oito, não tomou a vitamina
+pt|dada|tomou 5 ml de brufen às nove e não tomou o antibiótico
+pt|dada|levou o supositório às dez e não tomou o antibiótico
+pt|dada|a avó deu brufen às nove e não deu a vitamina
+pt|dada|tomou brufen às nove e não dormiu
+pt|dada|tomou brufen às nove e não quis mamar
+br|dada|tomou dipirona às nove e não tomou a vitamina
+en|dada|had calpol at 9 and didn't have the vitamin
+en|dada|took calpol at 9 but did not take the antibiotic
+es|dada|tomó dalsy a las 9 y no tomó el antibiótico
+fr|dada|il a pris du doliprane à 9h et n'a pas pris l'antibiotique

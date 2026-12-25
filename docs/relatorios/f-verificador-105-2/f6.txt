@@ -1,0 +1,32 @@
+pt|m|o irmão tomou brufen e o bebé tomou ben-u-ron às oito
+pt|m|a mana tomou ben-u-ron e o bebé tomou a vitamina às nove
+pt|m|a mãe tomou brufen e o bebé tomou o antibiótico às oito
+pt|m|o pai tomou o antibiótico e o bebé tomou brufen às oito
+pt|m|eu tomei brufen e ele tomou ben-u-ron às oito
+pt|m|a avó tomou o xarope e dei brufen ao bebé às oito
+pt|m|tomei brufen e dei-lhe 3 ml de ben-u-ron às dez
+pt|m|o irmão tomou 5 ml de brufen e ele tomou 3 ml de ben-u-ron às oito
+pt|m|mamou às nove, o irmão tomou brufen e ele tomou o antibiótico às oito
+pt|m|a mana está a tomar antibiótico e ele tomou brufen às oito
+pt|m|o irmão toma antibiótico e ele tomou brufen às oito
+pt|n|não dei brufen, dei ben-u-ron às dez
+pt|n|não foi brufen, foi ben-u-ron às dez
+pt|p|mamou às nove, a mana comeu sopa e tem febre de 39
+pt|p|mamou às nove, o gato vomitou e tem 39 de febre
+pt|p|mamou às nove, vou às compras e tem febre de 39
+pt|p|mamou às nove, o irmão vomitou e tem 39 de febre
+pt|p|bebeu 120 às nove, fui ao médico e pesou 6,2 kg
+pt|p|mamou às nove, o jantar estava bom e bolsou muito
+pt|p|mamou às nove, o carro avariou e vomitou tudo
+pt|p|mamou às nove, estou cansada e chorou muito
+pt|p|mamou às nove, dormi mal e tem diarreia
+pt|p|mamou às nove, a avó chegou e fomos ao hospital
+pt|p|mamou às nove, lavei a roupa e levou a vacina das duas
+pt|p|mamou às nove, a mana comeu sopa e fez cocó com sangue
+pt|p|bebeu 120 às nove, tomei banho e deu ben-u-ron às dez
+pt|p|bebeu 120 às nove, jantei e supositório às dez
+pt|p|bebeu 120 às nove, a creche ligou e está com manchas na pele
+pt|p|mamou às nove, amanhã vamos à pediatra e levou a vacina
+pt|p|mamou às nove, estou cansada e fomos às urgências
+pt|p|mamou às nove, a sopa queimou-se e teve uma convulsão
+pt|p|mamou às nove, dormi mal e teve uma convulsão

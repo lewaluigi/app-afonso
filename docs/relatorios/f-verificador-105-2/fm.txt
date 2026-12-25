@@ -1,0 +1,338 @@
+pt|g|o jantar estava bom e não tomou o antibiótico
+pt|g|amanhã há consulta às dez mas não tomou o antibiótico
+pt|g|o pai foi às compras e não tomou o antibiótico
+pt|g|lavei a roupa mas não tomou o antibiótico
+pt|g|fui trabalhar e não tomou a vitamina
+pt|g|a avó veio cá e não tomou o brufen das oito
+pt|g|o pai chegou às dez e ele não tomou o antibiótico
+pt|g|vou às compras e ele ainda não tomou o antibiótico
+pt|g|a creche ligou, não tomou o antibiótico
+pt|g|a creche ligou e não tomou o antibiótico
+pt|g|estou cansada, não lhe dei o antibiótico
+pt|g|estou cansada e não lhe dei o antibiótico
+pt|g|o carro avariou e não lhe dei o antibiótico das oito
+pt|g|mamou às nove, o carro avariou e não tomou o antibiótico
+pt|g|mamou às nove e o irmão vomitou e chorou muito
+pt|g|mamou às nove, a mana comeu sopa e está com tosse
+pt|g|mamou às nove, amanhã vamos à pediatra e está com tosse
+pt|g|bebeu 120 às nove, tenho de comprar fraldas e chorou muito
+pt|g|bebeu 120 às nove, jantei às oito e chorou muito
+pt|g|bebeu 120, o gato vomitou e levou a vacina
+pt|g|bebeu 120, vou às compras e mede 61 cm
+pt|g|bebeu 120, dormi mal e está com tosse
+pt|g|fez cocó às dez, o irmão tem febre e supositório às onze
+pt|g|fez cocó às dez, quando acordar dou-lhe leite mas tem 38,5
+pt|g|fez cocó às dez, a máquina avariou e tem febre de 39
+pt|g|mamou às nove, a sopa queimou-se e tem 39 de febre
+pt|g|o leite azedou e bolsou às dez
+pt|g|a máquina avariou e tem febre de 39
+pt|g|a creche ligou às dez e tem 38,5
+pt|g|a creche ligou e tem 39 de febre
+pt|g|a educadora ligou, tem febre
+pt|g|a educadora ligou que tem 38 e meio
+pt|g|a vizinha telefonou e ele caiu do sofá
+pt|g|o gato vomitou e caiu do sofá às dez
+pt|g|fui à cozinha e caiu do sofá
+pt|g|jantei às oito e caiu da cama e bateu com a cabeça
+pt|g|o pai foi às compras e caiu do sofá às dez e bateu com a cabeça
+pt|g|mamou às nove, fui à cozinha e caiu do sofá
+pt|g|mamou às nove, o pai foi às compras e bebeu lixívia
+pt|g|tomei um brufen e dei-lhe 3 ml de brufen às dez
+pt|g|tomei um brufen e tomou o antibiótico às oito
+pt|g|o irmão tomou brufen e tomou o antibiótico às oito
+pt|g|o xarope acabou e tomou o antibiótico às oito
+pt|g|o xarope acabou mas dei brufen às nove
+pt|g|a farmácia ligou e dei brufen às nove
+pt|g|a bomba avariou e tirei leite à mão às sete, 90 ml
+pt|g|a bomba avariou tirei 90 ml à mão às sete
+pt|g|vou dar-lhe banho logo mas ele esteve na maminha às nove
+pt|g|tenho de comprar fraldas, fez cocó às dez
+pt|g|tenho de comprar fraldas fez cocó às dez
+pt|g|amanhã vamos à pediatra mudei a fralda às dez
+pt|g|não quer dormir mudei-lhe a fralda às dez
+pt|g|não quer dormir e troquei-lhe a fralda às dez
+pt|g|costuma dormir às dez e hoje adormeceu às nove
+pt|g|costuma dormir às dez troquei-lhe a fralda às nove
+pt|g|a avó dormiu cá e chorou muito às nove
+pt|g|a mãe está doente e vomitou às nove
+pt|g|o pai está doente e o bebé vomitou às nove
+pt|g|a vizinha telefonou às nove e fomos ao pediatra às dez
+pt|g|a pediatra disse para dar água cocó mole às onze
+pt|g|o leite azedou chorou muito às nove
+pt|g|estou com febre e está com tosse
+pt|g|o pai está constipado e está com tosse
+pt|g|a mana está constipada e ele está com tosse
+pt|g|o meu marido deitou-se às nove e pesou 6,2 kg
+pt|h|estou cansada não lhe dei o antibiótico
+pt|h|estive a trabalhar e não lhe dei a vitamina
+pt|h|fui trabalhar cedo e não tomou o ferro
+pt|h|fomos passear e não tomou a vitamina
+pt|h|fomos passear e não lhe demos o antibiótico das quatro
+pt|h|a farmácia estava fechada e não tomou o antibiótico
+pt|h|a avó está cá e não lhe dei brufen
+pt|h|o irmão está doente e não dei a vitamina à bebé
+pt|h|tenho de ir à farmácia, não tomou o antibiótico
+pt|h|tenho de ir à farmácia e não tomou o antibiótico
+pt|h|adormeci e não lhe dei o antibiótico
+pt|h|dormi mal e não lhe dei a vitamina
+pt|h|quando acordar dou-lhe o antibiótico que não tomou às oito
+pt|h|amanhã vamos à pediatra e não tomou o antibiótico hoje
+pt|h|vou à farmácia porque não tomou o antibiótico
+pt|h|se tiver febre dou brufen mas não tomou nada
+pt|h|não quis a sopa e não tomou o antibiótico
+pt|h|não quis mamar e não tomou o antibiótico
+pt|h|não quer comer e não tomou o xarope
+pt|h|mamou às nove, estou cansada e não lhe dei o antibiótico
+pt|h|mamou às nove e o carro avariou e não tomou a vitamina
+pt|h|a sopa queimou-se e não lhe dei a vitamina
+pt|h|jantei e não lhe dei brufen
+pt|h|acordei tarde e não dei o antibiótico das oito
+pt|h|eu tomei brufen e ele não tomou nada
+pt|h|eu tomei brufen e não lhe dei nada a ele
+pt|h|a mana tomou brufen e ele não tomou
+pt|h|o irmão tomou brufen e ele tomou o antibiótico às oito
+pt|h|o irmão tomou brufen e a bebé tomou o antibiótico às oito
+pt|h|o pai tomou brufen e deu-lhe o antibiótico às oito
+pt|h|a mãe tomou ben-u-ron e deu brufen ao bebé às oito
+pt|h|tomei ben-u-ron e dei-lhe brufen às oito
+pt|h|tomei ben-u-ron e ele tomou brufen às oito
+pt|h|mamou às nove, não quer dormir e troquei-lhe a fralda
+pt|h|mamou às nove, vou às compras e troquei-lhe a fralda
+pt|h|mamou às nove, o jantar estava bom e fomos ao pediatra
+pt|h|mamou às nove, a creche ligou e fomos ao hospital
+pt|h|mamou às nove, amanhã vamos à praia e levou a vacina
+pt|h|mamou às nove, jantei e chorou muito
+pt|h|mamou às nove, a sopa queimou-se e chorou muito
+pt|h|mamou às nove, estou cansada e chorou a noite toda
+pt|h|mamou às nove, está frio e levou a vacina
+pt|h|bebeu 120 e o jantar estava bom e esteve de barriga para baixo dez minutos
+pt|h|mamou às nove, fui à casa de banho e caiu da cama
+pt|h|mamou às nove, o telefone tocou e caiu da cama
+pt|h|mamou às nove, a avó chegou e engoliu uma pilha
+pt|h|bebeu 120 às nove, o irmão distraiu-se e engoliu uma pilha
+pt|h|bebeu 120 às nove, estive ao telefone e bebeu lixívia
+pt|h|mamou às nove e bebeu lixívia
+pt|h|mamou às nove e caiu do sofá
+pt|h|mamou às nove, caiu do sofá às onze
+pt|h|dei 5 ml de brufen às nove, fui à cozinha e caiu do sofá
+pt|h|dei brufen às nove, o telefone tocou e caiu da cama
+pt|h|dei brufen às nove, fui à cozinha e bebeu lixívia
+pt|h|dei brufen às nove e caiu do sofá
+br|h|estou cansada e não dei o antibiótico
+br|h|fui trabalhar e ele não tomou o remédio
+br|h|o carro quebrou e não tomou o antibiótico
+br|h|mamou às nove, fui na cozinha e ele caiu do sofá
+br|h|mamou às nove, fui na cozinha e bebeu água sanitária
+pt|m|o irmão tomou brufen e o bebé tomou ben-u-ron às oito
+pt|m|a mana tomou ben-u-ron e o bebé tomou a vitamina às nove
+pt|m|a mãe tomou brufen e o bebé tomou o antibiótico às oito
+pt|m|o pai tomou o antibiótico e o bebé tomou brufen às oito
+pt|m|eu tomei brufen e ele tomou ben-u-ron às oito
+pt|m|a avó tomou o xarope e dei brufen ao bebé às oito
+pt|m|tomei brufen e dei-lhe 3 ml de ben-u-ron às dez
+pt|m|o irmão tomou 5 ml de brufen e ele tomou 3 ml de ben-u-ron às oito
+pt|m|mamou às nove, o irmão tomou brufen e ele tomou o antibiótico às oito
+pt|m|a mana está a tomar antibiótico e ele tomou brufen às oito
+pt|m|o irmão toma antibiótico e ele tomou brufen às oito
+pt|n|não dei brufen, dei ben-u-ron às dez
+pt|n|não foi brufen, foi ben-u-ron às dez
+pt|p|mamou às nove, a mana comeu sopa e tem febre de 39
+pt|p|mamou às nove, o gato vomitou e tem 39 de febre
+pt|p|mamou às nove, vou às compras e tem febre de 39
+pt|p|mamou às nove, o irmão vomitou e tem 39 de febre
+pt|p|bebeu 120 às nove, fui ao médico e pesou 6,2 kg
+pt|p|mamou às nove, o jantar estava bom e bolsou muito
+pt|p|mamou às nove, o carro avariou e vomitou tudo
+pt|p|mamou às nove, estou cansada e chorou muito
+pt|p|mamou às nove, dormi mal e tem diarreia
+pt|p|mamou às nove, a avó chegou e fomos ao hospital
+pt|p|mamou às nove, lavei a roupa e levou a vacina das duas
+pt|p|mamou às nove, a mana comeu sopa e fez cocó com sangue
+pt|p|bebeu 120 às nove, tomei banho e deu ben-u-ron às dez
+pt|p|bebeu 120 às nove, jantei e supositório às dez
+pt|p|bebeu 120 às nove, a creche ligou e está com manchas na pele
+pt|p|mamou às nove, amanhã vamos à pediatra e levou a vacina
+pt|p|mamou às nove, estou cansada e fomos às urgências
+pt|p|mamou às nove, a sopa queimou-se e teve uma convulsão
+pt|p|mamou às nove, dormi mal e teve uma convulsão
+pt|n|não dei brufen, dei ben-u-ron às dez
+pt|n|não foi brufen, foi ben-u-ron às dez
+pt|n|não foi ben-u-ron foi brufen 3 ml às dez
+pt|n|dei ben-u-ron, não brufen, às dez
+pt|n|não tomou brufen mas tomou ben-u-ron às dez
+pt|dada|não dormiu, dei brufen às nove
+pt|dada|não dormiu dei brufen às nove
+pt|dada|não dormiu nada dei-lhe brufen às nove
+pt|dada|não dei às oito, dei às nove o brufen
+pt|dada|não dei brufen às oito, dei às nove
+pt|dada|não dei brufen às oito dei às nove
+pt|dada|não dei brufen às oito mas dei às nove
+pt|dada|não lhe dei brufen às oito, só às nove
+pt|dada|não dei o antibiótico às oito, dei-lho às nove
+pt|dada|não tomou o antibiótico às oito, tomou às dez
+pt|dada|não tomou o antibiótico de manhã mas já tomou às duas
+pt|dada|não dei às oito, dei brufen às nove
+pt|dada|não, dei brufen às nove
+pt|dada|não não, dei brufen às nove
+pt|dada|não mamou, tomou brufen às nove
+pt|dada|não mamou e tomou brufen às nove
+pt|dada|não mamou tomou o antibiótico às nove
+pt|dada|não quis leite e tomou o antibiótico às nove
+pt|dada|não quis o leite tomou o antibiótico às nove
+pt|dada|não quer dormir dei-lhe ben-u-ron às dez
+pt|dada|não tem febre mas dei ben-u-ron às dez
+pt|dada|não foi às oito, foi às nove que dei brufen
+pt|dada|não só tomou brufen às nove como também o antibiótico
+pt|dada|não dei a vitamina mas dei brufen às nove
+pt|dada|não dei a vitamina dei brufen às nove
+pt|dada|dei brufen às nove e não dei a vitamina
+pt|dada|dei brufen às nove, não dormiu
+pt|dada|dei brufen às nove porque não dormiu
+pt|dada|dei brufen às nove e não voltei a dar brufen
+pt|dada|dei brufen às nove, depois não dei mais
+pt|dada|dei brufen às nove e às duas não dei brufen
+pt|dada|já não dava brufen há dias mas dei hoje às nove
+pt|dada|não me esqueci do antibiótico, dei às oito
+pt|dada|não me esqueci de dar o antibiótico às oito
+pt|dada|nunca mais dormiu, dei-lhe brufen às nove
+pt|dada|nunca dei brufen até hoje, dei às nove
+pt|dada|estava rabugento, não parava de chorar, dei brufen às nove
+pt|dada|não parava de chorar dei ben-u-ron às nove
+pt|dada|tomou brufen às nove não tomou o antibiótico
+pt|dada|não tomou brufen, tomou ben-u-ron às nove
+pt|dada|não tomou tudo mas tomou brufen às nove
+pt|dada|não sei a dose mas dei brufen às nove
+pt|dada|não sei quanto brufen dei às nove
+pt|dada|não se queixou e tomou o ferro às nove
+pt|dada|não chorou, dei a vitamina às nove
+pt|dada|nem chorou quando dei a vitamina às nove
+pt|dada|não vomitou o antibiótico, tomou tudo às oito
+pt|dada|não deitou fora o xarope, dei às oito
+pt|dada|estou cansada mas não me esqueci, dei o antibiótico às oito
+pt|dada|fui trabalhar e não dormiu, a avó deu-lhe brufen às nove
+pt|dada|não foi o pai, fui eu que dei brufen às nove
+pt|dada|o pai não deu brufen, dei eu às nove
+pt|dada|o pai não deu brufen dei eu às nove
+pt|dada|não lhe dei leite, dei antibiótico às oito
+pt|neg|dormiu bem e não lhe dei nada, nem brufen nem ben-u-ron
+pt|neg|a creche não deu o antibiótico
+pt|neg|a avó não lhe deu brufen
+pt|neg|o pai não lhe deu a vitamina hoje
+pt|neg|estou cansada e ainda não lhe dei o antibiótico
+pt|neg|o carro avariou e nunca lhe dei brufen
+pt|neg|fui trabalhar e a avó não lhe deu a vitamina
+pt|neg|lavei a roupa e nem lhe dei a vitamina
+pt|neg|estou cansada e não lhe demos ainda o ferro
+pt|neg|estou cansada e não consegui dar o antibiótico
+pt|neg|o jantar queimou-se e não houve antibiótico
+pt|neg|estou cansada e não levou o supositório
+pt|neg|o gato fugiu e não pus o supositório
+pt|neg|estou cansada e não lhe tinha dado brufen
+pt|neg|estou cansada e não quis o antibiótico
+pt|neg|estou cansada e não meti as gotas
+pt|neg|fui trabalhar e não fez a toma do antibiótico
+pt|neg|a vizinha telefonou e não tomou nem brufen nem ben-u-ron
+pt|neg|estou cansada e não tomou hoje o antibiótico
+pt|neg|estou cansada e não tomou as duas doses do antibiótico
+pt|neg|o carro avariou e ele não chegou a tomar o antibiótico
+br|dada|não dormiu e dei dipirona às nove
+br|dada|não dei às oito dei dipirona às nove
+br|neg|tô cansada e não dei a dipirona
+br|neg|o carro quebrou e ela não tomou a vitamina
+br|neg|fui trabalhar e a babá não deu o antibiótico
+en|dada|she didn't sleep, I gave calpol at 9
+en|dada|she didn't sleep I gave her calpol at 9
+en|dada|didn't give calpol at 8, gave it at 9
+en|dada|no fever but gave calpol at 9
+en|dada|no, gave calpol at 9
+en|dada|he had no nap and had calpol at 9
+en|dada|gave calpol at 9 but not the vitamin
+en|dada|wouldn't settle so I gave calpol at 9
+en|neg|I'm tired and I haven't given calpol
+en|neg|the car broke down and she has not had her antibiotic
+en|neg|I went to work and never gave the vitamin
+en|neg|wet nappy at 9 and no calpol given
+es|dada|no durmió, le di apiretal a las 9
+es|dada|no durmió y le di dalsy a las 9
+es|dada|no se lo di a las 8, le di apiretal a las 9
+es|dada|no le di apiretal a las 8, se lo di a las 9
+es|dada|no tiene fiebre pero le di dalsy a las 9
+es|neg|estoy cansada y no ha tomado el antibiótico
+es|neg|el coche se averió y no le hemos dado la vitamina
+es|neg|fui a trabajar y nunca le di apiretal
+fr|dada|il n'a pas dormi, j'ai donné du doliprane à 9h
+fr|dada|il n'a pas dormi et a pris du doliprane à 9h
+fr|dada|je n'ai pas donné le doliprane à 8h, je l'ai donné à 9h
+fr|dada|pas de fièvre mais j'ai donné du doliprane à 9h
+fr|neg|je suis fatiguée et il n'a pas eu son antibiotique
+fr|neg|la voiture est en panne et on n'a pas donné la vitamine
+fr|neg|je suis allée travailler et il n'a jamais pris le doliprane
+pt|neg|não tomou hoje o antibiótico
+pt|neg|não tomou ainda o antibiótico
+pt|neg|não lhe dei hoje a vitamina
+pt|neg|não lhe dei ontem o brufen
+pt|neg|mamou às nove, não tomou hoje o antibiótico
+pt|neg|mamou às nove e não tomou ainda o antibiótico
+pt|neg|estou cansada e não lhe dei hoje a vitamina
+pt|neg|o carro avariou e não tomou ainda o antibiótico
+pt|neg|fui trabalhar e não lhe dei hoje o brufen
+br|neg|não tomou hoje o antibiótico
+pt|dada|dei brufen às nove não dei a vitamina
+pt|dada|tomou brufen às nove não tomou a vitamina
+pt|dada|tomou o antibiótico às oito não tomou a vitamina
+pt|dada|dei brufen às nove não dei ben-u-ron
+pt|dada|dei brufen às nove não dei o antibiótico
+pt|dada|mamou às nove tomou brufen às dez não tomou o antibiótico
+pt|dada|tomou brufen às nove e não tomou o antibiótico
+pt|dada|tomou brufen às nove, não tomou o antibiótico
+pt|dada|tomou brufen às nove mas não tomou o antibiótico
+pt|dada|estou cansada tomou brufen às nove não tomou o antibiótico
+pt|dada|estou cansada, tomou brufen às nove e não tomou o antibiótico
+pt|dada|dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico
+pt|dada|não tomou o antibiótico tomou brufen às nove
+pt|dada|não tomou o antibiótico mas tomou brufen às nove
+pt|dada|esqueci-me da vitamina mas dei brufen às nove
+pt|dada|não dei brufen mais cedo, dei brufen às nove
+pt|dada|às oito não dei brufen, às nove dei brufen
+pt|dada|às oito não dei brufen mas dei brufen às nove
+pt|dada|não tomou brufen de manhã, tomou brufen às duas
+pt|dada|o irmão não tomou brufen, ele tomou brufen às nove
+pt|dada|o irmão tomou brufen às oito e o bebé tomou brufen às nove
+pt|dada|eu tomei brufen e o bebé também tomou brufen às nove
+pt|dada|o irmão tomou brufen e dei-lhe também às nove
+pt|dada|a mãe tomou ben-u-ron e o bebé tomou o xarope às nove
+pt|dada|o irmão está doente e tomou brufen às nove
+pt|dada|tomou brufen às oito e não tomou brufen às duas
+pt|dada|tomou brufen às oito não tomou brufen às duas
+pt|dada|tomou o antibiótico às oito e não tomou às duas
+pt|dada|tomou o antibiótico às oito e não tomou o antibiótico às duas
+pt|dada|tomou o antibiótico às oito, não tomou o das duas
+pt|dada|tomou o antibiótico às oito mas não tomou o antibiótico das duas
+pt|dada|tomou brufen e ben-u-ron e não tomou o antibiótico
+pt|dada|tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina
+pt|dada|mamou às nove, tomou brufen às dez e não tomou a vitamina
+pt|dada|mamou às nove, tomou a vitamina às dez e não tomou o antibiótico
+pt|dada|bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina
+pt|dada|já tomou o antibiótico às oito, não tomou a vitamina
+pt|dada|tomou 5 ml de brufen às nove e não tomou o antibiótico
+pt|dada|levou o supositório às dez e não tomou o antibiótico
+pt|dada|a avó deu brufen às nove e não deu a vitamina
+pt|dada|tomou brufen às nove e não dormiu
+pt|dada|tomou brufen às nove e não quis mamar
+br|dada|tomou dipirona às nove e não tomou a vitamina
+en|dada|had calpol at 9 and didn't have the vitamin
+en|dada|took calpol at 9 but did not take the antibiotic
+es|dada|tomó dalsy a las 9 y no tomó el antibiótico
+fr|dada|il a pris du doliprane à 9h et n'a pas pris l'antibiotique
+pt|x|tomou brufen às nove e não tomou brufen às duas
+pt|x|tomou ben-u-ron às oito e não tomou ben-u-ron ao meio-dia
+pt|x|tomou a vitamina às nove, não tomou a vitamina ontem
+pt|x|o bebé tomou brufen às nove e não tomou brufen às duas
+pt|x|mamou às oito, tomou brufen às nove e não tomou brufen às duas
+br|x|tomou dipirona às oito e não tomou dipirona às duas
+pt|x|dei brufen às oito e não dei brufen às duas
+pt|x|dei-lhe brufen às oito e não lhe dei brufen às duas
+pt|x|tomou brufen às oito e ainda não tomou às duas
+pt|x|bebeu 120 às nove e não bebeu 90 às duas
+pt|x|fez cocó às nove e não fez xixi às dez
+pt|x|bebeu o biberão às nove não bebeu o das onze

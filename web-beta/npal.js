@@ -81,7 +81,7 @@ function npLater(text, o) {
 }
 
 // ---------- Mais › Ajuda › Palavras não percebidas ----------
-const npList = () => Object.values(npGet()).sort((a, b) => b.n - a.n || b.t - a.t);
+const npList = () => Object.values(npGet()).sort((a, b) => b.n - a.n || String(a.w).localeCompare(String(b.w))); // (never in the order they were said)
 function npText() { const L = npList(); return `Palavras não percebidas · Versão ${APP_VER} · ${L.length}\n` + L.map(x => `${x.n}× ${x.w} · ${x.l} · ${x.mt || '?'}`).join('\n'); }
 function npSheet() {
   const L = npList();

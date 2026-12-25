@@ -30,3 +30,15 @@ As 2 que sobram são uma só frase, e a folha já as mostra como nota. As 22 sã
 - «o irmão tem febre e supositório às dez» propõe a toma, porque não se sabe de quem é. Pede sempre confirmação.
 
 Os 21 pontos da lista do verificador ficam para a versão seguinte.
+
+## Segunda ronda (`f-verificador-105-2.md`, reprovou `3640793`)
+
+| Ponto | Teste | Causa | O que mudou |
+|---|---|---|---|
+| B1-resto. «não tomou hoje o antibiótico» dava toma | T-105i | O «não» só era ligado ao medicamento quando vinham logo a seguir. | Aceita o tempo, a quantidade e «nada de» pelo meio, e também «nunca», «never», «nunca le di» e «jamais». Um segundo verbo de dar corta a ligação («não dei às oito dei brufen às nove» fica com a toma). |
+| B5. «X às oito e não X às duas» ficava com o que foi negado | T-105m | A regra da emenda («bebeu 90, não, bebeu 120») tomava uma hora por quantidade. | Com uma hora, com «e», ou com um medicamento depois do «não», são duas coisas contadas e não uma emenda. |
+
+- `node tests/assistente/calado.test.js`: 2906/2906. Antes da última frase acrescentada, com 2904 verificações, o `3640793` dava 2224 e o `e217013` dava 1438.
+- Conversas longas nas cinco línguas e frases combinadas: iguais à primeira ronda, medidas antes do último acerto da regra da emenda.
+- Dois dos erros de propósito que o verificador viu passar (`FIM_B` e o corte em `ledger.js`) são agora apanhados. Os outros dois continuam sem teste próprio.
+- A lista «Palavras não percebidas» passa a desempatar por ordem alfabética, para uma frase-passe ditada não se ler pela ordem.

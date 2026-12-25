@@ -1,0 +1,65 @@
+pt|g|o jantar estava bom e não tomou o antibiótico
+pt|g|amanhã há consulta às dez mas não tomou o antibiótico
+pt|g|o pai foi às compras e não tomou o antibiótico
+pt|g|lavei a roupa mas não tomou o antibiótico
+pt|g|fui trabalhar e não tomou a vitamina
+pt|g|a avó veio cá e não tomou o brufen das oito
+pt|g|o pai chegou às dez e ele não tomou o antibiótico
+pt|g|vou às compras e ele ainda não tomou o antibiótico
+pt|g|a creche ligou, não tomou o antibiótico
+pt|g|a creche ligou e não tomou o antibiótico
+pt|g|estou cansada, não lhe dei o antibiótico
+pt|g|estou cansada e não lhe dei o antibiótico
+pt|g|o carro avariou e não lhe dei o antibiótico das oito
+pt|g|mamou às nove, o carro avariou e não tomou o antibiótico
+pt|g|mamou às nove e o irmão vomitou e chorou muito
+pt|g|mamou às nove, a mana comeu sopa e está com tosse
+pt|g|mamou às nove, amanhã vamos à pediatra e está com tosse
+pt|g|bebeu 120 às nove, tenho de comprar fraldas e chorou muito
+pt|g|bebeu 120 às nove, jantei às oito e chorou muito
+pt|g|bebeu 120, o gato vomitou e levou a vacina
+pt|g|bebeu 120, vou às compras e mede 61 cm
+pt|g|bebeu 120, dormi mal e está com tosse
+pt|g|fez cocó às dez, o irmão tem febre e supositório às onze
+pt|g|fez cocó às dez, quando acordar dou-lhe leite mas tem 38,5
+pt|g|fez cocó às dez, a máquina avariou e tem febre de 39
+pt|g|mamou às nove, a sopa queimou-se e tem 39 de febre
+pt|g|o leite azedou e bolsou às dez
+pt|g|a máquina avariou e tem febre de 39
+pt|g|a creche ligou às dez e tem 38,5
+pt|g|a creche ligou e tem 39 de febre
+pt|g|a educadora ligou, tem febre
+pt|g|a educadora ligou que tem 38 e meio
+pt|g|a vizinha telefonou e ele caiu do sofá
+pt|g|o gato vomitou e caiu do sofá às dez
+pt|g|fui à cozinha e caiu do sofá
+pt|g|jantei às oito e caiu da cama e bateu com a cabeça
+pt|g|o pai foi às compras e caiu do sofá às dez e bateu com a cabeça
+pt|g|mamou às nove, fui à cozinha e caiu do sofá
+pt|g|mamou às nove, o pai foi às compras e bebeu lixívia
+pt|g|tomei um brufen e dei-lhe 3 ml de brufen às dez
+pt|g|tomei um brufen e tomou o antibiótico às oito
+pt|g|o irmão tomou brufen e tomou o antibiótico às oito
+pt|g|o xarope acabou e tomou o antibiótico às oito
+pt|g|o xarope acabou mas dei brufen às nove
+pt|g|a farmácia ligou e dei brufen às nove
+pt|g|a bomba avariou e tirei leite à mão às sete, 90 ml
+pt|g|a bomba avariou tirei 90 ml à mão às sete
+pt|g|vou dar-lhe banho logo mas ele esteve na maminha às nove
+pt|g|tenho de comprar fraldas, fez cocó às dez
+pt|g|tenho de comprar fraldas fez cocó às dez
+pt|g|amanhã vamos à pediatra mudei a fralda às dez
+pt|g|não quer dormir mudei-lhe a fralda às dez
+pt|g|não quer dormir e troquei-lhe a fralda às dez
+pt|g|costuma dormir às dez e hoje adormeceu às nove
+pt|g|costuma dormir às dez troquei-lhe a fralda às nove
+pt|g|a avó dormiu cá e chorou muito às nove
+pt|g|a mãe está doente e vomitou às nove
+pt|g|o pai está doente e o bebé vomitou às nove
+pt|g|a vizinha telefonou às nove e fomos ao pediatra às dez
+pt|g|a pediatra disse para dar água cocó mole às onze
+pt|g|o leite azedou chorou muito às nove
+pt|g|estou com febre e está com tosse
+pt|g|o pai está constipado e está com tosse
+pt|g|a mana está constipada e ele está com tosse
+pt|g|o meu marido deitou-se às nove e pesou 6,2 kg
