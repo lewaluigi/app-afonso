@@ -132,6 +132,7 @@ function svBoot() {
 }
 // what was set aside goes to the internal store; only then it leaves localStorage
 async function svFlush() {
+  if (winOld()) return;
   let ks = []; try { ks = Object.keys(localStorage).filter(k => k.startsWith(LS.pre + 'q:')).map(k => [k, localStorage.getItem(k)]); } catch (e) { }
   for (const [k, raw] of [...ks, ...(SV.held || [])]) {
     const b = k.slice(LS.pre.length + 2).replace(/:[^:]*$/, ''), l = svRescue(raw), at = Date.now();

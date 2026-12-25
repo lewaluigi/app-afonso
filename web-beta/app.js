@@ -1211,7 +1211,7 @@ async function push(b, tries = 0) {
   if (dirty.get(b) === v) dirty.delete(b);
 }
 async function syncNow(manual) {
-  adopt();
+  if (winOld()) return; adopt(); // (what was sent and received, here, is now of another baby)
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }

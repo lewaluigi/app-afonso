@@ -13,7 +13,8 @@ M=[('extras.js',"  profStart(LS_BASE + id + ':');\n","",'o bebé novo não come�
 ('salvar.js',"for (const x of [...left]) if (!x.ids.length || !in_.size ||","for (const x of [...left]) if (true ||",'recuperar junta os dois bebés com a mesma marca','marcas.js','velha_removidos'),
 ('salvar.js',"filter(e => !has(e.j, out) || has(e.j, in_))","filter(e => true)",'o diário do outro bebé entra ao recuperar','marcas.js','velha_diario'),
 ('salvar.js',"own.map(o => svPropRow(o.m, o.w,","own.map(o => svPropRow(o.m, null,",'a proposta não diz as datas','marcas.js','proposta_diz'),
-('salvar.js',"esc(tr('Bebé sem nome'))","''",'a proposta cala o bebé sem nome','marcas.js','proposta_diz')]
+('salvar.js',"esc(tr('Bebé sem nome'))","''",'a proposta cala o bebé sem nome','marcas.js','proposta_diz'),
+('backup.js',"VIEWER() || winOld())","VIEWER())",'a janela atrasada faz a cópia cifrada','marcas.js','copia_cifrada')]
 i=int(sys.argv[1]); f,a,b,n,t,c=M[i]; d=os.path.join(sys.argv[2],f'marca{i}'); shutil.rmtree(d,ignore_errors=True); shutil.copytree(R+'/web-beta',d)
 p=d+'/'+f; s=open(p,encoding='utf-8').read(); assert s.count(a)==1,(n,s.count(a)); open(p,'w',encoding='utf-8').write(s.replace(a,b))
 r=subprocess.run(['node','tests/assistente/salvar2/'+t,c],cwd=R,env={**os.environ,'APP':d},capture_output=True,text=True)

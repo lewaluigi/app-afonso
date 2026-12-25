@@ -15,7 +15,7 @@ Os testes novos mostraram mais três efeitos na 104:
 ## O que muda
 
 1. Um bebé que entra num lugar começa limpo: saem todas as chaves de quem lá esteve, e entram uma marca própria e o momento em que começou (`start`).
-2. Uma janela de um bebé que já não está naquele lugar deixa de escrever nele. A cópia que fizer ao sair fica como cópia de um bebé removido, com a marca dele, em «Outros bebés».
+2. Uma janela de um bebé que já não está naquele lugar deixa de escrever nele. A cópia que fizer ao sair fica como cópia de um bebé removido, com a marca dele, em «Outros bebés». Também já não sincroniza nem faz a cópia cifrada, porque a chave e a identidade desse lugar são agora de outro bebé.
 3. Ao abrir, a app procura marcas erradas deixadas pela 103 e pela 104. Uma cópia mais antiga do que o bebé, com a marca dele e sem nenhum registo em comum, é de outro. O bebé recebe uma marca nova, nas suas cópias e no seu diário. **Nada se apaga:** as cópias do outro ficam em «Outros bebés».
 4. «Faltam registos» diz sempre o nome do bebé («Bebé sem nome», se não tiver) e as datas do que vai juntar, nas 5 línguas (T-105r).
 
@@ -31,6 +31,7 @@ As chaves novas (`start` e `svSeen`) são ignoradas pelas versões anteriores. O
 | `janela_reaberta`, depois da remoção | 0/2 | 2/2 |
 | `lugar_ocupado`, bebé recuperado com o lugar já da Eva | falha | 4/4 |
 | `familia`, telemóvel ligado à família | 1/2 | 2/2 |
+| `copia_cifrada`, feita pela janela atrasada | 0/1 | 1/1 |
 | `velha_separa`, estrago feito com a 104 | 2/8 | 8/8 |
 | `velha_noutro_bebe` | 0/1 | 1/1 |
 | `velha_removidos` | 0/1 | 1/1 |
@@ -44,7 +45,7 @@ O controlo passa nas duas, como deve ser: uma marca certa não muda, e o que fal
 
 ## Erros de propósito
 
-`f-erros-marcas.py`: 12 de 12 apanhados. À primeira escaparam três (restos no lugar do bebé recuperado, marca certa trocada, diário do outro bebé). Os testes ficaram mais exigentes, sem mudar a app.
+`f-erros-marcas.py`: 13 de 13 apanhados. À primeira escaparam três (restos no lugar do bebé recuperado, marca certa trocada, diário do outro bebé). Os testes ficaram mais exigentes, sem mudar a app.
 
 ## Limites
 
