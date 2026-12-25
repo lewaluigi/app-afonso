@@ -1213,7 +1213,7 @@ async function push(b, tries = 0) {
 // A family that came from an older version, in a place that may have had another baby, waits until the copies were looked at; and while the
 // person has not said if it is the right one (famLook)
 const famHeld = () => { const a = LS.get('famAsk', null); return !!(a && syncCfg && syncCfg.cloud && a.f === syncCfg.fam); };
-const famNew = () => !!(PROFILE && syncCfg && syncCfg.cloud && !DEMO && !VIEWER() && LS.get('famOk', '') !== syncCfg.fam);
+const famNew = () => !!(typeof famLook === 'function' && PROFILE && syncCfg && syncCfg.cloud && !DEMO && !VIEWER() && LS.get('famOk', '') !== syncCfg.fam);
 async function syncNow(manual) {
   if (winOld()) return; adopt(); if (famHeld()) { if (manual === true) famAskSheet(); return; } if (famNew() && !SV.looked) { SV.famWait = true; return; } // (what was sent and received, here, is now of another baby)
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);

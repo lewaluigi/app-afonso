@@ -40,6 +40,7 @@ const REDE = ['app.js', 'ledger.js', 'rede.js'];
       if (DE && velhaRede < 2 && velhos.includes('app.js') && !velhos.includes('ledger.js')) L.ok(id + ': T-104x com a app.js antiga a frase não é lida, e a app diz porquê', aviso && !conf, [a, er.slice(0, 2)]);
       if (V && !DE) { C['102 inteira nas frases']++; } else { L.ok(id + ': nada gravado sem confirmação', a.meds === 0, [a, er.slice(0, 2)]); L.ok(id + ': a toma pede confirmação ou a app diz que não a registou', conf || aviso, [a, e, er.slice(0, 2), t.slice(-160)]); C[conf ? 'com confirmação' : 'com aviso']++; }
     }
+    { const f = er.filter(x => /(winOld|placeStart|famHeld|famAskSheet|profStart|svNewId) is not defined/.test(x)); L.ok(id + ': T-105u nenhum ficheiro novo chama o que o antigo não tem', !f.length, f.slice(0, 2)); }
     await c.close(); srv.close();
   }
   console.log('misturas:', JSON.stringify(C)); await L.fim(b);

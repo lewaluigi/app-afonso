@@ -119,7 +119,7 @@ const bkChanged = () => { const t = bkState().at || 0; let n = 0; for (const r o
 let bkBusy = false;
 // mode: 'folder' (Android) or 'download' (browser). why: 'auto' or 'now'
 async function bkRun(why) {
-  if (bkBusy || VIEWER() || winOld()) return { ok: false, err: 'busy' }; // (winOld: the key and the identity here are now of another baby)
+  if (bkBusy || VIEWER() || typeof winOld === 'function' && winOld()) return { ok: false, err: 'busy' }; // (winOld: the key and the identity here are now of another baby)
   // the key kept in this browser is gone (site data cleared, another browser profile): said, not silent
   const k = await bkKeyGet(); if (!k) { if (k === null && bkState().mode) { cx('COP-002'); bkSet({ err: 'no-key', errAt: Date.now() }); } return { ok: false, err: k === null ? 'no-key' : 'no-idb' }; }
   bkBusy = true;

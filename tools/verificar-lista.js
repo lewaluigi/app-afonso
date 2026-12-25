@@ -64,7 +64,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 });
-  for (const v of ['a998118', '9c47843', '3c1b154']) add('atualizacao', 'misturas-' + v, ['env', 'DE=' + v, 'node', 'tests/assistente/salvar2/misturas.js', '6'], { t: 600 }); // T-104x: com as versões de teste anteriores, em que a dose vinha escrita, e com a 103
+  for (const v of ['a998118', '9c47843', '3c1b154', '4f6e1c3']) add('atualizacao', 'misturas-' + v, ['env', 'DE=' + v, 'node', 'tests/assistente/salvar2/misturas.js', '6'], { t: 600 }); // T-104x: com as versões de teste anteriores, em que a dose vinha escrita, com a 103 e com a 104
   add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
