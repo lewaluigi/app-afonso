@@ -31,7 +31,7 @@
 {"l":"pt","f":"ai que a fraldinha vinha cheia de cocó castanho","e":[{"t":"nappy","dirty":true,"color":"brown"}],"h":1050,"o":"Trás-os-Montes, avó","p":["fraldinha","cocó","castanho"]}
 {"l":"pt","f":"dormiu das onze da noite às seis da manhã nem acredito","e":[{"t":"sleep","from":"23:00","to":"06:00"}],"h":425,"o":"Centro, mãe","p":["dormiu","onze","noite","seis","manhã"]}
 {"l":"pt","f":"bom biberão cento e vinte e cinco às uma e um quarto da tarde","e":[{"t":"bottle","ml":125,"at":"13:15"}],"h":825,"o":"Centro, pai","p":["biberão","cento","vinte","cinco","uma","um","quarto","tarde"]}
-{"l":"pt","f":"a garotinha comeu meia banana esmagada ao lanche","e":[{"t":"solid","food":"banana esmagada"}],"h":1155,"o":"Centro, avó","p":["comeu","meia","banana","esmagada"]}
+{"l":"pt","f":"a garotinha comeu meia banana esmagada ao lanche","e":[{"t":"solid","food":"banana esmagada","at":"16:30","hq":true}],"h":1155,"o":"Centro, avó","p":["comeu","meia","banana","esmagada"]}
 {"l":"pt","f":"tirei leite dos dois lados deu cento e quarenta","e":[{"t":"pump","side":"B","ml":140}],"h":535,"o":"Centro, mãe","p":["tirei","leite","cento","quarenta"]}
 {"l":"pt","f":"temperatura trinta e sete e seis às nove e meia da noite","e":[{"t":"temp","c":37.6,"at":"21:30"}],"h":1300,"o":"Centro, pai","p":["temperatura","trinta","sete","seis","nove","meia","noite"]}
 {"l":"pt","f":"deu um espirro e depois fez um xixizinho na fralda","e":[{"t":"nappy","wet":true}],"h":985,"o":"Centro, avô","p":["espirro","fez","xixizinho","fralda"]}
@@ -120,7 +120,7 @@
 {"l":"pt","f":"caiu do sofá mas não se magoou graças a Deus","e":[{"t":"note"}],"h":1230,"o":"Açores, avó","p":["caiu"]}
 {"l":"pt","f":"bebeu metade do biberão e adormeceu","e":[{"t":"bottle"},{"t":"sleep"}],"h":910,"o":"Açores, avô","p":["bebeu","metade","biberão","adormeceu"]}
 {"l":"pt","f":"mamou às seis da manhã dos dois lados não só do direito","e":[{"t":"breast","side":"R","at":"06:00"}],"h":385,"o":"Madeira, mãe","p":["mamou","seis","manhã","lados","direito"]}
-{"l":"pt","f":"tomou a vitamina de manhã e o antibiótico ao meio-dia","e":[{"t":"med","med":"vitamina"},{"t":"med","med":"antibiótico","at":"12:00"}],"h":795,"o":"Madeira, pai","p":["tomou","vitamina","manhã","antibiótico","meio-dia"]}
+{"l":"pt","f":"tomou a vitamina de manhã e o antibiótico ao meio-dia","e":[{"t":"med","med":"vitamina","at":"9:00","hq":true},{"t":"med","med":"antibiótico","at":"12:00"}],"h":795,"o":"Madeira, pai","p":["tomou","vitamina","manhã","antibiótico","meio-dia"]}
 {"l":"pt","f":"está constipado e entupido coitadinho do menino","e":[{"t":"symptom"}],"h":1135,"o":"Madeira, avó","p":["constipado","entupido"]}
 {"l":"pt","f":"extraí cento e dez mililitros às oito e cinquenta da noite","e":[{"t":"pump","ml":110,"at":"20:50"}],"h":1270,"o":"Norte, mãe","p":["extraí","cento","dez","mililitros","oito","cinquenta","noite"]}
 {"l":"pt","f":"cocó branco quase pálido às dez fiquei preocupado","e":[{"t":"nappy","dirty":true,"color":"white","h12":true,"at":"10:00"}],"h":635,"o":"Norte, pai","p":["cocó","branco","pálido","dez"]}

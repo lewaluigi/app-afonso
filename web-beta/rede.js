@@ -430,7 +430,7 @@ function mdOver() {
   const dad = typeof lgDad === 'function' ? lgDad(t) : null, W = mdFlat(dad ? dad.text : t).replace(/[^a-z0-9' ]+/g, ' . ').split(/\s+/).filter(Boolean), KN = mdFlat(N), C = [];
   W.forEach((w, i) => {
     if (/^\d/.test(w) || /^(?:ml|mililitros?|millilit\w+|oz|onca|kg|quilos|kilos|cm|peitos?|breasts?|boobs?|pechos?|tetas?|seins?)$/.test(w)) return; const k = MD_BATH.test(w) ? 'bath' : /^(?:adormec\w+|rendorm\w+|endormi\w*)$/.test(w) ? 'sleep' : lgKindW(L, w);
-    if (!MD_ACT[k] || have.has(k) || k === 'pump' && have.has('bottle') || k === 'breast' && have.has('pump') || w === 'couche' && /couché/i.test(t) || C.includes(k) || KN.includes(w) || MD_REF[l].test(W.slice(Math.max(0, i - 6), i).join(' ') + ' ')) return; C.push(k); });
+    if (!MD_ACT[k] || have.has(k) || k === 'pump' && have.has('bottle') || k === 'breast' && have.has('pump') || k === 'breast' && D.some(r => r.m === 'bottle' && r.ml === +W[i + 1]) /* "mamou 100": the bottle that was kept */ || w === 'couche' && /couché/i.test(t) || C.includes(k) || KN.includes(w) || MD_REF[l].test(W.slice(Math.max(0, i - 6), i).join(' ') + ' ')) return; C.push(k); });
   return [...A.map(q => q.s.replace(/ mils$/, ' ml')), ...H.map(h => { const n = new Date(), k = n.getHours() * 60 + n.getMinutes(), m = h.h * 60 + h.m, hh = !h.x && h.h < 12 && (m + 720 <= k || m > k) ? h.h + 12 : h.h; return `${String(hh).padStart(2, '0')}:${String(h.m).padStart(2, '0')}`; }) /* the last one that went by */, ...C.map(k => tr(MD_ACT[k]).toLowerCase())].filter((x, i, a) => a.indexOf(x) === i).slice(0, 8);
 }
 // what was missing the first time the records were shown, and still is: a record the person removes is not missing

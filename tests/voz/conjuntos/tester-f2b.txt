@@ -9,7 +9,7 @@
 {"l":"pt","f":"cheguei a casa às seis e ele mamou às seis e um quarto","h":1170,"e":[{"t":"breast","at":"6:15","h12":true}],"p":[]}
 {"l":"pt","f":"eu almocei à uma e ele comeu a papa à uma e um quarto","h":810,"e":[{"t":"solid","food":"papa","at":"1:15","h12":true}],"p":[]}
 {"l":"pt","f":"comprei ben-u-ron e dei-lhe três ml às dez","h":630,"e":[{"t":"med","med":"ben-u-ron","dose":"3 ml","at":"10:00","h12":true}],"p":[]}
-{"l":"pt","f":"foi ao médico e pesou seis quilos e duzentos","h":1050,"e":[{"t":"weight","kg":6.2}],"p":[]}
+{"l":"pt","f":"foi ao médico e pesou seis quilos e duzentos","h":1050,"e":[{"t":"note"},{"t":"weight","kg":6.2}],"p":[]}
 {"l":"pt","f":"a mana adormeceu às nove e o bebé às dez","h":1350,"e":[{"t":"sleep","at":"10:00","h12":true}],"p":[]}
 {"l":"pt","f":"o irmão está com febre mas ele mamou bem às sete","h":510,"e":[{"t":"breast","at":"7:00","h12":true}],"p":[]}
 {"l":"pt","f":"já lhe dei banho às seis","h":1110,"e":[{"t":"bath","at":"6:00","h12":true}],"p":[]}
@@ -34,7 +34,7 @@
 {"l":"pt","f":"levantei-me às cinco para lhe dar de mamar","h":390,"e":[{"t":"breast","at":"5:00","h12":true}],"p":[]}
 {"l":"pt","f":"às cinco e meia estava com fome dei-lhe noventa","h":390,"e":[{"t":"bottle","ml":90,"at":"5:30","h12":true}],"p":[]}
 {"l":"pt","f":"depois do banho às dez mamou vinte minutos","h":630,"e":[{"t":"breast","min":20,"at":"10:00","h12":true}],"p":[]}
-{"l":"pt","f":"fez xixi três vezes","h":930,"e":[{"t":"nappy","wet":true}],"p":[]}
+{"l":"pt","f":"fez xixi três vezes","h":930,"e":[{"t":"nappy","wet":true,"hq":true},{"t":"nappy","wet":true,"hq":true},{"t":"nappy","wet":true,"hq":true}],"p":[]}
 {"l":"pt","f":"fez cocó há uma hora e meia","h":930,"e":[{"t":"nappy","dirty":true,"ago":90}],"p":[]}
 {"l":"pt","f":"mamou há duas horas e um quarto","h":930,"e":[{"t":"breast","ago":135}],"p":[]}
 {"l":"pt","f":"acordou há uma hora e vinte minutos","h":930,"e":[{"t":"woke","ago":80}],"p":[]}

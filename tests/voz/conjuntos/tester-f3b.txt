@@ -22,9 +22,9 @@
 {"l":"pt","f":"levantei-me às quatro e dei-lhe mama","h":1080,"e":[{"t":"breast","at":"4:00","h12":true}],"p":[]}
 {"l":"pt","f":"enquanto dormia vomitou às três da tarde","h":1080,"e":[{"t":"symptom","at":"15:00"}],"p":[]}
 {"l":"pt","f":"não quis o peito esquerdo mamou no direito dez minutos","h":1080,"e":[{"t":"breast","side":"R","min":10}],"p":[]}
-{"l":"pt","f":"não tomou o antibiótico","h":1080,"e":[],"p":[]}
+{"l":"pt","f":"não tomou o antibiótico","h":1080,"e":[{"t":"note"}],"p":[]}
 {"l":"pt","f":"não dormiu a sesta","h":1080,"e":[],"p":[]}
-{"l":"pt","f":"não lhe dei brufen dei-lhe paracetamol às três","h":1080,"e":[{"t":"med","med":"paracetamol","at":"3:00","h12":true}],"p":[]}
+{"l":"pt","f":"não lhe dei brufen dei-lhe paracetamol às três","h":1080,"e":[{"t":"note"},{"t":"med","med":"paracetamol","at":"3:00","h12":true}],"p":[]}
 {"l":"pt","f":"não dei banho mudei a fralda às três","h":1080,"e":[{"t":"nappy","at":"3:00","h12":true}],"p":[]}
 {"l":"pt","f":"cocó às cinco xixi às seis","h":1080,"e":[{"t":"nappy","dirty":true,"at":"5:00","h12":true},{"t":"nappy","wet":true,"at":"6:00","h12":true}],"p":[]}
 {"l":"pt","f":"tomou o brufen ao meio-dia","h":1080,"e":[{"t":"med","med":"brufen","at":"12:00"}],"p":[]}

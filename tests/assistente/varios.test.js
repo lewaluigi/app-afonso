@@ -11,7 +11,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { chro
 const W = path.resolve(process.env.PARA || path.join(__dirname, '..', '..', 'web-beta')), TP = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' };
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v) { bad++; console.log('  ✗ T-104x ' + m + (x != null ? ' · ' + JSON.stringify(x).slice(0, 400) : '')); } };
 const AGORA = new Date('2026-07-15T14:20:00Z'); // 15:20 em Lisboa
-// [língua, frase, o que o aviso tem de dizer]
+// [língua, frase, o que não se pode perder: cada valor está num registo ou é dito no aviso; e sem aviso só quando está tudo em registos]
 const B1 = [
   ['pt', 'bebeu 60 às 10, 90 às 13 e 120 às 15', ['90', '120', '13:00', '15:00']], ['pt', 'mamou às 8, às 11 e às 14', ['11:00', '14:00']], ['pt', 'fralda com xixi às 7, às 10 e às 13', ['10:00', '13:00']], ['pt', 'tomou banho e mamou 120', ['120']], ['pt', 'mamou 100 e depois mais 50', ['50']],
   ['pt-BR', 'mamadeira de 90 às 9, 100 às 12 e 110 às 15', ['100', '110', '12:00', '15:00']], ['pt-BR', 'xixi 9h, cocô 11h', ['09:00', '11:00']], ['pt-BR', 'mamou às 7 e às 11', ['11:00']],
@@ -54,15 +54,15 @@ const B6 = [['en', 'not Tylenol, it was Motrin', 'Motrin', 'Tylenol'], ['pt', 'n
     }); return p; };
   for (const l of ['pt', 'pt-BR', 'en', 'es', 'fr']) P[l] = await page(l);
   for (const [i, m] of ['texto', 'conversa'].entries()) {
-    const diz = (l, t) => P[l].evaluate(([t, i]) => __diz(t, i), [t, i]);
-    for (const [l, t, w] of B1) { const r = await diz(l, t); ok(r.botao && w.every(x => r.aviso.includes(x)) && r.rs.length, `B1 ${m} (${l}) «${t}» diz o que falta`, r); }
+    const tem = (rs, x) => rs.some(r => r.h === x || r.he === x || String(r.ml) === x), diz = (l, t) => P[l].evaluate(([t, i]) => __diz(t, i), [t, i]);
+    for (const [l, t, w] of B1) { const r = await diz(l, t); const F = w.filter(x => !tem(r.rs, x)); ok(r.rs.length && F.every(x => r.aviso.includes(x)) && (F.length ? r.botao : !r.aviso), `B1 ${m} (${l}) «${t}» diz o que falta, ou regista tudo`, r); }
     for (const [l, t] of NADA) { const r = await diz(l, t); ok(!r.aviso && r.rs.length === 1, `B1 ${m} (${l}) «${t}» não avisa sem razão`, r); }
     for (const [l, t, w] of B2) { const r = await diz(l, t); ok(r.rs.length === 1 && Object.keys(w).every(k => r.rs[0][k] === w[k]), `B2 ${m} (${l}) «${t}»`, r.rs); }
     for (const [l, t, h] of HORA) { const r = await diz(l, t); ok(r.aviso.includes(h) || r.rs.some(x => x.h === h), `B2 ${m} (${l}) «${t}» diz a hora`, r); }
     for (const [l, t, sim, nao] of B6) { const r = await diz(l, t), N = r.tomas.map(x => x.nome.toLowerCase()); ok(N.includes(sim.toLowerCase()) && !N.includes(nao.toLowerCase()) && !r.rs.some(x => x.k === 'med' && x.name.toLowerCase() === nao.toLowerCase()), `B6 ${m} (${l}) «${t}»`, r); }
   }
   { // «Juntar registo» acrescenta um registo por preencher, e os outros ficam
-    const r = await P.pt.evaluate(() => { __limpa(); lgSubmit('bebeu 60 às 10, 90 às 13 e 120 às 15'); for (let i = 0; i < 5 && !document.querySelector('.lgmany'); i++) { const e = document.querySelector('#sheet [data-a="lgwsave"]'); if (e) e.click(); } const a = lgDraft.length, e = document.querySelector('.lgmany [data-a="mdover"]'); if (e) e.click(); return [a, lgDraft.length, document.body.classList.contains('open')]; });
+    const r = await P.pt.evaluate(() => { __limpa(); lgSubmit('fralda às 9h, 11h e 13h'); for (let i = 0; i < 5 && !document.querySelector('.lgmany'); i++) { const e = document.querySelector('#sheet [data-a="lgwsave"]'); if (e) e.click(); } const a = lgDraft.length, e = document.querySelector('.lgmany [data-a="mdover"]'); if (e) e.click(); return [a, lgDraft.length, document.body.classList.contains('open')]; });
     ok(r[0] === 1 && r[1] === 2 && r[2], 'B1 «Juntar registo» acrescenta um registo', r); }
   { // B8: gravar falha uma vez; a pessoa toca outra vez e fica tudo, uma só vez
     const r = await P.pt.evaluate(() => { __limpa(); const Q = x => document.querySelector(x), o = []; lgSubmit('mudei a fralda com xixi às 12h e dei 3 ml de brufen às 14h'); for (let i = 0; i < 6 && !Q('#mddose'); i++) { const e = Q('#sheet [data-a="lgwsave"],#sheet [data-a="lgsave"]'); if (e) e.click(); }

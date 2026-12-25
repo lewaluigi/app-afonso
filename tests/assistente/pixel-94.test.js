@@ -39,7 +39,7 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   }
   { const t = 'mamou na esquerda. ficou com o cartão todo amarrotado às 3 e 20', r = await plan(p, t); ok(r.some(x => x.unk && /cart/.test(x.unk)), '1. uma parte que não deu registo continua em «Não percebi»', JSON.stringify(r)); }
   // desde a 105 a pele vermelha é percebida como sintoma: a informação não se perde, só muda de sítio
-  { const t = 'mamou na esquerda. ficou com a pele toda vermelha nas costas', r = await p.evaluate(t => lgPlan(t, new Date().setHours(10, 0, 0, 0), { talk: true }).recs.map(r => ({ k: r.k, text: r.text || '', unk: !!r._unk })), t); ok(r.some(x => /pele/i.test(x.text) && (x.unk || x.k === 'sym')), '1. a pele vermelha fica guardada como sintoma ou em «Não percebi»', JSON.stringify(r)); }
+  { const t = 'mamou na esquerda. ficou com a pele toda vermelha nas costas', r = await p.evaluate(t => lgPlan(t, new Date().setHours(10, 0, 0, 0), { talk: true }).recs.map(r => ({ k: r.k, text: r.text || '', unk: !!r._unk })), t); ok(r.some(x => /pele/i.test(x.text) && !x.unk && x.k === 'sym') && r.length === 2, '1. a pele vermelha fica guardada como sintoma', JSON.stringify(r)); }
   { const r = await plan(p, 'mamou na esquerda às 6. depois bebê 30 ml'); ok(r.some(x => x.k === 'feed' && x.m === 'breast') && r.some(x => x.ml === 30 && x.hq === 'then'), '1. a parte que a frase inteira não percebeu, mas percebida sozinha: registo a amarelo em vez de «Não percebi»', JSON.stringify(r)); }
 
   // ---- 2. "Pode ser o mesmo registo" taken away only with proof that they are two (desde a 96): other values and other

@@ -282,3 +282,7 @@ T-105d pt|mamou 100 e depois mais 50|bottle 100ml 15:00 + bottle 50ml 15:00
 # T-105e: uma frase que não é um registo não o passa a ser por começar por maiúscula
 T-105e pt|Vou aquecer 120 de água para o biberão|
 T-105e pt|vou aquecer 120 de água para o biberão|
+# T-105f: quem comeu não é a comida
+T-105f pt|a garotinha comeu meia banana esmagada|solid meia banana esmagada 15:00
+T-105f pt|o nosso puto comeu sopa às 12|solid sopa 12:00
+T-105f pt|a pequenita papou iogurte|solid iogurte 15:00

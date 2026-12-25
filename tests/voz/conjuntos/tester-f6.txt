@@ -43,7 +43,7 @@
 {"l":"pt","f":"fralda suja às cinco e cinquenta","h":370,"o":"Norte, mãe","e":[{"t":"nappy","dirty":true,"at":"5:50","h12":true}],"p":["fralda","suja","cinco","cinquenta"]}
 {"l":"pt","f":"hã, cocó, foi, foi à uma e meia, acho eu","h":840,"o":"Lisboa, pai","e":[{"t":"nappy","dirty":true,"at":"1:30","h12":true}],"p":["cocó","uma","meia"]}
 {"l":"pt","f":"fez uma poia que eu nem lhe digo, toda líquida","h":1180,"o":"Beiras, avó","e":[{"t":"nappy","dirty":true,"cons":"runny"}],"p":["poia","líquida"]}
-{"l":"pt","f":"a fralda estava seca","h":570,"o":"Norte, avó","e":[],"p":[]}
+{"l":"pt","f":"a fralda estava seca","h":570,"o":"Norte, avó","e":[{"t":"nappy"}],"p":[]}
 {"l":"pt","f":"mudei a fralda às dez para a uma","h":785,"o":"Sul, mãe","e":[{"t":"nappy","at":"12:50"}],"p":["mudei","fralda","dez","uma"]}
 {"l":"pt","f":"fez xixi no banho às oito e meia","h":1255,"o":"Lisboa, mãe","e":[{"t":"nappy","wet":true,"at":"20:30"}],"p":["xixi","oito","meia"]}
 {"l":"pt","f":"duas fraldas de xixi, uma às duas e outra às três","h":915,"o":"Norte, pai","e":[{"t":"nappy","wet":true,"at":"2:00","h12":true},{"t":"nappy","wet":true,"at":"3:00","h12":true}],"p":["fraldas","xixi","duas","três"]}
@@ -147,7 +147,7 @@
 {"l":"pt","f":"acordou às duas e meia aos gritos e dei-lhe 90 de biberão","h":170,"o":"Lisboa, pai","e":[{"t":"woke","at":"2:30","h12":true},{"t":"bottle","ml":90}],"p":["acordou","duas","meia","90","biberão"]}
 {"l":"pt","f":"ó-ó às cinco e um quarto","h":1060,"o":"Norte, mãe","e":[{"t":"sleep","at":"5:15","h12":true}],"p":["ó-ó","cinco","quarto"]}
 {"l":"pt","f":"o garoto fez as necessidades às nove e meia, ficou aliviado","h":605,"o":"Beiras, avô","e":[{"t":"nappy","dirty":true,"at":"9:30","h12":true}],"p":["necessidades","nove","meia"]}
-{"l":"pt","f":"soro fisiológico no nariz às sete","h":1160,"o":"Sul, mãe","e":[{"t":"med","med":"soro fisiológico","at":"7:00","h12":true}],"p":["soro","fisiológico","sete"]}
+{"l":"pt","f":"soro fisiológico no nariz às sete","h":1160,"o":"Sul, mãe","e":[{"t":"note","at":"7:00","h12":true}],"p":["soro","fisiológico","sete"]}
 {"l":"pt","f":"ai que lindo que ele está hoje","h":600,"o":"Norte, avó","e":[],"p":[]}
 {"l":"pt","f":"logo tenho de comprar fraldas no supermercado","h":660,"o":"Sul, mãe","e":[],"p":[]}
 {"l":"pt","f":"já lavaste os biberões","h":720,"o":"Lisboa, pai","e":[],"p":[]}

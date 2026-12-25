@@ -57,7 +57,7 @@
 {"l":"pt","f":"dormiu uma hora e um quarto e acordou agora","h":1055,"e":[{"t":"sleep","min":75},{"t":"woke"}],"p":["dormiu","uma","hora","quarto","acordou"]}
 {"l":"pt","f":"deitei-o às dez da noite e só acordou às seis e meia da manhã","h":450,"e":[{"t":"sleep","at":"22:00"},{"t":"woke","at":"06:30"}],"p":["deitei-o","dez","noite","acordou","seis","meia","manhã"]}
 {"l":"pt","f":"está a dormir desde a uma e meia","h":920,"e":[{"t":"sleep","at":"1:30","h12":true}],"p":["dormir","uma","meia"]}
-{"l":"pt","f":"dormiu só meia horinha de manhã","h":650,"e":[{"t":"sleep","min":30}],"p":["dormiu","meia","horinha"]}
+{"l":"pt","f":"dormiu só meia horinha de manhã","h":650,"e":[{"t":"sleep","min":30,"hq":true}],"p":["dormiu","meia","horinha"]}
 {"l":"pt","f":"pu-lo a dormir às vinte e duas e cinquenta","h":1400,"e":[{"t":"sleep","at":"22:50"}],"p":["dormir","vinte","duas","cinquenta"]}
 {"l":"pt","f":"acordou há cinco minutos da sesta","h":830,"e":[{"t":"woke","ago":5}],"p":["acordou","cinco","minutos","sesta"]}
 {"l":"pt","f":"passou pelas brasas uns vinte minutos no carro","h":1150,"e":[{"t":"sleep","min":20}],"p":["passou","brasas","vinte","minutos"]}
