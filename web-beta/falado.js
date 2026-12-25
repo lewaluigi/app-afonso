@@ -19,7 +19,7 @@ const FALA_MIN = `(?:(?:vinte|trinta|quarenta|cinquenta)(?: e ${FALA_U})?|${FALA
 const FALA_H = `(?:uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quinze|dezasseis|dezassete|dezoito|dezanove|vinte(?: e (?:uma|duas|tres))?|[01]?\\d(?![:h\\d])|2[0-3](?![:h\\d]))`;
 const FALA_HM = `(?:[01]?\\d(?::|h)[0-5]\\d|2[0-3](?::|h)[0-5]\\d|${FALA_H}(?: horas)?(?: e (?:meia|(?:um )?quarto|tres quartos|${FALA_MIN})| menos (?:um quarto|${FALA_MIN}))?|meio[- ]dia(?: e (?:meia|um quarto|${FALA_MIN})| menos (?:um quarto|${FALA_MIN}))?|meia[- ]noite(?: e (?:meia|um quarto|${FALA_MIN})| menos (?:um quarto|${FALA_MIN}))?)`;
 const FALA_PER = '(?:,? (?:da|de) (?:manha|tarde|noite|madrugada))?';
-const FALA_UNIT = '(?:ml|mililitros?|min|minutos?|minutinhos?|horas?|horinhas?|gotas?|gotinhas?|gramas?|quilos?|kg|cm|centimetros?|semanas?|dias?|meses|mes|anos?|vezes|colher\\p{L}*|graus|por cento|euros?)';
+const FALA_UNIT = '(?:ml|mililitros?|min|minutos?|minutinhos?|horas?|horinhas?|gotas?|gotinhas?|gramas?|mg|miligramas?|mcg|microgramas?|quilos?|kg|cm|centimetros?|semanas?|dias?|meses|mes|anos?|vezes|colher\\p{L}*|graus|por cento|euros?)';
 const FALA_AMT = `(?:(?:cento|duzentos|trezentos)(?: e (?:${FALA_D}|sessenta|setenta|oitenta|noventa)(?: e cinco)?| e (?:${FALA_T}|cinco))?|cem|(?:cinquenta|sessenta|setenta|oitenta|noventa)(?: e cinco)?|[1-3]\\d[05]|[5-9][05])`;
 const FALA_NUM = '(?<!\\b(?:cento|duzentos|trezentos|mil) e )'; // not the end of a bigger number
 // These rules take about a second to be made ready the first time. They are got ready a few at a time while the app is idle,
@@ -159,7 +159,7 @@ function ptFala(text) {
   // water with nothing measured, in the middle of something else, is not a record; alone, with an amount, or tea, it is noted (ledger.js)
   if (falaRe('\\b(?:e|,)\\b|[,.;]').test(s)) R('\\bbebeu (?:(?:um |uma )?(?:pouco |bocado |bocadinho |golinho |gole )?(?:de )?)(?:agua|aguinha)\\b(?! (?:com|de) (?:leite|po))', mark);
   R('\\b[\\p{L}\\d]+(?: e [\\p{L}\\d]+)? graus,? (?:la fora|na rua|de maxima|de minima|no quarto|na sala|ca dentro|em casa|a sombra|ao sol)\\b', m => falaRe('\\b(?:trinta e (?:seis|sete|oito|nove)|3[6-9]|quarenta)\\b').test(m) && !falaRe('\\b(?:la fora|na rua|maxima|minima|sombra)$').test(m) ? m : mark(m));
-  if (falaRe('\\b(?:pes(?:a|ou|ava)|med(?:e|iu|ia))\\b').test(s)) { R('\\b(?:na|no|pela) (?:consulta|pediatra|medic[oa]|centro de saude|enfermeira)\\b', mark); R('\\bmedia(?= (?:uns )?(?:\\d|quarenta|cinquenta|sessenta|setenta|oitenta|noventa))', 'mediu'); }
+  if (falaRe('\\b(?:pes(?:a|ou|ava)|med(?:e|iu|ia))\\b').test(s)) { R('(?<!\\b(?:foi|fui|fomos|foram|levei|levamos|levou|viemos|veio|vim) )\\b(?:na|no|pela) (?:consulta|pediatra|medic[oa]|centro de saude|enfermeira)\\b', mark); R('\\bmedia(?= (?:uns )?(?:\\d|quarenta|cinquenta|sessenta|setenta|oitenta|noventa))', 'mediu'); }
   R('\\b(?:dorme|dorme la|dormes) (?:bem|descansad[oa]|meu amor|minha princesa|com os anj\\p{L}+)\\b[^,.;?!]*|\\bbons sonhos\\b', mark);
   R(`${INI0}(?:se calhar|talvez) \\p{L}+mos(?:-lhe|-l[oa])?\\b[^,.;?!]*?${FIM}`, mark);
   // said to another person: "já lavaste os biberões"

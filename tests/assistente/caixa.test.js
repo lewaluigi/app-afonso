@@ -33,7 +33,7 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
   const usados = new Set(Object.values(src).flatMap(s => [...s.matchAll(/'([A-Z]+-\d{3})'/g)].map(m => m[1])).filter(c => /^(JS|VOZ|NAT|SYNC|COP|ATU|SW|DAD)-/.test(c)));
   ok([...usados].every(c => codes.some(x => x.c === c)), 'nenhum ficheiro usa um código que não existe', [...usados].filter(c => !codes.some(x => x.c === c)));
   const semUso = codes.filter(x => Object.entries(src).reduce((a, [, s]) => a + s.split("'" + x.c + "'").length - 1, 0) < 2); ok(!semUso.length, 'nenhum código da lista fica por usar', semUso.map(x => x.c));
-  ok(/<script src="caixa\.js"><\/script>\s*<script src="i18n\.js">/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) && !/<script[^>]*>[^<]*<\/script>[\s\S]*caixa\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').split('caixa.js')[0]) && /'caixa\.js'/.test(src['sw.js']), 'é o primeiro script e está na cópia sem internet');
+  ok(/<script src="caixa\.js" defer><\/script>\s*<script src="i18n\.js" defer>/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) && !/<script[^>]*>[^<]*<\/script>[\s\S]*caixa\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').split('caixa.js')[0]) && /'caixa\.js'/.test(src['sw.js']), 'é o primeiro script e está na cópia sem internet');
 
   await new Promise(r => srv.listen(PORT, '127.0.0.1', r)); const b = await chromium.launch();
   async function page(o = {}) {
