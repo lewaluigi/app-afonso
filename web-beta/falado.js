@@ -57,7 +57,6 @@ function ptFala(text) {
   R('\\b(?:foi|fomos|fui) (?:com (?:ele|ela) )?a balanca,? (?:e )?(?=(?:pesou|pesa|tem|esta|deu)\\b)', '');
   R('\\b(tinha|tem|teve|estava com|esta com|chegou aos?|subiu para(?: os)?|foi aos?) (?:os )?(3[6-9]|4[01]|trinta e (?:seis|sete|oito|nove)|quarenta) e mei[oa]\\b(?! ?(?:ml|mililitros|gotas|centimetros|cm|quilos|minutos|graus))', (m, a, b) => { const v = /^\d/.test(b) ? +b : 30 + ({ seis: 6, sete: 7, oito: 8, nove: 9 })[falaFlat(b).split(' ').pop()] || 40; return `${a} ${v}.5 graus`; });
   R('\\b(comeu|bebeu|mamou)\\b([^.;?!]{3,60}?),? (?:e )?\\1 (?=(?:muito |tao |mesmo )?(?:bem|mal|tudo|tudinho)\\b(?= *(?:[,.;]|$)))', '$1$2 ');
-  R('\\b(perimetro (?:da cabeca|cefalico)[^,.;?!]*?) ?(?:cm|centimetros)\\b', '$1');
   s = falaDim(s);
   R('\\bbe[nm][ -]?u[ -]?ron\\b', 'ben-u-ron'); R('\\bv[ie]ber(?:ao|on)\\b', 'biberão'); R('\\bdeilhe\\b', 'dei-lhe'); R('\\bbiberons?\\b', 'biberão'); R('\\besqu?e(?:da|rd|rada)\\b', 'esquerda');
   R('\\bfez as (?:suas )?necessidades(?: del[ea])?\\b', 'fez cocó'); R('\\b(?:grande )?caganeira\\b', 'cocó líquido'); R('\\bdois quartos de hora\\b', '30 minutos');
