@@ -1,0 +1,35 @@
+certo abrir e corrigir a dose, recarregar «corrige o brufen das 13h40 para 3 ml» {"saiu":["med 22 13:40 name=Brufen dose=2,5 ml"],"entrou":["med 22 13:40 name=Brufen dose=3 ml"]} 
+certo abrir e corrigir a dose, recarregar «the 1:40pm Nurofen was 3 ml, not 2.5» {"saiu":["med 22 13:40 name=Nurofen dose=2.5 ml"],"entrou":["med 22 13:40 name=Nurofen dose=3 ml"]} 
+certo abrir e corrigir a dose, recarregar «corrige el Dalsy de las 13:40 a 3 ml» {"saiu":["med 22 13:40 name=Dalsy dose=2,5 ml"],"entrou":["med 22 13:40 name=Dalsy dose=3 ml"]} 
+certo abrir e corrigir a dose, recarregar «corrige l'Advil de 13h40 à 3 ml» {"saiu":["med 22 13:40 name=Advil dose=2,5 ml"],"entrou":["med 22 13:40 name=Advil dose=3 ml"]} 
+certo apagar «apaga o brufen das 13h40» {"saiu":["med 22 13:40 name=Brufen dose=2,5 ml"],"entrou":[]} 
+certo apagar e Anular «apaga o brufen das 13h40» {"saiu":["med 22 13:40 name=Brufen dose=2,5 ml"],"entrou":[]} anulado {"saiu":[],"entrou":[]} 
+certo apagar «delete the 1:40pm Nurofen» {"saiu":["med 22 13:40 name=Nurofen dose=2.5 ml"],"entrou":[]} 
+certo apagar e Anular «delete the 1:40pm Nurofen» {"saiu":["med 22 13:40 name=Nurofen dose=2.5 ml"],"entrou":[]} anulado {"saiu":[],"entrou":[]} 
+certo apagar «borra el Dalsy de las 13:40» {"saiu":["med 22 13:40 name=Dalsy dose=2,5 ml"],"entrou":[]} 
+certo apagar e Anular «borra el Dalsy de las 13:40» {"saiu":["med 22 13:40 name=Dalsy dose=2,5 ml"],"entrou":[]} anulado {"saiu":[],"entrou":[]} 
+certo apagar «supprime l'Advil de 13h40» {"saiu":["med 22 13:40 name=Advil dose=2,5 ml"],"entrou":[]} 
+certo apagar e Anular «supprime l'Advil de 13h40» {"saiu":["med 22 13:40 name=Advil dose=2,5 ml"],"entrou":[]} anulado {"saiu":[],"entrou":[]} 
+FALHA apagar «exclui o Alivium das 13h40» não está na lista 
+FALHA apagar e Anular «exclui o Alivium das 13h40» não está na lista 
+FALHA É um registo novo «O biberão das 18h foi de 120 ml» Qual destes registos? | Cancelar | «O biberão das 18h foi de{"saiu":[],"entrou":["feed 22 20:00 m=bottle ml=120","feed 22 20:00 m=bottle ml=18"]} 
+certo É um registo novo «enganei a fome dele com 100 ml de leite» Qual destes registos? | Cancelar | «enganei a fome dele com {"saiu":[],"entrou":["feed 22 20:00 m=bottle ml=100"]} 
+certo É um registo novo «a consulta já está marcada para dia 5» Qual destes registos? | Cancelar | «a consulta já está marca{"saiu":[],"entrou":["note 22 20:00 text=Consulta já está marca da para dia 5"]} 
+certo É um registo novo «the last bottle was 110 ml» Which of these records? | Cancel | «the last bottle was 110 {"saiu":[],"entrou":["feed 22 20:00 m=bottle ml=110"]} 
+certo Já foi dado «brufen 4 ml às 14h, daqui a 8 horas dou outra vez» {"saiu":[],"entrou":["med 22 14:00 name=Brufen dose=4 ml","note 22 20:00 text=daqui a 8 horas dou outra vez"]} folha: Percebi 2 registos | Cancelar | brufen 4 ml às 14h, daqui a 8 horas dou outra vez | Corrigir o texto | Brufen | 4 ml · dado | Hoje | × | Nota | daqui a 8 horas dou outra vez | Hoje | × | Guardar 2 reg 
+certo Guardar como nota «brufen 4 ml às 14h, daqui a 8 horas dou outra vez» {"saiu":[],"entrou":["note 22 20:00 text=brufen 4 ml às 14h, daqui a 8 horas dou outra vez"]} 
+certo Já foi dado «ben-u-ron 3 ml às 18h, agora vou dar banho» {"saiu":[],"entrou":["med 22 18:00 name=Ben-u-ron dose=3 ml","note 22 20:00 text=vou dar banho"]} folha: A hora 18:00 é de qual registo? | Cancelar | Ben-u-ron · 3 ml · dado · 18:00 | Ben-u-ron | Nota | Saltar | Guardar já | 1 de 1 
+certo Guardar como nota «ben-u-ron 3 ml às 18h, agora vou dar banho» {"saiu":[],"entrou":["note 22 20:00 text=ben-u-ron 3 ml às 18h, agora vou dar banho"]} 
+certo Já foi dado «brufen 5 ml às 16h, tem de tomar de 8 em 8 horas» {"saiu":[],"entrou":["med 22 16:00 name=Brufen dose=5 ml","note 22 20:00 text=tem de tomar de 8 em 8 horas"]} folha: Percebi 2 registos | Cancelar | brufen 5 ml às 16h, tem de tomar de 8 em 8 horas | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Nota | tem de tomar de 8 em 8 horas | Hoje | × | Guardar 2 regis 
+certo Guardar como nota «brufen 5 ml às 16h, tem de tomar de 8 em 8 horas» {"saiu":[],"entrou":["note 22 20:00 text=brufen 5 ml às 16h, tem de tomar de 8 em 8 horas"]} 
+certo Já foi dado «brufen 5 ml às 16h, amanhã vai ao médico» {"saiu":[],"entrou":["med 22 16:00 name=Brufen dose=5 ml","note 22 20:00 text=amanhã vai ao médico"]} folha: Percebi 2 registos | Cancelar | brufen 5 ml às 16h, amanhã vai ao médico | Corrigir o texto | Brufen | 5 ml · dado | Hoje | × | Nota | amanhã vai ao médico | Hoje | × | Guardar 2 registos | Toca num r 
+certo Guardar como nota «brufen 5 ml às 16h, amanhã vai ao médico» {"saiu":[],"entrou":["note 22 20:00 text=brufen 5 ml às 16h, amanhã vai ao médico"]} 
+certo Já foi dado «Calpol 5 ml at 4pm, next one in 6 hours» {"saiu":[],"entrou":["med 22 16:00 name=Calpol dose=5 ml","note 22 20:00 text=next one in 6 hours"]} folha: I understood 2 entries | Cancel | Calpol 5 ml at 4pm, next one in 6 hours | Fix the text | Calpol | 5 ml · given | Today | × | Note | next one in 6 hours | Today | × | Save 2 entries | Tap an entry to 
+certo Guardar como nota «Calpol 5 ml at 4pm, next one in 6 hours» {"saiu":[],"entrou":["note 22 20:00 text=Calpol 5 ml at 4pm, next one in 6 hours"]} 
+certo Já foi dado «Dalsy 4 ml a las 14h, luego le toca a las 22h» {"saiu":[],"entrou":["med 22 14:00 name=Dalsy dose=4 ml","note 22 20:00 text=luego le toca a las 22h"]} folha: He entendido 2 registros | Cancelar | Dalsy 4 ml a las 14h, luego le toca a las 22h | Corregir el texto | Dalsy | 4 ml · dado | Hoy | × | Nota | luego le toca a las 22h | Hoy | × | Guardar 2 registros 
+certo Guardar como nota «Dalsy 4 ml a las 14h, luego le toca a las 22h» {"saiu":[],"entrou":["note 22 20:00 text=Dalsy 4 ml a las 14h, luego le toca a las 22h"]} 
+certo Já foi dado «Doliprane 4 ml à 14h, il faut lui redonner à 20h» {"saiu":[],"entrou":["med 22 14:00 name=Doliprane dose=4 ml","note 22 20:00 text=il faut lui redonner à 20h"]} folha: J'ai compris 2 notes | Annuler | Doliprane 4 ml à 14h, il faut lui redonner à 20h | Corriger le texte | Doliprane | 4 ml · donné | Aujourd'hui | × | Note | il faut lui redonner à 20h | Aujourd'hui | × 
+certo Guardar como nota «Doliprane 4 ml à 14h, il faut lui redonner à 20h» {"saiu":[],"entrou":["note 22 20:00 text=Doliprane 4 ml à 14h, il faut lui redonner à 20h"]} 
+certo Cancelar «apaga o último brufen»  
+certo por voz, só a lista «apaga o último brufen» Qual destes registos? | Cancelar | «apaga o último brufen» | Parece falar de um registo já feito. Abre-o para o corrigir 
+TOTAL certo 31 falha 3

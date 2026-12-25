@@ -92,6 +92,10 @@ src = src[:i] + r'''      - name: Check the bundle
           path: bebe-*.aab
           retention-days: 14
 '''
+# version 104: the camera («Ler QR») and the invite («Abrir na app»), once apk.yml has them
+if 'InvitePlugin' in src[:i]:
+    sub('for p in RECORD_AUDIO ACCESS_NETWORK_STATE WidgetProvider', 'for p in RECORD_AUDIO android.permission.CAMERA InviteActivity ACCESS_NETWORK_STATE WidgetProvider')
+    sub('for c in SpeechPlugin LockCardPlugin BridgeAtStart NanoPlugin VoskSpeechPlugin BackupFolderPlugin; do cat', 'for c in SpeechPlugin LockCardPlugin BridgeAtStart NanoPlugin VoskSpeechPlugin BackupFolderPlugin InvitePlugin InviteActivity; do cat')
 # the GitHub token is not used any more
 OUT = sys.argv[sys.argv.index('--saida') + 1] if '--saida' in sys.argv else '.github/workflows/aab-play.yml'  # (--saida: elsewhere, to compare)
 open(OUT, 'w', encoding='utf-8').write(head + src)

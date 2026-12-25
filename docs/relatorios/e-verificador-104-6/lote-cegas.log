@@ -1,0 +1,28 @@
+r-cegas-08 375 frases; erros js 0 exc 0
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: Target page, context or browser has been closed
+Call log:
+[2m  - navigating to "http://127.0.0.1:37231/", waiting until "load"[22m
+
+    at Object.open (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver104f/docs/relatorios/e-verificador-104-2/lib.js:21:11)
+    at async /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver104f/docs/relatorios/e-verificador-104-6/corre6.js:9:111 {
+  log: [
+    '  - navigating to "http://127.0.0.1:37231/", waiting until "load"'
+  ]
+}
+
+Node.js v22.23.5
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id 905331BF3B50C0291BDD4B4B31A2CB1A
+    at async /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver104f/docs/relatorios/e-verificador-104-6/corre6.js:12:337 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5

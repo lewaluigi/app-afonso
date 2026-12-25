@@ -1,0 +1,16 @@
+// node rapido.js <versões> <ficheiro> <HH:MM,HH:MM> <nome> [TALK=1] [VOZ=1] [SONO=1] [DOB=] : uma página por versão, hora e língua; cada frase é submetida (lgSubmit ou lgTalk),
+// lê-se a primeira folha e o rascunho (lgDraft: o que o botão principal gravaria) e fecha-se sem gravar. Mesma saída do corre6.js. Conferido contra o corre6 (gravar e recarregar) em conf.txt.
+process.env.PARTE='x';const L=require('../e-verificador-104-2/lib'),fs=require('fs');const V=process.argv[2].split(','),HS=process.argv[4].split(','),nm=process.argv[5],HR=36e5;
+const N={pt:['Ben-u-ron','Brufen','Vitamina D'],br:['Tylenol','Dipirona','Vitamina D'],en:['Calpol','Nurofen','Vitamin D'],es:['Apiretal','Dalsy','Vitamina D'],fr:['Doliprane','Advil','Vitamine D']};
+const F=fs.readFileSync(process.argv[3],'utf8').split('\n').filter(s=>s.trim()&&s[0]!=='#').map(s=>{const a=s.split('|');return{l:a[0],t:a[1],e:a[2]||''}});
+(async()=>{const br=await L.chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--no-proxy-server']});
+for(const H of HS){const O=F.map(f=>({...f,h:H})),NOW=Date.parse(`2026-12-22T${H}:00Z`);
+const mk=l=>{const m=N[l],r=(k,h,o,e)=>({k,ts:NOW-h*HR,...(e!=null?{end:NOW-e*HR}:{}),...o});return[r('feed',2,{m:'bottle',ml:120}),r('feed',4.5,{m:'breast',lm:10,rm:0,side:'L'},4.3),r('nappy',1.5,{w:1,d:0}),r('nappy',5,{w:0,d:1}),r('med',3,{name:m[0],dose:'3 ml'}),r('med',7,{name:m[1],dose:'2 ml'}),r('med',20,{name:m[2],dose:'2 gotas'}),r('sleep',9,{},7.5),r('temp',3.2,{c:38.1}),r('med',11,{name:m[0],dose:'3 ml'})].concat(process.env.SONO?[r('sleep',1.2,{})]:[])};
+for(const v of V){const s=await L.serve(()=>L.DIR[v]);for(const l of [...new Set(F.map(f=>f.l))]){const{c,p}=await L.open(br,`http://127.0.0.1:${s.address().port}/`,{st:L.store(mk(l),l==='br'?'pt-BR':l,process.env.DOB?{dob:process.env.DOB}:{}),now:NOW});
+for(const o of O.filter(o=>o.l===l)){const e0=p.errs.length;const r=await p.evaluate(([t,talk,voz])=>{try{document.querySelector('#toast')&&(document.querySelector('#toast').className='');closeSheet();document.body.classList.remove('open');lgDraft=[];lgCtx=null;talk?lgTalk(t):lgSubmit(t,voz);const op=document.body.classList.contains('open'),sh=op?document.querySelector('#sheet').innerText.replace(/\s*\n\s*/g,' | ').slice(0,700):'';const W=lgCtx&&!/data-a="scnew"|data-a="scnote"/.test(document.querySelector('#sheet').innerHTML);
+ return{op,sh,R:W?lgDraft.filter(r=>!r._unk).map(r=>JSON.parse(JSON.stringify(r))):[],unk:W?lgDraft.filter(r=>r._unk).map(r=>r.text||''):[],asks:W?((lgW&&lgW.asks)||(lgCtx.tq&&lgCtx.tq.asks)||[]).map(a=>a.f+(lgDraft[a.i]&&lgDraft[a.i]._hq?':'+lgDraft[a.i]._hq.why:'')):[]}}catch(e){return{err:e.message}}},[o.t,!!process.env.TALK,!!process.env.VOZ]);
+ const one=r=>L.one({by:0,u:0,vt:0,id:0,...Object.fromEntries(Object.entries(r).filter(([k])=>k[0]!=='_'&&k!=='mid'))});
+ o[v]=r.err?{err:r.err,inn:[],out:[],seen:[],errs:[r.err]}:{inn:r.R.map(one),out:[],seen:[r.sh],unk:r.unk,asks:r.asks,errs:p.errs.slice(e0)}}
+await c.close()}s.close()}
+fs.writeFileSync(`r-${nm}-${H.slice(0,2)}.json`,JSON.stringify(O,null,0));console.log(nm,H,O.length,'frases')}
+await br.close();process.exit(0)})();

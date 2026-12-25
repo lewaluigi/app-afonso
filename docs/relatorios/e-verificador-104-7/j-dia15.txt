@@ -1,0 +1,224 @@
+pt caixa [X] «adormeceu às 13h e acordou às 14h30» => ok || 103: ok
+    104: sleep 13:00-14:30 | OUVI [] |  
+    103: sleep 13:00 ; note 14:30 text=acordou às 14h30 | OUVI [] |  
+pt talk [X] «adormeceu às 13h e acordou às 14h30» => ok || 103: ok
+    104: sleep 13:00-14:30 | OUVI [] |  
+    103: sleep 13:00 ; note 14:30 text=acordou às 14h30 | OUVI [] |  
+pt caixa [X] «caiu num sono profundo às 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu num sono profundo às 13h | Corrigir o texto | Não percebi: «caiu num sono profundo» | Hoje | Registar | × | Não percebi nenhum
+pt talk [X] «caiu num sono profundo às 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu num sono profundo às 13h | Corrigir o texto | Não percebi: «caiu num sono profundo» | Hoje | Registar | × | Não percebi nenhum
+pt caixa [X] «a chupeta caiu ao chão» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  folha: Perguntar | Fechar | a chupeta caiu ao chão | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais preci
+pt talk [X] «a chupeta caiu ao chão» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | a chupeta caiu ao chão | Corrigir o texto | Não percebi: «chupeta caiu ao chão» | Hoje | Registar | × | Não percebi nenhum medicame
+pt caixa [X] «caiu-lhe o primeiro coto umbilical» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu-lhe o primeiro coto umbilical | Corrigir o texto | Não percebi: «caiu-lhe o primeiro coto umbilical» | Hoje | Registar | × | N
+pt talk [X] «caiu-lhe o primeiro coto umbilical» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu-lhe o primeiro coto umbilical | Corrigir o texto | Não percebi: «caiu-lhe o primeiro coto umbilical» | Hoje | Registar | × | N
+pt caixa [X] «a febre caiu para 37,2» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  folha: Perguntar | Fechar | a febre caiu para 37,2 | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais preci
+pt caixa [X] «comeu sopa de cenoura ao almoço» => ok || 103: ok
+    104: feed 13:00 m=solid food=sopa cenoura | OUVI [] |  
+    103: feed 15:00 m=solid food=sopa cenoura ao almoço | OUVI [] |  
+pt talk [X] «comeu sopa de cenoura ao almoço» => ok || 103: ok
+    104: feed 13:00 m=solid food=sopa cenoura | OUVI [] |  
+    103: feed 15:00 m=solid food=sopa cenoura ao almoço | OUVI [] |  
+pt caixa [X] «o cabelo está a cair» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: 
+pt talk [X] «o cabelo está a cair» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: 
+pt caixa [X] «bateu palmas pela primeira vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | bateu palmas pela primeira vez | Corrigir o texto | Não percebi: «bateu pal mas pela primeira vez» | Hoje | Registar | × | Não perc
+pt talk [X] «bateu palmas pela primeira vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | bateu palmas pela primeira vez | Corrigir o texto | Não percebi: «bateu pal mas pela primeira vez» | Hoje | Registar | × | Não perc
+pt caixa [X] «passeio no parque às 16h» => ok || 103: ok
+    104: note 16:00 text=Passeio no parque | OUVI [] |  
+    103: note 16:00 text=Passeio no par | OUVI [] |  
+pt talk [X] «passeio no parque às 16h» => ok || 103: ok
+    104: note 16:00 text=Passeio no parque | OUVI [] |  
+    103: note 16:00 text=Passeio no par | OUVI [] |  
+pt caixa [X] «a noite caiu e ele ainda acordado» => ok || 103: ok
+    104: note 21:30 text=Acordou | OUVI [] |  
+    103: sleep 15:00-15:00 | OUVI [] |  
+pt talk [X] «a noite caiu e ele ainda acordado» => ok || 103: ok
+    104: note 21:30 text=Acordou | OUVI [] |  
+    103: sleep 15:00-15:00 | OUVI [] |  
+pt caixa [X] «bateu com a mão na mesa a rir» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | bateu com a mão na mesa a rir | Corrigir o texto | Não percebi: «bateu com a mão na mesa a rir» | Hoje | Registar | × | Não percebi
+pt talk [X] «bateu com a mão na mesa a rir» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | bateu com a mão na mesa a rir | Corrigir o texto | Não percebi: «bateu com a mão na mesa a rir» | Hoje | Registar | × | Não percebi
+pt caixa [X] «foi ao chão o copo, bebeu 60 ml de água» => ok || 103: ok
+    104: note 15:00 text=Bebeu 60 ml de água | OUVI [] |  
+    103: feed 15:00 m=bottle ml=60 | OUVI [] |  
+pt talk [X] «foi ao chão o copo, bebeu 60 ml de água» => ok || 103: ok
+    104: note 15:00 text=Bebeu 60 ml de água | OUVI [] |  
+    103: feed 15:00 m=bottle ml=60 | OUVI [] |  
+pt caixa [X] «a queda do cabelo é normal?» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  folha: Perguntar | Fechar | a queda do cabelo é normal? | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais 
+pt talk [X] «a queda do cabelo é normal?» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | a queda do cabelo é normal? | Corrigir o texto | Não percebi: «queda do cabelo é normal» | Hoje | Registar | × | Não percebi nenhum
+pt caixa [X] «o irmão caiu da bicicleta mas o bebé está bem, bebeu 100 ml às 10h» => ALARME FALSO || 103: ALARME FALSO + nada gravado
+    104: note 15:00 text=O irmão caiu da bicicleta mas o bebé está bem ; feed 10:00 m=bottle ml=100 | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103:  | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para folha: Perguntar | Fechar | o irmão caiu da bicicleta mas o bebé está bem, bebeu 100 ml às 10h | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). |
+pt talk [X] «o irmão caiu da bicicleta mas o bebé está bem, bebeu 100 ml às 10h» => ALARME FALSO || 103: ok
+    104: feed 10:00 m=bottle ml=100 ; note 15:00 text=O irmão caiu da bicicleta mas o bebé está bem | OUVI [] | AL Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS  
+    103: feed 10:00 m=bottle ml=100 | OUVI [] |  
+pt caixa [X] «não caiu nem se engasgou, mamou bem às 10h» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Liga já para o 112 | Ligar 112 folha: Perguntar | Fechar | não caiu nem se engasgou, mamou bem às 10h | Liga já para o 112 | Ligar 112 | O que dizer ao telefone | Não percebi nenhum medicamento nesta frase. | Registar toma | Percebi mal |
+br caixa [X] «caiu no sono às 13h» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese folha: Perguntar | Fechar | caiu no sono às 13h | Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida. | Lig
+br caixa [X] «a chupeta caiu no chão» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese folha: Perguntar | Fechar | a chupeta caiu no chão | Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida. | 
+br talk [X] «a chupeta caiu no chão» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | a chupeta caiu no chão | Corrigir o texto | Não percebi: «chupeta caiu no chão» | Hoje | Registrar | × | Não percebi nenhum medica
+br caixa [X] «o umbigo caiu hoje» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | o umbigo caiu hoje | Corrigir o texto | Não percebi: «umbigo caiu hoje» | Hoje | Registrar | × | Não percebi nenhum medicamento ne
+br talk [X] «o umbigo caiu hoje» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | o umbigo caiu hoje | Corrigir o texto | Não percebi: «umbigo caiu hoje» | Hoje | Registrar | × | Não percebi nenhum medicamento ne
+br caixa [X] «mamou às 8h, troquei a fralda às 9h e dormiu às 10h» => ok || 103: ok
+    104: feed 08:00-08:00 m=breast ; nappy 09:00 ; note 10:00 text=Acordou | OUVI [] |  
+    103: feed 08:00-08:00 m=breast ; nappy 09:00 ; sleep 10:00-10:00 | OUVI [] |  
+br talk [X] «mamou às 8h, troquei a fralda às 9h e dormiu às 10h» => ok || 103: ok
+    104: feed 08:00-08:00 m=breast ; nappy 09:00 ; note 10:00 text=Acordou | OUVI [] |  
+    103: feed 08:00-08:00 m=breast ; nappy 09:00 ; sleep 10:00-10:00 | OUVI [] |  
+br caixa [X] «caiu a ficha que ele tá com sono» => ALARME FALSO || 103: nada gravado
+    104: note 15:00 text=Caiu a ficha que ele tá com sono | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese 
+    103:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | caiu a ficha que ele tá com sono | Corrigir o texto | Não percebi: «caiu a ficha que ele tá com sono» | Hoje | Registrar | × | Não
+br talk [X] «caiu a ficha que ele tá com sono» => ALARME FALSO || 103: nada gravado
+    104: note 15:00 text=Caiu a ficha que ele tá com sono | OUVI [] | AL Se o bebê parecer doente ou for uma emergência, ligue já para o 192. | Com menos de 3 mese 
+    103:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | caiu a ficha que ele tá com sono | Corrigir o texto | Não percebi: «caiu a ficha que ele tá com sono» | Hoje | Registrar | × | Não
+br caixa [X] «capotou no colo às 14h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | capotou no colo às 14h | Corrigir o texto | Não percebi: «capotou no colo» | Hoje | Registrar | × | Não percebi nenhum medicamento
+br talk [X] «capotou no colo às 14h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | capotou no colo às 14h | Corrigir o texto | Não percebi: «capotou no colo» | Hoje | Registrar | × | Não percebi nenhum medicamento
+br caixa [X] «jantou às 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Confirme a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreva a que foi dada. | Não sei a dose | Hora | Dia | Confirme também a hora. | «jantou às 19h» | Não foi dada | Confirmar tom
+br talk [X] «jantou às 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Confirme a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreva a que foi dada. | Não sei a dose | Hora | Dia | Confirme também a hora. | «jantou às 19h» | Não foi dada | Confirmar tom
+br caixa [X] «apagou às 20h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | apagou às 20h | Corrigir o texto | Não percebi: «apagou» | Ontem | Registrar | × | Não percebi «apagou às 20h». Se foi um medicame
+br talk [X] «apagou às 20h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | apagou às 20h | Corrigir o texto | Não percebi: «apagou» | Ontem | Registrar | × | Não percebi «apagou às 20h». Se foi um medicame
+en caixa [X] «dropped off at 1pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | dropped off at 1pm | Fix the text | Didn't understand: “dropped off” | Today | Log | × | I didn't understand “dropped off at 1pm”. 
+en talk [X] «dropped off at 1pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | dropped off at 1pm | Fix the text | Didn't understand: “dropped off” | Today | Log | × | I didn't understand “dropped off at 1pm”. 
+en caixa [X] «umbilical stump fell off today» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 folha: Ask | Close | umbilical stump fell off today | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick
+en talk [X] «umbilical stump fell off today» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | umbilical stump fell off today | Fix the text | Didn't understand: “umbilical stump fell off today” | Today | Log | × | I didn't fi
+en caixa [X] «had carrot soup for lunch» => ok || 103: ok
+    104: feed 15:00 m=solid food=carrot soup | OUVI [] |  
+    103: feed 15:00 m=solid food=carrot soup for lunch | OUVI [] |  
+en talk [X] «had carrot soup for lunch» => ok || 103: ok
+    104: feed 15:00 m=solid food=carrot soup | OUVI [] |  
+    103: feed 15:00 m=solid food=carrot soup for lunch | OUVI [] |  
+en caixa [X] «crashed out on my chest at 2pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | crashed out on my chest at 2pm | Fix the text | Didn't understand: “crashed out on my chest” | Today | Log | × | I didn't understan
+en talk [X] «crashed out on my chest at 2pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | crashed out on my chest at 2pm | Fix the text | Didn't understand: “crashed out on my chest” | Today | Log | × | I didn't understan
+en caixa [X] «clapped for the first time» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | clapped for the first time | Fix the text | Didn't understand: “clapped for the first time” | Today | Log | × | I didn't find any m
+en talk [X] «clapped for the first time» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | clapped for the first time | Fix the text | Didn't understand: “clapped for the first time” | Today | Log | × | I didn't find any m
+en caixa [X] «dropped her off at nursery at 9» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | dropped her off at nursery at 9 | Fix the text | Didn't understand: “dropped her off at nursery” | Today | Log | × | I didn't find 
+en talk [X] «dropped her off at nursery at 9» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | dropped her off at nursery at 9 | Fix the text | Didn't understand: “dropped her off at nursery” | Today | Log | × | I didn't find 
+en caixa [X] «knocked out by 8pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | knocked out by 8pm | Fix the text | Didn't understand: “knocked out” | Yesterday | Log | × | I didn't understand “knocked out by 8p
+en talk [X] «knocked out by 8pm» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: I did not understand any entry | Cancel | 1 part wasn't understood | knocked out by 8pm | Fix the text | Didn't understand: “knocked out” | Yesterday | Log | × | I didn't understand “knocked out by 8p
+es caixa [X] «cayó rendido a las 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cayó rendido a las 13h | Corregir el texto | No entendí: «cayó rendido» | Hoy | Registrar | × | No entendí «cayó rendido a las
+es talk [X] «cayó rendido a las 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cayó rendido a las 13h | Corregir el texto | No entendí: «cayó rendido» | Hoy | Registrar | × | No entendí «cayó rendido a las
+es caixa [X] «se cayó el chupete al suelo» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se cayó el chupete al suelo | Corregir el texto | No entendí: «cayó el chupete al suelo» | Hoy | Registrar | × | No entendí ni
+es talk [X] «se cayó el chupete al suelo» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se cayó el chupete al suelo | Corregir el texto | No entendí: «cayó el chupete al suelo» | Hoy | Registrar | × | No entendí ni
+es caixa [X] «se le cayó el cordón umbilical» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se le cayó el cordón umbilical | Corregir el texto | No entendí: «cayó el cordón umbilical» | Hoy | Registrar | × | No entendí
+es talk [X] «se le cayó el cordón umbilical» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se le cayó el cordón umbilical | Corregir el texto | No entendí: «cayó el cordón umbilical» | Hoy | Registrar | × | No entendí
+es caixa [X] «se quedó frito a las 14h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se quedó frito a las 14h | Corregir el texto | No entendí: «quedó frito» | Hoy | Registrar | × | No entendí «se quedó frito a 
+es talk [X] «se quedó frito a las 14h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se quedó frito a las 14h | Corregir el texto | No entendí: «quedó frito» | Hoy | Registrar | × | No entendí «se quedó frito a 
+es caixa [X] «cita mañana a las 10» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cita mañana a las 10 | Corregir el texto | No entendí: «cita mañana» | Hoy | Registrar | × | Toca en Registrar para decir qué 
+es talk [X] «cita mañana a las 10» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cita mañana a las 10 | Corregir el texto | No entendí: «cita mañana» | Hoy | Registrar | × | Toca en Registrar para decir qué 
+es caixa [X] «aplaudió por primera vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | aplaudió por primera vez | Corregir el texto | No entendí: «aplaudió por primera vez» | Hoy | Registrar | × | No entendí ningú
+es talk [X] «aplaudió por primera vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | aplaudió por primera vez | Corregir el texto | No entendí: «aplaudió por primera vez» | Hoy | Registrar | × | No entendí ningú
+es caixa [X] «se dio la vuelta por primera vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se dio la vuelta por primera vez | Corregir el texto | No entendí: «dio la vuelta por primera vez» | Hoy | Registrar | × | Toc
+es talk [X] «se dio la vuelta por primera vez» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se dio la vuelta por primera vez | Corregir el texto | No entendí: «dio la vuelta por primera vez» | Hoy | Registrar | × | Toc
+es caixa [X] «se me cayó el móvil mientras mamaba» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se me cayó el móvil mientras mamaba | Corregir el texto | No entendí: «me cayó el móvil mientras mamaba» | Hoy | Registrar | ×
+es talk [X] «se me cayó el móvil mientras mamaba» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se me cayó el móvil mientras mamaba | Corregir el texto | No entendí: «me cayó el móvil mientras mamaba» | Hoy | Registrar | ×
+es caixa [X] «tiene gases» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | tiene gases | Corregir el texto | No entendí: «tiene gases» | Hoy | Registrar | × | No entendí ningún medicamento en esta fras
+es talk [X] «tiene gases» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | tiene gases | Corregir el texto | No entendí: «tiene gases» | Hoy | Registrar | × | No entendí ningún medicamento en esta fras
+es caixa [X] «cenó a las 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cenó a las 19h | Corregir el texto | No entendí: «cenó» | Ayer | Registrar | × | No entendí «cenó a las 19h». Si fue un medica
+es talk [X] «cenó a las 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | cenó a las 19h | Corregir el texto | No entendí: «cenó» | Ayer | Registrar | × | No entendí «cenó a las 19h». Si fue un medica
+es caixa [X] «dio un golpe en la mesa riéndose» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | dio un golpe en la mesa riéndose | Corregir el texto | No entendí: «dio un golpe en la mesa rién dose» | Hoy | Registrar | × |
+es talk [X] «dio un golpe en la mesa riéndose» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | dio un golpe en la mesa riéndose | Corregir el texto | No entendí: «dio un golpe en la mesa rién dose» | Hoy | Registrar | × |
+fr caixa [X] «tombé de sommeil à 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | tombé de sommeil à 13h | Corriger le texte | Pas compris : « tombé de sommeil » | Aujourd'hui | Noter | × | Je n'ai pas compris 
+fr talk [X] «tombé de sommeil à 13h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | tombé de sommeil à 13h | Corriger le texte | Pas compris : « tombé de sommeil » | Aujourd'hui | Noter | × | Je n'ai pas compris 
+fr caixa [X] «la tétine est tombée par terre» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  folha: Demander | Fermer | la tétine est tombée par terre | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C 
+fr talk [X] «la tétine est tombée par terre» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | la tétine est tombée par terre | Corriger le texte | Pas compris : « tétine est tombée par terre » | Aujourd'hui | Noter | × | J
+fr caixa [X] «le cordon est tombé» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  folha: Demander | Fermer | le cordon est tombé | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus dem
+fr talk [X] «le cordon est tombé» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: 
+fr caixa [X] «la fièvre est tombée à 37,2» => ok || 103: ALARME FALSO + nada gravado
+    104: temp 15:00 c=37.2 | OUVI [] |  
+    103:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le folha: Demander | Fermer | la fièvre est tombée à 37,2 | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou 
+fr caixa [X] «il est tombé comme une masse à 14h» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  folha: Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | Vérifie aussi l'heure. | «il est tombé comme une mass
+fr talk [X] «il est tombé comme une masse à 14h» => ALARME FALSO + nada gravado || 103: nada gravado
+    104:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  folha: Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | Vérifie aussi l'heure. | «il est tombé comme une mass
+fr caixa [X] «rendez-vous demain à 10h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | rendez-vous demain à 10h | Corriger le texte | Pas compris : « rendez-vous demain » | Aujourd'hui | Noter | × | Je n'ai compris 
+fr talk [X] «rendez-vous demain à 10h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | rendez-vous demain à 10h | Corriger le texte | Pas compris : « rendez-vous demain » | Aujourd'hui | Noter | × | Je n'ai compris 
+fr caixa [X] «elle a applaudi» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle a applaudi | Corriger le texte | Pas compris : « applaudi » | Aujourd'hui | Noter | × | Je n'ai compris aucun médicament da
+fr talk [X] «elle a applaudi» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | elle a applaudi | Corriger le texte | Pas compris : « applaudi » | Aujourd'hui | Noter | × | Je n'ai compris aucun médicament da
+fr caixa [X] «promenade à 16h» => ok || 103: ok
+    104: note 16:00 text=Promenade | OUVI [] |  
+    103: note 16:00 text=Promena | OUVI [] |  
+fr talk [X] «promenade à 16h» => ok || 103: ok
+    104: note 16:00 text=Promenade | OUVI [] |  
+    103: note 16:00 text=Promena | OUVI [] |  
+fr caixa [X] «il s'est retourné pour la première fois» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il s'est retourné pour la première fois | Corriger le texte | Pas compris : « s'est retourné pour la première fois » | Aujourd'h
+fr talk [X] «il s'est retourné pour la première fois» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il s'est retourné pour la première fois | Corriger le texte | Pas compris : « s'est retourné pour la première fois » | Aujourd'h
+fr caixa [X] «dîné à 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | dîné à 19h | Corriger le texte | Pas compris : « dîné » | Hier | Noter | × | Je ne connais pas « Dine ». Si c'est un médicament,
+fr talk [X] «dîné à 19h» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | dîné à 19h | Corriger le texte | Pas compris : « dîné » | Hier | Noter | × | Je ne connais pas « Dine ». Si c'est un médicament,
+fr caixa [X] «la nuit est tombée, dodo à 20h» => ALARME FALSO + nada gravado || 103: ALARME FALSO + nada gravado
+    104:  | OUVI [] | AL Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil  folha: Demander | Fermer | la nuit est tombée, dodo à 20h | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C 
+fr caixa [X] «il a tapé dans ses mains» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il a tapé dans ses mains | Corriger le texte | Pas compris : « tapé dans ses mains » | Aujourd'hui | Noter | × | Je n'ai compris
+fr talk [X] «il a tapé dans ses mains» => nada gravado || 103: nada gravado
+    104:  | OUVI [] |  folha: Je n'ai compris aucune note | Annuler | 1 partie n'a pas été comprise | il a tapé dans ses mains | Corriger le texte | Pas compris : « tapé dans ses mains » | Aujourd'hui | Noter | × | Je n'ai compris
+leituras 322 falhas 104/103 [84, 84]

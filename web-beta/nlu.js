@@ -415,6 +415,123 @@ const NLU_Q = /^(quando|quanto|quantos|quantas|qual|quais|que|o que|a que|como|p
 // Not breathing, breathing badly, blue or purple, not reacting, a seizure, choking: the answer is only "call now".
 const NLU_SEVERE = /\b(nao respira|nao esta a respirar|nao esta respirando|parou de respirar|respira mal|custa a respirar|dificuldade (?:em |a |para )?respirar|falta de ar|respira\w* (?:estranho|esquisito|com dificuldade|muito rapido)|geme ao respirar|roxo|roxa|roxos|roxas|arroxead\w*|azul|azuis|azulad\w*|nao reage|nao responde|nao acorda|inconsciente|desmai\w*|convuls\w*|ataque|engasg\w*|sufoc\w*|not breathing|stopped breathing|trouble breathing|struggling to breathe|can not breathe|breathing (?:fast|badly|strange\w*|weird\w*)|blue|purple|unresponsive|will not wake|can not wake|not waking|unconscious|limp|floppy|seizure|fitting|choking|choked|no respira|le cuesta respirar|dificultad para respirar|morad\w*|no reacciona|no se despierta|convulsi\w*|se atragant\w*|atragantad\w*|se ahoga|ahogandose|ne respire|respire mal|mal a respirer|difficulte a respirer|bleu|bleue|bleus|violet\w*|ne reagit|ne se reveille|inconscient\w*|s etouffe|etouff\w*)\b/;
 
+// Bleach, detergent, a button battery and the like, swallowed: a verb of drinking or eating and, right after it, the product. Written
+// or said, a report or a question, it is danger to life and the answer is who to call. "Limpei com lixívia" and "comprei detergente"
+// have no such verb; "não bebeu lixívia" denies it, and "não sei se bebeu lixívia" does not.
+const NLU_TOX = {
+  // the products, and what may be said between the verb and the product
+  w: '(?:pastilhas?|tabletes?|capsulas?)(?: d[ao])?(?: maquina)?(?: de)?(?: lavar)?(?: a)? (?:loica|louca|roupa)|l[ie]xivi?[ae]|agua sanitaria|q ?boa|kiboa|candida|ambientador|perfume|agua raz|iman(?:es)?|hipoclorito|cloro|detergentes?|amaciador(?:es)?|amaciante|lava ?(?:loicas?|loucas?|tudo|roupas?)|limpa ?(?:vidros|fornos|moveis)|desentupidor|soda caustica|amoniaco|amonia|acido (?:muriatico|sulfurico|cloridrico)|desinfetante|desinfectante|aguarras|diluente|acetona|verniz|removedor|gasolina|gasoleo|petroleo|querosene|veneno|raticida|inseticida|insecticida|pesticida|herbicida|naftalina|anticongelante|pilha(?! de (?!botao|relogio))|bateria|beata|bituca|cigarros?|alcool|alcohol|produtos? (?:de limpeza|toxicos?|quimicos?)'
+    + '|bleach|detergents?|(?:laundry|washing|dishwasher|detergent|tide) (?:pods?|capsules?|tablets?|powder|liquid)|dish ?(?:soap|washing liquid)|washing up liquid|fabric (?:softener|conditioner)|(?:drain|oven|toilet|window|floor|bathroom|kitchen) cleaner|cleaner(?= at| today| just|$)|cleaning (?:products?|fluid|liquid|spray)|windex|ammonia|caustic soda|lye|white spirit|turpentine|paint thinner|nail (?:polish|varnish)(?: remover)?|acetone|petrol|gasoline|kerosene|lighter fluid|antifreeze|(?:rat )?poison|insecticide|pesticide|weed ?killer|moth ?balls?|disinfectant|magnets?|air freshener|hand sanitizer|rubbing alcohol|(?:button )?batter(?:y|ies)|cigarettes?|vape (?:liquid|juice)'
+    + '|lejia|lavandina|lavavajillas|suavizante|sosa caustica|desatascador|limpia ?(?:cristales|hornos)|quitagrasas|disolvente|quitaesmaltes?|esmalte|queroseno|matarratas|pila(?! de (?!boton|reloj))|cigarrillos?|colilla|acido clorhidrico|productos? (?:de limpieza|toxicos?|quimicos?)'
+    + '|javel|eau de javel|lessive|liquide vaisselle|(?:produit|tablette|pastille|capsule)s? (?:(?:pour|de) )?(?:lave ?)?(?:vaisselle|lave ?linge|lessive|menagers?|toxiques?|chimiques?|d entretien)|adoucissant|assouplissant|ammoniaque|soude caustique|deboucheur|detartrant|decapant|terebenthine|dissolvant|vernis|essence|petrole|antigel|mort aux rats|desherbant|naphtaline|desinfectant|parfum|aimants?|alcool|(?:une |la )pile(?: bouton)?|megots?',
+  v: 'bebeu|beberam|beber|bebido|a beber|bebendo|engoliu|engolir|engolido|ingeriu|ingerir|comeu|comido|a comer|comendo|provou|lambeu|lamber|chupou|trincou|mordeu|sorveu|tomou|tomado|drank|drunk|drinking|swallowed|swallowing|swallow|ate|eaten|eating|ingested|licked|licking|sipped|tasted|chewed|bit(?:ten)?|sucked|had (?:a (?:sip|drink|mouthful|bit)|some)|bebio|bebido|bebiendo|bebiera|trago|tragado|tragarse|tragando|comio|comiendo|ingirio|ingerido|lamio|chupo|mordio|probo|tomo|(?:a|ont|avoir|avait|aurait|ait) (?:(?:peut etre|deja|bien|sans doute|du) )?(?:bu|avale|mange|ingere|leche|goute|suce|croque)|bu|ingere|avaler|boire|manger|boit|avale|mange|vient de boire|en train de boire|ingestao|ingestion|ingesta',
+  m: "o|a|os|as|um|uma|uns|umas|de|do|da|dos|das|se|lhe|me|nos|pouco|pouquinho|bocado|bocadinho|goles?|golos?|copo|colher(?:es)?|trago|tragos|gotas?|garrafa|frasco|embalagem|resto|restos|agua|com|misturad[ao]|sem|querer|parte|metade|algum|alguma|meia|meio|muito|muita|ml|capsulas?|pastilhas?|pastillas?|tabletes?|saquetas?|maquina|liquido|produto|\\d+(?: \\d+)?|the|some|of|an?|little|bit|sip|sips|mouthful|mouthfuls|cup|glass|bottle|dishwasher|laundry|toilet|pool|kitchen|bathroom|spoonful|drops?|our|my|his|her|from|out|water|with|mixed|accidentally|half|el|la|los|las|le|les|un|una|unos|unas|del|al|poco|poquito|sorbos?|tragos?|vaso|botella|cucharada|sin|mezclad[ao]|parte|mitad|algo|capsula|l|d|du|des|une|en|peu|gorgees?|verre|bouteille|cuillere|gouttes?|eau|avec|melangee?|moitie|flacon|bidon|aussi|tambem|tambien|also|accidentalmente|accidentellement",
+  // "I drank", "posso beber", "the mother drank": not the baby
+  no: /(?:\b(?:nao|nem|nunca|no|not|didn t|didnt|hasn t|did not|never|pas|jamais|quase|almost|casi|presque|posso|podemos|podes|pode uma|mae|mother|mum|mom|madre|mere|maman|i|i have|i ve|we|puedo|podemos|puis je|je peux|j ai|j|eu|yo|can|may|should|safe to) )(?:(?:se|lhe|le|la|lo|o|a|has|have|had|ha|habia|even|encore|i|we|just|once|did|do|n|y|en) )*$/
+};
+NLU_TOX.has = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b');
+NLU_TOX.did = new RegExp('\\b(?:' + NLU_TOX.v + ')(?: (?:' + NLU_TOX.m + '))*? (?:' + NLU_TOX.w + ')\\b', 'g');
+NLU_TOX.mouth = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b(?: (?:' + NLU_TOX.m + '))*? (?:na|a|pela|in|into|inside|en|dans) (?:(?:a|la|sa|su|his|her|their|the) )?(?:boca|mouth|bouche)\\b');
+NLU_TOX.then = new RegExp('\\b(?:' + NLU_TOX.w + ')\\b(?: (?:e|and|y|et))?(?: (?:ja|has|just|ha))*(?: (?:l|la|lo|se|se lo|se la|o|a))? (?:' + NLU_TOX.v + ')(?: (?:it|some|some of it|um pouco|un poco|un peu|tudo|todo|tout))?$');
+const nluToxFlat = t => nluFlat(t).replace(/[^a-z0-9]+/g, ' ');
+// what was swallowed: { w: the product, i, j: where the words are in the text (the verb and the product) }, or null
+function toxFind(text) {
+  const t = String(text || '').normalize('NFC'), C = [[]];
+  // the comma and the full stop separate what was drunk from what was cleaned with ("1,5" is one number)
+  for (let m, re = /[\p{L}\p{N}]+|[.;:,!?()\n«»"]/gu; (m = re.exec(t));) { if (/[\p{L}\p{N}]/u.test(m[0])) C[C.length - 1].push({ w: nluFlat(m[0]).replace(/[^a-z0-9]/g, ''), i: m.index, j: m.index + m[0].length }); else if (!/^\d[.,]\d/.test(t.slice(m.index - 1, m.index + 2))) C.push([]); }
+  for (const c of C) {
+    let s = ''; const at = c.map(x => { const p = s.length; s += (x.w || '-') + ' '; return p; }); s = s.trim(); if (!s || !NLU_TOX.has.test(s)) continue;
+    const got = m => { const e = m.index + m[0].length, a = at.findIndex((p, k) => p + (c[k].w || '-').length > m.index); let z = a; while (z + 1 < c.length && at[z + 1] < e) z++; return { w: NLU_TOX.has.exec(m[0])[0], i: c[a].i, j: c[z].j }; };
+    NLU_TOX.did.lastIndex = 0; for (let m; (m = NLU_TOX.did.exec(s));) if (!NLU_TOX.no.test(s.slice(0, m.index))) return got(m);
+    if (/\b(?:nao|nem|nunca|no|not|didn t|never|pas|jamais|i|eu|yo)\b/.test(s)) continue;
+    const m = NLU_TOX.mouth.exec(s) || !/\b(?:limp\w*|lav(?:ei|ou|amos|aram|o|e|ar|ado)|clean\w*|wash\w*|wip\w*|fregu\w*|nettoy\w*|desinfetei|desinfecte)\b/.test(s) && NLU_TOX.then.exec(s); if (m) return got(m);
+  }
+  return null;
+}
+const toxSaid = text => { const m = toxFind(text); return m ? m.w : ''; };
+
+// A fall, a knock on the head, choking, or a baby who stopped breathing, said as something that happened: the same notice, written or said in the
+// middle of a long talk (T-104z). What fell must not be a thing ("caiu a chucha", "the fever fell"), nor be sleep ("caiu no sono", "fell asleep"),
+// nor be denied ("não caiu", "almost fell").
+const NLU_HURT = {
+  fall: "(?:caiu|cairam|caido|caida)(?!-lhe)|(?:levou|deu|teve|sofreu) (?:um|uma) (?:grande |pequen[oa] )?(?:queda|tombo|trambolhao)|deix\\w+(?:-[oa])? cair(?= (?:o |a )?(?:bebe|menin\\w|filh\\w|ele|ela)\\b)|deix\\w+-[oa] cair|(?:bateu|bateram)(?: com)? (?:com )?a cabeca|(?:rolou|rebolou|despencou|resvalou|escorregou)(?= (?:d[ao]s?|pelas) )"
+    + "|rolled (?:out of|down)|fell|fallen|had a (?:bad |little |big )?fall|took a (?:fall|tumble)|tumbled|rolled off|dropped (?:the baby|him|her)|(?:hit|bumped|banged|knocked) (?:his|her|their|the) head"
+    + "|se (?:me |nos )?(?:cayo|ha caido|habia caido)|(?:sufrio|tuvo|ha tenido) una caida|(?:se golpeo|se dio (?:un golpe )?en|un golpe en) la cabeza|(?:rodo|se resbalo)(?= (?:del?|por) )"
+    + "|(?:est|etait|soit) tombee?|tombee?(?= (?:dans les escaliers|(?:du|de la|de l'|des) ))|(?:a )?(?:chute|roule)(?= (?:du|de la|de l'|des) )|(?:fait|eu) une chute|(?:cogne|tape) la tete",
+  choke: "engasg(?:ou|a|ado|ada|ando|aram|ue)|sufoc(?:ou|ado|ada|ando|ar)|chok(?:ed|ing|es)|se (?:ha )?atragant\\w+|atragantad[oa]|se (?:ha )?ahog\\w+|ahogandose|se esta ahogando|(?:s'|s |a )(?:est )?etouffee?|s'etouffer|(?:s'|s )est etranglee?|avale de travers",
+  // breathing, colour, not waking, not reacting, fainting, going limp, seizures: the same signs whether written or said (T-104z, B2)
+  grave: "(?:nao|parou de|deixou de|sem) (?:esta a |esta |ta |consegue )?respir\\w+|(?:a )?respira\\w* (?:muito |tao |bastante )?(?:mal|estranho|esquisito|com dificuldade)|(?:custa\\w*(?:-lhe)?|dificuldades?) (?:em |a |para |de |ao )?respirar|(?:falta de|sem) ar"
+    + "|(?:labios?|boca|cara|rosto|lingua|unhas) (?:esta |estao |ta |tao |ficou |ficaram |todos? |toda |meio |muito |a ficar ){0,3}(?:rox[oa]s?|roxead[oa]s?|arroxead[oa]s?|azu(?:l|is)|azulad[oa]s?|cinzent[oa]s?)|(?:esta|ta|ficou|fica|a ficar) (?:tod[oa] |meio |muito )?(?:rox(?:inh)?[oa]|azul(?:inh[oa])?|azulad[oa]|arroxead[oa]|cianotic[oa])"
+    + "|(?:deixou|parou) de (?:acordar|reagir|responder|se mexer)|nao (?:esta |ta )(?:respondendo|reagindo|acordando)|nao (?:esta a |consegue )?(?:acordar?|reagir?|reage|responde|se mexe)|nao (?:o |a )?consigo acorda(?:r|-l[oa])|desmai(?:ou|ad[oa]|ando|ar)|perde(?:u|r) (?:os sentidos|a consciencia)|(?:esta|ta|ficou|parece) (?:muito |tod[oa] |tao |meio )*(?:mole|molinh[oa]|prostrad[oa]|flacid[oa])|convuls\\w+|inconsciente|manchas? (?:rox|arroxead|morad)[oa]s?|purple (?:spots|rash)"
+    + "|(?:not|stopped|isn't) breathing|can(?:not|'t| not) breathe|(?:struggling|hard time|trouble|difficulty|struggles) (?:to breathe|breathing)|breathing (?:very |really )?(?:badly|strange(?:ly)?|weird(?:ly)?|funny)|(?:lips?|mouth|face|tongue|nails) (?:have |has |had |is |are |were |was |gone |went |turned |turning |going |look |looks |all |a bit ){0,4}(?:blue|purple|grey|gray)|(?:gone|went|turned|turning|going) (?:all )?(?:blue|purple)"
+    + "|(?:won't|wont|will not|can't|cannot|isn't|not) (?:wake|waking)(?: (?:him|her|the baby))?(?: up)?|(?:not|isn't|stopped) (?:responding|reacting|moving)|unresponsive|unconscious|fainted|(?:is|gone|went|has gone|she's|he's|and|all) (?:floppy|limp)|seizures?|having a fit"
+    + "|(?:dejo|ha dejado) de (?:responder|reaccionar|moverse)|(?:no|dejo de|sin) (?:esta |puede )?respir\\w+|respira\\w* (?:muy |bastante )?(?:raro|con dificultad)|(?:le )?cuesta respirar|dificultad(?:es)? (?:para |de |al )?respirar|falta de aire|(?:labios?|boca|cara|lengua) (?:esta |estan |se le puso |muy |todos? |toda |se pusieron ){0,3}(?:morad[oa]s?|azul(?:es)?|azulad[oa]s?)|(?:esta|se puso|se pone|se ha puesto) (?:tod[oa] |muy )?(?:morad[oa]|azul)|no (?:se )?(?:despierta|reacciona|responde)|no (?:lo |la )?puedo despertar(?:l[oa])?|se desmay\\w+|desmayad[oa]|perdio (?:el conocimiento|la conciencia)"
+    + "|(?:ne|n'arrive (?:pas|plus) a) respirer?(?: pas| plus)?|respire (?:tres |vraiment )?(?:mal|bizarrement|difficilement)|mal a respirer|difficultes? (?:a|pour) respirer|arrete de (?:respirer|repondre|reagir|bouger)|levres? (?:sont |est |toutes? |un peu |deviennent ){0,3}(?:bleues?|violettes?|grises?)|(?:est|devient|devenue?) (?:tout |toute )?(?:bleue?|violet|violette)|ne (?:se )?(?:reveille|reagit|repond)(?: pas| plus)?|n'arrive pas a (?:le |la )?reveiller|evanoui(?:e|t)?|perdu connaissance|fait un malaise|taches? (?:violettes?|violacees)|tout(?:e)? (?:mou|molle)|inconscient",
+  // after the verb: what is not a fall of the baby
+  not: /^(?: (?:logo|quase|completely|fast|sound|right|dead))*(?: (?:no|de|em|num) (?:\w+ )?(?:sono|soneca)| a dormir| dormid| asleep| ill\b| sick\b| behind| silent| in love| pregnant| malade| endormi| comme une masse| de sommeil| enceinte| amoureu| de sueno| para \d| to \d| (?:para|pra|to|a|ate|until) (?:os |aos )?(?:trinta|quarenta|thirty|forty|treinta|cuarenta|trente|quarante)\b| pra \d| a sleep\b| (?:off )?(?:at|with) (?:my|his|her|the|mum|mom|gran|nan)\w*| off at\b| (?:toda|todo|tudo) (?:no|ao) chao| a \d+[.,]?\d* ?(?:graus|grados|degres|°)| a noite| bem\b| mal\b| (?:o|a|os|as|el|la|los|las|le|the|um|uma|un|una|une)? ?(?:OBJ))/,
+  no: /(?:^|\s)(?:nao|nem|ni|nunca|sem|quase|no|not|never|didn't|hasn't|without|almost|nearly|sin|casi|nunca|n'|pas|sans|presque|jamais|failli)(?:\s+(?:se|he|she|it|had|has|a|ha|le|lhe|est|s'est|se me|me|teve|had any|any|esta|ta|tem|ficou|fica|is|was|tiene|est))*\s*$/
+};
+NLU_HURT.obj = 'chuch\\w+|chupet\\w+|biber\\w+|mamadeir\\w+|telemovel|celular|brinquedo\\w*|colher|leite|agua|coto|umbig\\w+|cordao|cabelo|dentes?|dentinho|febre|temperatura|noite|copo|fralda|mant\\w+|cobertor|peluche|tampa|termometro|comida|sopa|papa|frasco|xarope|medicamento|remedio|comprimido|livro|fatia|bolacha|chuva|neve|dummy|pacifier|binky|soother|bottle|phone|toys?|spoon|milk|water|cord|stump|hair|tooth|teeth|fever|temperature|night|cup|nappy|diaper|blanket|teddy|lid|thermometer|food|medicine|syrup|book|cracker|rain|snow|sock|shoe|hat|sapato|meia|gorro|chupo|chupon|juguete|cuchara|leche|cordon|ombligo|pelo|diente|fiebre|noche|vaso|panal|manta|tapa|jarabe|galleta|zapato|calcetin|tetine|sucette|doudou|jouet|cuillere|lait|eau|cheveux|dent|fievre|nuit|verre|couche|couverture|bouchon|sirop|nourriture|bonnet|bote|botella|bottle|box|caja|caixa|ficha|vidro|garrafa|resto|sistema|system|movil|telefone|comprimidos|gotas|bonnet|chaussette|biscuit|livre|pluie|neige';
+NLU_HURT.not = new RegExp(NLU_HURT.not.source.replace('OBJ', '(?:' + NLU_HURT.obj + ')\\b'));
+NLU_HURT.re = ['fall', 'choke', 'grave'].map(k => [k, new RegExp("(?<![a-z0-9'])(?:" + NLU_HURT[k] + ')(?![a-z0-9])', 'g')]);
+// the medicine for seizures, and a blocked nose
+NLU_HURT.cure = [/(?:remedi\w+|medic\w+|xarope|jarabe|gotas|traitement|tratamento|sirop|meds?|para|pra|for|contra|pour|pasta) (?:d[aeo]s? |de las? |las? |as? |les? |des |contre les )*$/, /^ (?:meds?|medic\w+|drops|syrup|plan)\b|^(?: \w+){0,2} (?:through|pelo|por la|par le) (?:(?:his|her|the|o|la|le) )?(?:nose|nariz|nez)\b/];
+// "fell um asleep", "fell fell asl eep", "caiu hum no sono": sleep, however the voice cut it, unless the place comes first ("fell off the bed asleep")
+NLU_HURT.nap = (v, after) => /^(?:fell|fallen|caiu|caido)$/.test(v) && !/^ (?:off|down|from|over|out|onto|on|into|d[aeo]s?|na|nas|pela)\b(?! sono)/.test(after) && /^(?:fell|fallen|u[mh]+|e+r+m?|oh|ah+n?|hum|h?m+|like|well|so|caiu|n?o){0,5}(?:a?sl?l?eep|aslee?p|sleep|sono)/.test(after.slice(0, 40).replace(/[^a-z]/g, ''));
+NLU_HURT.who = /\b(?:bebe|baby|menin[oa]|filh[oa]|nin[oa]|hij[oa]|boy|girl|son|daughter|fils|fille|ele|ela|he|she|ella|il|elle)\b/;
+// a place a baby falls off, right after the verb or a few words later ("caiu às 11 do sofá")
+NLU_HURT.place = /^(?: [^ ]+){0,3}? (?:d[aoe]s?|del?|du|des|off|from|out|down|over) (?:[^ ]+ ){0,2}?(?:cama|sofa|canape|berco|trocador|cadeir\w+|colo|escad\w+|mesa|carrinho|poltrona|muda\w*|fraldario|bed|couch|cot|crib|table|chair|highchair|stairs|lap|pram|buggy|changing|cuna|cambiador|silla|trona|escaleras?|brazos|lit|chaise|berceau|escaliers?|bras|poussette)\b/;
+// Is the thing named before the verb what fell? Only when it opens its sentence: "a chucha", "a febre já", "her dummy", "caiu-lhe". In "mudei a fralda
+// caiu da cama" or "esta noite caiu do berço" there is an action, or just the hour, before the baby falls (T-104z, B1).
+NLU_HURT.small = /^(?:hoje|ontem|ja|depois|entao|quando|que|porque|afinal|agora|la|ai|o|a|os|as|um|uma|meu|minha|seu|sua|dele|dela|primeiro|segundo|umbilical|toda|todo|se|me|lhe|le|nos|tinha|havia|estava|habia|avait|etait|est|today|yesterday|then|when|the|his|her|my|their|a|an|first|has|had|just|have|umbilical|el|los|las|un|una|mi|su|hoy|ayer|cuando|ya|primer|une|sa|son|ma|mon|les|l'\w+|lui|azul|azuis|verde|amarel[oa]|vermelh[oa]|rosa|branc[oa]|pret[oa]|rox[oa]|blue|green|yellow|red|pink|white|black|purple|rojo|roja|amarillo|blanc[oa]|negr[oa]|morad[oa]|bleue?|vert|verte|jaune|rouge|blanche?|noire?|deja|quand|hier|puis|aujourd'hui|du|de|do|da|del|\d+|as|at)$/;
+NLU_HURT.thing = (before, after, named) => {
+  const w = before.trim().split(/\s+/).filter(Boolean); if (!w.length || NLU_HURT.who.test(before) && !/^(?:his|her)$/.test(w[0])) return false;
+  const obj = new RegExp('^(?:' + NLU_HURT.obj + ')$'), k = w.findIndex(x => obj.test(x)), other = w.filter(x => !NLU_HURT.small.test(x) && !obj.test(x));
+  if (k >= 0 && /^(?:noite|night|noche|nuit)$/.test(w[k]) && (NLU_HURT.place.test(after) || /^(?:esta|essa|ontem|last|this|in|cette|de|durante)$/.test(w[0]))) return false;
+  if (k >= 0 && /^(?:que|that|which|qui)$/.test(w[k + 1] || '')) return true; // ("comeu o resto que caiu no chão")
+  if (k >= 0 && (/^(?:had|has|have|having)$/.test(w[0]) || NLU_HURT.place.test(after) && (/^(?:depois|apos|after|apres|despues|antes|before|avant)$/.test(w[0]) || w.slice(k).some(x => /^\d/.test(x))))) return false;
+  if (k >= 0) return other.length <= (k ? 0 : 1); // ("perdi a chucha caiu": there is an action before)
+  return !!named(w.slice(-2).join(' ')) && other.length <= 2 && !/^(?:dei|deu|demos|tomou|bebeu|gave|had|took|given|di|dio|tomo|donne|pris|j'ai)$/.test(w[0]);
+};
+// colours, softness and "does not answer" of something that is not the baby
+NLU_HURT.other = /\b(?:coco|cocos|fezes|caca|xixi|chichi|urina|poo|poop|pee|stools?|selles|pipi|popo|deposicion\w*|linha|risca|line|stripe|ligne|raya|fralda|nappy|diaper|panal|couche|fruta|banana|pao|bread|sopa|papa|body|roupa|dentes?|olhos|eyes|ojos|yeux|medic[oa]|pediatra|doctor|gp|nurse|app|telemovel|phone|chupeta|dummy|brinquedo|toy|pai|mae|mum|mom|dad|avo)\b/;
+// { kind, i, j: where the words are in the text (the verb, and the place or the thing said right after it) }, each one in order
+const HURT_GAP = /^,?(?: (?:e|and|y|et|mas|but|pero|mais))?(?: (?:tem|esta|ta|os|a|o|com|is|has|his|her|she|he|she's|he's|the|tiene|los|la|il|elle|les|ses|ne|du))*\s*$/;
+function hurtAll(text) {
+  const t = String(text || '').normalize('NFC'), f = t.replace(/[^]/g, c => c === '’' ? "'" : (nluFlat(c) || ' ').charAt(0)), all = [];
+  const named = x => typeof mdNamed === 'function' && typeof MD_NAMES === 'object' && mdNamed(x).list.some(y => !y.odd);
+  for (const [kind, re] of NLU_HURT.re) {
+    re.lastIndex = 0;
+    for (let m; (m = re.exec(f));) {
+      const a = m.index, b = a + m[0].length, before = f.slice(0, a).split(/[.;:,!?\n]|\s(?:e|and|y|et|mas|but|pero|mais)\s/).pop(), after = f.slice(b);
+      const no = NLU_HURT.no.exec(before); if (no && !(kind === 'grave' && /^(?:nao|no|not|ne|sem|sin|can|won|wont|will not|isn)\b/.test(m[0]) && /quase|almost|nearly|casi|presque/.test(no[0]))) continue; // ("quase não respira" is no denial)
+      if (kind === 'grave') {
+        if (NLU_HURT.cure[0].test(before + (/\s$/.test(before) ? '' : ' ')) || NLU_HURT.cure[1].test(after)) continue;
+        if (/mole|molinh|rox|azu|morad|bleu|violet|mou|molle|blue|purple|floppy|limp|respond|reage|reacc|reag/.test(m[0]) && !/^(?:labio|boca|cara|rosto|lingua|lip|mouth|face|tongue|levre|lengua)/.test(m[0]) && NLU_HURT.other.test(before + ' ' + (/^ ?(?:o|a|the|el|la|le) /.test(after) ? after.slice(0, 14) : ''))) continue;
+        if (/respond|repond/.test(m[0]) && /^ (?:a[os]?s?|to|with|al?|aux?|com|con|avec|ao) /.test(after)) continue; // ("ne répond pas au téléphone")
+        // sleeping the night through is good news
+        if (/acorda|wak|despierta|reveill/.test(m[0]) && (/^ (?:up )?(?:de|a|durante a|mais de|toda a|at|during the|in the|through the|por la|en toda la|la|de la|pendant la) (?:noite|night|noche|nuit)\b/.test(after) || /\b(?:ja|toda a noite|no longer|ya|a noite)\b[^.]*$/.test(before))) continue;
+      }
+      if (kind === 'fall') {
+        const pl = NLU_HURT.place.test(after), no2 = NLU_HURT.not.exec(after);
+        if (no2 && !(pl && /^ (?:bem|mal|a noite)$/.test(no2[0])) || NLU_HURT.nap(m[0], after) || NLU_HURT.thing(before, after, named)) continue; // ("o Brufen caiu ao chão")
+      }
+      const tail = /^(?: (?:da|do|das|dos|de|no|na|nos|nas|ao|com|o|a|um|uma|pelas|pela|off|down|from|over|out|onto|on|of|in|with|the|his|her|a|some|del|la|el|los|las|al|por|con|en|su|du|des|dans|avec|sur|les|le|l'|une?)(?=[ ']|$))+[ ']?(?!as\b|at\b|las\b|\d)[a-z]{3,}/.exec(after), j = b + (tail && kind !== 'grave' && !/ (?:a|as|las|vers) \S+$/.test(tail[0]) ? tail[0].length : 0);
+      const more = kind === 'fall' && /^,? (?:e|and|y|et) (?:bateu (?:com )?a cabeca|(?:hit|bumped|banged) (?:his|her|their|the) head|se golpeo(?: en)? la cabeza|s'est cogne la tete)/.exec(f.slice(j));
+      all.push({ kind, i: a, j: j + (more ? more[0].length : 0), grave: kind !== 'fall' });
+    }
+  }
+  const out = [];
+  // the one it happened to belongs to it ("il a les lèvres bleues")
+  for (const x of all) { const h = f.slice(0, x.i).split(/[.;:,!?\n]|\s(?:e|and|y|et|mas|but|pero|mais)(?=\s)/).pop(); if (/^\s+(?:(?:il|elle|he|she|he's|she's|it|ele|ela|o|a|os|as|bebe|baby|le|la|el|les|los|his|her|the|du|de|tem|tinha|esta|ta|has|had|is|est|a|tiene|ha|un|une)\s+)+$/.test(h)) x.i -= h.trimStart().length; }
+  // said one after the other they are one matter: "está muito mole e não acorda"
+  all.sort((x, y) => x.i - y.i || y.j - x.j);
+  for (const x of all) { const p = out[out.length - 1]; if (p && (x.i <= p.j || HURT_GAP.test(f.slice(p.j, x.i)))) { p.j = Math.max(p.j, x.j); p.grave = p.grave || x.grave; if (p.kind === 'choke' && x.kind !== 'choke') p.kind = x.kind; } else out.push(x); }
+  return out;
+}
+// the first one; grave when any of them is
+function hurtFind(text) { const l = hurtAll(text); return l.length ? { ...l[0], grave: l.some(x => x.grave) } : null; }
+
 const NLU_CUES = {
   alarm: [
     [NLU_SEVERE, 12],
@@ -498,6 +615,7 @@ function nluScore(n0, ent, lang, q) {
   let n = n0; for (const [a, b] of [...(ent.spans || [])].sort((x, y) => y[0] - x[0])) n = n.slice(0, a) + ' '.repeat(b - a) + n.slice(b);
   n = n.replace(/\s+/g, ' ').trim();
   for (const k in NLU_CUES) for (const [re, w] of NLU_CUES[k]) if (re.test(k === 'alarm' || k === 'fever' || k === 'summary' || k === 'chat_bye' || k === 'chat_hi' ? n0 : n)) sc[k] = (sc[k] || 0) + w;
+  if (NLU_TOX.has.test(nluToxFlat(n0)) && toxSaid(n0)) sc.alarm = (sc.alarm || 0) + 12; // (bleach and the like, swallowed)
   // fever words become an alarm only when said as a present problem, not when asking about past records
   if (sc.fever) { if (!sc.last && !sc.total && !sc.trend && !sc.compare && !/\b(ultim|last|registad|recorded|registr)/.test(n)) sc.alarm = (sc.alarm || 0) + sc.fever + (ent.qty.some(x => x.u === 'c' && x.v >= 38) || ent.nums.some(v => v >= 38 && v <= 42.5) ? 4 : 0); delete sc.fever; }
   const k = ent.kind, data = !!k && k !== 'note';
@@ -658,7 +776,7 @@ function nluParse(text, ctx, opt) {
   let palts = null;
   if (['total', 'compare', 'summary', 'trend', 'medgiven'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
-  if (top === 'alarm' && NLU_SEVERE.test(n)) ent.severe = true;
+  if (top === 'alarm' && (NLU_SEVERE.test(n) || toxSaid(n))) ent.severe = true;
   return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
 }
 

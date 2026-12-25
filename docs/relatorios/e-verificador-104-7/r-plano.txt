@@ -1,0 +1,24 @@
+[
+ [
+  "dormiu das 10 às 11 e caiu da cama",
+  "ask",
+  [
+   "note 24/12/2026, 17:33:09",
+   "note 24/12/2026, 17:33:09"
+  ]
+ ],
+ [
+  "caiu do sofá às 11 e mudei a fralda às 12",
+  "ask",
+  [
+   "note 24/12/2026, 17:33:09"
+  ]
+ ],
+ [
+  "mudei a fralda às 12",
+  "log",
+  [
+   "note 24/12/2026, 17:33:09"
+  ]
+ ]
+]

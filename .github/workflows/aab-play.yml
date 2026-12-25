@@ -116,6 +116,14 @@ jobs:
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
           s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
+          # version 103: the records never go to Google through Android's own automatic backup (Android 6 to 11: allowBackup;
+          # Android 12 or later: dataExtractionRules). A direct transfer between two phones of the person is still allowed.
+          assert s.count('android:allowBackup="true"') == 1 and 'dataExtractionRules' not in s and 'fullBackupContent' not in s
+          s = s.replace('android:allowBackup="true"', 'android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules"', 1)
+          import os
+          x = os.path.join(os.path.dirname(p), 'res', 'xml'); os.makedirs(x, exist_ok=True)
+          doms = ['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref']
+          open(os.path.join(x, 'data_extraction_rules.xml'), 'w', encoding='utf-8').write('<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n' + ''.join('        <exclude domain="%s" path="." />\n' % d for d in doms) + '    </cloud-backup>\n</data-extraction-rules>\n')
           open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver + '    </application>', 1))
           PY
           grep -n "enableOnBackInvokedCallback\|launchMode\|WidgetProvider\|LockActionReceiver\|uses-permission" "$APP/AndroidManifest.xml"

@@ -1,0 +1,3 @@
+#4 102 sem rede novos:21/26 1.ª:msg 2.ª:ok dados:true caches:afonso-v102  | erros a abrir: half an update: the page is loaded again ; LS is not defined | a andar:  | 2.ª: LS is not defined;half an update: the page is loaded again
+     novos: answer.js app.css app.js askdata.js backup.js conversa.js corrigir.js extras.js i18n.js index.html kb-en.js kb-es.js kb-fr.js kb.js lang.js ledger.js lexico.js nlu.js periodos.js salvar.js vozfix.js
+6 misturas: 1.ª abertura boa 5, com aviso 1; 2.ª boa 6; más 0; com erros ao andar pela app na 1.ª 0

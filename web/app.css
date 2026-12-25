@@ -221,7 +221,7 @@ body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
 #sheet .grab{width:2.4rem;height:.32rem;border-radius:.2rem;background:var(--mute);opacity:.35;margin:0 auto .2rem;padding:var(--s2) 0;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
 #sheet h3{font-size:var(--t-h1);font-weight:800;margin:0 0 var(--s3);display:flex;justify-content:space-between;align-items:center;gap:var(--s2);touch-action:none}
-#sheet h3{overflow-wrap:break-word}#sheet h3>.btn{flex:none}
+#sheet h3{overflow-wrap:anywhere;hyphens:auto}#sheet h3>.btn{flex:none}
 @container (max-width: 17rem){#sheet h3{flex-wrap:wrap}}
 #sheet h4{margin:var(--s4) var(--s1) var(--s2);font-size:var(--t-sub);color:var(--mute);font-weight:650}
 #sheet p{margin-bottom:var(--s3)}
@@ -238,7 +238,7 @@ ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
 ul.list .t{font-weight:650}
 ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-#toast span{flex:1}
+#toast{flex-wrap:wrap}#toast span{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
 #toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
 
 /* ---------- Diário: day, 24-hour clock, week ---------- */
@@ -602,3 +602,20 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 /* a title that opens something is a full touch target; a date never breaks in the middle */
 summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
 .nw{white-space:nowrap}
+
+/* ---------- the confirmation of a medicine (rede.js) ---------- */
+.mdf{display:block;margin:0 0 .7rem;font-size:var(--t-sub);color:var(--mute)}
+#sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1.7rem;font-weight:700;color:var(--ink)}
+#sheet .mdf .mdin.mdd{font-size:1.15rem}
+#sheet .mdf .mdin[type=time]{font-size:1.5rem;padding-right:.3rem}
+#sheet .mdlack .mdin{box-shadow:inset 0 0 0 2px var(--amber);background:var(--amberbg)}
+.mdwhen,.mdbar{flex-wrap:wrap}
+#sheet .mdbar{position:static;box-shadow:none} /* nothing is covered, and with big letters the dose and the hour are passed before the button */
+.mdwhen .mdf{flex:1 1 9.5rem}
+.mdb{flex:1 1 8rem;hyphens:none}
+.mdwarn{color:var(--amber);font-weight:600;margin:.2rem 0 .6rem}
+.mdsaid{color:var(--mute);font-size:var(--t-body);margin:.6rem 0;overflow-wrap:anywhere}
+.mdbig{font-size:1.4rem;font-weight:700;margin:.4rem 0;overflow-wrap:anywhere}
+.mdmiss,.mdtwin{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber);overflow-wrap:anywhere}
+.mdnone{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0 .8rem}.mdnone p{margin:0;flex:1}.mdnone .btn{flex:none}
+.mdmiss p,.mdtwin p{margin:.2rem 0 .5rem}

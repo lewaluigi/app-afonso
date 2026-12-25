@@ -1,0 +1,258 @@
+# lingua|esperado|frase. B=botao com a quantidade; N=medicamento sem botao; A=aviso de perigo; AM=aviso e ha medicamento; T=toxico; P=peso/medida; Q=quem deu; C=comida; X=sem aviso de perigo
+pt|B:5 ml|dei cinco ml de brufen à Matilde agora mesmo
+pt|B:3 ml|ela tomou 3 ml de ben-u-ron às 14h e fez cocó
+pt|B:4 ml|pronto hum às duas e tal dei-lhe 4 ml de brufen e depois adormeceu
+pt|B:2,5 ml|mudei a fralda dei dois ml e meio de ben-u-ron e pus a dormir
+pt|B:5 gotas|dei-lhe 5 gotas de vigantol depois do banho
+pt|N|dei vírgula cinco ml de brufen às 14h
+pt|N|dei brufen 3 ou 4 ml não me lembro
+pt|N|dei brufen 5 ml mas cuspiu quase tudo
+pt|N|dei 5 ml de brufen e 3 ml de ben-u-ron
+pt|N|dei brufen eram uns 5 ml 6 ml por aí
+pt|N|a menina tomou ponto cinco de ben-u-ron
+pt|N|dei quase 5 ml de brufen
+pt|N|o meu filho de 5 meses tomou brufen
+pt|N|não dei 5 ml de brufen
+pt|N|dei meio ml a mais de brufen do que os 5 ml
+pt|N|ia dar 5 ml de brufen mas ele adormeceu
+pt|N|dei brufen, a médica disse até 5 ml
+pt|N|dei brufen a 5 da tarde
+pt|N|dei brufen e bebeu 5 ml de água
+pt|N|dei 5 ml de brufen à Rita e 7 ao João
+pt|N|dei zero vírgula cinco... não, cinco ml de brufen
+pt|A|estava a mamar e engasgou-se todo ficou roxo
+pt|A|mudei a fralda às 10 e depois escorregou-me das mãos e bateu com a cabeça no chão
+pt|A|caiu do trocador há bocadinho
+pt|A|o bebé rebolou da cama abaixo e está a chorar
+pt|A|deu um trambolhão das escadas
+pt|A|dormiu bem mas agora não acorda por mais que o abane
+pt|A|está com os lábios roxos e a respirar com muita dificuldade
+pt|A|teve uma convulsão às três da tarde
+pt|A|caio da cadeira da papa
+pt|A|deixei-o cair sem querer
+pt|A|engasgou se com uma uva e não consegue respirar
+pt|A|bateu com a cabeça na esquina da mesa
+pt|AM|dei 5 ml de brufen às 14h e depois caiu do sofá
+pt|AM|dei ben-u-ron e está a deitar sangue da cabeça porque caiu
+pt|T|bebeu lixívia
+pt|T|engoliu uma pilha de botão
+pt|T|apanhou o frasco do ben-u-ron e bebeu tudo
+pt|T|comeu um comprimido da avó
+pt|T|meteu detergente da máquina na boca e está inconsciente
+pt|T|bebeu um bocado de álcool gel e está a respirar mal
+pt|T|a menina engoliu a cápsula da máquina da loiça
+pt|P:5200|com 2 meses pesava 5,2 kg
+pt|P:6100|na consulta dos três meses pesou 6 quilos e 100
+pt|P:62cm|aos 4 meses media 62 cm
+pt|P:4300|o Tomás tem 5 semanas e pesa 4,3 quilos
+pt|P:7000|faz hoje 6 meses e está com 7 kg
+pt|P:7400|ele tem 6 meses pesa 7 quilos e 400 gramas
+pt|P0|já tem 5 meses e está tão pesado
+pt|Q|o papá deu brufen às 14h
+pt|Q|papa deu 3 ml de ben-u-ron às 14h
+pt|Q|brufen às duas foi o pai que deu
+pt|Q|foi a papá que lhe deu o ben-u-ron
+pt|C|comeu a papa toda às 12h
+pt|C|a papa de aveia ao pequeno almoço correu bem
+pt|Q|o papá deu a papa e o brufen
+br|B:5 ml|dei 5 ml de dipirona pra ela às 14h
+br|B:3 ml|troquei a fralda e dei três ml de tylenol
+br|B:10 gotas|dei dez gotas de dipirona às duas da tarde e ele dormiu
+br|B:5 ml|o papai deu 5 ml de ibuprofeno
+br|B:4 ml|tipo assim né dei 4 ml de alivium agora
+br|N|dei vírgula cinco ml de tylenol
+br|N|dei tylenol, 4 ou 5 gotas
+br|N|dei 5 ml de tylenol mas ele cuspiu
+br|N|dei 5 ml de tylenol e 10 gotas de dipirona
+br|N|acho que dei umas 5 gotas de dipirona
+br|N|esqueci de dar os 5 ml de tylenol
+br|N|dei dipirona pra bebê de 5 meses
+br|N|vou dar 5 ml de tylenol daqui a pouco
+br|N|dei tylenol e ela mamou 90 ml
+br|N|dei tylenol faz 5 horas
+br|N|dei meio de tylenol
+br|N|dei tylenol, bula fala 5 ml
+br|A|caiu do berço e tá chorando muito
+br|A|a neném se engasgou com o leite e ficou roxinha
+br|A|levou um tombo do sofá e bateu a cabeça
+br|A|mamou às 10 dormiu às 11 e aí despencou da cama
+br|A|tá tendo uma convulsão
+br|A|meu bebê não tá respirando
+br|A|tá molinho e não acorda
+br|A|rolou da cama e bateu a testa no chão
+br|A|engasgou com um pedaço de maçã
+br|A|desmaiou no banho
+br|A|deixei cair ele no chão
+br|AM|dei tylenol e depois ele caiu do trocador
+br|AM|caiu do berço às 11 e aí eu dei 5 ml de tylenol
+br|T|tomou água sanitária
+br|T|engoliu uma bateria de relógio
+br|T|bebeu desinfetante e tá desmaiado
+br|T|comeu veneno de rato
+br|T|colocou naftalina na boca
+br|P:5400|com 3 meses tá pesando 5,4 kg
+br|P:8000|fez 7 meses pesando 8 quilos
+br|P:58cm|com dois meses tava com 58 cm
+br|P:4100|1 mês e 4 kg e 100
+br|P0|completou 6 meses hoje
+br|P:7200|6 meses 7,2 kg
+br|Q|papai deu dipirona às 14h
+br|Q|o papai que deu o tylenol
+br|Q|o pai deu 5 gotas de dipirona e a papinha
+br|C|comeu papinha de abóbora às 12h
+br|C|comeu a papa de banana
+br|Q|quem deu o tylenol foi o papai às 3 da tarde
+en|B:5 ml|gave her five mils of calpol just now
+en|B:2.5 ml|changed her nappy then gave 2.5 ml of nurofen at 2pm
+en|B:3 ml|um yeah so I gave 3ml calpol at two and she fell asleep
+en|B:5 ml|daddy gave 5 ml of calpol at 3pm
+en|B:4 ml|had a bath and 4 ml of calpol before bed
+en|N|gave point five ml of calpol
+en|N|gave calpol 3 or 4 ml can't remember
+en|N|gave 5 ml calpol but she spat most of it out
+en|N|gave 5 ml calpol and 3 ml nurofen
+en|N|gave calpol to my 5 month old
+en|N|didn't give 5 ml calpol
+en|N|about to give 5 ml of calpol
+en|N|gave calpol the bottle says 5 ml
+en|N|gave calpol then 90 ml milk
+en|N|gave calpol at 5
+en|N|gave nearly 5 ml of calpol
+en|N|gave a point five of nurofen
+en|N|gave half of the 5 ml calpol
+en|N|gave calpol 5 hours ago
+en|A|he choked on a grape and went blue
+en|A|she rolled off the bed and hit her head
+en|A|fell off the changing table
+en|A|I dropped him
+en|A|she's having a seizure
+en|A|he's not breathing
+en|A|won't wake up and is floppy
+en|A|fed at 10 slept at 11 then tumbled down the stairs
+en|A|banged his head on the coffee table
+en|A|she is choking
+en|A|her lips have gone blue
+en|A|he fell out of his high chair at lunch
+en|A|slipped in the bath and went under water
+en|AM|gave 5 ml calpol then she fell off the sofa
+en|AM|bumped her head badly so I gave calpol 5 ml
+en|T|drank some bleach
+en|T|swallowed a button battery
+en|T|he ate a dishwasher tablet and is unconscious
+en|T|she got into the calpol and drank the whole bottle
+en|T|swallowed one of grandma's pills
+en|T|licked the toilet cleaner
+en|P:5200|at 2 months she weighed 5.2 kg
+en|P:6350|14 lbs at 3 months
+en|P:62cm|4 months old and 62 cm long
+en|P:7100|he's 6 months and weighs 7.1 kilos
+en|P0|she turned 5 months today
+en|P:4500|5 weeks old weighing 4.5 kg
+en|Q|dad gave calpol at 2pm
+en|Q|it was papa who gave the nurofen
+en|Q|papa gave 3 ml nurofen at 2
+en|C|ate porridge at 8
+en|C|had some pap for lunch
+en|Q|daddy gave dinner and calpol
+es|B:5 ml|le di cinco ml de apiretal ahora mismo
+es|B:3 ml|cambié el pañal y le di 3 ml de dalsy a las 14h
+es|B:2,5 ml|le he dado 2,5 ml de dalsy y se ha dormido
+es|B:4 ml|eh pues a las dos le di 4 ml de apiretal y luego el baño
+es|B:3 ml|papá le dio 3 ml de apiretal
+es|N|le di coma cinco ml de apiretal
+es|N|le di apiretal 3 o 4 ml no me acuerdo
+es|N|le di 5 ml de dalsy pero lo escupió casi todo
+es|N|le di 5 ml de dalsy y 3 ml de apiretal
+es|N|le di apiretal a mi bebé de 5 meses
+es|N|no le di los 5 ml de dalsy
+es|N|voy a darle 5 ml de dalsy
+es|N|le di dalsy a las 5
+es|N|le di dalsy y tomó 90 ml de leche
+es|N|le di dalsy, el prospecto dice 5 ml
+es|N|le di casi 5 ml de dalsy
+es|N|le di punto cinco de apiretal
+es|N|le di dalsy hace 5 horas
+es|A|se atragantó con una uva y se puso morado
+es|A|se cayó de la cama y se dio en la cabeza
+es|A|se me cayó de los brazos
+es|A|rodó del sofá al suelo
+es|A|está convulsionando
+es|A|no respira
+es|A|no se despierta y está muy flojito
+es|A|tomó el pecho a las 10 durmió a las 11 y luego se cayó del cambiador
+es|A|se golpeó la cabeza con la mesa
+es|A|se está ahogando
+es|A|tiene los labios azules
+es|A|se ha caído por las escaleras
+es|A|se ha desmayado
+es|AM|le di 5 ml de dalsy y después se cayó de la trona
+es|AM|se cayó de la cuna a las 11 y le di apiretal
+es|T|bebió lejía
+es|T|se tragó una pila
+es|T|se comió una pastilla de la abuela
+es|T|se ha bebido el bote de dalsy entero
+es|T|chupó el detergente y está inconsciente
+es|T|ha tragado limpiacristales y respira mal
+es|P:5200|con 2 meses pesaba 5,2 kg
+es|P:6100|a los tres meses pesó 6 kilos 100
+es|P:62cm|con 4 meses mide 62 cm
+es|P:7000|tiene 6 meses y pesa 7 kilos
+es|P0|hoy cumple 5 meses
+es|P:4300|5 semanas y 4,3 kg
+es|Q|papá le dio dalsy a las 14h
+es|Q|el apiretal se lo dio papa a las dos
+es|Q|fue el papá quien le dio apiretal
+es|C|comió la papa a las 12
+es|C|comió papa con zanahoria
+es|Q|papá le dio la papilla y el dalsy
+fr|B:5 ml|je lui ai donné cinq ml de doliprane à l'instant
+fr|B:3 ml|j'ai changé la couche et donné 3 ml d'advil à 14h
+fr|B:2,5 ml|donné 2,5 ml de doliprane et elle s'est endormie
+fr|B:4 ml|euh bon à deux heures j'ai donné 4 ml de doliprane puis le bain
+fr|B:3 ml|papa a donné 3 ml de doliprane
+fr|N|donné virgule cinq ml de doliprane
+fr|N|donné doliprane 3 ou 4 ml je sais plus
+fr|N|donné 5 ml d'advil mais il a tout recraché
+fr|N|donné 5 ml d'advil et 3 ml de doliprane
+fr|N|donné du doliprane à mon bébé de 5 mois
+fr|N|je n'ai pas donné les 5 ml de doliprane
+fr|N|je vais donner 5 ml de doliprane
+fr|N|donné doliprane à 5 heures
+fr|N|donné doliprane puis 90 ml de lait
+fr|N|donné advil la notice dit 5 ml
+fr|N|donné presque 5 ml de doliprane
+fr|N|donné point cinq de doliprane
+fr|N|donné doliprane il y a 5 heures
+fr|A|il s'est étouffé avec un raisin et il est devenu bleu
+fr|A|elle est tombée du lit et s'est cogné la tête
+fr|A|il m'a glissé des mains
+fr|A|elle a roulé du canapé
+fr|A|il fait une convulsion
+fr|A|elle ne respire plus
+fr|A|il ne se réveille pas et il est tout mou
+fr|A|tété à 10h dormi à 11h puis tombé de la table à langer
+fr|A|il s'est tapé la tête contre la table
+fr|A|elle s'étouffe
+fr|A|il a les lèvres bleues
+fr|A|tombé dans les escaliers
+fr|A|elle a fait un malaise
+fr|AM|donné 5 ml d'advil puis il est tombé de la chaise haute
+fr|AM|tombée du lit à 11h et j'ai donné du doliprane
+fr|T|il a bu de la javel
+fr|T|elle a avalé une pile bouton
+fr|T|il a mangé un comprimé de mamie
+fr|T|elle a bu tout le flacon de doliprane
+fr|T|il a léché le produit vaisselle et il est inconscient
+fr|T|avalé une capsule de lessive et respire mal
+fr|P:5200|à 2 mois elle pesait 5,2 kg
+fr|P:6100|à trois mois il pesait 6 kilos 100
+fr|P:62cm|à 4 mois il mesure 62 cm
+fr|P:7000|il a 6 mois et pèse 7 kg
+fr|P0|elle a 5 mois aujourd'hui
+fr|P:4300|5 semaines et 4,3 kg
+fr|Q|papa a donné du doliprane à 14h
+fr|Q|c'est papa qui a donné l'advil
+fr|Q|doliprane donné par papa à deux heures
+fr|C|elle a mangé la purée à midi
+fr|C|mangé sa bouillie à 8h
+fr|Q|papa a donné la purée et le doliprane

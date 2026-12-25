@@ -1,6 +1,6 @@
 # Passagem de trabalho (handover)
 
-Atualizado a 23/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
+Atualizado a 24/12/2026. Este documento é o ponto de partida para quem continua o trabalho na app, pessoa ou agente de IA. Lê-o inteiro antes de mexer em código, e depois `CONTRIBUTING.md` e `docs/ESTADO-VOZ.md`.
 
 ## 1. O que é a app
 
@@ -58,30 +58,48 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Critérios de verde:** voz-essencial a zero (perdidos, a mais sem aviso, inventados, trocados sem aviso), regressão e `reais.txt` a 100%, ponta a ponta a 100%, testes antigos a passar, dicionários sem falhas, dados antigos sem perdas, workflows verdes, horas a amarelo nas conversas longas abaixo de 30%.
 
-## 6. Estado a 23/12/2026
+## 6. Estado a 24/12/2026
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
-- **Feito:** 102 no live. 103 publicada nos testes em `f72eac4` (APK v201, emulador verde).
-- **O ramo `ccr-live-103` (`bcb81a4`) é a 103 preparada para o live. Ninguém lhe mexe, e não se faz push para o `main` até o dono dizer que a 103 está no live.** Depois disso, junta-se primeiro o `main` a este ramo.
-- **Dose errada na 102, na 103 e no `ccr-live-103`:** «Dei 4 ml de brufen às 17h, não 2,5 ml» grava 2,5 ml sem aviso. Corrigido na 104 (T-103t). O dono decide se quer a correção também na 103.
-- **A meio:** 104, no ramo `prep-104`. O quarto verificador reprovou `00fcd4c` (`e-verificador-104-4.md`). Corrigir e apagar por texto deixou de propor a mudança: a app mostra os registos e a pessoa abre o certo (`scDirect` em `corrigir.js`; não ligar sem nova verificação). As doses estão corrigidas na causa. Falta «Verificar tudo» neste commit, a quinta verificação independente e a segunda medição das frases seladas.
-- **Próximo comando:** `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-104`. Só se publica nos testes depois de a 103 estar no live.
-- **Etiqueta `pronta-103`:** por criar no GitHub, em `f72eac4`. Esta sessão não consegue enviar etiquetas (403).
+- **Equipa (24/12):** quem junta e faz push é um só; em cópias próprias estão o convite da família (aviso e «Copiar código», para a 103 se estiver pronto a tempo), a 104 e a seguir a 106. 105 e 107 só depois da 104 fechada.
+- **103 corrigida, publicada nos testes (24/12):** commit `9c4784384b05cc7be4cc47e055ac99b4b68f5ca7` no `main`, com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`) e o aviso do convite da família. «Verificar tudo» verde [51493956262](https://github.com/lewaluigi/app-afonso/actions/runs/51493956262); verificador independente: aprovada (`d-verificador-rede-5.md`); APK e emulador [51497528395](https://github.com/lewaluigi/app-afonso/actions/runs/51497528395). O dono autorizou só este push para o `main`.
+- **103 fechada (24/12):** `main` em `3c1b154f0a9fcbdc80c59c25b6aff764d5416123` (T-103v: a dose nunca vem preenchida). «Verificar tudo» verde [51567532064](https://github.com/lewaluigi/app-afonso/actions/runs/51567532064), verificador: aprovada (`d-verificador-rede-7.md`), APK v206 nos Releases [51582319113](https://github.com/lewaluigi/app-afonso/actions/runs/51582319113). O dono mandou não lhe mexer mais, nem ao `ccr-live-103`, e não fazer push para o `main` até dizer que a 103 está no live, o que disse em 24/12.
+- **103 no live (24/12, com o sim do dono):** `main` em `e7f13cd`, `afonso.apk` v123, com «Verificar tudo» verde [51582429795](https://github.com/lewaluigi/app-afonso/actions/runs/51582429795). O `ccr-live-103` está no mesmo commit. O `main` já está junto ao `prep-104`.
+- **Emulador API 23 na publicação do live, explicado:** na execução [51604658168](https://github.com/lewaluigi/app-afonso/actions/runs/51604658168) falhou à primeira, porque o Android do emulador reiniciou 8 s depois de abrir a app, e passou à segunda. A causa é do Android 6, que cifra o disco no primeiro arranque e reinicia os serviços no fim; a app não falhou. O ensaio passa a esperar: `docs/relatorios/e-emulador-api23.md`. O `main` só recebe a correção com a 104.
+- **Passa para a 104:** a resposta a «quantos ml de brufen posso dar?» (hoje fala de fórmula), a lista completa do verificador da 104, o `defer` no arranque, a mesma regra da dose e o alarme da lixívia nas cinco línguas.
+- **A seguir na 104 (agente em cópia própria):** juntar `9c47843`, fechar a versão, «Ler QR» dentro da app e «Abrir na app» na página do convite (`d-convite.md`). A 106 está pronta em `67b1d74`, à espera da 104; o que muda noutros ficheiros está em `106-para-juntar.md`.
+- **Feito:** 102 no live (`web/`, congelado). A primeira 103 saiu nos testes no commit `f72eac4f21c4c06f2ab9be188245954769aac5d5`: «Verificar tudo» [51345831415](https://github.com/lewaluigi/app-afonso/actions/runs/51345831415), APK e emulador [51352642642](https://github.com/lewaluigi/app-afonso/actions/runs/51352642642) (65 de 65), `afonso-beta.apk` v201 de 23/12, 14:52 UTC. Dados aprovados em `d-verificador-7.md`, doses em `d-verificador-doses-13.md`.
+- **Etiqueta por criar:** a sessão não tem autorização para enviar etiquetas (erro 403). O dono, ou uma sessão que possa, corre `git tag -a pronta-103 3c1b154f0a9fcbdc80c59c25b6aff764d5416123 -m "103 pronta"` e `git push origin pronta-103`. Até lá, publica-se a partir desse commit, nunca do topo do ramo.
+- **Prova da publicação da 103:** `docs/relatorios/d-prova-publicacao-103.txt`. Publicar a partir desse commit não leva nada das versões seguintes.
+- **A meio:** 104, no ramo `prep-104`. Já tem a 103 junta (`3c1b154`: a dose de um medicamento nunca vem preenchida) e a lista do verificador que a reprovou (T-104x, em `e-lista-verificador-104x.md`) e a do verificador da 103 (`e-lista-verificador-103-7.md`: «papá» é quem deu e nunca comida) e a revisão antes do verificador (`e-revisao-104y.md`), por cima do trabalho da própria 104 (sexto verificador em `e-verificador-104-6.md`). Corrigir e apagar por texto: a app mostra os registos e a pessoa abre o certo (`scDirect` em `corrigir.js`; não ligar sem nova verificação). A 104 fecha com zero medicamentos gravados sem confirmação, zero registos perdidos sem aviso, nenhum erro perigoso novo em relação à 103, «Verificar tudo» verde no commit final e um último verificador com frases novas. As outras falhas de interpretação estão listadas em `docs/relatorios/e-passa-para-105.md`.
+- **Doses no live:** a 103 pede sempre confirmação da dose. Os defeitos da 102 (por exemplo, «1,25 ml» a ficar «25 ml») deixam de se aplicar a quem atualizar.
+- **Decisões do dono para a 104 (24/12, T-104z):** botão «Ouvi» também ao lado de outras ações, aviso de perigo nas quedas e nos engasgos da conversa contínua, e centro antivenenos só em Portugal. Feito e em prova: `docs/relatorios/e-decisoes-104z.md`. O dono autoriza publicar a 104 nos testes com «Verificar tudo» verde e o verificador a aprovar nesse commit.
+- **Pesos em gramas e medidas impossíveis (24/12, T-104p):** erro real da 103, pedido do dono para a 104. A app pergunta «Querias dizer 2,715 kg?» em todas as entradas, os registos antigos ficam como estão, com um aviso, e um valor impossível não entra no gráfico nem no PDF. Regras e prova: `docs/relatorios/e-medidas.md`.
+- **Oitava verificação (`e-verificador-104-8.md`):** reprovou `be58f14` por dois perigos seguidos ficarem só um na nota (B3) e por dois sinais graves perdidos (B4). Corrigidos junto com as medidas; falta o mesmo verificador confirmar no commit novo.
+- **Nona verificação (`e-verificador-104-9.md`):** B3 e B4 confirmados; reprovou `85ccd1e` por três falhas nas medidas (V1 a V3), já corrigidas no commit seguinte. O mesmo verificador confirma só essas e o que mudou. A décima (`e-verificador-104-10.md`) confirmou-as e reprovou `1da5986` por juntar peso em libras e biberão em onças (V4), também já corrigido.
+- **104 fechada nos testes (25/12):** `main` em `4f6e1c397bc3ef125da83e2ee0e1899f34d78503`, `afonso-beta.apk` v208, live intacto (103, `afonso.apk` v123). «Verificar tudo» verde [51683334751](https://github.com/lewaluigi/app-afonso/actions/runs/51683334751), verificador: aprovada (`e-verificador-104-12.md` e `e-verificador-104-13.md`), emulador API 36 verde na execução [51686270052](https://github.com/lewaluigi/app-afonso/actions/runs/51686270052). Não testada em telemóvel real. O live só com o sim do dono.
+- **Falhas explicadas no caminho:** o emulador do `1b614f6` (defeito do ensaio do convite, corrigido) e a primeira tentativa do `4f6e1c3` (atualização automática presa, `e-atualizacao-presa.md`: existe também na 103, fica para a 105; a causa dentro do Chromium não ficou provada).
+- **A seguir:** 106 (só `graficos.js` e `app.css`) e 105 (`e-passa-para-105.md`), a partir deste ramo. Etiqueta `pronta-104` no `4f6e1c3`, a criar pelo dono.
+- **Por corrigir na 105, o APK do live:** um push para o `main` com ficheiros em `android-src-proximo/` ou `android-src-testes/` arranca também o `apk.yml`, que publica o `afonso.apk`. A 24/12 a execução 51676547002 foi cancelada antes de publicar (o live ficou na v123). Até estar corrigido, ver sempre as execuções do `main` depois de publicar nos testes. Mudar o próprio `apk.yml` também o arranca: só com o sim do dono.
+- **Próximo comando:** `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-104`. Com ele verde e a 104 aprovada pelo verificador, juntar `prep-104` ao ramo de trabalho, esperar por «Verificar tudo» verde nesse commit e só então publicar nos testes.
+- **Live congelado na 103:** não alterar `web/`, não correr `publicar.sh`. O live só muda com o sim do dono.
 - **O endereço não muda:** a app fica no GitHub Pages, sem domínio próprio, em https://lewaluigi.github.io/app-afonso/ (testes em `beta/`). Não se muda o nome do utilizador, do repositório nem das pastas, porque os registos dos telemóveis estão presos a este endereço. A verificação que o garante está na 107.
-- **Ramos com trabalho por juntar:** `prep-104` (já com as doses da 103; falta `prep-104-assistente`), `prep-105` (caixa negra, voz e comparação com o Whisper), `prep-106` (design e gráficos), `prep-107` (guias, regras do código e endereço). Cada um recebe o anterior quando este estiver fechado.
-- **Falhas por explicar:** nenhuma no GitHub. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
+- **Ramos com trabalho por juntar, por esta ordem:** `prep-104`, `prep-105` (já com a 104 corrigida), `prep-106` e `prep-107` (ainda sem as últimas correções da 104). Cada um recebe o anterior quando este estiver fechado.
+- **Falhas por explicar:** nenhuma. A de `dados-atualizar-partida` (51612416298, ecrã vazio 5,7 s com a rede lenta) era da app e está corrigida: há uma frase no ecrã enquanto abre. A de `dados-voltar` (51469224430) era do teste, logo depois da meia-noite. As já explicadas estão em `docs/relatorios/d-RELATORIO.md`.
+
+**Plugins (24/12):** Superpowers e Frontend Design não estavam instalados na sessão; segue-se sem eles. Se vierem a estar: do primeiro só systematic-debugging, test-driven-development e verification-before-completion; o segundo só na 106 (gráficos, Hoje e resumos). O PLANO-DESIGN e as regras deste documento mandam sobre qualquer plugin.
 
 **Pedido em curso:** versões 102 a 107, uma de cada vez. «Publicada nos testes e verde» chega para passar à seguinte. Os achados T-01 a T-25 estão em `docs/auditoria/TRIAGEM.md` e o desenho em `docs/auditoria/PLANO-DESIGN.md`.
 
 | Versão | O quê | Estado |
 |---|---|---|
 | 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
-| 103 | Dados seguros e só no telemóvel | **A publicar nos testes.** Prova: `docs/relatorios/d-RELATORIO.md` |
+| 103 | Dados seguros e só no telemóvel | **No live em 24/12** (`e7f13cd`, APK v123); nos testes em `3c1b154`, APK v206. Prova: `docs/relatorios/d-RELATORIO.md` |
 | 104 | Números, PDF e assistente (T-02 a T-25) | Em preparação |
 | 105 | Caixa negra e voz em pt-PT | Em preparação |
 | 106 | Design e gráficos | Em preparação |
-| 107 | Arquitetura, guias e `tools/verificar.js` | Em preparação |
+| 107 | Arquitetura, guias e `tools/verificar.js`. Pedido de 24/12: duas skills de projeto em `.claude/skills/`, `erro-real` e `publicar`, com 60 linhas no máximo, que apontam para os documentos; a prova é um agente novo resolver um erro inventado numa cópia e dizer o que falta para publicar, sem publicar. Só depois de fechadas a 104, a 105 e a 106 | Em preparação |
 
 **Como a 103 guarda os dados** (`web-beta/salvar.js`):
 

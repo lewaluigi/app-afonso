@@ -1,0 +1,20 @@
+base corrigir-guardado Corrigir o que está guardado (T-104c): 453/453
+base doses Doses (T-103q): 1217/1217 certas, 0 sem dose, 0 erradas
+X1 ESCAPOU «e não quis jantar» volta a levar a toma para a nota (D1) | Corrigir o que está guardado (T-104c): 453/453
+X2 APANHADO o que vem depois de «vomitou 20 ml» perde-se (D2) | Corrigir o que está guardado (T-104c): 447/453
+X3 APANHADO «cuspiu» deixa de perguntar a dose (N2) | Corrigir o que está guardado (T-104c): 452/453
+X4 ESCAPOU «às 8h e às 14h» fica às 20h (D4) | Corrigir o que está guardado (T-104c): 453/453
+X5 APANHADO «sessenta e dois vírgula cinco» fica 2,5 (D5) | Doses (T-103q): 1140/1217 certas, 0 sem dose, 77 erradas
+X6 APANHADO «mil e duzentos» fica 200 (D6) | Doses (T-103q): 1199/1217 certas, 0 sem dose, 18 erradas
+X7 APANHADO mil mg ou mais deixam de ser perguntados | Doses (T-103q): 1193/1217 certas, 0 sem dose, 24 erradas
+X9 APANHADO dose dita com febre volta a perder-se | Corrigir o que está guardado (T-104c): 450/453
+X10 APANHADO sinais de alarme deixam de vir primeiro | Corrigir o que está guardado (T-104c): 452/453
+X11 APANHADO «14h mamou 12 min» volta a 852 minutos | Corrigir o que está guardado (T-104c): 450/453
+X12 APANHADO «mas foi ontem» deixa de mudar o dia (N10) | Corrigir o que está guardado (T-104c): 448/453
+X13 APANHADO dois medicamentos juntos num só | Corrigir o que está guardado (T-104c): 451/453
+
+Segunda passagem, depois de juntar os testes que faltavam (SOX=X1,X4):
+base corrigir-guardado Corrigir o que está guardado (T-104c): 458/458
+base doses Doses (T-103q): 1217/1217 certas, 0 sem dose, 0 erradas
+X1 APANHADO «e não quis jantar» volta a levar a toma para a nota (D1) | Corrigir o que está guardado (T-104c): 457/458
+X4 APANHADO «às 8h e às 14h» fica às 20h (D4) | Corrigir o que está guardado (T-104c): 455/458

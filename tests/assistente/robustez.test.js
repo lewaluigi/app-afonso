@@ -188,7 +188,7 @@ T.P = async b => {
 // Q. a new phone where the welcome screens were filled in before restoring: the copy comes in whole
 T.Q = async b => {
   const o = await page(b); await baby(o, 'Rita', '2026-05-05', 3, 'da Rita');
-  await o.evaluate(() => { setS({ bw: 3200, bl: 49, meds: [...S().meds, { id: 'parac', name: 'Paracetamol', everyH: 6, at: '', on: true }] }, true); put({ ...recs.get('a-v2m'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-00'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-05'), x: 1 }, true); });
+  await o.evaluate(() => { setS({ bw: 3.2, bl: 49, meds: [...S().meds, { id: 'parac', name: 'Paracetamol', everyH: 6, at: '', on: true }] }, true); put({ ...recs.get('a-v2m'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-00'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-05'), x: 1 }, true); });
   const foto = p => p.evaluate(() => JSON.stringify([S().name, S().dob, S().bw, S().bl, S().meds.map(m => m.id), !!recs.get('a-v2m').done, !!recs.get('m-00').done, !!recs.get('m-05').x, list('note').length])), q = await foto(o), c = await makeCopy(o); await o.context().close();
   for (const [t, st] of [['só com o nome', { name: 'Rita' }], ['só com a data', { dob: '2026-05-05' }], ['com nome e data', { name: 'Rita', dob: '2026-05-05' }], ['vazio', null]]) {
     const p = await page(b); if (st) await p.evaluate(s => setS(s, true), st);
@@ -196,8 +196,8 @@ T.Q = async b => {
     const y = await p.$('[data-a="bksame"]'); if (st && !(st.name && st.dob)) ok(!!y, `Q: telemóvel novo, ${t}: pergunta se é o mesmo bebé: ` + (await txt(p, '#bk-out')).slice(0, 120)); if (y) { await y.click(); await p.waitForTimeout(400); }
     await p.reload(); await p.waitForTimeout(500); const a = await foto(p); ok(a === q, `Q: telemóvel novo, ${t}: fica tudo o que a cópia tinha: ${a} | ${q}`); await p.context().close();
   }
-  const p = await page(b); await baby(p, 'Rita', '2026-05-05', 1, 'x'); await p.evaluate(() => setS({ bw: 3000 }, true)); await pick(p, c); await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => S().bw === 3000), 'Q: o que já foi preenchido neste telemóvel, mais recente, não recua'); await p.context().close();
+  const p = await page(b); await baby(p, 'Rita', '2026-05-05', 1, 'x'); await p.evaluate(() => setS({ bw: 3 }, true)); await pick(p, c); await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => S().bw === 3), 'Q: o que já foi preenchido neste telemóvel, mais recente, não recua'); await p.context().close();
 };
 
 // R. this phone's clock is behind: a correction made here is still newer than what it corrects

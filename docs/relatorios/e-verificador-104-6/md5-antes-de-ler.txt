@@ -1,0 +1,3 @@
+9d4d71a0d738afa4e4be95b0189eee2f  docs/relatorios/e-verificador-104-6/frases-med.txt
+c3e9a052f121ccdb2bc6c926dddba653  docs/relatorios/e-verificador-104-6/frases-outras.txt
+Wed Dec 23 20:14:03 UTC 2026

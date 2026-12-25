@@ -1,0 +1,6 @@
+  ✗ [pt · claro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · claro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · escuro · letra 100%] lado seguinte (direita) sugerido e não selecionado (L 0)
+  ✗ [pt · escuro · letra 200%] lado seguinte (direita) sugerido e não selecionado (L 0)
+
+152/156 verificações passaram

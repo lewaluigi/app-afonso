@@ -360,7 +360,7 @@ function runCommand(c) {
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
     case 'sleep': if (running('sleep')) return none('O sono já está a contar'); A.q({ v: 'sleep' }); return true;
     case 'tummy': A.q({ v: 'tummy' }); return true;
-    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); A.given({ v: m.id }); return true; }
+    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); lgBegin(c.n, true); lgDraft = []; lgW = null; EXTRA_ACTIONS.mdadd({ v: m.name }); return true; }
   }
   return false;
 }
@@ -655,9 +655,10 @@ function buildReport(mode) {
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // growth page: the newest measurement at any age, the chart up to 6 months, then all of them
-  const keys = Object.keys(WHO).filter(k => growthLast(k));
-  if (keys.length) {
+  const keys = Object.keys(WHO).filter(k => growthLast(k)), pend = typeof msPending === 'function' ? msPending() : [];
+  if (keys.length || pend.length) {
     newPage('Crescimento'); let chart = false;
+    if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }
     for (const key of keys) {
       const pts = growthPoints(key), wh = WHO[key].d, last = growthLast(key), u = key === 'kg' ? 'kg' : 'cm';
       if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Crescimento');
@@ -856,7 +857,7 @@ const APP_VER = 105;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
   [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também", "Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
-  [104, ["O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar."]],
+  [104, ["Um peso escrito em gramas no campo dos quilos já não fica guardado assim: a app pergunta «Querias dizer 2,715 kg?». O mesmo para o comprimento e o perímetro cefálico. Um valor antigo que não seja possível aparece num aviso, com «Corrigir», e não estraga o gráfico.", "O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar.", "Se disseres ou escreveres que o bebé bebeu lixívia ou detergente, ou engoliu uma pilha, a app mostra logo o número de emergência.", "Se uma frase tiver mais do que ficou nos registos, a app diz o que falta antes de guardares."]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
@@ -1080,7 +1081,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
-['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry', 'qrread', 'qrpaste', 'invapp'].forEach(a => VIEW_OK.add(a));
 ['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------

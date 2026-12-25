@@ -1,0 +1,32 @@
+(pt) dei 4 ml de brufen e não quis jantar  => brufen 4
+   104 08,15,21 med AGORA Brufen 4 ml ## note AGORA text=não quis jantar
+   103 08,15,21 med AGORA Brufen não quis jantar 4 ml
+(pt) às 16h bebeu 120 ml e vomitou 20 ml, às 17h dei 5 ml de brufen  => leite 120 @16:00; brufen 5 @17:00
+   104 08,15 feed 21 16:00 m=bottle ml=120 ## note AGORA text=vomitou 20 ml, às 17h dei 5 ml de brufen  [?]
+   104 21 feed 16:00 m=bottle ml=120 ## med 17:00 Brufen 5 ml ## note AGORA text=vomitou 20 ml  [?]
+   103 08,15 feed 21 16:00 m=bottle ml=120 ## feed 21 16:00 m=bottle ml=20 ## med 21 17:00 Brufen 5 ml  [?]
+   103 21 feed 16:00 m=bottle ml=120 ## feed 16:00 m=bottle ml=20 ## med 17:00 Brufen 5 ml  [?]
+(pt) brufen e vitamina D às 14h, 5 ml e 3 gotas  => brufen 5 @14:00; vitamina 3 @14:00
+   104 08 med 21 14:00 Brufen 5 ml ## med 21 14:00 Vitamina D 3 gotas  [?]
+   104 15,21 med 14:00 Brufen 5 ml ## med 14:00 Vitamina D 3 gotas  [?dose]
+   103 08 med 21 14:00 Brufen vitamina D 5 ml  [?]
+   103 15,21 med 14:00 Brufen vitamina D 5 ml  [?dose]
+(pt) dei brufen 5 ml às 8h e às 16h  => brufen 5 @08:00; brufen 5 @16:00
+   104 08 med 21 16:00 Brufen 5 ml ## med AGORA Brufen 5 ml  [?]
+   104 15 med 08:00 Brufen 5 ml ## med 21 16:00 Brufen 5 ml  [?]
+   104 21 med 08:00 Brufen 5 ml ## med 16:00 Brufen 5 ml
+   103 08 med AGORA Brufen 5 ml  [?]
+   103 15 med 08:00 Brufen 5 ml  [?]
+   103 21 med 20:00 Brufen 5 ml  [?]
+(pt) dei sessenta e dois vírgula cinco mg de paracetamol  => paracetamol 62,5
+   104 08,15,21 med AGORA Paracetamol 62,5 mg
+   103 08,15,21 med AGORA Mg paracetamol  [?]
+(pt) paracetamol mil e duzentos miligramas  => paracetamol 1200
+   104 08,15,21 med AGORA Paracetamol 1200 miligramas  [?dose]
+   103 08,15,21 med AGORA Paracetamol mil miligramas  [?]
+(pt) ben-u-ron 3 ml às 18h, agora vou dar banho  => ben-u-ron 3 @18:00
+   104 08,15 med 21 18:00 Ben-u-ron 3 ml ## note AGORA text=Agora vou dar banho  [?]
+   104 21 med 18:00 Ben-u-ron 3 ml ## note AGORA text=Agora vou dar banho  [?]
+   103 08,15 med 21 18:00 Ben-u-ron 3 ml ## note AGORA text=Agora vou dar banho  [?]
+   103 21 med 18:00 Ben-u-ron 3 ml ## note AGORA text=Agora vou dar banho  [?]
+7 mostradas de 7

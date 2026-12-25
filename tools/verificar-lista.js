@@ -8,7 +8,7 @@ module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
   app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('assistente', 'npal'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
-  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar');
+  app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar'); add('sincronizacao', 'convite', ['node', A('convite')]); add('sincronizacao', 'lerqr', ['node', A('lerqr')]); // «Ler QR» e «Abrir na app» (104)
   app('dados', 'dados');
   // dados seguros e só no telemóvel (103): apagar, cópias internas, estragos, recuperar, versões; e a rede
   for (const [k, c] of [['1', 'apagar,copias,espaco'], ['2', 'estragado,apagado'], ['3', 'versoes'], ['4', 'importar,remover,pasta']]) add('salvar', 'salvar-' + k, ['node', A('salvar'), c], { t: 60 });
@@ -17,6 +17,7 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of [['1', 'cinco_minutos_depois,repartido,versao_antiga,so_apagados,vazio_com_apagados,remover_estragado'], ['2', 'outro_bebe,pendente,sete_dias,alterado,duas_vezes,mal_escrita,repor_na_familia,chavetas,familia_sem_copias,lugar_ocupado'], ['3', 'removido_repartido,rui_fica,saltar_relogio,vazio_da_lista,da_lista_o_mais_recente,so_na_antiga,saltado_fica,doze_soltas,vazio_dois_no_lugar,vazio_so_o_segundo,dois_lugares']]) add('salvar', 'juntar-' + k, ['node', 'tests/assistente/salvar2/juntar.js', c], { t: 90 }); // o que o verificador independente encontrou
   for (const [k, c] of [['1', 'registo'], ['2', 'varios,editar,cronometro,outroBebe,lugar,numero'], ['3', 'primeiroUso,apagadoAntes,estragado'], ['4', 'registaLogo,semBase,cheio,depois102,lugar102,perfilFamilia'], ['5', 'outroDepois,duasMortes'], ['6', 'bebeNovo,doisSemCopia,primeiroSemBase,estragadoPerdido'], ['7', 'aposRecuperar,segundoComCopia'], ['8', 'aposSaltar,doisVazios']]) add('salvar', 'morta-' + k, ['node', 'tests/assistente/salvar2/morta.js', c], { t: 60 }); // T-103m: a app morta logo depois de um registo
   for (const f of ['atualizar-partida', 'corte', 'voltar', 'aviso-anular', 'linguas']) add('salvar', 'dados-' + f, ['node', `tests/assistente/salvar2/${f}.js`], { t: f === 'atualizar-partida' ? 240 : 90 });
+  add('salvar', 'dados-arranque', ['node', 'tests/assistente/salvar2/arranque.js'], { t: 60 }); // T-104v: os ficheiros pedem-se todos ao mesmo tempo
   // a passagem do GitHub para a família: contagens, falha em cada pedido, dois telemóveis, registos durante, telemóvel cheio
   for (const [n, f, x] of [['contagens', '01-contagens'], ['falhas-1', '02-falhas-em-cada-pedido', 'antes,perdida'], ['falhas-2', '02-falhas-em-cada-pedido', '500,fecha-antes,fecha-depois'], ['dois-telemoveis', '04-dois-telemoveis'], ['durante', '05-durante', 'registos,outrajanela,duasapassar,lento,desligar,entraameio'], ['telemovel', '06-telemovel'], ['quem-nao-usa', '07-quem-nao-usa'], ['visita', '08-visita-e-ficheiro-bom'], ['cheio', '09-cheio-continua-as-claras']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem/' + f + '.js', ...(x ? [x] : [])]);
   for (const [n, f, x] of [['sem-acesso', '04-casos', 'token404'], ['por-ler', '06-mais', 'semLerApagar'], ['outro-bebe', '06-mais', 'outroBebe'], ['token-expirado', '08-token-expirado'], ['outro-ja-passou', '09-outro-ja-passou'], ['marca', '13-marca'], ['adversarial', '14-adversarial']]) add('passagem', 'passagem-' + n, ['node', 'tests/assistente/passagem2/' + f + '.js', ...(x ? [x] : [])]);
@@ -36,8 +37,15 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'medicamentos', { t: 60 }); // um medicamento nunca é trocado por outro (104): registar, perguntar, corrigir e apagar entre nomes parecidos
   app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
+  app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
+  app('assistente', 'dose-ouvida', { t: 420 }); // T-104x: a quantidade ouvida, o botão «Ouvi», «Voltar», a frase à vista, «papá» e as hipóteses
+  app('assistente', 'perigo-conversa'); // T-104z: quedas e engasgos na conversa contínua, e o centro antivenenos só em Portugal
+  app('assistente', 'medidas'); // T-104p: pesos em gramas e medidas impossíveis, em todas as entradas, no gráfico e no PDF
+  app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
   app('assistente', 'pergunta-periodo'); // T-104z: as opções de período dizem o que foi pedido
   app('assistente', 'doses'); // doses: a dose escrita ou dita é a que fica (T-103q)
+  for (const k of ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) add('assistente', 'rede-' + k, ['node', A('rede'), '{url}', '--so500', '--conj=rede-500' + k + '.json'], { t: 45 });
+  app('assistente', 'rede', { t: 60 }); // T-103t: nenhum medicamento dito ou escrito é gravado sem confirmação própria nem se perde sem aviso
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   app('app', 'caixa');
   // voz
@@ -51,7 +59,9 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'conversa-casos', ['node', V + 'conversa-casos.js']);
   add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
-  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
+  add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 });
+  for (const v of ['a998118', '9c47843', '3c1b154']) add('atualizacao', 'misturas-' + v, ['env', 'DE=' + v, 'node', 'tests/assistente/salvar2/misturas.js', '6'], { t: 600 }); // T-104x: com as versões de teste anteriores, em que a dose vinha escrita, e com a 103
+  add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);

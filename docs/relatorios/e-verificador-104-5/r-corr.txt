@@ -1,0 +1,29 @@
+REGISTO-NOVO 104 (pt) «a fralda das 10h50 também tinha xixi» esp L 22T10:50 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Fralda: xixi | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 104 (pt) «a sesta da tarde acabou às 17h» esp L 22T15:00 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Sesta (a dormir) | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 104 (pt) «a mamada do meio-dia foi do lado direito» esp L 22T12:00 lista 0
+     Que lado? | Cancelar | Esquerda | Direita | As duas | Saltar | Guardar já | 1 de 2
+REGISTO-NOVO 104 (pt) «registei mal o brufen, foi às 18h40» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+FALTA-NA-LISTA 104 (pt) «troquei os medicamentos, o das 19h10 era ben-u-ron» esp L 22T19:10 lista 3
+     Qual destes registos? | Cancelar | «~» | Parece falar de um registo já feito. Abre-o para o corrigir ou apagar. | Ben-u-ron · 4 ml · dado · 10:15 | Ben-u-ron · 4 ml · dado · Ontem 14:00 | Ben-u-ron · 3,5 ml · dado · 20/12/2026 15:00 | É um registo novo
+REGISTO-NOVO 104 (pt) «muda a hora do ben-u-ron para as 10h45» esp L 22T10:15 lista 0
+     Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 104 (pt) «anula o brufen, ele cuspiu tudo» esp L 22T19:10 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 104 (en) «the 2pm temperature should be 38.1» esp L 22T14:00 lista 0
+     I did not catch the time well. Was it at 20:00? | Cancel | Yes, at 20:00 | Due now | Another time | OK | Skip | Save now | 1 of 1
+REGISTO-NOVO 104 (en) «the afternoon nap ended at 4:45» esp L 22T15:00 lista 0
+     I understood 1 entry | Cancel | ~ | Fix the text | Nap (asleep) | Today | × | Save | Tap an entry to correct it. Check the times. | I got this wrong
+REGISTO-NOVO 104 (fr) «la dernière couche est en double» esp L 22T17:30 lista 0
+     Pipi, caca ou les deux ? | Annuler | Pipi | Selles | Les deux | Passer | Enregistrer maintenant | 1 sur 1
+REGISTO-NOVO 104 (pt) «tira 10 ml ao biberão das 10h30» esp L 22T10:30 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 104 (pt) «mete 3 ml no brufen das 13h40» esp L 22T13:40 lista 0
+     Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Mete no Brufen das | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal
+REGISTO-NOVO 104 (pt) «o primeiro biberão de hoje foram 100 ml» esp L 22T06:45 lista 0
+     Que leite? | Cancelar | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1
+REGISTO-NOVO 104 (pt) «o brufen da manhã estava mal, eram 2,5 ml» esp L 22T07:30 lista 0
+     A que horas foi? | Cancelar | Brufen · dado · 09:00 | 07:00 | 09:00 | 11:00 | Outra hora | OK | Saltar | Guardar já | 1 de 3
+104 {"certo":48,"REGISTO-NOVO":13,"FALTA-NA-LISTA":1}

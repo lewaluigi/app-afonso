@@ -1,4 +1,6 @@
 'use strict';
+// Half an update: the page of 102 or 103 does not bring periodos.js, and without it nothing opens. It is asked for right here.
+if (typeof pdIn !== 'function' && typeof document !== 'undefined' && document.readyState === 'loading' && !document.querySelector('script[src="periodos.js"]')) document.write('<script src="periodos.js"><\/script>');
 /* Answers of the local assistant: from what nlu.js understood and what askdata.js computes, a short answer with the
    important number in large, one line of context, a small 7-day chart where it helps, 2 or 3 follow-up questions,
    an action button when there is one, and on top the reading of the question ("Biberões · hoje") with one-tap
@@ -63,7 +65,9 @@ function askReading(P, over) {
 function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
+  const tox = typeof toxSaid === 'function' && toxSaid(P.raw || ''), dg = P.danger; if (tox || dg) { P.intent = A.intent = 'alarm'; P.ent = P.ent || {}; if (tox || dg.grave) P.ent.severe = true; A.interp = null; if (dg) A.how = dg.how; } // (whatever else the sentence says)
   if (P.intent === 'alarm') return askAlarm(P, A);
+  if (over == null && typeof mdDoseAsk === 'function' && mdDoseAsk(P.raw || '')) { A.lead = 'A app não indica doses de medicamentos.'; A.ctx.push('Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.'); A.why = 'A app só guarda as tomas que registas. Não indica doses.'; A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; return A; }
   // unsure: two readings and "something else"
   if (over == null && (P.alts && P.alts.length || P.palts)) return askClarify(P, A);
   if (P.intent === 'unknown') return askClarify(P, A);
@@ -307,15 +311,15 @@ function askNormal(D, k, R, P, A) {
 
 function askGrowth(D, k, A) {
   const L = adLast(D, k);
-  A.interp = { kind: k, period: { p: 'birth' } };
-  if (!L) { const s = S(); if (k === 'weight' && +s.bw > 0) { A.lead = 'Peso ao nascer'; A.big = `${dc(+s.bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', 'Ainda não há pesagens registadas.'); }
+  A.interp = { kind: k, period: { p: 'birth' } }; const pend = (typeof msPending === 'function' ? msPending() : []).filter(x => (MS_OF[x.key] || x.key) === (k === 'weight' ? 'kg' : 'cm')); if (pend.length) A.ctx.push(msCount(pend.length) + ' ' + msLine(pend[0]) + '.');
+  if (!L) { const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (k === 'weight' && bw) { A.lead = 'Peso ao nascer'; A.big = `${dc(bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', pend.length ? 'Ainda não há uma medição que se possa usar.' : 'Ainda não há pesagens registadas.'); }
   const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
   A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
   if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
   if (k === 'weight') {
     const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
     if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
-    const bw = +S().bw; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
+    const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
   }
   A.why = 'As curvas são as da OMS. Um ponto isolado diz pouco: o que conta é o andamento ao longo das semanas.';
   A.sugg = ['Quanto mede?', 'Quando é a próxima consulta?']; A.act = { a: 'tab', v: 'health', label: 'Ver o crescimento' };
@@ -343,6 +347,10 @@ function askAlarmLog(P, A) {
   if (recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
   return A;
 }
+// what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
+function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
+// the sentence itself says that the baby is unconscious, has a seizure or breathes badly
+const askGrave = t => NLU_SEVERE.test(nluFlat(t)) || typeof hurtFind === 'function' && !!(hurtFind(t) || {}).grave || /\bpassed out\b/i.test(t);
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
@@ -351,7 +359,10 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
-    A.sugg = []; return askAlarmLog(P, A);
+    // Portugal only, by the country and not by the language: the poison centre (gov.pt, inem.pt), after 112
+    if (c.tox && typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '')) { A.tox = c.tox; if (!askGrave(P.raw || P.n || '')) A.lead = `Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o ${c.e}.`; }
+    if (P.danger) askLogIt(P, A);
+    A.sugg = []; return P.danger ? A : askAlarmLog(P, A); // (a danger said has its own button, askLogIt)
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
   if (c.health) A.ctx.push(tx('Aconselhamento: {a}.', { a: c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') }));
@@ -360,7 +371,8 @@ function askAlarm(P, A) {
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Quando a pergunta fala de um sinal de alarme, a resposta começa sempre pelo contacto de emergência.';
   A.sugg = ['Quando procurar ajuda urgente?', 'O que dizer ao telefone?'];
-  return askAlarmLog(P, A);
+  if (P.danger) { askLogIt(P, A); A.sugg = []; }
+  return P.danger ? A : askAlarmLog(P, A);
 }
 
 const ASK_HELP = {
@@ -493,7 +505,7 @@ function askRender(A, q) {
   let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
-  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a></div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
+  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc('Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.')}</span><a class="btn wide callbig" href="tel:800250250">Ligar 800 250 250</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
   else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
@@ -549,8 +561,8 @@ function askShow(P, over, q) {
 }
 // Asks a question typed or said. ctx keeps the previous question for "e ontem?".
 function askRun(text) {
-  const q = String(text || '').trim().slice(0, 300); if (!q) return null;
-  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q;
+  const dg = askState.danger, q = dg ? dg.q : String(text || '').trim().slice(0, 300); if (!q) return null;
+  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q; if (dg) P.danger = dg;
   askState.q = q;
   if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };
   askState.hist.push(q); if (askState.hist.length > 30) askState.hist.shift();
@@ -572,6 +584,7 @@ const ASK_ACTIONS = {
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
     if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { lgBegin(askState.A.logText, false); const plan = lgPlan(askState.A.logText); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
+    if (a.a === 'toxlog') { const h = askState.A.how || {}, t = askState.full || askState.q; const el = $('#lgin'); document.body.classList.remove('open'); lgToxPass = true; try { if (h.talk) lgTalk(t); else lgSubmit(t, h.voice); } finally { lgToxPass = false; } if (el && document.body.classList.contains('open')) el.value = ''; /* (the sheet has the words; without it they stay in the box) */ return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });
@@ -597,10 +610,11 @@ function askOpen(text) {
 askState.hist2 = []; // what was asked in this session and the first line of each answer
 const askRun0 = askRun;
 askRun = function (text) {
+  askState.full = String(text || '').trim();
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.

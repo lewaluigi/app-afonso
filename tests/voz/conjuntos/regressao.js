@@ -88,5 +88,37 @@ module.exports = [
   ['pt', 'fez xixi às 9, às 11 e à uma', [{ t: 'nappy', wet: true, at: '9:00', h12: true }, { t: 'nappy', wet: true, at: '11:00', h12: true }, { t: 'nappy', wet: true, at: '1:00', h12: true }]],
   ['pt', 'tem 38 de febre. depois fez cocó e contou trinta e oito', [{ t: 'temp', c: 38 }, { t: 'nappy', dirty: true }]],
   // «quarenta» longe de uma palavra de febre não é febre
-  ['pt', 'tomou ben-u-ron. tirei 80 ml da direita. depois extraí quarenta mil', [{ t: 'med', med: 'Ben-u-ron' }, { t: 'pump', ml: 80, side: 'R' }, { t: 'pump', ml: 40 }]]
+  ['pt', 'tomou ben-u-ron. tirei 80 ml da direita. depois extraí quarenta mil', [{ t: 'med', med: 'Ben-u-ron' }, { t: 'pump', ml: 80, side: 'R' }, { t: 'pump', ml: 40 }]],
+  // T-104y: ir à consulta é um registo à parte (a 104 perdia-o quando havia medidas), e a idade nunca é o peso («com 2 meses pesou 5,2 kg» dava 2 kg)
+  ['pt', 'foi à consulta dos quatro meses, pesou 6 quilos e 300 e mede 62 cm', [{ t: 'note' }, { t: 'weight', kg: 6.3 }, { t: 'height', cm: 62 }]],
+  ['pt', 'foi à consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt-BR', 'foi na consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['en', 'went to the 2 month checkup, weighed 5.2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'com 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'aos 4 meses pesa 6,1 kg e mede 62 cm', [{ t: 'weight', kg: 6.1 }, { t: 'height', cm: 62 }]],
+  ['pt-BR', 'com 3 meses pesou 5,9 kg', [{ t: 'weight', kg: 5.9 }]],
+  ['es', 'con 2 meses pesó 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['en', 'at 2 months weighed 5.2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['fr', 'à 2 mois pèse 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'fomos à consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'às 2 semanas pesou 4,1 kg', [{ t: 'weight', kg: 4.1 }]],
+  ['es', 'fui a la consulta de los 2 meses y pesó 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['fr', 'allés à la consultation des 2 mois, pèse 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'consulta dos 2 meses, pesou 5,2 kg', [{ t: 'note' }, { t: 'weight', kg: 5.2 }]],
+  ['pt', 'na consulta dos 2 meses pesou 5,2 kg', [{ t: 'weight', kg: 5.2 }]],
+  // T-104z: a idade antes ou depois da medida, em dias, semanas e meses, nas cinco línguas
+  ['pt', 'com 10 dias pesava 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['pt', 'pesou 5,2 kg aos 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['pt', 'com 6 semanas mede 55 cm', [{ t: 'height', cm: 55 }]],
+  ['pt-BR', 'com 10 dias pesava 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['pt-BR', 'pesou 5,2 kg com 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['pt-BR', 'com 6 semanas mede 55 cm', [{ t: 'height', cm: 55 }]],
+  ['en', 'at 10 days she weighed 3.4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['en', 'weighed 5.2 kg at 2 months', [{ t: 'weight', kg: 5.2 }]],
+  ['en', 'at 6 weeks she measures 55 cm', [{ t: 'height', cm: 55 }]],
+  ['es', 'con 10 días pesaba 3,4 kg', [{ t: 'weight', kg: 3.4 }]],
+  ['es', 'pesó 5,2 kg a los 2 meses', [{ t: 'weight', kg: 5.2 }]],
+  ['es', 'con 6 semanas mide 55 cm', [{ t: 'height', cm: 55 }]],
+  ['fr', 'il pesait 5,2 kg à 2 mois', [{ t: 'weight', kg: 5.2 }]],
+  ['fr', 'à 6 semaines mesure 55 cm', [{ t: 'height', cm: 55 }]]
 ];

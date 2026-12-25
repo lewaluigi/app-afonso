@@ -1,0 +1,24 @@
+pt|febre 38,5, dei ben-u-ron 2 ml|ALARME
+pt|tem febre, dei ben-u-ron 2 ml|ALARME
+pt|está com febre e dei ben-u-ron 2 ml às 14h|ALARME
+pt|tem 38,2 dei ben-u-ron 2 ml|ALARME
+pt|febre|ALARME
+pt|dei ben-u-ron 2 ml porque está com febre|ALARME
+pt|a febre não baixa, dei ben-u-ron 3 ml às 14h|ALARME
+pt|a febre voltou, dei ben-u-ron 3 ml às 14h|ALARME
+pt|febre muito alta, dei brufen 3 ml|ALARME
+pt|está a arder em febre, dei brufen 3 ml|ALARME
+pt|febre e está sempre a dormir, dei brufen 3 ml|ALARME
+pt|febre e recusa beber, dei brufen 3 ml|ALARME
+pt|febre e tem a barriga dura, dei ben-u-ron 3 ml|ALARME
+pt|febre e gemidos, dei ben-u-ron 3 ml|ALARME
+pt|febre e está cinzento, dei ben-u-ron 3 ml|ALARME
+en|has a fever, gave calpol 2 ml|ALARME
+en|fever and hasn't had a wet nappy all day, gave calpol 3 ml|ALARME
+en|high fever, very sleepy, gave calpol 3 ml|ALARME
+es|tiene fiebre, le di apiretal 2 ml|ALARME
+es|fiebre alta y no quiere comer, le di apiretal 3 ml|ALARME
+fr|il a de la fièvre, donné doliprane 2 ml|ALARME
+fr|fièvre et il est très somnolent, donné doliprane 3 ml|ALARME
+br|tá com febre, dei dipirona 4 gotas|ALARME
+br|febre e prostrada, dei dipirona 6 gotas|ALARME

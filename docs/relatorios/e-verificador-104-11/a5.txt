@@ -1,0 +1,17 @@
+us|M|-|weighs 12 lb 4 oz and formula 5 oz at 10
+us|M|-|weighs 12 lb 4 oz and bottle 5 oz at 10
+us|M|-|weighs 12 lb 4 oz and 5 oz of formula at 10
+us|M|-|weighs 12 lb 4 oz, formula 5 oz at 10
+us|M|-|weighs 12 lb and formula 5 oz at 10
+us|M|-|weighs 12 lb 4 oz and drank 5 oz of formula at 10
+us|M|-|weighs 12 lb 4 oz, 5 oz at 10
+us|N|-|weighs 7 lb 4 oz, 60 ml at 10
+en|N|-|weighs 7 lb 4 oz, 60 ml at 10
+en|N|-|weighs 3.29 kg, 60 ml at 10
+en|N|-|weighs 7 lb, 60 ml at 10
+en|M|-|weighs 12 lb 4 oz and 2.5 ml of calpol at 10
+us|M|-|weighs 12 lb 4 oz and tylenol 2.5 ml at 10
+us|M|-|tylenol 2.5 ml at 10 and weighs 12 lb 4 oz
+us|M|-|gave 2.5 ml of tylenol at 10 and 4 oz of formula, weighs 12 lb
+us|M|-|gave 2.5 ml of tylenol at 10 and 4 oz of formula
+us|M|-|weighs 5.2 kg and tylenol 2.5 ml at 10

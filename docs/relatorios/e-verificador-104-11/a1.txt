@@ -1,0 +1,40 @@
+en|M|kg=5.557|weighs 12 lb 4 oz and drank 4 oz at 10
+en|M|kg=5.443|she weighs 12 lb, 4 oz of formula at 10
+en|M|kg=5.443|weighs 12 pounds and 4 oz bottle at 10am
+en|M|kg=5.443|weighed 12 lbs, 5 ounces of milk at 1pm
+en|M|-|weighed 12 lb and drank 5 oz at 1pm
+en|M|kg=5.443|weight 12 lb. 3 oz formula at 9am
+en|M|-|bottle of 4 oz at 10, weighs 12 lb 6 oz
+en|M|-|took 3 oz and 5 oz bottles at 9 and 12
+us|M|kg=5.443|she weighs 12 lb, 4 oz of formula at 10
+us|M|kg=5.443|weighs 12 pounds and 4 oz bottle at 10am
+us|M|kg=5.557|weighs 12 lb 4 oz
+us|M|kg=5.557|weighs twelve pounds four ounces and drank five ounces at 10
+us|N|-|weighs 7 lb 15 1/2 oz
+us|N|-|weighs 7 lb 4.5 oz, wet diaper at 9
+us|N|-|weighs 7 lb 11
+us|N|-|weighs 116 oz
+us|N|-|weighed 7lbs4oz
+us|N|-|weighs 7 lb 4 oz and slept from 9 to 11
+us|M|-|gave 2.5 ml of tylenol at 10, weighs 12 lb 4 oz
+us|M|-|weighs 12 lb 4 oz, 5 ml of tylenol at 10
+us|M|-|4 oz at 10, 12 lb
+pt|M|-|pesa 12 libras, 4 onças de leite às 10
+pt|M|-|pesa 12 libras e 4 onças de leite às 10
+pt|M|-|pesa 12 libras e bebeu 4 onças às 10
+es|M|-|pesa 12 libras y 4 onzas de leche a las 10
+es|M|-|pesa 12 libras y tomó 4 onzas a las 10
+fr|M|-|elle pèse 12 livres et 4 onces de lait à 10h
+fr|M|-|elle pèse 5 kg et a bu 4 onces à 10h
+pt|M|-|bebeu 120 milímetros às 10
+pt|M|-|biberão de 90 milímetros de leite às 11
+pt|M|-|dei 5 milímetros de brufen às 10
+pt|M|-|pesa 5 kg e bebeu 120 milímetros às 10
+br|M|-|tomou mamadeira de 120 milímetros às 10
+br|M|-|dei 5 milímetros de dipirona às 10
+en|M|-|bottle of 120 millimetres at 10
+en|M|-|gave 5 millimeters of tylenol at 10
+es|M|-|biberón de 120 milímetros a las 10
+es|M|-|le di 5 milímetros de dalsy a las 10
+fr|M|-|biberon de 120 millimètres à 10h
+fr|M|-|donné 5 millimètres de doliprane à 10h

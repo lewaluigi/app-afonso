@@ -45,7 +45,7 @@ async function telemovel(br, nome, quem, ordem, atraso) {
   const t = { nome, quem, pre: { [ordem[0]]: 'bt:', [ordem[1]]: 'bt2:' }, atraso, limite: null, rede: 1, semRede: false, pg: null, bebe: ordem[0], avisados: [], ultima: 0 };
   const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
     if (p === '/__caca.js') { r.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); return r.end(`window.__cfg=${JSON.stringify({ skew: SK + t.atraso, limite: t.limite, fora: t.semRede })};\n` + SHIM); }
-    fs.readFile(path.join(RAIZ, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } if (p === '/index.html') b = Buffer.from(String(b).replace('<script src="i18n.js">', '<script src="__caca.js"></script><script src="i18n.js">')); r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'cache-control': 'max-age=3600' }); r.end(b); }); });
+    fs.readFile(path.join(RAIZ, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } if (p === '/index.html') b = Buffer.from(String(b).replace('<script src="i18n.js"', '<script src="__caca.js"></script><script src="i18n.js"')); r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'cache-control': 'max-age=3600' }); r.end(b); }); });
   for (;; porta++) { if (porta > 9399) porta = 9300; try { await new Promise((k, n) => { s.once('error', n); s.listen(porta, '127.0.0.1', k); }); break; } catch (e) { if (e.code !== 'EADDRINUSE') throw e; } } t.url = `http://127.0.0.1:${porta++}/`; t.srv = s;
   t.ctx = await br.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block', reducedMotion: 'reduce', acceptDownloads: true }); t.ctx.setDefaultTimeout(8000);
   await t.ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async r => {
@@ -201,7 +201,9 @@ const ACOES = {
     if (SEMS.has('texto')) return; await casa(t); const [f, esp] = um(FRASES)(agora() + t.atraso); await t.pg.fill('#lgin', f); await t.pg.press('#lgin', 'Enter'); await dorme(15); const ta = agora() + t.atraso, op = 'texto: ' + f;
     for (let i = 0; i < 5 && await t.pg.$('#sheet [data-a="lgwsave"]'); i++) { nota('pergunta', { f, q: await js(t, () => document.querySelector('#sheet').innerText.slice(0, 200)) }); mais(conta, 'texto: a app perguntou'); await clica(t, '#sheet [data-a="lgwsave"]'); await dorme(10); }
     if (!await t.pg.$('body.open #sheet [data-a="lgsave"]')) { const s = await js(t, () => [document.body.classList.contains('open'), document.querySelector('#sheet').innerText.slice(0, 300), document.querySelector('#toast').innerText]); erro('texto sem folha para confirmar', { f, s }); return js(t, () => closeSheet()); }
-    return cria(t, b, op, '#sheet [data-a="lgsave"]', x => { const y = { ...x, t0: ta - 3e3 }; return esp(y); }, ['s0', 's1', 'mid', 'loc']);
+    // um medicamento tem a sua própria confirmação (T-103t): é o toque nela que grava
+    let sel = '#sheet [data-a="lgsave"]'; if (await js(t, () => lgDraft.some(r => r.k === 'med'))) { await clica(t, sel); sel = await js(t, () => document.querySelector('#mddose') ? ((document.querySelector('#sheet [data-a="mdheard"]') || document.querySelector('#sheet [data-a="mdnodose"]')).click(), '#sheet [data-a="mdok"]') : ''); if (!sel) { erro('medicamento sem confirmação própria', { f }); return js(t, () => closeSheet()); } }
+    return cria(t, b, op, sel, x => { const y = { ...x, t0: ta - 3e3 }; return esp(y); }, ['s0', 's1', 'mid', 'loc']);
   },
   async editar(t, b, r) {
     r = r || await escolhe(t, b); if (!r || !await abreRegisto(t, r)) return; const mud = {}, F = async (n, v) => t.pg.fill(`#sheet [name="${n}"]`, v), chip = async (n, v) => { if (r[n] === v) return; await clica(t, `#sheet [data-n="${n}"] [data-v="${v}"]`); mud[n] = v; }; let ts = null;

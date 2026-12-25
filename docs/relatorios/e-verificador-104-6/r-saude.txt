@@ -1,0 +1,7 @@
+pt 2026-08-01 A última medição, de 01/12/2026, foi 6,8 kg, entre os percentis 15 e 50.
+   assistente: Perguntar | Fechar | Quanto pesa? | Peso · desde o nascimento | Peso | Altura | Último peso, 01/12/2026 | 6,8 kg | Está entre os percentis 15 e 50 das curvas da OMS para rapazes. | Ganho desde 31/08: 
+pt 2025-01-10 A última medição, de 11/11/2026, foi 11,95 kg, sem percentil: as curvas desta app vão até aos 6 meses.
+   assistente: Perguntar | Fechar | Quanto pesa? | Peso · desde o nascimento | Peso | Altura | Último peso, 11/11/2026 | 11,95 kg | Sem percentil: as curvas desta app vão até aos 6 meses. | Ganho desde 11/10: 57 g p
+pt 2023-05-01 A última medição, de 30/11/2026, foi 15,3 kg, sem percentil: as curvas desta app vão até aos 6 meses.
+   assistente: Perguntar | Fechar | Quanto pesa? | Peso · desde o nascimento | Peso | Altura | Último peso, 30/11/2026 | 15,3 kg | Sem percentil: as curvas desta app vão até aos 6 meses. | Ver o crescimento | Quanto
+5595 verificações, 0 falhas

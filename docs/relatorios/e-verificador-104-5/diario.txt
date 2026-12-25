@@ -1,0 +1,153 @@
+pt|B 120 @|biberão de 120
+pt|B 150 @13:00|bebeu 150 ml à uma da tarde
+pt|B 90 @16:40|às 16h40 tomou 90 ml de leite materno
+pt|B 180 @19:00|180 ml de leite adaptado às 19h
+pt|B 100 @08:00 ; B 120 @12:00 ; B 130 @16:00|biberões: 100 às 8h, 120 às 12h e 130 às 16h
+pt|B 110 @|só bebeu 110 ml, não quis mais
+pt|B 110 @ ; S @-|Bebeu 110 ml e adormeceu logo
+pt|B 140 @|deu-lhe a avó um biberão de 140 ml
+pt|B 60 @ ; P @|mamou no peito e ainda bebeu 60 ml de biberão
+pt|P e15 @|mamou 15 minutos do lado esquerdo
+pt|P e10 d5 @|dez minutos na mama esquerda e cinco na direita
+pt|P d8 @17:20|às 17h20 peito direito 8 minutos
+pt|P @11:00|mamou às 11h
+pt|P d @|agora mama direita
+pt|P @ ; N|mamou bem e não bolsou
+pt|P e12 @14:00 ; F w @14:15|14h mamou 12 min à esquerda, 14h15 fralda com xixi
+pt|F d @|fez cocó
+pt|F wd @|fralda com xixi e cocó mole
+pt|F w @18:30|mudei a fralda às seis e meia, só tinha xixi
+pt|F d @09:00 ; F w @13:00|cocó às 9h e xixi às 13h
+pt|F w @|mudei a fralda, xixi, não fez cocó
+pt|F w @|fralda só de xixi, sem cocó
+pt|F d @ || LISTA|a última fralda tinha cocó
+pt|F wd @|fralda cheia, xixi e também cocó
+pt|F d @10:20 ; F w @15:00 ; F w @18:00|fraldas: 10h20 cocó, 15h xixi, 18h xixi
+pt|S 13:00-14:30|dormiu a sesta da uma às duas e meia
+pt|S 15:10-16:00|sesta das 15h10 às 16h
+pt|S 19:15-20:00|dormiu 45 minutos
+pt|S 21T21:00-22T07:00|dormiu das nove da noite às sete da manhã
+pt|S 16:45-17:15|adormeceu às 16h45 e acordou às 17h15
+pt|S 09:15-09:45|dormiu meia hora e acordou às 9h45
+pt|S 14:00-15:40|esteve a dormir desde as 14h até às 15h40
+pt|S 19:50-|adormeceu há 10 minutos
+pt|S @-|já está a dormir
+pt|N @|não dormiu a sesta
+pt|N @|hoje não quis a sopa
+pt|C sopa @|comeu a sopa toda
+pt|C pera @16:00|lanchou uma pera cozida às 16h
+pt|C cenoura @12:30|almoçou puré de cenoura às 12h30, comeu só metade
+pt|C iogurte @ |comeu iogurte e não gostou
+pt|C frango @ ; C banana @ || C frango @|jantou frango com arroz e banana de sobremesa
+pt|C sopa @12:00 ; C maçã @16:00|sopa ao meio-dia e maçã às 16h
+pt|C papa @ ; N|comeu a papa mas não quis a fruta
+pt|T 37,8 @|tem 37,8
+pt|T 38,4 @17:00|38,4 às 17h
+pt|T 38,1 @09:00 ; T 37,5 @13:00|temperatura 38,1 às 9h e 37,5 às 13h
+pt|T 36,9 @|já não tem febre, 36,9
+pt|T 38 @|trinta e oito de febre
+pt|W 6,9 @|pesa 6,9 kg
+pt|W 7,25 @|pesou sete quilos e duzentos e cinquenta
+pt|H 66 @|mede 66 cm
+pt|W 7,1 @ ; H 67 @|consulta: 7,1 kg e 67 cm
+pt|W 6,8 @19T|pesou 6,8 kg no sábado
+pt|BA @|tomou banho
+pt|BA @18:45|banho às 18h45
+pt|BA @ ; F w @ ; B 160 @|banho, fralda com xixi e biberão de 160 ml
+pt|S 13:00-14:00 ; B 130 @14:10 ; F d @14:30|dormiu das 13h às 14h, bebeu 130 ml às 14h10 e fez cocó às 14h30
+pt|F wd @07:00 ; P e10 @07:15 ; S 08:30-09:30|7h fralda xixi e cocó, 7h15 mamou 10 min esquerda, dormiu das 8h30 às 9h30
+pt|B 120 @21T23:00|ontem às 23h bebeu 120 ml
+pt|B 120 @03:00|às 3 da manhã bebeu 120 ml
+pt|B 120 @21T15:00|biberão de 120 ml às 15h, isto foi ontem
+pt|F d @|troquei a fralda, tinha cocó
+pt|F w @ ; P @|troquei a fralda de xixi e depois mamou
+pt|P e @|troquei de lado, agora mama à esquerda
+pt|S 18:00-19:00|apaguei a luz às 18h e dormiu até às 19h
+pt|B 100 @|enganei a fome dele com 100 ml de leite
+pt|B 130 @|o biberão era de 150 ml mas só bebeu 130 ml
+pt|B 90 @|ele tinha fome, bebeu 90 ml
+pt|B 60 @17:00 ; B 60 @19:00|bebeu 60 ml às 17h e outros 60 ml às 19h
+pt|N @|bolsou depois de comer
+pt|N @|vomitou duas vezes
+pt|N @|está com tosse e ranho
+pt|N @|amanhã tem consulta às 10h
+pt|N @|hoje sorriu pela primeira vez
+pt|N @|amanhã vamos começar a sopa
+pt|E 80 @|tirei 80 ml de leite com a bomba
+pt|E 60 @07:00|extração de 60 ml às 7h
+pt|B 120 @|mais um biberão, 120 ml
+pt|B 120 @18:00 || LISTA|O biberão das 18h foi de 120 ml
+pt|F w @ |mais uma fralda de xixi
+pt|TT 5 @|esteve 5 minutos de barriga para baixo
+pt|B 120 @|bebeu 120 ml, falta arrotar
+pt|S 13:00-15:00 ; N|dormiu a sesta das 13 às 15 e não quis lanchar
+pt|B 90 @12:00 ; B 90 @15:00|já tinha bebido 90 ml às 12h e bebeu mais 90 ml às 15h
+pt|C sopa @ ; B 100 @|comeu a sopa e tomou 100 ml de leite
+pt-BR|B 120 @|tomou uma mamadeira de 120 ml
+pt-BR|B 90 @15:00|mamadeira de 90 ml às 3 da tarde
+pt-BR|F d @|fez cocô
+pt-BR|F w @17:00|troquei a fralda às 17h, só xixi
+pt-BR|S 14:00-15:30|cochilou das 14h às 15h30
+pt-BR|P e10 @|mamou 10 minutos no peito esquerdo
+pt-BR|T 37,9 @|tá com 37,9 de febre
+pt-BR|C papinha @12:00|comeu papinha ao meio-dia
+pt-BR|N @|não quis comer hoje
+pt-BR|BA @19:00|dei banho às 19h
+pt-BR|S 19:30-20:00|tirou uma soneca de meia hora
+pt-BR|F w @08:00 ; F d @12:00|xixi às 8h e cocô às 12h
+pt-BR|B 150 @ ; S @-|mamou 150 ml e já está dormindo
+pt-BR|W 7 @|está pesando 7 quilos
+pt-BR|B 100 @21T22:00|ontem às 22h tomou 100 ml
+en|B 120 @|120 ml bottle
+en|B 150 @15:00|had 150 ml of formula at 3pm
+en|P e10 @|nursed 10 minutes on the left
+en|P e8 d6 @|breastfed 8 min left and 6 min right
+en|F w @|wet nappy
+en|F d @14:00|poo at 2pm
+en|F wd @|changed him, wee and poo
+en|S 13:00-14:15|napped from 1pm to 2:15pm
+en|S 19:15-20:00|slept for 45 minutes
+en|S @-|she's asleep now
+en|T 38.2 @|temperature 38.2
+en|C banana @|ate some mashed banana
+en|C carrot @12:00|carrot puree at noon, only ate half
+en|BA @18:30|bath at 6:30pm
+en|W 7.2 @|weighs 7.2 kg
+en|N @|didn't nap this afternoon
+en|F d @09:00 ; F w @11:00|dirty nappy at 9am, wet one at 11am
+en|B 120 @ ; F w @|drank 120 ml and had a wet nappy
+en|B 90 @|he only had 90 ml
+en|N @|we're going to the doctor tomorrow at 10
+en|S 09:30-10:00|slept half an hour and woke at 10am
+es|B 120 @|biberón de 120 ml
+es|B 100 @17:00|tomó 100 ml a las 5 de la tarde
+es|P e10 @|mamó 10 minutos del pecho izquierdo
+es|F d @|hizo caca
+es|F w @13:00|pañal con pis a las 13h
+es|S 14:00-15:00|durmió de 14h a 15h
+es|S 15:30-16:30|siesta de las tres y media a las cuatro y media
+es|T 38 @|tiene 38 de fiebre
+es|C plátano @|ha comido plátano
+es|BA @19:00|baño a las 19h
+es|W 6,5 @|pesa 6,5 kg
+es|N @|no quiso cenar
+es|F d @08:00 ; F w @10:00|caca a las 8h, pis a las 10h
+es|B 130 @ ; S @-|tomó 130 ml y ya está dormido
+es|B 120 @21T21:00|ayer a las 21h tomó 120 ml
+es|N @|mañana tenemos vacuna a las 9
+fr|B 120 @|biberon de 120 ml
+fr|B 150 @16:00|il a bu 150 ml à 16h
+fr|P e10 @|tétée de 10 minutes à gauche
+fr|F d @|il a fait caca
+fr|F w @17:00|couche pipi à 17h
+fr|S 13:00-14:30|sieste de 13h à 14h30
+fr|S @-|elle vient de s'endormir
+fr|T 38,3 @|il a 38,3 de fièvre
+fr|C purée @12:00|purée de carottes à midi
+fr|BA @18:00|bain à 18h
+fr|W 7 @|il pèse 7 kg
+fr|N @|elle n'a pas voulu manger
+fr|F d @09:00 ; F w @11:30|caca à 9h, pipi à 11h30
+fr|B 90 @ ; F wd @|elle a bu 90 ml et a fait pipi et caca
+fr|B 120 @21T22:00|hier à 22h il a bu 120 ml
+fr|N @|demain on a rendez-vous à 10h

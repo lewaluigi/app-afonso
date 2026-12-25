@@ -32,9 +32,9 @@ async function rede(ctx, w) {
     return J(200, null);
   });
 }
-/* o: { w, lang, tema: day|night|madrugada, w390, h, zoom, apk, novo, ls: {chave: valor}, sw } */
+/* o: { w, lang, tema: day|night|madrugada, w390, h, zoom, apk, novo, ls: {chave: valor}, sw, ua, perm } */
 async function telemovel(b, s, o = {}) {
-  const c = await b.newContext({ locale: { pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' }[o.lang || 'pt'], timezoneId: o.tema === 'madrugada' ? zona(3) : o.tz || 'Europe/Lisbon', viewport: { width: o.larg || 390, height: o.h || 844 }, hasTouch: true, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } /* porta morta: o que escapar à interceção não sai da máquina */, permissions: ['clipboard-read', 'clipboard-write'] });
+  const c = await b.newContext({ locale: { pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' }[o.lang || 'pt'], timezoneId: o.tema === 'madrugada' ? zona(3) : o.tz || 'Europe/Lisbon', viewport: { width: o.larg || 390, height: o.h || 844 }, hasTouch: true, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } /* porta morta: o que escapar à interceção não sai da máquina */, permissions: o.perm || ['clipboard-read', 'clipboard-write'], ...(o.ua ? { userAgent: o.ua } : {}) });
   c.mundo = o.w || mundo(); const fecha = c.close.bind(c); c.close = async () => { for (const x of c.pages()) await x.goto('about:blank').catch(() => { }); await fecha(); }; // sem app aberta, nenhum pedido fica a meio quando a interceção acaba
   await rede(c, c.mundo); if (o.apk) await c.addInitScript(ANDROID_TESTES, { bk: true, upd: true, nano: false, vosk: false, ...(o.apk === true ? {} : o.apk) });
   await c.addInitScript(o => { try { if (localStorage.getItem('posto')) return; localStorage.setItem('posto', '1'); localStorage.setItem('btp:lang', JSON.stringify(o.lang || 'pt')); const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (!o.novo) { set('me', 'Pai'); set('ver', 9999); set('hideInstall', true); } if (o.tema) set('theme', o.tema === 'day' ? 'day' : 'night'); for (const k in o.ls || {}) set(k, o.ls[k]); } catch (e) { } }, { lang: o.lang, novo: o.novo, tema: o.tema, ls: o.ls });

@@ -45,9 +45,9 @@ const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { laun
 const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 // what has to be gone through before the run counts as complete, by name: an end reached too early is not «passou»
-const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros'];
+const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros', '7. convite'];
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
-const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9 };
+const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2 };
 const went = [], did = {};
 const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
 
@@ -168,6 +168,14 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   // the new APK over the published one, when the published one does not work
   const useNew = () => { let out; try { out = adb(['install', '-r', NEW], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); } ok('1. o APK novo instala por cima do publicado que não funciona', /Success/.test(out), out.trim().split('\n').slice(-1)[0]); sh('logcat -c'); swapped = true; return /Success/.test(out); };
   await part('1. instalar', async () => {
+    // Android 6 encrypts /data on its first start and, when it ends, restarts every service: the app opened in the middle of it would go with them
+    // (boot_completed is already 1). Seen in the runs of 24/12, docs/relatorios/e-emulador-api23.md
+    if (SDK < 24) {
+      const prop = k => sh('getprop ' + k), cifra = () => /^\d+$/.test(prop('vold.encrypt_progress')) && !/trigger_restart_framework/.test(prop('vold.decrypt')), t0 = Date.now();
+      let viu = false; while (cifra() && Date.now() - t0 < 240e3) { viu = true; await sleep(2000); }
+      if (viu) { let bem = 0; while (bem < 3 && Date.now() - t0 < 300e3) { bem = /found/.test(sh('service check activity')) && !/not found/.test(sh('service check activity') + sh('service check package')) && /^package:/.test(sh('pm path android')) ? bem + 1 : 0; await sleep(2000); } }
+      log(viu ? `o Android acabou de cifrar o disco e reiniciou os serviços; esperei ${Math.round((Date.now() - t0) / 1000)} s (vold.decrypt: ${prop('vold.decrypt')})` : `o Android não está a cifrar o disco (progresso «${prop('vold.encrypt_progress')}», vold.decrypt «${prop('vold.decrypt')}»)`);
+    }
     let out; try { out = adb(['install', '-r', OLD], { timeout: 240000 }); } catch (e) { out = ((e.stdout || '') + (e.stderr || '')).toString(); }
     const noAbi = /INSTALL_FAILED_NO_MATCHING_ABIS/.test(out);
     installed = ok(`1. o APK publicado instala neste Android (API ${SDK}, ${info.abis})`, /Success/.test(out), out.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | ') + (noAbi ? ' · o APK só traz bibliotecas arm64-v8a e esta imagem do emulador é x86 sem tradução de ARM' : ''), noAbi || !!NEW);
@@ -185,6 +193,13 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     launch(); await sleep(8000); shot('aberta');
     // the published APK broken is why the new one is being published: said, and the new one is the one that has to work
     if (NEW && !usedVar && !inFront()) { ok('ℹ 1. o APK publicado abre', false, resumed(), true); useNew(); launch(); await sleep(8000); shot('aberta-novo'); }
+    // the services of Android itself gone: the system restarted, and why is only in its own log
+    if (/Can't find service/.test(resumed())) {
+      const L = sh('logcat -d -v threadtime -b main -b system -b crash -b events').split('\n'), d = L.findIndex(x => /ServiceManager: service '.*' died/.test(x)), cut = x => x.slice(0, 260);
+      log(`o próprio Android reiniciou; ${L.length} linhas no registo, a primeira morte na ${d + 1}. O que veio antes:\n` + L.slice(Math.max(0, d - 90), d < 0 ? 90 : d + 3).map(cut).join('\n'));
+      log('sinais, exceções e memória:\n' + L.filter(x => /FATAL|Fatal signal|WATCHDOG|\bwatchdog\b|backtrace|Abort message|tombstone|lowmemory|OutOfMemory|Zygote.*exit|VM exiting|am_crash|am_wtf|SurfaceFlinger.*(?:died|error)/.test(x)).slice(0, 40).map(cut).join('\n'));
+      log('ficheiros da morte:\n' + sh('ls -l /data/tombstones /data/anr /data/system/dropbox 2>&1 | tail -30; dmesg 2>&1 | grep -iE "oom|killed|segfault|lowmem" | tail -20; cat /proc/meminfo | head -4'));
+    }
     ok('1. a app abre e fica à frente', inFront(), resumed());
     const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -A12 "Process: ${PKG}" | head -30`);
     ok('1. sem falha fatal no arranque (logcat)', !fatal, fatal || 'nenhuma');
@@ -418,10 +433,13 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     const boasAntes = await page.evaluate(async () => (await svMetas()).filter(m => m.why !== 'estragado').map(m => m.key)); // lidas antes: sem espaço o Android pode não abrir base nenhuma (51241893918)
     const livre = () => +(sh('df -k /data | tail -1').split(/\s+/)[3] || 0), l0 = livre(); for (let k = 0; k < 5 && livre() > 6000; k++) { const x = Math.max(1, livre() - 3000); sh(`fallocate -l ${x}K /data/local/tmp/cheio${k} || dd if=/dev/zero of=/data/local/tmp/cheio${k} bs=1024 count=${x}`, { timeout: 240000 }); await sleep(1500); } /* o Android apaga caches quando falta espaço, e volta a haver algum (51265742296) */ const l1 = livre(); log('espaço livre (KB)', l0, '→', l1);
     // df also counts what the system keeps for itself, 16384 KB in this image (51335066108, 51339395564): nobody can use it. What counts is whether 1 MB more can be written
-    const mais = sh('dd if=/dev/zero of=/data/local/tmp/cheiofim bs=1024 count=1024 2>&1; echo saida=$?; ls -l /data/local/tmp/cheiofim; rm -f /data/local/tmp/cheiofim'), semLugar = /No space left/i.test(mais) && !/saida=0/.test(mais); log('escrever mais 1 MB:', mais.replace(/\s+/g, ' ').slice(0, 300));
+    const umMB = () => sh('dd if=/dev/zero of=/data/local/tmp/cheiofim bs=1024 count=1024 2>&1; echo saida=$?; ls -l /data/local/tmp/cheiofim; rm -f /data/local/tmp/cheiofim'), semEspaco = x => /No space left/i.test(x) && !/saida=0/.test(x);
+    // Android may clear caches right after the last file (51619003998: 37 MB came back): what is left is filled again, until 1 MB more does not fit
+    let mais = umMB(); for (let k = 0; k < 8 && livre() >= 10000 && !semEspaco(mais); k++) { sh(`dd if=/dev/zero of=/data/local/tmp/cheioresto${k} bs=1048576 count=4096`, { timeout: 240000 }); await sleep(1500); mais = umMB(); }
+    const semLugar = semEspaco(mais), l2 = livre(); log('escrever mais 1 MB:', mais.replace(/\s+/g, ' ').slice(0, 300));
     const c0 = boasAntes, nid = await page.evaluate(() => { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); return id; }), rc = await page.evaluate(() => svCopy('diaria')); await page.evaluate(() => { tab = 'home'; msub = ''; closeSheet(); render(true); }); await sleep(500); shot('telemovel-cheio');
     const cheio = await page.evaluate(async id => ({ aviso: document.querySelector('#bkwarn-slot').innerText, disco: LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).some(r => r.id === id), boas: await svMetas().then(l => l.length + ' lidas sem espaço').catch(e => String(e)) }), nid);
-    ok('6. telemóvel cheio (menos de 10 MB livres, ou já não se consegue escrever 1 MB)', l1 < 10000 || semLugar && l1 < 40000, `${l0} KB → ${l1} KB, mais 1 MB: ${semLugar ? 'sem espaço' : 'coube'}`); ok('6. telemóvel cheio: a cópia fez-se, ou a app avisa que não há espaço; nunca em silêncio', rc.ok || /\S/.test(cheio.aviso), J([rc, cheio.aviso]));
+    ok('6. telemóvel cheio (menos de 10 MB livres, ou já não se consegue escrever 1 MB)', l2 < 10000 || semLugar && l2 < 40000, `${l0} KB → ${l2} KB, mais 1 MB: ${semLugar ? 'sem espaço' : 'coube'}`); ok('6. telemóvel cheio: a cópia fez-se, ou a app avisa que não há espaço; nunca em silêncio', rc.ok || /\S/.test(cheio.aviso), J([rc, cheio.aviso]));
     sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); await restart(); await pronto(); const boas = await page.evaluate(async c0 => { const l = (await svMetas()).filter(m => m.why !== 'estragado'); return { faltam: c0.filter(k => !l.some(m => m.key === k)).length, lidas: await Promise.all(l.map(m => svRead(m).then(x => !!x))) }; }, c0); ok('6. telemóvel cheio: libertado o espaço, as cópias que havia estão lá e continuam boas', c0.length > 0 && boas.lidas.length > 0 && boas.lidas.every(x => x === true), J([c0.length, cheio.boas, boas]));
     d = cmp(D, await disco()); ok('6. telemóvel cheio: depois de libertar espaço não falta nenhum registo', d.antes > 200 && !d.falta && !d.mudados, J({ ...d, novo: cheio.disco }));
     // 6e. desinstalar, instalar outra vez e recuperar da pasta
@@ -430,6 +448,42 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     launch(); await sleep(6000); cal = null; await pronto(); t = await folha(); shot('reinstalada'); const vazio = canon(await mem()).size; ok('6. reinstalada: vazia, com «recuperar dados» nas boas-vindas', vazio === 0 && !!await page.$('#sheet [data-a="svopen"]'), vazio + ' · ' + t.slice(0, 200));
     await tapEl('#sheet [data-a="svopen"]'); await sleep(1000); await tapEl('#sheet [data-a="svfolder"]'); await sleep(2000); const p = await escolher('reinstalada'); await sleep(3500); if (!inFront()) { launch(); await sleep(2000); } peek(shot('lista-da-pasta')); const ficheiros = await page.evaluate(() => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].map(x => x.dataset.v)); ok('6. reinstalada: a pasta escolhida mostra as cópias', ficheiros.length > 0, J([p, ficheiros]));
     const novo = fs0.filter(x => /^bebe-copia-\d{4}-/.test(x)).sort().pop(); await page.evaluate(v => [...document.querySelectorAll('#sv-files [data-a="bkread"]')].find(x => x.dataset.v === v).click(), novo); await sleep(2500); await page.fill('#bk-rp', PASS); await page.evaluate(() => document.activeElement.blur()); await tapEl('[data-a="bkrestore"]'); await sleep(5000); d = cmp(A, await disco()); shot('recuperada-da-pasta'); ok('6. reinstalada: tudo recuperado da pasta, igual, registo a registo', igual(d), J(d));
+  });
+
+  // ---------- 7. a ligação do convite (#j=), como a câmara a abre ----------
+  // The camera hands the link to Android as a VIEW intent. The manifests of the APK (apk.yml, apk-beta.yml) have no intent
+  // filter for https, so up to 103 a browser is what opens it, with its own data: the app must be left as it was. Which
+  // one opened it is written down, not required. The code is made up.
+  await part('7. convite', async () => {
+    const cod = 'AF2.' + 'emulador'.repeat(6).slice(0, 43), p = await restart(), url = await p.evaluate(() => location.origin + location.pathname) + '#j=' + cod, fam = () => page.evaluate(() => !!syncCfg), antes = await fam();
+    const podem = [...new Set(sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${url}'`).match(/[\w.]+\/[\w.$]+/g) || [])]; log('quem pode abrir a ligação do convite:', podem.join(', ') || 'ninguém');
+    ok(`7. convite: o APK (${vname()}) ${podem.some(x => x.startsWith(PKG + '/')) ? 'declara-se' : 'não se declara'} capaz de abrir a ligação`, vname() > 103 || !podem.some(x => x.startsWith(PKG + '/')), podem.join(', ') || 'nenhuma atividade');
+    sh('input keyevent KEYCODE_HOME'); await sleep(1500); const saida = sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${url}'`, { timeout: 90000 }); await sleep(6000);
+    const frente = resumed(), at = (/([\w.]+)\/([\w.$]+)/.exec(frente) || [''])[0], nenhuma = /unable to resolve|No Activity found/i.test(saida), quem = nenhuma ? 'ninguém' : at.startsWith(PKG + '/') ? 'APK' : /launcher/i.test(at) || !at ? '' : 'browser'; peek(shot('convite-aberto'));
+    if (nenhuma) ok('ℹ 7. convite: este Android não tem browser, a ligação não abriu', false, saida.slice(0, 200), true);
+    else ok(`7. convite: ligação aberta por: ${quem || '?'}`, !!quem, at + ' · ' + saida.replace(/\s+/g, ' ').slice(0, 300));
+    const reg = sh(`logcat -d | grep -F '${cod}' | head -3`); ok('ℹ 7. convite: o código não fica no logcat do Android', !reg, reg ? 'aparece em: ' + reg.replaceAll(cod, '(código)').slice(0, 300) : 'não aparece', true);
+    if (quem === 'browser') { sh('am force-stop ' + at.split('/')[0]); await restart(); }
+    else await getPage();
+    ok('7. convite: a app não entrou em família nenhuma sem perguntar', await fam() === antes, JSON.stringify({ antes }));
+
+    // «Abrir na app» (104): the intent:// that the invite page opens, read by Android itself (am uses Intent.parseUri, as a
+    // browser does), with the app closed and with it open. The person is asked, and the code is nowhere in Android afterwards.
+    if (vname() < 104) return ok('ℹ 7. convite: este APK ainda não tem «Abrir na app»', false, String(vname()), true);
+    const c2 = 'AF2.' + 'abrirnaapp'.repeat(5).slice(0, 43), uri = `intent://convite#Intent;scheme=${PKG};package=${PKG};S.c=${c2};end`, limpo = t => String(t).replaceAll(c2, '(código)').replace(/\s+/g, ' ').slice(0, 300);
+    const quemAbre = sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${PKG}://convite'`); ok(`${SDK >= 28 ? '' : 'ℹ '}7. convite: o APK recebe o esquema próprio, e só ele`, (quemAbre.match(/[\w.]+\/[\w.$]+/g) || []).every(x => x.startsWith(PKG + '/')) && /InviteActivity/.test(quemAbre), quemAbre.slice(0, 200), SDK < 28); // (Android 6 has no «cmd package»)
+    if (!await page.evaluate(() => typeof invStart === 'function')) return ok('ℹ 7. convite: a página publicada ainda é anterior ao «Abrir na app»', false, 'só se testou o manifesto', true);
+    // what is on the screen: the question of this very code (compared inside the page), or it waits for the sheet that was open
+    const pergunta = async () => { for (let i = 0; i < 20; i++) { const x = await page.evaluate(c => { if (invHeld === c) { document.body.classList.remove('open'); return { espera: true }; } return { certo: pendingJoin === c, folha: document.body.classList.contains('open') ? document.querySelector('#sheet').innerText.slice(0, 80) : '', fam: !!syncCfg }; }, c2); if (x.certo && x.folha) return x; await sleep(700); if (i === 19) return x; } };
+    const abrir = async (nome, prep) => { await prep(); const out = sh(`am start -W '${uri}'`, { timeout: 90000 }); await sleep(4000); const naFrente = inFront(); await getPage(); cal = null; const x = antes ? { certo: true, folha: 'já em família' } : await pergunta(); peek(shot('convite-' + nome)); ok(`7. convite: «Abrir na app» com a app ${nome}: abre e pergunta, sem entrar`, naFrente && x.certo && !!x.folha && await fam() === antes, JSON.stringify(x) + ' · ' + limpo(out)); };
+    await abrir('fechada', async () => { sh(`am force-stop ${PKG}`); await sleep(1500); });
+    ok('7. convite: a página recebe o código uma só vez', await page.evaluate(async () => !((await window.Capacitor.nativePromise('Invite', 'take', {})) || {}).code), '');
+    await page.evaluate(() => closeSheet()); await restart(); await sleep(1500); ok('7. convite: depois de recusar e de abrir outra vez, já não pergunta', await page.evaluate(c => pendingJoin !== c && invHeld !== c, c2), '');
+    await abrir('aberta', async () => { await front(); });
+    const onde = [['logcat', 'logcat -d'], ['atividades', 'dumpsys activity activities'], ['recentes', 'dumpsys activity recents'], ['intents', 'dumpsys activity intents']].filter(([, c]) => +sh(`${c} | grep -F '${c2}' | grep -vc adbd`) > 0).map(x => x[0]); ok('7. convite: o código não fica no logcat nem no que o Android guarda da app', !onde.length, onde.join(', ') || 'não aparece');
+    await page.evaluate(() => closeSheet());
+    // «Ler QR»: Android asks for the camera only after the tap. Said, not required: the emulator may have no camera
+    if (!antes) { await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; /* (reinstalled in part 6 and nobody chosen: closing a sheet asks "Quem está a registar?", on top of the button) */ closeSheet(); tab = 'more'; msub = 'family'; render(true); }); await sleep(800); sh(`pm revoke ${PKG} android.permission.CAMERA`); await sleep(1500); if (!inFront()) launch(); await getPage(); cal = null; await page.evaluate(() => { closeSheet(); tab = 'more'; msub = 'family'; render(true); }); await sleep(800); await tapEl('#view [data-a="qrread"]'); await sleep(3500); const cam = resumed(); peek(shot('ler-qr')); ok('ℹ 7. convite: «Ler QR» faz o Android perguntar pela câmara', /permissioncontroller|packageinstaller/i.test(cam), cam.slice(0, 200), true); sh('input keyevent KEYCODE_BACK'); await sleep(2000); await front(); await getPage(); await page.evaluate(() => closeSheet()); }
   });
 
   finish(info, true);

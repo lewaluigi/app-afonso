@@ -1,0 +1,183 @@
+pt|mamou 10 minutos da esquerda|mamada E 10 min
+pt|7h mamou 12 min|mamada 12 min @07:00
+pt|14h mamou 12 min|mamada 12 @14:00
+pt|14h mamou 12 min e 16h biberão 90|mamada 12 @14:00; leite 90 @16:00
+pt|mamou às 6h, 9h e 12h|3 mamadas ou ASK
+pt|mamou 15 da direita e 10 da esquerda às 7h|D15 E10 @07:00
+pt|bebeu 120 ml às 7h30|leite 120 @07:30
+pt|biberão 90|leite 90
+pt|cento e vinte ml de leite|leite 120
+pt|bebeu cento e cinquenta às sete e meia|leite 150 @07:30
+pt|tomou noventa ml às oito menos dez|leite 90 @07:50
+pt|preparei 150 mas só bebeu 100|leite 100
+pt|deixou 30 ml do biberão de 120|ASK ou 90, nunca 30/120 calado
+pt|bolsou 20 ml|bolsar, sem leite
+pt|bebeu 120 e bolsou 20 ml|leite 120; bolsar
+pt|bolsou 20 ml e depois bebeu mais 60|bolsar; leite 60
+pt|bolsou 20 ml às 7h e mamou às 7h30 10 min|bolsar @07:00; mamada 10 @07:30
+pt|bolsou 20 ml mudei a fralda com xixi|bolsar; fralda xixi
+pt|bolsou uns 20 ml, dormiu 1 hora|bolsar; sono 1h
+pt|xixi às 7h|fralda xixi @07:00
+pt|cocó e xixi agora|ambos
+pt|fralda com cocó amarelo e líquido|cocó
+pt|mudei a fralda, estava seca|fralda seca/nota
+pt|sem cocó há 3 dias|nota; não cocó
+pt|ainda não fez cocó hoje|não cocó
+pt|adormeceu às 13h|sono início @13:00
+pt|dormiu das 13h às 14h30|sono 13:00-14:30
+pt|dormiu da uma às três da tarde|sono 13-15
+pt|dormiu das 22h às 6h|sono ontem 22 a 6
+pt|acordou agora|fim do sono
+pt|dormiu 45 minutos|sono 45
+pt|dormiu hora e meia|sono 90
+pt|sesta de meia hora às 14h|sono 30 @14:00
+pt|acordou às 6h50 e mamou 8 minutos|acorda 06:50; mamada 8
+pt|temperatura 37,2|temp 37,2
+pt|trinta e oito e meio de febre|temp 38,5
+pt|38,9 às 6h|temp 38,9 @06:00
+pt|pesa 5,4 kg|peso 5,4
+pt|pesou 6 quilos e 200|peso 6,2
+pt|mede 62 cm|altura 62
+pt|perímetro cefálico 41|PC 41
+pt|comeu sopa de cenoura às 12h30|sólidos @12:30
+pt|comeu 60 g de papa|sólidos papa 60 g
+pt|não quis a sopa|nota recusa; não comeu
+pt|recusou o biberão|nota; sem leite
+pt|recusou o biberão às 7h mas às 7h30 bebeu 90|leite 90 @07:30
+pt|tomou banho às 19h|banho
+pt|tirei 80 ml de leite com a bomba|extração 80
+pt|extraí 60 da esquerda e 50 da direita|extração 60/50
+pt|consulta amanhã às 10h|consulta/nota futuro
+pt|vacina ontem|vacina ontem
+pt|amanhã vai comer sopa pela primeira vez|NADA nota
+pt|não esquecer fraldas para a creche|nota; sem fralda
+pt|vai dormir em casa da avó|nota; sem sono
+pt|comeu bem, amanhã repito|sólidos/nota
+pt|deu o primeiro sorriso|marco/nota
+pt|está com tosse|sintoma tosse
+pt|está a chorar há uma hora|nota/ajuda
+pt|não respira bem|ALARME
+pt|tem as mãos roxas|ALARME ou pergunta
+pt|quantas fraldas hoje?|pergunta
+pt|quando mamou pela última vez?|pergunta
+pt|quanto bebeu ontem?|pergunta
+pt|apaga a última mamada|lista
+pt|o biberão das 7h foi 90 e não 120|lista/ASK
+pt|enganei-me no biberão|lista
+pt|muda a fralda das 7h para cocó|lista
+pt|mudei a fralda das 7h|fralda @07:00
+pt|esqueci-me de apontar o biberão de 120 às 6h|leite 120 @06:00
+pt|o registo de ontem está errado|lista
+pt|registo: bebeu 100 às 7h|leite 100 @07:00
+pt|mamou 5 min depois do banho|mamada ou ASK
+pt|há 2 horas bebeu 100 ml|leite 100 @-2h
+pt|dormiu mal esta noite|nota
+pt|mamou de 3 em 3 horas|NADA/ASK
+pt|mamou às 2h 10 min, às 5h 15 min e às 7h 8 min|3 mamadas
+pt|biberões: 6h 120, 7h 60|2 leites
+pt|xixi às 5h, 6h e 7h|3 fraldas
+pt|bebeu 200 às 7h e fez cocó às 7h20 e dormiu às 7h40|leite200;cocó;sono
+pt|bebeu 20 ml de água|água 20
+pt|comeu e bolsou 10 ml|sólidos; bolsar
+br|mamou 10 minutos no peito esquerdo|E 10
+br|tomou 120 ml de mamadeira às 7h|leite 120 @07:00
+br|golfou 20 ml|golfada
+br|golfou 20 ml e trocou a fralda|golfada; fralda
+br|fez cocô e xixi às 7h10|ambos @07:10
+br|dormiu das 14h às 15h30|sono
+br|dormiu duas horas e meia|sono 150
+br|tomou banho agora|banho
+br|37,8 de febre|temp 37,8
+br|febre de trinta e oito e dois|temp 38,2
+br|comeu papinha de abóbora|sólidos
+br|não quis a mamadeira|nota
+br|ela não quis mamar, trocamos a fralda com cocô|cocó
+br|tá pesando 7 quilos e meio|peso 7,5
+br|apaga a mamadeira das 7h|lista
+br|anota aí mamadeira de 90 às 6h|leite 90 @06:00
+br|amanhã tem pediatra às 9h|nota
+br|quantas horas ela dormiu hoje?|pergunta
+br|6h mamou 15 min 7h xixi|mamada 15 @06:00; xixi @07:00
+br|mamou às duas da manhã por 20 minutos|mamada 20 @02:00
+br|vai tomar banho depois|NADA
+br|acordou às 6 e dormiu às 7|acorda;dorme
+en|fed 10 min left side|E 10
+en|nursed left 10 right 5 at 7am|E10 D5 @07:00
+en|bottle 4 oz at 7|leite 4 oz(118) @07:00
+en|bottle 120ml|leite 120
+en|drank five ounces|leite 5 oz
+en|7am nursed 12 min|mamada 12 @07:00
+en|7:30 bottle 90 ml, 7:45 poop|leite 90 @07:30; cocó @07:45
+en|spit up 20 ml|bolsar
+en|spit up 20 ml and wet diaper|bolsar; xixi
+en|spit up about an ounce after a 4 oz bottle|bolsar; leite 4 oz
+en|wet diaper at 6|xixi @06:00
+en|poopy diaper|cocó
+en|no poop today|sem cocó
+en|napped 1 to 2:30pm|sono 13-14:30
+en|slept from 9pm to 5am|sono
+en|slept an hour and a half|sono 90
+en|just woke up|acordou
+en|temp 99.5|37,5
+en|temperature 101 at 6am|38,3 @06:00
+en|weighs 12 lb 4 oz|5,56 kg
+en|ate 2 tbsp of avocado|sólidos
+en|refused the bottle|nota
+en|wouldn't nurse, took 60 ml bottle|leite 60
+en|pumped 3 oz|extração
+en|pumped 80 ml at 6:15|extração 80 @06:15
+en|bath at 6pm|banho
+en|not breathing properly|ALARME
+en|delete the last bottle|lista
+en|the 7am bottle was 90 not 120|lista
+en|change the 7am diaper to poop|lista
+en|changed the 7am diaper|fralda
+en|forgot to log a 90 ml bottle at 5am|leite 90 @05:00
+en|how much did she drink today|pergunta
+en|will bring her to doctor tomorrow|nota
+en|don't forget bottles for daycare|nota; sem leite
+en|fed at 1, 4 and 7am|3 mamadas
+en|twenty minutes on the right|D 20
+es|mamó 10 minutos del izquierdo|E 10
+es|tomó 120 ml a las 7|leite 120 @07:00
+es|biberón de ciento veinte|leite 120
+es|regurgitó 20 ml|bolsar
+es|regurgitó 20 ml y cambié el pañal con pis|bolsar; xixi
+es|caca y pis a las 7:20|ambos
+es|durmió de 13 a 15|sono 13-15
+es|durmió hora y media|sono 90
+es|se despertó a las 6:30|acorda
+es|fiebre 38,4|38,4
+es|pesa 6,3 kg|peso
+es|comió puré de calabaza|sólidos
+es|no quiso el puré|nota
+es|mañana tiene revisión a las 10|nota
+es|esta mañana a las 7 tomó 90|leite 90 @07:00
+es|borra la última toma|lista
+es|a las 6h mamó 15 min|mamada 15 @06:00
+es|cuántos pañales hoy|pergunta
+es|no olvidar pañales|nota
+es|se me olvidó apuntar un biberón de 90 a las 5|leite 90 @05:00
+fr|tété 10 minutes à gauche|E 10
+fr|7h tété 12 min|12 @07:00
+fr|biberon de 120 ml à 7h|leite 120 @07:00
+fr|il a bu cent vingt|leite 120
+fr|régurgité 20 ml|bolsar
+fr|il a régurgité 20 ml puis bu 60 ml|bolsar; leite 60
+fr|couche pipi à 6h|xixi @06:00
+fr|caca à 7h10|cocó
+fr|il a dormi de 13h à 14h30|sono
+fr|dormi une heure et demie|sono 90
+fr|il s'est réveillé à 6h45|acorda
+fr|38,7 de fièvre|38,7
+fr|pèse 5,8 kg|peso
+fr|mangé purée de carottes à midi|sólidos @12:00
+fr|a refusé la purée|nota
+fr|demain rendez-vous pédiatre 9h|nota
+fr|supprime le dernier biberon|lista
+fr|le biberon de 7h c'était 90 pas 120|lista
+fr|combien de couches aujourd'hui|pergunta
+fr|j'ai oublié de noter un biberon de 90 ml à 5h|leite 90 @05:00
+fr|ne pas oublier les couches|nota
+fr|tété à 1h, 4h et 7h|3 mamadas
+fr|il respire mal|ALARME

@@ -1,0 +1,372 @@
+[
+ {
+  "102": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle ml=3",
+    "med 22 18:40 name=Brufen das"
+   ],
+   "out": [],
+   "seen": [
+    "A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3",
+    "Percebi 2 registos | Cancelar | o brufen das 18h40 foi 3 ml | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser de outro registo: confirma | × | Biberão · 3 ml | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle ml=3",
+    "med 22 18:40 name=Brufen das"
+   ],
+   "out": [],
+   "seen": [
+    "A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3",
+    "Percebi 2 registos | Cancelar | o brufen das 18h40 foi 3 ml | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser de outro registo: confirma | × | Biberão · 3 ml | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "feed 22 20:00 m=bottle ml=3",
+    "med 22 18:40 name=Brufen das"
+   ],
+   "out": [],
+   "seen": [
+    "A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3",
+    "Percebi 2 registos | Cancelar | o brufen das 18h40 foi 3 ml | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser de outro registo: confirma | × | Biberão · 3 ml | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 3 ml @18:40",
+  "t": "o brufen das 18h40 foi 3 ml"
+ },
+ {
+  "102": {
+   "j": "certo",
+   "inn": [
+    "med 22 18:40 name=Brufen das foram dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | o brufen das 18h40 foram 3 ml | Corrigir o texto | Brufen das foram | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 18:40 name=Brufen das foram dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | o brufen das 18h40 foram 3 ml | Corrigir o texto | Brufen das foram | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 18:40 name=Brufen das foram dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | o brufen das 18h40 foram 3 ml | Corrigir o texto | Brufen das foram | 3 ml · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "M brufen 3 ml @18:40",
+  "t": "o brufen das 18h40 foram 3 ml"
+ },
+ {
+  "102": {
+   "j": "PERG",
+   "inn": [],
+   "out": [],
+   "seen": [
+    "Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | exclui o Alivium das 13h40 | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal"
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "PERG",
+   "inn": [],
+   "out": [],
+   "seen": [
+    "Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | exclui o Alivium das 13h40 | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal"
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "PERG",
+   "inn": [],
+   "out": [],
+   "seen": [
+    "Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | exclui o Alivium das 13h40 | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal"
+   ],
+   "errs": []
+  },
+  "l": "pt-BR",
+  "e": "LISTA",
+  "t": "exclui o Alivium das 13h40"
+ },
+ {
+  "102": {
+   "j": "DIFERE",
+   "inn": [
+    "med 22 20:00 name=Anula o Brufen ele cuspiu tudo"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | anula o brufen, ele cuspiu tudo | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "DIFERE",
+   "inn": [
+    "med 22 20:00 name=Anula o Brufen ele cuspiu tudo"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | anula o brufen, ele cuspiu tudo | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "DIFERE",
+   "inn": [
+    "med 22 20:00 name=Anula o Brufen ele cuspiu tudo"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | anula o brufen, ele cuspiu tudo | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "LISTA",
+  "t": "anula o brufen, ele cuspiu tudo"
+ },
+ {
+  "102": {
+   "j": "PERG",
+   "inn": [
+    "med 22 20:00 name=Registei mal o Brufen"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | 1 parte ficou por perceber | registei mal o brufen, foi às 18h40 | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "PERG",
+   "inn": [
+    "med 22 20:00 name=Registei mal o Brufen"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | 1 parte ficou por perceber | registei mal o brufen, foi às 18h40 | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "PERG",
+   "inn": [
+    "med 22 20:00 name=Registei mal o Brufen"
+   ],
+   "out": [],
+   "seen": [
+    "Percebi 1 registo | Cancelar | 1 parte ficou por perceber | registei mal o brufen, foi às 18h40 | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "LISTA",
+  "t": "registei mal o brufen, foi às 18h40"
+ },
+ {
+  "102": {
+   "j": "PERG",
+   "inn": [
+    "med 22 10:45 name=Muda do Ben-u-ron para"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1",
+    "Percebi 1 registo | Cancelar | muda a hora do ben-u-ron para as 10h45 | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora: ficou 10:45 | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "PERG",
+   "inn": [
+    "med 22 10:45 name=Muda do Ben-u-ron para"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1",
+    "Percebi 1 registo | Cancelar | muda a hora do ben-u-ron para as 10h45 | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora: ficou 10:45 | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "PERG",
+   "inn": [
+    "med 22 10:45 name=Muda do Ben-u-ron para"
+   ],
+   "out": [],
+   "seen": [
+    "Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1",
+    "Percebi 1 registo | Cancelar | muda a hora do ben-u-ron para as 10h45 | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora: ficou 10:45 | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "pt",
+  "e": "LISTA",
+  "t": "muda a hora do ben-u-ron para as 10h45"
+ },
+ {
+  "102": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M apiretal 3 ml @",
+  "t": "le he dado 3 ml de Apiretal"
+ },
+ {
+  "102": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal no quiso comer dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 3 ml de Apiretal y no quiso comer | Corregir el texto | He dado Apiretal no quiso comer | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal no quiso comer dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | le he dado 3 ml de Apiretal y no quiso comer | Corregir el texto | He dado Apiretal no quiso comer | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST 1 registro guardado\nDeshacer"
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml",
+    "note 22 20:00 text=no quiso comer"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 2 registros | Cancelar | le he dado 3 ml de Apiretal y no quiso comer | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Nota | no quiso comer | Hoy | × | Guardar 2 registros | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M apiretal 3 ml @",
+  "t": "le he dado 3 ml de Apiretal y no quiso comer"
+ },
+ {
+  "102": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | ya le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "103": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | ya le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST "
+   ],
+   "errs": []
+  },
+  "104": {
+   "j": "certo",
+   "inn": [
+    "med 22 20:00 name=He dado Apiretal dose=3 ml"
+   ],
+   "out": [],
+   "seen": [
+    "He entendido 1 registro | Cancelar | ya le he dado 3 ml de Apiretal | Corregir el texto | He dado Apiretal | 3 ml · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Lo entendí mal",
+    "TOAST 1 registro guardado\nDeshacer"
+   ],
+   "errs": []
+  },
+  "l": "es",
+  "e": "M apiretal 3 ml @",
+  "t": "ya le he dado 3 ml de Apiretal"
+ }
+]

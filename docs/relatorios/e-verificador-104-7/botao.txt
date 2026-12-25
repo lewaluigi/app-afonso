@@ -1,0 +1,148 @@
+pt|B:5 ml|dei cinco ml de brufen à Matilde agora mesmo
+pt|B:3 ml|ela tomou 3 ml de ben-u-ron às 14h e fez cocó
+pt|B:4 ml|pronto hum às duas e tal dei-lhe 4 ml de brufen e depois adormeceu
+pt|B:2,5 ml|mudei a fralda dei dois ml e meio de ben-u-ron e pus a dormir
+pt|B:5 gotas|dei-lhe 5 gotas de vigantol depois do banho
+pt|N|dei vírgula cinco ml de brufen às 14h
+pt|N|dei brufen 3 ou 4 ml não me lembro
+pt|N|dei brufen 5 ml mas cuspiu quase tudo
+pt|N|dei 5 ml de brufen e 3 ml de ben-u-ron
+pt|N|dei brufen eram uns 5 ml 6 ml por aí
+pt|N|a menina tomou ponto cinco de ben-u-ron
+pt|N|dei quase 5 ml de brufen
+pt|N|o meu filho de 5 meses tomou brufen
+pt|N|não dei 5 ml de brufen
+pt|N|dei meio ml a mais de brufen do que os 5 ml
+pt|N|ia dar 5 ml de brufen mas ele adormeceu
+pt|N|dei brufen, a médica disse até 5 ml
+pt|N|dei brufen a 5 da tarde
+pt|N|dei brufen e bebeu 5 ml de água
+pt|N|dei 5 ml de brufen à Rita e 7 ao João
+pt|N|dei zero vírgula cinco... não, cinco ml de brufen
+br|B:5 ml|dei 5 ml de dipirona pra ela às 14h
+br|B:3 ml|troquei a fralda e dei três ml de tylenol
+br|B:10 gotas|dei dez gotas de dipirona às duas da tarde e ele dormiu
+br|B:5 ml|o papai deu 5 ml de ibuprofeno
+br|B:4 ml|tipo assim né dei 4 ml de alivium agora
+br|N|dei vírgula cinco ml de tylenol
+br|N|dei tylenol, 4 ou 5 gotas
+br|N|dei 5 ml de tylenol mas ele cuspiu
+br|N|dei 5 ml de tylenol e 10 gotas de dipirona
+br|N|acho que dei umas 5 gotas de dipirona
+br|N|esqueci de dar os 5 ml de tylenol
+br|N|dei dipirona pra bebê de 5 meses
+br|N|vou dar 5 ml de tylenol daqui a pouco
+br|N|dei tylenol e ela mamou 90 ml
+br|N|dei tylenol faz 5 horas
+br|N|dei meio de tylenol
+br|N|dei tylenol, bula fala 5 ml
+en|B:5 ml|gave her five mils of calpol just now
+en|B:2.5 ml|changed her nappy then gave 2.5 ml of nurofen at 2pm
+en|B:3 ml|um yeah so I gave 3ml calpol at two and she fell asleep
+en|B:5 ml|daddy gave 5 ml of calpol at 3pm
+en|B:4 ml|had a bath and 4 ml of calpol before bed
+en|N|gave point five ml of calpol
+en|N|gave calpol 3 or 4 ml can't remember
+en|N|gave 5 ml calpol but she spat most of it out
+en|N|gave 5 ml calpol and 3 ml nurofen
+en|N|gave calpol to my 5 month old
+en|N|didn't give 5 ml calpol
+en|N|about to give 5 ml of calpol
+en|N|gave calpol the bottle says 5 ml
+en|N|gave calpol then 90 ml milk
+en|N|gave calpol at 5
+en|N|gave nearly 5 ml of calpol
+en|N|gave a point five of nurofen
+en|N|gave half of the 5 ml calpol
+en|N|gave calpol 5 hours ago
+es|B:5 ml|le di cinco ml de apiretal ahora mismo
+es|B:3 ml|cambié el pañal y le di 3 ml de dalsy a las 14h
+es|B:2,5 ml|le he dado 2,5 ml de dalsy y se ha dormido
+es|B:4 ml|eh pues a las dos le di 4 ml de apiretal y luego el baño
+es|B:3 ml|papá le dio 3 ml de apiretal
+es|N|le di coma cinco ml de apiretal
+es|N|le di apiretal 3 o 4 ml no me acuerdo
+es|N|le di 5 ml de dalsy pero lo escupió casi todo
+es|N|le di 5 ml de dalsy y 3 ml de apiretal
+es|N|le di apiretal a mi bebé de 5 meses
+es|N|no le di los 5 ml de dalsy
+es|N|voy a darle 5 ml de dalsy
+es|N|le di dalsy a las 5
+es|N|le di dalsy y tomó 90 ml de leche
+es|N|le di dalsy, el prospecto dice 5 ml
+es|N|le di casi 5 ml de dalsy
+es|N|le di punto cinco de apiretal
+es|N|le di dalsy hace 5 horas
+fr|B:5 ml|je lui ai donné cinq ml de doliprane à l'instant
+fr|B:3 ml|j'ai changé la couche et donné 3 ml d'advil à 14h
+fr|B:2,5 ml|donné 2,5 ml de doliprane et elle s'est endormie
+fr|B:4 ml|euh bon à deux heures j'ai donné 4 ml de doliprane puis le bain
+fr|B:3 ml|papa a donné 3 ml de doliprane
+fr|N|donné virgule cinq ml de doliprane
+fr|N|donné doliprane 3 ou 4 ml je sais plus
+fr|N|donné 5 ml d'advil mais il a tout recraché
+fr|N|donné 5 ml d'advil et 3 ml de doliprane
+fr|N|donné du doliprane à mon bébé de 5 mois
+fr|N|je n'ai pas donné les 5 ml de doliprane
+fr|N|je vais donner 5 ml de doliprane
+fr|N|donné doliprane à 5 heures
+fr|N|donné doliprane puis 90 ml de lait
+fr|N|donné advil la notice dit 5 ml
+fr|N|donné presque 5 ml de doliprane
+fr|N|donné point cinq de doliprane
+fr|N|donné doliprane il y a 5 heures
+pt|N|mudei a fralda e dei vírgula cinco ml de brufen
+pt|N|mudei a fralda às 10 e dei 2, 5 ml de brufen
+pt|N|mudei a fralda às 10 e 2, 5 ml de brufen
+pt|N|mamou e tomou brufen e bebeu 5 ml
+pt|N|fralda, brufen, e 5 ml de leite
+pt|N|dei brufen e 5 ml de leite no biberão
+pt|N|dei 5 ml de leite e brufen
+pt|N|mudei a fralda, dei brufen, bebeu 5 ml
+pt|N|dei 5 ml de brufen e mamou e às 20h outra vez brufen
+pt|N|dei brufen 5 ml às 14h e às 20h
+pt|N|mudei a fralda e dei 5 ml de brufen e mais 2 depois
+pt|N|mudei a fralda e tentei dar 5 ml de brufen
+pt|N|tomou banho e devia ter tomado 5 ml de brufen
+pt|N|mudei a fralda e a avó diz que deu 5 ml de brufen
+pt|N|dormiu e acordou e não tomou os 5 ml de brufen
+pt|N|mudei a fralda e dei 5 ml de brufen ao irmão
+pt|N|dei 5 ml de brufen e bolsou tudo
+pt|N|mudei a fralda e dei 5 de brufen
+pt|N|mudei a fralda e dei-lhe um bocadinho dos 5 ml de brufen
+pt|N|mamou às 10 e dei 50 ml de brufen
+pt|B:5 ml|mamou 10 minutos à esquerda e dei 5 ml de brufen às 14h
+pt|B:3 ml|tomou banho às 19h e 3 ml de ben-u-ron às 20h
+pt|B:5 ml|dei 5 ml de brufen às 14h e mudei a fralda às 15h
+pt|N|mudei a fralda às 10 e dei 5 ml ou assim de brufen
+pt|N|mudei a fralda e dei zero vírgula cinco... cinco ml de brufen
+pt|N|mudei a fralda e dei brufen 5 ml não 3
+pt|N|dei 5 ml de brufen e troquei para ben-u-ron
+pt|N|dormiu 2 horas e meia e dei meio ml e 5 de brufen
+br|N|troquei a fralda e dei vírgula cinco ml de tylenol
+br|N|dei tylenol e 5 ml de leite na mamadeira
+br|N|troquei a fralda e quase dei 5 ml de tylenol
+br|N|mamou e dei 5 ml de tylenol pro irmão
+br|N|dei tylenol 5 ml às 14h e às 20h
+br|B:5 ml|troquei a fralda às 10h e dei 5 ml de tylenol às 14h
+en|N|changed the nappy and gave point five ml of calpol
+en|N|gave calpol and 5 ml of milk in a bottle
+en|N|changed the nappy and nearly gave 5 ml of calpol
+en|N|nappy at 10 and gave 5 ml of calpol to his brother
+en|N|gave 5 ml calpol at 2 and at 8
+en|N|changed the nappy and gave calpol 5 ml no 3
+en|N|nursed and gave 5 calpol
+en|N|had milk and 5 ml and calpol
+en|B:5 ml|changed the nappy at 10 and gave 5 ml of calpol at 2pm
+es|N|cambié el pañal y le di coma cinco ml de dalsy
+es|N|le di dalsy y 5 ml de leche en el biberón
+es|N|cambié el pañal y casi le doy 5 ml de dalsy
+es|N|pañal a las 10 y 5 ml de dalsy para su hermano
+es|N|le di dalsy 5 ml a las 14 y a las 20
+es|B:5 ml|cambié el pañal a las 10 y le di 5 ml de dalsy a las 14
+fr|N|changé la couche et donné virgule cinq ml de doliprane
+fr|N|donné doliprane et 5 ml de lait au biberon
+fr|N|couche à 10h et failli donner 5 ml de doliprane
+fr|N|couche à 10h et 5 ml de doliprane pour son frère
+fr|N|donné doliprane 5 ml à 14h et à 20h
+fr|B:5 ml|changé la couche à 10h et donné 5 ml de doliprane à 14h
