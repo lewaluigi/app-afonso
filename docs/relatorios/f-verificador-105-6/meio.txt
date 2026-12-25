@@ -1,0 +1,20 @@
+— app
+✓ velhos: app.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[["3"],"2"]}
+— salvar
+✓ velhos: salvar.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[["3"],"2"]}
+— extras
+✓ velhos: extras.js · {"E":[],"passos":[],"famNoMeio":["9de246e4dedc3f5cdef705337167f68aa8395c5d",false],"erros":[],"lugares":[[],"2"]}
+— backup_salvar
+✗ cena backup_salvar rebentou: page.goto: Navigation to "about:blank" is interrupted by another navigation to "http://127.0.0.1:46789/" · ["page.goto: Navigation to \"about:blank\" is interrupted by another navigation to \"http://127.0.0.1:46789/\"","Call log:","\u001b[2m  - navigating to \"about:blank\", waiting until \"load\"\u001b[22m",""]
+— app_extras
+✓ velhos: app.js extras.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[[],"2"]}
+— app_salvar
+✓ velhos: app.js salvar.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[["3"],"2"]}
+— extras_salvar
+✗ cena extras_salvar rebentou: page.goto: Navigation to "about:blank" is interrupted by another navigation to "http://127.0.0.1:46319/" · ["page.goto: Navigation to \"about:blank\" is interrupted by another navigation to \"http://127.0.0.1:46319/\"","Call log:","\u001b[2m  - navigating to \"about:blank\", waiting until \"load\"\u001b[22m",""]
+— cloud
+✓ velhos: cloud.js · {"E":[],"passos":[],"famNoMeio":["38f4f0e15c8eecef1b2c85544d3ca358bbaf0e4a",false],"erros":[],"lugares":[["3"],"2"]}
+— nenhum
+✓ velhos: (nenhum) · {"E":[],"passos":[],"famNoMeio":["eabc303e15d0efd43d116a021d0ec74bb7798840",false],"erros":[],"lugares":[["3"],"2"]}
+
+7/9 passaram
