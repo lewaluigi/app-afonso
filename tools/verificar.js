@@ -61,6 +61,8 @@ const last = t => (t.trim().split('\n').filter(l => /\d+\s*\/\s*\d+|zero|0 com|�
   srv.close(); nada.close(); nada.closeAllConnections();
   if (fora.size) console.log('\nPedidos para fora, todos recusados: ' + [...fora].map(([h, n]) => `${h} (${n})`).join(', '));
   console.log(`\n${res.length - bad.length} de ${res.length} partes passaram em ${Math.round((Date.now() - t0) / 1000)} s`);
+  const longas = P.filter(p => p.longo && !run.includes(p) && !SO && (!Z || Z.includes(p.zona))); // (a 105 foi ao GitHub com «linguas» por correr, e ninguém deu por isso)
+  if (longas.length) console.log(`POR CORRER (longas, junta --tudo): ${longas.map(p => p.nome).join(', ')}`);
   if (!bad.length) { console.log('TUDO CERTO'); process.exit(0); }
   console.log('\nO QUE FALHOU');
   for (const r of bad) { console.log(`\n✗ ${r.p.nome} (zona ${r.p.zona}): ${r.kind}, exit ${r.code}\n  para repetir: ${r.p.cmd.join(' ').replace('{url}', '<endereço da app>')}\n  saída inteira: ${r.file}`); const l = r.txt.split('\n').filter(x => /✗|Error|error:|Timeout|waiting for|^\s+at .*\.test\.js|exceeded/.test(x)).slice(0, 14); /* with the line of the test: an error that does not come back alone can only be explained from here */ console.log((l.length ? l : r.txt.trim().split('\n').slice(-8)).map(x => '    ' + x.trim().slice(0, 220)).join('\n')); }

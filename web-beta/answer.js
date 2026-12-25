@@ -352,11 +352,12 @@ const askWhole = P => { const f = askState.full || ''; return f.startsWith(P.raw
 function askPendOf(t) {
   const C = lgCtx, D = lgDraft;
   try { lgBegin(t, false); lgCtx.text = t.slice(0, 6000); lgDraft = lgPlan(lgCtx.text).recs; if (typeof mdDeny === 'function') mdDeny();
-    return lgDraft.filter(r => !r._unk).map(r => { const at = r._upd ? r.end : r.ts, d = lgDayLabel(at); return [r.k, lgLine(r) + (d === 'Hoje' ? '' : ' · ' + tr(d))]; });
+    return lgDraft.filter(r => !r._unk).map(r => { const at = r._upd ? r.end : r.ts, d = lgDayLabel(at); return [r.k, lgLine(r) + (d === 'Hoje' ? '' : ' · ' + tr(d)), r.k === 'note' || r.k === 'sym' ? r.text || '' : '']; });
   } finally { lgCtx = C; lgDraft = D; }
 }
 function askPendSet(A, t, rs) { if (rs.length) { A.pend = rs; A.logText = t; A.act = { a: 'asklog', label: 'Ver e confirmar' }; } else { A.pend = null; if (A.act && A.act.a === 'asklog') A.act = null; } }
-const askPendHtml = A => A.pend ? `<div class="card askpend"><b>Queres registar isto?</b><ul class="asklines">${A.pend.map(l => `<li style="--c:${colOf(l[0])}" data-t>${esc(l[1])}</li>`).join('')}</ul><button class="btn pri wide" style="margin-top:.6rem" data-a="askact">${esc(A.act.label)}</button></div>` : '';
+const askPendLine = ([, l, own]) => { const i = own ? l.indexOf(own) : -1; return i < 0 ? esc(l) : esc(l.slice(0, i)) + `<span data-notr>${esc(own)}</span>` + esc(l.slice(i + own.length)); }; // (the person's own words stay as they were said)
+const askPendHtml = A => A.pend ? `<div class="card askpend" style="margin-top:.5rem;padding:.6rem .8rem"><b>Queres registar isto?</b><ul class="asklines">${A.pend.map(l => `<li style="--c:${colOf(l[0])}" data-t>${askPendLine(l)}</li>`).join('')}</ul><button class="btn pri wide" style="margin-top:.4rem" data-a="askact">${esc(A.act.label)}</button></div>` : '';
 function askPendKeep(A) { const p = (askState.pend || []).filter(x => x.t !== A.logText && x.t !== A.late); if (A.pend && document.body.classList.contains('open')) p.push({ t: A.logText, n: A.pend.length }); askState.pend = p; }
 function askLate(A) {
   if (askState.A !== A || !askTarget()) return; if (!falaWarm.done) return void setTimeout(askLate, 60, A);
@@ -531,7 +532,7 @@ function askRender(A, q) {
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
   if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc(EM() === COUNTRIES.PT ? 'Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.' : tx('Se não, liga já para o centro antivenenos: {a}.', { a: A.tox }))}</span><a class="btn wide callbig" href="tel:${A.tox.replace(/\D/g, '')}">${esc(tx('Ligar {a}', { a: A.tox }))}</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
-  else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  else if (A.alarm) h += `<div class="alert red" style="scroll-margin-top:15px" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
   if (A.alarm) h += askPendHtml(A);
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
@@ -641,7 +642,7 @@ askRun = function (text) {
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => (A && A.pend && out.querySelector('.askans.alarm > .alert') || out).scrollIntoView({ /* (a small screen: from the emergency number down, so that what is to be logged fits) */  block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.
