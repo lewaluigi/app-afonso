@@ -51,6 +51,8 @@ A condição do dono está na app e em `tests/assistente/aviso-registo.test.js` 
 
 `perigo-conversa.test.js` também mudou, por decisão do dono do mesmo dia: Espanha, Estados Unidos e Brasil passam a ter centro antivenenos (`f-antivenenos.md`). O número de emergência do país continua primeiro.
 
+Prova, com `node tests/assistente/aviso-registo.test.js` (`PARA=` escolhe a pasta da app): 122/122 nesta versão, 45/125 no `67c433c`, antes da mudança. O `perigo-conversa.test.js` dá 964/964 nesta versão e 875/964 no `67c433c`. Testado em Chromium, neste computador; não testado em telemóvel real.
+
 ## Fica na lista
 
 Em inglês, espanhol e francês, a febre do irmão aparece como um sintoma a mais no cartão e na confirmação. Já era assim na 104. Não se grava sem confirmar e pode ser retirada nesse ecrã.
