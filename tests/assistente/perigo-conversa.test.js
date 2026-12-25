@@ -4,7 +4,8 @@
         cinco línguas, mesmo depois das primeiras 300 letras; nada é gravado sozinho, a conversa inteira fica na caixa, e o botão regista tudo: a queda
         como nota, com a sua hora, e as outras ações com a delas
      B  coisas que caem, adormecer e frases negadas não são alarme
-     C  centro antivenenos: 800 250 250 só quando o país é Portugal, seja qual for a língua; o 112 vem primeiro; nos outros países só a emergência
+     C  centro antivenenos: 800 250 250 só quando o país é Portugal, seja qual for a língua; o 112 vem primeiro. Desde 25/12 (T-105h) também Espanha,
+        Estados Unidos e Brasil, com os números que o dono leu nas páginas oficiais; nos outros países só a emergência
    Uso: node tests/assistente/perigo-conversa.test.js   PARA=<pasta da app> */
 process.env.TZ = 'Europe/Lisbon';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -55,15 +56,16 @@ const TOX = { pt: ['bebeu lixívia', 'bebeu lixívia e está inconsciente', 'beb
     for (const [t, w, tem] of SINAL[lang]) for (const como of ['escrito', 'conversa']) { const r = await ve(t, como); if (tem) ok(r.txt && tem.every(x => r.txt.join(' . ').toLowerCase().includes(x)), `A ${como} (${lang}) «${t}»: as notas têm ${tem.join(' e ')}`, r); ok(r.aviso && r.tel[0] === 'tel:112' && r.caixa === t && !r.gravado, `A ${como} (${lang}) «${t}»: o aviso`, r); ok(r.rs && !r.gravado2 && (w ? r.rs.slice().sort().join() === w.slice().sort().join() : r.txt.length >= 1), `A ${como} (${lang}) «${t}»: o botão abre ${w ? w.join(', ') : 'uma nota'}`, r); ok(!r.txt || !r.txt.some(x => /acordou|sopa|zz/i.test(x)), `A ${como} (${lang}) «${t}»: a nota diz o que foi dito`, r.txt); }
     for (const t of NAO[lang]) { const r = await ve(t, 'conversa'); ok(!r.aviso, `B (${lang}) «${t}» não é alarme`, r); }
     if (LONGA[lang]) for (const fim of LONGA[lang].slice(1)) for (const como of ['escrito', 'conversa']) { const t = LONGA[lang][0] + fim, r = await ve(t, como); ok(t.length > 300 && r.aviso && r.caixa === t && r.folha.includes(fim) && (!/lix|bleach/.test(fim) || r.tel.includes('tel:800250250')), `A ${como} (${lang}) ${t.length} letras que acabam em «${fim}»: o aviso aparece`, r); ok(r.rs && r.rs.length >= 9 && r.rs.includes('note 14:00'), `A ${como} (${lang}) ${t.length} letras, «${fim}»: o botão abre a conversa inteira`, r.rs); }
-    for (const pais of ['PT', 'BR', 'US', 'ES', 'FR']) for (const como of ['escrito', 'conversa']) for (const [i, t] of TOX[lang].entries()) {
-      const r = await ve(t, como, pais), e = { PT: '112', BR: '192', US: '911', ES: '112', FR: '112' }[pais];
+    for (const pais of ['PT', 'BR', 'US', 'ES', 'FR', 'GB']) for (const como of ['escrito', 'conversa']) for (const [i, t] of TOX[lang].entries()) {
+      const r = await ve(t, como, pais), e = { PT: '112', BR: '192', US: '911', ES: '112', FR: '112', GB: '999' }[pais], cx = { PT: '800 250 250', BR: '0800-722-6001', US: '1-800-222-1222', ES: '915 620 420' }[pais];
       ok(r.pais === pais && r.severo && r.tel[0] === 'tel:' + e && r.aviso.includes(e), `C ${como} (${lang}, ${pais}) «${t}»: primeiro o ${e}`, r);
-      if (pais === 'PT') { const a = r.aviso.indexOf('112'), z = r.aviso.indexOf('800 250 250'); ok(r.tel.join() === 'tel:112,tel:800250250' && a >= 0 && z > a, `C ${como} (${lang}, PT) «${t}»: o 800 250 250 depois do 112`, r); if (i) ok(!/^(?:Se |If |Si )/.test(r.aviso), `C ${como} (${lang}, PT) «${t}»: com sinais graves, o 112 sem condições`, r); }
+      if (cx) { const a = r.aviso.indexOf(e), z = r.aviso.indexOf(cx); ok(r.tel.join() === `tel:${e},tel:${cx.replace(/\D/g, '')}` && a >= 0 && z > a, `C ${como} (${lang}, ${pais}) «${t}»: o ${cx} depois do ${e}`, r); if (i) ok(!/^(?:Se |If |Si )/.test(r.aviso), `C ${como} (${lang}, ${pais}) «${t}»: com sinais graves, o ${e} sem condições`, r);
+        if (pais !== 'PT') ok(!/800\s250|Portugal|\{a\}/.test(r.folha), `C ${como} (${lang}, ${pais}) «${t}»: sem o centro português`, r); }
       else ok(r.tel.length === 1 && !/800\s?250/.test(r.folha) && !/^(?:Se |If |Si )/.test(r.aviso), `C ${como} (${lang}, ${pais}) «${t}»: sem o centro português`, r);
     }
     // T-105h: o centro antivenenos de outro país, com um número inventado. Nenhum entra na app sem ser lido na página oficial
-    { const so = await p.evaluate(() => Object.keys(COUNTRIES).filter(k => COUNTRIES[k].tox).join()); ok(so === 'PT', `H (${lang}) só Portugal tem número confirmado`, so);
-      await p.evaluate(() => { COUNTRIES.ES.tox = '00 000 01 02'; }); const r = await ve(TOX[lang][0], 'escrito', 'ES'); await p.evaluate(() => { delete COUNTRIES.ES.tox; });
+    { const so = await p.evaluate(() => Object.keys(COUNTRIES).filter(k => COUNTRIES[k].tox).join()); ok(so === 'PT,ES,US,BR', `H (${lang}) só os quatro países com número lido na página oficial`, so);
+      await p.evaluate(() => { COUNTRIES.IE.tox = '00 000 01 02'; }); const r = await ve(TOX[lang][0], 'escrito', 'IE'); await p.evaluate(() => { delete COUNTRIES.IE.tox; });
       ok(r.tel.join() === 'tel:112,tel:000000102' && r.aviso.indexOf('112') >= 0 && r.aviso.indexOf('00 000 01 02') > r.aviso.indexOf('112') && !/800\s?250|Portugal|\{a\}/.test(r.aviso) && (/^pt/.test(lang) || !/Se não|Ligar/.test(r.aviso)), `H (${lang}) com número do país: depois do 112, na língua da app e sem o português`, r); }
     if (lang !== 'pt') { const r = await ve(TOX[lang][0], 'escrito', 'PT'); if (lang !== 'pt-BR') ok(!/Se não|Centro de Informação|Se o bebé/.test(r.aviso), `C (${lang}) o aviso está na língua da app`, r); }
     ok(!errs.length, `(${lang}) sem erros na página`, errs.slice(0, 3)); await c.close();

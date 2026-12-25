@@ -343,9 +343,33 @@ function askGuide(P, A) {
 function askAlarmLog(P, A) {
   if (P.q || !P.raw || VIEWER() || typeof lgPlanOnce !== 'function' || lgIsQuestion(P.raw)) return A;
   // the advice is never kept waiting for the rules of spoken Portuguese (falado.js); the confirmation reads the sentence with them
-  const wait = typeof falaWarm === 'function' && !falaWarm.done; let recs; if (wait) ptFala.off = true; try { recs = (wait ? lgPlan(P.raw) : lgPlanOnce(P.raw)).recs; } finally { if (wait) ptFala.off = false; }
-  if (recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
-  return A;
+  const wait = typeof falaWarm === 'function' && !falaWarm.done && /^pt/.test(LANG), t = askWhole(P); let rs; if (wait) ptFala.off = true; try { rs = askPendOf(t); } finally { if (wait) ptFala.off = false; }
+  if (wait) A.late = t; // (read again with those rules as soon as they are ready: askLate)
+  askPendSet(A, t, rs); return A;
+}
+// T-105n: what the sentence tells besides the alarm is seen in the advice itself, exactly as the confirmation will show it
+const askWhole = P => { const f = askState.full || ''; return f.startsWith(P.raw) ? f : P.raw; }; // (the assistant reads 300 letters; the records are in all of them)
+function askPendOf(t) {
+  const C = lgCtx, D = lgDraft;
+  try { lgBegin(t, false); lgCtx.text = t.slice(0, 6000); lgDraft = lgPlan(lgCtx.text).recs; if (typeof mdDeny === 'function') mdDeny();
+    return lgDraft.filter(r => !r._unk).map(r => { const at = r._upd ? r.end : r.ts, d = lgDayLabel(at); return [r.k, lgLine(r) + (d === 'Hoje' ? '' : ' · ' + tr(d))]; });
+  } finally { lgCtx = C; lgDraft = D; }
+}
+function askPendSet(A, t, rs) { if (rs.length) { A.pend = rs; A.logText = t; A.act = { a: 'asklog', label: 'Ver e confirmar' }; } else { A.pend = null; if (A.act && A.act.a === 'asklog') A.act = null; } }
+const askPendHtml = A => A.pend ? `<div class="card askpend"><b>Queres registar isto?</b><ul class="asklines">${A.pend.map(l => `<li style="--c:${colOf(l[0])}" data-t>${esc(l[1])}</li>`).join('')}</ul><button class="btn pri wide" style="margin-top:.6rem" data-a="askact">${esc(A.act.label)}</button></div>` : '';
+function askPendKeep(A) { const p = (askState.pend || []).filter(x => x.t !== A.logText && x.t !== A.late); if (A.pend && document.body.classList.contains('open')) p.push({ t: A.logText, n: A.pend.length }); askState.pend = p; }
+function askLate(A) {
+  if (askState.A !== A || !askTarget()) return; if (!falaWarm.done) return void setTimeout(askLate, 60, A);
+  askPendSet(A, A.late, askPendOf(A.late)); askPendKeep(A);
+  const at = askTarget().querySelector('.askpend'), al = askTarget().querySelector('.askans.alarm > .alert'), h = askPendHtml(A); if (at) at.remove(); if (al && h) { al.insertAdjacentHTML('afterend', h); trDom(al.nextElementSibling); }
+}
+// The advice, or the confirmation opened from it, was closed with nothing saved: it is said, and the sentence goes back to the box
+function askLost(said) {
+  if (!document.body.classList.contains('open')) return; const p = askState.pend || [], k = lgCtx && lgCtx.help ? lgDraft.filter(r => !r._unk).length : 0;
+  if (k) p.push({ t: lgCtx.help, n: k }); if (lgCtx) lgCtx.help = null; askState.pend = []; if (!p.length) return;
+  const el = $('#lgin'), n = p.reduce((a, x) => a + x.n, 0), back = !!el && !el.value.trim(); if (back) el.value = p.map(x => x.t).join('. ');
+  if (said) return; // (the dose that was not saved has already been named: rede.js)
+  toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n }) + (back ? ' ' + tr('A frase está na caixa de escrever.') : '')); clearTimeout(toastT); toastT = setTimeout(toastOff, 7000);
 }
 // what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
 function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
@@ -508,6 +532,7 @@ function askRender(A, q) {
   h += askInterpHtml(A);
   if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc(EM() === COUNTRIES.PT ? 'Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.' : tx('Se não, liga já para o centro antivenenos: {a}.', { a: A.tox }))}</span><a class="btn wide callbig" href="tel:${A.tox.replace(/\D/g, '')}">${esc(tx('Ligar {a}', { a: A.tox }))}</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
   else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  if (A.alarm) h += askPendHtml(A);
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
     // the reading on top already says "Fraldas · hoje": no need to say it twice
@@ -522,7 +547,7 @@ function askRender(A, q) {
   if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}"${o.raw ? ' data-notr' : ''}>${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
   if (A.related && A.related.length) h += `<div class="card menu">${A.related.map(r => `<div class="chk kbr" data-a="kb" data-v="${esc(r.id)}" tabindex="0" role="button"><div class="b"><b>${esc(r.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
   // logging is the main button only when there is nothing yet; next to an answer it stays secondary
-  if (A.act) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
+  if (A.act && !A.pend) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
   const sg = (A.sugg || []).filter(Boolean).slice(0, 3);
   if (sg.length) h += `<div class="chips asksugg">${sg.map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`;
   if (!A.alarm && typeof speechSynthesis !== 'undefined') h += `<button class="btn sm askspeak" data-a="askspeak" aria-label="Ler em voz alta">Ler em voz alta</button>`;
@@ -555,7 +580,7 @@ const askState = { q: '', P: null, over: null, A: null, ctx: null, hist: [] };
 const askTarget = () => document.getElementById('askout');
 function askShow(P, over, q) {
   const A = askAnswer(P, over); askState.P = P; askState.over = over || null; askState.A = A;
-  if (A.why) askLastWhy = A.why;
+  if (A.why) askLastWhy = A.why; if (A.alarm) { askPendKeep(A); if (A.late) setTimeout(askLate, 60, A); }
   const el = askTarget(); if (!el) return A;
   el.innerHTML = askRender(A, q != null ? q : askState.q); trDom(el);
   return A;
@@ -584,7 +609,7 @@ const ASK_ACTIONS = {
   askspeak(d, el) { askSpeak(el.closest('.askans')); },
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
-    if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { lgBegin(askState.A.logText, false); const plan = lgPlan(askState.A.logText); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
+    if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { const t = askState.A.logText; lgBegin(t, false); lgCtx.text = t.slice(0, 6000); if (askState.A.alarm) { lgCtx.help = t; askState.pend = (askState.pend || []).filter(x => x.t !== t); } const plan = lgPlan(lgCtx.text); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
     if (a.a === 'toxlog') { const h = askState.A.how || {}, t = askState.full || askState.q; const el = $('#lgin'); document.body.classList.remove('open'); lgToxPass = true; try { if (h.talk) lgTalk(t); else lgSubmit(t, h.voice); } finally { lgToxPass = false; } if (el && document.body.classList.contains('open')) el.value = ''; /* (the sheet has the words; without it they stay in the box) */ return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
@@ -603,6 +628,7 @@ function askSheetHtml() {
 }
 function askStartHtml() { return `<p class="asklead">O que queres saber?</p><div class="chips asksugg">${askStarters().map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`; }
 function askOpen(text) {
+  askState.pend = [];
   openSheet(askSheetHtml());
   const hist = $('#askhist'); if (hist) { hist.innerHTML = askState.hist2.map(x => `<div class="askold"><p class="askq" data-notr>${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join(''); trDom(hist); }
   if (text) askRun(text); else { const o = askTarget(); if (o) { o.innerHTML = askStartHtml(); trDom(o); } }

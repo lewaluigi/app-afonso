@@ -596,5 +596,5 @@ const mdMissCards = () => mdMissing().map(m => `<div class="card mdmiss"><p data
 function mdLost() {
   if (mdCur) { mdCur = null; if (micCur) { micLast = null; micCur.stop('Confirmar'); } } // a sheet that closed confirms nothing
   if (!lgCtx || !document.body.classList.contains('open') || !$('#sheet') || !$('#sheet .mdf, #sheet .mdbig, #sheet .lgl, #sheet .lgwopts, #sheet #ms-ask[data-gate]')) return; const m = lgDraft.find(r => r.k === 'med') || mdMissing()[0]; if (!m) { if ($('#sheet #ms-ask[data-gate]')) toast(lgDraft.some(r => !r._unk && r.k !== 'growth') ? 'Nada foi guardado, nem os outros registos da frase.' : 'Nada foi guardado.'); return; }
-  toast(tx('Nada foi guardado. A toma de {a} não ficou registada.', { a: mdWhat(m) }));
+  toast(tx('Nada foi guardado. A toma de {a} não ficou registada.', { a: mdWhat(m) })); return true;
 }

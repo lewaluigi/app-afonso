@@ -11,7 +11,7 @@
 {"l":"pt","f":"comprei ben-u-ron e dei-lhe três ml às dez","h":630,"e":[{"t":"med","med":"ben-u-ron","dose":"3 ml","at":"10:00","h12":true}],"p":[]}
 {"l":"pt","f":"foi ao médico e pesou seis quilos e duzentos","h":1050,"e":[{"t":"note"},{"t":"weight","kg":6.2}],"p":[]}
 {"l":"pt","f":"a mana adormeceu às nove e o bebé às dez","h":1350,"e":[{"t":"sleep","at":"10:00","h12":true}],"p":[]}
-{"l":"pt","f":"o irmão está com febre mas ele mamou bem às sete","h":510,"e":[{"t":"breast","at":"7:00","h12":true}],"p":[]}
+{"l":"pt","f":"o irmão está com febre mas ele mamou bem às sete","h":510,"e":[],"p":[],"nota":"decisão do dono de 25/12: abre primeiro a ajuda; a mamada à vista nela é provada em tests/assistente/aviso-registo.test.js"}
 {"l":"pt","f":"já lhe dei banho às seis","h":1110,"e":[{"t":"bath","at":"6:00","h12":true}],"p":[]}
 {"l":"pt","f":"acabei de lhe dar banho","h":1110,"e":[{"t":"bath"}],"p":[]}
 {"l":"pt","f":"acabou de mamar na direita","h":690,"e":[{"t":"breast","side":"R"}],"p":[]}

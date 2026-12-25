@@ -38,6 +38,19 @@ Foram escritas antes de a 104 estar junta e pediam o contrário do que os testes
 | `pixel-94.test.js`, pele vermelha nas costas | A frase saiu do teste de «Não percebi» e ganhou uma verificação que aceitava sintoma ou «Não percebi» | Apertada: tem de ser sintoma, e sem registos a mais. A pele vermelha é um sintoma. A parte não percebida é provada com outra frase |
 | `doses.test.js`, resposta à pergunta da dose | Mais dois casos, «50 ml» e «20 ml» | Fica: são casos novos, nenhum antigo mudou |
 
-## Por resolver
+## Decisão do dono de 25/12: a febre do irmão
 
-«o irmão está com febre mas ele mamou bem às sete» continua a falhar em `tester-f2b` e o resultado esperado não foi mudado. A app abre primeiro a ajuda por causa da febre (regra da 104: um sinal de alarme tem resposta imediata) e a mamada fica a um toque, em «Ver e confirmar». Tirar a ajuda quando a febre é de outra pessoa é arriscado: em «o irmão está com febre e ela também» perdia-se a febre do bebé.
+| Teste | O que era | O que é | Razão |
+|---|---|---|---|
+| `tester-f2b.txt`, «o irmão está com febre mas ele mamou bem às sete» | A mamada das 7 saía logo, sem ajuda | Abre primeiro a ajuda, sem registo sozinho | O dono autorizou a mudança: um sinal de alarme tem resposta imediata. Tirar a ajuda quando a febre é de outra pessoa perdia a febre do bebé em «o irmão está com febre e ela também» |
+
+A condição do dono está na app e em `tests/assistente/aviso-registo.test.js` (T-105n), nas cinco línguas:
+
+- a mamada aparece na própria ajuda, por baixo do número de emergência e sem rolar o ecrã;
+- quem fecha sem confirmar lê «Ficou 1 registo por guardar. A frase está na caixa de escrever.», seja pelo botão, pelo voltar do telemóvel, a partir do guia aberto na ajuda ou já na confirmação.
+
+`perigo-conversa.test.js` também mudou, por decisão do dono do mesmo dia: Espanha, Estados Unidos e Brasil passam a ter centro antivenenos (`f-antivenenos.md`). O número de emergência do país continua primeiro.
+
+## Fica na lista
+
+Em inglês, espanhol e francês, a febre do irmão aparece como um sintoma a mais no cartão e na confirmação. Já era assim na 104. Não se grava sem confirmar e pode ser retirada nesse ecrã.
