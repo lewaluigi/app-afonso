@@ -16,9 +16,11 @@ const TYPES = { html: 'text/html', js: 'application/javascript', css: 'text/css'
 const BASE = +(/const APP_VER = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'extras.js'), 'utf8'))[1]);
 let VER = BASE;
 // the files as a new version would serve them: another cache name in sw.js and another APP_VER in extras.js
+let presa = false; // the new version stays installed and outside, as the browser sometimes does
 function body(f) {
   let b = fs.readFileSync(f);
   if (/sw\.js$/.test(f)) b = Buffer.from(String(b).replace(/const V = PRE \+ '\d+'/, `const V = PRE + '${VER}'`));
+  if (presa && /sw\.js$/.test(f)) b = Buffer.from(String(b).replace(/\.then\(\(\) => self\.skipWaiting\(\)\)/, ''));
   if (/extras\.js$/.test(f)) b = Buffer.from(String(b).replace(/const APP_VER = \d+;/, `const APP_VER = ${VER};`));
   return b;
 }
@@ -83,6 +85,15 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
     ok(!hasBox || await p.evaluate(() => window.__m === 1), 'com texto por enviar: não atualiza');
     await p.evaluate(() => { const el = document.querySelector('#lgin'); if (el) el.value = ''; });
     ok(await reloaded(p), 'o texto foi enviado: atualiza');
+
+    // 3b. T-105a: the browser leaves the new version installed without letting it in (seen in 1 of 200 updates). Here its first skipWaiting() does nothing
+    {
+      const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), q = await c3.newPage(); await q.addInitScript(init); const antes = VER;
+      await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.reload(); await q.waitForTimeout(800); await q.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01', meds: [] }, true); put({ id: 'preso1', k: 'nappy', ts: Date.now() - 6e5, w: 1, by: 'Mãe' }, true); closeSheet(); window.__m = 1; });
+      presa = true; VER = antes + 100; await vis(q, 'hidden'); await vis(q, 'visible'); const r = await reloaded(q, 25000);
+      ok(r && await q.evaluate(v => APP_VER === v, VER), 'T-105a: a versão instalada que o browser não deixou entrar entra na mesma', await log(q));
+      ok(await q.evaluate(() => recs.has('preso1')), 'T-105a: e os registos continuam lá'); presa = false; VER = antes; await c3.close();
+    }
 
     // 4. a new version while the person is using the app (no return to the screen): waits for the next return
     await p.evaluate(() => { window.__m = 1; }); await p.keyboard.press('Shift'); VER = BASE + 4;

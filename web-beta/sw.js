@@ -15,6 +15,8 @@ self.addEventListener('error', e => note('SW-004', e.message)); self.addEventLis
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
 });
+// the browser sometimes leaves the new version installed and never lets it in, even after the skipWaiting() above; asked again by the page (updNudge in extras.js), it goes in
+self.addEventListener('message', e => { if (e.data === 'entra') e.waitUntil(self.skipWaiting()); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PRE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });

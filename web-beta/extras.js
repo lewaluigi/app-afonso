@@ -1346,6 +1346,14 @@ function updWatch() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; updPending = true; micLog('update', 'web: versão nova pronta'); updTry('nova'); });
   const check = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { });
   setTimeout(check, 3000); // on opening
+  // a new version installed and still outside after 4 seconds is asked to come in again (T-105a): left like that, the page never
+  // updates and a reload does not end. The reload itself still waits for controllerchange, so it only happens with the new one active.
+  let wait = null, since = 0;
+  const nudge = () => navigator.serviceWorker.getRegistration().then(r => {
+    const w = r && r.waiting; if (w !== wait) { wait = w; since = Date.now(); }
+    if (w && had && Date.now() - since > 4000) { since = Date.now(); w.postMessage('entra'); micLog('update', 'web: à espera de entrar, pedido outra vez'); }
+  }).catch(() => { });
+  setInterval(nudge, 2000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { open(); if (!updTry('voltou')) check(); apkCheck(); } else apkQuiet(); });
   // waiting for what was under way to end: checked every 2 seconds, only while a version is waiting
   setInterval(() => { if (updPending && !updBusy()) updTry(LS.get('updWait', '') ? 'free' : 'espera'); }, 2000);
