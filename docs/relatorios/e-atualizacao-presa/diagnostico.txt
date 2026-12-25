@@ -1,0 +1,39 @@
+854
+FALHA d=1073 cedo=false v0=1084 [[318,1063],[1108,1064],[1817,1064],[3000,1064]] {"ver":1063,"pend":false,"busy":"","win":-29,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1063","afonso-beta-1064"],"box":"","log":[{"t":1798158282783,"ev":"update","d":"web: à espera (texto)"},{"t":1798158287648,"ev":"update","d":"web: aplicada (free)"},{"t":1798158290799,"ev":"update","d":"web: versão nova pronta"},{"t":1798158290800,"ev":"update","d":"web: à espera (texto)"},{"t":1798158295361,"ev":"update","d":"web: aplicada (free)"}]}
+ sw ["afonso-beta-1063","activated",[]]
+ sw ["afonso-beta-1064","installed",[]]
+ recarregar: ERRO page.reload: Timeout 40000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "loa
+ sw depois ["afonso-beta-1064","activated",[]]
+ página nova: abriu em 254
+ fechar e abrir a app: abriu em 233 versão 1064
+FALHA d=604 cedo=false v0=637 [[255,1041],[677,1042],[2001,1042],[3001,1042]] {"ver":1041,"pend":false,"busy":"","win":-38,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1041","afonso-beta-1042"],"box":"","log":[{"t":1798158081232,"ev":"update","d":"web: à espera (texto)"},{"t":1798158086043,"ev":"update","d":"web: aplicada (free)"},{"t":1798158089321,"ev":"update","d":"web: versão nova pronta"},{"t":1798158089321,"ev":"update","d":"web: à espera (texto)"},{"t":1798158094012,"ev":"update","d":"web: aplicada (free)"}]}
+ sw ["afonso-beta-1041","activated",[]]
+ sw ["afonso-beta-1042","installed",[]]
+ recarregar: ERRO page.reload: Timeout 40000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "loa
+ sw depois ["afonso-beta-1042","activated",[]]
+ página nova: abriu em 444
+ fechar e abrir a app: abriu em 409 versão 1042
+FALHA d=455 cedo=false v0=482 [[248,1059],[582,1060],[2203,1060],[2994,1060]] {"ver":1059,"pend":false,"busy":"","win":-48,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1059","afonso-beta-1060"],"box":"","log":[{"t":1798158256047,"ev":"update","d":"web: à espera (texto)"},{"t":1798158261206,"ev":"update","d":"web: aplicada (free)"},{"t":1798158264168,"ev":"update","d":"web: versão nova pronta"},{"t":1798158264169,"ev":"update","d":"web: à espera (texto)"},{"t":1798158269071,"ev":"update","d":"web: aplicada (free)"}]}
+ sw ["afonso-beta-1059","activated",[]]
+ sw ["afonso-beta-1060","installed",[]]
+ recarregar: ERRO page.reload: Timeout 40000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "loa
+ sw depois ["afonso-beta-1060","activated",[]]
+ página nova: abriu em 188
+ fechar e abrir a app: abriu em 232 versão 1060
+FALHA d=715 cedo=false v0=727 [[187,1041],[781,1042],[2205,1042],[2994,1042]] {"ver":1041,"pend":false,"busy":"","win":-37,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1041","afonso-beta-1042"],"box":"","log":[{"t":1798158082347,"ev":"update","d":"web: à espera (texto)"},{"t":1798158087240,"ev":"update","d":"web: aplicada (free)"},{"t":1798158090300,"ev":"update","d":"web: versão nova pronta"},{"t":1798158090300,"ev":"update","d":"web: à espera (texto)"},{"t":1798158095177,"ev":"update","d":"web: aplicada (free)"}]}
+ sw ["afonso-beta-1041","activated",[]]
+ sw ["afonso-beta-1042","installed",[]]
+ recarregar: ERRO page.reload: Timeout 40000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "loa
+ sw depois ["afonso-beta-1042","activated",[]]
+ página nova: abriu em 472
+ fechar e abrir a app: abriu em 332 versão 1042
+
+[exited with code 0]
