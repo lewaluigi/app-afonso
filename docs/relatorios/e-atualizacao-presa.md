@@ -1,6 +1,6 @@
 # Atualização automática que fica presa (24 e 25/12)
 
-Por corrigir na 105. Existe também na 103, que está no live.
+Corrigida na 105 (T-105a, provas em `f-fecho-105.md`). Existe também na 103, que está no live.
 
 ## Como apareceu
 
