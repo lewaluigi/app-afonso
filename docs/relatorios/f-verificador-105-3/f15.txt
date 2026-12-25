@@ -1,0 +1,60 @@
+pt|neg|não tomou esta semana o antibiótico
+pt|neg|não lhe dei ao almoço o brufen
+pt|neg|não tomou ao pequeno-almoço o ferro
+pt|neg|não tomou desde ontem o antibiótico
+pt|neg|não dei ao bebé o brufen
+pt|neg|não dei à Maria o brufen
+pt|neg|não dei à menina a vitamina
+pt|neg|não tomou sequer o antibiótico
+pt|neg|não tomou depois do almoço o antibiótico
+pt|neg|não tomou às oito o antibiótico
+pt|neg|não tomou às oito e meia o antibiótico
+pt|neg|não tomou às 8h30 o antibiótico
+pt|neg|não tomou ao meio-dia o antibiótico
+pt|neg|não tomou à noite o antibiótico
+pt|neg|não tomou de manhã o antibiótico
+pt|neg|não tomou esta manhã o antibiótico
+pt|neg|não tomou hoje de manhã o antibiótico
+pt|neg|não tomou anteontem o brufen
+pt|neg|não tomou bem o antibiótico
+pt|neg|não tomou logo de manhã o antibiótico
+pt|neg|estou cansada e não dei ao bebé o brufen
+pt|neg|estou cansada e não lhe dei ao almoço o brufen
+pt|neg|mamou às nove e não tomou às oito o antibiótico
+pt|neg|mamou às nove e não tomou desde ontem o antibiótico
+pt|neg|mamou às nove e não tomou à noite o antibiótico
+pt|neg|mamou às nove e não tomou sequer o antibiótico
+br|neg|não tomou hoje a dipirona
+br|neg|não dei pro bebê a dipirona
+br|neg|ele não tomou de manhã o remédio
+en|neg|didn't give him today the calpol
+en|neg|did not give the baby calpol
+en|neg|didn't give baby any calpol
+en|neg|has not had her morning antibiotic
+en|neg|didn't have breakfast or calpol
+en|neg|we haven't given calpol since yesterday
+es|neg|no le di hoy el apiretal
+es|neg|no tomó esta mañana el antibiótico
+es|neg|no le di al bebé el apiretal
+es|neg|no ha tomado todavía el antibiótico
+fr|neg|il n'a pas pris ce matin le doliprane
+fr|neg|il n'a pas encore pris le doliprane
+fr|neg|je n'ai pas donné au bébé le doliprane
+fr|neg|il n'a pas pris hier soir l'antibiotique
+pt|neg|tomou brufen às oito e não tomou brufen ao almoço
+pt|neg|tomou brufen às oito e não brufen às duas
+pt|neg|tomou brufen às oito e às duas não tomou brufen
+pt|neg|tomou brufen às oito e às duas não
+pt|neg|tomou o ferro às nove e meia e não tomou o ferro às duas
+pt|neg|tomou o ferro às 9h30 e não tomou o ferro às 14h
+pt|neg|tomou o ferro ao meio-dia não tomou o ferro à noite
+pt|neg|tomou 5 ml de brufen às oito e não tomou 5 ml de brufen às duas
+pt|neg|tomou brufen de manhã e não tomou brufen à tarde
+pt|neg|comeu sopa às onze não comeu sopa às duas
+pt|neg|bebeu 120 de manhã e não bebeu 90 à tarde
+pt|neg|bebeu 120 às nove mas não bebeu 90 às duas
+pt|neg|bebeu 120 às nove, não bebeu 90 às duas
+pt|neg|bebeu 120 às nove, não bebeu às duas
+pt|neg|fez cocó às nove, não fez xixi às dez
+pt|neg|fez cocó às nove não fez xixi às dez
+pt|neg|fez cocó às nove, não fez às dez

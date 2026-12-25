@@ -1,0 +1,63 @@
+pt cx   «tomou brufen às nove e não tomou brufen às duas»
+   N med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V med Brufen 22 14:00 {CONFERE}
+pt conv «tomou brufen às nove e não tomou brufen às duas»
+   N med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V med Brufen 22 14:00 {CONFERE}
+pt cx   «tomou ben-u-ron às oito e não tomou ben-u-ron ao meio-dia»
+   N med Ben-u-ron 22 08:00 ; note Não tomou ben-u-ron ao meio-dia 22 12:00
+pt conv «tomou ben-u-ron às oito e não tomou ben-u-ron ao meio-dia»
+   N med Ben-u-ron 22 08:00 ; note Não tomou ben-u-ron ao meio-dia 22 12:00
+pt cx   «tomou a vitamina às nove, não tomou a vitamina ontem»
+   N med Vitamina D 22 09:00 ; note não tomou a vitamina ontem 22 agora
+pt conv «tomou a vitamina às nove, não tomou a vitamina ontem»
+   N med Vitamina D 22 09:00 ; note Não tomou a vitamina ontem 21 15:00
+   V med Vitamina D 21 09:00 {CONFERE}
+pt cx   «o bebé tomou brufen às nove e não tomou brufen às duas»
+   N med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V med Brufen 22 14:00 {CONFERE}
+pt conv «o bebé tomou brufen às nove e não tomou brufen às duas»
+   N med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V med Brufen 22 14:00 {CONFERE}
+pt cx   «mamou às oito, tomou brufen às nove e não tomou brufen às duas»
+   N breast  22 08:00-08:00 ; med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V breast  22 08:00-08:00 ; med Brufen 22 14:00 {CONFERE}
+pt conv «mamou às oito, tomou brufen às nove e não tomou brufen às duas»
+   N breast  22 08:00-08:00 ; med Brufen 22 09:00 ; note Não tomou brufen às 2 22 14:00 {CONFERE}
+   V breast  22 08:00-08:00 ; med Brufen 22 14:00 {CONFERE}
+pt cx   «dei brufen às oito e não dei brufen às duas»
+   N med Brufen 22 08:00 ; note Não dei brufen às 2 22 14:00 {CONFERE}
+pt conv «dei brufen às oito e não dei brufen às duas»
+   N med Brufen 22 08:00 ; note Não dei brufen às 2 22 14:00 {CONFERE}
+pt cx   «dei-lhe brufen às oito e não lhe dei brufen às duas»
+   N med Brufen 22 08:00 ; note Não lhe dei brufen às 2 22 14:00 {CONFERE}
+pt conv «dei-lhe brufen às oito e não lhe dei brufen às duas»
+   N med Brufen 22 08:00 ; note Não lhe dei brufen às 2 22 14:00 {CONFERE}
+pt cx   «tomou brufen às oito e ainda não tomou às duas»
+   N med Brufen 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «tomou brufen às oito e ainda não tomou às duas»
+   N med Brufen 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «bebeu 120 às nove e não bebeu 90 às duas»
+   N bottle 120ml 22 09:00 ; bottle 90ml 22 14:00
+   V bottle 90ml 22 14:00
+pt conv «bebeu 120 às nove e não bebeu 90 às duas»
+   N bottle 120ml 22 09:00 ; bottle 90ml 22 14:00
+   V bottle 90ml 22 14:00
+pt cx   «fez cocó às nove e não fez xixi às dez»
+   N nappy w0d1 22 09:00 ; note não fez xixi às dez 22 agora
+pt conv «fez cocó às nove e não fez xixi às dez»
+   N nappy w0d1 22 09:00 ; note Não fez xixi às 10 22 10:00
+   V nappy w1d0 22 10:00
+pt cx   «bebeu o biberão às nove não bebeu o das onze»
+   N bottle  22 09:00 ; bottle 11ml 22 agora
+   V bottle 11ml 22 agora {CONFERE}
+pt conv «bebeu o biberão às nove não bebeu o das onze»
+   N bottle  22 09:00 ; bottle 11ml 22 agora
+   V bottle 11ml 22 agora {CONFERE}
+br cx   «tomou dipirona às oito e não tomou dipirona às duas»
+   N med Dipirona 22 08:00 ; note Não tomou dipirona às 2 22 14:00 {CONFERE}
+   V med Dipirona 22 14:00 {CONFERE}
+br conv «tomou dipirona às oito e não tomou dipirona às duas»
+   N med Dipirona 22 08:00 ; note Não tomou dipirona às 2 22 14:00 {CONFERE}
+   V med Dipirona 22 14:00 {CONFERE}
+f11 24 leituras, 24 mostradas

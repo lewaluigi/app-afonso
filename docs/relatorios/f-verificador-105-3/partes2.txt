@@ -1,0 +1,17 @@
+Verificar /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105b/copia
+11 partes, 3 ao mesmo tempo · saídas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105b/f-verificador-105-2/partes
+
+✓ caixa                      35 s  84/84 verificações passaram
+✓ medicamentos               63 s  Medicamentos (104): 3130/3130
+✓ tester-f3b                  7 s  frases faladas que saem certas: 42/42
+✓ tester-f4                  17 s  frases faladas que saem certas: 166/166
+✓ tester-f5                  19 s  frases faladas que saem certas: 170/170
+✓ tester-f5b                 13 s  frases faladas que saem certas: 146/146
+✓ adversarial-voz            94 s  adversarial da voz: 139/139
+✓ tester-f6                  17 s  frases faladas que saem certas: 181/181
+✓ conversa-casos              7 s  12/12 conversas certas
+✓ porta                       7 s  61/61
+✓ dose-ouvida               223 s  Dose ouvida (T-104x): 638/638
+
+11 de 11 partes passaram em 223 s
+TUDO CERTO

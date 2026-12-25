@@ -1,0 +1,25 @@
+Verificar /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105c/copia
+19 partes, 3 ao mesmo tempo · saídas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105c/f-verificador-105-3/partes
+
+✓ npal                       18 s  palavras não percebidas: 16/16
+✓ varios                     51 s  Vários registos, valores e erros (T-104x): 109/109
+✓ medicamentos              174 s  Medicamentos (104): 3130/3130
+✓ perigo-conversa           122 s  Perigo na conversa (T-104z): 770/770
+✓ toxicos                    92 s  Tóxicos engolidos (T-104x): 405/405
+✓ falado-pt                  29 s  frases faladas que saem certas: 239/239
+✓ caixa                     108 s  84/84 verificações passaram
+✓ tester-f1                  23 s  frases faladas que saem certas: 143/143
+✓ tester-f2                  26 s  frases faladas que saem certas: 185/185
+✓ tester-f3                  19 s  frases faladas que saem certas: 165/165
+✓ dose-ouvida               373 s  Dose ouvida (T-104x): 638/638
+✓ tester-f3b                 13 s  frases faladas que saem certas: 42/42
+✓ tester-f4                  20 s  frases faladas que saem certas: 166/166
+✓ tester-f5                  22 s  frases faladas que saem certas: 170/170
+✓ tester-f5b                 13 s  frases faladas que saem certas: 146/146
+✓ conversa-casos              9 s  12/12 conversas certas
+✓ tester-f6                  20 s  frases faladas que saem certas: 181/181
+✓ porta                       8 s  61/61
+✓ adversarial-voz           140 s  adversarial da voz: 139/139
+
+19 de 19 partes passaram em 437 s
+TUDO CERTO

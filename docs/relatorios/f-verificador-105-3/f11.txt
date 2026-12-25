@@ -1,0 +1,12 @@
+pt|x|tomou brufen às nove e não tomou brufen às duas
+pt|x|tomou ben-u-ron às oito e não tomou ben-u-ron ao meio-dia
+pt|x|tomou a vitamina às nove, não tomou a vitamina ontem
+pt|x|o bebé tomou brufen às nove e não tomou brufen às duas
+pt|x|mamou às oito, tomou brufen às nove e não tomou brufen às duas
+br|x|tomou dipirona às oito e não tomou dipirona às duas
+pt|x|dei brufen às oito e não dei brufen às duas
+pt|x|dei-lhe brufen às oito e não lhe dei brufen às duas
+pt|x|tomou brufen às oito e ainda não tomou às duas
+pt|x|bebeu 120 às nove e não bebeu 90 às duas
+pt|x|fez cocó às nove e não fez xixi às dez
+pt|x|bebeu o biberão às nove não bebeu o das onze

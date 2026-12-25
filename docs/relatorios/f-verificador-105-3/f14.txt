@@ -1,0 +1,61 @@
+pt|em|bebeu 90, não, bebeu 120
+pt|em|bebeu 90 não bebeu 120
+pt|em|bebeu 90 não, bebeu 120
+pt|em|bebeu 90 ml não bebeu 120 ml
+pt|em|bebeu 90 às nove, não, bebeu 120 às nove
+pt|em|bebeu 90 às nove não, bebeu 120 às nove
+pt|em|bebeu 90 às nove não bebeu 120
+pt|em|bebeu 90 às nove não bebeu 120 às nove
+pt|em|bebeu 90 às oito não bebeu 90 às nove
+pt|em|bebeu às oito, não, às nove
+pt|em|bebeu às oito não bebeu às nove
+pt|em|bebeu 120 às oito, não, às nove
+pt|em|mamou às oito, não, às nove
+pt|em|mamou às oito não às nove
+pt|em|mamou às oito não mamou às nove
+pt|em|mamou às oito, não, mamou às nove
+pt|em|acordou às oito, não, às nove
+pt|em|acordou às oito não acordou às nove
+pt|em|fez cocó às oito, não, às nove
+pt|em|fez cocó às oito não fez às nove
+pt|em|fez cocó, não, fez xixi às nove
+pt|em|fez cocó não, fez xixi às nove
+pt|em|fez cocó às nove, não, fez xixi
+pt|em|comeu sopa, não, comeu papa às onze
+pt|em|comeu sopa às onze, não, comeu papa
+pt|em|comeu sopa, não comeu papa às onze
+pt|em|comeu sopa não comeu papa
+pt|em|tomou brufen às oito, não, às nove
+pt|em|tomou brufen às oito, não, tomou às nove
+pt|em|tomou brufen às oito não, tomou às nove
+pt|em|tomou brufen às oito, não tomou às nove
+pt|em|tomou brufen, não, tomou ben-u-ron às nove
+pt|em|tomou brufen não, tomou ben-u-ron às nove
+pt|em|tomou brufen às nove, não, tomou ben-u-ron
+pt|em|tomou brufen às nove não, tomou ben-u-ron às nove
+pt|em|tomou 5 ml, não, tomou 3 ml de brufen às nove
+pt|em|tomou 5 ml não tomou 3 ml de brufen às nove
+pt|em|tomou 5 ml, não tomou 3 ml de brufen às nove
+pt|em|tomou 5 ml de brufen não tomou 3 ml
+pt|em|tomou 5 ml de brufen, não, tomou 3 ml às nove
+pt|em|tomou 5 ml de brufen às nove não, tomou 3 ml
+pt|em|tomou banho às oito, não, tomou às nove
+pt|em|tomou banho às oito não, às nove
+pt|em|dei brufen às oito, não, às nove
+pt|em|dei brufen às oito, não, dei às nove
+pt|em|dei brufen, não, dei ben-u-ron às nove
+pt|em|bebeu 90 e não, bebeu 120
+pt|em|bebeu 90 e não bebeu 120
+pt|em|bebeu 90 às nove e não 120
+pt|em|bebeu 120 às nove, não 90
+pt|em|pesou 6 quilos, não, pesou 7 quilos
+pt|em|tem 38, não, tem 39 de febre
+pt|em|dormiu das nove às dez, não, das nove às onze
+br|em|bebeu 90, não, bebeu 120 às nove
+br|em|tomou dipirona às oito, não, às nove
+en|em|drank 90 ml, no, drank 120 ml at 9
+en|em|had calpol at 8, no, at 9
+es|em|bebió 90, no, bebió 120 a las 9
+es|em|tomó dalsy a las 8, no, a las 9
+fr|em|il a bu 90, non, il a bu 120 à 9h
+fr|em|doliprane à 8h, non, à 9h

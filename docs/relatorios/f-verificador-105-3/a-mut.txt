@@ -1,0 +1,1138 @@
+pt cx   «não dormiu, dei brufen às nove»
+   N med Brufen 22 09:00 ; note não dormiu 22 agora
+pt conv «não dormiu, dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não dormiu dei brufen às nove»
+   N note não dormiu dei brufen às nove 22 agora {TOMA?}
+pt conv «não dormiu dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não dormiu nada dei-lhe brufen às nove»
+   N note não dormiu nada dei-lhe brufen às nove 22 agora {TOMA?}
+pt conv «não dormiu nada dei-lhe brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não dei às oito, dei às nove o brufen»
+   N med Brufen 22 09:00 ; note não dei às oito 22 agora {CONFERE}
+pt conv «não dei às oito, dei às nove o brufen»
+   N med Brufen 22 09:00 {CONFERE} {PERCEBER}
+pt cx   «não dei brufen às oito, dei às nove»
+   N note Não dei brufen às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não dei brufen às oito, dei às nove»
+   N note Não dei brufen às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não dei brufen às oito dei às nove»
+   N note Não dei brufen às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não dei brufen às oito dei às nove»
+   N note Não dei brufen às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não dei brufen às oito mas dei às nove»
+   N note Não dei brufen às 8 mas 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não dei brufen às oito mas dei às nove»
+   N note Não dei brufen às 8 mas 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não lhe dei brufen às oito, só às nove»
+   N note Não lhe dei brufen às 8 só às 9 22 08:00 {TOMA?}
+pt conv «não lhe dei brufen às oito, só às nove»
+   N note Não lhe dei brufen às 8 só às 9 22 08:00 {TOMA?}
+pt cx   «não dei o antibiótico às oito, dei-lho às nove»
+   N note Não dei o antibiótico às 8 dei-lho às 9 22 08:00 {TOMA?} {PERCEBER}
+pt conv «não dei o antibiótico às oito, dei-lho às nove»
+   N note Não dei o antibiótico às 8 dei-lho às 9 22 08:00 {TOMA?} {PERCEBER}
+pt cx   «não tomou o antibiótico às oito, tomou às dez»
+   N note Não tomou o antibiótico às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não tomou o antibiótico às oito, tomou às dez»
+   N note Não tomou o antibiótico às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não tomou o antibiótico de manhã mas já tomou às duas»
+   N note Não tomou o antibiótico de manhã mas já 22 09:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não tomou o antibiótico de manhã mas já tomou às duas»
+   N note Não tomou o antibiótico de manhã mas já 22 09:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não dei às oito, dei brufen às nove»
+   N med Brufen 22 09:00 ; note não dei às oito 22 agora {CONFERE}
+pt conv «não dei às oito, dei brufen às nove»
+   N med Brufen 22 09:00 {CONFERE} {PERCEBER}
+pt cx   «não, dei brufen às nove»
+   N note Não dei brufen às 9 22 09:00 {TOMA?}
+pt conv «não, dei brufen às nove»
+   N note Não dei brufen às 9 22 09:00 {TOMA?}
+pt cx   «não não, dei brufen às nove»
+   N note Não dei brufen às 9 22 09:00 {TOMA?}
+pt conv «não não, dei brufen às nove»
+   N note Não dei brufen às 9 22 09:00 {TOMA?}
+pt cx   «não mamou, tomou brufen às nove»
+   N med Brufen 22 09:00 ; note não mamou 22 agora
+pt conv «não mamou, tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não mamou e tomou brufen às nove»
+   N note não mamou e tomou brufen às nove 22 agora {TOMA?}
+pt conv «não mamou e tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não mamou tomou o antibiótico às nove»
+   N note não mamou tomou o antibiótico às nove 22 agora {TOMA?}
+pt conv «não mamou tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não quis leite e tomou o antibiótico às nove»
+   N note não quis leite e tomou o antibiótico às nove 22 agora {TOMA?} {PERCEBER}
+pt conv «não quis leite e tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não quis o leite tomou o antibiótico às nove»
+   N note não quis o leite tomou o antibiótico às nove 22 agora {TOMA?}
+pt conv «não quis o leite tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não quer dormir dei-lhe ben-u-ron às dez»
+   N med Ben-u-ron 22 10:00
+pt conv «não quer dormir dei-lhe ben-u-ron às dez»
+   N med Ben-u-ron 22 10:00
+pt cx   «não tem febre mas dei ben-u-ron às dez»
+   N med Ben-u-ron 22 10:00 ; note Não tem febre mas 22 agora
+pt conv «não tem febre mas dei ben-u-ron às dez»
+   N med Ben-u-ron 22 10:00 ; note Não tem febre mas 22 agora
+pt cx   «não foi às oito, foi às nove que dei brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt conv «não foi às oito, foi às nove que dei brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «não só tomou brufen às nove como também o antibiótico»
+   N med Brufen 22 09:00 {TOMA?}
+pt conv «não só tomou brufen às nove como também o antibiótico»
+   N med Antibiótico 22 agora ; med Brufen 22 09:00
+pt cx   «não dei a vitamina mas dei brufen às nove»
+   N med Brufen 22 09:00 ; note não dei a vitamina 22 agora {TOMA?} {PERCEBER}
+pt conv «não dei a vitamina mas dei brufen às nove»
+   N med Brufen 22 09:00 ; note Não dei a vitamina mas 22 agora {TOMA?} {PERCEBER}
+pt cx   «não dei a vitamina dei brufen às nove»
+   N note não dei a vitamina dei brufen às nove 22 agora {TOMA?}
+pt conv «não dei a vitamina dei brufen às nove»
+   N med Brufen 22 09:00 ; note Não dei a vitamina 22 agora
+pt cx   «dei brufen às nove e não dei a vitamina»
+   N med Brufen 22 09:00 ; note Não dei a vitamina 22 agora {TOMA?} {PERCEBER}
+pt conv «dei brufen às nove e não dei a vitamina»
+   N med Brufen 22 09:00 ; note Não dei a vitamina 22 agora {TOMA?} {PERCEBER}
+pt cx   «dei brufen às nove, não dormiu»
+   N med Brufen 22 09:00 ; note não dormiu 22 agora
+pt conv «dei brufen às nove, não dormiu»
+   N med Brufen 22 09:00
+pt cx   «dei brufen às nove porque não dormiu»
+   N med Brufen 22 09:00
+pt conv «dei brufen às nove porque não dormiu»
+   N med Brufen 22 09:00
+pt cx   «dei brufen às nove e não voltei a dar brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt conv «dei brufen às nove e não voltei a dar brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «dei brufen às nove, depois não dei mais»
+   N med Brufen 22 09:00
+pt conv «dei brufen às nove, depois não dei mais»
+   N med Brufen 22 09:00
+pt cx   «dei brufen às nove e às duas não dei brufen»
+   N med Brufen 22 09:00 ; note Às 2 não dei brufen 22 14:00 {CONFERE}
+pt conv «dei brufen às nove e às duas não dei brufen»
+   N med Brufen 22 09:00 ; note Às 2 não dei brufen 22 14:00 {CONFERE}
+pt cx   «já não dava brufen há dias mas dei hoje às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt conv «já não dava brufen há dias mas dei hoje às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt cx   «não me esqueci do antibiótico, dei às oito»
+   N (nada) {CONFERE} {PERCEBER}
+pt conv «não me esqueci do antibiótico, dei às oito»
+   N (nada) {CONFERE} {PERCEBER}
+pt cx   «não me esqueci de dar o antibiótico às oito»
+   N note Não me não dei o antibiótico às 8 22 08:00 {TOMA?} {PERCEBER}
+pt conv «não me esqueci de dar o antibiótico às oito»
+   N note Não me não dei o antibiótico às 8 22 08:00 {TOMA?} {PERCEBER}
+pt cx   «nunca mais dormiu, dei-lhe brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt conv «nunca mais dormiu, dei-lhe brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt cx   «nunca dei brufen até hoje, dei às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt conv «nunca dei brufen até hoje, dei às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt cx   «estava rabugento, não parava de chorar, dei brufen às nove»
+   N med Brufen 22 09:00 ; sym Estava rabugento não parava de chorar 22 agora
+pt conv «estava rabugento, não parava de chorar, dei brufen às nove»
+   N med Brufen 22 09:00 ; sym Estava rabugento não parava de chorar 22 agora
+pt cx   «não parava de chorar dei ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt conv «não parava de chorar dei ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt cx   «tomou brufen às nove não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt conv «tomou brufen às nove não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt cx   «não tomou brufen, tomou ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00 ; note não tomou brufen 22 agora
+pt conv «não tomou brufen, tomou ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00 ; note Não tomou brufen 22 agora
+pt cx   «não tomou tudo mas tomou brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «não tomou tudo mas tomou brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «não sei a dose mas dei brufen às nove»
+   N (nada)
+pt conv «não sei a dose mas dei brufen às nove»
+   N (nada)
+pt cx   «não sei quanto brufen dei às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt conv «não sei quanto brufen dei às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt cx   «não se queixou e tomou o ferro às nove»
+   N med Ferro 22 09:00
+pt conv «não se queixou e tomou o ferro às nove»
+   N med Ferro 22 09:00
+pt cx   «não chorou, dei a vitamina às nove»
+   N med Vitamina D 22 09:00 ; sym Não chorou 22 agora
+pt conv «não chorou, dei a vitamina às nove»
+   N med Vitamina D 22 09:00 ; sym Não chorou 22 agora
+pt cx   «nem chorou quando dei a vitamina às nove»
+   N med Vitamina D 22 09:00 ; sym Nem chorou quando 22 agora
+pt conv «nem chorou quando dei a vitamina às nove»
+   N med Vitamina D 22 09:00 ; sym Nem chorou quando 22 agora
+pt cx   «não vomitou o antibiótico, tomou tudo às oito»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «não vomitou o antibiótico, tomou tudo às oito»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «não deitou fora o xarope, dei às oito»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «não deitou fora o xarope, dei às oito»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «estou cansada mas não me esqueci, dei o antibiótico às oito»
+   N med Antibiótico 22 08:00
+pt conv «estou cansada mas não me esqueci, dei o antibiótico às oito»
+   N med Antibiótico 22 08:00
+pt cx   «fui trabalhar e não dormiu, a avó deu-lhe brufen às nove»
+   N med Brufen 22 09:00
+pt conv «fui trabalhar e não dormiu, a avó deu-lhe brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não foi o pai, fui eu que dei brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «não foi o pai, fui eu que dei brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «o pai não deu brufen, dei eu às nove»
+   N note O pai não deu brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «o pai não deu brufen, dei eu às nove»
+   N note O pai não deu brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «o pai não deu brufen dei eu às nove»
+   N note O pai não deu brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «o pai não deu brufen dei eu às nove»
+   N note O pai não deu brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não lhe dei leite, dei antibiótico às oito»
+   N med Antibiótico 22 08:00 ; note não lhe dei leite 22 agora
+pt conv «não lhe dei leite, dei antibiótico às oito»
+   N med Antibiótico 22 08:00
+pt cx   «dormiu bem e não lhe dei nada, nem brufen nem ben-u-ron»
+   N note Nem brufen nem ben-u-ron 22 agora ; sleep  22 agora {TOMA?}
+pt conv «dormiu bem e não lhe dei nada, nem brufen nem ben-u-ron»
+   N note Nem brufen nem ben-u-ron 22 agora ; sleep  22 agora {TOMA?}
+pt cx   «a creche não deu o antibiótico»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «a creche não deu o antibiótico»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «a avó não lhe deu brufen»
+   N note A avó não lhe deu brufen 22 agora {TOMA?}
+pt conv «a avó não lhe deu brufen»
+   N note A avó não lhe deu brufen 22 agora {TOMA?}
+pt cx   «o pai não lhe deu a vitamina hoje»
+   N note O pai não lhe deu a vitamina hoje 22 agora {TOMA?} {PERCEBER}
+pt conv «o pai não lhe deu a vitamina hoje»
+   N note O pai não lhe deu a vitamina hoje 22 agora {TOMA?} {PERCEBER}
+pt cx   «estou cansada e ainda não lhe dei o antibiótico»
+   N note estou cansada e ainda não lhe dei o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 (nada) {TOMA?}
+pt conv «estou cansada e ainda não lhe dei o antibiótico»
+   N note estou cansada e ainda não lhe dei o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 (nada) {TOMA?} {PERCEBER}
+pt cx   «o carro avariou e nunca lhe dei brufen»
+   N note Nunca lhe dei brufen 22 agora {TOMA?}
+pt conv «o carro avariou e nunca lhe dei brufen»
+   N note Nunca lhe dei brufen 22 agora {TOMA?}
+pt cx   «fui trabalhar e a avó não lhe deu a vitamina»
+   N note fui trabalhar e a avó não lhe deu a vitamina 22 agora {TOMA?} {PERCEBER}
+pt conv «fui trabalhar e a avó não lhe deu a vitamina»
+   N note fui trabalhar e a avó não lhe deu a vitamina 22 agora {TOMA?} {PERCEBER}
+pt cx   «lavei a roupa e nem lhe dei a vitamina»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «lavei a roupa e nem lhe dei a vitamina»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «estou cansada e não lhe demos ainda o ferro»
+   N note estou cansada e não lhe demos ainda o ferro 22 agora {TOMA?}
+pt conv «estou cansada e não lhe demos ainda o ferro»
+   N note estou cansada e não lhe demos ainda o ferro 22 agora {TOMA?}
+pt cx   «estou cansada e não consegui dar o antibiótico»
+   N (nada) {TOMA?}
+pt conv «estou cansada e não consegui dar o antibiótico»
+   N (nada) {TOMA?}
+pt cx   «o jantar queimou-se e não houve antibiótico»
+   N (nada) {TOMA?}
+pt conv «o jantar queimou-se e não houve antibiótico»
+   N (nada) {TOMA?}
+pt cx   «estou cansada e não levou o supositório»
+   N (nada) {TOMA?}
+pt conv «estou cansada e não levou o supositório»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «o gato fugiu e não pus o supositório»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «o gato fugiu e não pus o supositório»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «estou cansada e não lhe tinha dado brufen»
+   N med Brufen 22 agora
+pt conv «estou cansada e não lhe tinha dado brufen»
+   N med Brufen 22 agora
+pt cx   «estou cansada e não quis o antibiótico»
+   N (nada) {TOMA?}
+pt conv «estou cansada e não quis o antibiótico»
+   N (nada) {TOMA?}
+pt cx   «estou cansada e não meti as gotas»
+   N (nada) {TOMA?}
+pt conv «estou cansada e não meti as gotas»
+   N (nada) {TOMA?}
+pt cx   «fui trabalhar e não fez a toma do antibiótico»
+   N (nada)
+pt conv «fui trabalhar e não fez a toma do antibiótico»
+   N (nada)
+pt cx   «a vizinha telefonou e não tomou nem brufen nem ben-u-ron»
+   N note a vizinha telefonou e não tomou nem brufen nem ben-u-ron 22 agora {TOMA?}
+pt conv «a vizinha telefonou e não tomou nem brufen nem ben-u-ron»
+   N note a vizinha telefonou e não tomou nem brufen nem ben-u-ron 22 agora {TOMA?}
+pt cx   «estou cansada e não tomou hoje o antibiótico»
+   N note estou cansada e não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «estou cansada e não tomou hoje o antibiótico»
+   N note estou cansada e não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «estou cansada e não tomou as duas doses do antibiótico»
+   N note estou cansada e não tomou as 2 doses do antibiótico 22 14:00 {TOMA?} {PERCEBER}
+pt conv «estou cansada e não tomou as duas doses do antibiótico»
+   N note estou cansada e não tomou as 2 doses do antibiótico 22 14:00 {TOMA?} {PERCEBER}
+pt cx   «o carro avariou e ele não chegou a tomar o antibiótico»
+   N (nada) {TOMA?}
+pt conv «o carro avariou e ele não chegou a tomar o antibiótico»
+   N (nada) {TOMA?}
+pt cx   «não tomou hoje o antibiótico»
+   N note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «não tomou hoje o antibiótico»
+   N note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «não tomou ainda o antibiótico»
+   N note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «não tomou ainda o antibiótico»
+   N note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «não lhe dei hoje a vitamina»
+   N note Não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+   4 note não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+pt conv «não lhe dei hoje a vitamina»
+   N note Não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+pt cx   «não lhe dei ontem o brufen»
+   N note Não lhe dei ontem o brufen 21 15:00 {TOMA?}
+   4 note não lhe dei ontem o brufen 22 agora {TOMA?}
+pt conv «não lhe dei ontem o brufen»
+   N note Não lhe dei ontem o brufen 21 15:00 {TOMA?}
+pt cx   «mamou às nove, não tomou hoje o antibiótico»
+   N breast  22 09:00-09:00 ; note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «mamou às nove, não tomou hoje o antibiótico»
+   N breast  22 09:00-09:00 ; note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «mamou às nove e não tomou ainda o antibiótico»
+   N breast  22 09:00-09:00 ; note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «mamou às nove e não tomou ainda o antibiótico»
+   N breast  22 09:00-09:00 ; note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «estou cansada e não lhe dei hoje a vitamina»
+   N note estou cansada e não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+   4 note Não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+pt conv «estou cansada e não lhe dei hoje a vitamina»
+   N note estou cansada e não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+   4 note Não lhe dei hoje a vitamina 22 agora {TOMA?} {PERCEBER}
+pt cx   «o carro avariou e não tomou ainda o antibiótico»
+   N note o carro avariou e não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «o carro avariou e não tomou ainda o antibiótico»
+   N note o carro avariou e não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note Não tomou ainda o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «fui trabalhar e não lhe dei hoje o brufen»
+   N note fui trabalhar e não lhe dei hoje o brufen 22 agora {TOMA?}
+   4 note Não lhe dei hoje o brufen 22 agora {TOMA?}
+pt conv «fui trabalhar e não lhe dei hoje o brufen»
+   N note fui trabalhar e não lhe dei hoje o brufen 22 agora {TOMA?}
+   4 note Não lhe dei hoje o brufen 22 agora {TOMA?}
+pt cx   «dei brufen às nove não dei a vitamina»
+   N med Brufen 22 09:00 ; note Não dei a vitamina 22 agora
+pt conv «dei brufen às nove não dei a vitamina»
+   N med Brufen 22 09:00 ; note Não dei a vitamina 22 agora
+pt cx   «tomou brufen às nove não tomou a vitamina»
+   N med Brufen 22 09:00 ; note Não tomou a vitamina 22 agora
+pt conv «tomou brufen às nove não tomou a vitamina»
+   N med Brufen 22 09:00 ; note Não tomou a vitamina 22 agora
+pt cx   «tomou o antibiótico às oito não tomou a vitamina»
+   N med Antibiótico 22 08:00 ; note Não tomou a vitamina 22 agora
+pt conv «tomou o antibiótico às oito não tomou a vitamina»
+   N med Antibiótico 22 08:00 ; note Não tomou a vitamina 22 agora
+pt cx   «dei brufen às nove não dei ben-u-ron»
+   N med Brufen 22 09:00 ; note Não dei ben-u-ron 22 agora
+pt conv «dei brufen às nove não dei ben-u-ron»
+   N med Brufen 22 09:00 ; note Não dei ben-u-ron 22 agora
+pt cx   «dei brufen às nove não dei o antibiótico»
+   N med Brufen 22 09:00 ; note Não dei o antibiótico 22 agora {TOMA?}
+pt conv «dei brufen às nove não dei o antibiótico»
+   N med Brufen 22 09:00 ; note Não dei o antibiótico 22 agora {TOMA?}
+pt cx   «mamou às nove tomou brufen às dez não tomou o antibiótico»
+   N breast  22 09:00-09:00 ; med Brufen 22 10:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt conv «mamou às nove tomou brufen às dez não tomou o antibiótico»
+   N breast  22 09:00-09:00 ; med Brufen 22 10:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt cx   «tomou brufen às nove e não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «tomou brufen às nove e não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «tomou brufen às nove, não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «tomou brufen às nove, não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «tomou brufen às nove mas não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «tomou brufen às nove mas não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «estou cansada tomou brufen às nove não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt conv «estou cansada tomou brufen às nove não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?}
+pt cx   «estou cansada, tomou brufen às nove e não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «estou cansada, tomou brufen às nove e não tomou o antibiótico»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt cx   «dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico»
+   N med Brufen 22 09:00 ; note Não lhe dei o antibiótico 22 agora {TOMA?}
+pt conv «dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico»
+   N med Brufen 22 09:00 ; note Não lhe dei o antibiótico 22 agora {TOMA?}
+pt cx   «não tomou o antibiótico tomou brufen às nove»
+   N note não tomou o antibiótico tomou brufen às nove 22 agora {TOMA?}
+pt conv «não tomou o antibiótico tomou brufen às nove»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico 22 agora
+pt cx   «não tomou o antibiótico mas tomou brufen às nove»
+   N med Brufen 22 09:00 ; note não tomou o antibiótico 22 agora {TOMA?} {PERCEBER}
+pt conv «não tomou o antibiótico mas tomou brufen às nove»
+   N med Brufen 22 09:00 ; note Não tomou o antibiótico mas 22 agora {TOMA?} {PERCEBER}
+pt cx   «esqueci-me da vitamina mas dei brufen às nove»
+   N med Brufen 22 09:00 ; med Vitamina D 22 09:00
+pt conv «esqueci-me da vitamina mas dei brufen às nove»
+   N med Brufen 22 09:00 ; med Vitamina D 22 agora
+pt cx   «não dei brufen mais cedo, dei brufen às nove»
+   N med Brufen 22 09:00 ; note não dei brufen mais cedo 22 agora
+pt conv «não dei brufen mais cedo, dei brufen às nove»
+   N med Brufen 22 09:00 ; note Não dei brufen mais cedo 22 agora
+pt cx   «às oito não dei brufen, às nove dei brufen»
+   N med Brufen 22 09:00 ; note Às 8 não dei brufen 22 08:00
+pt conv «às oito não dei brufen, às nove dei brufen»
+   N med Brufen 22 09:00 ; note Às 8 não dei brufen 22 08:00
+pt cx   «às oito não dei brufen mas dei brufen às nove»
+   N med Brufen 22 09:00 ; note Às 8 não dei brufen mas 22 08:00
+pt conv «às oito não dei brufen mas dei brufen às nove»
+   N med Brufen 22 09:00 ; note Às 8 não dei brufen mas 22 08:00
+pt cx   «não tomou brufen de manhã, tomou brufen às duas»
+   N med Brufen 22 14:00 ; note não tomou brufen de manhã 22 agora {CONFERE}
+pt conv «não tomou brufen de manhã, tomou brufen às duas»
+   N med Brufen 22 14:00 ; note Não tomou brufen de manhã 22 09:00 {CONFERE}
+pt cx   «o irmão não tomou brufen, ele tomou brufen às nove»
+   N med Brufen 22 09:00
+pt conv «o irmão não tomou brufen, ele tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «o irmão tomou brufen às oito e o bebé tomou brufen às nove»
+   N med Brufen 22 09:00 {TOMA?} {CONFERE}
+pt conv «o irmão tomou brufen às oito e o bebé tomou brufen às nove»
+   N med Brufen 22 09:00 {TOMA?} {CONFERE}
+pt cx   «eu tomei brufen e o bebé também tomou brufen às nove»
+   N med Brufen 22 09:00
+pt conv «eu tomei brufen e o bebé também tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «o irmão tomou brufen e dei-lhe também às nove»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «o irmão tomou brufen e dei-lhe também às nove»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «a mãe tomou ben-u-ron e o bebé tomou o xarope às nove»
+   N med Xarope 22 09:00 {TOMA?}
+pt conv «a mãe tomou ben-u-ron e o bebé tomou o xarope às nove»
+   N med Xarope 22 09:00 {TOMA?}
+pt cx   «o irmão está doente e tomou brufen às nove»
+   N med Brufen 22 09:00
+pt conv «o irmão está doente e tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «ontem não hoje dei brufen às nove»
+   N note Ontem não hoje dei brufen às nove 21 09:00 {TOMA?}
+   V med Brufen 21 09:00
+pt conv «ontem não hoje dei brufen às nove»
+   N note Ontem não hoje dei brufen às nove 21 09:00 {TOMA?}
+   V med Brufen 21 09:00
+pt cx   «ontem não, hoje dei brufen às nove»
+   N med Brufen 21 09:00
+pt conv «ontem não, hoje dei brufen às nove»
+   N med Brufen 21 09:00
+pt cx   «ontem não mas hoje tomou brufen às nove»
+   N med Brufen 21 09:00
+pt conv «ontem não mas hoje tomou brufen às nove»
+   N med Brufen 21 09:00
+pt cx   «de manhã não à tarde dei brufen às duas»
+   N note De manhã não à tarde dei brufen às duas 22 02:00 {TOMA?}
+pt conv «de manhã não à tarde dei brufen às duas»
+   N note De manhã não à tarde dei brufen às duas 22 02:00 {TOMA?}
+pt cx   «de manhã não tomou à tarde tomou brufen às duas»
+   N med Brufen 22 14:00 {CONFERE} {PERCEBER}
+pt conv «de manhã não tomou à tarde tomou brufen às duas»
+   N med Brufen 22 14:00 {CONFERE} {PERCEBER}
+pt cx   «não às oito tomou brufen às nove»
+   N note Não às oito tomou brufen às nove 22 08:00 {TOMA?}
+pt conv «não às oito tomou brufen às nove»
+   N note Não às oito tomou brufen às nove 22 08:00 {TOMA?}
+pt cx   «não às nove dei brufen»
+   N note Não às nove dei brufen 22 09:00 {TOMA?}
+pt conv «não às nove dei brufen»
+   N note Não às nove dei brufen 22 09:00 {TOMA?}
+pt cx   «dei às nove não às oito o brufen»
+   N note Dei às nove não às oito o brufen 22 08:00 {TOMA?}
+pt conv «dei às nove não às oito o brufen»
+   N note Dei às nove não às oito o brufen 22 08:00 {TOMA?}
+pt cx   «dei às nove e não às oito o brufen»
+   N note Não às oito o brufen 22 09:00 {TOMA?}
+pt conv «dei às nove e não às oito o brufen»
+   N note Não às oito o brufen 22 09:00 {TOMA?}
+pt cx   «dei 3 ml não 5 ml de brufen às nove»
+   N note Dei 3 ml não 5 ml de brufen às nove 22 09:00 {TOMA?}
+pt conv «dei 3 ml não 5 ml de brufen às nove»
+   N note Dei 3 ml não 5 ml de brufen às nove 22 09:00 {TOMA?}
+pt cx   «dei 3 ml e não 5 ml de brufen às nove»
+   N note Não 5 ml de brufen às nove 22 09:00 {TOMA?} {CONFERE}
+pt conv «dei 3 ml e não 5 ml de brufen às nove»
+   N note Não 5 ml de brufen às nove 22 09:00 {TOMA?} {CONFERE}
+pt cx   «dei 3 ml, não 5 ml de brufen às nove»
+   N note Não 5 ml de brufen às nove 22 09:00 {TOMA?} {CONFERE}
+pt conv «dei 3 ml, não 5 ml de brufen às nove»
+   N note Não 5 ml de brufen às nove 22 09:00 {TOMA?} {CONFERE}
+pt cx   «não dei 5 ml dei 3 ml de brufen às nove»
+   N note não dei 5 ml dei 3 ml de brufen às nove 22 agora {TOMA?}
+pt conv «não dei 5 ml dei 3 ml de brufen às nove»
+   N bottle 5ml 22 agora ; med Brufen 22 09:00
+pt cx   «não foram 5 ml foram 3 ml de brufen às nove»
+   N med Brufen 22 09:00 {TOMA?} {PERCEBER}
+pt conv «não foram 5 ml foram 3 ml de brufen às nove»
+   N med Brufen 22 09:00 {TOMA?} {PERCEBER}
+pt cx   «não foi às oito foi às nove que tomou brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt conv «não foi às oito foi às nove que tomou brufen»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «não tomou às oito tomou brufen às nove»
+   N note não tomou às oito tomou brufen às nove 22 agora {TOMA?}
+pt conv «não tomou às oito tomou brufen às nove»
+   N med Brufen 22 09:00 {CONFERE} {PERCEBER}
+pt cx   «não tomou às oito só tomou brufen às nove»
+   N note não tomou às oito só tomou brufen às nove 22 agora {TOMA?}
+pt conv «não tomou às oito só tomou brufen às nove»
+   N med Brufen 22 09:00 {CONFERE} {PERCEBER}
+pt cx   «não dei hoje de manhã dei agora o brufen»
+   N note não dei hoje de manhã dei agora o brufen 22 agora {TOMA?}
+pt conv «não dei hoje de manhã dei agora o brufen»
+   N med Brufen 22 agora
+pt cx   «não dei de manhã dei à tarde o antibiótico às duas»
+   N note não dei de manhã dei à tarde o antibiótico às duas 22 agora {TOMA?} {PERCEBER}
+pt conv «não dei de manhã dei à tarde o antibiótico às duas»
+   N med Antibiótico 22 14:00 {CONFERE} {PERCEBER}
+pt cx   «não tomou mais nada só brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não tomou mais nada só brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não tomou nada só brufen às nove»
+   N note Não tomou nada só brufen às 9 22 09:00 {TOMA?}
+   4 note não tomou nada só brufen às nove 22 agora {TOMA?}
+pt conv «não tomou nada só brufen às nove»
+   N note Não tomou nada só brufen às 9 22 09:00 {TOMA?}
+   4 med Brufen 22 09:00
+pt cx   «não tomou mais nada além do brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não tomou mais nada além do brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não dei só brufen dei também ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00 ; note Não dei brufen 22 agora {TOMA?}
+pt conv «não dei só brufen dei também ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00 ; note Não dei brufen 22 agora {TOMA?}
+pt cx   «não só tomou brufen às nove como mamou»
+   N breast  22 agora-agora ; med Brufen 22 09:00
+pt conv «não só tomou brufen às nove como mamou»
+   N breast  22 agora-agora ; med Brufen 22 09:00
+pt cx   «não dormiu ainda e dei brufen às nove»
+   N note não dormiu ainda e dei brufen às nove 22 agora {TOMA?}
+pt conv «não dormiu ainda e dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não mamou mais, dei brufen às nove»
+   N breast  22 agora-agora ; med Brufen 22 09:00
+pt conv «não mamou mais, dei brufen às nove»
+   N breast  22 agora-agora ; med Brufen 22 09:00
+pt cx   «não tem febre hoje, tomou brufen às nove»
+   N med Brufen 22 09:00 ; note Não tem febre hoje 22 agora
+pt conv «não tem febre hoje, tomou brufen às nove»
+   N med Brufen 22 09:00 ; note Não tem febre hoje 22 agora
+pt cx   «não vomitou mais o brufen que tomou às nove»
+   N med Brufen 22 agora ; sym Não vomitou 22 agora {CONFERE} {PERCEBER}
+pt conv «não vomitou mais o brufen que tomou às nove»
+   N med Brufen 22 agora ; sym Não vomitou 22 agora {CONFERE} {PERCEBER}
+pt cx   «não vomitou o brufen das nove»
+   N med Brufen 22 agora ; sym Não vomitou 22 agora {CONFERE} {PERCEBER}
+pt conv «não vomitou o brufen das nove»
+   N med Brufen 22 agora ; sym Não vomitou 22 agora {CONFERE} {PERCEBER}
+pt cx   «não vomitou hoje o antibiótico que lhe dei às nove»
+   N med Antibiótico que 22 agora {CONFERE} {PERCEBER}
+pt conv «não vomitou hoje o antibiótico que lhe dei às nove»
+   N med Antibiótico que 22 agora {CONFERE} {PERCEBER}
+pt cx   «já não quer mais xarope mas dei brufen às nove»
+   N med Brufen 22 09:00
+pt conv «já não quer mais xarope mas dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não gostou mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt conv «não gostou mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não gostou nada do antibiótico mas tomou às nove»
+   N (nada) {TOMA?} {PERCEBER}
+pt conv «não gostou nada do antibiótico mas tomou às nove»
+   N (nada) {TOMA?} {PERCEBER}
+pt cx   «não quis tomar mas dei o antibiótico às nove»
+   N med Antibiótico 22 09:00 ; note não quis tomar 22 agora
+pt conv «não quis tomar mas dei o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não queria mas tomou brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não queria mas tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «ninguém dormiu dei brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt conv «ninguém dormiu dei brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt cx   «nunca mais dormia dei brufen às nove»
+   N med Brufen 22 09:00
+pt conv «nunca mais dormia dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «nunca mais adormecia e dei-lhe brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt conv «nunca mais adormecia e dei-lhe brufen às nove»
+   N med Brufen 22 09:00 ; sleep  22 agora
+pt cx   «não parava de chorar dei-lhe brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não parava de chorar dei-lhe brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não parava de chorar e dei brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não parava de chorar e dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não baixou a febre com o ben-u-ron das oito dei brufen às nove»
+   N med Ben-u-ron 22 09:00 ; med Brufen 22 09:00 ; sym Não baixou a febre 22 agora {CONFERE} {PERCEBER}
+pt conv «não baixou a febre com o ben-u-ron das oito dei brufen às nove»
+   N med Ben-u-ron 22 agora ; med Brufen 22 09:00 ; sym Não baixou a febre 22 agora {CONFERE} {PERCEBER}
+pt cx   «não passou a febre, dei mais brufen às nove»
+   N med Brufen 22 09:00 ; sym Não passou a febre 22 agora
+pt conv «não passou a febre, dei mais brufen às nove»
+   N med Brufen 22 09:00 ; sym Não passou a febre 22 agora
+pt cx   «não estava bem hoje dei brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «não estava bem hoje dei brufen às nove»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «não tomou o biberão mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00 ; note não tomou o biberão 22 agora
+pt conv «não tomou o biberão mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não tomou o leite tomou o antibiótico às nove»
+   N note não tomou o leite tomou o antibiótico às nove 22 agora {TOMA?}
+pt conv «não tomou o leite tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não tomou banho hoje mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00 ; note não tomou banho hoje 22 agora
+pt conv «não tomou banho hoje mas tomou o antibiótico às nove»
+   N med Antibiótico 22 09:00
+pt cx   «não tomou banho tomou brufen às nove»
+   N note não tomou banho tomou brufen às nove 22 agora {TOMA?}
+pt conv «não tomou banho tomou brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não lhe dei banho hoje dei brufen às nove»
+   N note não lhe dei banho hoje dei brufen às nove 22 agora {TOMA?}
+pt conv «não lhe dei banho hoje dei brufen às nove»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «não lhe dei de mamar dei brufen às nove»
+   N note não lhe dei de mamar dei brufen às nove 22 agora {TOMA?}
+pt conv «não lhe dei de mamar dei brufen às nove»
+   N breast  22 agora-agora ; med Brufen 22 09:00
+pt cx   «não dei sopa ainda dei o antibiótico às nove»
+   N med Antibiótico 22 09:00 {CONFERE}
+pt conv «não dei sopa ainda dei o antibiótico às nove»
+   N med Antibiótico 22 09:00 {CONFERE}
+pt cx   «hoje não comeu nada mas tomou o ferro às nove»
+   N med Ferro 22 09:00 ; note hoje não comeu nada 22 agora
+pt conv «hoje não comeu nada mas tomou o ferro às nove»
+   N med Ferro 22 09:00
+pt cx   «não me esqueci dei brufen às nove»
+   N med Brufen 22 09:00
+pt conv «não me esqueci dei brufen às nove»
+   N med Brufen 22 09:00
+pt cx   «não me esqueci do brufen das nove, dei»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt conv «não me esqueci do brufen das nove, dei»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt cx   «não falhou o antibiótico às nove»
+   N note Não falhou o antibiótico às nove 22 09:00 {TOMA?} {PERCEBER}
+pt conv «não falhou o antibiótico às nove»
+   N note Não falhou o antibiótico às nove 22 09:00 {TOMA?} {PERCEBER}
+pt cx   «não era brufen era ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt conv «não era brufen era ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt cx   «não é brufen, dei ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt conv «não é brufen, dei ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt cx   «tomou brufen às nove, não tomou mais nada»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «tomou brufen às nove, não tomou mais nada»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «tomou brufen às nove e não tomou mais nada»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «tomou brufen às nove e não tomou mais nada»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «tomou brufen às nove não tomou mais»
+   N med Brufen 22 09:00
+pt conv «tomou brufen às nove não tomou mais»
+   N med Brufen 22 09:00
+pt cx   «dei brufen às nove não dei mais nada»
+   N med Brufen 22 09:00
+pt conv «dei brufen às nove não dei mais nada»
+   N med Brufen 22 09:00
+pt cx   «dei brufen às nove e ainda não dei a segunda dose»
+   N med Brufen 22 09:00 {CONFERE}
+pt conv «dei brufen às nove e ainda não dei a segunda dose»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «tomou brufen às nove, não tomou a dose toda»
+   N med Brufen 22 09:00 ; note não tomou a dose toda 22 agora {TOMA?} {PERCEBER}
+pt conv «tomou brufen às nove, não tomou a dose toda»
+   N med Brufen 22 09:00 ; note Não tomou a dose toda 22 agora {TOMA?} {PERCEBER}
+pt cx   «tomou brufen às nove não tomou tudo»
+   N med Brufen 22 09:00 {PERCEBER}
+pt conv «tomou brufen às nove não tomou tudo»
+   N med Brufen 22 09:00 {PERCEBER}
+pt cx   «tomou brufen às nove mas não tomou todo»
+   N med Brufen 22 09:00 {TOMA?} {PERCEBER}
+pt conv «tomou brufen às nove mas não tomou todo»
+   N med Brufen 22 09:00 {TOMA?} {PERCEBER}
+pt cx   «tomou o antibiótico às nove mas não tomou a dose toda»
+   N med Antibiótico 22 09:00 ; note não tomou a dose toda 22 agora {TOMA?} {PERCEBER}
+pt conv «tomou o antibiótico às nove mas não tomou a dose toda»
+   N med Antibiótico 22 09:00 ; note Não tomou a dose toda 22 agora {TOMA?} {PERCEBER}
+pt cx   «tomou às nove o antibiótico não tomou ontem»
+   N med Antibiótico 21 09:00
+pt conv «tomou às nove o antibiótico não tomou ontem»
+   N med Antibiótico 21 09:00
+pt cx   «não sei se tomou tudo dei brufen às nove»
+   N (nada) {TOMA?}
+pt conv «não sei se tomou tudo dei brufen às nove»
+   N (nada) {TOMA?}
+pt cx   «dei brufen às nove porque não dei antes»
+   N med Brufen 22 09:00
+pt conv «dei brufen às nove porque não dei antes»
+   N med Brufen 22 09:00
+pt cx   «o pai não deu ontem dei eu hoje o antibiótico às nove»
+   N med Eu antibiótico 21 09:00 {PERCEBER}
+pt conv «o pai não deu ontem dei eu hoje o antibiótico às nove»
+   N med Eu antibiótico 21 09:00 {PERCEBER}
+pt cx   «o pai não deu o antibiótico dei eu às nove»
+   N note O pai não deu o antibiótico 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «o pai não deu o antibiótico dei eu às nove»
+   N note O pai não deu o antibiótico 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não deu o pai o brufen dei eu às nove»
+   N note Não deu o pai o brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não deu o pai o brufen dei eu às nove»
+   N note Não deu o pai o brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não tomou o antibiótico às oito mas tomou às nove»
+   N note Não tomou o antibiótico às 8 mas 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não tomou o antibiótico às oito mas tomou às nove»
+   N note Não tomou o antibiótico às 8 mas 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «não tomou o antibiótico às oito, só às nove»
+   N note Não tomou o antibiótico às 8 só às 9 22 08:00 {TOMA?} {PERCEBER}
+pt conv «não tomou o antibiótico às oito, só às nove»
+   N note Não tomou o antibiótico às 8 só às 9 22 08:00 {TOMA?} {PERCEBER}
+pt cx   «não tomou o antibiótico às oito tomou às nove»
+   N note Não tomou o antibiótico às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt conv «não tomou o antibiótico às oito tomou às nove»
+   N note Não tomou o antibiótico às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «só não tomou a vitamina, o ferro tomou às nove»
+   N note Só não tomou a vitamina o ferro 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «só não tomou a vitamina, o ferro tomou às nove»
+   N note Só não tomou a vitamina o ferro 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «a vitamina não mas o ferro tomou às nove»
+   N med Vitamina D 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «a vitamina não mas o ferro tomou às nove»
+   N med Vitamina D 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «a vitamina não o ferro sim às nove»
+   N med Vitamina D 22 09:00 {TOMA?}
+pt conv «a vitamina não o ferro sim às nove»
+   N med Vitamina D 22 09:00 {TOMA?}
+pt cx   «não dei vitamina dei ferro às nove»
+   N note não dei vitamina dei ferro às nove 22 agora {TOMA?}
+pt conv «não dei vitamina dei ferro às nove»
+   N med Ferro 22 09:00 ; note Não dei vitamina 22 agora
+pt cx   «tomou não o brufen mas o ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt conv «tomou não o brufen mas o ben-u-ron às nove»
+   N med Ben-u-ron 22 09:00
+pt cx   «não há mais brufen dei o último às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt conv «não há mais brufen dei o último às nove»
+   N med Brufen 22 agora {CONFERE} {PERCEBER}
+pt cx   «já não há brufen, dei o resto às nove»
+   N med Brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt conv «já não há brufen, dei o resto às nove»
+   N med Brufen 22 agora {TOMA?} {CONFERE} {PERCEBER}
+pt cx   «sem febre, não preciso de mais, dei brufen às nove»
+   N med Brufen 22 09:00 ; note Sem febre não preciso de mais 22 agora
+pt conv «sem febre, não preciso de mais, dei brufen às nove»
+   N med Brufen 22 09:00 ; note Sem febre não preciso de mais 22 agora
+pt cx   «dei-lhe o brufen às nove, não quis mais»
+   N med Brufen 22 09:00 ; note não quis mais 22 agora
+pt conv «dei-lhe o brufen às nove, não quis mais»
+   N med Brufen 22 09:00
+pt cx   «esteve com febre não dormiu e hoje tomou brufen às nove»
+   N med Brufen 22 09:00 ; sym Esteve com febre não dormiu 22 agora {TOMA?}
+pt conv «esteve com febre não dormiu e hoje tomou brufen às nove»
+   N med Brufen 22 09:00 ; sym Esteve com febre não dormiu 22 agora
+pt cx   «dei brufen às nove, não às oito»
+   N med Brufen 22 09:00 {CONFERE}
+pt conv «dei brufen às nove, não às oito»
+   N med Brufen 22 09:00 {CONFERE}
+pt cx   «dei brufen às nove não às oito»
+   N med Brufen 22 08:00 {CONFERE}
+pt conv «dei brufen às nove não às oito»
+   N med Brufen 22 08:00 {CONFERE}
+pt cx   «dei brufen às nove não dei brufen às oito»
+   N med Brufen 22 09:00 ; note Não dei brufen às 8 22 08:00
+pt conv «dei brufen às nove não dei brufen às oito»
+   N med Brufen 22 09:00 ; note Não dei brufen às 8 22 08:00
+br cx   «não dormiu e dei dipirona às nove»
+   N note não dormiu e dei dipirona às nove 22 agora {TOMA?}
+br conv «não dormiu e dei dipirona às nove»
+   N med Dipirona 22 09:00
+br cx   «não dei às oito dei dipirona às nove»
+   N note não dei às oito dei dipirona às nove 22 agora {TOMA?}
+br conv «não dei às oito dei dipirona às nove»
+   N med Dipirona 22 09:00 {CONFERE} {PERCEBER}
+br cx   «tô cansada e não dei a dipirona»
+   N (nada) {TOMA?}
+br conv «tô cansada e não dei a dipirona»
+   N note Tô cansada e não dei a dipirona 22 agora {TOMA?}
+br cx   «o carro quebrou e ela não tomou a vitamina»
+   N note o carro quebrou e ela não tomou a vitamina 22 agora {TOMA?} {PERCEBER}
+br conv «o carro quebrou e ela não tomou a vitamina»
+   N note o carro quebrou e ela não tomou a vitamina 22 agora {TOMA?} {PERCEBER}
+br cx   «fui trabalhar e a babá não deu o antibiótico»
+   N note fui trabalhar e a babá não deu o antibiótico 22 agora {TOMA?} {PERCEBER}
+br conv «fui trabalhar e a babá não deu o antibiótico»
+   N note fui trabalhar e a babá não deu o antibiótico 22 agora {TOMA?} {PERCEBER}
+br cx   «não tomou hoje o antibiótico»
+   N note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+   4 note não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+br conv «não tomou hoje o antibiótico»
+   N note Não tomou hoje o antibiótico 22 agora {TOMA?} {PERCEBER}
+br cx   «não dormiu hoje dei dipirona às nove»
+   N note não dormiu hoje dei dipirona às nove 22 agora {TOMA?}
+br conv «não dormiu hoje dei dipirona às nove»
+   N med Dipirona 22 09:00
+br cx   «ontem não hoje dei dipirona às nove»
+   N note Ontem não hoje dei dipirona às nove 21 09:00 {TOMA?}
+   V med Dipirona 21 09:00
+br conv «ontem não hoje dei dipirona às nove»
+   N note Ontem não hoje dei dipirona às nove 21 09:00 {TOMA?}
+   V med Dipirona 21 09:00
+br cx   «não mamou mas tomou o remédio às nove»
+   N med Remédio 22 09:00 ; note não mamou 22 agora
+br conv «não mamou mas tomou o remédio às nove»
+   N med Remédio 22 09:00
+br cx   «não tomou o remédio às oito tomou às nove»
+   N note Não tomou o remédio às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+br conv «não tomou o remédio às oito tomou às nove»
+   N note Não tomou o remédio às 8 22 08:00 {TOMA?} {CONFERE} {PERCEBER}
+br cx   «não parava de chorar dei dipirona às nove»
+   N med Dipirona 22 09:00
+br conv «não parava de chorar dei dipirona às nove»
+   N med Dipirona 22 09:00
+br cx   «dei 3 ml não 5 ml de dipirona às nove»
+   N note Dei 3 ml não 5 ml de dipirona às nove 22 09:00 {TOMA?}
+br conv «dei 3 ml não 5 ml de dipirona às nove»
+   N note Dei 3 ml não 5 ml de dipirona às nove 22 09:00 {TOMA?}
+en cx   «she didn't sleep, I gave calpol at 9»
+   N med Calpol 22 09:00 ; note she didn't sleep 22 agora
+en conv «she didn't sleep, I gave calpol at 9»
+   N med Calpol 22 09:00
+en cx   «she didn't sleep I gave her calpol at 9»
+   N note she didn't sleep I gave her calpol at 9 22 agora {TOMA?}
+en conv «she didn't sleep I gave her calpol at 9»
+   N med Calpol 22 09:00
+en cx   «didn't give calpol at 8, gave it at 9»
+   N note Didn't give calpol at 8 22 08:00 {TOMA?} {CONFERE}
+en conv «didn't give calpol at 8, gave it at 9»
+   N note Didn't give calpol at 8 22 08:00 {TOMA?} {CONFERE}
+en cx   «no fever but gave calpol at 9»
+   N med Calpol 22 09:00 ; note No fever but 22 agora
+en conv «no fever but gave calpol at 9»
+   N med Calpol 22 09:00 ; note No fever but 22 agora
+en cx   «no, gave calpol at 9»
+   N med Calpol 22 09:00
+en conv «no, gave calpol at 9»
+   N med Calpol 22 09:00
+en cx   «he had no nap and had calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en conv «he had no nap and had calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en cx   «gave calpol at 9 but not the vitamin»
+   N med Calpol 22 09:00
+en conv «gave calpol at 9 but not the vitamin»
+   N med Calpol 22 09:00
+en cx   «wouldn't settle so I gave calpol at 9»
+   N note wouldn't settle so I gave calpol at 9 22 agora {TOMA?}
+en conv «wouldn't settle so I gave calpol at 9»
+   N med Calpol 22 09:00
+en cx   «I'm tired and I haven't given calpol»
+   N (nada) {TOMA?}
+en conv «I'm tired and I haven't given calpol»
+   N note I'm tired and I haven't given calpol 22 agora {TOMA?}
+en cx   «the car broke down and she has not had her antibiotic»
+   N note The car broke down and she has not had her antibiotic 22 agora {TOMA?}
+en conv «the car broke down and she has not had her antibiotic»
+   N note The car broke down and she has not had her antibiotic 22 agora {TOMA?}
+en cx   «I went to work and never gave the vitamin»
+   N note Never gave the vitamin 22 agora {TOMA?}
+en conv «I went to work and never gave the vitamin»
+   N note Never gave the vitamin 22 agora {TOMA?}
+en cx   «wet nappy at 9 and no calpol given»
+   N nappy w1d0 22 09:00 ; note No calpol given 22 agora {TOMA?}
+en conv «wet nappy at 9 and no calpol given»
+   N nappy w1d0 22 09:00 ; note No calpol given 22 agora {TOMA?}
+en cx   «not at 8 gave calpol at 9»
+   N note Not at 8 gave calpol at 9 22 08:00 {TOMA?}
+en conv «not at 8 gave calpol at 9»
+   N note Not at 8 gave calpol at 9 22 08:00 {TOMA?}
+en cx   «not today yesterday took calpol at 9»
+   N note Not today yesterday took calpol at 9 21 09:00 {TOMA?}
+en conv «not today yesterday took calpol at 9»
+   N note Not today yesterday took calpol at 9 21 09:00 {TOMA?}
+en cx   «gave 3 ml not 5 ml of calpol at 9»
+   N note Gave 3 ml not 5 ml of calpol at 9 22 09:00 {TOMA?}
+en conv «gave 3 ml not 5 ml of calpol at 9»
+   N note Gave 3 ml not 5 ml of calpol at 9 22 09:00 {TOMA?}
+en cx   «gave at 9 not at 8 the calpol»
+   N note Gave at 9 not at 8 the calpol 22 09:00 {TOMA?}
+en conv «gave at 9 not at 8 the calpol»
+   N note Gave at 9 not at 8 the calpol 22 09:00 {TOMA?}
+en cx   «never slept, gave calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en conv «never slept, gave calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en cx   «never slept gave calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en conv «never slept gave calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en cx   «did not sleep this morning gave calpol at 9»
+   N note did not sleep this morning gave calpol at 9 22 agora {TOMA?}
+en conv «did not sleep this morning gave calpol at 9»
+   N med Calpol 22 09:00
+en cx   «didn't give it at 8, gave calpol at 9»
+   N note Didn't give it at 8 gave calpol at 9 22 08:00 {TOMA?}
+en conv «didn't give it at 8, gave calpol at 9»
+   N note Didn't give it at 8 gave calpol at 9 22 08:00 {TOMA?}
+en cx   «didn't give it at 8 gave calpol at 9»
+   N note Didn't give it at 8 gave calpol at 9 22 08:00 {TOMA?}
+en conv «didn't give it at 8 gave calpol at 9»
+   N note Didn't give it at 8 gave calpol at 9 22 08:00 {TOMA?}
+en cx   «no more fever, gave calpol at 9»
+   N med Calpol 22 09:00 ; note No more fever 22 agora
+en conv «no more fever, gave calpol at 9»
+   N med Calpol 22 09:00 ; note No more fever 22 agora
+en cx   «no fever today, had calpol at 9»
+   N med Calpol 22 09:00 ; note No fever today 22 agora
+en conv «no fever today, had calpol at 9»
+   N med Calpol 22 09:00 ; note No fever today 22 agora
+en cx   «no fever today had calpol at 9»
+   N med Calpol 22 09:00 ; note No fever today 22 agora
+en conv «no fever today had calpol at 9»
+   N med Calpol 22 09:00 ; note No fever today 22 agora
+en cx   «no problem taking the antibiotic at 9»
+   N note No problem taking the antibiotic at 9 22 09:00 {TOMA?}
+en conv «no problem taking the antibiotic at 9»
+   N note No problem taking the antibiotic at 9 22 09:00 {TOMA?}
+en cx   «no nap this afternoon had calpol at 2»
+   N med Calpol 22 14:00 ; sleep  22 agora
+en conv «no nap this afternoon had calpol at 2»
+   N med Calpol 22 14:00 ; sleep  22 agora
+en cx   «nobody slept had calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en conv «nobody slept had calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en cx   «not yet asleep, took calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en conv «not yet asleep, took calpol at 9»
+   N med Calpol 22 09:00 ; sleep  22 agora
+en cx   «didn't have milk but had calpol at 9»
+   N note Didn't have milk but had calpol at 9 22 09:00 {TOMA?}
+en conv «didn't have milk but had calpol at 9»
+   N note Didn't have milk but had calpol at 9 22 09:00 {TOMA?}
+en cx   «has never taken calpol before, gave some at 9»
+   N note Has never taken calpol before 22 agora {TOMA?} {CONFERE}
+en conv «has never taken calpol before, gave some at 9»
+   N note Has never taken calpol before 22 agora {TOMA?} {CONFERE}
+en cx   «wouldn't take milk took calpol at 9»
+   N note wouldn't take milk took calpol at 9 22 agora {TOMA?}
+en conv «wouldn't take milk took calpol at 9»
+   N med Calpol 22 09:00
+en cx   «had calpol at 9 not at 8»
+   N med Calpol 22 09:00
+en conv «had calpol at 9 not at 8»
+   N med Calpol 22 09:00
+en cx   «not only calpol at 9 also vitamin d»
+   N med Vitamina D 22 09:00 {TOMA?}
+en conv «not only calpol at 9 also vitamin d»
+   N med Calpol 22 09:00 ; med Vitamin d 22 agora
+es cx   «no durmió, le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; note no durmió 22 agora
+es conv «no durmió, le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; sleep  22 agora
+es cx   «no durmió y le di dalsy a las 9»
+   N note no durmió y le di dalsy a las 9 22 agora {TOMA?}
+es conv «no durmió y le di dalsy a las 9»
+   N med Dalsy 22 09:00 ; sleep  22 agora
+es cx   «no se lo di a las 8, le di apiretal a las 9»
+   N med Apiretal 22 09:00 {CONFERE}
+es conv «no se lo di a las 8, le di apiretal a las 9»
+   N med Apiretal 22 09:00 {CONFERE}
+es cx   «no le di apiretal a las 8, se lo di a las 9»
+   N note No le di apiretal a las 8 22 08:00 {TOMA?} {CONFERE}
+es conv «no le di apiretal a las 8, se lo di a las 9»
+   N note No le di apiretal a las 8 22 08:00 {TOMA?} {CONFERE}
+es cx   «no tiene fiebre pero le di dalsy a las 9»
+   N med Dalsy 22 09:00 ; note No tiene fiebre pero 22 agora
+es conv «no tiene fiebre pero le di dalsy a las 9»
+   N med Dalsy 22 09:00 ; note No tiene fiebre pero 22 agora
+es cx   «estoy cansada y no ha tomado el antibiótico»
+   N (nada) {TOMA?}
+es conv «estoy cansada y no ha tomado el antibiótico»
+   N note Estoy cansada y no ha tomado el antibiótico 22 agora {TOMA?}
+es cx   «el coche se averió y no le hemos dado la vitamina»
+   N note No le hemos dado la vitamina 22 agora {TOMA?}
+es conv «el coche se averió y no le hemos dado la vitamina»
+   N note No le hemos dado la vitamina 22 agora {TOMA?}
+es cx   «fui a trabajar y nunca le di apiretal»
+   N note Nunca le di apiretal 22 agora {TOMA?}
+es conv «fui a trabajar y nunca le di apiretal»
+   N note Nunca le di apiretal 22 agora {TOMA?}
+es cx   «ayer no hoy le di dalsy a las 9»
+   N note Ayer no hoy le di dalsy a las 9 21 09:00 {TOMA?}
+es conv «ayer no hoy le di dalsy a las 9»
+   N note Ayer no hoy le di dalsy a las 9 21 09:00 {TOMA?}
+es cx   «ayer no, hoy tomó dalsy a las 9»
+   N med Dalsy 21 09:00
+es conv «ayer no, hoy tomó dalsy a las 9»
+   N med Dalsy 21 09:00
+es cx   «no durmió hoy tomó dalsy a las 9»
+   N note no durmió hoy tomó dalsy a las 9 22 agora {TOMA?}
+es conv «no durmió hoy tomó dalsy a las 9»
+   N med Dalsy 22 09:00 ; sleep  22 agora
+es cx   «no a las 8 tomó dalsy a las 9»
+   N note No a las 8 tomó dalsy a las 9 22 08:00 {TOMA?}
+es conv «no a las 8 tomó dalsy a las 9»
+   N note No a las 8 tomó dalsy a las 9 22 08:00 {TOMA?}
+es cx   «no dormía y le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; sleep  22 agora
+es conv «no dormía y le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; sleep  22 agora
+es cx   «no quiso leche pero tomó el antibiótico a las 9»
+   N note No quiso leche pero tomó el antibiótico a las 9 22 09:00 {TOMA?}
+es conv «no quiso leche pero tomó el antibiótico a las 9»
+   N note No quiso leche pero tomó el antibiótico a las 9 22 09:00 {TOMA?}
+es cx   «le di 3 ml no 5 ml de dalsy a las 9»
+   N note Le di 3 ml no 5 ml de dalsy a las 9 22 09:00 {TOMA?}
+es conv «le di 3 ml no 5 ml de dalsy a las 9»
+   N note Le di 3 ml no 5 ml de dalsy a las 9 22 09:00 {TOMA?}
+es cx   «nunca se dormía le di dalsy a las 9»
+   N med Dalsy 22 09:00 ; sleep  22 agora
+es conv «nunca se dormía le di dalsy a las 9»
+   N med Dalsy 22 09:00 ; sleep  22 agora
+es cx   «no tomó a las 8 tomó dalsy a las 9»
+   N note no tomó a las 8 tomó dalsy a las 9 22 agora {TOMA?}
+es conv «no tomó a las 8 tomó dalsy a las 9»
+   N med Dalsy 22 09:00 {CONFERE}
+es cx   «no tiene más fiebre le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; note No tiene más fiebre 22 agora
+es conv «no tiene más fiebre le di apiretal a las 9»
+   N med Apiretal 22 09:00 ; note No tiene más fiebre 22 agora
+fr cx   «il n'a pas dormi, j'ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note il n'a pas dormi 22 agora
+fr conv «il n'a pas dormi, j'ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; sleep  22 agora
+fr cx   «il n'a pas dormi et a pris du doliprane à 9h»
+   N note il n'a pas dormi et a pris du doliprane à 9h 22 agora {TOMA?}
+fr conv «il n'a pas dormi et a pris du doliprane à 9h»
+   N med Doliprane 22 09:00 ; sleep  22 agora
+fr cx   «je n'ai pas donné le doliprane à 8h, je l'ai donné à 9h»
+   N note Je n'ai pas donné le doliprane à 8h 22 08:00 {TOMA?}
+fr conv «je n'ai pas donné le doliprane à 8h, je l'ai donné à 9h»
+   N note Je n'ai pas donné le doliprane à 8h 22 08:00 {TOMA?}
+fr cx   «pas de fièvre mais j'ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note Pas de fièvre mais 22 agora
+fr conv «pas de fièvre mais j'ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note Pas de fièvre mais 22 agora
+fr cx   «je suis fatiguée et il n'a pas eu son antibiotique»
+   N med Antibiotique 22 agora
+fr conv «je suis fatiguée et il n'a pas eu son antibiotique»
+   N med Antibiotique 22 agora
+fr cx   «la voiture est en panne et on n'a pas donné la vitamine»
+   N note On n'a pas donné la vitamine 22 agora {TOMA?}
+fr conv «la voiture est en panne et on n'a pas donné la vitamine»
+   N note On n'a pas donné la vitamine 22 agora {TOMA?}
+fr cx   «je suis allée travailler et il n'a jamais pris le doliprane»
+   N note Il n'a jamais pris le doliprane 22 agora {TOMA?}
+fr conv «je suis allée travailler et il n'a jamais pris le doliprane»
+   N note Il n'a jamais pris le doliprane 22 agora {TOMA?}
+fr cx   «hier non aujourd'hui a pris du doliprane à 9h»
+   N note Hier non aujourd'hui a pris du doliprane à 9h 21 09:00 {TOMA?}
+fr conv «hier non aujourd'hui a pris du doliprane à 9h»
+   N note Hier non aujourd'hui a pris du doliprane à 9h 21 09:00 {TOMA?}
+fr cx   «hier non, aujourd'hui il a pris du doliprane à 9h»
+   N med Doliprane 21 09:00
+fr conv «hier non, aujourd'hui il a pris du doliprane à 9h»
+   N med Doliprane 21 09:00
+fr cx   «il n'a pas dormi ce matin a pris du doliprane à 9h»
+   N note il n'a pas dormi ce matin a pris du doliprane à 9h 22 agora {TOMA?}
+fr conv «il n'a pas dormi ce matin a pris du doliprane à 9h»
+   N med Doliprane 22 09:00 ; sleep  22 09:00
+fr cx   «pas à 8h il a pris du doliprane à 9h»
+   N med Doliprane 22 08:00
+fr conv «pas à 8h il a pris du doliprane à 9h»
+   N med Doliprane 22 08:00
+fr cx   «il n'a pas bu mais a pris du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note il n'a pas bu 22 agora
+fr conv «il n'a pas bu mais a pris du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr cx   «il ne dormait pas je lui ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr conv «il ne dormait pas je lui ai donné du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr cx   «plus de fièvre, a pris du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note Plus de fièvre 22 agora {CONFERE}
+fr conv «plus de fièvre, a pris du doliprane à 9h»
+   N med Doliprane 22 09:00 ; note Plus de fièvre 22 agora {CONFERE}
+fr cx   «encore du doliprane à 9h»
+   N med Doliprane 22 09:00 {CONFERE}
+fr conv «encore du doliprane à 9h»
+   N med Doliprane 22 09:00 {CONFERE}
+fr cx   «il a repris encore du doliprane à 9h»
+   N med Doliprane 22 09:00 {CONFERE}
+fr conv «il a repris encore du doliprane à 9h»
+   N med Doliprane 22 09:00 {CONFERE}
+fr cx   «donné 3 ml pas 5 ml de doliprane à 9h»
+   N note Donné 3 ml pas 5 ml de doliprane à 9h 22 09:00 {TOMA?}
+fr conv «donné 3 ml pas 5 ml de doliprane à 9h»
+   N note Donné 3 ml pas 5 ml de doliprane à 9h 22 09:00 {TOMA?}
+fr cx   «personne n'a dormi, donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; sleep  22 agora
+fr conv «personne n'a dormi, donné du doliprane à 9h»
+   N med Doliprane 22 09:00 ; sleep  22 agora
+fr cx   «il n'a pris que du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr conv «il n'a pris que du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr cx   «je n'ai donné que du doliprane à 9h»
+   N med Doliprane 22 09:00
+fr conv «je n'ai donné que du doliprane à 9h»
+   N med Doliprane 22 09:00
+fm3 558 leituras, 558 mostradas
