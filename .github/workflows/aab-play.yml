@@ -80,17 +80,17 @@ jobs:
           # recogniser, no masked words, continuous recording), and Gemini Nano on the phones that have it (NanoPlugin.kt).
           cp android-src-testes/java/SpeechPlugin.java android-src-testes/java/VoskSpeechPlugin.java android-src-testes/java/NanoPlugin.kt "$APP/java/pt/afonso/tracker/"
           # Part B (since version 95): the speech plugin with several hypotheses and Vosk with alternatives, over the copies above
-          cp android-src-proximo/java/SpeechPlugin.java android-src-proximo/java/VoskSpeechPlugin.java android-src-proximo/java/BackupFolderPlugin.java "$APP/java/pt/afonso/tracker/"
+          cp android-src-proximo/java/SpeechPlugin.java android-src-proximo/java/VoskSpeechPlugin.java android-src-proximo/java/BackupFolderPlugin.java android-src-proximo/java/InvitePlugin.java android-src-proximo/java/InviteActivity.java "$APP/java/pt/afonso/tracker/"
           for w in BIASING_STRINGS MASK_OFFENSIVE_WORDS '"restart"' keepAwake; do grep -q "$w" "$APP/java/pt/afonso/tracker/SpeechPlugin.java" || { echo "::error::SpeechPlugin sem $w"; exit 1; }; done
           python3 - "$APP/java/pt/afonso/tracker/MainActivity.java" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
           old = '        super.onCreate(savedInstanceState);'
           assert s.count(old) == 1 and 'LockCardPlugin' not in s and 'SpeechPlugin' not in s and 'AppUpdatePlugin' not in s
-          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n        registerPlugin(BackupFolderPlugin.class);\n' + old, 1))
+          open(p, 'w', encoding='utf-8').write(s.replace(old, '        registerPlugin(LockCardPlugin.class);\n        registerPlugin(SpeechPlugin.class);\n        registerPlugin(NanoPlugin.class);\n        registerPlugin(VoskSpeechPlugin.class);\n        registerPlugin(BackupFolderPlugin.class);\n        registerPlugin(InvitePlugin.class);\n' + old, 1))
           PY
           rm -f "$APP/java/pt/afonso/tracker/AppUpdatePlugin.java"; ! grep -rq AppUpdatePlugin "$APP/java" || { echo "::error::AppUpdatePlugin still referenced"; exit 1; }
-          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin NanoPlugin VoskSpeechPlugin BackupFolderPlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
+          grep -n "registerPlugin" "$APP/java/pt/afonso/tracker/MainActivity.java"; for c in SpeechPlugin NanoPlugin VoskSpeechPlugin BackupFolderPlugin InvitePlugin; do grep -q "registerPlugin($c.class)" "$APP/java/pt/afonso/tracker/MainActivity.java" || exit 1; done
           python3 - "$APP/AndroidManifest.xml" <<'PY'
           import sys
           p = sys.argv[1]; s = open(p, encoding='utf-8').read()
@@ -113,6 +113,20 @@ jobs:
           # offline voice downloads (VoskSpeechPlugin): only on Wi-Fi unless the person chooses otherwise
           if 'ACCESS_NETWORK_STATE' not in s: s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>', 1)
           s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>', 1)
+          # «Abrir na app» (version 104): the invite page opens intent://convite with this package's own scheme. The code comes
+          # as an extra and InviteActivity hands it to the page and ends: no history, nothing in the recent apps
+          assert 'InviteActivity' not in s and 'android.permission.CAMERA' not in s
+          receiver += '''        <activity android:name=".InviteActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:noHistory="true" android:excludeFromRecents="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="${applicationId}" android:host="convite" />
+                      </intent-filter>
+                  </activity>
+          '''
+          # «Ler QR» (version 104): asked for only when the button is tapped; a phone without a camera still installs the app
+          s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n</manifest>', 1)
           # back button and Android 13+ back gesture through OnBackPressedDispatcher (MainActivity)
           assert s.count('<application') == 1 and 'enableOnBackInvokedCallback' not in s
           s = s.replace('<application', '<application android:enableOnBackInvokedCallback="true"', 1)
@@ -223,13 +237,13 @@ jobs:
           M="$RUNNER_TEMP/manifest.xml"
           grep -q "targetSdkVersion=\"$TSDK\"" "$M" || { echo "::error::targetSdk is not $TSDK"; exit 1; }
           for p in REQUEST_INSTALL_PACKAGES UPDATE_PACKAGES_WITHOUT_USER_ACTION; do ! grep -q "$p" "$M" || { echo "::error::$p must not be in the Play bundle"; exit 1; }; done
-          for p in RECORD_AUDIO ACCESS_NETWORK_STATE WidgetProvider LockActionReceiver android.speech.RecognitionService enableOnBackInvokedCallback; do grep -q "$p" "$M" || { echo "::error::$p missing from the bundle"; exit 1; }; done
+          for p in RECORD_AUDIO android.permission.CAMERA InviteActivity ACCESS_NETWORK_STATE WidgetProvider LockActionReceiver android.speech.RecognitionService enableOnBackInvokedCallback; do grep -q "$p" "$M" || { echo "::error::$p missing from the bundle"; exit 1; }; done
           ! grep -q 'debuggable="true"' "$M" || { echo "::error::bundle is debuggable"; exit 1; }
           # the same floor as the APK: Android 6 phones keep installing it
           minsdk=$(grep -oP 'minSdkVersion="\K[0-9]+' "$M" | head -1); [ -n "$minsdk" ] && [ "$minsdk" -lt 26 ] || { echo "::error::minSdk raised to $minsdk"; exit 1; }
           # the classes the page relies on, and no self-updater
           unzip -o -q "$AAB" 'base/dex/*' -d "$RUNNER_TEMP/dex"
-          for c in SpeechPlugin LockCardPlugin BridgeAtStart NanoPlugin VoskSpeechPlugin BackupFolderPlugin; do cat "$RUNNER_TEMP"/dex/base/dex/*.dex | grep -a -q "Lpt/afonso/tracker/$c;" || { echo "::error::$c missing from the bundle"; exit 1; }; done
+          for c in SpeechPlugin LockCardPlugin BridgeAtStart NanoPlugin VoskSpeechPlugin BackupFolderPlugin InvitePlugin InviteActivity; do cat "$RUNNER_TEMP"/dex/base/dex/*.dex | grep -a -q "Lpt/afonso/tracker/$c;" || { echo "::error::$c missing from the bundle"; exit 1; }; done
           # the libraries behind the plugins, as the APK checks them: ML Kit (Gemini Nano), Vosk and its native library
           for c in Lcom/google/mlkit/genai/prompt/ 'Lorg/vosk/android/SpeechService;'; do cat "$RUNNER_TEMP"/dex/base/dex/*.dex | grep -a -q "$c" || { echo "::error::$c missing from the bundle"; exit 1; }; done
           unzip -l "$AAB" | grep -q "base/lib/arm64-v8a/libvosk.so" || { echo "::error::libvosk.so (arm64) missing from the bundle"; exit 1; }

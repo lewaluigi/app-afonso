@@ -17,9 +17,9 @@ function ownAwake() {
   return gaps.length >= 5 ? median(gaps) : 0;
 }
 function weightPoints() {
-  const dob = dobMs(), s = S(), pts = []; if (dob == null) return pts;
-  if (+s.bw > 0) pts.push({ d: 0, kg: +s.bw });
-  for (const g of [...list('growth')].reverse()) if (g.kg > 0) pts.push({ d: (g.ts - dob) / DAY, kg: +g.kg });
+  const dob = dobMs(), pts = []; if (dob == null) return pts;
+  const b0 = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (b0) pts.push({ d: 0, kg: b0 }); // (half an update: an older page has no medidas.js, and the app still has to open)
+  for (const g of [...list('growth')].reverse()) if (typeof msGood === 'function' ? msGood('kg', g.kg, g.ts) : g.kg > 0) pts.push({ d: (g.ts - dob) / DAY, kg: +g.kg });
   return pts.filter(p => p.d >= 0).sort((a, b) => a.d - b.d);
 }
 
@@ -46,8 +46,10 @@ function insights() {
     else if (!ww && own) add({ id: 'awake', pr: 50, lvl: 'tip', k: 'sleep', kb: 'janelas', t: 'Próximo sono por volta das ' + hm(ls.end + own), x: `Está acordado há ${dur(awake)}.` + ownTxt });
   }
   // sleep total vs WHO range
-  if (tracked > 3.5 * DAY && sleeps.filter(x => x.ts > now - 3 * DAY).length >= 6) {
-    const avg = sum([1, 2, 3].map(i => dayStats(addDays(today, -i)).sleep), v => v) / 3 / H, ref = age == null ? null : age < 122 ? [14, 17] : age < 365 ? [12, 16] : age < 1096 ? [11, 14] : age < 1826 ? [10, 13] : null;
+  const past = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(dayStats(pdDayAdd(today, -i))); return o; }; // days a to b before today
+  const p3 = tracked > 3.5 * DAY && past(1, 3);
+  if (p3 && pdFull(p3).length === 3 && sleeps.filter(x => x.ts > now - 3 * DAY).length >= 6) {
+    const avg = pdMean(p3, 'sleep').v / H, ref = age == null ? null : age < 122 ? [14, 17] : age < 365 ? [12, 16] : age < 1096 ? [11, 14] : age < 1826 ? [10, 13] : null;
     if (ref) add({ id: 'sleeptot', pr: 30, lvl: avg >= ref[0] - 1 ? 'good' : 'tip', k: 'sleep', kb: 'quantosono', t: `Sono: média de ${dc(r1(avg))} h por dia`,
       x: `Nos últimos 3 dias. A OMS indica ${ref[0]} a ${ref[1]} horas por dia nesta idade, com as sestas incluídas. ` + (avg >= ref[0] - 1 ? 'Está em linha com o esperado.' : 'A app só conta o sono registado: se faltarem sestas, a média real é maior. Se o bebé está bem-disposto e come bem, não é motivo de alarme; podes falar nisto na consulta.') });
   }
@@ -62,9 +64,8 @@ function insights() {
   if (L + R >= 60 && Math.max(L, R) / (L + R) > 0.65) add({ id: 'sides', pr: 40, lvl: 'tip', k: 'feed', kb: 'alternar', t: `Mais tempo na mama ${L > R ? 'esquerda' : 'direita'} (${Math.round(Math.max(L, R) / (L + R) * 100)}%)`, x: 'Nos últimos 7 dias. Começar pela mama que ficou por último ajuda a equilibrar a produção e o conforto.' });
   // this week against the week before
   if (tracked > 13.5 * DAY) {
-    const wk = o => { let sl = 0, fd = 0; for (let i = 1; i <= 7; i++) { const d = dayStats(addDays(today, -(i + o))); sl += d.sleep; fd += d.feeds; } return [sl / 7, fd / 7]; };
-    const [s1, f1] = wk(0), [s0, f0] = wk(7);
-    if (s0 > 0 && f0 > 0) add({ id: 'week', pr: 20, lvl: 'tip', k: 'sleep', t: 'Esta semana face à anterior',
+    const w1 = past(1, 7), w0 = past(8, 14), ok = pdFull(w1).length >= 4 && pdFull(w0).length >= 4, s1 = pdMean(w1, 'sleep').v, s0 = pdMean(w0, 'sleep').v, f1 = pdMean(w1, 'feeds').v, f0 = pdMean(w0, 'feeds').v;
+    if (ok && s0 > 0 && f0 > 0) add({ id: 'week', pr: 20, lvl: 'tip', k: 'sleep', t: 'Esta semana face à anterior',
       x: `Sono por dia: ${dur(s1)} (antes ${dur(s0)}). Refeições por dia: ${dc(f1.toFixed(1))} (antes ${dc(f0.toFixed(1))}).` });
   }
   // when the longest sleep usually starts
@@ -77,8 +78,8 @@ function insights() {
   if (age != null && age >= 175 && age < 300 && !s.solids) add({ id: 'solidsOn', pr: 40, lvl: 'tip', k: 'feed', kb: 'solidos', t: 'Está na altura de falar sobre os primeiros alimentos', x: 'Muitos bebés começam perto dos 6 meses, com o plano combinado com o pediatra. Liga o módulo "Sólidos" nas Definições para registar alimentos e reações.' });
   // longest sleep stretch trend
   if (tracked > 6.5 * DAY) {
-    const lng = i => dayStats(addDays(today, -i)).longest, a = (lng(1) + lng(2) + lng(3)) / 3, b = (lng(4) + lng(5) + lng(6)) / 3;
-    if (b > 0 && a > b * 1.2 && a - b > 30 * MIN) add({ id: 'longer', pr: 35, lvl: 'good', k: 'sleep', kb: 'quantosono', t: 'O sono mais longo está a aumentar', x: `Média dos últimos 3 dias: ${dur(a)}. Nos 3 dias anteriores: ${dur(b)}.` });
+    const d1 = past(1, 3), d0 = past(4, 6), a = pdMean(d1, 'longest').v, b = pdMean(d0, 'longest').v;
+    if (pdFull(d1).length === 3 && pdFull(d0).length === 3 && b > 0 && a > b * 1.2 && a - b > 30 * MIN) add({ id: 'longer', pr: 35, lvl: 'good', k: 'sleep', kb: 'quantosono', t: 'O sono mais longo está a aumentar', x: `Média dos últimos 3 dias: ${dur(a)}. Nos 3 dias anteriores: ${dur(b)}.` });
   }
   // evening cluster feeding
   const eve = feeds.filter(f => f.ts > now - 30 * H && [17, 18, 19, 20, 21, 22].includes(new Date(f.ts).getHours())).map(f => f.ts).sort((a, b) => a - b);
@@ -86,7 +87,7 @@ function insights() {
   // daily medication adherence
   for (const m of s.meds.filter(x => x.on !== false && x.name && (x.everyH || 24) >= 24)) {
     const n = Math.min(7, Math.floor(tracked / DAY), age == null ? 7 : age); if (n < 3) continue;
-    const days = new Set(list('med').filter(r => (r.mid === m.id || r.name === m.name) && r.ts >= addDays(today, -n) && r.ts < today).map(r => day0(r.ts))).size;
+    const days = new Set(list('med').filter(r => pdMedOf(r, m) && r.ts >= addDays(today, -n) && r.ts < today).map(r => day0(r.ts))).size;
     if (days < n - 1) add({ id: 'med' + m.id, pr: 50, lvl: 'tip', k: 'med', kb: /vitamina d/i.test(m.name) ? 'vitd' : '', t: `${m.name}: registada em ${days} dos últimos ${n} dias`, x: 'A toma diária é mais fácil de manter associada a um momento fixo, como a primeira muda de fralda da manhã. Se foi dada e não registada, ignora esta sugestão.' });
   }
   // tummy time
@@ -96,7 +97,7 @@ function insights() {
     else add({ id: 'tummy', pr: 12, lvl: 'good', k: 'tummy', kb: 'brucos', t: `Tempo de bruços hoje: ${min} min`, x: 'Objetivo diário de 30 minutos atingido.' });
   }
   // weight
-  const wp = weightPoints(), bw = +s.bw;
+  const wp = weightPoints(), bw = typeof msGood === 'function' ? msBw() : +S().bw || 0;
   if (wp.length) {
     const last = wp[wp.length - 1], prevPt = [...wp].reverse().find(p => last.d - p.d >= 7 && (p.d >= 4 || last.d >= 28));
     if (bw > 0 && last.d >= 14 && last.d <= 35 && last.kg < bw) add({ id: 'bw', pr: 85, lvl: 'watch', k: 'med', kb: 'peso', t: 'Peso ainda abaixo do peso ao nascer', x: `Última pesagem: ${dc(last.kg)}${UM} kg aos ${Math.round(last.d)} dias (nasceu com ${dc(bw)}${UM} kg). A maioria dos bebés recupera o peso de nascimento por volta das 2 semanas. Fala com o enfermeiro ou o pediatra.` });
@@ -141,6 +142,12 @@ function insights() {
 
 // ---------- questions answered from the records ----------
 function dataAnswer(q) {
+  // medicines, and periods other than today and yesterday: the same answers as the new assistant (one calculation, one reading of the question)
+  const P = nluParse(q, null, { meds: askMedNames() }), pp = P.ent.periods.filter(p => !['today', 'yday', 'night', 'lastH'].includes(p.p));
+  if (['last', 'total', 'trend', 'compare', 'medgiven', 'next', 'summary'].includes(P.intent) && (P.ent.kind === 'med' || pp.length || P.palts)) {
+    P.raw = q; const A = askAnswer(P), end = x => /[.?!:]$/.test(x) ? x : x + '.';
+    return { t: [A.lead, A.big].filter(Boolean).join(': ').replace(/\.: /, ': '), x: [...A.ctx, ...(A.lines || []).map(l => l[1]), ...(A.ask || []).map(o => o.label)].filter(Boolean).map(end).join(' ') };
+  }
   const n = kbNorm(qCanon(q)), now = Date.now(), yest = /ontem/.test(n), d0 = yest ? addDays(day0(now), -1) : day0(now), when = yest ? 'Ontem' : 'Hoje', t = dayStats(d0);
   const ago = ts => `há ${dur(now - ts)} (${day0(ts) === day0(now) ? '' : dmy(ts) + ' '}${hm(ts)})`;
   const pm = n.match(/(o que (aconteceu|se passou|houve)|resumo|como (correu|foi)).*?(?:ultimas? (\d+) ?h|(noite)|(hoje)|(ontem))?$/);

@@ -30,6 +30,8 @@ const langSet = v => { try { localStorage.setItem(LANG_KEY, JSON.stringify(v)); 
 let LANG = (() => { const s = langGet(); return LANGS[s] ? s : autoLang(); })();
 const I18N = {}, KB_L = {}, Q_L = {};
 document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
+// index.html has it in Portuguese; this is the first file to run, and the other files may still be on their way
+{ const o = document.querySelector && document.querySelector('#opening'), T = { 'pt-BR': 'Abrindo… Os registros estão salvos neste celular.', en: 'Opening… Your entries are safe on this phone.', es: 'Abriendo… Los registros están guardados en este móvil.', fr: 'Ouverture… Les notes sont conservées sur ce téléphone.' }; if (o && T[LANG]) o.textContent = T[LANG]; }
 
 // ---------- sentence translation ----------
 let trExact = null, trPat = null; const trCache = new Map();
@@ -45,7 +47,7 @@ function trBuild() {
   trPat.sort((a, b) => b[3] - a[3]);
 }
 // Brazilian Portuguese: vocabulary and spelling adapted from the European text.
-const BR = [[/\bA decorrer\b/g, 'Em andamento'], [/\bA perceber…/g, 'Entendendo…'], [/\bLiga-te a\b/g, 'Conecte-se a'], [/\bdesliga a opção/g, 'desative a opção'], [/\bdescarregares\b/g, 'baixar'], [/\bDescarreg(ar|ado|ada|ados|adas|a)\b/g, 'Baix$1'], [/\bdescarreg(ar|ado|ada|ados|adas|a)\b/g, 'baix$1'], [/\bescreves\b/g, 'escreve'], [/\bdizes\b/g, 'diz'], [/\bquiseres\b/g, 'quiser'], [/\bbeb[ée](?![a-zà-ÿ])/g, 'bebê'], [/\bBeb[ée](?![a-zà-ÿ])/g, 'Bebê'], [/\bcocó(?![a-zà-ÿ])/g, 'cocô'], [/\bCocó(?![a-zà-ÿ])/g, 'Cocô'], [/biber(ão|ões)/g, (m, e) => e === 'ão' ? 'mamadeira' : 'mamadeiras'], [/Biber(ão|ões)/g, (m, e) => e === 'ão' ? 'Mamadeira' : 'Mamadeiras'], [/\bum mamadeira\b/g, 'uma mamadeira'], [/\bde mamadeira\b/g, 'de mamadeira'], [/\bo mamadeira\b/g, 'a mamadeira'], [/\bO mamadeira\b/g, 'A mamadeira'], [/\bnenhum mamadeira\b/g, 'nenhuma mamadeira'], [/\bmesmo mamadeira\b/g, 'mesma mamadeira'], [/\búltimo mamadeira\b/g, 'última mamadeira'],
+const BR = [[/\blixívia/g, 'água sanitária'], [/\bdisseres\b/g, 'disser'], [/\bescreveres\b/g, 'escrever'], [/\bguardares\b/g, 'salvar'], [/\bConfere antes de guardar\b/g, 'Confira antes de salvar'], [/\bA decorrer\b/g, 'Em andamento'], [/\bA perceber…/g, 'Entendendo…'], [/\bLiga-te a\b/g, 'Conecte-se a'], [/\bdesliga a opção/g, 'desative a opção'], [/\bdescarregares\b/g, 'baixar'], [/\bDescarreg(ar|ado|ada|ados|adas|a)\b/g, 'Baix$1'], [/\bdescarreg(ar|ado|ada|ados|adas|a)\b/g, 'baix$1'], [/\bescreves\b/g, 'escreve'], [/\bdizes\b/g, 'diz'], [/\bquiseres\b/g, 'quiser'], [/\bbeb[ée](?![a-zà-ÿ])/g, 'bebê'], [/\bBeb[ée](?![a-zà-ÿ])/g, 'Bebê'], [/\bcocó(?![a-zà-ÿ])/g, 'cocô'], [/\bCocó(?![a-zà-ÿ])/g, 'Cocô'], [/biber(ão|ões)/g, (m, e) => e === 'ão' ? 'mamadeira' : 'mamadeiras'], [/Biber(ão|ões)/g, (m, e) => e === 'ão' ? 'Mamadeira' : 'Mamadeiras'], [/\bum mamadeira\b/g, 'uma mamadeira'], [/\bde mamadeira\b/g, 'de mamadeira'], [/\bo mamadeira\b/g, 'a mamadeira'], [/\bO mamadeira\b/g, 'A mamadeira'], [/\bnenhum mamadeira\b/g, 'nenhuma mamadeira'], [/\bmesmo mamadeira\b/g, 'mesma mamadeira'], [/\búltimo mamadeira\b/g, 'última mamadeira'],
   [/telemóve(l|is)/g, (m, e) => e === 'l' ? 'celular' : 'celulares'], [/\becrãs?(?![a-zà-ÿ])/g, m => m === 'ecrã' ? 'tela' : 'telas'], [/\bEcrãs\b/g, 'Telas'], [/\bno tela\b/g, 'na tela'], [/\bo tela\b/g, 'a tela'], [/regist(o|os)\b/g, 'registr$1'], [/Regist(o|os)\b/g, 'Registr$1'], [/regista(r|do|da|dos|das|m)?\b/g, 'registra$1'], [/Regista(r|do|da|dos|das|m)?\b/g, 'Registra$1'], [/frigorífico/g, 'geladeira'], [/Frigorífico/g, 'Geladeira'], [/\bno geladeira\b/g, 'na geladeira'], [/\bcongelador\b/g, 'freezer'], [/\bCongelador\b/g, 'Freezer'],
   [/Definições/g, 'Configurações'], [/definições/g, 'configurações'], [/\bpartilha(r|da|do)?\b/g, 'compartilha$1'], [/\bPartilha(r|da|do)?\b/g, 'Compartilha$1'], [/\bsestas?\b/g, m => m === 'sesta' ? 'soneca' : 'sonecas'], [/\bSesta\b/g, 'Soneca'], [/\bcarrinho\b/g, 'carrinho'], [/\bmamadas?\b/g, m => m], [/\bfacto\b/g, 'fato'], [/\braparigas\b/g, 'meninas'], [/\bRapariga\b/g, 'Menina'], [/\brapazes\b/g, 'meninos'], [/\bRapaz\b/g, 'Menino'], [/\bcontact(a|ar|o)\b/g, 'contat$1'], [/\bContact(a|ar|o)\b/g, 'Contat$1'], [/\bmorada\b/g, 'endereço'], [/\bcentro de saúde\b/g, 'posto de saúde'], [/\bpapa\b/g, 'papinha'], [/\bchupeta\b/g, 'chupeta'], [/\bfraldas? com xixi\b/g, m => m.replace('com xixi', 'de xixi')],
   [/\bà mão\b/g, 'à mão'], [/\bautocarro\b/g, 'ônibus'], [/\bficheiro\b/g, 'arquivo'], [/\bFicheiro\b/g, 'Arquivo'], [/\bduche\b/g, 'ducha'], [/\bsumo\b/g, 'suco'], [/\bpequeno-almoço\b/g, 'café da manhã'], [/\bcasa de banho\b/g, 'banheiro'], [/\bgolo\b/g, 'gole'], [/\btoca em\b/g, 'toque em'], [/\bToca em\b/g, 'Toque em'], [/\bToca\b/g, 'Toque'], [/\bcola\b/g, 'cole'], [/\bCola\b/g, 'Cole'], [/\bVê\b/g, 'Veja'], [/\bDiz\b/g, 'Diga'], [/\bLiga\b/g, 'Ligue'], [/\bliga\b(?! do| da)/g, 'ligue'], [/\bEscreve\b/g, 'Escreva'], [/\bConfirma\b/g, 'Confirme'], [/\bconfirma\b/g, 'confirme'], [/\bFala\b/g, 'Fale'], [/\bfala com\b/g, 'fale com'], [/\bOferece\b/g, 'Ofereça'], [/\boferece\b/g, 'ofereça', 1], [/\bUsa\b/g, 'Use'], [/\busa\b/g, 'use', 1], [/\bIndica\b/g, 'Indique'], [/\bDefine\b/g, 'Defina'], [/\bAbre\b/g, 'Abra'], [/\babre\b(?!-se| as suas| o instalador| sem o browser)/g, 'abra', 1], [/\bEnvia-o\b/g, 'Envie-o'], [/\bapaga\b(?!-se)/g, 'apague', 1], [/\bCria\b/g, 'Crie'], [/\bRegista\b/g, 'Registre'], [/\bPrepara\b/g, 'Prepare'], [/\bteu\b/g, 'seu'], [/\btua\b/g, 'sua'], [/\bteus\b/g, 'seus'], [/\btuas\b/g, 'suas'], [/\bTens\b/g, 'Você tem'], [/\bFalaste\b/g, 'Você falou'], [/\btens\b/g, 'você tem'], [/\bestiveste\b/g, 'você esteve'], [/\bestiveres\b/g, 'você estiver'], [/\bpodes\b/g, 'você pode'], [/\bPodes\b/g, 'Você pode'], [/\bquiseres\b/g, 'quiser'], [/\babrires\b/g, 'abrir'],
@@ -69,8 +71,10 @@ BR.push([/\be a funcionar\b/g, 'e funcionando'], [/\bainda a dormir\b/g, 'ainda 
   [/\b(tir|marc|acab|dis|inici)(aste|seste)\b/g, (m, v) => 'você ' + (v === 'dis' ? 'disse' : v + 'ou')], [/\bbem-disposto\b/g, 'bem']);
 for (const k in BR_ORD) { const w = BR_ORD[k]; BR.push([new RegExp(`(^|[.!?:;,«(][ \\n]*|(?:\\be|\\bou) )(${k[0].toUpperCase()}|${k[0]})${k.slice(1)}(?![\\wà-ÿ])(?!-se)` + (BR_ORD2[k] ? BR_ORD2[k][0] === '(' ? BR_ORD2[k] : `(?=${BR_ORD2[k]})` : ''), 'g'), (m, p, c) => p + (c === c.toUpperCase() ? w[0].toUpperCase() : w[0]) + w.slice(1)]); }
 BR.push([/\bSe os (?:você repuser|repuseres)\b/g, 'Se você os repuser'], [/\bOu entra numa família\b/g, 'Ou entre em uma família'], [/\bque escreveste\b/g, 'que você escreveu'], [/\baté você? ?o apagares\b/g, 'até você o apagar'], [/\bSe (desinstal|limp)ares\b/g, 'Se você $1ar'], [/\bou perderes\b/g, 'ou perder'], [/\bque tenhas\b/g, 'que você tenha'], [/\bque escolhes\b/g, 'que você escolhe'], [/\baté o apagares\b/g, 'até você o apagar']);
+BR.push([/\bno folheto do medicamento\b/g, 'na bula do medicamento']);
 BR.push([/\bvocê você\b/g, 'você'], [/\bvolte (?:a ligar|e toque)/g, m => m]);
 BR.push([/\bCopia o código\b/g, 'Copie o código'], [/\bAponta a câm/g, 'Aponte a câm'], [/\bAtualiza a app nos\b/g, 'Atualize a app nos'], [/\bSe continuar, pede\b/g, 'Se continuar, peça'], [/\bA ligação abr[ae] no browser\b/g, 'O link abre no browser'], [/\bOs que fizeres aqui\b/g, 'Os que você fizer aqui'], [/\bNão entraste na família\b/g, 'Você não entrou na família'], [/\bque copiaste\b/g, 'que você copiou'], [/\bNão publiques nem guardes\b/g, 'Não publique nem guarde'], [/\bdeste tela\b/g, 'desta tela']); // the family invite (103)
+BR.push([/\bSe não a (?:você tem|tens) neste\b/g, 'Se você não a tem neste'], [/\bcopia o código\b/g, 'copie o código'], [/\bou continua no browser\b/g, 'ou continue no browser'], [/\bquando fechares\b/g, 'quando você fechar'], [/\beste tela\b/g, 'esta tela'], [/\bAtualiza a app, ou\b/g, 'Atualize a app, ou'], [/\bFecha outras apps que a estejam a usar\b/g, 'Feche outras apps que a estejam usando'], [/\bAproxima o celular\b/g, 'Aproxime o celular'], [/\be aponta ao QR\b/g, 'e aponte para o QR'], [/\bAponte a câmera ao QR\b/g, 'Aponte a câmera para o QR'], [/\bOu envia o código\b/g, 'Ou envie o código']); // «Ler QR» and «Abrir na app» (104)
 // \b does not know accented letters ("liga" was found inside "ligação"): every rule gets a word limit that does. The rules
 // marked 1 turn an order ("apaga") into the form for "você", never a verb that tells ("não apaga", "que abre").
 try {
@@ -135,7 +139,7 @@ const trLines = s => LANG === 'pt' ? s : String(s).split('\n').map(tr).join('\n'
 // ---------- country: emergency numbers ----------
 // e: emergency number to call first; health: non-emergency medical advice line, when the country has a national one.
 const COUNTRIES = {
-  PT: { n: 'Portugal', e: '112', health: ['SNS 24', '808 24 24 24'] }, ES: { n: 'España', e: '112' }, FR: { n: 'France', e: '112', alt: '15 (SAMU)' }, GB: { n: 'United Kingdom', e: '999', health: ['NHS 111', '111'] },
+  PT: { n: 'Portugal', e: '112', health: ['SNS 24', '808 24 24 24'], tox: '800 250 250' }, ES: { n: 'España', e: '112' }, FR: { n: 'France', e: '112', alt: '15 (SAMU)' }, GB: { n: 'United Kingdom', e: '999', health: ['NHS 111', '111'] },
   IE: { n: 'Ireland', e: '112' }, DE: { n: 'Deutschland', e: '112', health: ['116 117', '116 117'] }, IT: { n: 'Italia', e: '112' }, CH: { n: 'Schweiz / Suisse', e: '144' }, AT: { n: 'Österreich', e: '112' },
   BE: { n: 'België / Belgique', e: '112' }, NL: { n: 'Nederland', e: '112' }, LU: { n: 'Luxembourg', e: '112' }, US: { n: 'United States', e: '911' }, CA: { n: 'Canada', e: '911' }, BR: { n: 'Brasil', e: '192' }, AU: { n: 'Australia', e: '000' },
   EU: { n: 'Europa (outro país)', e: '112' }, XX: { n: 'Outro país', e: '112', unsure: 1 }
@@ -211,3 +215,37 @@ function trDom(root) {
 
 const AGO = { pt: ['há ', ''], 'pt-BR': ['há ', ''], en: ['', ' ago'], es: ['hace ', ''], fr: ['il y a ', ''] };
 const agoH = ts => `<span data-ago="${ts}" data-h="1"></span>`; // the text, with "há", is written by tick()
+
+// ---------- half an update ----------
+// The other half of the check at the top of app.js: a page and an app.js of an old version, kept by the service worker of 102,
+// with new files that need others that page does not know (periodos.js). Something is "not defined" while loading and the screen
+// stays empty for good: then everything is asked for again, as there. The entries are not touched.
+async function halfUp() {
+  const say = wait => {
+    const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+    document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+  };
+  const slow = setTimeout(say, 1000, true);
+  try {
+    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+    // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+    // still there to say it the next time.
+    if (window.caches) {
+      const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+      const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+      try {
+        for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+      } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+    }
+    location.reload();
+  } catch (e) { clearTimeout(slow); say(); }
+}
+if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
+  let bad = false; addEventListener('error', e => { const m = String(e.message || ''); if (/half an update/.test(m)) bad = null; else if (bad === false && /is not defined|Can't find variable/.test(m)) bad = true; });
+  addEventListener('load', () => { const v = document.querySelector('#view'); if (bad && v && !v.textContent.trim()) halfUp(); });
+}

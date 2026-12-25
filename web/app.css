@@ -89,6 +89,10 @@ select{appearance:auto}
 :root[data-beta] #hdr{padding-top:calc(var(--s5) + env(safe-area-inset-top))}
 
 /* ---------- page and tab bar ---------- */
+/* while the app is still arriving, on a slow connection: something to read instead of an empty screen. Gone as soon as there is a screen */
+#opening{visibility:hidden;max-width:30rem;margin:auto;padding:4rem 1.4rem;text-align:center;font-size:1.1rem;animation:opening 1ms 1.2s forwards}
+#view:not(:empty)~#opening{display:none}
+@keyframes opening{to{visibility:visible}}
 #view{max-width:35rem;margin:auto;padding:0 var(--s4);container-type:inline-size}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -238,6 +242,7 @@ ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
 ul.list .t{font-weight:650}
 ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+body.open:has(#sheet [data-a="lgsave"],#sheet .mdbar) #toast{top:calc(var(--s2) + env(safe-area-inset-top));bottom:auto} /* never over "Guardar" nor "Confirmar toma" */
 #toast{flex-wrap:wrap}#toast span{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
 #toast button{min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
 
@@ -277,6 +282,10 @@ ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 .bars i{display:block;background:var(--c);border-radius:var(--s1) var(--s1) .15rem .15rem;min-height:2px}
 .bars i.b2{background:var(--c2);border-radius:.15rem;margin-top:1px}
 .blab{text-align:center;font-size:var(--t-cap);color:var(--mute);margin-top:.2rem}
+.blab em{display:block;margin:0 calc(var(--s2) / -2);font-style:normal;line-height:1.15;overflow-wrap:anywhere}
+.bars .nod{color:var(--mute)}
+.trend .hd{gap:var(--s2)}.trend .hd .mute{text-align:right}
+.reps .f:last-of-type{margin-bottom:var(--s1)}.reps small{color:var(--mute)}.reps .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:0 var(--s2)}.reps .dates .f{margin-top:0;margin-bottom:var(--s1)}.reps .seg button{min-height:2.75rem}
 
 /* ---------- Bebé: checklists, charts ---------- */
 .chk{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) .1rem;border-bottom:1px solid var(--line)}
@@ -531,6 +540,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askans .alert span{display:block;margin-top:var(--s1)}
 .alert.severe{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4)}
 .alert.severe .sev{font-size:var(--t-h1);line-height:1.2}
+.alert.severe .toxc{font-weight:600}
 .callbig{min-height:3.5rem;font-size:var(--t-h3);font-weight:700}
 .askctx.small{font-size:var(--t-sub);color:var(--mute)}
 /* assistant in the app */
