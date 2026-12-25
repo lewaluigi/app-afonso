@@ -33,7 +33,7 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
   const usados = new Set(Object.values(src).flatMap(s => [...s.matchAll(/'([A-Z]+-\d{3})'/g)].map(m => m[1])).filter(c => /^(JS|VOZ|NAT|SYNC|COP|ATU|SW|DAD)-/.test(c)));
   ok([...usados].every(c => codes.some(x => x.c === c)), 'nenhum ficheiro usa um código que não existe', [...usados].filter(c => !codes.some(x => x.c === c)));
   const semUso = codes.filter(x => Object.entries(src).reduce((a, [, s]) => a + s.split("'" + x.c + "'").length - 1, 0) < 2); ok(!semUso.length, 'nenhum código da lista fica por usar', semUso.map(x => x.c));
-  ok(/<script src="caixa\.js" defer><\/script>\s*<script src="i18n\.js" defer>/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) && !/<script[^>]*>[^<]*<\/script>[\s\S]*caixa\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').split('caixa.js')[0]) && /'caixa\.js'/.test(src['sw.js']), 'é o primeiro script e está na cópia sem internet');
+  { const S = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]); ok(S[0] === 'i18n.js' && S[1] === 'caixa.js' && /'caixa\.js'/.test(src['sw.js']), 'só o i18n.js vem antes, e está na cópia sem internet', S.slice(0, 3).join()); }
 
   await new Promise(r => srv.listen(PORT, '127.0.0.1', r)); const b = await chromium.launch();
   async function page(o = {}) {
@@ -49,6 +49,12 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
     await p.goto(U); await p.waitForFunction(() => typeof cxAll === 'function' && typeof recs !== 'undefined' && typeof EXTRA_ACTIONS === 'object'); await p.waitForTimeout(200); return p;
   }
   const caixa = p => p.evaluate(() => cxAll()), tem = (L, c, f) => L.some(x => x.c === c && (!f || f(x.d || {}, x)));
+
+  // ---- o único script que vem antes dela: se não chegar, ou vier estragado, fica escrito na mesma ----
+  for (const [nome, r0] of [['não chega', { status: 404, body: '' }], ['vem estragado', { status: 200, contentType: 'text/javascript', body: 'const x = ;' }]]) {
+    const c = await b.newContext({ serviceWorkers: 'block' }), p = await c.newPage(); await c.route(/\/i18n\.js/, r => r.fulfill(r0)); await p.goto(U).catch(() => { }); await p.waitForTimeout(600);
+    const L = await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/p:caixa$/.test(k)) return JSON.parse(localStorage.getItem(k)); return []; }); ok(L.some(x => x.c === 'JS-003' && (x.d || {}).f === 'i18n.js'), `o i18n.js ${nome}: fica na caixa negra`, JSON.stringify(L).slice(0, 300)); await c.close();
+  }
 
   // ---- 2. erros da app, o anel, repetidos, avalanche ----
   {

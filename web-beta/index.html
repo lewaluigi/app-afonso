@@ -26,8 +26,9 @@
 <section id="sheet" aria-modal="true" role="dialog" tabindex="-1"></section>
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- defer: every file is asked for at the same time. Without it the browser sometimes asked for them one by one after an update (T-104v) -->
-<script src="caixa.js" defer></script>
+<!-- i18n.js first: on a slow network the opening sentence is in the app's language without waiting for any other file (T-104z) -->
 <script src="i18n.js" defer></script>
+<script src="caixa.js" defer></script>
 <script src="lang.js" defer></script><script src="kb-en.js" defer></script><script src="kb-es.js" defer></script><script src="kb-fr.js" defer></script>
 <script src="kb.js" defer></script>
 <script src="periodos.js" defer></script><script src="assist.js" defer></script>

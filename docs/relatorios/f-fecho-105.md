@@ -52,3 +52,14 @@ Pedir outra vez soltou as seis. `atualizar.test.js`: 34/34 no código novo, 33/3
 «mamou 10 às 9, 15 às 11 e 20 às 13» são minutos: não vira mililitros e fica a perguntar, como antes.
 
 Os resultados esperados que mudaram, e porquê, estão em `f-resultados-mudados.md`.
+
+## 6. O que as zonas apanharam no fim
+
+- **Frase de abertura na língua errada (T-104z).** Defeito da app, trazido pela 105: `caixa.js` vinha antes de `i18n.js`, e com a rede lenta a frase «A abrir…» ficava em português em pt-BR, inglês, espanhol e francês. A ordem foi trocada. `dados-atualizar-partida`: 36/40 antes, 40/40 depois.
+- **`dados-corte` falhou uma vez e passou sozinho.** Defeito do ensaio: a app recompõe-se com uma recarga, que caiu no instante em que o ensaio procurava um botão («Execution context was destroyed, most likely because of a navigation»). O ensaio volta a procurar depois da recarga. Nenhuma verificação mudou: 24/24.
+
+## Zonas e conversas longas
+
+Conversas longas, 5000 por língua, em pt, pt-BR, en, es e fr: todos os invariantes cumpridos.
+
+Todas as zonas foram corridas. Passaram por inteiro, menos `voz`, com 27 partes em 28: falha «o irmão está com febre mas ele mamou bem às sete», explicada em `f-resultados-mudados.md`.

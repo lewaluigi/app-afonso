@@ -10,6 +10,7 @@ Regra: um resultado esperado só muda se estiver errado por si, com a razão esc
 | `varios.test.js`, «Juntar registo» | Frase «bebeu 60 às 10, 90 às 13 e 120 às 15» | Frase «fralda às 9h, 11h e 13h» | O teste é do botão, que só aparece quando falta alguma coisa. Com a frase antiga já não falta nada. A verificação (de um registo para dois) é a mesma |
 | `rede.test.js`, R2 («há duas horas e meia», em pt e pt-BR) | Só passava com o pedido para confirmar a hora | Passa também com a hora certa, 12:30 | O relógio do teste está nas 15:00, logo 12:30 é a resposta certa. As outras frases do mesmo grupo já tinham a hora certa escrita |
 | `adversarial6.test.js`, frases traduzidas | «Últimos eventos» tinha de ser diferente em espanhol | Aceite igual, só em espanhol | Em espanhol escreve-se da mesma maneira. A tradução existe em `lang.js` |
+| `caixa.test.js`, ordem dos ficheiros | `caixa.js` era o primeiro | `i18n.js` é o primeiro e `caixa.js` o segundo, com dois casos novos: um `i18n.js` que não chega ou vem estragado fica na caixa negra | Com `caixa.js` à frente, numa rede lenta a frase de abertura ficava em português em todas as línguas, e a T-104z falhava. O fim do teste, não perder erros de nenhum ficheiro, continua provado |
 
 ### Frases dos testers de voz
 
