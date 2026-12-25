@@ -6,8 +6,8 @@ const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 
 let noteN = 0;
 async function note(c, e, f) {
   try {
-    if (++noteN > 20) return; const k = await caches.open('caixa');
-    await k.put('caixa-' + Date.now() + '-' + noteN, new Response(JSON.stringify({ c, m: String(e && e.message || e || '').slice(0, 200), f: f || '', v: V })));
+    const n = ++noteN; if (n > 20) return; const k = await caches.open('caixa'); // (the number is taken before waiting: two failures at once shared one key and the second erased the first)
+    await k.put('caixa-' + Date.now() + '-' + n, new Response(JSON.stringify({ c, m: String(e && e.message || e || '').slice(0, 200), f: f || '', v: V })));
     for (const w of await self.clients.matchAll({ includeUncontrolled: true })) w.postMessage('caixa');
   } catch (x) { }
 }
