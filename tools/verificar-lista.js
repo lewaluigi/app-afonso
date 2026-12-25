@@ -47,7 +47,7 @@ module.exports = ({ add, app, A, V }) => {
   for (const k of ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) add('assistente', 'rede-' + k, ['node', A('rede'), '{url}', '--so500', '--conj=rede-500' + k + '.json'], { t: 45 });
   app('assistente', 'rede', { t: 60 }); // T-103t: nenhum medicamento dito ou escrito é gravado sem confirmação própria nem se perde sem aviso
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
-  app('app', 'caixa');
+  add('app', 'caixa', ['node', A('caixa')]); // (tem o seu próprio servidor e a pasta como argumento: com o endereço nem arrancava)
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador

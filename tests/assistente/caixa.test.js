@@ -88,6 +88,9 @@ const PALAVRAS = ['zulmiro', 'quitéria', 'berloque', 'amolgado', '7391', 'valqu
     // from 105 on: VOZ-114, and only it, keeps the words the app did not understand and the sentence made anonymous
     const v114 = L.filter(x => x.c === 'VOZ-114'), dit = v114.flatMap(x => [x.d.w, x.d.fr]).filter(Boolean).map(x => x.toLowerCase()); let semDito = low; for (const t of dit.sort((a, b) => b.length - a.length)) semDito = semDito.split(t).join('');
     const mais = PALAVRAS.filter(w => !['zurrapa', 'esquerda'].includes(w) && dit.join(' ').includes(w)); ok(!mais.length && dit.every(t => t.length <= 300), 'VOZ-114 só tem palavras do ditado, nunca dos registos, dos nomes ou das chaves', mais);
+    // a hora de cada linha ("t":1798173910545) pode ter o 7391 lá dentro: tira-se só esse campo, com os 13 algarismos certos; um 7391 em qualquer outro sítio continua a contar
+    const semHora = t => t.replace(/"t":\d{13}(?=[,}])/g, '"t":0'); ok(PALAVRAS.some(w => semHora('{"t":1798173910545,"c":"sync-002","d":{"x":"dose 7391"}}').includes(w)) && !PALAVRAS.some(w => semHora('{"t":1798173910545,"c":"sync-002"}').includes(w)), 'a verificação distingue a hora de uma fuga');
+    semDito = semHora(semDito);
     const fuga = PALAVRAS.filter(w => semDito.includes(w)); ok(!fuga.length, 'nem registos, nem nomes, nem texto ditado, nem frases-passe', fuga + ' em ' + (cru.split('\n').find(l => fuga.some(w => l.toLowerCase().includes(w))) || '').slice(0, 300));
     ok(L.length > 20 && L.some(x => /Falhou/.test(JSON.stringify(x.d || ''))), 'e os erros ficaram lá, só sem o conteúdo', L.length);
     ok(tem(L, 'VOZ-104', d => /palavras$/.test(d.x)), 'do que foi dito fica o número de palavras', JSON.stringify(L.filter(x => /^VOZ-1/.test(x.c)).map(x => x.d)));
