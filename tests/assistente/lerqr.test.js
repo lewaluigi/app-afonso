@@ -34,6 +34,7 @@ function video(text) {
   const codigo = (p, v) => p.evaluate(v => v ? `AV2.${syncCfg.fam}.${syncCfg.enc}` : 'AF2.' + syncCfg.sec, v);
   const mae = async (br, w, o = {}) => { const p = await telem(br, w, { ...APK(), ls: { me: 'Mãe' }, perm: ['clipboard-read', 'clipboard-write', 'camera'], ...o }); await p.evaluate(olho); return p; };
   const web = (w, c, o = {}) => telem(b, w, { ua: CHROME, novo: true, hash: '#j=' + c, ...o });
+  const viva = p => espera(p, () => window.__cam.some(t => t.readyState === 'live')); // a câmara demora a ligar com o processador ocupado
   const ler = async (p, ms = 500) => { await L.familia(p); await toca(p, 'qrread', null, ms); };
   // o que o Android faz com o intent://: só o entrega à app do pacote pedido, com os extras
   const intent = u => { const m = /^intent:\/\/convite#Intent;(.*);end$/.exec(u); if (!m) return null; const o = {}; for (const x of m[1].split(';')) { const i = x.indexOf('='); o[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } return o; };
@@ -61,10 +62,10 @@ function video(text) {
       const br = await camara('AF2.' + 'b'.repeat(43)), A = await mae(br, w); await ler(A, 300); ok('T-104q2 um QR só com o código também serve', await espera(A, () => /Entrar nesta família\?/.test(document.querySelector('#sheet').innerText)), await txt(A)); await fecha(A); await br.close();
     },
     async sem() { // T-104q3
-      const w = L.mundo(), br = await camara(''), A = await mae(br, w, { perm: ['clipboard-read'] }); await ler(A, 900); let t = await txt(A);
+      const w = L.mundo(), br = await camara(''), A = await mae(br, w, { perm: ['clipboard-read'] }); await ler(A, 900); await espera(A, () => /A câmara foi recusada/.test(document.querySelector('#sheet').innerText)); let t = await txt(A);
       ok('T-104q3 câmara recusada: di-lo e oferece colar o código', /A câmara foi recusada/.test(t) && /Colar o código/.test(t) && /Ligar a câmara/.test(t), t); await toca(A, 'qrpaste'); ok('T-104q3 «Colar o código» leva ao sítio de colar', await A.evaluate(() => document.activeElement.id === 'sy-code' && !document.body.classList.contains('open')));
-      await A.context().grantPermissions(['camera'], { origin: new URL(s.url).origin }); await ler(A, 1200); ok('T-104q3 autorizada depois: a câmara liga', (await ligadas(A))[1] === 1, await txt(A)); ok('T-104q3 com a câmara ligada: vê-se a imagem e não o botão de a ligar', await A.isVisible('#qr-v') && !await A.isVisible('#sheet [data-a="qrread"]')); await toca(A, 'close'); await fecha(A);
-      const falha = async (nome, prep, re, o = {}) => { const p = await mae(br, w, o); await p.evaluate(prep); await ler(p, 700); const x = await txt(p); ok(`T-104q3 ${nome}`, re.test(x) && /Colar o código/.test(x) && !await p.isVisible('#qr-v') && await p.isVisible('#sheet [data-a="qrread"]'), x); await fecha(p); };
+      await A.context().grantPermissions(['camera'], { origin: new URL(s.url).origin }); await ler(A, 1200); await viva(A); ok('T-104q3 autorizada depois: a câmara liga', (await ligadas(A))[1] === 1, await txt(A)); ok('T-104q3 com a câmara ligada: vê-se a imagem e não o botão de a ligar', await A.isVisible('#qr-v') && !await A.isVisible('#sheet [data-a="qrread"]')); await toca(A, 'close'); await fecha(A);
+      const falha = async (nome, prep, re, o = {}) => { const p = await mae(br, w, o); await p.evaluate(prep); await ler(p, 700); await espera(p, x => new RegExp(x).test(document.querySelector('#sheet').innerText), re.source); const x = await txt(p); ok(`T-104q3 ${nome}`, re.test(x) && /Colar o código/.test(x) && !await p.isVisible('#qr-v') && await p.isVisible('#sheet [data-a="qrread"]'), x); await fecha(p); };
       await falha('telemóvel sem câmara', () => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', 'NotFoundError')); }, /Não encontrei nenhuma câmara/);
       await falha('câmara ocupada por outra app', () => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', 'NotReadableError')); }, /Não foi possível ligar a câmara/);
       await falha('browser que não dá a câmara', () => { Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); }, /Aqui não é possível usar a câmara/);
@@ -75,9 +76,9 @@ function video(text) {
     async desliga() { // T-104q4
       const w = L.mundo(), br = await camara('');
       for (const [q, f] of [['«Fechar»', p => toca(p, 'close')], ['tocar fora', p => p.evaluate(() => document.querySelector('#scrim').click())], ['o botão de voltar do telemóvel', p => p.evaluate(() => history.back())], ['outra folha por cima', p => p.evaluate(() => openSheet('<h3>Outra</h3>'))], ['«Colar o código»', p => toca(p, 'qrpaste')], ['a app sair do ecrã', p => p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); })]]) {
-        const p = await mae(br, w); await ler(p, 1200); const a = await ligadas(p); await f(p); await p.waitForTimeout(400); const d = await ligadas(p); ok(`T-104q4 ${q}: desliga a câmara`, a[1] === 1 && d[1] === 0, [a, d]); await fecha(p);
+        const p = await mae(br, w); await ler(p, 1200); await viva(p); const a = await ligadas(p); await f(p); await p.waitForTimeout(400); const d = await ligadas(p); ok(`T-104q4 ${q}: desliga a câmara`, a[1] === 1 && d[1] === 0, [a, d]); await fecha(p);
       }
-      const p = await mae(br, w); await p.evaluate(() => { const M = navigator.mediaDevices, g = M.getUserMedia; M.getUserMedia = async o => { await new Promise(r => setTimeout(r, 900)); return g(o); }; }); await ler(p, 200); await toca(p, 'close', null, 1500); const l = await ligadas(p); ok('T-104q4 fechada enquanto o telemóvel ainda pergunta pela câmara: não fica ligada', l[0] === 1 && l[1] === 0 && !await txt(p), l); await fecha(p); await br.close();
+      const p = await mae(br, w); await p.evaluate(() => { const M = navigator.mediaDevices, g = M.getUserMedia; M.getUserMedia = async o => { await new Promise(r => setTimeout(r, 900)); return g(o); }; }); await ler(p, 200); await toca(p, 'close', null, 1500); await espera(p, () => window.__cam.length > 0); await p.waitForTimeout(300); const l = await ligadas(p); ok('T-104q4 fechada enquanto o telemóvel ainda pergunta pela câmara: não fica ligada', l[0] === 1 && l[1] === 0 && !await txt(p), l); await fecha(p); await br.close();
     },
     async pagina() { // T-104a1
       const w = L.mundo(), P = await pai(w, 2), c = await codigo(P), seg = c.slice(4); let B = await web(w, c); await espia(B); const t = await txt(B);
