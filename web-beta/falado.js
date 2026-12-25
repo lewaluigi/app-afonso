@@ -22,8 +22,28 @@ const FALA_PER = '(?:,? (?:da|de) (?:manha|tarde|noite|madrugada))?';
 const FALA_UNIT = '(?:ml|mililitros?|min|minutos?|minutinhos?|horas?|horinhas?|gotas?|gotinhas?|gramas?|mg|miligramas?|mcg|microgramas?|quilos?|kg|cm|centimetros?|semanas?|dias?|meses|mes|anos?|vezes|colher\\p{L}*|graus|por cento|euros?)';
 const FALA_AMT = `(?:(?:cento|duzentos|trezentos)(?: e (?:${FALA_D}|sessenta|setenta|oitenta|noventa)(?: e cinco)?| e (?:${FALA_T}|cinco))?|cem|(?:cinquenta|sessenta|setenta|oitenta|noventa)(?: e cinco)?|[1-3]\\d[05]|[5-9][05])`;
 const FALA_NUM = '(?<!\\b(?:cento|duzentos|trezentos|mil) e )'; // not the end of a bigger number
-// These rules take about a second to be made ready the first time. They are got ready a few at a time while the app is idle,
-// so that the first sentence (which may be a sign of alarm) never waits for them.
+// What a rule cannot do without: every match of the pattern has at least one word of each of these lists. Read from the pattern
+// itself, never written by hand. Making a rule ready is what costs (300 of them: 1.5 s, and 8 s on a slow phone, with the
+// screen stuck), so a rule whose words are not in the sentence is not made ready at all. The result is the same, to the letter.
+const falaFold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u017f/g, 's').replace(/\u212a/g, 'k');
+const falaNeed = (() => { const memo = new Map(), best = L => L.reduce((m, x) => { const k = Math.min(...x.map(w => w.length)), j = m ? Math.min(...m.map(w => w.length)) : 0; return !m || k > j || k === j && x.length < m.length ? x : m; }, null);
+  const read = src => { let i = 0;
+    const quant = () => { const m = /^(?:([?*])|(\+)|\{(\d+)[^}]*\})\??/.exec(src.slice(i, i + 12)); if (!m) return null; i += m[0].length; return m[1] ? 0 : m[2] ? 1 : +m[3]; }; // the fewest times; null: once
+    const alt = () => { const B = []; let L = [], run = ''; const cut = () => { if (run) L.push([falaFold(run)]); run = ''; };
+      for (; i <= src.length;) { const c = src[i];
+        if (c === undefined || c === ')' || c === '|') { cut(); B.push(L); L = []; i++; if (c !== '|') break; continue; }
+        if (c === '(') { const h = /^\((?:\?(?:[:=!]|<[=!]|<\w+>))?/.exec(src.slice(i, i + 40))[0]; i += h.length; const S = alt(), q = quant(); cut(); if (!h.endsWith('!') && q !== 0) L.push(...S); continue; }
+        if (c === '[') { i++; while (src[i] !== ']') i += src[i] === '\\' ? 2 : 1; i++; quant(); cut(); continue; }
+        if (c === '^' || c === '$') { i++; continue; } let w = c;
+        if (c === '\\') { const n = src[i + 1]; if (n === 'b') { i += 2; continue; } if (/[a-z0-9]/i.test(n)) { i += /^\\[pP]\{/.test(src.slice(i, i + 3)) ? src.slice(i).indexOf('}') + 1 : 2; quant(); cut(); continue; } i++; w = n; }
+        else if (c === '.') { i++; quant(); cut(); continue; }
+        w = String.fromCodePoint(src.codePointAt(i)); i += w.length; const q = quant(); if (q === null) run += w; else { if (q > 0) run += w; else { cut(); continue; } cut(); } }
+      if (B.length === 1) return B[0].filter(x => x.every(w => w)); const one = B.map(best); return one.every(x => x && x.every(w => w)) ? [[...new Set(one.flat())]] : []; };
+    return alt(); };
+  return src => { let r = memo.get(src); if (!r) memo.set(src, r = read(src)); return r; }; })();
+const falaMay = (src, low) => falaNeed(src).every(L => L.some(w => low.includes(w)));
+// The rules are also got ready a few at a time while the app is idle. The browser keeps each one apart for plain text and for text with
+// other signs (curly quotes), and what is put in the text box at once comes as the second even with none: ptFala makes it plain again.
 function falaWarm() {
   if (falaWarm.on) return; falaWarm.on = true; let L;
   falaWarm.list = []; try { ptFala('não respira'); } finally { L = falaWarm.list; falaWarm.list = null; }
@@ -32,9 +52,9 @@ function falaWarm() {
   later(step);
 }
 function ptFala(text) {
-  let s = ' ' + String(text || '') + ' ';
+  let s = ' ' + String(text || '').split('').join('') + ' ', low0 = null, low = ''; // (split and joined: the plain form, see falaWarm)
   let FIM0 = '', ate = false; // ate: the rule being applied is one that silences up to the end of a part (FIM)
-  const R = (re, to, fl) => { if (falaWarm.list) return void falaWarm.list.push([re, fl]); ate = !!FIM0 && re.includes(FIM0); s = s.replace(falaRe(re, fl), to); };
+  const R = (re, to, fl) => { if (falaWarm.list) return void falaWarm.list.push([re, fl]); if (s !== low0) low = falaFold(low0 = s); if (!falaMay(re, low)) return; ate = !!FIM0 && re.includes(FIM0); s = s.replace(falaRe(re, fl), to); };
   // what is said around a place of a long text: its own sentence, and no further than a dozen words
   const near = (all, at, len) => (all.slice(Math.max(0, at - 70), at).split(/[.;!?](?!\d)/).pop()) + ' ' + all.slice(at, at + len + 45).split(/[.;!?](?!\d)/)[0] + ' ';
   // ---- contractions of speech, and the small forms of units and of the words of records

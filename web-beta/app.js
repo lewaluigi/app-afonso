@@ -62,11 +62,15 @@ const LS = {
   pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { cx('DAD-002', { f: k.replace(/:.*/, '') }); return d; } },
   off: false, // leaving "só ver": what is still on its way is not written again
-  set(k, v, quiet) { if (LS.off) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
+  set(k, v, quiet) { if (LS.off || winOld()) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
     // full: the technical log goes first, then once more
     cxFree(); try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e2) { } if (!quiet) { cx('DAD-001', { f: k.replace(/:.*/, '') }); toast('Armazenamento cheio: exporta os dados'); } return false; // not written
   } }
 };
+// This window still shows a baby that is no longer in this place of the phone: removed in another window, or removed and the place given
+// to another baby meanwhile (every baby put in a place writes there when it started). Nothing of it is written there any more (T-105q).
+const placeStart = pre => { try { return localStorage.getItem(pre + 'start'); } catch (e) { return null; } }, winStart = placeStart(LS_PRE);
+const winOld = () => { if (DEMO) return false; const v = placeStart(LS.pre); return v != null && v !== winStart || typeof profGone === 'function' && profGone(); };
 // A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
 const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
@@ -146,6 +150,7 @@ if (undoCh) undoCh.onmessage = e => {
 };
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
+  if (winOld()) return false; // (what is on the disk is of another baby)
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && !wasUndone(r) && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
@@ -156,7 +161,7 @@ function diskIn(b, sent) { // sent: what another window says it wrote, which may
 // It takes what is on the phone, and only then writes, so that nothing of one family goes to the other.
 const famKey = c => !c ? '' : c.cloud ? 'c' + c.fam + (c.wk ? 'w' : '') : 'g' + c.repo;
 function adopt() {
-  if (DEMO || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
+  if (DEMO || winOld() || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
   recs.clear(); onDisk.clear(); prev.clear(); dirty.clear(); cache = {}; syncCfg = LS.get('sync', null); shas = LS.get('shas', {}); LS.get('dirty', []).forEach(b => dirty.set(b, 1)); load(); return true;
 }
 // while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
@@ -165,6 +170,7 @@ const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.
 let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
+  if (winOld() && !profGone()) return location.reload(); // another baby has this place now
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
   if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
@@ -208,7 +214,7 @@ function undoRec(id) {
 }
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
-  if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
+  if (winOld()) { location.reload(); return r; } // this baby was just removed in the other window
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};

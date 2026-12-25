@@ -529,6 +529,8 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askbig{font-size:var(--t-hero);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
 .askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
 .asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
+.askans .alert.tight{display:flex;flex-direction:column}.alert.tight>b{order:-2}.alert.tight>.row{order:-1}
+.askpend.pin{position:sticky;bottom:var(--bar);z-index:1;box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 .asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
 .askchart{width:100%;max-width:16rem;height:auto;margin-top:var(--s1)}
 .askchart rect{fill:var(--c,var(--mute));opacity:.45}.askchart rect.on{opacity:1}

@@ -1045,11 +1045,15 @@ const profSave = l => { let ok = false; try { localStorage.setItem(LS_BASE + 'p:
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
 const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { if (profIds().includes(PROFILE)) return toast('O telemóvel está sem espaço'); /* the same baby would open again without a word (T-103o) */ } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
-const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); };
+const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !Object.keys(localStorage).some(k => k.startsWith(LS_BASE + x + ':b:') || k.startsWith(LS_BASE + x + ':q:')) && !bkDropGet().includes(LS_BASE + x + ':key')); };
+// A baby put in a place starts clean: nothing of who was there before (mark, family, copies' settings), and when it started. What is
+// older than that in the internal copies is not of this baby (svAlien).
+const profStart = (pre, mark) => { try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(pre + 'start', Date.now() + '-' + Math.random().toString(36).slice(2, 8)); localStorage.setItem(pre + 'svId', JSON.stringify(mark || svNewId())); } catch (e) { } };
 // a new baby on this phone, opened at once; extra: values its profile starts with
 let babyMade = 0; // (a second tap right after does not make another one)
 function babyNew(extra) {
   if (Date.now() - babyMade < 3000 || stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
+  profStart(LS_BASE + id + ':');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
   babyMade = Date.now(); jrMark(LS_BASE + id + ':'); profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)

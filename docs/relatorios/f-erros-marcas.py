@@ -1,0 +1,20 @@
+# Erros de propósito para o T-105q e o T-105r: cada um tem de ser apanhado por marcas.js ou pela cena marca_do_removido de juntar.js.
+# python3 docs/relatorios/f-erros-marcas.py <número> <pasta temporária>   (V104=<pasta web-beta da 104>)
+import os,shutil,subprocess,sys
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'))
+M=[('extras.js',"  profStart(LS_BASE + id + ':');\n","",'o bebé novo não começa limpo','marcas.js','tres_janelas,janela_reaberta'),
+('salvar.js',"  profStart(pre, sv); try {","  try {",'o bebé recuperado não começa limpo','marcas.js','lugar_ocupado'),
+('app.js',"return v != null && v !== winStart ||","return",'a janela atrasada escreve no lugar do bebé novo','marcas.js','tres_janelas'),
+('salvar.js'," if (!o.pre && winOld()) o = { ...o, gone: true, old: true };","",'a cópia da janela atrasada fica como do bebé novo','marcas.js','tres_janelas,janela_reaberta'),
+('salvar.js',"if (await svUnmix(metas)) metas = await svMetas();","",'a marca errada da 104 não se deteta','marcas.js','velha_separa'),
+('salvar.js',"x.ids.some(i => mine.has(i)) ||","true ||",'todas as cópias com a marca contam como do bebé','marcas.js','velha_separa'),
+('salvar.js',"const other = left.filter(x => x.ids.length && x.m.at < born);","const other = left.concat(ours);",'a marca certa também se troca','marcas.js','controlo_marca_certa,lugar_ocupado'),
+('salvar.js',"for (const p of profIds()) {\n    const pre = LS_BASE + p + ':', born","for (const p of [PROFILE]) {\n    const pre = LS_BASE + p + ':', born",'só se separa o bebé aberto','marcas.js','velha_noutro_bebe'),
+('salvar.js',"for (const x of [...left]) if (!x.ids.length || !in_.size ||","for (const x of [...left]) if (true ||",'recuperar junta os dois bebés com a mesma marca','marcas.js','velha_removidos'),
+('salvar.js',"filter(e => !has(e.j, out) || has(e.j, in_))","filter(e => true)",'o diário do outro bebé entra ao recuperar','marcas.js','velha_diario'),
+('salvar.js',"own.map(o => svPropRow(o.m, o.w,","own.map(o => svPropRow(o.m, null,",'a proposta não diz as datas','marcas.js','proposta_diz'),
+('salvar.js',"esc(tr('Bebé sem nome'))","''",'a proposta cala o bebé sem nome','marcas.js','proposta_diz')]
+i=int(sys.argv[1]); f,a,b,n,t,c=M[i]; d=os.path.join(sys.argv[2],f'marca{i}'); shutil.rmtree(d,ignore_errors=True); shutil.copytree(R+'/web-beta',d)
+p=d+'/'+f; s=open(p,encoding='utf-8').read(); assert s.count(a)==1,(n,s.count(a)); open(p,'w',encoding='utf-8').write(s.replace(a,b))
+r=subprocess.run(['node','tests/assistente/salvar2/'+t,c],cwd=R,env={**os.environ,'APP':d},capture_output=True,text=True)
+print('APANHADO' if r.returncode and '✗' in r.stdout else 'ESCAPOU ',n,'·',r.stdout.strip().split('\n')[-1] or r.stderr[:200],flush=True)

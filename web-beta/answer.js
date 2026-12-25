@@ -344,7 +344,7 @@ function askAlarmLog(P, A) {
   if (P.q || !P.raw || VIEWER() || typeof lgPlanOnce !== 'function' || lgIsQuestion(P.raw)) return A;
   // the advice is never kept waiting for the rules of spoken Portuguese (falado.js); the confirmation reads the sentence with them
   const wait = typeof falaWarm === 'function' && !falaWarm.done && /^pt/.test(LANG), t = askWhole(P); let rs; if (wait) ptFala.off = true; try { rs = askPendOf(t); } finally { if (wait) ptFala.off = false; }
-  if (wait) A.late = t; // (read again with those rules as soon as they are ready: askLate)
+  if (wait) A.late = t; // (read again with those rules once the notice is on the screen: askLate)
   askPendSet(A, t, rs); return A;
 }
 // T-105n: what the sentence tells besides the alarm is seen in the advice itself, exactly as the confirmation will show it
@@ -360,10 +360,18 @@ const askPendLine = ([, l, own]) => { const i = own ? l.indexOf(own) : -1; retur
 const askPendHtml = A => A.pend ? `<div class="card askpend" style="margin-top:.5rem;padding:.6rem .8rem"><b>Queres registar isto?</b><ul class="asklines">${A.pend.map(l => `<li style="--c:${colOf(l[0])}" data-t>${askPendLine(l)}</li>`).join('')}</ul><button class="btn pri wide" style="margin-top:.4rem" data-a="askact">${esc(A.act.label)}</button></div>` : '';
 function askPendKeep(A) { const p = (askState.pend || []).filter(x => x.t !== A.logText && x.t !== A.late); if (A.pend && document.body.classList.contains('open')) p.push({ t: A.logText, n: A.pend.length }); askState.pend = p; }
 function askLate(A) {
-  if (askState.A !== A || !askTarget()) return; if (!falaWarm.done) return void setTimeout(askLate, 60, A);
+  if (askState.A !== A || !askTarget()) return; A.lida = true;
   askPendSet(A, A.late, askPendOf(A.late)); askPendKeep(A);
-  const at = askTarget().querySelector('.askpend'), al = askTarget().querySelector('.askans.alarm > .alert'), h = askPendHtml(A); if (at) at.remove(); if (al && h) { al.insertAdjacentHTML('afterend', h); trDom(al.nextElementSibling); }
+  const at = askTarget().querySelector('.askpend'), al = askTarget().querySelector('.askans.alarm > .alert'), h = askPendHtml(A); if (at) at.remove(); if (al && h) { al.insertAdjacentHTML('afterend', h); trDom(al.nextElementSibling); } askPin();
 }
+// What is to be logged stays in sight just above the box, whatever the size of the letters or of the screen (.pin). Never over the button that
+// calls the emergency number: with no room for both, the card stays in its place, under the notice.
+function askPin() {
+  const c = document.querySelector('#sheet .askans.alarm > .askpend'), al = c && c.parentNode.querySelector('.alert'), tel = al && al.querySelector('a[href^="tel:"]'), bar = document.querySelector('#sheet .askin'); if (!tel || !bar) return;
+  const R = e => e.getBoundingClientRect(), below = c.offsetHeight + bar.offsetHeight + parseFloat(getComputedStyle(document.getElementById('sheet')).paddingBottom) + 23, fits = () => R(tel).bottom - R(al).top + below <= innerHeight * .92;
+  c.style.setProperty('--bar', bar.offsetHeight + 'px'); al.classList.remove('tight'); let ok = fits(); if (!ok) { al.classList.add('tight'); ok = fits(); } c.classList.toggle('pin', ok); // (tight: the buttons to call come right after the first sentence)
+}
+addEventListener('resize', () => askPin());
 // The advice, or the confirmation opened from it, was closed with nothing saved: it is said, and the sentence goes back to the box
 function askLost(said) {
   if (!document.body.classList.contains('open')) return; const p = askState.pend || [], k = lgCtx && lgCtx.help ? lgDraft.filter(r => !r._unk).length : 0;
@@ -581,7 +589,7 @@ const askState = { q: '', P: null, over: null, A: null, ctx: null, hist: [] };
 const askTarget = () => document.getElementById('askout');
 function askShow(P, over, q) {
   const A = askAnswer(P, over); askState.P = P; askState.over = over || null; askState.A = A;
-  if (A.why) askLastWhy = A.why; if (A.alarm) { askPendKeep(A); if (A.late) setTimeout(askLate, 60, A); }
+  if (A.why) askLastWhy = A.why; if (A.alarm) { askPendKeep(A); if (A.late) setTimeout(askLate, 400, A); }
   const el = askTarget(); if (!el) return A;
   el.innerHTML = askRender(A, q != null ? q : askState.q); trDom(el);
   return A;
@@ -642,7 +650,7 @@ askRun = function (text) {
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => (A && A.pend && out.querySelector('.askans.alarm > .alert') || out).scrollIntoView({ /* (a small screen: from the emergency number down, so that what is to be logged fits) */  block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); askPin(); const sh = $('#sheet'); if (sh) setTimeout(() => (A && A.pend && out.querySelector('.askans.alarm > .alert') || out).scrollIntoView({ /* (a small screen: from the emergency number down, so that what is to be logged fits) */  block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.
