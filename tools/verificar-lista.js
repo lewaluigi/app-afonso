@@ -34,7 +34,7 @@ module.exports = ({ add, app, A, V }) => {
   for (const f of ['e3-espaco', 'e8-bloqueio', 'e9-grande', 'e10-reinicia', 'e11-ultima', 'e12-simulador', 'e13-verificacao', 'e14-motor', 'e15-campos', 'e16-vindos-da-101']) add('dados', 'dados12-' + f.split('-')[1], ['node', 'tests/assistente/dados12/' + f + '.js']); // o do décimo segundo tester: ecrã bloqueado, telemóvel sem espaço, registo grande demais
   for (const [k, c] of DADOS102B) add('dados', 'dados102b-' + k, ['node', A('dados102b'), c]); // o segundo ensaio: tempo, mortes a meio, dois a mudar o mesmo
   // assistente
-  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas'); app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
+  app('assistente', 'guia'); app('assistente', 'nlu'); app('assistente', 'respostas', { so: true }); /* mede o tempo de cada resposta (menos de 100 ms) */ app('assistente', 'numeros'); // numeros: períodos, medicação, PDF e resumo contra um cálculo independente
   app('assistente', 'medicamentos', { t: 60 }); // um medicamento nunca é trocado por outro (104): registar, perguntar, corrigir e apagar entre nomes parecidos
   app('assistente', 'percebe', { t: 75 }); // registos por texto e voz certos (104): variantes nas cinco línguas, corrigir e apagar por texto
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
