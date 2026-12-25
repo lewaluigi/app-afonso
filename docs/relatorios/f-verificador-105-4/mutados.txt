@@ -1,0 +1,13 @@
+== erro 1
+✗ separar, morta à 30.ª escrita (104, com nomes) · [6,1,{"reg":0,"cop":1,"marca":1,"prop":1},[],true,31,31]
+0/1 passaram
+== erro 2 (primeira forma, sem efeito nestes dados)
+1/1 passaram
+== erro 3
+✗ 104 famno: a família herdada para e pergunta, sem mexer nos registos · ["",1,[]]
+✗ 104 famno: parada mesmo com registo novo, rede de volta e outra janela · 5
+✗ cena 104_herdada_famno rebentou: page.evaluate: TypeError: Cannot read properties of null (reading 'click') · ["page.evaluate: TypeError: Cannot read properties of null (reading 'click')","    at eval (eval at evaluate (:311:30), <anonymous>:1:71)","    a
+0/3 passaram
+== erro 2, segunda forma: toda a cópia é tida como de outro
+✗ 104 dois com cópias: nada perdido, duplicado, mudado, nem marcas · ["1.ª abertura: marca do lugar 2 mudou 9e335c3978beb037 -> 1ee6062413069224","1.ª abertura: cópia mudada","recarregada a meio: marca do lugar 2 mudou 9e335c3978beb037 -> 242a46a41118e6
+0/1 passaram

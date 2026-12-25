@@ -155,22 +155,27 @@ const svSkipAt = () => { const v = LS.get('svSkip', 0); return v > Date.now() + 
 const svOwn = () => { const v = LS.get('svId', ''); return /^[0-9a-f]{16}$/.test(v) ? v : ''; };
 // When the baby that is in this place started here (0: not known). The first place is never given to another baby. The time in jrId is not
 // proof: a place that lost everything gets a new one when it opens, and its own copies would look like another baby's.
-const svBorn = pre => pre === LS_BASE + ':' ? 0 : parseInt(placeStart(pre), 10) || 0;
+// (a time still to come was written with the clock ahead: no proof either)
+const svBorn = pre => { const t = pre === LS_BASE + ':' ? 0 : parseInt(placeStart(pre), 10) || 0; return t > Date.now() ? 0 : t; };
 // a copy of who was in this place before: one svUnmix took apart, or older than this baby here, with another mark and not of the same name and birth date
 const svAlien = m => m.pre === LS.pre && (svArr(LS.get('svNot', [])).includes(m.key) || m.at < svBorn(LS.pre)) && m.baby.id !== svOwn() && !svSameBaby(m.baby, { id: '', ...bkBabyOf(recs.get('settings')) });
 // Versions 103 and 104 could give a new baby the mark of the one that was in its place (T-105q). The records tell: their ids are random, so
 // a copy older than this baby here (or with another name and another birth date: a window left behind made it later), with its mark and with
 // no record in common with it nor with its other copies, is of the other one. With nothing written here there is no proof, and nothing is done.
+// Being older is proof only the first time this place is looked at (svSeen), when the baby's mark is from the day it was made (jrN: made again
+// after a loss) and their records are in a copy of a baby that was removed (with any mark). Without that, they are of this baby, which lost its records (T-105t).
 // This baby then gets a mark of its own, on the phone, in its copies and in its last changes. The other copies stay as they are.
 const svReal = l => (l || []).filter(r => r && typeof r.id === 'string' && r.u > 0 && r.id !== 'settings' && !/^[am]-/.test(r.id)).map(r => r.id); // (a-, m-: the same in every baby)
 async function svUnmix(metas) {
   let did = false;
   for (const p of profIds()) {
-    const pre = LS_BASE + p + ':', born = svBorn(pre) || pre !== LS_BASE + ':' && parseInt(svLs(pre, 'jrId').slice(0, 9), 36) || 0, own = svLs(pre, 'svId'), all = metas.filter(m => m.baby.id === own && m.why !== 'estragado'); if (!born || !/^[0-9a-f]{16}$/.test(own)) continue;
-    let seen = []; try { seen = svArr(JSON.parse(localStorage.getItem(pre + 'svSeen'))); } catch (e) { } let who = {}; try { who = bkBabyOf(JSON.parse(localStorage.getItem(pre + 'b:core')).find(r => r && r.id === 'settings')); } catch (e) { } const alien = m => m.at < born || svOther(m.baby, who), old = all.filter(alien); if (old.every(m => seen.includes(m.key))) continue; // (each old copy is looked at only once)
-    const mine = new Set(svReal(svGoneRecs(svGoneRaw(pre)))), left = []; if (!mine.size) continue; for (const m of all) left.push({ m, ids: svReal(await svRead(m)) });
+    const pre = LS_BASE + p + ':', own = svLs(pre, 'svId'), all = metas.filter(m => m.baby.id === own && m.why !== 'estragado'); if (pre === LS_BASE + ':' || !/^[0-9a-f]{16}$/.test(own)) continue;
+    let had = null, again = true; try { had = localStorage.getItem(pre + 'svSeen'); again = localStorage.getItem(pre + 'jrN') != null; } catch (e) { } const j0 = parseInt(svLs(pre, 'jrId').slice(0, 9), 36) || 0, born = had != null || again ? 0 : svBorn(pre) || (placeStart(pre) == null && j0 <= Date.now() ? j0 : 0);
+    let seen = []; try { seen = svArr(JSON.parse(had)); } catch (e) { } let who = {}; try { who = bkBabyOf(JSON.parse(localStorage.getItem(pre + 'b:core')).find(r => r && r.id === 'settings')); } catch (e) { } const alien = m => m.at < born || svOther(m.baby, who), old = all.filter(alien); if (old.length && old.every(m => seen.includes(m.key)) || !old.length && had != null) continue; // (each old copy is looked at only once)
+    const mine = new Set(svReal(svGoneRecs(svGoneRaw(pre)))), left = []; if (!mine.size) continue; if (!old.length) { try { localStorage.setItem(pre + 'svSeen', '[]'); } catch (e) { } continue; } for (const m of all) left.push({ m, ids: svReal(await svRead(m)) });
     const ours = []; for (let go = true; go;) { go = false; for (const x of [...left]) if (x.ids.some(i => mine.has(i)) || x.m.pre === pre && !x.m.gone && !alien(x.m) || svSameBaby(x.m.baby, { id: '', ...who })) { x.ids.forEach(i => mine.add(i)); ours.push(x); left.splice(left.indexOf(x), 1); go = true; } }
-    const other = left.filter(x => x.ids.length && alien(x.m)); let keys = old.map(m => m.key);
+    const old1 = new Set(left.filter(x => alien(x.m)).flatMap(x => x.ids)); let gone = false; if (born && old1.size) for (const m of metas) if (m.gone && m.why !== 'estragado' && svReal(await svRead(m)).some(i => old1.has(i))) { gone = true; break; }
+    const other = left.filter(x => x.ids.length && (gone && alien(x.m) || svOther(x.m.baby, who))); let keys = old.map(m => m.key);
     if (other.length) {
       const h = s => [...String(svHash(s))].map(c => (c.charCodeAt(0) % 16).toString(16)).join('').padStart(8, '0').slice(-8), id = h(own + svLs(pre, 'jrId')) + h(svLs(pre, 'jrId') + own), bk = svLs(pre, 'bkBaby'), sameBk = !!bk && other.some(x => x.m.baby.bk === bk); // (the same one if it is stopped halfway and done again)
       if (ours.length) await svTx('readwrite', s => { for (const { m } of ours) s.put({ ...m, baby: { ...m.baby, id, ...(sameBk ? { bk: '' } : {}) } }); });
@@ -184,12 +189,12 @@ async function svUnmix(metas) {
 // surely two babies: both with a name and a birth date, and neither of them the same
 const svOther = (a, b) => !!a && !!b && !!a.name && !!a.dob && !!b.name && !!b.dob && a.name !== b.name && a.dob !== b.dob;
 // Up to version 104, a family made or joined in a window left behind was written in the place of the new baby, and the records of the two went
-// into it. The proof: records of a baby that was in this place, with another name and another birth date, in this one. The family then waits
+// into it. The proof: records of a baby removed from this place (a copy that is not of a removed one is of this baby, before its name was corrected), with another name and another birth date, in this one. The family then waits
 // (famHeld) for the person to say if it is the right one. A family joined with this version is not asked about (cloudAttach).
 async function famLook(metas) {
   const f = syncCfg && syncCfg.cloud && syncCfg.fam; if (!f || !PROFILE || VIEWER() || LS.get('famOk', '') === f || famHeld()) return;
   const me0 = bkBabyOf(recs.get('settings')), ids = new Set(svReal([...recs.values()]));
-  for (const m of metas) if (m.pre === LS.pre && m.why !== 'estragado' && svOther(m.baby, me0) && svReal(await svRead(m)).some(i => ids.has(i))) { LS.set('famAsk', { f, name: m.baby.name }); renderBkWarn(); return famAskSheet(true); }
+  for (const m of metas) if (m.pre === LS.pre && m.gone && m.why !== 'estragado' && svOther(m.baby, me0) && svReal(await svRead(m)).some(i => ids.has(i))) { LS.set('famAsk', { f, name: m.baby.name }); renderBkWarn(); return famAskSheet(true); }
   LS.set('famOk', f);
 }
 const famAskTx = () => `<b>${tr('Esta família é mesmo deste bebé?')}</b>${esc(tx('Há aqui registos de {b}, um bebé que já foi removido deste telemóvel. A ligação à família pode ser dele. A sincronização fica parada até haver uma resposta.', { b: '\u0001' })).replace('\u0001', nameHtml(LS.get('famAsk', {}).name))}`;
@@ -445,7 +450,7 @@ function jrDb() {
   if (JR.db) return Promise.resolve(JR.db); if (JR.opening) return JR.opening;
   return JR.opening = new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const T = setTimeout(() => no(new Error('timeout')), SV_WAIT), q = indexedDB.open('bebe-agora-' + LS_BASE); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'key' }); q.onerror = () => { clearTimeout(T); no(q.error); }; q.onsuccess = () => { clearTimeout(T); const d = JR.db = q.result; d.onversionchange = () => { d.close(); JR.db = null; }; d.onclose = () => { JR.db = null; }; ok(d); }; }).finally(() => { JR.opening = null; });
 }
-const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); if (JR.empty) LS.set('jrV', 1, true); LS.set('jrId', v, true); } return v; };
+const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); if (JR.empty) LS.set('jrV', 1, true); LS.set('jrN', 1, true); LS.set('jrId', v, true); } return v; };
 const jrMark = pre => { try { localStorage.setItem(pre + 'jrId', JSON.stringify(newId())); } catch (e) { } }; // a new baby: its mark is there from the start
 const jrTx = (d, mode, fn) => new Promise((ok, no) => { let t; try { t = d.transaction('r', mode, { durability: 'strict' }); } catch (e) { JR.db = null; return no(e); } let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('r')); });
 const jrSend = d => { if (!JR.q.size) return Promise.resolve(); const l = [...JR.q.values()]; JR.q.clear(); return jrTx(d, 'readwrite', s => { for (const e of l) s.put(e); if (s.transaction.commit) s.transaction.commit(); /* asked for now, without waiting for the page to be free */ }).catch(() => { }); };

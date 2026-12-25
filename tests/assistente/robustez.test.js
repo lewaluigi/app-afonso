@@ -109,7 +109,7 @@ T.D = async b => {
 T.E = async b => {
   const p = await page(b, { lat: { gaccount_del: 700, vault_get: 100, vault_del: 500 } }); await baby(p, 'Bia', '2026-01-02', 5, 'da Bia');
   await p.evaluate(e => { gTok = { t: 't', uid: 'u', email: e }; A.gdel({}); }, EMAIL);
-  await p.click('[data-a="gdelok"]'); await p.waitForTimeout(250); await p.click('[data-a="gdelok"]'); await p.waitForTimeout(1800);
+  await p.evaluate(async () => { const x = document.querySelector('[data-a="gdelok"]'); x.click(); await new Promise(r => setTimeout(r, 250)); (document.querySelector('[data-a="gdelok"]') || x).click(); }); /* (os dois toques na própria página: com o processador ocupado, o segundo chegava depois de a resposta fechar a folha) */ await p.waitForTimeout(1800);
   ok(p.srv.calls.filter(c => c === 'gaccount_del').length === 1 && !p.errs.length, `E: dois toques em «Apagar a conta do servidor»: um só pedido e nenhum erro: ${p.srv.calls.filter(c => c === 'gaccount_del').length} pedidos, erros: ${p.errs.join(' | ')}`);
   await p.evaluate(async () => { const k = await recKeys('mae-da-bia', 'quatro palavras ao acaso'); await cloudRpc('vault_put', { p_id: k.id, p_blob: 'A'.repeat(60) }); });
   await act(p, 'recdel'); await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso');

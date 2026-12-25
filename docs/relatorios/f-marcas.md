@@ -80,6 +80,21 @@ Com os nove novos escaparam outros três à primeira. Ao apertar os testes apare
 
 ## O que não está garantido
 
+- **Marca errada sem prova.** Uma cópia só passa a ser «de outro bebé» se há a cópia de um bebé removido com os mesmos registos, ou se o nome e a data são os dois diferentes. Quem removeu o bebé anterior com «Remover mesmo assim» (sem cópia) fica como estava na 104. A «Faltam registos» diz sempre o nome e as datas.
 - **Família herdada sem prova.** A app só a deteta se o bebé anterior tinha nome e data de nascimento, diferentes dos do bebé novo, e se ainda há uma cópia dele (30 dias depois de removido). Sem isso, a sincronização continua e a app não pergunta.
 - **O que já foi enviado na 103 ou na 104 não volta.** A pergunta para a sincronização daí em diante. Os registos dos dois bebés já estão nessa família e no telemóvel, e não se separam.
 - **Os outros telemóveis dessa família** só perguntam se tiverem, eles próprios, a prova.
+
+## T-105t: o que o verificador independente apanhou (25/12)
+
+O relatório dele está em `f-verificador-105-4.md`, tal como o escreveu. Três pontos corrigidos antes do push:
+
+| Defeito da 105 | Correção | Ensaio (`marcas.js`) |
+|---|---|---|
+| Um bebé que perdeu os registos e a data de criação, e escreveu uma nota antes de recuperar, ficava com outra marca, e as cópias dele deixavam de ser propostas | A idade só é prova na primeira vez que se olha para o lugar, se a data não foi refeita depois de uma perda e se os registos estão na cópia de um bebé removido | `perda_parcial`, `recuperado_perdeu`, `relogio_adiantado` |
+| A família certa parava e perguntava quando a pessoa tinha corrigido o nome e a data do seu bebé | Só conta como prova uma cópia de um bebé que foi mesmo removido | `familia_corrigida` |
+| Entrar pelo convite da mesma família não punha a sincronização a andar | Entrar responde à pergunta | `familia_convite` |
+
+No `60cc5a5` falham todos; nesta versão passam todos.
+
+Ficam para a versão seguinte (nenhum perde, mistura ou grava registos sem confirmação): a app morta a meio de «Abrir como outro bebé» deixa um lugar ocupado, que não se vê, e a frase da ajuda não volta à caixa quando a caixa já tem outro texto (a app avisa).

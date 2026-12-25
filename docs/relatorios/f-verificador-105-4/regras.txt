@@ -1,0 +1,2 @@
+  6188 frases, 306 regras, 7635 frases geradas que uma regra reconhece, 0 regras sem frase gerada
+Regras do português falado (T-105p): 9/9

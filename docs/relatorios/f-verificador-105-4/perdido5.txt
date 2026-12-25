@@ -1,0 +1,6 @@
+— nova_Rui_tudo_menos_svId_e_registo_novo
+✗ nova Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— nova_Rui_registos_start_jrId_e_registo_novo
+✗ nova Rui, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+
+0/2 passaram

@@ -421,7 +421,7 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     ok(await hasKey('bt2:key') === false, 'F: remover o bebé apaga a chave das cópias dele');
     ok(await hasKey('bt:key') === true, 'F: a chave do primeiro bebé fica');
     ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'forget').length) === fg0, 'F: a pasta não é largada: o primeiro bebé ainda a usa');
-    await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
+    await Promise.all([p.waitForNavigation(), act(p, 'babyadd')]); await p.waitForFunction(() => typeof SV !== 'undefined' && SV.looked && PROFILE); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep);
     ok(await p.evaluate(() => PROFILE) === '2' && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: bebé novo com o mesmo número, vazio');
     await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), b2text); await p.waitForTimeout(900);
     ok(/Palavra-passe desta cópia/.test(await out(p)) && await p.evaluate(() => [...recs.values()].filter(r => r.ts).length) === 0, 'F: o bebé novo não abre as cópias do removido sem a palavra-passe: ' + (await out(p)).slice(0, 120));
@@ -530,8 +530,8 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const p = await page(b);
     await turnOn(p);
     const keep = await p.evaluate(() => JSON.stringify(window.__bk.files)), t1 = JSON.parse(keep)[Object.keys(JSON.parse(keep)).filter(f => /^bebe-copia-\d{4}-/.test(f)).pop()];
-    const fresh = async () => { await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400); await act(p, 'babyadd'); await p.waitForTimeout(700); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); return p.evaluate(() => PROFILE); };
-    const restore = async () => { await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500); if (await p.$('#bk-rp')) { await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(1500); } return out(p); };
+    const fresh = async () => { await p.evaluate(() => { document.body.classList.remove('open'); localStorage.setItem('btp:cur', ''); }); await p.reload(); await p.waitForTimeout(400); await Promise.all([p.waitForNavigation(), act(p, 'babyadd')]); await p.waitForFunction(() => typeof SV !== 'undefined' && SV.looked && PROFILE); await p.evaluate(f => { window.__bk.files = JSON.parse(f); }, keep); return p.evaluate(() => PROFILE); };
+    const restore = async () => { await act(p, 'bkopen'); await p.evaluate(t => bkFromText(t), t1); await p.waitForTimeout(500); if (await p.$('#bk-rp')) { await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); /* (a resposta, e não um tempo fixo: a palavra-passe demora com o processador ocupado) */ await p.waitForFunction(() => !document.querySelector('#bk-rp') && (document.querySelector('#bk-out') || {}).innerText, null, { timeout: 30000 }).catch(() => { }); await p.waitForTimeout(500); } return out(p); };
     const cases = [
       ['só com o nome e a data, ainda sem registos', () => setS({ name: 'Rita', dob: '2026-05-05' }, true)],
       ['com registos mas sem as definições guardadas', () => { put({ id: newId(), k: 'nappy', ts: Date.now() - 36e5, w: 1 }, true); recs.delete('settings'); cache = {}; persist('core'); }],

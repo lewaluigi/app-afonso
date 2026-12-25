@@ -1,0 +1,6 @@
+— 103_so_ver
+✓ 103: só ver, família certa: não pergunta, nada muda e recebe o registo novo · ["",[],["rec_pull","rec_pull"]]
+— 104_so_ver
+✓ 104: só ver, família certa: não pergunta, nada muda e recebe o registo novo · ["",[],["rec_pull","rec_pull"]]
+
+2/2 passaram

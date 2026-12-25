@@ -190,7 +190,7 @@ function joinFail(e, code, asViewer, onJoin) {
 // Returns false, with everything as it was, when the phone has no room to note the family (the old sync would go on by itself).
 function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
-  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); LS.set('famOk', cfg.fam); // the recovery access saved before is of another family
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); LS.set('famOk', cfg.fam); LS.set('famAsk', null); // the recovery access saved before is of another family
   ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0); if (LS.get('recBig', []).length) LS.set('recBig', []); // coming in: what the family has is what counts
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);

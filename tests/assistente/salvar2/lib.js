@@ -23,7 +23,8 @@ async function rota(c, sv) {
     return j(200, null);
   });
 }
-const pronto = async p => { await p.waitForTimeout(300); await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof S === 'function'); await p.evaluate(async () => { if (typeof SV !== 'undefined') { await Promise.race([(async () => { await SV.ready; await svBusy; })(), new Promise(k => setTimeout(k, 4000))]); } }); await p.waitForTimeout(250); };
+const pronto = async p => { for (let i = 0; ; i++) try { return await pronta(p); } catch (e) { if (i > 3 || !/context was destroyed|navigation/i.test(e.message)) throw e; } }; // (a app abriu-se outra vez entretanto: espera-se por essa abertura)
+const pronta = async p => { await p.waitForTimeout(300); await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof S === 'function'); await p.evaluate(async () => { if (typeof SV !== 'undefined') { await Promise.race([(async () => { await SV.ready; await svBusy; })(), new Promise(k => setTimeout(k, 4000))]); } }); await p.waitForTimeout(250); };
 async function phone(dir = NEW, o = {}) {
   const s = { dir }; s.srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(s.dir, p), (e, x) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(x); }); });
   await new Promise(k => s.srv.listen(0, '127.0.0.1', k)); s.url = `http://127.0.0.1:${s.srv.address().port}/`; sites.push(s);

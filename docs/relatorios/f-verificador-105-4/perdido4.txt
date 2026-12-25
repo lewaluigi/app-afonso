@@ -1,0 +1,18 @@
+— nova_Rui_tudo_menos_jrId_e_registo_novo
+✓ nova Rui, perdeu tudo_menos_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— nova_Rui_registos_e_lista_e_registo_novo
+✓ nova Rui, perdeu registos_e_lista, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_e_marcas_e_registo_novo
+✓ nova Rui, perdeu registos_e_marcas, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— nova_semnome_tudo_menos_svId_e_registo_novo
+✗ nova sem nome, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_Rui_tudo_menos_svId_e_registo_novo
+✗ v104 Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_Rui_registos_e_lista_e_registo_novo
+✓ v104 Rui, perdeu registos_e_lista, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— recuperado_Rui_registos_e_lista_e_registo_novo
+✓ recuperado Rui, perdeu registos_e_lista, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_registos_e_lista_e_registo_novo
+✓ recuperado sem nome, perdeu registos_e_lista, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+
+6/8 passaram

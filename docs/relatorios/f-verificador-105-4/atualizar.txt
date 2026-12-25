@@ -1,0 +1,82 @@
+— 103_um_copias
+✓ 103 um com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_um_sem
+✓ 103 um sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_umSemNome_copias
+✓ 103 umSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_umSemNome_sem
+✓ 103 umSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_dois_copias
+✓ 103 dois com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_dois_sem
+✓ 103 dois sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_doisSemNome_copias
+✓ 103 doisSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_doisSemNome_sem
+✓ 103 doisSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_gemeos_copias
+✓ 103 gemeos com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_gemeos_sem
+✓ 103 gemeos sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_tresMeio_copias
+✓ 103 tresMeio com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_tresMeio_sem
+✓ 103 tresMeio sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_reocupado_copias
+✓ 103 reocupado com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_reocupado_sem
+✓ 103 reocupado sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_reocupadoSemNome_copias
+✓ 103 reocupadoSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_reocupadoSemNome_sem
+✓ 103 reocupadoSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_quasevazio_copias
+✓ 103 quasevazio com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_quasevazio_sem
+✓ 103 quasevazio sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_corrigido_copias
+✓ 103 corrigido com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 103_corrigido_sem
+✗ 103 corrigido sem cópias: nada perdido, duplicado, mudado, nem marcas · ["recarregada a meio: cópia apagada com registos que mais nenhuma tem","duas janelas: cópia apagada com registos que mais nenhuma tem","todos os bebés abertos: cópia apagada com registos que mais nenhuma tem","de volta à 104: cópia apagada com registos que mais nenhuma tem","de volta à 103: cópia apagada com registos que mais nenhuma tem"]
+— 104_um_copias
+✓ 104 um com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_um_sem
+✓ 104 um sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_umSemNome_copias
+✓ 104 umSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_umSemNome_sem
+✓ 104 umSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_dois_copias
+✓ 104 dois com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_dois_sem
+✓ 104 dois sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_doisSemNome_copias
+✓ 104 doisSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_doisSemNome_sem
+✓ 104 doisSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_gemeos_copias
+✓ 104 gemeos com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_gemeos_sem
+✓ 104 gemeos sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_tresMeio_copias
+✓ 104 tresMeio com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_tresMeio_sem
+✓ 104 tresMeio sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_reocupado_copias
+✓ 104 reocupado com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_reocupado_sem
+✓ 104 reocupado sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_reocupadoSemNome_copias
+✓ 104 reocupadoSemNome com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_reocupadoSemNome_sem
+✓ 104 reocupadoSemNome sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_quasevazio_copias
+✓ 104 quasevazio com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_quasevazio_sem
+✓ 104 quasevazio sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_corrigido_copias
+✓ 104 corrigido com cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_corrigido_sem
+✗ 104 corrigido sem cópias: nada perdido, duplicado, mudado, nem marcas · ["recarregada a meio: cópia apagada com registos que mais nenhuma tem","duas janelas: cópia apagada com registos que mais nenhuma tem","todos os bebés abertos: cópia apagada com registos que mais nenhuma tem","de volta à 104: cópia apagada com registos que mais nenhuma tem","outra vez na nova: cópia apagada com registos que mais nenhuma tem"]
+
+38/40 passaram

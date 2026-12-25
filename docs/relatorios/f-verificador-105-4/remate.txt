@@ -1,0 +1,14 @@
+— so_diario_103_Rui
+✓ 103 só com diário, sem nada perdido: tudo igual depois de atualizar · 44
+✓ 103 Rui: perdeu os registos e só há diário: voltam · [37,0,8,{"faltam":0,"outros":0,"ecra":"Faltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro."}]
+— so_diario_103_semnome
+✓ 103 só com diário, sem nada perdido: tudo igual depois de atualizar · 43
+✓ 103 sem nome: perdeu os registos e só há diário: voltam · [37,0,8,{"faltam":0,"outros":0,"ecra":"Faltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro."}]
+— so_diario_104_Rui
+✓ 104 só com diário, sem nada perdido: tudo igual depois de atualizar · 44
+✓ 104 Rui: perdeu os registos e só há diário: voltam · [37,0,8,{"faltam":0,"outros":0,"ecra":"Faltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro."}]
+— so_diario_104_semnome
+✓ 104 só com diário, sem nada perdido: tudo igual depois de atualizar · 43
+✓ 104 sem nome: perdeu os registos e só há diário: voltam · [37,0,8,{"faltam":0,"outros":0,"ecra":"Faltam registos neste telemóvel.\nNão há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro."}]
+
+8/8 passaram

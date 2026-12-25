@@ -1,0 +1,45 @@
+— 103_nome_e_data_corrigidos
+✗ 103: nome e data corrigidos no próprio bebé: a família certa não para · ["Esta família é mesmo deste bebé?\nHá aqui registos de Ruy, um bebé que já foi removido dest",false]
+— 103_varias
+✓ 103: quatro bebés com família: cada um sincroniza com a sua, sem perguntar · [[],[]]
+— 103_herdada_famyes
+✓ 103 famyes: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 103 famyes: parada mesmo com registo novo, rede de volta e outra janela · 0
+✓ 103: «É a família certa»: tudo é enviado · [[true,false],[true,false],[true,true,true,true,true]]
+✓ 103 famyes: nenhum registo perdido · [46,84]
+— 103_herdada_famno
+✓ 103 famno: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 103 famno: parada mesmo com registo novo, rede de volta e outra janela · 0
+✓ 103: desligar não envia nada, também na outra janela · [[false,false],[false,false],0]
+✓ 103 famno: nenhum registo perdido · [46,84]
+— 103_herdada_convite
+✓ 103 convite: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 103 convite: parada mesmo com registo novo, rede de volta e outra janela · 0
+✗ 103 convite: quem entra pelo convite da mesma família fica ligado e a sincronizar · [[true,"e988b809e1b1176a572d30587e5331f5a751368d","e988b809e1b1176a572d30587e5331f5a751368d"],2]
+✓ 103 convite: nenhum registo perdido · [46,84]
+— 104_nome_e_data_corrigidos
+✗ 104: nome e data corrigidos no próprio bebé: a família certa não para · ["Esta família é mesmo deste bebé?\nHá aqui registos de Ruy, um bebé que já foi removido dest",false]
+— 104_varias
+✓ 104: quatro bebés com família: cada um sincroniza com a sua, sem perguntar · [[],[]]
+— 104_herdada_famyes
+✓ 104 famyes: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 104 famyes: parada mesmo com registo novo, rede de volta e outra janela · 0
+✓ 104: «É a família certa»: tudo é enviado · [[true,false],[true,false],[true,true,true,true,true]]
+✓ 104 famyes: nenhum registo perdido · [46,84]
+— 104_herdada_famno
+✓ 104 famno: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 104 famno: parada mesmo com registo novo, rede de volta e outra janela · 0
+✓ 104: desligar não envia nada, também na outra janela · [[false,false],[false,false],0]
+✓ 104 famno: nenhum registo perdido · [46,84]
+— 104_herdada_convite
+✓ 104 convite: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 104 convite: parada mesmo com registo novo, rede de volta e outra janela · 0
+✗ 104 convite: quem entra pelo convite da mesma família fica ligado e a sincronizar · [[true,"be07213c341361585496dab5307a0cb16fdd6e61","be07213c341361585496dab5307a0cb16fdd6e61"],2]
+✓ 104 convite: nenhum registo perdido · [46,84]
+— idb_presa
+✓ IndexedDB presa: a família do segundo bebé sincroniza na mesma · [1,true]
+✓ IndexedDB recusada: a família do segundo bebé sincroniza na mesma · [1,true]
+— github
+✓ família do GitHub antigo: sincroniza, sem perguntar e sem mudar nada · [6,"",true,[]]
+
+27/31 passaram

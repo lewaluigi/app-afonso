@@ -1,0 +1,22 @@
+— manual_Rui
+✓ marca trocada por engano (Rui): nada proposto=true; pelo ecrã «Recuperar dados» volta tudo, 40 dias depois · [26,26,"Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n03/02/2027 18:35\nBebé · 41 registos\nCópia diária\nRecuperar\n02/02/2027 18:35\nBebé · 40 registos\nCópia diária\nRecuperar\n01/02/2027 18:35\nBebé · 39 registos\nCópia diária\nRecuperar\n31/01/2027 18:35\nBebé · 38 registos\nCópia diária\nRecuperar\n30/01/2027 18:35\nBebé · 37 registos\nCópia diária\nRecuperar\n29/01/2027 18:35\nBebé · 36 registos\nCópia diária\nRecuperar\n28/01/2027 18:35\nBebé · 35 registos\nCópia diária\nRecuperar\nA app faz uma por dia, uma antes de cada atualização e uma antes de importar ou repor. Ficam só neste telemóvel: desinstalar a app ou limpar os dados dela apaga-as.\nOutros bebés\n25/12/2026 18:35\nRui (02/01/2026) · 28 registos\nCópia diária\nAbrir como outro bebé\nPasta das cópias ou ficheiro\n\nServe qualquer cópia cifra"]
+— manual_semnome
+✓ marca trocada por engano (sem nome): nada proposto=true; pelo ecrã «Recuperar dados» volta tudo, 40 dias depois · [26,26,"Recuperar dados\nFechar\n\nRecuperar junta o que falta, sem duplicar e sem mexer no que está mais recente. Nada é apagado.\n\nApagados recentemente (0)\nCópias neste telemóvel\n03/02/2027 18:35\nBebé · 41 registos\nCópia diária\nRecuperar\n02/02/2027 18:35\nBebé · 40 registos\nCópia diária\nRecuperar\n01/02/2027 18:35\nBebé · 39 registos\nCópia diária\nRecuperar\n31/01/2027 18:35\nBebé · 38 registos\nCópia diária\nRecuperar\n30/01/2027 18:35\nBebé · 37 registos\nCópia diária\nRecuperar\n29/01/2027 18:35\nBebé · 36 registos\nCópia diária\nRecuperar\n28/01/2027 18:35\nBebé · 35 registos\nCópia diária\nRecuperar\nA app faz uma por dia, uma antes de cada atualização e uma antes de importar ou repor. Ficam só neste telemóvel: desinstalar a app ou limpar os dados dela apaga-as.\nOutros bebés\n25/12/2026 18:35\nBebé · 28 registos\nCópia diária\nAbrir como outro bebé\nPasta das cópias ou ficheiro\n\nServe qualquer cópia cifrada da app ou"]
+— relogio_nova
+✓ relógio 3 dias adiantado ao criar: aberta duas vezes, nada muda · []
+✗ relógio adiantado ao criar, perdeu os registos e registou depois (final nova): são propostos · [28,null,false]
+— relogio_104
+✓ relógio 3 dias adiantado ao criar: aberta duas vezes, nada muda · []
+✓ relógio adiantado ao criar, perdeu os registos e registou depois (final 104): são propostos · [28,[28,0],true]
+— ida_e_volta_103
+✓ 103→105→104→105→103→104→105, com registos em cada passo · [[],null]
+— ida_e_volta_104
+✓ 104→105→104→105→104→104→105, com registos em cada passo · [[],null]
+— novo_limpo_true
+✓ bebé novo no lugar de outro (com nomes): sem marca, família, diário, chave nem registos do anterior · [["bt2:ver=9999","bt2:me=\"Mãe\""],0,0,[],[]]
+— novo_limpo_false
+✓ bebé novo no lugar de outro (sem nomes): sem marca, família, diário, chave nem registos do anterior · [["bt2:ver=9999","bt2:me=\"Mãe\""],0,0,[],[]]
+— orfao
+✗ recuperações cortadas a meio, repetidas: ainda se pode criar um bebé · [[[true,[1,1,"3"]],[true,[1,2,"4"]],[true,[1,3,"5"]],[true,[1,4,"6"]],[true,[1,5,"7"]],[true,[1,6,"8"]],[true,[1,7,"9"]],[true,[1,8,null]],[true,[1,8,null]]],["",[""],"Reinicia a app e tenta outra vez"]]
+
+9/11 passaram

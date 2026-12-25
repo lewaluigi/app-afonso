@@ -1,0 +1,23 @@
+— separa_103_nomes_1
+✓ separar, morta à 1.ª escrita (103, com nomes) · [2,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_nomes_3
+✓ separar, morta à 3.ª escrita (103, com nomes) · [4,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_nomes_5
+✓ separar, morta à 5.ª escrita (103, com nomes) · [6,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_semnomes_1
+✓ separar, morta à 1.ª escrita (104, sem nomes) · [2,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_semnomes_2
+✓ separar, morta à 2.ª escrita (104, sem nomes) · [3,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_semnomes_3
+✓ separar, morta à 3.ª escrita (104, sem nomes) · [4,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_semnomes_5
+✓ separar, morta à 5.ª escrita (104, sem nomes) · [6,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_semnomes_8
+✓ separar, morta à 8.ª escrita (104, sem nomes) · [9,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_duas_janelas_103
+✓ três janelas a separar ao mesmo tempo (103, 0) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"656d53e4aa9c9934",["656d53e4aa9c9934","656d53e4aa9c9934","656d53e4aa9c9934","656d53e4aa9c9934"]]
+✓ três janelas a separar ao mesmo tempo (103, 1) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"185bb8c41c347004",["185bb8c41c347004","185bb8c41c347004","185bb8c41c347004","185bb8c41c347004"]]
+✓ três janelas a separar ao mesmo tempo (103, 2) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1874953412d221a4",["1874953412d221a4","1874953412d221a4","1874953412d221a4","1874953412d221a4"]]
+✓ três janelas a separar ao mesmo tempo (103, 3) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1d79b644a76f3454",["1d79b644a76f3454","1d79b644a76f3454","1d79b644a76f3454","1d79b644a76f3454"]]
+
+12/12 passaram

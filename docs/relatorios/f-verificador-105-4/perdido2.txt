@@ -1,0 +1,273 @@
+— nova_Rui_tudo_menos_jrId
+✓ nova Rui, perdeu tudo_menos_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_e_lista
+✓ nova Rui, perdeu registos_e_lista · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_e_marcas
+✓ nova Rui, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_so_start
+✓ nova Rui, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_so_svId
+✓ nova Rui, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_so_jrId
+✓ nova Rui, perdeu so_jrId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_start_e_svId
+✓ nova Rui, perdeu start_e_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_as_tres
+✓ nova Rui, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_um_mes
+✓ nova Rui, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_so_perfil
+✓ nova Rui, perdeu so_perfil · {"faltavam":1,"propos1":[2,0],"propos":[2,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_start_estragado
+✓ nova Rui, perdeu start_estragado · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_tudo_menos_jrId
+✓ nova sem nome, perdeu tudo_menos_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_registos_e_lista
+✓ nova sem nome, perdeu registos_e_lista · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_registos_e_marcas
+✓ nova sem nome, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_so_start
+✓ nova sem nome, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_so_svId
+✓ nova sem nome, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_so_jrId
+✓ nova sem nome, perdeu so_jrId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_start_e_svId
+✓ nova sem nome, perdeu start_e_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_as_tres
+✓ nova sem nome, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_um_mes
+✓ nova sem nome, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_so_perfil
+✓ nova sem nome, perdeu so_perfil · {"faltavam":1,"propos1":[2,0],"propos":[2,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_start_estragado
+✓ nova sem nome, perdeu start_estragado · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_tudo_menos_jrId
+✓ v104 Rui, perdeu tudo_menos_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_registos_e_lista
+✓ v104 Rui, perdeu registos_e_lista · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_registos_e_marcas
+✓ v104 Rui, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_so_start
+✓ v104 Rui, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_so_svId
+✓ v104 Rui, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_so_jrId
+✓ v104 Rui, perdeu so_jrId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_start_e_svId
+✓ v104 Rui, perdeu start_e_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_as_tres
+✓ v104 Rui, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_um_mes
+✓ v104 Rui, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_so_perfil
+✓ v104 Rui, perdeu so_perfil · {"faltavam":1,"propos1":[2,0],"propos":[2,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_start_estragado
+✓ v104 Rui, perdeu start_estragado · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_tudo_menos_jrId
+✓ v104 sem nome, perdeu tudo_menos_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_registos_e_lista
+✓ v104 sem nome, perdeu registos_e_lista · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_registos_e_marcas
+✓ v104 sem nome, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_so_start
+✓ v104 sem nome, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_so_svId
+✓ v104 sem nome, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_so_jrId
+✓ v104 sem nome, perdeu so_jrId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_start_e_svId
+✓ v104 sem nome, perdeu start_e_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_as_tres
+✓ v104 sem nome, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_um_mes
+✓ v104 sem nome, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_so_perfil
+✓ v104 sem nome, perdeu so_perfil · {"faltavam":1,"propos1":[2,0],"propos":[2,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_start_estragado
+✓ v104 sem nome, perdeu start_estragado · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— recuperado_Rui_tudo_menos_jrId
+✓ recuperado Rui, perdeu tudo_menos_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_registos_e_lista
+✓ recuperado Rui, perdeu registos_e_lista · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_registos_e_marcas
+✓ recuperado Rui, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_so_start
+✓ recuperado Rui, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_so_svId
+✓ recuperado Rui, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_so_jrId
+✓ recuperado Rui, perdeu so_jrId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_start_e_svId
+✓ recuperado Rui, perdeu start_e_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_as_tres
+✓ recuperado Rui, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_um_mes
+✓ recuperado Rui, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_so_perfil
+✓ recuperado Rui, perdeu so_perfil · {"faltavam":1,"propos1":[2,0],"propos":[2,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_start_estragado
+✗ cena recuperado_Rui_start_estragado rebentou: page.evaluate: Target page, context or browser has been closed · ["page.evaluate: Target page, context or browser has been closed","    at Object.recuperado (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver105d/docs/relatorios/f-verificador-105-4/perdido.js:8:201)","    at async C.<computed> (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver105d/docs/relatorios/f-verificador-105-4/perdido.js:10:13)","    at async Object.corre (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver105d/tests/assistente/salvar2/lib.js:58:208)"]
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Target page, context or browser has been closed
+Browser logs:
+
+[pid=17600][err] [1225/181540.745729:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181544.748893:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181544.981559:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181548.885279:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181549.920456:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181553.899276:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181554.135143:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181558.000145:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181559.060862:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181603.091196:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181603.294957:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181607.143961:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181608.225205:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181609.115624:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181609.348305:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181613.245131:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181614.344053:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181615.265777:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181615.560792:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181619.433348:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181620.508425:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181621.447242:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181621.671045:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181625.565428:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181626.614860:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181627.516542:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181627.763943:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181631.695039:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181632.764205:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181633.688890:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181633.886431:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181637.822122:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181638.887829:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181642.932333:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181643.177073:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181647.054587:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181648.172642:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181652.213977:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181652.450885:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181656.368789:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181657.417797:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181658.340344:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181658.588666:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181702.462724:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181703.535750:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181707.561340:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181707.874747:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181711.766840:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181712.782895:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181716.785323:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181717.039319:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181720.986330:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181721.998698:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181725.993496:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181726.258754:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181730.142924:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181731.197738:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181732.108155:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181732.367281:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181736.238538:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181737.326409:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181738.234336:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181738.477345:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181742.368181:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181743.414780:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181744.343872:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181744.595824:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181748.472655:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181749.533268:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181750.471641:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181750.700759:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181754.609219:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181755.616820:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181756.536685:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181756.758914:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181800.643445:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181801.674893:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181805.747786:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181805.953454:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181809.812114:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181810.898416:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181814.919042:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181815.139409:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181818.994493:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181820.055724:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181820.958563:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181821.181395:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181825.128594:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181825.914769:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181829.436499:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181830.256459:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181834.255696:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181834.532003:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181838.453745:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181839.269292:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181842.842256:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181843.634619:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181847.661047:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181847.947569:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181851.909515:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181852.733246:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181856.347651:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181857.171599:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181901.199339:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181901.469395:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181905.355251:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181906.147073:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181909.676391:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181910.468333:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181911.381589:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181911.598177:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181915.468620:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181916.243620:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181919.767674:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181920.632044:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181921.533252:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181921.741994:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181925.645560:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181926.402441:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181929.916074:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181930.788027:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181931.679422:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181931.863201:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181935.758550:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181936.565513:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181940.098240:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181940.893242:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181941.877673:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181942.118123:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181946.006031:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181946.837328:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181950.357559:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181951.136821:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181952.036909:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181952.242183:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181956.268600:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/181957.040096:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182000.580497:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182001.361289:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182005.371722:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182005.629517:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182009.518699:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182010.338767:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182013.856769:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182014.683553:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182018.670731:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182018.962405:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182022.859425:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600][err] [1225/182023.623633:INFO:CONSOLE:3] "Service Worker registration blocked by Playwright", source:  (3)
+[pid=17600] <gracefully close start>
+    at async c.close (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver105d/tests/assistente/salvar2/lib.js:30:312)
+    at async Object.corre (/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/ver105d/tests/assistente/salvar2/lib.js:58:365) {
+  log: []
+}
+
+Node.js v22.23.5

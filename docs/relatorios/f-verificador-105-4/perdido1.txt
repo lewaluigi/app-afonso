@@ -1,0 +1,98 @@
+— nova_Rui_tudo
+✓ nova Rui, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_tudo_e_registo_novo
+✓ nova Rui, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— nova_Rui_tudo_menos_svId
+✓ nova Rui, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_tudo_menos_svId_e_registo_novo
+✗ nova Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— nova_Rui_registos
+✓ nova Rui, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_e_registo_novo
+✓ nova Rui, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_start_jrId
+✓ nova Rui, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_Rui_registos_start_jrId_e_registo_novo
+✗ nova Rui, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— nova_semnome_tudo
+✓ nova sem nome, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_tudo_e_registo_novo
+✓ nova sem nome, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— nova_semnome_tudo_menos_svId
+✓ nova sem nome, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_tudo_menos_svId_e_registo_novo
+✗ nova sem nome, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— nova_semnome_registos
+✓ nova sem nome, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_registos_e_registo_novo
+✓ nova sem nome, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_registos_start_jrId
+✓ nova sem nome, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— nova_semnome_registos_start_jrId_e_registo_novo
+✗ nova sem nome, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_Rui_tudo
+✓ v104 Rui, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_tudo_e_registo_novo
+✓ v104 Rui, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— v104_Rui_tudo_menos_svId
+✓ v104 Rui, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_tudo_menos_svId_e_registo_novo
+✗ v104 Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_Rui_registos
+✓ v104 Rui, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_registos_e_registo_novo
+✓ v104 Rui, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_registos_start_jrId
+✓ v104 Rui, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_Rui_registos_start_jrId_e_registo_novo
+✗ v104 Rui, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_semnome_tudo
+✓ v104 sem nome, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_tudo_e_registo_novo
+✓ v104 sem nome, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":0}
+— v104_semnome_tudo_menos_svId
+✓ v104 sem nome, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_tudo_menos_svId_e_registo_novo
+✗ v104 sem nome, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— v104_semnome_registos
+✓ v104 sem nome, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_registos_e_registo_novo
+✓ v104 sem nome, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_registos_start_jrId
+✓ v104 sem nome, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":0}
+— v104_semnome_registos_start_jrId_e_registo_novo
+✗ v104 sem nome, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_tudo
+✓ recuperado Rui, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_tudo_e_registo_novo
+✓ recuperado Rui, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":1}
+— recuperado_Rui_tudo_menos_svId
+✓ recuperado Rui, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_tudo_menos_svId_e_registo_novo
+✗ recuperado Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":2}
+— recuperado_Rui_registos
+✓ recuperado Rui, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_registos_e_registo_novo
+✓ recuperado Rui, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_registos_start_jrId
+✓ recuperado Rui, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_Rui_registos_start_jrId_e_registo_novo
+✗ recuperado Rui, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":2}
+— recuperado_semnome_tudo
+✓ recuperado sem nome, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_tudo_e_registo_novo
+✓ recuperado sem nome, perdeu tudo, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[0,1],"resta":0,"marca":true,"lugar":["2","3"],"outros":1}
+— recuperado_semnome_tudo_menos_svId
+✓ recuperado sem nome, perdeu tudo_menos_svId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_tudo_menos_svId_e_registo_novo
+✗ recuperado sem nome, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":2}
+— recuperado_semnome_registos
+✓ recuperado sem nome, perdeu registos · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_registos_e_registo_novo
+✓ recuperado sem nome, perdeu registos, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_registos_start_jrId
+✓ recuperado sem nome, perdeu registos_start_jrId · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_registos_start_jrId_e_registo_novo
+✗ recuperado sem nome, perdeu registos_start_jrId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":null,"resta":26,"marca":false,"lugar":["2","2"],"outros":2}
+
+36/48 passaram
