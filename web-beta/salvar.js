@@ -153,31 +153,50 @@ function svWel() { const el = $('#sheet #wel-no'); if (el) { el.innerHTML = svWe
 // "Continuar sem recuperar" is about the copies made until then. Said with the clock ahead, it would silence later ones too.
 const svSkipAt = () => { const v = LS.get('svSkip', 0); return v > Date.now() + 36e5 ? 0 : v; };
 const svOwn = () => { const v = LS.get('svId', ''); return /^[0-9a-f]{16}$/.test(v) ? v : ''; };
-// When the baby that is in this place started here (0: not known). The first place is never given to another baby.
-const svBorn = pre => { if (pre === LS_BASE + ':') return 0; const s = placeStart(pre); return s ? parseInt(s, 10) || 0 : parseInt(svLs(pre, 'jrId').slice(0, 9), 36) || 0; };
-// a copy of who was in this place before: older than this baby here, with another mark and not of the same name and birth date
-const svAlien = m => m.pre === LS.pre && m.at < svBorn(LS.pre) && m.baby.id !== svOwn() && !svSameBaby(m.baby, { id: '', ...bkBabyOf(recs.get('settings')) });
+// When the baby that is in this place started here (0: not known). The first place is never given to another baby. The time in jrId is not
+// proof: a place that lost everything gets a new one when it opens, and its own copies would look like another baby's.
+const svBorn = pre => pre === LS_BASE + ':' ? 0 : parseInt(placeStart(pre), 10) || 0;
+// a copy of who was in this place before: one svUnmix took apart, or older than this baby here, with another mark and not of the same name and birth date
+const svAlien = m => m.pre === LS.pre && (svArr(LS.get('svNot', [])).includes(m.key) || m.at < svBorn(LS.pre)) && m.baby.id !== svOwn() && !svSameBaby(m.baby, { id: '', ...bkBabyOf(recs.get('settings')) });
 // Versions 103 and 104 could give a new baby the mark of the one that was in its place (T-105q). The records tell: their ids are random, so
-// a copy older than this baby here, with its mark and with no record in common with it nor with its other copies, is of the other one.
+// a copy older than this baby here (or with another name and another birth date: a window left behind made it later), with its mark and with
+// no record in common with it nor with its other copies, is of the other one. With nothing written here there is no proof, and nothing is done.
 // This baby then gets a mark of its own, on the phone, in its copies and in its last changes. The other copies stay as they are.
 const svReal = l => (l || []).filter(r => r && typeof r.id === 'string' && r.u > 0 && r.id !== 'settings' && !/^[am]-/.test(r.id)).map(r => r.id); // (a-, m-: the same in every baby)
 async function svUnmix(metas) {
   let did = false;
   for (const p of profIds()) {
-    const pre = LS_BASE + p + ':', born = svBorn(pre), own = svLs(pre, 'svId'), all = metas.filter(m => m.baby.id === own && m.why !== 'estragado'); if (!born || !/^[0-9a-f]{16}$/.test(own)) continue;
-    let seen = []; try { seen = svArr(JSON.parse(localStorage.getItem(pre + 'svSeen'))); } catch (e) { } const old = all.filter(m => m.at < born); if (old.every(m => seen.includes(m.key))) continue; // (each old copy is looked at only once)
-    const here = svGoneRecs(svGoneRaw(pre)), who = bkBabyOf(here.find(r => r.id === 'settings')), mine = new Set(svReal(here)), left = []; for (const m of all) left.push({ m, ids: svReal(await svRead(m)) });
-    const ours = []; for (let go = true; go;) { go = false; for (const x of [...left]) if (x.ids.some(i => mine.has(i)) || x.m.pre === pre && !x.m.gone && x.m.at >= born || svSameBaby(x.m.baby, { id: '', ...who })) { x.ids.forEach(i => mine.add(i)); ours.push(x); left.splice(left.indexOf(x), 1); go = true; } }
-    const other = left.filter(x => x.ids.length && x.m.at < born); let keys = old.map(m => m.key);
+    const pre = LS_BASE + p + ':', born = svBorn(pre) || pre !== LS_BASE + ':' && parseInt(svLs(pre, 'jrId').slice(0, 9), 36) || 0, own = svLs(pre, 'svId'), all = metas.filter(m => m.baby.id === own && m.why !== 'estragado'); if (!born || !/^[0-9a-f]{16}$/.test(own)) continue;
+    let seen = []; try { seen = svArr(JSON.parse(localStorage.getItem(pre + 'svSeen'))); } catch (e) { } let who = {}; try { who = bkBabyOf(JSON.parse(localStorage.getItem(pre + 'b:core')).find(r => r && r.id === 'settings')); } catch (e) { } const alien = m => m.at < born || svOther(m.baby, who), old = all.filter(alien); if (old.every(m => seen.includes(m.key))) continue; // (each old copy is looked at only once)
+    const mine = new Set(svReal(svGoneRecs(svGoneRaw(pre)))), left = []; if (!mine.size) continue; for (const m of all) left.push({ m, ids: svReal(await svRead(m)) });
+    const ours = []; for (let go = true; go;) { go = false; for (const x of [...left]) if (x.ids.some(i => mine.has(i)) || x.m.pre === pre && !x.m.gone && !alien(x.m) || svSameBaby(x.m.baby, { id: '', ...who })) { x.ids.forEach(i => mine.add(i)); ours.push(x); left.splice(left.indexOf(x), 1); go = true; } }
+    const other = left.filter(x => x.ids.length && alien(x.m)); let keys = old.map(m => m.key);
     if (other.length) {
       const h = s => [...String(svHash(s))].map(c => (c.charCodeAt(0) % 16).toString(16)).join('').padStart(8, '0').slice(-8), id = h(own + svLs(pre, 'jrId')) + h(svLs(pre, 'jrId') + own), bk = svLs(pre, 'bkBaby'), sameBk = !!bk && other.some(x => x.m.baby.bk === bk); // (the same one if it is stopped halfway and done again)
       if (ours.length) await svTx('readwrite', s => { for (const { m } of ours) s.put({ ...m, baby: { ...m.baby, id, ...(sameBk ? { bk: '' } : {}) } }); });
       const j = svLs(pre, 'jrId'); await jrDb().then(d => jrTx(d, 'readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return; const e = k.value; if (e.pre === pre && e.j === j && e.sv === own) k.update({ ...e, sv: id }); k.continue(); }; })).catch(() => { });
-      try { localStorage.setItem(pre + 'svId', JSON.stringify(id)); if (sameBk) localStorage.removeItem(pre + 'bkBaby'); } catch (e) { continue; } if (pre === LS.pre) SV.mark = id; keys = ours.map(x => x.m).filter(m => m.at < born).map(m => m.key); did = true;
+      try { localStorage.setItem(pre + 'svNot', JSON.stringify(other.map(x => x.m.key))); localStorage.setItem(pre + 'svId', JSON.stringify(id)); if (sameBk) localStorage.removeItem(pre + 'bkBaby'); } catch (e) { continue; } if (pre === LS.pre) SV.mark = id; keys = ours.map(x => x.m).filter(alien).map(m => m.key); did = true;
     }
     try { localStorage.setItem(pre + 'svSeen', JSON.stringify(keys)); } catch (e) { }
   }
   return did;
+}
+// surely two babies: both with a name and a birth date, and neither of them the same
+const svOther = (a, b) => !!a && !!b && !!a.name && !!a.dob && !!b.name && !!b.dob && a.name !== b.name && a.dob !== b.dob;
+// Up to version 104, a family made or joined in a window left behind was written in the place of the new baby, and the records of the two went
+// into it. The proof: records of a baby that was in this place, with another name and another birth date, in this one. The family then waits
+// (famHeld) for the person to say if it is the right one. A family joined with this version is not asked about (cloudAttach).
+async function famLook(metas) {
+  const f = syncCfg && syncCfg.cloud && syncCfg.fam; if (!f || !PROFILE || VIEWER() || LS.get('famOk', '') === f || famHeld()) return;
+  const me0 = bkBabyOf(recs.get('settings')), ids = new Set(svReal([...recs.values()]));
+  for (const m of metas) if (m.pre === LS.pre && m.why !== 'estragado' && svOther(m.baby, me0) && svReal(await svRead(m)).some(i => ids.has(i))) { LS.set('famAsk', { f, name: m.baby.name }); renderBkWarn(); return famAskSheet(true); }
+  LS.set('famOk', f);
+}
+const famAskTx = () => `<b>${tr('Esta família é mesmo deste bebé?')}</b>${esc(tx('Há aqui registos de {b}, um bebé que já foi removido deste telemóvel. A ligação à família pode ser dele. A sincronização fica parada até haver uma resposta.', { b: '\u0001' })).replace('\u0001', nameHtml(LS.get('famAsk', {}).name))}`;
+function famAskSheet(auto) {
+  if (!famHeld()) return; if (auto && (SV.pend || document.body.classList.contains('open'))) return; // (the notice at the top of the screen stays)
+  openSheet(`<h3>${tr('Família')}<button class="btn sm" data-a="close">${tr('Decidir depois')}</button></h3><div class="alert amber" id="fam-ask" data-t>${famAskTx()}</div><p>${tr('Ao desligar, os registos continuam neste telemóvel e nada se apaga. O que já foi enviado fica nessa família.')}</p>
+    <button class="btn wide" data-a="famno">${tr('Desligar este telemóvel')}</button><button class="btn wide" style="margin-top:.6rem" data-a="famyes">${tr('É a família certa: continuar')}</button>`);
 }
 // two copies are of the same baby: the same mark, or the same name and birth date
 const svSameBaby = (a, b) => !!b.id && a.id === b.id || !!b.name && !!b.dob && a.name === b.name && a.dob === b.dob;
@@ -207,9 +226,9 @@ async function svCheck() {
   let metas = [], miss = [], own = '', key = null, dead = false, seen = false;
   try { await svQueue(svFlush); } catch (e) { if (svNoRoom(e)) SV.full = true; } // no room for what was set aside: the copies are looked for all the same
   try {
-    metas = await svMetas(); seen = true; try { if (await svUnmix(metas)) metas = await svMetas(); } catch (e) { } own = svOwn(); SV.mark = own || SV.mark; const here = metas.filter(m => m.pre === LS.pre && !m.gone && m.why !== 'estragado' && !svAlien(m));
+    metas = await svMetas(); seen = true; try { if (await svUnmix(metas)) metas = await svMetas(); } catch (e) { } try { await famLook(metas); } catch (e) { } own = svOwn(); SV.mark = own || SV.mark; const here = metas.filter(m => m.pre === LS.pre && !m.gone && m.why !== 'estragado' && !svAlien(m));
     // the mark of this baby lost or damaged, with records here: it is the baby of the newest copy that has some of them
-    if (!own && bkHasData()) for (const m of here) { if (!/^[0-9a-f]{16}$/.test(m.baby.id)) continue; const l = await svRead(m); if (l && l.some(r => r && r.id !== 'settings' && r.ts && recs.has(r.id))) { own = m.baby.id; LS.set('svId', own); break; } }
+    if (!own && bkHasData()) for (const m of metas) { if (m.pre !== LS.pre || m.gone || m.why === 'estragado') continue; if (!/^[0-9a-f]{16}$/.test(m.baby.id)) continue; const l = await svRead(m); if (l && l.some(r => r && r.id !== 'settings' && r.ts && recs.has(r.id))) { own = m.baby.id; LS.set('svId', own); break; } }
     if (SV.capt) { const r = await svCopy('atualizacao', SV.capt, { ver: LS.get('svVer', 0) || LS.get('ver', 0) || 0 }); if (r.ok) { LS.set('svVer', APP_VER); SV.capt = null; metas = await svMetas(); own = svOwn(); } }
     const skip = svSkipAt(), isMine = svMine(metas), all = metas.filter(isMine), mine = all.filter(m => m.at > skip), hurt = SV.bad.length || SV.miss.length || SV.rej || !bkHasData();
     // Every copy counts. With nothing wrong, those already seen to have nothing more than this phone are not read again
@@ -253,13 +272,13 @@ const svBack = () => { if (me) return closeSheet(); recs.get('settings') ? A.who
 const SV_FAIL = 'A cópia interna não se fez. Vê se o telemóvel tem espaço livre e abre a app outra vez.';
 function svWarnHtml() {
   if (!svOn()) return ''; const w = (t, b) => `<div class="bkwarn" role="alert"><span>${tr(t)}</span><button class="btn sm" data-a="${b}">${tr('Ver')}</button></div>`;
-  return SV.pend ? w('Faltam registos neste telemóvel, ou não se conseguem ler.', 'svoffer') : SV.full ? w('Não há espaço para as cópias internas. Liberta espaço no telemóvel.', 'svopen') : SV.fail ? w(SV_FAIL, 'svopen') : '';
+  return (famHeld() ? w('A sincronização está parada: confirma a família.', 'famask2') : '') + (SV.pend ? w('Faltam registos neste telemóvel, ou não se conseguem ler.', 'svoffer') : SV.full ? w('Não há espaço para as cópias internas. Liberta espaço no telemóvel.', 'svopen') : SV.fail ? w(SV_FAIL, 'svopen') : '');
 }
 function svOffer() {
   const p = SV.pend; if (!p) return svBack();
   const own = p.miss, others = p.lost.filter((m, i, l) => l.findIndex(x => x.pre === m.pre && x.baby.id === m.baby.id) === i);
   openSheet(`<h3>${tr('Recuperar dados')}</h3><div class="alert amber" id="sv-msg" data-t><b>${tr(p.bad ? 'Há registos que não se conseguem ler neste telemóvel.' : 'Faltam registos neste telemóvel.')}</b>${p.bad ? tr('O original ficou guardado à parte, sem ser alterado.') + ' ' + (p.bad.cut !== false && p.bad.got ? tx(p.bad.got === 1 ? '{a} registo ainda se leu e já está na app.' : '{a} registos ainda se leram e já estão na app.', { a: p.bad.got }) + ' ' : '') + (p.bad.rej ? tx(p.bad.rej === 1 ? '{a} registo não se conseguiu ler e ficou de fora.' : '{a} registos não se conseguiram ler e ficaram de fora.', { a: p.bad.rej }) + ' ' : '') : ''}${SV.full ? tr('Não há espaço para as cópias internas. Liberta espaço no telemóvel.') + ' ' : ''}${tr(own.length || others.length ? 'A app encontrou cópias com o que falta.' : 'Não há cópias internas com o que falta. Procura na pasta das cópias ou num ficheiro.')}</div>
-    ${own.length ? `<ul class="list">${own.map(o => svPropRow(o.m, o.w, svWho(o.m.baby, bkBabyOf(recs.get('settings'))), `<button class="btn sm pri" data-a="svget" data-v="${esc(o.m.key)}" aria-label="${esc(tr('Recuperar') + ': ' + bkWhen(o.m.at))}">${tr('Recuperar')}</button>`, o.x ? tx('recupera {a}', { a: o.x }) : '')).join('')}</ul>${own[0].n > 1 ? `<small class="mute" id="sv-many" style="display:block" data-t>${tx('Junta o mais recente de {a} cópias.', { a: own[0].n })}</small>` : ''}` : ''}
+    ${own.length ? `<ul class="list">${own.map(o => svPropRow(o.m, o.w, svWho(o.m.baby, bkBabyOf(recs.get('settings'))), `<button class="btn sm pri" data-a="svget" data-v="${esc(o.m.key)}" aria-label="${esc(tr('Recuperar') + ': ' + bkWhen(o.m.at))}">${tr('Recuperar')}</button>`, svN(o.m.n) + (o.x ? ' · ' + tx('recupera {a}', { a: o.x }) : ''))).join('')}</ul>${own[0].n > 1 ? `<small class="mute" id="sv-many" style="display:block" data-t>${tx('Junta o mais recente de {a} cópias.', { a: own[0].n })}</small>` : ''}` : ''}
     ${others.length ? `<h4 class="apart">${tr('Outros bebés')}</h4><ul class="list">${others.map(m => svPropRow(m, (p.lost.find(x => x.w && x.pre === m.pre && x.baby.id === m.baby.id) || {}).w, m.baby, `<button class="btn sm pri" data-a="svnew" data-v="${esc(m.key)}" aria-label="${esc(tr('Recuperar') + ': ' + bkWhen(m.at))}">${tr('Recuperar')}</button>`, svN(m.n))).join('')}</ul>` : ''}
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-a="svopen">${tr('Procurar noutras cópias')}</button><button class="btn" data-a="svskip">${tr('Continuar sem recuperar')}</button></div>
     <small class="mute" style="display:block;margin-top:.7rem">${tr('As cópias não se apagam: ficam em Mais, Recuperar dados.')}</small>`);
@@ -388,6 +407,9 @@ const SV_ACTIONS = {
     for (let go = true; go;) { go = false; for (const x of [...left]) if (!x.ids.length || !in_.size || x.ids.some(i => in_.has(i)) || svSameBaby(x.m.baby, { ...f.m.baby, id: '' })) { x.ids.forEach(i => in_.add(i)); got.push(x.m); left.splice(left.indexOf(x), 1); go = true; } }
     for (const x of left) x.ids.forEach(i => out.add(i)); svPut([...(await svUnion(got)).by.values()].map(o => o.r).concat(await jrOf(id, in_, out)), { ...f.m.baby, id: f.m.baby.bk, sv: id });
   },
+  famask2() { famAskSheet(); },
+  famyes() { LS.set('famOk', syncCfg ? syncCfg.fam : ''); LS.set('famAsk', null); document.body.classList.remove('open'); render(true); syncNow(true); },
+  famno() { LS.set('famAsk', null); document.body.classList.remove('open'); A.unsync(); },
   async svnow(d) { await svDrop([d.v]); toast('Apagado'); await svSheet(); },
   svone(d) { svRevive([d.v]); toast('Reposto'); svTrash(); },
   svundel() { const n = svRevive(bkDead); bkDead = []; const o = $('#bk-out'), h = `<div class="alert info" id="bk-msg"><b>${bkDone(n)}</b></div>`; if (o) bkOut(h); else { document.body.classList.remove('open'); toast(bkDone(n)); } },
@@ -466,6 +488,6 @@ async function jrLost(all) { // (with everything lost and copies of it here, it 
 // what the records have goes after some hours; what they do not have waits for its baby to be opened (no more than 30 days)
 const jrOld = async () => { try { const l = await jrAll(), m = new Map(), map = p => m.get(p) || (m.set(p, jrMap(p)), m.get(p)), old = e => { const t = Math.abs(Date.now() - e.at); return t > SV_TRASH || t > JR_KEEP && jrHas(e, map(e.pre)); }; await jrDrop(old); if (svOn()) for (const p of [LS.pre, JR_PRE]) { const on = new Set(l.filter(e => e.pre === p && !old(e)).map(e => e.boot)), a = jrMap(p), k = Object.keys(a).filter(b => b === JR.boot || on.has(b)); if (k.length < Object.keys(a).length) jrSet(p, Object.fromEntries(k.map(b => [b, a[b]]))); } } catch (e) { } };
 
-document.addEventListener('DOMContentLoaded', () => { if (svOn()) jrId(); SV.ready = jrApply().catch(() => 0).then(n => { JR.got = n; jrOld(); return svCheck(); }).catch(() => { SV.noidb = true; }); });
+document.addEventListener('DOMContentLoaded', () => { if (svOn()) jrId(); SV.ready = jrApply().catch(() => 0).then(n => { JR.got = n; jrOld(); return svCheck(); }).catch(() => { SV.noidb = true; }).then(() => { SV.looked = true; if (SV.famWait) syncNow(); }); });
 setInterval(() => { svDaily().catch(() => { }); jrOld(); }, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { svDaily(document.hidden).catch(() => { }); });

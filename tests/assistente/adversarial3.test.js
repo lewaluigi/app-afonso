@@ -7,6 +7,8 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
   const R = process.env.APP || path.join(__dirname, '../../web-beta'), srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(R, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' }[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
   // servidor pequeno, com as regras do schema.sql. lost(fn): o servidor faz o pedido, mas a resposta perde-se no caminho
+  // uma janela que se recarrega demora mais com a máquina cheia: antes de cada pergunta espera-se que a app lá esteja, em vez de um tempo fixo
+  const calma = p => { const e = p.evaluate.bind(p); p.evaluate = async (...a) => { await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof PROFILE !== 'undefined', null, { polling: 50, timeout: 15000 }).catch(() => { }); return e(...a); }; return p; };
   const mk = async (lang = 'pt') => {
     const c = await b.newContext({ locale: 'pt-PT', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     p.recs = []; p.fams = {}; p.vault = {}; p.seq = 0; p.hold = null; p.lost = null;
@@ -20,7 +22,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       if (fn === 'vault_put') { p.vault[a.p_id] = a.p_blob; return j(200, null); } if (fn === 'vault_get') return j(200, p.vault[a.p_id] || null); if (fn === 'vault_del') { delete p.vault[a.p_id]; return j(200, null); }
       return j(200, null); });
     await p.addInitScript(lang => { if (!localStorage.getItem('bt:hideInstall')) { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); s('me', 'Mãe'); s('ver', 9999); s('hideInstall', true); localStorage.setItem('btp:lang', JSON.stringify(lang)); } }, lang);
-    await p.goto(url); await p.waitForTimeout(500); return p;
+    await p.goto(url); await p.waitForTimeout(500); return calma(p);
   };
   const baby = (p, name = 'Bia', dob = '2026-05-05', id = 'bia1') => p.evaluate(([name, dob, id]) => { setS({ name, dob }, true); put({ id, k: 'nappy', ts: Date.now() - 1e6, w: 1 }, true); render(true); }, [name, dob, id]);
   const fam = async p => { await p.evaluate(() => CLOUD_ACTIONS.famnew()); await p.waitForTimeout(500); return p.evaluate(() => syncCfg.sec); };
@@ -72,7 +74,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       const r = await p.evaluate(() => [!!document.querySelector('#g-err'), document.querySelector('#toast').classList.contains('on') || +getComputedStyle(document.querySelector('#toast')).opacity > .5]); ok('erro ao apagar a conta: dito uma só vez, na folha', r[0] && !r[1], r); await p.context().close(); },
     async primeiroBebe() { // two windows, a baby each; the first baby is removed: the other window never logs outside the list
       const p = await mk(); await baby(p); await p.evaluate(() => { localStorage.setItem('bt2:b:core', JSON.stringify([{ id: 'settings', k: 'settings', name: 'Dois', u: 5 }])); localStorage.setItem('bt2:buckets', '["core"]'); localStorage.setItem('btp:list', '["","2"]'); localStorage.setItem('btp:cur', '2'); });
-      await p.reload(); await p.waitForTimeout(500); await p.evaluate(() => localStorage.setItem('btp:cur', '')); const q = await p.context().newPage(); await q.goto(url); await q.waitForTimeout(700);
+      await p.reload(); await p.waitForTimeout(500); await p.evaluate(() => localStorage.setItem('btp:cur', '')); const q = calma(await p.context().newPage()); await q.goto(url); await q.waitForTimeout(700);
       const antes = [await p.evaluate(() => PROFILE), await q.evaluate(() => PROFILE)]; await p.evaluate(() => EXTRA_ACTIONS.babydelok({ v: '' })); await q.waitForTimeout(1500);
       const r = await q.evaluate(() => [profIds(), PROFILE, S().name]); ok('primeiro bebé removido noutra janela: esta abre um bebé que está na lista', antes.join() === '2,' && r[0].includes(r[1]) && r[2] === 'Dois', [antes, r]); await p.context().close(); },
     async removerPorEnviar() { // a baby with records its family has not received
@@ -96,7 +98,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
         'pt-BR': [['dei trinta e uma gotas de vitamina d', /^31 /]], en: [['gave twenty one drops of vitamin d', /^21 /], ['gave thirty-one drops of vitamin d', /^31 /], ['gave one drop of vitamin d', /^1 /]], es: [['le di veintiuna gotas de vitamina d', /^21 /], ['le di treinta y una gotas de vitamina d', /^31 /], ['le di una gota de vitamina d', /^1 /]], fr: [['donné vingt et une gouttes de vitamine d', /^21 /], ['donné trente et une gouttes de vitamine d', /^31 /], ['donné soixante et onze gouttes de vitamine d', /^71 /], ['donné une goutte de vitamine d', /^1 /]] };
       for (const l in C) { const p = await mk(l); await baby(p); for (const [t, re] of C[l]) { const r = await f(p, t), m = r.filter(x => x.k === 'med'); ok(`voz ${l}: «${t}»`, m.length === 1 && re.test(m[0].dose || ''), r); } await p.context().close(); } },
     async reporDuasJanelas() { // a copy goes in on one window while the other logs
-      const p = await mk(); await baby(p); const q = await p.context().newPage(); await q.goto(url); await q.waitForTimeout(500);
+      const p = await mk(); await baby(p); const q = calma(await p.context().newPage()); await q.goto(url); await q.waitForTimeout(500);
       const imp = p.evaluate(() => { const L = []; for (let i = 0; i < 3000; i++) L.push({ id: (Date.now() - i * 4e6).toString(36).padStart(9, '0') + 'imp' + (i % 10), k: 'nappy', ts: Date.now() - i * 4e6, w: 1, u: 5 + i }); importRecs([...L, { ...recs.get('settings') }], true); return [L.length, recs.size]; });
       const ids = await q.evaluate(async () => { const o = []; for (let i = 0; i < 30; i++) { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); o.push(id); await new Promise(k => setTimeout(k, 15)); } return o; }); const [N] = await imp; await p.waitForTimeout(800); await p.reload(); await p.waitForTimeout(500);
       const s = await p.evaluate(ids => [ids.filter(i => !recs.has(i)).length, [...recs.keys()].filter(k => /imp\d$/.test(k)).length], ids); ok('importar 3000 registos numa janela enquanto a outra regista: nada se perde', !s[0] && s[1] === N, { perdidos: s[0], importados: s[1], N }); await p.context().close(); },

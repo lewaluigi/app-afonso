@@ -154,6 +154,7 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(500); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(100);
   ok(/A perceber/.test(await p.locator('#sheet').innerText()), '"A perceber…" enquanto pensa');
   await p.waitForTimeout(900);
+  await p.waitForFunction(() => !/A perceber…/.test(document.querySelector('#sheet').innerText), null, { timeout: 10000 }).catch(() => { }); 
   const call = await p.evaluate(() => window.__nano.calls.slice(-1)[0]);
   const cx = call ? JSON.parse(call.context) : {};
   ok(call && call.timeout === 4000 && call.maxTokens === 1024 && Array.isArray(cx.words) && cx.words.length > 0 && cx.examples && cx.examples.length === 1, 'Nano: texto longo com 4 s, léxico e exemplos', JSON.stringify({ t: call && call.timeout, w: cx.words, e: cx.examples }));

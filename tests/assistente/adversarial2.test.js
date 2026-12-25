@@ -9,6 +9,8 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
   const R = process.env.APP || path.join(__dirname, '../../web-beta'), srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(R, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' }[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
   // a small server: families, records with one sequence for all of them (as rec_seq in schema.sql), vaults
+  // uma janela que se recarrega demora mais com a máquina cheia: antes de cada pergunta espera-se que a app lá esteja, em vez de um tempo fixo
+  const calma = p => { const e = p.evaluate.bind(p); p.evaluate = async (...a) => { await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof PROFILE !== 'undefined', null, { polling: 50, timeout: 15000 }).catch(() => { }); return e(...a); }; return p; };
   const mk = async ({ me = true, lang = 'pt' } = {}) => {
     const c = await b.newContext({ locale: 'pt-PT', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     p.calls = []; p.recs = []; p.vault = {}; p.seq = 0; p.hold = null; p.down = null;
@@ -19,7 +21,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       if (fn === 'vault_put') p.vault[a.p_id] = a.p_blob; if (fn === 'vault_get') return j(200, p.vault[a.p_id] || null); if (fn === 'vault_del') delete p.vault[a.p_id];
       return j(200, fn === 'gvault_get' ? p.gv || null : 1); });
     await p.addInitScript(([me, lang]) => { if (!localStorage.getItem('bt:hideInstall')) { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (me) s('me', 'Mãe'); s('ver', 9999); s('hideInstall', true); localStorage.setItem('btp:lang', JSON.stringify(lang)); } }, [me, lang]);
-    await p.goto(url); await p.waitForTimeout(500); return p;
+    await p.goto(url); await p.waitForTimeout(500); return calma(p);
   };
   const baby = (p, name = 'Bia', dob = '2026-05-05', id = 'bia1') => p.evaluate(([name, dob, id]) => { setS({ name, dob }, true); put({ id, k: 'nappy', ts: Date.now() - 1e6, w: 1 }, true); render(true); }, [name, dob, id]);
   const famOf = (p, ch) => p.evaluate(async s => cloudFromSecret(s), ch.repeat(43));
@@ -30,7 +32,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
   const restore = (p, body) => p.evaluate(async body => { bkSheet(); const salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkDerive('cegonha-azul-9', salt, 1000); await bkFromText(JSON.stringify({ app: 'bebe-copia', v: 1, made: Date.now(), n: body.recs.length, kdf: { alg: 'PBKDF2-SHA256', it: 1000, salt: bkB64(salt) }, chk: await bkSeal(key, BK_CHECK), data: await bkSeal(key, JSON.stringify(body)) })); document.querySelector('#bk-rp').value = 'cegonha-azul-9'; await BK_ACTIONS.bkrestore(); return document.querySelector('#bk-out').textContent; }, body);
   const N = 'familia1', F = 'quatro palavras ao acaso';
   const save = async (p, u, f) => { await p.evaluate(() => CLOUD_ACTIONS.recsave()); await p.fill('#rec-user', u); await p.fill('#rec-pass', f); await p.fill('#rec-pass2', f); await p.evaluate(() => CLOUD_ACTIONS.recsaveok()); return p.textContent('#sheet'); };
-  const win = async p => { const q = await p.context().newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message)); await q.goto(url); await q.waitForTimeout(500); return q; };
+  const win = async p => { const q = calma(await p.context().newPage()); q.errs = []; q.on('pageerror', e => q.errs.push(e.message)); await q.goto(url); await q.waitForTimeout(500); return q; };
   const attach = (p, ch) => p.evaluate(async s => { cloudAttach(await cloudFromSecret(s)); await cloudSync(); }, ch.repeat(43));
   // what a family has on the server, opened with its key
   const open = (p, cfg) => p.evaluate(async ([cfg, rows]) => { const old = syncCfg; syncCfg = cfg; const o = []; for (const r of rows) o.push(await cloudDec(r.d)); syncCfg = old; return o; }, [cfg, p.recs.filter(r => r.fam === cfg.fam)]);

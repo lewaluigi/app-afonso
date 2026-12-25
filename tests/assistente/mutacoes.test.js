@@ -8,6 +8,8 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
   const R = process.env.APP || path.join(__dirname, '../../web-beta'), srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(R, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' }[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
   // servidor pequeno, com as regras do schema.sql. lost(fn): o servidor faz o pedido, mas a resposta perde-se no caminho
+  // uma janela que se recarrega demora mais com a máquina cheia: antes de cada pergunta espera-se que a app lá esteja, em vez de um tempo fixo
+  const calma = p => { const e = p.evaluate.bind(p); p.evaluate = async (...a) => { await p.waitForFunction(() => document.readyState === 'complete' && typeof recs !== 'undefined' && typeof PROFILE !== 'undefined', null, { polling: 50, timeout: 15000 }).catch(() => { }); return e(...a); }; return p; };
   const mk = async (lang = 'pt') => {
     const c = await b.newContext({ locale: 'pt-PT', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     p.recs = []; p.fams = {}; p.vault = {}; p.seq = 0; p.hold = null; p.lost = null;
@@ -21,7 +23,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       if (fn === 'vault_put') { p.vault[a.p_id] = a.p_blob; return j(200, null); } if (fn === 'vault_get') return j(200, p.vault[a.p_id] || null); if (fn === 'vault_del') { delete p.vault[a.p_id]; return j(200, null); }
       return j(200, null); });
     await p.addInitScript(lang => { if (!localStorage.getItem('bt:hideInstall')) { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); s('me', 'Mãe'); s('ver', 9999); s('hideInstall', true); localStorage.setItem('btp:lang', JSON.stringify(lang)); } }, lang);
-    await p.goto(url); await p.waitForTimeout(500); return p;
+    await p.goto(url); await p.waitForTimeout(500); return calma(p);
   };
   const baby = (p, name = 'Bia', dob = '2026-05-05', id = 'bia1') => p.evaluate(([name, dob, id]) => { setS({ name, dob }, true); put({ id, k: 'nappy', ts: Date.now() - 1e6, w: 1 }, true); render(true); }, [name, dob, id]);
   const fam = async p => { await p.evaluate(() => CLOUD_ACTIONS.famnew()); await p.waitForTimeout(500); return p.evaluate(() => syncCfg.sec); };
@@ -36,7 +38,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
   const T = {
     // ---- two windows ----
     async corrida() { // the window that wrote last did not know yet of what the other one had just written
-      const p = await mk(); await baby(p); const q = await p.context().newPage(); await q.goto(url); await q.waitForFunction(() => typeof recs !== 'undefined' && recs.has('bia1'));
+      const p = await mk(); await baby(p); const q = calma(await p.context().newPage()); await q.goto(url); await q.waitForFunction(() => typeof recs !== 'undefined' && recs.has('bia1'));
       // the notice of what the other window wrote, already gone from the disk: always in this order
       const s = await p.evaluate(async () => { const b = bucketOf({ id: 'j4', k: 'nappy' }); put({ id: 'j5', k: 'nappy', ts: Date.now(), w: 1 }, true); const now = localStorage.getItem(LS.pre + 'b:' + b), v = JSON.stringify([{ id: 'j4', k: 'nappy', ts: Date.now(), w: 1, u: Date.now() }]);
         dispatchEvent(new StorageEvent('storage', { key: LS.pre + 'b:' + b, newValue: v, oldValue: now, storageArea: localStorage })); return [recs.has('j4'), recs.has('j5'), /"j4"/.test(localStorage.getItem(LS.pre + 'b:' + b)), /"j5"/.test(localStorage.getItem(LS.pre + 'b:' + b))]; });
@@ -50,7 +52,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
       const p = await mk(); await baby(p); const s = await p.evaluate(() => { const b = bucketOf({ id: 'k1', k: 'nappy' }), key = LS.pre + 'b:' + b, now = localStorage.getItem(key), copia = JSON.stringify([...JSON.parse(now || '[]'), { id: 'k1', k: 'nappy', ts: Date.now(), w: 1, u: Date.now() }]);
         const ev = (key, newValue) => dispatchEvent(new StorageEvent('storage', { key, newValue, storageArea: localStorage })); ev(LS.pre + 'hold', String(Date.now())); ev(key, copia); ev(key, now); ev(LS.pre + 'hold', null); const a = recs.has('k1') || /"k1"/.test(localStorage.getItem(key)); ev(key, copia); return [a, recs.has('k1')]; });
       ok('uma cópia desfeita noutra janela não entra nesta pelos avisos atrasados; depois dela, os avisos voltam a contar', !s[0] && s[1], s); await p.context().close(); },
-    async ecra() { const p = await mk(); await baby(p); const q = await p.context().newPage(); await q.goto(url); await q.waitForFunction(() => typeof recs !== 'undefined' && recs.has('bia1')); await p.evaluate(() => { tab = 'hist'; render(true); });
+    async ecra() { const p = await mk(); await baby(p); const q = calma(await p.context().newPage()); await q.goto(url); await q.waitForFunction(() => typeof recs !== 'undefined' && recs.has('bia1')); await p.evaluate(() => { tab = 'hist'; render(true); });
       await q.evaluate(() => put({ id: 'zz1', k: 'feed', m: 'bottle', ml: 137, milk: 'formula', ts: Date.now() - 6e4 })); await p.waitForTimeout(700); ok('o ecrã da outra janela mostra o biberão novo, sem mexer em nada', /137/.test(await p.textContent('#view')), (await p.textContent('#view')).slice(0, 200)); await p.context().close(); },
     async enviarDaOutra() { // written by a window already closed: this one sends it to the family
       const p = await mk(); await baby(p); await att(p); await p.evaluate(() => { const b = bucketOf({ id: 'w1', k: 'nappy' }), k = LS.pre + 'b:' + b, L = JSON.parse(localStorage.getItem(k) || '[]'); L.push({ id: 'w1', k: 'nappy', ts: Date.now(), w: 1, u: Date.now() }); localStorage.setItem(k, JSON.stringify(L)); dispatchEvent(new StorageEvent('storage', { key: k, newValue: localStorage.getItem(k), storageArea: localStorage })); });
