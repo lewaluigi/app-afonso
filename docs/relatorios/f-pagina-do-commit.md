@@ -16,9 +16,14 @@ A marca única é o próprio conteúdo dos ficheiros. Não foi preciso acrescent
 - `node tests/emulador/arranque.test.js`: 185/185.
 - Com a app verdadeira no Chromium: a 105 contra a 105 dá igual; a 104 contra a 105, e a 105 com um só ficheiro mudado (`nlu.js` ou `app.css`), dão diferente.
 
+## Testado no emulador do GitHub (26/12)
+
+- Execução 52023524442, commit `1d4e65e`, Android 16 (API 36), WebView 133: «a página é a deste commit? igual». 72 de 74 verificações passaram e 2 não se puderam verificar. A app deste commit é a mesma que está nos testes (105).
+
 ## Por testar
 
-- No WebView do emulador do GitHub. Prova a fazer antes de contar com a regra: correr o `emulador.yml` à mão, sem publicar, com a mesma página já publicada nos testes, e confirmar que o registo diz «ficheiros deste commit: igual».
+- No mesmo emulador, uma página diferente da do commit, que tem de bloquear. Faz-se com a 106, que ainda não está publicada, depois do «Verificar tudo» verde e antes do primeiro push para o main.
+- A espera pelo site (`espera-site.sh`) só corre numa publicação. Está provada localmente, não no GitHub.
 
 ## Erros de propósito
 
