@@ -986,25 +986,45 @@ function welcome() {
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
 }
-// Fictional fortnight of a three-week-old, so every screen has something to show.
+// Two fictional months, the same ones every time, with every kind of record the app keeps, so every screen, graph and PDF has something to show.
 function demoSeed() {
   if (!me) me = 'Pai'; if ([...recs.values()].some(r => r.k === 'feed')) return;
-  const now = Date.now(), Hh = 3600e3, Dd = 24 * Hh, d = new Date(now - 20 * Dd), p = n => String(n).padStart(2, '0'); let i = 0;
-  const add = (k, ts, o) => { const r = Object.assign({ id: Math.round(ts).toString(36) + 'd' + (i++), k, ts: Math.round(ts), by: i % 3 ? 'Mãe' : 'Pai' }, o); recs.set(r.id, r); };
+  const now = Date.now(), Mm = 6e4, Hh = 3600e3, Dd = 24 * Hh, AGE = 61, p = n => String(n).padStart(2, '0'); let i = 0, seed = 104;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, any = l => l[Math.floor(rnd() * l.length)];
+  const at = (age, h, m) => { const x = new Date(now); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - AGE + age); x.setHours(h || 0, m || 0); return x.getTime(); }; // (by the calendar: the change of the hour does not move the days)
+  const add = (k, ts, o) => { if (ts > now || o.end > now) return; ts = Math.round(ts / Mm) * Mm; const r = Object.assign({ id: ts.toString(36).padStart(9, '0') + 'd' + (i++).toString(36), k, ts, by: rnd() < .55 ? 'Mãe' : 'Pai' }, o); if (r.end) r.end = Math.round(r.end / Mm) * Mm; recs.set(r.id, r); };
   me = 'Pai'; LS.set('me', me); LS.set('ver', APP_VER);
-  if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
-  for (let day = 0; day < 14; day++) {
-    const b = now - day * Dd;
-    for (let f = 0; f < 8; f++) { const ts = b - f * 3 * Hh - 20 * 6e4 - (f * 7 % 5) * 6e5; if (ts > now) continue; add('feed', ts, f % 3 === 2 ? { m: 'bottle', ml: 80 + (f % 2) * 10, milk: 'breast' } : { m: 'breast', lm: 10 + f % 4, rm: 6 + f % 3, end: ts + 18 * 6e4, last: f % 2 ? 'l' : 'r' }); }
-    add('sleep', b - 14 * Hh, { end: b - (9.5 - Math.min(day, 3) * 0.4) * Hh, nap: 0, loc: 'berço' }); add('sleep', b - 6 * Hh, { end: b - 4.7 * Hh, nap: 1, loc: 'berço' }); add('sleep', b - 2.6 * Hh, { end: b - 1.2 * Hh, nap: 1, loc: 'colo' });
-    for (let n = 0; n < 7; n++) add('nappy', b - n * 3.3 * Hh - 4e5, { w: 1, d: n % 3 === 0 ? 1 : 0, col: 'amarelo', con: 'mole' });
-    if (day !== 3) add('med', b - 7 * Hh, { name: 'Vitamina D' });
-    add('tummy', b - 8 * Hh, { end: b - 8 * Hh + (4 + day % 4) * 6e4 });
+  const d = new Date(at(0)); if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
+  // feed, nappy and sleep follow each other from birth to now, so nothing overlaps
+  let side = 'L', tummyDay = -1;
+  for (let t = at(0, 10), n = 0; t < now - 10 * Mm; n++) {
+    const age = Math.floor((t + Hh - at(0)) / Dd), h = new Date(t).getHours(), night = h >= 21 || h < 7, bottle = age >= 5 && n % 4 === 3;
+    let end = t + (bottle ? 15 : 14 + Math.floor(rnd() * 12)) * Mm;
+    if (bottle) add('feed', t, { m: 'bottle', ml: Math.round((60 + Math.min(age, 60) + rnd() * 20) / 10) * 10, milk: age > 30 && n % 8 === 7 ? 'formula' : 'breast' });
+    else { const m = Math.round((end - t) / Mm), a = Math.ceil(m * .6), o = side === 'L' ? 'R' : 'L'; add('feed', t, { m: 'breast', end, lm: side === 'L' ? a : m - a, rm: side === 'L' ? m - a : a, s0: side, s1: o }); }
+    side = side === 'L' ? 'R' : 'L';
+    const dirty = rnd() < (age < 30 ? .5 : .3); add('nappy', end + 4 * Mm, dirty ? { w: 1, d: 1, col: age < 3 ? 'meconium' : age < 5 ? 'green' : rnd() < .9 ? 'yellow' : 'green', cons: age < 3 ? 'soft' : any(['seedy', 'soft', 'soft', 'runny']) } : { w: 1, d: 0 });
+    if (age >= 10 && tummyDay !== age && h >= 9 && h < 19) { tummyDay = age; add('tummy', end + 10 * Mm, { end: end + (12 + Math.floor(age / 8) + Math.floor(rnd() * 4)) * Mm }); }
+    const next = t + (night ? 2.8 + Math.min(age, 60) / 60 + rnd() * .5 : 2.4 + rnd() * .7) * Hh, fall = end + (night ? 12 : 30 + rnd() * 25) * Mm;
+    add('sleep', fall, { end: next - (4 + rnd() * 10) * Mm, type: night ? 'night' : 'nap', loc: night ? 'cot' : any(['cot', 'pram', 'arms', 'cot', 'car']) });
+    t = next;
   }
-  add('temp', now - 5 * Hh, { c: 36.9 }); add('growth', now - 6 * Dd, { kg: 3.75, cm: 52, hc: 36 }); add('growth', now - 13 * Dd, { kg: 3.3 });
-  add('pump', now - 10 * Hh, { ml: 90, side: 'both', min: 15 }); add('stash', now - 10 * Hh, { ml: 90, loc: 'fridge' }); add('stash', now - 3 * Dd, { ml: 60, loc: 'fridge' }); add('stash', now - 9 * Dd, { ml: 120, loc: 'freezer' });
-  add('q', now - 2 * Dd, { text: 'Quando começar a vitamina D?' });
-  for (const r of recs.values()) r.u = r.u || r.ts;
+  for (let a = 0; a <= AGE; a++) {
+    if (a >= 10 && a !== 27 && a !== 48) add('med', at(a, 9, 5 + a % 20), { mid: 'vitd', name: 'Vitamina D' }); // two days forgotten
+    if (a % 3 === 1) add('note', at(a, 20, 30), { mood: a === 40 || a === 43 ? 'unwell' : any(['calm', 'happy', 'fussy', 'calm', 'unsettled']), text: '' });
+    if (a % 6 === 2) add('temp', at(a, 18, 10), { c: 36.5 + Math.round(rnd() * 5) / 10 });
+    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 52 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
+  }
+  add('stash', at(45, 12), { ml: 120, loc: 'freezer', note: 'Para a avó' }); add('stash', at(60, 11), { ml: 90, loc: 'fridge' });
+  // some days unwell, three weeks ago; the medicine and its dose are made up on purpose
+  add('sym', at(40, 13), { text: 'Nariz entupido' }); add('temp', at(40, 14, 20), { c: 38.2 }); add('med', at(40, 14, 40), { name: 'Medicamento de exemplo', dose: '1 dose' }); add('temp', at(40, 17), { c: 37.6 }); add('temp', at(41, 9, 30), { c: 37 }); add('sym', at(42, 10), { text: 'Tosse' }); add('sym', at(16, 21, 15), { text: 'Cólicas' });
+  add('note', at(7, 19), { text: 'Primeiro banho em casa' }); add('note', at(25, 17), { text: 'Visita dos avós' }); add('note', at(52, 11), { text: 'Passeio no parque' });
+  for (const [a, kg, cm, hc] of [[4, 3.21], [8, 3.35, 50.5, 35], [15, 3.65], [22, 3.95, 52.5, 36.2], [29, 4.2, 53.5, 36.8], [43, 4.75, 55.5, 38], [57, 5.25, 57.5, 38.9]]) add('growth', at(a, 10, 30), { kg, ...(cm ? { cm, hc } : {}) });
+  for (const [id, a] of [['m-00', 41], ['m-01', 47], ['m-02', 55]]) { const r = recs.get(id); if (r) recs.set(id, { ...r, done: true, ts: at(a, 16), u: now }); }
+  for (const r of [...list('appt')]) if (r.m != null && r.m <= 2) recs.set(r.id, { ...r, ...(r.m < 1.8 ? { done: true, date: at(Math.max(1, Math.round(r.m * 30.4)), 10) } : { date: at(AGE + 2, 10, 30) }), u: now });
+  add('q', at(20, 12), { text: 'Quando começar a vitamina D?', done: true, answer: 'Já começou' }); add('q', at(58, 12), { text: 'É normal acordar mais vezes à noite?' }); add('q', at(60, 22), { text: 'Que vacinas leva na próxima consulta?' });
+  for (const r of recs.values()) r.u = r.u || r.ts; cache = {};
+  for (const b of new Set([...recs.values()].map(bucketOf))) persist(b, true); // all of it, so a reload after an edit still has the two months
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },

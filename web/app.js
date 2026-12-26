@@ -6,31 +6,34 @@
 // The service worker of 102 and earlier can serve the page of one version with the files of another (a page kept apart
 // for "/?code=…" or "/?a=feed"). Without the files this one needs nothing may run, and above all nothing may be written:
 // the old pages kept are dropped and everything is asked for again; without internet, it is said instead of a white page.
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof VF_BOTTLE === 'undefined') { // (the last three: the net of medicines, the ledger.js that asks it and the vozfix.js that both need)
-  (async () => {
-    const say = () => {
-      const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
-      document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
-      document.querySelector('#half h1').textContent = t[0]; document.querySelector('#half p').textContent = t[1]; const b = document.querySelector('#half button'); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
-    };
-    try {
-      const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) return say(); sessionStorage.setItem('half', n + 1);
-      // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
-      // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
-      // still there to say it the next time.
-      if (window.caches) {
-        const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
-        for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
-        const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
-        try {
-          for (const [k, u] of kept) await (await caches.open(k)).delete(u);
-          const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
-          const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
-        } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
-      }
-      location.reload();
-    } catch (e) { say(); }
-  })();
+// (the same text as in i18n.js, which may be the old one when this file is new, and the other way round: atualizar-partida.js checks it)
+async function halfUp() {
+  const say = wait => {
+    const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
+    document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+  };
+  const slow = setTimeout(say, 1000, true);
+  try {
+    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
+    // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
+    // still there to say it the next time.
+    if (window.caches) {
+      const own = k => k.startsWith(/\/beta\//.test(location.pathname) ? 'afonso-beta-' : 'afonso-v'), kept = [], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      for (const k of await caches.keys()) if (own(k)) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/$|\.html$|\.js$|\.css$/.test(new URL(q.url).pathname) && !/\/sw\.js$/.test(new URL(q.url).pathname)) { const r = await c.match(q); if (r) kept.push([k, q.url, r]); } }
+      const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
+      try {
+        for (const [k, u] of kept) await (await caches.open(k)).delete(u);
+        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+      } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
+    }
+    location.reload();
+  } catch (e) { clearTimeout(slow); say(); }
+}
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function') { // (the last five: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights)
+  halfUp();
   throw new Error('half an update: the page is loaded again');
 }
 try { sessionStorage.removeItem('half'); } catch (e) { }
@@ -313,25 +316,11 @@ function nextSide() {
   return (f.s1 || (f.lm > 0 ? 'L' : 'R')) === 'L' ? 'R' : 'L';
 }
 const sideName = s => s === 'L' ? 'Esquerda' : s === 'R' ? 'Direita' : 'Ambas';
-function dayStats(d0) {
-  const d1 = addDays(d0, 1), now = Date.now(), inD = r => r.ts >= d0 && r.ts < d1;
-  const feeds = list('feed').filter(inD), nap = list('nappy').filter(inD);
-  let sleep = 0, longest = 0;
-  for (const s of list('sleep')) {
-    const e = s.end || now, ov = Math.min(e, d1, now) - Math.max(s.ts, d0);
-    if (ov > 0) { sleep += ov; longest = Math.max(longest, e - s.ts); }
-  }
-  const temps = list('temp').filter(inD);
-  return {
-    feeds: feeds.length, breast: feeds.filter(f => f.m === 'breast').length, bottle: feeds.filter(f => f.m === 'bottle').length,
-    breastMin: sum(feeds, f => (f.lm || 0) + (f.rm || 0)), ml: sum(feeds.filter(f => f.m === 'bottle'), 'ml'),
-    sleep, longest, wet: nap.filter(n => n.w).length, dirty: nap.filter(n => n.d).length,
-    pumpMl: sum(list('pump').filter(inD), 'ml'), tummy: sum(list('tummy').filter(inD), t => (t.end || now) - t.ts),
-    maxTemp: temps.length ? Math.max(...temps.map(t => t.c)) : null, meds: list('med').filter(inD)
-  };
-}
+// Days, sums and averages come from periodos.js, for the screens, the PDF, the summary, the link and the assistant alike.
+const pctx = () => pdCtx(list, Date.now());
+const dayStats = d0 => pdDayOf(pctx(), d0);
 function medStatus(m) {
-  const last = list('med').find(r => r.mid === m.id || r.name === m.name), now = Date.now();
+  const last = list('med').find(r => pdMedOf(r, m)), now = Date.now();
   let due;
   if ((m.everyH || 24) >= 24) {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), t = new Date(); t.setHours(h, mi, 0, 0);
@@ -421,6 +410,7 @@ function hUndo() {
 }
 addEventListener('popstate', () => {
   if (hLeft) return;
+  if (invBack()) return; // «Abrir na app» without the app: the browser came here, and nothing closes
   const d = hNow();
   if (hBusy) { hBusy = false; hAt = d; hSync(); return; }
   let n = hAt - d; hAt = d;
@@ -510,7 +500,7 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
-  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>`;
+  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
 
@@ -528,7 +518,7 @@ function vHome() {
   h += '</div>';
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn);
-  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0], md = medList()[0], ns = nextSide();
+  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), la = list('nappy')[0], lt = list('temp')[0], md = medList()[0], ns = nextSide();
   const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `Mama, ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão, ${dc(lf.ml || 0)}${UM} ml` : 'Sólidos') + ', às ' + hm(lf.ts) : '';
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
   // No record yet: the value line says so in plain words instead of an abbreviation.
@@ -538,7 +528,7 @@ function vHome() {
   h += `<div class="quick tiles">
     ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'A decorrer' : ago(lf && lf.ts), rf ? 'Mama ' + sideName(rf.segs[rf.segs.length - 1].s).toLowerCase() : esc(feedSub))}
     ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir' : 'Acordado', ago(rs ? rs.ts : ls && ls.end), rs ? 'Desde as ' + hm(rs.ts) : ls ? 'Dormiu ' + dur(ls.end - ls.ts) : '')}
-    ${tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')}
+    ${dawn ? tile('nappy', 'Fralda', 'Última fralda', ago(la && la.ts), '') : tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')/* at night only the number is seen: it is any nappy (T-13) */}
     ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : none, lt ? agoH(lt.ts) : '')}
   </div>`;
   if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
@@ -552,7 +542,7 @@ function vHome() {
   const recent = dayEvents(day0(now)), part = (n, one, many) => `<span>${n} ${n === 1 ? one : many}</span>`;
   h += `<h2 class="h2day">Hoje</h2>`;
   if (recent.length) h += `<p class="daysum">${[part(t.feeds, 'refeição', 'refeições'), t.sleep ? `<span>${dur(t.sleep)} de sono</span>` : '', part(t.wet, 'xixi', 'xixi'), part(t.dirty, 'cocó', 'cocós'), t.ml ? `<span>${dc(t.ml)}${UM} ml em biberão</span>` : ''].filter(Boolean).join(' · ')}</p>`;
-  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute swh">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute swh">Ainda sem registos hoje.</p>`;
+  h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute intro">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute intro">Ainda sem registos hoje.</p>`;
   return h;
 }
 
@@ -567,15 +557,15 @@ function describe(r) {
       if (r.end && !((r.lm || 0) + (r.rm || 0) > 0)) { const s = r.s0 && r.s1 ? (r.s0 !== r.s1 ? 'B' : r.s1) : null; return [j(L('Peito'), r.end > r.ts && Math.round((r.end - r.ts) / MIN) + ' min'), j(s && L(sideName(s)), r.note)]; } // side or minutes not said: only what was
       return [r.end ? j(L('Peito'), Math.round((r.lm || 0) + (r.rm || 0)) + ' min') : L('Peito') + ' (' + L('a decorrer') + ')', r.end ? j(r.lm > 0 && tx('Esquerda {a} min', { a: dc(r1(r.lm)) }), r.rm > 0 && tx('Direita {a} min', { a: dc(r1(r.rm)) }), r.note) : '']; // a side at zero is not shown
     case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), r.end > r.ts && dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
-    case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))))];
+    case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))), r.note)];
     case 'pump': return [j(L('Extração'), r.ml > 0 && r.ml + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
-    case 'med': return [r.name || L('Medicação'), j(r.dose, L('dado'))];
+    case 'med': return [r.name || L('Medicação'), j(r.dose, r._mdq ? '' : L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), r.text || ''];
     case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
-    case 'growth': return [L('Crescimento'), j(r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && L('PC') + ' ' + dc(r.hc) + UM + ' cm')];
+    case 'growth': return [L('Crescimento'), j(...['kg', 'cm', 'hc'].map(n => r[n] && (n === 'hc' ? L('PC') + ' ' : '') + dc(r[n]) + UM + (n === 'kg' ? ' kg' : ' cm') + (msGood(n, r[n], r.ts) ? '' : ' (' + L('por confirmar') + ')')))];
     default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
   }
 }
@@ -603,6 +593,7 @@ function vHist() {
   if (hsub === 'week') return tabs + vTrends();
   return tabs + vDay();
 }
+const sleepOverlap = d0 => { const C = pctx(), d1 = pdDayAdd(d0, 1), a = pdOver(C, list('sleep'), d0, d1); return a.reduce((n, r) => n + pdTime(C, [r], d0, d1), 0) - pdTime(C, a, d0, d1) >= MIN; };
 function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
@@ -621,6 +612,7 @@ function vDay() {
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
   <div class="card count"><div><b>${t.feeds}</b><span>refeições · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  ${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
 }
@@ -631,21 +623,52 @@ function tlRow(r, fresh) {
 }
 
 function vTrends() {
-  const today = day0(Date.now()), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats);
-  const lab = `<div class="blab">${days.map(d => `<span>${'DSTQQSS'[new Date(d).getDay()]} ${new Date(d).getDate()}</span>`).join('')}</div>`;
-  const chart = (title, c, vals, fmt, vals2, c2) => {
-    const mx = Math.max(1, ...vals.map((v, i) => v + (vals2 ? vals2[i] : 0)));
-    const avg = sum(vals, v => v) / 7;
-    return `<div class="card trend"><div class="hd"><span>${title}</span><span class="mute">média ${fmt(avg)}</span></div><div class="bars" style="--c:${c};--c2:${c2 || c}">${vals.map((v, i) => `<div style="--j:${i}"><span>${vals2 ? v + '/' + vals2[i] : fmt(v)}</span><i style="height:${(v / mx * 70).toFixed(1)}px"></i>${vals2 ? `<i class="b2" style="height:${(vals2[i] / mx * 70).toFixed(1)}px"></i>` : ''}</div>`).join('')}</div>${lab}</div>`;
+  const st = pdLastDays(pctx(), 7), days = st.map(d => d.d0);
+  const slp = s => s.sleep, lab = `<div class="blab">${days.map((d, i) => `<span>${'DSTQQSS'[new Date(d).getDay()]} ${new Date(d).getDate()}${st[i].today ? '<em>até agora</em>' : ''}</span>`).join('')}</div>`;
+  // a day without any record has no bar and no number: "no data" is not zero
+  const chart = (title, c, f, fmt, f2, c2) => {
+    const tail = f === slp; // the end of the night before shows in the sleep bars
+    const vals = st.map(f), vals2 = f2 && st.map(f2), mx = Math.max(tail ? H : 1, ...vals.map((v, i) => v + (vals2 ? vals2[i] : 0))), av = pdMean(st, f), av2 = f2 && pdMean(st, f2);
+    const avg = av.n ? `média de ${av.n} ${av.n === 1 ? 'dia' : 'dias'}: ${fmt(av.v)}${av2 ? ' / ' + fmt(av2.v) : ''}` : 'sem média: ainda não há dias completos';
+    return `<div class="card trend"><div class="hd"><span>${title}</span><span class="mute">${avg}</span></div><div class="bars" style="--c:${c};--c2:${c2 || c}">${vals.map((v, i) => st[i].rec || tail && v > 0 ? `<div style="--j:${i}"><span>${vals2 ? v + '/' + vals2[i] : fmt(v)}</span><i style="height:${(v / mx * 70).toFixed(1)}px"></i>${vals2 ? `<i class="b2" style="height:${(vals2[i] / mx * 70).toFixed(1)}px"></i>` : ''}</div>` : `<div class="nod" style="--j:${i}"><span aria-label="Sem registos">–</span></div>`).join('')}</div>${lab}</div>`;
   };
   return `<h2>Últimos 7 dias</h2>
-  ${chart('Sono por dia', 'var(--sleep)', st.map(s => s.sleep / H), v => dc(r1(v)) + 'h')}
-  ${chart('Refeições por dia', 'var(--feed)', st.map(s => s.feeds), v => dc(r1(v)))}
-  ${chart('Volume de biberão (ml)', 'var(--feed)', st.map(s => s.ml), v => String(Math.round(v)))}
-  ${chart('Fraldas: xixi / cocó', 'var(--nappy)', st.map(s => s.wet), v => dc(r1(v)), st.map(s => s.dirty), 'var(--note)')}
-  <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="week">Resumo em texto</button></div>
+  ${chart('Sono por dia', 'var(--sleep)', slp, v => dc(r1(v / H)) + 'h')}
+  ${chart('Refeições por dia', 'var(--feed)', s => s.feeds, v => dc(r1(v)))}
+  ${chart('Volume de biberão (ml)', 'var(--feed)', s => s.ml, v => String(Math.round(v)))}
+  ${chart('Fraldas: xixi / cocó', 'var(--nappy)', s => s.wet, v => dc(r1(v)), s => s.dirty, 'var(--note)')}
+  <p class="mute intro">O dia de hoje ainda não acabou e não entra na média. Um dia sem registos também não.</p>
+  <h2>Para a consulta</h2>${repHtml()}
+  <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="per">Resumo em texto</button></div>
   <button class="btn wide" style="margin-top:.6rem" data-a="sharelink">Ligação para o pediatra</button>`;
 }
+// ---------- the period of what goes to the paediatrician: PDF, text summary and link ----------
+// 7 days, 30 days or two dates; kept while the app is open. Today is the last day of the first two.
+let repP = { k: '7', a: 0, b: 0 };
+const isoD = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const REP_MAX = 366;
+function repRange(mode) {
+  const today = day0(Date.now()); let from, last = today;
+  if (mode === 'day') from = last = day0(viewDay);
+  else if (mode === 'week' || repP.k === '7') from = pdDayAdd(today, -6);
+  else if (repP.k === '30') from = pdDayAdd(today, -29);
+  else { last = Math.min(today, day0(repP.b || today)); from = Math.min(last, day0(repP.a || pdDayAdd(last, -29))); }
+  return { from, last, to: pdDayAdd(last, 1), n: pdCount(from, last) + 1, day: mode === 'day' };
+}
+function repHtml() {
+  const r = repRange(), k = repP.k;
+  return `<div class="card reps"><div class="f"><span>Período</span><div class="seg" role="group" aria-label="Período">${[['7', '7 dias'], ['30', '30 dias'], ['x', 'Datas']].map(([v, l]) => `<button data-a="repper" data-v="${v}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${l}</button>`).join('')}</div></div>
+    ${k === 'x' ? `<div class="dates"><label class="f"><span>De</span><input type="date" data-rep="a" value="${isoD(r.from)}" max="${isoD(Date.now())}"></label><label class="f"><span>Até</span><input type="date" data-rep="b" value="${isoD(r.last)}" max="${isoD(Date.now())}"></label></div>` : ''}<small>De ${dmy(r.from)} a ${dmy(r.last)}</small></div>`;
+}
+// The period changed: what is on screen (the Week page, the summary, the link) follows.
+function repChanged() { const sh = $('#sheet'); if (document.body.classList.contains('open') && $('#sumtx') && $('.reps', sh)) A.summary({ v: 'per' }); else if (document.body.classList.contains('open') && $('[data-a="sharemake"]', sh)) shareSheet(false); render(true); }
+document.addEventListener('change', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.rep; if (!k) return;
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(e.target.value), r = repRange(); let a = r.from, b = r.last; if (!m) return repChanged();
+  const t = Math.min(day0(Date.now()), new Date(+m[1], m[2] - 1, +m[3]).getTime()); if (k === 'a') { a = t; if (b < a) b = a; } else { b = t; if (a > b) a = b; }
+  if (pdCount(a, b) >= REP_MAX) { if (k === 'a') b = pdDayAdd(a, REP_MAX - 1); else a = pdDayAdd(b, 1 - REP_MAX); toast('No máximo um ano de cada vez'); }
+  repP = { k: 'x', a, b }; repChanged();
+});
 
 // WHO Child Growth Standards, 0 to 6 months: P3, P15, P50, P85, P97 per completed month. WHO_M boys, WHO_F girls.
 const WHO_M = {
@@ -664,14 +687,25 @@ const WHO = { get kg() { return whoT().kg; }, get cm() { return whoT().cm; }, ge
 const whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
 const PCT = ['3', '15', '50', '85', '97'];
 function growthPoints(key) {
-  const dob = dobMs(), s = S(), pts = [];
+  const dob = dobMs(), pts = [];
   if (dob == null) return pts;
-  if (key === 'kg' && s.bw) pts.push([0, +s.bw]); if (key === 'cm' && s.bl) pts.push([0, +s.bl]);
-  for (const g of [...list('growth')].reverse()) if (g[key]) pts.push([(g.ts - dob) / DAY / 30.4375, +g[key]]);
+  if (key === 'kg' && msBw()) pts.push([0, msBw()]); if (key === 'cm' && msBl()) pts.push([0, msBl()]);
+  for (const g of [...list('growth')].reverse()) if (msGood(key, g[key], g.ts)) /* an impossible value never sets the scale (T-104p) */ pts.push([(g.ts - dob) / DAY / 30.4375, +g[key]]);
   return pts.filter(p => p[0] >= 0 && p[0] <= 6.5);
 }
+// The newest measurement, whatever the age: { ts, v, m: age in months or null, birth }. The chart stops at 6 months, the measurements do not.
+function growthLast(key) {
+  const dob = dobMs(), g = list('growth').find(x => msGood(key, x[key], x.ts)), b = key === 'kg' ? msBw() : key === 'cm' ? msBl() : 0;
+  return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 ? { ts: dob, v: b, m: 0, birth: true } : null;
+}
+// Where it is on the WHO curves, in words; without a percentile, why.
+const growthWhere = (key, l) => l.m == null ? 'sem percentil: falta a data de nascimento' : band(key, l.m, l.v) || (l.m > 6 ? 'sem percentil: as curvas desta app vão até aos 6 meses' : 'sem percentil: a data é anterior ao nascimento');
+function growthLine(key) {
+  const l = growthLast(key); if (!l) return ''; const u = key === 'kg' ? 'kg' : 'cm', p = { a: dmy(l.ts), b: dc(l.v) + UM + ' ' + u, c: tr(growthWhere(key, l)) };
+  return l.birth ? tx('A última medição é a do nascimento: {a}, {b}.', { a: p.b, b: p.c }) : tx('A última medição, de {a}, foi {b}, {c}.', p);
+}
 function band(key, m, v) {
-  if (m > 6) return ''; const i = Math.min(5, Math.floor(m)), f = m - i, row = WHO[key].d[i].map((a, j) => a + (WHO[key].d[i + 1][j] - a) * f);
+  if (!(m >= 0 && m <= 6)) return ''; const i = Math.min(5, Math.floor(m)), f = m - i, row = WHO[key].d[i].map((a, j) => a + (WHO[key].d[i + 1][j] - a) * f);
   if (v < row[0]) return 'abaixo do percentil 3'; if (v > row[4]) return 'acima do percentil 97';
   for (let j = 0; j < 4; j++) if (v <= row[j + 1]) return `entre os percentis ${PCT[j]} e ${PCT[j + 1]}`;
 }
@@ -691,19 +725,19 @@ const RED_FLAGS = ['Febre de 38,0 °C ou mais num bebé com menos de 3 meses', '
 function urgentHtml() {
   return `<p class="mute">Orientação geral, não substitui aconselhamento médico. Em caso de dúvida, liga.</p><ul class="flags">${RED_FLAGS.map(f => `<li>${f}</li>`).join('')}</ul>${callRow()}`;
 }
+let healthN = 40; // how many rows of the health list are open; "Ver mais" opens 40 more
 function vHealth() {
   const s = S(), subs = [['log', 'Saúde'], s.mods.growth && ['growth', 'Peso'], s.mods.appts && ['appts', 'Consultas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Leite']].filter(Boolean);
   let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="sub" data-v="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (sub === 'log') {
     h += assistHome();
-    const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts).slice(0, 40);
+    const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
     h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Dar outra vez'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
-    <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
+    <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_" style="width:84px">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
-    const pts = growthPoints(growthTab), last = pts[pts.length - 1];
-    h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
-    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). ${s.dob ? (last ? 'A última medição está ' + band(growthTab, last[0], last[1]) + '.' : '') : 'Define a data de nascimento nas Definições para ver as medições.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
+    h += msWarnHtml() + `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
+    <div class="card">${growthChart(growthTab)}<small>${(ageDays() ?? 0) > 190 ? 'Nesta versão as curvas vão até aos 6 meses. As medições seguintes ficam guardadas na lista abaixo. ' : ''}Linhas tracejadas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). <span data-notr>${esc(growthLine(growthTab))}</span> ${s.dob ? '' : 'Define a data de nascimento nas Definições para ver as medições no gráfico.'} Para conversar com o pediatra, não é um diagnóstico.</small></div>
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_" style="width:84px">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
   } else if (sub === 'appts') {
@@ -733,7 +767,7 @@ function ghCardHtml() {
   return `<p><b>Ligado ao repositório</b> <code data-notr>${esc(syncCfg.repo)}</code></p><small style="display:block">Sincronização antiga por GitHub.</small><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
-      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>${JOIN_OUT}`}
+      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="qrread">Ler QR</button></div>${JOIN_OUT}`}
       <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
@@ -778,7 +812,7 @@ function vMoreAll() {
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
-    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div></div>
+    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div>${msWarnHtml('birth')}</div>
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}" aria-label="Hora"><input type="checkbox" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></div>`).join('')}
@@ -841,7 +875,7 @@ function fieldHtml(x, r) {
   }
 }
 function editSheet(r, isNew) {
-  draft = { ...r }; draftNew = !!isNew;
+  draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
@@ -856,7 +890,7 @@ function readDraft() {
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
     else if (x.t === 'dt') { if (el.value) { const o = [+el.dataset.t, draft[x.n]].find(t => t > 0 && toLocal(t) === el.value); draft[x.n] = o ? Math.floor(o / MIN) * MIN : new Date(el.value).getTime(); /* not touched: the same moment, also in the hour that happens twice in October (T-103o) */ } else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
-    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
+    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = el.dataset.t && el.dataset.t === el.value ? +el.dataset.v : uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
@@ -903,26 +937,52 @@ function medSheet() {
 // Each line is put together already in the app's language: labels by key, values as parameters, and the parents' own
 // words (notes, symptoms, questions, medicine names) exactly as they were written.
 const describeT = describe; // describe() already gives the app's language
+// Every dose given in a period, oldest first: name, dose, day and hour. A dose that was not written down is said, never left out.
+function medDoses(from, to) {
+  const cfg = S().meds;
+  return pdIn(pctx(), list('med'), from, to).sort((a, b) => a.ts - b.ts).map(r => { const m = cfg.find(x => x.id === r.mid); return { ts: r.ts, name: String(r.name || m && m.name || '').trim() || tx('Medicação sem nome'), dose: String(r.dose || '').trim() || tx('dose não registada'), note: String(r.note || '').trim(), r }; });
+}
+// The same medicine written with other capitals or accents is one medicine; the way it was last written is what shows.
+function medGroups(doses) {
+  const G = new Map(); for (const d of doses) { const k = pdName(d.name) || d.name; if (!G.has(k)) G.set(k, { name: d.name, a: [] }); const g = G.get(k); g.name = d.name; g.a.push(d); }
+  return [...G.values()];
+}
+// Colours of the stools in a period: how many of each; the ones a doctor should see, one by one.
+function stoolLines(from, to) {
+  const a = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((x, y) => x.ts - y.ts), red = c => { const x = COLS.find(y => y[0] === c); return !!(x && x[3]); }, by = {};
+  for (const r of a) (by[r.col] = by[r.col] || []).push(r);
+  return Object.keys(by).sort((x, y) => red(y) - red(x) || by[y].length - by[x].length).map(c => red(c) ? tr(lab(c)) + (LANG === 'fr' ? ' : ' : ': ') + by[c].map(r => dmy(r.ts) + ' ' + hm(r.ts)).join('; ') : tx(by[c].length === 1 ? '{a}: {n} fralda' : '{a}: {n} fraldas', { a: tr(lab(c)), n: by[c].length }));
+}
+// mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().
 function summaryText(mode) {
-  const s = S(), today = day0(Date.now()), end = mode === 'day' ? viewDay : today, n = mode === 'day' ? 1 : 7, days = [...Array(n)].map((_, i) => addDays(end, i - n + 1));
+  const s = S(), P = typeof mode === 'object' ? mode : repRange(mode), st = pdDays(pctx(), P.from, P.last);
   const name = s.name ? s.name : tx('Bebé');
-  const L = [mode === 'day' ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(end) }) : tx('{a}: resumo semanal de {b} a {c}', { a: name, b: dmy(days[0]), c: dmy(end) }),
+  const L = [P.day ? tx('{a}: resumo diário de {b}', { a: name, b: dmy(P.last) }) : tx('{a}: resumo de {b} a {c}', { a: name, b: dmy(P.from), c: dmy(P.last) }),
     s.dob ? tx('{a} (nascido a {b})', { a: tr(ageText()), b: dmy(dobMs()) }) : tr(ageText()), ''];
-  const st = days.map(dayStats);
-  days.forEach((d, i) => {
-    const x = st[i], extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? x.meds.map(m => m.name).join(', ') : ''].filter(Boolean).join(' · ');
-    const p = { a: dmy(d), b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
+  for (const x of st) {
+    const when = x.today ? tx('{a} (até agora)', { a: dmy(x.d0) }) : dmy(x.d0);
+    if (!x.rec) { L.push(x.sleep ? tx('{a}: sem registos, além de {b} de sono que vinham da véspera', { a: when, b: dur(x.sleep) }) : tx('{a}: sem registos', { a: when })); continue; }
+    const extra = [x.maxTemp != null ? tx('temp. máx. {a} °C', { a: dc(x.maxTemp, 1) + UM }) : '', x.meds.length ? medGroups(medDoses(x.d0, x.d1)).map(g => g.name + (g.a.length > 1 ? ' ×' + g.a.length : '')).join(', ') : ''].filter(Boolean).join(' · ');
+    const p = { a: when, b: x.feeds, c: x.breast, j: Math.round(x.breastMin), d: x.bottle, e: x.ml + UM, f: dur(x.sleep), g: dur(x.longest), h: x.wet, i: x.dirty, k: extra };
     L.push(tx(`{a}: {b} refeições ({c} ao peito${x.breastMin ? ', {j} min' : ''}; {d} de biberão, {e} ml) · sono {f} (mais longo {g}) · fraldas {h} xixi / {i} cocó${extra ? ' · {k}' : ''}`, p));
-  });
-  if (n > 1) L.push('', tx('Médias diárias: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { a: dc(r1(sum(st, 'feeds') / n)), b: Math.round(sum(st, 'ml') / n) + UM, c: dur(sum(st, 'sleep') / n), d: dc(r1(sum(st, 'wet') / n)), e: dc(r1(sum(st, 'dirty') / n)) }));
-  const from = days[0], to = addDays(end, 1), inR = r => r.ts >= from && r.ts < to;
-  const extra = ['temp', 'sym', 'note'].flatMap(k => list(k)).filter(inR).sort((a, b) => a.ts - b.ts);
+  }
+  if (!P.day) L.push('', ...avgLines(st));
+  const md = medDoses(P.from, P.to);
+  L.push('', tx('Medicação') + ':', ...(md.length ? md.map(d => `- ${dmy(d.ts)} ${hm(d.ts)} ${d.name}: ${d.dose}${d.note ? '. ' + d.note : ''}`) : ['- ' + tx('Sem medicação registada neste período.')]));
+  const extra = ['temp', 'sym', 'note'].flatMap(k => pdIn(pctx(), list(k), P.from, P.to)).sort((a, b) => a.ts - b.ts);
   if (extra.length) { L.push('', tx('Temperaturas, sintomas e notas') + ':'); extra.forEach(r => { const [a, b] = describeT(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
-  const stools = list('nappy').filter(r => inR(r) && r.d && r.col); if (stools.length) L.push('', tx('Cor das fezes: {a}', { a: stools.map(r => tr(lab(r.col))).reverse().join(', ') }));
+  const stools = stoolLines(P.from, P.to); if (stools.length) L.push('', tx('Cor das fezes') + ':', ...stools.map(x => '- ' + x));
   const g = list('growth')[0]; if (g) L.push('', tx('Último registo de crescimento ({a}): {b}', { a: dmy(g.ts), b: describeT(g)[1] }));
   const qs = list('q').filter(q => !q.done); if (qs.length) { L.push('', tx('Perguntas para a consulta') + ':'); qs.forEach(q => L.push('- ' + q.text)); }
   L.push('', tx('Registo feito pelos pais, apenas informativo') + '.');
   return L.join('\n');
+}
+// The averages of a stretch of days, and how many days they come from.
+function avgLines(st) {
+  const M = k => pdMean(st, k), n = M('feeds').n;
+  if (!n) return [tx('Sem médias: não há dias completos com registos neste período.')];
+  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} refeições · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: dc(r1(M('feeds').v)), b: Math.round(M('ml').v) + UM, c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
+    ...(st.some(d => d.today || !d.rec) ? [tx('O dia de hoje e os dias sem registos não entram nas médias.')] : [])];
 }
 function download(name, text, type) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { toast('Transferência indisponível aqui: usa Copiar'); }
@@ -940,7 +1000,9 @@ function csv() {
 const A = {
   tab(d) { if (tab !== d.v) { enter = true; tabTap = true; if (d.v === 'hist') viewDay = day0(Date.now()); } if (d.v === 'more') msub = ''; tab = d.v; render(true); scrollTo({ top: 0 }); },
   tabhist() { enter = true; tabTap = true; tab = 'hist'; viewDay = day0(Date.now()); render(true); scrollTo({ top: 0 }); },
-  sub(d) { if (sub !== d.v) enter = true; sub = d.v; render(true); },
+  morehealth() { healthN += 40; render(true); },
+  repper(d) { if (d.v === 'x' && repP.k !== 'x') { const r = repRange(); repP = { k: 'x', a: r.from, b: r.last }; } else repP = { ...repP, k: d.v }; repChanged(); },
+  sub(d) { if (sub !== d.v) { enter = true; healthN = 40; } sub = d.v; render(true); },
   hsub(d) { if (hsub !== d.v) enter = true; hsub = d.v; render(true); },
   msub(d) { enter = true; msub = d.v || ''; render(true); scrollTo({ top: 0 }); },
   openask() { if (ASK_ON()) return ASK_ACTIONS.askopen(); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); const el = $('#askq'); if (el) el.focus(); },
@@ -1029,7 +1091,7 @@ const A = {
     if (r.k === 'med' && !r.name) return toast('Indica o nome');
     if (r.k === 'stash' && !(r.ml > 0)) return toast('Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
-    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida');
+    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return toast('Indica pelo menos uma medida'); if (msForm(r, () => A.save(), draftNew ? null : draft0)) return; // (grams in the kilos, millimetres, values in the wrong place: asked first)
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return toast('Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast('Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
@@ -1043,7 +1105,7 @@ const A = {
   },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
-  summary(d) { const t = summaryText(d.v); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3><textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
+  summary(d) { const day = d.v === 'day', t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<textarea id="sumtx" readonly style="min-height:46dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div>`); },
   sumcopy() { copy($('#sumtx').value); },
   sumshare() { navigator.share({ title: 'Resumo: ' + S().name, text: $('#sumtx').value }).catch(() => { }); },
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
@@ -1077,7 +1139,7 @@ document.addEventListener('change', async e => {
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');
-    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
+    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else if ((d.s === 'bw' || d.s === 'bl') && v !== '') { if (!(v > 0)) { el.value = nShow(uIn(d.s, S()[d.s])); return toast('Indica um número acima de zero'); } const x = uOut(d.s, v); if (msBirth(d.s, x, v)) { el.value = S()[d.s] ? nShow(uIn(d.s, S()[d.s])) : ''; return; } setS({ [d.s]: x }, true); render(true); } else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
     if (d.s === 'cal') render(true);
     renderHdr();
   } else if (d.m) {
@@ -1176,6 +1238,7 @@ async function checkNotify() {
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
 if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (NATIVE && typeof invStart === 'function') invStart(); // (a cloud.js of before, in an update cut halfway, has no invites: the clock and the sync below go on) «Abrir na app» (version 104): the app may have been opened by an invite
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab

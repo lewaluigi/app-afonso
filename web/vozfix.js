@@ -18,7 +18,7 @@ const VF_FUN = {
   pt: VF_W('a o as os ao aos de do da dos das e em no na nos nas um uma com por para que ha foi fez deu dei se lhe ele ela mas ja mais muito pouco tem teve esta estava esteve ficou meu minha bebe nao lado uns umas'),
   en: VF_W('a an the of at on in and then for to from he she it was is had has did with about around ago his her him some also no'),
   es: VF_W('a al el la los las de del y e en con por para que se le lo un una unos hace hizo ya muy no lado sobre estaba estuvo'),
-  fr: VF_W('a au aux le la les de du des et en avec pour que il elle un une est ai vers son sa ce cote etait tres')
+  fr: VF_W('a au aux le la les de du des et en avec pour que il elle un une est ai vers son sa ce cote etait tres depuis')
 };
 const VF_HES = { pt: /^(hum+|hm+|ahn|ah|eh+|ehm|uhm|pronto|ne|olha|olhe)$/, en: /^(um+|uh+|er+|erm|hmm+|hm+|ah)$/, es: /^(eh+|em+|mm+|hmm+|pues|ehm)$/, fr: /^(euh+|bah|ben|hum+|hm+|heu)$/ };
 // Fillers that are words too: out only before a number or an article ("tipo 10 minutos", "like an hour").
@@ -62,21 +62,81 @@ const vfNear1 = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.
 const VF_STARS = { pt: { m: 'mamada', c: 'cocó', x: 'xixi', b: 'biberão', f: 'fralda' }, en: { p: 'poo', b: 'bottle', w: 'wee' }, es: { c: 'caca', p: 'pis', m: 'toma' }, fr: { c: 'caca', p: 'pipi', t: 'tétée' } };
 // Words that say the quantity is of milk (an absurd "120.000 litros" next to them is 120 ml)
 const VF_MILK = /(leite|leche|lait|milk|biber|bottle|mamadeira|f[oó]rmula|formule|formula|bebeu|bebió|bebio|tomó|tomo|drank|a bu|beb[eé]u|ml)/i;
+// Everyday words of the baby's body, things and moods that no list of actions has (104, T-18): real words, never cut in
+// two nor changed into the nearest action word ("rabinho" is not "banho", "arroto" is not "arroz", "bottom" is not
+// "bottle", "braços" is not "bruços").
+const VF_PLAIN = {
+  pt: VF_W('medida medidas debaixo baixou dormido adormecido limpa limpas sequinha sequinho enxuta medico medica rabinho rabinhos rabo rabos bumbum nalga nalgas virilha virilhas cocozao xixizao dedo dedos dedinho dedinhos perna pernas perninha perninhas braco bracos bracinho bracinhos pescoco orelha orelhas orelhinha ouvido ouvidos sovaco axila testa bochecha bochechas umbigo barriguinha gengiva gengivas cabelo cabelinho unha unhas carrinho carrinhos fraldario parque parquinho espreguicadeira cadeirinha alcofa berco chupeta chucha pomada toalhita toalhitas sozinha sozinho arroto arrotos arrotinho gargalhada gargalhadas gargalhadinha suado suada suadinho suadinha febrao cansadinho cansadinha acordado acordada adormecido adormecida sossegado sossegada termometro seringa'),
+  en: VF_W('scoop scoops teaspoon teaspoons tablespoon tablespoons teaspoonful teaspoonfuls sachet sachets ampoule ampoules longer bottom bottoms bum armpit forehead bouncer spoon spoons spoonful spoonfuls sleepy playmat stood stand standing cot crib pram buggy dummy pacifier sweaty thermometer syringe tired unsettled gums cheeks'),
+  es: VF_W('cazo cazos cacito cacitos medida medidas acabo acabe termino termine paro pare comenzo empezo solto dormido bajo medico culito culete nalgas dedo dedito deditos parque despierto despierta sobaco axila oido oreja orejas frente mejilla mejillas encias cuello brazo brazos pierna piernas carrito cuna chupete pomada toallitas eructo eructos sudado sudada termometro jeringa'),
+  fr: VF_W('dosette dosettes mesure mesures tombee seche medecin cote cotes fesses derriere aisselle oreille oreilles front joue joues gencives cuisse cuisses bras jambe jambes promenade promenades tapis histoire histoires eveille eveillee poussette berceau tetine sucette pommade lingettes rot rots transpire transpiree thermometre seringue')
+};
 // The small amounts of a medicine, said or written with a fraction, are put in figures before anything else is read:
 // "um vírgula vinte e cinco ml", "dois ml e meio", "2 e meio ml", "1 1/2 ml", ",5 ml", "one point two five ml". Read by
 // halves, each of these gave another dose. Only next to a unit, and never the hour that comes before ("às 2 e meia gotas").
 const VF_DU = '(?:mls?|mililitros?|millilit(?:re|er)s?|gotas?|gotinhas?|drops?|gouttes?|supositórios?|supositorios?|suppositor(?:y|ies)|suppositoires?|comprimidos?|tablets?|pills?|comprimés?|comprimes?|saquetas?|sobres?|sachets?|colher(?:es)?|cucharad(?:it)?as?|spoons?|(?:tea|table)spoons?|cuill[eè]res?)(?![\\p{L}\\d])';
+// Milligrams said with a decimal in words ("um vírgula vinte e cinco mg"), written from the point (".625 mg") or with a space in
+// the thousands ("1 500 mg"): one number, before anything reads only its last part
+function vfMg(s, L) {
+  const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, sep = L === 'en' ? '.' : ',', TH = L === 'en' ? ',' : '.', U = '(?=\\s*(?:mg|miligramas?|milligram(?:me)?s?|miligramos?|mcg|microgramas?|micrograms?|ui|iu|unidades|units)(?![\\p{L}]))';
+  const v = w => { if (/^\d+$/.test(w)) return w; const f = VF_FLAT(w.toLowerCase()); return /^(zero|cero|oh)$/.test(f) ? '0' : typeof N[f] === 'number' && N[f] === Math.floor(N[f]) && N[f] < 100 ? String(N[f]) : null; };
+  // the words of a number to its digits: "vinte e cinco" 25, "zero cinco" 05, "two five" 25
+  const num = t => { let o = '', ten = false; for (const w of t.toLowerCase().split(/[\s-]+/).filter(Boolean)) { if (/^(e|y|et|and)$/.test(w)) { if (!ten) return null; continue; } const x = v(w); if (x == null) return null; if (ten && x.length === 1 && x !== '0') o = o.slice(0, -1) + x; else o += x; ten = /^[2-9]0$/.test(x) && !/^\d/.test(w); } return o || null; };
+  // a whole number said in words, "sessenta e dois" 62, "trezentos e doze" 312, "mil e duzentos" 1200; null when it is not one number
+  const AND = /^(?:e|y|et|and)$/, BIG = { zero: 0, cero: 0, oh: 0, mil: 1000, mille: 1000, thousand: 1000, cem: 100, cento: 100, cien: 100, ciento: 100, cent: 100, cents: 100, hundred: 100 }, numOf = t => { const f = VF_FLAT(t.toLowerCase()); return /^\d+$/.test(f) ? +f : f in BIG ? BIG[f] : typeof N[f] === 'number' && N[f] === Math.floor(N[f]) ? N[f] : null; };
+  // (last: how big the piece before is, 5 at the start, 4 thousand, 3 hundreds, 2 tens, 1.5 the French "dix", 1 done)
+  const val = W => {
+    let tot = 0, cur = 0, last = 5, and = true;
+    for (const t of W) {
+      if (AND.test(VF_FLAT(t.toLowerCase()))) { if (and) return null; and = true; continue; }
+      const x = numOf(t); if (x == null) return null; and = false;
+      if (x === 1000) { if (last === 4 || tot) return null; tot = (cur || 1) * 1000; cur = 0; last = 4; }
+      else if (x === 0) { if (W.length > 1) return null; last = 1; }
+      else if (x === 100 && last === 1 && cur < 10 && (L === 'en' || L === 'fr')) { cur *= 100; last = 3; }
+      else if (x >= 100) { if (last <= 3) return null; cur += x; last = x % 100 ? 1 : 3; }
+      else if (x === 20 && L === 'fr' && last === 1 && cur % 100 === 4) { cur += 76; last = 2; }
+      else if (x >= 20) { if (last <= 2) return null; cur += x; last = x % 10 ? 1 : 2; }
+      else if (x >= 10) { if (!(last > 2 || L === 'fr' && last === 2 && (cur % 100 === 60 || cur % 100 === 80))) return null; cur += x; last = x === 10 && L === 'fr' ? 1.5 : 1; }
+      else { if (last <= 1 || last === 1.5 && x < 7) return null; cur += x; last = 1; }
+    }
+    return and ? null : tot + cur;
+  };
+  // the number that ends a list of words, and what comes before it; null when more numbers are before it and it is not clear
+  const tail = t => { const P = t.split(/([\s-]+)/).filter(x => x !== ''); let i = P.length; while (i > 0 && (/^[\s-]+$/.test(P[i - 1]) || numOf(P[i - 1]) != null || AND.test(VF_FLAT(P[i - 1].toLowerCase())))) i--; while (i < P.length && (/^[\s-]+$/.test(P[i]) || AND.test(VF_FLAT(P[i].toLowerCase())))) i++; const W = P.slice(i).filter(x => !/^[\s-]+$/.test(x)); return { before: P.slice(0, i).join(''), W, v: W.length ? val(W) : null }; };
+  const w = '[\\p{L}\\d]+', C = '(?:v[ií]rgula|ponto|coma|punto|virgule|point|comma)';
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,])((?:${w}[\\s-]+){0,9})${C}\\s+((?:${w}[\\s-]+){0,4}?${w})${U}`, 'giu'), (m, a, b) => { const d = num(b), T = tail(a.trim() ? a.trim() : ''); if (d == null) return m; if (!T.W.length) return `${a}0${sep}${d}`; if (T.v == null) { VF_ASK = true; return m; } return `${T.before}${T.v}${sep}${d}`; });
+  // "sessenta e dois e meio mg", and "mil e duzentos miligramas": the whole number, never only its end
+  { const HF = { pt: 'e\\s+mei[oa]', en: 'and\\s+a\\s+half', es: 'y\\s+medi[oa]', fr: 'et\\s+demie?' }[L] || 'e\\s+mei[oa]';
+    s = s.replace(new RegExp(`(?<![\\p{L}\\d.,])((?:${w}[\\s-]+){1,9})${HF}${U}`, 'giu'), (m, a) => { const T = tail(a.trim()); return T.v == null ? m : `${T.before}${T.v}${sep}5`; });
+    s = s.replace(new RegExp(`(?<![\\p{L}\\d.,])((?:${w}[\\s-]+){0,8}${w})${U}`, 'giu'), (m, a) => { const T = tail(a); return T.v == null || T.W.length < 2 && numOf(T.W[0]) !== 1000 || T.W.every(x => /^\d+$/.test(x)) || !T.W.some(x => numOf(x) === 1000) ? m : (VF_ASK = true, T.before + T.v); }); /* a thousand mg is asked */ }
+  s = s.replace(new RegExp(`(?<![\\d.,])[.,](\\d+)${U}`, 'giu'), (m, d) => `0${sep}${d}`);
+  return s.replace(new RegExp(`(?<![\\d.,:h]|(?<![\\p{L}])(?:[àa]s?|at|las?|pelas|vers)\\s)([1-4])[ \\u00a0\\u202f](\\d{3})${U}`, 'giu'), (m, a, b) => a + TH + b);
+}
+// "brufen e ben-u-ron às 16h, 5 ml e 3 ml": the first dose is of the first name. "era para dar 5 ml de brufen mas só tomou 3 ml":
+// what counts is what was taken. Both are written the plain way, and the dose is asked before it is kept
+function vfTwo(s, L) {
+  if (typeof scMeds !== 'function') return s; const D = '(\\d+(?:[.,]\\d+)?)', U = '(ml|mg|gotas?|drops?|gouttes?)', A = '(?:e|y|et|and)', m1 = t => scMeds(VF_FLAT(t.toLowerCase())).length > 0 || lgL().med.test(lgNorm(t)), v = t => parseFloat(t.replace(',', '.'));
+  const w = s.replace(new RegExp(`(?<![\\p{L}\\d])(?=(\\p{L}[\\p{L}-]*(?:\\s+(?!${A}\\s)\\p{L}\\d{0,2}(?![\\p{L}\\d-]))?))\\1\\s+${A}\\s+(\\p{L}[\\p{L}-]*(?:\\s+\\p{L}\\d{0,2}(?![\\p{L}\\d-])(?!\\s*\\d{1,2}(?:[:h]|\\s*[,;]))(?<![\\s][àa]))?)((?:\\s+(?:[àa]s?|at|a\\s+las?)\\s*\\d{1,2}(?:(?:\\s?h|:)\\d{0,2}(?![\\p{L}]))?(?:\\s*[ap]m)?)?)\\s*[,:]?\\s+${D}\\s*${U}?\\s+${A}\\s+${D}\\s*${U}(?![\\p{L}])(?:\\s+(?:respe[c]?tivamente|respectively|respectivement))?`, 'giu'),
+    (m, a, b, h, x, ux, y, uy) => { if (!m1(a) || !m1(b)) return m; VF_ASK = true; return `${a} ${x} ${ux || uy}${h} ${{ pt: 'e', en: 'and', es: 'y', fr: 'et' }[L] || 'e'} ${b} ${y} ${uy}${h}`; });
+  const G = { pt: ['(?:(?:era|eram|devia|tinha)\\s+(?:para|de|que|pra)?\\s*(?:lhe\\s+)?(?:dar|tomar)|preparei|medi)', '(?:de|do|da)', '(?:mas|e|s[oó] que|por[eé]m)', '(?:(?:ele|ela|o\\s+beb[eé]|a\\s+beb[eé])\\s+)?(?:(?:s[oó]|apenas)\\s+(?:lhe\\s+)?(?:tomou|bebeu|engoliu|dei|aceitou|quis)|(?:dei|tomou|bebeu)(?:-lhe)?\\s+(?:s[oó]|apenas))', 'dei'], en: ["(?:(?:i\\s+)?(?:was|were)\\s+(?:meant|supposed|going)|(?:i\\s+)?(?:had|wanted))\\s+to\\s+(?:give|take|have)", 'of', '(?:but|and)', '(?:(?:he|she)\\s+)?only\\s+(?:took|had|drank|swallowed|gave)', 'gave'],
+    es: ['(?:era|eran|hab[ií]a|ten[ií]a)\\s+(?:para|que)\\s+(?:dar(?:le)?|tomar)', '(?:de|del)', '(?:pero|y)', '(?:s[oó]lo|solamente)\\s+(?:se\\s+)?(?:tom[oó]|bebi[oó]|trag[oó]|di)', 'di'], fr: ["(?:il\\s+fallait|je\\s+devais|on\\s+devait|c'[eé]tait\\s+pour)\\s+(?:lui\\s+)?donner", "(?:de|du|d['’])", '(?:mais|et)', "(?:(?:il|elle)\\s+)?(?:n['’](?:en\\s+)?a\\s+(?:pris|bu|aval[eé])\\s+que|a\\s+seulement\\s+(?:pris|bu|aval[eé])|j'ai\\s+donn[eé]\\s+seulement)", 'donné'] }[L] || null;
+  if (!G) return w;
+  return w.replace(new RegExp(`(?:(${G[0]})\\s+)?(?<![\\d.,])${D}\\s*${U}((?:\\s+${G[1]})?\\s*[\\p{L}-]+)((?:\\s+(?:[àa]s?|at|a\\s+las?)\\s*\\d{1,2}(?:(?:\\s?h|:)\\d{0,2}(?![\\p{L}]))?)?)\\s*,?\\s+(?:${G[2]}\\s+)?${G[3]}\\s+${D}\\s*(${U.slice(1)}(?![\\p{L}])`, 'giu'),
+    (m, was, x, ux, med, h, y, uy, at) => { const o = /^\s+(?:de|do|da|of|del|du|d['’])\s*([\p{L}-]+)/iu.exec(w.slice(at + m.length)); if (o && m1(o[1]) && !lgNorm(med).includes(lgNorm(o[1]))) return m; // (another medicine: "e só dei 3 ml de ben-u-ron")
+      if (!m1(med) || !(v(y) < v(x)) || ux.toLowerCase() !== uy.toLowerCase()) return m; VF_ASK = true; return `${was ? G[4] + ' ' : ''}${y} ${uy}${med}${h}`; });
+}
 function vfDose(s, L) {
+  if (L === 'fr') s = s.replace(/(\b(?:mls?|mg|demie?|gouttes?)\s+)d['’](?=(\p{L}+))/giu, (m, a, w) => typeof scMeds === 'function' && scMeds(VF_FLAT(w.toLowerCase())).length ? a + 'de ' : m); // ("trois ml et demi d'Advil")
   const N = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, flat = w => VF_FLAT(w.toLowerCase()), sep = L === 'en' ? '.' : ',', out = v => String(v).replace('.', sep);
   const val = w => { if (/^\d+$/.test(w)) return +w; const f = flat(w); return /^(zero|cero|oh)$/.test(f) ? 0 : typeof N[f] === 'number' ? N[f] : null; };
-  const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && lgL().med.test(lgNorm(s));
+  const W = '(\\d{1,2}|[\\p{L}]+)', J = '(?:e|y|et|and)', med = typeof lgL === 'function' && typeof lgNorm === 'function' && (lgL().med.test(lgNorm(s)) || typeof scMeds === 'function' && scMeds(VF_FLAT(s.toLowerCase())).length > 0);
   // "brufen 40 mg/ml, 2,5 ml": what the bottle says is not an amount given. Only when the same part of the sentence has
   // another amount. Whenever a bottle is said, the dose of every medicine in the sentence is asked (VF_BOTTLE: the volumes
   // said), found or not: which amount belongs to which medicine cannot be told for sure. Only medicines come in mg/ml, so a
   // name written wrong ("brufem 100 mg/5 ml") counts too
   const CONC = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|um|uma|un|uno|one)\s*(?:mg|mcg|miligramas?|milligrams?|miligramos?|milligrammes?)\s*(?:\/|por|per|par)\s*(?:cada\s+)?(\d+(?:[.,]\d+)?\s*)?(?:mls?|mililitros?|millilit(?:re|er)s?)(?![\p{L}])/giu;
   if (CONC.test(s)) {
-    CONC.lastIndex = 0; VF_BOTTLE = [];
+    CONC.lastIndex = 0; VF_BOTTLE = []; VF_BOTTLE.mg = [];
     const amt = new RegExp(`(?:\\d|(?<![\\p{L}])(?!(?:em|in|en|de|da|do|as|of|the|les|las|los|par|por|per)\\s)[\\p{L}]{2,})\\s*${VF_DU}`, 'iu'), BR = '\u0001';
     const milk = new RegExp(`[\\p{L}\\d.,]+\\s*${VF_DU}\\s+(?:(?:de |of |du |d['’])(?:leite|leche|milk|lait|f[oó]rmula|formula|[aá]gua|agua|water|eau|breast)|(?:formula|milk|breast))(?![\\p{L}])`, 'giu'); // "15 ml de leite" is not the dose
     const cut = t => t.replace(/[;!?]|\.(?!\d)/g, BR)
@@ -87,7 +147,7 @@ function vfDose(s, L) {
       .replace(/(?<![\p{L}])(?:depois|entretanto|mas|then|after|but|después|despues|luego|pero|puis|ensuite|après|mais|bebeu|bebia|tomou|mamou|comeu|drank|drink|ate|fed|bebió|bebio|tomó|comió|mamó|bu|mangé|tété)(?![\p{L}])/giu, BR).split(BR);
     s = s.replace(CONC, (m, q, at, all) => {
       const near = cut(all.slice(0, at)).pop() + ' ' + cut(' ' + all.slice(at + m.length))[0];
-      VF_BOTTLE.push(q ? q.trim() + ' ml' : '');
+      VF_BOTTLE.push(q ? q.trim() + ' ml' : ''); VF_BOTTLE.mg.push(parseFloat(m.replace(',', '.')));
       // the medicine of this bottle has to be one the app knows: "amoxicilina 250 mg/5 ml, 4 ml, e brufen 3 ml" lost the first one in silence
       const nn = lgNorm(near), known = lgL().med.test(nn) || lgMeds().some(x => nn.includes(lgNorm(x.name).split(' ')[0]));
       return med && known && amt.test(near.replace(milk, ' ')) ? '\u0002' : m; }); // (a name written wrong is mended further on, and needs the words that were there)
@@ -117,6 +177,8 @@ function vfDose(s, L) {
     return d == null || d.length > 3 ? m : `${i}${sep}${d} `; });
   // "dois ml e meio", "2 ml and a half"; "dois e meio ml", "two and a half ml"
   const HALF = '(?:mei[oa]|medi[oa]|demie?|(?:a |one )?half)', ONE = /^(?:gota|gotinha|drop|goutte|suposit[óo]rio|suppository|suppositoire|comprimido|tablet|pill|comprim[ée]|saqueta|sobre|sachet|colher|cuchara\p{L}*|spoon|teaspoon|tablespoon|cuill[eè]re)$/iu;
+  // "quarenta e quatro ml e meio": the number first in figures
+  s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])([\\p{L}]+)(?:\\s+(?:e|y|and)\\s+|[\\s-]+)([\\p{L}]+)(?=\\s*${VF_DU}\\s+${J}\\s+${HALF}(?![\\p{L}]))`, 'giu'), (m, a, b, off, all) => { const x = val(a), y = val(b); return x >= 20 && x < 100 && x % 10 === 0 && y > 0 && y < 10 && !hour(all, off) ? String(x + y) : m; });
   s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])${W}(\\s*)(${VF_DU})\\s+${J}\\s+${HALF}(?=\\s*(?:$|[,.;!?])|\\s+(?:de|do|da|of|d['’]|du|del|às|as|a las|at|à|há|ha|hace|il y a|ago|agora|now|ahora|${J})(?![\\p{L}]))`, 'giu'), (m, a, sp, u, off, all) => { const i = val(a); return i == null || i > 20 && !(/^\d/.test(a) && !/\s(?:meia|media)$/i.test(m)) || long(all, off) ? m : `${i}${sep}5 ${u}`; });
   s = s.replace(new RegExp(`(?<![\\p{L}\\d.,:-])${W}\\s+${J}\\s+(${HALF})(,?)\\s+(?=(${VF_DU}))`, 'giu'), (m, a, h, c, u, off, all) => { const i = val(a); if (i == null) return m;
     if (before(all, off) && !hour(all, off) && ONE.test(u)) VF_ASK = true; // "hoje de manhã 10 e meio comprimido"
@@ -133,12 +195,41 @@ function vfDose(s, L) {
   s = s.replace(new RegExp(`(?<![\\d/.,:])(?:(\\d{1,2})\\s+(?:${J}\\s+)?)?([1-3])/([2-4])\\s*(?=(${VF_DU}))`, 'giu'), (m, a, x, y, u, off, all) => { if (+x >= +y) return m; const f = +(+x / +y).toFixed(2); return a && (before(all, off) || +a > 1 && ONE.test(u)) ? `${a} ${out(f)} ` : `${out((a ? +a : 0) + f)} `; });
   return s;
 }
+// "dei 5 ml de brufen, afinal foram 3 ml", "actually it was 3 ml": the second amount takes the place of the first, like "não, 3 ml".
+// Only when the same unit was said before: "bebeu 90 ml, afinal foram duas fraldas" is another thing
+function vfAfter(s, L) {
+  const [was, say] = { en: ["(?:but )?(?:actually|in the end|in fact)\\s+(?:it was|it were|they were|i gave|he had|she had|was)(?: only| just)?", 'i mean'], es: ['(?:pero )?(?:al final|en realidad)\\s+(?:fueron|fue|eran|era|le di)(?: solo| sólo)?', 'digo'], fr: ["(?:mais )?(?:finalement|en fait|en réalité)[\\s,]+(?:c['’]était|c['’]etait|c['’]étaient|j['’]ai donné|il y avait)(?: seulement)?", 'je veux dire'] }[L] || ['(?:mas )?(?:afinal|na verdade|na realidade)[\\s,]+(?:foram|foi|eram|era|dei|deu)(?: só| so| apenas)?', 'digo'];
+  return s.replace(new RegExp(`[,.;]?\\s*(?<![\\p{L}])${was}\\s+(?=(?:\\d+(?:[.,]\\d+)?|[\\p{L}]+(?: (?:e|y|et|and) [\\p{L}]+)?)\\s*(${VF_DU}))`, 'giu'), (m, u, off, all) => new RegExp(`(?:\\d|\\s)${u.slice(0, 3)}`, 'iu').test(all.slice(0, off)) ? `, ${say} ` : m);
+}
 let VF_ASK = false, VF_BOTTLE = null; // an amount was put together from a comma out of place: the confirmation asks
-function vozFix(text, lang) {
+// "dois mil setecentos e quinze gramas": the thousands of a weight, said in words, are one number (read as 2 kg before)
+const VF_WEIGH = /(?<![\p{L}])(?:pes(?:a|ou|ava|o)|balan[çc]a|gramas?|gramos?|weigh\w*|weight|grams?|p[eè]se|pesait|poids|grammes?)(?![\p{L}])/iu;
+// "670 milímetros" is a length (the "mili" was read as millilitres), and "7 lb 4 oz" is one weight, never a weight and a bottle
+// (but "12 lb, 4 oz of formula at 10" is a weight and a bottle: after a comma or an "and" they are one only when nothing else follows)
+const VF_OZMILK = /^\s*(?:(?:of|de|du|d['’]|do|da|the|a|an|his|her|in|with|from|warm|full|expressed|breast|infant|baby|le|la|un)\s*)*(?:milk|breastmilk|formula|bottles?|feeds?|leite|f[óo]rmula|biber[ãa]o|mamadeiras?|mamad\w*|leche|biber[óo]n|tomas?|lait|biberon|t[ée]t[ée]e|water|[áa]gua|agua|eau)(?![\p{L}])/iu;
+const vfMeas = t => t.replace(/(\d+) ?(lbs?|pounds?|libras?|livres?)\.?(,)?(?: (and|e|y|et))? (\d{1,2}(?:[.,]\d+)?) ?(?:oz|ounces?|onças?|onzas?|onces?)(?![\p{L}])/giu, (m, a, u, comma, and, b, off, all) => {
+  const o = +b.replace(',', '.'), x = all.slice(off + m.length); if (o < 16 && VF_OZMILK.test(x) && !comma && !and) return m.replace(/(lbs?|pounds?|libras?|livres?)\.? ?(?=\d)/iu, '$1, '); if (!(o < 16) || VF_OZMILK.test(x) || (comma || and) && !/^\s*(?:$|[.,;!?](?!\d)|(?:and|e|y|et|but|mas|pero|mais|today|now|hoje|agora|hoy|ahora|maintenant)(?![\p{L}]))/iu.test(x)) return m;
+  return +(+a + o / 16).toFixed(3) + ' ' + u;
+});
+function vozFix(text, lang) { return vfMeas(vozFix2(vfMeas(String(text || '')), lang)).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
+function vozFix2(t, lang) {
+  if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
+  const L = vfLang(lang), a = L === 'pt' ? t.replace(/(?<![\p{L}])(duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)entas(?![\p{L}])/giu, '$1entos').replace(/(?<![\p{L}])quinhentas(?![\p{L}])/giu, 'quinhentos').replace(/(?<![\p{L}])duas mil(?![\p{L}])/giu, 'dois mil') : t;
+  return vozFix1(a.replace(/(?<![\p{L}\d.,:])(\d{1,2}) mil(?: (?:e|y))?(?: (\d{1,3}))? (?=gram[ao]s?(?![\p{L}]))/giu, (m, k, r) => k * 1000 + (r ? +r : 0) + ' '), lang).replace(/(?<![\p{L}\d.,])(?:(\d{1,2}) )?(?:mil|mille|thousand)(?: (?:e|y|and|et))?(?: (\d{1,3}))?(?![\p{L}\d]|[.,]\d)/giu, (m, k, r) => String((k ? +k : 1) * 1000 + (r ? +r : 0)));
+}
+function vozFix1(text, lang) {
   const L = vfLang(lang), DOM = VF_DOM[L] || VF_DOM.pt, FUN = VF_FUN[L] || VF_FUN.pt, NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}, known = w => DOM.has(w) || FUN.has(w) || NW[w] != null;
   VF_GUESS = [];
   let s = String(text || '').slice(0, 6000).replace(/…/g, ' ').replace(/\.{2,}/g, ' ');
-  VF_ASK = false; VF_BOTTLE = null; s = vfDose(s, L);
+  if (L === 'fr') s = s.replace(/\bet une? (?=(?:autre|deuxi[eè]me|seconde?)\b)/gi, "et l'"); // "une à 8h et une autre à 10h": never 8h01
+  // "14h mamou 12 min à esquerda", "10h 38,5 de febre": the hour that opens a piece is an hour, never how long. "2h de sono" is how long
+  if (L !== 'en') s = s.replace(/(^|[,;.]\s+)(\d{1,2}\s?h(?:\s?\d{2})?)(?=\s+(?!(?:de|do|da|a|e|y|et|of|seguid\w*|sem|sin|sans|sono|sue[ñn]o|sommeil|para|pour|cada|depois|despu[eé]s|apr[eè]s|antes|avant|mais|m[aá]s|no|na|ao|em|en|au|atr[aá]s)(?![\p{L}]))[\p{L}\d])/giu, (m, p, h) => parseInt(h) < 24 ? `${p}${L === 'es' ? 'a las' : L === 'fr' ? 'à' : 'às'} ${h}` : m);
+  // "abriu os olhos às 12h20" is waking up
+  s = s.replace({ pt: /\babriu (?:os olhos|o olho|os olhinhos)/gi, en: /\bopened (?:his|her|the|their) eyes\b/gi, es: /\babri[oó] (?:los ojos|los ojitos)/gi, fr: /\ba ouvert (?:les|ses) yeux\b/gi }[L] || /$^/, { pt: 'acordou', en: 'woke up', es: 'se despertó', fr: "s'est réveillé" }[L] || '');
+  // "dei às 10h, 5 ml de brufen": one thing given, at that hour
+  s = s.replace(/^((?:dei|demos|deu|tomou|gave|took|le di|di|tom[oó]|j['’]ai donn[eé]|donn[eé])(?:-lhe)?\s+(?:[àa]s?|at|a las?)\s*\d{1,2}(?:\s?h\s?\d{0,2}|:\d{2})?(?:\s*[ap]m)?)\s*,\s+(?=\d+(?:[.,]\d+)?\s*(?:ml|mg|gotas?|drops?|gouttes?)\b)/i, '$1 ');
+  VF_ASK = false; VF_BOTTLE = null; s = s.replace(L === 'es' ? /\ba partir de (?=las? \d)/gi : L === 'fr' ? /(^|\s)[àa] partir de (?=\d)/gi : /\ba partir d(?=as \d)/gi, L === 'es' ? 'a ' : L === 'fr' ? '$1à ' : 'às§').replace(/às§as /g, 'às '); s = vfTwo(vfDose(vfMg(s, L), L), L);
+  s = vfAfter(s, L);
   s = vfDictation(s, L, known);
   // "Ben-u-ron às 7, acho eu", "calpol at 7 I think": a word of doubt at the end of a phrase is not part of any value
   { const H = VF_HEDGE[L]; if (H) s = s.replace(new RegExp('(^|[\\s,;])(?:' + H + ')(?=\\s*(?:[,;.!?]|$))', 'giu'), '$1'); }
@@ -231,7 +322,7 @@ function vozFix(text, lang) {
     T = T.filter((t, i) => !(i && t.f.length >= 7 && t.f === T[i - 1].f && /^[a-z]+$/.test(t.f) && !known(t.f) && M0[t.f] == null && !GV.has(t.f))); // the same glued word twice
     // "vingt etun", "vinte euma", "veinte yuna": the "and" of a number glued to its unit, too short for the cut below
     for (let i = 1; i < T.length; i++) { const m = /^(e|y|et)(um|uma|un|una|une)$/.exec(T[i].f); if (m && NW[T[i - 1].f] >= 20 && NW[T[i - 1].f] < 100 && NW[T[i - 1].f] % 10 === 0) T.splice(i, 1, { w: T[i].w.slice(0, m[1].length), f: m[1], fix: 1 }, { w: T[i].w.slice(m[1].length), f: m[2], fix: 1 }); }
-    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M0[f] != null || GV.has(f)) continue;
+    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || (VF_PLAIN[L] || VF_PLAIN.pt).has(f) || M0[f] != null || GV.has(f)) continue;
       if (T[i + 1] && DOM.has(f + T[i + 1].f) || T[i - 1] && DOM.has(T[i - 1].f + f) || [...DOM].some(d => d.length > f.length && d.startsWith(f))) continue; // "mamade mamadeira": a word started
       let best = null; const tm = /^(meia|media|demie|quarto|cuarto|quart)/.exec(f);
       if (tm && [T[i - 1], T[i - 2]].some(x => x && /^(e|y|et)$/.test(x.f)) && f.length - tm[0].length >= 4) { T.splice(i, 1, { w: T[i].w.slice(0, tm[0].length), f: tm[0], fix: 1 }, { w: T[i].w.slice(tm[0].length), f: f.slice(tm[0].length), fix: 1 }); i++; continue; } // "uma hora e meiasoluçou"
@@ -433,6 +524,7 @@ function vozFix(text, lang) {
   let oc = vfCorrect(o.replace(/\b(\d{1,2}) \1:(\d\d)\b/g, '$1:$2'), L);
   // "às 13: 34 ml": a colon left without its minutes
   oc = oc.replace(/\b(\d{1,2}):\s+([0-5]\d)\b(?!\s*(?:ml|mls|mililitros?|millilitres?|gotas|gouttes|drops|graus|grados|degr[eé]s|degrees|g|gramas|gramos|grammes|grams|kg)\b)/gi, '$1:$2').replace(/\b(\d{1,2}):(?=\s|$)/g, '$1'); // ("22: 50" is 22:50)
+  oc = vfTwo(oc, L); // (once more: the numbers in words are digits only now)
   return L === 'es' ? oc.replace(/\s+o sea\b/gi, '') : oc;
 }
 // Dictation errors that change the sound of a word, from the real phones: the general shape, never a list of sentences.
@@ -470,6 +562,10 @@ function vfDictation(s, L, known) {
 function vfCorrect(s, L) {
   // "quiero este decir", "i um mean": a filler inside the words that start a correction
   for (const seq of VF_CORR2[L] || []) if (seq.length === 2) s = s.replace(new RegExp('\\b(' + seq[0] + ') (?:este|eh|em|pues|euh|uh|um|er|tipo|genre|bah|ahn)(?: ' + seq[1] + ')+\\b', 'gi'), '$1 ' + seq[1]);
+  // "4 ml at 5pm, not 2.5 ml", "4 ml à 17h, pas 2,5 ml": said not to be, so it is neither the amount nor a second one
+  if (L === 'en' || L === 'fr') s = s.replace(L === 'en' ? /\s*,?\s+(?:(?:and|but) )?not (\d+(?:[.,]\d+)?)\s?(ml|mg|mls|drops?|millilit(?:er|re)s?)?(?=\s*(?:[,.;!]|$))/gi : /\s*,?\s+(?:(?:et|mais) )?(?:non )?pas (\d+(?:[.,]\d+)?)\s?(ml|mg|gouttes?|millilitres?)?(?=\s*(?:[,.;!]|$))/gi, (m, v, u, off, all) => {
+    const had = [...all.slice(0, off).matchAll(/(?<![\d.,:])\d+(?:[.,]\d+)?\s?(ml|mg|mls|drops?|gouttes?|millilit(?:er|re)s?)\b/gi)].pop(); if (!had || u && had[1][1].toLowerCase() !== u[1].toLowerCase()) return m; VF_ASK = true; return '';
+  });
   let T = s.split(' '); const F = () => T.map(VF_FLAT);
   for (let guard = 0; guard < 6; guard++) {
     const f = F(); let done = false;
@@ -484,6 +580,18 @@ function vfCorrect(s, L) {
       const b = f[j] || ''; let cat = null;
       if (VF_SIDE.test(b)) cat = 'side'; else if (VF_PREP.test(b) && (/^\d/.test(f[j + 1] || '') || VF_NOON.test(f[j + 1] || '') || /^(las|la|quarter|half|um|meia)$/.test(f[j + 1] || '') && (/^\d/.test(f[j + 2] || '') || /^(past|to|quarto|hora)$/.test(f[j + 2] || '') || /^(of|an)$/.test(f[j + 2] || '')) || /^(a)$/.test(f[j + 1] || '') && /^(quarter)$/.test(f[j + 2] || '')) || /^\d{1,2}(h\d*|:\d\d)$/.test(b)) cat = 'time'; else if (/^\d+([.,]\d+)?$/.test(b)) cat = 'num';
       if (!cat) continue;
+      // "às 19h, não às 18h", "às 19h e não às 18h": what comes after is what it was not. ("às 19h não, às 18h" and
+      // "às 19h não às 18h", with no comma before, are someone putting the hour right)
+      if (cat === 'time' && mlen === 1 && /^(nao|no)$/.test(f[i]) && L !== 'en' && f[i + 1] !== ',' && (f[i - 1] === ',' && i > 1 && !(f[i - 2] === ',') || /^(e|y)$/.test(f[i - 1] || '')) && f.slice(Math.max(0, i - 7), i).some((w, q, A) => VF_PREP.test(w) && (/^\d/.test(A[q + 1] || '') || VF_NOON.test(A[q + 1] || '')))) {
+        let e = VF_PREP.test(f[j]) ? j + 2 : j + 1; while (/^(h|horas?|:\d\d|da|de|la|manha|tarde|noite|madrugada|manana|noche|e|y|meia|media)$/.test(f[e] || '') && !(/^(e|y|da|de)$/.test(f[e]) && !/^(meia|media|quarto|cuarto|la|manha|tarde|noite|madrugada|manana|noche|\d\d)$/.test(f[e + 1] || ''))) e++;
+        T.splice(i - 1, e - (i - 1)); done = true; continue;
+      }
+      // "4 ml de brufen às 17h, não 2,5 ml", "4 ml e não 2,5 ml": the amount after "não" is what it was not. With no comma it
+      // may be someone putting it right: the last one stays, as always, and the dose is asked
+      if (cat === 'num' && mlen === 1 && /^(nao|no|non|pas)$/.test(f[i]) && f[i + 1] !== ',') {
+        const u = VF_UNIT.test(f[j + 1] || '') ? 1 : 0, had = f.slice(Math.max(0, i - 9), i).some((w, q, A) => /^\d+([.,]\d+)?$/.test(w) && VF_UNIT.test(A[q + 1] || '') && (!u || VF_FLAT(A[q + 1])[0] === f[j + 1][0]));
+        if (had && !/^(h|horas?|hours?|heures?|min\w*)$/.test(f[j + 1] || '')) { VF_ASK = true; if (f[i - 1] === ',' && f[i - 2] !== ',' || /^(e|y|et|and)$/.test(f[i - 1] || '')) { T.splice(i - 1, j + 1 + u - (i - 1)); done = true; continue; } }
+      }
       // the same kind of value just before it
       let a = -1;
       for (let k = i - 1; k >= Math.max(0, i - 8); k--) {

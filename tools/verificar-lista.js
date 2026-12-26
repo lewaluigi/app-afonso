@@ -6,7 +6,7 @@ const DADOS102C = [['1', 'simCerto,simRede,simTres'], ['2', 'simSegundos,simRelo
 const DADOS102 = [['versoes', 'versoes,familiaAntiga,relogio,relogio101'], ['copias', 'copia,cheio,familiaRepoe'], ['familia', 'familia,meio'], ['janelas', 'janelas,janelaImporta,janelasCheio,janelaVelha,misturaCalada'], ['bebes', 'bebes,bebeParado']];
 module.exports = ({ add, app, A, V }) => {
   // base: a app abre, registar, navegar, tempo de resposta
-  app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('assistente', 'npal'); app('base', 'tempo', { so: true });
+  app('base', 'app'); app('base', 'registo'); app('base', 'facil'); app('base', 'demonstracao'); app('assistente', 'npal'); app('base', 'tempo', { so: true });
   // dados: cópias, sincronização, versões antigas
   app('copia', 'copia'); app('copia', 'robustez'); add('copia', 'dois-bebes', ['node', A('dois-bebes')]); add('copia', 'adversarial', ['node', A('adversarial')]); add('sincronizacao', 'adversarial3', ['node', A('adversarial3')]); add('sincronizacao', 'adversarial4', ['node', A('adversarial4')]); add('sincronizacao', 'mutacoes', ['node', A('mutacoes')]); add('copia', 'adversarial5', ['node', A('adversarial5')]); add('copia', 'adversarial6', ['node', A('adversarial6')]); add('copia', 'adversarial7', ['node', A('adversarial7')]); add('copia', 'adversarial8', ['node', A('adversarial8'), 'dozeOutro,dozeNoite,dozeEuMesmo,voltarAEntrar,pessoas,sonoDuplo,tempos']); add('copia', 'adversarial2', ['node', A('adversarial2')]); app('sincronizacao', 'servidor'); app('sincronizacao', 'migrar'); add('sincronizacao', 'convite', ['node', A('convite')]); add('sincronizacao', 'lerqr', ['node', A('lerqr')]); // «Ler QR» e «Abrir na app» (104)
   app('dados', 'dados');
