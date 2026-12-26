@@ -49,13 +49,19 @@ const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cim
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
 const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2 };
 const went = [], did = {};
+// T-105z: the page closed with the phone full. Who died is written down, the space is freed, the app is opened again and every
+// record is compared. The part still fails afterwards (the error is thrown again): this only says what happened
+const fechouSe = async (e, reabrir, comparar) => { porque(); sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); let d; try { await reabrir(); d = await comparar(); } catch (x) { d = { erro: String(x && x.message || x) }; } ok('6. telemóvel cheio: a página fechou-se; ao reabrir, os registos estão lá todos', d.antes > 200 && d.falta === 0 && d.mudados === 0, JSON.stringify(d)); throw Object.assign(new Error('a página fechou-se com o telemóvel cheio: ' + (e && e.message || e)), { dito: true }); };
 // T-105z: why a part stopped, taken at once. In 51910781370 the page died with the phone full, and two minutes later Android's
 // own log (Bluetooth falling every second, with no space) no longer reached that moment. Says who died, does not excuse it
-const porque = antes => { const agora = sh('pidof system_server'), n = shotN; log(`system_server ${antes || '?'} → ${agora || '?'}: ${antes && agora && antes !== agora ? 'o próprio Android reiniciou' : 'o Android não reiniciou'}; a app: ${sh('pidof ' + PKG) || 'não está a correr'}`);
+// the three that can die: Android itself, the app, and the WebView that draws its page (a process of its own)
+let vivos = null; const quem = () => ({ android: sh('pidof system_server'), app: sh('pidof ' + PKG), webview: sh('ps -A -o PID,NAME | grep webview.*sandboxed_process | sort | tr -s " " | tr "\\n" " "') });
+const morreu = (a, b) => !a ? 'sem saber quem estava vivo antes' : a.android !== b.android ? 'morreu o próprio Android (reiniciou), e a app com ele' : a.app !== b.app ? 'morreu a app; o Android não' : a.webview !== b.webview ? 'morreu o WebView que desenha a página; a app e o Android não' : 'não morreu nenhum dos três: só se perdeu a ligação do ensaio à página';
+const porque = () => { const agora = quem(), n = shotN; log(`quem morreu: ${morreu(vivos, agora)} · antes ${JSON.stringify(vivos)} · agora ${JSON.stringify(agora)}`);
   log('processos que morreram, e porquê:\n' + sh('logcat -d -v time -b events | grep -E "am_(kill|proc_died|crash|anr|low_memory|wtf)|boot_progress" | tail -40'));
   try { fs.writeFileSync(path.join(OUT, `logcat-erro-${n}.txt`), adb(['logcat', '-d', '-v', 'threadtime', '-b', 'main', '-b', 'system', '-b', 'crash', '-b', 'events'], { timeout: 60000 }).split('\n').slice(-30000).join('\n')); } catch (e) { log('sem o registo inteiro', String(e.message).slice(0, 80)); }
   log('erros à volta:\n' + sh('logcat -d -v time -b main -b system -b crash -t 4000 | grep -E "FATAL|Fatal signal|has died|Killing|lowmemory|lmkd|Watchdog|renderer|No space|ENOSPC" | grep -v bluetooth | tail -40')); };
-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length, sv = sh('pidof system_server'); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); porque(sv); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
+const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
 
 // ---------- Android (UIAutomator pelo adb) ----------
 // Only one UIAutomator client at a time: while Playwright's driver is alive "uiautomator dump" reads nothing.
@@ -125,7 +131,7 @@ async function getPage(timeout = 90000) {
     try {
       const wv = await device.webView({ pkg: PKG }, { timeout: 15000 }); const p = await wv.page();
       await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined', null, { timeout: 30000 });
-      page = p; return p;
+      page = p; vivos = quem(); return p;
     } catch (e) {
       last = e.message; await sleep(2000);
       // after the app really exits (back twice on Hoje) the activity gets a new WebView on the same process: the old
@@ -443,8 +449,8 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     // Android may clear caches right after the last file (51619003998: 37 MB came back): what is left is filled again, until 1 MB more does not fit
     let mais = umMB(); for (let k = 0; k < 8 && livre() >= 10000 && !semEspaco(mais); k++) { sh(`dd if=/dev/zero of=/data/local/tmp/cheioresto${k} bs=1048576 count=4096`, { timeout: 240000 }); await sleep(1500); mais = umMB(); }
     const semLugar = semEspaco(mais), l2 = livre(); log('escrever mais 1 MB:', mais.replace(/\s+/g, ' ').slice(0, 300));
-    const c0 = boasAntes, nid = await page.evaluate(() => { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); return id; }), rc = await page.evaluate(() => svCopy('diaria')); await page.evaluate(() => { tab = 'home'; msub = ''; closeSheet(); render(true); }); await sleep(500); shot('telemovel-cheio');
-    const cheio = await page.evaluate(async id => ({ aviso: document.querySelector('#bkwarn-slot').innerText, disco: LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).some(r => r.id === id), boas: await svMetas().then(l => l.length + ' lidas sem espaço').catch(e => String(e)) }), nid);
+    let c0, nid, rc, cheio; try { c0 = boasAntes; nid = await page.evaluate(() => { const id = newId(); put({ id, k: 'nappy', ts: Date.now(), w: 1 }, true); return id; }); rc = await page.evaluate(() => svCopy('diaria')); await page.evaluate(() => { tab = 'home'; msub = ''; closeSheet(); render(true); }); await sleep(500); shot('telemovel-cheio');
+    cheio = await page.evaluate(async id => ({ aviso: document.querySelector('#bkwarn-slot').innerText, disco: LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).some(r => r.id === id), boas: await svMetas().then(l => l.length + ' lidas sem espaço').catch(e => String(e)) }), nid); } catch (e) { await fechouSe(e, async () => { await restart(); await pronto(); }, async () => { const r = cmp(D, await disco()), m = cmp(D, await mem()); return { ...r, naMemoria: m, novo: nid || 'a página fechou-se antes de o registar', pediuRecuperar: (await folha()).slice(0, 120) }; }); }
     ok('6. telemóvel cheio (menos de 10 MB livres, ou já não se consegue escrever 1 MB)', l2 < 10000 || semLugar && l2 < 40000, `${l0} KB → ${l2} KB, mais 1 MB: ${semLugar ? 'sem espaço' : 'coube'}`); ok('6. telemóvel cheio: a cópia fez-se, ou a app avisa que não há espaço; nunca em silêncio', rc.ok || /\S/.test(cheio.aviso), J([rc, cheio.aviso]));
     sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); await restart(); await pronto(); const boas = await page.evaluate(async c0 => { const l = (await svMetas()).filter(m => m.why !== 'estragado'); return { faltam: c0.filter(k => !l.some(m => m.key === k)).length, lidas: await Promise.all(l.map(m => svRead(m).then(x => !!x))) }; }, c0); ok('6. telemóvel cheio: libertado o espaço, as cópias que havia estão lá e continuam boas', c0.length > 0 && boas.lidas.length > 0 && boas.lidas.every(x => x === true), J([c0.length, cheio.boas, boas]));
     d = cmp(D, await disco()); ok('6. telemóvel cheio: depois de libertar espaço não falta nenhum registo', d.antes > 200 && !d.falta && !d.mudados, J({ ...d, novo: cheio.disco }));

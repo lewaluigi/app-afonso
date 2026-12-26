@@ -669,8 +669,8 @@ Ficheiro: tests/emulador/correr.js
 
 ## 66b. exceção de uma parte engolida
 Ficheiro: tests/emulador/correr.js
--const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
-+const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', true, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', true, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
 
 ## 2.6b. estado a-testar escrito antes de saber se o emulador responde
 Ficheiro: tests/emulador/tentativa.sh
@@ -740,8 +740,8 @@ Ficheiro: tests/emulador/correr.js
 
 ## V3. erro com cara de ligação é logo emulador perdido
 Ficheiro: tests/emulador/correr.js
--const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
-+const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { lost(String(e.message)); } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { lost(String(e.message)); } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
 
 ## V4. o mínimo de verificações deixa de contar
 Ficheiro: tests/emulador/correr.js
@@ -797,3 +797,43 @@ Ficheiro: tests/emulador/correr.js
 Ficheiro: tests/emulador/correr.js
 -      if (SDK >= 26 && (semRede || emBaixo)) { try { fs.unlinkSync(path.join(OUT, 'app-aberta')); } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
 +      if (SDK >= 26 && (semRede || emBaixo)) { try {  } catch (x) { } lost(semRede ? 'o Android do emulador não tem internet' : `a página da app não responde também fora do emulador (${emBaixo})`); }
+
+## Z1. ao publicar, basta o emulador passar, com qualquer versão da página
+Ficheiro: tests/emulador/tentativa.sh
+-      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
++      if [ "$F" != passou ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
+
+## Z2. ao publicar, um emulador que não arranca não bloqueia
+Ficheiro: tests/emulador/tentativa.sh
+-      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
++      if [ "$F" = passou ] && [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
+
+## Z3. a versão da página nunca é pedida
+Ficheiro: .github/workflows/emulador.yml
+-        if: github.ref == 'refs/heads/main' && inputs.artefacto != '' && matrix.api >= 30
++        if: github.ref == 'refs/heads/outro' && inputs.artefacto != '' && matrix.api >= 30
+
+## Z4. página fechada com o telemóvel cheio: um registo em falta passa
+Ficheiro: tests/emulador/correr.js
+-const fechouSe = async (e, reabrir, comparar) => { porque(); sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); let d; try { await reabrir(); d = await comparar(); } catch (x) { d = { erro: String(x && x.message || x) }; } ok('6. telemóvel cheio: a página fechou-se; ao reabrir, os registos estão lá todos', d.antes > 200 && d.falta === 0 && d.mudados === 0, JSON.stringify(d)); throw Object.assign(new Error('a página fechou-se com o telemóvel cheio: ' + (e && e.message || e)), { dito: true }); };
++const fechouSe = async (e, reabrir, comparar) => { porque(); sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); let d; try { await reabrir(); d = await comparar(); } catch (x) { d = { erro: String(x && x.message || x) }; } ok('6. telemóvel cheio: a página fechou-se; ao reabrir, os registos estão lá todos', d.antes > 200 && d.mudados === 0, JSON.stringify(d)); throw Object.assign(new Error('a página fechou-se com o telemóvel cheio: ' + (e && e.message || e)), { dito: true }); };
+
+## Z5. página fechada com o telemóvel cheio: a parte deixa de falhar
+Ficheiro: tests/emulador/correr.js
+-const fechouSe = async (e, reabrir, comparar) => { porque(); sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); let d; try { await reabrir(); d = await comparar(); } catch (x) { d = { erro: String(x && x.message || x) }; } ok('6. telemóvel cheio: a página fechou-se; ao reabrir, os registos estão lá todos', d.antes > 200 && d.falta === 0 && d.mudados === 0, JSON.stringify(d)); throw Object.assign(new Error('a página fechou-se com o telemóvel cheio: ' + (e && e.message || e)), { dito: true }); };
++const fechouSe = async (e, reabrir, comparar) => { porque(); sh('rm -f /data/local/tmp/cheio*'); await sleep(1000); let d; try { await reabrir(); d = await comparar(); } catch (x) { d = { erro: String(x && x.message || x) }; } ok('6. telemóvel cheio: a página fechou-se; ao reabrir, os registos estão lá todos', d.antes > 200 && d.falta === 0 && d.mudados === 0, JSON.stringify(d)); return Object.assign(new Error('a página fechou-se com o telemóvel cheio: ' + (e && e.message || e)), { dito: true }); };
+
+## Z6. a prova do que morreu não se guarda
+Ficheiro: tests/emulador/correr.js
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
+
+## Z7. o disco cheio fica para a parte seguinte
+Ficheiro: tests/emulador/correr.js
+-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
++const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); if (!(e && e.dito)) porque(); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
+
+## Z8. o Android que reinicia é dado como a app que morreu
+Ficheiro: tests/emulador/correr.js
+-const morreu = (a, b) => !a ? 'sem saber quem estava vivo antes' : a.android !== b.android ? 'morreu o próprio Android (reiniciou), e a app com ele' : a.app !== b.app ? 'morreu a app; o Android não' : a.webview !== b.webview ? 'morreu o WebView que desenha a página; a app e o Android não' : 'não morreu nenhum dos três: só se perdeu a ligação do ensaio à página';
++const morreu = (a, b) => !a ? 'sem saber quem estava vivo antes' : false ? 'morreu o próprio Android (reiniciou), e a app com ele' : a.app !== b.app ? 'morreu a app; o Android não' : a.webview !== b.webview ? 'morreu o WebView que desenha a página; a app e o Android não' : 'não morreu nenhum dos três: só se perdeu a ligação do ensaio à página';

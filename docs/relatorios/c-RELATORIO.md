@@ -3,7 +3,7 @@
 Data: 22/12/2026 · versão 102 · as execuções citadas dizem o seu commit.
 
 ## O que está pior ou não está garantido
-- **Um APK pode ser publicado sem ter passado no emulador.** É o que foi pedido: se o emulador não arranca em três tentativas, o trabalho avisa «Emulador indisponível» e não bloqueia. O aviso fica à vista na execução e no resumo, e diz que o APK não foi testado.
+- **Um APK pode ser publicado sem ter passado no emulador.** É o que foi pedido: se o emulador não arranca em três tentativas, o trabalho avisa «Emulador indisponível» e não bloqueia. O aviso fica à vista na execução e no resumo, e diz que o APK não foi testado. **Mudou a 26/12, a pedido do dono:** ao publicar, o APK só sai se o emulador tiver aberto a versão nova da página. Sem emulador, já não sai (`f-publicacao-0aa9541.md`).
 - **No Android 6 (API 23) só se testa metade**: o APK de hoje nem instala na imagem do emulador (só traz código para processadores ARM), e o trabalho diz «não testado» sem bloquear. O `docs/live/apk.yml`, que entra com a publicação da 102 no live, constrói uma variante que instala e abre, mas aí o WebView é antigo demais para o teste ver a página («parcial»).
 - Nada disto foi testado num telemóvel real.
 

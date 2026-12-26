@@ -8,6 +8,7 @@
 #   nao-testado (a imagem do emulador não corre este APK: não há o que repetir; não bloqueia, mas di-lo) ·
 #   parcial (a app instala e abre, mas o WebView deste Android é antigo demais para o teste ver a página; não bloqueia, mas di-lo) ·
 #   sem ficheiro (o emulador não chegou a arrancar: repete).
+# Com VERSAO (só ao publicar), o veredicto também bloqueia se o emulador não abriu essa versão da página.
 # «passou» exige que o teste tenha chegado ao fim (resultado.json com "completo": true), não só a saída 0.
 set -u
 BASE=emulador-saida; MAX=3; ESPERA=${ESPERA:-30}
@@ -60,6 +61,11 @@ case "$1" in
         [ "${PRONTO:-true}" = true ] || P="as ferramentas do teste (npm, driver do Playwright ou APK publicado) não se conseguiram descarregar"
         F=indisponivel; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; L=warning; C=0;;
     esac
+    # publishing (VERSAO): only with the page of this version really opened. Not seen, or seen another: the APK does not go out
+    if [ -n "${VERSAO:-}" ] && [ $C = 0 ]; then
+      VI=$(grep -o '"appVer": *[0-9]*' "$BASE/tentativa-$N/resultado.json" 2>/dev/null | grep -o '[0-9]*$' | head -1)
+      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
+    fi
     echo "::$L title=Emulador::$M"; echo "$M" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "estado=$F" >> "${GITHUB_OUTPUT:-/dev/null}"; exit $C;;
   *) echo "uso: tentativa.sh correr|fechar|veredicto"; exit 2;;
 esac

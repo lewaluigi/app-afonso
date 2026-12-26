@@ -28,10 +28,16 @@
 
 **O que mudou no ensaio (T-105z):** quando uma parte pára, fica logo escrito se o Android reiniciou, que processos morreram e porquê, e o registo inteiro é guardado; o registo passa a ter 16 MB; e o disco é sempre libertado antes da parte seguinte. Nada disto desculpa a falha: uma parte que pára continua a bloquear.
 
+**Quem morreu (T-105z, segunda parte):** o ensaio compara o Android, a app e o WebView antes e depois, e diz qual deles morreu, ou se só se perdeu a ligação do ensaio à página. Depois liberta o espaço, reabre a app e compara os registos, um a um. A parte continua a falhar.
+
+## 3. O APK só sai com a página nova vista
+
+O emulador testou a página 104 e só avisou. Agora, ao publicar, o veredicto bloqueia se o emulador não tiver aberto a versão da página deste commit. Vale para os testes e para o live. Se o emulador não arrancar em três tentativas, o APK também não sai: antes saía com um aviso.
+
+## 4. Os erros de propósito do emulador
+
+O `7e0fc08` falhou em «Verificar tudo» ([51953442644](https://github.com/lewaluigi/app-afonso/actions/runs/51953442644)), 111 de 113: o 66b e o V3 já não encontravam a linha `const part`, mudada nesse commit. Os dois foram atualizados para a linha nova. Há mais oito (Z1 a Z8) para o que é novo. Não os corri antes desse push: `erros de propósito do emulador` não faz parte das zonas do `verificar.js`, e tem de se correr à mão quando se mexe em `tests/emulador/`.
+
 ## Provas
 
-`arranque.test.js`: 162 de 162; os três casos novos falhavam antes. `porta.test.js`: 64 de 64. `atualizar.test.js`: 34 de 34 na 105 e 32 de 32 no live. Cinco erros de propósito, cinco apanhados. A app (`web-beta/`) é igual à que o verificador aprovou.
-
-## Para a lista
-
-Se o site não sair, o emulador testa a página anterior e só avisa. O APK podia sair sem a página nova ter sido vista no emulador.
+`arranque.test.js`: 175 de 175. `porta.test.js`: 64 de 64. `atualizar.test.js`: 34 de 34 na 105 e 32 de 32 no live. A app (`web-beta/`) é igual à que o verificador aprovou.
