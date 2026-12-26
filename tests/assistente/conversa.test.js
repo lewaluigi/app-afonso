@@ -73,16 +73,17 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   // cancel: nothing kept
   const before = await p.evaluate(() => recs.size);
   await p.evaluate(() => { window.__say = ['fez xixi agora']; }); await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(300);
-  await p.click('#sheet [data-a="cvcancel"]'); await p.waitForTimeout(400);
+  await p.click('#sheet [data-a="cvcancel"]'); await p.waitForFunction(() => !micCur && !document.body.classList.contains('open'), null, { timeout: 8000 }).catch(() => { }); await p.waitForTimeout(400); // (waits for it to end, and the checks below say if it did)
   ok(!(await p.evaluate(() => document.body.classList.contains('open'))) && /cancelada/.test(await p.locator('#toast').innerText()) && await p.evaluate(() => recs.size) === before && !(await p.evaluate(() => !!micCur)), 'Cancelar: fecha, para o microfone e não guarda nada');
   // the sheet closed another way (Android back): the recording stops, nothing kept
   await p.evaluate(() => { window.__say = ['fez xixi agora']; }); await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(300);
-  await p.evaluate(() => closeSheet()); await p.waitForTimeout(600);
+  await p.evaluate(() => closeSheet()); await p.waitForFunction(() => !micCur && !cvRun, null, { timeout: 8000 }).catch(() => { }); await p.waitForTimeout(600);
   ok(!(await p.evaluate(() => !!micCur || !!cvRun)) && await p.evaluate(() => recs.size) === before, 'voltar do Android: a gravação para sem guardar');
   // the 5-minute limit (shortened here), with the warning first
-  await p.evaluate(() => { CV_TEST_MS = { warn: 600, max: 1200 }; window.__say = ['fez xixi agora']; }); await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(800);
-  ok(/Faltam 30 segundos/.test(await p.locator('#sheet .cvwarn').innerText().catch(() => '')), 'aviso antes do limite');
-  await p.waitForTimeout(900);
+  // the warning is written down when it appears, with the recording still on: looked for at a fixed moment, a slow machine looked too late (51953442644)
+  await p.evaluate(() => { CV_TEST_MS = { warn: 600, max: 3000 }; window.__say = ['fez xixi agora']; window.__avisos = []; window.__obs = new MutationObserver(() => { const w = document.querySelector('#sheet .cvwarn'); if (w && !w.hidden && w.offsetHeight > 0 && !__avisos.length) __avisos.push({ t: w.innerText, grava: !!micCur && !!cvRun }); }); __obs.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); });
+  await p.click('#lbar [data-a="lgmic"]'); await p.waitForFunction(() => !!micCur, null, { timeout: 5000 }).catch(() => { }); await p.waitForFunction(() => !micCur && document.querySelector('#sheet [data-a="lgsave"], #sheet [data-a="lgwans"]'), null, { timeout: 15000 }).catch(() => { });
+  const avisos = await p.evaluate(() => { __obs.disconnect(); return __avisos; }); ok(avisos.length === 1 && /Faltam 30 segundos/.test(avisos[0].t) && avisos[0].grava, 'aviso antes do limite, ainda a gravar', JSON.stringify(avisos));
   ok(!(await p.evaluate(() => !!micCur)) && await p.locator('#sheet [data-a="lgsave"], #sheet [data-a="lgwans"]').count() >= 1, 'no limite para sozinho e percebe o que ouviu');
   ok(await p.evaluate(() => CV_MAX_MS === 300000 && CV_WARN_MS === 270000), 'limites reais: 5 minutos, aviso aos 4:30');
   await p.evaluate(() => { CV_TEST_MS = null; closeSheet(); });
@@ -119,7 +120,7 @@ const C = require(path.join(__dirname, '../../web-beta/conversa.js'));
   // ---- 5. the whole text understood at the end (one sheet): summary, words, records by time, questions, save ----
   p = await page({ vosk: false }, () => { }, true);
   await p.evaluate(() => { window.__nano.status = 'unavailable'; nanoSt = { status: 'unavailable' }; window.__say = ['olha às 10 mamou na esquerda', 'depois fez um cocó castanho', 'há meia hora mamou outra vez na direita uns 15 minutos', 'deu-se também o biberão de 120 às 9:30', 'pronto deixa-me ver', 'e agora mudei a fralda tinha xixi e cocó']; });
-  await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(700);
+  await p.click('#lbar [data-a="lgmic"]'); await p.waitForTimeout(700); await p.waitForFunction(() => /xixi e cocó/.test((document.querySelector('#cvtext') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => { }); await p.click('#sheet [data-a="cvstop"]'); await p.waitForTimeout(700); await p.waitForSelector('#sheet .lgsum', { timeout: 8000 }).catch(() => { });
   const sum = await p.locator('#sheet .lgsum').innerText().catch(() => '');
   ok(/^Percebi 5 registos: /.test(sum) && /biberão de 120 ml às 9:30/.test(sum) && /peito às 10/.test(sum) && /fralda com cocó[,.]/.test(sum) && /peito há meia hora/.test(sum) && /fralda com xixi e cocó agora/.test(sum), 'resumo no topo em linguagem simples', sum);
   const order = await p.evaluate(() => lgDraft.filter(r => !r._unk).map(r => r._upd ? r.end : r.ts));

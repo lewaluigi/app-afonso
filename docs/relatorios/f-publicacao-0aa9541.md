@@ -41,3 +41,13 @@ O `7e0fc08` falhou em «Verificar tudo» ([51953442644](https://github.com/lewal
 ## Provas
 
 `arranque.test.js`: 175 de 175. `porta.test.js`: 64 de 64. `atualizar.test.js`: 34 de 34 na 105 e 32 de 32 no live. A app (`web-beta/`) é igual à que o verificador aprovou.
+
+## 5. A voz, na mesma execução 51953442644
+
+Passaram 30 de 31 partes. Falhou `conversa`, em «aviso antes do limite», e passou ao repetir sozinha.
+
+**Causa: é do ensaio.** O limite de 5 minutos está encurtado, e o aviso só ficava no ecrã entre os 0,6 e os 1,2 s. O ensaio olhava uma vez, 0,8 s depois do toque. Nessa execução a máquina do GitHub foi cerca de 30% mais lenta (1741 s contra 1313 s), e olhou tarde.
+
+**Correção:** o ensaio regista o aviso quando ele aparece e exige que a gravação ainda esteja a correr. Outras três esperas fixas do mesmo ficheiro passam a esperar pelo que verificam. Com a mesma carga, falharam 10 de 15 corridas do ensaio antigo e nenhuma de 15 do novo. Um aviso que nunca aparece, ou que só aparece depois de parar, continua a ser apanhado.
+
+Os 121 erros de propósito do emulador (os 113 e mais oito) foram todos apanhados nesta máquina, antes do push.
