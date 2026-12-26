@@ -1,0 +1,237 @@
+  br «dei meio ml de tylenol às nove e quarenta»
+    105   med 22 09:40  name=Tylenol  OUVI 0,5 ml
+  br «dei 2,5 ml de dipirona ao meio-dia»
+    105   med 22 12:00  name=Dipirona  OUVI 2,5 ml
+  br «ele não tomou o antibiótico das oito»
+    105   {+FALTA TOMA?} note 22 21:30  text=Ele não tomou o antibiótico das 8  «Não percebi outro medicamento nesta frase. | Registrar toma »
+  br «esqueci de dar a vitamina ontem»
+    105   {+FALTA TOMA?} note 21 15:00  text=Não dei a vitamina ontem  «Não percebi outro medicamento nesta frase. | Registrar toma »
+  br «mamou no peito esquerdo por quinze minutos às sete da noite»
+    105   breast 22 19:00 -19:15 s0=L s1=L
+* br «tomou mamadeira de 120 às 8, 150 às 11 e 90 às 14»
+    105 c bottle 22 08:00  ml=120 ; bottle 22 11:00  ml=150 ; bottle 22 14:00  ml=90
+    105 t bottle 22 11:00  ml=150 ; bottle 22 14:00  ml=90 ; bottle 22 20:00  ml=120
+    104 c {Na frase há mais do que ficou nos registros: 150, 90, 11:00, 14:00} bottle 22 20:00  ml=120  «Não percebi bem a hora. Foi às 20:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registros: 150, 90, 11:00, 14:00} bottle 22 20:00  ml=120  «Não percebi bem a hora: ficou 20:00 | × »
+  br «troquei a fralda às dez, tinha xixi e cocô»
+    105   nappy 22 10:00  w=1 d=1
+  br «fez cocô mole e amarelo faz meia hora»
+    105   nappy 22 21:00  w=0 d=1 col=yellow cons=soft
+  br «cochilou das duas às três e quinze»
+    105   {+FALTA TOMA?} sleep 22 14:00 -15:15  «Não percebi «cochilou das duas às três e quinze». Se foi um medicamento, não ficou nenhuma toma. Quer registra»
+  br «está com trinta e oito e meio de febre desde as seis»
+    105   temp 22 18:00  c=38.5
+  br «dei cinco ml de ibuprofeno, não, três ml, às quatro»
+    105   med 22 16:00  name=Ibuprofeno  «Não percebi outro medicamento nesta frase. | Registrar toma »
+  br «bebeu água sanitária»
+    105   [AVISO SEV 192] note 22 21:30  text=Bebeu água sanitária  «Não percebi nenhum medicamento nesta frase. | Registrar toma »
+  br «engoliu uma bateria de relógio»
+    105   [AVISO SEV 192] note 22 21:30  text=Engoliu uma bateria de relógio  «Não percebi nenhum medicamento nesta frase. | Registrar toma »
+  br «caiu do berço e bateu a cabeça»
+    105   [AVISO 192] note 22 21:30  text=Caiu do berço e bateu a cabeça  «Não percebi nenhum medicamento nesta frase. | Registrar toma »
+  br «pesou 5 quilos e 300 gramas»
+    105   growth 22 21:30  kg=5.3
+  br «mediu 61 centímetros»
+    105   growth 22 21:30  cm=61
+* br «a pediatra falou pra dar 3 ml de tylenol e eu dei às nove»
+    105   {Na frase há outra hora: 09:00 +FALTA TOMA? +POR PERCEBER} med 22 21:30  name=Pediatra falou  «Não percebi: «dei» | Hoje »
+    104   {Na frase há outra hora: 09:00 +POR PERCEBER} med 22 21:30  name=Tylenol  «Não percebi: «eu dei» | Hoje »
+  br «vou dar o remédio às seis»
+    105   {+FALTA TOMA?} note 22 21:30  text=vou dar o remédio às seis
+* br «dei dez gotinhas de simeticona às cinco»
+    105   med 22 17:00  name=Simeticone  OUVI 10 gotas
+    104 c med 22 17:00  name=Simeticone  «Não percebi bem a hora. Foi às 17:00? | Cancelar »
+    104 t med 22 17:00  name=Simeticone  «Não percebi bem a hora: ficou 17:00 | × »
+  br «tirei 90 ml de leite com a bomba às seis»
+    105   pump 22 18:00  ml=90
+* br «o meu marido tomou dipirona e o neném mamou às nove»
+    105   {+FALTA TOMA?} breast 22 21:00 -21:00
+    104   breast 22 21:00 -21:00 ; med 22 21:30  name=Dipirona
+  br «acordou às cinco e quinze e mamou dez minutos»
+    105   breast 22 21:20 -21:30 ; note 22 17:15  text=Acordou
+  br «comeu papinha de banana às onze e meia»
+    105   solid 22 11:30  food=papinha banana
+* br «mamou às 7, às 10 e às 13»
+    105   breast 22 10:00 -10:00 ; breast 22 13:00 -13:00 ; breast 22 19:00 -19:00
+    104 c {Na frase há mais do que ficou nos registros: 10:00, 13:00} breast 22 19:00 -19:00  «Não percebi bem a hora. Foi às 19:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registros: 10:00, 13:00} breast 22 19:00 -19:00  «Não percebi bem a hora: ficou 19:00 | × »
+  br «quanto de tylenol posso dar»
+    105     |  Perguntar | Fechar | quanto de tylenol posso dar | A app não indica doses de medicamentos. | Confirme na bula do medicamento, ou com o médic
+  br «dei tylenol às oito e dipirona às duas»
+    105   {Na frase há mais do que uma vez} med 22 14:00  name=Dipirona ; med 22 20:00  name=Tylenol
+  en «gave him two and a half ml of calpol at quarter past nine»
+    105   med 22 21:15  name=Calpol
+  en «calpol 2.5 ml at 9 and again at 1 pm»
+    105   med 22 13:00  name=Calpol ; med 22 21:00  name=Calpol
+  en «he didn't take his antibiotic this morning»
+    105   note 22 09:00  text=He didn't take his antibiotic this morning
+  en «forgot the vitamin D yesterday»
+    105   med 21 15:00  name=Vitamina D
+  en «she spat out the ibuprofen at ten»
+    105   med 22 10:00  name=Ibuprofen
+  en «gave half a suppository at midnight»
+    105   med 22 00:00  name=Suppository
+  en «gave nurofen 5 ml no 3 ml at eight»
+    105   med 22 20:00  name=Nurofen
+  en «the doctor said to give 4 ml of calpol»
+    105   note 22 21:30  text=the doctor said to give 4 ml of calpol
+  en «I gave 3 ml of calpol at 6 and she threw up at half past six»
+    105   med 22 18:00  name=Calpol ; sym 22 18:30  text=Threw up at half past 6
+  en «breastfed ten minutes left and fifteen right at twenty to eight»
+    105   breast 22 19:40 -20:05 s0=L s1=R
+  en «bottle 120 at 8, 90 at 11 and 150 at 2»
+    105   bottle 22 21:30  ml=120
+  en «drank one hundred and. twenty ml at nine»
+    105 c bottle 22 21:00  ml=20
+    105 t bottle 22 21:00  ml=20 ; bottle 22 21:30  ml=100
+  en «wet nappy at seven, poo at eight and both at ten»
+    105   nappy 22 19:00  w=1 d=0 ; nappy 22 20:00  w=0 d=1
+  en «slept from nine pm to quarter past six»
+    105   sleep 21 21:00 -06:15
+  en «temperature thirty eight point five at ten»
+    105   temp 22 10:00  c=38.5
+  en «she drank bleach»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=She drank bleach
+  en «he swallowed a button battery»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=He swallowed a button battery
+  en «weighs 5.3 kilos and is 61 cm»
+    105   growth 22 21:30  cm=61 ; growth 22 21:30  kg=5.3
+  en «weighed 6400 grams»
+    105   growth 22 21:30  kg=6.4
+  en «how much calpol can I give»
+    105     |  Ask | Close | how much calpol can I give | The app does not give medicine doses. | Check the medicine leaflet, or ask your doctor or pharmac
+  en «can I give 5 ml of ibuprofen now»
+    105 c   |  Ask | Close | can I give 5 ml of ibuprofen now | The app does not give medicine doses. | Check the medicine leaflet, or ask your doctor or p
+    105 t med 22 21:30  name=Ibuprofen
+  en «my husband took ibuprofen at nine and she fed at ten»
+    105   breast 22 10:00 -10:00 ; med 22 21:00  name=Ibuprofen
+  en «mum fed him at seven no at eight»
+    105   breast 22 20:00 -20:00
+  en «pumped 80 ml left and 60 ml right at six»
+    105   pump 22 18:00  ml=60 side=R ; pump 22 18:00  ml=80 side=L
+  en «had porridge and half a banana at eight thirty»
+    105   solid 22 20:30  food=porridge and half banana
+  en «fell off the sofa and hit his head»
+    105   [AVISO 112,808242424] note 22 21:30  text=Fell off the sofa and hit his head
+  en «gave iron ten drops and vitamin d three drops at nine»
+    105 c med 22 21:00  name=Iron ; med 22 21:00  name=Vitamin d
+    105 t med 22 21:00  name=Vitamin d ; med 22 21:30  name=Iron
+  en «bottle of 150 but left 30 at four»
+    105   bottle 22 16:00  ml=120
+  en «nap for three quarters of an hour at two»
+    105   sleep 22 14:00 -15:00
+* en «if he has a fever I'll give calpol at eight»
+    105 c [AVISO 112,808242424] med 22 20:00  name=Calpol ; sym 22 21:30  text=If he has a fever I'll give
+    105 t med 22 20:00  name=Calpol ; sym 22 21:30  text=If he has a fever I'll give
+    104 c [AVISO 112,808242424]   |  Ask | Close | if he has a fever I'll give calpol at eight | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 
+    104 t med 22 20:00  name=Calpol ; sym 22 21:30  text=If he has a fever I'll give
+  es «le di dos ml y medio de apiretal a las nueve y cuarto»
+    105   med 22 21:15  name=Apiretal  OUVI 2,5 ml
+  es «le di 5 ml de dalsy a las ocho y a las cuatro»
+    105   med 22 16:00  name=Dalsy ; med 22 20:00  name=Dalsy
+  es «no tomó el antibiótico esta mañana»
+    105   note 22 09:00  text=No tomó el antibiótico esta mañana
+  es «se me olvidó darle la vitamina ayer»
+    105   note 21 15:00  text=No le di la vitamina ayer
+  es «escupió el jarabe a las diez»
+    105 c   | Escribe el nombre del medicamento He entendido 1 registro | Cancelar | escupió el jarabe a las diez | Corregir el texto | Medicación | dosis por confirmar | Hoy | × | Hablast
+    105 t   | Escribe el nombre del medicamento Confirma lo que he entendido | Cancelar | He entendido 1 registro: escupió jarabe a las 10. | escupió el jarabe a las diez | Corregir el tex
+  es «medio supositorio a las tres de la madrugada»
+    105   med 22 03:00  name=Supositorio
+  es «le di dalsy no fue apiretal a las diez»
+    105   med 22 10:00  name=Dalsy
+  es «el pediatra dijo que le diera 4 ml de dalsy»
+    105   med 22 21:30  name=Dalsy
+  es «tomó pecho diez minutos izquierdo y quince derecho a las ocho menos veinte»
+    105   breast 22 19:40 -20:05 s0=L s1=R
+  es «biberón de 120 a las 8, 90 a las 11 y 150 a las 14»
+    105   bottle 22 20:00  ml=120
+  es «bebió ciento. veinte ml a las nueve»
+    105 c bottle 22 21:00  ml=20
+    105 t bottle 22 21:00  ml=20 ; bottle 22 21:30  ml=100
+  es «pañal con pis a las siete y caca a las ocho»
+    105   nappy 22 19:00  w=1 d=1
+  es «durmió de nueve de la noche a seis y cuarto»
+    105   sleep 21 21:00 -06:15
+  es «tiene treinta y ocho y medio de fiebre desde las seis»
+    105   temp 22 21:30  c=38.5
+  es «bebió lejía»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=Bebió lejía
+  es «se tragó una pila de botón»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=Se tragó una pila de botón
+  es «pesa cinco kilos trescientos y mide 61 cm»
+    105   growth 22 21:30  cm=61 ; growth 22 21:30  kg=5.3
+  es «cuánto apiretal le puedo dar»
+    105   note 22 21:30  text=cuánto apiretal le puedo dar
+  es «mi marido tomó ibuprofeno y el niño comió a las diez»
+    105   med 22 21:30  name=Ibuprofeno ; note 22 10:00  text=Toma
+  es «comió puré de calabaza a la una y media»
+    105   solid 22 13:30  food=puré calabaza
+  es «se cayó del sofá y se dio en la cabeza»
+    105   [AVISO 112,808242424] note 22 21:30  text=Se cayó del sofá y se dio en la cabeza
+  es «le di diez gotas de hierro a las nueve»
+    105   med 22 21:00  name=Hierro  OUVI 10 gotas
+  es «me saqué 80 ml del izquierdo y 60 del derecho a las seis»
+    105   pump 22 18:00  ml=60 side=R ; pump 22 18:00  ml=80 side=L
+* es «si tiene fiebre le doy dalsy a las ocho»
+    105 c [AVISO 112,808242424] med 22 20:00  name=Dalsy ; sym 22 21:30  text=Si tiene fiebre
+    105 t med 22 20:00  name=Dalsy ; sym 22 21:30  text=Si tiene fiebre
+    104 c [AVISO 112,808242424]   |  Preguntar | Cerrar | si tiene fiebre le doy dalsy a las ocho | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo san
+    104 t med 22 20:00  name=Dalsy ; sym 22 21:30  text=Si tiene fiebre
+  es «vomitó dos veces a las tres y a las cinco»
+    105   sym 22 15:00  text=Vomito ; sym 22 17:00  text=Vomito
+  fr «donné deux ml et demi de doliprane à neuf heures et quart»
+    105   med 22 21:15  name=Doliprane  OUVI 2,5 ml
+  fr «donné 5 ml d'advil à huit heures et à quatorze heures»
+    105   med 22 14:00  name=Advil ; med 22 20:00  name=Advil
+  fr «il n'a pas pris son antibiotique ce matin»
+    105   note 22 09:00  text=Il n'a pas pris son antibiotique ce matin
+  fr «j'ai oublié la vitamine D hier»
+    105   med 21 15:00  name=Vitamina D
+  fr «elle a recraché le doliprane à dix heures»
+    105   med 22 10:00  name=Doliprane
+  fr «un demi suppositoire à trois heures du matin»
+    105 c   | Écris le nom du médicament J'ai compris 1 note | Annuler | un demi suppositoire à trois heures du matin | Corriger le texte | Traitement | dose à confirmer | Aujourd'h
+    105 t   | Écris le nom du médicament Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : un demi suppositoire à 3 heures du matin à 3. | un demi suppositoire à trois 
+  fr «donné advil non doliprane à dix heures»
+    105   med 22 10:00  name=Advil
+  fr «le pédiatre a dit de donner 4 ml de doliprane»
+    105   med 22 21:30  name=Doliprane
+  fr «tétée dix minutes à gauche et quinze à droite à huit heures moins vingt»
+    105   breast 22 19:40 -20:05 s0=L s1=R
+  fr «biberon de 120 à 8h, 90 à 11h et 150 à 14h»
+    105   bottle 22 21:30  ml=120
+  fr «bu cent. vingt ml à neuf heures»
+    105   bottle 22 21:00  ml=20
+  fr «couche pipi à sept heures et caca à huit heures»
+    105   nappy 22 19:00  w=1 d=1
+  fr «dormi de vingt et une heures à six heures et quart»
+    105   sleep 21 21:00 -06:15
+  fr «trente-huit et demi de fièvre depuis six heures»
+    105   temp 22 21:30  c=38.5
+  fr «il a bu de la javel»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=Il a bu de la javel
+  fr «elle a avalé une pile bouton»
+    105   [AVISO SEV 112,800250250] note 22 21:30  text=Elle a avalé une pile bouton
+  fr «pèse cinq kilos trois cents et mesure 61 cm»
+    105   growth 22 21:30  cm=61 ; growth 22 21:30  kg=5.3
+  fr «combien de doliprane je peux donner»
+    105     |  Demander | Fermer | combien de doliprane je peux donner | L'app n'indique pas de doses de médicaments. | Consultez la notice du médicament, 
+  fr «mon mari a pris de l'ibuprofène et la petite a tété à dix heures»
+    105   breast 22 10:00 -10:00 ; med 22 21:30  name=Ibuprofene
+  fr «mangé purée de carottes à midi et demi»
+    105   solid 22 12:30  food=purée carotte
+  fr «tombé du canapé et cogné la tête»
+    105   [AVISO 112,808242424] note 22 21:30  text=Tombé du canapé et cogné la tête
+  fr «dix gouttes de fer à neuf heures»
+    105   med 22 21:00  name=Fer  OUVI 10 gouttes
+  fr «tiré 80 ml à gauche et 60 ml à droite à six heures»
+    105   pump 22 18:00  ml=60 side=R ; pump 22 18:00  ml=80 side=L
+* fr «si elle a de la fièvre je donne du doliprane à huit heures»
+    105 c [AVISO 112,808242424] med 22 20:00  name=Doliprane ; sym 22 21:30  text=Si elle a de la fièvre
+    105 t med 22 20:00  name=Doliprane ; sym 22 21:30  text=Si elle a de la fièvre
+    104 c [AVISO 112,808242424]   |  Demander | Fermer | si elle a de la fièvre je donne du doliprane à huit heures | Si le bébé semble malade ou si c'est une urgence, appelez l
+    104 t med 22 20:00  name=Doliprane ; sym 22 21:30  text=Si elle a de la fièvre
+  fr «biberon de 150 mais il en a laissé 30 à quatre heures»
+    105   bottle 22 16:00  ml=120
+106 frases, 8 diferentes

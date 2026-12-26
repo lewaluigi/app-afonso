@@ -23,6 +23,8 @@ const srv = http.createServer((q, r) => {
 const url = `http://127.0.0.1:${+process.env.PORTA || 8794}/`;
 (async () => {
   const b = await chromium.launch();
+  // T-104s: every file the page asks for is in the list kept for no internet
+  { const want = [...fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1].split('?')[0]), list = (/const ASSETS = \[([\s\S]*?)\]/.exec(fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8')) || ['', ''])[1], miss = want.filter(f => !list.includes(`'${f}'`)); ok(want.length > 15 && !miss.length, 'T-104s: ficheiros da página fora da cópia sem rede: ' + miss.join(', ')); }
   for (const docStart of [true, false]) {
     const tag = docStart ? 'BridgeAtStart a funcionar' : 'BridgeAtStart desligado';
     apk = true; const ctx = await b.newContext({ userAgent: WV, viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

@@ -1,0 +1,12 @@
+Verificar /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105b/copia
+16 partes, 3 ao mesmo tempo · saídas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105b/f-verificador-105-2/partes
+
+✓ npal                       22 s  palavras não percebidas: 16/16
+✓ varios                     83 s  Vários registos, valores e erros (T-104x): 109/109
+✓ perigo-conversa           101 s  Perigo na conversa (T-104z): 770/770
+✓ medidas                    86 s  Medidas impossíveis (T-104p): 241/241
+✓ falado-pt                  25 s  frases faladas que saem certas: 239/239
+✓ toxicos                    61 s  Tóxicos engolidos (T-104x): 405/405
+✓ tester-f1                  17 s  frases faladas que saem certas: 143/143
+✓ tester-f2                  17 s  frases faladas que saem certas: 185/185
+✓ tester-f3                  18 s  frases faladas que saem certas: 165/165

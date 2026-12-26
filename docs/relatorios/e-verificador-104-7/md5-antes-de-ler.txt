@@ -1,0 +1,3 @@
+825c13c1bcdb31298b6e93bf18aee444  zonas.txt
+d7468ab6742ff3277da62188d05fb9ae  dia.txt
+Thu Dec 24 17:07:14 UTC 2026

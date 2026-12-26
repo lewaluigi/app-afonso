@@ -1,0 +1,6 @@
+— 103_corrigido_sem
+✓ 103 corrigido sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+— 104_corrigido_sem
+✓ 104 corrigido sem cópias: nada perdido, duplicado, mudado, nem marcas · []
+
+2/2 passaram

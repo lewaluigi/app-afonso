@@ -1,0 +1,2 @@
+// node ver.js <base> <regex> [c|t] : folhas completas nas duas versões
+const fs=require('fs');const[B,R,M]=process.argv.slice(2);for(const v of[105,104]){for(const o of JSON.parse(fs.readFileSync(`r-${B}-${v}.json`)))if(new RegExp(R).test(o.t)&&(!M||o.como[0]===(M==='c'?'c':'t'))){console.log('##',v,o.como,'«'+o.t+'»',o.al?'AVISO':'');o.s.slice(0,6).forEach((s,i)=>console.log('  ',i,s.a||'',s.t.slice(0,600),'||',JSON.stringify(s.d),s.ouvi.join()));console.log('   FIM',JSON.stringify(o.g),o.toast)}}

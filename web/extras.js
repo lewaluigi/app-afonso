@@ -24,20 +24,23 @@ let handFrom = 0, lastSeen = 0;
 function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
 function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
 function periodLines(from, to, pick) {
-  const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [];
+  const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [], one = day0(from) === day0(to - 1), at = t => (one ? '' : dmy(t).slice(0, 5) + ' ') + hm(t);
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
   if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
-  const sl = list('sleep').filter(inP);
-  if (sl.length) { const run = sl.find(s => !s.end); L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(sum(sl, s => (s.end || Date.now()) - s.ts)), n: sl.length }) + '. ' + (run ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(Math.max(...sl.map(s => s.end))) })) + '.']); }
+  // sleep: the time inside the period, overlaps once, as everywhere else (periodos.js)
+  const C = pctx(), sa = list('sleep').filter(r => !pick || pick(r)), sl = pdStretches(C, sa, from, to);
+  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '. ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.']); }
   const np = list('nappy').filter(inP);
   if (np.length) L.push(['nappy', tx(np.length === 1 ? '{n} fralda: {a} com xixi, {b} com cocó' : '{n} fraldas: {a} com xixi, {b} com cocó', { n: np.length, a: np.filter(n => n.w).length, b: np.filter(n => n.d).length }) + '.']);
-  const md = list('med').filter(inP);
-  if (md.length) L.push(['med', tx('Dado: {a}', { a: [...new Set(md.map(m => m.name))].join(', ') }) + '.']);
+  // every dose, with its hour (and the day, when the period has more than one)
+  const md = medDoses(from, to).filter(d => !pick || pick(d.r));
+  if (one && md.length) L.push(['med', tx('Dado: {a}', { a: md.map(m => tx('{a} ({b}) às {c}', { a: m.name, b: m.dose, c: hm(m.ts) })).join('; ') }) + '.']);
+  else for (const g of medGroups(md)) L.push(['med', tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }) + '. ' + g.a.map(m => `${at(m.ts)} (${m.dose})`).join('; ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) })).slice(0, 3).join(', ') }) + '.']);
+  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
   if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: sum(pm, 'ml') + UM }) + '.']);
-  for (const n of [...list('sym'), ...list('note')].filter(inP).slice(0, 3)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
+  for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
   return L;
 }
 function handoverHtml() {
@@ -52,9 +55,9 @@ function handoverHtml() {
 // ---------- sync warning ----------
 function syncWarnHtml() {
   if (!syncCfg || !syncSt.err) return '';
-  const rejected = /Token/.test(syncSt.err), since = Math.max(syncSt.last || 0, 0), stale = Date.now() - (syncSt.errSince || Date.now()) > 15 * MIN;
+  const rejected = /token/i.test(syncSt.err), since = Math.max(syncSt.last || 0, 0), stale = Date.now() - (syncSt.errSince || Date.now()) > 15 * MIN;
   if (!rejected && !stale) return '';
-  return `<div class="alert amber" role="alert" data-seen="syncwarn"><b>A sincronização está parada</b>${rejected ? 'O GitHub recusou o token: expirou, foi apagado ou perdeu o acesso ao repositório. Cria um novo token e volta a ligar nas Definições.' : `Sem sincronizar${since ? ' há ' + left(Date.now() - since) : ''} (${esc(syncSt.err)}).`} Os registos continuam guardados neste telemóvel, mas não chegam ao outro.
+  return `<div class="alert amber" role="alert" data-seen="syncwarn"><b>A sincronização está parada</b>${rejected ? 'O GitHub recusou o token: expirou, foi apagado ou perdeu o acesso ao repositório. Já não se liga outra vez ao GitHub: passa para a família cifrada em Mais › Família e partilha. Os registos deste telemóvel seguem todos.' : `Sem sincronizar${since ? ' há ' + left(Date.now() - since) : ''} (${esc(syncSt.err)}).`} Os registos continuam guardados neste telemóvel, mas não chegam ao outro.
     <div class="row"><button class="btn sm pri" data-a="syncnow">Tentar agora</button><button class="btn sm" data-a="tab" data-v="more">Definições</button></div></div>`;
 }
 
@@ -355,7 +358,7 @@ function runCommand(c) {
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
     case 'sleep': if (running('sleep')) return none('O sono já está a contar'); A.q({ v: 'sleep' }); return true;
     case 'tummy': A.q({ v: 'tummy' }); return true;
-    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); A.given({ v: m.id }); return true; }
+    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); lgBegin(c.n, true); lgDraft = []; lgW = null; EXTRA_ACTIONS.mdadd({ v: m.name }); return true; }
   }
   return false;
 }
@@ -390,7 +393,7 @@ function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
   if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
-    const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => (r.mid === m.id || r.name === m.name) && r.ts >= day0(now));
+    const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => pdMedOf(r, m) && r.ts >= day0(now));
     for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
   });
   const lf = list('feed')[0];
@@ -564,17 +567,27 @@ async function lockToggle(key, on) {
   render(true);
 }
 
+// Widths of Helvetica and Helvetica-Bold (thousandths of the size), codes 32 to 126: text is measured, so nothing lands on top of anything.
+const PDF_W = ['278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
+  '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'].map(x => x.split(' ').map(Number));
+const PDF_CH = { '€': 0x80, '…': 0x85, 'Œ': 0x8c, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, 'œ': 0x9c };
+function pdfWidth(s, size, bold) {
+  let n = 0; const W = PDF_W[bold ? 1 : 0];
+  for (const ch of emText(String(s))) { const c = ch.normalize('NFD').charCodeAt(0); n += c >= 32 && c < 127 ? W[c - 32] : c === 0xa0 ? 278 : ch === '°' || ch === 'º' || ch === 'ª' ? 400 : ch === '·' ? 333 : c < 32 ? 556 : 1000; }
+  return n * size / 1000;
+}
+
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
 function pdfDoc() {
   const W = 595, Hh = 842, pages = []; let cur = null;
   const n2 = v => (Math.round(v * 100) / 100).toString(), rgb = c => c.map(v => n2(v / 255)).join(' ');
-  const enc = s => { let o = ''; for (const ch of String(s)) { let c = ch.charCodeAt(0); if (c === 0x2022) c = 0x95; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
+  const enc = s => { let o = ''; for (const ch of String(s).normalize('NFC')) { let c = ch.charCodeAt(0); if (PDF_CH[ch]) c = PDF_CH[ch]; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
     text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
-    width: (s, size) => String(s).length * size * 0.5,
-    wrap(s, size, max) { const out = []; let line = ''; for (const w of String(s).split(/\s+/)) { if (line && api.width(line + ' ' + w, size) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
+    width: pdfWidth,
+    wrap(s, size, max, bold) { const out = []; let line = ''; for (let w of String(s).split(/\s+/)) { while (api.width(w, size, bold) > max) { let k = w.length - 1; while (k > 1 && api.width(w.slice(0, k), size, bold) > max) k--; if (line) out.push(line); line = ''; out.push(w.slice(0, k)); w = w.slice(k); } if (line && api.width(line + ' ' + w, size, bold) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
     poly(pts, w = 1, col = [90, 90, 100], dash) { if (pts.length > 1) cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ` + pts.map((p, i) => `${n2(p[0])} ${n2(Hh - p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S'); return api; },
     rect(x, y, w, h, col) { cur.push(`${rgb(col)} rg ${n2(x)} ${n2(Hh - y - h)} ${n2(w)} ${n2(h)} re f`); return api; },
@@ -591,51 +604,82 @@ function pdfDoc() {
   };
   return api;
 }
-function buildReport() {
-  const d = pdfDoc(), s = S(), now = Date.now(), today = day0(now), days = [...Array(7)].map((_, i) => addDays(today, i - 6)), st = days.map(dayStats), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211];
+// mode: 'day' (the day on screen), 'week' (7 days) or, without it, the period chosen in Week. Every list is whole: what does not fit goes on to the next page.
+function buildReport(mode) {
+  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
   let y = 0;
   const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
-  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, false, MUTE); foot(); y = 86; };
-  const head = t => { if (y > d.H - 110) newPage('Resumo para a consulta (continuação)'); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
-  const para = (t, size = 10) => { for (const ln of d.wrap(t, size, R - L)) { if (y > d.H - 50) newPage('Resumo para a consulta (continuação)'); d.text(L, y, ln, size); y += size + 4; } };
+  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, d.wrap(s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, R - L)[0], 10, false, MUTE); foot(); y = 86; };
+  const more = () => newPage('Resumo para a consulta (continuação)');
+  const head = t => { if (y > d.H - 110) more(); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
+  const para = (t, size = 10, bold = false, col) => { for (const ln of d.wrap(t, size, R - L, bold)) { if (y > END) more(); d.text(L, y, ln, size, bold, col); y += size + 4; } };
+  const date = t => dmy(t) + ' ' + hm(t);
   newPage('Resumo para a consulta');
-  head(tx('Últimos 7 dias: {a} a {b}', { a: dmy(days[0]), b: dmy(today) }));
-  const cols = [['Dia', 0], ['Refeições', 62], ['Peito (min)', 118], ['Biberão (ml)', 180], ['Sono', 250], ['Mais longo', 306], ['Xixi', 372], ['Cocó', 408], ['Temp. máx.', 446]];
-  cols.forEach(([c, x]) => d.text(L + x, y, tr(c), 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13;
-  days.forEach((dd, i) => { const t = st[i]; if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); [dmy(dd).slice(0, 5), t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + UM + ' °C' : ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5)); y += 15; });
+  head(P.day ? dmy(P.last) : tx('Período: {a} a {b}', { a: dmy(P.from), b: dmy(P.last) }));
+  // the table of days: columns as wide as what is in them, header on every page
+  const NO = tx('sem registos'), rows = st.map(t => { const day = t.today ? tx('{a} (até agora)', { a: dmy(t.d0) }) : dmy(t.d0); return t.rec ? [day, t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].map(String) : [day, t.sleep ? tx('sem registos, além de {a} de sono que vinham da véspera', { a: dur(t.sleep) }) : NO]; });
+  const M = k => pdMean(st, k), n = M('feeds').n, avg = n && !P.day ? [tx(n === 1 ? 'Média ({n} dia)' : 'Média ({n} dias)', { n }), dc(r1(M('feeds').v)), Math.round(M('breastMin').v), Math.round(M('ml').v), dur(M('sleep').v), dur(M('longest').v), dc(r1(M('wet').v)), dc(r1(M('dirty').v)), ''].map(String) : null;
+  const cols = ['Dia', 'Refeições', 'Peito (min)', 'Biberão (ml)', 'Sono', 'Mais longo', 'Xixi', 'Cocó', 'Temp. máx.'].map(c => tr(c));
+  let fs = 9.5, w; const measure = () => cols.map((c, k) => Math.max(d.width(c, fs - 1, true), ...rows.filter(x => x.length > 2 || !k).map(x => d.width(x[k], fs)), avg ? d.width(avg[k], fs, true) : 0));
+  for (w = measure(); fs > 6 && w.reduce((a, b) => a + b, 0) + 8 * 6 > R - L; fs -= 0.5) w = measure();
+  const gap = (R - L - w.reduce((a, b) => a + b, 0)) / 8, X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
+  const thead = () => { cols.forEach((c, k) => d.text(X[k], y, c, fs - 1, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; };
+  thead();
+  rows.forEach((x, i) => { if (y > END) { more(); thead(); } if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); if (x.length === 2) { d.text(X[0], y, x[0], fs); d.text(X[1], y, x[1], fs, false, MUTE); } else x.forEach((v, k) => d.text(X[k], y, v, fs)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
-  [tr('Média'), dc(r1(sum(st, 'feeds') / 7)), Math.round(sum(st, 'breastMin') / 7), Math.round(sum(st, 'ml') / 7), dur(sum(st, 'sleep') / 7), dur(sum(st, 'longest') / 7), dc(r1(sum(st, 'wet') / 7)), dc(r1(sum(st, 'dirty') / 7)), ''].forEach((v, k) => d.text(L + cols[k][1], y, String(v), 9.5, true)); y += 26;
-  const from = days[0], inR = r => r.ts >= from;
-  const meds = s.meds.filter(m => m.on !== false && m.name);
-  if (meds.length) { head('Medicação e vitaminas'); for (const m of meds) para(tx('{a}: registada em {b} dos últimos 7 dias', { a: m.name, b: new Set(list('med').filter(r => inR(r) && (r.mid === m.id || r.name === m.name)).map(r => day0(r.ts))).size }) + '.'); y += 8; }
-  const ts = [...list('temp'), ...list('sym')].filter(inR).sort((a, b) => a.ts - b.ts);
-  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts.slice(-24)) { const [a, b] = describeT(r); para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
-  const stools = list('nappy').filter(r => inR(r) && r.d && r.col);
-  if (stools.length) { head('Cor das fezes'); para(stools.map(r => `${dmy(r.ts).slice(0, 5)} ${tr(lab(r.col))}`).reverse().join(' · ')); y += 8; }
-  const notes = list('note').filter(r => inR(r) && (r.text || r.mood)).sort((a, b) => a.ts - b.ts);
-  if (notes.length) { head('Notas'); for (const r of notes.slice(-12)) para(`${dmy(r.ts).slice(0, 5)} ${hm(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
+  if (avg) { if (y > END) { more(); thead(); } avg.forEach((v, k) => d.text(X[k], y, v, fs, true)); y += 16; }
+  if (!P.day) { for (const t of avgLines(st).slice(n ? 1 : 0)) para(t, 8.5, false, MUTE); }
+  y += 12;
+  // every dose of the period, by medicine: day, hour and dose
+  const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
+  head('Medicação e vitaminas');
+  if (!doses.length && !cfg.length) para(tx('Sem medicação registada neste período.'));
+  for (const g of medGroups(doses)) {
+    const it = g.a.map(x => `${date(x.ts)}   ${x.dose}${x.note ? '. ' + x.note : ''}`), wd = Math.max(...it.map(t => d.width(t, 9.5))) + 16, nc = Math.max(1, Math.min(3, Math.floor((R - L + 16) / wd)));
+    if (y > END - 30) more();
+    para(tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }), 10, true); y += 1;
+    if (nc === 1) it.forEach(t => para(t, 9.5)); else for (let i = 0; i < it.length; i += nc) { if (y > END) more(); for (let k = 0; k < nc && i + k < it.length; k++) d.text(L + k * (R - L + 16) / nc, y, it[i + k], 9.5); y += 14; }
+    y += 6;
+  }
+  for (const m of cfg) para(tx('{a}: sem tomas registadas neste período', { a: m.name }) + '.');
+  y += 8;
+  const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
+  const ts = [...inP('temp'), ...inP('sym')].sort(asc);
+  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
+  const stools = stoolLines(P.from, P.to);
+  if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
+  const notes = inP('note').filter(r => r.text || r.mood).sort(asc);
+  if (notes.length) { head('Notas'); for (const r of notes) para(`${date(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
-  // growth page
-  const keys = Object.keys(WHO).filter(k => growthPoints(k).length);
-  if (keys.length) {
-    newPage('Crescimento');
+  // growth page: the newest measurement at any age, the chart up to 6 months, then all of them
+  const keys = Object.keys(WHO).filter(k => growthLast(k)), pend = typeof msPending === 'function' ? msPending() : [];
+  if (keys.length || pend.length) {
+    newPage('Crescimento'); let chart = false;
+    if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }
     for (const key of keys) {
-      const pts = growthPoints(key), w = WHO[key].d, x0 = L + 34, x1 = R - 28, top = y + 18, bot = y + 178, lo = Math.min(w[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(w[6][4], ...pts.map(p => p[1])) * 1.02;
-      const X = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top), last = pts[pts.length - 1];
-      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); d.text(L + 190, y + 4, tx('Última medição: {a} ({b})', { a: dc(last[1]), b: tr(band(key, last[0], last[1]) || 'fora do intervalo do gráfico') }), 9, false, MUTE);
-      for (let m = 0; m <= 6; m++) { d.line(X(m), top, X(m), bot, 0.4, [226, 224, 232]); d.text(X(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
+      const pts = growthPoints(key), wh = WHO[key].d, last = growthLast(key), u = key === 'kg' ? 'kg' : 'cm';
+      if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Crescimento');
+      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); y += 19;
+      para(tx('Última medição: {a} {b}, a {c}', { a: dc(last.v), b: u, c: dmy(last.ts) }) + '. ' + tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.', 9.5);
+      if (!pts.length) { y += 8; continue; } chart = true;
+      const x0 = L + 34, x1 = R - 28, top = y + 2, bot = y + 150, lo = Math.min(wh[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(wh[6][4], ...pts.map(p => p[1])) * 1.02;
+      const PX = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top);
+      for (let m = 0; m <= 6; m++) { d.line(PX(m), top, PX(m), bot, 0.4, [226, 224, 232]); d.text(PX(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
       for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
-      PCT.forEach((p, j) => { d.poly(w.map((r, m) => [X(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2); d.text(X(6) + 4, Y(w[6][j]) + 3, 'P' + p, 7.5, false, MUTE); });
-      d.poly(pts.map(p => [X(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(X(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
-      y = bot + 40;
+      PCT.forEach((p, j) => d.poly(wh.map((r, m) => [PX(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2));
+      // the names of the curves, at least 8 apart: the short curves end close to each other
+      let py = Infinity; PCT.forEach((p, j) => { py = Math.min(Y(wh[6][j]) + 3, py - 8); d.text(PX(6) + 4, py, 'P' + p, 7.5, false, MUTE); });
+      d.poly(pts.map(p => [PX(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(PX(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
+      y = bot + 32;
     }
-    d.text(L, y, tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
+    if (chart) para(tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
+    const g = [...list('growth')].sort(asc); if (g.length) { y += 10; head('Medições'); for (const r of g) para(`${dmy(r.ts)}   ${describeT(r)[1]}`); }
   }
   return d.bytes();
 }
-async function sharePdf() {
-  const bytes = buildReport(), name = `resumo-${dmy(Date.now()).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
+async function sharePdf(mode) {
+  const bytes = buildReport(mode), name = `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
   try {
     if (NATIVE && C && C.Plugins && C.Plugins.Filesystem && C.Plugins.Share) {
       let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -652,7 +696,7 @@ async function sharePdf() {
 const EXTRA_ACTIONS = {
   voice() { voiceStart(); },
   handok() { handFrom = 0; render(true); },
-  pdf() { sharePdf(); },
+  pdf(d) { sharePdf(d && d.v); },
   bag(d) {
     const b = recs.get(d.id); if (!b) return; const l = bagLoc(b), st = bagState(b);
     openSheet(`<h3>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[l]}<button class="btn sm" data-a="close">Fechar</button></h3>
@@ -677,13 +721,15 @@ const TEST_ONLY = () => BETA || /^(127\.0\.0\.1|localhost)$/.test(location.hostn
 
 // ---------- read-only mode for relatives ----------
 const VIEWER = () => LS.get('viewer', false) === true;
+// (version 103) a visitor still on the old GitHub sync: told that it is not encrypted and whom to ask for a new invite
+const ghViewWarnHtml = () => syncCfg && !syncCfg.cloud ? `<div class="alert amber" style="margin-top:.6rem"><b>A sincronização por GitHub envia os registos sem cifra</b>Pede a quem te convidou um convite novo, da família cifrada.</div>` : '';
 const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
 function viewerHome() {
   const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
-  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${syncWarnHtml()}
+  return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${ghViewWarnHtml()}${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
     ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
@@ -694,7 +740,7 @@ function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
-    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
 // ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
@@ -713,37 +759,22 @@ async function backupRestore(day) {
   if (!/^\d{4}-\d\d-\d\d$/.test(day)) return 0;
   const r = await gh(`/contents/backups/${day}.json`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('GitHub ' + r.status);
   const arr = JSON.parse(await r.text()); if (!Array.isArray(arr)) throw new Error('Cópia inválida');
+  svCopy('importar'); // what is here now, before it goes back (the text is taken at once)
   let n = 0; const now = Date.now(), touched = new Set();
   for (const r0 of arr) { const r = clean(r0); if (!r) continue; const l = recs.get(r.id); if (l && JSON.stringify({ ...l, u: 0, vt: 0 }) === JSON.stringify({ ...r, u: 0, vt: 0 })) continue; r.u = now; recs.set(r.id, r); touched.add(bucketOf(r)); n++; }
   cache = {}; touched.forEach(b => { persist(b); touch(b); }); return n;
 }
 function backupInviteHtml() {
-  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>
-  <h2>Convidar alguém só para ver</h2><div class="card"><p>Para avós ou familiares: veem o estado do dia e o histórico, sem poder registar nem alterar.</p>
-    <label class="f"><span>Token só de leitura (fine-grained, Contents: Read-only, só para ${esc(syncCfg.repo)})</span><input type="password" id="view-token" autocomplete="off"></label>
-    <button class="btn sm pri" data-a="viewcode">Criar código de convite</button>
-    <small style="display:block;margin-top:.6rem">Usa um token diferente do vosso, criado só com leitura: quem tiver o código consegue ler os registos. Para retirar o acesso, apaga esse token no GitHub.</small></div>`;
+  return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>`;
 }
 Object.assign(EXTRA_ACTIONS, {
-  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV1…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
+  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV2…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
   async viewjoin() {
     if (await cloudJoin($('#view-code').value, true)) return;
-    let c; try { c = JSON.parse(decodeURIComponent(escape(atob($('#view-code').value.trim().replace(/^AV1\./, ''))))); if (!c || !/^[\w.-]+\/[\w.-]+$/.test(c.repo) || typeof c.token !== 'string') throw 0; } catch (e) { return toast('Esse código não é válido'); }
-    // leaving the read-only mode deletes what is on the profile: never on top of a baby (as viewApart does for a family)
-    if (bkHasData()) return toast('Este telemóvel já tem dados de um bebé. Adiciona primeiro um bebé novo e usa lá o código.');
-    if (await tryConnect(c, true)) { LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); render(true); syncNow(true); }
-  },
-  async viewcode() {
-    const token = $('#view-token').value.trim(); if (!token) return toast('Cola o token só de leitura');
-    try {
-      const r = await gh('', {}, { repo: syncCfg.repo, token }); if (!r.ok) return toast(r.status === 401 ? 'O GitHub rejeitou esse token' : 'Esse token não tem acesso ao repositório');
-      const j = await r.json(); if (j.permissions && j.permissions.push) return toast('Esse token também pode escrever. Cria um só com leitura (Contents: Read-only).');
-    } catch (e) { return toast('Sem ligação ao GitHub'); }
-    $('#view-token').value = ''; await copy('AV1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ repo: syncCfg.repo, token })))));
-    toast('Código de convite copiado. Envia-o por um canal privado.');
+    toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
-  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); await svWipe(LS.pre); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     const l = profIds().filter(x => x !== PROFILE); if (PROFILE && !DEMO && l.length) { profSave(l); return profGo(l[0]); } // opened beside another baby: back to that one
     hLeave(() => location.reload()); },
   async backups() {
@@ -786,12 +817,13 @@ function langCountryHtml() {
 // What to tell the operator: read aloud, nothing is sent anywhere.
 function emergencyLines() {
   const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  const when = t => (day0(t) === day0(now) ? tr('hoje') : day0(t) === pdDayAdd(now, -1) ? tr('ontem') : dmy(t)) + ' ' + tr('às ' + hm(t));
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
   if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
-  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${tr(day0(lt.ts) === day0(now) ? 'hoje' : 'ontem')} ${tr('às ' + hm(lt.ts))}`]);
+  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${when(lt.ts)}`]);
   const md = list('med').filter(m => now - m.ts < DAY);
-  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)}${m.dose ? ' ' + m.dose : ''} ${tr('às ' + hm(m.ts))}`).join('; ')]);
-  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${tr('às ' + hm(lf.ts))}`]);
+  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)} (${m.dose || tr('dose não registada')}) ${when(m.ts)}`).join('; ')]);
+  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${when(lf.ts)}`]);
   const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
   const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
   return L;
@@ -819,9 +851,11 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 102;
+const APP_VER = 104;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [104, ["Um peso escrito em gramas no campo dos quilos já não fica guardado assim: a app pergunta «Querias dizer 2,715 kg?». O mesmo para o comprimento e o perímetro cefálico. Um valor antigo que não seja possível aparece num aviso, com «Corrigir», e não estraga o gráfico.", "O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar.", "Se disseres ou escreveres que o bebé bebeu lixívia ou detergente, ou engoliu uma pilha, a app mostra logo o número de emergência.", "Se uma frase tiver mais do que ficou nos registos, a app diz o que falta antes de guardares."]],
+  [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
   [100, ["Mais › Ajuda › Diagnóstico do servidor: mostra se o servidor tem tudo o que esta versão precisa e, se faltar alguma coisa, o que é e o que fazer. A app continua a funcionar com o servidor desatualizado ou sem ligação."]],
@@ -938,7 +972,7 @@ function welcome() {
   // (a settings record created here would be newer than the family's and overwrite the baby's profile on joining).
   if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
   const s = S(), lang = langGet(); LS.set('ver', APP_VER);
-  openSheet(`<h3>Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p>
+  openSheet(`<h3 id="wel">Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p><div id="wel-no">${svWelHtml()}</div>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <div class="f"><span>2. O bebé</span></div>
     <label class="f"><span>Nome</span><input type="text" data-s="name" value="${esc(s.name === 'Bebé' ? '' : s.name)}" maxlength="40" autocomplete="off"></label>
@@ -946,7 +980,7 @@ function welcome() {
     <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
     <div class="f"><span>3. Quem está a registar?</span></div>
     <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
-    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button></div>
+    <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
 }
 // Fictional fortnight of a three-week-old, so every screen has something to show.
@@ -980,7 +1014,11 @@ if (DEMO) for (const k of ['famnew', 'joinok', 'linkjoin', 'recsaveok', 'recgeto
 CLOUD_ACTIONS.srvdiag.once = true; /* closed and opened again: asks again */ once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
 
 // ---------- more than one baby ----------
-function profIds() { let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } return Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) ? l : ['']; }
+// (no list, or a damaged one: the babies are the ones that have records on this phone, except those being erased)
+function profIds() {
+  let l; try { l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x))) return l;
+  try { const g = profGoneIds(); return ['', ...['2', '3', '4', '5', '6', '7', '8', '9'].filter(x => localStorage.getItem(LS_BASE + x + ':buckets') != null && !g.includes(x))]; } catch (e) { return ['']; }
+}
 function profName(id) {
   if (id === PROFILE && !DEMO) return S().name;
   try { const st = (JSON.parse(localStorage.getItem(LS_BASE + id + ':b:core')) || []).find(r => r && r.id === 'settings'); return st && typeof st.name === 'string' && st.name ? st.name.slice(0, 40) : 'Bebé'; } catch (e) { return 'Bebé'; }
@@ -998,19 +1036,22 @@ const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSO
 const profGoneIds = () => { try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:gone')); return Array.isArray(l) ? l.filter(x => x === '' || /^[2-9]$/.test(x)) : []; } catch (e) { return []; } };
 const profGoneSet = l => { try { l.length ? localStorage.setItem(LS_BASE + 'p:gone', JSON.stringify(l)) : localStorage.removeItem(LS_BASE + 'p:gone'); } catch (e) { } };
 const profSweep = () => { const L = profGoneIds(); if (!L.length) return; let ok = null; try { ok = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); } catch (e) { } if (!Array.isArray(ok) || !ok.length) return; L.filter(x => x !== PROFILE && !ok.includes(x)).forEach(profWipe); profGoneSet([]); };
-const profWipe = id => { const pre = LS_BASE + id + ':'; try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
-const profSave = l => { try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify(l)); } catch (e) { } };
+const profWipe = id => { const pre = LS_BASE + id + ':'; if (typeof jrWipe === 'function') jrWipe(pre); try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
+const profSave = l => { let ok = false; try { localStorage.setItem(LS_BASE + 'p:list', JSON.stringify([...new Set(l)])); ok = true; } catch (e) { } if (typeof jrBabies === 'function') jrBabies([...new Set(l)], ok); };
 // Records only on the screen, because the phone has no room: the app does not leave the page by itself, it shows the warning
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
-const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { } hLeave(() => location.replace(location.pathname)); };
+const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { if (profIds().includes(PROFILE)) return toast('O telemóvel está sem espaço'); /* the same baby would open again without a word (T-103o) */ } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
+const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); };
 // a new baby on this phone, opened at once; extra: values its profile starts with
+let babyMade = 0; // (a second tap right after does not make another one)
 function babyNew(extra) {
-  if (stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); if (!id) return toast('Reinicia a app e tenta outra vez');
+  if (Date.now() - babyMade < 3000 || stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
-  profSave([...ids, id]); profGo(id);
+  babyMade = Date.now(); jrMark(LS_BASE + id + ':'); profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)
 }
+let babyBusy = false;
 Object.assign(EXTRA_ACTIONS, {
   babies() {
     if (DEMO) return; const ids = profIds();
@@ -1021,19 +1062,23 @@ Object.assign(EXTRA_ACTIONS, {
   },
   babygo(d) { if (profIds().includes(d.v)) profGo(d.v); },
   babyadd() { babyNew(); },
-  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé são apagados deste telemóvel. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
-  babydelok(d) {
-    const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return; const pre = LS_BASE + d.v + ':';
+  babydel(d) { if (d.v === PROFILE || !profIds().includes(d.v)) return; openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">Voltar</button></h3><p>Os registos deste bebé saem deste telemóvel. Ficam 30 dias em Recuperar dados, onde também os podes apagar já. Se estiverem numa família, continuam nos outros telemóveis e no servidor.</p>${profPending(d.v) ? `<div class="alert amber" id="bd-pend"><b>Há registos deste bebé por enviar para a família</b>Se o removeres agora, perdem-se. Abre primeiro este bebé, com internet, e espera que a sincronização acabe.</div>` : ''}<button class="btn red wide" data-a="babydelok" data-v="${esc(d.v)}">Remover deste telemóvel</button>`); },
+  async babydelok(d) {
+    const ids0 = profIds(); if (d.v === PROFILE || !ids0.includes(d.v) || babyBusy) return; const pre = LS_BASE + d.v + ':';
+    // nothing is erased before the copy for "Recuperar dados" is written and read back
+    babyBusy = true; const at = $('#sheet [data-a="babydelok"]'); if (at) at.disabled = true; let g; try { g = await svGone(pre); } catch (e) { g = { ok: false }; } finally { babyBusy = false; }
+    const ids = profIds(); if (d.v === PROFILE || !ids.includes(d.v)) return;
+    if (!g.ok && d.force !== '1') return openSheet(`<h3><span data-t>${tx('Remover {a}?', { a: nameHtml(profName(d.v)) })}</span><button class="btn sm" data-a="babies">${tr('Voltar')}</button></h3><div class="alert amber" id="bd-nocopy" data-t><b>${tr('Não foi possível guardar os registos deste bebé em Recuperar dados.')}</b>${tr(g.err === 'full' ? 'Não há espaço no telemóvel. Nada foi apagado.' : 'Nada foi apagado.')} ${tr('Se o removeres mesmo assim, os registos dele neste telemóvel perdem-se.')}</div><button class="btn wide" data-a="babies">${tr('Não remover')}</button><button class="btn red wide" style="margin-top:.6rem" data-a="babydelok" data-v="${esc(d.v)}" data-force="1">${tr('Remover mesmo assim')}</button>`);
     // the key of this baby's encrypted copies goes too (a new baby with the same number must not inherit it), and the
     // Android folder is let go when no other baby uses it
     let hadFolder = false; try { const v = JSON.parse(localStorage.getItem(pre + 'bk') || 'null'); hadFolder = !!(v && v.mode === 'folder'); } catch (e) { }
-    profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); // out of the list first: another window with this baby open sees it and stops writing
+    const late = g.ok ? svGoneLast(pre, g) : null; profGoneSet([...profGoneIds(), d.v]); if (typeof bkDropSet === 'function') bkDropSet([...bkDropGet(), pre + 'key']); profSave(ids.filter(x => x !== d.v)); profWipe(d.v); profGoneSet(profGoneIds().filter(x => x !== d.v)); if (g.ok) Promise.resolve(late).then(() => svGoneEnd(pre, g.key, g.id)); // out of the list first: another window with this baby open sees it and stops writing
     setTimeout(() => { if (!profIds().includes(d.v)) profWipe(d.v); }, 1500);
     if (typeof bkKeyDrop === 'function') { bkKeyDrop(pre + 'key').then(k => { if (!k) toast('A chave das cópias deste bebé ainda não foi apagada: a app tenta outra vez ao abrir'); }); if (hadFolder && bkFolderOk() && bkState().mode !== 'folder' && !bkOthers().length) bkFolder('forget').catch(() => { }); }
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
-['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry', 'qrread', 'qrpaste', 'invapp'].forEach(a => VIEW_OK.add(a));
 ['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------
@@ -1049,9 +1094,9 @@ Object.assign(EXTRA_ACTIONS, {
       <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
   }
 });
-VIEW_OK.add('stoolcard');
+VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('morehealth');
 // the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
-['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
+['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'askmore', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
 
 // ---------- temporary link for the paediatrician ----------
 // A summary is encrypted on the phone with a random key and stored on the server for 7 days. The key travels only
@@ -1059,7 +1104,7 @@ VIEW_OK.add('stoolcard');
 const SHARE_DAYS = 7;
 const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
 function shareText() {
-  const L = [summaryText('week')], g = list('growth').slice(0, 12);
+  const L = [summaryText(repRange())], g = list('growth');
   if (g.length > 1) { L.push('', tx('Medições') + ':'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describeT(r)[1]}`)); }
   return unitText(emText(L.join('\n')));
 }
@@ -1068,6 +1113,7 @@ async function shareMake() {
   const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  if (ct.length > 88e3) throw Object.assign(new Error('grande'), { big: true }); // what the server takes; never sent with a part missing
   const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
   const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
   const item = { id, del, exp, k: cb64(raw) }; LS.set('shares', [item, ...shareList()].slice(0, 10)); return item;
@@ -1079,15 +1125,15 @@ function shareSheet(fresh) {
     ${s ? `<div class="qr" data-notr>${qrSvg(shareUrl(s), 220)}</div>
       <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
       <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
-      : `<p class="mute">Cria uma ligação que abre o resumo dos últimos 7 dias e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
-      <button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+      : `<p class="mute">Cria uma ligação que abre o resumo do período escolhido e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
+      ${repHtml()}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
     ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
 }
 Object.assign(EXTRA_ACTIONS, {
   sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
   async sharemake(d, b) {
     if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
-    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
   },
   sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
   sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },

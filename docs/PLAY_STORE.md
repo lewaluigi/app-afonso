@@ -53,6 +53,7 @@ Do registo do último APK do live (execução 47873634029, 7 de dezembro de 2026
 | --- | --- | --- | --- |
 | `INTERNET` | sim | sim | Carregar a app (a página vem do GitHub Pages) e a sincronização opcional. |
 | `RECORD_AUDIO` | sim | sim | Registo por voz. Pedida só quando a pessoa toca no microfone. |
+| `CAMERA` (a partir da 104) | sim | sim | «Ler QR» do convite da família. Pedida só quando a pessoa toca no botão; a imagem não sai do telemóvel. A câmara não é obrigatória para instalar. |
 | `ACCESS_NETWORK_STATE` | sim | sim | Descarregar a voz sem internet só por Wi-Fi, se a pessoa assim quiser. |
 | `POST_NOTIFICATIONS` | sim | sim | Cronómetro a contar e lembretes de medicação (vem do plugin de notificações). |
 | `RECEIVE_BOOT_COMPLETED` | sim | sim | Repor os lembretes depois de o telemóvel reiniciar (plugin de notificações). |
@@ -62,7 +63,7 @@ Do registo do último APK do live (execução 47873634029, 7 de dezembro de 2026
 | `REQUEST_INSTALL_PACKAGES` | sim | **não** | Só para o APK se atualizar a partir dos Releases. Restrita na Play Store. |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | sim | **não** | Igual à anterior. |
 
-Não há localização, contactos, câmara nem armazenamento: a cópia de segurança usa o seletor de pastas do Android (Storage Access Framework), que não precisa de permissão.
+Não há localização, contactos nem armazenamento: a cópia de segurança usa o seletor de pastas do Android (Storage Access Framework), que não precisa de permissão.
 
 ## Textos da ficha
 

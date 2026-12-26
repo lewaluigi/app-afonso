@@ -1,0 +1,3 @@
+N18 APANHADO «cinco ml e três ml» por extenso, dois nomes: segunda passagem tirada | [('doses', 1, 'Doses (T-103q): 984/985 certas, 0 sem dose, 1 erradas')]
+N19 APANHADO «não comeu o iogurte, mas mamou»: a recusa perde-se | [('corrigir-guardado', 1, 'Corrigir o que está guardado (T-104c): 339/343')]
+N20 APANHADO um registo sem hora entre outros com hora fica agora, sem perguntar | [('corrigir-guardado', 1, 'Corrigir o que está guardado (T-104c): 342/343')]

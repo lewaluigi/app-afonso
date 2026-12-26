@@ -1,0 +1,27 @@
+NEGADOS leituras com toma { velha: 848, v104: 1040, nova: 182 } de 2352
+frases com toma por negação (nova, e217013, 104, só nova e não 104) de 49
+   0	47	8	0 não tomou hoje o antibiótico
+   0	47	8	0 não lhe dei hoje a vitamina
+   0	47	8	0 não tomou ainda o antibiótico
+   0	0	8	0 ainda não tomou o antibiótico
+   0	47	8	0 não lhe dei ontem o brufen
+   0	0	8	0 não tomou nenhum antibiótico
+   0	0	8	0 não tomou a dose do antibiótico
+   0	49	49	0 não dei mais brufen
+   0	47	8	0 não tomou nada de brufen
+   0	0	8	0 não lhe dei nem brufen
+   0	0	8	0 não dei a toma do antibiótico
+   0	0	8	0 não lhe dei a segunda dose de brufen
+   0	0	8	0 não tomou logo o antibiótico
+   0	0	8	0 não lhe dei o tal xarope
+   0	0	8	0 não tomou os 5 ml de brufen
+   0	0	8	0 não lhe dei 5 ml de brufen
+   22	22	49	0 não chegou a tomar brufen
+   0	0	8	0 não lhe demos cá o antibiótico
+   0	49	49	0 nunca lhe dei brufen
+   49	49	49	0 não lhe tinha dado brufen
+   2	2	49	0 não bebeu o xarope
+   10	10	49	0 não engoliu o antibiótico
+   0	0	49	0 não aceitou o brufen
+   8	8	49	0 não foi dado o antibiótico
+OUTRO com registo { v104: 900, nova: 352, velha: 352 } de 900 novos face a e217013 0 dos quais a 104 não tinha 0

@@ -1,0 +1,137 @@
+pt|dada|ontem não hoje dei brufen às nove
+pt|dada|ontem não, hoje dei brufen às nove
+pt|dada|ontem não mas hoje tomou brufen às nove
+pt|dada|de manhã não à tarde dei brufen às duas
+pt|dada|de manhã não tomou à tarde tomou brufen às duas
+pt|dada|não às oito tomou brufen às nove
+pt|dada|não às nove dei brufen
+pt|dada|dei às nove não às oito o brufen
+pt|dada|dei às nove e não às oito o brufen
+pt|dada|dei 3 ml não 5 ml de brufen às nove
+pt|dada|dei 3 ml e não 5 ml de brufen às nove
+pt|dada|dei 3 ml, não 5 ml de brufen às nove
+pt|dada|não dei 5 ml dei 3 ml de brufen às nove
+pt|dada|não foram 5 ml foram 3 ml de brufen às nove
+pt|dada|não foi às oito foi às nove que tomou brufen
+pt|dada|não tomou às oito tomou brufen às nove
+pt|dada|não tomou às oito só tomou brufen às nove
+pt|dada|não dei hoje de manhã dei agora o brufen
+pt|dada|não dei de manhã dei à tarde o antibiótico às duas
+pt|dada|não tomou mais nada só brufen às nove
+pt|dada|não tomou nada só brufen às nove
+pt|dada|não tomou mais nada além do brufen às nove
+pt|dada|não dei só brufen dei também ben-u-ron às nove
+pt|dada|não só tomou brufen às nove como mamou
+pt|dada|não dormiu ainda e dei brufen às nove
+pt|dada|não mamou mais, dei brufen às nove
+pt|dada|não tem febre hoje, tomou brufen às nove
+pt|dada|não vomitou mais o brufen que tomou às nove
+pt|dada|não vomitou o brufen das nove
+pt|dada|não vomitou hoje o antibiótico que lhe dei às nove
+pt|dada|já não quer mais xarope mas dei brufen às nove
+pt|dada|não gostou mas tomou o antibiótico às nove
+pt|dada|não gostou nada do antibiótico mas tomou às nove
+pt|dada|não quis tomar mas dei o antibiótico às nove
+pt|dada|não queria mas tomou brufen às nove
+pt|dada|ninguém dormiu dei brufen às nove
+pt|dada|nunca mais dormia dei brufen às nove
+pt|dada|nunca mais adormecia e dei-lhe brufen às nove
+pt|dada|não parava de chorar dei-lhe brufen às nove
+pt|dada|não parava de chorar e dei brufen às nove
+pt|dada|não baixou a febre com o ben-u-ron das oito dei brufen às nove
+pt|dada|não passou a febre, dei mais brufen às nove
+pt|dada|não estava bem hoje dei brufen às nove
+pt|dada|não tomou o biberão mas tomou o antibiótico às nove
+pt|dada|não tomou o leite tomou o antibiótico às nove
+pt|dada|não tomou banho hoje mas tomou o antibiótico às nove
+pt|dada|não tomou banho tomou brufen às nove
+pt|dada|não lhe dei banho hoje dei brufen às nove
+pt|dada|não lhe dei de mamar dei brufen às nove
+pt|dada|não dei sopa ainda dei o antibiótico às nove
+pt|dada|hoje não comeu nada mas tomou o ferro às nove
+pt|dada|não me esqueci dei brufen às nove
+pt|dada|não me esqueci do brufen das nove, dei
+pt|dada|não falhou o antibiótico às nove
+pt|dada|não era brufen era ben-u-ron às nove
+pt|dada|não é brufen, dei ben-u-ron às nove
+pt|dada|tomou brufen às nove, não tomou mais nada
+pt|dada|tomou brufen às nove e não tomou mais nada
+pt|dada|tomou brufen às nove não tomou mais
+pt|dada|dei brufen às nove não dei mais nada
+pt|dada|dei brufen às nove e ainda não dei a segunda dose
+pt|dada|tomou brufen às nove, não tomou a dose toda
+pt|dada|tomou brufen às nove não tomou tudo
+pt|dada|tomou brufen às nove mas não tomou todo
+pt|dada|tomou o antibiótico às nove mas não tomou a dose toda
+pt|dada|tomou às nove o antibiótico não tomou ontem
+pt|dada|não sei se tomou tudo dei brufen às nove
+pt|dada|dei brufen às nove porque não dei antes
+pt|dada|o pai não deu ontem dei eu hoje o antibiótico às nove
+pt|dada|o pai não deu o antibiótico dei eu às nove
+pt|dada|não deu o pai o brufen dei eu às nove
+pt|dada|não tomou o antibiótico às oito mas tomou às nove
+pt|dada|não tomou o antibiótico às oito, só às nove
+pt|dada|não tomou o antibiótico às oito tomou às nove
+pt|dada|só não tomou a vitamina, o ferro tomou às nove
+pt|dada|a vitamina não mas o ferro tomou às nove
+pt|dada|a vitamina não o ferro sim às nove
+pt|dada|não dei vitamina dei ferro às nove
+pt|dada|tomou não o brufen mas o ben-u-ron às nove
+pt|dada|não há mais brufen dei o último às nove
+pt|dada|já não há brufen, dei o resto às nove
+pt|dada|sem febre, não preciso de mais, dei brufen às nove
+pt|dada|dei-lhe o brufen às nove, não quis mais
+pt|dada|esteve com febre não dormiu e hoje tomou brufen às nove
+pt|dada|dei brufen às nove, não às oito
+pt|dada|dei brufen às nove não às oito
+pt|dada|dei brufen às nove não dei brufen às oito
+br|dada|não dormiu hoje dei dipirona às nove
+br|dada|ontem não hoje dei dipirona às nove
+br|dada|não mamou mas tomou o remédio às nove
+br|dada|não tomou o remédio às oito tomou às nove
+br|dada|não parava de chorar dei dipirona às nove
+br|dada|dei 3 ml não 5 ml de dipirona às nove
+en|dada|not at 8 gave calpol at 9
+en|dada|not today yesterday took calpol at 9
+en|dada|gave 3 ml not 5 ml of calpol at 9
+en|dada|gave at 9 not at 8 the calpol
+en|dada|never slept, gave calpol at 9
+en|dada|never slept gave calpol at 9
+en|dada|did not sleep this morning gave calpol at 9
+en|dada|didn't give it at 8, gave calpol at 9
+en|dada|didn't give it at 8 gave calpol at 9
+en|dada|no more fever, gave calpol at 9
+en|dada|no fever today, had calpol at 9
+en|dada|no fever today had calpol at 9
+en|dada|no problem taking the antibiotic at 9
+en|dada|no nap this afternoon had calpol at 2
+en|dada|nobody slept had calpol at 9
+en|dada|not yet asleep, took calpol at 9
+en|dada|didn't have milk but had calpol at 9
+en|dada|has never taken calpol before, gave some at 9
+en|dada|wouldn't take milk took calpol at 9
+en|dada|had calpol at 9 not at 8
+en|dada|not only calpol at 9 also vitamin d
+es|dada|ayer no hoy le di dalsy a las 9
+es|dada|ayer no, hoy tomó dalsy a las 9
+es|dada|no durmió hoy tomó dalsy a las 9
+es|dada|no a las 8 tomó dalsy a las 9
+es|dada|no dormía y le di apiretal a las 9
+es|dada|no quiso leche pero tomó el antibiótico a las 9
+es|dada|le di 3 ml no 5 ml de dalsy a las 9
+es|dada|nunca se dormía le di dalsy a las 9
+es|dada|no tomó a las 8 tomó dalsy a las 9
+es|dada|no tiene más fiebre le di apiretal a las 9
+fr|dada|hier non aujourd'hui a pris du doliprane à 9h
+fr|dada|hier non, aujourd'hui il a pris du doliprane à 9h
+fr|dada|il n'a pas dormi ce matin a pris du doliprane à 9h
+fr|dada|pas à 8h il a pris du doliprane à 9h
+fr|dada|il n'a pas bu mais a pris du doliprane à 9h
+fr|dada|il ne dormait pas je lui ai donné du doliprane à 9h
+fr|dada|plus de fièvre, a pris du doliprane à 9h
+fr|dada|encore du doliprane à 9h
+fr|dada|il a repris encore du doliprane à 9h
+fr|dada|donné 3 ml pas 5 ml de doliprane à 9h
+fr|dada|personne n'a dormi, donné du doliprane à 9h
+fr|dada|il n'a pris que du doliprane à 9h
+fr|dada|je n'ai donné que du doliprane à 9h

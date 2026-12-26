@@ -1,0 +1,13 @@
+— apagada_103_semnomes
+cópias no lugar: removidas 0 outras 2
+✗ a cópia do removido já apagada ao atualizar (103, sem nomes) · {"copias":1,"marca":1,"removidas":0,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:14 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+— apagada_104_nomes
+cópias no lugar: removidas 0 outras 2
+✓ a cópia do removido já apagada ao atualizar (104, com nomes) · {"copias":1,"marca":0,"removidas":0,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— apagada_104_nomes_familia
+✗ família herdada com a cópia do removido já apagada (104, com nomes): para e pergunta · {"removidas":0,"outras":2,"trafego":1}
+— apagada_104_semnomes
+cópias no lugar: removidas 0 outras 2
+✗ a cópia do removido já apagada ao atualizar (104, sem nomes) · {"copias":1,"marca":1,"removidas":0,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:16 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+
+1/4 passaram

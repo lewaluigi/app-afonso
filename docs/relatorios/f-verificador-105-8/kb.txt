@@ -1,0 +1,49 @@
+✓ pt PT m: artigos, procura e respostas iguais (1587 comparações)
+✓ pt PT m: ecrã do guia igual (86 ecrãs)
+✓ pt PT i: artigos, procura e respostas iguais (1587 comparações)
+✓ pt PT i: ecrã do guia igual (86 ecrãs)
+✓ pt ES m: artigos, procura e respostas iguais (1587 comparações)
+✓ pt ES m: ecrã do guia igual (86 ecrãs)
+✓ pt ES i: artigos, procura e respostas iguais (1587 comparações)
+✓ pt ES i: ecrã do guia igual (86 ecrãs)
+✓ pt US m: artigos, procura e respostas iguais (1587 comparações)
+✓ pt US m: ecrã do guia igual (86 ecrãs)
+✓ pt US i: artigos, procura e respostas iguais (1587 comparações)
+✓ pt US i: ecrã do guia igual (86 ecrãs)
+✓ pt XX m: artigos, procura e respostas iguais (1587 comparações)
+✓ pt XX m: ecrã do guia igual (86 ecrãs)
+✓ pt XX i: artigos, procura e respostas iguais (1587 comparações)
+✓ pt XX i: ecrã do guia igual (86 ecrãs)
+✓ pt-BR BR m: artigos, procura e respostas iguais (1587 comparações)
+✓ pt-BR BR m: ecrã do guia igual (86 ecrãs)
+✓ pt-BR BR i: artigos, procura e respostas iguais (1587 comparações)
+✓ pt-BR BR i: ecrã do guia igual (86 ecrãs)
+✓ en US m: artigos, procura e respostas iguais (1587 comparações)
+✓ en US m: ecrã do guia igual (86 ecrãs)
+✓ en US i: artigos, procura e respostas iguais (1587 comparações)
+✓ en US i: ecrã do guia igual (86 ecrãs)
+✓ en GB m: artigos, procura e respostas iguais (1587 comparações)
+✓ en GB m: ecrã do guia igual (86 ecrãs)
+✓ en GB i: artigos, procura e respostas iguais (1587 comparações)
+✓ en GB i: ecrã do guia igual (86 ecrãs)
+✓ es ES m: artigos, procura e respostas iguais (1587 comparações)
+✓ es ES m: ecrã do guia igual (86 ecrãs)
+✓ es ES i: artigos, procura e respostas iguais (1587 comparações)
+✓ es ES i: ecrã do guia igual (86 ecrãs)
+✓ es MX m: artigos, procura e respostas iguais (1587 comparações)
+✓ es MX m: ecrã do guia igual (86 ecrãs)
+✓ es MX i: artigos, procura e respostas iguais (1587 comparações)
+✓ es MX i: ecrã do guia igual (86 ecrãs)
+✓ fr FR m: artigos, procura e respostas iguais (1587 comparações)
+✓ fr FR m: ecrã do guia igual (86 ecrãs)
+✓ fr FR i: artigos, procura e respostas iguais (1587 comparações)
+✓ fr FR i: ecrã do guia igual (86 ecrãs)
+✓ as combinações dão mesmo textos diferentes
+✓ depois de mudar units para i, o guia é o de quem já começou assim
+✓ depois de mudar country para US, o guia é o de quem já começou assim
+✓ depois de mudar lang para en, o guia é o de quem já começou assim
+✓ depois de mudar units para m, o guia é o de quem já começou assim
+✓ depois de mudar country para PT, o guia é o de quem já começou assim
+✓ depois de mudar lang para pt, o guia é o de quem já começou assim
+
+47/47 passaram

@@ -1,0 +1,10 @@
+1. o «não» de uma toma volta a ser calado [calado]: NÃO APANHADO · calado: 2002/2002
+2. mdDeny1 deixa de passar a nota [calado]: APANHADO · calado: 1982/2002 · falhas {"T-105i":20}
+3. mdOthers nunca diz que é de outra pessoa [calado]: APANHADO · calado: 1954/2002 · falhas {"T-105j":48}
+4. a conversa volta a calar o que vem sem pausa [calado]: APANHADO · calado: 1802/2002 · falhas {"T-105k":200}
+5. FIM_B deixa de contar (vacina, queda, choro) [calado]: NÃO APANHADO · calado: 2002/2002
+6. o corte do ledger deixa o «não» para trás [calado]: NÃO APANHADO · calado: 2002/2002
+7. quem fez não precisa de verbo próprio (o gato fez cocó) [calado]: APANHADO · calado: 1894/2002 · falhas {"T-105j":96,"T-105k":12}
+8. toma dada depois da negada passa a nota [calado]: NÃO APANHADO · calado: 2002/2002
+9. VOZ-114 volta a levar as palavras [npal]: APANHADO · palavras não percebidas: 15/16
+10. a lista volta a guardar a frase [npal]: APANHADO · palavras não percebidas: 14/16

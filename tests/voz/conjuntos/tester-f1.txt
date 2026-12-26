@@ -144,7 +144,7 @@
 {"l":"pt","f":"espera aí que está a tocar o telefone","e":[],"h":900,"o":"Lisboa, pai","p":[]}
 {"l":"pt","f":"eu dormi três horas esta noite estou morta","e":[],"h":900,"o":"Beira, mãe","p":[]}
 {"l":"pt","f":"o ben-u-ron acabou tens de ir à farmácia","e":[],"h":900,"o":"Porto, mãe","p":[]}
-{"l":"pt","f":"ele não tem febre nenhuma graças a deus","e":[],"h":900,"o":"Lisboa, avó","p":[]}
+{"l":"pt","f":"ele não tem febre nenhuma graças a deus","e":[{"t":"note"}],"h":900,"o":"Lisboa, avó","p":[]}
 {"l":"pt","f":"quanto é que ele pesa agora","e":[],"h":900,"o":"Norte, mãe","p":[]}
 {"l":"pt","f":"comi uma sopa tão boa ao almoço","e":[],"h":900,"o":"Sul, avó","p":[]}
 {"l":"pt","f":"o autocarro das cinco e meia nunca mais vem","e":[],"h":900,"o":"Lisboa, pai","p":[]}

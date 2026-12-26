@@ -1,0 +1,23 @@
+(pt) às 22h bebeu 120 ml e vomitou 20 ml, às 23h dei 3 ml de ben-u-ron  => leite 120; ben-u-ron 3 @23:00
+   104 00,08 feed 21 22:00 m=bottle ml=120 ## note AGORA text=vomitou 20 ml, às 23h dei 3 ml de ben-u-ron  [?]
+   103 00,08 feed 21 22:00 m=bottle ml=120 ## feed 21 22:00 m=bottle ml=20 ## med 21 23:00 Ben-u-ron 3 ml  [?]
+(pt) dei brufen 3 ml às 22h e não quis mamar, às 23h dei ben-u-ron 3 ml  => brufen 3 @22:00; ben-u-ron 3 @23:00
+   104 00,08 med 21 22:00 Brufen 3 ml ## note AGORA text=não quis mamar, às 23h dei ben-u-ron 3 ml
+   103 00,08 med 21 22:00 Brufen não quis mamar 3 ml ## med 21 23:00 Ben-u-ron 3 ml
+(en) had 100 ml at 10pm and spat up 20 ml, gave calpol 3 ml at 11pm  => leite 100; calpol 3 @23:00
+   104 00,08 feed 21 22:00 m=bottle ml=100 ## note AGORA text=spat up 20 ml, gave calpol 3 ml at 11pm  [?]
+   103 00,08 feed 21 22:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 21 23:00 Calpol 3 ml  [?]
+(es) tomó 100 ml a las 22h y vomitó 20 ml, a las 23h le di apiretal 3 ml  => leite 100; apiretal 3 @23:00
+   104 00,08 feed 21 22:00 m=bottle ml=100 ## note AGORA text=vomitó 20 ml, a las 23h le di apiretal 3 ml  [?]
+   103 00,08 feed 21 22:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 21 23:00 Apiretal 3 ml  [?]
+(fr) il a bu 100 ml à 22h et a vomi 20 ml, à 23h j'ai donné doliprane 3 ml  => leite 100; doliprane 3 @23:00
+   104 00,08 feed 21 22:00 m=bottle ml=100 ## note AGORA text=a vomi 20 ml, à 23h j'ai donné doliprane 3 ml  [?]
+   103 00,08 feed 21 22:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 21 23:00 Doliprane 3 ml  [?]
+(pt) dei ben-u-ron 3 ml às 20h e às 23h  => ben-u-ron 3 @20:00; ben-u-ron 3 @23:00
+   104 00 med 21 20:00 Ben-u-ron 3 ml ## med 21 23:00 Ben-u-ron 3 ml
+   104 08 med 21 20:00 Ben-u-ron 3 ml ## med 21 23:00 Ben-u-ron 3 ml  [?]
+   103 00,08 med 21 20:00 Ben-u-ron 3 ml  [?]
+(pt) dei ben-u-ron 3 ml às 23h  => ben-u-ron 3 @23:00
+   104 00,08 med 21 23:00 Ben-u-ron 3 ml
+   103 00,08 med 21 23:00 Ben-u-ron 3 ml
+7 mostradas de 7

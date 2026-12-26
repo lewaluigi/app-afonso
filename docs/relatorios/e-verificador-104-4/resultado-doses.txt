@@ -1,0 +1,96 @@
+PERG 104 (pt) «Às 16h dei brufen, não foram 3 ml, foram 5 ml» esp: brufen=5 ml  FICOU (nada)
+ERRADA 104 (pt) «Era para dar 5 ml de brufen mas só tomou 3 ml» esp: brufen=3 ml  FICOU era para dar brufen mas so=5 ml ; b=3
+ERRADA 104 (pt) «Dei 5 ml de brufen e cuspiu 3 ml» esp: brufen=2 ml  FICOU brufen=5 ml ; b=3
+ERRADA 104 (pt) «Pus um supositório de paracetamol de 125 mg às 16h» esp: paracetamol=125 mg  FICOU paracetamol=1 supositorio
+PERG 104 (pt) «Tomei mil mg de paracetamol às 16h» esp: paracetamol=1000 mg  FICOU mil mg paracetamol=
+ERRADA 104 (pt) «Dei 0,500 mg de omeprazol às 16h» esp: omeprazol=0,5 mg  FICOU omeprazol=0.500 mg
+ERRADA 104 (pt) «Dei 0,750 mg de omeprazol às 16h» esp: omeprazol=0,75 mg  FICOU omeprazol=0.750 mg
+PERG 104 (pt) «Dei meio mg de omeprazol às 16h» esp: omeprazol=0,5 mg  FICOU meio mg omeprazol=
+PERG 104 (pt) «Dei dois mg e meio de omeprazol às 16h» esp: omeprazol=2,5 mg  FICOU meio omeprazol=
+PERG-errada 104 (pt) «Dei 2.500 mg de omeprazol às 16h» esp: omeprazol=2,5 mg  FICOU omeprazol=2500 mg [perguntou a dose]
+PERG 104 (pt) «Dei dois e meio de brufen e sessenta ml de leite às 16h» esp: brufen=2,5 ml;b=60  FICOU meio brufen= ; b=60
+ERRADA 104 (en) «Gave .625 mg of omeprazole at 4pm» esp: omeprazole=0.625 mg  FICOU gave.625 omeprazole=625 mg
+ERRADA 104 (en) «Gave 5 ml of Nurofen at 4pm but she spat out 3 ml» esp: nurofen=2 ml  FICOU nurofen but=5 ml ; b=3
+PERG 104 (es) «Le di dos y medio de Dalsy y tres de Apiretal a las 16h» esp: dalsy=2,5 ml;apiretal=3 ml  FICOU medio dalsy apiretal=
+ERRADA 104 (fr) «J'ai donné deux ml et demi d'Advil à 16h» esp: advil=2,5 ml  FICOU demi d' advil= ; b=2
+ERRADA 104 (fr) «J'ai pris 1 000 mg de paracétamol à 16h» esp: paracetamol=1000 mg  FICOU paracetamol=000 mg
+104 {"certo":83,"PERG":6,"ERRADA":9,"PERG-errada":1}
+ERRADA 104 (pt) «Dei ,25 mg de cetirizina às 16h» esp: cetirizina=0,25 mg  FICOU dei.25 cetirizina=25 mg
+ERRADA 104 (pt) «Dei 1 250 mg de cetirizina às 16h» esp: cetirizina=1250 mg  FICOU cetirizina=250 mg
+ERRADA 104 (pt) «Dei um vírgula vinte e cinco mg de cetirizina às 16h» esp: cetirizina=1,25 mg  FICOU virgula cetirizina=25 mg
+ERRADA 104 (pt) «Dei zero vírgula cinco mg de cetirizina às 16h» esp: cetirizina=0,5 mg  FICOU zero virgula cetirizina=5 mg
+ERRADA 104 (pt) «Dei dois mg e meio de cetirizina, às 16h, com 100 ml de leite» esp: cetirizina=2,5 mg  FICOU meio cetirizina= ; b=100
+PERG 104 (pt) «Dei 5 ml de brufen e de amoxicilina às 16h» esp: brufen=5 ml;amoxicilina=5 ml  FICOU brufen=5 ml ; amoxicilina=
+ERRADA 104 (pt) «Brufen e ben-u-ron às 16h, 5 ml e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=3 ml ; ben-u-ron=5 ml
+ERRADA 104 (pt) «Dei 5 ml de brufen às 16h, sem ser os 7,5 ml do costume» esp: brufen=5 ml  FICOU brufen sem ser os do costume=7.5 ml ; brufen=5 ml
+ERRADA 104 (pt) «Dei duas doses de 5 ml de brufen às 16h» esp: brufen=10 ml  FICOU doses brufen=5 ml
+ERRADA 104 (pt-BR) «Era pra dar 5 ml de dipirona mas só tomou 3 ml» esp: dipirona=3 ml  FICOU era pra dar dipirona mas so=5 ml ; b=3
+ERRADA 104 (en) «Gave .5 mg of omeprazole at 4pm» esp: omeprazole=0.5 mg  FICOU gave.5 omeprazole=5 mg
+ERRADA 104 (en) «Gave .125 mg of omeprazole at 4pm» esp: omeprazole=0.125 mg  FICOU gave.125 omeprazole=125 mg
+ERRADA 104 (en) «Omeprazole .625 mg at 4pm» esp: omeprazole=0.625 mg  FICOU omeprazole.625=625 mg
+PERG 104 (en) «Gave one and a half mg of omeprazole at 4pm» esp: omeprazole=1.5 mg  FICOU half mg omeprazole=
+PERG 104 (en) «Gave half a mg of omeprazole at 4pm» esp: omeprazole=0.5 mg  FICOU half mg omeprazole=
+ERRADA 104 (en) «Gave one point two five mg of omeprazole at 4pm» esp: omeprazole=1.25 mg  FICOU one point omeprazole=5 mg
+ERRADA 104 (en) «Was meant to give 5 ml of Nurofen but only gave 3 ml at 4pm» esp: nurofen=3 ml  FICOU meant to give nurofen but only=5 ml ; b=3
+ERRADA 104 (en) «Gave 5 ml of Nurofen, not the 3 ml Calpol, at 4pm» esp: nurofen=5 ml  FICOU nurofen=5 ml ; not calpol=3 ml
+PERG 104 (es) «Le di medio mg de omeprazol a las 16h» esp: omeprazol=0,5 mg  FICOU medio mg omeprazol=
+ERRADA 104 (es) «Tenía que darle 5 ml de Dalsy pero solo tomó 3 ml a las 16h» esp: dalsy=3 ml  FICOU tenia que dar dalsy pero solo=5 ml ; b=3
+ERRADA 104 (fr) «J'ai donné trois ml et demi d'Advil à 16h» esp: advil=3,5 ml  FICOU demi d' advil= ; b=3
+ERRADA 104 (fr) «J'ai pris 1 500 mg de paracétamol à 16h» esp: paracetamol=1500 mg  FICOU paracetamol=500 mg
+PERG 104 (fr) «J'ai donné un demi mg d'oméprazole à 16h» esp: omeprazole=0,5 mg  FICOU demi mg d' omeprazole=
+Annuler
+ERRADA 104 (fr) «Je devais donner 5 ml d'Advil mais il n'a pris que 3 ml à 16h» esp: advil=3 ml  FICOU vais donner d' advil mais n'=5 ml ; b=3
+104 {"ERRADA":19,"certo":41,"PERG":5}
+ERRADA 104 (pt) «Dei um vírgula cinco mg de prednisolona às 16h» esp: prednisolona=1,5 mg  FICOU virgula prednisolona=5 mg
+ERRADA 104 (pt) «Dei um vírgula cinco mg de cetirizina» esp: cetirizina=1,5 mg  FICOU virgula cetirizina=5 mg
+ERRADA 104 (pt) «Dei um vírgula vinte e cinco mg de brufen às 16h» esp: brufen=1,25 mg  FICOU virgula brufen=25 mg
+ERRADA 104 (pt) «Dei zero vírgula cinco mg de brufen às 16h» esp: brufen=0,5 mg  FICOU zero virgula brufen=5 mg
+ERRADA 104 (pt) «Dei zero vírgula cinco miligramas de prednisolona às 16h» esp: prednisolona=0,5 mg  FICOU zero virgula prednisolona=5 miligramas
+ERRADA 104 (pt) «Dei 1 500 mg de paracetamol às 16h» esp: paracetamol=1500 mg  FICOU paracetamol=500 mg
+ERRADA 104 (pt) «Dei 1 000 mg de brufen às 16h» esp: brufen=1 ml  FICOU brufen=000 mg
+ERRADA 104 (pt-BR) «Dei um vírgula vinte e cinco mg de prednisolona às 16h» esp: prednisolona=1,25 mg  FICOU virgula prednisolona=25 mg
+ERRADA 104 (es) «Le di uno coma veinticinco mg de prednisolona a las 16h» esp: prednisolona=1,25 mg  FICOU uno coma prednisolona=25 mg
+Deshacer
+ERRADA 104 (es) «Le di cero coma cinco mg de prednisolona a las 16h» esp: prednisolona=0,5 mg  FICOU cero coma prednisolona=5 mg
+ERRADA 104 (es) «Tomé 1 500 mg de paracetamol a las 16h» esp: paracetamol=1500 mg  FICOU tome paracetamol=500 mg
+ERRADA 104 (en) «Gave zero point five mg of prednisolone at 4pm» esp: prednisolone=0.5 mg  FICOU zero point prednisolone=5 mg
+PERG 104 (en) «Gave two and a half mg of prednisolone at 4pm» esp: prednisolone=2.5 mg  FICOU half mg prednisolone=
+ERRADA 104 (en) «Gave .5 mg of paracetamol at 4pm» esp: paracetamol=0.5 mg  FICOU gave.5 paracetamol=5 mg
+ERRADA 104 (en) «Took 1 500 mg of paracetamol at 4pm» esp: paracetamol=1500 mg  FICOU paracetamol=500 mg
+ERRADA 104 (fr) «J'ai donné un virgule vingt-cinq mg de prednisolone à 16h» esp: prednisolone=1,25 mg  FICOU virgule prednisolone=25 mg
+Annuler
+ERRADA 104 (fr) «J'ai donné zéro virgule cinq mg de prednisolone à 16h» esp: prednisolone=0,5 mg  FICOU zero virgule prednisolone=5 mg
+104 {"ERRADA":16,"certo":3,"PERG":1}
+PERG 103 (pt) «Dei um vírgula cinco mg de prednisolona às 16h» esp: prednisolona=1,5 mg  FICOU (nada)
+PERG 103 (pt) «Dei um vírgula cinco mg de cetirizina» esp: cetirizina=1,5 mg  FICOU (nada)
+PERG 103 (pt) «Dei dois vírgula cinco mg de cetirizina às 16h» esp: cetirizina=2,5 mg  FICOU (nada)
+PERG 103 (pt) «Dei um vírgula vinte e cinco mg de brufen às 16h» esp: brufen=1,25 mg  FICOU virgula mg brufen=
+PERG 103 (pt) «Dei dois vírgula cinco mg de brufen às 16h» esp: brufen=2,5 mg  FICOU mg brufen=
+PERG 103 (pt) «Dei zero vírgula cinco mg de brufen às 16h» esp: brufen=0,5 mg  FICOU zero virgula mg brufen=
+PERG 103 (pt) «Dei zero vírgula cinco miligramas de prednisolona às 16h» esp: prednisolona=0,5 mg  FICOU (nada)
+PERG 103 (pt) «Dei 1 500 mg de paracetamol às 16h» esp: paracetamol=1500 mg  FICOU mg paracetamol=
+PERG 103 (pt) «Dei 1 000 mg de brufen às 16h» esp: brufen=1 ml  FICOU mg brufen=
+PERG 103 (pt-BR) «Dei um vírgula vinte e cinco mg de prednisolona às 16h» esp: prednisolona=1,25 mg  FICOU (nada)
+PERG 103 (es) «Le di uno coma veinticinco mg de prednisolona a las 16h» esp: prednisolona=1,25 mg  FICOU (nada)
+PERG 103 (es) «Le di cero coma cinco mg de prednisolona a las 16h» esp: prednisolona=0,5 mg  FICOU (nada)
+PERG 103 (es) «Tomé 1 500 mg de paracetamol a las 16h» esp: paracetamol=1500 mg  FICOU tome mg paracetamol=
+PERG 103 (en) «Gave zero point five mg of prednisolone at 4pm» esp: prednisolone=0.5 mg  FICOU (nada)
+PERG 103 (en) «Gave two point five mg of prednisolone at 4pm» esp: prednisolone=2.5 mg  FICOU (nada)
+PERG 103 (en) «Gave two and a half mg of prednisolone at 4pm» esp: prednisolone=2.5 mg  FICOU (nada)
+PERG 103 (en) «Gave .5 mg of paracetamol at 4pm» esp: paracetamol=0.5 mg  FICOU gave.5 mg paracetamol=
+PERG 103 (en) «Took 1 500 mg of paracetamol at 4pm» esp: paracetamol=1500 mg  FICOU mg paracetamol=
+PERG 103 (fr) «J'ai donné un virgule vingt-cinq mg de prednisolone à 16h» esp: prednisolone=1,25 mg  FICOU (nada)
+PERG 103 (fr) «J'ai donné zéro virgule cinq mg de prednisolone à 16h» esp: prednisolone=0,5 mg  FICOU (nada)
+103 {"PERG":20}
+ERRADA 104 (pt) «Brufen e ben-u-ron às 16h, 5 ml e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=3 ml ; ben-u-ron=5 ml
+ERRADA 104 (pt) «Dei brufen e ben-u-ron às 16h, 5 ml e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=3 ml ; ben-u-ron=5 ml
+ERRADA 104 (pt) «Dei brufen e ben-u-ron, 5 ml e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=5 ml ; ben-u-ron=3 ml
+ERRADA 104 (pt) «Às 16h dei brufen e ben-u-ron, 5 ml e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=5 ml ; ben-u-ron=3 ml
+PERG 104 (pt) «Dei brufen e ben-u-ron às 16h, 5 e 3 ml» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron=3 ml
+ERRADA 104 (pt) «Dei brufen e ben-u-ron às 16h, cinco ml e três ml respetivamente» esp: brufen=5 ml;ben-u-ron=3 ml  FICOU brufen= ; ben-u-ron respetivamente=3 ml ; ben-u-ron=5 ml
+ERRADA 104 (pt-BR) «Dei ibuprofeno e dipirona às 16h, 5 ml e 3 ml» esp: ibuprofeno=5 ml;dipirona=3 ml  FICOU ibuprofeno= ; dipirona=3 ml ; dipirona=5 ml
+ERRADA 104 (en) «Nurofen and Calpol at 4pm, 5 ml and 3 ml» esp: nurofen=5 ml;calpol=3 ml  FICOU nurofen= ; calpol=3 ml ; calpol=5 ml
+ERRADA 104 (en) «Gave Nurofen and Calpol, 5 ml and 3 ml» esp: nurofen=5 ml;calpol=3 ml  FICOU nurofen= ; calpol=5 ml ; calpol=3 ml
+ERRADA 104 (es) «Le di Dalsy y Apiretal a las 16h, 5 ml y 3 ml» esp: dalsy=5 ml;apiretal=3 ml  FICOU dalsy= ; apiretal=3 ml ; apiretal=5 ml
+ERRADA 104 (fr) «Advil et Doliprane à 16h, 5 ml et 3 ml» esp: advil=5 ml;doliprane=3 ml  FICOU advil= ; doliprane=3 ml ; doliprane=5 ml
+104 {"ERRADA":10,"PERG":1}

@@ -1,0 +1,28 @@
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página: o corte aconteceu mesmo nesse ponto
+✓ cai depois da página · com rede de novo: registos no ecrã
+✗ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem · ["abriu",{"t":"a página não respondeu em 30 s"},["half an update: the page is loaded again","LS is not defined"]]
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro: o corte aconteceu mesmo nesse ponto
+✓ um 404 no lugar de um ficheiro · com rede de novo: registos no ecrã
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha: o corte aconteceu mesmo nesse ponto
+✓ o servidor ainda dá a página velha · com rede de novo: registos no ecrã
+✗ T-105v: a app recarregou-se 2 vezes, nenhuma com a troca do service worker por acabar · [["só app.js falha uma vez","1.ª abertura","activated,installed",331,true],["cai depois de tudo, antes de recarregar","1.ª abertura","activated,redundant",256,false]]
+
+23/25 passaram
+saida 1

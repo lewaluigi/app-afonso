@@ -1,0 +1,54 @@
+— criar_0
+✓ criar um bebé, morta à 0.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_0
+✓ remover, morta à 0.ª escrita: o Rui está inteiro no lugar ou nas cópias · [["","2"],{"lugares":{"2":33},"melhor":31,"mist":0},33]
+— criar_1
+✓ criar um bebé, morta à 1.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_1
+✓ remover, morta à 1.ª escrita: o Rui está inteiro no lugar ou nas cópias · [["","2"],{"lugares":{"2":33},"melhor":31,"mist":0},33]
+— criar_2
+✓ criar um bebé, morta à 2.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_2
+✓ remover, morta à 2.ª escrita: o Rui está inteiro no lugar ou nas cópias · [["","2"],{"lugares":{"2":33},"melhor":33,"mist":0},33]
+— criar_3
+✓ criar um bebé, morta à 3.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_3
+✓ remover, morta à 3.ª escrita: o Rui está inteiro no lugar ou nas cópias · [["","2"],{"lugares":{"2":33},"melhor":33,"mist":0},33]
+— criar_4
+✓ criar um bebé, morta à 4.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_4
+✓ remover, morta à 4.ª escrita: o Rui está inteiro no lugar ou nas cópias · [["","2"],{"lugares":{"2":33},"melhor":33,"mist":0},33]
+— criar_5
+✓ criar um bebé, morta à 5.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_5
+✓ remover, morta à 5.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_6
+✓ criar um bebé, morta à 6.ª escrita · [["",[""]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_6
+✓ remover, morta à 6.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_8
+✓ criar um bebé, morta à 8.ª escrita · [["",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_8
+✓ remover, morta à 8.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_10
+✓ criar um bebé, morta à 10.ª escrita · [["2",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_10
+✓ remover, morta à 10.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_13
+✓ criar um bebé, morta à 13.ª escrita · [["2",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_13
+✓ remover, morta à 13.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_17
+✓ criar um bebé, morta à 17.ª escrita · [["2",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_17
+✓ remover, morta à 17.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_22
+✓ criar um bebé, morta à 22.ª escrita · [["2",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_22
+✓ remover, morta à 22.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+— criar_30
+✓ criar um bebé, morta à 30.ª escrita · [["2",["","2"]],true,{"reg":0,"cop":0,"marca":0,"prop":0},{"lugares":{},"melhor":31,"mist":0},null,[]]
+— remover_30
+✓ remover, morta à 30.ª escrita: o Rui está inteiro no lugar ou nas cópias · [[""],{"lugares":{},"melhor":33,"mist":0},33]
+
+26/26 passaram

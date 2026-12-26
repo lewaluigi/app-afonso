@@ -76,7 +76,7 @@
 {"l":"pt","f":"dei-lhe amoxicilina quatro mililitros às nove","h":1275,"o":"Sul, mãe","e":[{"t":"med","med":"amoxicilina","dose":"4 ml","at":"9:00","h12":true}],"p":["amoxicilina","quatro","mililitros","nove"]}
 {"l":"pt","f":"dei-lhe o aero-om antes de mamar por causa das cólicas","h":1070,"o":"Norte, mãe","e":[{"t":"med","med":"aero-om"}],"p":["aero-om"]}
 {"l":"pt","f":"levou uma gota de vigantol às sete e meia","h":470,"o":"Lisboa, pai","e":[{"t":"med","med":"vigantol","dose":"1 gota","at":"7:30","h12":true}],"p":["gota","vigantol","sete","meia"]}
-{"l":"pt","f":"dei-lhe soro no nariz às três e um quarto","h":930,"o":"Norte, avó","e":[{"t":"med","med":"soro","at":"3:15","h12":true}],"p":["soro","nariz","três","quarto"]}
+{"l":"pt","f":"dei-lhe soro no nariz às três e um quarto","h":930,"o":"Norte, avó","e":[{"t":"note","at":"3:15","h12":true}],"p":["soro","nariz","três","quarto"]}
 {"l":"pt","f":"ferro às dez da noite","h":30,"o":"Sul, mãe","e":[{"t":"med","med":"ferro","at":"22:00"}],"p":["ferro","dez","noite"]}
 {"l":"pt","f":"comeu a sopinha toda de cenoura ao meio-dia e meia","h":780,"o":"Norte, avó","e":[{"t":"solid","food":"sopinha de cenoura","at":"12:30"}],"p":["comeu","sopinha","cenoura","meio-dia","meia"]}
 {"l":"pt","f":"lanchou banana esmagada com bolacha às quatro","h":980,"o":"Sul, avó","e":[{"t":"solid","food":"banana","at":"4:00","h12":true}],"p":["lanchou","banana","bolacha","quatro"]}
@@ -188,7 +188,7 @@
 {"l":"pt","f":"ai que lindo que ele está hoje","h":1140,"o":"Lisboa, avó","e":[],"p":[]}
 {"l":"pt","f":"comprei dois pacotes de fraldas por vinte euros","h":720,"o":"Norte, pai","e":[],"p":[]}
 {"l":"pt","f":"daqui a bocado dou-lhe o lanche","h":960,"o":"Sul, mãe","e":[],"p":[]}
-{"l":"pt","f":"esqueci-me de lhe dar a vitamina","h":540,"o":"Lisboa, mãe","e":[],"p":[]}
+{"l":"pt","f":"esqueci-me de lhe dar a vitamina","h":540,"o":"Lisboa, mãe","e":[{"t":"note"}],"p":[]}
 {"l":"pt","f":"não lhe dês mais nada que ele rebenta","h":1200,"o":"Norte, avó","e":[],"p":[]}
 {"l":"pt","f":"ó Manel anda cá ver isto","h":840,"o":"Sul, avô","e":[],"p":[]}
 {"l":"pt","f":"um dois três experiência","h":660,"o":"Lisboa, pai","e":[],"p":[]}

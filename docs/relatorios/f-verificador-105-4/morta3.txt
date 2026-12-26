@@ -1,0 +1,54 @@
+— recuperar_svnew_0
+✓ recuperar (svnew), morta à 0.ª escrita · [["",[""]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","8363a66832ca00ed"]]
+— recuperar_svget_0
+✓ recuperar (svget), morta à 0.ª escrita · [["2",["","2"]],[0,1],0,{"lugares":{"3":31},"melhor":31,"mist":0},["3","0a8982748067b81d"]]
+— recuperar_svnew_1
+✓ recuperar (svnew), morta à 1.ª escrita · [["",[""]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","7342668c70964d92"]]
+— recuperar_svget_1
+✓ recuperar (svget), morta à 1.ª escrita · [["2",["","2"]],[0,1],0,{"lugares":{"3":31},"melhor":31,"mist":0},["3","1a572d625f6e5dbb"]]
+— recuperar_svnew_2
+✓ recuperar (svnew), morta à 2.ª escrita · [["",[""]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","e55b61206085b7a6"]]
+— recuperar_svget_2
+✓ recuperar (svget), morta à 2.ª escrita · [["2",["","2"]],[31,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","da4dbd040fab4afb"]]
+— recuperar_svnew_3
+✗ recuperar (svnew), morta à 3.ª escrita · [["",[""]],null,0,{"lugares":{"2":2,"3":31},"melhor":31,"mist":0},["3","973befb55ba4ff6f"]]
+— recuperar_svget_3
+✓ recuperar (svget), morta à 3.ª escrita · [["2",["","2"]],[31,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","ef1407dbacd1deb7"]]
+— recuperar_svnew_4
+✗ recuperar (svnew), morta à 4.ª escrita · [["",[""]],null,0,{"lugares":{"2":17,"3":31},"melhor":31,"mist":0},["3","02b9ffa287e0b123"]]
+— recuperar_svget_4
+✓ recuperar (svget), morta à 4.ª escrita · [["2",["","2"]],[16,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","36b97e3c13c5995f"]]
+— recuperar_svnew_5
+✗ recuperar (svnew), morta à 5.ª escrita · [["",[""]],null,0,{"lugares":{"2":30,"3":31},"melhor":31,"mist":0},["3","f13b7fea060fe1e9"]]
+— recuperar_svget_5
+✓ recuperar (svget), morta à 5.ª escrita · [["2",["","2"]],[16,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","a0baf0c3759001e1"]]
+— recuperar_svnew_6
+✗ recuperar (svnew), morta à 6.ª escrita · [["",[""]],null,0,{"lugares":{"2":31,"3":31},"melhor":31,"mist":0},["3","ea0e82eced8c8c83"]]
+— recuperar_svget_6
+✓ recuperar (svget), morta à 6.ª escrita · [["2",["","2"]],[3,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","6a98a7e145cfe28c"]]
+— recuperar_svnew_8
+✗ recuperar (svnew), morta à 8.ª escrita · [["",[""]],null,0,{"lugares":{"2":31,"3":31},"melhor":31,"mist":0},["3","d5c51599226aab2d"]]
+— recuperar_svget_8
+✓ recuperar (svget), morta à 8.ª escrita · [["2",["","2"]],[1,0],0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","cf384b85b3d9c5a5"]]
+— recuperar_svnew_10
+✗ recuperar (svnew), morta à 10.ª escrita · [["",[""]],null,0,{"lugares":{"2":31,"3":31},"melhor":31,"mist":0},["3","71d8ea85c13b51a2"]]
+— recuperar_svget_10
+✓ recuperar (svget), morta à 10.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","75737fdecdab100c"]]
+— recuperar_svnew_13
+✗ recuperar (svnew), morta à 13.ª escrita · [["",["","2"]],null,31,{"lugares":{"2":31},"melhor":31,"mist":0},["","24802a9323e08a15"]]
+— recuperar_svget_13
+✓ recuperar (svget), morta à 13.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","c8e1392936494f0a"]]
+— recuperar_svnew_17
+✓ recuperar (svnew), morta à 17.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","1ab5b0a8141a09ad"]]
+— recuperar_svget_17
+✓ recuperar (svget), morta à 17.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","4c2eeafd406f3898"]]
+— recuperar_svnew_22
+✓ recuperar (svnew), morta à 22.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","b9647c5452a9e482"]]
+— recuperar_svget_22
+✓ recuperar (svget), morta à 22.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","eaf788b8161eec1c"]]
+— recuperar_svnew_30
+✓ recuperar (svnew), morta à 30.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","7a67beb0201fcec9"]]
+— recuperar_svget_30
+✓ recuperar (svget), morta à 30.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","50843b2331cdb1c0"]]
+
+19/26 passaram

@@ -1,0 +1,66 @@
+pt|S|cm=67|mede 670 milímetros hoje
+pt|N|cm=51|comprimento 510 milímetros
+pt|S|hc=43.5|perímetro cefálico 435 milímetros
+br|S|cm=67|mede 670 milímetros
+en|S|cm=67|length 670 millimetres
+en|S|cm=67|he measures 670 millimeters
+es|S|cm=67|mide 670 milímetros
+fr|S|cm=67|mesure 670 millimètres
+pt|S|kg=7.45?|mamou às 10, pesa 7450 e mudei a fralda às 11
+pt|S|kg=74.5?|dei 5 ml de brufen às 10 e pesa 74,5 kg
+pt|S|kg=7.45?|bebeu 120 ml às 9 e pesou 7450 kg às 10
+en|S|kg=7.45?|fed at 10, weighs 7450 and changed the nappy at 11
+es|S|kg=7.45?|tomó 120 ml a las 9 y pesa 7450
+fr|S|kg=7.45?|bu 120 ml à 9h et pèse 7450
+pt|S|kg=7.45|o pediatra pesou: 7,45 kg, consulta dos 6 meses
+pt|S|kg=7.45|às 10h30 pesou 7,45 kg
+pt|S|kg=7.45+cm=67+hc=43.5|7,45 kg, 67 cm, perímetro cefálico 43,5 cm
+pt|S|cm=67+hc=43.5+kg=7.45|pesa 7450 g, mede 67 cm e perímetro cefálico 43,5
+en|S|cm=67+hc=43.5+kg=7.45|weight 7.45 kg, length 67 cm, head 43.5 cm
+fr|S|cm=67+hc=43.5+kg=7.45|poids 7,45 kg, taille 67 cm, périmètre crânien 43,5 cm
+es|S|cm=67+hc=43.5+kg=7.45|peso 7,45 kg, talla 67 cm, perímetro cefálico 43,5 cm
+pt|N|kg=1.05?|nasceu com 1050 g, pesa hoje 1,05 kg
+pt|M|kg=2.35?|pesa 2350 g com 2 meses
+en|M|kg=2.35?|2 months old weighs 2350 g
+es|M|kg=2.35?|con 2 meses pesa 2350 g
+fr|M|kg=2.35?|à 2 mois pèse 2350 g
+br|M|kg=2.35?|com 2 meses pesa 2350 g
+pt|S|kg=11.3?|pesa 11,3 kg com 6 meses
+pt|S|-|mamou 15 m
+pt|S|-|andámos 500 m a pé
+pt|S|-|comeu 60 g de papa e bebeu 30 g de água
+pt|S|-|o carrinho pesa 12 kg
+pt|S|-|a cama mede 120 cm
+en|S|-|the pram weighs 12 kg
+en|S|-|walked 500 m
+es|S|-|caminamos 500 m
+fr|S|-|marché 500 m
+fr|S|-|mangé 60 g de purée
+en|S|-|gave 1000 mg of vitamin
+pt|S|-|dei mil unidades de vitamina D
+pt|S|-|bebeu mil ml de água
+pt|N|kg=3.184?|pesa três mil cento e oitenta e quatro
+en|N|kg=3.184?|weighs three thousand one hundred and eighty four
+es|N|kg=3.184?|pesa tres mil ciento ochenta y cuatro
+fr|N|kg=3.184?|pèse trois mille cent quatre-vingt-quatre
+fr|N|kg=3.184|pèse trois mille cent quatre-vingt-quatre grammes
+es|N|kg=3.184|pesa tres mil ciento ochenta y cuatro gramos
+pt|N|kg=3.184|pesa três quilos cento e oitenta e quatro gramas
+pt|N|kg=3.184|pesa 3 kg e 184 g
+en|N|kg=3.184|weighs 3 kg 184 g
+fr|N|kg=3.184|pèse 3 kg 184
+es|N|kg=3.184|pesa 3 kilos 184 gramos
+pt|N|kg=3.184|pesa 3.184 g
+pt|N|kg=3.184|pesa 3.184 gramas
+en|N|kg=3.184|weighs 3,184 grams
+us|N|kg=3.289|weighs 7 lb 4 oz
+us|N|kg=3.289?|weighs 116 oz
+us|N|kg=3.184?|weighs 3184
+us|N|kg=3.184|weighs 3184 grams
+us|S|cm=67.3|length 26.5 inches
+us|S|cm=67?|length 67
+us|S|cm=67|length 67 cm
+us|S|kg=7.45|weighs 7.45 kg
+us|S|kg=7.439|weighs 16.4 lb
+us|S|hc=43.2|head circumference 17 inches
+us|S|kg=7.45?|weighs 7450

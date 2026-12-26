@@ -1,0 +1,14 @@
+H1 APANHADO volta a propor mudar e apagar | Corrigir o que está guardado (T-104c): 338/343
+H2 APANHADO a lista só mostra um registo | Corrigir o que está guardado (T-104c): 326/343
+H3 APANHADO miligramas por extenso só com a última parte | Doses (T-103q): 972/985 certas, 0 sem dose, 13 erradas
+H4 APANHADO dois nomes: as doses trocam-se | Doses (T-103q): 978/985 certas, 0 sem dose, 7 erradas
+H5 APANHADO 60 ml de leite passam a ser a dose | Corrigir o que está guardado (T-104c): 342/343
+H6 APANHADO «ontem à noite» volta a ser a noite de hoje | Corrigir o que está guardado (T-104c): 337/343
+H7 APANHADO o que é para dar mais tarde fica como dado | Corrigir o que está guardado (T-104c): 337/343
+H8 APANHADO «às 2» de um medicamento já não pergunta | Corrigir o que está guardado (T-104c): 339/343
+H9 APANHADO «Outra hora» perde o dia | Corrigir o que está guardado (T-104c): 342/343
+H10 APANHADO refeição recusada fica gravada | Corrigir o que está guardado (T-104c): 339/343
+H11 APANHADO «1.250 mg» deixa de ser perguntado (M2) | Doses (T-103q): 982/985 certas, 0 sem dose, 3 erradas
+H12 APANHADO corrigir o primeiro muda o último (M7) | Corrigir o que está guardado (T-104c): 342/343
+H13 APANHADO apagar o primeiro apaga o último (M8) | Corrigir o que está guardado (T-104c): 342/343
+H14 APANHADO «mais leite» volta a contar mamadas (M9) | Corrigir o que está guardado (T-104c): 342/343

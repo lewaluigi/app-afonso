@@ -1,4 +1,6 @@
 'use strict';
+// Half an update: the page of 102 or 103 does not bring periodos.js, and without it nothing opens. It is asked for right here.
+if (typeof pdIn !== 'function' && typeof document !== 'undefined' && document.readyState === 'loading' && !document.querySelector('script[src="periodos.js"]')) document.write('<script src="periodos.js"><\/script>');
 /* Answers of the local assistant: from what nlu.js understood and what askdata.js computes, a short answer with the
    important number in large, one line of context, a small 7-day chart where it helps, 2 or 3 follow-up questions,
    an action button when there is one, and on top the reading of the question ("Biberões · hoje") with one-tap
@@ -23,7 +25,7 @@ function askPeriodLabel(p) {
     case 'date': return p.since ? `desde ${askD(r[0])}` : askD(r[0]); case 'agoD': return askD(r[0]);
     case 'wd': return `${ASK_WD[p.wd]}, ${askD(r[0])}`; case 'span': return `${askD(r[0])} a ${askD(pdDayAdd(r[1] - 1, 0))}`;
     case '30d': return 'últimos 30 dias'; case 'year': return 'este ano'; case 'lastyear': return 'ano passado';
-    case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return 'esta noite';
+    case 'today': return 'hoje'; case 'yday': return 'ontem'; case 'd2': return 'anteontem'; case 'night': return p.last ? 'noite passada' : 'esta noite';
     case 'morning': return 'esta manhã'; case 'afternoon': return 'esta tarde'; case 'dawn': return 'de madrugada';
     case 'lastH': return p.n === 1 ? 'última hora' : `últimas ${Math.round(p.n)} horas`; case 'lastD': return `últimos ${p.n} dias`;
     case '7d': return 'últimos 7 dias'; case 'week': return 'esta semana'; case 'lastweek': return 'semana passada';
@@ -63,7 +65,9 @@ function askReading(P, over) {
 function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
+  const tox = typeof toxSaid === 'function' && toxSaid(P.raw || ''), dg = P.danger; if (tox || dg) { P.intent = A.intent = 'alarm'; P.ent = P.ent || {}; if (tox || dg.grave) P.ent.severe = true; A.interp = null; if (dg) A.how = dg.how; } // (whatever else the sentence says)
   if (P.intent === 'alarm') return askAlarm(P, A);
+  if (over == null && typeof mdDoseAsk === 'function' && mdDoseAsk(P.raw || '')) { A.lead = 'A app não indica doses de medicamentos.'; A.ctx.push('Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.'); A.why = 'A app só guarda as tomas que registas. Não indica doses.'; A.act = { a: 'askadd', label: 'Juntar às perguntas para a consulta' }; return A; }
   // unsure: two readings and "something else"
   if (over == null && (P.alts && P.alts.length || P.palts)) return askClarify(P, A);
   if (P.intent === 'unknown') return askClarify(P, A);
@@ -88,7 +92,13 @@ function askAnswer(P, over) {
     case 'side': return askSide(A);
     case 'stash': return askStash(A);
     case 'age': return askAge(A);
-    case 'medgiven': return askMedGiven(askCtx(M && M.ok), A, R);
+    // "já dei o creme da fralda?", "ya le di suero oral?", "já dei a sopa?": of what was asked, never of another medicine
+    case 'medgiven': {
+      const food = ['feed', 'breast', 'bottle', 'solid', 'bath'].includes(k);
+      if (food || data && k !== 'med' && !(P.ent.med || P.ent.medOther)) return askTotal(D, k, R, A);
+      if (k !== 'med' && P.ent && (P.ent.med || P.ent.medOther)) { const X = askMedOf({ ent: { med: P.ent.med || P.ent.medOther } }, 'med'); A.med = X; A.interp = null; return X.none ? askMedNone(X, A) : askMedGiven(askCtx(X.ok), A, { ...R, kind: 'med' }); }
+      return askMedGiven(askCtx(M && M.ok), A, R);
+    }
     case 'why': return askWhy(P, A);
     default: return askClarify(P, A);
   }
@@ -301,15 +311,15 @@ function askNormal(D, k, R, P, A) {
 
 function askGrowth(D, k, A) {
   const L = adLast(D, k);
-  A.interp = { kind: k, period: { p: 'birth' } };
-  if (!L) { const s = S(); if (k === 'weight' && +s.bw > 0) { A.lead = 'Peso ao nascer'; A.big = `${dc(+s.bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', 'Ainda não há pesagens registadas.'); }
+  A.interp = { kind: k, period: { p: 'birth' } }; const pend = (typeof msPending === 'function' ? msPending() : []).filter(x => (MS_OF[x.key] || x.key) === (k === 'weight' ? 'kg' : 'cm')); if (pend.length) A.ctx.push(msCount(pend.length) + ' ' + msLine(pend[0]) + '.');
+  if (!L) { const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (k === 'weight' && bw) { A.lead = 'Peso ao nascer'; A.big = `${dc(bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', pend.length ? 'Ainda não há uma medição que se possa usar.' : 'Ainda não há pesagens registadas.'); }
   const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
   A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
   if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
   if (k === 'weight') {
     const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
     if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
-    const bw = +S().bw; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
+    const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
   }
   A.why = 'As curvas são as da OMS. Um ponto isolado diz pouco: o que conta é o andamento ao longo das semanas.';
   A.sugg = ['Quanto mede?', 'Quando é a próxima consulta?']; A.act = { a: 'tab', v: 'health', label: 'Ver o crescimento' };
@@ -333,10 +343,47 @@ function askGuide(P, A) {
 function askAlarmLog(P, A) {
   if (P.q || !P.raw || VIEWER() || typeof lgPlanOnce !== 'function' || lgIsQuestion(P.raw)) return A;
   // the advice is never kept waiting for the rules of spoken Portuguese (falado.js); the confirmation reads the sentence with them
-  const wait = typeof falaWarm === 'function' && !falaWarm.done; let recs; if (wait) ptFala.off = true; try { recs = (wait ? lgPlan(P.raw) : lgPlanOnce(P.raw)).recs; } finally { if (wait) ptFala.off = false; }
-  if (recs.some(r => !r._unk)) { A.ctx.push('Queres registar isto?'); A.logText = P.raw; A.act = { a: 'asklog', label: 'Ver e confirmar' }; }
-  return A;
+  const wait = typeof falaWarm === 'function' && !falaWarm.done && /^pt/.test(LANG), t = askWhole(P); let rs; if (wait) ptFala.off = true; try { rs = askPendOf(t); } finally { if (wait) ptFala.off = false; }
+  if (wait) A.late = t; // (read again with those rules once the notice is on the screen: askLate)
+  askPendSet(A, t, rs); return A;
 }
+// T-105n: what the sentence tells besides the alarm is seen in the advice itself, exactly as the confirmation will show it
+const askWhole = P => { const f = askState.full || ''; return f.startsWith(P.raw) ? f : P.raw; }; // (the assistant reads 300 letters; the records are in all of them)
+function askPendOf(t) {
+  const C = lgCtx, D = lgDraft;
+  try { lgBegin(t, false); lgCtx.text = t.slice(0, 6000); lgDraft = lgPlan(lgCtx.text).recs; if (typeof mdDeny === 'function') mdDeny();
+    return lgDraft.filter(r => !r._unk).map(r => { const at = r._upd ? r.end : r.ts, d = lgDayLabel(at); return [r.k, lgLine(r) + (d === 'Hoje' ? '' : ' · ' + tr(d)), r.k === 'note' || r.k === 'sym' ? r.text || '' : '']; });
+  } finally { lgCtx = C; lgDraft = D; }
+}
+function askPendSet(A, t, rs) { if (rs.length) { A.pend = rs; A.logText = t; A.act = { a: 'asklog', label: 'Ver e confirmar' }; } else { A.pend = null; if (A.act && A.act.a === 'asklog') A.act = null; } }
+const askPendLine = ([, l, own]) => { const i = own ? l.indexOf(own) : -1; return i < 0 ? esc(l) : esc(l.slice(0, i)) + `<span data-notr>${esc(own)}</span>` + esc(l.slice(i + own.length)); }; // (the person's own words stay as they were said)
+const askPendHtml = A => A.pend ? `<div class="card askpend" style="margin-top:.5rem;padding:.6rem .8rem"><b>Queres registar isto?</b><ul class="asklines">${A.pend.map(l => `<li style="--c:${colOf(l[0])}" data-t>${askPendLine(l)}</li>`).join('')}</ul><button class="btn pri wide" style="margin-top:.4rem" data-a="askact">${esc(A.act.label)}</button></div>` : '';
+function askPendKeep(A) { const p = (askState.pend || []).filter(x => x.t !== A.logText && x.t !== A.late); if (A.pend && document.body.classList.contains('open')) p.push({ t: A.logText, n: A.pend.length }); askState.pend = p; }
+function askLate(A) {
+  if (askState.A !== A || !askTarget()) return; A.lida = true;
+  askPendSet(A, A.late, askPendOf(A.late)); askPendKeep(A);
+  const at = askTarget().querySelector('.askpend'), al = askTarget().querySelector('.askans.alarm > .alert'), h = askPendHtml(A); if (at) at.remove(); if (al && h) { al.insertAdjacentHTML('afterend', h); trDom(al.nextElementSibling); } askPin();
+}
+// What is to be logged stays in sight just above the box, whatever the size of the letters or of the screen (.pin). Never over the button that
+// calls the emergency number: with no room for both, the card stays in its place, under the notice.
+function askPin() {
+  const c = document.querySelector('#sheet .askans.alarm > .askpend'), al = c && c.parentNode.querySelector('.alert'), tel = al && al.querySelector('a[href^="tel:"]'), bar = document.querySelector('#sheet .askin'); if (!tel || !bar) return;
+  const R = e => e.getBoundingClientRect(), below = c.offsetHeight + bar.offsetHeight + parseFloat(getComputedStyle(document.getElementById('sheet')).paddingBottom) + 23, fits = () => R(tel).bottom - R(al).top + below <= innerHeight * .92;
+  c.style.setProperty('--bar', bar.offsetHeight + 'px'); al.classList.remove('tight'); let ok = fits(); if (!ok) { al.classList.add('tight'); ok = fits(); } c.classList.toggle('pin', ok); // (tight: the buttons to call come right after the first sentence)
+}
+addEventListener('resize', () => askPin());
+// The advice, or the confirmation opened from it, was closed with nothing saved: it is said, and the sentence goes back to the box
+function askLost(said) {
+  if (!document.body.classList.contains('open')) return; const p = askState.pend || [], k = lgCtx && lgCtx.help ? lgDraft.filter(r => !r._unk).length : 0;
+  if (k) p.push({ t: lgCtx.help, n: k }); if (lgCtx) lgCtx.help = null; askState.pend = []; if (!p.length) return;
+  const el = $('#lgin'), n = p.reduce((a, x) => a + x.n, 0), back = !!el && !el.value.trim(); if (back) el.value = p.map(x => x.t).join('. ');
+  if (said) return; // (the dose that was not saved has already been named: rede.js)
+  toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n }) + (back ? ' ' + tr('A frase está na caixa de escrever.') : '')); clearTimeout(toastT); toastT = setTimeout(toastOff, 7000);
+}
+// what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
+function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
+// the sentence itself says that the baby is unconscious, has a seizure or breathes badly
+const askGrave = t => NLU_SEVERE.test(nluFlat(t)) || typeof hurtFind === 'function' && !!(hurtFind(t) || {}).grave || /\bpassed out\b/i.test(t);
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();
@@ -345,7 +392,11 @@ function askAlarm(P, A) {
     A.alarm = true; A.severe = true; A.lead = `Liga já para o ${c.e}`; A.callNum = c.e;
     if (P.ent.kinds && P.ent.kinds.includes('temp')) A.ctx.push('Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.');
     A.why = 'Quando a pergunta fala de um sinal de risco de vida, a resposta é só o número de emergência.';
-    A.sugg = []; return askAlarmLog(P, A);
+    // by the country and not by the language: the poison centre, after the emergency number. Only in the countries whose
+    // number was read on an official page (docs/relatorios/f-antivenenos.md); the others keep the emergency number alone
+    if (c.tox && typeof toxSaid === 'function' && toxSaid(P.raw || P.n || '')) { A.tox = c.tox; if (!askGrave(P.raw || P.n || '')) A.lead = `Se o bebé estiver inconsciente, com convulsões ou a respirar mal, liga já para o ${c.e}.`; }
+    if (P.danger) askLogIt(P, A);
+    A.sugg = []; return P.danger ? A : askAlarmLog(P, A); // (a danger said has its own button, askLogIt)
   }
   A.alarm = true; A.lead = `Se o bebé parecer doente ou for uma emergência, liga já para o ${c.e}.`;
   if (c.health) A.ctx.push(tx('Aconselhamento: {a}.', { a: c.health[0] + (c.health[0] === c.health[1] ? '' : ' (' + c.health[1] + ')') }));
@@ -354,7 +405,8 @@ function askAlarm(P, A) {
   A.related = (res.length ? res : [kbGet('urgente')].filter(Boolean)).slice(0, 2).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Quando a pergunta fala de um sinal de alarme, a resposta começa sempre pelo contacto de emergência.';
   A.sugg = ['Quando procurar ajuda urgente?', 'O que dizer ao telefone?'];
-  return askAlarmLog(P, A);
+  if (P.danger) { askLogIt(P, A); A.sugg = []; }
+  return P.danger ? A : askAlarmLog(P, A);
 }
 
 const ASK_HELP = {
@@ -410,11 +462,11 @@ function askMedGiven(D, A, R) {
   A.interp = { kind: 'med', period: R.periods[0] || { p: 'today' }, range: rg }; A.why = today ? 'Vejo se há uma toma registada hoje.' : 'São as tomas registadas neste período, da mais recente para a mais antiga.';
   if (!cfg.length && !ds.length && !M && !list('med').length) { A.interp = null; A.lead = 'Não há medicação configurada.'; A.act = { a: 'openmore', v: 'remind', label: 'Abrir lembretes' }; return A; }
   const due = today ? cfg.filter(x => !G.some(g => g.a.some(d => pdMedOf(d.r, x.m)))) : [];
-  const said = g => { const z = g.a[g.a.length - 1]; return today ? `${g.name}: dada hoje às ${hm(z.ts)}.` : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
+  const said = g => { const z = g.a[g.a.length - 1]; return today ? tx('{a}: dada hoje às {b}.', { a: tr(g.name), b: hm(z.ts) }) : `${g.name}: ${tx('{a} às {b}', { a: dmy(z.ts), b: hm(z.ts) })}.`; };
   if (G.length) { G.sort((a, b) => b.a[b.a.length - 1].ts - a.a[a.a.length - 1].ts); A.lead = said(G[0]); A.big = 'Sim'; for (const g of G.slice(1)) A.ctx.push(said(g)); A.lines = [...ds].reverse().map(d => ['med', askDoseLine(d, G.length > 1)]); }
-  else if (due.length) { A.lead = `${due[0].m.name}: ainda não foi dada hoje.`; A.big = 'Ainda não'; }
-  else { A.lead = M ? (today ? `${M.label}: ainda não foi dada hoje.` : `${M.label}: sem registos neste período.`) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
-  for (const x of G.length ? due : due.slice(1)) A.ctx.push(`${x.m.name}: ainda não foi dada hoje.`);
+  else if (due.length) { A.lead = tx('{a}: ainda não foi dada hoje.', { a: tr(due[0].m.name) }); A.big = 'Ainda não'; }
+  else { A.lead = M ? (today ? tx('{a}: ainda não foi dada hoje.', { a: tr(M.label) }) : tx('{a}: sem registos neste período.', { a: tr(M.label) })) : 'Sem registos neste período.'; A.big = today ? 'Ainda não' : ''; }
+  for (const x of G.length ? due : due.slice(1)) A.ctx.push(tx('{a}: ainda não foi dada hoje.', { a: tr(x.m.name) }));
   if (M && M.miss.length) A.ctx.push(tx('Não há nenhum registo de «{a}».', { a: M.miss.join(', ') }));
   if (G.length) { const by = G[0].a[G[0].a.length - 1].r.by; if (by) A.ctx.push(tx('Registada por {a}.', { a: tr(who(by)) })); }
   else { const L = adLast(D, 'med'); if (L) { const d = medDoses(L.ts, L.ts + 1).find(x => x.r.id === L.r.id); if (d) A.ctx.push(tx('Última toma: {a}', { a: `${tr(d.name)}, ${dmy(d.ts)} ${hm(d.ts)} (${d.dose})` })); } }
@@ -489,8 +541,9 @@ function askRender(A, q) {
   let h = `<div class="askans${A.alarm ? ' alarm' : ''}" style="--c:${colOf(ASK_COL[A.interp && A.interp.kind] || 'note')}">`;
   if (q) h += `<p class="askq" data-notr>${esc(q)}</p>`;
   h += askInterpHtml(A);
-  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a></div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
-  else if (A.alarm) h += `<div class="alert red" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  if (A.severe) h += `<div class="alert red severe" role="alert"><b class="sev">${esc(A.lead)}</b><a class="btn red wide callbig" href="tel:112">${esc('Ligar ' + A.callNum)}</a>${A.tox ? `<span class="toxc">${esc(EM() === COUNTRIES.PT ? 'Se não, liga já para o Centro de Informação Antivenenos: 800 250 250.' : tx('Se não, liga já para o centro antivenenos: {a}.', { a: A.tox }))}</span><a class="btn wide callbig" href="tel:${A.tox.replace(/\D/g, '')}">${esc(tx('Ligar {a}', { a: A.tox }))}</a>` : ''}</div><button class="btn sm" data-a="emcard">O que dizer ao telefone</button>${A.ctx.map(x => `<p class="askctx small">${esc(x)}</p>`).join('')}`;
+  else if (A.alarm) h += `<div class="alert red" style="scroll-margin-top:15px" role="alert"><b>${esc(A.lead)}</b>${A.ctx.map(x => `<span>${esc(x)}</span>`).join(' ')}${callRow()}</div>`;
+  if (A.alarm) h += askPendHtml(A);
   else {
     if (A.first) h += `<div class="alert red" role="alert"><b>${esc(A.first)}</b>${callRow()}</div>`;
     // the reading on top already says "Fraldas · hoje": no need to say it twice
@@ -505,7 +558,7 @@ function askRender(A, q) {
   if (A.ask && A.ask.length) h += `<div class="row askopts">${A.ask.map((o, i) => `<button class="btn" data-a="askopt" data-v="${i}"${o.raw ? ' data-notr' : ''}>${esc(o.label)}</button>`).join('')}<button class="btn" data-a="askother">Outra coisa</button></div>`;
   if (A.related && A.related.length) h += `<div class="card menu">${A.related.map(r => `<div class="chk kbr" data-a="kb" data-v="${esc(r.id)}" tabindex="0" role="button"><div class="b"><b>${esc(r.t)}</b></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
   // logging is the main button only when there is nothing yet; next to an answer it stays secondary
-  if (A.act) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
+  if (A.act && !A.pend) h += `<button class="btn ${A.empty || A.act.a !== 'q' ? 'pri ' : ''}wide" data-a="askact">${esc(A.act.label)}</button>`;
   const sg = (A.sugg || []).filter(Boolean).slice(0, 3);
   if (sg.length) h += `<div class="chips asksugg">${sg.map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`;
   if (!A.alarm && typeof speechSynthesis !== 'undefined') h += `<button class="btn sm askspeak" data-a="askspeak" aria-label="Ler em voz alta">Ler em voz alta</button>`;
@@ -538,15 +591,15 @@ const askState = { q: '', P: null, over: null, A: null, ctx: null, hist: [] };
 const askTarget = () => document.getElementById('askout');
 function askShow(P, over, q) {
   const A = askAnswer(P, over); askState.P = P; askState.over = over || null; askState.A = A;
-  if (A.why) askLastWhy = A.why;
+  if (A.why) askLastWhy = A.why; if (A.alarm) { askPendKeep(A); if (A.late) setTimeout(askLate, 400, A); }
   const el = askTarget(); if (!el) return A;
   el.innerHTML = askRender(A, q != null ? q : askState.q); trDom(el);
   return A;
 }
 // Asks a question typed or said. ctx keeps the previous question for "e ontem?".
 function askRun(text) {
-  const q = String(text || '').trim().slice(0, 300); if (!q) return null;
-  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q;
+  const dg = askState.danger, q = dg ? dg.q : String(text || '').trim().slice(0, 300); if (!q) return null;
+  const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q; if (dg) P.danger = dg;
   askState.q = q;
   if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };
   askState.hist.push(q); if (askState.hist.length > 30) askState.hist.shift();
@@ -567,7 +620,8 @@ const ASK_ACTIONS = {
   askspeak(d, el) { askSpeak(el.closest('.askans')); },
   askact() {
     const a = askState.A && askState.A.act; if (!a) return;
-    if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { lgBegin(askState.A.logText, false); const plan = lgPlan(askState.A.logText); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
+    if (a.a === 'asklog') { if (typeof lgPlan === 'function' && !VIEWER()) { const t = askState.A.logText; lgBegin(t, false); lgCtx.text = t.slice(0, 6000); if (askState.A.alarm) { lgCtx.help = t; askState.pend = (askState.pend || []).filter(x => x.t !== t); } const plan = lgPlan(lgCtx.text); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan); } return; }
+    if (a.a === 'toxlog') { const h = askState.A.how || {}, t = askState.full || askState.q; const el = $('#lgin'); document.body.classList.remove('open'); lgToxPass = true; try { if (h.talk) lgTalk(t); else lgSubmit(t, h.voice); } finally { lgToxPass = false; } if (el && document.body.classList.contains('open')) el.value = ''; /* (the sheet has the words; without it they stay in the box) */ return; }
     if (a.a === 'openmore') { enter = true; tab = 'more'; msub = a.v || ''; closeSheet(); render(true); scrollTo({ top: 0 }); return; }
     if (a.a === 'askadd') { if (!list('q').some(x => x.text === askState.q)) put({ id: newId(), k: 'q', text: askState.q }); toast('Pergunta guardada para a consulta'); return; }
     if (typeof A === 'object' && A[a.a]) A[a.a]({ v: a.v });
@@ -585,6 +639,7 @@ function askSheetHtml() {
 }
 function askStartHtml() { return `<p class="asklead">O que queres saber?</p><div class="chips asksugg">${askStarters().map(s => `<button data-a="asknext">${esc(s)}</button>`).join('')}</div>`; }
 function askOpen(text) {
+  askState.pend = [];
   openSheet(askSheetHtml());
   const hist = $('#askhist'); if (hist) { hist.innerHTML = askState.hist2.map(x => `<div class="askold"><p class="askq" data-notr>${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join(''); trDom(hist); }
   if (text) askRun(text); else { const o = askTarget(); if (o) { o.innerHTML = askStartHtml(); trDom(o); } }
@@ -593,10 +648,11 @@ function askOpen(text) {
 askState.hist2 = []; // what was asked in this session and the first line of each answer
 const askRun0 = askRun;
 askRun = function (text) {
+  askState.full = String(text || '').trim();
   const out = askTarget(), prevQ = askState.q, prevA = out && out.querySelector('.askans') ? [...out.querySelectorAll('.asklead, .askbig, .sev')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 2).join(' · ') : '';
   if (out && prevQ && prevA) { askState.hist2.push({ q: prevQ, a: prevA }); if (askState.hist2.length > 20) askState.hist2.shift(); const h = $('#askhist'); if (h) { h.insertAdjacentHTML('beforeend', `<div class="askold"><p class="askq" data-notr>${esc(prevQ)}</p><p>${esc(prevA)}</p></div>`); } }
   const A = askRun0(text);
-  if (out) { out.insertAdjacentHTML('beforeend', `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); const sh = $('#sheet'); if (sh) setTimeout(() => out.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
+  if (out) { out.insertAdjacentHTML('beforeend', (A && A.act && A.act.a === 'toxlog' && !mdNamed(text).list.length && !mdNamed(text).gen ? '' : mdCard(text)) /* (danger and no medicine named: nothing under the number to call but its button) */ + `<button class="link askmiss" data-a="askmiss">Percebi mal</button>`); trDom(out.lastElementChild.parentNode); askPin(); const sh = $('#sheet'); if (sh) setTimeout(() => (A && A.pend && out.querySelector('.askans.alarm > .alert') || out).scrollIntoView({ /* (a small screen: from the emergency number down, so that what is to be logged fits) */  block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }), 30); }
   return A;
 };
 // "Percebi mal": the question and how it was read stay on this phone until the person chooses to copy them.

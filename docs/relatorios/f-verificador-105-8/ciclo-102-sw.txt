@@ -1,0 +1,14 @@
+✓ dirigida 2: app.js salvar.js: sem ciclo e com ecrã
+✓ dirigida 0: answer.js app.js assist.js backup.js caixa.js cloud.js corrigir.js extras.js frases.js hipoteses.js index.html jsqr.js kb.js lang.js ledger.js medidas.js nano.js npal.js periodos.js rede.js vosk.js vozfix.js: sem ciclo e com ecrã
+✓ dirigida 1: answer.js app.js caixa.js index.html periodos.js salvar.js vosk.js vozfix.js: sem ciclo e com ecrã
+✓ dirigida 5: app.js index.html salvar.js: sem ciclo e com ecrã
+✓ dirigida 3: app.js index.html: sem ciclo e com ecrã
+✓ dirigida 6: app.js ledger.js index.html: sem ciclo e com ecrã
+✓ dirigida 4: app.js index.html extras.js: sem ciclo e com ecrã
+✓ dirigida 7: app.js index.html i18n.js: sem ciclo e com ecrã
+✓ dirigida 8: app.js i18n.js salvar.js: sem ciclo e com ecrã
+✓ dirigida 9: app.js cloud.js index.html: sem ciclo e com ecrã
+✓ dirigida 10: app.js kb.js index.html nlu.js: sem ciclo e com ecrã
+páginas abertas : misturas {"1":11}
+
+11/11 passaram

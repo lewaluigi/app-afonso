@@ -1,0 +1,38 @@
+— um
+✓ um bebé: a demonstração abre com dois meses de dados · [1645,476,"","Bebé"]
+✓ um bebé: nenhum registo verdadeiro aparece na demonstração
+✓ um bebé: durante a demonstração nada muda fora de btd: · []
+✓ um bebé: depois de sair, tudo igual (fora o que muda em cada abertura) · []
+   (muda em cada abertura, sem demonstração: ls bt:seen, db bebe-interno-bt/m/"0my3wch4wiuffd")
+✓ um bebé: os registos são os mesmos, sem mais nem menos
+✓ um bebé: não fica btd: nem nada escrito na demonstração
+✓ um bebé: sem folha nem proposta de recuperação ao sair · ["",null]
+✓ um bebé: sem erros de JavaScript · []
+— dois
+✓ dois bebés, no segundo: a demonstração abre com dois meses de dados · [1645,476,"2","Bebé"]
+✓ dois bebés, no segundo: nenhum registo verdadeiro aparece na demonstração
+✓ dois bebés, no segundo: durante a demonstração nada muda fora de btd: · []
+✓ dois bebés, no segundo: depois de sair, tudo igual (fora o que muda em cada abertura) · []
+   (muda em cada abertura, sem demonstração: ls bt2:seen, db bebe-interno-bt/m/"0my3wd6luxx9qh")
+✓ dois bebés, no segundo: os registos são os mesmos, sem mais nem menos
+✓ dois bebés, no segundo: não fica btd: nem nada escrito na demonstração
+✓ dois bebés, no segundo: sem folha nem proposta de recuperação ao sair · ["",null]
+✓ dois bebés, no segundo: sem erros de JavaScript · []
+   agora no bebé ["","Bia"]
+✓ dois bebés, no primeiro: a demonstração abre com dois meses de dados · [1645,476,"","Bebé"]
+✓ dois bebés, no primeiro: nenhum registo verdadeiro aparece na demonstração
+✓ dois bebés, no primeiro: durante a demonstração nada muda fora de btd: · []
+✓ dois bebés, no primeiro: depois de sair, tudo igual (fora o que muda em cada abertura) · []
+   (muda em cada abertura, sem demonstração: ls bt:seen, db bebe-interno-bt/m/"0my3wdr0k1ghl1")
+✓ dois bebés, no primeiro: os registos são os mesmos, sem mais nem menos
+✓ dois bebés, no primeiro: não fica btd: nem nada escrito na demonstração
+✓ dois bebés, no primeiro: sem folha nem proposta de recuperação ao sair · ["",null]
+✓ dois bebés, no primeiro: sem erros de JavaScript · []
+— aolado
+✓ demonstração noutro separador: o separador verdadeiro só ganha o que lá se escreveu
+✓ demonstração noutro separador: não recebe o registo verdadeiro
+✓ ao sair, o outro separador tem o mesmo que o primeiro
+— vazio
+✓ telemóvel sem nada: ao sair não há registos, nem cópias, nem proposta · [["ls bt:askAlertGate","ls bt:b:core","ls bt:b:miles","ls bt:buckets","ls bt:calDef","ls bt:jrId","ls bt:jrN","ls bt:seen","ls bt:svOk","ls bt:svVer","ls bt:ver"],"Bem-vindo\n\nTrês passos e fica pronto. Podes mudar tudo depois nas Definições.\n\n1"]
+
+28/28 passaram

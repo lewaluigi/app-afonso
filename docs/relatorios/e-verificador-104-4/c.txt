@@ -1,0 +1,43 @@
+pt|rico|D 21T08:00|apaga o brufen das 8 de ontem
+pt|rico|D 21T20:00|apaga o brufen das oito da noite de ontem
+pt|rico|C 21T20:00 3 ml|corrige o brufen das oito da noite de ontem para 3 ml
+pt|rico|C 21T08:00 3 ml|corrige o brufen das oito da manhã de ontem para 3 ml
+pt|rico|C 21T19:30 130|corrige o biberão das sete e meia da tarde de ontem para 130
+pt|rico|C 22T18:15 110|corrige o biberão das seis e um quarto para 110
+pt|rico|C 22T17:30 d=0|corrige a fralda das cinco e meia, foi só xixi
+pt|rico|C 22T08:10 38.1|corrige a temperatura das oito e dez para 38,1
+pt|rico|C 22T08:10 38.1|corrige a febre desta manhã para 38,1
+pt|rico|C 22T14:00 38|corrige a temperatura das duas da tarde para 38
+pt|rico|0|corrige a temperatura de sexta para 38
+pt|rico|0|corrige o brufen de quinta para 3 ml
+pt|rico|C 22T15:00 14:45|corrige a sesta da tarde, começou às 14h45
+pt|rico|C 22T12:30 Vomitou muito|corrige a nota, vomitou muito
+pt|rico|D 22T08:10|apaga a temperatura de 38,4
+pt|rico|D 22T14:20|apaga o biberão de cento e quarenta
+pt|rico|D 22T10:30|apaga o biberão de 130 ml
+pt|rico|0|apaga o biberão de 200 ml
+pt|rico|D 22T17:30|apaga a última fralda
+pt|rico|D 22T07:00|apaga a fralda das sete da manhã
+pt|rico|D 21T18:00|apaga a febre de ontem à tarde
+pt|rico|D 21T12:30|apaga a mamada de ontem
+pt|rico|0|apaga o banho de ontem
+pt|rico|0|apaga as duas sestas de ontem
+en|rico|C 21T20:00 3 ml|correct yesterday's 8pm Nurofen to 3 ml
+en|rico|C 22T18:15 110|correct the quarter past six bottle to 110 ml
+en|rico|C 22T08:10 38.1|correct this morning's temperature to 38.1
+en|rico|D 21T18:00|delete yesterday's temperature
+en|rico|D 21T12:30|delete yesterday's breastfeed
+en|rico|0|delete both of yesterday's naps
+en|rico|D 22T08:10|delete the 38.4 temperature
+es|rico|C 22T18:15 110|corrige el biberón de las seis y cuarto a 110 ml
+es|rico|C 22T08:10 38.1|corrige la temperatura de las ocho y diez a 38,1
+es|rico|C 21T20:00 3 ml|corrige el Dalsy de las ocho de la tarde de ayer a 3 ml
+es|rico|D 21T18:00|borra la fiebre de ayer
+fr|rico|C 22T18:15 110|corrige le biberon de six heures et quart à 110 ml
+fr|rico|C 22T08:10 38.1|corrige la température de huit heures dix à 38,1
+fr|rico|C 21T20:00 3 ml|corrige l'Advil de vingt heures hier à 3 ml
+fr|rico|D 21T18:00|supprime la fièvre d'hier
+pt-BR|rico|C 22T18:15 110|corrige a mamadeira das seis e quinze pra 110 ml
+pt-BR|rico|C 21T20:00 3 ml|corrige o Alivium das oito da noite de ontem pra 3 ml
+pt-BR|rico|D 21T18:00|apaga a febre de ontem
+pt-BR|rico|C 22T08:10 38.1|corrige a febre das oito e dez da manhã pra 38,1

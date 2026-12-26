@@ -109,7 +109,7 @@ T.D = async b => {
 T.E = async b => {
   const p = await page(b, { lat: { gaccount_del: 700, vault_get: 100, vault_del: 500 } }); await baby(p, 'Bia', '2026-01-02', 5, 'da Bia');
   await p.evaluate(e => { gTok = { t: 't', uid: 'u', email: e }; A.gdel({}); }, EMAIL);
-  await p.click('[data-a="gdelok"]'); await p.waitForTimeout(250); await p.click('[data-a="gdelok"]'); await p.waitForTimeout(1800);
+  await p.evaluate(async () => { const x = document.querySelector('[data-a="gdelok"]'); x.click(); await new Promise(r => setTimeout(r, 250)); (document.querySelector('[data-a="gdelok"]') || x).click(); }); /* (os dois toques na própria página: com o processador ocupado, o segundo chegava depois de a resposta fechar a folha) */ await p.waitForTimeout(1800);
   ok(p.srv.calls.filter(c => c === 'gaccount_del').length === 1 && !p.errs.length, `E: dois toques em «Apagar a conta do servidor»: um só pedido e nenhum erro: ${p.srv.calls.filter(c => c === 'gaccount_del').length} pedidos, erros: ${p.errs.join(' | ')}`);
   await p.evaluate(async () => { const k = await recKeys('mae-da-bia', 'quatro palavras ao acaso'); await cloudRpc('vault_put', { p_id: k.id, p_blob: 'A'.repeat(60) }); });
   await act(p, 'recdel'); await p.fill('#rec-user', 'mae-da-bia'); await p.fill('#rec-pass', 'quatro palavras ao acaso');
@@ -188,7 +188,7 @@ T.P = async b => {
 // Q. a new phone where the welcome screens were filled in before restoring: the copy comes in whole
 T.Q = async b => {
   const o = await page(b); await baby(o, 'Rita', '2026-05-05', 3, 'da Rita');
-  await o.evaluate(() => { setS({ bw: 3200, bl: 49, meds: [...S().meds, { id: 'parac', name: 'Paracetamol', everyH: 6, at: '', on: true }] }, true); put({ ...recs.get('a-v2m'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-00'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-05'), x: 1 }, true); });
+  await o.evaluate(() => { setS({ bw: 3.2, bl: 49, meds: [...S().meds, { id: 'parac', name: 'Paracetamol', everyH: 6, at: '', on: true }] }, true); put({ ...recs.get('a-v2m'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-00'), done: true, ts: Date.now() }, true); put({ ...recs.get('m-05'), x: 1 }, true); });
   const foto = p => p.evaluate(() => JSON.stringify([S().name, S().dob, S().bw, S().bl, S().meds.map(m => m.id), !!recs.get('a-v2m').done, !!recs.get('m-00').done, !!recs.get('m-05').x, list('note').length])), q = await foto(o), c = await makeCopy(o); await o.context().close();
   for (const [t, st] of [['só com o nome', { name: 'Rita' }], ['só com a data', { dob: '2026-05-05' }], ['com nome e data', { name: 'Rita', dob: '2026-05-05' }], ['vazio', null]]) {
     const p = await page(b); if (st) await p.evaluate(s => setS(s, true), st);
@@ -196,8 +196,8 @@ T.Q = async b => {
     const y = await p.$('[data-a="bksame"]'); if (st && !(st.name && st.dob)) ok(!!y, `Q: telemóvel novo, ${t}: pergunta se é o mesmo bebé: ` + (await txt(p, '#bk-out')).slice(0, 120)); if (y) { await y.click(); await p.waitForTimeout(400); }
     await p.reload(); await p.waitForTimeout(500); const a = await foto(p); ok(a === q, `Q: telemóvel novo, ${t}: fica tudo o que a cópia tinha: ${a} | ${q}`); await p.context().close();
   }
-  const p = await page(b); await baby(p, 'Rita', '2026-05-05', 1, 'x'); await p.evaluate(() => setS({ bw: 3000 }, true)); await pick(p, c); await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => S().bw === 3000), 'Q: o que já foi preenchido neste telemóvel, mais recente, não recua'); await p.context().close();
+  const p = await page(b); await baby(p, 'Rita', '2026-05-05', 1, 'x'); await p.evaluate(() => setS({ bw: 3 }, true)); await pick(p, c); await p.fill('#bk-rp', PASS); await p.click('[data-a="bkrestore"]'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => S().bw === 3), 'Q: o que já foi preenchido neste telemóvel, mais recente, não recua'); await p.context().close();
 };
 
 // R. this phone's clock is behind: a correction made here is still newer than what it corrects

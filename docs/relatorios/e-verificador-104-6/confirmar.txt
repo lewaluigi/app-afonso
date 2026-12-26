@@ -1,0 +1,22 @@
+pt|não quis jantar, dei brufen 3 ml às 19h|brufen 3 @19:00
+pt|não quis dormir, dei ben-u-ron 3 ml|ben-u-ron 3
+en|she didn't sleep so I gave calpol 3 ml at 2am|calpol 3 @02:00
+es|no quiso cenar, le di dalsy 3 ml|dalsy 3
+fr|il n'a pas voulu dîner, j'ai donné doliprane 3 ml|doliprane 3
+br|ela não quis jantar, dei dipirona 6 gotas|dipirona 6
+en|gave nurofen 2 ml at 1pm and had to give calpol 3 ml at 3pm|nurofen 2 @13:00; calpol 3 @15:00
+pt|dei brufen 2 ml às 13h e a avó voltou para dar ben-u-ron 3 ml às 15h|brufen 2 @13:00; ben-u-ron 3 @15:00
+es|le di dalsy 2 ml a las 13h y volví para darle apiretal 3 ml a las 15h|dalsy 2 @13:00; apiretal 3 @15:00
+pt|dei antibiótico 5 ml de 12 em 12 horas às 8h30 da manhã|antibiótico 5 @08:30
+pt|dei antibiótico 5 ml, é de 8 em 8 horas, às 14h|antibiótico 5 @14:00
+fr|donné doliprane 3 ml toutes les 6 heures à 14h|doliprane 3 @14:00
+pt|dei 4 ml de brufen mas não quis jantar, isto às 19h|brufen 4 @19:00
+pt|dei ben-u-ron 3 ml e não quis mamar, às 17h|ben-u-ron 3 @17:00
+pt|bebeu 100 ml e bolsou 10 ml às 14h|leite 100 @14:00
+pt|está mal disposto, dei 3 ml de ben-u-ron|ben-u-ron 3
+pt|dei brufen 3 ml às 14h e ficou mal|brufen 3 @14:00
+en|gave calpol 3 ml, threw it up twice|calpol 3
+es|le di apiretal 3 ml, está mal|apiretal 3
+pt|bebeu 120 ml e ficou mal disposto|leite 120
+pt|brufen 5 ml às 20h e às 8h|ASK
+pt|dei brufen 5 ml às 19h e às 7h|ASK

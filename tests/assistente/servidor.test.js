@@ -300,7 +300,7 @@ const diag = async p => { await p.evaluate(() => { tab = 'more'; msub = ''; rend
       const q = await page(b, 'pt', CASES.certo); const inv2 = await q.evaluate(() => 'AF2.' + syncCfg.sec);
       await q.evaluate(() => { syncCfg = null; LS.set('sync', null); for (const r of [...recs.values()]) recs.delete(r.id); cache = {}; persist('core'); render(true); });
       await q.evaluate(c => cloudJoin(c), inv2); await q.waitForTimeout(800);
-      ok(await q.evaluate(() => !!syncCfg && !document.body.classList.contains('open')), 'entrar na família: telemóvel sem bebé nenhum: entra sem pergunta');
+      ok(await q.evaluate(() => !!syncCfg && !document.querySelector('#sheet [data-a="joinok"]') && /a família ainda não tem nenhum/.test(document.querySelector('#sheet').textContent)), 'entrar na família: telemóvel sem bebé nenhum: entra sem pergunta, e diz que a família ainda não tem registos');
       await q.context().close();
     }
     // (terceira verificação independente) the QR or the link (#j=...), the date in the warning, and a confirmation that counts for one join only

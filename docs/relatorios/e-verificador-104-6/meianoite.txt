@@ -1,0 +1,7 @@
+pt|às 22h bebeu 120 ml e vomitou 20 ml, às 23h dei 3 ml de ben-u-ron|leite 120; ben-u-ron 3 @23:00
+pt|dei brufen 3 ml às 22h e não quis mamar, às 23h dei ben-u-ron 3 ml|brufen 3 @22:00; ben-u-ron 3 @23:00
+en|had 100 ml at 10pm and spat up 20 ml, gave calpol 3 ml at 11pm|leite 100; calpol 3 @23:00
+es|tomó 100 ml a las 22h y vomitó 20 ml, a las 23h le di apiretal 3 ml|leite 100; apiretal 3 @23:00
+fr|il a bu 100 ml à 22h et a vomi 20 ml, à 23h j'ai donné doliprane 3 ml|leite 100; doliprane 3 @23:00
+pt|dei ben-u-ron 3 ml às 20h e às 23h|ben-u-ron 3 @20:00; ben-u-ron 3 @23:00
+pt|dei ben-u-ron 3 ml às 23h|ben-u-ron 3 @23:00

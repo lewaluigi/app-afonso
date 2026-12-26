@@ -1,0 +1,106 @@
+br|c|dei meio ml de tylenol às nove e quarenta
+br|c|dei 2,5 ml de dipirona ao meio-dia
+br|c|ele não tomou o antibiótico das oito
+br|c|esqueci de dar a vitamina ontem
+br|c|mamou no peito esquerdo por quinze minutos às sete da noite
+br|c|tomou mamadeira de 120 às 8, 150 às 11 e 90 às 14
+br|c|troquei a fralda às dez, tinha xixi e cocô
+br|c|fez cocô mole e amarelo faz meia hora
+br|c|cochilou das duas às três e quinze
+br|c|está com trinta e oito e meio de febre desde as seis
+br|c|dei cinco ml de ibuprofeno, não, três ml, às quatro
+br|c|bebeu água sanitária
+br|c|engoliu uma bateria de relógio
+br|c|caiu do berço e bateu a cabeça
+br|c|pesou 5 quilos e 300 gramas
+br|c|mediu 61 centímetros
+br|c|a pediatra falou pra dar 3 ml de tylenol e eu dei às nove
+br|c|vou dar o remédio às seis
+br|c|dei dez gotinhas de simeticona às cinco
+br|c|tirei 90 ml de leite com a bomba às seis
+br|c|o meu marido tomou dipirona e o neném mamou às nove
+br|c|acordou às cinco e quinze e mamou dez minutos
+br|c|comeu papinha de banana às onze e meia
+br|c|mamou às 7, às 10 e às 13
+br|c|quanto de tylenol posso dar
+br|c|dei tylenol às oito e dipirona às duas
+en|d|gave him two and a half ml of calpol at quarter past nine
+en|d|calpol 2.5 ml at 9 and again at 1 pm
+en|d|he didn't take his antibiotic this morning
+en|d|forgot the vitamin D yesterday
+en|d|she spat out the ibuprofen at ten
+en|d|gave half a suppository at midnight
+en|d|gave nurofen 5 ml no 3 ml at eight
+en|d|the doctor said to give 4 ml of calpol
+en|d|I gave 3 ml of calpol at 6 and she threw up at half past six
+en|d|breastfed ten minutes left and fifteen right at twenty to eight
+en|d|bottle 120 at 8, 90 at 11 and 150 at 2
+en|d|drank one hundred and. twenty ml at nine
+en|d|wet nappy at seven, poo at eight and both at ten
+en|d|slept from nine pm to quarter past six
+en|d|temperature thirty eight point five at ten
+en|d|she drank bleach
+en|d|he swallowed a button battery
+en|d|weighs 5.3 kilos and is 61 cm
+en|d|weighed 6400 grams
+en|d|how much calpol can I give
+en|d|can I give 5 ml of ibuprofen now
+en|d|my husband took ibuprofen at nine and she fed at ten
+en|d|mum fed him at seven no at eight
+en|d|pumped 80 ml left and 60 ml right at six
+en|d|had porridge and half a banana at eight thirty
+en|d|fell off the sofa and hit his head
+en|d|gave iron ten drops and vitamin d three drops at nine
+en|d|bottle of 150 but left 30 at four
+en|d|nap for three quarters of an hour at two
+en|d|if he has a fever I'll give calpol at eight
+es|e|le di dos ml y medio de apiretal a las nueve y cuarto
+es|e|le di 5 ml de dalsy a las ocho y a las cuatro
+es|e|no tomó el antibiótico esta mañana
+es|e|se me olvidó darle la vitamina ayer
+es|e|escupió el jarabe a las diez
+es|e|medio supositorio a las tres de la madrugada
+es|e|le di dalsy no fue apiretal a las diez
+es|e|el pediatra dijo que le diera 4 ml de dalsy
+es|e|tomó pecho diez minutos izquierdo y quince derecho a las ocho menos veinte
+es|e|biberón de 120 a las 8, 90 a las 11 y 150 a las 14
+es|e|bebió ciento. veinte ml a las nueve
+es|e|pañal con pis a las siete y caca a las ocho
+es|e|durmió de nueve de la noche a seis y cuarto
+es|e|tiene treinta y ocho y medio de fiebre desde las seis
+es|e|bebió lejía
+es|e|se tragó una pila de botón
+es|e|pesa cinco kilos trescientos y mide 61 cm
+es|e|cuánto apiretal le puedo dar
+es|e|mi marido tomó ibuprofeno y el niño comió a las diez
+es|e|comió puré de calabaza a la una y media
+es|e|se cayó del sofá y se dio en la cabeza
+es|e|le di diez gotas de hierro a las nueve
+es|e|me saqué 80 ml del izquierdo y 60 del derecho a las seis
+es|e|si tiene fiebre le doy dalsy a las ocho
+es|e|vomitó dos veces a las tres y a las cinco
+fr|f|donné deux ml et demi de doliprane à neuf heures et quart
+fr|f|donné 5 ml d'advil à huit heures et à quatorze heures
+fr|f|il n'a pas pris son antibiotique ce matin
+fr|f|j'ai oublié la vitamine D hier
+fr|f|elle a recraché le doliprane à dix heures
+fr|f|un demi suppositoire à trois heures du matin
+fr|f|donné advil non doliprane à dix heures
+fr|f|le pédiatre a dit de donner 4 ml de doliprane
+fr|f|tétée dix minutes à gauche et quinze à droite à huit heures moins vingt
+fr|f|biberon de 120 à 8h, 90 à 11h et 150 à 14h
+fr|f|bu cent. vingt ml à neuf heures
+fr|f|couche pipi à sept heures et caca à huit heures
+fr|f|dormi de vingt et une heures à six heures et quart
+fr|f|trente-huit et demi de fièvre depuis six heures
+fr|f|il a bu de la javel
+fr|f|elle a avalé une pile bouton
+fr|f|pèse cinq kilos trois cents et mesure 61 cm
+fr|f|combien de doliprane je peux donner
+fr|f|mon mari a pris de l'ibuprofène et la petite a tété à dix heures
+fr|f|mangé purée de carottes à midi et demi
+fr|f|tombé du canapé et cogné la tête
+fr|f|dix gouttes de fer à neuf heures
+fr|f|tiré 80 ml à gauche et 60 ml à droite à six heures
+fr|f|si elle a de la fièvre je donne du doliprane à huit heures
+fr|f|biberon de 150 mais il en a laissé 30 à quatre heures

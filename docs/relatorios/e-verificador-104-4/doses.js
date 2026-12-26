@@ -1,0 +1,12 @@
+// node doses.js <versões> <ficheiro.txt> [filtro] : «língua | esperado | frase», sem registos. esperado: «Nome=dose ; Nome=dose ; B=ml» ou 0 (nenhum medicamento com dose)
+// certo ; PERG (não ficou dose, ou ficou errada mas a app perguntou por ela) ; ERRADA (dose ou leite errado sem perguntar)
+const L=require('../e-verificador-104-2/lib'),fs=require('fs');const now=Date.parse('2026-12-22T20:00:00Z');
+const F=fs.readFileSync(process.argv[3],'utf8').split('\n').filter(s=>s.trim()&&s[0]!=='#').map(s=>{const[l,e,...t]=s.split('|').map(x=>x.trim());return{l,e,t:t.join('|')}}),re=process.argv[4]&&new RegExp(process.argv[4]);
+const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(',','.').replace(/\s+/g,' ').trim();
+(async()=>{const br=await L.chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--no-proxy-server']});
+for(const v of process.argv[2].split(',')){const s=await L.serve(()=>L.DIR[v]),T={};for(const f of F){if(re&&!re.test(f.l+' '+f.t))continue;const{c,p}=await L.open(br,`http://127.0.0.1:${s.address().port}/`,{st:L.store([],f.l),now});let j='EXC';
+ try{const seen=await L.say(p,f.t),A=await L.reloadDump(p),got=A.filter(r=>r.k==='med').map(r=>[n(r.name),n(r.dose)]).concat(A.filter(r=>r.k==='feed'&&r.ml).map(r=>['b',n(r.ml)]));
+ const E=f.e==='0'?[]:f.e.split(';').map(x=>x.split('=').map(n));const okk=E.length===got.filter(g=>f.e!=='0'||g[1]).length&&E.every(([a,b])=>got.some(g=>(a==='b'?g[0]==='b':g[0].includes(a))&&g[1]===b));
+ const asked=/perceb\S* bem a dose|catch the dose|entend\S* bien la dosis|compris la dose|Quanto deste|que dose|what dose|quelle dose|qué dosis|How much|Quanto (deu|deste)|falta a dose|sem a dose|dose \?/i.test(seen.join(' '));
+ const wrong=got.some(g=>g[1]&&!E.some(([a,b])=>(a==='b'?g[0]==='b':g[0].includes(a))&&g[1]===b));j=okk?'certo':wrong&&!asked?'ERRADA':wrong?'PERG-errada':'PERG';
+ if(j!=='certo'||process.env.TUDO)console.log(`${j} ${v} (${f.l}) «${f.t}» esp: ${f.e}  FICOU ${got.map(g=>g.join('=')).join(' ; ')||'(nada)'}${A.length>got.length?' +'+(A.length-got.length)+' outros':''}${asked?' [perguntou a dose]':''}\n     folha: ${seen.join(' >> ').replace(f.t,'').slice(0,+process.env.N||260)}`)}catch(e){console.log('EXC',f.t,e.message.slice(0,100))}T[j]=(T[j]||0)+1;await c.close()}console.log(v,JSON.stringify(T))}await br.close();process.exit(0)})();

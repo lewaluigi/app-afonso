@@ -1,0 +1,99 @@
+pt|brufen=5 ml|Dei 5 ml de brufen e não 3 às 16h
+pt|brufen=5 ml|Às 16h dei brufen, não foram 3 ml, foram 5 ml
+pt|brufen=5 ml|Dei brufen às 16h, cinco ml e não três ml
+pt|brufen=5 ml|Brufen 5 ml em vez de 3 ml às 16h
+pt|brufen=5 ml|Dei-lhe 5 ml de brufen às 16h, não lhe dei 3
+pt|0|Não dei brufen às 16h
+pt|0|Hoje não lhe dei os 5 ml de brufen
+pt|0|Não tomou o ben-u-ron das 16h
+pt|brufen=3 ml|Era para dar 5 ml de brufen mas só tomou 3 ml
+pt|brufen=2 ml|Dei 5 ml de brufen e cuspiu 3 ml
+pt|brufen=2,5 ml|Dei dois mililitros e meio de brufen às 16h
+pt|brufen=7,5 ml|Às 16h dei sete ml e meio de brufen
+pt|brufen=1,5 ml|Tomou um ml e meio de brufen às 16h
+pt|brufen=0,5 ml|Dei meio mililitro de brufen às 16h
+pt|brufen=2,25 ml|Dei dois vírgula vinte e cinco ml de brufen às 16h
+pt|brufen=0,8 ml|Dei zero vírgula oito ml de brufen às 16h
+pt|brufen=1,2 ml|Dei um vírgula dois ml de brufen às 16h
+pt|brufen=12 ml|Dei doze ml de brufen às 16h
+pt|paracetamol=125 mg|Pus um supositório de paracetamol de 125 mg às 16h
+pt|paracetamol=62,5 mg|Dei sessenta e dois vírgula cinco mg de paracetamol às 16h
+pt|paracetamol=62,5 mg|Dei 62,5 mg de paracetamol às 16h
+pt|paracetamol=1000 mg|Tomei mil mg de paracetamol às 16h
+pt|paracetamol=1000 mg|Tomei 1.000 mg de paracetamol às 16h
+pt|prednisolona=2,375 mg|Dei 2,375 mg de prednisolona às 16h
+pt|omeprazol=0,5 mg|Dei 0,500 mg de omeprazol às 16h
+pt|omeprazol=0,75 mg|Dei 0,750 mg de omeprazol às 16h
+pt|omeprazol=0,5 mg|Dei meio mg de omeprazol às 16h
+pt|omeprazol=2,5 mg|Dei dois mg e meio de omeprazol às 16h
+pt|omeprazol=10,125 mg|Dei 10,125 mg de omeprazol às 16h
+pt|omeprazol=2,5 mg|Dei 2.500 mg de omeprazol às 16h
+pt|brufen=5 ml;ben-u-ron=4 ml|Dei 5 ml de brufen e 4 ml de ben-u-ron às 16h
+pt|brufen=5 ml;ben-u-ron=4 ml|Às 16h dei brufen 5 ml e ben-u-ron 4 ml
+pt|brufen=2,5 ml;ben-u-ron=3,5 ml|Às 16h dei dois ml e meio de brufen e três ml e meio de ben-u-ron
+pt|brufen=5 ml;ben-u-ron=4 ml|Dei brufen às 16h, 5 ml, e ben-u-ron às 18h, 4 ml
+pt|brufen=3 ml;b=120|Bebeu 120 ml de leite e tomou 3 ml de brufen às 16h
+pt|brufen=3 ml;b=120|Dei 3 ml de brufen e depois um biberão de 120 às 16h
+pt|brufen=3 ml;b=90|Às 16h tomou brufen três ml com noventa ml de leite
+pt|brufen=2,5 ml;b=60|Dei dois e meio de brufen e sessenta ml de leite às 16h
+pt|vitamina d=1 gota|Dei uma gota de vitamina D às 16h
+pt|vitamina d=2 gotas;brufen=3 ml|Dei duas gotas de vitamina D e três ml de brufen às 16h
+pt|vitamina d=4 gotas|Dei 4 gotas de vitamina D às 16h e não 5
+pt|vitamina d=4 gotas|Dei 4 gotas de vitamina D às 16h, não 5 gotas
+pt|brufen=5 ml|Dei 5 ml de brufen das 16h, 100 ml não foi leite
+pt-BR|dipirona=5 ml|Dei 5 ml de dipirona às 16h, e não 3 ml
+pt-BR|dipirona=5 gotas|Dei cinco gotas de dipirona às 16h
+pt-BR|dipirona=5 gotas|Dei 5 gotas de dipirona às 16h, não 8 gotas
+pt-BR|dipirona=2,5 ml|Dei dois ml e meio de dipirona às 16h
+pt-BR|0|Não dei a dipirona das 16h
+pt-BR|dipirona=3 ml;b=120|Tomou 120 ml de leite e 3 ml de dipirona às 16h
+pt-BR|dipirona=0,125 mg|Dei 0,125 mg de dipirona às 16h
+pt-BR|dipirona=1500 mg|Tomei 1.500 mg de dipirona às 16h
+en|nurofen=5 ml|Gave 5 ml of Nurofen at 4pm, not 3
+en|nurofen=5 ml|I gave Nurofen at 4pm, five ml not three ml
+en|nurofen=5 ml|Gave 5 ml of Nurofen instead of 3 ml at 4pm
+en|0|I did not give Nurofen at 4pm
+en|0|She didn't take her 5 ml of Calpol at 4pm
+en|nurofen=2.5 ml|Gave two and a half ml of Nurofen at 4pm
+en|nurofen=3.5 ml|Nurofen three and a half ml at 4pm
+en|nurofen=0.5 ml|Gave half a ml of Nurofen at 4pm
+en|nurofen=1.25 ml|Gave one point two five ml of Nurofen at 4pm
+en|nurofen=0.75 ml|Gave point seven five ml of Nurofen at 4pm
+en|nurofen=0.75 ml|Gave three quarters of a ml of Nurofen at 4pm
+en|omeprazole=2.375 mg|Gave 2.375 mg of omeprazole at 4pm
+en|omeprazole=0.625 mg|Gave .625 mg of omeprazole at 4pm
+en|paracetamol=1000 mg|Took 1,000 mg of paracetamol at 4pm
+en|paracetamol=62.5 mg|Gave 62.5 mg of paracetamol at 4pm
+en|nurofen=5 ml;calpol=4 ml|Gave 5 ml of Nurofen and 4 ml of Calpol at 4pm
+en|nurofen=2.5 ml;calpol=3 ml|Gave two and a half ml of Nurofen and three ml of Calpol at 4pm
+en|nurofen=3 ml;b=120|Gave 3 ml of Nurofen and a 120 ml bottle at 4pm
+en|nurofen=3 ml;b=90|She drank ninety ml of milk with three ml of Nurofen at 4pm
+en|nurofen=2 ml|Gave 5 ml of Nurofen at 4pm but she spat out 3 ml
+en|vitamin d=2 drops|Two drops of vitamin D at 4pm, not three drops
+en|calpol=5 ml|Gave a 5 ml spoon of Calpol at 4pm
+es|dalsy=5 ml|Le di 5 ml de Dalsy a las 16h y no 3 ml
+es|dalsy=5 ml|Le di Dalsy a las 16h, cinco ml, no tres ml
+es|dalsy=5 ml|Le di 5 ml de Dalsy en vez de 3 ml a las 16h
+es|0|No le di Dalsy a las 16h
+es|dalsy=2,5 ml|Le di dos ml y medio de Dalsy a las 16h
+es|dalsy=0,5 ml|Le di medio ml de Dalsy a las 16h
+es|dalsy=1,25 ml|Le di uno coma veinticinco ml de Dalsy a las 16h
+es|omeprazol=2,375 mg|Le di 2,375 mg de omeprazol a las 16h
+es|paracetamol=1000 mg|Tomé 1.000 mg de paracetamol a las 16h
+es|dalsy=5 ml;apiretal=4 ml|Le di 5 ml de Dalsy y 4 ml de Apiretal a las 16h
+es|dalsy=2,5 ml;apiretal=3 ml|Le di dos y medio de Dalsy y tres de Apiretal a las 16h
+es|dalsy=3 ml;b=120|Tomó 120 ml de leche y 3 ml de Dalsy a las 16h
+es|vitamina d=2 gotas|Le di dos gotas de vitamina D a las 16h, no tres gotas
+fr|advil=5 ml|J'ai donné 5 ml d'Advil à 16h et non 3 ml
+fr|advil=5 ml|J'ai donné 5 ml d'Advil à 16h, pas 3
+fr|advil=5 ml|J'ai donné 5 ml d'Advil au lieu de 3 ml à 16h
+fr|0|Je n'ai pas donné l'Advil à 16h
+fr|0|Je n'ai pas donné les 5 ml de Doliprane à 16h
+fr|advil=2,5 ml|J'ai donné deux ml et demi d'Advil à 16h
+fr|advil=0,5 ml|J'ai donné un demi ml d'Advil à 16h
+fr|advil=1,25 ml|J'ai donné un virgule vingt-cinq ml d'Advil à 16h
+fr|omeprazole=2,375 mg|J'ai donné 2,375 mg d'oméprazole à 16h
+fr|paracetamol=1000 mg|J'ai pris 1 000 mg de paracétamol à 16h
+fr|advil=5 ml;doliprane=4 ml|J'ai donné 5 ml d'Advil et 4 ml de Doliprane à 16h
+fr|advil=3 ml;b=120|Il a bu 120 ml de lait et 3 ml d'Advil à 16h
+fr|vitamine d=2 gouttes|J'ai donné deux gouttes de vitamine D à 16h, pas trois gouttes

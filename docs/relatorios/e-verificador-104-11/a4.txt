@@ -1,0 +1,52 @@
+us|M|-|weighs 12 lb 4 oz, 4 oz of formula at 10
+us|M|-|weighs 12 lb 4 oz and took 3 oz of breast milk at 9
+us|M|-|weighs 12 lb, 4 oz feed at 10
+us|M|-|weighs 12 lb, 4 oz of expressed milk at 10
+us|M|-|weighs 12 lb, 4 oz of Similac at 10
+us|M|-|weighs 12 lb and 4 oz from the bottle at 10
+us|M|-|weighs 12 lb, 4 oz at 10
+us|M|-|weighs 12 lb 4 oz at 10
+us|M|-|weighed 12 lb 4 oz at 10am, bottle at 11
+us|M|-|weighed 12 lb 4 oz today, formula 5 oz at noon
+us|M|-|she was 12 lb 4 oz this morning
+us|M|-|12 lb 4 oz
+us|M|-|12 lb 4 oz, bottle 5 oz at 10
+us|M|-|4 oz of formula at 10 and weighs 12 lb 4 oz
+us|M|-|weighs 12 pounds, had 4 ounces at 10
+us|M|-|weighs 12 lb, pumped 4 oz at 10
+us|M|-|weighs 12 lb, 4 oz pumped at 10
+us|M|-|weighs 12 lb, 4 oz of water at 10
+us|M|-|weighs 12 lb 4 oz after bottle at 10
+us|M|-|weighs 12 lb 4 oz, milk at 10
+us|M|-|weighs 12 lb 4 oz bottle at 10
+us|M|-|weighs 12 lb 4 oz and formula 5 oz at 10
+us|M|-|weighs twelve pounds, four ounces of formula at ten
+us|M|-|weighs 5.2 kg and drank 4 oz at 10
+us|M|-|weighs 5.2 kg, 4 oz of formula at 10
+us|N|-|weighs 3.4 kg
+us|N|-|weighs 5.5 kg
+us|N|-|weighs 3400 g
+us|N|-|weighs 3.4 kilos and 2 oz of milk at 10
+us|N|-|weighs 3 kilos 400 grams
+us|M|-|weighs 5 kg, gave 2.5 ml tylenol at 10
+us|M|-|gave 2.5 ml of tylenol at 10 and 4 oz of formula, weighs 12 lb
+us|M|-|weighs 12 lb, 1 oz of gripe water at 10
+us|M|-|weighs 12 lb, 2 ml of motrin at 9 and 4 oz bottle at 10
+us|M|-|weighs 12 lb 4 oz, tylenol 5 ml at 10, milk 4 oz at 11
+us|M|-|tylenol for 12 lb, 2.5 ml at 10
+us|M|-|weighs 11 lb and tylenol at 11
+en|M|-|weighs 12 lb, 4 oz of formula at 10, 2.5 ml calpol at 11
+en|M|-|weighs 12 lb 4 oz, 120 ml of formula at 10
+en|M|-|weighs 5.2 kg, 120 ml of formula at 10
+en|N|-|weighs 7 lb 4 oz, 60 ml at 10
+en|M|-|length 57 cm, head 39 cm, weight 12 lb 4 oz
+en|M|-|head 39 cm, bump on the head 2 cm
+us|M|-|head 15 inches
+us|M|-|length 57 cm, weighs 5.2 kg
+us|M|-|length 22 inches, weighs 12 lb 4 oz
+pt|M|-|pesa 12 libras, biberão de 120 ml às 10
+pt|M|-|pesa 12 libras e 4 onças, bebeu 120 ml às 10
+pt|M|-|cabeça 39 cm e tem um galo na cabeça de 2 cm
+pt|M|-|perímetro cefálico 3,9 cm
+es|M|-|pesa 12 libras y 4 onzas, tomó 120 ml a las 10
+fr|M|-|pèse 12 livres 4 onces, biberon de 120 ml à 10h

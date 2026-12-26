@@ -1,0 +1,106 @@
+(pt) ben-u-ron 3 ml e brufen 2 ml às 6h  => ben-u-ron 3 @06:00; brufen 2 @06:00
+   104 15 med 06:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+   104 21 med 18:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+   103 15 med 06:00 Ben-u-ron 3 ml ## med 06:00 Brufen 2 ml
+   103 21 med 18:00 Ben-u-ron 3 ml ## med 18:00 Brufen 2 ml
+   102 15 med 06:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+   102 21 med 18:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+(pt) dei ben-u-ron 3 ml e brufen 2 ml às 14h  => ben-u-ron 3 @14:00; brufen 2 @14:00
+   104 15,21 med 14:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+   103 15,21 med 14:00 Ben-u-ron 3 ml ## med 14:00 Brufen 2 ml
+   102 15,21 med 14:00 Brufen 2 ml ## med AGORA Ben-u-ron 3 ml
+(en) gave calpol 3 ml and nurofen 2 ml at 2pm  => calpol 3 @14:00; nurofen 2 @14:00
+   104 15,21 med 14:00 Nurofen 2 ml ## med AGORA Calpol 3 ml
+   103 15,21 med 14:00 Calpol 3 ml ## med 14:00 Nurofen 2 ml
+   102 15,21 med 14:00 Nurofen 2 ml ## med AGORA Calpol 3 ml
+(es) le di apiretal 3 ml y dalsy 2 ml a las 14h  => apiretal 3 @14:00; dalsy 2 @14:00
+   104 15,21 med 14:00 Dalsy 2 ml ## med AGORA Apiretal 3 ml
+   103 15,21 med 14:00 Apiretal 3 ml ## med 14:00 Dalsy 2 ml
+   102 15,21 med 14:00 Dalsy 2 ml ## med AGORA Apiretal 3 ml
+(fr) donné doliprane 3 ml et advil 2 ml à 14h  => doliprane 3 @14:00; advil 2 @14:00
+   104 15,21 med 14:00 Advil 2 ml ## med AGORA Doliprane 3 ml
+   103 15,21 med 14:00 Advil 2 ml ## med 14:00 Doliprane 3 ml
+   102 15,21 med 14:00 Advil 2 ml ## med AGORA Doliprane 3 ml
+(br) dei tylenol 10 gotas e dipirona 6 gotas às 14h  => tylenol 10 @14:00; dipirona 6 @14:00
+   104 15,21 med 14:00 Dipirona 6 gotas ## med AGORA Tylenol 10 gotas
+   103 15,21 med 14:00 Dipirona 6 gotas ## med 14:00 Tylenol 10 gotas
+   102 15,21 med 14:00 Dipirona 6 gotas ## med AGORA Tylenol 10 gotas
+(pt) mamou às 13h 10 minutos da esquerda depois dei ben-u-ron 3 ml às 13h20 e dormiu das 14h às 14h40  => mamada 10 @13:00; ben-u-ron 3 @13:20; sono
+   104 15,21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:20 Ben-u-ron 3 ml ## sleep 14:00-22 14:40 
+   103 15,21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:20 Ben-u-ron 3 ml ## sleep 14:00-22 14:40 
+   102 15,21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:20 Ben-u-ron 3 ml ## sleep 14:00-22 14:40 
+(pt) acordou às 7h bebeu 120 ml mudei a fralda com cocó às 7h30 e dei vitamina D 2 gotas às 8h  => leite 120; cocó @07:30; vitamina 2 @08:00
+   104 15 feed AGORA m=bottle ml=120 ## med 08:00 Vitamina D 2 gotas ## nappy 07:30 w=0 d=1 ## sleep 07:00 
+   104 21 feed AGORA m=bottle ml=120 ## med 20:00 Vitamina D 2 gotas ## nappy 19:30 w=0 d=1 ## sleep 19:00 
+   103 15 feed AGORA m=bottle ml=120 ## med 08:00 Vitamina D 2 gotas ## nappy 07:30 w=0 d=1 ## sleep 07:00 
+   103 21 feed AGORA m=bottle ml=120 ## med 20:00 Vitamina D 2 gotas ## nappy 19:30 w=0 d=1 ## sleep 19:00 
+   102 15 feed AGORA m=bottle ml=120 ## med 08:00 Vitamina D 2 gotas ## nappy 07:30 w=0 d=1 ## sleep 07:00 
+   102 21 feed AGORA m=bottle ml=120 ## med 20:00 Vitamina D 2 gotas ## nappy 19:30 w=0 d=1 ## sleep 19:00 
+(pt) hoje de manhã não quis comer às 12h dei brufen 3 ml e às 14h bebeu 100 ml  => brufen 3 @12:00; leite 100 @14:00
+   104 15,21 feed 14:00 m=bottle ml=100 ## note 00:00 text=Hoje de manhã não quis comer às 12h dei brufen 3 ml
+   103 15,21 feed 14:00 m=bottle ml=100 ## med 00:00 Hoje não quis comer Brufen 3 ml
+   102 15,21 feed 14:00 m=bottle ml=100 ## note 00:00 text=Hoje de manhã não quis comer às 12h dei brufen 3 ml
+(pt) tem febre 38,5 às 14h dei ben-u-ron 3 ml e às 14h40 já tinha 37,6  => temp 38,5 @14:00; ben-u-ron 3 @14:00; temp 37,6 @14:40
+   104 15,21 med AGORA Ben-u-ron 3 ml ## temp 14:00 c=38.5 ## temp 14:40 c=37.6
+   103 15,21 med AGORA Ben-u-ron 3 ml ## temp 14:00 c=38.5 ## temp 14:40 c=37.6
+   102 15,21 med AGORA Ben-u-ron 3 ml ## temp 14:00 c=38.5 ## temp 14:40 c=37.6
+(pt) bebeu 100 ml às 13h bolsou 20 ml e às 14h bebeu 60 ml  => leite 100 @13:00; leite 60 @14:00
+   104 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=60 ## feed AGORA m=bottle ml=20
+   103 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=60 ## feed AGORA m=bottle ml=20
+   102 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=60 ## feed AGORA m=bottle ml=20
+(pt) dei brufen 3 ml às 14h e às 22h tenho de dar outra vez  => brufen 3 @14:00
+   104 15,21 med 14:00 Brufen tenho dar 3 ml
+   103 15,21 med 14:00 Brufen tenho dar 3 ml
+   102 15,21 med 14:00 Brufen tenho dar 3 ml
+(pt) amanhã às 8h vou dar o antibiótico 5 ml  => NADA
+   104 15,21 (nada)  [MAIS]
+   103 15 med 08:00 Amanhã vou dar o antibiótico 5 ml
+   103 21 med 20:00 Amanhã vou dar o antibiótico 5 ml
+   102 15,21 (nada)  [MAIS]
+(pt) dei o antibiótico 5 ml às 8h e às 14h  => antibiótico 5 @08:00; antibiótico 5 @14:00
+   104 15 med 08:00 Antibiótico 5 ml ## med 14:00 Antibiótico 5 ml
+   104 21 med 14:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+   103 15 med 08:00 Antibiótico 5 ml
+   103 21 med 20:00 Antibiótico 5 ml
+   102 15 med 08:00 Antibiótico 5 ml ## med 14:00 Antibiótico 5 ml
+   102 21 med 14:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+(pt) dei 4 ml de brufen e não quis jantar  => brufen 4
+   104 15,21 med AGORA Brufen não quis 4 ml
+   103 15,21 med AGORA Brufen não quis jantar 4 ml
+   102 15,21 note AGORA text=Dei 4 ml de brufen e não quis jantar
+(pt) dei brufen e vitamina D, 3 ml e 2 gotas  => brufen 3; vitamina 2
+   104 15,21 med AGORA Brufen 3 ml ## med AGORA Vitamina D 2 gotas  [?dose]
+   103 15,21 med AGORA Brufen vitamina D 3 ml  [?dose]
+   102 15,21 med AGORA Brufen ## med AGORA Vitamina D 3 ml
+(pt) não dei o brufen porque já não tinha febre  => NADA
+   104 15,21 note AGORA text=Não dei o brufen por que já não ## sym AGORA text=Tinha febre
+   103 15,21 med AGORA Não o Brufen por que já não ## sym AGORA text=Tinha febre
+   102 15,21 note AGORA text=Não dei o brufen por que já não ## sym AGORA text=Tinha febre
+(en) she fed at 1pm for ten minutes on the left then gave calpol 3 ml at half past one and she napped from two to three  => mamada 10 @13:00; calpol 3 @13:30; sono
+   104 15 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 AGORA 
+   104 21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 15:00 
+   103 15 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 AGORA 
+   103 21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 15:00 
+   102 15 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 AGORA 
+   102 21 feed 13:00-22 13:10 m=breast s0=L s1=L lm=10 rm=0 ## med 13:30 Calpol 3 ml ## sleep 14:00-22 15:00 
+(en) he drank 100 ml at 1pm and spat up 20 ml then had 40 ml at 2pm  => leite 100 @13:00; leite 40 @14:00
+   104 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=40 ## feed AGORA m=bottle ml=20
+   103 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=40 ## feed AGORA m=bottle ml=20
+   102 15,21 feed 13:00 m=bottle ml=100 ## feed 14:00 m=bottle ml=40 ## feed AGORA m=bottle ml=20
+(en) gave calpol 3 ml at 2pm next dose is at 8pm  => calpol 3 @14:00
+   104 15,21 med 14:00 Calpol next 3 ml
+   103 15,21 med 14:00 Calpol next 3 ml
+   102 15,21 med 14:00 Calpol next 3 ml
+(es) tomó 100 ml a las 13h regurgitó 20 ml y a las 14h le di apiretal 3 ml  => leite 100 @13:00; apiretal 3 @14:00
+   104 15,21 feed 13:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 14:00 Apiretal 3 ml
+   103 15,21 feed 13:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 14:00 Apiretal 3 ml
+   102 15,21 feed 13:00 m=bottle ml=100 ## feed AGORA m=bottle ml=20 ## med 14:00 Apiretal 3 ml
+(fr) il a bu 100 ml à 13h puis il a régurgité 20 ml et à 14h j'ai donné doliprane 3 ml  => leite 100 @13:00; doliprane 3 @14:00
+   104 15,21 feed 13:00 m=bottle ml=100 ## feed 13:00 m=bottle ml=20 ## med 14:00 Doliprane 3 ml
+   103 15,21 feed 13:00 m=bottle ml=100 ## feed 13:00 m=bottle ml=20 ## med 14:00 Doliprane 3 ml
+   102 15,21 feed 13:00 m=bottle ml=100 ## feed 13:00 m=bottle ml=20 ## med 14:00 Doliprane 3 ml
+(br) mamou às 13h 10 minutos golfou 20 ml e às 14h dei dipirona 6 gotas  => mamada 10 @13:00; dipirona 6 @14:00
+   104 15,21 feed 13:00-22 13:10 m=breast ## feed AGORA m=bottle ml=20 ## med 14:00 Dipirona 6 gotas
+   103 15,21 feed 13:00-22 13:10 m=breast ## feed AGORA m=bottle ml=20 ## med 14:00 Dipirona 6 gotas
+   102 15,21 feed 13:00-22 13:10 m=breast ## feed AGORA m=bottle ml=20 ## med 14:00 Dipirona 6 gotas
+23 mostradas de 23

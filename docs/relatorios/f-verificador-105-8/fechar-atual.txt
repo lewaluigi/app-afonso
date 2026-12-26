@@ -1,0 +1,28 @@
+✓ app inteira: sem rede, abre com os registos
+✓ app inteira: com rede outra vez, abre com os mesmos registos
+✓ app inteira, no APK: sem rede, abre com os registos
+✓ app inteira, no APK: com rede outra vez, abre com os mesmos registos
+✓ ficheiros misturados: sem rede, há registos ou a mensagem, nunca branco
+✓ ficheiros misturados: com rede outra vez, abre com os mesmos registos
+✓ ficheiros misturados, no APK: sem rede, há registos ou a mensagem, nunca branco
+✓ ficheiros misturados, no APK: com rede outra vez, abre com os mesmos registos
+     fechada 2 s depois de começar a recuperar · ao fechar: [
+  'A acabar de atualizar a app…\n\nOs registos estão gu',
+  'ficheiros guardados: 4'
+]
+✗ fechada 2 s depois de começar a recuperar: sem rede, há registos ou a mensagem, nunca branco · {"g":"page.goto: net::ERR_FAILED at http://127.0.0.1:45787/","t":"","ab":false}
+✓ fechada 2 s depois de começar a recuperar: com rede outra vez, abre com os mesmos registos
+     fechada 6 s depois · ao fechar: [
+  'A acabar de atualizar a app…\n\nOs registos estão gu',
+  'ficheiros guardados: 10'
+]
+✓ fechada 6 s depois: sem rede, há registos ou a mensagem, nunca branco
+✓ fechada 6 s depois: com rede outra vez, abre com os mesmos registos
+     fechada 12 s depois · ao fechar: [
+  'A acabar de atualizar a app…\n\nOs registos estão gu',
+  'ficheiros guardados: 10'
+]
+✓ fechada 12 s depois: sem rede, há registos ou a mensagem, nunca branco
+✓ fechada 12 s depois: com rede outra vez, abre com os mesmos registos
+
+13/14 passaram

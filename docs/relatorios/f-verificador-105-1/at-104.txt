@@ -1,0 +1,12 @@
+ok folha aberta: v105 em 524 ms, registos 5/5, recargas 1, erros 0  
+ok folha aberta a 1200 ms: v105 em 1035 ms, registos 5/5, recargas 1, erros 0  
+ok texto: v105 em 1307 ms, registos 5/5, recargas 1, erros 0  
+ok a 1100: v105 em 1559 ms, registos 5/5, recargas 1, erros 0  
+ok a 1150: v105 em 1593 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v105 em 1605 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v105 em 1644 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v105 em 1592 ms, registos 5/5, recargas 1, erros 0  
+ok a 1250: v105 em 1556 ms, registos 5/5, recargas 1, erros 0  
+ok a 1300: v105 em 1582 ms, registos 5/5, recargas 1, erros 0  
+✗ rede 2500: v105 em NUNCA ms, registos 5/5, recargas 1, erros 0  voltar ao ecrã: v105
+maus 1

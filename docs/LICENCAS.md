@@ -36,6 +36,10 @@ A app confirma o tamanho e o SHA-256 de cada ficheiro depois de o descarregar (o
 
 Nota: as páginas da Google com os termos (developers.google.com) não estavam acessíveis a partir do ambiente onde isto foi preparado. A versão e as classes da biblioteca foram confirmadas no repositório Maven da Google e no exemplo oficial `googlesamples/mlkit`. Antes de publicar fora da versão de testes, convém ler os termos do ML Kit e a política de utilização proibida da IA generativa da Google.
 
+## Lista de palavras correntes
+
+`web-beta/palavras.js` é feito por `tools/palavras.py` a partir dos dados do `wordfreq` 3.1.1 (Robyn Speer), com licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). As palavras foram postas sem acentos e só ficaram as que têm quatro letras ou mais. O ficheiro mantém essa licença. Serve apenas para a app saber que uma palavra não é corrente e perguntar se é um medicamento.
+
 ## O que fica no telemóvel
 
 Nada destes componentes envia dados para fora: o som é transformado em texto pelo Vosk no telemóvel e o texto é lido pelo Gemini Nano no telemóvel. A única ligação à internet é a transferência dos modelos de voz, pedida pela pessoa, a partir do GitHub.

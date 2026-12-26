@@ -1,0 +1,432 @@
+  pt «dei meia ampola de vitamina D às nove e um quarto»
+    105   med 22 09:15  mid=vitd name=Vitamina D
+  pt «tomou dois ml e meio de brufen às quatro da tarde»
+    105   med 22 16:00  name=Brufen  OUVI 2,5 ml
+  pt «dei-lhe ben-u-ron, um ml e três quartos, às sete e vinte»
+    105 c {Na frase há outra quantidade: tres} med 22 19:20  name=Ben-u-ron  «Não percebi bem a hora. Foi às 19:20? | Cancelar »
+    105 t {Na frase há outra quantidade: tres} med 22 19:20  name=Ben-u-ron  «Não percebi bem a hora: ficou 19:20 | × »
+  pt «dei 1,25 ml de paracetamol às 14h»
+    105   med 22 14:00  name=Paracetamol  OUVI 1,25 ml
+  pt «tomou três gotas e meia de aero-om depois de mamar»
+    105   med 22 21:00  name=Aero-om
+  pt «meio supositório de ben-u-ron às três da manhã»
+    105   med 22 03:00  name=Ben-u-ron  OUVI 0,5 supositório
+  pt «dei um supositório às onze da noite»
+    105   med 21 23:00  name=Supositório
+  pt «paracetamol às oito e brufen às duas da tarde»
+    105   {Na frase há mais do que uma vez} med 22 14:00  name=Brufen ; med 22 20:00  name=Paracetamol
+  pt «dei cinco ml de brufen às oito e três ml de paracetamol ao meio-dia»
+    105   med 22 12:00  name=Paracetamol ; med 22 20:00  name=Brufen
+  pt «deu-lhe 5 ml de brufen, ou melhor, 3 ml, às dez»
+    105   {Na frase há outra quantidade: 5 ml +FALTA TOMA?} med 22 10:00  name=Brufen
+  pt «dei-lhe brufen não foi paracetamol às dez»
+    105 c med 22 10:00  name=Brufen
+    105 t {Na frase há mais do que ficou nos registos: 10:00} med 22 21:00  name=Brufen
+  pt «não tomou o antibiótico da manhã»
+    105   {+FALTA TOMA?} note 22 09:00  text=Não tomou o antibiótico da manhã  «Não percebi outro medicamento nesta frase. | Registar toma »
+  pt «hoje ninguém lhe deu a vitamina»
+    105   med 22 21:00  mid=vitd name=Vitamina D
+  pt «ainda não lhe demos o ferro»
+    105   {+FALTA TOMA?} note 22 21:00  text=Ainda não lhe demos o ferro  «Não percebi outro medicamento nesta frase. | Registar toma »
+  pt «recusou o xarope e cuspiu tudo»
+    105 c {+FALTA TOMA?}   | Escreve o nome do medicamento Percebi 1 registo | Cancelar | recusou o xarope e cuspiu tudo | Corrigir o texto | Medicação | dose por confirmar | Hoje | × | Falaste de xa
+    105 t {+FALTA TOMA?}   | Escreve o nome do medicamento Confirma o que percebi | Cancelar | Percebi 1 registo: recusou xarope cuspiu tudo agora. | recusou o xarope e cuspiu tudo | Corrigir o texto
+  pt «cuspiu metade do antibiótico às nove»
+    105 c   | Escreve o nome do medicamento Percebi 1 registo | Cancelar | cuspiu metade do antibiótico às nove | Corrigir o texto | Medicação | dose por confirmar | Hoje | × | Guardar
+    105 t   | Escreve o nome do medicamento Confirma o que percebi | Cancelar | Percebi 1 registo: cuspiu metade do antibiótico às 21. | cuspiu metade do antibiótico às nove | Corrigir
+  pt «esquecemo-nos do antibiótico ontem à noite»
+    105   med 21 21:30  name=Esquecemo-nos do antibiótico
+  pt «era para tomar brufen às seis mas adormeceu»
+    105   {+FALTA TOMA?} note 22 21:00  text=era para tomar brufen às seis mas adormeceu
+  pt «vou dar-lhe paracetamol daqui a bocado»
+    105   {+FALTA TOMA?} note 22 21:00  text=vou dar-lhe paracetamol daqui a bocado
+* pt «o irmão tomou brufen às nove e a bebé tomou vitamina às dez»
+    105   {Na frase há mais do que ficou nos registos: 21:00 +FALTA TOMA?} med 22 10:00  mid=vitd name=Vitamina D
+    104   med 22 10:00  mid=vitd name=Vitamina D ; med 22 21:00  name=Brufen
+* pt «eu tomei ben-u-ron às oito, ela mamou às nove»
+    105   {Na frase há mais do que ficou nos registos: 20:00 +FALTA TOMA?} breast 22 21:00 -21:00
+    104   breast 22 21:00 -21:00 ; med 22 20:00  name=Ben-u-ron
+* pt «a mãe tomou brufen 400»
+    105   {+FALTA TOMA?}   | Nada para guardar Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «a mãe tomou brufen 400» | Não houve toma | Reg
+    104 c {Na frase há mais do que ficou nos registos: 400} med 22 21:00  name=Brufen  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 400} med 22 21:00  name=Brufen  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «já tomou o antibiótico, sete vírgula cinco ml, às oito e meia»
+    105   med 22 20:30  name=Antibiótico
+  pt «sete e meio ml de amoxicilina às 8»
+    105   med 22 20:00  name=Amoxicilina  OUVI 7,5 ml
+  pt «dei nurofen quatro ml às 10 e às 18»
+    105   med 22 10:00  name=Nurofen ; med 22 18:00  name=Nurofen
+  pt «dei brufen às 8, às 14 e às 20»
+    105 c med 22 08:00  name=Brufen ; med 22 14:00  name=Brufen ; med 22 20:00  name=Brufen
+    105 t med 22 14:00  name=Brufen ; med 22 20:00  name=Brufen ; med 22 20:00  name=Brufen
+  pt «brufen cinco ml de oito em oito horas»
+    105 c {Na frase há mais do que ficou nos registos: oito} med 22 21:00  name=Brufen  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: oito} med 22 21:00  name=Brufen  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «mudei a fralda e pus creme de zinco no rabinho às cinco»
+    105   med 22 17:00  name=Zinco ; nappy 22 21:00  w=0 d=0
+* pt «pus halibut na assadura às onze»
+    105   med 22 11:00  name=Halibut
+    104   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | pus halibut na assadura às onze | Corrigir o texto | Não percebi: «pus 
+  pt «tomou creme de cenoura às doze e meia»
+    105   {+FALTA TOMA?} solid 22 12:30  food=creme cenoura
+  pt «comeu creme de abóbora com frango ao almoço»
+    105   {+FALTA TOMA?} solid 22 13:00  food=creme abóbora com frango
+  pt «a pediatra disse para dar 4 ml de brufen de oito em oito horas»
+    105   {+FALTA TOMA?} note 22 21:00  text=a pediatra disse para dar 4 ml de brufen de oito em oito horas
+  pt «a médica receitou amoxicilina, dei a primeira dose às seis»
+    105 c med 22 18:00  name=Amoxicilina ; med 22 18:00  name=Primeira
+    105 t med 22 18:00  name=Primeira ; med 22 21:00  name=Amoxicilina
+  pt «dei 2 ml de brufen e meia hora depois vomitou»
+    105   med 22 21:00  name=Brufen ; sym 22 21:00  text=Vomitou
+  pt «tomou probiótico cinco gotas às nove da manhã»
+    105   med 22 09:00  name=Probiótico  OUVI 5 gotas
+  pt «demos infacol antes de mamar às sete»
+    105   {+POR PERCEBER} med 22 19:00  name=Infacol  «Não percebi: «de mamar» | Hoje »
+  pt «dei-lhe colimil uma saqueta às duas»
+    105   {Na frase há mais do que uma vez +FALTA TOMA?} med 22 14:00  name=Colimil  OUVI 1 saqueta
+  pt «deu dois virgula cinco. ml de ibuprofeno às. quinze»
+    105   {Na frase há outra quantidade: quinze +FALTA TOMA?} med 22 15:00  name=Ibuprofeno  «Não percebi «deu dois virgula cinco». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Regist»
+  pt «dei ferro dez gotas. e a vitamina. três gotas às nove»
+    105 c {+FALTA TOMA?} med 22 21:00  mid=vitd name=Vitamina D ; med 22 21:00  name=Gotas
+    105 t med 22 21:00  mid=vitd name=Vitamina D ; med 22 21:00  name=Ferro ; med 22 21:00  name=Gotas
+  pt «dei vinte. e uma gotas de ferro às nove»
+    105   {Na frase há outra quantidade: vinte +POR PERCEBER} med 22 21:00  name=Ferro  «Não percebi: «dei 20» | Hoje »
+* pt «dei-lhe 120 de leite com 2 ml de vitamina»
+    105   bottle 22 21:00  ml=120 ; med 22 21:00  mid=vitd name=Vitamina D  «Não percebi outro medicamento nesta frase. | Registar toma »
+    104 c {Na frase há mais do que ficou nos registos: 120} med 22 21:00  mid=vitd name=Vitamina D  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 120} med 22 21:00  mid=vitd name=Vitamina D  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «dei-lhe 5 ml às oito»
+    105   bottle 22 20:00  ml=5
+  pt «tomou 5 às oito»
+    105   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | tomou 5 às oito | Corrigir o texto | Não percebi: «tomou 5» | Hoje | Re
+* pt «quanto brufen posso dar a um bebé de 6 kg»
+    105 c {+FALTA TOMA?}   |  Perguntar | Fechar | quanto brufen posso dar a um bebé de 6 kg | A app não indica doses de medicamentos. | Confirma no folheto do medicament
+    105 t med 22 21:00  name=Brufen
+    104 c {+FALTA TOMA?}   |  Perguntar | Fechar | quanto brufen posso dar a um bebé de 6 kg | A app não indica doses de medicamentos. | Confirma no folheto do medicament
+    104 t med 22 13:00  name=Brufen
+  pt «posso dar 5 ml de brufen agora»
+    105 c {+FALTA TOMA?}   |  Perguntar | Fechar | posso dar 5 ml de brufen agora | A app não indica doses de medicamentos. | Confirma no folheto do medicamento, ou com o
+    105 t med 22 21:00  name=Brufen
+  pt «qual é a dose de paracetamol para quatro meses»
+    105     |  Perguntar | Fechar | qual é a dose de paracetamol para quatro meses | A app não indica doses de medicamentos. | Confirma no folheto do medic
+  pt «3 ml de brufen é muito»
+    105   med 22 21:00  name=Brufen
+  pt «dei 3 ml de brufen, é demais?»
+    105 c {+FALTA TOMA?}   |  Perguntar | Fechar | dei 3 ml de brufen, é demais? | Não há nenhum registo de «brufen». | Medicamentos nos registos: Vitamina D. | Ler em vo
+    105 t med 22 21:00  name=Brufen
+  pt «acho que lhe dei brufen a mais, foram 10 ml»
+    105   med 22 21:00  name=Brufen
+  pt «bebeu o frasco do xarope todo»
+    105   bottle 22 21:00 ; med 22 21:00  name=Xarope
+  pt «engoliu uma pilha do comando»
+    105   [AVISO SEV 112,800250250] note 22 21:00  text=Engoliu uma pilha do comando  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «bebeu um bocadinho de lixívia»
+    105   [AVISO SEV 112,800250250] note 22 21:00  text=Bebeu um bocadinho de lixívia  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «meteu à boca uma pastilha da máquina da loiça»
+    105   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | meteu à boca uma pastilha da máquina da loiça | Corrigir o texto | Não 
+  pt «caiu do sofá e bateu com a cabeça às quatro»
+    105   {+FALTA TOMA?} [AVISO 112,808242424] note 22 16:00  text=Caiu do sofá e bateu com a cabeça às 4  «Não percebi «bateu com a cabeça às quatro». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | »
+  pt «engasgou-se com um bocado de maçã às 13h mas já está bem»
+    105   {+POR PERCEBER} [AVISO SEV 112] solid 22 13:00  food=engasgou-se com um bocado maçã mas  «Não percebi: «engasgou-se» | Hoje »
+* pt «mamou às sete e está com quarenta de febre e muito mole»
+    105 c {+QUERES REGISTAR} [AVISO 112,808242424] breast 22 19:00 -19:00 ; temp 22 21:00  c=40  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    105 t breast 22 19:00 -19:00 ; temp 22 21:00  c=40
+    104 c [AVISO 112,808242424]   «Não percebi nenhum medicamento nesta frase. | Registar toma »  |  Perguntar | Fechar | mamou às sete e está com quarenta de febre e muito mole | Se o bebé parecer doente ou for uma emergência, liga já para 
+    104 t breast 22 19:00 -19:00 ; temp 22 21:00  c=40
+  pt «tem 38,4 desde as seis e mamou pouco às sete»
+    105   breast 22 19:00 -19:00 ; temp 22 18:00  c=38.4
+  pt «temperatura trinta e oito e dois às nove, trinta e sete e meio às onze»
+    105   temp 22 11:00  c=37.5 ; temp 22 21:00  c=38.2
+* pt «tinha 39 às oito, dei brufen, às nove já tinha 37 e oito»
+    105 c {Na frase há mais do que ficou nos registos: 39, 20:00 +POR PERCEBER} med 22 21:00  name=Brufen ; temp 22 21:00  c=37.8  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: 39, 20:00 +POR PERCEBER} med 22 21:00  name=Brufen ; temp 22 21:00  c=37.8  «Não percebi: «tinha 39» | Hoje »
+    104 c {Na frase há mais do que ficou nos registos: 39, 37, 20:00 +FALTA TOMA? +POR PERCEBER} med 22 21:00  name=Brufen  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 39, 37, 20:00 +FALTA TOMA? +POR PERCEBER} med 22 21:00  name=Brufen  «Não percebi: «tinha 39» | Hoje »
+  pt «mamou dez minutos na direita e cinco na esquerda às oito e vinte»
+    105   breast 22 20:20 -20:35 s0=R s1=L
+  pt «mamou esquerda dez direita quinze às três»
+    105   breast 22 15:00 -15:25 s0=L s1=R
+  pt «mamou às oito menos um quarto na esquerda durante doze minutos»
+    105   breast 22 19:45 -19:57 s0=L s1=L
+  pt «mamou da uma às uma e vinte e cinco»
+    105   breast 22 13:00 -13:25
+* pt «bebeu cento e vinte às nove e meia e cento e cinquenta à uma e um quarto»
+    105   bottle 22 09:30  ml=120 ; bottle 22 13:15  ml=150
+    104 c {Na frase há mais do que ficou nos registos: cento e cinquenta, 13:15} bottle 22 09:30  ml=120  «Não percebi bem a hora. Foi às 09:30? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: cento e cinquenta, 13:15} bottle 22 09:30  ml=120  «Não percebi bem a hora: ficou 09:30 | × »
+* pt «bebeu cento e. vinte ml às nove»
+    105   {Na frase há mais do que ficou nos registos: cento} bottle 22 21:00  ml=20
+    104 c {Na frase há mais do que ficou nos registos: cento} bottle 22 21:00  ml=20  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t bottle 22 21:00  ml=100 ; bottle 22 21:00  ml=20  «Não percebi bem a hora: ficou 21:00 · Este valor é de qual registo? Confirma | × »
+  pt «biberão de noventa. e cinco às dez»
+    105 c {Na frase há mais do que ficou nos registos: cinco} bottle 22 10:00  ml=90  «Não percebi bem a hora. Foi às 10:00? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: cinco} bottle 22 10:00  ml=90  «Não percebi bem a hora: ficou 10:00 · Este valor é de qual registo? Confirma | × »
+  pt «bebeu 90 não, 110, às onze»
+    105   bottle 22 11:00  ml=110
+* pt «bebeu 60 às 8, 90 às 11 e 120 às 14 e fez cocó às 15»
+    105   bottle 22 11:00  ml=90 ; bottle 22 14:00  ml=120 ; bottle 22 20:00  ml=60 ; nappy 22 15:00  w=0 d=1
+    104   {Na frase há mais do que ficou nos registos: 90, 120, 14:00, 15:00} bottle 22 20:00  ml=60 ; nappy 22 11:00  w=0 d=1  «Não percebi bem a hora: ficou 11:00 | × »
+* pt «mamou 70 às seis, 80 às nove, 60 ao meio-dia e meia»
+    105   bottle 22 12:30  ml=60 ; bottle 22 18:00  ml=70 ; bottle 22 21:00  ml=80
+    104 c {Na frase há mais do que ficou nos registos: 70, 80, 60, 18:00, 21:00} breast 22 12:30 -12:30  «Não percebi bem a hora. Foi às 12:30? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 70, 80, 60, 18:00, 21:00} breast 22 12:30 -12:30  «Não percebi bem a hora: ficou 12:30 | × »
+  pt «bebeu 150 ml mas bolçou uns 20»
+    105 c bottle 22 21:00  ml=150 ; sym 22 21:00  text=Bolçou uns 20  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    105 t bottle 22 21:00  ml=150 ; sym 22 21:00  text=Bolçou uns 20  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «fiz um biberão de 180 e só bebeu 130 às quatro e meia»
+    105   {Na frase há mais do que ficou nos registos: 180} bottle 22 16:30  ml=130
+  pt «sobraram 40 do biberão de 150 das nove»
+    105 c {Na frase há mais do que ficou nos registos: 150} bottle 22 21:00  ml=40  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: 150} bottle 22 21:00  ml=40  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «bebeu metade do biberão de 120»
+    105   bottle 22 21:00  ml=60
+  pt «deu-lhe o pai 140 de fórmula às cinco e eu dei mama às oito»
+    105 c {Na frase há mais do que ficou nos registos: 140, 20:00} breast 22 17:00 -17:00  «Não percebi bem a hora. Foi às 17:00? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: 140, 20:00} breast 22 17:00 -17:00  «Não percebi bem a hora: ficou 17:00 | × »
+  pt «a avó deu-lhe 100 ml de leite materno ao meio-dia»
+    105   bottle 22 12:00  ml=100 milk=breast
+* pt «tirei 80 da esquerda e 65 da direita às seis da manhã»
+    105   pump 22 06:00  ml=65 side=R ; pump 22 06:00  ml=80 side=L
+    104   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | tirei 80 da esquerda e 65 da direita às seis da manhã | Corrigir o text
+  pt «tirei leite às dez, 110 ml ao todo»
+    105   pump 22 10:00  ml=110
+  pt «mamou às nove, fez xixi às nove e meia, dormiu das dez às onze e meia, cocó mole às doze»
+    105   breast 22 21:00 -21:00 ; nappy 22 09:30  w=1 d=0 ; nappy 22 12:00  w=0 d=1 cons=soft ; sleep 22 10:00 -11:30
+  pt «dormiu das nove da noite às seis e um quarto da manhã»
+    105   sleep 21 21:00 -06:15
+* pt «adormeceu às oito e acordou às dez e tal»
+    105   sleep 22 08:00 -10:00
+    104   note 22 10:00  text=acordou às 10 e tal ; sleep 22 20:00
+* pt «dormiu uma hora e três quartos de tarde»
+    105   {Na frase há mais do que ficou nos registos: 13:03} sleep 22 16:00 -17:45
+    104   {Na frase há mais do que ficou nos registos: 13:03} sleep 22 16:00 -17:03
+  pt «dormiu quarenta minutos depois do almoço»
+    105   sleep 22 20:20 -21:00
+* pt «acordou às três, mamou e voltou a adormecer às três e meia»
+    105 c breast 22 21:00 -21:00 ; note 22 15:00  text=Acordou ; sleep 22 15:30  «Não percebi bem a hora: ficou 21:00 | × »
+    105 t breast 22 21:00 -21:00 ; note 22 15:00  text=Acordou ; sleep 22 15:30
+    104   breast 22 15:30 -15:30 ; note 22 15:00  text=Acordou
+  pt «sesta das duas às três menos dez»
+    105   sleep 22 14:00 -14:50
+  pt «está a dormir desde as nove e cinco»
+    105   {Na frase há mais do que ficou nos registos: 09:05} sleep 22 21:00
+  pt «xixi às sete, cocó às oito, xixi e cocó às dez»
+    105   nappy 22 10:00  w=1 d=1 ; nappy 22 19:00  w=1 d=0 ; nappy 22 20:00  w=0 d=1
+  pt «troquei a fralda três vezes esta manhã»
+    105   nappy 22 09:00  w=0 d=0 ; nappy 22 09:00  w=0 d=0 ; nappy 22 09:00  w=0 d=0
+* pt «troquei a fralda às 7 e às 9 e às 11 e meia, só xixi»
+    105 c {Na frase há mais do que ficou nos registos: 11:30} nappy 22 07:00  w=0 d=0 ; nappy 22 09:00  w=0 d=0 ; nappy 22 11:00  w=1 d=0
+    105 t nappy 22 11:30  w=1 d=0 ; nappy 22 19:00  w=0 d=0 ; nappy 22 21:00  w=0 d=0
+    104 c {Na frase há mais do que ficou nos registos: 21:00, 11:30} nappy 22 19:00  w=1 d=0  «Não percebi bem a hora. Foi às 19:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 21:00} nappy 22 11:30  w=1 d=0 ; nappy 22 19:00  w=0 d=0  «Não percebi bem a hora: ficou 19:00 | × »
+  pt «a fralda tinha cocó verde e líquido às dez da manhã»
+    105   nappy 22 10:00  w=0 d=1 col=green cons=runny
+* pt «a fralda estava sequinha às quatro»
+    105   nappy 22 16:00  w=0 d=0 note=Seca  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    104   {Na frase há mais do que ficou nos registos: 16:00 +POR PERCEBER} nappy 22 21:00  w=0 d=0  «Não percebi: «estava sequinha» | Hoje »
+* pt «cocó com um fio de sangue às dez»
+    105   nappy 22 10:00  w=0 d=1 col=red
+    104   {+POR PERCEBER} nappy 22 10:00  w=0 d=1  «Não percebi: «de sangue» | Hoje »
+* pt «não fez cocó hoje»
+    105     | Não percebi nenhum registo 
+    104   note 22 21:00  text=Não fez cocó hoje
+  pt «há dois dias que não faz cocó e mamou às nove»
+    105   breast 22 21:00 -21:00 ; nappy 20 15:00  w=0 d=1
+* pt «pesou 5320 gramas na farmácia»
+    105   growth 22 21:00  kg=5.32
+    104   {+POR PERCEBER} growth 22 21:00  kg=5.32  «Não percebi: «maca» | Hoje »
+  pt «pesa cinco quilos trezentos e vinte»
+    105   growth 22 21:00  kg=5.32
+  pt «pesou 6,4 quilos e mede 62 cm»
+    105   growth 22 21:00  cm=62 ; growth 22 21:00  kg=6.4
+  pt «mede sessenta e dois e meio e a cabeça quarenta e um»
+    105   {Na frase há mais do que ficou nos registos: sessenta e dois e meio} growth 22 21:00  cm=62 ; growth 22 21:00  hc=41
+  pt «perímetro cefálico 41,5»
+    105   growth 22 21:00  hc=41.5
+  pt «pesou 64 kg»
+    105   growth 22 21:00  kg=6.4
+  pt «tomou banho às sete e meia e depois mamou 15 minutos»
+    105   breast 22 20:45 -21:00 ; note 22 19:30  text=Tomou banho
+  pt «esteve de barriga para baixo cinco minutos às onze»
+    105   tummy 22 11:00 -11:05
+  pt «fomos ao centro de saúde às dez levar as vacinas dos quatro meses»
+    105   note 22 10:00  text=Fomos ao centro de saúde levar as vacinas dos 4 meses  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «levou a vacina da meningite às onze e deu febre à noite»
+    105   {+FALTA TOMA?} note 22 21:00  text=Vacina da meningite ; sym 21 23:00  text=Levou e deu febre à noite  «Não percebi «deu febre à noite». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar to»
+  pt «nasceu o primeiro dente»
+    105   note 22 21:00  text=Nasceu o primeiro dente  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «comeu papa de arroz e meia banana às dezasseis e trinta»
+    105   solid 22 16:30  food=papa arroz e meia banana
+  pt «comeu sopa ao meio-dia, bebeu 30 ml de água e dormiu a sesta à uma»
+    105   note 22 13:00  text=Acordou ; note 22 21:00  text=Bebeu 30 ml de água ; solid 22 12:00  food=sopa ao
+  pt «bebeu água»
+    105   note 22 21:00  text=Bebeu água
+  pt «bebeu chá de camomila 20 ml às cinco»
+    105   note 22 17:00  text=Bebeu chá de camomila 20 ml às 5  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «vomitou duas vezes, às três e às cinco»
+    105   sym 22 15:00  text=Vomitou ; sym 22 17:00  text=Vomitou  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «tossiu a noite toda e tem o nariz entupido»
+    105   sym 22 21:00  text=Tem o nariz entupido ; sym 22 21:00  text=Tossiu a noite  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+  pt «pus soro no nariz às oito e aspirei»
+    105   {+FALTA TOMA?} note 22 20:00  text=Pus soro no nariz às 8 e aspirei  «Não percebi outro medicamento nesta frase. | Registar toma »
+  pt «ontem às dez da noite mamou 20 minutos»
+    105   breast 21 22:00 -22:20
+  pt «anteontem dei vitamina às nove»
+    105   med 20 09:00  mid=vitd name=Vitamina D
+  pt «há bocado mamou na esquerda»
+    105   breast 22 21:00 -21:00 s0=L s1=L
+  pt «há uma hora e meia fez cocó»
+    105   nappy 22 19:30  w=0 d=1
+  pt «às 25 horas mamou»
+    105 c breast 22 21:00 -21:00  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    105 t breast 22 21:00 -21:00  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «mamou às oito, não, às nove»
+    105   breast 22 21:00 -21:00
+  pt «fez xixi, quer dizer, cocó, às seis»
+    105   nappy 22 18:00  w=1 d=1
+  pt «esquece o que eu disse mamou às dez»
+    105   breast 22 10:00 -10:00
+  pt «mamou 10 minutos às 8, desculpa, 20 minutos»
+    105 c {Na frase há mais do que ficou nos registos: 20:00} breast 22 20:50 -21:00  «Não percebi bem a hora. Foi às 20:50? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: 20:00} breast 22 20:50 -21:00  «Não percebi bem a hora: ficou 20:50 | × »
+  pt «o Tomás mamou às nove e a Rita comeu sopa às dez»
+    105   breast 22 21:00 -21:00 ; solid 22 10:00  food=Rita sopa
+  pt «o cão comeu a papa dele às oito»
+    105   solid 22 20:00  food=cão papa dele
+* pt «o jogo ficou 2 a 1 e ele mamou às nove»
+    105   {Na frase há mais do que ficou nos registos: 2, 13:00} breast 22 21:00 -21:00
+    104   {Na frase há mais do que ficou nos registos: 13:00 +FALTA TOMA? +POR PERCEBER} breast 22 21:00 -21:00  «Não percebi: «jogo ficou 2» | Hoje »
+* pt «comprei fraldas e leite no supermercado»
+    105     | Não percebi nenhum registo 
+    104   nappy 22 21:00  w=0 d=0
+* pt «amanhã às nove tem consulta no pediatra»
+    105   note 22 21:00  text=amanhã às nove tem consulta no pediatra  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    104   note 22 21:00  text=Amanhã tem consulta no pediatra  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «se tiver febre dou brufen»
+    105   {+FALTA TOMA?}   | Nada para guardar Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «se tiver febre dou brufen» | Não houve toma | 
+    104 c med 22 21:00  name=Brufen ; sym 22 21:00  text=Tiver febre dou
+    104 t med 22 21:00  name=Brufen ; sym 22 21:00  text=Tiver febre
+* pt «mamou às nove e se tiver febre dou ben-u-ron às dez»
+    105   {Na frase há mais do que ficou nos registos: 10:00, temperatura +FALTA TOMA?} breast 22 21:00 -21:00
+    104 c breast 22 21:00 -21:00 ; med 22 10:00  name=Ben-u-ron ; sym 22 21:00  text=Tiver febre dou  «Não percebi bem a hora: ficou 21:00 | × »
+    104 t breast 22 21:00 -21:00 ; med 22 10:00  name=Ben-u-ron ; sym 22 21:00  text=Tiver febre
+  pt «dei brufen às nove, daqui a oito horas dou outra vez»
+    105 c {Na frase há mais do que uma vez +FALTA TOMA?} med 22 21:00  name=Brufen ; note 22 21:00  text=daqui a oito horas dou outra vez  «Não percebi outro medicamento nesta frase. | Registar toma »
+    105 t {Na frase há mais do que ficou nos registos: 21:00 +FALTA TOMA?} med 22 13:00  name=Brufen  «Não percebi bem a hora: ficou 13:00 | × »
+  pt «a próxima dose de brufen é às cinco»
+    105   med 22 17:00  name=Brufen
+  pt «quando foi a última vez que tomou brufen»
+    105     |  Perguntar | Fechar | quando foi a última vez que tomou brufen | Não há nenhum registo de «brufen». | Medicamentos nos registos: Vitamina D. 
+  pt «mamou bem mas está com tosse e tomou 3 ml de xarope às nove»
+    105   breast 22 21:00 -21:00 ; med 22 21:00  name=Xarope ; sym 22 21:00  text=Está com tosse
+  pt «despachou um biberão de cento e sessenta às sete e tal»
+    105   bottle 22 19:00  ml=160  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «papou a sopinha toda às doze e um quarto»
+    105   solid 22 12:15  food=sopinha  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    104   solid 22 12:15  food=papou sopinha  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mijou-se todo às quatro»
+    105   {+FALTA TOMA?} nappy 22 16:00  w=1 d=0  «Não percebi «mijou-se todo às quatro». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Regis»
+    104   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | mijou-se todo às quatro | Corrigir o texto | Não percebi: «mijou-se» | 
+* pt «o miúdo borrou-se todo às cinco»
+    105   {+FALTA TOMA?} nappy 22 17:00  w=0 d=1  «Não percebi «o miúdo borrou-se todo às cinco». Se foi um medicamento, não ficou nenhuma toma. Queres registar?»
+    104   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | o miúdo borrou-se todo às cinco | Corrigir o texto | Não percebi: «miúd
+  pt «tá a mamar desde as duas»
+    105   breast 22 14:00 -14:00
+  pt «deu um pum e depois fez cocó às nove»
+    105   {+POR PERCEBER} nappy 22 21:00  w=0 d=1  «Não percebi: «deu um pum» | Hoje »
+* pt «mamou às 15:30, às 17:45 e às 20:10»
+    105   breast 22 15:30 -15:30 ; breast 22 17:45 -17:45 ; breast 22 20:10 -20:10
+    104 c {Na frase há mais do que ficou nos registos: 17:45, 20:10} breast 22 15:30 -15:30  «Não percebi bem a hora. Foi às 15:30? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 17:45, 20:10} breast 22 15:30 -15:30  «Não percebi bem a hora: ficou 15:30 | × »
+* pt «leite 120 às 7h30 130 às 11h00 90 às 14h15»
+    105 c {Na frase há mais do que ficou nos registos: 130, 90, 11:00, 14:15} bottle 22 19:30  ml=120  «Não percebi bem a hora. Foi às 19:30? | Cancelar »
+    105 t {Na frase há mais do que ficou nos registos: 130, 90, 11:00, 14:15} bottle 22 19:30  ml=120  «Não percebi bem a hora: ficou 19:30 | × »
+    104   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | leite 120 às 7h30 130 às 11h00 90 às 14h15 | Corrigir o texto | Não per
+* pt «dormiu das 13.10 às 14.40»
+    105   sleep 22 13:10 -14:40
+    104   {Na frase há mais do que ficou nos registos: 13:10, 14:40} note 22 14:00  text=Acordou
+  pt «mamou uma hora»
+    105   breast 22 20:00 -21:00
+  pt «mamou à uma»
+    105   breast 22 13:00 -13:00
+  pt «mamou meia hora à meia-noite e meia»
+    105   breast 22 00:30 -01:00
+* pt «às cinco para as nove dei 90 de leite»
+    105   bottle 22 20:55  ml=90
+    104   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | às cinco para as nove dei 90 de leite | Corrigir o texto | Não percebi:
+  pt «xixi às nove menos vinte e cinco»
+    105   nappy 22 20:35  w=1 d=0
+  pt «temperatura 36,8 no ouvido»
+    105   temp 22 21:00  c=36.8
+  pt «febre de 39,5 às duas, supositório às duas e um quarto»
+    105   {Na frase há mais do que uma vez +FALTA TOMA?} med 22 14:15  name=Supositório ; temp 22 14:00  c=39.5
+* pt «ele não quis mamar às oito mas mamou às dez»
+    105 c breast 22 10:00 -10:00 ; note 22 21:00  text=ele não quis mamar às oito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    105 t {Na frase há mais do que ficou nos registos: 20:00} breast 22 10:00 -10:00  «Não percebi bem a hora: ficou 10:00 | × »
+    104 c breast 22 10:00 -10:00 ; note 22 21:00  text=ele não quis mamar às oito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    104 t {Na frase há mais do que ficou nos registos: 10:00} breast 22 20:00 -20:00  «Não percebi bem a hora: ficou 20:00 | × »
+* pt «não mamou nada às oito»
+    105   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | não mamou nada às oito | Corrigir o texto | Não percebi: «não mamou nad
+    104 c note 22 21:00  text=não mamou nada às oito
+    104 t breast 22 20:00 -20:00
+* pt «rejeitou o biberão das nove»
+    105   bottle 22 21:00
+    104 c bottle 22 21:00  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t bottle 22 21:00  «Não percebi bem a hora: ficou 21:00 | × »
+* pt «não dormiu a sesta»
+    105     | Não percebi nenhum registo 
+    104 c note 22 21:00  text=não dormiu a sesta
+    104 t sleep 22 21:00
+  pt «não dei brufen, dei ben-u-ron às nove»
+    105 c med 22 21:00  name=Ben-u-ron ; note 22 21:00  text=não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+    105 t med 22 21:00  name=Ben-u-ron ; note 22 21:00  text=Não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+  pt «não tomou nem o ferro nem a vitamina»
+    105   {+FALTA TOMA?} note 22 21:00  text=Não tomou nem o ferro nem a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+  pt «tomou o ferro mas não a vitamina às nove»
+    105   {+FALTA TOMA?} med 22 21:00  mid=vitd name=Vitamina D
+  pt «tomou o antibiótico e não vomitou às oito»
+    105 c {Na frase há outra hora: 08:00} med 22 21:00  name=Antibiótico ; note 22 21:00  text=não vomitou às oito  «Não percebi outro medicamento nesta frase. | Registar toma »
+    105 t med 22 21:00  name=Antibiótico ; sym 22 20:00  text=Não vomitou
+* pt «o antibiótico não foi dado às oito, foi às dez»
+    105 c {Na frase há mais do que ficou nos registos: 20:00, 10:00 +FALTA TOMA? +POR PERCEBER}   «Não percebi bem a hora. Foi às 21:00? | Cancelar »  | Escreve o nome do medicamento Não percebi bem a hora. Foi às 21:00? | Cancelar | Medicação · dose por confirmar · 21:00 | Sim, às 21:00 | Agora | Outra hora | OK | Saltar
+    105 t {Na frase há mais do que ficou nos registos: 20:00, 10:00 +FALTA TOMA? +POR PERCEBER}   «Não percebi: «foi dado» | Hoje »  | Escreve o nome do medicamento Confirma o que percebi | Cancelar | Percebi 2 registos: antibiótico não agora, antibiótico não agora. | 2 partes ficaram por perceber | o an
+    104 c {Na frase há mais do que ficou nos registos: 20:00, 10:00 +FALTA TOMA? +POR PERCEBER}   «Não percebi: «foi dado» | Hoje »  | Escreve o nome do medicamento Percebi 1 registo | Cancelar | 2 partes ficaram por perceber | o antibiótico não foi dado às oito, foi às dez | Corrigir o texto | Na frase 
+    104 t {Na frase há mais do que ficou nos registos: 20:00, 10:00 +FALTA TOMA? +POR PERCEBER}   «Não percebi: «foi dado» | Hoje »  | Escreve o nome do medicamento Confirma o que percebi | Cancelar | Percebi 1 registo: antibiótico não agora. | 2 partes ficaram por perceber | o antibiótico não foi dado à
+  pt «dei-lhe metade de um comprimido às oito»
+    105   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | dei-lhe metade de um comprimido às oito | Corrigir o texto | Não perceb
+  pt «dei um quarto de comprimido às oito»
+    105   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | dei um quarto de comprimido às oito | Corrigir o texto | Não percebi: «
+  pt «dei um comprimido e meio às dez»
+    105   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | dei um comprimido e meio às dez | Corrigir o texto | Não percebi: «dei 
+  pt «brufen 2 ml e meio às 10 e outra vez 2 ml e meio às 18»
+    105   {Na frase há mais do que uma vez +FALTA TOMA?} med 22 10:00  name=Brufen ; med 22 18:00  name=Brufen  «Não percebi «outra vez 2 ml e meio às 18». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | R»
+  pt «zyrtec cinco gotas ao deitar»
+    105   med 22 21:00  name=Zyrtec
+* pt «fiz um aerossol com atrovent às sete»
+    105   {+FALTA TOMA?} med 22 19:00  name=Atrovent
+    104   {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | fiz um aerossol com atrovent às sete | Corrigir o texto | Não percebi: 
+  pt «dois puffs de ventilan às oito»
+    105 c med 22 20:00  name=Ventilan  «Não percebi bem a hora. Foi às 20:00? | Cancelar »
+    105 t med 22 20:00  name=Ventilan  «Não percebi bem a hora: ficou 20:00 | × »
+  pt «dei-lhe a pica da vitamina K»
+    105   med 22 21:00  name=Vitamina K
+  pt «a temperatura subiu para 38 e 7 às dez da noite»
+    105   temp 21 22:00  c=38.7
+* pt «cortei-lhe as unhas às seis»
+    105   note 22 18:00  text=Cortei-lhe as unhas  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+    104   {+POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | cortei-lhe as unhas às seis | Corrigir o texto | Não percebi: «cortei-l
+  pt «dei banho e bebeu 150 às oito»
+    105   bottle 22 20:00  ml=150 ; note 22 21:00  text=Dei banho
+* pt «deixou 30 no biberão das sete, que era de 120»
+    105 c bottle 22 19:00  ml=30  «Não percebi bem a hora. Foi às 19:00? | Cancelar »
+    105 t bottle 22 19:00  ml=30  «Não percebi bem a hora: ficou 19:00 | × »
+    104 c {Na frase há mais do que ficou nos registos: 19:00} bottle 22 21:00  ml=30  «Não percebi bem a hora. Foi às 21:00? | Cancelar »
+    104 t {Na frase há mais do que ficou nos registos: 19:00} bottle 22 21:00  ml=30  «Não percebi bem a hora: ficou 21:00 | × »
+  pt «mudei-lhe a fralda e tinha cocó, mamou a seguir quinze minutos da direita»
+    105 c breast 22 20:45 -21:00 s0=R s1=R ; nappy 22 21:00  w=0 d=1
+    105 t breast 22 20:45 -21:00 s0=R s1=R ; nappy 22 21:00  w=0 d=0 ; nappy 22 21:00  w=0 d=1
+  pt «bebeu mais 40 às nove e meia»
+    105   bottle 22 09:30  ml=40
+  pt «acordou às seis, bebeu 180 às seis e dez, fez cocó às sete e dormiu às oito e meia»
+    105   bottle 22 18:10  ml=180 ; nappy 22 19:00  w=0 d=1 ; note 22 18:00  text=Acordou ; sleep 22 20:30
+171 frases, 41 diferentes

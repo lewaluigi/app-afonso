@@ -1,0 +1,86 @@
+— tres_janelas
+✓ três janelas: a Eva não recebe nada do Rui, nem da janela que saiu depois · [{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0},["2","",false]]
+✓ três janelas: o Rui recupera-se inteiro e sem nada da Eva · ["abriu",79]
+✓ três janelas: a Eva não recebe nada do Rui, nem da janela que saiu depois · [{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0},["2","",false]]
+✓ três janelas: o Rui recupera-se inteiro e sem nada da Eva · ["abriu",79]
+— janela_reaberta
+✓ janela reaberta: fica no primeiro bebé e o lugar do Rui continua limpo · ["",[]]
+✓ janela reaberta: a Eva não recebe nada do Rui · {"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}
+— lugar_ocupado
+✓ lugar ocupado: os apagados do Rui não aparecem na Eva, nem o resto · {"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}
+✓ lugar ocupado: o Rui abre noutro lugar, com tudo o que era dele, apagados incluídos, e nada da Eva · ["abriu","3",44,44]
+✓ lugar ocupado: o Rui fica com a marca que era dele, e com nada de quem já esteve no lugar 3 · ["f09ab0599bb935e0",["f09ab0599bb935e0",null,"",null]]
+✓ lugar ocupado: a Eva continua igual · [{"antes":4,"depois":4,"faltam":0,"aMais":0,"duplicados":0,"mudados":0},{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}]
+— copia_cifrada
+✓ cópia cifrada: a janela atrasada já não a faz, e a Eva faz a sua · [8977,0,5641]
+— familia
+✓ família: a Eva fica fora da família do Rui e não recebe nada dele · [{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0},44,44]
+✓ família: nada da Eva foi enviado · [44,44]
+— velha_separa
+✓ marca errada da 104 (com nomes): ao abrir, a Eva deixa de receber o que é do Rui · [{"registos":0,"apagados":0,"copias":1,"marca":1,"diario":0,"proposta":1,"familia":0},{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}]
+✓ marca errada da 104 (com nomes): nenhuma cópia se apagou · [[["0my3g3eadhb46j",3],["0my3g3bek2t8i1",43],["0my3g39x7bbvr8",43],["0my3g39gn1dwpn",13]],[["0my3g3epu0h589",3],["0my3g3eadhb46j",3],["0my3g3bek2t8i1",43],["0my3g39x7bbvr8",43],["0my3g39gn1dwpn",13]]]
+✓ marca errada da 104 (com nomes): as cópias da Eva continuam dela, e as do Rui estão em «Outros bebés» · [2,2,2]
+✓ marca errada da 104 (com nomes): o Rui recupera-se inteiro, sem nada da Eva · ["abriu",79]
+✓ marca errada da 104 (sem nomes): ao abrir, a Eva deixa de receber o que é do Rui · [{"registos":0,"apagados":0,"copias":1,"marca":1,"diario":0,"proposta":1,"familia":0},{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}]
+✓ marca errada da 104 (sem nomes): nenhuma cópia se apagou · [[["0my3g3o2ixayoj",3],["0my3g3l6qf502a",43],["0my3g3jpn2zvt8",43],["0my3g3ja1j85xj",13]],[["0my3g3oc3rzkta",3],["0my3g3o2ixayoj",3],["0my3g3l6qf502a",43],["0my3g3jpn2zvt8",43],["0my3g3ja1j85xj",13]]]
+✓ marca errada da 104 (sem nomes): as cópias da Eva continuam dela, e as do Rui estão em «Outros bebés» · [2,2,2]
+✓ marca errada da 104 (sem nomes): o Rui recupera-se inteiro, sem nada da Eva · ["abriu",79]
+— velha_noutro_bebe
+✓ marca errada da 104, com outro bebé aberto: o Rui recupera-se e sem nada da Eva · ["abriu",79]
+— velha_tarde
+✓ cópia feita na 104 depois de a Eva existir: a Eva não recebe nada do Rui, e nenhuma cópia se apagou · [{"registos":0,"apagados":0,"copias":1,"marca":1,"diario":0,"proposta":0,"familia":0},{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0}]
+✓ cópia feita na 104 depois de a Eva existir: o Rui recupera-se, e sem nada da Eva · ["abriu",79]
+— lugar_perdido
+✓ lugar perdido, bebé feito na versão em teste: a app propõe as cópias dele e volta tudo · [["2",true],43]
+✓ lugar perdido, bebé feito na 104: a app propõe as cópias dele e volta tudo · [["2",true],43]
+— velha_removidos
+✓ marca errada da 104, os dois removidos: abrir o Rui não traz a Eva · ["abriu",0]
+— velha_diario
+✓ marca errada da 104, lugar perdido: recuperar o Rui não traz o diário nem as cópias da Eva · [5,"abriu",0,0]
+✓ marca errada da 104, lugar perdido: a Eva também se recupera, inteira e sem nada do Rui · ["abriu",0,0]
+— controlo_marca_certa
+✓ controlo: a marca certa não muda, e o que falta ao próprio bebé volta · ["9d4b2ab6e48d07ed","9d4b2ab6e48d07ed",true]
+— familia_corrigida
+✓ T-105t: nome e data corrigidos no próprio bebé: a família certa não para nem pergunta · ["",1]
+— familia_convite
+✓ T-105t: entrar outra vez pelo convite da mesma família responde à pergunta, e a sincronização anda · [true,10]
+— familia_real
+✓ T-105s: criar uma família numa janela atrasada não a dá à Eva, nem envia nada · [{"registos":0,"apagados":0,"copias":0,"marca":0,"diario":0,"proposta":0,"familia":0},0]
+— familia_pergunta
+✓ T-105s: família herdada: ao abrir, a sincronização está parada e a app pergunta · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido deste telemóvel. A ligação à família pode ser dele. A sincronização fica parada até haver uma resposta.",0]
+✓ T-105s: enquanto não responder, nada sai nem entra, e «Sincronizar agora» volta a perguntar · 0
+✓ T-105s: fechada sem responder, fica o aviso no início · "A sincronização está parada: confirma a família.\nVer"
+✓ T-105s: desligar não apaga nada e não envia nada · [83,83]
+— familia_certa
+✓ T-105s: «É a família certa»: volta a sincronizar e não pergunta outra vez · [1,2]
+— familia_controlo
+✓ T-105s: controlo (com outro bebé removido antes): a família certa sincroniza sem perguntar · [1,3,""]
+✓ T-105s: controlo (sem outro bebé): a família certa sincroniza sem perguntar · [1,3,""]
+✓ T-105s: controlo (o mesmo bebé que voltou pela família dele): sincroniza sem perguntar · [1,""]
+— perda_parcial
+✓ T-105t: bebé da versão em teste que perdeu tudo menos a marca e escreveu uma nota: a marca certa não muda · ["b3540b394ec187e5","b3540b394ec187e5"]
+✓ T-105t: bebé da versão em teste que perdeu tudo menos a marca e escreveu uma nota: os registos são propostos e entram com a nota · [true,64]
+✓ T-105t: bebé da 104 que perdeu os registos e a data e escreveu uma nota: a marca certa não muda · ["9fba260cfa24ccc4","9fba260cfa24ccc4"]
+✓ T-105t: bebé da 104 que perdeu os registos e a data e escreveu uma nota: os registos são propostos e entram com a nota · [true,64]
+✓ T-105t: bebé da 104 que perdeu tudo menos a marca e escreveu uma nota: a marca certa não muda · ["4a18458005a688bf","4a18458005a688bf"]
+✓ T-105t: bebé da 104 que perdeu tudo menos a marca e escreveu uma nota: os registos são propostos e entram com a nota · [true,64]
+✓ T-105t: bebé da 104 (ainda na 104) que perdeu tudo menos a marca e escreveu uma nota: a marca certa não muda · ["181620dfa5f890fa","181620dfa5f890fa"]
+✓ T-105t: bebé da 104 (ainda na 104) que perdeu tudo menos a marca e escreveu uma nota: os registos são propostos e entram com a nota · [true,64]
+— recuperado_perdeu
+✓ T-105t: bebé recuperado que depois perdeu tudo menos a marca: a marca não muda e as cópias são propostas · ["1b4c2378245af13f","1b4c2378245af13f",true]
+— relogio_adiantado
+✓ T-105t: bebé criado com o relógio adiantado, que perdeu os registos: a marca não muda e são propostos · ["f495fd0e7d0e7d5c","f495fd0e7d0e7d5c",true]
+— proposta_diz
+✓ T-105r (pt, Bia): a proposta diz o bebé e as datas do que vai juntar · [["Bia (05/05/2026)","Registos de 01/11/2026 a 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (pt, sem nome): a proposta diz o bebé e as datas do que vai juntar · [["Bebé sem nome","Registos de 01/11/2026 a 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (pt-BR, Bia): a proposta diz o bebé e as datas do que vai juntar · [["Bia (05/05/2026)","Registros de 01/11/2026 a 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (pt-BR, sem nome): a proposta diz o bebé e as datas do que vai juntar · [["Bebê sem nome","Registros de 01/11/2026 a 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (en, Bia): a proposta diz o bebé e as datas do que vai juntar · [["Bia (05/05/2026)","Entries from 01/11/2026 to 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (en, sem nome): a proposta diz o bebé e as datas do que vai juntar · [["Baby with no name","Entries from 01/11/2026 to 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (es, Bia): a proposta diz o bebé e as datas do que vai juntar · [["Bia (05/05/2026)","Registros del 01/11/2026 al 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (es, sem nome): a proposta diz o bebé e as datas do que vai juntar · [["Bebé sin nombre","Registros del 01/11/2026 al 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (fr, Bia): a proposta diz o bebé e as datas do que vai juntar · [["Bia (05/05/2026)","Notes du 01/11/2026 au 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r (fr, sem nome): a proposta diz o bebé e as datas do que vai juntar · [["Bébé sans nom","Notes du 01/11/2026 au 30/11/2026"],["2026-11","01/11/2026","30/11/2026"]]
+✓ T-105r: outro bebé perdido, com nome e datas · "Rui (02/01/2026)\nRegistos de 31/07/2026 a 25/12/2026\nCópia diária · 25/12/2026 20:35 · 52 registos\nRecuperar"
+
+62/62 passaram

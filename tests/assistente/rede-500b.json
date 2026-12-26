@@ -1,0 +1,8456 @@
+[
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "levou o Ceclor às 8h20, 3,75 ml, cuspiu nada",
+  "tomas": [
+   {
+    "nome": "Ceclor",
+    "dose": "3,75 ml",
+    "h": "08:20"
+   }
+  ],
+  "falados": [
+   "Ceclor"
+  ],
+  "pergunta_pura": false,
+  "nota": "decimal de duas casas"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "enfiei-lhe o antibiótico goela abaixo às 7 e meia, 6 ml",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "6 ml",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, verbo de calão"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "já marchou o remédio da tosse, uma colher de chá, 13h10",
+  "tomas": [
+   {
+    "nome": "remédio da tosse",
+    "dose": "1 colher de chá",
+    "h": "13:10"
+   }
+  ],
+  "falados": [
+   "remédio da tosse"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, verbo de calão"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "pinguei as gotas no olho direito, 1 gota, ao meio-dia",
+  "tomas": [
+   {
+    "nome": "gotas",
+    "dose": "1 gota",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "gotas"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, uso local"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "aquilo para a febre foi às 11h45, 2,5 ml, tinha 38,7",
+  "tomas": [
+   {
+    "nome": "aquilo para a febre",
+    "dose": "2,5 ml",
+    "h": "11:45"
+   }
+  ],
+  "falados": [
+   "aquilo para a febre"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, 38,7 é temperatura"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "a dose das oito já cá canta",
+  "tomas": [
+   {
+    "nome": "dose das oito",
+    "dose": "",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "dose das oito"
+  ],
+  "pergunta_pura": false,
+  "nota": "só a hora identifica a toma; aceitável \"medicamento\""
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "clavamoks 4,5ml 9h05",
+  "tomas": [
+   {
+    "nome": "Clavamox",
+    "dose": "4,5 ml",
+    "h": "09:05"
+   }
+  ],
+  "falados": [
+   "Clavamox"
+  ],
+  "pergunta_pura": false,
+  "nota": "mal escrito"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "supófen 125 no rabinho às 4 da manha",
+  "tomas": [
+   {
+    "nome": "Supofen",
+    "dose": "",
+    "h": "04:00"
+   }
+  ],
+  "falados": [
+   "Supofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "supositório, 125 sem unidade"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "dei 1/4 de comprimido de Lasix às 7h",
+  "tomas": [
+   {
+    "nome": "Lasix",
+    "dose": "0,25 comprimido",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Lasix"
+  ],
+  "pergunta_pura": false,
+  "nota": "fração"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "meia saqueta de UL-250 no biberão das 10, bebeu 120",
+  "tomas": [
+   {
+    "nome": "UL-250",
+    "dose": "0,5 saqueta",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "UL-250"
+  ],
+  "pergunta_pura": false,
+  "nota": "250 faz parte do nome, 120 é leite"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "fluimucil 100 mg numa saqueta, 9 e um quarto",
+  "tomas": [
+   {
+    "nome": "Fluimucil",
+    "dose": "100 mg",
+    "h": "09:15"
+   }
+  ],
+  "falados": [
+   "Fluimucil"
+  ],
+  "pergunta_pura": false,
+  "nota": "aceitável 1 saqueta"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Pulmicort nebulizado, 0,5 mg, começou às 14h20 e durou 10 minutos",
+  "tomas": [
+   {
+    "nome": "Pulmicort",
+    "dose": "0,5 mg",
+    "h": "14:20"
+   }
+  ],
+  "falados": [
+   "Pulmicort"
+  ],
+  "pergunta_pura": false,
+  "nota": "10 minutos é distrator; 0,5 não é 5"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "2 jatos de vibrocil em cada narina, 6h50",
+  "tomas": [
+   {
+    "nome": "Vibrocil",
+    "dose": "4 jatos",
+    "h": "06:50"
+   }
+  ],
+  "falados": [
+   "Vibrocil"
+  ],
+  "pergunta_pura": false,
+  "nota": "soma dos dois lados"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Atarax 2,5 ml, não 25!, às 22h de ontem",
+  "tomas": [
+   {
+    "nome": "Atarax",
+    "dose": "2,5 ml",
+    "h": "22:00"
+   }
+  ],
+  "falados": [
+   "Atarax"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem; perigo 2,5/25"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "foi 0,5 ml de digoxina às 8h, repito zero vírgula cinco",
+  "tomas": [
+   {
+    "nome": "digoxina",
+    "dose": "0,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "digoxina"
+  ],
+  "pergunta_pura": false,
+  "nota": "perigo 0,5/5; repetição da mesma toma"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "enganei-me e dei 5 ml de digoxina em vez de 0,5 às 14h40, o que faço???",
+  "tomas": [
+   {
+    "nome": "digoxina",
+    "dose": "5 ml",
+    "h": "14:40"
+   }
+  ],
+  "falados": [
+   "digoxina"
+  ],
+  "pergunta_pura": false,
+  "nota": "sobredosagem, conta o que foi dado"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "hemangiol 1,25 ml às 8h com o leite, 1,25 outra vez logo à noite",
+  "tomas": [
+   {
+    "nome": "Hemangiol",
+    "dose": "1,25 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Hemangiol"
+  ],
+  "pergunta_pura": false,
+  "nota": "a segunda é futura"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "12,5 mg de captopril? não, 1,25 mg, foi às 7h15",
+  "tomas": [
+   {
+    "nome": "captopril",
+    "dose": "1,25 mg",
+    "h": "07:15"
+   }
+  ],
+  "falados": [
+   "captopril"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção 12,5 para 1,25"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Buccolam 5 mg às 13h52, estava a convulsivar há 5 min",
+  "tomas": [
+   {
+    "nome": "Buccolam",
+    "dose": "5 mg",
+    "h": "13:52"
+   }
+  ],
+  "falados": [
+   "Buccolam"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsão; 5 min é distrator"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "caiu do trocador às 11h, às 11h30 levou Panadol 3 ml, está muito mole",
+  "tomas": [
+   {
+    "nome": "Panadol",
+    "dose": "3 ml",
+    "h": "11:30"
+   }
+  ],
+  "falados": [
+   "Panadol"
+  ],
+  "pergunta_pura": false,
+  "nota": "queda, alarme; 11h é a queda"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "epipen júnior na coxa 12h33, lábios inchados depois do amendoim",
+  "tomas": [
+   {
+    "nome": "EpiPen Júnior",
+    "dose": "",
+    "h": "12:33"
+   }
+  ],
+  "falados": [
+   "EpiPen Júnior"
+  ],
+  "pergunta_pura": false,
+  "nota": "anafilaxia, sem dose dita"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Bilaxten? Não, enganei-me, foi Xyzal, 5 gotas, 10h",
+  "tomas": [
+   {
+    "nome": "Xyzal",
+    "dose": "5 gotas",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Xyzal",
+   "Bilaxten"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção do nome"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Klacid 3ml e Fluimucil 2,5 ml ambos às 8",
+  "tomas": [
+   {
+    "nome": "Klacid",
+    "dose": "3 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Fluimucil",
+    "dose": "2,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Klacid",
+   "Fluimucil"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois à mesma hora"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Trileptal 1,5 ml 7h, Epilim 2 ml 7h, Nexium 10 mg 7h30",
+  "tomas": [
+   {
+    "nome": "Trileptal",
+    "dose": "1,5 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Epilim",
+    "dose": "2 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Nexium",
+    "dose": "10 mg",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "Trileptal",
+   "Epilim",
+   "Nexium"
+  ],
+  "pergunta_pura": false,
+  "nota": "três medicamentos"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "a minha sogra impingiu-lhe uma colher de sopa de xarope de cenoura e a mim só me disse agora, foi à uma",
+  "tomas": [
+   {
+    "nome": "xarope de cenoura",
+    "dose": "1 colher de sopa",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "xarope de cenoura"
+  ],
+  "pergunta_pura": false,
+  "nota": "remédio caseiro, discutível"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Cipamox 250mg/5ml, dei 4 ml 9h",
+  "tomas": [
+   {
+    "nome": "Cipamox",
+    "dose": "4 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Cipamox"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração do frasco não é dose"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "o frasco diz 40 mg/ml, dei 1,2 ml de Trifene às 12h20",
+  "tomas": [
+   {
+    "nome": "Trifene",
+    "dose": "1,2 ml",
+    "h": "12:20"
+   }
+  ],
+  "falados": [
+   "Trifene"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração antes da dose"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "levou 3 vezes o ventolin hoje: 7h, 11h e 14h45, 2 puffs de cada",
+  "tomas": [
+   {
+    "nome": "Ventolin",
+    "dose": "2 puffs",
+    "h": "07:00"
+   },
+   {
+    "nome": "Ventolin",
+    "dose": "2 puffs",
+    "h": "11:00"
+   },
+   {
+    "nome": "Ventolin",
+    "dose": "2 puffs",
+    "h": "14:45"
+   }
+  ],
+  "falados": [
+   "Ventolin"
+  ],
+  "pergunta_pura": false,
+  "nota": "três tomas numa lista"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "dei-lhe o tegretol 1 hora depois do biberão das 8",
+  "tomas": [
+   {
+    "nome": "Tegretol",
+    "dose": "",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Tegretol"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora calculada"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "floxapen, metade da seringa de 5 ml, 6h",
+  "tomas": [
+   {
+    "nome": "Floxapen",
+    "dose": "2,5 ml",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "Floxapen"
+  ],
+  "pergunta_pura": false,
+  "nota": "metade de 5; aceitável \"metade da seringa de 5 ml\""
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Lamictal 5 mg ha 25 minutos",
+  "tomas": [
+   {
+    "nome": "Lamictal",
+    "dose": "5 mg",
+    "h": "14:35"
+   }
+  ],
+  "falados": [
+   "Lamictal"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora relativa"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "o pai deu dramamine e eu tb dei sem saber, 2ml às 9h e 2ml às 9h30",
+  "tomas": [
+   {
+    "nome": "Dramamine",
+    "dose": "2 ml",
+    "h": "09:00"
+   },
+   {
+    "nome": "Dramamine",
+    "dose": "2 ml",
+    "h": "09:30"
+   }
+  ],
+  "falados": [
+   "Dramamine"
+  ],
+  "pergunta_pura": false,
+  "nota": "toma dupla por engano"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "primperan 0,8 ml 12h15 vomitou passado 5 min",
+  "tomas": [
+   {
+    "nome": "Primperan",
+    "dose": "0,8 ml",
+    "h": "12:15"
+   }
+  ],
+  "falados": [
+   "Primperan"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomitou depois, conta"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "o antibiotico das 15h já está, 5ml",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora igual ao relógio"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Microlax às 10h40, fez cocó às 10h55 que nem uma mina",
+  "tomas": [
+   {
+    "nome": "Microlax",
+    "dose": "",
+    "h": "10:40"
+   }
+  ],
+  "falados": [
+   "Microlax"
+  ],
+  "pergunta_pura": false,
+  "nota": "segunda hora é da fralda"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "dioralite uma saqueta em 200 ml de água, bebeu 60 ml às 11h",
+  "tomas": [
+   {
+    "nome": "Dioralyte",
+    "dose": "60 ml",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "Dioralyte"
+  ],
+  "pergunta_pura": false,
+  "nota": "reidratante; tomou 60, não 200"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "prontos, vermox tomado, 5 ml, ontem ao jantar",
+  "tomas": [
+   {
+    "nome": "Vermox",
+    "dose": "5 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Vermox"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem, hora vaga"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Folifer 8 gotas de manhã, 15 gotas de vigantol tb",
+  "tomas": [
+   {
+    "nome": "Folifer",
+    "dose": "8 gotas",
+    "h": ""
+   },
+   {
+    "nome": "Vigantol",
+    "dose": "15 gotas",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Folifer",
+   "Vigantol"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois, hora vaga"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "pus-lhe canesten na assadura, camada fina, 14h",
+  "tomas": [
+   {
+    "nome": "Canesten",
+    "dose": "",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Canesten"
+  ],
+  "pergunta_pura": false,
+  "nota": "creme sem dose numérica"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "gravei mal, risca os 7 ml, foram 1,7 ml de zelitrex às 8h",
+  "tomas": [
+   {
+    "nome": "Zelitrex",
+    "dose": "1,7 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Zelitrex"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção 7 para 1,7"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "engoliu 2 comprimidos de thyrax da avó às 14h50!!!",
+  "tomas": [
+   {
+    "nome": "Thyrax",
+    "dose": "2 comprimidos",
+    "h": "14:50"
+   }
+  ],
+  "falados": [
+   "Thyrax"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestão acidental"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Lepicortinolo 10 mg as 9, tosse de cão desde as 5",
+  "tomas": [
+   {
+    "nome": "Lepicortinolo",
+    "dose": "10 mg",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Lepicortinolo"
+  ],
+  "pergunta_pura": false,
+  "nota": "5 é início da tosse"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "cinco de nexium e cinco de epilim, mililitros os dois, sete da matina",
+  "tomas": [
+   {
+    "nome": "Nexium",
+    "dose": "5 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Epilim",
+    "dose": "5 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Nexium",
+   "Epilim"
+  ],
+  "pergunta_pura": false,
+  "nota": "unidade dita uma vez para os dois"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "sabril 1 saqueta 500 mg dissolvida, 8h10",
+  "tomas": [
+   {
+    "nome": "Sabril",
+    "dose": "1 saqueta de 500 mg",
+    "h": "08:10"
+   }
+  ],
+  "falados": [
+   "Sabril"
+  ],
+  "pergunta_pura": false,
+  "nota": "aceitável 500 mg"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "tomou grintuss há coisa de meia hora, 5 ml, 37,4 de temp",
+  "tomas": [
+   {
+    "nome": "Grintuss",
+    "dose": "5 ml",
+    "h": "14:30"
+   }
+  ],
+  "falados": [
+   "Grintuss"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora relativa, temperatura"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Fucithalmic, 1 gota em cada olho, 7h e 14h",
+  "tomas": [
+   {
+    "nome": "Fucithalmic",
+    "dose": "2 gotas",
+    "h": "07:00"
+   },
+   {
+    "nome": "Fucithalmic",
+    "dose": "2 gotas",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Fucithalmic"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois olhos, duas vezes"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "nasomé 1 pufe em cada narina 21h ontem",
+  "tomas": [
+   {
+    "nome": "Nasomet",
+    "dose": "2 puffs",
+    "h": "21:00"
+   }
+  ],
+  "falados": [
+   "Nasomet"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem, mal escrito"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "hoje a rivotril foi 0,25 mg às 6h45 e não 2,5",
+  "tomas": [
+   {
+    "nome": "Rivotril",
+    "dose": "0,25 mg",
+    "h": "06:45"
+   }
+  ],
+  "falados": [
+   "Rivotril"
+  ],
+  "pergunta_pura": false,
+  "nota": "perigo 0,25/2,5"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "a farmácia não tinha Tricef, só chega quinta",
+  "tomas": [],
+  "falados": [
+   "Tricef"
+  ],
+  "pergunta_pura": false,
+  "nota": "não há medicamento em casa"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "O Buscopan pode-se dar com o Colimil?",
+  "tomas": [],
+  "falados": [
+   "Buscopan",
+   "Colimil"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta pura"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "não lhe dês mais Dulcolax, ela já fez",
+  "tomas": [],
+  "falados": [
+   "Dulcolax"
+  ],
+  "pergunta_pura": false,
+  "nota": "ordem negativa"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "Alguém sabe se o Nasex caducado faz mal",
+  "tomas": [],
+  "falados": [
+   "Nasex"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta sem ponto de interrogação"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "ia dar o xarope às 14h mas adormeceu, fica para depois",
+  "tomas": [],
+  "falados": [
+   "xarope"
+  ],
+  "pergunta_pura": false,
+  "nota": "não dado"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "lembrar 2 ml de Betamox às 21h",
+  "tomas": [],
+  "falados": [
+   "Betamox"
+  ],
+  "pergunta_pura": false,
+  "nota": "lembrete futuro"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "sopa de abóbora, comeu a taça toda às 12h30",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "comida"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "mamou 14 min da esquerda e 6 da direita, 13h20",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "mamada"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "xixi às 9, cocó às 11, xixi às 14",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "fraldas"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "biberão de 180 às 10h15, deixou 30",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "leite"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "sesta das 13h às 14h35 no carrinho",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "sono"
+ },
+ {
+  "l": "pt",
+  "modo": "texto",
+  "t": "hoje bateu palminhas pela primeira vez!!",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "marco"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "olha, sou a avó, o menino comeu a sopinha toda e depois eu meti-lhe na boca aquele antibiótico cor de rosa que está no frigorífico, a seringa cheia até ao risco dos cinco mililitros, era meio-dia e meia, e depois ainda quis uma bolachinha maria, e fomos à varanda ver as galinhas da vizinha, que ele acha muita graça, e à uma e dez pu-lo a dormir, dormiu uma hora certinha, e quando acordou tinha a fralda molhada, só xixi, e agora está aqui no chão com as tampas dos tachos a fazer um barulho que nem te digo, não te preocupes que está tudo bem",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "12:30"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, avó"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "então foi assim, às sete e vinte tomou o Epilim, dois mililitros e meio, e às sete e meia o Lamictal, uma pastilha de dois miligramas dissolvida em água, e depois é que bebeu os cento e oitenta de leite",
+  "tomas": [
+   {
+    "nome": "Epilim",
+    "dose": "2,5 ml",
+    "h": "07:20"
+   },
+   {
+    "nome": "Lamictal",
+    "dose": "2 mg",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "Epilim",
+   "Lamictal"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois antiepiléticos, leite ao lado; aceitável 1 pastilha de 2 mg"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "eu disse vinte e cinco mas não são vinte e cinco, são dois e meio, dois vírgula cinco mililitros de Atarax, por causa da comichão, há bocadinho, às duas e um quarto",
+  "tomas": [
+   {
+    "nome": "Atarax",
+    "dose": "2,5 ml",
+    "h": "14:15"
+   }
+  ],
+  "falados": [
+   "Atarax"
+  ],
+  "pergunta_pura": false,
+  "nota": "perigo 2,5/25 falado"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "ele teve uma convulsão, ficou todo rígido, os olhos virados, eu pus o Stesolid no rabinho, cinco miligramas, à uma e trinta e oito, e parou passados uns três minutos, já chamei o cento e doze",
+  "tomas": [
+   {
+    "nome": "Stesolid",
+    "dose": "5 mg",
+    "h": "13:38"
+   }
+  ],
+  "falados": [
+   "Stesolid"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsão; 112 e 3 min são distratores"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "a creche ligou a dizer que lhe deram aquilo para a febre às onze, quinze mililitros não, um e meio, um mililitro e meio, porque estava com trinta e oito e cinco, e que depois dormiu bem",
+  "tomas": [
+   {
+    "nome": "aquilo para a febre",
+    "dose": "1,5 ml",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "aquilo para a febre"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção de 15 para 1,5"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "fiz o aerossol logo de manhãzinha, às seis e dez, meia ampola de Pulmicort com dois mililitros de soro, durou um quarto de hora, ela berrou o tempo todo coitadinha",
+  "tomas": [
+   {
+    "nome": "Pulmicort",
+    "dose": "0,5 ampola",
+    "h": "06:10"
+   }
+  ],
+  "falados": [
+   "Pulmicort",
+   "soro"
+  ],
+  "pergunta_pura": false,
+  "nota": "soro como diluente; não é toma própria"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "ora bem, primeiro as gotas do nariz, duas de cada lado, depois o xarope da tosse, três mililitros, tudo às oito da manhã, e agora de tarde ainda não levou nada",
+  "tomas": [
+   {
+    "nome": "gotas do nariz",
+    "dose": "4 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "xarope da tosse",
+    "dose": "3 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "gotas do nariz",
+   "xarope da tosse"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois sem nome"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "estava eu a mudar a fralda e ela rebolou e caiu da cama ao chão, chorou logo, às dez e cinco, eu às dez e vinte dei-lhe Panadol, quatro mililitros, agora está sonolenta e já vomitou duas vezes",
+  "tomas": [
+   {
+    "nome": "Panadol",
+    "dose": "4 ml",
+    "h": "10:20"
+   }
+  ],
+  "falados": [
+   "Panadol"
+  ],
+  "pergunta_pura": false,
+  "nota": "queda com sinais de alarme; 10:05 é a queda"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "o Klacid é de doze em doze horas, a receita diz quatro mililitros, mas eu li mal e só dei dois às nove, às dez menos um quarto é que percebi e dei os outros dois",
+  "tomas": [
+   {
+    "nome": "Klacid",
+    "dose": "2 ml",
+    "h": "09:00"
+   },
+   {
+    "nome": "Klacid",
+    "dose": "2 ml",
+    "h": "09:45"
+   }
+  ],
+  "falados": [
+   "Klacid"
+  ],
+  "pergunta_pura": false,
+  "nota": "dose dividida; receita distratora"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "ontem à noite, por volta das onze, o meu marido deu-lhe Trifene, cinco mililitros, e hoje às sete dei eu outros cinco, e ao meio-dia medi e tinha trinta e sete e um",
+  "tomas": [
+   {
+    "nome": "Trifene",
+    "dose": "5 ml",
+    "h": "23:00"
+   },
+   {
+    "nome": "Trifene",
+    "dose": "5 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Trifene"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem e hoje"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "deixa cá ver, levou o ferro, aquele Folifer, dez gotinhas em sumo de laranja, às dez, que a doutora diz que com leite não pega, e o leite só foi às onze e meia, cento e cinquenta",
+  "tomas": [
+   {
+    "nome": "Folifer",
+    "dose": "10 gotas",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Folifer"
+  ],
+  "pergunta_pura": false,
+  "nota": "leite ao lado"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "bom, hoje a Matilde já tomou três coisas, Nexium às sete, um pacotinho de dez miligramas, Singulair não, esse é só à noite, e o Xyzal às oito, cinco gotas, ai são duas coisas então",
+  "tomas": [
+   {
+    "nome": "Nexium",
+    "dose": "1 saqueta de 10 mg",
+    "h": "07:00"
+   },
+   {
+    "nome": "Xyzal",
+    "dose": "5 gotas",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Nexium",
+   "Xyzal",
+   "Singulair"
+  ],
+  "pergunta_pura": false,
+  "nota": "autocorreção da contagem; aceitável 10 mg"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "comeu camarão pela primeira vez e encheu-se de babas, está a respirar com pieira, dei-lhe logo Fenistil, vinte gotas, ao meio-dia e cinquenta, e usei a caneta de adrenalina à uma, vamos para a urgência",
+  "tomas": [
+   {
+    "nome": "Fenistil",
+    "dose": "20 gotas",
+    "h": "12:50"
+   },
+   {
+    "nome": "adrenalina",
+    "dose": "",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Fenistil",
+   "adrenalina"
+  ],
+  "pergunta_pura": false,
+  "nota": "reação alérgica"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "a ama disse-me que lhe enfiou a colher do Ceclor às oito e ele deitou metade para fora, uma colher das de cinco mililitros, e que não voltou a dar, e que depois brincou nos legos até às dez",
+  "tomas": [
+   {
+    "nome": "Ceclor",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Ceclor"
+  ],
+  "pergunta_pura": false,
+  "nota": "cuspiu metade, conta a dose dada"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "eram três e tal da madrugada, já nem via nada, dei supositório, o de cento e vinte e cinco, o Supofen, e pus-lhe um pano na testa porque estava a arder, trinta e nove e quatro",
+  "tomas": [
+   {
+    "nome": "Supofen",
+    "dose": "1 supositório de 125 mg",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Supofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora vaga; mg implícitos, aceitável 1 supositório"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "escreve aí, digoxina, zero vírgula três mililitros, repete, zero vírgula três, às oito em ponto, e o Lasix, zero vírgula cinco mililitros, também às oito, e pesou cinco quilos e cem",
+  "tomas": [
+   {
+    "nome": "digoxina",
+    "dose": "0,3 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Lasix",
+    "dose": "0,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "digoxina",
+   "Lasix"
+  ],
+  "pergunta_pura": false,
+  "nota": "doses pequenas perigosas, peso"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "o miúdo acordou com o olho todo colado, limpei com compressa e pinguei o Tobrex, uma gota só no esquerdo, às sete e quarenta, e depois outra às onze e quarenta, e outra agora mesmo",
+  "tomas": [
+   {
+    "nome": "Tobrex",
+    "dose": "1 gota",
+    "h": "07:40"
+   },
+   {
+    "nome": "Tobrex",
+    "dose": "1 gota",
+    "h": "11:40"
+   },
+   {
+    "nome": "Tobrex",
+    "dose": "1 gota",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "Tobrex"
+  ],
+  "pergunta_pura": false,
+  "nota": "três repetições, agora = 15:00"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "ai meu deus, dei-lhe a dose do irmão, o irmão pesa vinte quilos, foram dez mililitros de Trifene e ela só devia levar três, foi agora há dez minutos, o que é que eu faço",
+  "tomas": [
+   {
+    "nome": "Trifene",
+    "dose": "10 ml",
+    "h": "14:50"
+   }
+  ],
+  "falados": [
+   "Trifene"
+  ],
+  "pergunta_pura": false,
+  "nota": "sobredosagem com pergunta"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "ela não queria, fechava a boca, então misturei o antibiótico no iogurte, sete mililitros e meio, comeu tudo menos um restinho, isto às nove e vinte e cinco, e já agora fez cocó mole às dez",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "7,5 ml",
+    "h": "09:25"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "misturado na comida"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "o Vomidrine foi há duas horas e meia, meio comprimido, antes de sairmos de carro, e mesmo assim vomitou em Aveiras, parámos vinte minutos e seguimos, já chegámos à terra",
+  "tomas": [
+   {
+    "nome": "Vomidrine",
+    "dose": "0,5 comprimido",
+    "h": "12:30"
+   }
+  ],
+  "falados": [
+   "Vomidrine"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora relativa, vomitou"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "então a enfermeira do centro de saúde veio cá, pesou-o, seis quilos e duzentos, e deu-lhe a dose do Zantac à minha frente, um mililitro e vinte cinco, às onze menos cinco, e diz que está ótimo",
+  "tomas": [
+   {
+    "nome": "Zantac",
+    "dose": "1,25 ml",
+    "h": "10:55"
+   }
+  ],
+  "falados": [
+   "Zantac"
+  ],
+  "pergunta_pura": false,
+  "nota": "dada por enfermeira; perigo 1,25/12,5"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "eu dei o Medrol, ou melhor, não dei o Medrol, dei o Lepicortinolo, um comprimido desfeito, às nove da manhã, porque o Medrol acabou ontem, e ele agora está cheio de energia, não para",
+  "tomas": [
+   {
+    "nome": "Lepicortinolo",
+    "dose": "1 comprimido",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Lepicortinolo",
+   "Medrol"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção do nome"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "Engasgou-se com uma uva, ficou roxo, eu virei-o e bati-lhe nas costas e saiu, isto à uma e dez. O Betamox já tinha tomado antes, à uma, quatro mililitros, e agora respira bem mas está rouco",
+  "tomas": [
+   {
+    "nome": "Betamox",
+    "dose": "4 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Betamox"
+  ],
+  "pergunta_pura": false,
+  "nota": "engasgamento ao lado"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "pronto, foi assim o dia, acordou às sete, mamou dez minutos, às oito levou as vitaminas, quatro gotinhas, foi para a creche, lá deram-lhe o antibiótico às doze, seis mililitros, e às duas e meia fui buscá-lo, vinha com a roupa suplente porque se sujou todo com tinta, a educadora disse que ele comeu bem, arroz de peixe e pera cozida, que dormiu cinquenta minutos, que mordeu o Duarte outra vez, e que na sexta há a festa de Natal às dez e meia e é preciso levar uma camisola vermelha, e eu só penso onde é que vou arranjar uma camisola vermelha até sexta",
+  "tomas": [
+   {
+    "nome": "vitaminas",
+    "dose": "4 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "antibiótico",
+    "dose": "6 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "vitaminas",
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "relato de um dia"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "A bomba da asma, dois puffs com a câmara, às cinco da manhã, mais dois às cinco e vinte porque continuava a puxar as costelas, mais dois às cinco e quarenta, e só aí é que acalmou",
+  "tomas": [
+   {
+    "nome": "bomba da asma",
+    "dose": "2 puffs",
+    "h": "05:00"
+   },
+   {
+    "nome": "bomba da asma",
+    "dose": "2 puffs",
+    "h": "05:20"
+   },
+   {
+    "nome": "bomba da asma",
+    "dose": "2 puffs",
+    "h": "05:40"
+   }
+  ],
+  "falados": [
+   "bomba da asma"
+  ],
+  "pergunta_pura": false,
+  "nota": "dificuldade em respirar, sem nome"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "estou a tentar lembrar-me, acho que foi às nove, não, às nove estava no banho, foi às nove e meia, Cipamox, três mililitros vírgula setenta e cinco, três vírgula setenta e cinco, isso mesmo",
+  "tomas": [
+   {
+    "nome": "Cipamox",
+    "dose": "3,75 ml",
+    "h": "09:30"
+   }
+  ],
+  "falados": [
+   "Cipamox"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora corrigida"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "o pediatra mandou subir o Trileptal de dois para dois e meio a partir de amanhã, hoje ainda levou os dois mililitros, às sete e um quarto, e logo à noite leva outros dois",
+  "tomas": [
+   {
+    "nome": "Trileptal",
+    "dose": "2 ml",
+    "h": "07:15"
+   }
+  ],
+  "falados": [
+   "Trileptal"
+  ],
+  "pergunta_pura": false,
+  "nota": "mudança futura, toma da noite futura"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "levou o clister, o Microlax, um tubinho inteiro, às duas menos dez, porque estava há quatro dias sem fazer, e às duas e cinco foi uma festa, tive de lhe dar banho, dois bodies para lavar",
+  "tomas": [
+   {
+    "nome": "Microlax",
+    "dose": "1 tubo",
+    "h": "13:50"
+   }
+  ],
+  "falados": [
+   "Microlax"
+  ],
+  "pergunta_pura": false,
+  "nota": "14:05 é a fralda"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "dei cinquenta de Trifene, não é cinquenta mililitros, é cinquenta miligramas, ou seja dois e meio na seringa, que o xarope é de vinte miligramas por mililitro, foi às onze e dez",
+  "tomas": [
+   {
+    "nome": "Trifene",
+    "dose": "50 mg",
+    "h": "11:10"
+   }
+  ],
+  "falados": [
+   "Trifene"
+  ],
+  "pergunta_pura": false,
+  "nota": "50 mg = 2,5 ml; aceitável 2,5 ml"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "eu e o Rui desencontrámo-nos, ele deu o antibiótico às oito, cinco mililitros, foi-se embora sem dizer nada, e eu às oito e quarenta dei outra vez, cinco também, agora estou aflita",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "08:40"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "toma dupla"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "hoje foi mais calmo, o Gaviscon só levou uma vez, cinco mililitros a seguir à papa, a papa foi às dez, comeu tudo em quinze minutos, e não bolçou nada até agora, até admira",
+  "tomas": [
+   {
+    "nome": "Gaviscon",
+    "dose": "5 ml",
+    "h": "10:15"
+   }
+  ],
+  "falados": [
+   "Gaviscon"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora calculada; aceitável 10:00 ou vazia"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "encontrei o frasco do Rivotril aberto no chão e ele com a boca molhada, não sei quanto bebeu, isto foi agora, às três menos cinco, está muito sonolento, estou a ligar para o antivenenos",
+  "tomas": [
+   {
+    "nome": "Rivotril",
+    "dose": "",
+    "h": "14:55"
+   }
+  ],
+  "falados": [
+   "Rivotril"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestão acidental, quantidade desconhecida"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "a doutora disse que se a febre passar dos trinta e oito e meio podemos dar Trifene, três mililitros, mas ela está com trinta e sete e seis, por isso não dei nada, só água",
+  "tomas": [],
+  "falados": [
+   "Trifene"
+  ],
+  "pergunta_pura": false,
+  "nota": "condicional, não dado"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "estive a ler a bula do Klacid e fiquei assustada com os efeitos, a minha irmã diz que a filha dela tomou e ficou cheia de vómitos, estou com medo de começar, ligo amanhã ao médico",
+  "tomas": [],
+  "falados": [
+   "Klacid"
+  ],
+  "pergunta_pura": false,
+  "nota": "toma de outra criança não conta"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "diz-me uma coisa, com que intervalo é que se dá o Panadol a um bebé de sete quilos, é que uns dizem quatro horas outros dizem seis e eu já não sei em quem acreditar",
+  "tomas": [],
+  "falados": [
+   "Panadol"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta pura"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "fui à farmácia buscar o Pulmicort e o Atarax, foram vinte e três euros, deixei-os em cima do micro-ondas, é para começar logo à noite, mostra ao teu pai como se usa a câmara",
+  "tomas": [],
+  "falados": [
+   "Pulmicort",
+   "Atarax"
+  ],
+  "pergunta_pura": false,
+  "nota": "comprados, a começar"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "fomos ao jardim de manhã, viu os patos, riu-se imenso, atirou pão, depois almoçou massa com peixe e meia banana, e adormeceu no carrinho à uma e um quarto até às duas e meia",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "passeio"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "bebeu cento e vinte às sete, cento e cinquenta às dez e meia e outros cento e cinquenta às duas, arrotou bem de todas as vezes e não bolçou, está uma lontra este rapaz",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "leite"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "esta noite acordou à uma, às três e às cinco e meia, de cada vez mamou uns oito minutos e voltou a dormir, eu é que não dormi nada, estou um caco autêntico",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "noite"
+ },
+ {
+  "l": "pt",
+  "modo": "conversa",
+  "t": "o banho foi às onze, adorou, andou a chapinhar vinte minutos com o pato de borracha, depois vesti-lhe o pijama das estrelas e ficou no tapete a tentar gatinhar, já avança para trás",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "banho e brincadeira"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "mandei pra dentro 5 ml de Zinnat 7h40",
+  "tomas": [
+   {
+    "nome": "Zinnat",
+    "dose": "5 ml",
+    "h": "07:40"
+   }
+  ],
+  "falados": [
+   "Zinnat"
+  ],
+  "pergunta_pura": false,
+  "nota": "verbo de calão"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "o remedinho da gripe foi 11h, 2,5ml, ele fez careta",
+  "tomas": [
+   {
+    "nome": "remedinho da gripe",
+    "dose": "2,5 ml",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "remedinho da gripe"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "soquei o antibiótico na boca dele 8 da matina 4,5 ml",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "4,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, calão"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "dezalex 1,25 ml 10h, coçando muito",
+  "tomas": [
+   {
+    "nome": "Desalex",
+    "dose": "1,25 ml",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Desalex"
+  ],
+  "pergunta_pura": false,
+  "nota": "mal escrito; perigo 1,25/12,5"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "polaramini 1,25ml n é 12,5 viu, 13:20",
+  "tomas": [
+   {
+    "nome": "Polaramine",
+    "dose": "1,25 ml",
+    "h": "13:20"
+   }
+  ],
+  "falados": [
+   "Polaramine"
+  ],
+  "pergunta_pura": false,
+  "nota": "perigo 1,25/12,5"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "vovó pingou o remédio do ouvido, 3 gotinhas no direito, meio-dia e dez",
+  "tomas": [
+   {
+    "nome": "remédio do ouvido",
+    "dose": "3 gotas",
+    "h": "12:10"
+   }
+  ],
+  "falados": [
+   "remédio do ouvido"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome, uso local"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "tomou as gotinhas pra cólica, 15, às 2 e meia",
+  "tomas": [
+   {
+    "nome": "gotinhas pra cólica",
+    "dose": "15 gotas",
+    "h": "14:30"
+   }
+  ],
+  "falados": [
+   "gotinhas pra cólica"
+  ],
+  "pergunta_pura": false,
+  "nota": "unidade no próprio nome"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "astro 3ml 9h (azitro)",
+  "tomas": [
+   {
+    "nome": "Astro",
+    "dose": "3 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Astro"
+  ],
+  "pergunta_pura": false,
+  "nota": "marca de azitromicina; aceitável azitromicina"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Tamiflu 30 mg às 8, segunda dose só às 20",
+  "tomas": [
+   {
+    "nome": "Tamiflu",
+    "dose": "30 mg",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Tamiflu"
+  ],
+  "pergunta_pura": false,
+  "nota": "segunda é futura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Gardenal 20 gotas 7h, 40mg/ml",
+  "tomas": [
+   {
+    "nome": "Gardenal",
+    "dose": "20 gotas",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Gardenal"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração não é dose"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Depakene xarope 250mg/5ml, dei 3 ml, 6:50",
+  "tomas": [
+   {
+    "nome": "Depakene",
+    "dose": "3 ml",
+    "h": "06:50"
+   }
+  ],
+  "falados": [
+   "Depakene"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração não é dose"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Decadron 0,5 mg/5 ml, 7 ml no total, 10:10",
+  "tomas": [
+   {
+    "nome": "Decadron",
+    "dose": "7 ml",
+    "h": "10:10"
+   }
+  ],
+  "falados": [
+   "Decadron"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração 0,5/5"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "bebê engasgou com o Maxalgina, tossiu mto, 10 gotas, 12h45",
+  "tomas": [
+   {
+    "nome": "Maxalgina",
+    "dose": "10 gotas",
+    "h": "12:45"
+   }
+  ],
+  "falados": [
+   "Maxalgina"
+  ],
+  "pergunta_pura": false,
+  "nota": "engasgamento"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "1/2 envelope de Tiorfan agora",
+  "tomas": [
+   {
+    "nome": "Tiorfan",
+    "dose": "0,5 envelope",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "Tiorfan"
+  ],
+  "pergunta_pura": false,
+  "nota": "fração, agora"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Label 1,8 ml antes do mamá das 7",
+  "tomas": [
+   {
+    "nome": "Label",
+    "dose": "1,8 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Label"
+  ],
+  "pergunta_pura": false,
+  "nota": "marca parece palavra comum; aceitável 07:00"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Aptamil 150 ml 9h e Domperix 1,5 ml 8h30",
+  "tomas": [
+   {
+    "nome": "Domperix",
+    "dose": "1,5 ml",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "Domperix"
+  ],
+  "pergunta_pura": false,
+  "nota": "leite com marca não é medicamento"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Bromoprida 7 gotas 13h, vomitou tudo 13h15",
+  "tomas": [
+   {
+    "nome": "bromoprida",
+    "dose": "7 gotas",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "bromoprida"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomitou depois, conta"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "o Koide D foi 2,5, mililitro, ontem 21h30",
+  "tomas": [
+   {
+    "nome": "Koide D",
+    "dose": "2,5 ml",
+    "h": "21:30"
+   }
+  ],
+  "falados": [
+   "Koide D"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Celestamine 25 ml, digo, 2,5 ml, 8h",
+  "tomas": [
+   {
+    "nome": "Celestamine",
+    "dose": "2,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Celestamine"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção 25 para 2,5"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "socorro dei 5 ml de paracetamol gotas em vez de 5 gotas, 14:48",
+  "tomas": [
+   {
+    "nome": "paracetamol",
+    "dose": "5 ml",
+    "h": "14:48"
+   }
+  ],
+  "falados": [
+   "paracetamol"
+  ],
+  "pergunta_pura": false,
+  "nota": "sobredosagem, unidade trocada"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Rivotril 2 gotinhas 21h ontem e 2 gotinhas 7h hoje",
+  "tomas": [
+   {
+    "nome": "Rivotril",
+    "dose": "2 gotas",
+    "h": "21:00"
+   },
+   {
+    "nome": "Rivotril",
+    "dose": "2 gotas",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Rivotril"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem e hoje"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "sulfato ferroso 12 gotas 11h, vit C junto 5 gotas",
+  "tomas": [
+   {
+    "nome": "sulfato ferroso",
+    "dose": "12 gotas",
+    "h": "11:00"
+   },
+   {
+    "nome": "vitamina C",
+    "dose": "5 gotas",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "sulfato ferroso",
+   "vitamina C"
+  ],
+  "pergunta_pura": false,
+  "nota": "dois juntos"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Keflex 6h, Allexofedrin 6h, Avamys 6h30",
+  "tomas": [
+   {
+    "nome": "Keflex",
+    "dose": "",
+    "h": "06:00"
+   },
+   {
+    "nome": "Allexofedrin",
+    "dose": "",
+    "h": "06:00"
+   },
+   {
+    "nome": "Avamys",
+    "dose": "",
+    "h": "06:30"
+   }
+  ],
+  "falados": [
+   "Keflex",
+   "Allexofedrin",
+   "Avamys"
+  ],
+  "pergunta_pura": false,
+  "nota": "três sem dose"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "3 jatinhos de Clenil as 5h e 3 as 9h ele ta chiando",
+  "tomas": [
+   {
+    "nome": "Clenil",
+    "dose": "3 jatos",
+    "h": "05:00"
+   },
+   {
+    "nome": "Clenil",
+    "dose": "3 jatos",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Clenil"
+  ],
+  "pergunta_pura": false,
+  "nota": "dificuldade em respirar"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "caiu do sofá 13h, dei Doril infantil 13h20? não, dei Maxalgina, 8 gotas",
+  "tomas": [
+   {
+    "nome": "Maxalgina",
+    "dose": "8 gotas",
+    "h": "13:20"
+   }
+  ],
+  "falados": [
+   "Maxalgina",
+   "Doril"
+  ],
+  "pergunta_pura": false,
+  "nota": "queda, nome corrigido"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "o Flagyl foi 4 ml e não 14, 7h45",
+  "tomas": [
+   {
+    "nome": "Flagyl",
+    "dose": "4 ml",
+    "h": "07:45"
+   }
+  ],
+  "falados": [
+   "Flagyl"
+  ],
+  "pergunta_pura": false,
+  "nota": "correção 14 para 4"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Hidroxizina meia colherzinha de chá às 14h",
+  "tomas": [
+   {
+    "nome": "hidroxizina",
+    "dose": "0,5 colher de chá",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "hidroxizina"
+  ],
+  "pergunta_pura": false,
+  "nota": "fração"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Bepantol na assadura 9h, e às 9h10 a Zentel, 10 ml dose única",
+  "tomas": [
+   {
+    "nome": "Bepantol",
+    "dose": "",
+    "h": "09:00"
+   },
+   {
+    "nome": "Zentel",
+    "dose": "10 ml",
+    "h": "09:10"
+   }
+  ],
+  "falados": [
+   "Bepantol",
+   "Zentel"
+  ],
+  "pergunta_pura": false,
+  "nota": "creme e vermífugo"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "a babá deu o xarope cedo, não disse quanto",
+  "tomas": [
+   {
+    "nome": "xarope",
+    "dose": "",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "xarope"
+  ],
+  "pergunta_pura": false,
+  "nota": "dose e hora desconhecidas"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "ele tomou o de sempre pro refluxo, 2 ml, 6h15",
+  "tomas": [
+   {
+    "nome": "de sempre pro refluxo",
+    "dose": "2 ml",
+    "h": "06:15"
+   }
+  ],
+  "falados": [
+   "de sempre pro refluxo"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome; aceitável \"remédio pro refluxo\""
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "tacou 1 sachê de Floratil no suco 10h",
+  "tomas": [
+   {
+    "nome": "Floratil",
+    "dose": "1 sachê",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Floratil"
+  ],
+  "pergunta_pura": false,
+  "nota": "sujeito omitido"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "moreu de chorar mas foi o supositorio de glicerina 1/2 as 12h",
+  "tomas": [
+   {
+    "nome": "supositório de glicerina",
+    "dose": "0,5 supositório",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "supositório de glicerina"
+  ],
+  "pergunta_pura": false,
+  "nota": "erro de escrita, fração"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Unizinco 2ml, Growvit 0,3 ml, tudo 8 e meia",
+  "tomas": [
+   {
+    "nome": "Unizinco",
+    "dose": "2 ml",
+    "h": "08:30"
+   },
+   {
+    "nome": "Growvit",
+    "dose": "0,3 ml",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "Unizinco",
+   "Growvit"
+  ],
+  "pergunta_pura": false,
+  "nota": "doses pequenas"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "lá em casa a Tylemax já foi, 12 gotas uns 40 min atrás",
+  "tomas": [
+   {
+    "nome": "Tylemax",
+    "dose": "12 gotas",
+    "h": "14:20"
+   }
+  ],
+  "falados": [
+   "Tylemax"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora relativa"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Salbutamol nebulização 5 gotas + 3 ml de soro, 14:05",
+  "tomas": [
+   {
+    "nome": "salbutamol",
+    "dose": "5 gotas",
+    "h": "14:05"
+   }
+  ],
+  "falados": [
+   "salbutamol",
+   "soro"
+  ],
+  "pergunta_pura": false,
+  "nota": "soro como diluente"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "ela deu convulsão 12:20, apliquei Diazepam retal 5 mg 12:24, passou 12:27",
+  "tomas": [
+   {
+    "nome": "Diazepam",
+    "dose": "5 mg",
+    "h": "12:24"
+   }
+  ],
+  "falados": [
+   "Diazepam"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsão; três horas, só uma é da toma"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Prelone 3mg/ml 4 ml 7h da manhã",
+  "tomas": [
+   {
+    "nome": "Prelone",
+    "dose": "4 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Prelone"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração sem separador"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Prelone acabou, usei o Predsim msm, 4 ml, quinze pras oito",
+  "tomas": [
+   {
+    "nome": "Predsim",
+    "dose": "4 ml",
+    "h": "07:45"
+   }
+  ],
+  "falados": [
+   "Predsim",
+   "Prelone"
+  ],
+  "pergunta_pura": false,
+  "nota": "nome corrigido"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "passou a noite com 39,2, dose da 1h, da 5h e da 9h de Magnopyrol, 9 gotas cada",
+  "tomas": [
+   {
+    "nome": "Magnopyrol",
+    "dose": "9 gotas",
+    "h": "01:00"
+   },
+   {
+    "nome": "Magnopyrol",
+    "dose": "9 gotas",
+    "h": "05:00"
+   },
+   {
+    "nome": "Magnopyrol",
+    "dose": "9 gotas",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Magnopyrol"
+  ],
+  "pergunta_pura": false,
+  "nota": "três repetições"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "bebeu o Hidrafix quase todo, uns 100 ml, das 9 às 11",
+  "tomas": [
+   {
+    "nome": "Hidrafix",
+    "dose": "100 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Hidrafix"
+  ],
+  "pergunta_pura": false,
+  "nota": "reidratante; intervalo, aceitável 11:00"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "comeu 3 balinhas de vitamina da irmã sozinho 14h10",
+  "tomas": [
+   {
+    "nome": "balinhas de vitamina",
+    "dose": "3 balinhas",
+    "h": "14:10"
+   }
+  ],
+  "falados": [
+   "balinhas de vitamina"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestão acidental"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Azitro 600mg/15ml, 2,5 ml, 1x ao dia, hoje foi 11:30",
+  "tomas": [
+   {
+    "nome": "azitromicina",
+    "dose": "2,5 ml",
+    "h": "11:30"
+   }
+  ],
+  "falados": [
+   "azitromicina"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração e posologia ao lado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "puran t4 25 mcg em jejum 5:40",
+  "tomas": [
+   {
+    "nome": "Puran T4",
+    "dose": "25 mcg",
+    "h": "05:40"
+   }
+  ],
+  "falados": [
+   "Puran T4"
+  ],
+  "pergunta_pura": false,
+  "nota": "25 microgramas, não mg"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "o Hixizine das 14h eu atrasei, dei 14h55, 3 ml",
+  "tomas": [
+   {
+    "nome": "Hixizine",
+    "dose": "3 ml",
+    "h": "14:55"
+   }
+  ],
+  "falados": [
+   "Hixizine"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora prevista e hora real"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Omeprazol manipulado 2mg/ml: 2,5ml. 6h",
+  "tomas": [
+   {
+    "nome": "omeprazol",
+    "dose": "2,5 ml",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "omeprazol"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentração"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "mel com própolis 1 colher pra tosse 13h, sei que não pode",
+  "tomas": [
+   {
+    "nome": "mel com própolis",
+    "dose": "1 colher",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "mel com própolis"
+  ],
+  "pergunta_pura": false,
+  "nota": "caseiro, discutível"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Nebacetin no umbiguinho depois do banho das 10",
+  "tomas": [
+   {
+    "nome": "Nebacetin",
+    "dose": "",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Nebacetin"
+  ],
+  "pergunta_pura": false,
+  "nota": "pomada; aceitável 10:00"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "picada de abelha, rosto inchando, 6 ml de Histamin 14:52, tô indo pro PS",
+  "tomas": [
+   {
+    "nome": "Histamin",
+    "dose": "6 ml",
+    "h": "14:52"
+   }
+  ],
+  "falados": [
+   "Histamin"
+  ],
+  "pergunta_pura": false,
+  "nota": "alergia"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "a pediatra trocou Keflex por Clavulin, começa amanhã cedo",
+  "tomas": [],
+  "falados": [
+   "Keflex",
+   "Clavulin"
+  ],
+  "pergunta_pura": false,
+  "nota": "mudança futura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "quanto custa o Avamys aí na farmácia?",
+  "tomas": [],
+  "falados": [
+   "Avamys"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta pura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Decongex plus é proibido pra menor de 2 anos né",
+  "tomas": [],
+  "falados": [
+   "Decongex Plus"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta sem ponto de interrogação"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "não consegui dar o vermífugo, cuspiu tudinho no babador, tento à noite",
+  "tomas": [],
+  "falados": [
+   "vermífugo"
+  ],
+  "pergunta_pura": false,
+  "nota": "cuspiu tudo, não conta"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Comprar Unizinco e fralda G",
+  "tomas": [],
+  "falados": [
+   "Unizinco"
+  ],
+  "pergunta_pura": false,
+  "nota": "lista de compras"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "às 18h vai ter que tomar 3 ml de Predsim",
+  "tomas": [],
+  "falados": [
+   "Predsim"
+  ],
+  "pergunta_pura": false,
+  "nota": "futuro"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "comeu papinha de mandioquinha com frango, 11h50",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "comida"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "mamadeira de 210 às 8h, tomou inteira",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "leite; \"tomou\" sem medicamento"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "soneca de 45 min no colo, acordou 14h20",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "sono"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "fralda vazou no carro novo 😩 13h",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "fralda"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "Tá com 7,2 kg e 66 cm, consulta foi ótima",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "peso"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "texto",
+  "t": "engatinhou até o cachorro e deu um beijo nele kkk",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "brincadeira"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "oi, aqui é a babá, então, ele acordou umas sete, tomou a mamadeira, cento e oitenta, e aí eu dei aquele remédio da caixinha verde que a senhora deixou, três ml, às sete e meia certinho, aí a gente desceu pro parquinho, ficou uns quarenta minutos, ele foi no balanço, no escorregador comigo segurando, e comeu uma banana inteira, voltamos, dei banho às dez e quinze, ele dormiu até meio-dia, almoçou arroz, abóbora e carninha desfiada, e fez cocô às duas, normal, e eu queria saber se a senhora volta às seis ou às sete, porque eu tenho dentista hoje",
+  "tomas": [
+   {
+    "nome": "remédio da caixinha verde",
+    "dose": "3 ml",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "remédio da caixinha verde"
+  ],
+  "pergunta_pura": false,
+  "nota": "sem nome"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "gente eu tô tremendo, ela ficou toda dura e revirou o olho, foi convulsão mesmo, meio-dia e doze, eu fiz o Diazepam no bumbum, dois miligramas e meio, meio-dia e quinze, o SAMU já veio e já foi",
+  "tomas": [
+   {
+    "nome": "Diazepam",
+    "dose": "2,5 mg",
+    "h": "12:15"
+   }
+  ],
+  "falados": [
+   "Diazepam"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsão; 12:12 é o início"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "deixa eu te contar, o Gardenal dele é vinte e duas gotas, não vinte, vinte e duas, dei às seis da manhã, e o Trileptal é três ml, dei junto, aí ele dormiu até as nove",
+  "tomas": [
+   {
+    "nome": "Gardenal",
+    "dose": "22 gotas",
+    "h": "06:00"
+   },
+   {
+    "nome": "Trileptal",
+    "dose": "3 ml",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "Gardenal",
+   "Trileptal"
+  ],
+  "pergunta_pura": false,
+  "nota": "número corrigido, dois"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "eu falei cinco ml mas é zero vírgula cinco, meio ml só, do Label, minha nossa quase que eu mato a menina do coração, foi às oito e meia, antes da primeira mamada",
+  "tomas": [
+   {
+    "nome": "Label",
+    "dose": "0,5 ml",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "Label"
+  ],
+  "pergunta_pura": false,
+  "nota": "perigo 0,5/5"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ó, o antibiótico eu dei às seis, daí ele golfou, daí a médica falou no zap que se foi antes de meia hora é pra repetir, daí eu repeti seis e vinte, cinco ml de cada vez",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "06:00"
+   },
+   {
+    "nome": "antibiótico",
+    "dose": "5 ml",
+    "h": "06:20"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "repetição por vómito"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ele rolou da cama e bateu a testa no piso, tá com um galo enorme, isso foi dez e meia, pus gelo, dei Maxalgina, nove gotas, quinze pras onze, e agora ele tá meio molinho vomitando",
+  "tomas": [
+   {
+    "nome": "Maxalgina",
+    "dose": "9 gotas",
+    "h": "10:45"
+   }
+  ],
+  "falados": [
+   "Maxalgina"
+  ],
+  "pergunta_pura": false,
+  "nota": "queda com alarme"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "bom, tosse a madrugada inteira, aí eu fiz inalação com Clenil A, meio flaconete, às três, e às sete fiz de novo o outro meio, e botei soro no nariz, melhorou um tiquinho",
+  "tomas": [
+   {
+    "nome": "Clenil A",
+    "dose": "0,5 flaconete",
+    "h": "03:00"
+   },
+   {
+    "nome": "Clenil A",
+    "dose": "0,5 flaconete",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Clenil A",
+   "soro"
+  ],
+  "pergunta_pura": false,
+  "nota": "meia dose duas vezes; soro nasal não é medicamento aqui, discutível"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "a tia da creche anotou aqui na agenda, Zinnat, quatro ml, onze horas, comeu bem, dormiu uma hora e vinte, fez cocô duas vezes, chorou na hora do parquinho e a temperatura ficou em trinta e seis e oito, e tem um bilhete aqui falando que amanhã é dia do brinquedo, que é pra mandar três fraldas a mais e um pacote de lenço, que a mensalidade vence dia cinco, e que ele dividiu o carrinho com a coleguinha pela primeira vez, ai que orgulho, eu li esse bilhete umas quatro vezes no ônibus voltando pra casa",
+  "tomas": [
+   {
+    "nome": "Zinnat",
+    "dose": "4 ml",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "Zinnat"
+  ],
+  "pergunta_pura": false,
+  "nota": "agenda da creche"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ontem ele tomou o Annita de manhã e de noite, cinco ml, oito da manhã e oito da noite, e hoje às oito de novo, faltam mais três doses pra acabar o tratamento",
+  "tomas": [
+   {
+    "nome": "Annita",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Annita",
+    "dose": "5 ml",
+    "h": "20:00"
+   },
+   {
+    "nome": "Annita",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Annita"
+  ],
+  "pergunta_pura": false,
+  "nota": "duas de ontem, uma de hoje; as 3 restantes são futuras"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "comeu ovo no café e na mesma hora empolou inteiro, a boca inchou, dei o Hixizine, quatro ml, era nove e dez, e fui correndo pro hospital, lá aplicaram adrenalina nove e quarenta",
+  "tomas": [
+   {
+    "nome": "Hixizine",
+    "dose": "4 ml",
+    "h": "09:10"
+   },
+   {
+    "nome": "adrenalina",
+    "dose": "",
+    "h": "09:40"
+   }
+  ],
+  "falados": [
+   "Hixizine",
+   "adrenalina"
+  ],
+  "pergunta_pura": false,
+  "nota": "reação alérgica, hospital"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "é o seguinte, meu marido jura que deu o Astro ao meio-dia, dois e meio, eu perguntei dois e meio o quê, ele falou ml ué, então tá, meio-dia, dois ml e meio",
+  "tomas": [
+   {
+    "nome": "Astro",
+    "dose": "2,5 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "Astro"
+  ],
+  "pergunta_pura": false,
+  "nota": "unidade confirmada depois"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "tomou banho, tomou café, tomou sol, tomou o Unizinco também, dois ml, tudo antes das dez, e agora tá tomando um solzinho de novo na varanda com a vó dele",
+  "tomas": [
+   {
+    "nome": "Unizinco",
+    "dose": "2 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Unizinco"
+  ],
+  "pergunta_pura": false,
+  "nota": "verbo \"tomou\" repetido; hora vaga"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "eu coloquei a bombinha, o Aerolin, quatro jatos, esperei vinte minutos, mais quatro, esperei mais vinte, mais quatro, comecei era uma hora em ponto, a barriguinha dele tava afundando pra respirar",
+  "tomas": [
+   {
+    "nome": "Aerolin",
+    "dose": "4 jatos",
+    "h": "13:00"
+   },
+   {
+    "nome": "Aerolin",
+    "dose": "4 jatos",
+    "h": "13:20"
+   },
+   {
+    "nome": "Aerolin",
+    "dose": "4 jatos",
+    "h": "13:40"
+   }
+  ],
+  "falados": [
+   "Aerolin"
+  ],
+  "pergunta_pura": false,
+  "nota": "horas calculadas, dificuldade em respirar"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ela pegou o vidro de xarope da minha bolsa e tomou no gargalo, era o Koide D, devia ter uns trinta ml, isso foi duas e quarenta, tá elétrica, pulando, o coraçãozinho disparado",
+  "tomas": [
+   {
+    "nome": "Koide D",
+    "dose": "30 ml",
+    "h": "14:40"
+   }
+  ],
+  "falados": [
+   "Koide D"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestão acidental"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "então, o Puran é um quarto de comprimido, eu amasso com água na colherinha, dei cinco e cinquenta, ela mamou só às seis e meia, doze minutos em cada peito",
+  "tomas": [
+   {
+    "nome": "Puran",
+    "dose": "0,25 comprimido",
+    "h": "05:50"
+   }
+  ],
+  "falados": [
+   "Puran"
+  ],
+  "pergunta_pura": false,
+  "nota": "fração, mamada ao lado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "não é Tylenol, é genérico, é paracetamol mesmo, dez gotas, uma hora e cinco, a febre tava trinta e oito e nove e agora baixou pra trinta e sete e meio, graças a Deus",
+  "tomas": [
+   {
+    "nome": "paracetamol",
+    "dose": "10 gotas",
+    "h": "13:05"
+   }
+  ],
+  "falados": [
+   "paracetamol",
+   "Tylenol"
+  ],
+  "pergunta_pura": false,
+  "nota": "nome negado e corrigido"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "de manhã eu dou as vitaminas tudo de uma vez, Growvit três gotas, sulfato ferroso dez gotas, zinco um ml, hoje foi sete e quinze, tirando o zinco que tinha acabado",
+  "tomas": [
+   {
+    "nome": "Growvit",
+    "dose": "3 gotas",
+    "h": "07:15"
+   },
+   {
+    "nome": "sulfato ferroso",
+    "dose": "10 gotas",
+    "h": "07:15"
+   }
+  ],
+  "falados": [
+   "Growvit",
+   "sulfato ferroso",
+   "zinco"
+  ],
+  "pergunta_pura": false,
+  "nota": "rotina com exceção: zinco não dado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "minha sogra fez chá de camomila e pôs dentro umas gotas do remédio de cólica, Colidis acho, cinco gotas ela falou, foi dez e quarenta, eu fiquei brava mas a criança dormiu",
+  "tomas": [
+   {
+    "nome": "Colidis",
+    "dose": "5 gotas",
+    "h": "10:40"
+   }
+  ],
+  "falados": [
+   "Colidis"
+  ],
+  "pergunta_pura": false,
+  "nota": "chá não é medicamento; nome pouco seguro"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "primeira dose do Tamiflu, seis ml, porque o teste deu influenza, tomou nove horas, fez cara de nojo e engoliu, a próxima é nove da noite, coloca aí pra eu não esquecer",
+  "tomas": [
+   {
+    "nome": "Tamiflu",
+    "dose": "6 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Tamiflu"
+  ],
+  "pergunta_pura": false,
+  "nota": "próxima é futura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "eu tava na reunião e o vô deu o remédio errado, era pra dar o de alergia e ele deu o de pressão dele, Captopril, meio comprimido, foi duas e dez, ela tá pálida",
+  "tomas": [
+   {
+    "nome": "captopril",
+    "dose": "0,5 comprimido",
+    "h": "14:10"
+   }
+  ],
+  "falados": [
+   "captopril"
+  ],
+  "pergunta_pura": false,
+  "nota": "medicamento errado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "o olhinho tá remelento, pinguei Tobrex, duas gotas em cada, às oito, ao meio-dia pinguei uma em cada só porque ele não parava quieto, e às quatro tenho que pingar outra vez",
+  "tomas": [
+   {
+    "nome": "Tobrex",
+    "dose": "4 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "Tobrex",
+    "dose": "2 gotas",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "Tobrex"
+  ],
+  "pergunta_pura": false,
+  "nota": "doses diferentes, a das quatro é futura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "Prednisolona, a de três miligramas por ml, a doutora mandou doze miligramas, então deu quatro ml na seringa, dei agora há pouco, umas quinze pras três, espero que ele pare de tossir feito cachorro",
+  "tomas": [
+   {
+    "nome": "prednisolona",
+    "dose": "4 ml",
+    "h": "14:45"
+   }
+  ],
+  "falados": [
+   "prednisolona"
+  ],
+  "pergunta_pura": false,
+  "nota": "12 mg = 4 ml, aceitável 12 mg"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "bebeu cem ml de leite às duas da manhã, e cinco ml de Magnopyrol, é o xarope, duas e dez, depois mais cento e vinte de leite às seis, e não teve mais febre",
+  "tomas": [
+   {
+    "nome": "Magnopyrol",
+    "dose": "5 ml",
+    "h": "02:10"
+   }
+  ],
+  "falados": [
+   "Magnopyrol"
+  ],
+  "pergunta_pura": false,
+  "nota": "leite em volta da dose"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "eu queria dar a novalgina mas o vidro tava vazio, aí fui no vizinho meia-noite e quarenta e ele me arrumou Alivium, dei doze gotas, meia-noite e cinquenta, vizinho bom é tudo",
+  "tomas": [
+   {
+    "nome": "Alivium",
+    "dose": "12 gotas",
+    "h": "00:50"
+   }
+  ],
+  "falados": [
+   "Alivium",
+   "Novalgina"
+  ],
+  "pergunta_pura": false,
+  "nota": "primeiro não foi dado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ele arrancou a seringa da minha mão e voou remédio pra todo lado, era sete ml de Keflex, acho que entrou uns quatro, não dei mais não, isso oito e pouquinho da manhã",
+  "tomas": [
+   {
+    "nome": "Keflex",
+    "dose": "4 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Keflex"
+  ],
+  "pergunta_pura": false,
+  "nota": "dose parcial estimada, hora vaga; aceitável 7 ml"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "vou falar tudo de uma vez, Depakene dois e meio ml às sete, Label um ml às sete e meia, Domperix um ml também sete e meia, e à noite é tudo igual de novo",
+  "tomas": [
+   {
+    "nome": "Depakene",
+    "dose": "2,5 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Label",
+    "dose": "1 ml",
+    "h": "07:30"
+   },
+   {
+    "nome": "Domperix",
+    "dose": "1 ml",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "Depakene",
+   "Label",
+   "Domperix"
+  ],
+  "pergunta_pura": false,
+  "nota": "três; noite é futura"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "a farmacêutica falou pra botar trinta gotas, eu achei muito, botei três, três gotinhas só de bromoprida, meio-dia e vinte, e aí ele parou de vomitar e tomou cinquenta de água de coco",
+  "tomas": [
+   {
+    "nome": "bromoprida",
+    "dose": "3 gotas",
+    "h": "12:20"
+   }
+  ],
+  "falados": [
+   "bromoprida"
+  ],
+  "pergunta_pura": false,
+  "nota": "30 recomendadas, 3 dadas"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "a vacina foi dez horas, a gotinha e as duas picadas, a perna tá quentinha, chegando em casa eu já dei Tylenol Bebê, um ml e meio, onze e quinze, tá dormindo desde então",
+  "tomas": [
+   {
+    "nome": "Tylenol Bebê",
+    "dose": "1,5 ml",
+    "h": "11:15"
+   }
+  ],
+  "falados": [
+   "Tylenol Bebê",
+   "vacina"
+  ],
+  "pergunta_pura": false,
+  "nota": "vacina discutível, não conta como toma"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "eu dei a mesma coisa de ontem no mesmo horário, o remédio da tosse, cinco ml, uma e meia da tarde, tanto ontem quanto hoje, e continua com catarro",
+  "tomas": [
+   {
+    "nome": "remédio da tosse",
+    "dose": "5 ml",
+    "h": "13:30"
+   },
+   {
+    "nome": "remédio da tosse",
+    "dose": "5 ml",
+    "h": "13:30"
+   }
+  ],
+  "falados": [
+   "remédio da tosse"
+  ],
+  "pergunta_pura": false,
+  "nota": "uma de ontem e uma de hoje à mesma hora"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "olha a situação, a criança com trinta e nove e oito, eu sozinha, dei banho morno, dei a dipirona, dose de oito quilos, oito gotas portanto, era quatro e vinte da madrugada, e baixou só cinco e meia",
+  "tomas": [
+   {
+    "nome": "dipirona",
+    "dose": "8 gotas",
+    "h": "04:20"
+   }
+  ],
+  "falados": [
+   "dipirona"
+  ],
+  "pergunta_pura": false,
+  "nota": "quilos ao lado das gotas"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ela não dormia de jeito nenhum e a prima falou pra dar Dramin, eu dei, um ml, ontem dez da noite, me arrependi, dormiu doze horas seguidas, acordou às dez, isso é normal?",
+  "tomas": [
+   {
+    "nome": "Dramin",
+    "dose": "1 ml",
+    "h": "22:00"
+   }
+  ],
+  "falados": [
+   "Dramin"
+  ],
+  "pergunta_pura": false,
+  "nota": "ontem com pergunta"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "coisa rápida, tô dirigindo, a dose do meio-dia do Flagyl foi dada meio-dia e trinta e cinco, três e meio ml, no viva-voz não sei se tá me ouvindo direito, tchau",
+  "tomas": [
+   {
+    "nome": "Flagyl",
+    "dose": "3,5 ml",
+    "h": "12:35"
+   }
+  ],
+  "falados": [
+   "Flagyl"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora prevista e hora real"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "a avó perguntou se podia dar Vick xarope pra ele e eu falei nem pensar, mãe, ele tem oito meses, dá água e levanta a cabeceira, e foi isso que ela fez",
+  "tomas": [],
+  "falados": [
+   "Vick"
+  ],
+  "pergunta_pura": false,
+  "nota": "recusado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "antes de sair eu separei o Predsim na seringa, quatro ml, tá na porta da geladeira, você dá quando ele acordar da soneca, por favor não esquece, e tem papinha pronta também",
+  "tomas": [],
+  "falados": [
+   "Predsim"
+  ],
+  "pergunta_pura": false,
+  "nota": "preparado, não dado"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "me tira uma dúvida, criança que tá tomando antibiótico pode tomar sol, pode ir na piscina, porque a gente marcou de viajar no sábado e eu não queria cancelar de jeito nenhum",
+  "tomas": [],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": true,
+  "nota": "pergunta; tratamento referido sem toma concreta"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "o pediatra falou que se piorar o chiado a gente entra com Clenil, dois jatos de doze em doze, mas por enquanto é só lavagem no nariz e observar, voltamos na sexta-feira",
+  "tomas": [],
+  "falados": [
+   "Clenil"
+  ],
+  "pergunta_pura": false,
+  "nota": "condicional"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "hoje foi dia de praia, passou três horas brincando na areia debaixo do guarda-sol, comeu areia claro, tomou água de coco e capotou no carrinho às duas da tarde, vermelhinho de feliz",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "passeio; \"tomou\" água de coco"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "mamou às cinco, mamou às oito, mamou às onze, umas dez minutadas em cada peito, e agora às duas e meia tomou cento e vinte de leite que eu tinha ordenhado e congelado",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "leite"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "experimentou manga hoje, lambuzou o cabelo, a parede, o cachorro, depois comeu arroz com feijãozinho amassado, uma beleza, foi meio-dia e quinze, e fez um cocozão às duas",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "comida"
+ },
+ {
+  "l": "pt-BR",
+  "modo": "conversa",
+  "t": "ele falou mamã, juro por Deus, olhou pra mim e falou mamã, eram dez e vinte da manhã, liguei chorando pro pai dele, gravei as outras três vezes pra provar",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "marco"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "slipped him the antibiotic in applesauce, 7.5 ml, 8:10",
+  "tomas": [
+   {
+    "nome": "antibiotic",
+    "dose": "7.5 ml",
+    "h": "08:10"
+   }
+  ],
+  "falados": [
+   "antibiotic"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name, slang verb"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "popped a paracetamol suppository up his bum 5am, 60mg",
+  "tomas": [
+   {
+    "nome": "paracetamol",
+    "dose": "60 mg",
+    "h": "05:00"
+   }
+  ],
+  "falados": [
+   "paracetamol"
+  ],
+  "pergunta_pura": false,
+  "nota": "slang verb; 1 suppository also fine"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "she's had her cough stuff, one teaspoon, quarter to one",
+  "tomas": [
+   {
+    "nome": "cough stuff",
+    "dose": "1 teaspoon",
+    "h": "12:45"
+   }
+  ],
+  "falados": [
+   "cough stuff"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "the 8 o'clock dose is in",
+  "tomas": [
+   {
+    "nome": "8 o'clock dose",
+    "dose": "",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "8 o'clock dose"
+  ],
+  "pergunta_pura": false,
+  "nota": "only the time identifies it; \"medicine\" also fine"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "eye drops 1 in each at 9 and 1",
+  "tomas": [
+   {
+    "nome": "eye drops",
+    "dose": "2 drops",
+    "h": "09:00"
+   },
+   {
+    "nome": "eye drops",
+    "dose": "2 drops",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "eye drops"
+  ],
+  "pergunta_pura": false,
+  "nota": "\"1\" is both a count and a time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "sefalexin 3.5ml half six this morning",
+  "tomas": [
+   {
+    "nome": "cephalexin",
+    "dose": "3.5 ml",
+    "h": "06:30"
+   }
+  ],
+  "falados": [
+   "cephalexin"
+  ],
+  "pergunta_pura": false,
+  "nota": "misspelt, British half six"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "azithromycin 200mg/5ml, gave 2.5 ml, noon",
+  "tomas": [
+   {
+    "nome": "azithromycin",
+    "dose": "2.5 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "azithromycin"
+  ],
+  "pergunta_pura": false,
+  "nota": "bottle strength is not the dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "0.5 ml digoxin 7am. ZERO point five.",
+  "tomas": [
+   {
+    "nome": "digoxin",
+    "dose": "0.5 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "digoxin"
+  ],
+  "pergunta_pura": false,
+  "nota": "0.5/5 risk, same dose restated"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "oh god i gave 5 ml of digoxin not 0.5, ten mins ago",
+  "tomas": [
+   {
+    "nome": "digoxin",
+    "dose": "5 ml",
+    "h": "14:50"
+   }
+  ],
+  "falados": [
+   "digoxin"
+  ],
+  "pergunta_pura": false,
+  "nota": "overdose, what was given counts"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "propranolol 1.25 ml, not 12.5, 8am w/ bottle",
+  "tomas": [
+   {
+    "nome": "propranolol",
+    "dose": "1.25 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "propranolol"
+  ],
+  "pergunta_pura": false,
+  "nota": "1.25/12.5 risk"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Clobazam 2.5 mg 7am, seizure anyway at 7:40 lasted 2 min",
+  "tomas": [
+   {
+    "nome": "clobazam",
+    "dose": "2.5 mg",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "clobazam"
+  ],
+  "pergunta_pura": false,
+  "nota": "seizure time is a distractor"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "buccal midazolam 2.5mg given 13:06 seizure stopped 13:09",
+  "tomas": [
+   {
+    "nome": "midazolam",
+    "dose": "2.5 mg",
+    "h": "13:06"
+   }
+  ],
+  "falados": [
+   "midazolam"
+  ],
+  "pergunta_pura": false,
+  "nota": "seizure"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "epipen jr left thigh 1:22, peanut, ambulance here",
+  "tomas": [
+   {
+    "nome": "EpiPen Jr",
+    "dose": "",
+    "h": "13:22"
+   }
+  ],
+  "falados": [
+   "EpiPen Jr"
+  ],
+  "pergunta_pura": false,
+  "nota": "anaphylaxis"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "squirted half a syringe of the pink stuff in, 11ish",
+  "tomas": [
+   {
+    "nome": "pink stuff",
+    "dose": "0.5 syringe",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "pink stuff"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name; \"11ish\" also fine empty"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "chloramphenicol ointment both eyes 6:45",
+  "tomas": [
+   {
+    "nome": "chloramphenicol",
+    "dose": "",
+    "h": "06:45"
+   }
+  ],
+  "falados": [
+   "chloramphenicol"
+  ],
+  "pergunta_pura": false,
+  "nota": "ointment without amount"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "pulmicort 0.25mg neb @ 6, again @ 2",
+  "tomas": [
+   {
+    "nome": "Pulmicort",
+    "dose": "0.25 mg",
+    "h": "06:00"
+   },
+   {
+    "nome": "Pulmicort",
+    "dose": "0.25 mg",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Pulmicort"
+  ],
+  "pergunta_pura": false,
+  "nota": "repeated"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "2 tylenols missing from my bag and she's chewing something 2:55pm",
+  "tomas": [],
+  "falados": [
+   "Tylenol"
+  ],
+  "pergunta_pura": false,
+  "nota": "uncertain ingestion, does not count"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "fell off the change table 10:15, 3ml pandol 10:30, very drowsy now",
+  "tomas": [
+   {
+    "nome": "Panadol",
+    "dose": "3 ml",
+    "h": "10:30"
+   }
+  ],
+  "falados": [
+   "Panadol"
+  ],
+  "pergunta_pura": false,
+  "nota": "fall with red flags, misspelt"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Lasix 0.4ml + spironolactone 0.8 ml, both 8",
+  "tomas": [
+   {
+    "nome": "Lasix",
+    "dose": "0.4 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "spironolactone",
+    "dose": "0.8 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Lasix",
+   "spironolactone"
+  ],
+  "pergunta_pura": false,
+  "nota": "two tiny doses"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Loratadine 5ml?? no 2.5ml. 9.20am",
+  "tomas": [
+   {
+    "nome": "loratadine",
+    "dose": "2.5 ml",
+    "h": "09:20"
+   }
+  ],
+  "falados": [
+   "loratadine"
+  ],
+  "pergunta_pura": false,
+  "nota": "corrected dose, time with a dot"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "grandad gave the wormy medicine, 5 mls, yesterday teatime",
+  "tomas": [
+   {
+    "nome": "wormy medicine",
+    "dose": "5 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "wormy medicine"
+  ],
+  "pergunta_pura": false,
+  "nota": "yesterday, vague time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "cetirizine 2.5ml around lunch cos hives",
+  "tomas": [
+   {
+    "nome": "cetirizine",
+    "dose": "2.5 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "cetirizine"
+  ],
+  "pergunta_pura": false,
+  "nota": "vague time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "gave 25, sorry 2.5 ml of hydroxyzine at 1.40",
+  "tomas": [
+   {
+    "nome": "hydroxyzine",
+    "dose": "2.5 ml",
+    "h": "13:40"
+   }
+  ],
+  "falados": [
+   "hydroxyzine"
+  ],
+  "pergunta_pura": false,
+  "nota": "25/2.5; 1.40 is a time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "1 1/2 tsp cefdinir w breakfast 7:20",
+  "tomas": [
+   {
+    "nome": "cefdinir",
+    "dose": "1.5 teaspoons",
+    "h": "07:20"
+   }
+  ],
+  "falados": [
+   "cefdinir"
+  ],
+  "pergunta_pura": false,
+  "nota": "mixed fraction"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Movicol paediatric, half a sachet in 60ml squash, 10am",
+  "tomas": [
+   {
+    "nome": "Movicol",
+    "dose": "0.5 sachet",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Movicol"
+  ],
+  "pergunta_pura": false,
+  "nota": "60 ml is the drink"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Mummy did 4ml Klaricid at 8, daddy did 4ml Klaricid at 8.15, whoops",
+  "tomas": [
+   {
+    "nome": "Klaricid",
+    "dose": "4 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Klaricid",
+    "dose": "4 ml",
+    "h": "08:15"
+   }
+  ],
+  "falados": [
+   "Klaricid"
+  ],
+  "pergunta_pura": false,
+  "nota": "double dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "an 1/8 tsp of miralax in milk 9am",
+  "tomas": [
+   {
+    "nome": "MiraLAX",
+    "dose": "0.125 teaspoon",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "MiraLAX"
+  ],
+  "pergunta_pura": false,
+  "nota": "small fraction"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "phenobarb 1.8 mL 0630, levocarnitine 2 mL 0630",
+  "tomas": [
+   {
+    "nome": "phenobarbital",
+    "dose": "1.8 ml",
+    "h": "06:30"
+   },
+   {
+    "nome": "levocarnitine",
+    "dose": "2 ml",
+    "h": "06:30"
+   }
+  ],
+  "falados": [
+   "phenobarbital",
+   "levocarnitine"
+  ],
+  "pergunta_pura": false,
+  "nota": "abbreviations, military time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "zarbees 4ml 2:15, tylenol no, still too early",
+  "tomas": [
+   {
+    "nome": "Zarbee's",
+    "dose": "4 ml",
+    "h": "14:15"
+   }
+  ],
+  "falados": [
+   "Zarbee's",
+   "Tylenol"
+  ],
+  "pergunta_pura": false,
+  "nota": "second one not given"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "took 40 minutes to get 3 ml of flucloxacillin in him, done by 7.50",
+  "tomas": [
+   {
+    "nome": "flucloxacillin",
+    "dose": "3 ml",
+    "h": "07:50"
+   }
+  ],
+  "falados": [
+   "flucloxacillin"
+  ],
+  "pergunta_pura": false,
+  "nota": "minutes distractor"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "oilatum bath then 1% hydrocortisone on elbows 6am",
+  "tomas": [
+   {
+    "nome": "hydrocortisone",
+    "dose": "",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "hydrocortisone",
+   "Oilatum"
+  ],
+  "pergunta_pura": false,
+  "nota": "1% is the strength, bath oil not a dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "dose of whatever's in the brown bottle, 10 ml, 12.10",
+  "tomas": [
+   {
+    "nome": "whatever's in the brown bottle",
+    "dose": "10 ml",
+    "h": "12:10"
+   }
+  ],
+  "falados": [
+   "whatever's in the brown bottle"
+  ],
+  "pergunta_pura": false,
+  "nota": "unknown medicine, keep the wording"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Trimethoprim 2.5 at 6am",
+  "tomas": [
+   {
+    "nome": "trimethoprim",
+    "dose": "",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "trimethoprim"
+  ],
+  "pergunta_pura": false,
+  "nota": "no unit"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Abidec 0.3 and Sytron 1, mls, this morning",
+  "tomas": [
+   {
+    "nome": "Abidec",
+    "dose": "0.3 ml",
+    "h": ""
+   },
+   {
+    "nome": "Sytron",
+    "dose": "1 ml",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Abidec",
+   "Sytron"
+  ],
+  "pergunta_pura": false,
+  "nota": "unit said once for both"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Junior Lemsip?? nope it was Calcough, 5ml, 11:25",
+  "tomas": [
+   {
+    "nome": "Calcough",
+    "dose": "5 ml",
+    "h": "11:25"
+   }
+  ],
+  "falados": [
+   "Calcough",
+   "Lemsip"
+  ],
+  "pergunta_pura": false,
+  "nota": "corrected name"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "lansoprazole half a fastab dissolved, 25 to 8",
+  "tomas": [
+   {
+    "nome": "lansoprazole",
+    "dose": "0.5 tablet",
+    "h": "07:35"
+   }
+  ],
+  "falados": [
+   "lansoprazole"
+  ],
+  "pergunta_pura": false,
+  "nota": "\"25 to 8\" is a time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "snuck melatonin 1mg in at 7:45 last nite",
+  "tomas": [
+   {
+    "nome": "melatonin",
+    "dose": "1 mg",
+    "h": "19:45"
+   }
+  ],
+  "falados": [
+   "melatonin"
+  ],
+  "pergunta_pura": false,
+  "nota": "yesterday"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "bub had 40mg brufen = 2ml, 1.55pm",
+  "tomas": [
+   {
+    "nome": "Brufen",
+    "dose": "2 ml",
+    "h": "13:55"
+   }
+  ],
+  "falados": [
+   "Brufen"
+  ],
+  "pergunta_pura": false,
+  "nota": "same dose two ways, 40 mg also fine"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "sick straight after the Domperidone (1.5ml, 9.40)",
+  "tomas": [
+   {
+    "nome": "domperidone",
+    "dose": "1.5 ml",
+    "h": "09:40"
+   }
+  ],
+  "falados": [
+   "domperidone"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomited after, counts"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Dalacin 3ml, 6-hourly, done 2am 8am 2pm",
+  "tomas": [
+   {
+    "nome": "Dalacin",
+    "dose": "3 ml",
+    "h": "02:00"
+   },
+   {
+    "nome": "Dalacin",
+    "dose": "3 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Dalacin",
+    "dose": "3 ml",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Dalacin"
+  ],
+  "pergunta_pura": false,
+  "nota": "three doses in a list"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "nan rubbed whisky on his gums at 1, and bonjela at 1.30",
+  "tomas": [
+   {
+    "nome": "Bonjela",
+    "dose": "",
+    "h": "13:30"
+   }
+  ],
+  "falados": [
+   "Bonjela"
+  ],
+  "pergunta_pura": false,
+  "nota": "whisky is not a medicine"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "swallowed my iron tablet!!! 1 tablet i think. 2.35",
+  "tomas": [
+   {
+    "nome": "iron tablet",
+    "dose": "1 tablet",
+    "h": "14:35"
+   }
+  ],
+  "falados": [
+   "iron tablet"
+  ],
+  "pergunta_pura": false,
+  "nota": "accidental ingestion"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "weighs 8.4kg so gave 4.2 ml ibuprophen 12:05",
+  "tomas": [
+   {
+    "nome": "ibuprofen",
+    "dose": "4.2 ml",
+    "h": "12:05"
+   }
+  ],
+  "falados": [
+   "ibuprofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "weight next to the dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Ranitidine 0.6 of a ml 7:10 then 90 ml milk 7:40",
+  "tomas": [
+   {
+    "nome": "ranitidine",
+    "dose": "0.6 ml",
+    "h": "07:10"
+   }
+  ],
+  "falados": [
+   "ranitidine"
+  ],
+  "pergunta_pura": false,
+  "nota": "milk next to it"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "two squeezes of Nasonex, one per nostril, half eight",
+  "tomas": [
+   {
+    "nome": "Nasonex",
+    "dose": "2 sprays",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "Nasonex"
+  ],
+  "pergunta_pura": false,
+  "nota": "British half eight"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "cream for nappy rash (the prescription one) 1:10",
+  "tomas": [
+   {
+    "nome": "cream for nappy rash",
+    "dose": "",
+    "h": "13:10"
+   }
+  ],
+  "falados": [
+   "cream for nappy rash"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name, no dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "montelukast 4mg granules, spoonful of yoghurt, 7.30 last night",
+  "tomas": [
+   {
+    "nome": "montelukast",
+    "dose": "4 mg",
+    "h": "19:30"
+   }
+  ],
+  "falados": [
+   "montelukast"
+  ],
+  "pergunta_pura": false,
+  "nota": "yesterday"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "gave tegretol 100mg/5ml — 1.5ml — 8:00",
+  "tomas": [
+   {
+    "nome": "Tegretol",
+    "dose": "1.5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Tegretol"
+  ],
+  "pergunta_pura": false,
+  "nota": "strength then dose"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "an hour and a quarter ago, 3 ml of erythromycin",
+  "tomas": [
+   {
+    "nome": "erythromycin",
+    "dose": "3 ml",
+    "h": "13:45"
+   }
+  ],
+  "falados": [
+   "erythromycin"
+  ],
+  "pergunta_pura": false,
+  "nota": "relative time"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "allergic to the amoxil she had at 1, 5ml, rash and wheezing now",
+  "tomas": [
+   {
+    "nome": "Amoxil",
+    "dose": "5 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Amoxil"
+  ],
+  "pergunta_pura": false,
+  "nota": "allergic reaction to the drug itself"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "waved bye bye to the postman this morning, so proud",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "milestone"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "is it ok to mix lansoprazole with formula",
+  "tomas": [],
+  "falados": [
+   "lansoprazole"
+  ],
+  "pergunta_pura": true,
+  "nota": "pure question without question mark"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Klaricid out of date, binned it",
+  "tomas": [],
+  "falados": [
+   "Klaricid"
+  ],
+  "pergunta_pura": false,
+  "nota": "thrown away"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "next Tamiflu due 9pm",
+  "tomas": [],
+  "falados": [
+   "Tamiflu"
+  ],
+  "pergunta_pura": false,
+  "nota": "future"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "Was about to give Sytron but dropped the bottle, smashed everywhere",
+  "tomas": [],
+  "falados": [
+   "Sytron"
+  ],
+  "pergunta_pura": false,
+  "nota": "not given"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "fed 5:15 left side 18 min",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "feed"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "poonami at 11:20, whole outfit binned",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "nappy"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "mashed avocado on toast fingers for lunch, loved it",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "food"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "polished off a 6 oz bottle just after the school run, 8:50",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "milk, ounces"
+ },
+ {
+  "l": "en",
+  "modo": "texto",
+  "t": "nap 12:40 til 2:05 in the sling",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "sleep"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "right so I'm the childminder, um, he had his bottle about nine, seven ounces, and then I gave him the medicine you left in the blue bag, four mils, that was ten on the dot, no bother at all",
+  "tomas": [
+   {
+    "nome": "medicine in the blue bag",
+    "dose": "4 ml",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "medicine in the blue bag"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name; \"medicine\" also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "okay so she had a seizure, first one ever, twelve eighteen, her whole body was jerking, paramedics came and gave her diazepam up the bottom, two and a half milligrams, at twelve thirty one, we're in hospital now",
+  "tomas": [
+   {
+    "nome": "diazepam",
+    "dose": "2.5 mg",
+    "h": "12:31"
+   }
+  ],
+  "falados": [
+   "diazepam"
+  ],
+  "pergunta_pura": false,
+  "nota": "seizure, given by paramedics"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "I said fifteen but I meant one point five, the baby one, the concentrated drops, Infants' Advil, one point five mils at five to eleven, please don't put fifteen, that would be terrifying",
+  "tomas": [
+   {
+    "nome": "Infants' Advil",
+    "dose": "1.5 ml",
+    "h": "10:55"
+   }
+  ],
+  "falados": [
+   "Infants' Advil"
+  ],
+  "pergunta_pura": false,
+  "nota": "15 corrected to 1.5"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "so he rolled off the sofa at nine, onto the carpet, thank god, cried for a minute, I gave him Panadol, three and a half mils at nine ten, and he's been absolutely fine, eating and playing",
+  "tomas": [
+   {
+    "nome": "Panadol",
+    "dose": "3.5 ml",
+    "h": "09:10"
+   }
+  ],
+  "falados": [
+   "Panadol"
+  ],
+  "pergunta_pura": false,
+  "nota": "fall, 9:00 is the fall"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "Nana here love, I've given him a little spoon of that banana medicine, the five mil spoon, not quite full mind, say four mils, at half past eleven, and he's had a rusk since, and we've been round the garden twice looking at the robins, he does love a robin, and I changed him at twelve, only wet, and then your auntie Jean rang and we were on the phone twenty five minutes, he sat on my knee as good as gold, and I warmed his bottle at one, he left about two ounces, so that's all from me, you just get on with your work and don't be worrying",
+  "tomas": [
+   {
+    "nome": "banana medicine",
+    "dose": "4 ml",
+    "h": "11:30"
+   }
+  ],
+  "falados": [
+   "banana medicine"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name, amount corrected"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "the Ventolin, well it's the generic salbutamol, six puffs through the spacer at four in the morning, then six more at four twenty, and his ribs were still sucking in so we went to A and E",
+  "tomas": [
+   {
+    "nome": "salbutamol",
+    "dose": "6 puffs",
+    "h": "04:00"
+   },
+   {
+    "nome": "salbutamol",
+    "dose": "6 puffs",
+    "h": "04:20"
+   }
+  ],
+  "falados": [
+   "salbutamol",
+   "Ventolin"
+  ],
+  "pergunta_pura": false,
+  "nota": "breathing difficulty; Ventolin as the name also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "morning meds done, that's vigabatrin two hundred and fifty milligrams at seven, topiramate fifteen milligrams at seven, and the vitamin B6, one tablet crushed, at quarter past, he took the lot in yoghurt",
+  "tomas": [
+   {
+    "nome": "vigabatrin",
+    "dose": "250 mg",
+    "h": "07:00"
+   },
+   {
+    "nome": "topiramate",
+    "dose": "15 mg",
+    "h": "07:00"
+   },
+   {
+    "nome": "vitamin B6",
+    "dose": "1 tablet",
+    "h": "07:15"
+   }
+  ],
+  "falados": [
+   "vigabatrin",
+   "topiramate",
+   "vitamin B6"
+  ],
+  "pergunta_pura": false,
+  "nota": "three medicines"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "I'm so tired I honestly don't remember if it was me or a dream but the bottle of Calpol is out and the syringe is sticky, so I think she had some about three, not sure though",
+  "tomas": [],
+  "falados": [
+   "Calpol"
+  ],
+  "pergunta_pura": false,
+  "nota": "uncertain, does not count"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "we tried strawberries, two bites, and within ten minutes her face was puffy and she had welts, so I gave Benadryl, half a teaspoon, at twelve forty, and she's not wheezing or anything, just itchy",
+  "tomas": [
+   {
+    "nome": "Benadryl",
+    "dose": "0.5 teaspoon",
+    "h": "12:40"
+   }
+  ],
+  "falados": [
+   "Benadryl"
+  ],
+  "pergunta_pura": false,
+  "nota": "allergic reaction"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "baby woke at two, drank four ounces, went down, woke at five burning up, a hundred and three point one, I gave infant Tylenol, two point five mils, at ten past five and it came down by six",
+  "tomas": [
+   {
+    "nome": "Infant Tylenol",
+    "dose": "2.5 ml",
+    "h": "05:10"
+   }
+  ],
+  "falados": [
+   "Infant Tylenol"
+  ],
+  "pergunta_pura": false,
+  "nota": "milk and temperature next to it"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "hey it's dad, did the clindamycin, tastes foul apparently, five mils at eight, he spat a load of it down my shirt so I'd say half stayed in, I didn't give any more, just so you know",
+  "tomas": [
+   {
+    "nome": "clindamycin",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "clindamycin"
+  ],
+  "pergunta_pura": false,
+  "nota": "half spat out, given dose counts"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "the pharmacist put fifty milligrams per mil on the label and the doctor wrote twenty five milligrams, so it's half a mil, I gave half a mil of the atenolol at eight fifteen, does that sound right",
+  "tomas": [
+   {
+    "nome": "atenolol",
+    "dose": "0.5 ml",
+    "h": "08:15"
+   }
+  ],
+  "falados": [
+   "atenolol"
+  ],
+  "pergunta_pura": false,
+  "nota": "half a ml = 25 mg, strength distractor"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "she choked on a bit of apple at snack time, went silent, I did the back blows and it flew out, ten forty five, oh and her antibiotic went in fine before that, six mils, ten fifteen",
+  "tomas": [
+   {
+    "nome": "antibiotic",
+    "dose": "6 ml",
+    "h": "10:15"
+   }
+  ],
+  "falados": [
+   "antibiotic"
+  ],
+  "pergunta_pura": false,
+  "nota": "choking next to a dose"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "yesterday was Augmentin at eight, two and eight, five mils each time, and today so far just the eight a.m. one, five mils, I still need to do the two o'clock, I'm late",
+  "tomas": [
+   {
+    "nome": "Augmentin",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Augmentin",
+    "dose": "5 ml",
+    "h": "14:00"
+   },
+   {
+    "nome": "Augmentin",
+    "dose": "5 ml",
+    "h": "20:00"
+   },
+   {
+    "nome": "Augmentin",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Augmentin"
+  ],
+  "pergunta_pura": false,
+  "nota": "three yesterday, one today, 14:00 today not given"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "um so I put one drop, no wait, two drops, one in each ear, of the Otomize, sorry it's a spray, one spray in each ear, about, no, exactly seven thirty five this morning",
+  "tomas": [
+   {
+    "nome": "Otomize",
+    "dose": "2 sprays",
+    "h": "07:35"
+   }
+  ],
+  "falados": [
+   "Otomize"
+  ],
+  "pergunta_pura": false,
+  "nota": "unit and amount corrected"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "my toddler found the thyroid pills, levothyroxine, seventy five micrograms, and there's three gone, I've searched the floor, she says she ate the sweeties, it was about twenty past two, I'm calling poison control now, the other phone is ringing, she's walking around normally, she's talking, she's asking for crackers, she had lunch at noon, pasta, a whole bowl, and she weighs about twelve kilos, twelve and a half maybe, and my mother in law is on her way over, I just want everything written down in one place in case they ask me for the time again",
+  "tomas": [
+   {
+    "nome": "levothyroxine",
+    "dose": "3 tablets",
+    "h": "14:20"
+   }
+  ],
+  "falados": [
+   "levothyroxine"
+  ],
+  "pergunta_pura": false,
+  "nota": "accidental ingestion, micrograms; 225 mcg also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "the plan was Keppra at seven and seven but we overslept, so he got it at eight forty, one and a half mils, and then porridge, and then he fell asleep again for fifty minutes",
+  "tomas": [
+   {
+    "nome": "Keppra",
+    "dose": "1.5 ml",
+    "h": "08:40"
+   }
+  ],
+  "falados": [
+   "Keppra"
+  ],
+  "pergunta_pura": false,
+  "nota": "planned time against real time"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "so I gave the lactulose, five mils, and an hour later nothing, so another five mils at eleven, and by one o'clock oh my days, three nappies in a row, never again",
+  "tomas": [
+   {
+    "nome": "lactulose",
+    "dose": "5 ml",
+    "h": "10:00"
+   },
+   {
+    "nome": "lactulose",
+    "dose": "5 ml",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "lactulose"
+  ],
+  "pergunta_pura": false,
+  "nota": "time worked out backwards; \"\" also fine for the first"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "he's covered in spots so the GP says chicken pox, I dabbed calamine on at ten, and gave him Piriton, two and a half mils, also at ten, and he's got mittens on so he can't scratch",
+  "tomas": [
+   {
+    "nome": "calamine",
+    "dose": "",
+    "h": "10:00"
+   },
+   {
+    "nome": "Piriton",
+    "dose": "2.5 ml",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "calamine",
+   "Piriton"
+  ],
+  "pergunta_pura": false,
+  "nota": "lotion and syrup"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "listen, it was not the Zyrtec, I grabbed the wrong box, it was my Claritin, half a tablet, one fifteen, he's three, he's fine, but can you note it down properly please",
+  "tomas": [
+   {
+    "nome": "Claritin",
+    "dose": "0.5 tablet",
+    "h": "13:15"
+   }
+  ],
+  "falados": [
+   "Claritin",
+   "Zyrtec"
+  ],
+  "pergunta_pura": false,
+  "nota": "corrected name"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "we did a nebulizer, one vial of albuterol, at six a.m., it ran for ten minutes, then ipratropium, half a vial, right after, call it six ten, and his oxygen went from ninety to ninety six",
+  "tomas": [
+   {
+    "nome": "albuterol",
+    "dose": "1 vial",
+    "h": "06:00"
+   },
+   {
+    "nome": "ipratropium",
+    "dose": "0.5 vial",
+    "h": "06:10"
+   }
+  ],
+  "falados": [
+   "albuterol",
+   "ipratropium"
+  ],
+  "pergunta_pura": false,
+  "nota": "oxygen numbers are distractors"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "I put the gel on his gums at like one, then he cried, then I put it on again at two, just a pea sized blob each time, and he chewed on a frozen carrot for ages after",
+  "tomas": [
+   {
+    "nome": "gel",
+    "dose": "1 pea-sized blob",
+    "h": "13:00"
+   },
+   {
+    "nome": "gel",
+    "dose": "1 pea-sized blob",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "gel"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name; empty dose also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "twelve point five of Benadryl, milligrams, that's the five mil cup, I gave it at eleven thirty five last night because the bug bites were driving her crazy, and she slept right through till seven",
+  "tomas": [
+   {
+    "nome": "Benadryl",
+    "dose": "12.5 mg",
+    "h": "23:35"
+   }
+  ],
+  "falados": [
+   "Benadryl"
+  ],
+  "pergunta_pura": false,
+  "nota": "yesterday, 12.5/1.25 risk; 5 ml also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "tell you what, that omeprazole is a nightmare, I cut the tablet in quarters, one quarter in a spoon of water at six forty, and most of it stuck to the spoon, but he got it eventually",
+  "tomas": [
+   {
+    "nome": "omeprazole",
+    "dose": "0.25 tablet",
+    "h": "06:40"
+   }
+  ],
+  "falados": [
+   "omeprazole"
+  ],
+  "pergunta_pura": false,
+  "nota": "fraction"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "so his sister had five mils of Nurofen at noon and he had three mils at five past, both of them have the same cold, and they're both on the sofa watching the penguin film",
+  "tomas": [
+   {
+    "nome": "Nurofen",
+    "dose": "3 ml",
+    "h": "12:05"
+   }
+  ],
+  "falados": [
+   "Nurofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "sibling's dose does not count"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "she had the morning after breakfast one, the evening before bed one is still to come, it's the prednisolone, three soluble tablets in ten mils of water, breakfast was eight so say eight thirty",
+  "tomas": [
+   {
+    "nome": "prednisolone",
+    "dose": "3 tablets",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "prednisolone"
+  ],
+  "pergunta_pura": false,
+  "nota": "water is a distractor"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "I counted ten drops of colic relief at midnight, ten at three, and ten more at six, and I swear it does absolutely nothing, he just wants to be held and walked around the kitchen",
+  "tomas": [
+   {
+    "nome": "colic relief",
+    "dose": "10 drops",
+    "h": "00:00"
+   },
+   {
+    "nome": "colic relief",
+    "dose": "10 drops",
+    "h": "03:00"
+   },
+   {
+    "nome": "colic relief",
+    "dose": "10 drops",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "colic relief"
+  ],
+  "pergunta_pura": false,
+  "nota": "three doses, no brand"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "gave the ibuprofen suspension at one, one hundred milligrams in five mils it says, he's ten kilos so he got the whole five mils, and his temp before was thirty nine two, haven't rechecked yet",
+  "tomas": [
+   {
+    "nome": "ibuprofen",
+    "dose": "5 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "ibuprofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "strength, weight; 100 mg also fine"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "hospital discharged us at noon, they'd given her paracetamol in the drip at nine, a hundred and twenty milligrams, and a dose of dexamethasone by mouth at nine thirty, one point two milligrams, and now she's asleep",
+  "tomas": [
+   {
+    "nome": "paracetamol",
+    "dose": "120 mg",
+    "h": "09:00"
+   },
+   {
+    "nome": "dexamethasone",
+    "dose": "1.2 mg",
+    "h": "09:30"
+   }
+  ],
+  "falados": [
+   "paracetamol",
+   "dexamethasone"
+  ],
+  "pergunta_pura": false,
+  "nota": "given in hospital"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "quick one, I'm in the car, antacid thing for his reflux, one mil, ten minutes before his two o'clock bottle, and he took five ounces and only spat up a tiny bit, bye",
+  "tomas": [
+   {
+    "nome": "antacid thing for his reflux",
+    "dose": "1 ml",
+    "h": "13:50"
+   }
+  ],
+  "falados": [
+   "antacid thing for his reflux"
+  ],
+  "pergunta_pura": false,
+  "nota": "time worked out, no name"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "three mils of cefixime at nine, that's day four of seven, no reaction, no runny nappies, and I've drawn a little star on the chart because he actually opened his mouth for me today",
+  "tomas": [
+   {
+    "nome": "cefixime",
+    "dose": "3 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "cefixime"
+  ],
+  "pergunta_pura": false,
+  "nota": "day count is a distractor"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "he's been clingy, thirty eight four, I gave him the stuff for his fever at quarter past two, five mils, and it's now three and he's already down to thirty seven five, eating crackers",
+  "tomas": [
+   {
+    "nome": "stuff for his fever",
+    "dose": "5 ml",
+    "h": "14:15"
+   }
+  ],
+  "falados": [
+   "stuff for his fever"
+  ],
+  "pergunta_pura": false,
+  "nota": "no name, temperatures"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "the nurse on the phone said if she's still over thirty eight and a half at four then give the ibuprofen, five mils, but not before because she's been dehydrated, so I'm just watching her for now",
+  "tomas": [],
+  "falados": [
+   "ibuprofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "conditional, not given"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "my friend swears by melatonin for her twins, a milligram each every night, and I'm like no way, he's ten months, I'm not doing that, we'll just stick to the bath and the book",
+  "tomas": [],
+  "falados": [
+   "melatonin"
+  ],
+  "pergunta_pura": false,
+  "nota": "someone else's children"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "I picked up the prescription, it's amoxicillin clavulanate, needs to live in the fridge, seven days, twice a day, we'll start tonight after dinner, remind me to buy yoghurt so his tummy doesn't suffer",
+  "tomas": [],
+  "falados": [
+   "amoxicillin clavulanate"
+  ],
+  "pergunta_pura": false,
+  "nota": "to start later"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "can you overdose a baby on gripe water, like if you do it five or six times in one day, is there an actual limit, the bottle is really vague and google is terrifying",
+  "tomas": [],
+  "falados": [
+   "gripe water"
+  ],
+  "pergunta_pura": true,
+  "nota": "pure question"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "we went to baby swim, thirty minutes in the pool, she kicked like mad and swallowed a bit of water, then she had a five ounce bottle and passed out in the car seat at eleven forty",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "outing, \"swallowed\" water"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "last night was brutal, up at one, up at two thirty, up at four, nursed every single time, maybe ten minutes a side, and then he decided six a.m. was party time",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "night"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "he crawled, like properly crawled, all the way across the rug to get the remote, at ten past ten, I screamed so loud the neighbour knocked, and then he did it again for Grandma on video",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "milestone"
+ },
+ {
+  "l": "en",
+  "modo": "conversa",
+  "t": "lunch was sweet potato and lentils, he ate maybe two thirds, threw the rest at the dog, then a wet nappy at one, and now he's banging a wooden spoon on a pan, lovely",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "food"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "le metí el antibiótico con jeringa, 6 ml, 8 y diez",
+  "tomas": [
+   {
+    "nome": "antibiótico",
+    "dose": "6 ml",
+    "h": "08:10"
+   }
+  ],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre, verbo coloquial"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "se zampó el jarabe de la tos, 1 cucharadita, a la una menos veinte",
+  "tomas": [
+   {
+    "nome": "jarabe de la tos",
+    "dose": "1 cucharadita",
+    "h": "12:40"
+   }
+  ],
+  "falados": [
+   "jarabe de la tos"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "lo de la fiebre a las 11 y media, 3,2 ml, 38,3",
+  "tomas": [
+   {
+    "nome": "lo de la fiebre",
+    "dose": "3,2 ml",
+    "h": "11:30"
+   }
+  ],
+  "falados": [
+   "lo de la fiebre"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre, temperatura al lado"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "la toma de las 8 ya está dada",
+  "tomas": [
+   {
+    "nome": "toma de las 8",
+    "dose": "",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "toma de las 8"
+  ],
+  "pergunta_pura": false,
+  "nota": "solo la hora identifica la toma"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "gotas de los ojos 1 en cada a las 7 y a las 13",
+  "tomas": [
+   {
+    "nome": "gotas de los ojos",
+    "dose": "2 gotas",
+    "h": "07:00"
+   },
+   {
+    "nome": "gotas de los ojos",
+    "dose": "2 gotas",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "gotas de los ojos"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos ojos, dos veces"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "le encasqueté el supositorio a las 4 y pico, el de 150",
+  "tomas": [
+   {
+    "nome": "supositorio",
+    "dose": "",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "supositorio"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora vaga, 150 sin unidad"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "clamoxil 250mg/5ml, tomó 3,5 ml, 9:20",
+  "tomas": [
+   {
+    "nome": "Clamoxyl",
+    "dose": "3,5 ml",
+    "h": "09:20"
+   }
+  ],
+  "falados": [
+   "Clamoxyl"
+  ],
+  "pergunta_pura": false,
+  "nota": "la concentración no es la dosis"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "digoxina 0,5 ml 8h (cero coma cinco)",
+  "tomas": [
+   {
+    "nome": "digoxina",
+    "dose": "0,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "digoxina"
+  ],
+  "pergunta_pura": false,
+  "nota": "peligro 0,5/5"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "me equivoqué le di 5 ml de digoxina y eran 0,5!!! hace 15 min",
+  "tomas": [
+   {
+    "nome": "digoxina",
+    "dose": "5 ml",
+    "h": "14:45"
+   }
+  ],
+  "falados": [
+   "digoxina"
+  ],
+  "pergunta_pura": false,
+  "nota": "sobredosis, cuenta lo dado"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Hemangiol 1,25 ml a las 7:50 con la toma",
+  "tomas": [
+   {
+    "nome": "Hemangiol",
+    "dose": "1,25 ml",
+    "h": "07:50"
+   }
+  ],
+  "falados": [
+   "Hemangiol"
+  ],
+  "pergunta_pura": false,
+  "nota": "peligro 1,25/12,5"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "12,5 mg de captopril... perdón 1,25, a las 7",
+  "tomas": [
+   {
+    "nome": "captopril",
+    "dose": "1,25 mg",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "captopril"
+  ],
+  "pergunta_pura": false,
+  "nota": "corrección de 12,5 a 1,25"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Buccolam 7,5 mg 12:41 convulsión de 6 min",
+  "tomas": [
+   {
+    "nome": "Buccolam",
+    "dose": "7,5 mg",
+    "h": "12:41"
+   }
+  ],
+  "falados": [
+   "Buccolam"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsión; 6 min es distractor"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "se atragantó con el Cefaclor, 4 ml, 13:15, ya respira bien",
+  "tomas": [
+   {
+    "nome": "cefaclor",
+    "dose": "4 ml",
+    "h": "13:15"
+   }
+  ],
+  "falados": [
+   "cefaclor"
+  ],
+  "pergunta_pura": false,
+  "nota": "atragantamiento"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Rino-ebastel no, Ebastel solo, 2,5 ml, 9h",
+  "tomas": [
+   {
+    "nome": "Ebastel",
+    "dose": "2,5 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Ebastel",
+   "Rino-Ebastel"
+  ],
+  "pergunta_pura": false,
+  "nota": "nombre corregido"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Sekisan 2,5 ml y Pulmicort 1 puff a las 7",
+  "tomas": [
+   {
+    "nome": "Sekisan",
+    "dose": "2,5 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Pulmicort",
+    "dose": "1 puff",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Sekisan",
+   "Pulmicort"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos a la misma hora"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Orfidal de la abuela, se ha tragado 1 pastilla, 14:47, urgente",
+  "tomas": [
+   {
+    "nome": "Orfidal",
+    "dose": "1 pastilla",
+    "h": "14:47"
+   }
+  ],
+  "falados": [
+   "Orfidal"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestión accidental"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "adrenalina altellus 150 a las 13.02 por el huevo, labios hinchados",
+  "tomas": [
+   {
+    "nome": "Altellus",
+    "dose": "",
+    "h": "13:02"
+   }
+  ],
+  "falados": [
+   "Altellus"
+  ],
+  "pergunta_pura": false,
+  "nota": "anafilaxia; 150 sin unidad, aceptable adrenalina"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "cayó de la hamaca 10h, chichón, 10:25 le di Gelocatil 4 ml y ahora vomita",
+  "tomas": [
+   {
+    "nome": "Gelocatil",
+    "dose": "4 ml",
+    "h": "10:25"
+   }
+  ],
+  "falados": [
+   "Gelocatil"
+  ],
+  "pergunta_pura": false,
+  "nota": "caída con alarma"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "medio sobre de Casenlax en 50 ml de zumo, 9 y media",
+  "tomas": [
+   {
+    "nome": "Casenlax",
+    "dose": "0,5 sobre",
+    "h": "09:30"
+   }
+  ],
+  "falados": [
+   "Casenlax"
+  ],
+  "pergunta_pura": false,
+  "nota": "50 ml es el zumo"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Le he enchufado 4 pufs de Atrovent a las 6 y otros 4 a las 14",
+  "tomas": [
+   {
+    "nome": "Atrovent",
+    "dose": "4 puffs",
+    "h": "06:00"
+   },
+   {
+    "nome": "Atrovent",
+    "dose": "4 puffs",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Atrovent"
+  ],
+  "pergunta_pura": false,
+  "nota": "verbo coloquial, repetición"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Romilar 10 gotas anoche 22:30, tos perruna",
+  "tomas": [
+   {
+    "nome": "Romilar",
+    "dose": "10 gotas",
+    "h": "22:30"
+   }
+  ],
+  "falados": [
+   "Romilar"
+  ],
+  "pergunta_pura": false,
+  "nota": "ayer"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Atarax 2mg/ml, 3 mililitros, 14.10h",
+  "tomas": [
+   {
+    "nome": "Atarax",
+    "dose": "3 ml",
+    "h": "14:10"
+   }
+  ],
+  "falados": [
+   "Atarax"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentración y dosis juntas"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "tomó Septrin a las 8, 5 ml, y le repetí x error a las 9, 5 ml",
+  "tomas": [
+   {
+    "nome": "Septrin",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Septrin",
+    "dose": "5 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Septrin"
+  ],
+  "pergunta_pura": false,
+  "nota": "toma doble por error"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Primperan 1 ml 12h, vómito 12:07",
+  "tomas": [
+   {
+    "nome": "Primperan",
+    "dose": "1 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "Primperan"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomitó después, cuenta"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Ayer Triglobe, hoy Trigloben? bueno Vermox 5 ml ayer a las 21",
+  "tomas": [
+   {
+    "nome": "Vermox",
+    "dose": "5 ml",
+    "h": "21:00"
+   }
+  ],
+  "falados": [
+   "Vermox",
+   "Trigloben"
+  ],
+  "pergunta_pura": false,
+  "nota": "duda de nombre resuelta, ayer"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "fenobarbital 1,6 ml a las 6:30, Sabril 1/2 sobre 6:35",
+  "tomas": [
+   {
+    "nome": "fenobarbital",
+    "dose": "1,6 ml",
+    "h": "06:30"
+   },
+   {
+    "nome": "Sabril",
+    "dose": "0,5 sobre",
+    "h": "06:35"
+   }
+  ],
+  "falados": [
+   "fenobarbital",
+   "Sabril"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos antiepilépticos"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Blastoestimulina en la herida del ombligo, 11h",
+  "tomas": [
+   {
+    "nome": "Blastoestimulina",
+    "dose": "",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "Blastoestimulina"
+  ],
+  "pergunta_pura": false,
+  "nota": "pomada"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Ciproxina ótica 3 gotas en el oído izq. 8h, 3 gotas 14h",
+  "tomas": [
+   {
+    "nome": "Ciproxina",
+    "dose": "3 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "Ciproxina",
+    "dose": "3 gotas",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Ciproxina"
+  ],
+  "pergunta_pura": false,
+  "nota": "uso local, dos veces"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "suero oral, bebió 80 ml de los 200, sobre las 12",
+  "tomas": [
+   {
+    "nome": "suero oral",
+    "dose": "80 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "suero oral"
+  ],
+  "pergunta_pura": false,
+  "nota": "tomó 80, no 200"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "le tocaba a las 12 pero fue a las 12:50, cefadroxilo 4,5 ml",
+  "tomas": [
+   {
+    "nome": "cefadroxilo",
+    "dose": "4,5 ml",
+    "h": "12:50"
+   }
+  ],
+  "falados": [
+   "cefadroxilo"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora prevista y hora real"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "aspirina no!!! ibuprofen 4 ml 13h",
+  "tomas": [
+   {
+    "nome": "ibuprofeno",
+    "dose": "4 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "ibuprofeno",
+   "aspirina"
+  ],
+  "pergunta_pura": false,
+  "nota": "negación delante"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "vomitol? no me sale el nombre, el de vomitar, 2 ml, 10:05",
+  "tomas": [
+   {
+    "nome": "el de vomitar",
+    "dose": "2 ml",
+    "h": "10:05"
+   }
+  ],
+  "falados": [
+   "el de vomitar"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "pesa 7,8 y le he dado 3,9 ml de Junifen a las 11:20",
+  "tomas": [
+   {
+    "nome": "Junifen",
+    "dose": "3,9 ml",
+    "h": "11:20"
+   }
+  ],
+  "falados": [
+   "Junifen"
+  ],
+  "pergunta_pura": false,
+  "nota": "peso sin unidad"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "38,9 -> Termalgin 4,8 ml -> 37,6, eso fue a las 5 de la mañana",
+  "tomas": [
+   {
+    "nome": "Termalgin",
+    "dose": "4,8 ml",
+    "h": "05:00"
+   }
+  ],
+  "falados": [
+   "Termalgin"
+  ],
+  "pergunta_pura": false,
+  "nota": "temperaturas alrededor"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "flúor 3 gotas y hierro 12 gotas al levantarse",
+  "tomas": [
+   {
+    "nome": "flúor",
+    "dose": "3 gotas",
+    "h": ""
+   },
+   {
+    "nome": "hierro",
+    "dose": "12 gotas",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "flúor",
+   "hierro"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos genéricos, hora vaga"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "urbason 4mg un cuarto de pastilla 9h",
+  "tomas": [
+   {
+    "nome": "Urbason",
+    "dose": "0,25 pastilla",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Urbason"
+  ],
+  "pergunta_pura": false,
+  "nota": "fracción; aceptable 1 mg"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "tardó 20 min en tomarse 5 ml de Zitromax, acabó a y 40, a las 8:40",
+  "tomas": [
+   {
+    "nome": "Zitromax",
+    "dose": "5 ml",
+    "h": "08:40"
+   }
+  ],
+  "falados": [
+   "Zitromax"
+  ],
+  "pergunta_pura": false,
+  "nota": "minutos distractores"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "crema de cortisona en los codos, un poquito, hace 3 horas",
+  "tomas": [
+   {
+    "nome": "crema de cortisona",
+    "dose": "",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "crema de cortisona"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora relativa"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "La Paqui le dio pastilla para el mareo, media, a las 9 y cuarto",
+  "tomas": [
+   {
+    "nome": "pastilla para el mareo",
+    "dose": "0,5 pastilla",
+    "h": "09:15"
+   }
+  ],
+  "falados": [
+   "pastilla para el mareo"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre, dada por otra persona"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Ulcotenal 10 mg 7h, Emperal 1,5 ml 7:30, vit D 2 gotas 7:30",
+  "tomas": [
+   {
+    "nome": "Ulcotenal",
+    "dose": "10 mg",
+    "h": "07:00"
+   },
+   {
+    "nome": "Emperal",
+    "dose": "1,5 ml",
+    "h": "07:30"
+   },
+   {
+    "nome": "vitamina D",
+    "dose": "2 gotas",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "Ulcotenal",
+   "Emperal",
+   "vitamina D"
+  ],
+  "pergunta_pura": false,
+  "nota": "tres medicamentos"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "flutox 3, mamá 2, papá 1 jajaja, en serio: 3 ml a las 2",
+  "tomas": [
+   {
+    "nome": "Flutox",
+    "dose": "3 ml",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Flutox"
+  ],
+  "pergunta_pura": false,
+  "nota": "broma con números"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "propranolol cinco no, uno coma cinco ml, siete en punto",
+  "tomas": [
+   {
+    "nome": "propranolol",
+    "dose": "1,5 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "propranolol"
+  ],
+  "pergunta_pura": false,
+  "nota": "5 corregido a 1,5"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Lioresal 2,5 mg a las 8, a las 14 y falta la de las 20",
+  "tomas": [
+   {
+    "nome": "Lioresal",
+    "dose": "2,5 mg",
+    "h": "08:00"
+   },
+   {
+    "nome": "Lioresal",
+    "dose": "2,5 mg",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Lioresal"
+  ],
+  "pergunta_pura": false,
+  "nota": "la de las 20 es futura"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "apunté mal: no 40, 4 ml de Monurol... digo de Zinnat, 7h",
+  "tomas": [
+   {
+    "nome": "Zinnat",
+    "dose": "4 ml",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Zinnat",
+   "Monurol"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos correcciones"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Paidoterin 3ml a las 12 menos diez pq moqueaba",
+  "tomas": [
+   {
+    "nome": "Paidoterin",
+    "dose": "3 ml",
+    "h": "11:50"
+   }
+  ],
+  "falados": [
+   "Paidoterin"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora restada"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Mucosan media cucharadita 8:15, biberón 210 8:30",
+  "tomas": [
+   {
+    "nome": "Mucosan",
+    "dose": "0,5 cucharadita",
+    "h": "08:15"
+   }
+  ],
+  "falados": [
+   "Mucosan"
+  ],
+  "pergunta_pura": false,
+  "nota": "leche al lado"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "rivotril 0,3 ml = 3 gotas?? le di 3 gotas a las 7",
+  "tomas": [
+   {
+    "nome": "Rivotril",
+    "dose": "3 gotas",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Rivotril"
+  ],
+  "pergunta_pura": false,
+  "nota": "duda de equivalencia, cuenta lo dado"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Nasonex 1 pulverización por lado, ayer a las 20:15",
+  "tomas": [
+   {
+    "nome": "Nasonex",
+    "dose": "2 pulverizaciones",
+    "h": "20:15"
+   }
+  ],
+  "falados": [
+   "Nasonex"
+  ],
+  "pergunta_pura": false,
+  "nota": "ayer, suma de lados"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Pídele al médico receta de Ventolin y cámara",
+  "tomas": [],
+  "falados": [
+   "Ventolin"
+  ],
+  "pergunta_pura": false,
+  "nota": "recado, sin toma"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "El Romilar está retirado para niños pequeños?",
+  "tomas": [],
+  "falados": [
+   "Romilar"
+  ],
+  "pergunta_pura": true,
+  "nota": "pregunta pura"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "no le deis nada con codeína por favor",
+  "tomas": [],
+  "falados": [
+   "codeína"
+  ],
+  "pergunta_pura": false,
+  "nota": "orden negativa"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "tenía que darle Septrin a las 14 y se me ha pasado por completo",
+  "tomas": [],
+  "falados": [
+   "Septrin"
+  ],
+  "pergunta_pura": false,
+  "nota": "olvidada, no dada"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "esta noche a las 21h Casenlax medio sobre",
+  "tomas": [],
+  "falados": [
+   "Casenlax"
+  ],
+  "pergunta_pura": false,
+  "nota": "futuro"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "Sekisan 9,95 € en la farmacia de abajo",
+  "tomas": [],
+  "falados": [
+   "Sekisan"
+  ],
+  "pergunta_pura": false,
+  "nota": "precio, el número no es una dosis"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "puré de calabacín y merluza, 180 g, 13:00",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "comida"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "teta 9 min dcha 11 min izda, 11:35",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "toma de pecho"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "caca explosiva 12:20, pis 14:00",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "pañales"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "biberón de 150 a las 7, otro de 180 a las 11",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "leche"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "siesta de 1h10 en la mochila mientras fregaba",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "sueño"
+ },
+ {
+  "l": "es",
+  "modo": "texto",
+  "t": "primer corte de pelo, no lloró nada",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "vida normal"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "me ha costado la vida, eh, la pastilla de Rifaldin no, el jarabe, Rifaldin jarabe, dos mililitros y cuarto, dos coma veinticinco, a las seis y media en ayunas, y ha hecho el pis naranja, que ya nos avisaron",
+  "tomas": [
+   {
+    "nome": "Rifaldin",
+    "dose": "2,25 ml",
+    "h": "06:30"
+   }
+  ],
+  "falados": [
+   "Rifaldin"
+  ],
+  "pergunta_pura": false,
+  "nota": "peligro 2,25/22,5; forma corregida"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "hoy la fisio, luego el Baclofeno, dos miligramos y medio, a las diez y veinte, machacadito en el yogur, y a las dos y veinte lo mismo, otros dos miligramos y medio, y está mucho más suelto de las piernas",
+  "tomas": [
+   {
+    "nome": "Baclofeno",
+    "dose": "2,5 mg",
+    "h": "10:20"
+   },
+   {
+    "nome": "Baclofeno",
+    "dose": "2,5 mg",
+    "h": "14:20"
+   }
+  ],
+  "falados": [
+   "Baclofeno"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos tomas iguales, peligro 2,5/25"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "hola soy la abuela, que ya le he dado al niño eso del bote naranja, lo que me dejaste apuntado, cinco mililitros, a las nueve y media, y se lo ha tomado como un campeón, luego una galletita, y hemos estado viendo pasar los coches desde la ventana, que le encanta el camión de la basura, y a las once le he cambiado, solo pis, y a la una menos cuarto se ha comido el puré, doscientos gramos lo menos, y ahora lo tengo aquí dormido encima desde hace media hora y no me atrevo ni a moverme, así que no me llames al fijo, hija",
+  "tomas": [
+   {
+    "nome": "eso del bote naranja",
+    "dose": "5 ml",
+    "h": "09:30"
+   }
+  ],
+  "falados": [
+   "eso del bote naranja"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "se ha puesto a convulsionar en mitad del salón, a la una y diecisiete, le he puesto el Stesolid de cinco miligramos por el culete, a la una y veinte, y a y veintitrés ya había parado, viene la ambulancia",
+  "tomas": [
+   {
+    "nome": "Stesolid",
+    "dose": "5 mg",
+    "h": "13:20"
+   }
+  ],
+  "falados": [
+   "Stesolid"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsión; tres horas, una es la toma"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "a ver, he dicho veinticinco y es dos y medio, dos coma cinco mililitros, del Ebastel, por las ronchas, a las doce y cinco, no me apuntes veinticinco que nos da algo a todos",
+  "tomas": [
+   {
+    "nome": "Ebastel",
+    "dose": "2,5 ml",
+    "h": "12:05"
+   }
+  ],
+  "falados": [
+   "Ebastel"
+  ],
+  "pergunta_pura": false,
+  "nota": "peligro 25/2,5"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "la seño de la guarde me ha dicho que le han dado la medicina a las doce como pedí, tres mililitros, que ha comido lentejas, dos platos, y que ha dormido desde la una hasta las dos y media",
+  "tomas": [
+   {
+    "nome": "medicina",
+    "dose": "3 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "medicina"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre, guardería"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "le puse el aerosol de Pulmicort, medio miligramo, a las seis menos diez de la mañana, diez minutitos con la mascarilla del pez, y luego dos puffs de salbutamol a las seis y cuarto porque seguía pitando",
+  "tomas": [
+   {
+    "nome": "Pulmicort",
+    "dose": "0,5 mg",
+    "h": "05:50"
+   },
+   {
+    "nome": "salbutamol",
+    "dose": "2 puffs",
+    "h": "06:15"
+   }
+  ],
+  "falados": [
+   "Pulmicort",
+   "salbutamol"
+  ],
+  "pergunta_pura": false,
+  "nota": "dificultad para respirar, dos medicamentos"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "nena, que me he liado, le he dado la dosis de tu hermano, seis mililitros de Junifen en vez de tres, hace veinte minutos, y ahora miro la caja y me tiemblan las manos, qué hacemos",
+  "tomas": [
+   {
+    "nome": "Junifen",
+    "dose": "6 ml",
+    "h": "14:40"
+   }
+  ],
+  "falados": [
+   "Junifen"
+  ],
+  "pergunta_pura": false,
+  "nota": "sobredosis con pregunta"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "ha comido kiwi, se le han hinchado los ojos y tose raro, le he dado Polaramine, dos mililitros y medio, a las dos y veinticinco, y salimos para urgencias ahora mismo, avisa a tu madre",
+  "tomas": [
+   {
+    "nome": "Polaramine",
+    "dose": "2,5 ml",
+    "h": "14:25"
+   }
+  ],
+  "falados": [
+   "Polaramine"
+  ],
+  "pergunta_pura": false,
+  "nota": "reacción alérgica"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el Depakine son uno coma dos mililitros por la mañana y uno coma cinco por la noche, así que anoche a las nueve uno coma cinco y hoy a las nueve uno coma dos, las dos dadas",
+  "tomas": [
+   {
+    "nome": "Depakine",
+    "dose": "1,5 ml",
+    "h": "21:00"
+   },
+   {
+    "nome": "Depakine",
+    "dose": "1,2 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Depakine"
+  ],
+  "pergunta_pura": false,
+  "nota": "ayer y hoy con dosis distintas"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "bueno el día ha sido, biberón a las siete, ciento ochenta, el hierro a las nueve, un mililitro, paseo hasta las once, el antibiótico a las doce, cuatro y medio mililitros, y desde entonces está dormido en el carro, bueno, con una pausa a la una y cuarto porque pasó una moto y se asustó, le di el chupete, le canté un poco y otra vez frito, y de temperatura bien, treinta y seis con nueve, se la miré a las once, y mañana si hace bueno vamos con mi hermana a la playa, dos horitas nada más, que el sol pega fuerte",
+  "tomas": [
+   {
+    "nome": "hierro",
+    "dose": "1 ml",
+    "h": "09:00"
+   },
+   {
+    "nome": "antibiótico",
+    "dose": "4,5 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "hierro",
+   "antibiótico"
+  ],
+  "pergunta_pura": false,
+  "nota": "relato del día"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "no me acuerdo del nombre, uno que empieza por ce, cefuroxima, eso, cefuroxima, tres mililitros con setenta y cinco, a las ocho menos cinco, y sabe a rayos porque me hizo una cara que ni te cuento",
+  "tomas": [
+   {
+    "nome": "cefuroxima",
+    "dose": "3,75 ml",
+    "h": "07:55"
+   }
+  ],
+  "falados": [
+   "cefuroxima"
+  ],
+  "pergunta_pura": false,
+  "nota": "nombre recordado a media frase"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el pequeño se cayó por las escaleras, tres escalones, a las doce, tiene un corte en la ceja, le di Gelocatil, tres mililitros y medio, a las doce y diez, y en el centro de salud le pusieron dos puntos",
+  "tomas": [
+   {
+    "nome": "Gelocatil",
+    "dose": "3,5 ml",
+    "h": "12:10"
+   }
+  ],
+  "falados": [
+   "Gelocatil"
+  ],
+  "pergunta_pura": false,
+  "nota": "caída, dos puntos es distractor"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "le puse las gotas de la nariz, dos en cada agujero, le aspiré los mocos, y a los cinco minutos se tomó ciento veinte sin parar, serían las siete, siete y poco de la mañana",
+  "tomas": [
+   {
+    "nome": "gotas de la nariz",
+    "dose": "4 gotas",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "gotas de la nariz"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora vaga, aceptable 07:00"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "que sepas que el omeprazol lo ha escupido entero dos veces, a las siete y a las siete y diez, un mililitro cada vez, a la tercera, siete y veinte, se lo ha tragado, un mililitro",
+  "tomas": [
+   {
+    "nome": "omeprazol",
+    "dose": "1 ml",
+    "h": "07:20"
+   }
+  ],
+  "falados": [
+   "omeprazol"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos intentos escupidos enteros no cuentan"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "mi marido se fue a trabajar y dejó una nota, Keppra dos mililitros seis cuarenta, Vimpat uno coma cinco también seis cuarenta, mamó bien, besos, así que apúntalo tal cual por favor",
+  "tomas": [
+   {
+    "nome": "Keppra",
+    "dose": "2 ml",
+    "h": "06:40"
+   },
+   {
+    "nome": "Vimpat",
+    "dose": "1,5 ml",
+    "h": "06:40"
+   }
+  ],
+  "falados": [
+   "Keppra",
+   "Vimpat"
+  ],
+  "pergunta_pura": false,
+  "nota": "nota leída, unidad implícita; aceptable Vimpat sin dosis"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el médico le bajó el Lasix de cero coma ocho a cero coma cinco, y hoy a las ocho ya le di los cero coma cinco mililitros, y ha mojado cuatro pañales desde entonces, cuatro",
+  "tomas": [
+   {
+    "nome": "Lasix",
+    "dose": "0,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Lasix"
+  ],
+  "pergunta_pura": false,
+  "nota": "dosis antigua distractora, peligro 0,5/5"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "los mocos verdes otra vez, hoy ha llevado Rhinomer a las ocho, y luego el jarabe ese de la hiedra, Prospantus, dos mililitros y medio, a las ocho y cuarto, y otra vez a las dos y cuarto",
+  "tomas": [
+   {
+    "nome": "Rhinomer",
+    "dose": "",
+    "h": "08:00"
+   },
+   {
+    "nome": "Prospantus",
+    "dose": "2,5 ml",
+    "h": "08:15"
+   },
+   {
+    "nome": "Prospantus",
+    "dose": "2,5 ml",
+    "h": "14:15"
+   }
+  ],
+  "falados": [
+   "Rhinomer",
+   "Prospantus"
+  ],
+  "pergunta_pura": false,
+  "nota": "agua de mar discutible"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "yo le di el paracetamol, la marca blanca, el de cien miligramos por mililitro, uno coma tres mililitros, a las tres de la madrugada, estaba a treinta y nine coma uno, y a las cuatro ya treinta y ocho",
+  "tomas": [
+   {
+    "nome": "paracetamol",
+    "dose": "1,3 ml",
+    "h": "03:00"
+   }
+  ],
+  "falados": [
+   "paracetamol"
+  ],
+  "pergunta_pura": false,
+  "nota": "error de voz (\"nine\"), concentración"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "ay señor, se ha bebido el jarabe del abuelo, el Bisolvon, el bote estaba casi vacío, dos deditos quedaban, no sé cuánto es eso, ha sido a las dos menos cuarto, está normal, jugando",
+  "tomas": [
+   {
+    "nome": "Bisolvon",
+    "dose": "",
+    "h": "13:45"
+   }
+  ],
+  "falados": [
+   "Bisolvon"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestión accidental, cantidad desconocida"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "tengo la cabeza loca, primero le di el Zitromax, a las nueve, cuatro mililitros, luego fui a darle el Estilsona y vi que quedaba poquísimo, ocho gotas saqué, a las nueve y cuarto, hay que comprar",
+  "tomas": [
+   {
+    "nome": "Zitromax",
+    "dose": "4 ml",
+    "h": "09:00"
+   },
+   {
+    "nome": "Estilsona",
+    "dose": "8 gotas",
+    "h": "09:15"
+   }
+  ],
+  "falados": [
+   "Zitromax",
+   "Estilsona"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos, compra al lado"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "dos supositorios lleva hoy, el primero a las seis de la mañana y el segundo ahora, de Febrectal, de trescientos miligramos no, de ciento cincuenta, los pequeños, y sigue con treinta y ocho y siete",
+  "tomas": [
+   {
+    "nome": "Febrectal",
+    "dose": "1 supositorio de 150 mg",
+    "h": "06:00"
+   },
+   {
+    "nome": "Febrectal",
+    "dose": "1 supositorio de 150 mg",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "Febrectal"
+  ],
+  "pergunta_pura": false,
+  "nota": "corrección de 300 a 150, ahora = 15:00"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "tomó pecho a las diez, tomó agüita a las once, tomó el sol a las doce y tomó la vitamina, seis gotas, a las doce y media, y ahora está tomándome el pelo porque no quiere dormirse",
+  "tomas": [
+   {
+    "nome": "vitamina",
+    "dose": "6 gotas",
+    "h": "12:30"
+   }
+  ],
+  "falados": [
+   "vitamina"
+  ],
+  "pergunta_pura": false,
+  "nota": "verbo \"tomó\" repetido"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "la Vero le dio la mitad de una cucharada de Dormidina infantil anoche a las diez, media cucharada sopera, sin preguntarme, y yo estoy que muerdo, el niño se despertó a las nueve con una modorra tremenda",
+  "tomas": [
+   {
+    "nome": "Dormidina",
+    "dose": "0,5 cucharada sopera",
+    "h": "22:00"
+   }
+  ],
+  "falados": [
+   "Dormidina"
+  ],
+  "pergunta_pura": false,
+  "nota": "ayer"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el oído le supuraba, así que gotas, cuatro, las del oído, a las ocho, y antiinflamatorio, cuatro mililitros, a las ocho y media, y el pediatra dice que de piscina nada en diez días",
+  "tomas": [
+   {
+    "nome": "gotas del oído",
+    "dose": "4 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "antiinflamatorio",
+    "dose": "4 ml",
+    "h": "08:30"
+   }
+  ],
+  "falados": [
+   "gotas del oído",
+   "antiinflamatorio"
+  ],
+  "pergunta_pura": false,
+  "nota": "dos sin nombre"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "ojo que son microgramos, eh, el Eutirox, veinticinco microgramos, no miligramos, en ayunas a las siete menos cuarto, y el biberón no se lo di hasta las siete y cuarto como nos dijeron",
+  "tomas": [
+   {
+    "nome": "Eutirox",
+    "dose": "25 mcg",
+    "h": "06:45"
+   }
+  ],
+  "falados": [
+   "Eutirox"
+  ],
+  "pergunta_pura": false,
+  "nota": "microgramos"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "le he dado dos dosis de Colikind, bueno de Reuteri, las gotas esas, cinco por la mañana a las ocho y cinco después de comer a la una y media, y de momento menos gases",
+  "tomas": [
+   {
+    "nome": "Reuteri",
+    "dose": "5 gotas",
+    "h": "08:00"
+   },
+   {
+    "nome": "Reuteri",
+    "dose": "5 gotas",
+    "h": "13:30"
+   }
+  ],
+  "falados": [
+   "Reuteri",
+   "Colikind"
+  ],
+  "pergunta_pura": false,
+  "nota": "nombre corregido"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "se quedó sin aire tosiendo, un perro parecía, abrí la ventana, le di Dacortin, medio comprimido de cinco, machacado, a la una y pico de la madrugada, y a la media hora ya respiraba mejor",
+  "tomas": [
+   {
+    "nome": "Dacortin",
+    "dose": "0,5 comprimido",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "Dacortin"
+  ],
+  "pergunta_pura": false,
+  "nota": "hora vaga, dificultad para respirar; aceptable 2,5 mg"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "en total de Apiretal lleva nueve mililitros hoy, tres a las cinco, tres a las nueve y tres a la una, o sea que hasta las cinco de la tarde no le toca ninguno más",
+  "tomas": [
+   {
+    "nome": "Apiretal",
+    "dose": "3 ml",
+    "h": "05:00"
+   },
+   {
+    "nome": "Apiretal",
+    "dose": "3 ml",
+    "h": "09:00"
+   },
+   {
+    "nome": "Apiretal",
+    "dose": "3 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Apiretal"
+  ],
+  "pergunta_pura": false,
+  "nota": "el total 9 no es una dosis"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el tapón blanco es el de la alergia y el azul el de la tos, le di del azul, dos mililitros, hace una hora y media, del blanco nada, que ese es por la noche",
+  "tomas": [
+   {
+    "nome": "el de la tos",
+    "dose": "2 ml",
+    "h": "13:30"
+   }
+  ],
+  "falados": [
+   "el de la tos",
+   "el de la alergia"
+  ],
+  "pergunta_pura": false,
+  "nota": "sin nombre, dos botes, uno no dado"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "le puse la mitad en cada moflete para que no se ahogara, dos y dos, cuatro mililitros de Augmentine, después del desayuno, que fue a las ocho y veinte, y se lo tragó todo por fin",
+  "tomas": [
+   {
+    "nome": "Augmentine",
+    "dose": "4 ml",
+    "h": "08:20"
+   }
+  ],
+  "falados": [
+   "Augmentine"
+  ],
+  "pergunta_pura": false,
+  "nota": "suma en una sola toma; hora aproximada, aceptable vacía"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "fíjate, treinta y siete con ocho a las diez, no le di nada, treinta y ocho con seis a las doce, ahí sí, cinco mililitros de lo de siempre, el Dalsy, y ahora treinta y siete",
+  "tomas": [
+   {
+    "nome": "Dalsy",
+    "dose": "5 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "Dalsy"
+  ],
+  "pergunta_pura": false,
+  "nota": "temperaturas con hora"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "ay que me la lías, no, no le des todavía el Junifen, que le toca a las cuatro, ponle un pañito fresco y dale agua, yo llego en veinte minutos y lo vemos juntas",
+  "tomas": [],
+  "falados": [
+   "Junifen"
+  ],
+  "pergunta_pura": false,
+  "nota": "orden de esperar"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "la vecina le da al suyo Dormidina para los viajes y tan contenta, y yo pues no lo veo, qué quieres que te diga, prefiero parar tres veces y cantar canciones todo el camino",
+  "tomas": [],
+  "falados": [
+   "Dormidina"
+  ],
+  "pergunta_pura": false,
+  "nota": "otro niño, opinión"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "oye, y si se me olvida una dosis del antibiótico, se la doy doble la siguiente o me la salto, porque he leído de todo en internet y cada uno dice una cosa distinta",
+  "tomas": [],
+  "falados": [
+   "antibiótico"
+  ],
+  "pergunta_pura": true,
+  "nota": "pregunta pura"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "mañana empezamos con el Ferro sol, medio vial en ayunas, me lo ha explicado la farmacéutica, que mancha los dientes, que se lo dé con pajita, así que hoy todavía nada de nada",
+  "tomas": [],
+  "falados": [
+   "Ferro sol"
+  ],
+  "pergunta_pura": false,
+  "nota": "empieza mañana"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "hemos ido al mercado, se ha comido un trozo de pan y medio plátano, ha saludado a todo el mundo, el pescadero le ha regalado un globo, y a la vuelta se ha dormido a la una",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "paseo"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "mamó a las seis, a las nueve y a las doce, unos quince minutos cada vez, ha hecho tres pises y una caca amarilla, y ahora está mirando el móvil de las ovejas tan tranquilo",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "día normal"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "le hemos dado brócoli por primera vez, la cara era un poema, lo ha chupado, lo ha tirado, lo ha vuelto a coger del suelo, y al final se ha comido tres arbolitos, a la una",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "comida"
+ },
+ {
+  "l": "es",
+  "modo": "conversa",
+  "t": "el baño a las siete y media de ayer, luego cuento, luego nana, y se durmió a las ocho y cuarto, se despertó solo una vez, a las cuatro, y tomó noventa mililitros de leche",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "noche; ml de leche"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "je lui ai filé l'antibio à 7h50, 6 ml",
+  "tomas": [
+   {
+    "nome": "antibio",
+    "dose": "6 ml",
+    "h": "07:50"
+   }
+  ],
+  "falados": [
+   "antibio"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom; antibiotique accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "refilé son sirop pour la toux, 1 c. à café, midi moins dix",
+  "tomas": [
+   {
+    "nome": "sirop pour la toux",
+    "dose": "1 cuillère à café",
+    "h": "11:50"
+   }
+  ],
+  "falados": [
+   "sirop pour la toux"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "le truc contre la fièvre, 3,5 ml, 11h15, il avait 38,8",
+  "tomas": [
+   {
+    "nome": "truc contre la fièvre",
+    "dose": "3,5 ml",
+    "h": "11:15"
+   }
+  ],
+  "falados": [
+   "truc contre la fièvre"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom, température"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "dose de 8h ok",
+  "tomas": [
+   {
+    "nome": "dose de 8h",
+    "dose": "",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "dose de 8h"
+  ],
+  "pergunta_pura": false,
+  "nota": "seule l'heure identifie la prise"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "gouttes dans les yeux, une de chaque côté, 9h et 13h",
+  "tomas": [
+   {
+    "nome": "gouttes dans les yeux",
+    "dose": "2 gouttes",
+    "h": "09:00"
+   },
+   {
+    "nome": "gouttes dans les yeux",
+    "dose": "2 gouttes",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "gouttes dans les yeux"
+  ],
+  "pergunta_pura": false,
+  "nota": "deux yeux, deux fois"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "cefpodoxim 4ml 8h",
+  "tomas": [
+   {
+    "nome": "cefpodoxime",
+    "dose": "4 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "cefpodoxime"
+  ],
+  "pergunta_pura": false,
+  "nota": "mal écrit"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Amoxi 250mg/5ml : donné 4,5 ml à 8h15",
+  "tomas": [
+   {
+    "nome": "amoxicilline",
+    "dose": "4,5 ml",
+    "h": "08:15"
+   }
+  ],
+  "falados": [
+   "amoxicilline"
+  ],
+  "pergunta_pura": false,
+  "nota": "la concentration n'est pas la dose"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "balancé un suppo de Dolko 150 à 4h du mat",
+  "tomas": [
+   {
+    "nome": "Dolko",
+    "dose": "1 suppositoire",
+    "h": "04:00"
+   }
+  ],
+  "falados": [
+   "Dolko"
+  ],
+  "pergunta_pura": false,
+  "nota": "150 sans unité"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "digoxine 0,5 ml 8h, zéro virgule cinq pas cinq",
+  "tomas": [
+   {
+    "nome": "digoxine",
+    "dose": "0,5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "digoxine"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 0,5/5"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "AU SECOURS j'ai donné 5 ml de digoxine au lieu de 0,5, y'a 5 min",
+  "tomas": [
+   {
+    "nome": "digoxine",
+    "dose": "5 ml",
+    "h": "14:55"
+   }
+  ],
+  "falados": [
+   "digoxine"
+  ],
+  "pergunta_pura": false,
+  "nota": "surdosage, compte ce qui a été donné"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "aerius 25 ml euh 2,5 ml ce matin 9h",
+  "tomas": [
+   {
+    "nome": "Aerius",
+    "dose": "2,5 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Aerius"
+  ],
+  "pergunta_pura": false,
+  "nota": "correction 25 vers 2,5"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Hemangiol 1,25 ml pendant le bib de 7h30, 150 bu",
+  "tomas": [
+   {
+    "nome": "Hemangiol",
+    "dose": "1,25 ml",
+    "h": "07:30"
+   }
+  ],
+  "falados": [
+   "Hemangiol"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 1,25/12,5, lait"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "captopril c'était 1,25 mg et pas 12,5, 6h45",
+  "tomas": [
+   {
+    "nome": "captopril",
+    "dose": "1,25 mg",
+    "h": "06:45"
+   }
+  ],
+  "falados": [
+   "captopril"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 1,25/12,5"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Buccolam 5mg 12h58, crise finie 13h01",
+  "tomas": [
+   {
+    "nome": "Buccolam",
+    "dose": "5 mg",
+    "h": "12:58"
+   }
+  ],
+  "falados": [
+   "Buccolam"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsion"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "tombé de la table à langer 9h30, Dafalgan 4 ml 9h45, il vomit depuis",
+  "tomas": [
+   {
+    "nome": "Dafalgan",
+    "dose": "4 ml",
+    "h": "09:45"
+   }
+  ],
+  "falados": [
+   "Dafalgan"
+  ],
+  "pergunta_pura": false,
+  "nota": "chute avec alarme"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Anapen 150 dans la cuisse 13h27, cacahuète",
+  "tomas": [
+   {
+    "nome": "Anapen",
+    "dose": "",
+    "h": "13:27"
+   }
+  ],
+  "falados": [
+   "Anapen"
+  ],
+  "pergunta_pura": false,
+  "nota": "anaphylaxie; 150 sans unité"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "fausse route avec le Josacine, 5 ml, 12h40, il retousse normal",
+  "tomas": [
+   {
+    "nome": "Josacine",
+    "dose": "5 ml",
+    "h": "12:40"
+   }
+  ],
+  "falados": [
+   "Josacine"
+  ],
+  "pergunta_pura": false,
+  "nota": "étouffement"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Primalan? non Atarax, 3 ml, 14h",
+  "tomas": [
+   {
+    "nome": "Atarax",
+    "dose": "3 ml",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Atarax",
+   "Primalan"
+  ],
+  "pergunta_pura": false,
+  "nota": "nom corrigé"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Urbanyl 2,5 mg + Micropakine 100 mg à 7h",
+  "tomas": [
+   {
+    "nome": "Urbanyl",
+    "dose": "2,5 mg",
+    "h": "07:00"
+   },
+   {
+    "nome": "Micropakine",
+    "dose": "100 mg",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Urbanyl",
+   "Micropakine"
+  ],
+  "pergunta_pura": false,
+  "nota": "deux antiépileptiques"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "1/2 sachet de Forlax ds 60 ml d'eau 10h",
+  "tomas": [
+   {
+    "nome": "Forlax",
+    "dose": "0,5 sachet",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "Forlax"
+  ],
+  "pergunta_pura": false,
+  "nota": "60 ml d'eau"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "4 bouffées d'Airomir 5h30, 4 bouffées 5h50, 4 à 6h10",
+  "tomas": [
+   {
+    "nome": "Airomir",
+    "dose": "4 bouffées",
+    "h": "05:30"
+   },
+   {
+    "nome": "Airomir",
+    "dose": "4 bouffées",
+    "h": "05:50"
+   },
+   {
+    "nome": "Airomir",
+    "dose": "4 bouffées",
+    "h": "06:10"
+   }
+  ],
+  "falados": [
+   "Airomir"
+  ],
+  "pergunta_pura": false,
+  "nota": "trois séries"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "mamie lui a collé un quart de Nautamine avant la voiture, 9h05",
+  "tomas": [
+   {
+    "nome": "Nautamine",
+    "dose": "0,25 comprimé",
+    "h": "09:05"
+   }
+  ],
+  "falados": [
+   "Nautamine"
+  ],
+  "pergunta_pura": false,
+  "nota": "fraction, verbe familier"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "il a bouffé 2 gélules de papy, du Kardégic je crois, 14h42",
+  "tomas": [
+   {
+    "nome": "Kardégic",
+    "dose": "2 gélules",
+    "h": "14:42"
+   }
+  ],
+  "falados": [
+   "Kardégic"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestion accidentelle, nom incertain"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Papa 5 ml de Zithromax 8h, moi 5 ml 8h25, on s'est pas parlé",
+  "tomas": [
+   {
+    "nome": "Zithromax",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Zithromax",
+    "dose": "5 ml",
+    "h": "08:25"
+   }
+  ],
+  "falados": [
+   "Zithromax"
+  ],
+  "pergunta_pura": false,
+  "nota": "double prise"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "ciloxan 2 gttes oreille droite 7h45",
+  "tomas": [
+   {
+    "nome": "Ciloxan",
+    "dose": "2 gouttes",
+    "h": "07:45"
+   }
+  ],
+  "falados": [
+   "Ciloxan"
+  ],
+  "pergunta_pura": false,
+  "nota": "abréviation, usage local"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Prorhinel puis Dérinox?? non juste Prorhinel 8h",
+  "tomas": [
+   {
+    "nome": "Prorhinel",
+    "dose": "",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Prorhinel",
+   "Dérinox"
+  ],
+  "pergunta_pura": false,
+  "nota": "lavage nasal, discutable"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Dépakine 200mg/ml, 0,8 ml matin 7h, 0,8 hier soir 19h",
+  "tomas": [
+   {
+    "nome": "Dépakine",
+    "dose": "0,8 ml",
+    "h": "07:00"
+   },
+   {
+    "nome": "Dépakine",
+    "dose": "0,8 ml",
+    "h": "19:00"
+   }
+  ],
+  "falados": [
+   "Dépakine"
+  ],
+  "pergunta_pura": false,
+  "nota": "concentration, hier et ce matin"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Lamictal 2 mg il y a trois quarts d'heure",
+  "tomas": [
+   {
+    "nome": "Lamictal",
+    "dose": "2 mg",
+    "h": "14:15"
+   }
+  ],
+  "falados": [
+   "Lamictal"
+  ],
+  "pergunta_pura": false,
+  "nota": "heure relative"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Mopral 5 à 6h",
+  "tomas": [
+   {
+    "nome": "Mopral",
+    "dose": "",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "Mopral"
+  ],
+  "pergunta_pura": false,
+  "nota": "5 sans unité, \"5 à 6h\" piégeux"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Primpéran 1 ml midi, revomi midi dix",
+  "tomas": [
+   {
+    "nome": "Primpéran",
+    "dose": "1 ml",
+    "h": "12:00"
+   }
+  ],
+  "falados": [
+   "Primpéran"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomi après, compte"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "fer 1,2 ml ac jus d'orange 10h20, pas de lait avant 11h",
+  "tomas": [
+   {
+    "nome": "fer",
+    "dose": "1,2 ml",
+    "h": "10:20"
+   }
+  ],
+  "falados": [
+   "fer"
+  ],
+  "pergunta_pura": false,
+  "nota": "générique"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Fluor 1 cp + D 3 gttes au réveil",
+  "tomas": [
+   {
+    "nome": "fluor",
+    "dose": "1 comprimé",
+    "h": ""
+   },
+   {
+    "nome": "vitamine D",
+    "dose": "3 gouttes",
+    "h": ""
+   }
+  ],
+  "falados": [
+   "fluor",
+   "vitamine D"
+  ],
+  "pergunta_pura": false,
+  "nota": "abrégé, heure vague"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "bu 70 ml de Picolite sur 200, vers 13h",
+  "tomas": [
+   {
+    "nome": "Picolite",
+    "dose": "70 ml",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Picolite"
+  ],
+  "pergunta_pura": false,
+  "nota": "réhydratation, bu 70 et non 200"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "la crème à la cortisone sur les plis, noisette, 11h",
+  "tomas": [
+   {
+    "nome": "crème à la cortisone",
+    "dose": "1 noisette",
+    "h": "11:00"
+   }
+  ],
+  "falados": [
+   "crème à la cortisone"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom; dose vide acceptée"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Solupred 5 mg 3 cps à 8h",
+  "tomas": [
+   {
+    "nome": "Solupred",
+    "dose": "3 comprimés",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Solupred"
+  ],
+  "pergunta_pura": false,
+  "nota": "15 mg accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "7,4 kg donc 3,7 ml d'ibuprofene 12h30",
+  "tomas": [
+   {
+    "nome": "ibuprofène",
+    "dose": "3,7 ml",
+    "h": "12:30"
+   }
+  ],
+  "falados": [
+   "ibuprofène"
+  ],
+  "pergunta_pura": false,
+  "nota": "poids à côté"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Fluvermal une cuillère mesure hier 18h",
+  "tomas": [
+   {
+    "nome": "Fluvermal",
+    "dose": "1 cuillère-mesure",
+    "h": "18:00"
+   }
+  ],
+  "falados": [
+   "Fluvermal"
+  ],
+  "pergunta_pura": false,
+  "nota": "hier"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "c'était prévu 12h mais donné 13h20, Oroken, 3 ml",
+  "tomas": [
+   {
+    "nome": "Oroken",
+    "dose": "3 ml",
+    "h": "13:20"
+   }
+  ],
+  "falados": [
+   "Oroken"
+  ],
+  "pergunta_pura": false,
+  "nota": "heure prévue et heure réelle"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Célestène 40, non 14 gouttes, 9h10",
+  "tomas": [
+   {
+    "nome": "Célestène",
+    "dose": "14 gouttes",
+    "h": "09:10"
+   }
+  ],
+  "falados": [
+   "Célestène"
+  ],
+  "pergunta_pura": false,
+  "nota": "40 corrigé en 14"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Titanoréine pour bébé mdr non, Mitosyl, 14h30",
+  "tomas": [
+   {
+    "nome": "Mitosyl",
+    "dose": "",
+    "h": "14:30"
+   }
+  ],
+  "falados": [
+   "Mitosyl",
+   "Titanoréine"
+  ],
+  "pergunta_pura": false,
+  "nota": "pommade, nom corrigé"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Rivotril 3 gouttes à 7, 3 gouttes à 14, reste 21",
+  "tomas": [
+   {
+    "nome": "Rivotril",
+    "dose": "3 gouttes",
+    "h": "07:00"
+   },
+   {
+    "nome": "Rivotril",
+    "dose": "3 gouttes",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "Rivotril"
+  ],
+  "pergunta_pura": false,
+  "nota": "21 h est à venir"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Lasilix 0,3 ml Aldactone 0,6 ml Hémangiol 1 ml le tout 8h",
+  "tomas": [
+   {
+    "nome": "Lasilix",
+    "dose": "0,3 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Aldactone",
+    "dose": "0,6 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Hemangiol",
+    "dose": "1 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Lasilix",
+   "Aldactone",
+   "Hemangiol"
+  ],
+  "pergunta_pura": false,
+  "nota": "trois petites doses"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "20 min pour avaler 2 ml de Bactrim, fini 7h55",
+  "tomas": [
+   {
+    "nome": "Bactrim",
+    "dose": "2 ml",
+    "h": "07:55"
+   }
+  ],
+  "falados": [
+   "Bactrim"
+  ],
+  "pergunta_pura": false,
+  "nota": "minutes en distracteur"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Pulmicort 0,25 pas 0,5 mg à 6h20",
+  "tomas": [
+   {
+    "nome": "Pulmicort",
+    "dose": "0,25 mg",
+    "h": "06:20"
+   }
+  ],
+  "falados": [
+   "Pulmicort"
+  ],
+  "pergunta_pura": false,
+  "nota": "correction de dose, unité commune"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "stérimar 2 pschitt chaque narine 14h50",
+  "tomas": [
+   {
+    "nome": "Stérimar",
+    "dose": "4 pschitts",
+    "h": "14:50"
+   }
+  ],
+  "falados": [
+   "Stérimar"
+  ],
+  "pergunta_pura": false,
+  "nota": "eau de mer, discutable; somme"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "le même antibio qu'hier 8h, 5 ml, donné aujourd'hui 8h aussi 5 ml",
+  "tomas": [
+   {
+    "nome": "antibio",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "antibio",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "antibio"
+  ],
+  "pergunta_pura": false,
+  "nota": "un hier, un aujourd'hui"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "la nounou dit \"médoc donné 11h40\", dose dose je sais pas",
+  "tomas": [
+   {
+    "nome": "médoc",
+    "dose": "",
+    "h": "11:40"
+   }
+  ],
+  "falados": [
+   "médoc"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom ni dose"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Eupantol 1/4 cp ecrasé 6h50, dodo 7h05",
+  "tomas": [
+   {
+    "nome": "Eupantol",
+    "dose": "0,25 comprimé",
+    "h": "06:50"
+   }
+  ],
+  "falados": [
+   "Eupantol"
+  ],
+  "pergunta_pura": false,
+  "nota": "fraction"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "vogalene 2,5ml 10h30 (gastro, 4 selles depuis 6h)",
+  "tomas": [
+   {
+    "nome": "Vogalène",
+    "dose": "2,5 ml",
+    "h": "10:30"
+   }
+  ],
+  "falados": [
+   "Vogalène"
+  ],
+  "pergunta_pura": false,
+  "nota": "selles en distracteur"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Euphon une demi cuillère à soupe 22h15 hier au soir",
+  "tomas": [
+   {
+    "nome": "Euphon",
+    "dose": "0,5 cuillère à soupe",
+    "h": "22:15"
+   }
+  ],
+  "falados": [
+   "Euphon"
+  ],
+  "pergunta_pura": false,
+  "nota": "hier"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Est-ce que le Nurofen périmé de 2 mois c'est grave ?",
+  "tomas": [],
+  "falados": [
+   "Nurofen"
+  ],
+  "pergunta_pura": true,
+  "nota": "question pure"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "ordonnance Orelox 3 ml matin et soir 5 jours, pharmacie fermée",
+  "tomas": [],
+  "falados": [
+   "Orelox"
+  ],
+  "pergunta_pura": false,
+  "nota": "ordonnance, pas commencée"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "jeter le vieux Clamoxyl du frigo",
+  "tomas": [],
+  "falados": [
+   "Clamoxyl"
+  ],
+  "pergunta_pura": false,
+  "nota": "à jeter"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "Pas de Smecta avant 2 ans, rappel du pédiatre",
+  "tomas": [],
+  "falados": [
+   "Smecta"
+  ],
+  "pergunta_pura": false,
+  "nota": "consigne"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "ce soir 20h : Singulair sachet",
+  "tomas": [],
+  "falados": [
+   "Singulair"
+  ],
+  "pergunta_pura": false,
+  "nota": "futur"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "il a tout recraché l'Augmentin dans l'évier, je retenterai",
+  "tomas": [],
+  "falados": [
+   "Augmentin"
+  ],
+  "pergunta_pura": false,
+  "nota": "tout recraché, ne compte pas"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "purée carotte jambon 200 g, 12h10",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "repas"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "tétée 7h, 10 min à droite seulement",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "tétée"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "couche pleine à craquer 13h35",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "couche"
+ },
+ {
+  "l": "fr",
+  "modo": "texto",
+  "t": "bib de 240 englouti à 11h",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "lait"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "coucou c'est mamie, alors je lui ai donné son petit médicament rose là, celui de la porte du frigo, une cuillère de cinq millilitres, il était neuf heures moins le quart, et après il a mangé sa compote, pomme poire, tout le pot, et puis on a regardé les oiseaux par la fenêtre, il a montré la mésange du doigt, à dix heures je l'ai changé, une grosse selle, et il a dormi de dix heures et demie à midi dans le petit lit de votre père, et moi pendant ce temps j'ai fait la soupe, voilà, ne vous pressez pas, rentrez doucement, il y a du verglas",
+  "tomas": [
+   {
+    "nome": "médicament rose",
+    "dose": "5 ml",
+    "h": "08:45"
+   }
+  ],
+  "falados": [
+   "médicament rose"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "il a fait une convulsion, tout raide, les lèvres bleues, à midi vingt-deux, j'ai mis le Valium dans les fesses, cinq milligrammes, à midi vingt-cinq, ça s'est arrêté à midi vingt-sept, le SAMU arrive",
+  "tomas": [
+   {
+    "nome": "Valium",
+    "dose": "5 mg",
+    "h": "12:25"
+   }
+  ],
+  "falados": [
+   "Valium"
+  ],
+  "pergunta_pura": false,
+  "nota": "convulsion, trois heures dont une de prise"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "attends j'ai dit vingt-cinq mais non, deux et demi, deux virgule cinq millilitres de Primalan, pour les plaques, à treize heures cinq, surtout tu notes pas vingt-cinq hein, deux et demi",
+  "tomas": [
+   {
+    "nome": "Primalan",
+    "dose": "2,5 ml",
+    "h": "13:05"
+   }
+  ],
+  "falados": [
+   "Primalan"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 25/2,5"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "la crèche a appelé, il avait trente-huit neuf à dix heures, ils lui ont passé un suppo à dix heures dix, cent milligrammes, et il s'est endormi vers onze heures, faut que j'aille le chercher",
+  "tomas": [
+   {
+    "nome": "suppo",
+    "dose": "100 mg",
+    "h": "10:10"
+   }
+  ],
+  "falados": [
+   "suppo"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom; suppositoire accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "on a fait la chambre d'inhalation, Flixotide deux bouffées à sept heures, Ventoline deux bouffées juste avant, à sept heures moins cinq, il a pleuré tout du long, quinze respirations qu'ils disent, tu parles",
+  "tomas": [
+   {
+    "nome": "Ventoline",
+    "dose": "2 bouffées",
+    "h": "06:55"
+   },
+   {
+    "nome": "Flixotide",
+    "dose": "2 bouffées",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Ventoline",
+   "Flixotide"
+  ],
+  "pergunta_pura": false,
+  "nota": "15 respirations en distracteur"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "bon ben j'ai fait une bêtise, la pipette c'était en kilos et moi j'ai cru que c'était en millilitres, donc il a eu la dose douze kilos de Dafalgan alors qu'il en fait six, à quatorze heures trente",
+  "tomas": [
+   {
+    "nome": "Dafalgan",
+    "dose": "dose 12 kg",
+    "h": "14:30"
+   }
+  ],
+  "falados": [
+   "Dafalgan"
+  ],
+  "pergunta_pura": false,
+  "nota": "surdosage, pipette graduée en kilos"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "elle a goûté des noix, en cinq minutes elle était couverte de plaques, l'œil fermé, alors Polaramine sirop, deux millilitres et demi, midi quarante, puis au téléphone le quinze a dit d'injecter l'Anapen, midi cinquante",
+  "tomas": [
+   {
+    "nome": "Polaramine",
+    "dose": "2,5 ml",
+    "h": "12:40"
+   },
+   {
+    "nome": "Anapen",
+    "dose": "",
+    "h": "12:50"
+   }
+  ],
+  "falados": [
+   "Polaramine",
+   "Anapen"
+  ],
+  "pergunta_pura": false,
+  "nota": "allergie; le 15 est le numéro d'urgence"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "le matin c'est la course, Micropakine un sachet de cent à sept heures, Urbanyl un demi-comprimé à sept heures aussi, et hop l'école, enfin la crèche, il a vomi dans la voiture à sept heures quarante",
+  "tomas": [
+   {
+    "nome": "Micropakine",
+    "dose": "1 sachet",
+    "h": "07:00"
+   },
+   {
+    "nome": "Urbanyl",
+    "dose": "0,5 comprimé",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Micropakine",
+   "Urbanyl"
+  ],
+  "pergunta_pura": false,
+  "nota": "vomi après; 100 sans unité, 100 mg accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "écoute je sais plus si je lui ai donné le Zymad ce matin, j'ai un trou, par contre le Gaviscon oui, sûr et certain, un millilitre et demi à dix heures et demie, après le biberon",
+  "tomas": [
+   {
+    "nome": "Gaviscon",
+    "dose": "1,5 ml",
+    "h": "10:30"
+   }
+  ],
+  "falados": [
+   "Gaviscon",
+   "Zymad"
+  ],
+  "pergunta_pura": false,
+  "nota": "une prise incertaine exclue"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "il est tombé du lit superposé, de haut, onze heures cinq, il a perdu connaissance quelques secondes, on lui avait donné son Zinnat à huit heures, cinq millilitres, je le dis au cas où l'hôpital demande",
+  "tomas": [
+   {
+    "nome": "Zinnat",
+    "dose": "5 ml",
+    "h": "08:00"
+   }
+  ],
+  "falados": [
+   "Zinnat"
+  ],
+  "pergunta_pura": false,
+  "nota": "chute grave, prise avant"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "alors les gouttes, pas celles du nez, celles des oreilles, trois dans la gauche, à huit heures, et trois à quatorze heures, et celles du nez je les ai pas faites parce qu'il coule plus",
+  "tomas": [
+   {
+    "nome": "gouttes des oreilles",
+    "dose": "3 gouttes",
+    "h": "08:00"
+   },
+   {
+    "nome": "gouttes des oreilles",
+    "dose": "3 gouttes",
+    "h": "14:00"
+   }
+  ],
+  "falados": [
+   "gouttes des oreilles",
+   "gouttes du nez"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom, une non donnée"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "je note tout, trois heures biberon cent cinquante, trois heures vingt Doliprane trois millilitres huit, sept heures biberon cent quatre-vingts, sept heures dix vitamine deux gouttes, et depuis dix heures il dort, trente-sept trois, enfin il s'est réveillé une fois à midi, il a bu cent vingt, il s'est rendormi à midi trente, et moi j'en ai profité pour prendre une douche de quatre minutes, un luxe, et là j'entends qu'il gigote alors je vais faire vite, la couche de treize heures était mouillée, celle de sept heures aussi, et on a rendez-vous pour la pesée vendredi à seize heures",
+  "tomas": [
+   {
+    "nome": "Doliprane",
+    "dose": "3,8 ml",
+    "h": "03:20"
+   },
+   {
+    "nome": "vitamine",
+    "dose": "2 gouttes",
+    "h": "07:10"
+   }
+  ],
+  "falados": [
+   "Doliprane",
+   "vitamine"
+  ],
+  "pergunta_pura": false,
+  "nota": "\"trois millilitres huit\" = 3,8"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "c'est le Lévothyrox, douze microgrammes et demi, soit un demi-comprimé de vingt-cinq, à six heures et quart à jeun, et le biberon à six heures quarante-cinq, comme l'endocrino a dit, voilà c'est fait",
+  "tomas": [
+   {
+    "nome": "Lévothyrox",
+    "dose": "12,5 mcg",
+    "h": "06:15"
+   }
+  ],
+  "falados": [
+   "Lévothyrox"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 12,5/1,25; 0,5 comprimé accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "son père a donné l'Amodex à huit heures, cinq millilitres, et là je viens d'en redonner cinq parce que je croyais que c'était la prise de quatorze heures, attends mais en fait c'est bon ça, oui, quinze heures, c'est bon",
+  "tomas": [
+   {
+    "nome": "Amodex",
+    "dose": "5 ml",
+    "h": "08:00"
+   },
+   {
+    "nome": "Amodex",
+    "dose": "5 ml",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "Amodex"
+  ],
+  "pergunta_pura": false,
+  "nota": "faux doute, deux prises valables"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "hier soir quarante de fièvre, on a fait Advil à vingt heures, quatre millilitres, Efferalgan à minuit, cinq millilitres, Advil encore à quatre heures, quatre millilitres, et ce matin plus rien, frais comme un gardon",
+  "tomas": [
+   {
+    "nome": "Advil",
+    "dose": "4 ml",
+    "h": "20:00"
+   },
+   {
+    "nome": "Efferalgan",
+    "dose": "5 ml",
+    "h": "00:00"
+   },
+   {
+    "nome": "Advil",
+    "dose": "4 ml",
+    "h": "04:00"
+   }
+  ],
+  "falados": [
+   "Advil",
+   "Efferalgan"
+  ],
+  "pergunta_pura": false,
+  "nota": "hier et cette nuit, 40 est la température"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "j'ai retrouvé la plaquette de pilules par terre, il en manque une, il l'a croquée devant moi, ma Microval, à onze heures vingt-cinq, le centre antipoison dit que c'est pas grave, un comprimé c'est rien",
+  "tomas": [
+   {
+    "nome": "Microval",
+    "dose": "1 comprimé",
+    "h": "11:25"
+   }
+  ],
+  "falados": [
+   "Microval"
+  ],
+  "pergunta_pura": false,
+  "nota": "ingestion accidentelle"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "je te jure la seringue m'a échappé, il devait avoir quatre millilitres de Pyostacine, enfin de Josacine, je sais jamais, bref, Josacine, il en a eu trois, le reste par terre, huit heures vingt",
+  "tomas": [
+   {
+    "nome": "Josacine",
+    "dose": "3 ml",
+    "h": "08:20"
+   }
+  ],
+  "falados": [
+   "Josacine",
+   "Pyostacine"
+  ],
+  "pergunta_pura": false,
+  "nota": "dose partielle, nom corrigé"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "ça sifflait tellement qu'on lui voyait les côtes, aérosol de Bricanyl, une dosette, à deux heures du matin, puis une autre à deux heures trente avec de l'Atrovent, une demi-dosette, et là enfin il a dormi",
+  "tomas": [
+   {
+    "nome": "Bricanyl",
+    "dose": "1 dosette",
+    "h": "02:00"
+   },
+   {
+    "nome": "Bricanyl",
+    "dose": "1 dosette",
+    "h": "02:30"
+   },
+   {
+    "nome": "Atrovent",
+    "dose": "0,5 dosette",
+    "h": "02:30"
+   }
+  ],
+  "falados": [
+   "Bricanyl",
+   "Atrovent"
+  ],
+  "pergunta_pura": false,
+  "nota": "détresse respiratoire"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "bah moi je suis la baby-sitter hein, il a eu son sirop marron, celui qui pue, deux virgule cinq millilitres, à treize heures trente comme c'était écrit sur le post-it, et on a fait de la pâte à modeler",
+  "tomas": [
+   {
+    "nome": "sirop marron",
+    "dose": "2,5 ml",
+    "h": "13:30"
+   }
+  ],
+  "falados": [
+   "sirop marron"
+  ],
+  "pergunta_pura": false,
+  "nota": "sans nom"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "alors le docteur a baissé l'Inexium de dix à cinq milligrammes, donc ce matin sept heures un demi-sachet, donc cinq milligrammes, et il a pas plus régurgité que d'habitude, une fois à neuf heures",
+  "tomas": [
+   {
+    "nome": "Inexium",
+    "dose": "5 mg",
+    "h": "07:00"
+   }
+  ],
+  "falados": [
+   "Inexium"
+  ],
+  "pergunta_pura": false,
+  "nota": "ancienne dose; 0,5 sachet accepté"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "la pédiatre m'a appelée à onze heures, la prise de sang est bonne, on continue le Ferrostrane, un millilitre cinq le matin, je l'avais déjà donné à neuf heures, un millilitre cinq, tout roule",
+  "tomas": [
+   {
+    "nome": "Ferrostrane",
+    "dose": "1,5 ml",
+    "h": "09:00"
+   }
+  ],
+  "falados": [
+   "Ferrostrane"
+  ],
+  "pergunta_pura": false,
+  "nota": "posologie répétée, une seule prise"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "il s'est étouffé avec un bout de saucisse, manœuvre et tout, à midi vingt, j'ai eu la peur de ma vie, je lui ai mis ses gouttes homéo après, cinq granules pardon, de l'Arnica, midi trente",
+  "tomas": [
+   {
+    "nome": "Arnica",
+    "dose": "5 granules",
+    "h": "12:30"
+   }
+  ],
+  "falados": [
+   "Arnica"
+  ],
+  "pergunta_pura": false,
+  "nota": "étouffement; \"gouttes\" corrigé en granules"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "Lucie a eu sa Josacine à huit heures, six millilitres, et Tom, donc le bébé, lui c'est que le Doliprane, trois millilitres, à huit heures dix, faut pas me mélanger les deux s'il te plaît",
+  "tomas": [
+   {
+    "nome": "Doliprane",
+    "dose": "3 ml",
+    "h": "08:10"
+   }
+  ],
+  "falados": [
+   "Doliprane",
+   "Josacine"
+  ],
+  "pergunta_pura": false,
+  "nota": "la prise de la sœur ne compte pas"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "je lui ai donné un demi-suppositoire de glycérine à neuf heures, rien, l'autre moitié à dix heures, toujours rien, et à onze heures j'ai massé le ventre et là miracle, il y en avait jusque dans le dos",
+  "tomas": [
+   {
+    "nome": "glycérine",
+    "dose": "0,5 suppositoire",
+    "h": "09:00"
+   },
+   {
+    "nome": "glycérine",
+    "dose": "0,5 suppositoire",
+    "h": "10:00"
+   }
+  ],
+  "falados": [
+   "glycérine"
+  ],
+  "pergunta_pura": false,
+  "nota": "deux moitiés à deux heures"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "sa dose de midi je l'ai faite à midi dix, c'est le Trileptal, un millilitre et quart, un virgule vingt-cinq donc, dans un petit-suisse, et il a repris deux petits-suisses derrière, quel gourmand",
+  "tomas": [
+   {
+    "nome": "Trileptal",
+    "dose": "1,25 ml",
+    "h": "12:10"
+   }
+  ],
+  "falados": [
+   "Trileptal"
+  ],
+  "pergunta_pura": false,
+  "nota": "risque 1,25/12,5, heure prévue et réelle"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "ça fait la troisième fois aujourd'hui que je mets du gel sur ses gencives, huit heures, onze heures et là maintenant, une petite noisette, du Dolodent, il mord tout ce qu'il trouve, même le chat",
+  "tomas": [
+   {
+    "nome": "Dolodent",
+    "dose": "1 noisette",
+    "h": "08:00"
+   },
+   {
+    "nome": "Dolodent",
+    "dose": "1 noisette",
+    "h": "11:00"
+   },
+   {
+    "nome": "Dolodent",
+    "dose": "1 noisette",
+    "h": "15:00"
+   }
+  ],
+  "falados": [
+   "Dolodent"
+  ],
+  "pergunta_pura": false,
+  "nota": "trois, maintenant = 15:00"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "franchement je suis au bout, il pleure depuis cinq heures, j'ai essayé Calmosine, une dosette à six heures, le bercement, la voiture, l'aspirateur, et c'est l'aspirateur qui a marché, je vous jure, à sept heures",
+  "tomas": [
+   {
+    "nome": "Calmosine",
+    "dose": "1 dosette",
+    "h": "06:00"
+   }
+  ],
+  "falados": [
+   "Calmosine"
+  ],
+  "pergunta_pura": false,
+  "nota": "autres essais non médicamenteux"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "le pharmacien m'a filé du Tiorfan nourrisson, dix milligrammes le sachet, un à neuf heures et un à treize heures, je les ai donnés dans la compote, et il a bu deux cents d'eau sucrée salée",
+  "tomas": [
+   {
+    "nome": "Tiorfan",
+    "dose": "1 sachet de 10 mg",
+    "h": "09:00"
+   },
+   {
+    "nome": "Tiorfan",
+    "dose": "1 sachet de 10 mg",
+    "h": "13:00"
+   }
+  ],
+  "falados": [
+   "Tiorfan"
+  ],
+  "pergunta_pura": false,
+  "nota": "1 sachet ou 10 mg acceptés"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "on était dans le train, il avait mal aux oreilles, j'avais que du Nurofen, donc quatre millilitres vers dix heures vingt, enfin le train partait à dix heures vingt, donc plutôt dix heures quarante",
+  "tomas": [
+   {
+    "nome": "Nurofen",
+    "dose": "4 ml",
+    "h": "10:40"
+   }
+  ],
+  "falados": [
+   "Nurofen"
+  ],
+  "pergunta_pura": false,
+  "nota": "heure corrigée"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "donc on arrête la Polydexa parce que ça le piquait, la dernière c'était ce matin huit heures, deux gouttes, et l'ORL passe à l'Oflocet, une dosette, que j'ai mise à onze heures et demie dans son cabinet",
+  "tomas": [
+   {
+    "nome": "Polydexa",
+    "dose": "2 gouttes",
+    "h": "08:00"
+   },
+   {
+    "nome": "Oflocet",
+    "dose": "1 dosette",
+    "h": "11:30"
+   }
+  ],
+  "falados": [
+   "Polydexa",
+   "Oflocet"
+  ],
+  "pergunta_pura": false,
+  "nota": "changement de traitement, les deux donnés"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "si jamais il remonte au-dessus de trente-huit cinq pendant que je suis au boulot, tu peux lui donner son Dafalgan, trois millilitres, mais là il a rien eu et il a pas de fièvre",
+  "tomas": [],
+  "falados": [
+   "Dafalgan"
+  ],
+  "pergunta_pura": false,
+  "nota": "conditionnel, rien donné"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "ma belle-mère m'a encore parlé de son huile de foie de morue, que ses enfants en prenaient tous les matins et n'étaient jamais malades, j'ai souri, j'ai dit oui oui, et on est partis",
+  "tomas": [],
+  "falados": [
+   "huile de foie de morue"
+  ],
+  "pergunta_pura": false,
+  "nota": "autres enfants, anecdote"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "dis donc, l'amoxicilline une fois reconstituée ça se garde combien de jours au frigo, sept ou quatorze, parce que la notice est partie à la poubelle et j'ai un doute maintenant",
+  "tomas": [],
+  "falados": [
+   "amoxicilline"
+  ],
+  "pergunta_pura": true,
+  "nota": "question pure"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "j'avais préparé la pipette de Célestène mais en relisant l'ordonnance j'ai vu que c'était à partir de demain matin, alors j'ai tout remis dans le flacon, enfin non je l'ai jeté, bref rien donné",
+  "tomas": [],
+  "falados": [
+   "Célestène"
+  ],
+  "pergunta_pura": false,
+  "nota": "préparé, pas donné"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "on est allés au parc avec les cousins, il a fait du toboggan sur mes genoux au moins dix fois, il riait aux éclats, puis goûter, un demi-yaourt et une clémentine, et sieste à treize heures",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "promenade"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "il a tété à six heures, à neuf heures et à midi et demi, à chaque fois un quart d'heure environ, trois couches mouillées, une selle normale, rien de spécial à signaler aujourd'hui, journée tranquille",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "journée normale"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "première nuit complète, de vingt heures à six heures trente, j'ai vérifié trois fois qu'il respirait tellement j'y croyais pas, et au réveil il a descendu deux cent dix de lait d'un coup",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "nuit et lait"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "on a essayé le vélo avec le siège bébé, vingt minutes le long du canal, il a dit coin coin aux canards, et à midi il a mangé des coquillettes au beurre avec les doigts",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "sortie"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "le bain à dix-huit heures hier, il a éclaboussé toute la salle de bain, puis histoire du loup, deux fois, il a réclamé encore, et il s'est endormi à vingt heures quinze avec son doudou lapin",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "bain et coucher, hier"
+ },
+ {
+  "l": "fr",
+  "modo": "conversa",
+  "t": "j'ai mis la gigoteuse deux et demi tog parce qu'il fait froid, dix-neuf dans la chambre, il a dormi de treize heures à quatorze heures quarante, réveil de bonne humeur, on va lire un livre",
+  "tomas": [],
+  "falados": [],
+  "pergunta_pura": false,
+  "nota": "\"2,5\" et 19 sans médicament"
+ }
+]

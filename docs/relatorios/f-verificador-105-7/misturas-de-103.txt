@@ -1,0 +1,934 @@
+✓ só answer.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só answer.js velho [texto]: T-104p um peso não para a app
+✓ só answer.js velho [texto]: T-104x a dose não vem escrita
+✓ só answer.js velho [texto]: T-104x a frase não se perde
+✓ só answer.js velho [texto]: nada gravado sem confirmação
+✓ só answer.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só answer.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só answer.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só answer.js velho [conversa]: T-104p um peso não para a app
+✓ só answer.js velho [conversa]: T-104x a dose não vem escrita
+✓ só answer.js velho [conversa]: T-104x a frase não se perde
+✓ só answer.js velho [conversa]: nada gravado sem confirmação
+✓ só answer.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só answer.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.css velho [texto]: a app abre com alguma coisa no ecrã
+✓ só app.css velho [texto]: T-104p um peso não para a app
+✓ só app.css velho [texto]: T-104x a dose não vem escrita
+✓ só app.css velho [texto]: T-104x a frase não se perde
+✓ só app.css velho [texto]: nada gravado sem confirmação
+✓ só app.css velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.css velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.css velho [conversa]: T-104p um peso não para a app
+✓ só app.css velho [conversa]: T-104x a dose não vem escrita
+✓ só app.css velho [conversa]: T-104x a frase não se perde
+✓ só app.css velho [conversa]: nada gravado sem confirmação
+✓ só app.css velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só app.js velho [texto]: T-104p um peso não para a app
+✓ só app.js velho [texto]: T-104x a dose não vem escrita
+✓ só app.js velho [texto]: T-104x a frase não se perde
+✓ só app.js velho [texto]: nada gravado sem confirmação
+✓ só app.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.js velho [conversa]: T-104p um peso não para a app
+✓ só app.js velho [conversa]: T-104x a dose não vem escrita
+✓ só app.js velho [conversa]: T-104x a frase não se perde
+✓ só app.js velho [conversa]: nada gravado sem confirmação
+✓ só app.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só askdata.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só askdata.js velho [texto]: T-104p um peso não para a app
+✓ só askdata.js velho [texto]: T-104x a dose não vem escrita
+✓ só askdata.js velho [texto]: T-104x a frase não se perde
+✓ só askdata.js velho [texto]: nada gravado sem confirmação
+✓ só askdata.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só askdata.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só askdata.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só askdata.js velho [conversa]: T-104p um peso não para a app
+✓ só askdata.js velho [conversa]: T-104x a dose não vem escrita
+✓ só askdata.js velho [conversa]: T-104x a frase não se perde
+✓ só askdata.js velho [conversa]: nada gravado sem confirmação
+✓ só askdata.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só askdata.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só assist.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só assist.js velho [texto]: T-104p um peso não para a app
+✓ só assist.js velho [texto]: T-104x a dose não vem escrita
+✓ só assist.js velho [texto]: T-104x a frase não se perde
+✓ só assist.js velho [texto]: nada gravado sem confirmação
+✓ só assist.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só assist.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só assist.js velho [conversa]: T-104p um peso não para a app
+✓ só assist.js velho [conversa]: T-104x a dose não vem escrita
+✓ só assist.js velho [conversa]: T-104x a frase não se perde
+✓ só assist.js velho [conversa]: nada gravado sem confirmação
+✓ só assist.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só backup.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só backup.js velho [texto]: T-104p um peso não para a app
+✓ só backup.js velho [texto]: T-104x a dose não vem escrita
+✓ só backup.js velho [texto]: T-104x a frase não se perde
+✓ só backup.js velho [texto]: nada gravado sem confirmação
+✓ só backup.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só backup.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só backup.js velho [conversa]: T-104p um peso não para a app
+✓ só backup.js velho [conversa]: T-104x a dose não vem escrita
+✓ só backup.js velho [conversa]: T-104x a frase não se perde
+✓ só backup.js velho [conversa]: nada gravado sem confirmação
+✓ só backup.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só caixa.js velho [texto]: diz que a atualização ficou a meio
+✓ só caixa.js velho [conversa]: diz que a atualização ficou a meio
+✓ só cloud.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só cloud.js velho [texto]: T-104p um peso não para a app
+✓ só cloud.js velho [texto]: T-104x a dose não vem escrita
+✓ só cloud.js velho [texto]: T-104x a frase não se perde
+✓ só cloud.js velho [texto]: nada gravado sem confirmação
+✓ só cloud.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só cloud.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só cloud.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só cloud.js velho [conversa]: T-104p um peso não para a app
+✓ só cloud.js velho [conversa]: T-104x a dose não vem escrita
+✓ só cloud.js velho [conversa]: T-104x a frase não se perde
+✓ só cloud.js velho [conversa]: nada gravado sem confirmação
+✓ só cloud.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só cloud.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só conversa.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só conversa.js velho [texto]: T-104p um peso não para a app
+✓ só conversa.js velho [texto]: T-104x a dose não vem escrita
+✓ só conversa.js velho [texto]: T-104x a frase não se perde
+✓ só conversa.js velho [texto]: nada gravado sem confirmação
+✓ só conversa.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só conversa.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só conversa.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só conversa.js velho [conversa]: T-104p um peso não para a app
+✓ só conversa.js velho [conversa]: T-104x a dose não vem escrita
+✓ só conversa.js velho [conversa]: T-104x a frase não se perde
+✓ só conversa.js velho [conversa]: nada gravado sem confirmação
+✓ só conversa.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só conversa.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só corrigir.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js velho [texto]: T-104p um peso não para a app
+✓ só corrigir.js velho [texto]: T-104x a dose não vem escrita
+✓ só corrigir.js velho [texto]: T-104x a frase não se perde
+✓ só corrigir.js velho [texto]: nada gravado sem confirmação
+✓ só corrigir.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só corrigir.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js velho [conversa]: T-104p um peso não para a app
+✓ só corrigir.js velho [conversa]: T-104x a dose não vem escrita
+✓ só corrigir.js velho [conversa]: T-104x a frase não se perde
+✓ só corrigir.js velho [conversa]: nada gravado sem confirmação
+✓ só corrigir.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só extras.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só extras.js velho [texto]: T-104p um peso não para a app
+✓ só extras.js velho [texto]: T-104x a dose não vem escrita
+✓ só extras.js velho [texto]: T-104x a frase não se perde
+✓ só extras.js velho [texto]: nada gravado sem confirmação
+✓ só extras.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só extras.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só extras.js velho [conversa]: T-104p um peso não para a app
+✓ só extras.js velho [conversa]: T-104x a dose não vem escrita
+✓ só extras.js velho [conversa]: T-104x a frase não se perde
+✓ só extras.js velho [conversa]: nada gravado sem confirmação
+✓ só extras.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só falado.js velho [texto]: diz que a atualização ficou a meio
+✓ só falado.js velho [conversa]: diz que a atualização ficou a meio
+✓ só frases.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só frases.js velho [texto]: T-104p um peso não para a app
+✓ só frases.js velho [texto]: T-104x a dose não vem escrita
+✓ só frases.js velho [texto]: T-104x a frase não se perde
+✓ só frases.js velho [texto]: nada gravado sem confirmação
+✓ só frases.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só frases.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só frases.js velho [conversa]: T-104p um peso não para a app
+✓ só frases.js velho [conversa]: T-104x a dose não vem escrita
+✓ só frases.js velho [conversa]: T-104x a frase não se perde
+✓ só frases.js velho [conversa]: nada gravado sem confirmação
+✓ só frases.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só hipoteses.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só hipoteses.js velho [texto]: T-104p um peso não para a app
+✓ só hipoteses.js velho [texto]: T-104x a dose não vem escrita
+✓ só hipoteses.js velho [texto]: T-104x a frase não se perde
+✓ só hipoteses.js velho [texto]: nada gravado sem confirmação
+✓ só hipoteses.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só hipoteses.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só hipoteses.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só hipoteses.js velho [conversa]: T-104p um peso não para a app
+✓ só hipoteses.js velho [conversa]: T-104x a dose não vem escrita
+✓ só hipoteses.js velho [conversa]: T-104x a frase não se perde
+✓ só hipoteses.js velho [conversa]: nada gravado sem confirmação
+✓ só hipoteses.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só hipoteses.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só i18n.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só i18n.js velho [texto]: T-104p um peso não para a app
+✓ só i18n.js velho [texto]: T-104x a dose não vem escrita
+✓ só i18n.js velho [texto]: T-104x a frase não se perde
+✓ só i18n.js velho [texto]: nada gravado sem confirmação
+✓ só i18n.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só i18n.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só i18n.js velho [conversa]: T-104p um peso não para a app
+✓ só i18n.js velho [conversa]: T-104x a dose não vem escrita
+✓ só i18n.js velho [conversa]: T-104x a frase não se perde
+✓ só i18n.js velho [conversa]: nada gravado sem confirmação
+✓ só i18n.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só index.html velho [texto]: diz que a atualização ficou a meio
+✓ só index.html velho [conversa]: diz que a atualização ficou a meio
+✓ só jsqr.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js velho [texto]: T-104p um peso não para a app
+✓ só jsqr.js velho [texto]: T-104x a dose não vem escrita
+✓ só jsqr.js velho [texto]: T-104x a frase não se perde
+✓ só jsqr.js velho [texto]: nada gravado sem confirmação
+✓ só jsqr.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só jsqr.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só jsqr.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js velho [conversa]: T-104p um peso não para a app
+✓ só jsqr.js velho [conversa]: T-104x a dose não vem escrita
+✓ só jsqr.js velho [conversa]: T-104x a frase não se perde
+✓ só jsqr.js velho [conversa]: nada gravado sem confirmação
+✓ só jsqr.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só jsqr.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só kb.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só kb.js velho [texto]: T-104p um peso não para a app
+✓ só kb.js velho [texto]: T-104x a dose não vem escrita
+✓ só kb.js velho [texto]: T-104x a frase não se perde
+✓ só kb.js velho [texto]: nada gravado sem confirmação
+✓ só kb.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só kb.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só kb.js velho [conversa]: T-104p um peso não para a app
+✓ só kb.js velho [conversa]: T-104x a dose não vem escrita
+✓ só kb.js velho [conversa]: T-104x a frase não se perde
+✓ só kb.js velho [conversa]: nada gravado sem confirmação
+✓ só kb.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só lang.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só lang.js velho [texto]: T-104p um peso não para a app
+✓ só lang.js velho [texto]: T-104x a dose não vem escrita
+✓ só lang.js velho [texto]: T-104x a frase não se perde
+✓ só lang.js velho [texto]: nada gravado sem confirmação
+✓ só lang.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só lang.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só lang.js velho [conversa]: T-104p um peso não para a app
+✓ só lang.js velho [conversa]: T-104x a dose não vem escrita
+✓ só lang.js velho [conversa]: T-104x a frase não se perde
+✓ só lang.js velho [conversa]: nada gravado sem confirmação
+✓ só lang.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só ledger.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só ledger.js velho [texto]: T-104p um peso não para a app
+✓ só ledger.js velho [texto]: T-104x a dose não vem escrita
+✓ só ledger.js velho [texto]: T-104x a frase não se perde
+✓ só ledger.js velho [texto]: nada gravado sem confirmação
+✓ só ledger.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só ledger.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só ledger.js velho [conversa]: T-104p um peso não para a app
+✓ só ledger.js velho [conversa]: T-104x a dose não vem escrita
+✓ só ledger.js velho [conversa]: T-104x a frase não se perde
+✓ só ledger.js velho [conversa]: nada gravado sem confirmação
+✓ só ledger.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só medidas.js velho [texto]: diz que a atualização ficou a meio
+✓ só medidas.js velho [conversa]: diz que a atualização ficou a meio
+✓ só nano.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só nano.js velho [texto]: T-104p um peso não para a app
+✓ só nano.js velho [texto]: T-104x a dose não vem escrita
+✓ só nano.js velho [texto]: T-104x a frase não se perde
+✓ só nano.js velho [texto]: nada gravado sem confirmação
+✓ só nano.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nano.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nano.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só nano.js velho [conversa]: T-104p um peso não para a app
+✓ só nano.js velho [conversa]: T-104x a dose não vem escrita
+✓ só nano.js velho [conversa]: T-104x a frase não se perde
+✓ só nano.js velho [conversa]: nada gravado sem confirmação
+✓ só nano.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só nano.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nlu.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só nlu.js velho [texto]: T-104p um peso não para a app
+✓ só nlu.js velho [texto]: T-104x a dose não vem escrita
+✓ só nlu.js velho [texto]: T-104x a frase não se perde
+✓ só nlu.js velho [texto]: nada gravado sem confirmação
+✓ só nlu.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nlu.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só nlu.js velho [conversa]: T-104p um peso não para a app
+✓ só nlu.js velho [conversa]: T-104x a dose não vem escrita
+✓ só nlu.js velho [conversa]: T-104x a frase não se perde
+✓ só nlu.js velho [conversa]: nada gravado sem confirmação
+✓ só nlu.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só npal.js velho [texto]: diz que a atualização ficou a meio
+✓ só npal.js velho [conversa]: diz que a atualização ficou a meio
+✓ só periodos.js velho [texto]: diz que a atualização ficou a meio
+✓ só periodos.js velho [conversa]: diz que a atualização ficou a meio
+✓ só rede.js velho [texto]: diz que a atualização ficou a meio
+✓ só rede.js velho [conversa]: diz que a atualização ficou a meio
+✓ só salvar.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só salvar.js velho [texto]: T-104p um peso não para a app
+✓ só salvar.js velho [texto]: T-104x a dose não vem escrita
+✓ só salvar.js velho [texto]: T-104x a frase não se perde
+✓ só salvar.js velho [texto]: nada gravado sem confirmação
+✓ só salvar.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só salvar.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só salvar.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só salvar.js velho [conversa]: T-104p um peso não para a app
+✓ só salvar.js velho [conversa]: T-104x a dose não vem escrita
+✓ só salvar.js velho [conversa]: T-104x a frase não se perde
+✓ só salvar.js velho [conversa]: nada gravado sem confirmação
+✓ só salvar.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só salvar.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vosk.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só vosk.js velho [texto]: T-104p um peso não para a app
+✓ só vosk.js velho [texto]: T-104x a dose não vem escrita
+✓ só vosk.js velho [texto]: T-104x a frase não se perde
+✓ só vosk.js velho [texto]: nada gravado sem confirmação
+✓ só vosk.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só vosk.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vosk.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só vosk.js velho [conversa]: T-104p um peso não para a app
+✓ só vosk.js velho [conversa]: T-104x a dose não vem escrita
+✓ só vosk.js velho [conversa]: T-104x a frase não se perde
+✓ só vosk.js velho [conversa]: nada gravado sem confirmação
+✓ só vosk.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só vosk.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vozfix.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só vozfix.js velho [texto]: T-104p um peso não para a app
+✓ só vozfix.js velho [texto]: T-104x a dose não vem escrita
+✓ só vozfix.js velho [texto]: T-104x a frase não se perde
+✓ só vozfix.js velho [texto]: nada gravado sem confirmação
+✓ só vozfix.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só vozfix.js velho [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vozfix.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só vozfix.js velho [conversa]: T-104p um peso não para a app
+✓ só vozfix.js velho [conversa]: T-104x a dose não vem escrita
+✓ só vozfix.js velho [conversa]: T-104x a frase não se perde
+✓ só vozfix.js velho [conversa]: nada gravado sem confirmação
+✓ só vozfix.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só vozfix.js velho [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só answer.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só answer.js novo [texto]: T-104p um peso não para a app
+✓ só answer.js novo [texto]: T-104x a frase não se perde
+✓ só answer.js novo [texto]: nada gravado sem confirmação
+✓ só answer.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só answer.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só answer.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só answer.js novo [conversa]: T-104p um peso não para a app
+✓ só answer.js novo [conversa]: T-104x a frase não se perde
+✓ só answer.js novo [conversa]: nada gravado sem confirmação
+✓ só answer.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só answer.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.css novo [texto]: a app abre com alguma coisa no ecrã
+✓ só app.css novo [texto]: T-104p um peso não para a app
+✓ só app.css novo [texto]: T-104x a frase não se perde
+✓ só app.css novo [texto]: nada gravado sem confirmação
+✓ só app.css novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.css novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.css novo [conversa]: T-104p um peso não para a app
+✓ só app.css novo [conversa]: T-104x a frase não se perde
+✓ só app.css novo [conversa]: nada gravado sem confirmação
+✓ só app.css novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só app.js novo [texto]: diz que a atualização ficou a meio
+✓ só app.js novo [conversa]: diz que a atualização ficou a meio
+✓ só askdata.js novo [texto]: diz que a atualização ficou a meio
+✓ só askdata.js novo [conversa]: diz que a atualização ficou a meio
+✓ só assist.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só assist.js novo [texto]: T-104p um peso não para a app
+✓ só assist.js novo [texto]: T-104x a frase não se perde
+✓ só assist.js novo [texto]: nada gravado sem confirmação
+✓ só assist.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só assist.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só assist.js novo [conversa]: T-104p um peso não para a app
+✓ só assist.js novo [conversa]: T-104x a frase não se perde
+✓ só assist.js novo [conversa]: nada gravado sem confirmação
+✓ só assist.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só backup.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só backup.js novo [texto]: T-104p um peso não para a app
+✓ só backup.js novo [texto]: T-104x a frase não se perde
+✓ só backup.js novo [texto]: nada gravado sem confirmação
+✓ só backup.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só backup.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só backup.js novo [conversa]: T-104p um peso não para a app
+✓ só backup.js novo [conversa]: T-104x a frase não se perde
+✓ só backup.js novo [conversa]: nada gravado sem confirmação
+✓ só backup.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só caixa.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só caixa.js novo [texto]: T-104p um peso não para a app
+✓ só caixa.js novo [texto]: T-104x a frase não se perde
+✓ só caixa.js novo [texto]: nada gravado sem confirmação
+✓ só caixa.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só caixa.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só caixa.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só caixa.js novo [conversa]: T-104p um peso não para a app
+✓ só caixa.js novo [conversa]: T-104x a frase não se perde
+✓ só caixa.js novo [conversa]: nada gravado sem confirmação
+✓ só caixa.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só caixa.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só cloud.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só cloud.js novo [texto]: T-104p um peso não para a app
+✓ só cloud.js novo [texto]: T-104x a frase não se perde
+✓ só cloud.js novo [texto]: nada gravado sem confirmação
+✓ só cloud.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só cloud.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só cloud.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só cloud.js novo [conversa]: T-104p um peso não para a app
+✓ só cloud.js novo [conversa]: T-104x a frase não se perde
+✓ só cloud.js novo [conversa]: nada gravado sem confirmação
+✓ só cloud.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só cloud.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só conversa.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só conversa.js novo [texto]: T-104p um peso não para a app
+✓ só conversa.js novo [texto]: T-104x a frase não se perde
+✓ só conversa.js novo [texto]: nada gravado sem confirmação
+✓ só conversa.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só conversa.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só conversa.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só conversa.js novo [conversa]: T-104p um peso não para a app
+✓ só conversa.js novo [conversa]: T-104x a frase não se perde
+✓ só conversa.js novo [conversa]: nada gravado sem confirmação
+✓ só conversa.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só conversa.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só corrigir.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js novo [texto]: T-104p um peso não para a app
+✓ só corrigir.js novo [texto]: T-104x a frase não se perde
+✓ só corrigir.js novo [texto]: nada gravado sem confirmação
+✓ só corrigir.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só corrigir.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js novo [conversa]: T-104p um peso não para a app
+✓ só corrigir.js novo [conversa]: T-104x a frase não se perde
+✓ só corrigir.js novo [conversa]: nada gravado sem confirmação
+✓ só corrigir.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só extras.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só extras.js novo [texto]: T-104p um peso não para a app
+✓ só extras.js novo [texto]: T-104x a frase não se perde
+✓ só extras.js novo [texto]: nada gravado sem confirmação
+✓ só extras.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só extras.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só extras.js novo [conversa]: T-104p um peso não para a app
+✓ só extras.js novo [conversa]: T-104x a frase não se perde
+✓ só extras.js novo [conversa]: nada gravado sem confirmação
+✓ só extras.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só falado.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só falado.js novo [texto]: T-104p um peso não para a app
+✓ só falado.js novo [texto]: T-104x a frase não se perde
+✓ só falado.js novo [texto]: nada gravado sem confirmação
+✓ só falado.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só falado.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só falado.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só falado.js novo [conversa]: T-104p um peso não para a app
+✓ só falado.js novo [conversa]: T-104x a frase não se perde
+✓ só falado.js novo [conversa]: nada gravado sem confirmação
+✓ só falado.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só falado.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só frases.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só frases.js novo [texto]: T-104p um peso não para a app
+✓ só frases.js novo [texto]: T-104x a frase não se perde
+✓ só frases.js novo [texto]: nada gravado sem confirmação
+✓ só frases.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só frases.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só frases.js novo [conversa]: T-104p um peso não para a app
+✓ só frases.js novo [conversa]: T-104x a frase não se perde
+✓ só frases.js novo [conversa]: nada gravado sem confirmação
+✓ só frases.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só hipoteses.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só hipoteses.js novo [texto]: T-104p um peso não para a app
+✓ só hipoteses.js novo [texto]: T-104x a frase não se perde
+✓ só hipoteses.js novo [texto]: nada gravado sem confirmação
+✓ só hipoteses.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só hipoteses.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só hipoteses.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só hipoteses.js novo [conversa]: T-104p um peso não para a app
+✓ só hipoteses.js novo [conversa]: T-104x a frase não se perde
+✓ só hipoteses.js novo [conversa]: nada gravado sem confirmação
+✓ só hipoteses.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só hipoteses.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só i18n.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só i18n.js novo [texto]: T-104p um peso não para a app
+✓ só i18n.js novo [texto]: T-104x a frase não se perde
+✓ só i18n.js novo [texto]: nada gravado sem confirmação
+✓ só i18n.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só i18n.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só i18n.js novo [conversa]: T-104p um peso não para a app
+✓ só i18n.js novo [conversa]: T-104x a frase não se perde
+✓ só i18n.js novo [conversa]: nada gravado sem confirmação
+✓ só i18n.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só index.html novo [texto]: a app abre com alguma coisa no ecrã
+✓ só index.html novo [texto]: T-104p um peso não para a app
+✓ só index.html novo [texto]: T-104x a frase não se perde
+✓ só index.html novo [texto]: nada gravado sem confirmação
+✓ só index.html novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só index.html novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só index.html novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só index.html novo [conversa]: T-104p um peso não para a app
+✓ só index.html novo [conversa]: T-104x a frase não se perde
+✓ só index.html novo [conversa]: nada gravado sem confirmação
+✓ só index.html novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só index.html novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só jsqr.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js novo [texto]: T-104p um peso não para a app
+✓ só jsqr.js novo [texto]: T-104x a frase não se perde
+✓ só jsqr.js novo [texto]: nada gravado sem confirmação
+✓ só jsqr.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só jsqr.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só jsqr.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js novo [conversa]: T-104p um peso não para a app
+✓ só jsqr.js novo [conversa]: T-104x a frase não se perde
+✓ só jsqr.js novo [conversa]: nada gravado sem confirmação
+✓ só jsqr.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só jsqr.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só kb.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só kb.js novo [texto]: T-104p um peso não para a app
+✓ só kb.js novo [texto]: T-104x a frase não se perde
+✓ só kb.js novo [texto]: nada gravado sem confirmação
+✓ só kb.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só kb.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só kb.js novo [conversa]: T-104p um peso não para a app
+✓ só kb.js novo [conversa]: T-104x a frase não se perde
+✓ só kb.js novo [conversa]: nada gravado sem confirmação
+✓ só kb.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só lang.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só lang.js novo [texto]: T-104p um peso não para a app
+✓ só lang.js novo [texto]: T-104x a frase não se perde
+✓ só lang.js novo [texto]: nada gravado sem confirmação
+✓ só lang.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só lang.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só lang.js novo [conversa]: T-104p um peso não para a app
+✓ só lang.js novo [conversa]: T-104x a frase não se perde
+✓ só lang.js novo [conversa]: nada gravado sem confirmação
+✓ só lang.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só ledger.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só ledger.js novo [texto]: T-104p um peso não para a app
+✓ só ledger.js novo [texto]: T-104x a dose não vem escrita
+✓ só ledger.js novo [texto]: T-104x a frase não se perde
+✓ só ledger.js novo [texto]: nada gravado sem confirmação
+✓ só ledger.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só ledger.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só ledger.js novo [conversa]: T-104p um peso não para a app
+✓ só ledger.js novo [conversa]: T-104x a dose não vem escrita
+✓ só ledger.js novo [conversa]: T-104x a frase não se perde
+✓ só ledger.js novo [conversa]: nada gravado sem confirmação
+✓ só ledger.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só medidas.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só medidas.js novo [texto]: T-104p um peso não para a app
+✓ só medidas.js novo [texto]: T-104x a frase não se perde
+✓ só medidas.js novo [texto]: nada gravado sem confirmação
+✓ só medidas.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só medidas.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só medidas.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só medidas.js novo [conversa]: T-104p um peso não para a app
+✓ só medidas.js novo [conversa]: T-104x a frase não se perde
+✓ só medidas.js novo [conversa]: nada gravado sem confirmação
+✓ só medidas.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só medidas.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nano.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só nano.js novo [texto]: T-104p um peso não para a app
+✓ só nano.js novo [texto]: T-104x a frase não se perde
+✓ só nano.js novo [texto]: nada gravado sem confirmação
+✓ só nano.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nano.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nano.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só nano.js novo [conversa]: T-104p um peso não para a app
+✓ só nano.js novo [conversa]: T-104x a frase não se perde
+✓ só nano.js novo [conversa]: nada gravado sem confirmação
+✓ só nano.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só nano.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nlu.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só nlu.js novo [texto]: T-104p um peso não para a app
+✓ só nlu.js novo [texto]: T-104x a frase não se perde
+✓ só nlu.js novo [texto]: nada gravado sem confirmação
+✓ só nlu.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só nlu.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só nlu.js novo [conversa]: T-104p um peso não para a app
+✓ só nlu.js novo [conversa]: T-104x a frase não se perde
+✓ só nlu.js novo [conversa]: nada gravado sem confirmação
+✓ só nlu.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só npal.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só npal.js novo [texto]: T-104p um peso não para a app
+✓ só npal.js novo [texto]: T-104x a frase não se perde
+✓ só npal.js novo [texto]: nada gravado sem confirmação
+✓ só npal.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só npal.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só npal.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só npal.js novo [conversa]: T-104p um peso não para a app
+✓ só npal.js novo [conversa]: T-104x a frase não se perde
+✓ só npal.js novo [conversa]: nada gravado sem confirmação
+✓ só npal.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só npal.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só periodos.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só periodos.js novo [texto]: T-104p um peso não para a app
+✓ só periodos.js novo [texto]: T-104x a frase não se perde
+✓ só periodos.js novo [texto]: nada gravado sem confirmação
+✓ só periodos.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só periodos.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só periodos.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só periodos.js novo [conversa]: T-104p um peso não para a app
+✓ só periodos.js novo [conversa]: T-104x a frase não se perde
+✓ só periodos.js novo [conversa]: nada gravado sem confirmação
+✓ só periodos.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só periodos.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só rede.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só rede.js novo [texto]: T-104p um peso não para a app
+✓ só rede.js novo [texto]: T-104x a dose não vem escrita
+✓ só rede.js novo [texto]: T-104x a frase não se perde
+✓ só rede.js novo [texto]: nada gravado sem confirmação
+✓ só rede.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só rede.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só rede.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só rede.js novo [conversa]: T-104p um peso não para a app
+✓ só rede.js novo [conversa]: T-104x a dose não vem escrita
+✓ só rede.js novo [conversa]: T-104x a frase não se perde
+✓ só rede.js novo [conversa]: nada gravado sem confirmação
+✓ só rede.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só rede.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só salvar.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só salvar.js novo [texto]: T-104p um peso não para a app
+✓ só salvar.js novo [texto]: T-104x a frase não se perde
+✓ só salvar.js novo [texto]: nada gravado sem confirmação
+✓ só salvar.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só salvar.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só salvar.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só salvar.js novo [conversa]: T-104p um peso não para a app
+✓ só salvar.js novo [conversa]: T-104x a frase não se perde
+✓ só salvar.js novo [conversa]: nada gravado sem confirmação
+✓ só salvar.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só salvar.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vosk.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só vosk.js novo [texto]: T-104p um peso não para a app
+✓ só vosk.js novo [texto]: T-104x a frase não se perde
+✓ só vosk.js novo [texto]: nada gravado sem confirmação
+✓ só vosk.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só vosk.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vosk.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só vosk.js novo [conversa]: T-104p um peso não para a app
+✓ só vosk.js novo [conversa]: T-104x a frase não se perde
+✓ só vosk.js novo [conversa]: nada gravado sem confirmação
+✓ só vosk.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só vosk.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vozfix.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só vozfix.js novo [texto]: T-104p um peso não para a app
+✓ só vozfix.js novo [texto]: T-104x a frase não se perde
+✓ só vozfix.js novo [texto]: nada gravado sem confirmação
+✓ só vozfix.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só vozfix.js novo [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ só vozfix.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só vozfix.js novo [conversa]: T-104p um peso não para a app
+✓ só vozfix.js novo [conversa]: T-104x a frase não se perde
+✓ só vozfix.js novo [conversa]: nada gravado sem confirmação
+✓ só vozfix.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só vozfix.js novo [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js [texto]: T-104p um peso não para a app
+✓ velhos: app.js [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js [texto]: T-104x a frase não se perde
+✓ velhos: app.js [texto]: nada gravado sem confirmação
+✓ velhos: app.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js [conversa]: T-104p um peso não para a app
+✓ velhos: app.js [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js [conversa]: T-104x a frase não se perde
+✓ velhos: app.js [conversa]: nada gravado sem confirmação
+✓ velhos: app.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js e o resto [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js e o resto [texto]: T-104p um peso não para a app
+✓ velhos: app.js e o resto [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js e o resto [texto]: T-104x a frase não se perde
+✓ velhos: app.js e o resto [texto]: nada gravado sem confirmação
+✓ velhos: app.js e o resto [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js e o resto [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js e o resto [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js e o resto [conversa]: T-104p um peso não para a app
+✓ velhos: app.js e o resto [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js e o resto [conversa]: T-104x a frase não se perde
+✓ velhos: app.js e o resto [conversa]: nada gravado sem confirmação
+✓ velhos: app.js e o resto [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js e o resto [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: ledger.js [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: ledger.js [texto]: T-104p um peso não para a app
+✓ velhos: ledger.js [texto]: T-104x a dose não vem escrita
+✓ velhos: ledger.js [texto]: T-104x a frase não se perde
+✓ velhos: ledger.js [texto]: nada gravado sem confirmação
+✓ velhos: ledger.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: ledger.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: ledger.js [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: ledger.js [conversa]: T-104p um peso não para a app
+✓ velhos: ledger.js [conversa]: T-104x a dose não vem escrita
+✓ velhos: ledger.js [conversa]: T-104x a frase não se perde
+✓ velhos: ledger.js [conversa]: nada gravado sem confirmação
+✓ velhos: ledger.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: ledger.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: ledger.js e o resto [texto]: diz que a atualização ficou a meio
+✓ velhos: ledger.js e o resto [conversa]: diz que a atualização ficou a meio
+✓ velhos: app.js ledger.js [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js [texto]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js ledger.js [texto]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js [texto]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js [conversa]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js ledger.js [conversa]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js [conversa]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js e o resto [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js e o resto [texto]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js e o resto [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js ledger.js e o resto [texto]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js e o resto [texto]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js e o resto [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js e o resto [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js e o resto [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js e o resto [conversa]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js e o resto [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js ledger.js e o resto [conversa]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js e o resto [conversa]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js e o resto [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js e o resto [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: rede.js [texto]: diz que a atualização ficou a meio
+✓ velhos: rede.js [conversa]: diz que a atualização ficou a meio
+✓ velhos: rede.js e o resto [texto]: diz que a atualização ficou a meio
+✓ velhos: rede.js e o resto [conversa]: diz que a atualização ficou a meio
+✓ velhos: app.js rede.js [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js rede.js [texto]: T-104p um peso não para a app
+✓ velhos: app.js rede.js [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js rede.js [texto]: T-104x a frase não se perde
+✓ velhos: app.js rede.js [texto]: nada gravado sem confirmação
+✓ velhos: app.js rede.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js rede.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js rede.js [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js rede.js [conversa]: T-104p um peso não para a app
+✓ velhos: app.js rede.js [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js rede.js [conversa]: T-104x a frase não se perde
+✓ velhos: app.js rede.js [conversa]: nada gravado sem confirmação
+✓ velhos: app.js rede.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js rede.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js rede.js e o resto [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js rede.js e o resto [texto]: T-104p um peso não para a app
+✓ velhos: app.js rede.js e o resto [texto]: T-104x a dose não vem escrita
+✓ velhos: app.js rede.js e o resto [texto]: T-104x a frase não se perde
+✓ velhos: app.js rede.js e o resto [texto]: nada gravado sem confirmação
+✓ velhos: app.js rede.js e o resto [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js rede.js e o resto [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js rede.js e o resto [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js rede.js e o resto [conversa]: T-104p um peso não para a app
+✓ velhos: app.js rede.js e o resto [conversa]: T-104x a dose não vem escrita
+✓ velhos: app.js rede.js e o resto [conversa]: T-104x a frase não se perde
+✓ velhos: app.js rede.js e o resto [conversa]: nada gravado sem confirmação
+✓ velhos: app.js rede.js e o resto [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js rede.js e o resto [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: ledger.js rede.js [texto]: diz que a atualização ficou a meio
+✓ velhos: ledger.js rede.js [conversa]: diz que a atualização ficou a meio
+✓ velhos: ledger.js rede.js e o resto [texto]: diz que a atualização ficou a meio
+✓ velhos: ledger.js rede.js e o resto [conversa]: diz que a atualização ficou a meio
+✓ velhos: app.js ledger.js rede.js [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js rede.js [texto]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js rede.js [texto]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js rede.js [texto]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js rede.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js rede.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js rede.js [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js rede.js [conversa]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js rede.js [conversa]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js rede.js [conversa]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js rede.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js rede.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js rede.js e o resto [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: a app abre com alguma coisa no ecrã
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: T-104p um peso não para a app
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: T-104x a frase não se perde
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: nada gravado sem confirmação
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ velhos: app.js ledger.js rede.js e o resto [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 0, velhos: askdata.js falado.js hipoteses.js i18n.js kb.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 0, velhos: askdata.js falado.js hipoteses.js i18n.js kb.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: T-104p um peso não para a app
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: T-104x a frase não se perde
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: nada gravado sem confirmação
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 1, velhos: app.css app.js assist.js backup.js caixa.js corrigir.js extras.js frases.js index.html jsqr.js lang.js ledger.js nlu.js npal.js rede.js vosk.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 2, velhos: answer.js app.css askdata.js assist.js backup.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js kb.js lang.js ledger.js medidas.js nano.js periodos.js rede.js salvar.js vosk.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 2, velhos: answer.js app.css askdata.js assist.js backup.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js kb.js lang.js ledger.js medidas.js nano.js periodos.js rede.js salvar.js vosk.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 3, velhos: answer.js extras.js lang.js npal.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 3, velhos: answer.js extras.js lang.js npal.js vozfix.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 4, velhos: backup.js cloud.js corrigir.js falado.js frases.js hipoteses.js kb.js lang.js ledger.js periodos.js rede.js vosk.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 4, velhos: backup.js cloud.js corrigir.js falado.js frases.js hipoteses.js kb.js lang.js ledger.js periodos.js rede.js vosk.js vozfix.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-104p um peso não para a app
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-104x a frase não se perde
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: nada gravado sem confirmação
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js jsqr.js kb.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 6, velhos: app.css i18n.js npal.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 6, velhos: app.css i18n.js npal.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 7, velhos: askdata.js conversa.js falado.js hipoteses.js i18n.js jsqr.js lang.js ledger.js nano.js npal.js vosk.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 7, velhos: askdata.js conversa.js falado.js hipoteses.js i18n.js jsqr.js lang.js ledger.js nano.js npal.js vosk.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: T-104p um peso não para a app
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: T-104x a frase não se perde
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: nada gravado sem confirmação
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 8, velhos: app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js frases.js hipoteses.js i18n.js jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js npal.js periodos.js rede.js salvar.js vozfix.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 9, velhos: askdata.js conversa.js frases.js nlu.js rede.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 9, velhos: askdata.js conversa.js frases.js nlu.js rede.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 10, velhos: answer.js app.css backup.js cloud.js conversa.js corrigir.js extras.js falado.js i18n.js index.html jsqr.js kb.js lang.js ledger.js nano.js npal.js rede.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 10, velhos: answer.js app.css backup.js cloud.js conversa.js corrigir.js extras.js falado.js i18n.js index.html jsqr.js kb.js lang.js ledger.js nano.js npal.js rede.js vozfix.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: T-104p um peso não para a app
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: T-104x a dose não vem escrita
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: T-104x a frase não se perde
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: nada gravado sem confirmação
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: T-104x a dose não vem escrita
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 11, velhos: app.css app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js medidas.js nlu.js npal.js periodos.js vosk.js vozfix.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 12, velhos: backup.js conversa.js corrigir.js index.html lang.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 12, velhos: backup.js conversa.js corrigir.js index.html lang.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: T-104p um peso não para a app
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: T-104x a frase não se perde
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: nada gravado sem confirmação
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 13, velhos: answer.js app.js backup.js cloud.js extras.js i18n.js kb.js ledger.js medidas.js nlu.js npal.js rede.js salvar.js vosk.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: T-104p um peso não para a app
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: T-104x a frase não se perde
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: nada gravado sem confirmação
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 14, velhos: answer.js app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js ledger.js nano.js nlu.js npal.js periodos.js rede.js vosk.js vozfix.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: T-104p um peso não para a app
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: T-104x a dose não vem escrita
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: T-104x a frase não se perde
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: nada gravado sem confirmação
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: T-104x a dose não vem escrita
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 15, velhos: conversa.js hipoteses.js nano.js vosk.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: T-104p um peso não para a app
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: T-104x a dose não vem escrita
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: T-104x a frase não se perde
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: nada gravado sem confirmação
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: T-104x a dose não vem escrita
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 16, velhos: app.js askdata.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js medidas.js nano.js nlu.js periodos.js rede.js salvar.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: a app abre com alguma coisa no ecrã
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-104p um peso não para a app
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-104x a frase não se perde
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: nada gravado sem confirmação
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [texto]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: a app abre com alguma coisa no ecrã
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-104p um peso não para a app
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-104x a frase não se perde
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: nada gravado sem confirmação
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ ao acaso 17, velhos: app.css app.js askdata.js assist.js backup.js caixa.js cloud.js conversa.js corrigir.js extras.js frases.js index.html jsqr.js kb.js ledger.js medidas.js nano.js npal.js periodos.js rede.js salvar.js vosk.js vozfix.js [conversa]: T-105u nenhum ficheiro novo chama o que o antigo não tem
+✓ ao acaso 18, velhos: answer.js askdata.js corrigir.js index.html npal.js salvar.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 18, velhos: answer.js askdata.js corrigir.js index.html npal.js salvar.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 19, velhos: app.css askdata.js caixa.js cloud.js corrigir.js falado.js hipoteses.js i18n.js index.html jsqr.js ledger.js medidas.js nano.js periodos.js rede.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 19, velhos: app.css askdata.js caixa.js cloud.js corrigir.js falado.js hipoteses.js i18n.js index.html jsqr.js ledger.js medidas.js nano.js periodos.js rede.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 20, velhos: answer.js app.css backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js lang.js ledger.js medidas.js nano.js npal.js salvar.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 20, velhos: answer.js app.css backup.js caixa.js cloud.js conversa.js corrigir.js extras.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js lang.js ledger.js medidas.js nano.js npal.js salvar.js vozfix.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 21, velhos: cloud.js medidas.js nano.js npal.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 21, velhos: cloud.js medidas.js nano.js npal.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 22, velhos: answer.js caixa.js corrigir.js extras.js falado.js frases.js i18n.js kb.js medidas.js periodos.js salvar.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 22, velhos: answer.js caixa.js corrigir.js extras.js falado.js frases.js i18n.js kb.js medidas.js periodos.js salvar.js vozfix.js [conversa]: diz que a atualização ficou a meio
+✓ ao acaso 23, velhos: answer.js app.css askdata.js assist.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js salvar.js vosk.js vozfix.js [texto]: diz que a atualização ficou a meio
+✓ ao acaso 23, velhos: answer.js app.css askdata.js assist.js backup.js cloud.js conversa.js corrigir.js falado.js frases.js hipoteses.js i18n.js index.html jsqr.js kb.js lang.js ledger.js medidas.js nano.js nlu.js salvar.js vosk.js vozfix.js [conversa]: diz que a atualização ficou a meio
+misturas: {"com confirmação":123,"com aviso":11,"recompõe-se":58,"102 inteira nas frases":0,"versão velha inteira na rede":66}
+
+930/930 passaram
+saida 0

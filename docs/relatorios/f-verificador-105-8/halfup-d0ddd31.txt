@@ -1,0 +1,14 @@
+✓ getRegistration nunca responde, sem rede: diz que os registos estão guardados, com botão, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":null},"presos":0}
+✓ normal: abre com os mesmos registos, e para
+✓ getRegistration recusa: abre com os mesmos registos, e para
+✗ getRegistration nunca responde, sem rede: com tudo bom, o botão abre a app com os mesmos registos · [{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":null}]
+✗ sessionStorage que esquece tudo, servidor sempre estragado: não há ciclo sem fim · {"nav":15,"abriu":false,"a":{"b":false,"t":"","ct":null},"er":["half an update: the page is loaded again","half an update: the page is loaded again"],"presos":0}
+     {"nav":15,"abriu":false,"a":{"b":false,"t":"","ct":null},"presos":0}
+✓ ficheiro antigo que o servidor nunca responde: abre com os mesmos registos, e para
+✓ halfT com lixo: []: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:28 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[]"},"presos":0}
+✗ getRegistration nunca responde: abre com os mesmos registos, e para · {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":null},"er":["half an update: the page is loaded again","LS is not defined"],"presos":0}
+     {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":null},"presos":0}
+
+5/8 passaram

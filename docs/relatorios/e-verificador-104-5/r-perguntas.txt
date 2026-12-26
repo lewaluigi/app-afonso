@@ -1,0 +1,124 @@
+FALTA  104 (pt) Quantos ml de brufen dei ontem?  esp /\b9 ml|\b9\b/
+     Perguntar | Fechar |  | Medicação · ontem | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | últimos 30 dias | 3 | 21/12/2026 23:07 · 3 ml | 21/12/2026 16:41 · 3 ml | 21/12/2026 08:37 · 3 ml | Brufen. | Registar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus 
+FALTA  104 (pt) Quantas vezes dei ibuprofeno ontem?  esp /\b3\b/
+     Perguntar | Fechar |  | Não há nenhum registo de «ibuprofeno». | Medicamentos nos registos: Biogaia, Ben-u-ron, Amoxicilina, Brufen. | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  104 (pt-BR) Quantos ml de Alivium dei ontem?  esp /\b9\b/
+     Perguntar | Fechar |  | Medicação · ontem | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | últimos 30 dias | 3 | 21/12/2026 23:07 · 3 ml | 21/12/2026 16:41 · 3 ml | 21/12/2026 08:37 · 3 ml | Alivium. | Registrar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos seu
+FALTA  104 (es) ¿Cuántos ml de Dalsy le di ayer?  esp /\b9\b/
+     Preguntar | Cerrar |  | Medicación · ayer | Temperatura | Medicación | hoy | esta noche | ayer | últimos 7 días | últimos 30 días | 3 | 21/12/2026 23:07 · 3 ml | 21/12/2026 16:41 · 3 ml | 21/12/2026 08:37 · 3 ml | Dalsy. | Registrar ahora | ¿Y de media? | ¿Cuándo fue el último? | Leer en voz alta | Lo entendí mal | Respuestas de
+FALTA  104 (fr) Ai-je donné de l'amoxicilline vendredi ?  esp /07:49/
+     Demander | Fermer |  | De quelle période parlez-vous ? | aujourd'hui | 7 derniers jours | 30 derniers jours | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  104 (fr) Combien de lait a-t-il bu dimanche ?  esp /350/
+     Demander | Fermer |  | De quelle période parlez-vous ? | aujourd'hui | 7 derniers jours | 30 derniers jours | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  104 (fr) Combien de ml d'Advil ai-je donné hier ?  esp /\b9\b/
+     Demander | Fermer |  | Traitement · hier | Température | Traitement | aujourd'hui | cette nuit | hier | 7 derniers jours | 30 derniers jours | 3 | 21/12/2026 23:07 · 3 ml | 21/12/2026 16:41 · 3 ml | 21/12/2026 08:37 · 3 ml | Advil. | Enregistrer maintenant | Et en moyenne ? | Quand était le dernier ? | Lire à voix haute | J'ai m
+104 76 perguntas, 7 a ver, 0 com sinal de outro
+FALTA  103 (pt) Quantas vezes dei brufen hoje?  esp /\b2\b/
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | 3 | Ontem a esta hora: 3. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | E ontem? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemó
+FALTA  103 (pt) Quantas vezes dei brufen ontem?  esp /\b3\b/
+     Perguntar | Fechar |  | Medicação · ontem | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | 4 | A média dos últimos 7 dias é 1,6 por dia. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado
+FALTA  103 (pt) Quantas doses de ben-u-ron dei no domingo?  esp /\b2\b/
+     Perguntar | Fechar |  | Queres saber de que período? | hoje | desde undefined | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+OUTRO  103 (pt) Quando foi o último ben-u-ron?  esp /12:53/
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Última toma | há 4h 37m | Foi às 15:23. | Brufen | 2,5 ml · dado | Registar agora | Quantos hoje? | E em média? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai 
+FALTA  103 (pt) A que horas dei a amoxicilina pela última vez?  esp /07:43/
+     Perguntar | Fechar |  | Queres saber… | Quando foi o último | O que diz o guia | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Já dei amoxicilina hoje?  esp /não foi dada|Ainda não/i
+     Perguntar | Fechar |  | Não há medicação configurada. | Abrir lembretes | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Já dei ben-u-ron hoje?  esp /Ainda não|não foi/i
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Não há medicação configurada. | Abrir lembretes | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Dei brufen no sábado?  esp /12:29/
+     Perguntar | Fechar |  | Queres saber… | Última toma | Medicação · hoje | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Dei amoxicilina na sexta?  esp /07:49/
+     Perguntar | Fechar |  | Queres saber… | O que diz o guia | Como fazer na app | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Quantos ml de brufen dei hoje?  esp /\b5 ml|\b5\b/
+     Perguntar | Fechar |  | Biberões · hoje | Refeições | Peito | Biberões | Sólidos | hoje | esta noite | ontem | últimos 7 dias | 345 ml | Em 3 biberões. | Ontem a esta hora: 475 ml. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | E ontem? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos t
+FALTA  103 (pt) Quantos ml de brufen dei ontem?  esp /\b9 ml|\b9\b/
+     Perguntar | Fechar |  | Biberões · ontem | Refeições | Peito | Biberões | Sólidos | hoje | esta noite | ontem | últimos 7 dias | 475 ml | Em 4 biberões. | A média dos últimos 7 dias é 153 ml por dia. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respost
+FALTA  103 (pt) Quanto leite bebeu no domingo?  esp /350/
+     Perguntar | Fechar |  | Queres saber de que período? | hoje | desde undefined | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Qual foi a febre mais alta esta semana?  esp /38[,.]7/
+     Perguntar | Fechar |  | Queres saber… | Temperatura · hoje | O que diz o guia | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Qual foi a temperatura mais alta nos últimos 7 dias?  esp /39[,.]1/
+     Perguntar | Fechar |  | Queres saber… | Temperatura · hoje | Última temperatura | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Bebeu mais leite ontem do que anteontem?  esp /475|350|125/
+     Perguntar | Fechar |  | Refeições · ontem · anteontem | Refeições | Peito | Biberões | Sólidos | 4 · 3 | O primeiro tem mais 1. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Quantos hoje? | E em média? | É normal? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui 
+FALTA  103 (pt) Quantas vezes dei brufen e ben-u-ron ontem?  esp /3/
+     Perguntar | Fechar |  | Medicação · ontem | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | 4 | A média dos últimos 7 dias é 1,6 por dia. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado
+OUTRO  103 (pt) Quando dei a última dose do antibiótico?  esp /07:43|antibi/i
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Última toma | há 4h 37m | Foi às 15:23. | Brufen | 2,5 ml · dado | Registar agora | Quantos hoje? | E em média? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai 
+FALTA  103 (pt) Que medicamentos dei hoje?  esp /07:11|15:23|Brufen/
+     Perguntar | Fechar |  | Queres saber… | Medicação · hoje | Última toma | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt) Dei brufen ontem à noite?  esp /23:07/
+     Perguntar | Fechar |  | Medicação · ontem · esta noite | Temperatura | Medicação | 4 · 0 | O primeiro tem mais 4. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Quantos hoje? | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o m
+FALTA  103 (pt) Ontem à noite dei brufen?  esp /23:07/
+     Perguntar | Fechar |  | Medicação · ontem · esta noite | Temperatura | Medicação | 4 · 0 | O primeiro tem mais 4. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Quantos hoje? | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o m
+FALTA  103 (en) Did I give Nurofen last night?  esp /23:07/
+     Ask | Close |  | No medication set up. | Open reminders | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+FALTA  103 (es) ¿Le di Dalsy anoche?  esp /23:07/
+     Preguntar | Cerrar |  | ¿Quieres saber… | Medicación · hoy | Última dosis | Otra cosa | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.
+FALTA  103 (fr) Ai-je donné l'Advil hier soir ?  esp /23:07/
+     Demander | Fermer |  | Vous voulez savoir… | Ce que dit le guide | Comment faire dans l'app | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (fr) Quelle était la température la plus haute sur les 7 derniers jours ?  esp /39,1/
+     Demander | Fermer |  | Vous voulez savoir… | Température · aujourd'hui | Dernière température | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (fr) Quel a été le pic de fièvre ces 7 derniers jours ?  esp /39,1/
+     Demander | Fermer |  | Vous voulez savoir… | Température · aujourd'hui | Ce que dit le guide | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (pt) E ontem à noite, dei brufen?  esp /23:07/
+     Perguntar | Fechar |  | Medicação · ontem · esta noite | Temperatura | Medicação | 4 · 0 | O primeiro tem mais 4. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Quantos hoje? | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o m
+OUTRO  103 (pt) Há quanto tempo dei o paracetamol?  esp /./
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Última toma | há 4h 37m | Foi às 15:23. | Brufen | 2,5 ml · dado | Registar agora | Quantos hoje? | E em média? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai 
+FALTA  103 (pt) Quantas vezes dei ibuprofeno ontem?  esp /\b3\b/
+     Perguntar | Fechar |  | Medicação · ontem | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | 4 | A média dos últimos 7 dias é 1,6 por dia. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | Respostas dos teus registos e do guia guardado
+FALTA  103 (pt-BR) Quantas vezes dei Alivium ontem?  esp /\b3\b/
+     Perguntar | Fechar |  | Quer saber… | Quantos foram | O que diz o guia | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos seus registros e do guia salvo no celular. Nada sai daqui. Não substitui o médico.
+OUTRO  103 (pt-BR) Quando dei Tylenol pela última vez?  esp /12:53/
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Última toma | há 4h 37m | Foi às 15:23. | Alivium | 2,5 ml · dado | Registrar agora | Quantos hoje? | E em média? | Ler em voz alta | Percebi mal | Respostas dos seus registros e do guia salvo no celular. Nada sai da
+FALTA  103 (pt-BR) Já dei Tylenol hoje?  esp /Ainda não|não foi/i
+     Perguntar | Fechar |  | Medicação · hoje | Temperatura | Medicação | hoje | esta noite | ontem | últimos 7 dias | Não há medicação configurada. | Abrir lembretes | Ler em voz alta | Percebi mal | Respostas dos seus registros e do guia salvo no celular. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt-BR) Quanto leite tomou no domingo?  esp /350/
+     Perguntar | Fechar |  | Quer saber de que período? | hoje | desde undefined | Outra coisa | Ler em voz alta | Percebi mal | Respostas dos seus registros e do guia salvo no celular. Nada sai daqui. Não substitui o médico.
+FALTA  103 (pt-BR) Quantos ml de Alivium dei ontem?  esp /\b9\b/
+     Perguntar | Fechar |  | Mamadeiras · ontem | Refeições | Peito | Mamadeiras | Sólidos | hoje | esta noite | ontem | últimos 7 dias | 475 ml | Em 4 mamadeiras. | A média dos últimos 7 dias é 153 ml por dia. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registrar agora | E em média? | Quando foi o último? | Ler em voz alta | Percebi mal | 
+FALTA  103 (en) How many times did I give Nurofen yesterday?  esp /\b3\b/
+     Ask | Close |  | No medication set up. | Open reminders | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+OUTRO  103 (en) When was the last Calpol?  esp /12:53/
+     Ask | Close |  | Medication · today | Temperature | Medication | today | tonight | yesterday | last 7 days | Last dose | 4h 37m ago | At 15:23. | Nurofen | 2.5 ml · given | Log now | How many today? | And on average? | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it.
+FALTA  103 (en) Did I give amoxicillin on Friday?  esp /07:49/
+     Ask | Close |  | No medication set up. | Open reminders | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+FALTA  103 (en) How much Nurofen did I give yesterday?  esp /\b9 ?ml|\b3\b/
+     Ask | Close |  | No medication set up. | Open reminders | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+FALTA  103 (en) How much milk did she drink on Sunday?  esp /350/
+     Ask | Close |  | Which period do you mean? | today | desde undefined | Something else | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+FALTA  103 (en) What was the highest temperature in the last 7 days?  esp /39\.1/
+     Ask | Close |  | Temperature · last 7 days · last 7 days | Temperature | Medication | 3 · 3 | Practically the same. | The most recent period isn't over yet. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | How many today? | And on average? | When was the last one? | Read aloud | I got this wrong | Answers from your records and the guide sto
+FALTA  103 (en) When did I last give the antibiotic?  esp /07:43|antibio/i
+     Ask | Close |  | Storing breast milk | Freshly expressed milk: | at room temperature (up to 25 °C): up to 4 hours; | in the fridge (4 °C), at the back and not in the door: up to 4 days; | in the freezer (-18 °C): best used within 6 months; up to 12 months is acceptable. | Thawed milk: | in the fridge: use within 24 hours of bein
+FALTA  103 (en) How long ago did I give Nurofen?  esp /4 ?h|15:23/
+     Ask | Close |  | No medication set up. | Open reminders | Read aloud | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.
+FALTA  103 (en) How many ml of Nurofen today?  esp /\b5\b/
+     Ask | Close |  | Bottles · today | Feeds | Breast | Bottles | Solids | today | tonight | yesterday | last 7 days | 345 ml | In 3 bottles. | Yesterday by this time: 475 ml. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Log now | And on average? | And yesterday? | When was the last one? | Read aloud | I got this wrong | Answers from your r
+FALTA  103 (es) ¿Cuántas veces le di Dalsy ayer?  esp /\b3\b/
+     Preguntar | Cerrar |  | Medicación · ayer | Temperatura | Medicación | hoy | esta noche | ayer | últimos 7 días | 4 | La media de los últimos 7 días es 1,6 al día. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registrar ahora | ¿Y de media? | ¿Cuándo fue el último? | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la
+OUTRO  103 (es) ¿Cuándo fue el último Apiretal?  esp /12:53/
+     Preguntar | Cerrar |  | Medicación · hoy | Temperatura | Medicación | hoy | esta noche | ayer | últimos 7 días | Última dosis | hace 4h 37m | A las 15:23. | Dalsy | 2,5 ml · dado | Registrar ahora | ¿Cuántos hoy? | ¿Y de media? | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. N
+FALTA  103 (es) ¿Le di amoxicilina el viernes?  esp /07:49/
+     Preguntar | Cerrar |  | ¿Quieres saber… | Lo que dice la guía | Cómo hacerlo en la app | Otra cosa | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.
+FALTA  103 (es) ¿Cuánta leche tomó el domingo?  esp /350/
+     Preguntar | Cerrar |  | ¿De qué período quieres saber? | hoy | desde undefined | Otra cosa | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.
+FALTA  103 (es) ¿Cuál fue la temperatura más alta de los últimos 7 días?  esp /39,1/
+     Preguntar | Cerrar |  | ¿Quieres saber… | Temperatura · hoy | Última temperatura | Otra cosa | Leer en voz alta | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.
+FALTA  103 (es) ¿Cuántos ml de Dalsy le di ayer?  esp /\b9\b/
+     Preguntar | Cerrar |  | Biberones · ayer | Tomas | Pecho | Biberones | Sólidos | hoy | esta noche | ayer | últimos 7 días | 475 ml | En 4 biberones. | La media de los últimos 7 días es 153 ml al día. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Registrar ahora | ¿Y de media? | ¿Cuándo fue el último? | Leer en voz alta | Lo entendí mal |
+FALTA  103 (fr) Combien de fois ai-je donné l'Advil hier ?  esp /\b3\b/
+     Demander | Fermer |  | Vous voulez savoir… | Combien il y en a eu | Ce que dit le guide | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+OUTRO  103 (fr) Quand était le dernier Doliprane ?  esp /12:53/
+     Demander | Fermer |  | Traitement · aujourd'hui | Température | Traitement | aujourd'hui | cette nuit | hier | 7 derniers jours | Dernière prise | il y a 4h 37m | C'était à 15:23. | Advil | 2,5 ml · donné | Enregistrer maintenant | Combien aujourd'hui ? | Et en moyenne ? | Lire à voix haute | J'ai mal compris | Réponses à partir
+FALTA  103 (fr) Ai-je donné de l'amoxicilline vendredi ?  esp /07:49/
+     Demander | Fermer |  | Vous voulez savoir… | Ce que dit le guide | Comment faire dans l'app | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (fr) Combien de lait a-t-il bu dimanche ?  esp /350/
+     Demander | Fermer |  | De quelle période parlez-vous ? | aujourd'hui | desde undefined | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (fr) Quelle était la température la plus haute des 7 derniers jours ?  esp /39,1/
+     Demander | Fermer |  | Vous voulez savoir… | Température · aujourd'hui | Dernière température | Autre chose | Lire à voix haute | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.
+FALTA  103 (fr) Combien de ml d'Advil ai-je donné hier ?  esp /\b9\b/
+     Demander | Fermer |  | Biberons · hier | Repas | Sein | Biberons | Solides | aujourd'hui | cette nuit | hier | 7 derniers jours | 475 ml | En 4 biberons. | La moyenne des 7 derniers jours est de 153 ml par jour. | 16 | 17 | 18 | 19 | 20 | 21 | 22 | Enregistrer maintenant | Et en moyenne ? | Quand était le dernier ? | Lire à voix
+103 76 perguntas, 54 a ver, 7 com sinal de outro

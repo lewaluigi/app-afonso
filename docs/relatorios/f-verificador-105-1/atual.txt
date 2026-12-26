@@ -1,0 +1,24 @@
+ok aparece a 400 ms: v105 em 1571 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 500 ms: v105 em 1552 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 600 ms: v105 em 1609 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 700 ms: v105 em 1543 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 800 ms: v105 em 1552 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 900 ms: v105 em 1536 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 1000 ms: v105 em 1557 ms, registos 5/5, recargas 1, erros 0  
+ok aparece a 1100 ms: v105 em 1535 ms, registos 5/5, recargas 1, erros 0  
+✗ aparece a 1200 ms: v104 em NUNCA ms, registos 5/5, recargas 0, erros 0  
+ok rede lenta 800 ms por ficheiro: v105 em 14353 ms, registos 5/5, recargas 1, erros 0  
+✗ rede lenta 2500 ms: v104 em NUNCA ms, registos 5/5, recargas 0, erros 0  
+ok texto por enviar: v105 em 512 ms, registos 5/5, recargas 1, erros 0  
+ok texto, 400 ms, rede lenta: v105 em 768 ms, registos 5/5, recargas 1, erros 0  
+✗ folha aberta: v105 em 511 ms, registos 5/5, recargas 3, erros 0  RECARREGOU COM TEXTO/FOLHA {"v":104,"n":5,"box":"","open":true}
+✗ folha aberta a 1200 ms: v105 em 1019 ms, registos 5/5, recargas 3, erros 0  RECARREGOU COM TEXTO/FOLHA {"v":104,"n":5,"box":"","open":true}
+ok falta falado.js (503): v105 em 17 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta caixa.js (503): v105 em 3 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta npal.js (503): v105 em 3 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta ledger.js (503): v105 em 2 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta app.js (503): v105 em 14 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta index.html (503): v105 em 3 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta sw.js (503): v105 em 16 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+ok falta i18n.js (503): v105 em 3 ms, registos 5/5, recargas 4, erros 0  com falta: v104 registos 5 navs 0
+maus 6

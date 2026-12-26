@@ -1,0 +1,110 @@
+$ python3 docs/relatorios/d-erros-103t.py   (código da app do commit c9f17b8, igual ao de 00ac705)
+base: passou · rede: 699/699
+R1 grava sem passar pela confirmação · apanhado · ✗ T-103t pt texto grava só depois da confirmação → {"ecras":["Percebi 1 registo | Cancelar | dei 5 ml de brufen às 14h | Corrigir o texto | Brufen | 5 ml · dado | Hoje | 
+R2 a negação e a correção não esvaziam a dose · NÃO APLICADO (0) · 
+R3 duas quantidades não esvaziam a dose · apanhado · ✗ T-103t pt m13 passar pelo formulário não dá a dose por certa → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":"5 ml"
+R4 dois medicamentos não esvaziam a dose · apanhado · ✗ T-103t pt dois nomes e uma toma: dose vazia → [{"name":"Protovit","dose":"12 gotas","h":"15:00","frase":"«Gurosan para a mãe, Protovit para o bebé: 12 gotas 9h»","opcoe
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","dose":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":[],"avisos":[],"repetida":false
+R6 sem aviso depois dos conselhos de saúde · apanhado · ✗ T-103t pt texto com sinais de alarme: confirmação ou aviso → {"ecras":["Perguntar | Fechar | tem febre de 40 e convulsões, dei 5 ml de brufen às 14h | Liga já para o 11
+R7 a mesma toma à mesma hora não pergunta · apanhado · ✗ T-103t pt texto mesma hora: pergunta antes → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":[],"avisos":[],"repetida":false,
+R8 um «sim» só guarda tudo em mãos livres · apanhado · ✗ T-103t pt mãos livres: a toma tem o seu próprio «sim» → {"a":[true,0],"b":[false,1,false],"c":1,"q":["Brufen, 5 ml · dado às 14:00. Guardo?"]}
+R9 mostra uma quantidade que ninguém disse · apanhado · ✗ T-103t pt texto só quantidades da frase «Dei 4 ml de brufen às 14h, não 2,5 ml» → [{"name":"Brufen","dose":"","h":"14:00","frase":"«Dei 4 ml de brufen às 14h, não 2,5 m
+R10 confirma sem dose · apanhado · ✗ T-103t pt sem unidade, sem dose ou no futuro não confirma → {"cancela":[0,0,"Nada foi guardado. A toma de Brufen não ficou registada.",false],"muda":[["3 ml","13:10"]],
+R11 cancelar não diz o que se perdeu · apanhado · ✗ T-103t pt cancelar não grava e diz o que se perdeu → [0,0,"",false]
+R12 a frase original não aparece · apanhado · ✗ T-103t pt texto letra grande e a frase original → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"","opcoes":[],"avisos":[],"repetida":false,"px":27.2}]
+R13 letra pequena · apanhado · ✗ T-103t pt texto letra grande e a frase original → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":[],"avisos":[],"repetida":f
+R15 parte por explicar sem aviso · apanhado · ✗ T-103t pt texto parte por explicar com verbo de dar: aviso «a avó deu-lhe o pó mágico às 10» → {"ecras":["Não percebi nenhum registo | Cancelar | 1 parte ficou por perc
+R16 segunda toma sem aviso · apanhado · ✗ T-103t pt texto segunda toma dita sem nome: aviso «dei 4 ml de brufen às 8h e às 14h tomou mais 4» → {"ecras":["Percebi 1 registo | Cancelar | 1 parte ficou por percebe
+R17 23:40 dito depois da meia-noite fica com a hora de agora · NÃO APLICADO (0) · 
+R18 toma contada dentro de uma pergunta (G1) · apanhado · ✗ T-103t pt G1 toma contada numa pergunta: «dei ben-u-ron há 2 horas posso dar brufen?» → []
+R19 o aviso só lê 300 letras (G2) · apanhado · ✗ T-103t pt G2 toma no fim de uma frase longa com alarme (texto) → ["Perguntar | Fechar | ele está com muita febre, 39,8, não para de chorar, está muito prostrado e com d
+R20 «Guardar sem dose» por baixo da barra (G3) · apanhado · ✗ T-103t pt G3 «Guardar sem dose» toca-se com o dedo
+R21 letra de vitamina que ninguém disse (G4) · apanhado · ✗ T-103t pt G4 nenhuma letra que ninguém disse: «dei vitamina e mudou a fralda» → ["Vitamina D","Falaste de Vitamina E, mas não ficou nenhuma toma. Queres registar?"]
+R22 a tarde não conta na hora (G5) · apanhado · ✗ T-103t pt G5 a hora com a tarde: «dei zorbaxil às 2 da tarde» → ["02:00","2026-12-22"]
+R23 ontem não conta (G5) · apanhado · ✗ T-103t pt G5 ontem à tarde: «dei zorbaxil ontem às 2 da tarde» → ["14:00","2026-12-22"]
+R24 um «sim» grava com a folha fechada (G6) · apanhado · ✗ T-103t pt G6 com a folha fechada um «sim» não grava → [true,0,{"ask":{"key":"brufen","name":"Brufen"}}]
+R25 hora mudada para cima de outra toma não pergunta (m7) · apanhado · ✗ T-103t pt m7 hora mudada para cima de outra toma pergunta → {"antes":false,"m7":false,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R27 dose mudada depois de confirmada (m9) · apanhado · ✗ T-103t pt m9 dose mudada depois de confirmada pede outra vez → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":false,"m12":[0,true],"m13":""}
+R28 o atalho da vitamina grava logo (m12) · apanhado · ✗ T-103t pt m12 o atalho da vitamina pede confirmação → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[1,false],"m13":""}
+R29 passar pelo formulário dá a dose por certa (m13) · apanhado · ✗ T-103t pt m13 passar pelo formulário não dá a dose por certa → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":"5 ml"
+R30 sem a linha «não percebi nenhum medicamento» · apanhado · ✗ T-103t pt a linha «não percebi nenhum medicamento»: «o truque da avó resultou muito bem» → ["Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | o troq
+R31 uma pergunta que fala de um medicamento não diz nada · apanhado · ✗ T-103t pt R1 pergunta com uma toma (texto): «acho que a avó já deu brufen dou também?» → ["Perguntar | Fechar | acho que a avó já deu brufen dou também? | Queres saber…
+R32 hora duvidosa sem pedido para a confirmar · apanhado · ✗ T-103t pt R2 hora certa ou por confirmar: «anteontem dei 5 ml de brufen às 10h» → [{"name":"Brufen","dose":"5 ml","h":"10:00","frase":"«anteontem dei 5 ml de brufen às 
+R14 nome desconhecido sem aviso · apanhado · ✗ T-103t pt dois nomes e uma toma: dose vazia → [{"name":"Protovit","dose":"12 gotas","h":"15:00","frase":"«Gurosan para a mãe, Protovit para o bebé: 12 gotas 9h»","opcoe
+30 de 32 apanhados
+
+R2 e R17 não tinham sido aplicados: o texto que procuravam no código mudou. Corrigidos os padrões e repetidos:
+$ python3 docs/relatorios/d-erros-103t.py R2,R17
+base: passou · rede: 699/699
+R2 a negação e a correção não esvaziam a dose · apanhado · ✗ T-103t pt texto dose vazia «enganei-me, brufen 4 ml» → [{"name":"Brufen","dose":"4 ml","h":"15:00","frase":"«enganei-me, brufen 4 ml»","opcoes":[],"avisos":[],"repetida
+R17 23:40 dito depois da meia-noite fica com a hora de agora · apanhado · ✗ T-103t pt texto nome, dose e hora na confirmação → [{"name":"Brufen","dose":"5 ml","h":"15:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":[],"avisos":["Confirma tam
+2 de 2 apanhados
+
+$ python3 docs/relatorios/d-erros-103t.py R5,R26,R33   (depois da terceira verificação)
+base: passou · rede: 741/741
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","dose":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":[],"avisos":[],"repetida":false
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+3 de 3 apanhados
+
+Código do commit fba3329, com a segunda guarda da dose (mdSimple). R2, R3 e R4 tiram agora as duas guardas; só com a antiga fora, a nova chega (R2, R3 e R4 «passavam»).
+$ python3 docs/relatorios/d-erros-103t.py R2,R3,R4,R5,R26,R33,R34,R29
+base: passou · rede: 765/765
+R2 a negação e a correção não esvaziam a dose · apanhado · ✗ T-103t pt texto dose vazia «enganei-me, brufen 4 ml» → [{"name":"Brufen","dose":"4 ml","h":"15:00","frase":"«enganei-me, brufen 4 ml»","opcoes":[],"avisos":[],"repetida
+R3 duas quantidades não esvaziam a dose · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+R4 dois medicamentos não esvaziam a dose · apanhado · ✗ T-103t pt dois nomes e uma toma: dose vazia → [{"name":"Protovit","dose":"12 gotas","h":"15:00","frase":"«Gurosan para a mãe, Protovit para o bebé: 12 gotas 9h»","opcoe
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","dose":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":[],"avisos":[],"repetida":false
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R29 passar pelo formulário dá a dose por certa (m13) · apanhado · ✗ T-103t pt m13 passar pelo formulário não dá a dose por certa → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":"5 ml"
+R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei parte dos 5 ml de brufen às 14h» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei parte dos 5 ml de brufen às 14h»","op
+R34 a quantidade longe do nome conta como dose (D1b) · passou · rede: 762/762
+7 de 8 apanhados
+
+R34 não tinha uma frase em que só contasse a distância; junta «dei brufen às 14h, 5 ml esta noite»:
+base: passou · rede: 767/767
+R34 a quantidade longe do nome conta como dose (D1b) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei brufen às 14h, 5 ml esta noite» → [{"name":"Brufen","dose":"5 ml","h":"14:00","frase":"«dei brufen às 14h, 5 ml esta noite»","opco
+1 de 1 apanhados
+
+## 24/12, commit 3c1b154 (T-103v): python3 docs/relatorios/d-erros-103t.py
+base: passou · rede: 942/942
+R1 grava sem passar pela confirmação · apanhado · ✗ T-103t pt texto grava só depois da confirmação → {"ecras":["Percebi 1 registo | Cancelar | dei 5 ml de brufen às 14h | Corrigir o texto | Brufen | dose por confirmar · 
+R2 a negação e a correção não esvaziam a dose · apanhado · ✗ T-103t pt texto dose vazia «enganei-me, brufen 4 ml» → [{"name":"Brufen","preenchida":"","ouvi":"4 ml","h":"15:00","frase":"«enganei-me, brufen 4 ml»","opcoes":["mdhear
+R3 duas quantidades não esvaziam a dose · apanhado · ✗ T-103t pt P4 a segunda toma é avisada e a hora fica 14:00: «dei 5 ml de brufen às 14h e 7 à menina» → [[{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","fras
+R4 dois medicamentos não esvaziam a dose · apanhado · ✗ T-103t pt dois nomes e uma toma: dose vazia → [{"name":"Protovit","preenchida":"","ouvi":"12 gotas","h":"15:00","frase":"«Gurosan para a mãe, Protovit para o bebé: 12 g
+R5 dose fora do habitual já escrita · apanhado · ✗ T-103t pt texto dose vazia «dei 30 ml de brufen» → [{"name":"Brufen","preenchida":"","ouvi":"30 ml","h":"15:00","frase":"«dei 30 ml de brufen»","opcoes":["mdheard","mdo
+R6 sem aviso depois dos conselhos de saúde · apanhado · ✗ T-103t pt texto com sinais de alarme: confirmação ou aviso → {"ecras":["Perguntar | Fechar | tem febre de 40 e convulsões, dei 5 ml de brufen às 14h | Liga já para o 11
+R7 a mesma toma à mesma hora não pergunta · apanhado · ✗ T-103t pt texto mesma hora: pergunta antes → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":["mdheard","mdot
+R8 um «sim» só guarda tudo em mãos livres · apanhado · ✗ T-103t pt T-103v mãos livres: «sim» não grava a toma, e a dose ouvida não é dita → {"a":[true,0],"b":[false,1,false],"c":1,"q":["Brufen, 5 ml · dado às 14:00. Guardo?"]
+R9 a dose vem preenchida com o que se ouviu (T-103v) · apanhado · ✗ T-103t pt T-103v (texto) campo vazio, três botões e a frase à vista → {"lista":"Brufendose por confirmar · dadoHoje×","campo":"5 ml","botoes":["Ouvi: 5 ml","Outra dose"
+R10 confirma sem escolher a dose (T-103v) · apanhado · ✗ T-103t pt sem unidade, sem dose ou no futuro não confirma → {"cancela":[0,0,"Nada foi guardado. A toma de Brufen não ficou registada.",false],"muda":[["3 ml","13:10"]],
+R11 cancelar não diz o que se perdeu · apanhado · ✗ T-103t pt cancelar não grava e diz o que se perdeu → [0,0,"",false]
+R12 a frase original não aparece · apanhado · ✗ T-103t pt texto letra grande e a frase original → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"","opcoes":["mdheard","mdother","mdnodose"],"avis
+R13 letra pequena · apanhado · ✗ T-103t pt texto letra grande e a frase original → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":["mdheard",
+R15 parte por explicar sem aviso · apanhado · ✗ T-103t pt texto parte por explicar com verbo de dar: aviso «a avó deu-lhe o pó mágico às 10» → {"ecras":["Não percebi nenhum registo | Cancelar | 1 parte ficou por perc
+R16 segunda toma sem aviso · apanhado · ✗ T-103t pt texto segunda toma dita sem nome: aviso «dei 4 ml de brufen às 8h e às 14h tomou mais 4» → {"ecras":["Percebi 1 registo | Cancelar | 1 parte ficou por percebe
+R17 23:40 dito depois da meia-noite fica com a hora de agora · apanhado · ✗ T-103t pt texto nome, dose e hora na confirmação → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"15:00","frase":"«dei 5 ml de brufen às 14h»","opcoes":["mdheard"
+R18 toma contada dentro de uma pergunta (G1) · apanhado · ✗ T-103t pt G1 toma contada numa pergunta: «dei ben-u-ron há 2 horas posso dar brufen?» → []
+R19 o aviso só lê 300 letras (G2) · apanhado · ✗ T-103t pt G2 toma no fim de uma frase longa com alarme (texto) → ["Perguntar | Fechar | ele está com muita febre, 39,8, não para de chorar, está muito prostrado e com d
+R20 os botões por baixo da barra (G3) · apanhado · ✗ T-103t pt-BR G3 «Não sei a dose» e «Confirmar toma» tocam-se com o dedo
+R21 letra de vitamina que ninguém disse (G4) · apanhado · ✗ T-103t pt G4 nenhuma letra que ninguém disse: «dei vitamina e mudou a fralda» → ["Vitamina D","Falaste de Vitamina E, mas não ficou nenhuma toma. Queres registar?"]
+R22 a tarde não conta na hora (G5) · apanhado · ✗ T-103t pt P4 os minutos continuam minutos: «dei 5 ml de brufen às 2 e 20 à tarde» → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"02:20","frase":"«dei 5 ml de br
+R23 ontem não conta (G5) · apanhado · ✗ T-103t pt G5 ontem à tarde: «dei zorbaxil ontem às 2 da tarde» → ["14:00","2026-12-22"]
+R24 um «sim» em mãos livres grava com o que se ouviu (T-103v) · apanhado · ✗ T-103t pt T-103v mãos livres: «sim» não grava a toma, e a dose ouvida não é dita → {"a":[true,0],"b":[true,0,true],"c":1,"q":["Brufen, dose por confirmar · dado às 14:0
+R25 hora mudada para cima de outra toma não pergunta (m7) · apanhado · ✗ T-103t pt m7 hora mudada para cima de outra toma pergunta → {"antes":false,"m7":false,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R26 a correção falada não esvazia a dose (m8) · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"5 ml","m8":"5 ml","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+R27 dose mudada depois de confirmada (m9) · apanhado · ✗ T-103t pt m9 dose mudada depois de confirmada pede outra vez → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":false,"m12":[0,true],"m13":""}
+R28 o atalho da vitamina grava logo (m12) · apanhado · ✗ T-103t pt m12 o atalho da vitamina pede confirmação → {"antes":false,"m7":true,"simples":"5 ml","m8":"","confirmada":true,"m9":true,"m12":[1,false],"m13":""}
+R29 o formulário de corrigir traz a dose ouvida (T-103v) · apanhado · ✗ T-103t pt T-103v (texto) corrigir não traz a dose escrita → {"lista":"Brufendose por confirmar · dadoHoje×","campo":"","botoes":["Ouvi: 5 ml","Outra dose","Não sei a do
+R35 «Não sei a dose» não chega para gravar (T-103v) · apanhado · ✗ T-103t pt texto dois medicamentos: duas confirmações, doses vazias → {"ecras":["Também foi às 10:00? | Cancelar | Brufen · dose por confirmar · dado · 10:00 | Sim, às 1
+R36 o botão «Ouvi» com uma quantidade incompleta (T-103v) · apanhado · ✗ T-103t pt D4 quantidade incompleta, dose vazia (texto): «dei vírgula cinco ml de brufen às 14h» → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"«
+R37 a lista mostra a dose por escolher (T-103v) · apanhado · ✗ T-103t pt T-103v (texto) a lista não mostra a dose por escolher → "Brufen5 ml · dadoHoje×"
+R38 escrever não desfaz «Não sei a dose» (T-103v) · apanhado · ✗ T-103t pt T-103v (texto) escrever desfaz «Não sei a dose» → {"lista":"Brufendose por confirmar · dadoHoje×","campo":"","botoes":["Ouvi: 5 ml","Outra dose","Não sei a do
+R39 a dose ouvida é dita em voz alta (T-103v) · apanhado · ✗ T-103t pt T-103v mãos livres: «sim» não grava a toma, e a dose ouvida não é dita → {"a":[true,0],"b":[false,0,true],"c":0,"q":["Brufen, dose por confirmar · dado às 14:
+R30 sem a linha «não percebi nenhum medicamento» · apanhado · ✗ T-103t pt a linha «não percebi nenhum medicamento»: «o truque da avó resultou muito bem» → ["Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | o troq
+R31 uma pergunta que fala de um medicamento não diz nada · apanhado · ✗ T-103t pt R1 pergunta com uma toma (texto): «acho que a avó já deu brufen dou também?» → ["Perguntar | Fechar | acho que a avó já deu brufen dou também? | Queres saber…
+R32 hora duvidosa sem pedido para a confirmar · apanhado · ✗ T-103t pt R2 hora certa ou por confirmar: «anteontem dei 5 ml de brufen às 10h» → [{"name":"Brufen","preenchida":"","ouvi":"","h":"10:00","frase":"«anteontem dei 5 ml d
+R33 dose escrita em frases que não são simples (D1) · apanhado · ✗ T-103t pt D4 quantidade incompleta, dose vazia (texto): «dei vírgula cinco ml de brufen às 14h» → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"«
+R34 a quantidade longe do nome conta como dose (D1b) · apanhado · ✗ T-103t pt D1 dose vazia (texto): «dei brufen às 14h, 5 ml esta noite» → [{"name":"Brufen","preenchida":"","ouvi":"5 ml","h":"14:00","frase":"«dei brufen às 14h, 5 ml es
+R14 nome desconhecido sem aviso · apanhado · ✗ T-103t pt m8 uma correção falada esvazia a dose → {"antes":false,"m7":true,"simples":"","m8":"","confirmada":true,"m9":true,"m12":[0,true],"m13":""}
+39 de 39 apanhados

@@ -1,0 +1,35 @@
+pt|neg|não tomou hoje o antibiótico
+pt|neg|não tomou ainda o antibiótico
+pt|neg|não lhe dei hoje a vitamina
+pt|neg|não lhe dei ontem o brufen
+pt|neg|mamou às nove, não tomou hoje o antibiótico
+pt|neg|mamou às nove e não tomou ainda o antibiótico
+pt|neg|estou cansada e não lhe dei hoje a vitamina
+pt|neg|o carro avariou e não tomou ainda o antibiótico
+pt|neg|fui trabalhar e não lhe dei hoje o brufen
+br|neg|não tomou hoje o antibiótico
+pt|dada|dei brufen às nove não dei a vitamina
+pt|dada|tomou brufen às nove não tomou a vitamina
+pt|dada|tomou o antibiótico às oito não tomou a vitamina
+pt|dada|dei brufen às nove não dei ben-u-ron
+pt|dada|dei brufen às nove não dei o antibiótico
+pt|dada|mamou às nove tomou brufen às dez não tomou o antibiótico
+pt|dada|tomou brufen às nove e não tomou o antibiótico
+pt|dada|tomou brufen às nove, não tomou o antibiótico
+pt|dada|tomou brufen às nove mas não tomou o antibiótico
+pt|dada|estou cansada tomou brufen às nove não tomou o antibiótico
+pt|dada|estou cansada, tomou brufen às nove e não tomou o antibiótico
+pt|dada|dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico
+pt|dada|não tomou o antibiótico tomou brufen às nove
+pt|dada|não tomou o antibiótico mas tomou brufen às nove
+pt|dada|esqueci-me da vitamina mas dei brufen às nove
+pt|dada|não dei brufen mais cedo, dei brufen às nove
+pt|dada|às oito não dei brufen, às nove dei brufen
+pt|dada|às oito não dei brufen mas dei brufen às nove
+pt|dada|não tomou brufen de manhã, tomou brufen às duas
+pt|dada|o irmão não tomou brufen, ele tomou brufen às nove
+pt|dada|o irmão tomou brufen às oito e o bebé tomou brufen às nove
+pt|dada|eu tomei brufen e o bebé também tomou brufen às nove
+pt|dada|o irmão tomou brufen e dei-lhe também às nove
+pt|dada|a mãe tomou ben-u-ron e o bebé tomou o xarope às nove
+pt|dada|o irmão está doente e tomou brufen às nove

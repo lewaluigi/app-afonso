@@ -1,0 +1,75 @@
+form {"kg":"4120"} => {"q":" Querias dizer 4,12 kg? Peso: está escrito 4120 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":""}
+form {"kg":"4.120"} => {"q":"","g":["4.12//"],"seq":[],"fim":["4.12//"],"aviso":0,"toast":""}
+form {"kg":"4 120"} => {"q":" Querias dizer 4,12 kg? Peso: está escrito 4120 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"4120,5"} => {"q":" Querias dizer 4,12 kg? Peso: está escrito 4120,5 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"41,2"} => {"q":" Querias dizer 4,12 kg? Peso: está escrito 41,2 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"412"} => {"q":" Querias dizer 4,12 kg? Peso: está escrito 412 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"0"} => {"q":"","g":[],"seq":[],"fim":[],"aviso":0,"toast":"Indica pelo menos uma medida"}
+form {"kg":"-4"} => {"q":"","g":[],"seq":[],"fim":[],"aviso":0,"toast":"Os valores não podem ser negativos"}
+form {"kg":"9"} => {"q":"","g":["9//"],"seq":[],"fim":["9//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"4120"} sem data => {"q":" Querias dizer 4,12 kg? Peso: está escrito 4120 kg. [Corrigir o número|*Sim, 4,12 kg]","g":[],"seq":["msyes"],"fim":["4.12//"],"aviso":0,"toast":"Guardado"}
+form {"kg":"41"} sem data => {"q":" Querias dizer 18,597 kg? Peso: está escrito 41 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 41 kg|*Sim, 18,597 kg|Era 4,1 kg]","g":[],"seq":["msyes"],"fim":["18.597//"],"aviso":0,"toast":"Guardado"}
+form {"cm":"563"} => {"q":" Querias dizer 56,3 cm? Comprimento: está escrito 563 cm. [Corrigir o número|*Sim, 56,3 cm]","g":[],"seq":["msyes"],"fim":["/56.3/"],"aviso":0,"toast":"Guardado"}
+form {"cm":"0,563"} => {"q":" Querias dizer 56,3 cm? Comprimento: está escrito 0,563 cm. [Corrigir o número|*Sim, 56,3 cm]","g":[],"seq":["msyes"],"fim":["/56.3/"],"aviso":0,"toast":"Guardado"}
+form {"cm":"5,63"} => {"q":" Este valor não é possível. Comprimento: está escrito 5,63 cm. [Corrigir o número]","g":[],"seq":[],"fim":[],"aviso":0,"toast":""}
+form {"cm":"5630"} => {"q":" Querias dizer 56,3 cm? Comprimento: está escrito 5630 cm. [Corrigir o número|*Sim, 56,3 cm]","g":[],"seq":["msyes"],"fim":["/56.3/"],"aviso":0,"toast":"Guardado"}
+form {"hc":"382"} => {"q":" Querias dizer 38,2 cm? Perímetro cefálico: está escrito 382 cm. [Corrigir o número|*Sim, 38,2 cm]","g":[],"seq":["msyes"],"fim":["//38.2"],"aviso":0,"toast":"Guardado"}
+form {"hc":"0,382"} => {"q":" Querias dizer 38,2 cm? Perímetro cefálico: está escrito 0,382 cm. [Corrigir o número|*Sim, 38,2 cm]","g":[],"seq":["msyes"],"fim":["//38.2"],"aviso":0,"toast":"Guardado"}
+form {"hc":"3,82"} => {"q":" Este valor não é possível. Perímetro cefálico: está escrito 3,82 cm. [Corrigir o número]","g":[],"seq":[],"fim":[],"aviso":0,"toast":""}
+form {"cm":"38","hc":"56"} => {"q":" Os dois valores estão trocados? Comprimento: 38 cm · Perímetro cefálico: 56 cm [Não, está certo|*Sim, trocar]","g":[],"seq":["msswap"],"fim":["/56/38"],"aviso":0,"toast":"Guardado"}
+form {"kg":"56","cm":"4,12"} => {"q":" Os dois valores estão trocados? Peso: 56 kg · Comprimento: 4,12 cm [Não, está certo|*Sim, trocar]","g":[],"seq":["msswap"],"fim":["4.12/56/"],"aviso":0,"toast":"Guardado"}
+form {"kg":"38","hc":"4,1"} => {"q":" Os dois valores estão trocados? Peso: 38 kg · Perímetro cefálico: 4,1 cm [Não, está certo|*Sim, trocar]","g":[],"seq":["msswap"],"fim":["4.1//38"],"aviso":0,"toast":"Guardado"}
+form {"kg":"4,12","cm":"38","hc":"56"} => {"q":" Os dois valores estão trocados? Comprimento: 38 cm · Perímetro cefálico: 56 cm [Não, está certo|*Sim, trocar]","g":[],"seq":["msswap"],"fim":["4.12/56/38"],"aviso":0,"toast":"Guardado"}
+form {"kg":"56","cm":"38","hc":"4,12"} => {"q":" Os dois valores estão trocados? Peso: 56 kg · Perímetro cefálico: 4,12 cm [Não, está certo|*Sim, trocar]","g":[],"seq":["msswap"," Os dois valores estão trocados? Comprimento: 38 cm · Perímetro cefálico: 56 cm [Não, está","msswap"],"fim":["4.12/56/38"],"aviso":0,"toast":"Guardado"}
+form {"cm":"56,3"} sem data => {"q":"","g":["/56.3/"],"seq":[],"fim":["/56.3/"],"aviso":0,"toast":"Guardado"}
+form {"cm":"563"} sem data => {"q":" Querias dizer 56,3 cm? Comprimento: está escrito 563 cm. [Corrigir o número|*Sim, 56,3 cm]","g":[],"seq":["msyes"],"fim":["/56.3/"],"aviso":0,"toast":"Guardado"}
+form {"hc":"382"} sem data => {"q":" Querias dizer 38,2 cm? Perímetro cefálico: está escrito 382 cm. [Corrigir o número|*Sim, 38,2 cm]","g":[],"seq":["msyes"],"fim":["//38.2"],"aviso":0,"toast":"Guardado"}
+0 dias | kg | 0.245 |  É mesmo 0,245 kg? Peso: está escrito 0,245 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 0,245 kg] | guardou
+0 dias | kg | 0.38 |  É mesmo 0,38 kg? Peso: está escrito 0,38 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 0,38 kg] | guardou
+0 dias | kg | 1.35 |  Querias dizer 0,612 kg? Peso: está escrito 1,35 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 1,35 kg|*Sim, 0,612 kg] | guardou
+0 dias | kg | 2.05 |  | guardou
+0 dias | kg | 6.9 |  Querias dizer 3,13 kg? Peso: está escrito 6,9 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 6,9 kg|*Sim, 3,13 kg] | guardou
+0 dias | kg | 10.2 |  Querias dizer 4,627 kg? Peso: está escrito 10,2 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 10,2 kg|*Sim, 4,627 kg] | guardou
+0 dias | cm | 22.5 |  Querias dizer 57,1 cm? Comprimento: está escrito 22,5 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 22,5 cm|*Sim, 57,1 cm] | guardou
+0 dias | cm | 31 |  Querias dizer 78,7 cm? Comprimento: está escrito 31 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 31 cm|*Sim, 78,7 cm] | guardou
+0 dias | cm | 66 |  É mesmo 66 cm? Comprimento: está escrito 66 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 66 cm] | guardou
+0 dias | hc | 17.5 |  Querias dizer 44,5 cm? Perímetro cefálico: está escrito 17,5 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 17,5 cm|*Sim, 44,5 cm] | guardou
+0 dias | hc | 22 |  Querias dizer 55,9 cm? Perímetro cefálico: está escrito 22 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 22 cm|*Sim, 55,9 cm] | guardou
+0 dias | hc | 42 |  É mesmo 42 cm? Perímetro cefálico: está escrito 42 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 42 cm] | guardou
+40 dias | kg | 0.9 |  Querias dizer 0,408 kg? Peso: está escrito 0,9 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 0,9 kg|*Sim, 0,408 kg] | guardou
+40 dias | kg | 1.72 |  Querias dizer 0,78 kg? Peso: está escrito 1,72 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 1,72 kg|*Sim, 0,78 kg] | guardou
+40 dias | kg | 2.4 |  Querias dizer 1,089 kg? Peso: está escrito 2,4 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 2,4 kg|*Sim, 1,089 kg] | guardou
+40 dias | kg | 8.3 |  Querias dizer 3,765 kg? Peso: está escrito 8,3 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 8,3 kg|*Sim, 3,765 kg] | guardou
+40 dias | cm | 33 |  Querias dizer 83,8 cm? Comprimento: está escrito 33 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 33 cm|*Sim, 83,8 cm] | guardou
+40 dias | cm | 40 |  É mesmo 40 cm? Comprimento: está escrito 40 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 40 cm] | guardou
+40 dias | cm | 69 |  É mesmo 69 cm? Comprimento: está escrito 69 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 69 cm] | guardou
+40 dias | hc | 25 |  Querias dizer 63,5 cm? Perímetro cefálico: está escrito 25 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 25 cm|*Sim, 63,5 cm] | guardou
+40 dias | hc | 47 |  É mesmo 47 cm? Perímetro cefálico: está escrito 47 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 47 cm] | guardou
+3 meses | kg | 1.9 |  Querias dizer 0,862 kg? Peso: está escrito 1,9 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 1,9 kg|*Sim, 0,862 kg] | guardou
+3 meses | kg | 3.1 |  Querias dizer 1,406 kg? Peso: está escrito 3,1 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 3,1 kg|*Sim, 1,406 kg] | guardou
+3 meses | kg | 11.4 |  Querias dizer 5,171 kg? Peso: está escrito 11,4 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 11,4 kg|*Sim, 5,171 kg] | guardou
+3 meses | cm | 42 |  É mesmo 42 cm? Comprimento: está escrito 42 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 42 cm] | guardou
+3 meses | cm | 77 |  É mesmo 77 cm? Comprimento: está escrito 77 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 77 cm] | guardou
+3 meses | hc | 29 |  É mesmo 29 cm? Perímetro cefálico: está escrito 29 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 29 cm] | guardou
+3 meses | hc | 52 |  É mesmo 52 cm? Perímetro cefálico: está escrito 52 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 52 cm] | guardou
+8 meses | kg | 4.1 |  Querias dizer 1,86 kg? Peso: está escrito 4,1 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 4,1 kg|*Sim, 1,86 kg] | guardou
+8 meses | kg | 16.8 |  Querias dizer 7,62 kg? Peso: está escrito 16,8 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 16,8 kg|*Sim, 7,62 kg] | guardou
+8 meses | cm | 54 |  É mesmo 54 cm? Comprimento: está escrito 54 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 54 cm] | guardou
+8 meses | cm | 86 |  É mesmo 86 cm? Comprimento: está escrito 86 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 86 cm] | guardou
+8 meses | hc | 36 |  | guardou
+8 meses | hc | 55 |  É mesmo 55 cm? Perímetro cefálico: está escrito 55 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 55 cm] | guardou
+14 meses | kg | 5.3 |  Querias dizer 2,404 kg? Peso: está escrito 5,3 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 5,3 kg|*Sim, 2,404 kg] | guardou
+14 meses | kg | 21.5 |  Querias dizer 9,752 kg? Peso: está escrito 21,5 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 21,5 kg|*Sim, 9,752 kg] | guardou
+14 meses | cm | 60 |  É mesmo 60 cm? Comprimento: está escrito 60 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 60 cm] | guardou
+14 meses | cm | 98 |  É mesmo 98 cm? Comprimento: está escrito 98 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 98 cm] | guardou
+3 anos | kg | 7.9 |  Querias dizer 3,583 kg? Peso: está escrito 7,9 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 7,9 kg|*Sim, 3,583 kg] | guardou
+3 anos | kg | 31 |  Querias dizer 14,061 kg? Peso: está escrito 31 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 31 kg|*Sim, 14,061 kg] | guardou
+3 anos | cm | 76 |  É mesmo 76 cm? Comprimento: está escrito 76 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 76 cm] | guardou
+3 anos | cm | 118 |  É mesmo 118 cm? Comprimento: está escrito 118 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|*É mesmo 118 cm] | guardou
+sem data | kg | 0.52 |  Querias dizer 0,236 kg? Peso: está escrito 0,52 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 0,52 kg|*Sim, 0,236 kg] | guardou
+sem data | kg | 22.4 |  | guardou
+sem data | cm | 29 |  Querias dizer 73,7 cm? Comprimento: está escrito 29 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 29 cm|*Sim, 73,7 cm] | guardou
+sem data | cm | 112 |  | guardou
+sem data | hc | 20 |  Querias dizer 50,8 cm? Perímetro cefálico: está escrito 20 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 20 cm|*Sim, 50,8 cm] | guardou
+sem data | hc | 57 |  | guardou
+erros de página []

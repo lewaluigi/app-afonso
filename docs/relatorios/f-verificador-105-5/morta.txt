@@ -1,0 +1,48 @@
+— separa_103_semnomes_0
+✓ separar, morta à 0.ª escrita (103, sem nomes) · [1,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_1
+✓ separar, morta à 1.ª escrita (103, sem nomes) · [2,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_2
+✓ separar, morta à 2.ª escrita (103, sem nomes) · [3,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_3
+✓ separar, morta à 3.ª escrita (103, sem nomes) · [4,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_4
+✓ separar, morta à 4.ª escrita (103, sem nomes) · [5,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_5
+✓ separar, morta à 5.ª escrita (103, sem nomes) · [6,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_6
+✓ separar, morta à 6.ª escrita (103, sem nomes) · [7,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_8
+✓ separar, morta à 8.ª escrita (103, sem nomes) · [9,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_10
+✓ separar, morta à 10.ª escrita (103, sem nomes) · [11,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_0
+✓ separar, morta à 0.ª escrita (104, com nomes) · [1,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_1
+✓ separar, morta à 1.ª escrita (104, com nomes) · [2,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_2
+✓ separar, morta à 2.ª escrita (104, com nomes) · [3,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_3
+✓ separar, morta à 3.ª escrita (104, com nomes) · [4,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_4
+✓ separar, morta à 4.ª escrita (104, com nomes) · [5,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_5
+✓ separar, morta à 5.ª escrita (104, com nomes) · [6,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_6
+✓ separar, morta à 6.ª escrita (104, com nomes) · [7,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_8
+✓ separar, morta à 8.ª escrita (104, com nomes) · [9,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_10
+✓ separar, morta à 10.ª escrita (104, com nomes) · [11,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_duas_janelas_103
+✓ três janelas a separar ao mesmo tempo (103, 0) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"14996214018c1054",["14996214018c1054","14996214018c1054","14996214018c1054","14996214018c1054"]]
+✓ três janelas a separar ao mesmo tempo (103, 1) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1432e93496fb5164",["1432e93496fb5164","1432e93496fb5164","1432e93496fb5164","1432e93496fb5164"]]
+✓ três janelas a separar ao mesmo tempo (103, 2) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"411349441af91604",["411349441af91604","411349441af91604","411349441af91604","411349441af91604"]]
+✓ três janelas a separar ao mesmo tempo (103, 3) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"21119454186b6794",["21119454186b6794","21119454186b6794","21119454186b6794","21119454186b6794"]]
+— separa_duas_janelas_104
+✓ três janelas a separar ao mesmo tempo (104, 0) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1344d34414173904",["1344d34414173904","1344d34414173904","1344d34414173904","1344d34414173904"]]
+✓ três janelas a separar ao mesmo tempo (104, 1) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"b41b65741e5166f4",["b41b65741e5166f4","b41b65741e5166f4","b41b65741e5166f4","b41b65741e5166f4"]]
+✓ três janelas a separar ao mesmo tempo (104, 2) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"461b3e1415c85844",["461b3e1415c85844","461b3e1415c85844","461b3e1415c85844","461b3e1415c85844"]]
+✓ três janelas a separar ao mesmo tempo (104, 3) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1384343477e055f4",["1384343477e055f4","1384343477e055f4","1384343477e055f4","1384343477e055f4"]]
+
+26/26 passaram

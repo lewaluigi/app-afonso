@@ -1,0 +1,64 @@
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+(cai no primeiro pedido: a atualização acabou antes do corte; repete-se)
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+(cai depois da página: a atualização acabou antes do corte; repete-se)
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+(só app.js falha uma vez: a atualização acabou antes do corte; repete-se)
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+(cai depois de tudo, antes de recarregar: a atualização acabou antes do corte; repete-se)
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+(um 404 no lugar de um ficheiro: a atualização acabou antes do corte; repete-se)
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+(o servidor ainda dá a página velha: a atualização acabou antes do corte; repete-se)
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+(cai no primeiro pedido: a atualização acabou antes do corte; repete-se)
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+(cai depois da página: a atualização acabou antes do corte; repete-se)
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+(só app.js falha uma vez: a atualização acabou antes do corte; repete-se)
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+(cai depois de tudo, antes de recarregar: a atualização acabou antes do corte; repete-se)
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+(um 404 no lugar de um ficheiro: a atualização acabou antes do corte; repete-se)
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+(o servidor ainda dá a página velha: a atualização acabou antes do corte; repete-se)
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✗ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+✗ cai depois da página: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ cai depois da página · com rede de novo: registos no ecrã
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✗ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✗ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+✗ um 404 no lugar de um ficheiro: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ um 404 no lugar de um ficheiro · com rede de novo: registos no ecrã
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+✗ o servidor ainda dá a página velha: o corte aconteceu mesmo nesse ponto · [0,0]
+✓ o servidor ainda dá a página velha · com rede de novo: registos no ecrã
+✗ T-105v: a app recarregou-se 0 vezes, nenhuma com a troca do service worker por acabar · []
+
+42/49 passaram
+saida 1

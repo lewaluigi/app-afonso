@@ -1,0 +1,676 @@
+pt caixa «caiu do sofá às 10 e bateu com a cabeça»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu do sofá às 10 e bateu com a cabeça | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num r  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e bateu com a cabeça | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu do sofá às 10 e bateu com a cabeça | Corrigir o texto | Nota | Caiu do sofá às 10 e bateu com a cabeça | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | G  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu do sofá às 10 e bateu com a cabeça»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | caiu do sofá às 10 e bateu com a cabeça | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase.   ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e bateu com a cabeça | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | caiu do sofá às 10 e bateu com a cabeça | Corrigir o texto | Nota | Caiu do sofá às 10 e bateu com a cabeça | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medica  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»']
+         >    
+    103 ----- | ao dizer:  | fim:  | log None
+         > Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu do sofá às 10 e bateu com a cabeça | Corrigir o texto | Não percebi: «caiu do sofá e bateu com a cabeça» | Hoje | Registar | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi   ['note 22 10:00   «caiu do sofá e bateu com a cabeça»']
+pt caixa «caiu do sofá às 10 e bateu com a cabeça no chão»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu do sofá às 10 e bateu com a cabeça no chão | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | To  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça no chão» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e bateu com a cabeça no chão | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu do sofá às 10 e bateu com a cabeça no chão | Corrigir o texto | Nota | Caiu do sofá às 10 e bateu com a cabeça no chão | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | R  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça no chão»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça no chão» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça no chão»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu do sofá às 10 e bateu com a cabeça no chão»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | caiu do sofá às 10 e bateu com a cabeça no chão | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça no chão» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sopa às 10 e bateu com a cabeça no chão | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | caiu do sopa às 10 e bateu com a cabeça no chão | Corrigir o texto | Nota | Caiu do sopa às 10 e bateu com a cabeça no chão | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não perc  ['=10:00'] ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça no chão»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça no chão» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça no chão»']
+         >    
+    103 ----- | ao dizer:  | fim:  | log None
+         > Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu do sofá às 10 e bateu com a cabeça no chão | Corrigir o texto | Não percebi: «caiu do sofá e bateu com a cabeça no chão» | Hoje | Registar | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar to   ['note 22 10:00   «caiu do sofá e bateu com a cabeça no chão»']
+pt caixa «caiu do sofá às 10 e bateu com a cabeça. fralda às 12»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e ; nappy 12:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Xixi, cocó ou os dois? | Cancelar | Fralda · 12:00 | Xixi | Cocó | Os dois | Saltar | Guardar já | 1 de 1   ['note 22 10:00   «Caiu do sofá às 10 e»', 'nappy 22 12:00  ']
+         > Percebi 2 registos | Cancelar | caiu do sofá às 10 e bateu com a cabeça. fralda às 12 | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Fralda | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | R  ['=10:00', '=12:00'] ['note 22 10:00   «Caiu do sofá às 10 e»', 'nappy 22 12:00  ']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça. fralda às 12» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'nappy 22 12:00  ']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e bateu com a cabeça ; nappy 12:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Xixi, cocó ou os dois? | Cancelar | Fralda · 12:00 | Xixi | Cocó | Os dois | Saltar | Guardar já | 1 de 1   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»', 'nappy 22 12:00  ']
+         > Percebi 2 registos | Cancelar | caiu do sofá às 10 e bateu com a cabeça. fralda às 12 | Corrigir o texto | Nota | Caiu do sofá às 10 e bateu com a cabeça | Hoje | × | Fralda | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamen  ['=10:00', '=12:00'] ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»', 'nappy 22 12:00  ']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça. fralda às 12» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça»', 'nappy 22 12:00  ']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu do sofá às 10 e bateu com a cabeça. fralda às 12»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e ; nappy 12:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: nota às 10, fralda às 12. | caiu do sofá às 10 e bateu com a cabeça. fralda às 12 | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Fralda | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar t  ['=10:00', '=12:00'] ['note 22 10:00   «Caiu do sofá às 10 e»', 'nappy 22 12:00  ']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça. fralda às 12» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'nappy 22 12:00  ']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sopa às 10 e bateu com a cabeça ; nappy 12:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: nota às 10, fralda às 12. | caiu do sopa às 10 e bateu com a cabeça. fralda às 12 | Corrigir o texto | Nota | Caiu do sopa às 10 e bateu com a cabeça | Hoje | × | Fralda | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres reg  ['=10:00', '=12:00'] ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça»', 'nappy 22 12:00  ']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça. fralda às 12» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça»', 'nappy 22 12:00  ']
+         >    
+    103 ----- | ao dizer:  | fim: nappy 10:00 | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: fralda. | caiu do sofá às 10 e bateu com a cabeça. fralda às 12 | Corrigir o texto | Fralda | Hoje | Não percebi bem a hora: ficou 10:00 | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Falta saber 2 co  ['=10:00'] ['nappy 22 10:00  ']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça. fralda às 12» | Não houve toma | Registar toma   ['nappy 22 10:00  ']
+         >    
+pt caixa «caiu do sofá às 10 e bateu com a cabeça às 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e ; note 11:00 text=Bateu com a cabeça às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 2 registos | Cancelar | caiu do sofá às 10 e bateu com a cabeça às 11 | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Nota | Bateu com a cabeça às 11 | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento  ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «bateu com a cabeça às 11». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e bateu com a cabeça às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu do sofá às 10 e bateu com a cabeça às 11 | Corrigir o texto | Nota | Caiu do sofá às 10 e bateu com a cabeça às 11 | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Regis  ['=10:00'] ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «bateu com a cabeça às 11». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e bateu com a cabeça às 11»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu do sofá às 10 e bateu com a cabeça às 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sofá às 10 e ; note 11:00 text=Bateu com a cabeça às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: nota às 10, nota às 11. | caiu do sofá às 10 e bateu com a cabeça às 11 | Corrigir o texto | Nota | Caiu do sofá às 10 e | Hoje | × | Nota | Bateu com a cabeça às 11 | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres regista  ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «bateu com a cabeça às 11». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sofá às 10 e»', 'note 22 11:00   «Bateu com a cabeça às 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do sopa às 10 e bateu com a cabeça às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | caiu do sopa às 10 e bateu com a cabeça às 11 | Corrigir o texto | Nota | Caiu do sopa às 10 e bateu com a cabeça às 11 | Hoje | × | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi   ['=10:00'] ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «caiu do sofá às 10». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça às 11»']
+         > Falta uma toma? | Voltar | Não percebi «bateu com a cabeça às 11». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | «caiu do sofá às 10 e bateu com a cabeça às 11» | Não houve toma | Registar toma   ['note 22 10:00   «Caiu do sopa às 10 e bateu com a cabeça às 11»']
+         >    
+    103 ----- | ao dizer:  | fim:  | log None
+         > Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu do sofá às 10 e bateu com a cabeça às 11 | Corrigir o texto | Não percebi: «caiu do sofá e bateu com a cabeça às 11» | Hoje | Registar | × | Não percebi «caiu do sofá e bateu com a cabeça às 11». Se foi um medicamento, não ficou nenhuma toma. Queres regist   ['note 22 10:00   «caiu do sofá e bateu com a cabeça às 11»']
+pt caixa «caiu da cama às 9 e ficou roxo»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 e | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu da cama às 9 e ficou roxo | Corrigir o texto | Nota | Caiu da cama às 9 e | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9 e»']
+         >   ['=09:00'] 
+    z AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 e ficou roxo | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu da cama às 9 e ficou roxo | Corrigir o texto | Nota | Caiu da cama às 9 e ficou roxo | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9 e ficou roxo»']
+         >   ['=09:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu da cama às 9 e ficou roxo»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 e | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 9. | caiu da cama às 9 e ficou roxo | Corrigir o texto | Nota | Caiu da cama às 9 e | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9 e»']
+         >   ['=09:00'] 
+    z AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 e ficou roxo | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 9. | caiu da cama às 9 e ficou roxo | Corrigir o texto | Nota | Caiu da cama às 9 e ficou roxo | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9 e ficou roxo»']
+         >   ['=09:00'] 
+    103 ----- | ao dizer:  | fim:  | log None
+         > Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | caiu da cama às 9 e ficou roxo | Corrigir o texto | Não percebi: «caiu da cama e ficou roxo» | Hoje | Registar | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Toca em Registar para dizer o que foi. | Percebi mal   ['note 22 09:00   «caiu da cama e ficou roxo»']
+pt caixa «caiu da cama às 9, ficou mole e desmaiou»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu da cama às 9, ficou mole e desmaiou | Corrigir o texto | Nota | Caiu da cama às 9 | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9»']
+         >   ['=09:00'] 
+    z AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 ficou mole ; feed 09:00-09:00 m=breast | log 1
+         > [aviso]   ['askq2='] 
+         > Que lado? | Cancelar | Peito · 09:00 | Esquerda | Direita | As duas | Saltar | Guardar já | 1 de 2   ['note 22 09:00   «Caiu da cama às 9 ficou mole»', 'feed 22 09:00  ']
+         > Percebi 2 registos | Cancelar | caiu da cama às 9, ficou mole e desmaiou | Corrigir o texto | Nota | Caiu da cama às 9 ficou mole | Hoje | × | Peito | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=09:00', '=09:00'] ['note 22 09:00   «Caiu da cama às 9 ficou mole»', 'feed 22 09:00  ']
+         >   ['=09:00', '=09:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu da cama às 9, ficou mole e desmaiou»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 9. | caiu da cama às 9, ficou mole e desmaiou | Corrigir o texto | Nota | Caiu da cama às 9 | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=09:00'] ['note 22 09:00   «Caiu da cama às 9»']
+         >   ['=09:00'] 
+    z AVISO | ao dizer:  | fim: note 09:00 text=Caiu da cama às 9 ficou mole ; feed 09:00-09:00 m=breast | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: nota às 9, peito às 9. | caiu da cama às 9, ficou mole e desmaiou | Corrigir o texto | Nota | Caiu da cama às 9 ficou mole | Hoje | × | Peito | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Falta saber 2 coisas | Que lado? · Peito · 09:00 | Esquer  ['=09:00', '=09:00'] ['note 22 09:00   «Caiu da cama às 9 ficou mole»', 'feed 22 09:00  ']
+         >   ['=09:00', '=09:00'] 
+    103 ----- | ao dizer:  | fim: feed 09:00-09:00 m=breast | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: peito às 9. | 1 parte ficou por perceber | caiu da cama às 9, ficou mole e desmaiou | Corrigir o texto | Não percebi: «caiu da cama ficou mole» | Hoje | Registar | × | Peito | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Falta saber 2 coisas | Que  ['=09:00'] ['note 22 09:00   «caiu da cama ficou mole»', 'feed 22 09:00  ']
+         >   ['=09:00'] 
+pt caixa «está roxo dei 5 ml de brufen às 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Está roxo dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | está roxo dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Está roxo dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. C  ['=11:00'] ['note 22 11:00   «Está roxo dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «está roxo dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Está roxo dei 5 ml de brufen às 11»']
+         >    
+    z AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «está roxo dei 5 ml de brufen às 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Está roxo dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 11. | está roxo dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Está roxo dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar  ['=11:00'] ['note 22 11:00   «Está roxo dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «está roxo dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Está roxo dei 5 ml de brufen às 11»']
+         >    
+    z ----- | ao dizer:  | fim: med 11:00 name=Brufen | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: brufen às 11. | está roxo dei 5 ml de brufen às 11 | Corrigir o texto | Brufen | dose por confirmar | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=11:00'] ['med 22 11:00 Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está roxo dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está roxo dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Brufen 5 ml']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 11:00 name=Brufen | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: brufen às 11. | está roxo dei 5 ml de brufen às 11 | Corrigir o texto | Brufen | dose por confirmar · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=11:00'] ['med 22 11:00 Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está roxo dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está roxo dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Brufen 5 ml']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+pt caixa «caiu da cama dei 5 ml de brufen às 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Caiu da cama dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu da cama dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Caiu da cama dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corri  ['=11:00'] ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «caiu da cama dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Caiu da cama dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | caiu da cama dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Caiu da cama dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corri  ['=11:00'] ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «caiu da cama dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «caiu da cama dei 5 ml de brufen às 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Caiu da cama dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 11. | caiu da cama dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Caiu da cama dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | G  ['=11:00'] ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «caiu da cama dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Caiu da cama dei 5 ml de brufen às 11 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 11. | caiu da cama dei 5 ml de brufen às 11 | Corrigir o texto | Nota | Caiu da cama dei 5 ml de brufen às 11 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | G  ['=11:00'] ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «caiu da cama dei 5 ml de brufen às 11» | Não houve toma | Registar toma   ['note 22 11:00   «Caiu da cama dei 5 ml de brufen às 11»']
+         >    
+    103 ----- | ao dizer:  | fim: med 11:00 name=Brufen | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: caiu cama Brufen às 11. | caiu da cama dei 5 ml de brufen às 11 | Corrigir o texto | Brufen | dose por confirmar · dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=11:00'] ['med 22 11:00 Caiu cama Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «caiu da cama dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Caiu cama Brufen 5 ml']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «caiu da cama dei 5 ml de brufen às 11» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Caiu cama Brufen 5 ml']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+pt caixa «está mole dei-lhe brufen»
+    y AVISO | ao dizer:  | fim: note 15:00 text=Está mole dei-lhe brufen | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | está mole dei-lhe brufen | Corrigir o texto | Nota | Está mole dei-lhe brufen | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. |   ['=15:00'] ['note 22 15:00   «Está mole dei-lhe brufen»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «está mole dei-lhe brufen» | Não houve toma | Registar toma   ['note 22 15:00   «Está mole dei-lhe brufen»']
+         >    
+    z ----- | ao dizer:  | fim: med 15:00 name=Brufen | log None
+         > Percebi 1 registo | Cancelar | 1 parte ficou por perceber | está mole dei-lhe brufen | Corrigir o texto | Não percebi: «está mole» | Hoje | Registar | × | Brufen | dose por confirmar | Hoje | × | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi   ['=15:00'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 15:00 name=Brufen | log None
+         > Percebi 1 registo | Cancelar | 1 parte ficou por perceber | está mole dei-lhe brufen | Corrigir o texto | Não percebi: «está mole» | Hoje | Registar | × | Brufen | dose por confirmar · dado | Hoje | × | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | P  ['=15:00'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] 
+pt talk «está mole dei-lhe brufen»
+    y AVISO | ao dizer:  | fim: note 15:00 text=Está mole dei-lhe brufen | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota agora. | está mole dei-lhe brufen | Corrigir o texto | Nota | Está mole dei-lhe brufen | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo   ['=15:00'] ['note 22 15:00   «Está mole dei-lhe brufen»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «está mole dei-lhe brufen» | Não houve toma | Registar toma   ['note 22 15:00   «Está mole dei-lhe brufen»']
+         >    
+    z ----- | ao dizer:  | fim: med 15:00 name=Brufen | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: brufen agora. | 1 parte ficou por perceber | está mole dei-lhe brufen | Corrigir o texto | Não percebi: «está mole» | Hoje | Registar | × | Brufen | dose por confirmar | Hoje | × | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o  ['=15:00'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 15:00 name=Brufen | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: brufen agora. | 1 parte ficou por perceber | está mole dei-lhe brufen | Corrigir o texto | Não percebi: «está mole» | Hoje | Registar | × | Brufen | dose por confirmar · dado | Hoje | × | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo  ['=15:00'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «está mole dei-lhe brufen» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] ['note 22 15:00   «está mole»', 'med 22 15:00 Brufen ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=15:00', 'mdday=2026-12-22'] 
+pt caixa «não acorda dei brufen às 9»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Não acorda dei brufen às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | não acorda dei brufen às 9 | Corrigir o texto | Nota | Não acorda dei brufen às 9 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas  ['=09:00'] ['note 22 09:00   «Não acorda dei brufen às 9»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «não acorda dei brufen às 9» | Não houve toma | Registar toma   ['note 22 09:00   «Não acorda dei brufen às 9»']
+         >    
+    z AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «não acorda dei brufen às 9»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Não acorda dei brufen às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 9. | não acorda dei brufen às 9 | Corrigir o texto | Nota | Não acorda dei brufen às 9 | Hoje | × | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | Registar toma | Não percebi outro medicamento nesta frase. | Registar toma | Guardar | Toca num regis  ['=09:00'] ['note 22 09:00   «Não acorda dei brufen às 9»']
+         > Falta uma toma? | Voltar | Falaste de Brufen, mas não ficou nenhuma toma. Queres registar? | «não acorda dei brufen às 9» | Não houve toma | Registar toma   ['note 22 09:00   «Não acorda dei brufen às 9»']
+         >    
+    z ----- | ao dizer:  | fim: med 09:00 name=Brufen ; note 15:00 text=Acordou | log None
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: brufen às 9, acordou. | não acorda dei brufen às 9 | Corrigir o texto | Brufen | dose por confirmar | Hoje | × | Acordou | Hoje | Falta a hora a que adormeceu: sem ela fica só uma nota | × | Falta saber uma coisa | A que horas adormeceu? · Acordou · 15:00 | 14:30 | 14:00 |   ['=09:00', '=15:00'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «não acorda dei brufen às 9» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «não acorda dei brufen às 9» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 09:00 name=Brufen ; sleep 15:00-15:00 | log None
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: brufen às 9, sesta. | não acorda dei brufen às 9 | Corrigir o texto | Brufen | dose por confirmar · dado | Hoje | × | Sesta | até às 15:00 | Hoje | Falta a hora a que adormeceu | × | Falta saber uma coisa | A que horas adormeceu? · Sesta · até às 15:00 · 15:00 | 14:30 | 14:  ['=09:00', '=15:00'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «não acorda dei brufen às 9» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         > Confirma a toma | Voltar | Medicamento | Dose | A dose não ficou clara. Escreve a que foi dada. | Não sei a dose | Hora | Dia | «não acorda dei brufen às 9» | Não foi dada | Confirmar toma  ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] ['med 22 09:00 Brufen ', 'sleep 22 15:00  ']
+         >   ['mdname=Brufen', 'mddose=', 'mdtime=09:00', 'mdday=2026-12-22'] 
+pt caixa «não acorda mudei a fralda às 9»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Não acorda mudei a fralda às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | não acorda mudei a fralda às 9 | Corrigir o texto | Nota | Não acorda mudei a fralda às 9 | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=09:00'] ['note 22 09:00   «Não acorda mudei a fralda às 9»']
+         >   ['=09:00'] 
+    z AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «não acorda mudei a fralda às 9»
+    y AVISO | ao dizer:  | fim: note 09:00 text=Não acorda mudei a fralda às 9 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 9. | não acorda mudei a fralda às 9 | Corrigir o texto | Nota | Não acorda mudei a fralda às 9 | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registar toma | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=09:00'] ['note 22 09:00   «Não acorda mudei a fralda às 9»']
+         >   ['=09:00'] 
+    z ----- | ao dizer:  | fim: nappy 09:00 ; note 15:00 text=Acordou | log None
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: fralda às 9, acordou. | não acorda mudei a fralda às 9 | Corrigir o texto | Fralda | Hoje | × | Acordou | Hoje | Falta a hora a que adormeceu: sem ela fica só uma nota | × | Falta saber 2 coisas | A que horas adormeceu? · Acordou · 15:00 | 14:30 | 14:00 | 13:30 | 13:00 | Xi  ['=09:00', '=15:00'] ['nappy 22 09:00  ', 'sleep 22 15:00  ']
+         >   ['=09:00', '=15:00'] 
+    103 ----- | ao dizer:  | fim: nappy 09:00 ; sleep 15:00-15:00 | log None
+         > Confirma o que percebi | Cancelar | Percebi 2 registos: fralda às 9, sesta. | não acorda mudei a fralda às 9 | Corrigir o texto | Fralda | Hoje | × | Sesta | até às 15:00 | Hoje | Falta a hora a que adormeceu | × | Falta saber 2 coisas | A que horas adormeceu? · Sesta · até às 15:00 · 15:00 | 14:30 | 14:00 | 13:30 | 13:00 | Xixi  ['=09:00', '=15:00'] ['nappy 22 09:00  ', 'sleep 22 15:00  ']
+         >   ['=09:00', '=15:00'] 
+pt caixa «está muito mole mamou às 10»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Está muito mole mamou às 10 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | está muito mole mamou às 10 | Corrigir o texto | Nota | Está muito mole mamou às 10 | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=10:00'] ['note 22 10:00   «Está muito mole mamou às 10»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «está muito mole mamou às 10»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Está muito mole mamou às 10 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | está muito mole mamou às 10 | Corrigir o texto | Nota | Está muito mole mamou às 10 | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal  ['=10:00'] ['note 22 10:00   «Está muito mole mamou às 10»']
+         >   ['=10:00'] 
+    z ----- | ao dizer:  | fim: feed 10:00-10:00 m=breast | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: peito às 10. | 1 parte ficou por perceber | está muito mole mamou às 10 | Corrigir o texto | Não percebi: «está muito mole» | Hoje | Registar | × | Peito | Hoje | × | Falta saber 2 coisas | Que lado? · Peito · 10:00 | Esquerda | Direita | As duas | Quanto tempo mamou? · Peit  ['=10:00'] ['note 22 15:00   «está muito mole»', 'feed 22 10:00  ']
+         >   ['=10:00'] 
+    103 ----- | ao dizer:  | fim: feed 10:00-10:00 m=breast | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: peito às 10. | 1 parte ficou por perceber | está muito mole mamou às 10 | Corrigir o texto | Não percebi: «está muito mole» | Hoje | Registar | × | Peito | Hoje | × | Falta saber 2 coisas | Que lado? · Peito · 10:00 | Esquerda | Direita | As duas | Quanto tempo mamou? · Peit  ['=10:00'] ['note 22 15:00   «está muito mole»', 'feed 22 10:00  ']
+         >   ['=10:00'] 
+pt caixa «está muito mole bebeu 90 ml às 10»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Está muito mole bebeu 90 ml às 10 | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registo | Cancelar | está muito mole bebeu 90 ml às 10 | Corrigir o texto | Na frase há mais do que ficou nos registos: 90 ml. Confere antes de guardar. | Juntar registo | Nota | Está muito mole bebeu 90 ml às 10 | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal  ['=10:00'] ['note 22 10:00   «Está muito mole bebeu 90 ml às 10»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+pt talk «está muito mole bebeu 90 ml às 10»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Está muito mole bebeu 90 ml às 10 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: nota às 10. | está muito mole bebeu 90 ml às 10 | Corrigir o texto | Na frase há mais do que ficou nos registos: 90 ml. Confere antes de guardar. | Juntar registo | Nota | Está muito mole bebeu 90 ml às 10 | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as   ['=10:00'] ['note 22 10:00   «Está muito mole bebeu 90 ml às 10»']
+         >   ['=10:00'] 
+    z ----- | ao dizer:  | fim: feed 10:00 m=bottle ml=90 | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: biberão de 90 ml às 10. | 1 parte ficou por perceber | está muito mole bebeu 90 ml às 10 | Corrigir o texto | Não percebi: «está muito mole» | Hoje | Registar | × | Biberão · 90 ml | Hoje | × | Falta saber uma coisa | Que leite? · Biberão · 90 ml · 10:00 | Fórmula | Leite ma  ['=10:00'] ['note 22 15:00   «está muito mole»', 'feed 22 10:00   90ml']
+         >   ['=10:00'] 
+    103 ----- | ao dizer:  | fim: feed 10:00 m=bottle ml=90 | log None
+         > Confirma o que percebi | Cancelar | Percebi 1 registo: biberão de 90 ml às 10. | 1 parte ficou por perceber | está muito mole bebeu 90 ml às 10 | Corrigir o texto | Não percebi: «está muito mole» | Hoje | Registar | × | Biberão · 90 ml | Hoje | × | Falta saber uma coisa | Que leite? · Biberão · 90 ml · 10:00 | Fórmula | Leite ma  ['=10:00'] ['note 22 15:00   «está muito mole»', 'feed 22 10:00   90ml']
+         >   ['=10:00'] 
+br caixa «caiu do berço às 10 e bateu a cabeça»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registro | Cancelar | caiu do berço às 10 e bateu a cabeça | Corrigir o texto | Nota | Caiu do berço às 10 e | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal  ['=10:00'] ['note 22 10:00   «Caiu do berço às 10 e»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e bateu a cabeça | log 1
+         > [aviso]   ['askq2='] 
+         > Percebi 1 registro | Cancelar | caiu do berço às 10 e bateu a cabeça | Corrigir o texto | Nota | Caiu do berço às 10 e bateu a cabeça | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar | Toque num registro para o corrigir. Confirme as horas. | Percebi mal  ['=10:00'] ['note 22 10:00   «Caiu do berço às 10 e bateu a cabeça»']
+         >   ['=10:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+br talk «caiu do berço às 10 e bateu a cabeça»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e | log 1
+         > [aviso]   ['askq2='] 
+         > Confirme o que percebi | Cancelar | Percebi 1 registro: nota às 10. | caiu do berço às 10 e bateu a cabeça | Corrigir o texto | Nota | Caiu do berço às 10 e | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar | Percebi mal  ['=10:00'] ['note 22 10:00   «Caiu do berço às 10 e»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e bateu a cabeça | log 1
+         > [aviso]   ['askq2='] 
+         > Confirme o que percebi | Cancelar | Percebi 1 registro: nota às 10. | caiu do berço às 10 e bateu a cabeça | Corrigir o texto | Nota | Caiu do berço às 10 e bateu a cabeça | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar | Toque num registro para o corrigir. Confirme as horas. | Corrigir a falar  ['=10:00'] ['note 22 10:00   «Caiu do berço às 10 e bateu a cabeça»']
+         >   ['=10:00'] 
+    103 ----- | ao dizer:  | fim:  | log None
+         > Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | caiu do berço às 10 e bateu a cabeça | Corrigir o texto | Não percebi: «caiu do berço e bateu a cabeça» | Hoje | Registrar | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Toque em Registrar para dizer o que foi. | Percebi mal   ['note 22 10:00   «caiu do berço e bateu a cabeça»']
+br caixa «caiu do berço às 10 e desmaiou, troquei a fralda às 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e ; nappy 11:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Xixi, cocô ou os dois? | Cancelar | Fralda · 11:00 | Xixi | Cocô | Os dois | Saltar | Salvar já | 1 de 1   ['note 22 10:00   «Caiu do berço às 10 e»', 'nappy 22 11:00  ']
+         > Percebi 2 registros | Cancelar | caiu do berço às 10 e desmaiou, troquei a fralda às 11 | Corrigir o texto | Nota | Caiu do berço às 10 e | Hoje | × | Fralda | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar 2 registros | Toque num registro para o corrigir. Confirme as horas. | Percebi mal  ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do berço às 10 e»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e des mamou ; nappy 11:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Xixi, cocô ou os dois? | Cancelar | Fralda · 11:00 | Xixi | Cocô | Os dois | Saltar | Salvar já | 1 de 1   ['note 22 10:00   «Caiu do berço às 10 e des mamou»', 'nappy 22 11:00  ']
+         > Percebi 2 registros | Cancelar | caiu do berço às 10 e desmaiou, troquei a fralda às 11 | Corrigir o texto | Nota | Caiu do berço às 10 e des mamou | Hoje | × | Fralda | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Salvar 2 registros | Toque num registro para o corrigir. Confirme as horas. | Percebi   ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do berço às 10 e des mamou»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > [aviso]   ['askq2='] 
+br talk «caiu do berço às 10 e desmaiou, troquei a fralda às 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e ; nappy 11:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirme o que percebi | Cancelar | Percebi 2 registros: nota às 10, fralda às 11. | caiu do berço às 10 e desmaiou, troquei a fralda às 11 | Corrigir o texto | Nota | Caiu do berço às 10 e | Hoje | × | Fralda | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Falta saber uma coisa | Xixi, cocô ou os doi  ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do berço às 10 e»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Caiu do berço às 10 e des mamou ; nappy 11:00 | log 1
+         > [aviso]   ['askq2='] 
+         > Confirme o que percebi | Cancelar | Percebi 2 registros: nota às 10, fralda às 11. | caiu do berço às 10 e desmaiou, troquei a fralda às 11 | Corrigir o texto | Nota | Caiu do berço às 10 e des mamou | Hoje | × | Fralda | Hoje | × | Não percebi nenhum medicamento nesta frase. | Registrar toma | Falta saber uma coisa | Xixi, cocô  ['=10:00', '=11:00'] ['note 22 10:00   «Caiu do berço às 10 e des mamou»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 ----- | ao dizer:  | fim: nappy 10:00 | log None
+         > Confirme o que percebi | Cancelar | Percebi 1 registro: fralda. | caiu do berço às 10 e desmaiou, troquei a fralda às 11 | Corrigir o texto | Fralda | Hoje | Não percebi bem a hora: ficou 10:00 | × | Falta saber 2 coisas | Não percebi bem a hora. Foi às 10:00? | Sim, às 10:00 | Agora | Xixi, cocô ou os dois? | Xixi | Cocô | Os d  ['=10:00'] ['nappy 22 10:00  ']
+         >   ['=10:00'] 
+en caixa «fell off the sofa at 10 and hit his head»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and | log 1
+         > Ask | Close | fell off the sofa at 10 and hit his head | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what   ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the sofa at 10 and hit his head | Fix the text | Note | Fell off the sofa at 10 and | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence. | Log the d  ['=10:00'] ['note 22 10:00   «Fell off the sofa at 10 and»']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit his head» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and hit his head | log 1
+         > Ask | Close | fell off the sofa at 10 and hit his head | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what   ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the sofa at 10 and hit his head | Fix the text | Note | Fell off the sofa at 10 and hit his head | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence  ['=10:00'] ['note 22 10:00   «Fell off the sofa at 10 and hit his head»']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit his head» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and hit his head»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | fell off the sofa at 10 and hit his head | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | When to g  ['askq2='] 
+en talk «fell off the sofa at 10 and hit his head»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and | log 1
+         > Ask | Close | fell off the sofa at 10 and hit his head | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what   ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 10. | fell off the sofa at 10 and hit his head | Fix the text | Note | Fell off the sofa at 10 and | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't find any other  ['=10:00'] ['note 22 10:00   «Fell off the sofa at 10 and»']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit his head» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and hit his head | log 1
+         > Ask | Close | fell off the sofa at 10 and hit his head | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what   ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 10. | fell off the sofa at 10 and hit his head | Fix the text | Note | Fell off the sofa at 10 and hit his head | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't f  ['=10:00'] ['note 22 10:00   «Fell off the sofa at 10 and hit his head»']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit his head» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and hit his head»']
+         >    
+    103 ----- | ao dizer:  | fim:  | log None
+         > I did not understand any entry | Cancel | 1 part wasn't understood | fell off the sofa at 10 and hit his head | Fix the text | Didn't understand: “fell off the sofa and hit his head” | Today | Log | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose    ['note 22 10:00   «fell off the sofa and hit his head»']
+en caixa «fell off the sofa at 10 and hit her head. nappy at 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and ; nappy 11:00 | log 1
+         > Ask | Close | fell off the sofa at 10 and hit her head. nappy at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help |   ['askq2='] 
+         > Wee, poo or both? | Cancel | Nappy · 11:00 | Wee | Poo | Both | Skip | Save now | 1 of 1   ['note 22 10:00   «Fell off the sofa at 10 and»', 'nappy 22 11:00  ']
+         > I understood 2 entries | Cancel | fell off the sofa at 10 and hit her head. nappy at 11 | Fix the text | Note | Fell off the sofa at 10 and | Today | × | Nappy | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't find any other med  ['=10:00', '=11:00'] ['note 22 10:00   «Fell off the sofa at 10 and»', 'nappy 22 11:00  ']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit her head. nappy at 11» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and»', 'nappy 22 11:00  ']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and hit her head ; nappy 11:00 | log 1
+         > Ask | Close | fell off the sofa at 10 and hit her head. nappy at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help |   ['askq2='] 
+         > Wee, poo or both? | Cancel | Nappy · 11:00 | Wee | Poo | Both | Skip | Save now | 1 of 1   ['note 22 10:00   «Fell off the sofa at 10 and hit her head»', 'nappy 22 11:00  ']
+         > I understood 2 entries | Cancel | fell off the sofa at 10 and hit her head. nappy at 11 | Fix the text | Note | Fell off the sofa at 10 and hit her head | Today | × | Nappy | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | Log the dose | I didn't find   ['=10:00', '=11:00'] ['note 22 10:00   «Fell off the sofa at 10 and hit her head»', 'nappy 22 11:00  ']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit her head. nappy at 11» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and hit her head»', 'nappy 22 11:00  ']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | fell off the sofa at 10 and hit her head. nappy at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help |   ['askq2='] 
+en talk «fell off the sofa at 10 and hit her head. nappy at 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and ; nappy 11:00 | log 1
+         > Ask | Close | fell off the sofa at 10 and hit her head. nappy at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help |   ['askq2='] 
+         > Check what I understood | Cancel | I understood 2 entries: note at 10, nappy at 11. | fell off the sofa at 10 and hit her head. nappy at 11 | Fix the text | Note | Fell off the sofa at 10 and | Today | × | Nappy | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to   ['=10:00', '=11:00'] ['note 22 10:00   «Fell off the sofa at 10 and»', 'nappy 22 11:00  ']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit her head. nappy at 11» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and»', 'nappy 22 11:00  ']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the sofa at 10 and hit her head ; nappy 11:00 | log 1
+         > Ask | Close | fell off the sofa at 10 and hit her head. nappy at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help |   ['askq2='] 
+         > Check what I understood | Cancel | I understood 2 entries: note at 10, nappy at 11. | fell off the sofa at 10 and hit her head. nappy at 11 | Fix the text | Note | Fell off the sofa at 10 and hit her head | Today | × | Nappy | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do  ['=10:00', '=11:00'] ['note 22 10:00   «Fell off the sofa at 10 and hit her head»', 'nappy 22 11:00  ']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit her head. nappy at 11» | No dose was given | Log the dose   ['note 22 10:00   «Fell off the sofa at 10 and hit her head»', 'nappy 22 11:00  ']
+         >    
+    103 ----- | ao dizer:  | fim: nappy 11:00 | log None
+         > Check what I understood | Cancel | I understood 1 entry: nappy at 11. | 1 part wasn't understood | fell off the sofa at 10 and hit her head. nappy at 11 | Fix the text | Didn't understand: “fell off the sofa and hit her head” | Today | Log | × | Nappy | Today | × | I didn't understand “fell off the sofa at 10”. If it was a medic  ['=11:00'] ['note 22 10:00   «fell off the sofa and hit her head»', 'nappy 22 11:00  ']
+         > Is a dose missing? | Back | I didn't understand “fell off the sofa at 10”. If it was a medicine, no dose was logged. Do you want to log it? | «fell off the sofa at 10 and hit her head. nappy at 11» | No dose was given | Log the dose   ['note 22 10:00   «fell off the sofa and hit her head»', 'nappy 22 11:00  ']
+         >    
+en caixa «fell off the bed at 10 and fainted»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the bed at 10 and | log 1
+         > Ask | Close | fell off the bed at 10 and fainted | Call 112 now | Call 112 | What to say on the phone | Log what happened | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.  ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the bed at 10 and fainted | Fix the text | Note | Fell off the bed at 10 and | Today | × | I didn't find any medicine in this sentence. | Log the dose | Save | Tap an entry to correct it. Check the times. | I got this wrong  ['=10:00'] ['note 22 10:00   «Fell off the bed at 10 and»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the bed at 10 and fainted | log 1
+         > Ask | Close | fell off the bed at 10 and fainted | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what happen  ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the bed at 10 and fainted | Fix the text | Note | Fell off the bed at 10 and fainted | Today | × | I didn't find any medicine in this sentence. | Log the dose | Save | Tap an entry to correct it. Check the times. | I got this wrong  ['=10:00'] ['note 22 10:00   «Fell off the bed at 10 and fainted»']
+         >   ['=10:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | fell off the bed at 10 and fainted | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | When to get urg  ['askq2='] 
+en talk «fell off the bed at 10 and fainted»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Fell off the bed at 10 and | log 1
+         > Ask | Close | fell off the bed at 10 and fainted | Call 112 now | Call 112 | What to say on the phone | Log what happened | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.  ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 10. | fell off the bed at 10 and fainted | Fix the text | Note | Fell off the bed at 10 and | Today | × | I didn't find any medicine in this sentence. | Log the dose | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong  ['=10:00'] ['note 22 10:00   «Fell off the bed at 10 and»']
+         >   ['=10:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Fell off the bed at 10 and fainted | log 1
+         > Ask | Close | fell off the bed at 10 and fainted | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log what happen  ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 10. | fell off the bed at 10 and fainted | Fix the text | Note | Fell off the bed at 10 and fainted | Today | × | I didn't find any medicine in this sentence. | Log the dose | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong  ['=10:00'] ['note 22 10:00   «Fell off the bed at 10 and fainted»']
+         >   ['=10:00'] 
+    103 ----- | ao dizer:  | fim:  | log None
+         > I did not understand any entry | Cancel | 1 part wasn't understood | fell off the bed at 10 and fainted | Fix the text | Didn't understand: “fell off the bed and fainted” | Today | Log | × | I didn't find any medicine in this sentence. | Log the dose | Tap Log to say what it was. | I got this wrong   ['note 22 10:00   «fell off the bed and fainted»']
+en caixa «she's floppy gave 5 ml of calpol at 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=She's floppy gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | she's floppy gave 5 ml of calpol at 11 | Call 112 now | Call 112 | What to say on the phone | Log what happened | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute   ['askq2='] 
+         > I understood 1 entry | Cancel | she's floppy gave 5 ml of calpol at 11 | Fix the text | Note | She's floppy gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence. | Log the dose | Save | Tap an entry to corre  ['=11:00'] ["note 22 11:00   «She's floppy gave 5 ml of calpol at 11»"]
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «she's floppy gave 5 ml of calpol at 11» | No dose was given | Log the dose   ["note 22 11:00   «She's floppy gave 5 ml of calpol at 11»"]
+         >    
+    z AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | she's floppy gave 5 ml of calpol at 11 | Call 112 now | Call 112 | What to say on the phone | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.  ['askq2='] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | she's floppy gave 5 ml of calpol at 11 | Call 112 now | Call 112 | What to say on the phone | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor.  ['askq2='] 
+en talk «she's floppy gave 5 ml of calpol at 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=She's floppy gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | she's floppy gave 5 ml of calpol at 11 | Call 112 now | Call 112 | What to say on the phone | Log what happened | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute   ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 11. | she's floppy gave 5 ml of calpol at 11 | Fix the text | Note | She's floppy gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence. | Log   ['=11:00'] ["note 22 11:00   «She's floppy gave 5 ml of calpol at 11»"]
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «she's floppy gave 5 ml of calpol at 11» | No dose was given | Log the dose   ["note 22 11:00   «She's floppy gave 5 ml of calpol at 11»"]
+         >    
+    z ----- | ao dizer:  | fim: med 11:00 name=Calpol | log None
+         > Check what I understood | Cancel | I understood 1 entry: s floppy Calpol at 11. | she's floppy gave 5 ml of calpol at 11 | Fix the text | Calpol | dose to be confirmed | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong  ['=11:00'] ['med 22 11:00 S floppy Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «she's floppy gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 S floppy Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «she's floppy gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 S floppy Calpol 5 ml']
+         >   ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 11:00 name=Calpol | log None
+         > Check what I understood | Cancel | I understood 1 entry: s floppy Calpol at 11. | she's floppy gave 5 ml of calpol at 11 | Fix the text | Calpol | dose to be confirmed · given | Today | × | Save | Tap an entry to correct it. Check the times. | Correct by voice | I got this wrong  ['=11:00'] ['med 22 11:00 S floppy Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «she's floppy gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 S floppy Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «she's floppy gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 S floppy Calpol 5 ml']
+         >   ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+en caixa «fell off the bed gave 5 ml of calpol at 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Fell off the bed gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | fell off the bed gave 5 ml of calpol at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log wha  ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the bed gave 5 ml of calpol at 11 | Fix the text | Note | Fell off the bed gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence. | Log the dose | Save | Tap an entry   ['=11:00'] ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «fell off the bed gave 5 ml of calpol at 11» | No dose was given | Log the dose   ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Fell off the bed gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | fell off the bed gave 5 ml of calpol at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log wha  ['askq2='] 
+         > I understood 1 entry | Cancel | fell off the bed gave 5 ml of calpol at 11 | Fix the text | Note | Fell off the bed gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence. | Log the dose | Save | Tap an entry   ['=11:00'] ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «fell off the bed gave 5 ml of calpol at 11» | No dose was given | Log the dose   ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Ask | Close | fell off the bed gave 5 ml of calpol at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | When to  ['askq2='] 
+en talk «fell off the bed gave 5 ml of calpol at 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Fell off the bed gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | fell off the bed gave 5 ml of calpol at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log wha  ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 11. | fell off the bed gave 5 ml of calpol at 11 | Fix the text | Note | Fell off the bed gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence  ['=11:00'] ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «fell off the bed gave 5 ml of calpol at 11» | No dose was given | Log the dose   ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Fell off the bed gave 5 ml of calpol at 11 | log 1
+         > Ask | Close | fell off the bed gave 5 ml of calpol at 11 | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | When to seek urgent help | › | Log wha  ['askq2='] 
+         > Check what I understood | Cancel | I understood 1 entry: note at 11. | fell off the bed gave 5 ml of calpol at 11 | Fix the text | Note | Fell off the bed gave 5 ml of calpol at 11 | Today | × | You mentioned Calpol, but no dose was logged. Do you want to log it? | Log the dose | I didn't find any other medicine in this sentence  ['=11:00'] ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         > Is a dose missing? | Back | You mentioned Calpol, but no dose was logged. Do you want to log it? | «fell off the bed gave 5 ml of calpol at 11» | No dose was given | Log the dose   ['note 22 11:00   «Fell off the bed gave 5 ml of calpol at 11»']
+         >    
+    103 ----- | ao dizer:  | fim: med 11:00 name=Calpol | log None
+         > Check what I understood | Cancel | I understood 1 entry: calpol at 11. | 1 part wasn't understood | fell off the bed gave 5 ml of calpol at 11 | Fix the text | Didn't understand: “fell off the bed” | Today | Log | × | Calpol | dose to be confirmed · given | Today | × | I didn't find any other medicine in this sentence. | Log the  ['=11:00'] ['note 22 15:00   «fell off the bed»', 'med 22 11:00 Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «fell off the bed gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['note 22 15:00   «fell off the bed»', 'med 22 11:00 Calpol 5 ml']
+         > Confirm the dose | Back | Medicine | Dose | The dose was not clear. Write the one that was given. | I don't know the dose | Time | Day | «fell off the bed gave 5 ml of calpol at 11» | It was not given | Confirm dose  ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['note 22 15:00   «fell off the bed»', 'med 22 11:00 Calpol 5 ml']
+         >   ['mdname=Calpol', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+es caixa «se cayó del sofá a las 10 y se golpeó la cabeza»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Se cayó del sofá a las 10 y | log 1
+         > Preguntar | Cerrar | se cayó del sofá a las 10 y se golpeó la cabeza | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > He entendido 1 registro | Cancelar | se cayó del sofá a las 10 y se golpeó la cabeza | Corregir el texto | Nota | Se cayó del sofá a las 10 y | Hoy | × | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otro medicamento en esta frase.  ['=10:00'] ['note 22 10:00   «Se cayó del sofá a las 10 y»']
+         > ¿Falta una toma? | Volver | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | «se cayó del sofá a las 10 y se golpeó la cabeza» | No hubo toma | Registrar toma   ['note 22 10:00   «Se cayó del sofá a las 10 y»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Se cayó del sofá a las 10 y se golpeó la cabeza | log 1
+         > Preguntar | Cerrar | se cayó del sofá a las 10 y se golpeó la cabeza | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > He entendido 1 registro | Cancelar | se cayó del sofá a las 10 y se golpeó la cabeza | Corregir el texto | Nota | Se cayó del sofá a las 10 y se golpeó la cabeza | Hoy | × | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otro medica  ['=10:00'] ['note 22 10:00   «Se cayó del sofá a las 10 y se golpeó la cabeza»']
+         > ¿Falta una toma? | Volver | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | «se cayó del sofá a las 10 y se golpeó la cabeza» | No hubo toma | Registrar toma   ['note 22 10:00   «Se cayó del sofá a las 10 y se golpeó la cabeza»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Preguntar | Cerrar | se cayó del sofá a las 10 y se golpeó la cabeza | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+es talk «se cayó del sofá a las 10 y se golpeó la cabeza»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Se cayó del sofá a las 10 y | log 1
+         > Preguntar | Cerrar | se cayó del sofá a las 10 y se golpeó la cabeza | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: nota a las 10. | se cayó del sofá a las 10 y se golpeó la cabeza | Corregir el texto | Nota | Se cayó del sofá a las 10 y | Hoy | × | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No  ['=10:00'] ['note 22 10:00   «Se cayó del sofá a las 10 y»']
+         > ¿Falta una toma? | Volver | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | «se cayó del sofá a las 10 y se golpeó la cabeza» | No hubo toma | Registrar toma   ['note 22 10:00   «Se cayó del sofá a las 10 y»']
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Se cayó del sofá a las 10 y se golpeó la cabeza | log 1
+         > Preguntar | Cerrar | se cayó del sofá a las 10 y se golpeó la cabeza | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: nota a las 10. | se cayó del sofá a las 10 y se golpeó la cabeza | Corregir el texto | Nota | Se cayó del sofá a las 10 y se golpeó la cabeza | Hoy | × | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? |  ['=10:00'] ['note 22 10:00   «Se cayó del sofá a las 10 y se golpeó la cabeza»']
+         > ¿Falta una toma? | Volver | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | «se cayó del sofá a las 10 y se golpeó la cabeza» | No hubo toma | Registrar toma   ['note 22 10:00   «Se cayó del sofá a las 10 y se golpeó la cabeza»']
+         >    
+    103 ----- | ao dizer:  | fim:  | log None
+         > No he entendido ningún registro | Cancelar | 1 parte quedó sin entender | se cayó del sofá a las 10 y se golpeó la cabeza | Corregir el texto | No entendí: «cayó del sofá» | Hoy | Registrar | × | No entendí «se cayó del sofá a las 10». Si fue un medicamento, no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No ente   ['note 22 10:00   «cayó del sofá»']
+es caixa «se cayó de la cama a las 10 y se desmayó, pañal a las 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Se cayó de la cama a las 10 y ; nappy 11:00 | log 1
+         > Preguntar | Cerrar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Llama ya al 112 | Llamar al 112 | Qué decir por teléfono | Registrar lo que pasó | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.  ['askq2='] 
+         > ¿Pis, caca o los dos? | Cancelar | Pañal · 11:00 | Pis | Caca | Los dos | Saltar | Guardar ya | 1 de 1   ['note 22 10:00   «Se cayó de la cama a las 10 y»', 'nappy 22 11:00  ']
+         > He entendido 2 registros | Cancelar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Corregir el texto | Nota | Se cayó de la cama a las 10 y | Hoy | × | Pañal | Hoy | × | No entendí ningún medicamento en esta frase. | Registrar toma | Guardar 2 registros | Toca un registro para corregirlo. Confirma las horas. | Lo e  ['=10:00', '=11:00'] ['note 22 10:00   «Se cayó de la cama a las 10 y»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Se cayó de la cama a las 10 y se desmayó ; nappy 11:00 | log 1
+         > Preguntar | Cerrar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléf  ['askq2='] 
+         > ¿Pis, caca o los dos? | Cancelar | Pañal · 11:00 | Pis | Caca | Los dos | Saltar | Guardar ya | 1 de 1   ['note 22 10:00   «Se cayó de la cama a las 10 y se desmayó»', 'nappy 22 11:00  ']
+         > He entendido 2 registros | Cancelar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Corregir el texto | Nota | Se cayó de la cama a las 10 y se desmayó | Hoy | × | Pañal | Hoy | × | No entendí ningún medicamento en esta frase. | Registrar toma | Guardar 2 registros | Toca un registro para corregirlo. Confirma las ho  ['=10:00', '=11:00'] ['note 22 10:00   «Se cayó de la cama a las 10 y se desmayó»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Preguntar | Cerrar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléf  ['askq2='] 
+es talk «se cayó de la cama a las 10 y se desmayó, pañal a las 11»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Se cayó de la cama a las 10 y ; nappy 11:00 | log 1
+         > Preguntar | Cerrar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Llama ya al 112 | Llamar al 112 | Qué decir por teléfono | Registrar lo que pasó | Lo entendí mal | Respuestas de tus registros y de la guía guardada en el móvil. Nada sale de aquí. No sustituye al médico.  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 2 registros: nota a las 10, pañal a las 11. | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Corregir el texto | Nota | Se cayó de la cama a las 10 y | Hoy | × | Pañal | Hoy | × | No entendí ningún medicamento en esta frase. | Registrar toma | Falta saber una cos  ['=10:00', '=11:00'] ['note 22 10:00   «Se cayó de la cama a las 10 y»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Se cayó de la cama a las 10 y se desmayó ; nappy 11:00 | log 1
+         > Preguntar | Cerrar | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléf  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 2 registros: nota a las 10, pañal a las 11. | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Corregir el texto | Nota | Se cayó de la cama a las 10 y se desmayó | Hoy | × | Pañal | Hoy | × | No entendí ningún medicamento en esta frase. | Registrar toma | Falta sa  ['=10:00', '=11:00'] ['note 22 10:00   «Se cayó de la cama a las 10 y se desmayó»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 ----- | ao dizer:  | fim: nappy 11:00 | log None
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: pañal a las 11. | 1 parte quedó sin entender | se cayó de la cama a las 10 y se desmayó, pañal a las 11 | Corregir el texto | No entendí: «cayó de la cama» | Hoy | Registrar | × | Pañal | Hoy | × | No entendí ningún medicamento en esta frase. | Registrar toma | F  ['=11:00'] ['note 22 10:00   «cayó de la cama»', 'nappy 22 11:00  ']
+         >   ['=11:00'] 
+es caixa «se cayó de la cama le di 5 ml de dalsy a las 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Se cayó de la cama le di 5 ml de dalsy a las 11 | log 1
+         > Preguntar | Cerrar | se cayó de la cama le di 5 ml de dalsy a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > He entendido 1 registro | Cancelar | se cayó de la cama le di 5 ml de dalsy a las 11 | Corregir el texto | Nota | Se cayó de la cama le di 5 ml de dalsy a las 11 | Hoy | × | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otro medicamento en esta frase. | Registrar toma |  ['=11:00'] ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         > ¿Falta una toma? | Volver | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | «se cayó de la cama le di 5 ml de dalsy a las 11» | No hubo toma | Registrar toma   ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Se cayó de la cama le di 5 ml de dalsy a las 11 | log 1
+         > Preguntar | Cerrar | se cayó de la cama le di 5 ml de dalsy a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > He entendido 1 registro | Cancelar | se cayó de la cama le di 5 ml de dalsy a las 11 | Corregir el texto | Nota | Se cayó de la cama le di 5 ml de dalsy a las 11 | Hoy | × | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otro medicamento en esta frase. | Registrar toma |  ['=11:00'] ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         > ¿Falta una toma? | Volver | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | «se cayó de la cama le di 5 ml de dalsy a las 11» | No hubo toma | Registrar toma   ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Preguntar | Cerrar | se cayó de la cama le di 5 ml de dalsy a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+es talk «se cayó de la cama le di 5 ml de dalsy a las 11»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Se cayó de la cama le di 5 ml de dalsy a las 11 | log 1
+         > Preguntar | Cerrar | se cayó de la cama le di 5 ml de dalsy a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: nota a las 11. | se cayó de la cama le di 5 ml de dalsy a las 11 | Corregir el texto | Nota | Se cayó de la cama le di 5 ml de dalsy a las 11 | Hoy | × | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otr  ['=11:00'] ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         > ¿Falta una toma? | Volver | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | «se cayó de la cama le di 5 ml de dalsy a las 11» | No hubo toma | Registrar toma   ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         >    
+    z AVISO | ao dizer:  | fim: note 11:00 text=Se cayó de la cama le di 5 ml de dalsy a las 11 | log 1
+         > Preguntar | Cerrar | se cayó de la cama le di 5 ml de dalsy a las 11 | Si el bebé parece enfermo o es una emergencia, llama ya al 112. | Consejo sanitario: SNS 24 (808 24 24 24). | Con menos de 3 meses, 38,0 °C o más siempre necesita valoración médica rápida. | Llamar al 112 | SNS 24 · 808 24 24 24 | Qué decir por teléfono | Cuá  ['askq2='] 
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: nota a las 11. | se cayó de la cama le di 5 ml de dalsy a las 11 | Corregir el texto | Nota | Se cayó de la cama le di 5 ml de dalsy a las 11 | Hoy | × | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | Registrar toma | No entendí ningún otr  ['=11:00'] ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         > ¿Falta una toma? | Volver | Hablaste de Dalsy, pero no quedó ninguna toma. ¿Quieres registrarla? | «se cayó de la cama le di 5 ml de dalsy a las 11» | No hubo toma | Registrar toma   ['note 22 11:00   «Se cayó de la cama le di 5 ml de dalsy a las 11»']
+         >    
+    103 ----- | ao dizer:  | fim: med 11:00 name=Dalsy | log None
+         > Confirma lo que he entendido | Cancelar | He entendido 1 registro: dalsy a las 11. | se cayó de la cama le di 5 ml de dalsy a las 11 | Corregir el texto | Dalsy | dosis por confirmar · dado | Hoy | × | Guardar | Toca un registro para corregirlo. Confirma las horas. | Corregir hablando | Lo entendí mal  ['=11:00'] ['med 22 11:00 Dalsy 5 ml']
+         > Confirma la toma | Volver | Medicamento | Dosis | La dosis no quedó clara. Escribe la que se dio. | No sé la dosis | Hora | Día | «se cayó de la cama le di 5 ml de dalsy a las 11» | No se dio | Confirmar toma  ['mdname=Dalsy', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Dalsy 5 ml']
+         > Confirma la toma | Volver | Medicamento | Dosis | La dosis no quedó clara. Escribe la que se dio. | No sé la dosis | Hora | Día | «se cayó de la cama le di 5 ml de dalsy a las 11» | No se dio | Confirmar toma  ['mdname=Dalsy', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Dalsy 5 ml']
+         >   ['mdname=Dalsy', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+fr caixa «tombé du canapé à 10h et s'est cogné la tête»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Tombé du canapé à 10h et s'est cogné la tête | log 1
+         > Demander | Fermer | tombé du canapé à 10h et s'est cogné la tête | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone |  ['askq2='] 
+         > J'ai compris 1 note | Annuler | tombé du canapé à 10h et s'est cogné la tête | Corriger le texte | Note | Tombé du canapé à 10h et s'est cogné la tête | Aujourd'hui | × | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | Enregistrer la prise | Je n'ai p  ['=10:00'] ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         > Une prise manque ? | Retour | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du canapé à 10h et s'est cogné la tête» | Il n'y a pas eu de prise | Enregistrer la prise   ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Tombé du canapé à 10h et s'est cogné la tête | log 1
+         > Demander | Fermer | tombé du canapé à 10h et s'est cogné la tête | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone |  ['askq2='] 
+         > J'ai compris 1 note | Annuler | tombé du canapé à 10h et s'est cogné la tête | Corriger le texte | Note | Tombé du canapé à 10h et s'est cogné la tête | Aujourd'hui | × | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | Enregistrer la prise | Je n'ai p  ['=10:00'] ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         > Une prise manque ? | Retour | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du canapé à 10h et s'est cogné la tête» | Il n'y a pas eu de prise | Enregistrer la prise   ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         >    
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Demander | Fermer | tombé du canapé à 10h et s'est cogné la tête | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone |  ['askq2='] 
+fr talk «tombé du canapé à 10h et s'est cogné la tête»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Tombé du canapé à 10h et s'est cogné la tête | log 1
+         > Demander | Fermer | tombé du canapé à 10h et s'est cogné la tête | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone |  ['askq2='] 
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : note à 10. | tombé du canapé à 10h et s'est cogné la tête | Corriger le texte | Note | Tombé du canapé à 10h et s'est cogné la tête | Aujourd'hui | × | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enre  ['=10:00'] ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         > Une prise manque ? | Retour | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du canapé à 10h et s'est cogné la tête» | Il n'y a pas eu de prise | Enregistrer la prise   ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         >    
+    z AVISO | ao dizer:  | fim: note 10:00 text=Tombé du canapé à 10h et s'est cogné la tête | log 1
+         > Demander | Fermer | tombé du canapé à 10h et s'est cogné la tête | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone |  ['askq2='] 
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : note à 10. | tombé du canapé à 10h et s'est cogné la tête | Corriger le texte | Note | Tombé du canapé à 10h et s'est cogné la tête | Aujourd'hui | × | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enre  ['=10:00'] ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         > Une prise manque ? | Retour | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du canapé à 10h et s'est cogné la tête» | Il n'y a pas eu de prise | Enregistrer la prise   ["note 22 10:00   «Tombé du canapé à 10h et s'est cogné la tête»"]
+         >    
+    103 ----- | ao dizer:  | fim: feed 10:00-10:00 m=breast | log None
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : sein à 10. | 1 partie n'a pas été comprise | tombé du canapé à 10h et s'est cogné la tête | Corriger le texte | Pas compris : « tombé du canapé et s'est cogné » | Aujourd'hui | Noter | × | Sein | Aujourd'hui | × | Je n'ai pas compris « tombé du canapé à 10h ». Si c'é  ['=10:00'] ["note 22 10:00   «tombé du canapé et s'est cogné»", 'feed 22 10:00  ']
+         > Une prise manque ? | Retour | Je n'ai pas compris « tombé du canapé à 10h ». Si c'était un médicament, aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du canapé à 10h et s'est cogné la tête» | Il n'y a pas eu de prise | Enregistrer la prise   ["note 22 10:00   «tombé du canapé et s'est cogné»", 'feed 22 10:00  ']
+         >    
+fr caixa «il est tombé du lit à 10h et ne réagit pas, couche à 11h»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Il est tombé du lit à 10h ; nappy 11:00 | log 1
+         > Demander | Fermer | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Noter ce qui s'est passé | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.  ['askq2='] 
+         > Pipi, caca ou les deux ? | Annuler | Couche · 11:00 | Pipi | Selles | Les deux | Passer | Enregistrer maintenant | 1 sur 1   ['note 22 10:00   «Il est tombé du lit à 10h»', 'nappy 22 11:00  ']
+         > J'ai compris 2 notes | Annuler | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Corriger le texte | Note | Il est tombé du lit à 10h | Aujourd'hui | × | Couche | Aujourd'hui | × | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | Enregistrer 2 notes | Touchez une note pour la corriger. Véri  ['=10:00', '=11:00'] ['note 22 10:00   «Il est tombé du lit à 10h»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Il est tombé du lit à 10h ne réagit pas ; nappy 11:00 | log 1
+         > Demander | Fermer | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Noter ce qui s'est passé | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.  ['askq2='] 
+         > Pipi, caca ou les deux ? | Annuler | Couche · 11:00 | Pipi | Selles | Les deux | Passer | Enregistrer maintenant | 1 sur 1   ['note 22 10:00   «Il est tombé du lit à 10h ne réagit pas»', 'nappy 22 11:00  ']
+         > J'ai compris 2 notes | Annuler | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Corriger le texte | Note | Il est tombé du lit à 10h ne réagit pas | Aujourd'hui | × | Couche | Aujourd'hui | × | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | Enregistrer 2 notes | Touchez une note pour la   ['=10:00', '=11:00'] ['note 22 10:00   «Il est tombé du lit à 10h ne réagit pas»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 AVISO | ao dizer:  | fim:  | log None
+         > Demander | Fermer | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne  ['askq2='] 
+fr talk «il est tombé du lit à 10h et ne réagit pas, couche à 11h»
+    y AVISO | ao dizer:  | fim: note 10:00 text=Il est tombé du lit à 10h ; nappy 11:00 | log 1
+         > Demander | Fermer | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Noter ce qui s'est passé | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.  ['askq2='] 
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 2 notes : note à 10, couche à 11. | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Corriger le texte | Note | Il est tombé du lit à 10h | Aujourd'hui | × | Couche | Aujourd'hui | × | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer la prise | Il r  ['=10:00', '=11:00'] ['note 22 10:00   «Il est tombé du lit à 10h»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    z AVISO | ao dizer:  | fim: note 10:00 text=Il est tombé du lit à 10h ne réagit pas ; nappy 11:00 | log 1
+         > Demander | Fermer | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Appelez le 112 maintenant | Appeler le 112 | Quoi dire au téléphone | Noter ce qui s'est passé | J'ai mal compris | Réponses à partir de vos enregistrements et du guide stocké sur le téléphone. Rien ne sort d'ici. Ne remplace pas le médecin.  ['askq2='] 
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 2 notes : note à 10, couche à 11. | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Corriger le texte | Note | Il est tombé du lit à 10h ne réagit pas | Aujourd'hui | × | Couche | Aujourd'hui | × | Je n'ai compris aucun médicament dans cette phrase. | Enregistrer l  ['=10:00', '=11:00'] ['note 22 10:00   «Il est tombé du lit à 10h ne réagit pas»', 'nappy 22 11:00  ']
+         >   ['=10:00', '=11:00'] 
+    103 ----- | ao dizer:  | fim: nappy 11:00 | log None
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : couche à 11. | 1 partie n'a pas été comprise | il est tombé du lit à 10h et ne réagit pas, couche à 11h | Corriger le texte | Pas compris : « est tombé du lit et ne réagit pas » | Aujourd'hui | Noter | × | Couche | Aujourd'hui | × | Je n'ai compris aucun médicament d  ['=11:00'] ['note 22 10:00   «est tombé du lit et ne réagit pas»', 'nappy 22 11:00  ']
+         >   ['=11:00'] 
+fr caixa «tombé du lit donné 5 ml de doliprane à 11h»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Tombé du lit donné 5 ml de doliprane à 11h | log 1
+         > Demander | Fermer | tombé du lit donné 5 ml de doliprane à 11h | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone | Q  ['askq2='] 
+         > J'ai compris 1 note | Annuler | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Note | Tombé du lit donné 5 ml de doliprane à 11h | Aujourd'hui | × | Tu as parlé de Doliprane, mais aucune prise n'a été notée. Veux-tu l'enregistrer ? | Enregistrer la prise | Je n'ai pas compris d'autre médicament dans cette phras  ['=11:00'] ['note 22 11:00   «Tombé du lit donné 5 ml de doliprane à 11h»']
+         > Une prise manque ? | Retour | Tu as parlé de Doliprane, mais aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du lit donné 5 ml de doliprane à 11h» | Il n'y a pas eu de prise | Enregistrer la prise   ['note 22 11:00   «Tombé du lit donné 5 ml de doliprane à 11h»']
+         >    
+    z ----- | ao dizer:  | fim: med 11:00 name=Doliprane | log None
+         > J'ai compris 1 note | Annuler | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Doliprane | dose à confirmer | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris  ['=11:00'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         >   ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 11:00 name=Doliprane | log None
+         > J'ai compris 1 note | Annuler | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Doliprane | dose à confirmer · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | J'ai mal compris  ['=11:00'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         >   ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+fr talk «tombé du lit donné 5 ml de doliprane à 11h»
+    y AVISO | ao dizer:  | fim: note 11:00 text=Tombé du lit donné 5 ml de doliprane à 11h | log 1
+         > Demander | Fermer | tombé du lit donné 5 ml de doliprane à 11h | Si le bébé semble malade ou si c'est une urgence, appelez le 112 tout de suite. | Conseil médical : SNS 24 (808 24 24 24). | Avant 3 mois, 38,0 °C ou plus demande toujours un avis médical rapide. | Appeler le 112 | SNS 24 · 808 24 24 24 | Quoi dire au téléphone | Q  ['askq2='] 
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : note à 11. | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Note | Tombé du lit donné 5 ml de doliprane à 11h | Aujourd'hui | × | Tu as parlé de Doliprane, mais aucune prise n'a été notée. Veux-tu l'enregistrer ? | Enregistrer la prise | Je n'ai pas  ['=11:00'] ['note 22 11:00   «Tombé du lit donné 5 ml de doliprane à 11h»']
+         > Une prise manque ? | Retour | Tu as parlé de Doliprane, mais aucune prise n'a été notée. Veux-tu l'enregistrer ? | «tombé du lit donné 5 ml de doliprane à 11h» | Il n'y a pas eu de prise | Enregistrer la prise   ['note 22 11:00   «Tombé du lit donné 5 ml de doliprane à 11h»']
+         >    
+    z ----- | ao dizer:  | fim: med 11:00 name=Doliprane | log None
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : tombé lit Doliprane à 11. | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Doliprane | dose à confirmer | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris  ['=11:00'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         >   ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 
+    103 ----- | ao dizer:  | fim: med 11:00 name=Doliprane | log None
+         > Vérifiez ce que j'ai compris | Annuler | J'ai compris 1 note : tombé lit Doliprane à 11. | tombé du lit donné 5 ml de doliprane à 11h | Corriger le texte | Doliprane | dose à confirmer · donné | Aujourd'hui | × | Enregistrer | Touchez une note pour la corriger. Vérifiez les heures. | Corriger à la voix | J'ai mal compris  ['=11:00'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         > Confirme la prise | Retour | Médicament | Dose | La dose n'est pas claire. Écris celle qui a été donnée. | Je ne sais pas la dose | Heure | Jour | «tombé du lit donné 5 ml de doliprane à 11h» | Pas donnée | Confirmer la prise  ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] ['med 22 11:00 Tombé lit Doliprane 5 ml']
+         >   ['mdname=Doliprane', 'mddose=', 'mdtime=11:00', 'mdday=2026-12-22'] 

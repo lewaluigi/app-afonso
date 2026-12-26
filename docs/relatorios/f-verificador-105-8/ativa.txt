@@ -1,0 +1,67 @@
+== nunca, atual
+0.0 sw 0 activated
+0.0 sw 0 activated
+0.0 chegou
+0.1 ECRA 
+0.4 pede reload
+0.4 sw 0 activated
+0.4 sw 0 activated
+0.4 chegou
+0.6 ECRA Zebedeu 11 semanas e 5d P Alimentar Última re
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 installing
+1.0 sw 1 installing
+1.3 sw 1 installed
+1.3 sw 0 activated
+1.3 sw 0 activated
+1.3 sw 0 redundant
+1.3 sw 1 activating
+1.3 sw 1 activating
+1.3 pede reload
+ao fim de 150 s, registos: não responde
+== nunca, 104
+0.0 sw 0 activated
+0.0 sw 0 activated
+0.0 chegou
+0.2 ECRA 
+0.4 pede reload
+0.4 sw 0 activated
+0.4 sw 0 activated
+0.4 chegou
+0.6 ECRA Zebedeu 11 semanas e 5d P Alimentar Última re
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 new
+1.0 sw 1 installing
+1.0 sw 1 installing
+1.3 sw 1 installed
+1.3 sw 0 activated
+1.3 sw 0 activated
+1.3 sw 0 redundant
+1.3 sw 1 activating
+1.3 sw 1 activating
+1.3 pede reload
+ao fim de 150 s, registos: não responde
+== nunca, app inteira, 104
+0.0 sw 0 activated
+0.0 sw 0 activated
+0.0 chegou
+0.2 ECRA Zebedeu 11 semanas e 5d P Alimentar Última re
+1.9 sw 1 new
+1.9 sw 1 new
+1.9 sw 1 new
+1.9 sw 1 new
+1.9 sw 1 installing
+1.9 sw 1 installing
+2.2 sw 1 installed
+2.2 sw 0 activated
+2.2 sw 0 activated
+2.2 sw 0 redundant
+2.2 sw 1 activating
+2.2 sw 1 activating
+2.2 pede reload
+ao fim de 150 s, registos: não responde

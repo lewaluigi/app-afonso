@@ -1,0 +1,25 @@
+— separa_103_semnomes_2
+✓ separar, morta à 2.ª escrita (103, sem nomes) · [3,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_103_semnomes_4
+✓ separar, morta à 4.ª escrita (103, sem nomes) · [5,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_0
+✓ separar, morta à 0.ª escrita (104, com nomes) · [1,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_1
+✓ separar, morta à 1.ª escrita (104, com nomes) · [2,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_2
+✓ separar, morta à 2.ª escrita (104, com nomes) · [3,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_3
+✓ separar, morta à 3.ª escrita (104, com nomes) · [4,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_4
+✓ separar, morta à 4.ª escrita (104, com nomes) · [5,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_6
+✓ separar, morta à 6.ª escrita (104, com nomes) · [7,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_104_nomes_10
+✓ separar, morta à 10.ª escrita (104, com nomes) · [11,1,{"reg":0,"cop":0,"marca":0,"prop":0},[],true,31,31]
+— separa_duas_janelas_104
+✓ três janelas a separar ao mesmo tempo (104, 0) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"18381434839ac1f4",["18381434839ac1f4","18381434839ac1f4","18381434839ac1f4","18381434839ac1f4"]]
+✓ três janelas a separar ao mesmo tempo (104, 1) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"9258339419457794",["9258339419457794","9258339419457794","9258339419457794","9258339419457794"]]
+✓ três janelas a separar ao mesmo tempo (104, 2) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"1715838417c88444",["1715838417c88444","1715838417c88444","1715838417c88444","1715838417c88444"]]
+✓ três janelas a separar ao mesmo tempo (104, 3) · [[{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0},{"reg":0,"cop":0,"marca":0,"prop":0}],[],"17864144183198c4",["17864144183198c4","17864144183198c4","17864144183198c4","17864144183198c4"]]
+
+13/13 passaram

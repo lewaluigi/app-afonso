@@ -1,0 +1,1 @@
+export NODE_PATH=/opt/node-tools/node_modules S=/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad; export V104=${V104:-$S/ver104f/web-beta} V103=$S/v103p/web-beta V102=$S/v102p/web

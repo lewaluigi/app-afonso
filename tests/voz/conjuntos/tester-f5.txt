@@ -118,7 +118,7 @@
 {"l":"pt","f":"Na consulta das onze disseram que tem otite","e":[{"t":"note","at":"11:00","h12":true}],"h":730,"o":"Porto, mãe","p":["consulta","onze","otite"]}
 {"l":"pt","f":"Está ranhosa e com o nariz entupido","e":[{"t":"symptom"}],"h":1005,"o":"Lisboa, mãe","p":["ranhosa","nariz","entupido"]}
 {"l":"pt","f":"Chorou imenso com cólicas das oito às nove da noite","e":[{"t":"symptom","at":"20:00"}],"h":1340,"o":"Norte, mãe","p":["chorou","cólicas","oito","nove","noite"]}
-{"l":"pt","f":"Pus-lhe soro no nariz às dez","e":[{"t":"med","med":"soro","at":"10:00","h12":true}],"h":635,"o":"Lisboa, mãe","p":["soro","nariz","dez"]}
+{"l":"pt","f":"Pus-lhe soro no nariz às dez","e":[{"t":"note","at":"10:00","h12":true}],"h":635,"o":"Lisboa, mãe","p":["soro","nariz","dez"]}
 {"l":"pt","f":"perímetro da cabeça quarenta e um centímetros","e":[{"t":"note"}],"h":1185,"o":"Lisboa, mãe","p":["perímetro","cabeça","quarenta","um","centímetros"]}
 {"l":"pt","f":"Bebeu o leitinho às sete e trinta, uns cento e sessenta","e":[{"t":"bottle","ml":160,"at":"7:30","h12":true}],"h":475,"o":"Centro, avó","p":["bebeu","leitinho","sete","trinta","cento","sessenta"]}
 {"l":"pt","f":"mamou às 13h, dormiu às 13h30, acordou às 14h30, xixi às 14h40","e":[{"t":"breast","at":"13:00"},{"t":"sleep","at":"13:30"},{"t":"woke","at":"14:30"},{"t":"nappy","wet":true,"at":"14:40"}],"h":895,"o":"Lisboa, mãe","p":["mamou","13h","dormiu","13h30","acordou","14h30","xixi","14h40"]}
@@ -127,7 +127,7 @@
 {"l":"pt","f":"a febre baixou para 37 e meio","e":[{"t":"temp","c":37.5}],"h":1045,"o":"Lisboa, mãe","p":["febre","37","meio"]}
 {"l":"pt","f":"Rabujou e não dormiu nada, só mamou um niquinho às seis e quarenta","e":[{"t":"breast","at":"6:40","h12":true}],"h":1165,"o":"Norte, avó","p":["mamou","seis","quarenta"]}
 {"l":"pt","f":"troquei a fralda ao meio-dia e dez","e":[{"t":"nappy","at":"12:10"}],"h":745,"o":"Lisboa, pai","p":["troquei","fralda","meio-dia","dez"]}
-{"l":"pt","f":"dei-lhe o ferro de manhã, três gotas","e":[{"t":"med","med":"ferro","dose":"3 gotas"}],"h":940,"o":"Lisboa, mãe","p":["ferro","três","gotas"]}
+{"l":"pt","f":"dei-lhe o ferro de manhã, três gotas","e":[{"t":"med","med":"ferro","dose":"3 gotas","at":"9:00","hq":true}],"h":940,"o":"Lisboa, mãe","p":["ferro","três","gotas"]}
 {"l":"pt","f":"A miúda bebeu uns setenta e tal","e":[{"t":"bottle","ml":70}],"h":1255,"o":"Sul, mãe","p":["bebeu","setenta"]}
 {"l":"pt","f":"mamou às nove, às dez e um quarto e às onze e vinte","e":[{"t":"breast","at":"9:00","h12":true},{"t":"breast","at":"10:15","h12":true},{"t":"breast","at":"11:20","h12":true}],"h":1410,"o":"Lisboa, mãe","p":["mamou","nove","dez","quarto","onze","vinte"]}
 {"l":"pt","f":"Dei-lhe a frutinha, era uma pêra ralada, e depois adormeceu no colinho","e":[{"t":"solid","food":"pera ralada"},{"t":"sleep"}],"h":820,"o":"Norte, avó","p":["frutinha","pêra","ralada","adormeceu"]}

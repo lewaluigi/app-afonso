@@ -1,0 +1,13 @@
+— apagada_103_semnomes_cedo
+cópias no lugar: removidas 0 outras 3
+✓ janela atrasada antes do bebé novo; a cópia do removido já apagada ao atualizar (103, sem nomes) · {"copias":1,"marca":0,"removidas":0,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— apagada_104_nomes_familia
+✓ família herdada com a cópia do removido já apagada (104, com nomes): para e pergunta · {"removidas":0,"outras":2,"trafego":0}
+— apagada_104_nomes_cedo
+cópias no lugar: removidas 0 outras 3
+✓ janela atrasada antes do bebé novo; a cópia do removido já apagada ao atualizar (104, com nomes) · {"copias":1,"marca":0,"removidas":0,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— apagada_104_semnomes_cedo
+cópias no lugar: removidas 0 outras 3
+✓ janela atrasada antes do bebé novo; a cópia do removido já apagada ao atualizar (104, sem nomes) · {"copias":1,"marca":0,"removidas":0,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+
+4/4 passaram

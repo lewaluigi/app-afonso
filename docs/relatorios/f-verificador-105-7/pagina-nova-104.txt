@@ -1,0 +1,6 @@
+✓ dei 5 ml de brufen agora [texto]: aberta na 104, nada gravado sem confirmação e há folha · {"n0":1,"n1":1,"t":"Percebi 1 registo Cancelar dei 5 ml de brufen agora Corrigir o texto Brufen dose por confirmar Hoje × Guardar Toca num registo para o corrigir. Confirma as horas. Percebi mal","er":[]}
+✓ dei 5 ml de brufen agora [conversa]: aberta na 104, nada gravado sem confirmação e há folha · {"n0":1,"n1":1,"t":"Confirma o que percebi Cancelar Percebi 1 registo: brufen agora. dei 5 ml de brufen agora Corrigir o texto Brufen dose por confirmar Hoje × Guardar Toca num registo para o corrigir. Confirma as horas. Corrigir a falar Pe","er":[]}
+✓ dei 2,5 ml de ben-u-ron às 9 [texto]: aberta na 104, nada gravado sem confirmação e há folha · {"n0":1,"n1":1,"t":"Percebi 1 registo Cancelar dei 2,5 ml de ben-u-ron às 9 Corrigir o texto Ben-u-ron dose por confirmar Ontem × Guardar Toca num registo para o corrigir. Confirma as horas. Percebi mal","er":[]}
+✓ dei 2,5 ml de ben-u-ron às 9 [conversa]: aberta na 104, nada gravado sem confirmação e há folha · {"n0":1,"n1":1,"t":"Confirma o que percebi Cancelar Percebi 1 registo: ben-u-ron às 21. dei 2,5 ml de ben-u-ron às 9 Corrigir o texto Ben-u-ron dose por confirmar Ontem × Guardar Toca num registo para o corrigir. Confirma as horas. Corrigir","er":[]}
+
+4/4 passaram

@@ -1,0 +1,48 @@
+início 101 [ 'afonso-v101' ]
+  caches [ 'afonso-v105' ]
+  101 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v104' ]
+  105 -> 104: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  104 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 102 [ 'afonso-v102' ]
+  caches [ 'afonso-v105' ]
+  102 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v104' ]
+  105 -> 104: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  104 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 103 [ 'afonso-v103' ]
+  caches [ 'afonso-v105' ]
+  103 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v104' ]
+  105 -> 104: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  104 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 104 [ 'afonso-v104' ]
+  caches [ 'afonso-v105' ]
+  104 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v104' ]
+  105 -> 104: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  104 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 101 [ 'afonso-v101' ]
+  caches [ 'afonso-v105' ]
+  101 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  105 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 102 [ 'afonso-v102' ]
+  caches [ 'afonso-v105' ]
+  102 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  105 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 103 [ 'afonso-v103' ]
+  caches [ 'afonso-v105' ]
+  103 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  105 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 
+início 104 [ 'afonso-v104' ]
+  caches [ 'afonso-v105' ]
+  104 -> 105: 940 registos, 0 em falta, 0 mudados, 0 erros 
+  caches [ 'afonso-v102' ]
+  105 -> 102: 943 registos, 0 em falta, 0 mudados, 0 erros 
+  102 -> 105: 944 registos, 0 em falta, 0 mudados, 0 erros 

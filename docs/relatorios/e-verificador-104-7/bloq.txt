@@ -1,0 +1,34 @@
+pt|A|esta noite caiu da cama
+pt|A|mamou às 10. esta noite caiu da cama. mudei a fralda às 11
+pt|A|estava a mudar-lhe a fralda caiu do trocador
+pt|A|mamou às 9. ao mudar a fralda às 10 caiu do trocador. dormiu às 11
+pt|A|mudei a fralda caiu da cama
+pt|A|mamou às 10. está muito mole e não acorda
+pt|A|mamou às 10. tem os lábios roxos
+pt|A|mamou às 10. desmaiou às 11
+pt|A|mamou às 10 e não reage
+pt|A|mudei a fralda às 10. não acorda
+br|A|trocando a fralda caiu do trocador
+br|A|mamou às 9. na hora de trocar a fralda caiu do trocador. dormiu às 11
+br|A|essa noite caiu do berço
+br|A|mamou às 10. tá molinho e não acorda
+br|A|mamou às 10. tá com a boca roxa
+br|A|mamou às 10. desmaiou
+en|A|last night fell out of bed
+en|A|fed at 9. during the nappy change fell off the table. slept at 11
+en|A|fed at 10. won't wake up
+en|A|fed at 10. lips have gone blue
+en|A|fed at 10. she's floppy and not responding
+en|A|fed at 10. struggling to breathe
+es|A|esta noche se cayó de la cama
+es|A|comió a las 9. cambiando el pañal se cayó del cambiador. durmió a las 11
+es|A|comió a las 10. no se despierta
+es|A|comió a las 10. tiene los labios morados
+es|A|comió a las 10. no reacciona
+es|A|comió a las 10. respira mal
+fr|A|cette nuit est tombé du lit
+fr|A|tété à 9h. en changeant la couche est tombé de la table à langer. dormi à 11h
+fr|A|tété à 10h. ne se réveille pas
+fr|A|tété à 10h. il a les lèvres bleues
+fr|A|tété à 10h. il ne réagit plus
+fr|A|tété à 10h. du mal à respirer

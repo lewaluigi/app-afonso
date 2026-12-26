@@ -1,0 +1,18 @@
+N2 «cuspiu 3 ml» deixa de perguntar a dose | muda a app: True 
+   antes  ['med 22 20:00 name=Brufen dose=5 ml', 'note 22 20:00 text=cuspiu 2 ml'] 
+   depois ['med 22 20:00 name=Brufen dose=5 ml', 'note 22 20:00 text=cuspiu 2 ml']
+N10 «isto foi ontem» não muda o dia | muda a app: True 
+   antes  ['med 21 16:00 name=Brufen dose=5 ml'] 
+   depois ['med 22 16:00 name=Brufen dose=5 ml']
+N15 «daqui a 8 horas dou outra vez»: a nota perde-se | muda a app: True 
+   antes  ['med 22 14:00 name=Brufen dose=4 ml', 'note 22 20:00 text=daqui a 8 horas dou outra vez'] 
+   depois ['med 22 14:00 name=Brufen dose=4 ml']
+N18 «cinco ml e três ml» por extenso, dois nomes: segunda passagem tirada | muda a app: True 
+   antes  ['med 22 20:00 name=Brufen dose=5 ml', 'med 22 20:00 name=Ben-u-ron dose=3 ml'] 
+   depois ['med 22 20:00 name=Brufen', 'med 22 20:00 name=Ben-u-ron dose=3 ml']
+N19 «não comeu o iogurte, mas mamou»: a recusa perde-se | muda a app: True 
+   antes  ['feed 22 15:00 m=breast', 'note 22 20:00 text=não comeu a sopa às 12h30'] 
+   depois ['feed 22 15:00 m=breast']
+N20 um registo sem hora entre outros com hora fica agora, sem perguntar | muda a app: False 
+   antes  ['med 22 20:00 name=Brufen dose=2 ml', 'med 22 16:00 name=Brufen dose=2 ml', 'med 22 12:00 name=Ben-u-ron dose=3 ml'] 
+   depois ['med 22 20:00 name=Brufen dose=2 ml', 'med 22 16:00 name=Brufen dose=2 ml', 'med 22 12:00 name=Ben-u-ron dose=3 ml']

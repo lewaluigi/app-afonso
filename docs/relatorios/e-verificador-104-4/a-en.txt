@@ -1,0 +1,69 @@
+en|rico|C 22T13:40 3.5 ml|correct the 1:40pm Nurofen to three and a half
+en|rico|C 22T07:30 2.5 ml|change this morning's Nurofen to two and a half ml
+en|rico|C 22T07:30 2.5 ml|the 7:30 Nurofen was actually 2.5 ml
+en|rico|C 22T10:15 5 ml|fix the Calpol, it was five ml
+en|rico|C 22T10:15 4.5 ml|sorry, the Calpol was four and a half ml
+en|rico|C 21T14:00 3 ml|change yesterday afternoon's Calpol to 3 ml
+en|rico|C 21T14:00 3 ml|change the afternoon Calpol from yesterday to three ml
+en|rico|C 21T20:00 3 ml|correct last night's Nurofen to 3 ml
+en|rico|C 20T15:00 4 ml|correct Sunday's Calpol to 4 ml
+en|rico|C 20T15:00 4 ml|change the Calpol from two days ago to four ml
+en|rico|C 20T15:00 4 ml|correct the day before yesterday's Calpol to 4 ml
+en|rico|C 22T08:00 4 drops|correct today's vitamin D to four drops
+en|rico|C 22T13:40 13:55|the 1:40 Nurofen was at 1:55
+en|rico|C 22T13:40 13:55|move the 1:40pm Nurofen to 1:55pm
+en|rico|C 22T13:40 Calpol|the medicine at 1:40pm was Calpol, not Nurofen
+en|rico|C 22T18:15 100|the last bottle was a hundred ml
+en|rico|C 22T14:20 150|change the 2:20pm bottle to one hundred and fifty
+en|rico|C 22T06:45 100|correct the first bottle of the day to 100 ml
+en|rico|C 22T06:45 100|correct today's first bottle to 100 ml
+en|rico|C 21T07:00 90|correct yesterday's first bottle to 90 ml
+en|rico|C 21T19:30 130|correct yesterday's last bottle to 130 ml
+en|rico|C 22T10:30 120|correct today's second bottle to 120 ml
+en|rico|C 22T14:20 120|change the second last bottle to 120 ml
+en|rico|C 22T14:20 120|change the bottle before the last one to 120 ml
+en|rico|C 22T18:15 80|the last bottle was 10 ml less
+en|rico|C 22T19:10 1.5 ml|correct the last Nurofen to half of that
+en|rico|C 22T19:10 6 ml|change the last Nurofen to double
+en|rico|C 22T08:10 38.1|correct the 8:10 temperature to 38.1
+en|rico|C 21T18:00 38.5|change yesterday's fever to 38.5
+en|rico|C 22T17:30 d=0|the 5:30pm nappy was only wet
+en|rico|C 22T15:00 17:00|the afternoon nap ended at 5pm
+en|rico|C 21T14:30 15:30|yesterday afternoon's nap ended at 3:30pm
+en|rico|C 21T21:30 22:00|correct last night's sleep, she fell asleep at 10pm
+en|rico|C 22T16:45 lm|the last breastfeed was on the left
+en|rico|D 22T13:40|delete the 1:40pm Nurofen
+en|rico|D 22T13:40|delete the lunchtime Nurofen
+en|rico|D 22T10:15|delete today's Calpol
+en|rico|D 21T14:00|delete yesterday afternoon's Calpol
+en|rico|D 20T15:00|delete the Calpol from the day before yesterday
+en|rico|D 21T08:00|delete the first Nurofen from yesterday
+en|rico|D 22T13:40|delete today's second Nurofen
+en|rico|D 22T13:40|delete the 2.5 ml Nurofen from today
+en|rico|D 22T15:00|delete this afternoon's nap
+en|rico|D 21T21:30|delete last night's sleep
+en|rico|D 22T09:00|delete the morning nap
+en|rico|D 22T10:50|delete the poo from this morning
+en|rico|D 22T12:30|delete the note about throwing up
+en|rico|D 22T14:00|delete the 2pm temperature
+en|rico|0|delete the Nurofen from Friday
+en|rico|0|don't change the Calpol
+en|rico|0|please don't delete the 2:20 bottle
+en|rico|0|never mind, don't delete anything
+en|rico/g|C 22T10:15 5 ml|correct the ibuprofen to five ml
+en|rico/g|C 22T08:00 5.5 ml|correct today's amoxicillin to five and a half ml
+en|rico/g|C 21T09:00 5 ml|change yesterday morning's amoxicillin to 5 ml
+en|rico/g|C 22T07:30 2.5 ml|the first paracetamol today was two and a half ml
+en|rico/g|0|correct the antibiotic to 5 ml
+en|rico/g|0|correct the cough syrup to 5 ml
+en|rico/g|0|delete the Piriton
+en|rico/g|C 22T19:10 3.5 ml|the evening paracetamol was 3.5 ml
+en|pouco|C 22T12:00 3.5 ml|the Calpol wasn't 3 ml, it was three and a half
+en|pouco|C 22T16:00 0.5 ml|correct the Nurofen to half a ml
+en|pouco|C 22T16:00 1.25 ml|correct the Nurofen to one point two five ml
+en|pouco|C 22T16:00 0.75 ml|correct the Nurofen to three quarters of a ml
+en|pouco|C 22T16:00 7.5 ml|correct the Nurofen to seven and a half
+en|pouco|C 22T16:00 12.5 ml|correct the Nurofen to twelve and a half ml
+en|pouco|C 22T16:00 1 ml|correct the Nurofen to a single ml
+en|pouco|D 22T13:00|delete the nap
+en|pouco|D 21T22:00|delete the night sleep

@@ -1,0 +1,32 @@
+— controlo_103_semnomes
+✓ controlo (103, sem nomes): atualiza logo · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mes_103_semnomes
+✓ atualiza 40 dias depois de remover (103, sem nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mesJa_103_semnomes
+✓ atualiza logo e abre 40 dias depois (103, sem nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— tarde_103_semnomes
+✗ a janela antiga só guarda depois de a 105 ter olhado (103, sem nomes) · {"copias":2,"marca":1,"removidas":1,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:03 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+— vazia_103_semnomes
+✗ cena vazia_103_semnomes rebentou: page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined · ["page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined","    at eval (eval at evaluate (:311:30), <anonymous>:1:20)","    at UtilityScript.evaluate (<anonymous>:313:16)","    at UtilityScript.<anonymous> (<anonymous>:1:44)"]
+— controlo_104_nomes
+✓ controlo (104, com nomes): atualiza logo · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mes_104_nomes
+✓ atualiza 40 dias depois de remover (104, com nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mesJa_104_nomes
+✓ atualiza logo e abre 40 dias depois (104, com nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— tarde_104_nomes
+✓ a janela antiga só guarda depois de a 105 ter olhado (104, com nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— vazia_104_nomes
+✗ cena vazia_104_nomes rebentou: page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined · ["page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined","    at eval (eval at evaluate (:311:30), <anonymous>:1:20)","    at UtilityScript.evaluate (<anonymous>:313:16)","    at UtilityScript.<anonymous> (<anonymous>:1:44)"]
+— controlo_104_semnomes
+✓ controlo (104, sem nomes): atualiza logo · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mes_104_semnomes
+✓ atualiza 40 dias depois de remover (104, sem nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— mesJa_104_semnomes
+✓ atualiza logo e abre 40 dias depois (104, sem nomes) · {"copias":2,"marca":0,"removidas":1,"propoe":false,"dentroSemPerguntar":0,"bot":false,"seTocar":0,"tx":""}
+— tarde_104_semnomes
+✗ a janela antiga só guarda depois de a 105 ter olhado (104, sem nomes) · {"copias":2,"marca":1,"removidas":1,"propoe":true,"dentroSemPerguntar":0,"bot":true,"seTocar":31,"tx":"Recuperar dados | Faltam registos neste telemóvel. | A app encontrou cópias com o que falta. | Bebé sem nome | Registos de 28/10/2026 a 25/12/2026 | Cópia diária · 25/12/2026 20:06 · 33 registos · recupera 33 | Recuperar | Procurar noutras cópias | Continuar sem recuperar | As cópias não se apagam: ficam em Mais, Recuperar dados."}
+— vazia_104_semnomes
+✗ cena vazia_104_semnomes rebentou: page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined · ["page.evaluate: ReferenceError: EXTRA_ACTIONS is not defined","    at eval (eval at evaluate (:311:30), <anonymous>:1:20)","    at UtilityScript.evaluate (<anonymous>:313:16)","    at UtilityScript.<anonymous> (<anonymous>:1:44)"]
+
+10/15 passaram

@@ -1,0 +1,2 @@
+rede-500.json: {"frases":825,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":462,"doseCerta":34,"semTomaAvisada":330,"soLinha":0}
+rede: 1162/1162

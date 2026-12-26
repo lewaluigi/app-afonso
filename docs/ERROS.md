@@ -51,7 +51,7 @@ A caixa negra guarda no telemóvel os últimos 500 acontecimentos técnicos. Est
 | VOZ-111 | Transferência da voz offline | Passos da transferência da voz offline do Android. | Nada: é informação. |
 | VOZ-112 | Voz sem internet (Vosk) | Passos do modelo do Vosk: pedido, instalado, apagado. | Nada: é informação. |
 | VOZ-113 | Gemini Nano | Uso do Gemini Nano: aceite, recusado, tempo. | Nada: é informação. |
-| VOZ-114 | Palavras não percebidas | Um ditado teve palavras que não entraram em nenhum registo. Tem as palavras, a frase sem os nomes que a app reconhece nem números e o motor de voz. | Ver a lista por frequência em Mais › Ajuda › Palavras não percebidas e juntar as frases a tests/voz/conjuntos/reais.txt. |
+| VOZ-114 | Palavras não percebidas | Um ditado teve palavras que não entraram em nenhum registo. Tem só quantas foram e o motor de voz, nunca as palavras nem a frase. | Ver as palavras por frequência em Mais › Ajuda › Palavras não percebidas e escrever frases inventadas com elas em tests/voz/conjuntos/reais.txt. |
 
 ## NAT: Android
 

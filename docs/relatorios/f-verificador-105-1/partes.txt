@@ -1,0 +1,58 @@
+Verificar /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105/copia
+46 partes, 3 ao mesmo tempo · saídas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105/f-verificador-105-1/partes
+
+✓ dados-corte               227 s  24/24 passaram
+✓ dados-voltar               51 s  51/51 passaram
+✓ percebe                    85 s  Percebe (104): 432/432
+✓ dados-atualizar-partida   381 s  40/40 passaram
+✓ medicamentos               26 s  Medicamentos (104): 3130/3130
+✓ misturas                  449 s  360/360 passaram
+✓ dados-arranque             89 s  7/7 passaram
+✓ rede                       98 s  rede: 1162/1162
+✓ rede-b                     66 s  rede: 4/4
+✓ rede-c                     63 s  rede: 4/4
+✓ rede-d                     78 s  rede: 4/4
+✓ rede-e                     68 s  rede: 4/4
+✓ rede-f                     69 s  rede: 4/4
+✓ rede-h                     75 s  rede: 4/4
+✓ rede-g                     84 s  rede: 4/4
+✓ rede-i                     84 s  rede: 4/4
+✓ npal                       11 s  palavras não percebidas: 17/17
+✓ adversarial6               56 s  22/22
+✓ app                        81 s  36/36 verificações passaram
+✓ varios                     13 s  Vários registos, valores e erros (T-104x): 109/109
+✓ perigo-conversa            18 s  Perigo na conversa (T-104z): 770/770
+✓ registo                   111 s  77/77 verificações passaram
+✓ medidas                    22 s  Medidas impossíveis (T-104p): 241/241
+✓ toxicos                    16 s  Tóxicos engolidos (T-104x): 405/405
+✓ brasil                      1 s  5490/5490 verificações passaram
+✓ numeros                    81 s  193/193 verificações passaram
+✓ caixa                      28 s  84/84 verificações passaram
+✓ doses                      44 s  Doses (T-103q): 1303/1303 certas, 0 sem dose, 0 erradas
+✓ hipoteses                  24 s  Várias hipóteses: 20/20
+✓ pixel-94                   13 s  Regressões do Pixel (versão 94): 47/47
+✓ falado-pt                   9 s  frases faladas que saem certas: 239/239
+✓ tester-f1                   7 s  frases faladas que saem certas: 143/143
+✓ mic-extras                 57 s  Microfone e extras do Android: 38/38
+✓ tester-f2                   8 s  frases faladas que saem certas: 185/185
+✗ tester-f2b                  5 s  frases faladas que saem certas: 55/56
+✓ voz                        44 s  56/56 verificações passaram
+✓ tester-f3                   8 s  frases faladas que saem certas: 165/165
+✓ tester-f3b                  4 s  frases faladas que saem certas: 42/42
+✓ tester-f4                   7 s  frases faladas que saem certas: 166/166
+✓ tester-f5                   8 s  frases faladas que saem certas: 170/170
+✓ tester-f5b                  6 s  frases faladas que saem certas: 146/146
+✓ conversa-casos              2 s  12/12 conversas certas
+✓ tester-f6                   6 s  frases faladas que saem certas: 181/181
+✓ porta                       4 s  61/61
+✓ adversarial-voz            53 s  adversarial da voz: 139/139
+✓ sw-apk                     13 s  10/10 verificações passaram
+
+45 de 46 partes passaram em 926 s
+
+O QUE FALHOU
+
+✗ tester-f2b (zona voz): falha, exit 1
+  para repetir: node tests/voz/falado.js --conjunto tests/voz/conjuntos/tester-f2b.txt --certas tests/voz/conjuntos/tester-f2b-certas.json
+  saída inteira: /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v105/f-verificador-105-1/partes/tester-f2b.txt
+    ✗ deixou de sair certa: o irmão está com febre mas ele mamou bem às sete

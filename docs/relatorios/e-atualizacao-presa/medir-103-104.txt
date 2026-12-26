@@ -1,0 +1,52 @@
+== zn
+283
+FALHA d=1036 cedo=false v0=1042 [[307,1063],[1061,1064],[1807,1064],[2995,1064]] {"ver":1063,"pend":false,"busy":"","win":-27,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1063","afonso-beta-1064"],"box":"","log":[{"t":1798157282613,"ev":"update","d":"web: à espera (texto)"},{"t":1798157287493,"ev":"update",
+NAO recuperou em mais 120 s
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.reload: Timeout 200000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "load"[22m
+
+    at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/zc5/tests/assistente/zz-at2.js:14:77 {
+  log: [ '  - waiting for navigation until "load"' ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
+FALHA d=394 cedo=false v0=478 [[415,1040],[512,1041],[2203,1041],[3004,1041]] {"ver":1040,"pend":false,"busy":"","win":-34,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1040","afonso-beta-1041"],"box":"","log":[{"t":1798157075916,"ev":"update","d":"web: à espera (texto)"},{"t":1798157081018,"ev":"update","d"
+NAO recuperou em mais 120 s
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.reload: Timeout 200000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "load"[22m
+
+    at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/zc5/tests/assistente/zz-at2.js:14:77 {
+  log: [ '  - waiting for navigation until "load"' ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
+== zo
+274
+FALHA d=803 cedo=false v0=812 [[843,1005],[2035,1005],[2983,1005]] {"ver":1004,"pend":false,"busy":"","win":-17,"ctl":"activated","inst":false,"wait":true,"caches":["afonso-beta-1004","afonso-beta-1005"],"box":"","log":[{"t":1798156727647,"ev":"update","d":"web: à espera (texto)"},{"t":1798156732402,"ev":"update","d":"web: apli
+NAO recuperou em mais 120 s
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.reload: Timeout 200000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "load"[22m
+
+    at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/zc5/tests/assistente/zz-at2.js:14:77 {
+  log: [ '  - waiting for navigation until "load"' ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

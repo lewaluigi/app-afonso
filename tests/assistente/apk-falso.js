@@ -14,6 +14,8 @@
      'ok' | 'cancelled' | 'no-access', name, calls }. Como o plugin verdadeiro, só lista, lê e apaga ficheiros
      "bebe-copia-*.json"; access false é a pasta sem acesso (permissão retirada ou pasta apagada); readFail: [nomes] faz
      falhar uma vez a leitura desses ficheiros (um erro passageiro da pasta).
+   - Invite («Abrir na app», 104): { invite: código } abre a app com esse convite ('' : sem nenhum); window.__invite(código) é o
+     mesmo com a app já aberta. Como o plugin verdadeiro, fica só em memória e a página recebe-o uma vez.
    opções: { nano: false } sem o plugin Nano; { vosk: false } sem o VoskSpeech; { upd: true } com o AppUpdate;
    { bk: true } com o BackupFolder. */
 const ANDROID_TESTES = (o) => {
@@ -30,6 +32,10 @@ const ANDROID_TESTES = (o) => {
   if (o.vosk !== false) heads.push({ name: 'VoskSpeech', methods: [] });
   if (o.upd) heads.push({ name: 'AppUpdate', methods: [] });
   if (o.bk) heads.push({ name: 'BackupFolder', methods: [] });
+  if (o.invite != null) {
+    heads.push({ name: 'Invite', methods: [] }); let first = ''; try { first = sessionStorage.getItem('__inv') ? '' : o.invite; sessionStorage.setItem('__inv', '1'); } catch (e) { }
+    const I = { code: first }; window.__inviteTake = () => { const c = I.code; I.code = ''; return Promise.resolve(c ? { code: c } : {}); }; window.__invite = c => { I.code = c; fire('Invite', 'invite', {}, 5); };
+  }
   window.__bk = { files: {}, access: true, pick: 'ok', name: 'Cópias do bebé', chosen: false, calls: [] };
   const bkOwn = n => typeof n === 'string' && n.startsWith('bebe-copia-') && n.endsWith('.json') && !n.includes('/') && n.length < 120;
   const bk = (m, a) => {
@@ -176,7 +182,7 @@ const ANDROID_TESTES = (o) => {
     nativePromise(p, m, a) {
       window.__calls.push([p, m, a]);
       if (!heads.some(h => h.name === p)) return Promise.reject(new Error('no plugin ' + p));
-      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : p === 'AppUpdate' ? upd(m, a || {}) : p === 'BackupFolder' ? bk(m, a || {}) : vosk(m, a || {});
+      return p === 'Speech' ? speech(m, a || {}) : p === 'Nano' ? nano(m, a || {}) : p === 'AppUpdate' ? upd(m, a || {}) : p === 'BackupFolder' ? bk(m, a || {}) : p === 'Invite' ? window.__inviteTake() : vosk(m, a || {});
     }
   };
 };

@@ -1,0 +1,7 @@
+pt|dei 4 ml de brufen e não quis jantar|brufen 4
+pt|às 16h bebeu 120 ml e vomitou 20 ml, às 17h dei 5 ml de brufen|leite 120 @16:00; brufen 5 @17:00
+pt|brufen e vitamina D às 14h, 5 ml e 3 gotas|brufen 5 @14:00; vitamina 3 @14:00
+pt|dei brufen 5 ml às 8h e às 16h|brufen 5 @08:00; brufen 5 @16:00
+pt|dei sessenta e dois vírgula cinco mg de paracetamol|paracetamol 62,5
+pt|paracetamol mil e duzentos miligramas|paracetamol 1200
+pt|ben-u-ron 3 ml às 18h, agora vou dar banho|ben-u-ron 3 @18:00

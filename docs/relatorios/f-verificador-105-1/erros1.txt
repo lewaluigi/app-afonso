@@ -1,0 +1,9 @@
+2. 800 250 250 em todos os países [toxicos]: NÃO APANHADO · 
+3. a caixa não tira palavras dos registos e campos [caixa]: APANHADO · ✗ caixa                      28 s  83/84 verificações passaram
+5. a app recarrega com folha aberta ou texto [atualizar]: APANHADO · ✗ atualizar                  82 s  Atualizações sem perguntar (web-beta): 29/34
+6. o que só é mencionado dá registo [falado-pt]: APANHADO · ✗ falado-pt                   9 s  frases faladas que saem certas: 216/239
+7. peso impossível é aceite [medidas]: APANHADO · ✗ medidas                    19 s  Medidas impossíveis (T-104p): 215/241
+8. nomes desconhecidos ficam em VOZ-114 [adversarial-voz]: APANHADO · ✗ adversarial-voz            55 s  adversarial da voz: 119/139
+9. o service worker deixa de guardar falado.js [porta]: NÃO APANHADO · 
+11. medicamento negado passa a contar como dado [medicamentos,perigo-conversa]: NÃO APANHADO · 
+12. peso impossível guarda sem perguntar [medidas]: APANHADO · ✗ medidas                    20 s  Medidas impossíveis (T-104p): 170/241

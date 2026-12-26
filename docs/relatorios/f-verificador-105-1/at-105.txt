@@ -1,0 +1,21 @@
+ok folha aberta: v106 em 522 ms, registos 5/5, recargas 1, erros 0  
+ok folha aberta, 1200: v106 em 1033 ms, registos 5/5, recargas 1, erros 0  
+ok texto: v106 em 1550 ms, registos 5/5, recargas 1, erros 0  
+ok texto, rede 500: v106 em 791 ms, registos 5/5, recargas 1, erros 0  
+ok a 400: v106 em 1581 ms, registos 5/5, recargas 1, erros 0  
+ok a 600: v106 em 1590 ms, registos 5/5, recargas 1, erros 0  
+ok a 700: v106 em 1637 ms, registos 5/5, recargas 1, erros 0  
+ok a 800: v106 em 1683 ms, registos 5/5, recargas 1, erros 0  
+ok a 900: v106 em 1663 ms, registos 5/5, recargas 1, erros 0  
+ok a 1000: v106 em 1566 ms, registos 5/5, recargas 1, erros 0  
+ok a 1100: v106 em 1581 ms, registos 5/5, recargas 1, erros 0  
+ok a 1150: v106 em 1573 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v106 em 1549 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v106 em 1542 ms, registos 5/5, recargas 1, erros 0  
+ok a 1200: v106 em 1603 ms, registos 5/5, recargas 1, erros 0  
+ok a 1250: v106 em 1592 ms, registos 5/5, recargas 1, erros 0  
+ok rede 800: v106 em 14339 ms, registos 5/5, recargas 1, erros 0  
+✗ rede 2500: v106 em NUNCA ms, registos 5/5, recargas 1, erros 0  voltar ao ecrã: v106
+ok falta falado.js: v106 em 1 ms, registos 5/5, recargas 4, erros 0  com falta: v105 registos 5 navs 0
+ok falta app.js: v106 em 3 ms, registos 5/5, recargas 4, erros 0  com falta: v105 registos 5 navs 0
+maus 1

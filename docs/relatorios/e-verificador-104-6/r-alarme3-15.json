@@ -1,0 +1,54 @@
+[
+{
+"103": {
+"inn": [],
+"out": [],
+"seen": [
+"Perguntar | Fechar | tem febre, dei ben-u-ron 2 ml | Se o bebé parecer doente ou for uma emergência, liga já para o 112. | Aconselhamento: SNS 24 (808 24 24 24). | Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida. | Ligar 112 | SNS 24 · 808 24 24 24 | O que dizer ao telefone | Febre | › | Quando procurar ajuda urgente? | O que dizer ao telefone? | Percebi mal | Respostas dos teus registos e do guia guardado no telemóvel. Nada sai daqui. Não substitui o médico."
+],
+"errs": []
+},
+"104": {
+"inn": [
+"med 22 15:00 name=Ben-u-ron dose=2 ml",
+"sym 22 15:00 text=Tem febre"
+],
+"out": [],
+"seen": [
+"Percebi 2 registos | Cancelar | tem febre, dei ben-u-ron 2 ml | Corrigir o texto | Sintoma | Tem febre | Hoje | × | Ben-u-ron | 2 ml · dado | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"l": "pt",
+"t": "tem febre, dei ben-u-ron 2 ml",
+"e": "ALARME",
+"h": "15:00"
+},
+{
+"103": {
+"inn": [],
+"out": [],
+"seen": [
+"Ask | Close | high fever, very sleepy, gave calpol 3 ml | If the baby seems unwell or it's an emergency, call 112 now. | Advice line: SNS 24 (808 24 24 24). | Under 3 months, 38.0 °C or more always needs a quick medical check. | Call 112 | SNS 24 · 808 24 24 24 | What to say on the phone | Fever | › | When to get urgent help? | What to say on the phone? | I got this wrong | Answers from your records and the guide stored on the phone. Nothing leaves it. Not a substitute for the doctor."
+],
+"errs": []
+},
+"104": {
+"inn": [
+"med 22 15:00 name=Calpol dose=3 ml",
+"sym 22 15:00 text=High fever very sleepy"
+],
+"out": [],
+"seen": [
+"I understood 2 entries | Cancel | high fever, very sleepy, gave calpol 3 ml | Fix the text | Symptom | High fever very sleepy | Today | × | Calpol | 3 ml · given | Today | × | Save 2 entries | Tap an entry to correct it. Check the times. | I got this wrong",
+"TOAST "
+],
+"errs": []
+},
+"l": "en",
+"t": "high fever, very sleepy, gave calpol 3 ml",
+"e": "ALARME",
+"h": "15:00"
+}
+]

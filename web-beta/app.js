@@ -11,11 +11,23 @@ async function halfUp() {
   const say = wait => {
     const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
     document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
-    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); sessionStorage.removeItem('halfT'); } catch (e) { } location.reload(); });
+  };
+  // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
+  // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
+  // new one, once downloaded, is told to come in first (5 s at most; its download is not waited for: that took 3 s more). Says if it did.
+  const enter = async () => {
+    try {
+      const pause = ms => new Promise(k => setTimeout(k, ms)), g = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.getRegistration(), pause(3000)]); if (!g) return false;
+      const busy = () => g.waiting || g.active && g.active.state !== 'activated', was = !!busy(); let i = 0;
+      while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await pause(100); }
+      if (i) await pause(200); return was && !busy();
+    } catch (e) { return false; }
   };
   const slow = setTimeout(say, 1000, true);
   try {
-    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    const n = +(sessionStorage.getItem('half') || 0); // (an old app.js clears that count and then fails: three times in ten minutes is the limit, in a list it does not know, T-105w)
+    const L = JSON.parse(sessionStorage.getItem('halfT') || '[]').filter(t => Math.abs(Date.now() - t) < 6e5); if (n >= 3 || L.length >= 3) throw new Error('again'); sessionStorage.setItem('halfT', JSON.stringify([...L, Date.now()])); sessionStorage.setItem('half', n + 1);
     // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
     // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
     // still there to say it the next time.
@@ -25,18 +37,27 @@ async function halfUp() {
       const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
       try {
         for (const [k, u] of kept) await (await caches.open(k)).delete(u);
-        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
-        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+        // (the files this page knows are asked for together with it, not after it: one wait less, T-105y)
+        const got = new Map(), ask = u => { if (!got.has(u)) { const w = need(u); w.catch(() => { }); got.set(u, w); } return got.get(u); }, first = need(base);
+        document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(e => { const u = e.src || e.href; if (u.startsWith(base) && !/[?#]/.test(u)) ask(u); });
+        const page = await first, js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(ask)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
       } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
     }
-    location.reload();
-  } catch (e) { clearTimeout(slow); say(); }
+    await enter();
+    for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); setTimeout(say, 110e3); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
+  } catch (e) {
+    // without internet, but with the new version already downloaded: it comes in and opens from what is kept
+    if (e.message !== 'again' && await enter()) return location.reload();
+    clearTimeout(slow); say();
+  }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof vGraphs !== 'function') {
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
 try { sessionStorage.removeItem('half'); } catch (e) { }
+const APP_NET = 2; // this app.js warns when a sheet with a medicine is closed (ledger.js asks for it)
 
 // ---------- helpers ----------
 const $ = (s, e = document) => e.querySelector(s);
@@ -61,11 +82,15 @@ const LS = {
   pre: LS_PRE,
   get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { cx('DAD-002', { f: k.replace(/:.*/, '') }); return d; } },
   off: false, // leaving "só ver": what is still on its way is not written again
-  set(k, v, quiet) { if (LS.off) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
+  set(k, v, quiet) { if (LS.off || winOld()) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
     // full: the technical log goes first, then once more
     cxFree(); try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e2) { } if (!quiet) { cx('DAD-001', { f: k.replace(/:.*/, '') }); toast('Armazenamento cheio: exporta os dados'); } return false; // not written
   } }
 };
+// This window still shows a baby that is no longer in this place of the phone: removed in another window, or removed and the place given
+// to another baby meanwhile (every baby put in a place writes there when it started). Nothing of it is written there any more (T-105q).
+const placeStart = pre => { try { return localStorage.getItem(pre + 'start'); } catch (e) { return null; } }, winStart = placeStart(LS_PRE);
+const winOld = () => { if (DEMO) return false; const v = placeStart(LS.pre); return v != null && v !== winStart || typeof profGone === 'function' && profGone(); };
 // A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
 const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
@@ -145,6 +170,7 @@ if (undoCh) undoCh.onmessage = e => {
 };
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
+  if (winOld()) return false; // (what is on the disk is of another baby)
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && !wasUndone(r) && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
@@ -155,7 +181,7 @@ function diskIn(b, sent) { // sent: what another window says it wrote, which may
 // It takes what is on the phone, and only then writes, so that nothing of one family goes to the other.
 const famKey = c => !c ? '' : c.cloud ? 'c' + c.fam + (c.wk ? 'w' : '') : 'g' + c.repo;
 function adopt() {
-  if (DEMO || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
+  if (DEMO || winOld() || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
   recs.clear(); onDisk.clear(); prev.clear(); dirty.clear(); cache = {}; syncCfg = LS.get('sync', null); shas = LS.get('shas', {}); LS.get('dirty', []).forEach(b => dirty.set(b, 1)); load(); return true;
 }
 // while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
@@ -164,6 +190,7 @@ const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.
 let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
+  if (winOld() && !profGone()) return location.reload(); // another baby has this place now
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
   if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
@@ -207,7 +234,7 @@ function undoRec(id) {
 }
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
-  if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
+  if (winOld()) { location.reload(); return r; } // this baby was just removed in the other window
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
@@ -405,9 +432,9 @@ function fitHints(root) {
 addEventListener('resize', () => fitHints(document));
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); toastFit(); fitHints(sh); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() {
-  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); return; } // ("Recuperar dados" opened from the welcome: back to it)
+  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); else if (pendingJoin) { pendingJoin = ''; recs.get('settings') ? A.who() : welcome(); } return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
-  document.body.classList.remove('open'); draft = null; }
+  const said = mdLost(); if (typeof askLost === 'function') askLost(said); document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
 // One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,
@@ -437,6 +464,7 @@ function hUndo() {
 }
 addEventListener('popstate', () => {
   if (hLeft) return;
+  if (invBack()) return; // «Abrir na app» without the app: the browser came here, and nothing closes
   const d = hNow();
   if (hBusy) { hBusy = false; hAt = d; hSync(); return; }
   let n = hAt - d; hAt = d;
@@ -537,7 +565,7 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
-  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>`;
+  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
 
@@ -597,13 +625,13 @@ function describe(r) {
     case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), r.end > r.ts && dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
     case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))), r.note)];
     case 'pump': return [j(L('Extração'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
-    case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, L('dado'))];
+    case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, r._mdq ? '' : L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), r.text || ''];
     case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
-    case 'growth': return [L('Crescimento'), j(r.kg && dc(r.kg) + UM + ' kg', r.cm && dc(r.cm) + UM + ' cm', r.hc && L('PC') + ' ' + dc(r.hc) + UM + ' cm')];
+    case 'growth': return [L('Crescimento'), j(...['kg', 'cm', 'hc'].map(n => r[n] && (n === 'hc' ? L('PC') + ' ' : '') + dc(r[n]) + UM + (n === 'kg' ? ' kg' : ' cm') + (msGood(n, r[n], r.ts) ? '' : ' (' + L('por confirmar') + ')')))];
     default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
   }
 }
@@ -720,7 +748,7 @@ function vHealth() {
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : m.last ? 'Dar outra vez' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_ day">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
-    h += `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
+    h += msWarnHtml() + `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
     ${growthCard(growthTab)}
     <button class="btn wide pri" data-a="new" data-v="growth">+ Adicionar medição</button>
     <div class="card" style="margin-top:10px">${list('growth').length ? `<ul class="tl">${list('growth').map(r => tlRow(r).replace('class="tm_">' + hm(r.ts), 'class="tm_ day">' + dmy(r.ts))).join('')}</ul>` : '<div class="empty">Ainda sem medições.</div>'}</div>`;
@@ -751,7 +779,7 @@ function ghCardHtml() {
   return `<p><b>Ligado ao repositório</b> <code data-notr>${esc(syncCfg.repo)}</code></p><small style="display:block">Sincronização antiga por GitHub.</small><small>${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Última sincronização: ' + dmy(syncSt.last) + ' ' + hm(syncSt.last) : 'Ainda não sincronizou'}${dirty.size ? ' · alterações por enviar' : ''}</small>
       <div class="alert red" id="gh-warn" style="margin-top:.7rem"><b>Os registos vão para o GitHub sem cifra</b><span>Quem tiver acesso ao repositório, ou ao código que ligou este telemóvel, consegue lê-los. A família cifrada substitui esta sincronização.</span> <span>${v ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Ao passar, nenhum registo se perde.'}</span></div>
       ${v ? '' : `<button class="btn pri wide" data-a="ghmove">Passar para a família cifrada</button>
-      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><button class="btn sm" data-a="usecode">Entrar na família</button>${JOIN_OUT}`}
+      <label class="f" style="margin-top:.9rem"><span>Ou entra numa família cifrada que já existe, com um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="qrread">Ler QR</button></div>${JOIN_OUT}`}
       <div class="row" style="margin-top:.9rem"><button class="btn sm" data-a="syncnow">Sincronizar agora</button>${v ? '<button class="btn sm" data-a="unsync">Desligar</button>' : '<button class="btn sm" data-a="ghstay">Ficar só neste telemóvel</button>'}</div>`;
 }
 const MORE_GROUPS = [
@@ -796,7 +824,7 @@ function vMoreAll() {
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
-    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div></div>
+    <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div>${msWarnHtml('birth')}</div>
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}"  aria-label="Hora"><label class="tog"><span>Ativo</span><input type="checkbox" role="switch" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></label></div>`).join('')}
@@ -859,7 +887,7 @@ function fieldHtml(x, r) {
   }
 }
 function editSheet(r, isNew) {
-  draft = { ...r }; draftNew = !!isNew;
+  draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
@@ -874,7 +902,7 @@ function readDraft() {
     const el = $(`[name="${x.n}"]`, sh); if (!el) continue;
     if (x.t === 'bo') draft[x.n] = el.checked;
     else if (x.t === 'dt') { if (el.value) { const o = [+el.dataset.t, draft[x.n]].find(t => t > 0 && toLocal(t) === el.value); draft[x.n] = o ? Math.floor(o / MIN) * MIN : new Date(el.value).getTime(); /* not touched: the same moment, also in the hour that happens twice in October (T-103o) */ } else if (x.n === 'ts' && EVENT_KINDS.includes(draft.k)) draft.ts = Date.now(); else delete draft[x.n]; }
-    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = uOut(x.n, pNum(el.value)); }
+    else if (x.t === 'num') { if (el.value.trim() === '') delete draft[x.n]; else draft[x.n] = el.dataset.t && el.dataset.t === el.value ? +el.dataset.v : uOut(x.n, pNum(el.value)); }
     else draft[x.n] = el.value.trim();
   }
   if (draft.k === 'feed' && (draft.m || 'breast') === 'breast' && !(draft.segs && !draft.end)) {
@@ -1106,7 +1134,7 @@ const A = {
     if (r.k === 'med' && !r.name) return badField('name', 'Indica o nome');
     if (r.k === 'stash' && !(r.ml > 0)) return badField('ml', 'Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
-    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return badField('kg', 'Indica pelo menos uma medida');
+    if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return badField('kg', 'Indica pelo menos uma medida'); if (msForm(r, () => A.save(), draftNew ? null : draft0)) return; // (grams in the kilos, millimetres, values in the wrong place: asked first)
     if (['sym'].includes(r.k) && !r.text || r.k === 'note' && !r.text && !r.mood) return badField('text', 'Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id); if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast(EVENT_KINDS.includes(r.k) && r.ts ? tx('Guardado: {a}', { a: savedText(r) }) : 'Guardado'); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
@@ -1136,7 +1164,7 @@ const A = {
   },
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
-  async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
+  async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (/^AV2\./.test(cv) && cloudOn() && cloudParse(cv)) { joinSheet(cv); return; } /* only to see: asks first, as the link does */ if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
   unsync() { if (ghOld() && LS.get('ghMark', null)) ghUnclaim(syncCfg); if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
@@ -1158,7 +1186,7 @@ document.addEventListener('change', async e => {
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');
-    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
+    if (d.s === 'carers') { setS({ carers: [...new Set(String(v).split(/[,;]/).map(x => x.trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4) }, true); render(true); } else if (d.s.startsWith('mod.')) setS({ mods: { ...S().mods, [d.s.slice(4)]: v } }, true); else if ((d.s === 'bw' || d.s === 'bl') && v !== '') { if (!(v > 0)) { el.value = nShow(uIn(d.s, S()[d.s])); return toast('Indica um número acima de zero'); } const x = uOut(d.s, v); if (msBirth(d.s, x, v)) { el.value = S()[d.s] ? nShow(uIn(d.s, S()[d.s])) : ''; return; } setS({ [d.s]: x }, true); render(true); } else setS({ [d.s]: typeof v === 'number' ? uOut(d.s, v) : v }, true);
     if (d.s === 'cal') render(true);
     renderHdr();
   } else if (d.m) {
@@ -1220,8 +1248,12 @@ async function push(b, tries = 0) {
   shas[b] = sha;
   if (dirty.get(b) === v) dirty.delete(b);
 }
+// A family that came from an older version, in a place that may have had another baby, waits until the copies were looked at; and while the
+// person has not said if it is the right one (famLook)
+const famHeld = () => { const a = LS.get('famAsk', null); return !!(a && syncCfg && syncCfg.cloud && a.f === syncCfg.fam); };
+const famNew = () => !!(typeof famLook === 'function' && PROFILE && syncCfg && syncCfg.cloud && !DEMO && !VIEWER() && LS.get('famOk', '') !== syncCfg.fam);
 async function syncNow(manual) {
-  adopt();
+  if (winOld()) return; adopt(); if (famHeld()) { if (manual === true) famAskSheet(); return; } if (famNew() && !SV.looked) { SV.famWait = true; return; } // (what was sent and received, here, is now of another baby)
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
@@ -1257,6 +1289,7 @@ async function checkNotify() {
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
 if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (NATIVE && typeof invStart === 'function') invStart(); // (a cloud.js of before, in an update cut halfway, has no invites: the clock and the sync below go on) «Abrir na app» (version 104): the app may have been opened by an invite
 {
   const qa = new URLSearchParams(location.search).get('a');
   if (qa) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (/^[a-z]{1,12}$/.test(qa) && (NATIVE || standalone())) quickAction(qa); } // only from the installed app's shortcuts or the Android widget, never from a link in a browser tab

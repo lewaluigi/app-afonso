@@ -1,0 +1,36 @@
+# defeitos e variações, para correr também na 103 e na 102
+pt|M brufen 4 ml @07:00 ; M brufen 4 ml @15:00|dei 4 ml de brufen às 7h e às 15h
+pt|M amoxicilina 5 ml @08:00 ; M amoxicilina 5 ml @16:00|amoxicilina 5 ml às 8h e às 16h
+pt|M brufen 5 ml @08:00 ; M brufen 5 ml @16:00|dei brufen 5 ml às 8h e às 16h
+pt|M ben-u-ron 3 ml @06:00 ; M ben-u-ron 3 ml @12:00 ; M ben-u-ron 3 ml @18:00|ben-u-ron 3 ml às 6h, às 12h e às 18h
+pt|M brufen 4 ml @07:00 || M brufen 4 ml @19:00|dei 4 ml de brufen às 7h
+pt|M amoxicilina 5 ml @08:00 || M amoxicilina 5 ml @20:00|amoxicilina 5 ml às 8h
+es|M dalsy 4 ml @08:00 ; M dalsy 4 ml @16:00|Dalsy 4 ml a las 8h y a las 16h
+en|M nurofen 5 ml @08:00 ; M nurofen 5 ml @14:00|Nurofen 5 ml at 8:00 and 14:00
+fr|M advil 4 ml @08:00 ; M advil 4 ml @16:00|Advil 4 ml à 8h et à 16h
+pt|M brufen 5 ml @ ; M vitamina 3 gotas @|dei brufen e vitamina D, 5 ml e 3 gotas
+pt|M brufen 5 ml @14:00 ; M vitamina 3 gotas @14:00|brufen e vitamina D às 14h, 5 ml e 3 gotas
+pt|M ben-u-ron 4 ml @ ; M vitamina 2 gotas @|dei ben-u-ron e vitamina D: 4 ml e 2 gotas
+pt|M vitamina 2 gotas @08:30 ; M amoxicilina 5 ml @08:30|às 8h30 da manhã dei vitamina D e amoxicilina, 2 gotas e 5 ml
+pt|M brufen 5 ml @ ; M vitamina 2 gotas @|dei 5 ml de brufen e 2 gotas de vitamina D
+pt|M brufen 5 ml @ ; M ben-u-ron 3 ml @|dei 5 ml de brufen e só tomou 3 ml de ben-u-ron
+pt|M brufen 5 ml @08:00 ; M ben-u-ron 3 ml @|dei 5 ml de brufen às 8 da manhã e só dei 3 ml de ben-u-ron
+en|M nurofen 5 ml @ ; M calpol 3 ml @|gave 5 ml of Nurofen but only gave 3 ml of Calpol
+pt|B 120 @ ; F wd @|bebeu 120 ml, bolsou 10 ml e fez xixi e cocó
+pt|B 100 @ ; S 17:00-18:30|bebeu 100 ml e bolsou uns 10 ml, dormiu das 17h às 18h30
+pt|B 100 @ ; B 50 @|bebeu 100 ml e bolsou 20 ml mas depois bebeu mais 50 ml
+pt|B 120 @16:00 ; M brufen 5 ml @17:00|às 16h bebeu 120 ml e vomitou 20 ml, às 17h dei 5 ml de brufen
+pt|M brufen 5 ml @16:00 ; M ben-u-ron 3 ml @18:00|às 16h brufen 5 ml e cuspiu 2 ml, às 18h ben-u-ron 3 ml
+en|B 100 @ ; M calpol 3 ml @|drank 100 ml and spat up 10 ml, gave him 3 ml of Calpol
+es|B 100 @ ; F d @|tomó 100 ml y vomitó 20 ml, luego hizo caca
+fr|B 100 @ ; F d @|il a bu 100 ml et a vomi 20 ml, puis il a fait caca
+pt|M brufen 4 ml @14:00 ; B 120 @16:00|brufen 4 ml às 14h, dei e daqui a 8 horas dou outra vez, bebeu 120 ml às 16h
+pt|M brufen 4 ml @14:00 ; B 120 @17:00|dei brufen 4 ml às 14h, a próxima dose é às 22h, e bebeu 120 ml às 17h
+pt|M brufen 4 ml @14:00 ; M ben-u-ron 3 ml @18:00|dei brufen 4 ml às 14h, próxima toma às 22h, e ben-u-ron 3 ml às 18h
+pt|M paracetamol 1500 mg @ || M paracetamol 1.500 mg @|dei mil e quinhentos mg de paracetamol
+pt|M paracetamol 1200 mg @ || M paracetamol 1.200 mg @|paracetamol mil e duzentos miligramas
+pt|M paracetamol 750 mg @|paracetamol setecentos e cinquenta mg
+es|M paracetamol 1500 mg @ || M paracetamol 1.500 mg @|paracetamol mil quinientos mg
+en|M paracetamol 1500 mg @ || M paracetamol 1,500 mg @|paracetamol one thousand five hundred mg
+pt|P @15:00 ; N|não comeu a sopa às 12h30, mas mamou às 15h
+pt|M brufen 2 ml @ ; P @ ; N|dei 2 ml de brufen e não quis comer, mas mamou

@@ -1,0 +1,39 @@
+✓ cai no primeiro pedido · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai no primeiro pedido: o corte aconteceu mesmo nesse ponto
+✓ cai no primeiro pedido · com rede de novo: registos no ecrã
+✓ cai depois da página · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois da página: o corte aconteceu mesmo nesse ponto
+✓ cai depois da página · com rede de novo: registos no ecrã
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+✓ cai depois de tudo, antes de recarregar · 1.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar · 2.ª abertura: registos no ecrã ou mensagem
+✓ cai depois de tudo, antes de recarregar: o corte aconteceu mesmo nesse ponto
+✓ cai depois de tudo, antes de recarregar · com rede de novo: registos no ecrã
+✓ um 404 no lugar de um ficheiro · 1.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro · 2.ª abertura: registos no ecrã ou mensagem
+✓ um 404 no lugar de um ficheiro: o corte aconteceu mesmo nesse ponto
+✓ um 404 no lugar de um ficheiro · com rede de novo: registos no ecrã
+✓ o servidor ainda dá a página velha · 1.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha · 2.ª abertura: registos no ecrã ou mensagem
+✓ o servidor ainda dá a página velha: o corte aconteceu mesmo nesse ponto
+✓ o servidor ainda dá a página velha · com rede de novo: registos no ecrã
+✓ novo à espera · 1.ª abertura: registos no ecrã ou mensagem
+✓ novo à espera · 2.ª abertura: registos no ecrã ou mensagem
+✓ novo à espera: o corte aconteceu mesmo nesse ponto
+✓ T-105v: o service worker novo esteve mesmo à espera
+✗ T-105y: ao recompor-se, a app pede os ficheiros juntamente com a página, e não depois dela · 1
+✓ novo à espera · com rede de novo: registos no ecrã
+✗ T-105x: sem rede, com a versão nova já descarregada, a app abre com ela e com os registos · {"v":105,"n":-1,"t":"A atualização da app ficou a meio.\n\nOs registos estão guarda"}
+✓ sem rede, com o novo já descarregado · 1.ª abertura: registos no ecrã ou mensagem
+✓ sem rede, com o novo já descarregado · 2.ª abertura: registos no ecrã ou mensagem
+✓ sem rede, com o novo já descarregado: o corte aconteceu mesmo nesse ponto
+✓ T-105v: o service worker novo esteve mesmo à espera
+✓ sem rede, com o novo já descarregado · com rede de novo: registos no ecrã
+✗ T-105v: a app recarregou-se 5 vezes, nenhuma com o service worker novo à espera de entrar · [["só app.js falha uma vez","1.ª abertura","activated,installing",59,false],["só app.js falha uma vez","1.ª abertura","redundant,activating",3026,false],["cai depois de tudo, antes de recarregar","1.ª abertura","activated,redundant",210,false],["novo à espera","1.ª abertura","activated,installed",117,true],["novo à espera","1.ª abertura","redundant,activating",527,false]]
+
+34/37 passaram

@@ -1,6 +1,7 @@
 'use strict';
 /* Caixa negra: the technical events and errors of this phone, the last 500, so that a problem can be told from its code
-   (docs/ERROS.md). First script of the page, so that an error in any other one is caught.
+   (docs/ERROS.md). Second script of the page, so that an error in any other one is caught; of i18n.js, the only one before
+   it, it is noted that it did not come.
    Rules:
    - it never keeps what the family writes or says: no records, names, dictated text, keys or passphrases. Every text
      goes through cxTxt, which takes out anything in quotes, addresses, long tokens and every word that is in the
@@ -76,7 +77,7 @@ function cx(code, d) {
     if (!CX_CODES[code]) return;
     // an error in a loop: at most 40 failures every 10 seconds
     if (cxFail(code)) { const now = Date.now(); if (now - cxBurst[0] > 1e4) cxBurst = [now, 0]; if (++cxBurst[1] > 40) { if (cxBurst[1] > 41) return; code = 'JS-004'; d = null; } }
-    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : code === 'VOZ-114' && (k === 'w' || k === 'fr') ? String(v).slice(0, 300) : cxTxt(v, true); }
+    const o = {}; for (const k in d || {}) { const v = d[k]; if (v == null || v === '') continue; o[k] = typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'boolean' ? v : k === 'm' || k === 'em' ? String(v).slice(0, 160) : cxTxt(v, true); }
     const x = { t: Date.now(), c: code }; if (Object.keys(o).length) x.d = o; cxNew.push(x); if (cxNew.length > CX_MAX) cxNew = cxNew.slice(-CX_MAX);
     // a failure is written at once (the page may be about to die); the rest together, half a second later
     if (cxFail(code)) cxSave(); else if (!cxTimer) cxTimer = setTimeout(cxSave, 500);
@@ -92,6 +93,7 @@ addEventListener('error', e => {
   if (/^ResizeObserver loop/.test(e.message || '')) return;
   const f = /([\w-]+\.\w+)(?:[?#]|$)/.exec(e.filename || ''); cxE('JS-001', e.error || String(e.message || ''), { em: cxAt(e.error) || (f ? f[1] + ':' + e.lineno + ':' + e.colno : '') });
 }, true);
+if (typeof tr !== 'function') cx('JS-003', { f: 'i18n.js' });
 addEventListener('unhandledrejection', e => cxE('JS-002', e.reason));
 addEventListener('pagehide', cxSave); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cxSave(); });
 // the service worker has no localStorage: it leaves its failures in a cache of its own, read here on opening and when it says so

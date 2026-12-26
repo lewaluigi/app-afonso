@@ -1,0 +1,7 @@
+✓ T-104v: todos os scripts locais de index.html têm defer
+✗ T-105y: o service worker novo descarrega-se com prioridade baixa, sem passar à frente do que a app pede
+✗ T-105y: os textos do guia preparam-se quando são pedidos, e não ao abrir
+✓ T-104v: volta 1, os registos no ecrã em menos de 3 s
+  volta 1: 2128 ms
+
+2/4 passaram

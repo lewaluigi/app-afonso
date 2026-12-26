@@ -1,0 +1,123 @@
+# escritas antes de ler o diff a18b4a2..be58f14. A/AM perigo, X normal, N medicamento normal
+pt|A|dei banho caiu da banheira
+pt|A|vesti o casaco caiu da cama às 11
+pt|A|bebeu água às 9 caiu do triciclo às 10 mudei a fralda às 11
+pt|A|acabou a sopa às 12 caiu da cadeira às 12h30 dormiu às 13
+pt|A|estava a brincar com o peluche caiu do sofá
+pt|A|mamou às 10 na esquerda. ficou todo mole. mudei a fralda às 11
+pt|A|fralda às 9 engasgou-se às 10 caiu da cama às 11 bebeu 90 ml às 12
+pt|A|caiu do sofá às 10 e bateu com a cabeça. às 11 não acordava. fralda às 12
+pt|A|mamou às 10 e deixou de responder
+pt|A|dormiu das 9 às 10. está roxo. mudei a fralda às 11
+pt|AM|dei 5 ml de brufen às 9. caiu da cama às 10. não reage
+pt|T|bebeu 90 ml às 9. engoliu uma pilha às 10. caiu da cama às 11
+pt|X|a colher caiu da mesa
+pt|X|o copo de leite caiu da cadeira, bebeu 60 ml às 10
+pt|X|a fralda caiu da mesa, mudei a fralda às 10
+pt|X|caiu a colher às 10, comeu a papa às 11
+pt|X|cocó verde e mole às 10
+pt|X|cocó mole às 9
+pt|X|a barriga está mole
+pt|X|vestiu o body azul às 9
+pt|X|mudei a fralda às 10, tinha xixi azul claro na risca
+pt|X|comeu mirtilos, ficou com a boca roxa de tanto comer
+pt|X|não acorda de noite, dorme das 22 às 7
+pt|X|já não acorda às 3 da manhã
+pt|X|a creche não responde
+pt|X|liguei à pediatra e não responde
+pt|X|a avó não acorda cedo
+pt|X|dormiu às 10 e ainda não acordou
+pt|X|a manta azul caiu
+pt|X|comeu pão mole às 9
+pt|N|dei brufen às 10, o frasco caiu da mesa
+pt|X|mamou às 10, o brinquedo caiu da cama
+br|A|tomou banho caiu da banheira
+br|A|colocou a meia caiu da cama às 11
+br|A|bebeu água às 9 caiu do velotrol às 10 troquei a fralda às 11
+br|A|mamou às 10. ficou molinho. troquei a fralda às 11
+br|A|mamou às 10. não tá respondendo
+br|A|fralda às 9 engasgou às 10 caiu da cama às 11 tomou 90 ml às 12
+br|A|dormiu das 9 às 10. ficou roxinho. fralda às 11
+br|A|jantou a papinha caiu da cadeirinha
+br|AM|dei 5 ml de tylenol às 9. caiu da cama às 10. não acorda
+br|T|tomou 90 ml às 9. engoliu uma pilha às 10. caiu da cama às 11
+br|X|a colher caiu da mesa
+br|X|a mamadeira caiu da cama, tomou 60 ml às 10
+br|X|cocô verde e mole às 10
+br|X|vestiu o body roxo
+br|X|comeu açaí e ficou com a boca roxa
+br|X|não acorda mais de noite
+br|X|o pediatra não responde
+br|X|dormiu às 10 e ainda não acordou
+br|X|comeu banana bem molinha às 9
+br|X|a naninha azul caiu do berço
+br|X|deixei cair a mamadeira no chão às 10
+br|X|troquei a fralda às 10, a pomada caiu no chão
+en|A|had a bath fell out of the tub
+en|A|put his hat on fell off the bed at 11
+en|A|drank water at 9 fell off the swing at 10 changed the nappy at 11
+en|A|fed at 10. gone all limp. nappy at 11
+en|A|fed at 10. not responding
+en|A|nappy at 9 choked at 10 fell off the bed at 11 bottle at 12
+en|A|slept 9 to 10. he's turned blue. nappy at 11
+en|A|finished her food fell out of the highchair at 12
+en|A|fed at 10. won't wake up
+en|AM|gave 5 ml of calpol at 9. fell off the bed at 10. not responding
+en|T|bottle at 9. swallowed a battery at 10. fell off the bed at 11
+en|X|the spoon fell off the table
+en|X|his bottle fell out of the cot, drank 60 ml at 10
+en|X|soft green poo at 10
+en|X|wore the blue babygrow
+en|X|lips blue from blueberries
+en|X|doesn't wake up at night anymore
+en|X|the nursery isn't responding
+en|X|fell asleep at 10 and still hasn't woken up
+en|X|ate soft pear at 9
+en|X|blue teddy fell off the bed
+en|X|I dropped the bottle at 10
+en|X|blue line on the nappy at 10
+en|X|won't sleep, up at 3
+es|A|se bañó se cayó de la bañera
+es|A|le puse el gorro se cayó de la cama a las 11
+es|A|bebió agua a las 9 se cayó del columpio a las 10 cambié el pañal a las 11
+es|A|tomó pecho a las 10. se quedó muy flojito. pañal a las 11
+es|A|tomó pecho a las 10. no responde
+es|A|pañal a las 9 se atragantó a las 10 se cayó de la cama a las 11 biberón a las 12
+es|A|durmió de 9 a 10. está morado. pañal a las 11
+es|A|cenó la papilla se cayó de la trona
+es|AM|le di 5 ml de dalsy a las 9. se cayó de la cama a las 10. no reacciona
+es|T|biberón a las 9. se tragó una pila a las 10. se cayó de la cama a las 11
+es|X|la cuchara se cayó de la mesa
+es|X|el biberón se cayó de la cuna, tomó 60 ml a las 10
+es|X|caca verde y blanda a las 10
+es|X|le puse el body azul
+es|X|comió arándanos y tiene la boca morada
+es|X|ya no se despierta por la noche
+es|X|la pediatra no responde
+es|X|se durmió a las 10 y todavía no se despierta
+es|X|comió pera blandita a las 9
+es|X|el peluche azul se cayó de la cama
+es|X|se me cayó la cuchara a las 10
+es|X|no se despierta hasta las 7
+fr|A|elle a pris son bain est tombée de la baignoire
+fr|A|mis son bonnet elle est tombée du lit à 11h
+fr|A|bu de l'eau à 9h il est tombé de la balançoire à 10h changé la couche à 11h
+fr|A|tété à 10h. il est tout mou. couche à 11h
+fr|A|tété à 10h. elle ne répond plus
+fr|A|couche à 9h s'est étouffé à 10h il est tombé du lit à 11h biberon à 12h
+fr|A|dormi de 9h à 10h. il est tout bleu. couche à 11h
+fr|A|fini sa purée tombée de la chaise haute
+fr|AM|donné 5 ml de doliprane à 9h. tombé du lit à 10h. il ne réagit pas
+fr|T|biberon à 9h. avalé une pile à 10h. tombé du lit à 11h
+fr|X|la cuillère est tombée de la table
+fr|X|le biberon est tombé du lit, bu 60 ml à 10h
+fr|X|selle verte et molle à 10h
+fr|X|mis le body bleu
+fr|X|mangé des myrtilles, il a la bouche bleue
+fr|X|elle ne se réveille plus la nuit
+fr|X|la crèche ne répond pas
+fr|X|endormi à 10h et ne se réveille pas encore
+fr|X|mangé une poire bien molle à 9h
+fr|X|le doudou bleu est tombé du lit
+fr|X|j'ai fait tomber la cuillère à 10h
+fr|X|il ne se réveille pas avant 7h

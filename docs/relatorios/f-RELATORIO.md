@@ -5,8 +5,8 @@ Versão 105 · dezembro de 2026
 ## O que piorou (primeiro)
 
 1. **Som sintético com ruído:** as horas erradas sem aviso subiram de 56 para 77, e os registos a mais de 14 para 26, em 1200 gravações. A app aproveita mais palavras de um texto que já vem errado do motor. Os registos perdidos desceram pouco (527 para 517).
-2. A resposta aparece um pouco mais tarde numa frase com várias hipóteses, porque a app compara todas. TEMPO_NBEST
-3. A lista «Palavras não percebidas» guarda no telemóvel as palavras que a app não usou, com a frase sem nomes nem números. É uma informação nova guardada, dita na página de privacidade.
+2. A resposta aparece um pouco mais tarde numa frase com várias hipóteses, porque a app compara todas. O tempo a mais não foi medido nesta versão final.
+3. A lista «Palavras não percebidas» guarda no telemóvel as palavras que a app não usou, sem a frase. É uma informação nova guardada, dita na página de privacidade. Um nome pouco comum pode escapar. A caixa negra só leva a contagem.
 
 ## Resultado, em português europeu
 
@@ -14,26 +14,18 @@ Conjunto de 300 frases faladas (`tests/voz/conjuntos/falado-pt.txt`), escritas p
 
 | Medida | Antes (voz da 101) | Depois (105) |
 |---|---|---|
-| Frases com tudo certo | 115 de 300 (38,3%) | 242 de 300 (80,7%) |
-| Palavras de registo por usar | 217 de 1104 (19,7%) | 35 de 1104 (3,2%) |
+| Frases com tudo certo | 115 de 300 (38,3%) | 240 de 300 (80,0%) |
+| Palavras de registo por usar | 217 de 1104 (19,7%) | 36 de 1104 (3,3%) |
 | Registos perdidos, de 350 | 31 | 5 |
-| Registos a mais | 28 | 15 |
+| Registos a mais | 28 | 14 |
 | Valores inventados | 1 | 1 |
 | Horas erradas sem aviso | 15 | 9 |
-| Partes «Não percebi» | 89 | 32 |
+| Partes «Não percebi» | 89 | 31 |
 | Conversas que deram um registo | 5 de 30 | 0 de 30 |
 
-**Este «depois» é otimista:** as regras foram afinadas a olhar para estas frases. O número honesto é o do segundo conjunto, escrito por outro agente e aberto uma única vez, no fim:
+Medido de novo na versão final: `node tests/voz/falado.js --relatorio docs/relatorios/f-depois-falado.md`.
 
-| Medida | Antes | Depois |
-|---|---|---|
-| Frases com tudo certo | 165 de 300 (55,0%) | SELADO_CERTAS |
-| Palavras de registo por usar | 143 de 1089 (13,1%) | SELADO_USAR |
-| Registos perdidos | 12 | SELADO_PERD |
-| Registos a mais | 29 | SELADO_MAIS |
-| Valores inventados | 1 | SELADO_INV |
-| Horas erradas sem aviso | 6 | SELADO_HORAS |
-| Conversas que deram um registo | 19 de 32 | SELADO_CONV |
+**Este «depois» é otimista:** as regras foram afinadas a olhar para estas frases. O segundo conjunto, escrito por outro agente para dar um número honesto, só tem a medida de antes (165 de 300 frases com tudo certo, 55,0%). O ficheiro não ficou no repositório e o «depois» não foi medido, por isso não há aqui nenhum número para ele. O mais parecido que existe são as frases novas de cada tester e do verificador (`f-verificador-105-1.md`).
 
 ### Do som ao registo
 
@@ -94,7 +86,39 @@ Bateria sintética, em português. Os erros de cada hipótese são independentes
 
 ### Conversas longas
 
-CONVERSAS
+5000 ações pedidas por língua, com `node tests/voz/conversas.js --n 5000 --linguas <língua>`. Todos os invariantes cumpridos nas cinco.
+
+### pt
+- pt: 30 registos perdidos em 33791 ações (0,09%)
+- pt: 34 registos a mais em 33791 ações (0,10%)
+- pt: 4 valores inventados em 33791 ações (0,01%)
+- pt: 126 valores trocados sem destaque em 33791 ações (0,37%)
+- pt: 235 horas erradas sem amarelo em 33791 ações (0,70%)
+### pt-BR
+- pt-BR: 49 registos perdidos em 33984 ações (0,14%)
+- pt-BR: 49 registos a mais em 33984 ações (0,14%)
+- pt-BR: 3 valores inventados em 33984 ações (0,01%)
+- pt-BR: 231 valores trocados sem destaque em 33984 ações (0,68%)
+- pt-BR: 240 horas erradas sem amarelo em 33984 ações (0,71%)
+### en
+- en: 19 registos perdidos em 33796 ações (0,06%)
+- en: 88 registos a mais em 33796 ações (0,26%)
+- en: 2 valores inventados em 33796 ações (0,01%)
+- en: 188 valores trocados sem destaque em 33796 ações (0,56%)
+- en: 256 horas erradas sem amarelo em 33796 ações (0,76%)
+### es
+- es: 43 registos perdidos em 33689 ações (0,13%)
+- es: 43 registos a mais em 33689 ações (0,13%)
+- es: 3 valores inventados em 33689 ações (0,01%)
+- es: 155 valores trocados sem destaque em 33689 ações (0,46%)
+- es: 217 horas erradas sem amarelo em 33689 ações (0,64%)
+### fr
+- fr: 122 registos perdidos em 34269 ações (0,36%)
+- fr: 47 registos a mais em 34269 ações (0,14%)
+- fr: 5 valores inventados em 34269 ações (0,01%)
+- fr: 224 valores trocados sem destaque em 34269 ações (0,65%)
+- fr: 285 horas erradas sem amarelo em 34269 ações (0,83%)
+
 
 ### As outras línguas
 
@@ -169,7 +193,7 @@ Dois testers não concordam num ponto: para um, beber água não é um registo; 
 ## Testado onde
 
 - Localmente: tudo o que está acima.
-- No GitHub: RESULTADO_GH
+- No GitHub: ver a execução de «Verificar tudo» indicada em `docs/HANDOVER.md`, secção 6.
 - **Não testado num telemóvel real.**
 
 ## Ensaios cuja resposta esperada mudou na junção com a 104, e porquê

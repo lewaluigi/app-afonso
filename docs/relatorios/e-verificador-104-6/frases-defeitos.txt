@@ -1,0 +1,96 @@
+# variações dos defeitos achados em zonas
+pt|não quis jantar, dei brufen 3 ml às 19h|brufen 3 @19:00
+pt|não quis jantar e dei-lhe 3 ml de brufen|brufen 3
+pt|não quis dormir, dei ben-u-ron 3 ml|ben-u-ron 3
+pt|não quis almoçar, tomou 3 ml de ben-u-ron às 13h|ben-u-ron 3 @13:00
+pt|hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h|antibiótico 5 @17:00
+pt|ela não quis nada, dei 3 ml de ben-u-ron às 14h|ben-u-ron 3 @14:00
+pt|não quis mamar, dei ben-u-ron 3 ml|ben-u-ron 3
+pt|não quis comer e dei ben-u-ron 3 ml às 14h|ben-u-ron 3 @14:00
+pt|não quis comer porque tinha febre, dei ben-u-ron 3 ml às 14h|ben-u-ron 3 @14:00
+pt|não bebeu nada e dei ben-u-ron 3 ml às 14h|ben-u-ron 3 @14:00
+pt|não tomou o pequeno almoço, dei ben-u-ron 3 ml às 9h|ben-u-ron 3 @09:00
+pt|não dei banho, dei brufen 3 ml às 19h|brufen 3 @19:00
+pt|como não quis jantar dei brufen 3 ml às 19h|brufen 3 @19:00
+pt|estava rabugento e não quis brincar, dei brufen 3 ml às 14h|brufen 3 @14:00
+pt|não quis o colo, dei-lhe brufen 3 ml às 14h|brufen 3 @14:00
+pt|não quis ir dormir, tomou 5 gotas de aero-om às 20h|aero-om 5 @20:00
+br|ela não quis jantar, dei dipirona 6 gotas às 19h|dipirona 6 @19:00
+br|não quis dormir e dei tylenol 10 gotas às 20h|tylenol 10 @20:00
+br|não quis almoçar, dei dipirona 6 gotas|dipirona 6
+en|he didn't want dinner, gave calpol 3 ml at 7pm|calpol 3 @19:00
+en|she didn't have lunch, gave calpol 3 ml at 2pm|calpol 3 @14:00
+en|didn't sleep so gave calpol 3 ml at 2am|calpol 3 @02:00
+en|she didn't take her nap, gave nurofen 3 ml at 3pm|nurofen 3 @15:00
+en|he hasn't had much milk, gave calpol 3 ml at 2pm|calpol 3 @14:00
+en|she wouldn't settle so I gave calpol 3 ml at 2am|calpol 3 @02:00
+es|no quiso cenar, le di dalsy 3 ml a las 20h|dalsy 3 @20:00
+es|no quiso dormir y le di apiretal 3 ml a las 20h|apiretal 3 @20:00
+es|no quiso merendar, le di apiretal 3 ml|apiretal 3
+fr|il n'a pas voulu dîner, j'ai donné doliprane 3 ml à 19h|doliprane 3 @19:00
+fr|elle n'a pas voulu dormir, donné doliprane 3 ml à 20h|doliprane 3 @20:00
+fr|il n'a pas pris son goûter, donné advil 3 ml à 17h|advil 3 @17:00
+pt|está mal disposta, dei ben-u-ron 3 ml às 14h|ben-u-ron 3 @14:00
+pt|ela está mal da barriga, dei aero-om 5 gotas|aero-om 5
+pt|ficou mal, dei brufen 3 ml|brufen 3
+pt|o nariz está mal, dei ben-u-ron 3 ml às 14h|ben-u-ron 3 @14:00
+pt|está mal hoje, dei brufen 3 ml às 14h|brufen 3 @14:00
+pt|bebeu 120 ml e ficou mal disposto|leite 120
+pt|bolsou muito e está mal, dei 100 ml às 14h|leite 100 @14:00
+en|gave calpol 3 ml, threw it up twice|calpol 3
+en|gave the calpol 3 ml, he is off his milk|calpol 3
+en|took 5 ml ibuprofen, had it twice today|ibuprofen 5
+en|bottle 120 ml, he is off colour|leite 120
+es|le di apiretal 3 ml, está mal|apiretal 3
+es|está mal de la garganta, le di apiretal 3 ml|apiretal 3
+es|le di 3 ml de dalsy por error|dalsy 3
+fr|donné doliprane 3 ml par erreur|doliprane 3
+pt|dei ben-u-ron 3 ml, está na altura de repetir, repetido às 14h|ASK
+pt|dei brufen 3 ml, tosse repetida|brufen 3
+pt|tosse repetida, dei xarope 3 ml às 14h|xarope 3 @14:00
+pt|dei ben-u-ron 3 ml e não ibuprofeno|ben-u-ron 3
+pt|dei 4 ml de brufen mas não quis jantar, isto às 19h|brufen 4 @19:00
+pt|tomou 4 ml de brufen e não quis a sopa, isto foi às 13h|brufen 4 @13:00
+pt|tomou 5 ml de antibiótico e não quis comer às 13h|antibiótico 5 @13:00
+pt|dei ben-u-ron 3 ml e não quis mamar, às 17h|ben-u-ron 3 @17:00
+en|gave calpol 3 ml but she didn't want dinner, at 7pm|calpol 3 @19:00
+en|gave calpol 3 ml and he didn't eat, this was at 1pm|calpol 3 @13:00
+es|le di dalsy 3 ml y no quiso cenar, a las 20h|dalsy 3 @20:00
+fr|donné doliprane 3 ml et il n'a pas voulu manger, à 19h|doliprane 3 @19:00
+pt|bebeu 100 ml e bolsou 10 ml às 14h|leite 100 @14:00
+pt|bebeu 100 ml, bolsou 10 ml, às 14h|leite 100 @14:00
+pt|tomou ben-u-ron 3 ml e vomitou 10 ml às 14h|ben-u-ron 3 @14:00
+en|drank 100 ml and spat up 10 ml at 2pm|leite 100 @14:00
+es|tomó 100 ml y vomitó 10 ml a las 14h|leite 100 @14:00
+fr|il a bu 100 ml et a vomi 10 ml à 14h|leite 100 @14:00
+en|gave nurofen 2 ml at 1pm and had to give calpol 3 ml at 3pm|nurofen 2 @13:00; calpol 3 @15:00
+en|calpol 3 ml at 1pm, had to give nurofen 2 ml at 3pm|calpol 3 @13:00; nurofen 2 @15:00
+en|gave calpol 3 ml at 1pm, needed to give nurofen 2 ml at 3pm|calpol 3 @13:00; nurofen 2 @15:00
+en|gave calpol 3 ml at 1pm, managed to give vitamin D drops at 3pm|calpol 3 @13:00; vitamin @15:00
+pt|dei brufen 2 ml às 13h e voltei a casa para dar ben-u-ron 3 ml às 15h|brufen 2 @13:00; ben-u-ron 3 @15:00
+pt|dei brufen 2 ml às 13h, a médica disse para dar ben-u-ron 3 ml às 15h e dei|brufen 2 @13:00; ben-u-ron 3 @15:00
+es|le di dalsy 2 ml a las 13h y volví para darle apiretal 3 ml a las 15h|dalsy 2 @13:00; apiretal 3 @15:00
+fr|donné advil 2 ml à 13h, il a fallu lui donner doliprane 3 ml à 15h|advil 2 @13:00; doliprane 3 @15:00
+pt|ben-u-ron 3 ml de 6 em 6 horas, dei às 14h|ben-u-ron 3 @14:00
+pt|brufen 5 ml de 8 em 8 horas, última às 14h|brufen 5 @14:00
+pt|tomou o brufen 5 ml, tem de tomar de 8 em 8 horas, foi às 14h|brufen 5 @14:00
+pt|dei brufen 5 ml, tenho de dar outra vez às 22h, dei às 14h|brufen 5 @14:00
+pt|dei antibiótico 5 ml de 12 em 12 horas às 8h30 da manhã|antibiótico 5 @08:30
+pt|dei antibiótico 5 ml, é de 8 em 8 horas, às 14h|antibiótico 5 @14:00
+en|gave amoxicillin 5 ml, every 8 hours, at 2pm|amoxicillin 5 @14:00
+en|calpol 3 ml at 2pm, every 6 hours|calpol 3 @14:00
+fr|donné doliprane 3 ml toutes les 6 heures à 14h|doliprane 3 @14:00
+pt|brufen 5 ml às 20h e às 8h|ASK
+pt|dei brufen 5 ml às 8h da noite e às 8h da manhã|brufen 5 @20:00; brufen 5 @08:00
+pt|dei brufen 5 ml às 14h e às 6h|brufen 5 @14:00; brufen 5 @06:00
+pt|dei brufen 5 ml às 19h e às 7h|ASK
+pt|ben-u-ron 3 ml às 18h e às 9h|ben-u-ron 3 @18:00; ben-u-ron 3 @09:00
+pt|antibiótico 5 ml às 8h e às 20h|antibiótico 5 @08:00; antibiótico 5 @20:00
+en|antibiotic 5 ml at 8 and 8|ASK
+en|gave calpol 3 ml at 8 and 2|ASK
+es|antibiótico 5 ml a las 20h y a las 8h|ASK
+fr|antibiotique 5 ml à 20h et à 8h|ASK
+pt|troquei o lado, mamou 10 min à esquerda|mamada 10
+pt|mamou 10 min à direita, troquei o lado, mais 5 min à esquerda|mamada
+pt|esse biberão foi de 100 ml|leite 100
+pt|tenho o biberão pronto, bebeu 100|leite 100

@@ -1,0 +1,9 @@
+— 103_herdada_convite
+✓ 103 convite: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 103 convite: parada mesmo com registo novo, rede de volta e outra janela · 0
+✗ 103 convite: quem entra pelo convite da mesma família fica ligado e a sincronizar · [[true,"49bf3e156aa9d6b8520449160c52ac5b106fb988","49bf3e156aa9d6b8520449160c52ac5b106fb988"],2]
+✓ 103 convite: nenhum registo perdido · [46,84]
+— 104_nome_e_data_corrigidos
+✗ 104: nome e data corrigidos no próprio bebé: a família certa não para · ["Esta família é mesmo deste bebé?\nHá aqui registos de Ruy, um bebé que já foi removido dest",false]
+
+3/5 passaram

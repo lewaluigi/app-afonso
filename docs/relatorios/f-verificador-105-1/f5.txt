@@ -1,0 +1,60 @@
+pt|h|estou cansada não lhe dei o antibiótico
+pt|h|estive a trabalhar e não lhe dei a vitamina
+pt|h|fui trabalhar cedo e não tomou o ferro
+pt|h|fomos passear e não tomou a vitamina
+pt|h|fomos passear e não lhe demos o antibiótico das quatro
+pt|h|a farmácia estava fechada e não tomou o antibiótico
+pt|h|a avó está cá e não lhe dei brufen
+pt|h|o irmão está doente e não dei a vitamina à bebé
+pt|h|tenho de ir à farmácia, não tomou o antibiótico
+pt|h|tenho de ir à farmácia e não tomou o antibiótico
+pt|h|adormeci e não lhe dei o antibiótico
+pt|h|dormi mal e não lhe dei a vitamina
+pt|h|quando acordar dou-lhe o antibiótico que não tomou às oito
+pt|h|amanhã vamos à pediatra e não tomou o antibiótico hoje
+pt|h|vou à farmácia porque não tomou o antibiótico
+pt|h|se tiver febre dou brufen mas não tomou nada
+pt|h|não quis a sopa e não tomou o antibiótico
+pt|h|não quis mamar e não tomou o antibiótico
+pt|h|não quer comer e não tomou o xarope
+pt|h|mamou às nove, estou cansada e não lhe dei o antibiótico
+pt|h|mamou às nove e o carro avariou e não tomou a vitamina
+pt|h|a sopa queimou-se e não lhe dei a vitamina
+pt|h|jantei e não lhe dei brufen
+pt|h|acordei tarde e não dei o antibiótico das oito
+pt|h|eu tomei brufen e ele não tomou nada
+pt|h|eu tomei brufen e não lhe dei nada a ele
+pt|h|a mana tomou brufen e ele não tomou
+pt|h|o irmão tomou brufen e ele tomou o antibiótico às oito
+pt|h|o irmão tomou brufen e a bebé tomou o antibiótico às oito
+pt|h|o pai tomou brufen e deu-lhe o antibiótico às oito
+pt|h|a mãe tomou ben-u-ron e deu brufen ao bebé às oito
+pt|h|tomei ben-u-ron e dei-lhe brufen às oito
+pt|h|tomei ben-u-ron e ele tomou brufen às oito
+pt|h|mamou às nove, não quer dormir e troquei-lhe a fralda
+pt|h|mamou às nove, vou às compras e troquei-lhe a fralda
+pt|h|mamou às nove, o jantar estava bom e fomos ao pediatra
+pt|h|mamou às nove, a creche ligou e fomos ao hospital
+pt|h|mamou às nove, amanhã vamos à praia e levou a vacina
+pt|h|mamou às nove, jantei e chorou muito
+pt|h|mamou às nove, a sopa queimou-se e chorou muito
+pt|h|mamou às nove, estou cansada e chorou a noite toda
+pt|h|mamou às nove, está frio e levou a vacina
+pt|h|bebeu 120 e o jantar estava bom e esteve de barriga para baixo dez minutos
+pt|h|mamou às nove, fui à casa de banho e caiu da cama
+pt|h|mamou às nove, o telefone tocou e caiu da cama
+pt|h|mamou às nove, a avó chegou e engoliu uma pilha
+pt|h|bebeu 120 às nove, o irmão distraiu-se e engoliu uma pilha
+pt|h|bebeu 120 às nove, estive ao telefone e bebeu lixívia
+pt|h|mamou às nove e bebeu lixívia
+pt|h|mamou às nove e caiu do sofá
+pt|h|mamou às nove, caiu do sofá às onze
+pt|h|dei 5 ml de brufen às nove, fui à cozinha e caiu do sofá
+pt|h|dei brufen às nove, o telefone tocou e caiu da cama
+pt|h|dei brufen às nove, fui à cozinha e bebeu lixívia
+pt|h|dei brufen às nove e caiu do sofá
+br|h|estou cansada e não dei o antibiótico
+br|h|fui trabalhar e ele não tomou o remédio
+br|h|o carro quebrou e não tomou o antibiótico
+br|h|mamou às nove, fui na cozinha e ele caiu do sofá
+br|h|mamou às nove, fui na cozinha e bebeu água sanitária

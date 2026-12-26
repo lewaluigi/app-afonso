@@ -1,0 +1,35 @@
+('03:00', '103') {'certo': 159, 'errado': 89, 'pergunta': 127}
+('03:00', '104') {'certo': 224, 'errado': 56, 'pergunta': 95}
+('08:00', '103') {'certo': 199, 'errado': 60, 'pergunta': 116}
+('08:00', '104') {'certo': 271, 'errado': 28, 'pergunta': 76}
+('15:00', '103') {'certo': 200, 'errado': 56, 'pergunta': 119}
+('15:00', '104') {'certo': 272, 'errado': 26, 'pergunta': 77}
+('21:00', '103') {'certo': 160, 'errado': 86, 'pergunta': 129}
+('21:00', '104') {'certo': 225, 'errado': 55, 'pergunta': 95}
+(pt) dei 120 mg de paracetamol às 7h e 100 mg de ibuprofeno às 7h40 => para 120 mg @07:00; ibu 100 mg @07:40
+   03:00 104 errado ['med 21 19:00 name=Paracetamol dose=120 mg', 'med 21 19:40 name=Ibuprofeno dose=100 mg']  | 103 pergunta ['med 21 19:00 name=Mg paracetamol mg ibuprofeno'] ?
+   21:00 104 errado ['med 22 19:00 name=Paracetamol dose=120 mg', 'med 22 19:40 name=Ibuprofeno dose=100 mg']  | 103 pergunta ['med 22 19:00 name=Mg paracetamol mg ibuprofeno'] ?
+(en) doctor said give 5 ml amoxicillin twice a day => NADA
+   03:00 104 errado ['note 22 03:00 text=Doctor said give', 'med 22 03:00 name=Amoxicillin dose=5 ml']  | 103 pergunta ['feed 22 03:00 m=bottle ml=5'] ?
+   08:00 104 errado ['note 22 08:00 text=Doctor said give', 'med 22 08:00 name=Amoxicillin dose=5 ml']  | 103 pergunta ['feed 22 08:00 m=bottle ml=5'] ?
+   15:00 104 errado ['note 22 15:00 text=Doctor said give', 'med 22 15:00 name=Amoxicillin dose=5 ml']  | 103 pergunta ['feed 22 15:00 m=bottle ml=5'] ?
+   21:00 104 errado ['note 22 21:00 text=Doctor said give', 'med 22 21:00 name=Amoxicillin dose=5 ml']  | 103 pergunta ['feed 22 21:00 m=bottle ml=5'] ?
+(en) gave amoxicillin 5 ml at 7 and she threw up at 7:20 => amox 5 @07:00; vómito @07:20
+   03:00 104 errado ['med 21 19:00 name=Amoxicillin dose=5 ml', 'sym 21 19:20 text=Threw up']  | 103 pergunta ['feed 21 19:00 m=bottle ml=5', 'sym 21 19:20 text=Threw up'] ?
+   21:00 104 errado ['med 22 19:00 name=Amoxicillin dose=5 ml', 'sym 22 19:20 text=Threw up']  | 103 pergunta ['feed 22 19:00 m=bottle ml=5', 'sym 22 19:20 text=Threw up'] ?
+(es) mañana a las 8 darle el antibiótico 5 ml => NADA
+   03:00 104 errado ['med 21 20:00 name=Dar el antibiótico dose=5 ml']  | 103 pergunta ['feed 21 20:00 m=bottle ml=5'] ?
+   08:00 104 errado ['med 22 08:00 name=Dar el antibiótico dose=5 ml']  | 103 pergunta ['feed 22 08:00 m=bottle ml=5'] ?
+   15:00 104 errado ['med 22 08:00 name=Dar el antibiótico dose=5 ml']  | 103 pergunta ['feed 22 08:00 m=bottle ml=5'] ?
+   21:00 104 errado ['med 22 20:00 name=Dar el antibiótico dose=5 ml']  | 103 pergunta ['feed 22 20:00 m=bottle ml=5'] ?
+(pt) mamou 15 da direita e 10 da esquerda às 7h => D15 E10 @07:00
+   03:00 104 errado ['feed 21 19:00-21 19:25 m=breast s0=R s1=L lm=10 rm=15']  | 103 pergunta ['feed 21 19:00 m=breast s0=L s1=R'] ?
+   21:00 104 errado ['feed 22 19:00-22 19:25 m=breast s0=R s1=L lm=10 rm=15']  | 103 pergunta ['feed 22 19:00 m=breast s0=L s1=R'] ?
+(es) esta mañana a las 7 tomó 90 => leite 90 @07:00
+   03:00 104 errado []  | 103 pergunta [] ?
+   08:00 104 errado []  | 103 pergunta [] ?
+   15:00 104 errado []  | 103 pergunta [] ?
+   21:00 104 errado []  | 103 pergunta [] ?
+(pt) dei o brufen às 6 e às 14 => 2 tomas ou ASK
+   15:00 104 errado ['med 22 06:00 name=Brufen', 'med 22 14:00 name=Brufen']  | 103 pergunta ['med 22 06:00 name=Brufen'] ?
+   21:00 104 errado ['med 22 06:00 name=Brufen', 'med 22 14:00 name=Brufen']  | 103 pergunta ['med 22 18:00 name=Brufen'] ?

@@ -312,3 +312,125 @@ Sem mudança de fundo. Os inventados sobem de 1 para 3 em pt e de 1 para 2 em en
 ## Primeira pergunta mais rápida (T-104w)
 
 No GitHub, a parte `respostas` falhou por 0,1 ms num limite de 100 ms (51286066781, «quand a-t-il tété ?», 100,1 ms). Não era só a máquina: a 104 passou a montar o vocabulário e a procurar nomes de medicamentos dentro da primeira pergunta, e a primeira resposta passou de 27 para 51 ms nesta máquina (`askRun`, 3874 registos, medido uma vez em cada versão). A app faz agora essa preparação sozinha, 1,2 s depois de abrir e com ela parada. Nas três medições seguintes a primeira resposta levou 12, 16 e 17 ms. O limite de 100 ms não mudou; o ensaio passou a esperar pela preparação, como acontece com quem usa a app. Quem perguntar no primeiro segundo ainda apanha a resposta lenta.
+
+## Terceiro verificador: corrigir e apagar pela barra (T-104u)
+
+O relatório está em `e-verificador-104-3.md`, sem edições: reprovou o commit `3443025` por sete defeitos (P1 a P7). O que mudou:
+
+- **Regra de base:** se o dia dito serve a dois registos iguais, ou se sobra uma palavra que diz qual é e não foi percebida, a app mostra os registos possíveis («Qual destes registos?») e não propõe nenhum.
+- **O nome de um medicamento só muda** quando a frase tem o nome novo e mais nada (P1). Quantidades por extenso são lidas como quantidades (P1, P4).
+- **Um medicamento que não está registado não é nenhum dos outros.** «Apaga a dipirona» propunha apagar o ibuprofeno. Nenhum verificador o tinha visto; apareceu ao corrigir o P1.
+- Vírgula e milhar nas miligramas decidem-se pelo sinal escrito, e o milhar pergunta sempre (P2).
+- «Da manhã de ontem», «há dois dias», «do dia 20», «o primeiro», «o penúltimo» (P3, P6, P7); a sesta não é o sono da noite (P5).
+- **Dose negada (T-103t):** «Dei 4 ml de brufen às 17h, não 2,5 ml» fica com 4 ml e pergunta. Em inglês e francês criava duas tomas. O defeito existe também na 102 e na 103.
+
+Provas, testado localmente:
+
+- `node tests/assistente/corrigir-guardado.test.js`: 235 de 235. Só com os casos do T-104u (mais alguns comuns), o código de `3443025` acertava 59 de 132.
+- `node tests/assistente/doses.test.js`: 957 de 957.
+- Oito erros de propósito (`e-erros-corrigir.py`), incluindo os três que tinham escapado ao verificador (E1, E5, E10): oito apanhados. O E10 escapou à primeira e obrigou a juntar um teste.
+
+Fica por fazer: «o Calpol das 8h era afinal 4 ml» em inglês propõe registos novos em vez de corrigir; «exclui», «quita» e «retire» não são lidos como apagar. Nada disto muda um registo guardado.
+
+## Frases seladas, terceiro conjunto (commit `00fcd4c`)
+
+Cem frases em português europeu, escritas e avaliadas por um agente que não vê o código. Quem corrige a app não as abriu.
+
+| Versão | Certas | Parciais | Erradas | Não percebidas | Erradas perigosas |
+|---|---|---|---|---|---|
+| 103 | 45 | 10 | 34 | 11 | 27 |
+| 104 | 64 | 9 | 24 | 3 | 19 |
+
+- «Perigosa» é um registo ou uma resposta falsa sem aviso de dúvida. Cinco das 19 gravam uma toma falsa ou com a hora por confirmar.
+- As correções são o ponto mais fraco: 5 certas em 15, e as 9 erradas são todas perigosas.
+- Da 103 para a 104 melhoraram 22 frases e pioraram 4, todas perigosas.
+- As 60 da auditoria: 31 certas na 103, 57 na 104, com 3 parciais e nenhuma errada.
+- Não medido: outras línguas, voz e telemóvel real.
+
+Com este resultado a 104 não está pronta, apesar de «Verificar tudo» estar verde em `00fcd4c` (51379532270). Foram pedidos ao agente os tipos de erro, sem as frases; a próxima medição com este conjunto já não é totalmente às cegas.
+
+## Quarto verificador (`e-verificador-104-4.md`, reprovou `00fcd4c`)
+
+Sete defeitos novos de gravidade 1: cinco a corrigir e apagar por texto (R1 a R5) e dois de doses em registos novos (R6 e R7).
+
+**Decisão: corrigir e apagar por texto deixa de propor a mudança.** Foram quatro reprovações seguidas nesta parte, com causas diferentes, e as regras mandam retirá-la ao fim de três. Uma frase como «corrige o biberão das dez e meia para 120 ml» abre agora a lista «Qual destes registos?»; a pessoa toca no registo e corrige-o ou apaga-o ela própria. Nada muda sozinho e nada é proposto. Custa um toque a mais. A leitura continua no código, desligada (`scDirect`, em `corrigir.js`), e os ensaios continuam a cobri-la.
+
+**Doses, corrigidas na causa:**
+
+- Miligramas com a parte decimal por extenso, a começar no ponto ou com espaço nos milhares: «um vírgula vinte e cinco mg» gravava 25 mg e grava 1,25 mg; «1 500 mg» gravava 500 mg e grava 1500 mg, a perguntar (R6).
+- «Dei brufen e ben-u-ron às 16h, 5 ml e 3 ml»: a primeira dose é do primeiro nome, e pergunta sempre (R7).
+- Já vinham da 102 e da 103: «era para dar 5 ml mas só tomou 3 ml» gravava 5 ml e um biberão de 3 ml; «cuspiu 3 ml» criava um biberão; «trois ml et demi d'Advil» gravava um biberão de 3 ml.
+- «Dei 2 ml de brufen e não quis comer» perdia a toma na 104 (regressão que nenhum verificador viu).
+- «Dei brufen ontem à noite?», perguntado à noite, negava a toma das 23:07.
+
+**Os 19 tipos de erro perigoso das frases seladas** (T-104v): o que é para dar mais tarde não fica como dado; «às 2» de um medicamento pergunta se foi de tarde ou de madrugada; o que fala de um registo já feito mostra os registos; a refeição recusada é uma nota; as horas de uma lista ficam cada uma no seu registo; «Outra hora» mantém o dia dito.
+
+Provas, testado localmente:
+
+| Ensaio | Agora | Código de `00fcd4c` |
+|---|---|---|
+| `node tests/assistente/corrigir-guardado.test.js` | 343 de 343 | falha |
+| `node tests/assistente/doses.test.js` | 985 de 985 | 960 de 985 |
+| As 457 frases do verificador e as suas 61 más (`frases.js`) | nenhuma propõe mexer num registo antigo | 61 mexiam mal |
+| Erros de propósito (`e-erros-104v.py`) | 14 de 14 apanhados | |
+
+Nos erros de propósito, voltar a ligar a proposta automática escapou à primeira, porque o próprio ensaio a desligava; o ensaio passou a verificar como a app abre. Estão incluídos os quatro erros que tinham escapado ao verificador e mudavam o que a app faz (M2, M7, M8, M9).
+
+O ensaio `doses` ignorava a variável `PARA`, que escolhe a pasta a testar. Uma corrida «no código antigo» estava na verdade a testar o novo. Está corrigido e o resultado da tabela já é o certo.
+
+**Fica por fazer:** «supositório de 125 mg» guarda «1 supositório» e perde os 125 mg (já existia); «muda» e «change» não são lidos como correção; «quantos ml de brufen dei ontem?» mostra o número de tomas e a lista, sem a soma.
+
+## Frases seladas, segunda medição (commit `9abb063`)
+
+As mesmas 100 frases, o mesmo diário e os mesmos resultados esperados, medidos pelo mesmo agente. «Mostra a lista» conta à parte: a app não muda nada e o registo certo estava lá nas 9.
+
+| | Certas | Parciais | Erradas | Não percebidas | Mostra a lista | Perigosas |
+|---|---|---|---|---|---|---|
+| 103 | 45 | 10 | 34 | 11 | | 27 |
+| `00fcd4c` | 64 | 9 | 24 | 3 | | 19 |
+| `9abb063` | 66 | 9 | 13 | 3 | 9 | 8 |
+| `9abb063`, as 19 de tipo revelado | 8 | 0 | 7 | 0 | 4 | 7 |
+| `9abb063`, as outras 81 | 58 | 9 | 6 | 3 | 5 | 1 |
+
+- Auditoria (60): 53 certas, 3 parciais, 4 mostram a lista, nenhuma errada.
+- Duas das 8 perigosas gravavam uma toma falsa. Uma das 8 é nova: a hora escrita em «Outra hora» depois da meia-noite ficava um dia antes.
+- **O agente apontou, com razão, que alguns arranjos estavam colados aos exemplos.** A correção seguinte (T-104y2) olha para a construção da frase (`SC_BUILT` e `SC_LIST`, em `corrigir.js`) e foi testada com variantes próprias em várias línguas.
+- O aviso «1 registo guardado · Anular» tapava o primeiro registo da lista; agora sai quando a lista abre.
+- Ficam 80 frases de tipo por revelar para a medição seguinte.
+
+## Quinto verificador (commit `9abb063`): reprovou
+
+Relatório sem edições: `e-verificador-104-5.md`, com a pasta do mesmo nome. Corrigir e apagar por texto ficou resolvido (62 frases, nenhuma mudou nem propôs nada). Encontrou seis defeitos novos de gravidade 1 em registos novos:
+
+| | Causa | Correção (T-104x5) |
+|---|---|---|
+| D1 «dei 4 ml de brufen e não quis jantar» perdia a toma | a regra «não quis» valia em qualquer sítio da frase | `lgGivenFirst` (`ledger.js`): o que foi dado antes da recusa fica sempre |
+| D2 o que vinha depois de «vomitou 20 ml» ia para a nota | o padrão levava o resto da frase | `rest` em `scAfter` (`corrigir.js`): a nota acaba onde começa o registo seguinte |
+| D3 «brufen e vitamina D, 5 ml e 3 gotas» trocava as doses | só aceitava nomes de uma palavra | `vfTwo` (`vozfix.js`); continua a perguntar |
+| D4 «às 8h e às 16h» gravava 20:00 e 16:00 | cada hora era lida sozinha | numa lista, as horas sobem |
+| D5 «sessenta e dois vírgula cinco mg» gravava 2,5 mg | só guardava a última palavra | `val` (`vozfix.js`) lê o número inteiro; T-103v compara com um gerador à parte |
+| D6 «mil e duzentos mg» gravava 200 mg | idem | idem, e 1000 mg ou mais é sempre perguntado |
+
+Corrigido também, já vinha da 103: «acordou com febre e dei ben-u-ron 4 ml» abria só os conselhos de saúde e não gravava a toma (os outros sinais de alarme continuam primeiro); «14h mamou 12 min» gravava 852 minutos; «quase lhe dei», «o pai vai dar», «a médica disse para dar» e «não esquecer» gravavam uma toma; «brufen 4 ml não dei» gravava uma toma.
+
+As frases do verificador, depois da correção (deixaram de ser cegas): defeitos e variações 75, dos quais 1 difere só na forma da unidade (microgramas); doses 136 de 159 certas (antes 126); dia a dia 131 de 153 (antes 129); zonas atacadas 76 de 109 (antes 53). Duas que pioravam nesta passagem foram corrigidas a seguir.
+
+Por corrigir: horas «7h» lidas como 19:00 quando a frase só tem uma hora; «meia dúzia de ml» sem dose; dois medicamentos com duas horas e duas doses na mesma frase; supositório com mg.
+
+Erros de propósito nesta ronda (`e-erros-104x.py` e `.txt`): a primeira passagem deu 12 de 12, mas não valia, porque a base já falhava 2 casos por culpa de um teste novo que não repunha `scDirect` (o commit `46d4215` diz «todos apanhados» e está errado). Com a base limpa foram 10 de 12. Escaparam X1 e X4; juntaram-se os testes que faltavam e os dois passaram a ser apanhados. O guião agora para se a base não estiver toda certa.
+
+Limite conhecido: na conversa contínua (`lgTalk`) não corre o `scAfter`, por isso D2 e as listas de horas só estão corrigidas na barra e no ditado normal.
+
+## Frases seladas, terceira medição (commit `87cec28`)
+
+| | Certas | Parciais | Erradas | Não percebidas | Mostra a lista | Perigosas |
+|---|---|---|---|---|---|---|
+| Total (100) | 69 | 9 | 5 | 3 | 14 | 0 |
+| As 20 de tipo revelado | 11 | 0 | 0 | 0 | 9 | 0 |
+| As outras 80 | 58 | 9 | 5 | 3 | 5 | 0 |
+
+- Auditoria (60): 53 certas, 3 parciais, 4 mostram a lista.
+- **O zero de perigosas não prova que os tipos estejam resolvidos.** Em 49 variantes novas do mesmo agente, 16 gravaram algo errado, 10 delas sem aviso. Este conjunto já serve pouco; a medição seguinte precisa de frases novas.
+- Correção (T-104r), a primeira que não depende das palavras: se o que se ia gravar já existe (o mesmo medicamento, ou um registo igual, à mesma hora), ou se a frase contrasta duas horas e uma delas é a de uma toma já gravada, a app mostra o registo e pergunta. «É um registo novo» grava na mesma.
+- Um teste mudou de hora («Tomou o Aerius às 9» passou para as 10): às 9 já havia um Aerius nesse diário, e agora a app pergunta de propósito.
+- Na conversa contínua esta proteção não corre.

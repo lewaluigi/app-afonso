@@ -1,0 +1,25 @@
+pt nascimento bw 2980 msyes => {"q":"Querias dizer 2,98 kg? Peso ao nascer: está escrito 2980 kg. [Corrigir o número|*Sim, 2,98 kg]","v":3.1,"clicou":true,"fim":2.98,"campo":"2,98"}
+pt nascimento bw 1,35 mskeep => {"q":"É mesmo 1,35 kg? Peso ao nascer: está escrito 1,35 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 1,35 kg]","v":3.1,"clicou":true,"fim":1.35,"campo":"1,35"}
+pt nascimento bw 0,61 mskeep => {"q":"É mesmo 0,61 kg? Peso ao nascer: está escrito 0,61 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 0,61 kg]","v":3.1,"clicou":true,"fim":0.61,"campo":"0,61"}
+pt nascimento bw 29,8 msyes => {"q":"Querias dizer 2,98 kg? Peso ao nascer: está escrito 29,8 kg. [Corrigir o número|*Sim, 2,98 kg]","v":3.1,"clicou":true,"fim":2.98,"campo":"2,98"}
+pt nascimento bw 5,9 mskeep => {"q":"É mesmo 5,9 kg? Peso ao nascer: está escrito 5,9 kg. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 5,9 kg|Era 2,676 kg]","v":3.1,"clicou":true,"fim":5.9,"campo":"5,9"}
+pt nascimento bl 487 msyes => {"q":"Querias dizer 48,7 cm? Comprimento ao nascer: está escrito 487 cm. [Corrigir o número|*Sim, 48,7 cm]","v":49,"clicou":true,"fim":48.7,"campo":"48,7"}
+pt nascimento bl 0,487 msyes => {"q":"Querias dizer 48,7 cm? Comprimento ao nascer: está escrito 0,487 cm. [Corrigir o número|*Sim, 48,7 cm]","v":49,"clicou":true,"fim":48.7,"campo":"48,7"}
+pt nascimento bl 30 mskeep => {"q":"É mesmo 30 cm? Comprimento ao nascer: está escrito 30 cm. É invulgar para esta idade. Confirma antes de guardar. [Corrigir o número|É mesmo 30 cm]","v":49,"clicou":true,"fim":30,"campo":"30"}
+pt nascimento bl 4,87 x => {"q":"Querias dizer 48,7 cm? Comprimento ao nascer: está escrito 4,87 cm. [Corrigir o número|*Sim, 48,7 cm]","v":49,"fim":49,"campo":"49"}
+pt nascimento bw 2980 close => {"q":"Querias dizer 2,98 kg? Peso ao nascer: está escrito 2980 kg. [Corrigir o número|*Sim, 2,98 kg]","v":3.1,"clicou":true,"fim":3.1,"campo":"3,1"}
+pt nascimento bw  x => {"q":"","v":"","fim":"","campo":""}
+pt nascimento bw abc x => {"q":"","v":3.1,"fim":3.1,"campo":"abc"}
+en nascimento bw 2980 msyes => {"q":"Did you mean 2.98 kg? Birth weight: it says 2980 kg. [Correct the number|*Yes, 2.98 kg]","v":3.1,"clicou":true,"fim":2.98,"campo":"2.98"}
+en nascimento bw 1,35 mskeep => {"q":"Is it really 1.35 kg? Birth weight: it says 1.35 kg. It is unusual for this age. Check it before saving. [Correct the number|It is 1.35 kg]","v":3.1,"clicou":true,"fim":1.35,"campo":"1.35"}
+en nascimento bw 0,61 mskeep => {"q":"Is it really 0.61 kg? Birth weight: it says 0.61 kg. It is unusual for this age. Check it before saving. [Correct the number|It is 0.61 kg]","v":3.1,"clicou":true,"fim":0.61,"campo":"0.61"}
+en nascimento bw 29,8 msyes => {"q":"Did you mean 2.98 kg? Birth weight: it says 29.8 kg. [Correct the number|*Yes, 2.98 kg]","v":3.1,"clicou":true,"fim":2.98,"campo":"2.98"}
+en nascimento bw 5,9 mskeep => {"q":"Is it really 5.9 kg? Birth weight: it says 5.9 kg. It is unusual for this age. Check it before saving. [Correct the number|It is 5.9 kg|It was 2.676 kg]","v":3.1,"clicou":true,"fim":5.9,"campo":"5.9"}
+en nascimento bl 487 msyes => {"q":"Did you mean 48.7 cm? Birth length: it says 487 cm. [Correct the number|*Yes, 48.7 cm]","v":49,"clicou":true,"fim":48.7,"campo":"48.7"}
+en nascimento bl 0,487 msyes => {"q":"Did you mean 48.7 cm? Birth length: it says 0.487 cm. [Correct the number|*Yes, 48.7 cm]","v":49,"clicou":true,"fim":48.7,"campo":"48.7"}
+en nascimento bl 30 mskeep => {"q":"Is it really 30 cm? Birth length: it says 30 cm. It is unusual for this age. Check it before saving. [Correct the number|It is 30 cm]","v":49,"clicou":true,"fim":30,"campo":"30"}
+en nascimento bl 4,87 x => {"q":"Did you mean 48.7 cm? Birth length: it says 4.87 cm. [Correct the number|*Yes, 48.7 cm]","v":49,"fim":49,"campo":"49"}
+en nascimento bw 2980 close => {"q":"Did you mean 2.98 kg? Birth weight: it says 2980 kg. [Correct the number|*Yes, 2.98 kg]","v":3.1,"clicou":true,"fim":3.1,"campo":"3.1"}
+en nascimento bw  x => {"q":"","v":"","fim":"","campo":""}
+en nascimento bw abc x => {"q":"","v":3.1,"fim":3.1,"campo":"abc"}
+erros de página []

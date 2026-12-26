@@ -1,0 +1,111 @@
+✓ v102, 6 novos (app.js velho, i18n.js velho), cai ao fim de 0: registos ou mensagem
+✓ v102, 6 novos (app.js velho, i18n.js velho), cai ao fim de 0: com rede, os mesmos registos
+✓ v102, 6 novos (app.js velho, i18n.js velho), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v102, 19 novos (app.js velho, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v102, 19 novos (app.js velho, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v102, 19 novos (app.js velho, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v102 apk, 32 novos (app.js novo, i18n.js novo), cai ao fim de 3: registos ou mensagem
+✓ v102 apk, 32 novos (app.js novo, i18n.js novo), cai ao fim de 3: com rede, os mesmos registos
+✓ v102 apk, 32 novos (app.js novo, i18n.js novo), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v102, 10 novos (app.js velho, i18n.js velho), cai ao fim de 8: registos ou mensagem
+✓ v102, 10 novos (app.js velho, i18n.js velho), cai ao fim de 8: com rede, os mesmos registos
+✓ v102, 10 novos (app.js velho, i18n.js velho), cai ao fim de 8: chega à 105 com os mesmos registos
+✓ v102, 20 novos (app.js novo, i18n.js novo), cai ao fim de 20: registos ou mensagem
+✓ v102, 20 novos (app.js novo, i18n.js novo), cai ao fim de 20: com rede, os mesmos registos
+✓ v102, 20 novos (app.js novo, i18n.js novo), cai ao fim de 20: chega à 105 com os mesmos registos
+✓ v102 apk, 25 novos (app.js novo, i18n.js novo), cai ao fim de 35: registos ou mensagem
+✓ v102 apk, 25 novos (app.js novo, i18n.js novo), cai ao fim de 35: com rede, os mesmos registos
+✓ v102 apk, 25 novos (app.js novo, i18n.js novo), cai ao fim de 35: chega à 105 com os mesmos registos
+✓ v102, 5 novos (app.js velho, i18n.js velho), cai ao fim de 45: registos ou mensagem
+✓ v102, 5 novos (app.js velho, i18n.js velho), cai ao fim de 45: com rede, os mesmos registos
+✓ v102, 5 novos (app.js velho, i18n.js velho), cai ao fim de 45: chega à 105 com os mesmos registos
+✓ v102, 14 novos (app.js novo, i18n.js velho), cai ao fim de 60: registos ou mensagem
+✓ v102, 14 novos (app.js novo, i18n.js velho), cai ao fim de 60: com rede, os mesmos registos
+✓ v102, 14 novos (app.js novo, i18n.js velho), cai ao fim de 60: chega à 105 com os mesmos registos
+✓ v102 apk, 21 novos (app.js velho, i18n.js velho), cai ao fim de 0: registos ou mensagem
+✓ v102 apk, 21 novos (app.js velho, i18n.js velho), cai ao fim de 0: com rede, os mesmos registos
+✓ v102 apk, 21 novos (app.js velho, i18n.js velho), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v102, 4 novos (app.js velho, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v102, 4 novos (app.js velho, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v102, 4 novos (app.js velho, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v102, 20 novos (app.js velho, i18n.js novo), cai ao fim de 3: registos ou mensagem
+✓ v102, 20 novos (app.js velho, i18n.js novo), cai ao fim de 3: com rede, os mesmos registos
+✓ v102, 20 novos (app.js velho, i18n.js novo), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v102 apk, 27 novos (app.js novo, i18n.js novo), cai ao fim de 8: registos ou mensagem
+✓ v102 apk, 27 novos (app.js novo, i18n.js novo), cai ao fim de 8: com rede, os mesmos registos
+✓ v102 apk, 27 novos (app.js novo, i18n.js novo), cai ao fim de 8: chega à 105 com os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 0: registos ou mensagem
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 0: com rede, os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v103, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v103, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v103, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v103 apk, 29 novos (app.js velho, i18n.js novo), cai ao fim de 3: registos ou mensagem
+✓ v103 apk, 29 novos (app.js velho, i18n.js novo), cai ao fim de 3: com rede, os mesmos registos
+✓ v103 apk, 29 novos (app.js velho, i18n.js novo), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 8: registos ou mensagem
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 8: com rede, os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 8: chega à 105 com os mesmos registos
+✓ v103, 19 novos (app.js novo, i18n.js velho), cai ao fim de 20: registos ou mensagem
+✓ v103, 19 novos (app.js novo, i18n.js velho), cai ao fim de 20: com rede, os mesmos registos
+✓ v103, 19 novos (app.js novo, i18n.js velho), cai ao fim de 20: chega à 105 com os mesmos registos
+✓ v103 apk, 28 novos (app.js novo, i18n.js novo), cai ao fim de 35: registos ou mensagem
+✓ v103 apk, 28 novos (app.js novo, i18n.js novo), cai ao fim de 35: com rede, os mesmos registos
+✓ v103 apk, 28 novos (app.js novo, i18n.js novo), cai ao fim de 35: chega à 105 com os mesmos registos
+✓ v103, 3 novos (app.js velho, i18n.js velho), cai ao fim de 45: registos ou mensagem
+✓ v103, 3 novos (app.js velho, i18n.js velho), cai ao fim de 45: com rede, os mesmos registos
+✓ v103, 3 novos (app.js velho, i18n.js velho), cai ao fim de 45: chega à 105 com os mesmos registos
+✓ v103, 20 novos (app.js novo, i18n.js novo), cai ao fim de 60: registos ou mensagem
+✓ v103, 20 novos (app.js novo, i18n.js novo), cai ao fim de 60: com rede, os mesmos registos
+✓ v103, 20 novos (app.js novo, i18n.js novo), cai ao fim de 60: chega à 105 com os mesmos registos
+✓ v103 apk, 31 novos (app.js novo, i18n.js novo), cai ao fim de 0: registos ou mensagem
+✓ v103 apk, 31 novos (app.js novo, i18n.js novo), cai ao fim de 0: com rede, os mesmos registos
+✓ v103 apk, 31 novos (app.js novo, i18n.js novo), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v103, 8 novos (app.js velho, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v103, 19 novos (app.js velho, i18n.js novo), cai ao fim de 3: registos ou mensagem
+✓ v103, 19 novos (app.js velho, i18n.js novo), cai ao fim de 3: com rede, os mesmos registos
+✓ v103, 19 novos (app.js velho, i18n.js novo), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v103 apk, 28 novos (app.js velho, i18n.js novo), cai ao fim de 8: registos ou mensagem
+✓ v103 apk, 28 novos (app.js velho, i18n.js novo), cai ao fim de 8: com rede, os mesmos registos
+✓ v103 apk, 28 novos (app.js velho, i18n.js novo), cai ao fim de 8: chega à 105 com os mesmos registos
+✓ v104, 5 novos (app.js velho, i18n.js velho), cai ao fim de 0: registos ou mensagem
+✓ v104, 5 novos (app.js velho, i18n.js velho), cai ao fim de 0: com rede, os mesmos registos
+✓ v104, 5 novos (app.js velho, i18n.js velho), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v104 apk, 30 novos (app.js novo, i18n.js novo), cai ao fim de 3: registos ou mensagem
+✓ v104 apk, 30 novos (app.js novo, i18n.js novo), cai ao fim de 3: com rede, os mesmos registos
+✓ v104 apk, 30 novos (app.js novo, i18n.js novo), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v104, 6 novos (app.js velho, i18n.js novo), cai ao fim de 8: registos ou mensagem
+✓ v104, 6 novos (app.js velho, i18n.js novo), cai ao fim de 8: com rede, os mesmos registos
+✓ v104, 6 novos (app.js velho, i18n.js novo), cai ao fim de 8: chega à 105 com os mesmos registos
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 20: registos ou mensagem
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 20: com rede, os mesmos registos
+✓ v104, 17 novos (app.js novo, i18n.js velho), cai ao fim de 20: chega à 105 com os mesmos registos
+✓ v104 apk, 26 novos (app.js novo, i18n.js novo), cai ao fim de 35: registos ou mensagem
+✓ v104 apk, 26 novos (app.js novo, i18n.js novo), cai ao fim de 35: com rede, os mesmos registos
+✓ v104 apk, 26 novos (app.js novo, i18n.js novo), cai ao fim de 35: chega à 105 com os mesmos registos
+✓ v104, 8 novos (app.js novo, i18n.js velho), cai ao fim de 45: registos ou mensagem
+✓ v104, 8 novos (app.js novo, i18n.js velho), cai ao fim de 45: com rede, os mesmos registos
+✓ v104, 8 novos (app.js novo, i18n.js velho), cai ao fim de 45: chega à 105 com os mesmos registos
+✓ v104, 15 novos (app.js novo, i18n.js novo), cai ao fim de 60: registos ou mensagem
+✓ v104, 15 novos (app.js novo, i18n.js novo), cai ao fim de 60: com rede, os mesmos registos
+✓ v104, 15 novos (app.js novo, i18n.js novo), cai ao fim de 60: chega à 105 com os mesmos registos
+✓ v104 apk, 25 novos (app.js novo, i18n.js velho), cai ao fim de 0: registos ou mensagem
+✓ v104 apk, 25 novos (app.js novo, i18n.js velho), cai ao fim de 0: com rede, os mesmos registos
+✓ v104 apk, 25 novos (app.js novo, i18n.js velho), cai ao fim de 0: chega à 105 com os mesmos registos
+✓ v104, 7 novos (app.js novo, i18n.js velho), cai ao fim de 1: registos ou mensagem
+✓ v104, 7 novos (app.js novo, i18n.js velho), cai ao fim de 1: com rede, os mesmos registos
+✓ v104, 7 novos (app.js novo, i18n.js velho), cai ao fim de 1: chega à 105 com os mesmos registos
+✓ v104, 18 novos (app.js velho, i18n.js velho), cai ao fim de 3: registos ou mensagem
+✓ v104, 18 novos (app.js velho, i18n.js velho), cai ao fim de 3: com rede, os mesmos registos
+✓ v104, 18 novos (app.js velho, i18n.js velho), cai ao fim de 3: chega à 105 com os mesmos registos
+✓ v104 apk, 22 novos (app.js novo, i18n.js novo), cai ao fim de 8: registos ou mensagem
+✓ v104 apk, 22 novos (app.js novo, i18n.js novo), cai ao fim de 8: com rede, os mesmos registos
+✓ v104 apk, 22 novos (app.js novo, i18n.js novo), cai ao fim de 8: chega à 105 com os mesmos registos
+{"recompôs":13,"mensagem":15}
+
+108/108 passaram

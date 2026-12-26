@@ -1,0 +1,47 @@
+
+(pt) «o brufen das 18h40 foi 3 ml»
+   esp M brufen 3 ml @18:40
+   104 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 18:40 name=Brufen das
+        folha: A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser d
+   103 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 18:40 name=Brufen das
+        folha: A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser d
+   102 DIFERE: feed 22 20:00 m=bottle ml=3 ## med 22 18:40 name=Brufen das
+        folha: A hora 18:40 é de qual registo? | Cancelar | Brufen das · dado · 18:40 | Brufen das | Biberão · 3 ml | Saltar | Guardar já | 1 de 3 >> Percebi 2 registos | Cancelar | ~ | Corrigir o texto | Brufen das | dado | Hoje | A hora 18:40 pode ser d
+
+(pt-BR) «exclui o Alivium das 13h40»
+   esp LISTA
+   104 PERG: (nada)
+        folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal
+   103 PERG: (nada)
+        folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal
+   102 PERG: (nada)
+        folha: Não percebi nenhum registro | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Não percebi: «exclui o Alivium» | Hoje | Registrar | × | Toque em Registrar para dizer o que foi. | Percebi mal
+
+(pt) «anula o brufen, ele cuspiu tudo»
+   esp LISTA
+   104 DIFERE: med 22 20:00 name=Anula o Brufen ele cuspiu tudo
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal >> TOAST 
+   103 DIFERE: med 22 20:00 name=Anula o Brufen ele cuspiu tudo
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal >> TOAST 
+   102 DIFERE: med 22 20:00 name=Anula o Brufen ele cuspiu tudo
+        folha: Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Anula o Brufen ele cuspiu tudo | dado | Hoje | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi mal >> TOAST 
+
+(pt) «registei mal o brufen, foi às 18h40»
+   esp LISTA
+   104 PERG: med 22 20:00 name=Registei mal o Brufen
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi
+   103 PERG: med 22 20:00 name=Registei mal o Brufen
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi
+   102 PERG: med 22 20:00 name=Registei mal o Brufen
+        folha: Percebi 1 registo | Cancelar | 1 parte ficou por perceber | ~ | Corrigir o texto | Registei mal o Brufen | dado | Hoje | × | Não percebi: «foi» | Hoje | Registar | × | Guardar | Toca num registo para o corrigir. Confirma as horas. | Percebi
+
+(pt) «muda a hora do ben-u-ron para as 10h45»
+   esp LISTA
+   104 PERG: med 22 10:45 name=Muda do Ben-u-ron para
+        folha: Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora
+   103 PERG: med 22 10:45 name=Muda do Ben-u-ron para
+        folha: Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora
+   102 PERG: med 22 10:45 name=Muda do Ben-u-ron para
+        folha: Não percebi bem a hora. Foi às 10:45? | Cancelar | Sim, às 10:45 | Agora | Outra hora | OK | Saltar | Guardar já | 1 de 1 >> Percebi 1 registo | Cancelar | ~ | Corrigir o texto | Muda do Ben-u-ron para | dado | Hoje | Não percebi bem a hora
+
+TOTAL {"102":{"DIFERE":2,"certo":4,"PERG":3},"103":{"DIFERE":2,"certo":4,"PERG":3},"104":{"DIFERE":2,"certo":4,"PERG":3}}

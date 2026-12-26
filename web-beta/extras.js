@@ -360,7 +360,7 @@ function runCommand(c) {
     case 'wake': if (!running('sleep')) return none('Não havia nenhum sono a decorrer'); A.q({ v: 'sleep' }); return true;
     case 'sleep': if (running('sleep')) return none('O sono já está a contar'); A.q({ v: 'sleep' }); return true;
     case 'tummy': A.q({ v: 'tummy' }); return true;
-    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); A.given({ v: m.id }); return true; }
+    case 'med': { const ms = S().meds.filter(m => m.on !== false && m.name), m = ms.find(x => c.n.includes(kbNorm(x.name).split(' ')[0])) || ms[0]; if (!m) return none('Não há medicação configurada'); lgBegin(c.n, true); lgDraft = []; lgW = null; EXTRA_ACTIONS.mdadd({ v: m.name }); return true; }
   }
   return false;
 }
@@ -647,9 +647,10 @@ function buildReport(mode) {
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // 5. the curves: the newest measurement at any age, the chart up to 6 months, then all of them
-  const keys = Object.keys(WHO).filter(k => growthLast(k, P.to));
-  if (keys.length) {
+  const keys = Object.keys(WHO).filter(k => growthLast(k, P.to)), pend = typeof msPending === 'function' ? msPending() : [];
+  if (keys.length || pend.length) {
     newPage('Curvas de crescimento'); let chart = false;
+    if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }
     for (const key of keys) {
       const pts = growthPoints(key, P.to), far = Math.max((ageDays(at) || 0) / 30.4375, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, wh = WHO[key].d.slice(0, mx + 1), last = growthLast(key, P.to), u = key === 'kg' ? 'kg' : 'cm';
       if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Curvas de crescimento');
@@ -871,7 +872,7 @@ const APP_VER = 106;
 const NEWS = [
   [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase", "Gráficos e resumos também por 14 dias e desde a última consulta. A temperatura traz as tomas de medicação por baixo, e o intervalo entre refeições mostra cada intervalo", "PDF para o pediatra por outra ordem: alertas, medicação, crescimento com percentis, médias, curvas e dia a dia. O resumo abre com seis linhas, e cada uma leva ao seu gráfico", "O botão para ligar ao 112 vem primeiro na ajuda urgente, os erros aparecem junto do campo, nada fica cortado com letra grande, e a app pergunta quando uma mamada passa dos 90 minutos"]],
   [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também", "Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
-  [104, ["O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar."]],
+  [104, ["Um peso escrito em gramas no campo dos quilos já não fica guardado assim: a app pergunta «Querias dizer 2,715 kg?». O mesmo para o comprimento e o perímetro cefálico. Um valor antigo que não seja possível aparece num aviso, com «Corrigir», e não estraga o gráfico.", "O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar.", "Se disseres ou escreveres que o bebé bebeu lixívia ou detergente, ou engoliu uma pilha, a app mostra logo o número de emergência.", "Se uma frase tiver mais do que ficou nos registos, a app diz o que falta antes de guardares."]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
   [102, ["Podes apagar do servidor a conta criada com o Google e o acesso com nome e frase (Mais › Família e partilha). Uma cópia de segurança de outro bebé já não entra sem aviso. Ao ditar, «vinte e uma gotas» regista 21 gotas (antes ficava 1)"]],
   [101, ["Com dois bebés no mesmo telemóvel, cada um tem as suas cópias de segurança cifradas na mesma pasta, sem apagar as do outro. No browser, se a chave das cópias desaparecer, a app avisa logo em Hoje."]],
@@ -1000,25 +1001,45 @@ function welcome() {
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
 }
-// Fictional fortnight of a three-week-old, so every screen has something to show.
+// Two fictional months, the same ones every time, with every kind of record the app keeps, so every screen, graph and PDF has something to show.
 function demoSeed() {
   if (!me) me = 'Pai'; if ([...recs.values()].some(r => r.k === 'feed')) return;
-  const now = Date.now(), Hh = 3600e3, Dd = 24 * Hh, d = new Date(now - 20 * Dd), p = n => String(n).padStart(2, '0'); let i = 0;
-  const add = (k, ts, o) => { const r = Object.assign({ id: Math.round(ts).toString(36) + 'd' + (i++), k, ts: Math.round(ts), by: i % 3 ? 'Mãe' : 'Pai' }, o); recs.set(r.id, r); };
+  const now = Date.now(), Mm = 6e4, Hh = 3600e3, Dd = 24 * Hh, AGE = 61, p = n => String(n).padStart(2, '0'); let i = 0, seed = 104;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, any = l => l[Math.floor(rnd() * l.length)];
+  const at = (age, h, m) => { const x = new Date(now); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - AGE + age); x.setHours(h || 0, m || 0); return x.getTime(); }; // (by the calendar: the change of the hour does not move the days)
+  const add = (k, ts, o) => { if (ts > now || o.end > now) return; ts = Math.round(ts / Mm) * Mm; const r = Object.assign({ id: ts.toString(36).padStart(9, '0') + 'd' + (i++).toString(36), k, ts, by: rnd() < .55 ? 'Mãe' : 'Pai' }, o); if (r.end) r.end = Math.round(r.end / Mm) * Mm; recs.set(r.id, r); };
   me = 'Pai'; LS.set('me', me); LS.set('ver', APP_VER);
-  if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
-  for (let day = 0; day < 14; day++) {
-    const b = now - day * Dd;
-    for (let f = 0; f < 8; f++) { const ts = b - f * 3 * Hh - 20 * 6e4 - (f * 7 % 5) * 6e5; if (ts > now) continue; add('feed', ts, f % 3 === 2 ? { m: 'bottle', ml: 80 + (f % 2) * 10, milk: 'breast' } : { m: 'breast', lm: 10 + f % 4, rm: 6 + f % 3, end: ts + 18 * 6e4, last: f % 2 ? 'l' : 'r' }); }
-    add('sleep', b - 14 * Hh, { end: b - (9.5 - Math.min(day, 3) * 0.4) * Hh, nap: 0, loc: 'berço' }); add('sleep', b - 6 * Hh, { end: b - 4.7 * Hh, nap: 1, loc: 'berço' }); add('sleep', b - 2.6 * Hh, { end: b - 1.2 * Hh, nap: 1, loc: 'colo' });
-    for (let n = 0; n < 7; n++) add('nappy', b - n * 3.3 * Hh - 4e5, { w: 1, d: n % 3 === 0 ? 1 : 0, col: 'amarelo', con: 'mole' });
-    if (day !== 3) add('med', b - 7 * Hh, { name: 'Vitamina D' });
-    add('tummy', b - 8 * Hh, { end: b - 8 * Hh + (4 + day % 4) * 6e4 });
+  const d = new Date(at(0)); if (!recs.get('settings')) recs.set('settings', { id: 'settings', k: 'settings', u: now, name: 'Bebé', dob: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, bw: 3.4, bl: 50, sex: 'm' });
+  // feed, nappy and sleep follow each other from birth to now, so nothing overlaps
+  let side = 'L', tummyDay = -1;
+  for (let t = at(0, 10), n = 0; t < now - 10 * Mm; n++) {
+    const age = Math.floor((t + Hh - at(0)) / Dd), h = new Date(t).getHours(), night = h >= 21 || h < 7, bottle = age >= 5 && n % 4 === 3;
+    let end = t + (bottle ? 15 : 14 + Math.floor(rnd() * 12)) * Mm;
+    if (bottle) add('feed', t, { m: 'bottle', ml: Math.round((60 + Math.min(age, 60) + rnd() * 20) / 10) * 10, milk: age > 30 && n % 8 === 7 ? 'formula' : 'breast' });
+    else { const m = Math.round((end - t) / Mm), a = Math.ceil(m * .6), o = side === 'L' ? 'R' : 'L'; add('feed', t, { m: 'breast', end, lm: side === 'L' ? a : m - a, rm: side === 'L' ? m - a : a, s0: side, s1: o }); }
+    side = side === 'L' ? 'R' : 'L';
+    const dirty = rnd() < (age < 30 ? .5 : .3); add('nappy', end + 4 * Mm, dirty ? { w: 1, d: 1, col: age < 3 ? 'meconium' : age < 5 ? 'green' : rnd() < .9 ? 'yellow' : 'green', cons: age < 3 ? 'soft' : any(['seedy', 'soft', 'soft', 'runny']) } : { w: 1, d: 0 });
+    if (age >= 10 && tummyDay !== age && h >= 9 && h < 19) { tummyDay = age; add('tummy', end + 10 * Mm, { end: end + (12 + Math.floor(age / 8) + Math.floor(rnd() * 4)) * Mm }); }
+    const next = t + (night ? 2.8 + Math.min(age, 60) / 60 + rnd() * .5 : 2.4 + rnd() * .7) * Hh, fall = end + (night ? 12 : 30 + rnd() * 25) * Mm;
+    add('sleep', fall, { end: next - (4 + rnd() * 10) * Mm, type: night ? 'night' : 'nap', loc: night ? 'cot' : any(['cot', 'pram', 'arms', 'cot', 'car']) });
+    t = next;
   }
-  add('temp', now - 5 * Hh, { c: 36.9 }); add('growth', now - 6 * Dd, { kg: 3.75, cm: 52, hc: 36 }); add('growth', now - 13 * Dd, { kg: 3.3 });
-  add('pump', now - 10 * Hh, { ml: 90, side: 'both', min: 15 }); add('stash', now - 10 * Hh, { ml: 90, loc: 'fridge' }); add('stash', now - 3 * Dd, { ml: 60, loc: 'fridge' }); add('stash', now - 9 * Dd, { ml: 120, loc: 'freezer' });
-  add('q', now - 2 * Dd, { text: 'Quando começar a vitamina D?' });
-  for (const r of recs.values()) r.u = r.u || r.ts;
+  for (let a = 0; a <= AGE; a++) {
+    if (a >= 10 && a !== 27 && a !== 48) add('med', at(a, 9, 5 + a % 20), { mid: 'vitd', name: 'Vitamina D' }); // two days forgotten
+    if (a % 3 === 1) add('note', at(a, 20, 30), { mood: a === 40 || a === 43 ? 'unwell' : any(['calm', 'happy', 'fussy', 'calm', 'unsettled']), text: '' });
+    if (a % 6 === 2) add('temp', at(a, 18, 10), { c: 36.5 + Math.round(rnd() * 5) / 10 });
+    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 52 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
+  }
+  add('stash', at(45, 12), { ml: 120, loc: 'freezer', note: 'Para a avó' }); add('stash', at(60, 11), { ml: 90, loc: 'fridge' });
+  // some days unwell, three weeks ago; the medicine and its dose are made up on purpose
+  add('sym', at(40, 13), { text: 'Nariz entupido' }); add('temp', at(40, 14, 20), { c: 38.2 }); add('med', at(40, 14, 40), { name: 'Medicamento de exemplo', dose: '1 dose' }); add('temp', at(40, 17), { c: 37.6 }); add('temp', at(41, 9, 30), { c: 37 }); add('sym', at(42, 10), { text: 'Tosse' }); add('sym', at(16, 21, 15), { text: 'Cólicas' });
+  add('note', at(7, 19), { text: 'Primeiro banho em casa' }); add('note', at(25, 17), { text: 'Visita dos avós' }); add('note', at(52, 11), { text: 'Passeio no parque' });
+  for (const [a, kg, cm, hc] of [[4, 3.21], [8, 3.35, 50.5, 35], [15, 3.65], [22, 3.95, 52.5, 36.2], [29, 4.2, 53.5, 36.8], [43, 4.75, 55.5, 38], [57, 5.25, 57.5, 38.9]]) add('growth', at(a, 10, 30), { kg, ...(cm ? { cm, hc } : {}) });
+  for (const [id, a] of [['m-00', 41], ['m-01', 47], ['m-02', 55]]) { const r = recs.get(id); if (r) recs.set(id, { ...r, done: true, ts: at(a, 16), u: now }); }
+  for (const r of [...list('appt')]) if (r.m != null && r.m <= 2) recs.set(r.id, { ...r, ...(r.m < 1.8 ? { done: true, date: at(Math.max(1, Math.round(r.m * 30.4)), 10) } : { date: at(AGE + 2, 10, 30) }), u: now });
+  add('q', at(20, 12), { text: 'Quando começar a vitamina D?', done: true, answer: 'Já começou' }); add('q', at(58, 12), { text: 'É normal acordar mais vezes à noite?' }); add('q', at(60, 22), { text: 'Que vacinas leva na próxima consulta?' });
+  for (const r of recs.values()) r.u = r.u || r.ts; cache = {};
+  for (const b of new Set([...recs.values()].map(bucketOf))) persist(b, true); // all of it, so a reload after an edit still has the two months
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
@@ -1059,11 +1080,15 @@ const profSave = l => { let ok = false; try { localStorage.setItem(LS_BASE + 'p:
 const stuck = () => { if (!unsaved.size) return false; saveAgain(); if (!unsaved.size) return false; document.body.classList.remove('open'); tab = 'home'; render(true); toast('O telemóvel está sem espaço'); return true; };
 const profGo = id => { if (stuck()) return; try { localStorage.setItem(LS_BASE + 'p:cur', id); } catch (e) { if (profIds().includes(PROFILE)) return toast('O telemóvel está sem espaço'); /* the same baby would open again without a word (T-103o) */ } hLeave(() => location.replace(location.pathname)); };
 setTimeout(profSweep, 1500);
-const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !bkDropGet().includes(LS_BASE + x + ':key')); };
+const profFree = () => { const ids = profIds(); return ids.length >= 6 ? undefined : ['2', '3', '4', '5', '6', '7', '8', '9'].find(x => !ids.includes(x) && localStorage.getItem(LS_BASE + x + ':buckets') == null && !Object.keys(localStorage).some(k => k.startsWith(LS_BASE + x + ':b:') || k.startsWith(LS_BASE + x + ':q:')) && !bkDropGet().includes(LS_BASE + x + ':key')); };
+// A baby put in a place starts clean: nothing of who was there before (mark, family, copies' settings), and when it started. What is
+// older than that in the internal copies is not of this baby (svAlien).
+const profStart = (pre, mark) => { try { Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(pre + 'start', Date.now() + '-' + Math.random().toString(36).slice(2, 8)); localStorage.setItem(pre + 'svId', JSON.stringify(mark || svNewId())); } catch (e) { } };
 // a new baby on this phone, opened at once; extra: values its profile starts with
 let babyMade = 0; // (a second tap right after does not make another one)
 function babyNew(extra) {
   if (Date.now() - babyMade < 3000 || stuck()) return; profSweep(); const ids = profIds(); if (ids.length >= 6) return; const id = profFree(); if (!id) return toast('Reinicia a app e tenta outra vez');
+  profStart(LS_BASE + id + ':');
   try { for (const k of ['country', 'theme', 'size', 'ver']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(LS_BASE + id + ':' + k, v); } } catch (e) { }
   try { for (const k in extra || {}) localStorage.setItem(LS_BASE + id + ':' + k, JSON.stringify(extra[k])); } catch (e) { return toast('Armazenamento cheio: exporta os dados'); }
   babyMade = Date.now(); jrMark(LS_BASE + id + ':'); profSave([...ids, id]); jrWipe(LS_BASE + id + ':', 1).then(() => profGo(id)); // (nothing left of a baby that was in this place before)
@@ -1095,7 +1120,7 @@ Object.assign(EXTRA_ACTIONS, {
     toast('Removido'); EXTRA_ACTIONS.babies(); lockUpdate(); // (the card may still be of the baby removed)
   }
 });
-['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry'].forEach(a => VIEW_OK.add(a));
+['babies', 'babygo', 'linkjoin', 'faminvite', 'famcopy', 'pjtry', 'qrread', 'qrpaste', 'invapp'].forEach(a => VIEW_OK.add(a));
 ['gdel', 'gdelgo', 'gdelok', 'gswap', 'recdel', 'recdelok'].forEach(a => VIEW_OK.add(a)); // deleting the recovery accesses also from a read-only phone
 
 // ---------- stool colour card ----------
@@ -1358,6 +1383,14 @@ function updWatch() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; updPending = true; micLog('update', 'web: versão nova pronta'); updTry('nova'); });
   const check = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { });
   setTimeout(check, 3000); // on opening
+  // a new version installed and still outside after 4 seconds is asked to come in again (T-105a): left like that, the page never
+  // updates and a reload does not end. The reload itself still waits for controllerchange, so it only happens with the new one active.
+  let wait = null, since = 0;
+  const nudge = () => navigator.serviceWorker.getRegistration().then(r => {
+    const w = r && r.waiting; if (w !== wait) { wait = w; since = Date.now(); }
+    if (w && had && Date.now() - since > 4000) { since = Date.now(); w.postMessage('entra'); micLog('update', 'web: à espera de entrar, pedido outra vez'); }
+  }).catch(() => { });
+  setInterval(nudge, 2000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { open(); if (!updTry('voltou')) check(); apkCheck(); } else apkQuiet(); });
   // waiting for what was under way to end: checked every 2 seconds, only while a version is waiting
   setInterval(() => { if (updPending && !updBusy()) updTry(LS.get('updWait', '') ? 'free' : 'espera'); }, 2000);

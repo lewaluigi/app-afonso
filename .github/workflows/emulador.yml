@@ -151,6 +151,13 @@ jobs:
         if: matrix.api < 30
         run: |
           V=$(ls variante/*.apk 2>/dev/null | head -1 || true); echo "VAR=$V" >> "$GITHUB_ENV"; ls -la variante 2>/dev/null || true
+      # an APK only goes out if the emulator opened the page of this same version (26/12: the site had not gone out, and the emulator
+      # tested the page before). Only when publishing; Android 6 cannot show the page, the other image is the one that answers
+      - name: The version of the page that has to be seen
+        if: github.ref == 'refs/heads/main' && inputs.artefacto != '' && matrix.api >= 30
+        run: |
+          V=$(sed -n 's/^const APP_VER = \([0-9]*\);.*/\1/p' "$([ "$KIND" = live ] && echo web || echo web-beta)/extras.js" | head -1)
+          [ -n "$V" ] || { echo "::error::APP_VER not found"; exit 1; }; echo "VERSAO=$V" >> "$GITHUB_ENV"; echo "The page has to be version $V"
       - name: Emulator settings
         id: cfg
         env:

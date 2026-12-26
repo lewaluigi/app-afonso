@@ -98,8 +98,9 @@ function importRecs(arr, force, same) {
   if (!Array.isArray(arr)) throw new Error('not a list');
   const o = force === true ? null : bkOther({ recs: arr.filter(r => r && typeof r === 'object') });
   if (o) { impPend = arr; return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="impcancel">${tr('Fechar')}</button></h3><div id="imp-out">${bkOtherHtml(o, 'imp')}</div>`); }
+  const other = force === true && same !== true, fill = !other && !LS.get('bkBaby', ''); if (typeof msImport === 'function' && !msAfter && msImport(arr, other, fill, () => importRecs(arr, force, same))) return; // an impossible weight in the file: asked first (T-104p)
   if (bkHasData()) svCopy('importar'); // (the copy is taken now, before anything goes in)
-  impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), force === true && same !== true, (force !== true || same === true) && !LS.get('bkBaby', '')); render(true);
+  impPend = null; const m = bkMerge(arr.filter(r => r && typeof r === 'object'), other, fill); if (!m.full && typeof msApply === 'function') msApply(); render(true);
   if (m.full) toastOff(); if (m.full) return openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3>${bkFullHtml()}`);
   svAfter('', arr); if (!m.left && !bkDead.length) toast(bkGot(m.add + m.upd));
   else openSheet(`<h3>${tr('Importar JSON')}<button class="btn sm" data-a="close">${tr('Fechar')}</button></h3><div class="alert info" id="bk-msg"><b>${bkGot(m.add + m.upd)}</b>${bkLeft(m)}</div>${bkDead.length ? svDelBtn() : ''}`);
@@ -118,7 +119,7 @@ const bkChanged = () => { const t = bkState().at || 0; let n = 0; for (const r o
 let bkBusy = false;
 // mode: 'folder' (Android) or 'download' (browser). why: 'auto' or 'now'
 async function bkRun(why) {
-  if (bkBusy || VIEWER()) return { ok: false, err: 'busy' };
+  if (bkBusy || VIEWER() || typeof winOld === 'function' && winOld()) return { ok: false, err: 'busy' }; // (winOld: the key and the identity here are now of another baby)
   // the key kept in this browser is gone (site data cleared, another browser profile): said, not silent
   const k = await bkKeyGet(); if (!k) { if (k === null && bkState().mode) { cx('COP-002'); bkSet({ err: 'no-key', errAt: Date.now() }); } return { ok: false, err: k === null ? 'no-key' : 'no-idb' }; }
   bkBusy = true;
@@ -255,11 +256,12 @@ async function bkTry(f, pass, force, sameBaby) {
   if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
     bkPend = b; return bkOut(bkOtherHtml(o, 'bk'));
   }
-  const id = b.baby && typeof b.baby.id === 'string' ? b.baby.id : ''; if (sameBaby === true && id) LS.set('bkSame', [...new Set([...LS.get('bkSame', []), id])].slice(-20));
+  const id = b.baby && typeof b.baby.id === 'string' ? b.baby.id : ''; { const ot = force === true && sameBaby !== true, mn = LS.get('bkBaby', ''); if (typeof msImport === 'function' && !msAfter && msImport(b.recs, ot, !ot && (!mn || mn !== id), () => { bkPend = b; bkTry(null, null, force || 'own', sameBaby); }, true)) return; } // (an impossible weight in the copy: asked first)
+  if (sameBaby === true && id) LS.set('bkSame', [...new Set([...LS.get('bkSame', []), id])].slice(-20));
   const other = force === true && sameBaby !== true, was = bkHasData(), mine = LS.get('bkBaby', ''); if (was) svCopy('importar'); if (!other) b.recs = svFor({ at: b.made || Infinity }, b.recs); const m = bkMerge(b.recs, other, !other && (!mine || mine !== id));
   if (!m.full && !other && (!mine || !was) && /^[0-9a-f]{16}$/.test(id)) LS.set('bkBaby', id); // this phone goes on with the copy's baby
   if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
-  bkFileF = null; bkPend = null; render(true); if (!m.full && !other) svAfter(b.sv, b.recs);
+  bkFileF = null; bkPend = null; if (!m.full && typeof msApply === 'function') msApply(); render(true); if (!m.full && !other) svAfter(b.sv, b.recs);
   if (m.full) toastOff(); if (m.full) return bkOut(bkFullHtml());
   cx('COP-102', { n: m.add + m.upd });
   bkOut(`<div class="alert info" id="bk-msg"><b>${bkDone(m.add + m.upd)}</b>${m.same ? tx(m.same === 1 ? '{a} já estava igual ou mais recente neste telemóvel.' : '{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same }) : ''}${bkLeft(m)}</div>${bkDead.length ? svDelBtn() : !$('#bk-st') ? `<button class="btn pri" style="margin-top:.7rem" data-a="svback">${tr('Continuar')}</button>` : ''}`);

@@ -262,7 +262,8 @@ const kbStem = w => { w = w.replace(/(es|s)$/, ''); return w.length > 6 ? w.slic
 const kbTokens = s => KB_LOC ? kbNorm(s).split(' ').filter(w => w.length > 1 && !Q_L[KB_LOC].stop.has(w)).map(kbStem) : kbNorm(s).split(' ').filter(w => w.length > 1 && !KB_STOP.has(w)).map(kbCanon);
 (function kbLocalize() {
   if (KB_LOC) for (const e of KB) { const l = KB_L[KB_LOC][e.id]; if (l) { e.t = l[0]; e.k = l[1]; e.src = l[2]; e.b = l[3]; } }
-  if (typeof emText === 'function') for (const e of KB) e.b = e.b.map(x => emText(unitStatic(x)));
+  // (each text is made ready when it is asked for, not all of them at every opening, T-105y)
+  if (typeof emText === 'function') for (const e of KB) { let b = e.b, raw = true; Object.defineProperty(e, 'b', { enumerable: true, configurable: true, get() { if (raw) { raw = false; b = b.map(x => emText(unitStatic(x))); } return b; }, set(v) { raw = false; b = v; } }); }
 })();
 let kbIndex = null, kbDf = null;
 function kbBuild() {
@@ -274,8 +275,8 @@ function kbBuild() {
 function kbSearch(q, age) {
   if (!kbIndex) kbBuild();
   const toks = [...new Set(kbTokens(q))]; if (!toks.length) return [];
-  const N = KB.length;
-  return kbIndex.map(x => {
+  const N = KB.length, M = typeof mdNamed === 'function' ? mdNamed(q) : null, med = !!M && (M.list.length > 0 || !!M.gen); // the amounts of milk never answer about a medicine
+  return kbIndex.filter(x => !(med && x.e.id === 'formula')).map(x => {
     let s = 0, hit = 0, strong = false;
     for (const t of toks) {
       const v = (x.t.has(t) ? 3 : 0) + (x.k.has(t) ? 4 : 0) + (x.b.has(t) ? 1 : 0); if (!v) continue;
@@ -290,4 +291,4 @@ const kbGet = id => KB.find(e => e.id === id);
 // Words in a question that mean "do not read an article first, call".
 const KB_ALARM_PT = /nao respira|custa a respirar|dificuldade (em|a) respirar|falta de ar|azul|roxo|arroxead|convuls|nao acorda|nao reage|inconsciente|desmai|engasg|sufoc|caiu|queda|bateu (com )?a cabeca|sangue|mole|prostrad|febre|38|39|40|41/;
 
-const KB_ALARM = { test: n => KB_ALARM_PT.test(n) || !!(KB_LOC && Q_L[KB_LOC].alarm.test(n)) };
+const KB_ALARM = { test: n => typeof toxSaid === 'function' && !!toxSaid(n) || KB_ALARM_PT.test(n) || !!(KB_LOC && Q_L[KB_LOC].alarm.test(n)) };

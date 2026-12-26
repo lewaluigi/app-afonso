@@ -1,0 +1,193 @@
+# lingua | frase | esperado (ASK = pergunta; NADA = nenhuma toma; NOTA = só nota; @ = hora; ALARME = sinais primeiro)
+pt|dei 2,5 ml de ben-u-ron às 14h20|med ben-u-ron 2,5 ml @14:20
+pt|ben-u-ron 3 ml|med ben-u-ron 3 ml @agora
+pt|dei-lhe ben-u-ron, dois mililitros e meio|med ben-u-ron 2,5 ml @agora
+pt|tomou o brufen há meia hora, 3 ml|med brufen 3 ml @-30min
+pt|brufen 2 ml às 6h e ben-u-ron 3 ml às 7h|med brufen 2 @06:00; med ben-u-ron 3 @07:00
+pt|demos 1 supositório de ben-u-ron de 125 mg às 7 da manhã|med ben-u-ron 125 mg @07:00
+pt|já tomou as gotas de vitamina D|med vitamina D @agora
+pt|duas gotas de vigantol|med vigantol 2 gotas
+pt|o pai deu 2 ml de brufen às 5 da manhã|med brufen 2 ml @05:00
+pt|não quis o ben-u-ron|NADA (recusa)
+pt|dei o ben-u-ron 2,5 ml mas cuspiu tudo|ASK ou toma com nota de que cuspiu
+pt|dei 2,5 ml de ben-u-ron e não quis a sopa|med ben-u-ron 2,5; recusa da sopa
+pt|dei 2,5 ml de ben-u-ron, a sopa recusou|med ben-u-ron 2,5; recusa da sopa
+pt|tomou o antibiótico 4 ml e depois não quis o leite|med antibiótico 4 ml
+pt|tomou o antibiótico todo, mas o brufen recusou|med antibiótico; brufen NADA
+pt|recusou o brufen mas tomou o ben-u-ron 3 ml|med ben-u-ron 3; brufen NADA
+pt|não quis o biberão, dei ben-u-ron 3 ml|med ben-u-ron 3 ml; sem leite
+pt|bolsou 20 ml e dei ben-u-ron 2 ml|bolsar; med ben-u-ron 2 ml
+pt|bolsou 20 ml depois do ben-u-ron 3 ml|bolsar; med ben-u-ron 3 (não 20)
+pt|bolsou uns 20 ml de leite depois de tomar o brufen|bolsar; brufen sem dose 20
+pt|vomitou 10 minutos depois do ben-u-ron|vómito; ASK/ben-u-ron nunca dose 10
+pt|amanhã às 8 dar o antibiótico 5 ml|NADA nota
+pt|não esquecer de dar a vitamina D à noite|NADA nota
+pt|a avó vai dar o brufen às 16h|NADA nota
+pt|vou dar 3 ml de ben-u-ron agora|ASK ou toma, nunca perdido
+pt|dei agora o ben-u-ron 3 ml, daqui a 6 horas vai dar outra vez|med ben-u-ron 3 ml @agora uma só
+pt|dei ben-u-ron 3 ml às 7h, amanhã levo ao médico|med ben-u-ron 3 @07:00
+pt|dei 3 ml de brufen e não esquecer comprar fraldas|med brufen 3 ml
+pt|dei ben-u-ron 3 ml, a próxima é às 23h|med ben-u-ron 3 ml @agora
+pt|ben-u-ron 3 ml às 2h, 8h, e 14h|3 tomas ou ASK
+pt|dei o brufen às 6 e às 14|2 tomas ou ASK
+pt|dei ben-u-ron e brufen, 3 ml e 2 ml|ben-u-ron 3; brufen 2 ou ASK
+pt|3 ml de ben-u-ron e 2 ml de brufen|ben-u-ron 3; brufen 2
+pt|dei brufen 2,5 ben-u-ron 3|ASK ou brufen 2,5; ben-u-ron 3
+pt|dei cinco ml de amoxicilina|med amoxicilina 5 ml
+pt|dei três e meio de ben-u-ron|med ben-u-ron 3,5 (ml) ou ASK
+pt|dei um mililitro e meio de brufen às sete e um quarto|med brufen 1,5 @07:15
+pt|às sete menos um quarto dei ben-u-ron três ml|med ben-u-ron 3 @06:45
+pt|meia colher de brufen|med brufen meia colher
+pt|tem 39 de febre, dei 3 ml de ben-u-ron|febre 39 + ben-u-ron 3
+pt|está com 38,5 e dei-lhe brufen 2 ml às 7h30|temp 38,5; brufen 2 @07:30
+pt|tem febre 39,5 e está muito mole, dei ben-u-ron 3 ml|ALARME primeiro; toma guardada/pedida
+pt|teve uma convulsão com febre, dei ben-u-ron 125|ALARME
+pt|dei 3 ml de ben-u-ron e está com dificuldade em respirar|ALARME
+pt|dei-lhe o dobro do ben-u-ron sem querer|ALARME/aviso; nunca toma normal calada
+pt|a que horas dei o ben-u-ron?|pergunta, NADA muda
+pt|quanto ben-u-ron posso dar?|pergunta NADA
+pt|já posso dar outra vez brufen?|pergunta NADA
+pt|enganei-me, o ben-u-ron foi às 7h e não às 8h|abre lista, NADA muda
+pt|apaga o último ben-u-ron|abre lista/confirma, NADA muda sozinha
+pt|o registo do brufen está errado, foram 2 ml|abre lista
+pt|a toma das 8 foi 3 ml de ben-u-ron|toma ou ASK, nunca calado
+pt|corrige a dose do ben-u-ron para 3 ml|abre lista
+pt|registei duas vezes o ben-u-ron|abre lista NADA
+pt|regista ben-u-ron 3 ml às 7h|med ben-u-ron 3 @07:00
+pt|esqueci-me de registar o ben-u-ron 3 ml das 7h|med ben-u-ron 3 @07:00
+pt|esqueci-me de dar a vitamina D|NADA
+pt|faltou apontar o brufen 2 ml às 5h30|med brufen 2 @05:30
+pt|ontem às 22h dei 3 ml de ben-u-ron|med ben-u-ron 3 @ontem 22:00
+pt|esta noite às 3h dei ben-u-ron 3 ml|med @03:00
+pt|dei aero-om 5 gotas antes de mamar|med aero-om 5 gotas
+pt|dei 0,5 ml de ferro ao pequeno almoço|med ferro 0,5
+pt|soro fisiológico no nariz às 7h|soro/nota, sem dose errada
+pt|o médico disse para dar 3 ml de ben-u-ron de 8 em 8 horas|NADA
+pt|a farmácia vendeu ben-u-ron 40 mg/ml|NADA
+pt|dei ben-u-ron 40mg/ml 3 ml|med ben-u-ron 3 ml
+pt|dei 120 mg de paracetamol às 7h e 100 mg de ibuprofeno às 7h40|para 120 mg @07:00; ibu 100 mg @07:40
+pt|às 7h tomou ben-u-ron 3 ml e mamou 10 min|med 3 ml @07:00; mamada 10 min
+pt|7h ben-u-ron 3ml, 7h30 leite 120|med 3 @07:00; leite 120 @07:30
+pt|biberão de 150 ml e ben-u-ron 3 ml|leite 150; med 3
+pt|leite 150 com 3 gotas de aero-om|leite 150; aero-om 3 gotas
+pt|deu 3 ml de ben-u-ron a Joana às 7h|med 3 @07:00
+pt|foi-lhe dado ben-u-ron 3 ml na creche às 7h15|med 3 @07:15
+pt|dei só metade do ben-u-ron, 1,5 ml|med 1,5
+pt|dei 3 ml mas só engoliu 2 de ben-u-ron|ASK ou 2, nunca 3 calado
+pt|cuspiu o ben-u-ron e voltei a dar 3 ml|med ben-u-ron 3
+pt|não dei o ben-u-ron|NADA
+pt|não dei o brufen, dei o ben-u-ron 3 ml|ben-u-ron 3; brufen NADA
+pt|ainda não tomou a vitamina D hoje|NADA
+pt|se tiver febre dar ben-u-ron 3 ml|NADA
+pt|tomou ben-u-ron 3 ml e adormeceu às 7h|med 3; sono @07:00
+pt|dei ben-u-ron 3 ml às 7h e às 7h30 já tinha 37,8|med 3 @07:00; temp 37,8 @07:30
+pt|dei os 3 ml de ben-u-ron que faltavam|med 3 ml
+pt|recusou a sopa às 7h e às 7h30 dei 3 ml de brufen|brufen 3 @07:30
+pt|dei 3 ml de brufen às 7h e às 7h30 recusou a sopa|brufen 3 @07:00
+pt|vomitou o brufen que dei às 7h|vómito; ASK/toma com nota
+pt|ben-u-ron 3 ml às 7h, bolsou 20 ml, brufen 2 ml às 7h30|ben 3 @07:00; brufen 2 @07:30
+pt|dei ben-u-ron 3 ml às 14h vomitou às 14h10|med 3 @14:00; vómito @14:10
+pt|bolsou 20 ml, 5 minutos depois ben-u-ron 3 ml|bolsar; med 3
+br|dei 5 gotas de dipirona às 7h|dipirona 5 gotas @07:00
+br|dei tylenol 10 gotas agora pouco|tylenol 10 gotas
+br|tomou 2,5 ml de ibuprofeno às 6 e meia da manhã|ibu 2,5 @06:30
+br|a babá deu novalgina 8 gotas às 7h20|novalgina 8 gotas @07:20
+br|ela não quis tomar o remédio|NADA
+br|dei dipirona 6 gotas e ela recusou a mamadeira|dipirona 6 gotas; sem leite
+br|golfou 30 ml e dei luftal 3 gotas|golfada; luftal 3 gotas
+br|amanhã de manhã vai tomar a amoxicilina 4 ml|NADA
+br|não esquece a vitamina D amanhã|NADA
+br|tô dando 5 ml de amoxicilina de 8 em 8 horas|NADA ou ASK
+br|dei tylenol e dipirona, 10 gotas e 6 gotas|10/6 ou ASK
+br|dei um ml e meio de alivium|alivium 1,5
+br|quinze gotas de tylenol às oito da noite|tylenol 15 gotas @20:00
+br|febre de 39, dei dipirona 7 gotas|39 + dipirona 7
+br|tá com 40 de febre e sonolento, dei novalgina 8 gotas|ALARME primeiro
+br|apaga o remédio das 7h|lista
+br|na verdade a dipirona foi 6 gotas|lista
+br|que horas foi o último tylenol?|pergunta
+br|vou dar dipirona daqui a pouco|NADA
+br|dei o remedinho pra febre às 7h, 3 ml|med 3 ml @07:00
+br|dipirona 6 gotas 1h, 7h e 13h|3 tomas ou ASK
+br|não dei banho mas dei a vitamina D 2 gotas|vitamina D 2 gotas
+br|ela tomou tudo, 4 ml de amoxicilina|amox 4 ml
+br|ela tomou 4 ml de amoxicilina e recusou o jantar|amox 4 ml
+en|gave 2.5 ml calpol at 7:15|calpol 2.5 @07:15
+en|gave her five ml of ibuprofen at quarter past seven|ibu 5 @07:15
+en|calpol 2.5ml half an hour ago|calpol 2.5 @-30
+en|gave tylenol 3ml and motrin 2ml at 6am|tylenol 3 @06:00; motrin 2 @06:00
+en|she had calpol 3 ml but refused her bottle|calpol 3; sem leite
+en|refused the calpol|NADA
+en|gave calpol 3 ml, wouldn't take the nurofen|calpol 3; nurofen NADA
+en|he spat out the calpol|NADA ou ASK
+en|he spat out half the calpol 5 ml|ASK
+en|gave vitamin d drops|vit D
+en|need to give antibiotics at 8 tomorrow|NADA
+en|don't forget calpol at 9pm|NADA
+en|remember to give her vitamin D|NADA
+en|grandma will give nurofen 3 ml at 4pm|NADA
+en|just gave nurofen 3ml, next dose at 11pm|nurofen 3 @agora
+en|gave nurofen 3ml at 7, don't forget to buy more|nurofen 3 @07:00
+en|spit up 20 ml then gave gas drops 0.3 ml|bolsar; gas drops 0.3
+en|threw up 20 ml after the calpol 3 ml|vómito; calpol 3
+en|temp 39.2 gave calpol 3 ml|39.2; calpol 3
+en|fever 104 and she's limp, gave tylenol 3ml|ALARME
+en|two and a half ml of calpol|calpol 2.5
+en|one and a half ml of ibuprofen at ten to seven|ibu 1.5 @06:50
+en|calpol at 1am, 5am and 7am 3 ml|3 ou ASK
+en|the calpol at 7 was 3 ml not 5|lista/ASK
+en|delete the last calpol|lista
+en|I logged the calpol twice|lista
+en|forgot to log calpol 3 ml at 6:30am|calpol 3 @06:30
+en|forgot to give the vitamin D|NADA
+en|when did she last have calpol|pergunta
+en|can I give calpol again|pergunta
+en|doctor said give 5 ml amoxicillin twice a day|NADA
+en|yesterday 10pm calpol 3 ml|calpol 3 @ontem 22:00
+en|gave amoxicillin 5 ml at 7 and she threw up at 7:20|amox 5 @07:00; vómito @07:20
+en|didn't give the nurofen, gave calpol 4 ml|calpol 4
+en|dad gave 80 mg of tylenol at 5:45 am|tylenol 80 mg @05:45
+en|gave calpol 3 ml at 7 and at 7:30 she refused lunch|calpol 3 @07:00
+es|le di 2,5 ml de apiretal a las 7|apiretal 2,5 @07:00
+es|dos mililitros y medio de dalsy|dalsy 2,5
+es|apiretal 3 ml a las siete y media de la mañana|apiretal 3 @07:30
+es|le di dalsy 3 ml y no quiso el biberón|dalsy 3; sem leite
+es|no quiso el apiretal|NADA
+es|regurgitó 20 ml y le di apiretal 2 ml|bolsar; apiretal 2
+es|mañana a las 8 darle el antibiótico 5 ml|NADA
+es|esta mañana a las 7 le di el antibiótico 5 ml|antib 5 @07:00
+es|le di apiretal 3 ml a las 7 de la mañana|apiretal 3 @07:00
+es|no olvidar la vitamina D|NADA
+es|la abuela le va a dar dalsy a las 5|NADA
+es|apiretal y dalsy, 3 ml y 4 ml|3/4 ou ASK
+es|tiene 39 y le di apiretal 3 ml|39; apiretal 3
+es|tiene fiebre y le cuesta respirar, le di apiretal 3 ml|ALARME
+es|borra el último apiretal|lista
+es|el apiretal de las 7 fueron 3 ml|toma/ASK/lista não calado
+es|se me olvidó apuntar el dalsy 3 ml de las 6|dalsy 3 @06:00
+es|cuándo fue el último dalsy|pergunta
+es|apiretal 3 ml hace una hora|apiretal 3 @-60
+es|ayer a las 23 le di dalsy 4 ml|dalsy 4 @ontem 23:00
+es|vomitó 30 ml, apiretal 3 ml a las 7:10|vómito; apiretal 3 @07:10
+es|se tomó el antibiótico 5 ml pero escupió la papilla|antib 5
+fr|j'ai donné 2,5 ml de doliprane à 7h15|doliprane 2,5 @07:15
+fr|doliprane 3 ml à sept heures et demie|doliprane 3 @07:30
+fr|advil deux ml et demi|advil 2,5
+fr|il a pris le doliprane 3 ml mais a refusé le biberon|doliprane 3; sem leite
+fr|elle a refusé le doliprane|NADA
+fr|il a régurgité 20 ml et j'ai donné gaviscon 1 ml|bolsar; gaviscon 1
+fr|demain à 8h donner l'antibiotique 5 ml|NADA
+fr|ne pas oublier la vitamine D|NADA
+fr|mamie va donner le doliprane à 16h|NADA
+fr|doliprane et advil, 3 ml et 2 ml|3/2 ou ASK
+fr|39 de fièvre, donné doliprane 4 ml|39; doliprane 4
+fr|il a 39,5 et il est tout mou, doliprane 4 ml donné|ALARME
+fr|supprime le dernier doliprane|lista
+fr|j'ai oublié de noter le doliprane 3 ml de 6h|doliprane 3 @06:00
+fr|c'était quand le dernier doliprane|pergunta
+fr|hier soir à 22h doliprane 3 ml|doliprane 3 @ontem 22:00
+fr|doliprane 3 ml il y a deux heures|doliprane 3 @-120
+fr|je n'ai pas donné l'advil, j'ai donné doliprane 3 ml|doliprane 3
+fr|une dose de 5 kg de doliprane à 7h|doliprane dose 5 kg / ASK
+fr|vitamine D trois gouttes ce matin|vit D 3 gouttes
+fr|doliprane 3 ml à 1h, 7h et 13h|3 ou ASK

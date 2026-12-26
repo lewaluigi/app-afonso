@@ -1,0 +1,129 @@
+(pt) o ben-u-ron das 18h não foi dado, apaga  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Ben-u-ron das não  [?]
+(pt) afinal não lhe dei o brufen das 14h  => lista
+   104 09,21 note AGORA text=Afinal não lhe dei o brufen das 14h
+   103 09,21 med AGORA Afinal não o Brufen das  [?]
+(pt) o brufen que registei às 14h eram 3 ml  => lista
+   104 09 med 21 14:00 Brufen que registei eram 3 ml  [?]
+   104 21 med 14:00 Brufen que registei eram 3 ml
+   103 09 med 21 14:00 Brufen que registei eram 3 ml  [?]
+   103 21 med 14:00 Brufen que registei eram 3 ml
+(pt) está errado o biberão das 19h, foram 100  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=bottle ml=19  [?]
+(pt) muda o ben-u-ron para 4 ml  => lista
+   104 09,21 med AGORA Muda o Ben-u-ron para 4 ml
+   103 09,21 med AGORA Muda o Ben-u-ron para 4 ml
+(pt) muda a dose do brufen das 14h para 3 ml  => lista
+   104 09,21 med AGORA Muda do Brufen das para 3 ml  [?]
+   103 09,21 med AGORA Muda do Brufen das para 3 ml  [?]
+(pt) a última fralda era só xixi  => lista
+   104 09,21 nappy AGORA w=1 d=0
+   103 09,21 nappy AGORA w=1 d=0
+(pt) a mamada foi do lado direito e não do esquerdo  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=breast  [?]
+(pt) o sono começou às 12h e não às 13h  => lista
+   104 09,21 (nada)
+   103 09,21 (nada)
+(pt) tira o último registo de brufen  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Tira o último registo Brufen
+(pt) anula a última toma de ben-u-ron  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Anula última Ben-u-ron
+(pt) apaga tudo de hoje  => lista
+   104 09,21 (nada)
+   103 09,21 (nada)
+(pt) enganei-me na dose do ben-u-ron  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Enganei-me na do Ben-u-ron
+(pt) enganei-me na hora do biberão, foi às 18h  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=bottle  [?]
+(pt) o pai também registou o ben-u-ron das 18h  => lista
+   104 09,21 med AGORA Pai registou o Ben-u-ron das  [?]
+   103 09,21 med AGORA Pai registou o Ben-u-ron das  [?]
+(pt) o brufen está a mais  => lista
+   104 09,21 med AGORA Brufen
+   103 09,21 med AGORA Brufen
+(pt) não era ben-u-ron, era brufen  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Não era Ben-u-ron era Brufen
+(pt) troca o ben-u-ron das 18h por brufen  => lista
+   104 09,21 med AGORA Troca o Ben-u-ron das por Brufen  [?]
+   103 09,21 med AGORA Troca o Ben-u-ron das por Brufen  [?]
+(pt) o ben-u-ron ficou com a hora errada  => lista
+   104 09,21 med AGORA Ben-u-ron
+   103 09,21 med AGORA Ben-u-ron
+(br) corrige a última dipirona para 5 gotas  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Corrige última Dipirona para 5 gotas
+(br) a mamadeira foi 90, não 120  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=bottle  [?]
+(br) errei a dose do tylenol, foram 8 gotas  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Errei do Tylenol foram 8 gotas
+(br) exclui a última fralda  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 nappy AGORA w=0 d=0  [?]
+(br) registrei o tylenol errado  => lista
+   104 09,21 med AGORA Registrei o Tylenol errado
+   103 09,21 med AGORA Registrei o Tylenol errado
+(en) the last bottle was 90 ml actually  => lista
+   104 09,21 feed AGORA m=bottle ml=90  [?]
+   103 09,21 feed AGORA m=bottle ml=90  [?]
+(en) remove the nurofen from 2pm  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Remove Nurofen from  [?]
+(en) I put the wrong dose for calpol, it was 2 ml  => lista
+   104 09,21 med AGORA Put wrong for Calpol it 2 ml
+   103 09,21 med AGORA I put wrong for Calpol it 2 ml
+(en) calpol was at 5 not 6  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09 med 05:00 Calpol not  [?]
+   103 21 med 17:00 Calpol not  [?]
+(en) that nappy was actually a poo  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 nappy AGORA w=0 d=1
+(en) undo the last nurofen  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Undo last Nurofen
+(en) the calpol from 6pm should be 2.5 ml  => lista
+   104 09,21 med AGORA Calpol from should be 2.5 ml  [?]
+   103 09,21 med AGORA Calpol from should be 2.5 ml  [?]
+(es) el último biberón fue de 90, no de 120  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=bottle ml=120  [?]
+(es) quita el último dalsy  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Quita el último Dalsy
+(es) me equivoqué con la dosis de apiretal, fueron 2 ml  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Me equivoqué con dosis Apiretal fueron 2 ml  [?dose]
+(es) cambia el dalsy de las 14h a 3 ml  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Cambia el Dalsy 3 ml  [?]
+(es) apunté dos veces el apiretal  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Apunté veces el Apiretal
+(fr) enlève le dernier advil  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Enlève dernier Advil
+(fr) le dernier biberon c'était 90 ml  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 feed AGORA m=bottle ml=90  [?]
+(fr) je me suis trompée de dose pour le doliprane, c'était 2 ml  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Me suis trompée pour Doliprane 2 ml
+(fr) change l'heure du doliprane à 17h  => lista
+   104 09 med 21 17:00 Doliprane  [?]
+   104 21 med 17:00 Doliprane  [?]
+   103 09 med 21 17:00 Doliprane  [?]
+   103 21 med 17:00 Doliprane  [?]
+(fr) le doliprane de 18h est en double  => lista
+   104 09,21 (nada)  [LISTA]
+   103 09,21 med AGORA Doliprane
+41 mostradas de 41

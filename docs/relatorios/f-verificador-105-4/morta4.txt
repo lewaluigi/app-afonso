@@ -1,0 +1,8 @@
+— recuperar_svnew_3
+✗ recuperar (svnew), morta à 3.ª escrita · [["",[""]],null,0,{"lugares":{"2":2,"3":31},"melhor":31,"mist":0},["3","7d41f152553e7697"]]
+— recuperar_svnew_8
+✗ recuperar (svnew), morta à 8.ª escrita · [["",[""]],null,0,{"lugares":{"2":31,"3":31},"melhor":31,"mist":0},["3","26fde1b27b436780"]]
+— recuperar_svnew_13
+✓ recuperar (svnew), morta à 13.ª escrita · [["2",["","2"]],null,0,{"lugares":{"2":31},"melhor":31,"mist":0},["2","1c421ac6ffb57144"]]
+
+1/3 passaram

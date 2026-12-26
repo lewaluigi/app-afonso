@@ -1,0 +1,37 @@
+pt-BR|rico|C 22T13:40 3,5 ml|corrige o Alivium das 13h40 pra três e meio
+pt-BR|rico|C 22T10:15 5 ml|corrija o Tylenol para cinco ml
+pt-BR|rico|C 22T07:30 2,5 ml|o Alivium de hoje cedo foi 2,5 ml
+pt-BR|rico|C 21T08:00 3 ml|corrige o Alivium de ontem de manhã pra três ml
+pt-BR|rico|C 20T15:00 4 ml|corrige o Tylenol de domingo pra 4 ml
+pt-BR|rico|C 22T18:15 100|a última mamadeira foi de cem ml
+pt-BR|rico|C 22T14:20 150|corrige a mamadeira das 14h20 para cento e cinquenta
+pt-BR|rico|C 22T06:45 100|corrige a primeira mamadeira de hoje para 100 ml
+pt-BR|rico|C 21T07:00 90|corrige a primeira mamadeira de ontem pra 90 ml
+pt-BR|rico|C 22T14:20 120|corrige a mamadeira antes da última para 120 ml
+pt-BR|rico|C 22T14:20 120|errei, a mamadeira das duas e vinte foi 120
+pt-BR|rico|C 22T18:15 70|corrige a última mamadeira, sobrou 20 ml
+pt-BR|rico|C 22T15:00 17:00|a soneca da tarde terminou às 17h
+pt-BR|rico|C 22T08:10 38.1|corrige a febre das 8h10 para 38,1
+pt-BR|rico|C 22T17:30 d=0|a fralda das 17h30 só tinha xixi
+pt-BR|rico|D 22T09:00|apaga a soneca de hoje de manhã
+pt-BR|rico|D 21T14:30|apaga a soneca de ontem à tarde
+pt-BR|rico|D 21T21:30|apaga o sono da última noite
+pt-BR|rico|D 22T13:40|deleta o Alivium das 13h40
+pt-BR|rico|D 22T10:15|exclui o Tylenol de hoje
+pt-BR|rico|D 21T14:00|remove o Tylenol da tarde de ontem
+pt-BR|rico|D 20T13:00|apaga a mamadeira de dois dias atrás
+pt-BR|rico|C 20T15:00 4 ml|corrige o Tylenol de dois dias atrás para 4 ml
+pt-BR|rico|C 20T13:00 110|corrige a mamadeira de dois dias atrás para 110 ml
+pt-BR|rico|0|não apague o Alivium
+pt-BR|rico|0|não exclua a mamadeira das 14h20
+pt-BR|rico|0|apaga o Alivium de sábado
+pt-BR|rico/g|C 22T10:15 5 ml|corrige o ibuprofeno para cinco ml
+pt-BR|rico/g|C 21T09:00 5 ml|corrige a amoxicilina de ontem de manhã para cinco ml
+pt-BR|rico/g|C 22T19:10 3,5 ml|a última dipirona foi três ml e meio
+pt-BR|rico/g|0|corrige o antitérmico para 5 ml
+pt-BR|rico/g|0|apaga o Dramin
+pt-BR|pouco|C 22T16:00 0,5 ml|corrige o Alivium pra meio ml
+pt-BR|pouco|C 22T16:00 7,5 ml|corrige o Alivium pra sete e meio
+pt-BR|pouco|C 22T12:00 3,5 ml|o Tylenol não foi 3, foi três e meio
+pt-BR|pouco|C 22T16:00 1,5 ml|corrige o Alivium para um ml e meio
+pt-BR|pouco|D 22T13:00|apaga a soneca

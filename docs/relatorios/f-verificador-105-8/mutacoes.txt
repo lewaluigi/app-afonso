@@ -1,0 +1,35 @@
+APANHADO · M01 sem limite em halfT · recarga: 2 falhas
+     ✗ T-105w: ficheiros sempre misturados: a app recarrega-se três vezes no máximo, e para · {"aberturas":98,"a":{"n":0,"t":"A atualização da app ficou a meio.\n\nOs registos estão guarda","botao":true,"conta":"[1798260777882,17982607
+     ✗ T-105w: a conta fica guardada entre recargas, e no fim há uma mensagem com um botão · {"n":0,"t":"A atualização da app ficou a meio.\n\nOs registos estão guarda","botao":true,"conta":"[1798260777882,1798260779917,1798260781975,1
+escapou · M02 o botão não limpa halfT · recarga: 0 falhas
+APANHADO · M03 sem rede não deixa entrar a versão nova · corte: 1 falhas
+     ✗ T-105x: sem rede, com a versão nova já descarregada, a app abre com ela e com os registos · {"v":105,"n":-1,"t":"A atualização da app ficou a meio.\n\nOs registos estão guarda"}
+APANHADO · M04 recarrega sem esperar pelo novo · corte: 1 falhas
+     ✗ T-105v: a app recarregou-se 6 vezes, nenhuma com o service worker novo à espera de entrar · [["só app.js falha uma vez","1.ª abertura","activated,installing",55,false],["só app.js falha uma vez","1.ª abertura","redundant,activat
+APANHADO · M05 pede os ficheiros só depois da página · corte: 1 falhas
+     ✗ T-105y: ao recompor-se, a app pede os ficheiros juntamente com a página, e não depois dela · 1
+escapou · M06 um ficheiro antigo que falta impede tudo · corte: 0 falhas
+escapou · M07 getRegistration sem limite de tempo · corte: 0 falhas
+APANHADO · M08 o texto por enviar não conta · recarga: 1 falhas
+     ✗ texto na caixa: com uma versão nova pronta, a app não se recarrega e o texto fica · {"pend":false,"nav":1}
+APANHADO · M09 a folha aberta não conta · recarga: 1 falhas
+     ✗ folha com campos: com uma versão nova pronta, a app não se recarrega e o texto fica · {"pend":false,"nav":1}
+APANHADO · M10 guia sem os números do país · guia: 10 falhas
+     ✗ es ES m: os textos são os mesmos, também à segunda vez · {"n":46,"mal":["bolcar","colicas","xixi","febre","ictericia","vacinas","nariz","urgente","pais"],"outra":true,"lang":"es","imp":false,"pais":"ES","txt":0}
+     ✗ en US m: os textos são os mesmos, também à segunda vez · {"n":46,"mal":["bolcar","colicas","xixi","febre","ictericia","vacinas","nariz","urgente","pais","pele"],"outra":true,"lang":"en","imp":false,"pais":"US","txt":0}
+     ✗ pt-BR BR m: os textos são os mesmos, também à segunda vez · {"n":46,"mal":["bolcar","colicas","xixi","febre","ictericia","vacinas","nariz","urgente","pais","pele"],"outra":true,"lang":"pt-BR","imp":false,"pais":"BR","txt":0}
+     ✗ en GB m: os textos são os mesmos, também à segunda vez · {"n":46,"mal":["bolcar","colicas","xixi","febre","ictericia","vacinas","nariz","urgente","pais","pele"],"outra":true,"lang":"en","imp":false,"pais":"GB","txt":0}
+escapou · M11 guia preparado outra vez a cada leitura · guia: 0 falhas
+APANHADO · M12 instalação sem prioridade baixa · arranque: 1 falhas
+     ✗ T-105y: o service worker novo descarrega-se com prioridade baixa, sem passar à frente do que a app pede
+APANHADO · M13 a demonstração grava nos dados do telemóvel · demo: 6 falhas
+       ✗ 2026-12-25T18:30:00Z os dados do telemóvel não mudam · 0
+       ✗ 2026-12-25T18:30:00Z ao sair não fica nada · 0
+       ✗ 2026-12-26T00:05:00Z os dados do telemóvel não mudam · 0
+       ✗ 2026-12-26T00:05:00Z ao sair não fica nada · 0
+escapou · M14 a demonstração faz cópias internas · demo: 0 falhas
+APANHADO · M15 halfUp diferente nos dois ficheiros · partida: 1 falhas
+     ✗ T-106r: a recomposição é a mesma em app.js e i18n.js
+APANHADO · M16 a conta não se guarda · recarga: 2 falhas
+     ✗ T-105w: ficheiros sempre misturados: a app recarrega-se três vezes no máximo, e para · {"aberturas":149,"a":{"n":-1,"t":"","botao":false,"conta":null}}
+     ✗ T-105w: a conta fica guardada entre recargas, e no fim há uma mensagem com um botão · {"n":-1,"t":"","botao":false,"conta":null}

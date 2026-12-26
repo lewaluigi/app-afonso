@@ -1,0 +1,9 @@
+— 104_nome_e_data_corrigidos
+✓ 104: nome e data corrigidos no próprio bebé: a família certa não para · ["",true]
+— 104_herdada_famyes
+✓ 104 famyes: a família herdada para e pergunta, sem mexer nos registos · ["Esta família é mesmo deste bebé?\nHá aqui registos de Rui, um bebé que já foi removido dest",0,[]]
+✓ 104 famyes: parada mesmo com registo novo, rede de volta e outra janela · 0
+✓ 104: «É a família certa»: tudo é enviado · [[true,false],[true,false],[true,true,true,true,true]]
+✓ 104 famyes: nenhum registo perdido · [46,84]
+
+5/5 passaram

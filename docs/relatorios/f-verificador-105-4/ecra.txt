@@ -1,0 +1,22 @@
+países com centro: PT 800 250 250, ES 915 620 420, US 1-800-222-1222, BR 0800-722-6001 de 18
+pt caixa ocupada: {"ab":false,"toast":"Ficaram 2 registos por guardar.","cx":"outra coisa","g":0}
+✗ pt «o irmão está cheio de febre e ela fez xixi às oito»: a ajuda primeiro, o registo à vista, nada gravado · {"al":false,"pend":["feed","med"],"cart":"","g":0}
+✗ pt «o irmão está cheio de febre e ela fez xixi às oito» fechar por botao: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt «o irmão está cheio de febre e ela fez xixi às oito» fechar por voltar: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt «o irmão está cheio de febre e ela fez xixi às oito» fechar por fundo: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt «o irmão está cheio de febre e ela fez xixi às oito» fechar por escrito: avisa e não perde a frase · {"ab":false,"toast":"","cx":"outra coisa","g":0}
+pt "Família\nDecidir depois\nEsta família é mesmo deste bebé?\nHá aqui registos de Hoje, um bebé que já foi removido deste telemóvel. A ligação à família pode ser dele. A sincronização fica parada até haver uma resposta.\n\nAo desligar, os registos continuam neste telemóvel e nada se apaga. O que já foi envi"
+pt-BR caixa ocupada: {"ab":false,"toast":"Ficaram 2 registros por guardar.","cx":"outra coisa","g":0}
+✗ pt-BR «o irmão está cheio de febre e ela fez xixi às oito»: a ajuda primeiro, o registo à vista, nada gravado · {"al":false,"pend":["feed","med"],"cart":"","g":0}
+✗ pt-BR «o irmão está cheio de febre e ela fez xixi às oito» fechar por botao: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt-BR «o irmão está cheio de febre e ela fez xixi às oito» fechar por voltar: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt-BR «o irmão está cheio de febre e ela fez xixi às oito» fechar por fundo: avisa e não perde a frase · {"ab":false,"toast":"","cx":"","g":0}
+✗ pt-BR «o irmão está cheio de febre e ela fez xixi às oito» fechar por escrito: avisa e não perde a frase · {"ab":false,"toast":"","cx":"outra coisa","g":0}
+pt-BR "Família\nDecidir depois\nEsta família é mesmo deste bebê?\nHá aqui registros de Hoje, um bebê que já foi removido deste celular. A ligação à família pode ser dele. A sincronização fica parada até haver uma resposta.\n\nAo desligar, os registros continuam neste celular e nada se apaga. O que já foi enviad"
+en caixa ocupada: {"ab":false,"toast":"3 entries were not saved.","cx":"outra coisa","g":0}
+en "Family\nDecide later\nIs this family really this baby's?\nThere are entries here from Hoje, a baby already removed from this phone. The link to the family may be that baby's. Syncing is paused until you answer.\n\nIf you disconnect, the entries stay on this phone and nothing is deleted. What was already "
+es caixa ocupada: {"ab":false,"toast":"Quedaron 3 registros sin guardar.","cx":"outra coisa","g":0}
+es "Familia\nDecidir después\n¿Esta familia es de verdad de este bebé?\nHay aquí registros de Hoje, un bebé que ya se quitó de este móvil. La conexión con la familia puede ser suya. La sincronización está parada hasta que respondas.\n\nSi desconectas, los registros siguen en este móvil y no se borra nada. Lo"
+fr caixa ocupada: {"ab":false,"toast":"3 notes n'ont pas été enregistrées.","cx":"outra coisa","g":0}
+fr "Famille\nDécider plus tard\nCette famille est-elle bien celle de ce bébé ?\nIl y a ici des notes de Hoje, un bébé déjà retiré de ce téléphone. Le lien avec la famille est peut-être le sien. La synchronisation est arrêtée jusqu'à ta réponse.\n\nSi tu déconnectes, les notes restent sur ce téléphone et rien"
+440/450

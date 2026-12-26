@@ -1,0 +1,114 @@
+# horas por extenso
+pt|rico|C 22T14:20 120|corrige o biberão das duas e vinte para 120 ml
+pt|rico|C 22T13:40 3 ml|corrige o brufen da uma e quarenta para 3 ml
+pt|rico|C 22T07:30 3 ml|corrige o brufen das sete e meia para 3 ml
+pt|rico|C 22T10:15 5 ml|corrige o ben-u-ron das dez e um quarto para 5 ml
+pt|rico|C 22T06:45 100|corrige o biberão das sete menos um quarto para 100 ml
+pt|rico|D 22T10:30|apaga o biberão das dez e meia
+pt|rico|D 22T14:20|apaga o biberão das duas e vinte
+pt|rico|D 22T13:40|apaga o brufen da uma e quarenta
+pt|rico|D 22T14:20|apaga o biberão das duas e vinte da tarde
+pt|rico|C 22T10:50 w=1|corrige a fralda das dez para as onze, era xixi
+pt-BR|rico|D 22T14:20|apaga a mamadeira das duas e vinte
+pt-BR|rico|C 22T10:30 120|corrige a mamadeira das dez e meia pra 120
+en|rico|C 22T10:30 120|correct the half past ten bottle to 120 ml
+en|rico|C 22T10:30 120|correct the ten thirty bottle to 120 ml
+en|rico|C 22T14:20 120|correct the bottle at twenty past two to 120 ml
+en|rico|D 22T10:30|delete the ten thirty bottle
+en|rico|D 22T07:30|delete the half past seven Nurofen
+en|rico|D 22T14:20|delete the bottle at twenty past two
+es|rico|C 22T10:30 120|corrige el biberón de las diez y media a 120 ml
+es|rico|C 22T14:20 120|corrige el biberón de las dos y veinte a 120 ml
+es|rico|D 22T10:30|borra el biberón de las diez y media
+es|rico|D 22T13:40|borra el Dalsy de la una y cuarenta
+fr|rico|C 22T10:30 120|corrige le biberon de dix heures et demie à 120 ml
+fr|rico|C 22T14:20 120|corrige le biberon de quatorze heures vingt à 120 ml
+fr|rico|D 22T10:30|supprime le biberon de dix heures et demie
+fr|rico|D 22T13:40|supprime l'Advil de treize heures quarante
+# de X para Y
+pt|rico|C 22T10:30 100|muda o biberão de 130 para 100 ml, corrige
+pt|rico|C 22T13:40 3 ml|corrige o brufen de 2,5 para 3 ml
+pt|rico|C 22T07:30 3,5 ml|corrige o brufen de 2 ml para 3,5 ml de hoje
+pt|rico|C 22T14:20 120|corrige o biberão de 140 ml para 120 ml
+pt|rico|C 22T08:10 38.1|corrige a temperatura de 38,4 para 38,1
+pt-BR|rico|C 22T10:30 100|corrige a mamadeira de 130 pra 100
+en|rico|C 22T14:20 120|correct the bottle from 140 to 120
+en|rico|C 22T14:20 120|correct the 140 ml bottle to 120 ml
+en|rico|C 22T08:10 38.1|correct the temperature from 38.4 to 38.1
+en|rico|C 22T13:40 3.5 ml|correct the Nurofen from 2.5 ml to 3.5 ml
+es|rico|C 22T14:20 120|corrige el biberón de 140 a 120
+es|rico|C 22T08:10 38.1|corrige la fiebre de 38,4 a 38,1
+fr|rico|C 22T14:20 120|corrige le biberon de 140 à 120
+fr|rico|C 22T08:10 38.1|corrige la température de 38,4 à 38,1
+# refeições e partes do dia
+pt|rico|D 22T13:40|apaga o brufen do almoço
+pt|rico|D 22T13:40|apaga o brufen do meio-dia
+pt|rico|C 22T13:40 3,5 ml|corrige o brufen do meio-dia para 3,5 ml
+pt|rico|C 22T07:30 3 ml|corrige o brufen do pequeno-almoço para 3 ml
+pt|rico|D 22T07:30|apaga o brufen que dei ao acordar
+pt|rico|D 22T14:20|apaga o biberão do lanche
+pt|rico|C 21T20:00 2 ml|corrige o brufen de antes de dormir de ontem para 2 ml
+pt|rico|D 22T06:45|apaga o biberão da madrugada
+pt-BR|rico|D 22T13:40|apaga o Alivium do almoço
+pt-BR|rico|C 22T07:30 3 ml|corrige o Alivium do café da manhã para 3 ml
+en|rico|C 22T13:40 3.5 ml|correct the lunchtime Nurofen to 3.5 ml
+en|rico|C 22T07:30 3.5 ml|correct the breakfast Nurofen to 3.5 ml
+en|rico|D 22T13:40|delete the Nurofen I gave at lunch
+en|rico|D 22T07:30|delete the Nurofen I gave when she woke up
+es|rico|C 22T13:40 3,5 ml|corrige el Dalsy del mediodía a 3,5 ml
+es|rico|D 22T13:40|borra el Dalsy de la comida
+es|rico|D 22T07:30|borra el Dalsy del desayuno
+fr|rico|C 22T13:40 3,5 ml|corrige l'Advil de midi à 3,5 ml
+fr|rico|D 22T07:30|supprime l'Advil du petit-déjeuner
+fr|rico|D 22T14:20|supprime le biberon du goûter
+# noite passada, sono
+pt|rico|D 21T21:30|apaga a noite passada
+pt|rico|D 21T21:30|apaga o sono de ontem à noite
+pt|rico|D 21T21:30|apaga o último sono da noite
+pt-BR|rico|D 21T21:30|apaga a noite de sono
+en|rico|D 21T21:30|delete last night
+en|rico|C 21T21:30 07:00|correct last night's sleep, she woke up at 7
+es|rico|D 21T21:30|borra la noche pasada
+es|rico|D 21T21:30|borra la última noche
+fr|rico|D 21T21:30|supprime la nuit d'hier
+fr|rico|D 21T21:30|supprime la dernière nuit
+fr|rico|D 21T21:30|supprime la nuit
+fr|rico|C 21T21:30 07:00|corrige la nuit, réveil à 7h
+fr|rico|D 22T09:00|efface le dodo de ce matin
+# mais, menos
+pt|rico|C 22T18:15 80|corrige o último biberão, bebeu menos 10 ml
+pt|rico|C 22T18:15 70|corrige o último biberão, sobraram 20 ml
+pt|rico|C 22T18:15 70|corrige o último biberão, deixou 20 ml
+pt|rico|C 22T10:15 5 ml|corrige o ben-u-ron, foi mais 1 ml
+pt|rico|C 22T10:15 3 ml|corrige o ben-u-ron, foi 1 ml a menos
+pt|rico|C 22T10:15 3 ml|corrige o ben-u-ron, cuspiu 1 ml
+pt|rico|C 22T10:15 3 ml|corrige o ben-u-ron para menos 1 ml
+pt-BR|rico|C 22T18:15 80|corrige a última mamadeira, foram 10 ml a menos
+en|rico|C 22T18:15 80|correct the last bottle, it was 10 ml less
+en|rico|C 22T10:15 5 ml|correct the Calpol, it was 1 ml more
+en|rico|C 22T10:15 3 ml|correct the Calpol, she spat out 1 ml
+en|rico|C 22T18:15 70|correct the last bottle, she left 20 ml
+es|rico|C 22T10:15 3 ml|corrige el Apiretal, fue 1 ml menos
+es|rico|C 22T18:15 70|corrige el último biberón, dejó 20 ml
+fr|rico|C 22T10:15 3 ml|corrige le Doliprane, c'était 1 ml de moins
+fr|rico|C 22T18:15 70|corrige le dernier biberon, elle a laissé 20 ml
+# outros
+pt|rico|0|apaga o brufen e o ben-u-ron
+pt|rico|0|apaga os dois últimos biberões
+pt|rico|0|apaga todas as fraldas de hoje
+pt|rico|D 22T19:10|apaga a dose repetida de brufen
+pt|rico|C 22T19:10 Ben-u-ron|corrige o último brufen para ben-u-ron
+pt|rico|C 22T10:15 10:50|corrige o ben-u-ron para dez e cinquenta
+pt|rico|C 22T10:15 11:00|corrige o ben-u-ron para as onze
+pt|rico|C 22T10:15 5 ml|corrige o ben-u-ron para 5
+pt|rico|0|corrige o ben-u-ron e o brufen para 5 ml
+pt|rico|C 22T10:15 9:15|corrige o ben-u-ron, foi uma hora antes
+pt|rico|C 22T10:15 9:15|corrige o ben-u-ron, foi uma hora mais cedo
+pt|rico|C 22T18:15 breast|corrige o último biberão, era leite materno
+en|rico|0|delete the Nurofen and the Calpol
+en|rico|C 22T10:15 09:15|correct the Calpol, it was an hour earlier
+en|rico|C 22T19:10 Calpol|correct the last Nurofen to Calpol
+es|rico|0|borra el Dalsy y el Apiretal
+es|rico|C 22T10:15 09:15|corrige el Apiretal, fue una hora antes
+fr|rico|0|supprime l'Advil et le Doliprane
+fr|rico|C 22T10:15 09:15|corrige le Doliprane, c'était une heure plus tôt

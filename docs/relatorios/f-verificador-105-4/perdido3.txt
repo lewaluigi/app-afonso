@@ -1,0 +1,30 @@
+— recuperado_Rui_start_estragado
+✓ recuperado Rui, perdeu start_estragado · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_registos_e_marcas
+✓ recuperado sem nome, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_so_start
+✓ recuperado sem nome, perdeu so_start · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_so_svId
+✓ recuperado sem nome, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_as_tres
+✓ recuperado sem nome, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— recuperado_semnome_um_mes
+✓ recuperado sem nome, perdeu um_mes · {"faltavam":11,"propos1":[11,0],"propos":[11,0],"resta":0,"marca":true,"lugar":["2","2"],"outros":1}
+— primeiro_Rui_tudo
+✓ primeiro Rui, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_Rui_tudo_menos_svId_e_registo_novo
+✓ primeiro Rui, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_Rui_registos_e_marcas
+✓ primeiro Rui, perdeu registos_e_marcas · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_Rui_so_svId
+✓ primeiro Rui, perdeu so_svId · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_Rui_um_mes
+✓ primeiro Rui, perdeu um_mes · {"faltavam":5,"propos1":[5,0],"propos":[5,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_semnome_tudo
+✓ primeiro sem nome, perdeu tudo · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_semnome_tudo_menos_svId_e_registo_novo
+✓ primeiro sem nome, perdeu tudo_menos_svId, e registou depois · {"faltavam":26,"propos1":[28,0],"propos":[28,0],"resta":0,"marca":true,"lugar":["",""],"outros":0}
+— primeiro_semnome_as_tres
+✓ primeiro sem nome, perdeu as_tres · {"faltavam":0,"propos1":null,"propos":null,"resta":0,"marca":true,"lugar":["",""],"outros":0}
+
+14/14 passaram

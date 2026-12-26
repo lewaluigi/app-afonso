@@ -1,20 +1,23 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
-const V = PRE + '106';
-const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'periodos.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'lexico.js', 'qr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'salvar.js', 'graficos.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const V = PRE + '106'; // (T-106) gráficos novos por pergunta, com período, valor ao tocar e tabela; Hoje em quatro números; PDF para o pediatra por ordem de importância
+const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'periodos.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'palavras.js', 'rede.js', 'medidas.js', 'lexico.js', 'qr.js', 'jsqr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'salvar.js', 'graficos.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 // failures go to the page's "caixa negra" (caixa.js): left in a cache of their own, because there is no localStorage here
 let noteN = 0;
 async function note(c, e, f) {
   try {
-    if (++noteN > 20) return; const k = await caches.open('caixa');
-    await k.put('caixa-' + Date.now() + '-' + noteN, new Response(JSON.stringify({ c, m: String(e && e.message || e || '').slice(0, 200), f: f || '', v: V })));
+    const n = ++noteN; if (n > 20) return; const k = await caches.open('caixa'); // (the number is taken before waiting: two failures at once shared one key and the second erased the first)
+    await k.put('caixa-' + Date.now() + '-' + n, new Response(JSON.stringify({ c, m: String(e && e.message || e || '').slice(0, 200), f: f || '', v: V })));
     for (const w of await self.clients.matchAll({ includeUncontrolled: true })) w.postMessage('caixa');
   } catch (x) { }
 }
 self.addEventListener('error', e => note('SW-004', e.message)); self.addEventListener('unhandledrejection', e => note('SW-004', e.reason));
+// (low priority: what the open page asks for goes first; with six requests at a time, the install made it wait, T-105y)
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
+  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload', priority: 'low' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
 });
+// the browser sometimes leaves the new version installed and never lets it in, even after the skipWaiting() above; asked again by the page (updNudge in extras.js), it goes in
+self.addEventListener('message', e => { if (e.data === 'entra') e.waitUntil(self.skipWaiting()); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PRE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });

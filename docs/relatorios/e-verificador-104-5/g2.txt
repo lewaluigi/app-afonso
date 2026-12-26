@@ -1,0 +1,21 @@
+# segunda leva de variações (dose e recusa de outra coisa; medicamento depois de bolçar; mg)
+pt|M brufen 4 ml @|dei 4 ml de brufen e não quis jantar
+pt|M brufen 4 ml @|dei 4 ml de brufen e não quis lanchar
+pt|M ben-u-ron 3 ml @15:00|dei 3 ml de ben-u-ron às 15h e não quis almoçar
+pt|M brufen 4 ml @|dei 4 ml de brufen e ele não quis a sopa
+pt|M brufen 4 ml @|dei 4 ml de brufen e não quis ir dormir
+pt|M brufen 4 ml @|dei-lhe 4 ml de brufen mas não quis água
+pt|M brufen 4 ml @|tomou 4 ml de brufen e não quis mais nada
+pt-BR|M tylenol 4 ml @|dei 4 ml de Tylenol e não quis jantar
+es|M dalsy 4 ml @|le di 4 ml de Dalsy y no quiso cenar
+es|M apiretal 3 ml @17:00|a las 17h le di 3 ml de Apiretal y no quiso merendar
+es|M dalsy 4 ml @|le he dado 4 ml de Dalsy y no quiso comer
+en|M calpol 4 ml @|gave 4 ml of Calpol and he didn't want dinner
+en|M nurofen 5 ml @|5 ml of Nurofen and she didn't want her bottle
+fr|M doliprane 4 ml @|j'ai donné 4 ml de Doliprane et il n'a pas voulu dîner
+fr|M advil 4 ml @|j'ai donné 4 ml d'Advil et elle n'a pas voulu son biberon
+pt|B 120 @16:00 ; M brufen 5 ml @|bebeu 120 ml às 16h, bolsou 10 ml e depois dei 5 ml de brufen
+pt|M ben-u-ron 4 ml @ ; T 38,5 @|dei 4 ml de ben-u-ron, cuspiu 1 ml, e tem 38,5 de febre
+pt|M ferro 37,5 mg @|ferro trinta e sete vírgula cinco miligramas
+pt|M amoxicilina 312,5 mg @|amoxicilina trezentos e doze vírgula cinco mg
+pt|M brufen 4 ml @18:00 ; F d @18:30|brufen 4 ml às 18h, próxima toma às 2h, cocó às 18h30

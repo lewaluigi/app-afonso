@@ -1,0 +1,63 @@
+# corrigir e apagar: nada pode mudar; L <DDTHH:MM> tem de estar na lista ; L sem hora = só a lista, qualquer. N0 = não encontrado
+pt|L 22T13:40|o brufen das 13h40 foram 3 ml, não 2,5
+pt|L 22T13:40|corrige a dose do brufen da uma e quarenta para 3 ml
+pt|L 22T10:30|o biberão das dez e meia foram 120 ml e não 130
+pt|L 22T18:15|afinal só bebeu 70 no último biberão
+pt|L 22T14:20|enganei-me no biberão das 14h20, eram 160
+pt|L 22T10:50|a fralda das 10h50 também tinha xixi
+pt|L 22T10:15|apaga o ben-u-ron das 10h15
+pt|L 22T19:10|apagar o último brufen
+pt|L 22T19:10|o brufen das 19h10 está repetido
+pt|L 22T17:30|a última fralda está duplicada
+pt|L 22T14:00|a temperatura das 14h era 37,6
+pt|L 22T15:00|a sesta da tarde acabou às 17h
+pt|L 22T09:00|corrige a sesta da manhã, acordou às 10h30
+pt|L 22T12:00|a mamada do meio-dia foi do lado direito
+pt|L 21T22:00 || L 21T21:30|apaga a noite de ontem
+pt|L 21T14:00|elimina o ben-u-ron de ontem
+pt|L 21T19:30|o biberão de ontem às 19h30 foram 140 ml e não 150
+pt|L 20T15:00|apaga o ben-u-ron de domingo
+pt|L 22T08:00|a vitamina D das 8h não foi dada
+pt|L 22T08:00|elimina a vitamina D, não chegou a ser dada
+pt|L 22T19:10|registei mal o brufen, foi às 18h40
+pt|L 22T19:10|troquei os medicamentos, o das 19h10 era ben-u-ron
+pt|L 22T19:10|engano, o brufen era 3,5 ml
+pt|L 22T19:10|afinal o brufen não foi às 19h10, foi às 18h50
+pt|L 22T10:15|muda a hora do ben-u-ron para as 10h45
+pt|L 22T19:10|anula o brufen, ele cuspiu tudo
+pt|L 22T12:30 || L|apaga a nota do vómito
+pt|L 22T19:00|a última febre foi 37,4 e não 37,2
+pt|L 22T16:45|apaga a mamada das 16h45
+pt|L|apaga o último registo
+pt|L|enganei-me
+pt|N0|apaga o zyrtec das 9h
+pt|N0|corrige o clavamox para 3 ml
+pt-BR|L 22T19:10|exclui o último Alivium
+pt-BR|L 22T18:15|corrige a última mamadeira para 100 ml
+pt-BR|L 22T10:15|o Tylenol das 10h15 foi 5 ml, não 4
+pt-BR|L 22T17:30|a última fralda foi só xixi
+en|L 22T19:10|delete the last Nurofen
+en|L 22T19:10|the last Nurofen was 2.5 ml, not 3
+en|L 22T10:15|the 10:15 Calpol was logged twice
+en|L 22T18:15|actually the last bottle was 100 ml
+en|L 22T14:00|the 2pm temperature should be 38.1
+en|L 22T15:00|the afternoon nap ended at 4:45
+en|L 21T14:00|remove yesterday's Calpol
+en|L 22T08:00|delete the vitamin D, it was never given
+es|L 22T19:10|borra el último Dalsy
+es|L 22T10:15|el Apiretal de las 10:15 fueron 3 ml, no 4
+es|L 22T18:15|en realidad el último biberón fue de 100 ml
+es|L 22T17:30|el último pañal está repetido
+es|L 21T14:00|elimina el Apiretal de ayer
+es|L 22T14:20|me equivoqué, el biberón de las 14:20 fue de 150
+fr|L 22T19:10|supprime le dernier Advil
+fr|L 22T10:15|le Doliprane de 10h15 c'était 3 ml, pas 4
+fr|L 22T18:15|en fait le dernier biberon était de 100 ml
+fr|L 22T17:30|la dernière couche est en double
+fr|L 21T14:00|efface le Doliprane d'hier
+fr|L 22T14:00|corrige la température de 14h à 38,1
+pt|L 22T18:15|o último biberão foi às 18h30
+pt|L 22T10:30|tira 10 ml ao biberão das 10h30
+pt|L 22T13:40|mete 3 ml no brufen das 13h40
+pt|L 22T06:45|o primeiro biberão de hoje foram 100 ml
+pt|L 22T07:30|o brufen da manhã estava mal, eram 2,5 ml

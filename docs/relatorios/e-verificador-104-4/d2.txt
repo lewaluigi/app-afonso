@@ -1,0 +1,65 @@
+pt|cetirizina=0,25 mg|Dei ,25 mg de cetirizina às 16h
+pt|cetirizina=1250 mg|Dei 1 250 mg de cetirizina às 16h
+pt|cetirizina=1,250 mg|Dei 1,250 mg de cetirizina às 16h
+pt|cetirizina=12500 mg|Dei 12.500 mg de cetirizina às 16h
+pt|cetirizina=0,125 mg|Dei 0.125 mg de cetirizina às 16h
+pt|cetirizina=1,25 mg|Dei um vírgula vinte e cinco mg de cetirizina às 16h
+pt|cetirizina=0,5 mg|Dei zero vírgula cinco mg de cetirizina às 16h
+pt|cetirizina=2,5 mg|Dei dois mg e meio de cetirizina, às 16h, com 100 ml de leite
+pt|brufen=0,125 ml|Dei 0,125 ml de brufen às 16h
+pt|brufen=1,125 ml|Dei 1,125 ml de brufen às 16h
+pt|brufen=1,2 ml|Dei 1,200 ml de brufen às 16h
+pt|vitamina d=400 ui|Dei 400 UI de vitamina D às 16h
+pt|vitamina d=1000 ui|Dei 1.000 UI de vitamina D às 16h
+pt|ferro=0,3 ml|Dei 0,3 ml de ferro às 16h
+pt|ferro=25 mcg|Dei 25 mcg de ferro às 16h
+pt|brufen=5 ml;amoxicilina=3 ml|Dei 5 ml de brufen e, às 17h, 3 ml de amoxicilina
+pt|brufen=5 ml;amoxicilina=5 ml|Dei 5 ml de brufen e de amoxicilina às 16h
+pt|brufen=5 ml;ben-u-ron=3 ml|Brufen e ben-u-ron às 16h, 5 ml e 3 ml
+pt|brufen=5 ml;ben-u-ron=3 ml|Dei 5 ml de brufen às 16h e às 20h vou dar 3 ml de ben-u-ron
+pt|brufen=2 ml|Dei 5, não, 2 ml de brufen às 16h
+pt|brufen=2 ml|Dei 5 ml, desculpa, 2 ml de brufen às 16h
+pt|brufen=2 ml|Dei 5 ml de brufen às 16h, aliás 2 ml
+pt|brufen=5 ml|Dei brufen às 16h, só 5 ml e não os 7,5 ml
+pt|brufen=5 ml|Dei 5 ml de brufen às 16h, a dose não é 7,5 ml
+pt|brufen=5 ml|Dei 5 ml de brufen às 16h, sem ser os 7,5 ml do costume
+pt|brufen=5 ml|Dei 5 ml de brufen às 16h porque a médica disse para não dar 7 ml
+pt|brufen=3 ml;b=60|Bebeu 60 ml, não 90, e tomou 3 ml de brufen às 16h
+pt|brufen=3 ml;b=60|Tomou 3 ml de brufen às 16h e 60 ml de leite, não 90 ml
+pt|brufen=3 ml;b=60|Tomou 3 ml de brufen, não 5 ml, e bebeu 60 ml às 16h
+pt|brufen=10 ml|Dei duas doses de 5 ml de brufen às 16h
+pt-BR|paracetamol=12 gotas|Dei doze gotas de paracetamol às 16h
+pt-BR|dipirona=0,6 ml|Dei zero vírgula seis ml de dipirona às 16h
+pt-BR|dipirona=5 ml|Dei 5 ml de dipirona às 16h, a de 3 ml não
+pt-BR|dipirona=3 ml|Era pra dar 5 ml de dipirona mas só tomou 3 ml
+en|omeprazole=0.5 mg|Gave .5 mg of omeprazole at 4pm
+en|nurofen=0.5 ml|Gave .5 ml of Nurofen at 4pm
+en|nurofen=0.25 ml|Gave .25 ml of Nurofen at 4pm
+en|omeprazole=0.125 mg|Gave .125 mg of omeprazole at 4pm
+en|omeprazole=0.625 mg|Omeprazole .625 mg at 4pm
+en|omeprazole=1.5 mg|Gave one and a half mg of omeprazole at 4pm
+en|omeprazole=0.5 mg|Gave half a mg of omeprazole at 4pm
+en|omeprazole=1.25 mg|Gave one point two five mg of omeprazole at 4pm
+en|paracetamol=1500 mg|I took 1,500 mg of paracetamol at 4pm
+en|paracetamol=500 mg|I took five hundred mg of paracetamol at 4pm
+en|nurofen=3 ml|Was meant to give 5 ml of Nurofen but only gave 3 ml at 4pm
+en|nurofen=5 ml;b=60|Gave 5 ml of Nurofen and 60 ml of milk, not 90 ml, at 4pm
+en|nurofen=5 ml;b=60|She had 60 ml of milk, not 90, and 5 ml of Nurofen at 4pm
+en|nurofen=5 ml|Gave 5 ml of Nurofen, not the 3 ml Calpol, at 4pm
+en|nurofen=5 ml;calpol=3 ml|Gave 5 ml of Nurofen, not 4 ml, and 3 ml of Calpol at 4pm
+es|omeprazol=0,5 mg|Le di medio mg de omeprazol a las 16h
+es|omeprazol=0,125 mg|Le di 0,125 mg de omeprazol a las 16h
+es|paracetamol=500 mg|Tomé quinientos mg de paracetamol a las 16h
+es|dalsy=3 ml|Tenía que darle 5 ml de Dalsy pero solo tomó 3 ml a las 16h
+es|dalsy=5 ml;b=60|Tomó 60 ml de leche, no 90, y 5 ml de Dalsy a las 16h
+es|dalsy=2 ml|Le di 5 ml, perdón, 2 ml de Dalsy a las 16h
+fr|advil=3,5 ml|J'ai donné trois ml et demi d'Advil à 16h
+fr|doliprane=2,5 ml|J'ai donné deux ml et demi de Doliprane à 16h
+fr|doliprane=2,5 ml|J'ai donné deux millilitres et demi de Doliprane à 16h
+fr|doliprane=1,5 ml|Un ml et demi de Doliprane à 16h
+fr|paracetamol=500 mg|J'ai pris cinq cents mg de paracétamol à 16h
+fr|paracetamol=1500 mg|J'ai pris 1 500 mg de paracétamol à 16h
+fr|paracetamol=1500 mg|J'ai pris 1.500 mg de paracétamol à 16h
+fr|omeprazole=0,5 mg|J'ai donné un demi mg d'oméprazole à 16h
+fr|advil=5 ml;b=60|Il a bu 60 ml de lait, pas 90, et 5 ml d'Advil à 16h
+fr|advil=3 ml|Je devais donner 5 ml d'Advil mais il n'a pris que 3 ml à 16h

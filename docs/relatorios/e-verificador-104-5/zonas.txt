@@ -1,0 +1,110 @@
+# escritas depois de ler o código, antes de correr: zonas mudadas, dose/hora/registo
+pt|M brufen 4 ml @09:00 ; M vitamina 2 gotas @09:00|brufen e vitamina D às 9h, 4 ml e 2 gotas
+pt|M vitamina 2 gotas @ ; M brufen 4 ml @|dei vitamina D e brufen, 2 gotas e 4 ml
+pt|M ben-u-ron 3 ml @ ; M vitamina 2 gotas @|dei ben-u-ron e vitamina D, 3 ml e 2 gotas
+pt|M vitamina 2 gotas @ ; M ferro 0,6 ml @|vitamina D e ferro, 2 gotas e 0,6 ml
+pt|M brufen 5 ml @ ; M ben-u-ron 3 ml @ ; M vitamina 2 gotas @|dei brufen, ben-u-ron e vitamina D, 5 ml, 3 ml e 2 gotas
+pt|M brufen 5 ml @16:00 ; M ben-u-ron 3 ml @16:00|brufen e ben-u-ron, 5 ml e 3 ml às 16h
+pt|M brufen 5 ml @14:00 ; M ben-u-ron 3 ml @16:00|brufen e ben-u-ron às 14h e às 16h, 5 ml e 3 ml
+pt|M brufen 5 ml @ ; M ben-u-ron 3 ml @|brufen e ben-u-ron, cinco e três ml
+pt|M ferro 0,6 ml @10:00 ; M amoxicilina 5 ml @10:00|às 10h dei ferro e amoxicilina, 0,6 ml e 5 ml
+en|M nurofen 4 ml @ ; M vitamin 2 drops @|gave Nurofen and vitamin D, 4 ml and 2 drops
+es|M dalsy 4 ml @ ; M vitamina 2 gotas @|di Dalsy y vitamina D, 4 ml y 2 gotas
+fr|M advil 4 ml @ ; M vitamine 2 gouttes @|j'ai donné Advil et vitamine D, 4 ml et 2 gouttes
+pt-BR|M alivium 4 ml @ ; M vitamina 2 gotas @|dei Alivium e vitamina D, 4 ml e 2 gotas
+pt|M amoxicilina 4 ml @ ; M ben-u-ron 3 ml @|dei 4 ml de amoxicilina e só lhe dei 3 ml de ben-u-ron
+pt|M brufen 5 ml @ ; M ben-u-ron 3 ml @|dei 5 ml de brufen e só dei 3 ml de ben-u-ron
+en|M nurofen 5 ml @ ; M calpol 3 ml @|gave 5 ml of Nurofen and only gave 3 ml of Calpol
+es|M dalsy 5 ml @ ; M apiretal 3 ml @|le di 5 ml de Dalsy y solo di 3 ml de Apiretal
+pt|M brufen 5 ml @ ; B 60 @|dei 5 ml de brufen e só bebeu 60 ml de leite
+pt|M brufen 3 ml @16:00|era para dar 5 ml de brufen às 14h mas só dei 3 ml às 16h
+pt|M brufen 3 ml @16:00|às 16h era para dar 5 ml de brufen mas só tomou 3 ml
+pt|M brufen 5 ml @ || M brufen 3 ml @ ; M brufen 2 ml @|dei 5 ml de brufen, primeiro só tomou 3 ml e depois os outros 2 ml
+pt|M brufen 5 ml @ || M brufen 3 ml @ ; M brufen 2 ml @|era para dar 5 ml de brufen mas só tomou 3 ml, depois dei os 2 ml que faltavam
+pt|B 100 @ ; B 60 @|bebeu 100 ml e vomitou 30 ml, depois bebeu mais 60 ml
+pt|M brufen 5 ml @ ; M brufen 2 ml @|dei 5 ml de brufen, cuspiu 2 ml e dei mais 2 ml
+pt|B 120 @ ; F d @19:00|bebeu 120 ml e bolsou 10 ml, fralda com cocó às 19h
+pt|M ben-u-ron 4 ml @ ; F d @ ; S 17:00-18:00|dei 4 ml de ben-u-ron e cuspiu 1 ml, depois fez cocó e dormiu das 17h às 18h
+pt|M brufen 4 ml @ ; B 120 @|dei 4 ml de brufen, cuspiu 1 ml, e bebeu 120 ml de leite
+en|B 100 @ ; B 60 @|drank 100 ml and spat up 20 ml, then drank another 60 ml
+pt|M brufen 4 ml @14:00 ; F w @15:00|dei 4 ml de brufen às 14h e tenho de dar outra vez às 22h, fralda com xixi às 15h
+pt|M ben-u-ron 3 ml @18:00|ben-u-ron 3 ml às 18h, agora vou dar banho
+pt|M ben-u-ron 3 ml @18:00|ben-u-ron 3 ml às 18h, vamos dar jantar
+pt|M brufen 5 ml @16:00|brufen 5 ml às 16h, amanhã vai ao médico
+pt|M brufen 5 ml @16:00|brufen 5 ml às 16h, próxima às 24h
+pt|M brufen 5 ml @16:00|brufen 5 ml às 16h, tem de tomar de 8 em 8 horas
+pt|M amoxicilina 5 ml @20:00|amoxicilina 5 ml, faltam 3 dias para acabar
+pt|M amoxicilina 5 ml @|amoxicilina 5 ml, última toma do dia
+pt|M ben-u-ron 4 ml @|dei ben-u-ron 4 ml agora, daqui a pouco vejo a febre
+pt|MAIS|o pai vai dar 5 ml de brufen às 21h
+pt|MAIS|às 21h30 damos o ben-u-ron, 4 ml
+pt|MAIS|lembrar de dar 5 ml de brufen às 23h
+pt|MAIS|não esquecer amoxicilina 5 ml às 22h
+pt|MAIS|brufen 5 ml amanhã de manhã
+en|MAIS|remember to give 5 ml of Calpol at 11pm
+en|MAIS|Calpol 5 ml due at 10pm
+es|MAIS|mañana a las 8 le doy 5 ml de Dalsy
+fr|MAIS|demain matin 5 ml de Doliprane
+pt|M brufen 4 ml @16:00 || M brufen 4 ml @04:00|dei 4 ml de brufen às 4
+pt|M brufen 4 ml @17:30 || M brufen 4 ml @05:30|dei 4 ml de brufen às 5 e meia
+pt|M brufen 4 ml @05:00|de madrugada às 5 dei 4 ml de brufen
+pt|M brufen 4 ml @15:00|dei 4 ml de brufen às 3 depois da sesta
+pt|M brufen 1500 mg @ || M brufen 1.500 mg @|dei um ponto quinhentos mg de brufen
+pt|M paracetamol 0,25 mg @|paracetamol zero ponto vinte e cinco mg
+pt|M vitamina 0,5 ml @|,5 ml de vitamina D
+pt|M paracetamol 250 mg @08:00|às 8 250 mg de paracetamol
+pt|M paracetamol 250 mg @08:00|dei às 8 250 mg de paracetamol
+pt|M paracetamol 250 mg @14:00|às 14 250 mg de paracetamol
+pt|M paracetamol 120 mg @ ; T 38 @|tinha 38 120 mg de paracetamol
+pt|M ben-u-ron 125 mg @18:00|18 125 mg de ben-u-ron
+pt|M amoxicilina 250 mg @|2 comprimidos não, 250 mg de amoxicilina
+fr|M paracétamol 120 mg @08:00|à 8 h 120 mg de paracétamol
+en|M paracetamol 120 mg @08:00|at 8 120 mg paracetamol
+es|M paracetamol 120 mg @08:00|a las 8 120 mg de paracetamol
+pt|F d @|fez cocó, já foi a segunda vez hoje
+pt|B 120 @|bebeu 120 ml, foi a quinta mamada de hoje
+pt|F d @|fralda com cocó, foi a segunda
+pt|F d @|fralda com cocó, foi a terceira hoje
+pt|B 120 @|bebeu 120 ml, foi o primeiro de hoje
+pt|C papa @|comeu a papa toda, foi a primeira vez
+pt|S 14:00-15:00|dormiu das 14h às 15h, foi na segunda sesta
+pt|W 6,9 @|pesou 6,9 kg, foi a enfermeira que pesou
+pt|W 6,9 @21T|pesou 6,9 kg, foi na segunda
+pt|M brufen 5 ml @|dei 5 ml de brufen, foi a segunda dose
+pt|M brufen 5 ml @16:00|dei 5 ml de brufen às 16h, foi a segunda toma
+pt|M brufen 5 ml @16:00 ; M brufen 5 ml @08:00 || M brufen 5 ml @16:00|dei 5 ml de brufen às 16h, já é a segunda, a primeira foi às 8h
+en|F d @|pooped, that was the second one today
+es|F d @|hizo caca, fue la segunda de hoy
+fr|F d @|il a fait caca, c'était la deuxième aujourd'hui
+pt|B 90 @|não quis o peito, bebeu 90 ml
+pt|B 80 @|não bebeu tudo, só 80 ml
+pt|B 80 @|não tomou o leite todo, só 80 ml
+pt|B 90 @|não bebeu 120, bebeu 90 ml
+pt|F w @|não fez cocó, só xixi
+pt|S 19:40-20:00|não dormiu quase nada, só 20 minutos
+pt|C sopa @ || N @|não comeu a sopa toda
+pt|M ben-u-ron 4 ml @|não quis o brufen, dei ben-u-ron 4 ml
+pt|M ben-u-ron 4 ml @17:00|não tomou o brufen, por isso dei ben-u-ron 4 ml às 17h
+pt|M brufen 4 ml @|não tinha dado brufen de manhã, dei 4 ml agora
+pt|M ben-u-ron 4 ml @ |não fez febre mas dei 4 ml de ben-u-ron
+pt|P @ ; B 60 @|mamou no peito e não ficou satisfeito, bebeu mais 60 ml
+pt|S 13:00-14:00 ; C sopa @14:30|dormiu das 13h às 14h e não quis mamar, comeu sopa às 14h30
+pt|B 120 @10:00 ; B 100 @14:00|120 ml às 10h, 100 ml às 14h
+pt|F w @08:00 ; F w @11:00 ; F w @16:00|três fraldas: 8h, 11h e 16h, todas com xixi
+pt|F w @08:00 ; F d @12:00 ; F w @16:00 || F @08:00 ; F @12:00 ; F @16:00|três fraldas: 8h, 12h e 16h, a do meio com cocó
+pt|S 09:00-09:40 ; S 13:00-14:00|sesta às 9h de 40 minutos, sesta às 13h de uma hora
+pt|T 38,5 @10:00 ; M brufen 5 ml @10:10|10h 38,5 de febre, 10h10 5 ml de brufen
+pt|M brufen 5 ml @08:00 ; T 38 @12:00 ; M ben-u-ron 3 ml @12:15|brufen 5 ml às 8h, febre 38 às 12h, ben-u-ron 3 ml às 12h15
+pt|M brufen 5 ml @13:00 || LISTA|troquei a hora do brufen, dei 5 ml às 13h
+pt|S 15:00-16:00|troquei a hora da sesta, dormiu das 15h às 16h
+pt|N @|a consulta já está marcada para dia 5
+pt|N @|a vacina não foi dada porque estava com febre
+pt|S 21T21:00-22T07:00|apagar da luz às 21h de ontem, dormiu até às 7h
+pt|P d @|mamou à direita e não à esquerda
+pt|B 120 @|bebeu 120 ml e não 100
+pt|C sopa @|comeu sopa repetida
+pt|C sopa @|afinal comeu a sopa toda
+pt|S 18:00-20:00|afinal dormiu duas horas
+pt|F d @|também fez cocó
+pt|F d @17:00 || LISTA|a fralda das 17h tinha cocó
+pt|P @10:00 || LISTA|a mamada das 10h foi curta

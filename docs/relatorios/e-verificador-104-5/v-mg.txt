@@ -1,0 +1,20 @@
+pt|M paracetamol 37,5 mg @|dei trinta e sete vírgula cinco mg de paracetamol
+pt|M paracetamol 62,5 mg @|dei sessenta e dois vírgula cinco mg de paracetamol
+pt|M amoxicilina 62,5 mg @08:00|amoxicilina às 8 da manhã, sessenta e dois vírgula cinco miligramas
+pt|M paracetamol 62,5 mg @|dei 62,5 mg de paracetamol
+pt|M paracetamol 22,5 mg @|paracetamol vinte e dois vírgula cinco mg
+pt|M paracetamol 125,5 mg @|paracetamol cento e vinte e cinco vírgula cinco mg
+pt|M paracetamol 187,5 mg @|dei cento e oitenta e sete vírgula cinco mg de paracetamol
+pt|M brufen 12,5 ml @|dei doze vírgula cinco ml de brufen
+pt|M brufen 22,5 ml @|dei vinte e dois vírgula cinco ml de brufen
+pt|M paracetamol 62,5 mg @|paracetamol sessenta e dois e meio mg
+pt-BR|M dipirona 62,5 mg @|dei sessenta e dois vírgula cinco mg de dipirona
+en|M paracetamol 62.5 mg @|gave sixty two point five mg of paracetamol
+en|M paracetamol 62.5 mg @|gave sixty-two point five mg of paracetamol
+en|M ibuprofen 37.5 mg @|ibuprofen thirty seven point five milligrams
+es|M paracetamol 62,5 mg @|le di sesenta y dos coma cinco mg de paracetamol
+es|M paracetamol 37,5 mg @|paracetamol treinta y siete coma cinco mg
+fr|M doliprane 62,5 mg @|j'ai donné soixante-deux virgule cinq mg de Doliprane
+fr|M doliprane 37,5 mg @|Doliprane trente-sept virgule cinq mg
+pt|M vitamina 37,5 mcg @|vitamina D trinta e sete vírgula cinco microgramas
+pt|M paracetamol 1500 mg @ || M paracetamol 1.500 mg @|paracetamol mil e quinhentos mg

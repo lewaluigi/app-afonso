@@ -1,0 +1,32 @@
+[
+{
+"103": {
+"inn": [
+"med 22 14:00 name=Ben-u-ron dose=3 ml",
+"med 22 14:00 name=Brufen dose=2 ml"
+],
+"out": [],
+"seen": [
+"Confirma o que percebi | Cancelar | Percebi 2 registos: ben-u-ron, brufen às 14. | dei ben-u-ron 3 ml e brufen 2 ml às 14h | Corrigir o texto | Ben-u-ron | 3 ml · dado | Hoje | Hora deduzida: a mesma de antes, às 14:00 | × | Brufen | 2 ml · dado | Hoje | × | Falta saber uma coisa | Também foi às 14:00? · Ben-u-ron · 3 ml · dado · 14:00 | Sim, às 14:00 | Agora | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"104": {
+"inn": [
+"med 22 15:00 name=Ben-u-ron dose=3 ml",
+"med 22 14:00 name=Brufen dose=2 ml"
+],
+"out": [],
+"seen": [
+"Confirma o que percebi | Cancelar | Percebi 2 registos: brufen às 14, ben-u-ron agora. | dei ben-u-ron 3 ml e brufen 2 ml às 14h | Corrigir o texto | Brufen | 2 ml · dado | Hoje | × | Ben-u-ron | 3 ml · dado | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Corrigir a falar | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"l": "pt",
+"t": "dei ben-u-ron 3 ml e brufen 2 ml às 14h",
+"e": "ben-u-ron 3 @14:00; brufen 2 @14:00",
+"h": "15:00"
+}
+]

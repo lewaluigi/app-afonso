@@ -1,0 +1,29 @@
+== M06
+✗ ficheiro antigo que já não existe (404): abre com os mesmos registos, e para · {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798262698294]"},"er":["half an update: the page is loaded again","LS is not defined"],"presos":0,"pediu":1}
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798262698294]"},"presos":0,"pediu":1}
+✓ ficheiro antigo que já não existe (404): o caso aconteceu mesmo
+✓ ficheiro antigo que já não existe (404): com tudo bom, o botão abre a app com os mesmos registos
+✗ ficheiro antigo que o servidor nunca responde: abre com os mesmos registos, e para · {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262698255]"},"er":["half an update: the page is loaded again","LS is not defined"],"presos":2,"pediu":1}
+     {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262698255]"},"presos":2,"pediu":1}
+
+2/4 passaram
+== M07
+✗ getRegistration nunca responde, sem rede: diz que os registos estão guardados, com botão, e para · {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262762714]"},"er":["half an update: the page is loaded again","LS is not defined"],"presos":0}
+     {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262762714]"},"presos":0}
+✗ getRegistration nunca responde: abre com os mesmos registos, e para · {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262762681]"},"er":["half an update: the page is loaded again","LS is not defined"],"presos":0}
+     {"nav":1,"abriu":false,"a":{"b":false,"t":"A acabar de atualizar a app… Os registos estão guardados neste telemóvel.","ct":"[1798262762681]"},"presos":0}
+
+0/2 passaram
+== M14
+— um
+✓ um bebé: a demonstração abre com dois meses de dados · [1647,477,"","Bebé"]
+✓ um bebé: nenhum registo verdadeiro aparece na demonstração
+✗ um bebé: durante a demonstração nada muda fora de btd: · [["db bebe-interno-bt/m/\"0my3z9ecxy88p6\"",1,189,"novo","{all:1648,at:1798262833137,baby:{bk:,dob:2026-10-26,id:deb32c93019feef8,name:DEMOMARCA},da"],["db bebe-interno-bt/m/\"0my3z9ehfashml\"",1,194,"novo","{all:1648,at:1798262833299,baby:{bk:,dob:2026-10-26,id:deb32c93019feef8,name:DEMOMARCA},da"],["db bebe-interno-bt/t/\"0my3z9ecxy88p6\"",1,202808,"novo","[{\"id\":\"0mvp358g0d0\",\"k\":\"feed\",\"ts\":1793008800000,\"by\":\"Pai\",\"m\":\"breast\",\"end\":179300982"],["db bebe-interno-bt/t/\"0my3z9ehfashml\"",1,202808,"novo","[{\"id\":\"0mvp358g0d0\",\"k\":\"feed\",\"ts\":1793008800000,\"by\":\"Pai\",\"m\":\"breast\",\"end\":179300982"]]
+✗ um bebé: depois de sair, tudo igual (fora o que muda em cada abertura) · [["db bebe-interno-bt/m/\"0my3z9ecxy88p6\"",1,189,"novo","{all:1648,at:1798262833137,baby:{bk:,dob:2026-10-26,id:deb32c93019feef8,name:DEMOMARCA},da"],["db bebe-interno-bt/m/\"0my3z9ehfashml\"",1,194,"novo","{all:1648,at:1798262833299,baby:{bk:,dob:2026-10-26,id:deb32c93019feef8,name:DEMOMARCA},da"],["db bebe-interno-bt/t/\"0my3z9ecxy88p6\"",1,202808,"novo","[{\"id\":\"0mvp358g0d0\",\"k\":\"feed\",\"ts\":1793008800000,\"by\":\"Pai\",\"m\":\"breast\",\"end\":179300982"],["db bebe-interno-bt/t/\"0my3z9ehfashml\"",1,202808,"novo","[{\"id\":\"0mvp358g0d0\",\"k\":\"feed\",\"ts\":1793008800000,\"by\":\"Pai\",\"m\":\"breast\",\"end\":179300982"]]
+   (muda em cada abertura, sem demonstração: ls bt:seen, db bebe-interno-bt/m/"0my3z97gvcbwq9")
+✓ um bebé: os registos são os mesmos, sem mais nem menos
+✗ um bebé: não fica btd: nem nada escrito na demonstração · "dob:2026-10-26,id:deb32c93019feef8,name:DEMOMARCA},day:2026-12-26,key"
+✗ um bebé: sem folha nem proposta de recuperação ao sair · ["Recuperar dados\nFaltam registos neste telemóvel.\nA app encontrou cópias com o que falta.\nOutros bebés\nDEMOMARCA (26/10/2026)\nRegistos de 26/10/2026 a 26/12/2026\nAntes de atualizar a app · 26/12/2026 0",null]
+✓ um bebé: sem erros de JavaScript · []
+
+4/8 passaram

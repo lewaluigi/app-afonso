@@ -22,24 +22,24 @@ const whoS = () => S().sex === 'f' ? 'f' : 'm', whoSex = () => S().sex === 'f' ?
 const WHO = { get kg() { return WHO_ALL[whoS()].kg; }, get cm() { return WHO_ALL[whoS()].cm; }, get hc() { return WHO_ALL[whoS()].hc; } };
 function growthPoints(key, to = Infinity) {
   const dob = dobMs(), s = S(), pts = []; if (dob == null) return pts;
-  if (key === 'kg' && s.bw) pts.push([0, +s.bw, dob]); if (key === 'cm' && s.bl) pts.push([0, +s.bl, dob]);
-  for (const g of [...list('growth')].reverse()) if (g[key]) pts.push([(g.ts - dob) / DAY / 30.4375, +g[key], g.ts]);
+  if (key === 'kg' && msBw()) pts.push([0, msBw(), dob]); if (key === 'cm' && msBl()) pts.push([0, msBl(), dob]);
+  for (const g of [...list('growth')].reverse()) if (msGood(key, g[key], g.ts)) /* an impossible value never sets the scale (T-104p) */ pts.push([(g.ts - dob) / DAY / 30.4375, +g[key], g.ts]);
   return pts.filter(p => p[2] < to && p[0] >= 0 && p[0] <= WHO_MAX + 0.5).sort((a, b) => a[0] - b[0]);
 }
 // The newest measurement, whatever the age: { ts, v, m: age in months or null, birth }. The curves stop at 24 months, the measurements do not.
 function growthLast(key, to = Infinity) {
-  const dob = dobMs(), s = S(), g = list('growth').find(x => +x[key] > 0 && x.ts < to), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0);
+  const dob = dobMs(), g = list('growth').find(x => msGood(key, x[key], x.ts) && x.ts < to), b = key === 'kg' ? msBw() : key === 'cm' ? msBl() : 0;
   return g ? { ts: g.ts, v: +g[key], m: dob == null ? null : (g.ts - dob) / DAY / 30.4375 } : b > 0 && !(dob >= to) ? { ts: dob, v: b, m: 0, birth: true } : null;
 }
 // Every measurement before a date, the one at birth too: { ts, age, c: weight, length and head, each { n: name, t: value, p: percentile } } (T-53)
 function growthRows(to = Infinity) {
-  const s = S(), dob = dobMs(), R = list('growth').filter(g => g.ts < to && (+g.kg > 0 || +g.cm > 0 || +g.hc > 0)).map(g => ({ ts: g.ts, kg: g.kg, cm: g.cm, hc: g.hc }));
-  if (dob != null && dob < to && dob <= Date.now() && (+s.bw > 0 || +s.bl > 0)) R.push({ ts: dob, kg: s.bw, cm: s.bl, birth: 1 });
+  const dob = dobMs(), ok = (k, g) => msGood(k, g[k], g.ts) ? g[k] : 0, R = list('growth').filter(g => g.ts < to).map(g => ({ ts: g.ts, kg: ok('kg', g), cm: ok('cm', g), hc: ok('hc', g) })).filter(g => g.kg || g.cm || g.hc);
+  if (dob != null && dob < to && dob <= Date.now() && (msBw() || msBl())) R.push({ ts: dob, kg: msBw(), cm: msBl(), birth: 1 });
   return R.sort((a, b) => a.ts - b.ts).map(g => ({ ts: g.ts, age: g.birth ? tr('ao nascer') : dob == null || g.ts < dob ? '' : tr(ageText(g.ts)), c: [['kg', 'Peso'], ['cm', 'Comprimento'], ['hc', 'PC']].map(([k, n]) => { const v = +g[k], q = v > 0 && dob != null ? pctOf(k, (g.ts - dob) / DAY / 30.4375, v) : null; return { n: tr(n), t: v > 0 ? dc(v) + UM + (k === 'kg' ? ' kg' : ' cm') : '', p: q == null ? '' : pctTxt(q) }; }) }));
 }
 // What changed since the measurement before (the one at birth counts): "Mais 320 g desde 15/11/2026, em 30 dias." (T-64)
 function growthDelta(key) {
-  const g = list('growth').filter(x => +x[key] > 0), s = S(), dob = dobMs(), b = +(key === 'kg' ? s.bw : key === 'cm' ? s.bl : 0); if (!g.length) return '';
+  const g = list('growth').filter(x => msGood(key, x[key], x.ts)), dob = dobMs(), b = key === 'kg' ? msBw() : key === 'cm' ? msBl() : 0; if (!g.length) return '';
   const p = g[1] ? { ts: g[1].ts, v: +g[1][key] } : b > 0 && dob != null && dob < g[0].ts ? { ts: dob, v: b } : null; if (!p) return '';
   const n = pdCount(day0(p.ts), day0(g[0].ts)), v = +(g[0][key] - p.v).toFixed(3), a = Math.abs(v), t = key !== 'kg' ? dc(a) + UM + ' cm' : IMPERIAL ? a < .45 ? Math.round(a * 35.274) + ' oz' : dc(a) + UM + ' kg' : Math.round(a * 1000) + ' g';
   return tx((v > 0 ? 'Mais {a} desde {b}' : v < 0 ? 'Menos {a} desde {b}' : 'Igual desde {b}') + (n === 1 ? ', em {n} dia.' : ', em {n} dias.'), { a: t, b: dmy(p.ts), n });
@@ -269,7 +269,7 @@ function growthCard(key) {
   const last = growthLast(key), q = last && last.m != null ? pctOf(key, last.m, last.v) : null, T = { kg: 'Quanto pesa?', cm: 'Quanto mede?', hc: 'Que tamanho tem a cabeça?' }[key];
   const sub = !S().dob ? tr('Define a data de nascimento nas Definições para ver as medições.') : !last ? tr('Ainda sem medições. Junta a primeira no botão abaixo.') : q == null ? tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.' : pctSay(key, q);
   const sub2 = growthDelta(key);
-  const rows = [...list('growth')].reverse().filter(g => +g[key] > 0 && (dobMs() == null || g.ts > dobMs() + WHO_MAX * 30.4375 * DAY + DAY * 15)).map(g => [dmy(g.ts), dc(g[key]) + UM + u, '']);
+  const rows = [...list('growth')].reverse().filter(g => msGood(key, g[key], g.ts) && (dobMs() == null || g.ts > dobMs() + WHO_MAX * 30.4375 * DAY + DAY * 15)).map(g => [dmy(g.ts), dc(g[key]) + UM + u, '']);
   const note = `<small>${esc([growthLine(key), tr(S().sex === 'f' ? 'Faixas cinzentas: as curvas da OMS para raparigas. A linha do meio é o percentil 50: metade está acima e metade abaixo.' : 'Faixas cinzentas: as curvas da OMS para rapazes. A linha do meio é o percentil 50: metade está acima e metade abaixo.'), S().sex ? '' : tr('O sexo não está definido no perfil do bebé: a app usa as curvas dos rapazes.'), age > WHO_MAX ? tr('As curvas vão até aos 24 meses. As medições seguintes estão na tabela e na lista abaixo.') : '', tr('Conta mais seguir a sua curva ao longo do tempo do que o número de um só dia. Para conversar com o pediatra, não é um diagnóstico.')].filter(Boolean).join(' '))}</small>`;
   return grCard('g' + key, 'med', T, last ? dc(last.v) + UM + u : '', [sub2, sub].filter(Boolean).join(' '), { g, P, H0, rows: P.map(p => p.row).concat(rows) }, { unit: last ? dmy(last.ts) : '', after: note, head: ['Dia', 'Valor', 'Percentil'], say: [tr(T), last && dc(last.v) + UM + u, sub].filter(Boolean).join('. ') });
 }

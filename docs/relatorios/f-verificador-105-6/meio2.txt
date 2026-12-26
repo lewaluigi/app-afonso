@@ -1,0 +1,6 @@
+— backup_salvar
+✓ velhos: backup.js salvar.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[["3"],"2"]}
+— extras_salvar
+✓ velhos: extras.js salvar.js · {"E":[],"passos":[],"famNoMeio":["",false],"erros":[],"lugares":[["3"],"2"]}
+
+2/2 passaram

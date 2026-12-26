@@ -37,7 +37,7 @@ function serve() {
     return !!(await p.$('#lgtext'));
   };
   const say = async (p, t) => { await p.evaluate(t => lgSubmit(t, true), t); await p.waitForTimeout(150); return confirm(p); };
-  const save = async p => { const s = await p.$('#sheet [data-a="lgsave"]'); if (s) await s.click(); await p.waitForTimeout(120); };
+  const save = async p => { const s = await p.$('#sheet [data-a="lgsave"]'); if (s) { await s.click(); await require('./rede-robo.js').confirmar(p); } await p.waitForTimeout(120); };
   const box = p => p.$eval('#lgtext', e => e.value).catch(() => null);
   const type = async (p, v) => { await p.$eval('#lgtext', (e, v) => { e.value = v; }, v); await p.evaluate(() => lgReread()); await p.waitForTimeout(80); await confirm(p); };
   // the underlined words that are in what was heard and not in the right words

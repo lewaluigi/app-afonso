@@ -7,6 +7,17 @@ let n = 0, bad = 0; const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c
 const only = (process.argv[2] || '').startsWith('http') ? '' : process.argv[2] || '';
 
 const T = {
+  // T-106m: an impossible weight (grams typed as kilos, T-104p) never reaches the growth charts of 106, their table, the last value, the difference or the PDF
+  async impossivel({ b, url }) {
+    const p = await phone(b, url, { set: { dob: '2026-09-13', bw: 3200, bl: 50 } }), at = (m, d) => new Date(2026, m, d, 11).getTime();
+    await seed(p, [{ k: 'growth', ts: at(9, 20), kg: 4.4 }, { k: 'growth', ts: at(10, 20), kg: 5.3, cm: 58 }, { k: 'growth', ts: at(11, 20), kg: 5900, cm: 61 }]);
+    const r = await p.evaluate(() => { const o = {}; for (const k of ['kg', 'cm']) { const d = document.createElement('div'); d.innerHTML = growthCard(k); o[k] = d.textContent; } return { ...o, pts: growthPoints('kg').map(x => x[1]), last: growthLast('kg').v, delta: growthDelta('kg'), rows: JSON.stringify(growthRows()) }; });
+    ok('T-106m: um peso impossível não entra na curva nem na escala', r.pts.join() === '4.4,5.3', r.pts); ok('T-106m: a última medição é a última possível', r.last === 5.3, r.last);
+    ok('T-106m: a diferença é entre as duas possíveis', /900 g/.test(r.delta) && !/5\s?89\d/.test(r.delta), r.delta); ok('T-106m: nem o cartão nem a tabela mostram o valor impossível, ao nascer ou depois', !/5\s?900|3\s?200/.test(r.kg + r.rows), r.kg.slice(0, 500));
+    ok('T-106m: o comprimento do mesmo registo continua lá', /61/.test(r.cm) && /50/.test(r.cm), r.cm.slice(0, 400));
+    const t = await p.evaluate(() => { tab = 'health'; sub = 'growth'; growthTab = 'kg'; render(true); return document.querySelector('#view').textContent; }); ok('T-106m: o ecrã do peso avisa que há um valor por confirmar', /não é possível|por confirmar|impossív/i.test(t), t.slice(0, 500));
+    const pdf = await p.evaluate(() => { repP = { k: '30', a: 0, b: 0 }; return Array.from(buildReport()); }), L0 = pdfLines(pdfText(pdf)), J = JSON.stringify(L0); ok('T-106m: o PDF avisa que há um valor que não entra no gráfico', /não entra no gráfico/.test(J), J.slice(0, 600)); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+  },
   // T-05 T-10 T-17: the charts, the PDF, the summary and the assistant give the same number, and it is the right one
   async contas({ b, url }) {
     const at = (Y, M, D, h, m = 0) => new Date(Y, M, D, h, m).getTime(), bot = (ts, ml) => ({ k: 'feed', m: 'bottle', ts, ml, milk: 'formula' }), sl = (ts, end, type = 'nap') => ({ k: 'sleep', ts, end, type });

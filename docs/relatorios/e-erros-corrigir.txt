@@ -1,0 +1,8 @@
+E1 APANHADO Corrigir o que está guardado (T-104c): 232/235
+E5 APANHADO Corrigir o que está guardado (T-104c): 231/235
+E10 APANHADO Corrigir o que está guardado (T-104c): 231/235
+F1 APANHADO Corrigir o que está guardado (T-104c): 233/235
+F2 APANHADO Corrigir o que está guardado (T-104c): 227/235
+F3 APANHADO Corrigir o que está guardado (T-104c): 230/235
+F4 APANHADO Corrigir o que está guardado (T-104c): 215/235
+F5 APANHADO Doses (T-103q): 949/957 certas, 0 sem dose, 8 erradas

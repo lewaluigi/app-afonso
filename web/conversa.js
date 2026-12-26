@@ -59,11 +59,11 @@ function cvOpen() {
   if (!me || VIEWER()) return;
   if (micCur) { micLast = null; micCur.stop('nova gravação'); }
   const bars = 28;
-  openSheet(`<h3>A ouvir<button class="btn sm" data-a="cvcancel">Cancelar</button></h3>
+  try { openSheet(`<h3>A ouvir<button class="btn sm" data-a="cvcancel">Cancelar</button></h3>
     <div class="cvtop"><span class="cvdot" aria-hidden="true"></span><b class="cvtime" data-notr>0:00</b><div class="cvwave" aria-hidden="true">${'<i></i>'.repeat(bars)}</div></div>
     <div class="cvtext" id="cvtext" aria-live="polite"><span class="mute">Fala à vontade, com pausas. Toca em Parar quando acabares.</span></div>
     <p class="cvwarn warn" hidden></p>
-    <button class="btn pri wide" data-a="cvstop">Parar e perceber</button>`);
+    <button class="btn pri wide" data-a="cvstop">Parar e perceber</button>`); } catch (e) { toast('A gravação não abriu. Toca outra vez no microfone.'); throw e; }
   const sh = $('#sheet'), run = cvRun = { t0: Date.now(), mode: '', lv: new Array(bars).fill(0), hidden: 0, warned: false, lock: null };
   const txt = sh.querySelector('#cvtext'), tm = sh.querySelector('.cvtime'), wv = [...sh.querySelectorAll('.cvwave i')], warn = sh.querySelector('.cvwarn');
   const draw = () => wv.forEach((b, k) => { b.style.height = Math.round(8 + run.lv[k] * 92) + '%'; });
@@ -105,8 +105,9 @@ function cvDone(run, text, err) {
   // stopped by Android (the screen locked, an error): what was heard is kept, and the reason is said
   const lost = !run.mode && (run.hidden || err);
   if (!text) { if ($('#cvtext')) closeSheet(); if (run.hidden && !run.mode) micNotice('Com o ecrã bloqueado, o Android parou o microfone. Mantém o ecrã ligado enquanto falas.'); else if (!err || /no-speech|aborted/.test(err)) toast('Não ouvi nada. Toca no microfone e fala.'); return; }
-  if (lost) micNotice(run.hidden ? 'Com o ecrã bloqueado, o Android parou o microfone. Percebi o que ouvi até aí.' : 'O microfone parou antes do tempo. Percebi o que ouvi até aí.');
-  else if (run.limit) toast('Chegou aos 5 minutos. Percebi o que ouvi.');
+  // (nothing said about the recording may stop what was heard from being read)
+  try { if (lost) micNotice(run.hidden ? 'Com o ecrã bloqueado, o Android parou o microfone. Percebi o que ouvi até aí.' : 'O microfone parou antes do tempo. Percebi o que ouvi até aí.');
+  else if (run.limit) toast('Chegou aos 5 minutos. Percebi o que ouvi.'); } catch (e) { }
   lgTalk(text);
 }
 // "A perceber…" while the whole text is read (and Gemini Nano, when there is one).

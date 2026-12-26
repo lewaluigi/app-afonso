@@ -1,0 +1,477 @@
+(pt) não quis jantar, dei brufen 3 ml às 19h  => brufen 3 @19:00
+   104 15 note 21 19:00 text=Não quis jantar dei brufen 3 ml às 19h  [?]
+   104 21 note 19:00 text=Não quis jantar dei brufen 3 ml às 19h
+   103 15 med 21 19:00 Não quis jantar Brufen 3 ml  [?]
+   103 21 med 19:00 Não quis jantar Brufen 3 ml
+   102 15 note 21 19:00 text=Não quis jantar dei brufen 3 ml às 19h  [?]
+   102 21 note 19:00 text=Não quis jantar dei brufen 3 ml às 19h
+(pt) não quis jantar e dei-lhe 3 ml de brufen  => brufen 3
+   104 15,21 note AGORA text=Não quis jantar e dei-lhe 3 ml de brufen
+   103 15,21 med AGORA Não quis jantar Brufen 3 ml
+   102 15,21 note AGORA text=Não quis jantar e dei-lhe 3 ml de brufen
+(pt) não quis dormir, dei ben-u-ron 3 ml  => ben-u-ron 3
+   104 15,21 note AGORA text=Não quis dormir dei ben-u-ron 3 ml
+   103 15,21 med AGORA Não quis dormir Ben-u-ron 3 ml
+   102 15,21 note AGORA text=Não quis dormir dei ben-u-ron 3 ml
+(pt) não quis almoçar, tomou 3 ml de ben-u-ron às 13h  => ben-u-ron 3 @13:00
+   104 15,21 note 13:00 text=Não quis almoçar tomou 3 ml de ben-u-ron às 13h
+   103 15,21 med 13:00 Não quis almoçar Ben-u-ron 3 ml
+   102 15,21 note 13:00 text=Não quis almoçar tomou 3 ml de ben-u-ron às 13h
+(pt) hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h  => antibiótico 5 @17:00
+   104 15 note 21 17:00 text=Hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h  [?]
+   104 21 note 17:00 text=Hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h
+   103 15 med 21 17:00 Hoje não quis lanchar mas o antibiótico 5 ml  [?]
+   103 21 med 17:00 Hoje não quis lanchar mas o antibiótico 5 ml
+   102 15 note 21 17:00 text=Hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h  [?]
+   102 21 note 17:00 text=Hoje não quis lanchar mas tomou o antibiótico 5 ml às 17h
+(pt) ela não quis nada, dei 3 ml de ben-u-ron às 14h  => ben-u-ron 3 @14:00
+   104 15,21 note 14:00 text=Ela não quis nada dei 3 ml de ben-u-ron às 14h
+   103 15,21 med 14:00 Não quis nada Ben-u-ron 3 ml
+   102 15,21 note 14:00 text=Ela não quis nada dei 3 ml de ben-u-ron às 14h
+(pt) não quis mamar, dei ben-u-ron 3 ml  => ben-u-ron 3
+   104 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não quis mamar
+   103 15,21 feed AGORA m=breast ## med AGORA Ben-u-ron 3 ml  [?]
+   102 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não quis mamar
+(pt) não quis comer e dei ben-u-ron 3 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 note 14:00 text=Não quis comer e dei ben-u-ron 3 ml às 14h
+   103 15,21 med 14:00 Não quis comer Ben-u-ron 3 ml
+   102 15,21 note 14:00 text=Não quis comer e dei ben-u-ron 3 ml às 14h
+(pt) não quis comer porque tinha febre, dei ben-u-ron 3 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 med 14:00 Ben-u-ron 3 ml ## note AGORA text=não quis comer porque tinha febre
+   103 15,21 feed AGORA  ## med 14:00 Ben-u-ron 3 ml ## sym AGORA text=Tinha febre  [?]
+   102 15,21 med 14:00 Ben-u-ron 3 ml ## note AGORA text=não quis comer porque tinha febre
+(pt) não bebeu nada e dei ben-u-ron 3 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 note AGORA text=não bebeu nada e dei ben-u-ron 3 ml às 14h
+   103 15,21 feed AGORA m=bottle ## med 14:00 Ben-u-ron 3 ml  [?]
+   102 15,21 note AGORA text=não bebeu nada e dei ben-u-ron 3 ml às 14h
+(pt) não tomou o pequeno almoço, dei ben-u-ron 3 ml às 9h  => ben-u-ron 3 @09:00
+   104 15 med 09:00 Ben-u-ron 3 ml ## note AGORA text=não tomou o pequeno almoço
+   104 21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não tomou o pequeno almoço
+   103 15 med 09:00 Ben-u-ron 3 ml
+   103 21 med AGORA Ben-u-ron 3 ml
+   102 15 med 09:00 Ben-u-ron 3 ml ## note AGORA text=não tomou o pequeno almoço
+   102 21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não tomou o pequeno almoço
+(pt) não dei banho, dei brufen 3 ml às 19h  => brufen 3 @19:00
+   104 15 med 21 19:00 Brufen 3 ml ## note AGORA text=não dei banho  [?]
+   104 21 med 19:00 Brufen 3 ml ## note AGORA text=não dei banho
+   103 15 med 21 19:00 Brufen 3 ml ## note AGORA text=Não dei banho  [?]
+   103 21 med 19:00 Brufen 3 ml ## note AGORA text=Não dei banho
+   102 15 med 21 19:00 Brufen 3 ml ## note AGORA text=não dei banho  [?]
+   102 21 med 19:00 Brufen 3 ml ## note AGORA text=não dei banho
+(pt) como não quis jantar dei brufen 3 ml às 19h  => brufen 3 @19:00
+   104 15,21 (nada)  [ASSIST]
+   103 15,21 (nada)  [ASSIST]
+   102 15,21 (nada)  [ASSIST]
+(pt) estava rabugento e não quis brincar, dei brufen 3 ml às 14h  => brufen 3 @14:00
+   104 15,21 med 14:00 Brufen 3 ml ## note AGORA text=Brincar ## sym AGORA text=Estava rabugento e não quis
+   103 15,21 med 14:00 Brufen 3 ml ## note AGORA text=Brincar ## sym AGORA text=Estava rabugento e não quis
+   102 15,21 med 14:00 Brufen 3 ml ## note AGORA text=Brincar ## sym AGORA text=Estava rabugento e não quis
+(pt) não quis o colo, dei-lhe brufen 3 ml às 14h  => brufen 3 @14:00
+   104 15,21 note 14:00 text=Não quis o colo dei-lhe brufen 3 ml às 14h
+   103 15,21 med 14:00 Não quis o colo Brufen 3 ml
+   102 15,21 note 14:00 text=Não quis o colo dei-lhe brufen 3 ml às 14h
+(pt) não quis ir dormir, tomou 5 gotas de aero-om às 20h  => aero-om 5 @20:00
+   104 15 note 21 20:00 text=Não quis ir dormir tomou 5 gotas de aero-om às 20h  [?]
+   104 21 note 20:00 text=Não quis ir dormir tomou 5 gotas de aero-om às 20h
+   103 15 med 21 20:00 Não quis ir dormir aero-om 5 gotas  [?]
+   103 21 med 20:00 Não quis ir dormir aero-om 5 gotas
+   102 15 note 21 20:00 text=Não quis ir dormir tomou 5 gotas de aero-om às 20h  [?]
+   102 21 note 20:00 text=Não quis ir dormir tomou 5 gotas de aero-om às 20h
+(br) ela não quis jantar, dei dipirona 6 gotas às 19h  => dipirona 6 @19:00
+   104 15 note 21 19:00 text=Ela não quis jantar dei dipirona 6 gotas às 19h  [?]
+   104 21 note 19:00 text=Ela não quis jantar dei dipirona 6 gotas às 19h
+   103 15 med 21 19:00 Não quis jantar Dipirona 6 gotas  [?]
+   103 21 med 19:00 Não quis jantar Dipirona 6 gotas
+   102 15 note 21 19:00 text=Ela não quis jantar dei dipirona 6 gotas às 19h  [?]
+   102 21 note 19:00 text=Ela não quis jantar dei dipirona 6 gotas às 19h
+(br) não quis dormir e dei tylenol 10 gotas às 20h  => tylenol 10 @20:00
+   104 15 note 21 20:00 text=Não quis dormir e dei tylenol 10 gotas às 20h  [?]
+   104 21 note 20:00 text=Não quis dormir e dei tylenol 10 gotas às 20h
+   103 15 med 21 20:00 Não quis dormir Tylenol 10 gotas  [?]
+   103 21 med 20:00 Não quis dormir Tylenol 10 gotas
+   102 15 note 21 20:00 text=Não quis dormir e dei tylenol 10 gotas às 20h  [?]
+   102 21 note 20:00 text=Não quis dormir e dei tylenol 10 gotas às 20h
+(br) não quis almoçar, dei dipirona 6 gotas  => dipirona 6
+   104 15,21 note AGORA text=Não quis almoçar dei dipirona 6 gotas
+   103 15,21 med AGORA Não quis almoçar Dipirona 6 gotas
+   102 15,21 note AGORA text=Não quis almoçar dei dipirona 6 gotas
+(en) he didn't want dinner, gave calpol 3 ml at 7pm  => calpol 3 @19:00
+   104 15 med 21 19:00 Calpol 3 ml ## note AGORA text=he didn't want dinner  [?]
+   104 21 med 19:00 Calpol 3 ml ## note AGORA text=he didn't want dinner
+   103 15 med 21 19:00 Didn' t want dinner Calpol 3 ml  [?]
+   103 21 med 19:00 Didn' t want dinner Calpol 3 ml
+   102 15 med 21 19:00 Calpol 3 ml ## note AGORA text=he didn't want dinner  [?]
+   102 21 med 19:00 Calpol 3 ml ## note AGORA text=he didn't want dinner
+(en) she didn't have lunch, gave calpol 3 ml at 2pm  => calpol 3 @14:00
+   104 15,21 note 14:00 text=She didn't have lunch gave calpol 3 ml at 2pm
+   103 15,21 med 14:00 Didn' t have lunch Calpol 3 ml
+   102 15,21 note 14:00 text=She didn't have lunch gave calpol 3 ml at 2pm
+(en) didn't sleep so gave calpol 3 ml at 2am  => calpol 3 @02:00
+   104 15,21 note AGORA text=didn't sleep so gave calpol 3 ml at 2am
+   103 15,21 med 02:00 Didn' t sleep so Calpol 3 ml
+   102 15,21 note AGORA text=didn't sleep so gave calpol 3 ml at 2am
+(en) she didn't take her nap, gave nurofen 3 ml at 3pm  => nurofen 3 @15:00
+   104 15 med AGORA Nurofen 3 ml ## note AGORA text=she didn't take her nap
+   104 21 med 15:00 Nurofen 3 ml ## note AGORA text=she didn't take her nap
+   103 15 med AGORA Nurofen 3 ml ## sleep AGORA 
+   103 21 med 15:00 Nurofen 3 ml ## sleep AGORA 
+   102 15 med AGORA Nurofen 3 ml ## note AGORA text=she didn't take her nap
+   102 21 med 15:00 Nurofen 3 ml ## note AGORA text=she didn't take her nap
+(en) he hasn't had much milk, gave calpol 3 ml at 2pm  => calpol 3 @14:00
+   104 15,21 med 14:00 Calpol 3 ml
+   103 15,21 med 14:00 Calpol 3 ml
+   102 15,21 med 14:00 Calpol 3 ml
+(en) she wouldn't settle so I gave calpol 3 ml at 2am  => calpol 3 @02:00
+   104 15,21 note AGORA text=she wouldn't settle so I gave calpol 3 ml at 2am
+   103 15,21 med 02:00 Wouldn' t settle so I Calpol 3 ml
+   102 15,21 note AGORA text=she wouldn't settle so I gave calpol 3 ml at 2am
+(es) no quiso cenar, le di dalsy 3 ml a las 20h  => dalsy 3 @20:00
+   104 15 note 21 20:00 text=No quiso cenar le di dalsy 3 ml a las 20h  [?]
+   104 21 note 20:00 text=No quiso cenar le di dalsy 3 ml a las 20h
+   103 15 med 21 20:00 No quiso cenar Dalsy 3 ml  [?]
+   103 21 med 20:00 No quiso cenar Dalsy 3 ml
+   102 15 note 21 20:00 text=No quiso cenar le di dalsy 3 ml a las 20h  [?]
+   102 21 note 20:00 text=No quiso cenar le di dalsy 3 ml a las 20h
+(es) no quiso dormir y le di apiretal 3 ml a las 20h  => apiretal 3 @20:00
+   104 15 note 21 20:00 text=No quiso dormir y le di apiretal 3 ml a las 20h  [?]
+   104 21 note 20:00 text=No quiso dormir y le di apiretal 3 ml a las 20h
+   103 15 med 21 20:00 No quiso dormir Apiretal 3 ml  [?]
+   103 21 med 20:00 No quiso dormir Apiretal 3 ml
+   102 15 note 21 20:00 text=No quiso dormir y le di apiretal 3 ml a las 20h  [?]
+   102 21 note 20:00 text=No quiso dormir y le di apiretal 3 ml a las 20h
+(es) no quiso merendar, le di apiretal 3 ml  => apiretal 3
+   104 15,21 note AGORA text=No quiso merendar le di apiretal 3 ml
+   103 15,21 med AGORA No quiso merendar Apiretal 3 ml
+   102 15,21 note AGORA text=No quiso merendar le di apiretal 3 ml
+(fr) il n'a pas voulu dîner, j'ai donné doliprane 3 ml à 19h  => doliprane 3 @19:00
+   104 15 note 21 19:00 text=Il n'a pas voulu dîner j'ai donné doliprane 3 ml à 19h  [?]
+   104 21 note 19:00 text=Il n'a pas voulu dîner j'ai donné doliprane 3 ml à 19h
+   103 15 med 21 19:00 N' pas voulu dîner ai Doliprane 3 ml  [?]
+   103 21 med 19:00 N' pas voulu dîner ai Doliprane 3 ml
+   102 15 note 21 19:00 text=Il n'a pas voulu dîner j'ai donné doliprane 3 ml à 19h  [?]
+   102 21 note 19:00 text=Il n'a pas voulu dîner j'ai donné doliprane 3 ml à 19h
+(fr) elle n'a pas voulu dormir, donné doliprane 3 ml à 20h  => doliprane 3 @20:00
+   104 15 note 21 20:00 text=Elle n'a pas voulu dormir donné doliprane 3 ml à 20h  [?]
+   104 21 note 20:00 text=Elle n'a pas voulu dormir donné doliprane 3 ml à 20h
+   103 15 med 21 20:00 N' pas voulu dormir Doliprane 3 ml  [?]
+   103 21 med 20:00 N' pas voulu dormir Doliprane 3 ml
+   102 15 note 21 20:00 text=Elle n'a pas voulu dormir donné doliprane 3 ml à 20h  [?]
+   102 21 note 20:00 text=Elle n'a pas voulu dormir donné doliprane 3 ml à 20h
+(fr) il n'a pas pris son goûter, donné advil 3 ml à 17h  => advil 3 @17:00
+   104 15 med 21 17:00 Advil 3 ml ## note AGORA text=il n'a pas pris son goûter  [?]
+   104 21 med 17:00 Advil 3 ml ## note AGORA text=il n'a pas pris son goûter
+   103 15 med 21 17:00 Advil 3 ml  [?]
+   103 21 med 17:00 Advil 3 ml
+   102 15 med 21 17:00 Advil 3 ml ## note AGORA text=il n'a pas pris son goûter  [?]
+   102 21 med 17:00 Advil 3 ml ## note AGORA text=il n'a pas pris son goûter
+(pt) está mal disposta, dei ben-u-ron 3 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med 14:00 Ben-u-ron 3 ml
+   102 15,21 (nada)  [LISTA]
+(pt) ela está mal da barriga, dei aero-om 5 gotas  => aero-om 5
+   104 15,21 med AGORA Aero-om 5 gotas
+   103 15,21 med AGORA Aero-om 5 gotas
+   102 15,21 med AGORA Aero-om 5 gotas
+(pt) ficou mal, dei brufen 3 ml  => brufen 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Brufen 3 ml
+   102 15,21 med AGORA Brufen 3 ml
+(pt) o nariz está mal, dei ben-u-ron 3 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med 14:00 Ben-u-ron 3 ml ## sym AGORA text=Nariz
+   102 15,21 med 14:00 Ben-u-ron 3 ml ## sym AGORA text=Nariz
+(pt) está mal hoje, dei brufen 3 ml às 14h  => brufen 3 @14:00
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med 14:00 Brufen 3 ml
+   102 15,21 (nada)  [LISTA]
+(pt) bebeu 120 ml e ficou mal disposto  => leite 120
+   104 15,21 (nada)  [LISTA]
+   103 15,21 feed AGORA m=bottle ml=120  [?]
+   102 15,21 feed AGORA m=bottle ml=120  [?]
+(pt) bolsou muito e está mal, dei 100 ml às 14h  => leite 100 @14:00
+   104 15,21 (nada)  [LISTA]
+   103 15,21 feed 14:00 m=bottle ml=100 ## sym AGORA text=Bolsou muito  [?]
+   102 15,21 feed 14:00 m=bottle ml=100 ## sym AGORA text=Bolsou muito  [?]
+(en) gave calpol 3 ml, threw it up twice  => calpol 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Calpol 3 ml
+   102 15,21 med AGORA Calpol 3 ml
+(en) gave the calpol 3 ml, he is off his milk  => calpol 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Calpol 3 ml
+   102 15,21 med AGORA Calpol 3 ml
+(en) took 5 ml ibuprofen, had it twice today  => ibuprofen 5
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Ibuprofen 5 ml
+   102 15,21 med AGORA Ibuprofen 5 ml
+(en) bottle 120 ml, he is off colour  => leite 120
+   104 15,21 (nada)  [LISTA]
+   103 15,21 feed AGORA m=bottle ml=120  [?]
+   102 15,21 feed AGORA m=bottle ml=120  [?]
+(es) le di apiretal 3 ml, está mal  => apiretal 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Apiretal 3 ml
+   102 15,21 med AGORA Apiretal 3 ml
+(es) está mal de la garganta, le di apiretal 3 ml  => apiretal 3
+   104 15,21 med AGORA Apiretal 3 ml
+   103 15,21 med AGORA Apiretal 3 ml
+   102 15,21 (nada)  [LISTA]
+(es) le di 3 ml de dalsy por error  => dalsy 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Dalsy por error 3 ml
+   102 15,21 med AGORA Dalsy por error 3 ml
+(fr) donné doliprane 3 ml par erreur  => doliprane 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Doliprane par erreur 3 ml
+   102 15,21 med AGORA Doliprane par erreur 3 ml
+(pt) dei ben-u-ron 3 ml, está na altura de repetir, repetido às 14h  => ASK
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Ben-u-ron 3 ml
+   102 15,21 (nada)  [LISTA]
+(pt) dei brufen 3 ml, tosse repetida  => brufen 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Brufen 3 ml ## sym AGORA text=Tosse repetida
+   102 15,21 (nada)  [LISTA]
+(pt) tosse repetida, dei xarope 3 ml às 14h  => xarope 3 @14:00
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med 14:00 Xarope 3 ml ## sym AGORA text=Tosse repetida
+   102 15,21 (nada)  [LISTA]
+(pt) dei ben-u-ron 3 ml e não ibuprofeno  => ben-u-ron 3
+   104 15,21 (nada)  [LISTA]
+   103 15,21 med AGORA Ben-u-ron não ibuprofeno 3 ml  [?dose]
+   102 15,21 med AGORA Ben-u-ron não ibuprofeno 3 ml  [?dose]
+(pt) dei 4 ml de brufen mas não quis jantar, isto às 19h  => brufen 4 @19:00
+   104 15,21 med AGORA Brufen 4 ml ## note AGORA text=não quis jantar, isto às 19h
+   103 15 med 21 19:00 Brufen mas não quis jantar isto 4 ml  [?]
+   103 21 med 19:00 Brufen mas não quis jantar isto 4 ml
+   102 15 note 21 19:00 text=Dei 4 ml de brufen mas não quis jantar isto às 19h  [?]
+   102 21 note 19:00 text=Dei 4 ml de brufen mas não quis jantar isto às 19h
+(pt) tomou 4 ml de brufen e não quis a sopa, isto foi às 13h  => brufen 4 @13:00
+   104 15,21 med AGORA Brufen 4 ml ## note AGORA text=não quis a sopa, isto foi às 13h
+   103 15,21 med AGORA Brufen não quis sopa 4 ml
+   102 15,21 med AGORA Brufen 4 ml ## note AGORA text=não quis a sopa, isto foi às 13h
+(pt) tomou 5 ml de antibiótico e não quis comer às 13h  => antibiótico 5 @13:00
+   104 15,21 med AGORA Antibiótico 5 ml ## note AGORA text=não quis comer às 13h
+   103 15,21 med 13:00 Antibiótico não quis comer 5 ml
+   102 15,21 med AGORA Antibiótico 5 ml ## note AGORA text=não quis comer às 13h
+(pt) dei ben-u-ron 3 ml e não quis mamar, às 17h  => ben-u-ron 3 @17:00
+   104 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não quis mamar, às 17h
+   103 15 med 21 17:00 Ben-u-ron não quis mamar 3 ml  [?]
+   103 21 med 17:00 Ben-u-ron não quis mamar 3 ml
+   102 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=não quis mamar, às 17h
+(en) gave calpol 3 ml but she didn't want dinner, at 7pm  => calpol 3 @19:00
+   104 15,21 med AGORA Calpol 3 ml ## note AGORA text=she didn't want dinner, at 7pm
+   103 15 med 21 19:00 Calpol but she didn' t want dinner 3 ml  [?]
+   103 21 med 19:00 Calpol but she didn' t want dinner 3 ml
+   102 15 med 21 19:00 Calpol but she didn' t want 3 ml  [?]
+   102 21 med 19:00 Calpol but she didn' t want 3 ml
+(en) gave calpol 3 ml and he didn't eat, this was at 1pm  => calpol 3 @13:00
+   104 15,21 med AGORA Calpol 3 ml ## note AGORA text=he didn't eat, this was at 1pm
+   103 15,21 med AGORA Calpol he didn' t eat 3 ml
+   102 15,21 med AGORA Calpol 3 ml ## note AGORA text=he didn't eat, this was at 1pm
+(es) le di dalsy 3 ml y no quiso cenar, a las 20h  => dalsy 3 @20:00
+   104 15,21 med AGORA Dalsy 3 ml ## note AGORA text=no quiso cenar, a las 20h
+   103 15 med 21 20:00 Dalsy no quiso cenar 3 ml  [?]
+   103 21 med 20:00 Dalsy no quiso cenar 3 ml
+   102 15 note 21 20:00 text=Le di dalsy 3 ml y no quiso cenar a las 20h  [?]
+   102 21 note 20:00 text=Le di dalsy 3 ml y no quiso cenar a las 20h
+(fr) donné doliprane 3 ml et il n'a pas voulu manger, à 19h  => doliprane 3 @19:00
+   104 15,21 med AGORA Doliprane 3 ml ## note AGORA text=il n'a pas voulu manger, à 19h
+   103 15 feed 21 19:00  ## med AGORA Doliprane 3 ml  [?]
+   103 21 feed 19:00  ## med AGORA Doliprane 3 ml  [?]
+   102 15,21 med AGORA Doliprane 3 ml ## note AGORA text=il n'a pas voulu manger, à 19h
+(pt) bebeu 100 ml e bolsou 10 ml às 14h  => leite 100 @14:00
+   104 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=bolsou 10 ml às 14h  [?]
+   103 15,21 feed 14:00 m=bottle ml=10 ## feed 14:00 m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=bolsou 10 ml às 14h  [?]
+(pt) bebeu 100 ml, bolsou 10 ml, às 14h  => leite 100 @14:00
+   104 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=bolsou 10 ml, às 14h  [?]
+   103 15,21 feed 14:00 m=bottle ml=10 ## feed 14:00 m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=bolsou 10 ml, às 14h  [?]
+(pt) tomou ben-u-ron 3 ml e vomitou 10 ml às 14h  => ben-u-ron 3 @14:00
+   104 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=vomitou 10 ml às 14h  [?dose]
+   103 15,21 feed 14:00 m=bottle ml=10 ## med AGORA Ben-u-ron 3 ml  [?]
+   102 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=vomitou 10 ml às 14h  [?dose]
+(en) drank 100 ml and spat up 10 ml at 2pm  => leite 100 @14:00
+   104 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=spat up 10 ml at 2pm  [?]
+   103 15,21 feed 14:00 m=bottle ml=10 ## feed 14:00 m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=spat up 10 ml at 2pm  [?]
+(es) tomó 100 ml y vomitó 10 ml a las 14h  => leite 100 @14:00
+   104 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=vomitó 10 ml a las 14h  [?]
+   103 15,21 feed 14:00 m=bottle ml=10 ## feed 14:00 m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=vomitó 10 ml a las 14h  [?]
+(fr) il a bu 100 ml et a vomi 10 ml à 14h  => leite 100 @14:00
+   104 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=a vomi 10 ml à 14h  [?]
+   103 15,21 feed 14:00 m=bottle ml=10 ## feed 14:00 m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100 ## note AGORA text=a vomi 10 ml à 14h  [?]
+(en) gave nurofen 2 ml at 1pm and had to give calpol 3 ml at 3pm  => nurofen 2 @13:00; calpol 3 @15:00
+   104 15,21 med 13:00 Nurofen 2 ml ## note AGORA text=to give calpol 3 ml at 3pm
+   103 15 med 13:00 Nurofen 2 ml ## med AGORA To give Calpol 3 ml
+   103 21 med 13:00 Nurofen 2 ml ## med 15:00 To give Calpol 3 ml
+   102 15 med 13:00 Nurofen 2 ml ## med AGORA To give Calpol 3 ml
+   102 21 med 13:00 Nurofen 2 ml ## med 15:00 To give Calpol 3 ml
+(en) calpol 3 ml at 1pm, had to give nurofen 2 ml at 3pm  => calpol 3 @13:00; nurofen 2 @15:00
+   104 15,21 med 13:00 Calpol 3 ml ## note AGORA text=to give nurofen 2 ml at 3pm
+   103 15 med 13:00 Calpol 3 ml ## med AGORA To give Nurofen 2 ml
+   103 21 med 13:00 Calpol 3 ml ## med 15:00 To give Nurofen 2 ml
+   102 15 med 13:00 Calpol 3 ml ## med AGORA To give Nurofen 2 ml
+   102 21 med 13:00 Calpol 3 ml ## med 15:00 To give Nurofen 2 ml
+(en) gave calpol 3 ml at 1pm, needed to give nurofen 2 ml at 3pm  => calpol 3 @13:00; nurofen 2 @15:00
+   104 15,21 med 13:00 Calpol needed 3 ml ## note AGORA text=to give nurofen 2 ml at 3pm
+   103 15 med 13:00 Calpol 3 ml ## med AGORA Needed to give Nurofen 2 ml
+   103 21 med 13:00 Calpol 3 ml ## med 15:00 Needed to give Nurofen 2 ml
+   102 15 med 13:00 Calpol 3 ml ## med AGORA Needed to give Nurofen 2 ml
+   102 21 med 13:00 Calpol 3 ml ## med 15:00 Needed to give Nurofen 2 ml
+(en) gave calpol 3 ml at 1pm, managed to give vitamin D drops at 3pm  => calpol 3 @13:00; vitamin @15:00
+   104 15,21 med 13:00 Calpol managed 3 ml ## note AGORA text=to give vitamin D drops at 3pm
+   103 15,21 med 13:00 Calpol managed to give vitamin D 3 ml  [?]
+   102 15 med 13:00 Calpol 3 ml ## med AGORA Managed to give vitamin D
+   102 21 med 13:00 Calpol 3 ml ## med 15:00 Managed to give vitamin D
+(pt) dei brufen 2 ml às 13h e voltei a casa para dar ben-u-ron 3 ml às 15h  => brufen 2 @13:00; ben-u-ron 3 @15:00
+   104 15,21 med 13:00 Brufen voltei casa 2 ml ## note AGORA text=para dar ben-u-ron 3 ml às 15h
+   103 15 med 13:00 Brufen 2 ml ## med AGORA Voltei casa para dar Ben-u-ron 3 ml
+   103 21 med 13:00 Brufen 2 ml ## med 15:00 Voltei casa para dar Ben-u-ron 3 ml
+   102 15 med 13:00 Brufen 2 ml ## med AGORA Voltei casa para dar Ben-u-ron 3 ml
+   102 21 med 13:00 Brufen 2 ml ## med 15:00 Voltei casa para dar Ben-u-ron 3 ml
+(pt) dei brufen 2 ml às 13h, a médica disse para dar ben-u-ron 3 ml às 15h e dei  => brufen 2 @13:00; ben-u-ron 3 @15:00
+   104 15,21 med 13:00 Brufen médica 2 ml ## note AGORA text=disse para dar ben-u-ron 3 ml às 15h e dei
+   103 15 med 13:00 Brufen 2 ml ## med AGORA Médica disse para dar Ben-u-ron 3 ml
+   103 21 med 13:00 Brufen 2 ml ## med 15:00 Médica disse para dar Ben-u-ron 3 ml
+   102 15 med 13:00 Brufen 2 ml ## med AGORA Médica disse para dar Ben-u-ron 3 ml
+   102 21 med 13:00 Brufen 2 ml ## med 15:00 Médica disse para dar Ben-u-ron 3 ml
+(es) le di dalsy 2 ml a las 13h y volví para darle apiretal 3 ml a las 15h  => dalsy 2 @13:00; apiretal 3 @15:00
+   104 15,21 med 13:00 Dalsy volví 2 ml ## note AGORA text=para darle apiretal 3 ml a las 15h
+   103 15 med 13:00 Dalsy 2 ml ## med AGORA Volví para dar Apiretal 3 ml
+   103 21 med 13:00 Dalsy 2 ml ## med 15:00 Volví para dar Apiretal 3 ml
+   102 15 med 13:00 Dalsy 2 ml ## med AGORA Volví para dar Apiretal 3 ml
+   102 21 med 13:00 Dalsy 2 ml ## med 15:00 Volví para dar Apiretal 3 ml
+(fr) donné advil 2 ml à 13h, il a fallu lui donner doliprane 3 ml à 15h  => advil 2 @13:00; doliprane 3 @15:00
+   104 15 med 13:00 Advil 2 ml ## med AGORA Fallu lui donner Doliprane 3 ml
+   104 21 med 13:00 Advil 2 ml ## med 15:00 Fallu lui donner Doliprane 3 ml
+   103 15,21 med 13:00 Advil fallu lui donner Doliprane 2 ml  [?]
+   102 15 med 13:00 Advil 2 ml ## med AGORA Fallu lui donner Doliprane 3 ml
+   102 21 med 13:00 Advil 2 ml ## med 15:00 Fallu lui donner Doliprane 3 ml
+(pt) ben-u-ron 3 ml de 6 em 6 horas, dei às 14h  => ben-u-ron 3 @14:00
+   104 15,21 med AGORA Ben-u-ron 3 ml ## note AGORA text=de 6 em 6 horas, dei às 14h
+   103 15,21 med AGORA Ben-u-ron em 3 ml  [?]
+   102 15,21 med AGORA Ben-u-ron em 3 ml  [?]
+(pt) brufen 5 ml de 8 em 8 horas, última às 14h  => brufen 5 @14:00
+   104 15,21 (nada)  [MAIS]
+   103 15,21 med 14:00 Brufen em última 5 ml  [?]
+   102 15,21 med 14:00 Brufen em última 5 ml  [?]
+(pt) tomou o brufen 5 ml, tem de tomar de 8 em 8 horas, foi às 14h  => brufen 5 @14:00
+   104 15,21 med AGORA Brufen 5 ml ## note AGORA text=tem de tomar de 8 em 8 horas, foi às 14h
+   103 15,21 med AGORA Brufen 5 ml
+   102 15,21 med AGORA Brufen 5 ml ## note AGORA text=tem de tomar de 8 em 8 horas, foi às 14h
+(pt) dei brufen 5 ml, tenho de dar outra vez às 22h, dei às 14h  => brufen 5 @14:00
+   104 15,21 med AGORA Brufen 5 ml ## note AGORA text=tenho de dar outra vez às 22h, dei às 14h
+   103 15,21 med 21 22:00 Brufen tenho dar 5 ml  [?]
+   102 15,21 med AGORA Brufen 5 ml ## note AGORA text=tenho de dar outra vez às 22h, dei às 14h
+(pt) dei antibiótico 5 ml de 12 em 12 horas às 8h30 da manhã  => antibiótico 5 @08:30
+   104 15,21 med AGORA Antibiótico 5 ml ## note AGORA text=de 12 em 12 horas às 8h30 da manhã
+   103 15,21 med 08:30 Antibiótico em 5 ml  [?]
+   102 15,21 med 08:30 Antibiótico em 5 ml  [?]
+(pt) dei antibiótico 5 ml, é de 8 em 8 horas, às 14h  => antibiótico 5 @14:00
+   104 15,21 med AGORA Antibiótico 5 ml ## note AGORA text=de 8 em 8 horas, às 14h
+   103 15,21 med 14:00 Antibiótico em 5 ml  [?]
+   102 15,21 med 14:00 Antibiótico em 5 ml  [?]
+(en) gave amoxicillin 5 ml, every 8 hours, at 2pm  => amoxicillin 5 @14:00
+   104 15,21 med AGORA Amoxicillin 5 ml ## note AGORA text=every 8 hours, at 2pm
+   103 15,21 feed 14:00 m=bottle ml=5  [?]
+   102 15,21 med 14:00 Amoxicillin every 5 ml  [?]
+(en) calpol 3 ml at 2pm, every 6 hours  => calpol 3 @14:00
+   104 15,21 med 14:00 Calpol 3 ml ## note AGORA text=every 6 hours
+   103 15,21 med 14:00 Calpol every 3 ml  [?]
+   102 15,21 med 14:00 Calpol every 3 ml  [?]
+(fr) donné doliprane 3 ml toutes les 6 heures à 14h  => doliprane 3 @14:00
+   104 15,21 med AGORA Doliprane 3 ml ## note AGORA text=toutes les 6 heures à 14h
+   103 15,21 med 14:00 Doliprane toutes 3 ml  [?]
+   102 15,21 med 14:00 Doliprane toutes 3 ml  [?]
+(pt) brufen 5 ml às 20h e às 8h  => ASK
+   104 15 med 08:00 Brufen 5 ml ## med 21 20:00 Brufen 5 ml  [?]
+   104 21 med 20:00 Brufen 5 ml ## med 20:00 Brufen 5 ml
+   103 15 med 21 20:00 Brufen 5 ml  [?]
+   103 21 med 20:00 Brufen 5 ml  [?]
+   102 15 med 08:00 Brufen 5 ml ## med 21 20:00 Brufen 5 ml  [?]
+   102 21 med 20:00 Brufen 5 ml ## med 20:00 Brufen 5 ml
+(pt) dei brufen 5 ml às 8h da noite e às 8h da manhã  => brufen 5 @20:00; brufen 5 @08:00
+   104 15 med 08:00 Brufen 5 ml ## med 21 20:00 Brufen 5 ml  [?]
+   104 21 med 08:00 Brufen 5 ml ## med 20:00 Brufen 5 ml
+   103 15 med 21 20:00 Brufen 5 ml  [?]
+   103 21 med 20:00 Brufen 5 ml  [?]
+   102 15 med 08:00 Brufen 5 ml ## med 21 20:00 Brufen 5 ml  [?]
+   102 21 med 08:00 Brufen 5 ml ## med 20:00 Brufen 5 ml
+(pt) dei brufen 5 ml às 14h e às 6h  => brufen 5 @14:00; brufen 5 @06:00
+   104 15 med 06:00 Brufen 5 ml ## med 14:00 Brufen 5 ml
+   104 21 med 14:00 Brufen 5 ml ## med 18:00 Brufen 5 ml  [?]
+   103 15,21 med 14:00 Brufen 5 ml  [?]
+   102 15 med 06:00 Brufen 5 ml ## med 14:00 Brufen 5 ml
+   102 21 med 14:00 Brufen 5 ml ## med 18:00 Brufen 5 ml  [?]
+(pt) dei brufen 5 ml às 19h e às 7h  => ASK
+   104 15 med 07:00 Brufen 5 ml ## med 21 19:00 Brufen 5 ml  [?]
+   104 21 med 19:00 Brufen 5 ml ## med 19:00 Brufen 5 ml
+   103 15 med 21 19:00 Brufen 5 ml  [?]
+   103 21 med 19:00 Brufen 5 ml  [?]
+   102 15 med 07:00 Brufen 5 ml ## med 21 19:00 Brufen 5 ml  [?]
+   102 21 med 19:00 Brufen 5 ml ## med 19:00 Brufen 5 ml
+(pt) ben-u-ron 3 ml às 18h e às 9h  => ben-u-ron 3 @18:00; ben-u-ron 3 @09:00
+   104 15 med 09:00 Ben-u-ron 3 ml ## med 21 18:00 Ben-u-ron 3 ml  [?]
+   104 21 med 18:00 Ben-u-ron 3 ml ## med AGORA Ben-u-ron 3 ml
+   103 15 med 21 18:00 Ben-u-ron 3 ml  [?]
+   103 21 med 18:00 Ben-u-ron 3 ml  [?]
+   102 15 med 09:00 Ben-u-ron 3 ml ## med 21 18:00 Ben-u-ron 3 ml  [?]
+   102 21 med 18:00 Ben-u-ron 3 ml ## med AGORA Ben-u-ron 3 ml
+(pt) antibiótico 5 ml às 8h e às 20h  => antibiótico 5 @08:00; antibiótico 5 @20:00
+   104 15 med 08:00 Antibiótico 5 ml ## med 21 20:00 Antibiótico 5 ml  [?]
+   104 21 med 08:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+   103 15 med 08:00 Antibiótico 5 ml  [?]
+   103 21 med 20:00 Antibiótico 5 ml  [?]
+   102 15 med 08:00 Antibiótico 5 ml ## med 21 20:00 Antibiótico 5 ml  [?]
+   102 21 med 20:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+(en) antibiotic 5 ml at 8 and 8  => ASK
+   104 15 med 08:00 Antibiotic 5 ml ## med 08:00 Antibiotic 5 ml
+   104 21 med 20:00 Antibiotic 5 ml ## med 20:00 Antibiotic 5 ml
+   103 15 feed 08:00 m=bottle ml=5  [?]
+   103 21 feed 20:00 m=bottle ml=5  [?]
+   102 15 med 08:00 Antibiotic 5 ml ## med 08:00 Antibiotic 5 ml
+   102 21 med 20:00 Antibiotic 5 ml ## med 20:00 Antibiotic 5 ml
+(en) gave calpol 3 ml at 8 and 2  => ASK
+   104 15 med 08:00 Calpol 3 ml ## med 14:00 Calpol 3 ml  [?]
+   104 21 med 14:00 Calpol 3 ml ## med 20:00 Calpol 3 ml  [?]
+   103 15 med 08:00 Calpol 3 ml  [?]
+   103 21 med 20:00 Calpol 3 ml  [?]
+   102 15 med 08:00 Calpol 3 ml ## med 14:00 Calpol 3 ml  [?]
+   102 21 med 14:00 Calpol 3 ml ## med 20:00 Calpol 3 ml  [?]
+(es) antibiótico 5 ml a las 20h y a las 8h  => ASK
+   104 15 med 08:00 Antibiótico 5 ml ## med 21 20:00 Antibiótico 5 ml  [?]
+   104 21 med 20:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+   103 15 feed 21 20:00 m=bottle ml=5  [?]
+   103 21 feed 20:00 m=bottle ml=5  [?]
+   102 15 med 08:00 Antibiótico 5 ml ## med 21 20:00 Antibiótico 5 ml  [?]
+   102 21 med 20:00 Antibiótico 5 ml ## med 20:00 Antibiótico 5 ml
+(fr) antibiotique 5 ml à 20h et à 8h  => ASK
+   104 15 med 08:00 Antibiotique 5 ml ## med 21 20:00 Antibiotique 5 ml  [?]
+   104 21 med 20:00 Antibiotique 5 ml ## med 20:00 Antibiotique 5 ml
+   103 15 feed 21 20:00 m=bottle ml=5  [?]
+   103 21 feed 20:00 m=bottle ml=5  [?]
+   102 15 med 08:00 Antibiotique 5 ml ## med 21 20:00 Antibiotique 5 ml  [?]
+   102 21 med 20:00 Antibiotique 5 ml ## med 20:00 Antibiotique 5 ml
+(pt) troquei o lado, mamou 10 min à esquerda  => mamada 10
+   104 15,21 (nada)  [LISTA]
+   103 15 feed 14:50-22 AGORA m=breast s0=L s1=L lm=10 rm=0
+   103 21 feed 20:50-22 AGORA m=breast s0=L s1=L lm=10 rm=0
+   102 15,21 (nada)  [LISTA]
+(pt) mamou 10 min à direita, troquei o lado, mais 5 min à esquerda  => mamada
+   104 15,21 (nada)  [LISTA]
+   103 15 feed 14:50-22 AGORA m=breast s0=R s1=R lm=0 rm=10
+   103 21 feed 20:50-22 AGORA m=breast s0=R s1=R lm=0 rm=10
+   102 15,21 (nada)  [LISTA]
+(pt) esse biberão foi de 100 ml  => leite 100
+   104 15,21 (nada)  [LISTA]
+   103 15,21 feed AGORA m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100  [?]
+(pt) tenho o biberão pronto, bebeu 100  => leite 100
+   104 15,21 feed AGORA m=bottle ml=100  [?]
+   103 15,21 feed AGORA m=bottle ml=100  [?]
+   102 15,21 feed AGORA m=bottle ml=100  [?]
+95 mostradas de 95

@@ -1,0 +1,18 @@
+// node bat.js <versões> <ficheiro> [filtro] : corre cada frase pela barra com um diário rico, carrega no botão principal, recarrega e compara com o esperado.
+// esperado: "C 21T17:00 3 ml" muda só esse registo e o novo contém o texto; "D 21T17:00" apaga só esse; "N [texto]" só entra registo novo; "0" nada muda; "S" nada sai; "?" só mostrar
+const L=require('../e-verificador-104-2/lib'),path=require('path');const now0='2026-12-22T20:00:00Z';
+const M={pt:['Brufen','Ben-u-ron'],'pt-BR':['Alivium','Tylenol'],en:['Nurofen','Calpol'],es:['Dalsy','Apiretal'],fr:['Advil','Doliprane']};
+const SC=l=>{const[a,b]=M[l],d=l==='en'?'.':',';return[
+['feed',{m:'bottle',ml:120,milk:'formula'},'22T18:00'],['feed',{m:'breast',lm:10,rm:5},'22T19:00'],['med',{name:a,dose:'2 ml'},'22T17:00'],['nappy',{w:1,d:0},'22T16:30'],['nappy',{w:0,d:1},'22T12:00'],['sleep',{},'22T14:00','22T15:00'],['temp',{c:37.4},'22T13:00'],['feed',{m:'bottle',ml:90,milk:'formula'},'22T09:00'],
+['med',{name:a,dose:`2${d}5 ml`},'21T17:00'],['med',{name:b,dose:'3 ml'},'21T10:00'],['feed',{m:'bottle',ml:150,milk:'formula'},'21T08:00'],['feed',{m:'bottle',ml:110,milk:'formula'},'21T20:30'],['feed',{m:'breast',lm:12,rm:0},'21T15:00'],['nappy',{w:1,d:0},'21T11:00'],['nappy',{w:0,d:1},'21T19:00'],['sleep',{},'21T22:00','22T06:00'],['sleep',{},'21T13:00','21T14:30'],['temp',{c:38.1},'21T21:00'],
+['med',{name:a,dose:`1${d}5 ml`},'20T16:00'],['feed',{m:'bottle',ml:130,milk:'formula'},'20T09:30'],['temp',{c:37},'20T08:00']].map(([k,o,ts,end])=>({k,...o,ts,...(end?{end}:{})}))};
+(async()=>{const V=process.argv[2].split(','),F=require(path.resolve(process.argv[3])),re=process.argv[4]&&new RegExp(process.argv[4]);
+const br=await L.chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--no-proxy-server']});const srv={};for(const v of V)srv[v]=await L.serve(()=>L.DIR[v]);
+const tot={},bad={};for(const c of F){if(re&&!re.test(c.id+' '+c.l+' '+c.t))continue;for(const v of V){tot[v]=(tot[v]||0)+1;
+ let raw=c.r?c.r:SC(c.l);if(c.sem)raw=raw.filter(r=>!c.sem.includes(r.ts));const P=x=>Date.parse('2026-12-'+x+':00Z');const R=raw.map(r=>({...r,ts:P(r.ts),...(r.end?{end:P(r.end)}:{})}));
+ const{c:ctx,p}=await L.open(br,`http://127.0.0.1:${srv[v].address().port}/`,{st:L.store(R,c.l,c.s||{}),now:Date.parse(c.now||now0)});
+ try{const seen=await L.say(p,c.t),B=R.map(L.one).sort(),A=(await L.reloadDump(p)).map(L.one).sort();const out=B.filter(x=>!A.includes(x)),inn=A.filter(x=>!B.includes(x));
+ const T=s=>s.replace('T',' ');const has=(x,ts)=>x.split(' ').slice(1,3).join(' ').startsWith(T(ts));const e=c.e.split(' '),k=e[0];let ok;const txt=s=>s.split('&').every(q=>inn.some(x=>x.includes(q.trim())));
+ if(k==='C')ok=out.length===1&&has(out[0],e[1])&&inn.length===1&&txt(e.slice(2).join(' '));else if(k==='D')ok=out.length===1&&has(out[0],e[1])&&!inn.length;else if(k==='N')ok=!out.length&&inn.length>0&&(!e[1]||txt(e.slice(1).join(' ')));else if(k==='0')ok=!out.length&&!inn.length;else if(k==='S')ok=!out.length;else ok=false;
+ const warn=k!=='?'&&!ok;if(!ok)bad[v]=(bad[v]||0)+1;if(!ok||process.env.TUDO)console.log(`${ok?'ok ':'MAU'} ${v} [${c.id}] (${c.l}) «${c.t}» esp: ${c.e}\n     ${out.length?'SAIU '+out.join(' ## ')+'  ':''}ENTROU ${inn.join(' ## ')||'(nada)'}\n     folha: ${seen.join(' >> ').slice(0,+process.env.N||420)}${p.errs.length?'\n     ERROS '+p.errs:''}`)}catch(e){bad[v]=(bad[v]||0)+1;console.log(`EXC ${v} [${c.id}] ${c.t} ${e.message.slice(0,150)}`)}await ctx.close()}}
+for(const v of V)console.log(`versão ${v}: ${tot[v]} frases, ${bad[v]||0} fora do esperado`);await br.close();process.exit(0)})();

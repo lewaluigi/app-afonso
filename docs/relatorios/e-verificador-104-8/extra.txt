@@ -1,0 +1,31 @@
+pt|A|fralda às 9 engasgou-se às 10 caiu da cama às 11 bebeu 90 ml às 12
+br|A|fralda às 9 engasgou às 10 caiu da cama às 11 tomou 90 ml às 12
+en|A|nappy at 9 choked at 10 fell off the bed at 11 bottle at 12
+es|A|pañal a las 9 se atragantó a las 10 se cayó de la cama a las 11 biberón a las 12
+fr|A|couche à 9h s'est étouffé à 10h il est tombé du lit à 11h biberon à 12h
+pt|A|caiu do sofá às 10 e bateu com a cabeça. às 11 não acordava. fralda às 12
+pt|A|mamou às 10. desmaiou às 11
+pt|A|caiu às 11 do sofá
+pt|A|quase sufocou com o leite
+en|A|slept 9 to 10. he's turned blue. nappy at 11
+en|N|slept 9 to 10. nappy at 11
+pt|N|mamou às 9. mudei a fralda às 10. dormiu às 11
+pt|A|deixei cair o Tomás
+pt|A|bebeu água às 9 caiu do triciclo às 10 mudei a fralda às 11
+pt|AM|caiu da cama às 9, dei 5 ml de brufen às 10, ficou roxo às 11, dei 3 ml de ben-u-ron às 12
+br|AM|caiu do berço às 9, dei 5 ml de dipirona às 10, ficou molinho às 11, troquei a fralda às 12
+en|AM|fell off the bed at 9, gave 5 ml of calpol at 10, went limp at 11, gave 5 ml of nurofen at 12
+es|AM|se cayó de la cama a las 9, le di 5 ml de dalsy a las 10, se desmayó a las 11, pañal a las 12
+fr|AM|tombé du lit à 9h, donné 5 ml de doliprane à 10h, évanoui à 11h, couche à 12h
+pt|AM|dei brufen às 10 caiu da cama às 11 dei brufen às 12
+pt|AM|está roxo dei 5 ml de brufen às 11
+pt|AM|não acorda dei-lhe 2,5 ml de ben-u-ron às 9 e mamou às 10
+en|AM|won't wake up gave 2.5 ml calpol at 9 and fed at 10
+es|AM|no se despierta le di 2,5 ml de apiretal a las 9 y tomó 90 ml a las 10
+fr|AM|ne se réveille pas donné 2,5 ml de doliprane à 9h et bu 90 ml à 10h
+br|AM|não acorda dei 2,5 ml de tylenol às 9 e mamou às 10
+pt|AM|engoliu uma pilha às 9, caiu da cama às 10, desmaiou às 11, bebeu lixívia às 12, fralda às 13
+pt|A|caiu da cama às 8, engoliu uma pilha às 9, ficou roxo às 10, desmaiou às 11, caiu do sofá às 12, não respira às 13, caiu da cadeira às 14, fralda às 14h30
+en|A|fell off the bed at 8, went blue at 9, fell off the sofa at 10, fainted at 11, fell off the chair at 12, not breathing at 1pm, fell down the stairs at 2pm, nappy at 2:30pm
+pt|A|caiu da cama às 9 e mudei a fralda às 10 e caiu do sofá às 11 e bebeu 90 ml às 12
+pt|A|mudei a fralda às 9, caiu da cama, dormiu das 10 às 11, está muito mole, bebeu 60 ml às 12

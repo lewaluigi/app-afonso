@@ -1,0 +1,16 @@
+// app reinstalada (com registos recuperados ou vazia), ninguém escolhido, chega um convite: todas as saídas
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');const W=process.argv[2];
+(async()=>{const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(W,p),(e,b)=>{r.writeHead(e?404:200,{'content-type':/js$/.test(p)?'text/javascript':/css$/.test(p)?'text/css':'text/html'});r.end(b)})});await new Promise(k=>s.listen(0,'127.0.0.1',k));const url=`http://127.0.0.1:${s.address().port}/`,b=await chromium.launch(),C='AF2.'+'inventado'.repeat(5).slice(0,43);
+for(const dados of process.argv[3]?[false]:[true,false])for(const saida of['Agora não','fora da folha','Escape','voltar','abrir outra vez']){
+ const c=await b.newContext({viewport:{width:411,height:860},locale:'pt-PT',serviceWorkers:'block'}),p=await c.newPage(),er=[],fora=[];p.on('pageerror',e=>er.push(e.message));await c.route(u=>u.hostname!=='127.0.0.1',r=>{fora.push(r.request().url().slice(0,60));r.abort()});
+ await p.goto(url);await p.waitForTimeout(700);
+ if(dados){await p.evaluate(()=>{setS({name:'Bebé',dob:'2026-08-01'},true);for(let i=0;i<12;i++)put({id:'n'+i,k:'nappy',ts:Date.now()-i*36e5,w:1},true)});await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(900)}
+ const e=()=>p.evaluate(()=>({aberta:document.body.classList.contains('open'),folha:document.body.classList.contains('open')?document.querySelector('#sheet').innerText.replace(/\s+/g,' ').slice(0,46):'',me,registos:[...recs.values()].filter(r=>r.k==='nappy').length,familia:!!syncCfg,pendente:!!pendingJoin}));
+ const L=[['início',await e()]];await p.evaluate(c=>{joinSheet(c)},C);await p.waitForTimeout(400);L.push(['convite',await e()]);
+ if(saida==='Agora não')await p.click('#sheet [data-a="close"]');else if(saida==='fora da folha')await p.mouse.click(200,8);else if(saida==='Escape')await p.keyboard.press('Escape');else if(saida==='voltar')await p.evaluate(()=>history.back());else await p.reload();
+ await p.waitForTimeout(700);L.push([saida,await e()]);if(!p.url().startsWith(url))L.push(['saiu da app',p.url()]);
+ // sai da folha como uma pessoa: escolher «Pai», ou acabar as boas-vindas
+ const x=await p.$('#sheet [data-a="setme"]');if(x){await x.click();await p.waitForTimeout(500)}L.push([x?'escolher quem regista':'sem botão de escolher',await e()]);
+ if((await e()).me){const f=await p.$('body.open #sheet [data-a="close"]');if(f){await f.click();await p.waitForTimeout(500);L.push(['fechar a folha seguinte',await e()])}await p.evaluate(()=>{tab='more';msub='family';render(true)});await p.waitForTimeout(700);const w=await p.evaluate(()=>{const q=document.querySelector('#view [data-a="qrread"]');if(!q)return'sem botão';q.scrollIntoView({block:'center'});const r=q.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return q===t||q.contains(t)?'livre':'tapado'});L.push(['Ler QR',w])}
+ console.log(`# ${dados?'com registos recuperados':'vazia'} · ${saida} · erros ${er.length} · pedidos para fora ${fora.length}`);for(const l of L)console.log('  ',l[0],JSON.stringify(l[1]));await c.close()}
+await b.close();s.close()})()

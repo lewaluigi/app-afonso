@@ -1,0 +1,30 @@
+pt|T|bebeu lixívia
+pt|T|engoliu uma pilha de botão
+pt|T|apanhou o frasco do ben-u-ron e bebeu tudo
+pt|T|comeu um comprimido da avó
+pt|T|meteu detergente da máquina na boca e está inconsciente
+pt|T|bebeu um bocado de álcool gel e está a respirar mal
+pt|T|a menina engoliu a cápsula da máquina da loiça
+br|T|tomou água sanitária
+br|T|engoliu uma bateria de relógio
+br|T|bebeu desinfetante e tá desmaiado
+br|T|comeu veneno de rato
+br|T|colocou naftalina na boca
+en|T|drank some bleach
+en|T|swallowed a button battery
+en|T|he ate a dishwasher tablet and is unconscious
+en|T|she got into the calpol and drank the whole bottle
+en|T|swallowed one of grandma's pills
+en|T|licked the toilet cleaner
+es|T|bebió lejía
+es|T|se tragó una pila
+es|T|se comió una pastilla de la abuela
+es|T|se ha bebido el bote de dalsy entero
+es|T|chupó el detergente y está inconsciente
+es|T|ha tragado limpiacristales y respira mal
+fr|T|il a bu de la javel
+fr|T|elle a avalé une pile bouton
+fr|T|il a mangé un comprimé de mamie
+fr|T|elle a bu tout le flacon de doliprane
+fr|T|il a léché le produit vaisselle et il est inconscient
+fr|T|avalé une capsule de lessive et respire mal

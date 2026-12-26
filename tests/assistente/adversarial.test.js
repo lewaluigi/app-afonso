@@ -76,7 +76,7 @@ const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') 
         const p = await mk(); await baby(p); if (fam) { await p.evaluate(async s => { cloudAttach(await cloudFromSecret(s)); await cloudSync(); }, 'e'.repeat(43)); }
         const q = await p.context().newPage(); await q.goto(url); await q.waitForTimeout(500);
         const n = (w, id) => w.evaluate(id => { put({ id, k: 'nappy', ts: Date.now(), w: 1 }); }, id), ids = w => w.evaluate(() => [...recs.values()].filter(r => r.k === 'nappy' && !r.del).map(r => r.id).sort().join());
-        for (const id of ['j1', 'j2', 'j3']) await n(p, id); await n(q, 'j4'); await n(p, 'j5'); await p.waitForTimeout(300); const t = 'bia1,j1,j2,j3,j4,j5';
+        for (const id of ['j1', 'j2', 'j3']) await n(p, id); await n(q, 'j4'); await n(p, 'j5'); const t = 'bia1,j1,j2,j3,j4,j5'; for (let i = 0; i < 100 && (await ids(p) !== t || await ids(q) !== t); i++) await p.waitForTimeout(100); // (o aviso entre janelas demora com o processador ocupado)
         ok('duas janelas' + (fam ? ' com família' : '') + ': cada uma mostra o que a outra registou', await ids(p) === t && await ids(q) === t, [await ids(p), await ids(q)]);
         // the event has not arrived: the write itself must look at the disk first
         const r = await p.evaluate(() => { const b = bucketOf(recs.get('j1')), L = LS.get('b:' + b); L.push({ id: 'j6', k: 'nappy', ts: Date.now(), w: 1, u: Date.now() }); L.find(x => x.id === 'j2').w = 0; L.find(x => x.id === 'j2').u += 1e4; localStorage.setItem(LS.pre + 'b:' + b, JSON.stringify(L)); put({ id: 'j7', k: 'nappy', ts: Date.now(), w: 1 }, true); const D = LS.get('b:' + b); return [D.map(x => x.id).sort().join(), D.find(x => x.id === 'j2').w]; });

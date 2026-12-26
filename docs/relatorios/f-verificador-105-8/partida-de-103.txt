@@ -1,0 +1,42 @@
+✓ T-106r: a recomposição é a mesma em app.js e i18n.js
+✓ T-106r ?code=abc, 150 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 150 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 150 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 150 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?a=feed, 150 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?a=feed, 150 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?a=feed, 150 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?a=feed, 150 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?code=abc, 400 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 400 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 400 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 400 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?a=feed, 400 ms: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?a=feed, 400 ms: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?a=feed, 400 ms, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?a=feed, 400 ms: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?code=abc, 100 ms, ficam velhos app.js: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 100 ms, ficam velhos app.js: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 100 ms, ficam velhos app.js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 100 ms, ficam velhos app.js: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?a=feed, 100 ms, ficam velhos app.js: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?a=feed, 100 ms, ficam velhos app.js: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?a=feed, 100 ms, ficam velhos app.js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?a=feed, 100 ms, ficam velhos app.js: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?code=abc, 100 ms, ficam velhos (i18n|ledger|askdata).js: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?code=abc, 100 ms, ficam velhos (i18n|ledger|askdata).js: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?code=abc, 100 ms, ficam velhos (i18n|ledger|askdata).js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?code=abc, 100 ms, ficam velhos (i18n|ledger|askdata).js: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-106r ?a=feed, 100 ms, ficam velhos (i18n|ledger|askdata).js: na abertura a seguir à atualização os registos estão no ecrã
+✓ T-106r ?a=feed, 100 ms, ficam velhos (i18n|ledger|askdata).js: o ecrã nunca fica vazio mais de 5 s
+✓ T-106r ?a=feed, 100 ms, ficam velhos (i18n|ledger|askdata).js, sem rede: ou abre com os registos ou diz que a atualização ficou a meio, nunca em branco
+✓ T-106r ?a=feed, 100 ms, ficam velhos (i18n|ledger|askdata).js: com rede outra vez, os registos voltam todos ao ecrã
+✓ T-104q: sem salvar.js na primeira vez, o app.js dá por isso e volta a carregar
+✓ T-104q: sem periodos.js na primeira vez, o app.js dá por isso e volta a carregar
+✓ T-104z (pt): com a rede lenta, uma frase em vez de um ecrã vazio, e sai quando a app abre
+✓ T-104z (pt-BR): com a rede lenta, uma frase em vez de um ecrã vazio, e sai quando a app abre
+✓ T-104z (en): com a rede lenta, uma frase em vez de um ecrã vazio, e sai quando a app abre
+✓ T-104z (es): com a rede lenta, uma frase em vez de um ecrã vazio, e sai quando a app abre
+✓ T-104z (fr): com a rede lenta, uma frase em vez de um ecrã vazio, e sai quando a app abre
+
+40/40 passaram

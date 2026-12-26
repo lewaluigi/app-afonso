@@ -1,0 +1,65 @@
+[
+{
+"103": {
+"inn": [
+"feed 21 22:00 m=bottle ml=120",
+"feed 21 22:00 m=bottle ml=20",
+"med 21 23:00 name=Ben-u-ron dose=3 ml"
+],
+"out": [],
+"seen": [
+"Que leite nos dois biberões? | Cancelar | Fórmula | Leite materno | Escolher em separado | Saltar | Guardar já | 1 de 1",
+"Percebi 3 registos | Cancelar | 1 parte ficou por perceber | às 22h bebeu 120 ml e vomitou 20 ml, às 23h dei 3 ml de ben-u-ron | Corrigir o texto | Biberão · 120 ml | Ontem | × | Biberão · 20 ml | Ontem | × | Não percebi: «vomitou 20 ml» | Ontem | Registar | × | Ben-u-ron | 3 ml · dado | Ontem | × | Guardar 3 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"104": {
+"inn": [
+"feed 21 22:00 m=bottle ml=120",
+"note 22 00:30 text=vomitou 20 ml, às 23h dei 3 ml de ben-u-ron"
+],
+"out": [],
+"seen": [
+"Que leite? | Cancelar | Biberão · 120 ml · 22:00 | Fórmula | Leite materno | Saltar | Guardar já | 1 de 1",
+"Percebi 2 registos | Cancelar | às 22h bebeu 120 ml e vomitou 20 ml, às 23h dei 3 ml de ben-u-ron | Corrigir o texto | Biberão · 120 ml | Ontem | × | Nota | vomitou 20 ml, às 23h dei 3 ml de ben-u-ron | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"l": "pt",
+"t": "às 22h bebeu 120 ml e vomitou 20 ml, às 23h dei 3 ml de ben-u-ron",
+"e": "leite 120; ben-u-ron 3 @23:00",
+"h": "00:30"
+},
+{
+"103": {
+"inn": [
+"med 21 23:00 name=Ben-u-ron dose=3 ml",
+"med 21 22:00 name=Brufen não quis mamar dose=3 ml"
+],
+"out": [],
+"seen": [
+"Percebi 2 registos | Cancelar | 1 parte ficou por perceber | dei brufen 3 ml às 22h e não quis mamar, às 23h dei ben-u-ron 3 ml | Corrigir o texto | Brufen não quis mamar | 3 ml · dado | Ontem | × | Não percebi: «mamar» | Ontem | Registar | × | Ben-u-ron | 3 ml · dado | Ontem | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"104": {
+"inn": [
+"med 21 22:00 name=Brufen dose=3 ml",
+"note 22 00:30 text=não quis mamar, às 23h dei ben-u-ron 3 ml"
+],
+"out": [],
+"seen": [
+"Percebi 2 registos | Cancelar | dei brufen 3 ml às 22h e não quis mamar, às 23h dei ben-u-ron 3 ml | Corrigir o texto | Brufen | 3 ml · dado | Ontem | × | Nota | não quis mamar, às 23h dei ben-u-ron 3 ml | Hoje | × | Guardar 2 registos | Toca num registo para o corrigir. Confirma as horas. | Percebi mal",
+"TOAST "
+],
+"errs": []
+},
+"l": "pt",
+"t": "dei brufen 3 ml às 22h e não quis mamar, às 23h dei ben-u-ron 3 ml",
+"e": "brufen 3 @22:00; ben-u-ron 3 @23:00",
+"h": "00:30"
+}
+]

@@ -1,0 +1,11 @@
+  DIF #5 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-05 refeições: esperado 4 refeições · 240 ml | app 3 refeições · 180 ml
+  DIF #5 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-03 refeições: esperado 4 refeições · 0 ml | app 3 refeições · 0 ml
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-05 refeições: esperado 2 refeições · 0 ml | app 1 refeições · 0 ml
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-04 refeições: esperado 5 refeições · 190 ml | app 4 refeições · 190 ml
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-03 sono: esperado 7h 01m sono | app 6h 01m sono
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-03 fraldas: esperado 2 / 5 xixi / cocó | app 2 / 4 xixi / cocó
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-02 sono: esperado 10h 44m sono | app 10h 20m sono
+  DIF #13 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-02 longo: esperado 17h 41m mais longo | app 17h 21m mais longo
+  DIF #21 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-04 sono: esperado 46m sono | app 0m sono
+  DIF #21 America/Santiago 2026-09-09T18:07:00Z dia 2026-09-04 longo: esperado 8h 14m mais longo | app 0m mais longo
+versão 104: 24 conjuntos, 3900 comparações, 10 diferenças

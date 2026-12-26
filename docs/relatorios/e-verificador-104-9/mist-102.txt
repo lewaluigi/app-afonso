@@ -1,0 +1,235 @@
+✓ só answer.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só answer.js velho [texto]: T-104p um peso não para a app
+✓ só answer.js velho [texto]: nada gravado sem confirmação
+✓ só answer.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só answer.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só answer.js velho [conversa]: T-104p um peso não para a app
+✓ só answer.js velho [conversa]: nada gravado sem confirmação
+✓ só answer.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css velho [texto]: a app abre com alguma coisa no ecrã
+✓ só app.css velho [texto]: T-104p um peso não para a app
+✓ só app.css velho [texto]: nada gravado sem confirmação
+✓ só app.css velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.css velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.css velho [conversa]: T-104p um peso não para a app
+✓ só app.css velho [conversa]: nada gravado sem confirmação
+✓ só app.css velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só app.js velho [texto]: T-104p um peso não para a app
+✓ só app.js velho [texto]: nada gravado sem confirmação
+✓ só app.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só app.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.js velho [conversa]: T-104p um peso não para a app
+✓ só app.js velho [conversa]: nada gravado sem confirmação
+✓ só app.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só askdata.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só askdata.js velho [texto]: T-104p um peso não para a app
+✓ só askdata.js velho [texto]: nada gravado sem confirmação
+✓ só askdata.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só askdata.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só askdata.js velho [conversa]: T-104p um peso não para a app
+✓ só askdata.js velho [conversa]: nada gravado sem confirmação
+✓ só askdata.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só assist.js velho [texto]: T-104p um peso não para a app
+✓ só assist.js velho [texto]: nada gravado sem confirmação
+✓ só assist.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só assist.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só assist.js velho [conversa]: T-104p um peso não para a app
+✓ só assist.js velho [conversa]: nada gravado sem confirmação
+✓ só assist.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só backup.js velho [texto]: T-104p um peso não para a app
+✓ só backup.js velho [texto]: nada gravado sem confirmação
+✓ só backup.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só backup.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só backup.js velho [conversa]: T-104p um peso não para a app
+✓ só backup.js velho [conversa]: nada gravado sem confirmação
+✓ só backup.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só cloud.js velho [texto]: diz que a atualização ficou a meio
+✓ só cloud.js velho [conversa]: diz que a atualização ficou a meio
+✓ só conversa.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só conversa.js velho [texto]: T-104p um peso não para a app
+✓ só conversa.js velho [texto]: nada gravado sem confirmação
+✓ só conversa.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só conversa.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só conversa.js velho [conversa]: T-104p um peso não para a app
+✓ só conversa.js velho [conversa]: nada gravado sem confirmação
+✓ só conversa.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js velho [texto]: T-104p um peso não para a app
+✓ só corrigir.js velho [texto]: nada gravado sem confirmação
+✓ só corrigir.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só corrigir.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js velho [conversa]: T-104p um peso não para a app
+✓ só corrigir.js velho [conversa]: nada gravado sem confirmação
+✓ só corrigir.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só extras.js velho [texto]: T-104p um peso não para a app
+✓ só extras.js velho [texto]: nada gravado sem confirmação
+✓ só extras.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só extras.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só extras.js velho [conversa]: T-104p um peso não para a app
+✓ só extras.js velho [conversa]: nada gravado sem confirmação
+✓ só extras.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só frases.js velho [texto]: T-104p um peso não para a app
+✓ só frases.js velho [texto]: nada gravado sem confirmação
+✓ só frases.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só frases.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só frases.js velho [conversa]: T-104p um peso não para a app
+✓ só frases.js velho [conversa]: nada gravado sem confirmação
+✓ só frases.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só i18n.js velho [texto]: T-104p um peso não para a app
+✓ só i18n.js velho [texto]: nada gravado sem confirmação
+✓ só i18n.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só i18n.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só i18n.js velho [conversa]: T-104p um peso não para a app
+✓ só i18n.js velho [conversa]: nada gravado sem confirmação
+✓ só i18n.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só index.html velho [texto]: diz que a atualização ficou a meio
+✓ só index.html velho [conversa]: diz que a atualização ficou a meio
+✓ só jsqr.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js velho [texto]: T-104p um peso não para a app
+✓ só jsqr.js velho [texto]: nada gravado sem confirmação
+✓ só jsqr.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só jsqr.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js velho [conversa]: T-104p um peso não para a app
+✓ só jsqr.js velho [conversa]: nada gravado sem confirmação
+✓ só jsqr.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só kb.js velho [texto]: T-104p um peso não para a app
+✓ só kb.js velho [texto]: nada gravado sem confirmação
+✓ só kb.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só kb.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só kb.js velho [conversa]: T-104p um peso não para a app
+✓ só kb.js velho [conversa]: nada gravado sem confirmação
+✓ só kb.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só lang.js velho [texto]: T-104p um peso não para a app
+✓ só lang.js velho [texto]: nada gravado sem confirmação
+✓ só lang.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só lang.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só lang.js velho [conversa]: T-104p um peso não para a app
+✓ só lang.js velho [conversa]: nada gravado sem confirmação
+✓ só lang.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js velho [texto]: diz que a atualização ficou a meio
+✓ só ledger.js velho [conversa]: diz que a atualização ficou a meio
+✓ só medidas.js velho [texto]: diz que a atualização ficou a meio
+✓ só medidas.js velho [conversa]: diz que a atualização ficou a meio
+✓ só nano.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só nano.js velho [texto]: T-104p um peso não para a app
+✓ só nano.js velho [texto]: nada gravado sem confirmação
+✓ só nano.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nano.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só nano.js velho [conversa]: T-104p um peso não para a app
+✓ só nano.js velho [conversa]: nada gravado sem confirmação
+✓ só nano.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só nlu.js velho [texto]: T-104p um peso não para a app
+✓ só nlu.js velho [texto]: nada gravado sem confirmação
+✓ só nlu.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só nlu.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só nlu.js velho [conversa]: T-104p um peso não para a app
+✓ só nlu.js velho [conversa]: nada gravado sem confirmação
+✓ só nlu.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só palavras.js velho [texto]: a app abre com alguma coisa no ecrã
+✓ só palavras.js velho [texto]: T-104p um peso não para a app
+✓ só palavras.js velho [texto]: nada gravado sem confirmação
+✓ só palavras.js velho [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só palavras.js velho [conversa]: a app abre com alguma coisa no ecrã
+✓ só palavras.js velho [conversa]: T-104p um peso não para a app
+✓ só palavras.js velho [conversa]: nada gravado sem confirmação
+✓ só palavras.js velho [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só periodos.js velho [texto]: diz que a atualização ficou a meio
+✓ só periodos.js velho [conversa]: diz que a atualização ficou a meio
+✓ só rede.js velho [texto]: diz que a atualização ficou a meio
+✓ só rede.js velho [conversa]: diz que a atualização ficou a meio
+✓ só salvar.js velho [texto]: diz que a atualização ficou a meio
+✓ só salvar.js velho [conversa]: diz que a atualização ficou a meio
+✓ só vozfix.js velho [texto]: diz que a atualização ficou a meio
+✓ só vozfix.js velho [conversa]: diz que a atualização ficou a meio
+✓ só answer.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só answer.js novo [texto]: T-104p um peso não para a app
+✓ só answer.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só answer.js novo [conversa]: T-104p um peso não para a app
+✓ só app.css novo [texto]: a app abre com alguma coisa no ecrã
+✓ só app.css novo [texto]: T-104p um peso não para a app
+✓ só app.css novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só app.css novo [conversa]: T-104p um peso não para a app
+✓ só app.js novo [texto]: diz que a atualização ficou a meio
+✓ só app.js novo [conversa]: diz que a atualização ficou a meio
+✓ só askdata.js novo [texto]: diz que a atualização ficou a meio
+✓ só askdata.js novo [conversa]: diz que a atualização ficou a meio
+✓ só assist.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só assist.js novo [texto]: T-104p um peso não para a app
+✓ só assist.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só assist.js novo [conversa]: T-104p um peso não para a app
+✓ só backup.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só backup.js novo [texto]: T-104p um peso não para a app
+✓ só backup.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só backup.js novo [conversa]: T-104p um peso não para a app
+✓ só cloud.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só cloud.js novo [texto]: T-104p um peso não para a app
+✓ só cloud.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só cloud.js novo [conversa]: T-104p um peso não para a app
+✓ só conversa.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só conversa.js novo [texto]: T-104p um peso não para a app
+✓ só conversa.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só conversa.js novo [conversa]: T-104p um peso não para a app
+✓ só corrigir.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js novo [texto]: T-104p um peso não para a app
+✓ só corrigir.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só corrigir.js novo [conversa]: T-104p um peso não para a app
+✓ só extras.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só extras.js novo [texto]: T-104p um peso não para a app
+✓ só extras.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só extras.js novo [conversa]: T-104p um peso não para a app
+✓ só frases.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só frases.js novo [texto]: T-104p um peso não para a app
+✓ só frases.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só frases.js novo [conversa]: T-104p um peso não para a app
+✓ só i18n.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só i18n.js novo [texto]: T-104p um peso não para a app
+✓ só i18n.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só i18n.js novo [conversa]: T-104p um peso não para a app
+✓ só index.html novo [texto]: a app abre com alguma coisa no ecrã
+✓ só index.html novo [texto]: T-104p um peso não para a app
+✓ só index.html novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só index.html novo [conversa]: T-104p um peso não para a app
+✓ só jsqr.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js novo [texto]: T-104p um peso não para a app
+✓ só jsqr.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só jsqr.js novo [conversa]: T-104p um peso não para a app
+✓ só kb.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só kb.js novo [texto]: T-104p um peso não para a app
+✓ só kb.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só kb.js novo [conversa]: T-104p um peso não para a app
+✓ só lang.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só lang.js novo [texto]: T-104p um peso não para a app
+✓ só lang.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só lang.js novo [conversa]: T-104p um peso não para a app
+✓ só ledger.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só ledger.js novo [texto]: T-104p um peso não para a app
+✓ só ledger.js novo [texto]: nada gravado sem confirmação
+✓ só ledger.js novo [texto]: a toma pede confirmação ou a app diz que não a registou
+✓ só ledger.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só ledger.js novo [conversa]: T-104p um peso não para a app
+✓ só ledger.js novo [conversa]: nada gravado sem confirmação
+✓ só ledger.js novo [conversa]: a toma pede confirmação ou a app diz que não a registou
+✓ só medidas.js novo [texto]: a app abre com alguma coisa no ecrã
+✓ só medidas.js novo [texto]: T-104p um peso não para a app
+✓ só medidas.js novo [conversa]: a app abre com alguma coisa no ecrã
+✓ só medidas.js novo [conversa]: T-104p um peso não para a app
+✓ só nano.js novo [texto]: a app abre com alguma coisa no ecrã
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/v8/ver104q/tests/assistente/salvar2/misturas.js:34:28 {
+  log: []
+}
+
+Node.js v22.23.5

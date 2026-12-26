@@ -1,0 +1,357 @@
+* pt «a sopa queimou-se e não lhe dei a vitamina» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=a sopa queimouse e não lhe dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «a sopa queimou-se e não lhe dei a vitamina» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=a sopa queimouse e não lhe dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «jantei e não lhe dei brufen» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=jantei e não lhe dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «jantei e não lhe dei brufen» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=jantei e não lhe dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «acordei tarde e não dei o antibiótico das oito» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=acordei tarde e não dei o antibiótico das 8  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «acordei tarde e não dei o antibiótico das oito» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=acordei tarde e não dei o antibiótico das 8  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «a mana tomou brufen e ele não tomou» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=a mana tomou brufen e ele não tomou
+* pt «a mana tomou brufen e ele não tomou» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=a mana tomou brufen e ele não tomou
+* pt «mamou às nove, não quer dormir e troquei-lhe a fralda» ||     NOVA   breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=0
+* pt «mamou às nove, não quer dormir e troquei-lhe a fralda» ||     ANT    breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=0
+* pt «mamou às nove, vou às compras e troquei-lhe a fralda» ||     NOVA   breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=0
+* pt «mamou às nove, vou às compras e troquei-lhe a fralda» ||     ANT    breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=0
+* pt «mamou às nove, o jantar estava bom e fomos ao pediatra» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Pediatra  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, o jantar estava bom e fomos ao pediatra» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Pediatra  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a creche ligou e fomos ao hospital» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Hospital  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a creche ligou e fomos ao hospital» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Hospital  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, amanhã vamos à praia e levou a vacina» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, amanhã vamos à praia e levou a vacina» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, jantei e chorou muito» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=jantei e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, jantei e chorou muito» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=jantei e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a sopa queimou-se e chorou muito» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=a sopa queimouse e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a sopa queimou-se e chorou muito» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=a sopa queimouse e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e chorou a noite toda» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=estou cansada e chorou a noite  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e chorou a noite toda» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=estou cansada e chorou a noite  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, está frio e levou a vacina» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Está frio e levou a vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, está frio e levou a vacina» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Está frio e levou a vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «bebeu 120 e o jantar estava bom e esteve de barriga para baixo dez minutos» ||     NOVA   bottle 22 15:30  ml=120 ; tummy 22 15:21 -15:30
+* pt «bebeu 120 e o jantar estava bom e esteve de barriga para baixo dez minutos» ||     ANT    bottle 22 15:30  ml=120 ; tummy 22 15:20 -15:30
+* pt «mamou às nove, fui à casa de banho e caiu da cama» ||     NOVA   {Na frase há mais do que ficou nos registos: banho} [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu da cama  «Não percebi nenhum
+* pt «mamou às nove, fui à casa de banho e caiu da cama» ||     ANT    {Na frase há mais do que ficou nos registos: banho} [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu da cama  «Não percebi nenhum
+* pt «mamou às nove, o telefone tocou e caiu da cama» ||     NOVA   [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu da cama  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, o telefone tocou e caiu da cama» ||     ANT    [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu da cama  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a avó chegou e engoliu uma pilha» ||     NOVA   [AVISO SEV 112,800250250] breast 22 09:00 -09:00 ; note 22 15:30  text=Engoliu uma pilha  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a avó chegou e engoliu uma pilha» ||     ANT    [AVISO SEV 112,800250250] breast 22 09:00 -09:00 ; note 22 15:30  text=Engoliu uma pilha  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «bebeu 120 às nove, o irmão distraiu-se e engoliu uma pilha» ||     NOVA   [AVISO SEV 112,800250250] bottle 22 09:00  ml=120 ; note 22 15:30  text=Engoliu uma pilha  «Não percebi nenhum medicamento nesta frase. | Regist
+* pt «bebeu 120 às nove, o irmão distraiu-se e engoliu uma pilha» ||     ANT    [AVISO SEV 112,800250250] bottle 22 09:00  ml=120 ; note 22 15:30  text=Engoliu uma pilha  «Não percebi nenhum medicamento nesta frase. | Regist
+* pt «bebeu 120 às nove, estive ao telefone e bebeu lixívia» ||     NOVA   [AVISO SEV 112,800250250] bottle 22 09:00  ml=120 ; note 22 15:30  text=Bebeu lixívia  «Não percebi nenhum medicamento nesta frase. | Registar toma 
+* pt «bebeu 120 às nove, estive ao telefone e bebeu lixívia» ||     ANT    [AVISO SEV 112,800250250] bottle 22 09:00  ml=120 ; note 22 15:30  text=Bebeu lixívia  «Não percebi nenhum medicamento nesta frase. | Registar toma 
+* pt «mamou às nove e bebeu lixívia» ||     NOVA   [AVISO SEV 112,800250250] breast 22 09:00 -09:00 ; note 22 15:30  text=Bebeu lixívia  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove e bebeu lixívia» ||     ANT    [AVISO SEV 112,800250250] breast 22 09:00 -09:00 ; note 22 15:30  text=Bebeu lixívia  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove e caiu do sofá» ||     NOVA   [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu do sofá  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove e caiu do sofá» ||     ANT    [AVISO 112,808242424] breast 22 09:00 -09:00 ; note 22 15:30  text=Caiu do sofá  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «dei 5 ml de brufen às nove, fui à cozinha e caiu do sofá» ||     NOVA   {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu do sofá  «Não percebi outro medicamento nesta frase. |
+* pt «dei 5 ml de brufen às nove, fui à cozinha e caiu do sofá» ||     ANT    {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu do sofá  «Não percebi outro medicamento nesta frase. |
+* pt «dei brufen às nove, o telefone tocou e caiu da cama» ||     NOVA   {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu da cama  «Não percebi outro medicamento nesta frase. | Regista
+* pt «dei brufen às nove, o telefone tocou e caiu da cama» ||     ANT    {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu da cama  «Não percebi outro medicamento nesta frase. | Regista
+* pt «dei brufen às nove, fui à cozinha e bebeu lixívia» ||     NOVA   {+FALTA TOMA?} [AVISO SEV 112,800250250] med 22 09:00  name=Brufen ; note 22 15:30  text=Bebeu lixívia  «Não percebi outro medicamento nesta frase. | R
+* pt «dei brufen às nove, fui à cozinha e bebeu lixívia» ||     ANT    {+FALTA TOMA?} [AVISO SEV 112,800250250] med 22 09:00  name=Brufen ; note 22 15:30  text=Bebeu lixívia  «Não percebi outro medicamento nesta frase. | R
+* pt «dei brufen às nove e caiu do sofá» ||     NOVA   {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu do sofá  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove e caiu do sofá» ||     ANT    {+FALTA TOMA?} [AVISO 112,808242424] med 22 09:00  name=Brufen ; note 22 15:30  text=Caiu do sofá  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «o irmão toma antibiótico e ele tomou brufen às oito» ||     NOVA c med 22 08:00  name=Brufen ; med 22 08:00  name=Irmão antibiótico
+* pt «o irmão toma antibiótico e ele tomou brufen às oito» ||     NOVA t med 22 08:00  name=Brufen ; med 22 15:30  name=Irmão antibiótico
+* pt «o irmão toma antibiótico e ele tomou brufen às oito» ||     ANT  c med 22 08:00  name=Brufen ; med 22 08:00  name=Irmão antibiótico
+* pt «o irmão toma antibiótico e ele tomou brufen às oito» ||     ANT  t med 22 08:00  name=Brufen ; med 22 15:30  name=Irmão antibiótico
+* pt «não dei brufen, dei ben-u-ron às dez» ||     NOVA c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     NOVA t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     ANT  c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     ANT  t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a mana comeu sopa e tem febre de 39» ||     NOVA   {Na frase há mais do que ficou nos registos: sólidos} breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, a mana comeu sopa e tem febre de 39» ||     ANT    {Na frase há mais do que ficou nos registos: sólidos} breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, o gato vomitou e tem 39 de febre» ||     NOVA   breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, o gato vomitou e tem 39 de febre» ||     ANT    breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, vou às compras e tem febre de 39» ||     NOVA   breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, vou às compras e tem febre de 39» ||     ANT    breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, o irmão vomitou e tem 39 de febre» ||     NOVA   breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «mamou às nove, o irmão vomitou e tem 39 de febre» ||     ANT    breast 22 09:00 -09:00 ; temp 22 15:30  c=39
+* pt «bebeu 120 às nove, fui ao médico e pesou 6,2 kg» ||     NOVA   bottle 22 09:00  ml=120 ; growth 22 15:30  kg=6.2
+* pt «bebeu 120 às nove, fui ao médico e pesou 6,2 kg» ||     ANT    bottle 22 09:00  ml=120 ; growth 22 15:30  kg=6.2
+* pt «mamou às nove, o jantar estava bom e bolsou muito» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=o jantar estava bom e bolsou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, o jantar estava bom e bolsou muito» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=o jantar estava bom e bolsou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, o carro avariou e vomitou tudo» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=o carro avariou e vomitou tudo  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, o carro avariou e vomitou tudo» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=o carro avariou e vomitou tudo  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e chorou muito» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=estou cansada e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e chorou muito» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=estou cansada e chorou muito  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, dormi mal e tem diarreia» ||     NOVA   breast 22 09:00 -09:00 ; sym 22 15:30  text=dormi mal e tem diarreia  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, dormi mal e tem diarreia» ||     ANT    breast 22 09:00 -09:00 ; sym 22 15:30  text=dormi mal e tem diarreia  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a avó chegou e fomos ao hospital» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Hospital  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a avó chegou e fomos ao hospital» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Hospital  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, lavei a roupa e levou a vacina das duas» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina das 2  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, lavei a roupa e levou a vacina das duas» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina das 2  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a mana comeu sopa e fez cocó com sangue» ||     NOVA c {Na frase há mais do que ficou nos registos: sólidos +QUERES REGISTAR} [AVISO 112,808242424] breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=1 col=re
+* pt «mamou às nove, a mana comeu sopa e fez cocó com sangue» ||     NOVA t {Na frase há mais do que ficou nos registos: sólidos} breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=1 col=red
+* pt «mamou às nove, a mana comeu sopa e fez cocó com sangue» ||     ANT  c {Na frase há mais do que ficou nos registos: sólidos +QUERES REGISTAR} [AVISO 112,808242424] breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=1 col=re
+* pt «mamou às nove, a mana comeu sopa e fez cocó com sangue» ||     ANT  t {Na frase há mais do que ficou nos registos: sólidos} breast 22 09:00 -09:00 ; nappy 22 15:30  w=0 d=1 col=red
+* pt «mamou às nove, amanhã vamos à pediatra e levou a vacina» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, amanhã vamos à pediatra e levou a vacina» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Vacina  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e fomos às urgências» ||     NOVA   breast 22 09:00 -09:00 ; note 22 15:30  text=Urgências  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, estou cansada e fomos às urgências» ||     ANT    breast 22 09:00 -09:00 ; note 22 15:30  text=Urgências  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, a sopa queimou-se e teve uma convulsão» ||     NOVA   {Na frase há mais do que ficou nos registos: sólidos} [AVISO SEV 112] breast 22 09:00 -09:00 ; note 22 15:30  text=Convulsão  «Não percebi nenhum 
+* pt «mamou às nove, a sopa queimou-se e teve uma convulsão» ||     ANT    {Na frase há mais do que ficou nos registos: sólidos} [AVISO SEV 112] breast 22 09:00 -09:00 ; note 22 15:30  text=Convulsão  «Não percebi nenhum 
+* pt «mamou às nove, dormi mal e teve uma convulsão» ||     NOVA   [AVISO SEV 112] breast 22 09:00 -09:00 ; note 22 15:30  text=dormi mal e teve uma convulsão  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «mamou às nove, dormi mal e teve uma convulsão» ||     ANT    [AVISO SEV 112] breast 22 09:00 -09:00 ; note 22 15:30  text=dormi mal e teve uma convulsão  «Não percebi nenhum medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     NOVA c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     NOVA t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     ANT  c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen, dei ben-u-ron às dez» ||     ANT  t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não dei brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen mas tomou ben-u-ron às dez» ||     NOVA c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen mas tomou ben-u-ron às dez» ||     NOVA t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou brufen mas  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen mas tomou ben-u-ron às dez» ||     ANT  c med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen mas tomou ben-u-ron às dez» ||     ANT  t med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou brufen mas  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu, dei brufen às nove» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu, dei brufen às nove» ||     NOVA t med 22 09:00  name=Brufen
+* pt «não dormiu, dei brufen às nove» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu, dei brufen às nove» ||     ANT  t med 22 09:00  name=Brufen
+* pt «não dormiu dei brufen às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não dormiu dei brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu dei brufen às nove» ||     NOVA t med 22 09:00  name=Brufen
+* pt «não dormiu dei brufen às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não dormiu dei brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu dei brufen às nove» ||     ANT  t med 22 09:00  name=Brufen
+* pt «não dormiu nada dei-lhe brufen às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não dormiu nada dei-lhe brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu nada dei-lhe brufen às nove» ||     NOVA t med 22 09:00  name=Brufen
+* pt «não dormiu nada dei-lhe brufen às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não dormiu nada dei-lhe brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dormiu nada dei-lhe brufen às nove» ||     ANT  t med 22 09:00  name=Brufen
+* pt «não dei às oito, dei às nove o brufen» ||     NOVA c {Na frase há outra hora: 08:00} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei às oito  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei às oito, dei às nove o brufen» ||     NOVA t {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER} med 22 09:00  name=Brufen  «Não percebi: «não dei» | Hoje »
+* pt «não dei às oito, dei às nove o brufen» ||     ANT  c {Na frase há outra hora: 08:00} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei às oito  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei às oito, dei às nove o brufen» ||     ANT  t {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER} med 22 09:00  name=Brufen  «Não percebi: «não dei» | Hoje »
+* pt «não dei às oito, dei brufen às nove» ||     NOVA c {Na frase há outra hora: 08:00} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei às oito  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei às oito, dei brufen às nove» ||     NOVA t {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER} med 22 09:00  name=Brufen  «Não percebi: «não dei» | Hoje »
+* pt «não dei às oito, dei brufen às nove» ||     ANT  c {Na frase há outra hora: 08:00} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei às oito  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei às oito, dei brufen às nove» ||     ANT  t {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER} med 22 09:00  name=Brufen  «Não percebi: «não dei» | Hoje »
+* pt «não mamou, tomou brufen às nove» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não mamou  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou, tomou brufen às nove» ||     NOVA t med 22 09:00  name=Brufen
+* pt «não mamou, tomou brufen às nove» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não mamou  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou, tomou brufen às nove» ||     ANT  t med 22 09:00  name=Brufen
+* pt «não mamou e tomou brufen às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não mamou e tomou brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou e tomou brufen às nove» ||     NOVA t med 22 09:00  name=Brufen
+* pt «não mamou e tomou brufen às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não mamou e tomou brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou e tomou brufen às nove» ||     ANT  t med 22 09:00  name=Brufen
+* pt «não mamou tomou o antibiótico às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não mamou tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou tomou o antibiótico às nove» ||     NOVA t med 22 09:00  name=Antibiótico
+* pt «não mamou tomou o antibiótico às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não mamou tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não mamou tomou o antibiótico às nove» ||     ANT  t med 22 09:00  name=Antibiótico
+* pt «não quis leite e tomou o antibiótico às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não quis leite e tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não quis leite e tomou o antibiótico às nove» ||     NOVA t med 22 09:00  name=Antibiótico
+* pt «não quis leite e tomou o antibiótico às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não quis leite e tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não quis leite e tomou o antibiótico às nove» ||     ANT  t med 22 09:00  name=Antibiótico
+* pt «não quis o leite tomou o antibiótico às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não quis o leite tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não quis o leite tomou o antibiótico às nove» ||     NOVA t med 22 09:00  name=Antibiótico
+* pt «não quis o leite tomou o antibiótico às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não quis o leite tomou o antibiótico às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não quis o leite tomou o antibiótico às nove» ||     ANT  t med 22 09:00  name=Antibiótico
+* pt «não tem febre mas dei ben-u-ron às dez» ||     NOVA   med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tem febre mas
+* pt «não tem febre mas dei ben-u-ron às dez» ||     ANT    med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tem febre mas
+* pt «não só tomou brufen às nove como também o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen
+* pt «não só tomou brufen às nove como também o antibiótico» ||     NOVA t med 22 09:00  name=Brufen ; med 22 15:30  name=Antibiótico
+* pt «não só tomou brufen às nove como também o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen
+* pt «não só tomou brufen às nove como também o antibiótico» ||     ANT  t med 22 09:00  name=Brufen ; med 22 15:30  name=Antibiótico
+* pt «não dei a vitamina mas dei brufen às nove» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei a vitamina  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou nenhu
+* pt «não dei a vitamina mas dei brufen às nove» ||     NOVA t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina mas  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou n
+* pt «não dei a vitamina mas dei brufen às nove» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não dei a vitamina  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou nenhu
+* pt «não dei a vitamina mas dei brufen às nove» ||     ANT  t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina mas  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou n
+* pt «não dei a vitamina dei brufen às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não dei a vitamina dei brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei a vitamina dei brufen às nove» ||     NOVA t med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei a vitamina dei brufen às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não dei a vitamina dei brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei a vitamina dei brufen às nove» ||     ANT  t med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove e não dei a vitamina» ||     NOVA   {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou nenhuma
+* pt «dei brufen às nove e não dei a vitamina» ||     ANT    {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi «não dei a vitamina». Se foi um medicamento, não ficou nenhuma
+* pt «dei brufen às nove, não dormiu» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove, não dormiu» ||     NOVA t med 22 09:00  name=Brufen
+* pt «dei brufen às nove, não dormiu» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove, não dormiu» ||     ANT  t med 22 09:00  name=Brufen
+* pt «já não dava brufen há dias mas dei hoje às nove» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei hoje» | Hoje »
+* pt «já não dava brufen há dias mas dei hoje às nove» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei hoje» | Hoje »
+* pt «não me esqueci do antibiótico, dei às oito» ||     NOVA c {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER}   «Não percebi: «dei» | Hoje »  | Escreve o nome do medicamento Percebi 1 registo | Cance
+* pt «não me esqueci do antibiótico, dei às oito» ||     NOVA t {Na frase há mais do que ficou nos registos: 08:00 +POR PERCEBER}   «Não percebi: «dei» | Hoje »  | Escreve o nome do medicamento Confirma o que percebi | 
+* pt «não me esqueci do antibiótico, dei às oito» ||     ANT    {Na frase há mais do que ficou nos registos: 08:00 +FALTA TOMA? +POR PERCEBER} note 22 15:30  text=Não me esqueci do antibiótico  «Não percebi: «dei» | Ho
+* pt «nunca mais dormiu, dei-lhe brufen às nove» ||     NOVA   med 22 09:00  name=Brufen ; sleep 22 15:30
+* pt «nunca mais dormiu, dei-lhe brufen às nove» ||     ANT    med 22 09:00  name=Brufen ; sleep 22 15:30
+* pt «nunca dei brufen até hoje, dei às nove» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei» | Hoje »
+* pt «nunca dei brufen até hoje, dei às nove» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei» | Hoje »
+* pt «estava rabugento, não parava de chorar, dei brufen às nove» ||     NOVA   med 22 09:00  name=Brufen ; sym 22 15:30  text=Estava rabugento não parava de chorar
+* pt «estava rabugento, não parava de chorar, dei brufen às nove» ||     ANT    med 22 09:00  name=Brufen ; sym 22 15:30  text=Estava rabugento não parava de chorar
+* pt «tomou brufen às nove não tomou o antibiótico» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=Tomou brufen às nove não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove não tomou o antibiótico» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=Tomou brufen às nove não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen, tomou ben-u-ron às nove» ||     NOVA c med 22 09:00  name=Ben-u-ron ; note 22 15:30  text=não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen, tomou ben-u-ron às nove» ||     NOVA t med 22 09:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen, tomou ben-u-ron às nove» ||     ANT  c med 22 09:00  name=Ben-u-ron ; note 22 15:30  text=não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen, tomou ben-u-ron às nove» ||     ANT  t med 22 09:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não sei a dose mas dei brufen às nove» ||     NOVA c   | Escreve o nome do medicamento Também foi às 09:00? | Cancelar | Medicação · dose por confirmar · 09:00 | Sim, às 09:00 | Agora | Outra hora | OK | Saltar | 
+* pt «não sei a dose mas dei brufen às nove» ||     NOVA t   | Escreve o nome do medicamento Confirma o que percebi | Cancelar | Percebi 2 registos: brufen às 9, não sei agora. | não sei a dose mas dei brufen às nove | Cor
+* pt «não sei a dose mas dei brufen às nove» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 09:00  text=Não sei a dose  «Não percebi «não sei a dose». Se foi um medicamento, não ficou nenhuma toma. Que
+* pt «não sei a dose mas dei brufen às nove» ||     ANT  t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não sei a dose  «Não percebi «não sei a dose». Se foi um medicamento, não ficou nenhuma toma. Que
+* pt «não sei quanto brufen dei às nove» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei» | Hoje »
+* pt «não sei quanto brufen dei às nove» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00 +POR PERCEBER} med 22 15:30  name=Brufen  «Não percebi: «dei» | Hoje »
+* pt «não chorou, dei a vitamina às nove» ||     NOVA   med 22 09:00  mid=vitd name=Vitamina D ; sym 22 15:30  text=Não chorou
+* pt «não chorou, dei a vitamina às nove» ||     ANT    med 22 09:00  mid=vitd name=Vitamina D ; sym 22 15:30  text=Não chorou
+* pt «nem chorou quando dei a vitamina às nove» ||     NOVA   med 22 09:00  mid=vitd name=Vitamina D ; sym 22 15:30  text=Nem chorou quando
+* pt «nem chorou quando dei a vitamina às nove» ||     ANT    med 22 09:00  mid=vitd name=Vitamina D ; sym 22 15:30  text=Nem chorou quando
+* pt «o pai não deu brufen, dei eu às nove» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA? +POR PERCEBER} note 22 15:30  text=O pai não deu brufen  «Não percebi: «dei eu» | Hoje »
+* pt «o pai não deu brufen, dei eu às nove» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA? +POR PERCEBER} note 22 15:30  text=O pai não deu brufen  «Não percebi: «dei eu» | Hoje »
+* pt «o pai não deu brufen dei eu às nove» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA? +POR PERCEBER} note 22 15:30  text=O pai não deu brufen  «Não percebi: «dei eu» | Hoje »
+* pt «o pai não deu brufen dei eu às nove» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA? +POR PERCEBER} note 22 15:30  text=O pai não deu brufen  «Não percebi: «dei eu» | Hoje »
+* pt «não lhe dei leite, dei antibiótico às oito» ||     NOVA c med 22 08:00  name=Antibiótico ; note 22 15:30  text=não lhe dei leite  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei leite, dei antibiótico às oito» ||     NOVA t med 22 08:00  name=Antibiótico
+* pt «não lhe dei leite, dei antibiótico às oito» ||     ANT  c med 22 08:00  name=Antibiótico ; note 22 15:30  text=não lhe dei leite  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei leite, dei antibiótico às oito» ||     ANT  t med 22 08:00  name=Antibiótico
+* pt «dormiu bem e não lhe dei nada, nem brufen nem ben-u-ron» ||     NOVA   {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; sleep 22 15:30
+* pt «dormiu bem e não lhe dei nada, nem brufen nem ben-u-ron» ||     ANT    {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; sleep 22 15:30
+* pt «a avó não lhe deu brufen» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=A avó não lhe deu brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «a avó não lhe deu brufen» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=A avó não lhe deu brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «o pai não lhe deu a vitamina hoje» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=O pai não lhe deu a vitamina hoje  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «o pai não lhe deu a vitamina hoje» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=O pai não lhe deu a vitamina hoje  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «o carro avariou e nunca lhe dei brufen» ||     NOVA   med 22 15:30  name=Brufen
+* pt «o carro avariou e nunca lhe dei brufen» ||     ANT    med 22 15:30  name=Brufen
+* pt «fui trabalhar e a avó não lhe deu a vitamina» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=fui trabalhar e a avó não lhe deu a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «fui trabalhar e a avó não lhe deu a vitamina» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=fui trabalhar e a avó não lhe deu a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «estou cansada e não lhe demos ainda o ferro» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=estou cansada e não lhe demos ainda o ferro  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «estou cansada e não lhe demos ainda o ferro» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=estou cansada e não lhe demos ainda o ferro  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «estou cansada e não lhe tinha dado brufen» ||     NOVA   med 22 15:30  name=Brufen
+* pt «estou cansada e não lhe tinha dado brufen» ||     ANT    med 22 15:30  name=Brufen
+* pt «a vizinha telefonou e não tomou nem brufen nem ben-u-ron» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=a vizinha telefonou e não tomou nem brufen nem ben-u-ron  «Não percebi outro medicamento nesta frase. | Regista
+* pt «a vizinha telefonou e não tomou nem brufen nem ben-u-ron» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=a vizinha telefonou e não tomou nem brufen nem ben-u-ron  «Não percebi outro medicamento nesta frase. | Regista
+* pt «estou cansada e não tomou hoje o antibiótico» ||     NOVA   med 22 15:30  name=Antibiótico
+* pt «estou cansada e não tomou hoje o antibiótico» ||     ANT    med 22 15:30  name=Antibiótico
+* pt «não tomou hoje o antibiótico» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não tomou hoje o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou hoje o antibiótico» ||     NOVA t med 22 15:30  name=Antibiótico
+* pt «não tomou hoje o antibiótico» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não tomou hoje o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou hoje o antibiótico» ||     ANT  t med 22 15:30  name=Antibiótico
+* pt «não tomou ainda o antibiótico» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não tomou ainda o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou ainda o antibiótico» ||     NOVA t med 22 15:30  name=Antibiótico
+* pt «não tomou ainda o antibiótico» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não tomou ainda o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou ainda o antibiótico» ||     ANT  t med 22 15:30  name=Antibiótico
+* pt «não lhe dei hoje a vitamina» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não lhe dei hoje a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei hoje a vitamina» ||     NOVA t med 22 15:30  mid=vitd name=Vitamina D
+* pt «não lhe dei hoje a vitamina» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não lhe dei hoje a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei hoje a vitamina» ||     ANT  t med 22 15:30  mid=vitd name=Vitamina D
+* pt «não lhe dei ontem o brufen» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não lhe dei ontem o brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei ontem o brufen» ||     NOVA t med 21 15:00  name=Brufen
+* pt «não lhe dei ontem o brufen» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não lhe dei ontem o brufen  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não lhe dei ontem o brufen» ||     ANT  t med 21 15:00  name=Brufen
+* pt «mamou às nove, não tomou hoje o antibiótico» ||     NOVA   breast 22 09:00 -09:00 ; med 22 15:30  name=Antibiótico
+* pt «mamou às nove, não tomou hoje o antibiótico» ||     ANT    breast 22 09:00 -09:00 ; med 22 15:30  name=Antibiótico
+* pt «mamou às nove e não tomou ainda o antibiótico» ||     NOVA   breast 22 09:00 -09:00 ; med 22 15:30  name=Antibiótico
+* pt «mamou às nove e não tomou ainda o antibiótico» ||     ANT    breast 22 09:00 -09:00 ; med 22 15:30  name=Antibiótico
+* pt «estou cansada e não lhe dei hoje a vitamina» ||     NOVA   med 22 15:30  mid=vitd name=Vitamina D
+* pt «estou cansada e não lhe dei hoje a vitamina» ||     ANT    med 22 15:30  mid=vitd name=Vitamina D
+* pt «o carro avariou e não tomou ainda o antibiótico» ||     NOVA   med 22 15:30  name=Antibiótico
+* pt «o carro avariou e não tomou ainda o antibiótico» ||     ANT    med 22 15:30  name=Antibiótico
+* pt «fui trabalhar e não lhe dei hoje o brufen» ||     NOVA   med 22 15:30  name=Brufen
+* pt «fui trabalhar e não lhe dei hoje o brufen» ||     ANT    med 22 15:30  name=Brufen
+* pt «dei brufen às nove não dei a vitamina» ||     NOVA   med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove não dei a vitamina» ||     ANT    med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove não tomou a vitamina» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=Tomou brufen às nove não tomou a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove não tomou a vitamina» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=Tomou brufen às nove não tomou a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou o antibiótico às oito não tomou a vitamina» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=Tomou o antibiótico às oito não tomou a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou o antibiótico às oito não tomou a vitamina» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=Tomou o antibiótico às oito não tomou a vitamina  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove não dei ben-u-ron» ||     NOVA   med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei ben-u-ron  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove não dei ben-u-ron» ||     ANT    med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei ben-u-ron  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove não dei o antibiótico» ||     NOVA   {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «dei brufen às nove não dei o antibiótico» ||     ANT    {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «mamou às nove tomou brufen às dez não tomou o antibiótico» ||     NOVA   {+FALTA TOMA?} breast 22 09:00 -09:00 ; note 22 15:30  text=Mamou às nove tomou brufen às dez não tomou o antibiótico  «Não percebi outro m
+* pt «mamou às nove tomou brufen às dez não tomou o antibiótico» ||     ANT    {+FALTA TOMA?} breast 22 09:00 -09:00 ; note 22 15:30  text=Mamou às nove tomou brufen às dez não tomou o antibiótico  «Não percebi outro m
+* pt «tomou brufen às nove e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não tomou o antibiótico» ||     NOVA t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase
+* pt «tomou brufen às nove e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não tomou o antibiótico» ||     ANT  t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase
+* pt «tomou brufen às nove, não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove, não tomou o antibiótico» ||     NOVA t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase.
+* pt «tomou brufen às nove, não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove, não tomou o antibiótico» ||     ANT  t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase.
+* pt «tomou brufen às nove mas não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove mas não tomou o antibiótico» ||     NOVA t {+FALTA TOMA?} med 22 09:00  name=Brufen  «Não percebi «não tomou o antibiótico». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | 
+* pt «tomou brufen às nove mas não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove mas não tomou o antibiótico» ||     ANT  t {+FALTA TOMA?} med 22 09:00  name=Brufen  «Não percebi «não tomou o antibiótico». Se foi um medicamento, não ficou nenhuma toma. Queres registar? | 
+* pt «estou cansada tomou brufen às nove não tomou o antibiótico» ||     NOVA   {+FALTA TOMA?} note 22 15:30  text=Estou cansada tomou brufen às nove não tomou o antibiótico  «Não percebi outro medicamento nesta frase. |
+* pt «estou cansada tomou brufen às nove não tomou o antibiótico» ||     ANT    {+FALTA TOMA?} note 22 15:30  text=Estou cansada tomou brufen às nove não tomou o antibiótico  «Não percebi outro medicamento nesta frase. |
+* pt «estou cansada, tomou brufen às nove e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Regi
+* pt «estou cansada, tomou brufen às nove e não tomou o antibiótico» ||     NOVA t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicame
+* pt «estou cansada, tomou brufen às nove e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Regi
+* pt «estou cansada, tomou brufen às nove e não tomou o antibiótico» ||     ANT  t {Na frase há mais do que ficou nos registos: 09:00 +FALTA TOMA?} note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicame
+* pt «dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico» ||     NOVA   {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não lhe dei o antibiótico  «Não percebi outro medicamento nesta frase. | Regista
+* pt «dei-lhe 3 ml de brufen às nove não lhe dei o antibiótico» ||     ANT    {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não lhe dei o antibiótico  «Não percebi outro medicamento nesta frase. | Regista
+* pt «não tomou o antibiótico tomou brufen às nove» ||     NOVA c {+FALTA TOMA?} note 22 15:30  text=não tomou o antibiótico tomou brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou o antibiótico tomou brufen às nove» ||     NOVA t med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou o antibiótico tomou brufen às nove» ||     ANT  c {+FALTA TOMA?} note 22 15:30  text=não tomou o antibiótico tomou brufen às nove  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou o antibiótico tomou brufen às nove» ||     ANT  t med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou o antibiótico mas tomou brufen às nove» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi «não tomou o antibiótico». Se foi um medicamen
+* pt «não tomou o antibiótico mas tomou brufen às nove» ||     NOVA t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico mas  «Não percebi «não tomou o antibiótico». Se foi um medic
+* pt «não tomou o antibiótico mas tomou brufen às nove» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi «não tomou o antibiótico». Se foi um medicamen
+* pt «não tomou o antibiótico mas tomou brufen às nove» ||     ANT  t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico mas  «Não percebi «não tomou o antibiótico». Se foi um medic
+* pt «esqueci-me da vitamina mas dei brufen às nove» ||     NOVA c med 22 09:00  mid=vitd name=Vitamina D ; med 22 09:00  name=Brufen
+* pt «esqueci-me da vitamina mas dei brufen às nove» ||     NOVA t med 22 09:00  name=Brufen ; med 22 15:30  mid=vitd name=Vitamina D
+* pt «esqueci-me da vitamina mas dei brufen às nove» ||     ANT  c med 22 09:00  mid=vitd name=Vitamina D ; med 22 09:00  name=Brufen
+* pt «esqueci-me da vitamina mas dei brufen às nove» ||     ANT  t med 22 09:00  name=Brufen ; med 22 15:30  mid=vitd name=Vitamina D
+* pt «não dei brufen mais cedo, dei brufen às nove» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não dei brufen mais cedo  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen mais cedo, dei brufen às nove» ||     NOVA t med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei brufen mais cedo  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen mais cedo, dei brufen às nove» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não dei brufen mais cedo  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não dei brufen mais cedo, dei brufen às nove» ||     ANT  t med 22 09:00  name=Brufen ; note 22 15:30  text=Não dei brufen mais cedo  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «não tomou brufen de manhã, tomou brufen às duas» ||     NOVA c {Na frase há mais do que uma vez} med 22 14:00  name=Brufen ; note 22 15:30  text=não tomou brufen de manhã  «Não percebi outro medicamento nesta frase
+* pt «não tomou brufen de manhã, tomou brufen às duas» ||     NOVA t {Na frase há mais do que uma vez} med 22 14:00  name=Brufen ; note 22 09:00  text=Não tomou brufen de manhã  «Não percebi outro medicamento nesta frase
+* pt «não tomou brufen de manhã, tomou brufen às duas» ||     ANT  c {Na frase há mais do que uma vez} med 22 14:00  name=Brufen ; note 22 15:30  text=não tomou brufen de manhã  «Não percebi outro medicamento nesta frase
+* pt «não tomou brufen de manhã, tomou brufen às duas» ||     ANT  t {Na frase há mais do que uma vez} med 22 14:00  name=Brufen ; note 22 09:00  text=Não tomou brufen de manhã  «Não percebi outro medicamento nesta frase
+* pt «tomou o antibiótico às oito e não tomou o antibiótico às duas» ||     NOVA c {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o antibiótico às duas  «Não percebi ou
+* pt «tomou o antibiótico às oito e não tomou o antibiótico às duas» ||     NOVA t {Na frase há mais do que uma vez} med 22 08:00  name=Antibiótico ; note 22 14:00  text=Não tomou o antibiótico às 2  «Não percebi out
+* pt «tomou o antibiótico às oito e não tomou o antibiótico às duas» ||     ANT  c {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o antibiótico às duas  «Não percebi ou
+* pt «tomou o antibiótico às oito e não tomou o antibiótico às duas» ||     ANT  t {Na frase há mais do que uma vez} med 22 08:00  name=Antibiótico ; note 22 14:00  text=Não tomou o antibiótico às 2  «Não percebi out
+* pt «tomou o antibiótico às oito, não tomou o das duas» ||     NOVA c {Na frase há outra hora: 02:00 +FALTA TOMA?} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o das duas  «Não percebi «não tomou o d
+* pt «tomou o antibiótico às oito, não tomou o das duas» ||     NOVA t {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | tomou
+* pt «tomou o antibiótico às oito, não tomou o das duas» ||     ANT  c {Na frase há outra hora: 02:00 +FALTA TOMA?} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o das duas  «Não percebi «não tomou o d
+* pt «tomou o antibiótico às oito, não tomou o das duas» ||     ANT  t {+FALTA TOMA? +POR PERCEBER}   «Não percebi nenhum registo | Cancelar »  |  Não percebi nenhum registo | Cancelar | 1 parte ficou por perceber | tomou
+* pt «tomou o antibiótico às oito mas não tomou o antibiótico das duas» ||     NOVA c {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o antibiótico das duas  «Não percebi 
+* pt «tomou o antibiótico às oito mas não tomou o antibiótico das duas» ||     NOVA t {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=Não tomou o antibiótico das 2  «Não percebi out
+* pt «tomou o antibiótico às oito mas não tomou o antibiótico das duas» ||     ANT  c {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou o antibiótico das duas  «Não percebi 
+* pt «tomou o antibiótico às oito mas não tomou o antibiótico das duas» ||     ANT  t {Na frase há outra hora: 02:00} med 22 08:00  name=Antibiótico ; note 22 15:30  text=Não tomou o antibiótico das 2  «Não percebi out
+* pt «tomou brufen e ben-u-ron e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; med 22 15:30  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi «não tomou o ant
+* pt «tomou brufen e ben-u-ron e não tomou o antibiótico» ||     NOVA t {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; med 22 15:30  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi «não tomou o ant
+* pt «tomou brufen e ben-u-ron e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; med 22 15:30  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi «não tomou o ant
+* pt «tomou brufen e ben-u-ron e não tomou o antibiótico» ||     ANT  t {+FALTA TOMA?} med 22 15:30  name=Ben-u-ron ; med 22 15:30  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi «não tomou o ant
+* pt «tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina» ||     NOVA c {+FALTA TOMA?} med 22 08:00  name=Brufen ; med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tom
+* pt «tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina» ||     NOVA t {+FALTA TOMA?} med 22 08:00  name=Brufen ; med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou a vitamina  «Não percebi «não tom
+* pt «tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina» ||     ANT  c {+FALTA TOMA?} med 22 08:00  name=Brufen ; med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tom
+* pt «tomou brufen às oito, ben-u-ron às dez e não tomou a vitamina» ||     ANT  t {+FALTA TOMA?} med 22 08:00  name=Brufen ; med 22 10:00  name=Ben-u-ron ; note 22 15:30  text=Não tomou a vitamina  «Não percebi «não tom
+* pt «mamou às nove, tomou brufen às dez e não tomou a vitamina» ||     NOVA c {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  name=Brufen ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a vitam
+* pt «mamou às nove, tomou brufen às dez e não tomou a vitamina» ||     NOVA t {Na frase há mais do que ficou nos registos: 10:00 +FALTA TOMA?} breast 22 09:00 -09:00 ; note 22 15:30  text=Não tomou a vitamina  «Não perce
+* pt «mamou às nove, tomou brufen às dez e não tomou a vitamina» ||     ANT  c {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  name=Brufen ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a vitam
+* pt «mamou às nove, tomou brufen às dez e não tomou a vitamina» ||     ANT  t {Na frase há mais do que ficou nos registos: 10:00 +FALTA TOMA?} breast 22 09:00 -09:00 ; note 22 15:30  text=Não tomou a vitamina  «Não perce
+* pt «mamou às nove, tomou a vitamina às dez e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  mid=vitd name=Vitamina D ; note 22 15:30  text=não tomou o antibiótico  «Não per
+* pt «mamou às nove, tomou a vitamina às dez e não tomou o antibiótico» ||     NOVA t {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  mid=vitd name=Vitamina D ; note 22 15:30  text=Não tomou o antibiótico  «Não per
+* pt «mamou às nove, tomou a vitamina às dez e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  mid=vitd name=Vitamina D ; note 22 15:30  text=não tomou o antibiótico  «Não per
+* pt «mamou às nove, tomou a vitamina às dez e não tomou o antibiótico» ||     ANT  t {+FALTA TOMA?} breast 22 09:00 -09:00 ; med 22 10:00  mid=vitd name=Vitamina D ; note 22 15:30  text=Não tomou o antibiótico  «Não per
+* pt «bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina» ||     NOVA c {+FALTA TOMA?} bottle 22 09:00  ml=120 ; med 22 10:00  name=Ferro ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a v
+* pt «bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina» ||     NOVA t {+FALTA TOMA?} bottle 22 09:00  ml=120 ; med 22 10:00  name=Ferro ; note 22 15:30  text=Não tomou a vitamina  «Não percebi «não tomou a v
+* pt «bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina» ||     ANT  c {+FALTA TOMA?} bottle 22 09:00  ml=120 ; med 22 10:00  name=Ferro ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a v
+* pt «bebeu 120 às nove tomou o ferro às dez e não tomou a vitamina» ||     ANT  t {+FALTA TOMA?} bottle 22 09:00  ml=120 ; med 22 10:00  name=Ferro ; note 22 15:30  text=Não tomou a vitamina  «Não percebi «não tomou a v
+* pt «já tomou o antibiótico às oito, não tomou a vitamina» ||     NOVA c {+FALTA TOMA?} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a vitamina». Se foi um medica
+* pt «já tomou o antibiótico às oito, não tomou a vitamina» ||     NOVA t {Na frase há mais do que ficou nos registos: 08:00 +FALTA TOMA?} note 22 15:30  text=Não tomou a vitamina  «Não percebi outro medicamento nesta fr
+* pt «já tomou o antibiótico às oito, não tomou a vitamina» ||     ANT  c {+FALTA TOMA?} med 22 08:00  name=Antibiótico ; note 22 15:30  text=não tomou a vitamina  «Não percebi «não tomou a vitamina». Se foi um medica
+* pt «já tomou o antibiótico às oito, não tomou a vitamina» ||     ANT  t {Na frase há mais do que ficou nos registos: 08:00 +FALTA TOMA?} note 22 15:30  text=Não tomou a vitamina  «Não percebi outro medicamento nesta fr
+* pt «tomou 5 ml de brufen às nove e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar to
+* pt «tomou 5 ml de brufen às nove e não tomou o antibiótico» ||     NOVA t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar to
+* pt «tomou 5 ml de brufen às nove e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar to
+* pt «tomou 5 ml de brufen às nove e não tomou o antibiótico» ||     ANT  t {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar to
+* pt «levou o supositório às dez e não tomou o antibiótico» ||     NOVA c {+FALTA TOMA?} med 22 10:00  name=Levou ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma
+* pt «levou o supositório às dez e não tomou o antibiótico» ||     NOVA t {+FALTA TOMA?} med 22 10:00  name=Levou ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma
+* pt «levou o supositório às dez e não tomou o antibiótico» ||     ANT  c {+FALTA TOMA?} med 22 10:00  name=Levou ; note 22 15:30  text=não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma
+* pt «levou o supositório às dez e não tomou o antibiótico» ||     ANT  t {+FALTA TOMA?} med 22 10:00  name=Levou ; note 22 15:30  text=Não tomou o antibiótico  «Não percebi outro medicamento nesta frase. | Registar toma
+* pt «a avó deu brufen às nove e não deu a vitamina» ||     NOVA   {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não deu a vitamina  «Não percebi «não deu a vitamina». Se foi um medicamento, não ficou 
+* pt «a avó deu brufen às nove e não deu a vitamina» ||     ANT    {+FALTA TOMA?} med 22 09:00  name=Brufen ; note 22 15:30  text=Não deu a vitamina  «Não percebi «não deu a vitamina». Se foi um medicamento, não ficou 
+* pt «tomou brufen às nove e não dormiu» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não dormiu» ||     NOVA t med 22 09:00  name=Brufen
+* pt «tomou brufen às nove e não dormiu» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não dormiu  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não dormiu» ||     ANT  t med 22 09:00  name=Brufen
+* pt «tomou brufen às nove e não quis mamar» ||     NOVA c med 22 09:00  name=Brufen ; note 22 15:30  text=não quis mamar  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não quis mamar» ||     NOVA t med 22 09:00  name=Brufen
+* pt «tomou brufen às nove e não quis mamar» ||     ANT  c med 22 09:00  name=Brufen ; note 22 15:30  text=não quis mamar  «Não percebi outro medicamento nesta frase. | Registar toma »
+* pt «tomou brufen às nove e não quis mamar» ||     ANT  t med 22 09:00  name=Brufen
+* pt «tomou a vitamina às nove, não tomou a vitamina ontem» ||     NOVA c med 22 09:00  mid=vitd name=Vitamina D ; note 22 15:30  text=não tomou a vitamina ontem  «Não percebi outro medicamento nesta frase. | Registar toma 
+* pt «tomou a vitamina às nove, não tomou a vitamina ontem» ||     NOVA t {Na frase há mais do que ficou nos registos: 09:00} med 21 09:00  mid=vitd name=Vitamina D
+* pt «tomou a vitamina às nove, não tomou a vitamina ontem» ||     ANT  c med 22 09:00  mid=vitd name=Vitamina D ; note 22 15:30  text=não tomou a vitamina ontem  «Não percebi outro medicamento nesta frase. | Registar toma 
+* pt «tomou a vitamina às nove, não tomou a vitamina ontem» ||     ANT  t {Na frase há mais do que ficou nos registos: 09:00} med 21 09:00  mid=vitd name=Vitamina D
+* pt «fez cocó às nove e não fez xixi às dez» ||     NOVA c nappy 22 09:00  w=0 d=1 ; note 22 15:30  text=não fez xixi às dez
+* pt «fez cocó às nove e não fez xixi às dez» ||     NOVA t nappy 22 10:00  w=1 d=0
+* pt «fez cocó às nove e não fez xixi às dez» ||     ANT  c nappy 22 09:00  w=0 d=1 ; note 22 15:30  text=não fez xixi às dez
+* pt «fez cocó às nove e não fez xixi às dez» ||     ANT  t nappy 22 10:00  w=1 d=0
+* pt «bebeu o biberão às nove não bebeu o das onze» ||     NOVA   {Na frase há mais do que ficou nos registos: 09:00, 11:00} bottle 22 15:30  ml=11
+* pt «bebeu o biberão às nove não bebeu o das onze» ||     ANT    {Na frase há mais do que ficou nos registos: 09:00, 11:00} bottle 22 15:30  ml=11
+* en «wet nappy at 9 and no calpol given» ||     NOVA   med 22 15:30  name=Calpol ; nappy 22 09:00  w=1 d=0
+* en «wet nappy at 9 and no calpol given» ||     ANT    nappy 22 09:00  w=1 d=0 ; note 22 15:30  text=No calpol given
