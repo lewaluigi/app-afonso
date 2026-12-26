@@ -262,7 +262,8 @@ const kbStem = w => { w = w.replace(/(es|s)$/, ''); return w.length > 6 ? w.slic
 const kbTokens = s => KB_LOC ? kbNorm(s).split(' ').filter(w => w.length > 1 && !Q_L[KB_LOC].stop.has(w)).map(kbStem) : kbNorm(s).split(' ').filter(w => w.length > 1 && !KB_STOP.has(w)).map(kbCanon);
 (function kbLocalize() {
   if (KB_LOC) for (const e of KB) { const l = KB_L[KB_LOC][e.id]; if (l) { e.t = l[0]; e.k = l[1]; e.src = l[2]; e.b = l[3]; } }
-  if (typeof emText === 'function') for (const e of KB) e.b = e.b.map(x => emText(unitStatic(x)));
+  // (each text is made ready when it is asked for, not all of them at every opening, T-105y)
+  if (typeof emText === 'function') for (const e of KB) { let b = e.b, raw = true; Object.defineProperty(e, 'b', { enumerable: true, configurable: true, get() { if (raw) { raw = false; b = b.map(x => emText(unitStatic(x))); } return b; }, set(v) { raw = false; b = v; } }); }
 })();
 let kbIndex = null, kbDf = null;
 function kbBuild() {

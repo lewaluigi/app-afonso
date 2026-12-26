@@ -1,0 +1,213 @@
+# Abrir com a atualização a meio e abertura normal, antes da correção (105-atual = 8ab441f)
+20 voltas · 4 processadores · Intel(R) Xeon(R) Processor @ 2.10GHz · Node v22.23.5
+02:51:05 · carga 0.38 · volta 1 · 104: atualização a meio 1953 ms · abertura normal 132 ms
+02:51:24 · carga 0.33 · volta 1 · 105-f85a561: atualização a meio 2088 ms · abertura normal 148 ms
+02:51:44 · carga 0.24 · volta 1 · 105-atual: atualização a meio 2115 ms · abertura normal 138 ms
+02:52:04 · carga 0.23 · volta 2 · 105-f85a561: atualização a meio 2113 ms · abertura normal 149 ms
+02:52:23 · carga 0.23 · volta 2 · 105-atual: atualização a meio 2116 ms · abertura normal 143 ms
+02:52:43 · carga 0.38 · volta 2 · 104: atualização a meio 2056 ms · abertura normal 147 ms
+02:53:03 · carga 0.51 · volta 3 · 105-atual: atualização a meio 2011 ms · abertura normal 149 ms
+02:53:22 · carga 0.57 · volta 3 · 104: atualização a meio 1974 ms · abertura normal 139 ms
+02:53:42 · carga 0.48 · volta 3 · 105-f85a561: atualização a meio 2006 ms · abertura normal 153 ms
+02:54:02 · carga 0.48 · volta 4 · 104: atualização a meio 1877 ms · abertura normal 145 ms
+02:54:22 · carga 0.34 · volta 4 · 105-f85a561: atualização a meio 2015 ms · abertura normal 145 ms
+02:54:42 · carga 0.25 · volta 4 · 105-atual: atualização a meio 1862 ms · abertura normal 142 ms
+02:55:02 · carga 0.19 · volta 5 · 105-f85a561: atualização a meio 2146 ms · abertura normal 150 ms
+02:55:22 · carga 0.32 · volta 5 · 105-atual: atualização a meio 2089 ms · abertura normal 147 ms
+02:55:42 · carga 0.46 · volta 5 · 104: atualização a meio 2085 ms · abertura normal 143 ms
+02:56:02 · carga 0.33 · volta 6 · 105-atual: atualização a meio 2086 ms · abertura normal 147 ms
+02:56:22 · carga 0.25 · volta 6 · 104: atualização a meio 1994 ms · abertura normal 140 ms
+02:56:41 · carga 0.31 · volta 6 · 105-f85a561: atualização a meio 2121 ms · abertura normal 153 ms
+02:57:02 · carga 0.35 · volta 7 · 104: atualização a meio 2159 ms · abertura normal 150 ms
+02:57:22 · carga 0.37 · volta 7 · 105-f85a561: atualização a meio 2285 ms · abertura normal 149 ms
+02:57:42 · carga 0.56 · volta 7 · 105-atual: atualização a meio 2252 ms · abertura normal 193 ms
+02:58:02 · carga 0.77 · volta 8 · 105-f85a561: atualização a meio 1867 ms · abertura normal 151 ms
+02:58:22 · carga 0.66 · volta 8 · 105-atual: atualização a meio 1833 ms · abertura normal 151 ms
+02:58:41 · carga 0.47 · volta 8 · 104: atualização a meio 1834 ms · abertura normal 152 ms
+02:59:01 · carga 0.41 · volta 9 · 105-atual: atualização a meio 2220 ms · abertura normal 154 ms
+02:59:21 · carga 0.61 · volta 9 · 104: atualização a meio 2073 ms · abertura normal 150 ms
+02:59:41 · carga 0.65 · volta 9 · 105-f85a561: atualização a meio 2224 ms · abertura normal 154 ms
+03:00:00 · carga 0.60 · volta 10 · 104: atualização a meio 1906 ms · abertura normal 147 ms
+03:00:20 · carga 0.73 · volta 10 · 105-f85a561: atualização a meio 1988 ms · abertura normal 146 ms
+03:00:40 · carga 0.71 · volta 10 · 105-atual: atualização a meio 1946 ms · abertura normal 140 ms
+03:00:59 · carga 0.57 · volta 11 · 105-f85a561: atualização a meio 2022 ms · abertura normal 142 ms
+03:01:19 · carga 0.55 · volta 11 · 105-atual: atualização a meio 2006 ms · abertura normal 142 ms
+03:01:39 · carga 0.45 · volta 11 · 104: atualização a meio 1928 ms · abertura normal 137 ms
+03:01:59 · carga 0.52 · volta 12 · 105-atual: atualização a meio 2002 ms · abertura normal 141 ms
+03:02:19 · carga 0.70 · volta 12 · 104: atualização a meio 2021 ms · abertura normal 128 ms
+03:02:39 · carga 1.04 · volta 12 · 105-f85a561: atualização a meio 2025 ms · abertura normal 130 ms
+03:02:58 · carga 1.59 · volta 13 · 104: atualização a meio 2002 ms · abertura normal 146 ms
+03:03:18 · carga 1.21 · volta 13 · 105-f85a561: atualização a meio 2085 ms · abertura normal 155 ms
+03:03:37 · carga 1.07 · volta 13 · 105-atual: atualização a meio 2147 ms · abertura normal 152 ms
+03:03:57 · carga 0.90 · volta 14 · 105-f85a561: atualização a meio 2158 ms · abertura normal 158 ms
+03:04:17 · carga 0.72 · volta 14 · 105-atual: atualização a meio 2185 ms · abertura normal 171 ms
+03:04:37 · carga 0.83 · volta 14 · 104: atualização a meio 2090 ms · abertura normal 197 ms
+03:04:57 · carga 0.80 · volta 15 · 105-atual: atualização a meio 2232 ms · abertura normal 146 ms
+03:05:17 · carga 1.58 · volta 15 · 104: atualização a meio 2117 ms · abertura normal 139 ms
+03:05:36 · carga 1.19 · volta 15 · 105-f85a561: atualização a meio 2238 ms · abertura normal 157 ms
+03:05:56 · carga 0.99 · volta 16 · 104: atualização a meio 2016 ms · abertura normal 157 ms
+03:06:16 · carga 1.11 · volta 16 · 105-f85a561: atualização a meio 2111 ms · abertura normal 154 ms
+03:06:36 · carga 0.79 · volta 16 · 105-atual: atualização a meio 2108 ms · abertura normal 148 ms
+03:06:55 · carga 0.57 · volta 17 · 105-f85a561: atualização a meio 2195 ms · abertura normal 152 ms
+03:07:14 · carga 0.53 · volta 17 · 105-atual: atualização a meio 2230 ms · abertura normal 148 ms
+03:07:34 · carga 0.44 · volta 17 · 104: atualização a meio 2122 ms · abertura normal 135 ms
+03:07:54 · carga 0.40 · volta 18 · 105-atual: atualização a meio 2274 ms · abertura normal 149 ms
+03:08:14 · carga 0.57 · volta 18 · 104: atualização a meio 2144 ms · abertura normal 148 ms
+03:08:34 · carga 0.81 · volta 18 · 105-f85a561: atualização a meio 2250 ms · abertura normal 147 ms
+03:08:54 · carga 0.64 · volta 19 · 104: atualização a meio 2183 ms · abertura normal 146 ms
+03:09:13 · carga 0.60 · volta 19 · 105-f85a561: atualização a meio 2226 ms · abertura normal 145 ms
+03:09:33 · carga 0.49 · volta 19 · 105-atual: atualização a meio 2229 ms · abertura normal 155 ms
+03:09:53 · carga 0.45 · volta 20 · 105-f85a561: atualização a meio 2263 ms · abertura normal 146 ms
+03:10:13 · carga 0.58 · volta 20 · 105-atual: atualização a meio 2234 ms · abertura normal 148 ms
+03:10:32 · carga 0.48 · volta 20 · 104: atualização a meio 2205 ms · abertura normal 127 ms
+
+Abrir com a atualização a meio (limite 3000 ms)
+  104: mediana 2056 · média 2037 · mínimo 1834 · máximo 2205 · acima de 3000: 0 · diferença para a 104: 0 ± 0 ms
+  105-f85a561: mediana 2121 · média 2121 · mínimo 1867 · máximo 2285 · acima de 3000: 0 · diferença para a 104: 84 ± 18 ms
+  105-atual: mediana 2116 · média 2109 · mínimo 1833 · máximo 2274 · acima de 3000: 0 · diferença para a 104: 72 ± 24 ms
+
+Abertura normal, já atualizada
+  104: mediana 146 · média 145 · mínimo 127 · máximo 197 · acima de 3000: 0 · diferença para a 104: 0 ± 0 ms
+  105-f85a561: mediana 150 · média 149 · mínimo 130 · máximo 158 · acima de 3000: 0 · diferença para a 104: 4 ± 6 ms
+  105-atual: mediana 148 · média 150 · mínimo 138 · máximo 193 · acima de 3000: 0 · diferença para a 104: 5 ± 6 ms
+
+# Com a fila corrigida (105-atual = 5f65205)
+20 voltas · 4 processadores · Intel(R) Xeon(R) Processor @ 2.10GHz · Node v22.23.5
+03:28:45 · carga 0.60 · volta 1 · 104: atualização a meio 1942 ms · abertura normal 145 ms
+03:29:04 · carga 0.51 · volta 1 · 105-f85a561: atualização a meio 2101 ms · abertura normal 143 ms
+03:29:24 · carga 0.49 · volta 1 · 105-atual: atualização a meio 1955 ms · abertura normal 145 ms
+03:29:43 · carga 0.38 · volta 2 · 105-f85a561: atualização a meio 2100 ms · abertura normal 143 ms
+03:30:03 · carga 0.53 · volta 2 · 105-atual: atualização a meio 2020 ms · abertura normal 168 ms
+03:30:22 · carga 0.56 · volta 2 · 104: atualização a meio 2003 ms · abertura normal 139 ms
+03:30:42 · carga 0.78 · volta 3 · 105-atual: atualização a meio 1957 ms · abertura normal 154 ms
+03:31:02 · carga 1.02 · volta 3 · 104: atualização a meio 1939 ms · abertura normal 137 ms
+03:31:21 · carga 1.07 · volta 3 · 105-f85a561: atualização a meio 1990 ms · abertura normal 157 ms
+03:31:41 · carga 0.76 · volta 4 · 104: atualização a meio 1796 ms · abertura normal 132 ms
+03:32:01 · carga 0.67 · volta 4 · 105-f85a561: atualização a meio 1996 ms · abertura normal 142 ms
+03:32:21 · carga 0.48 · volta 4 · 105-atual: atualização a meio 1856 ms · abertura normal 138 ms
+03:32:41 · carga 0.41 · volta 5 · 105-f85a561: atualização a meio 2108 ms · abertura normal 175 ms
+03:33:01 · carga 0.35 · volta 5 · 105-atual: atualização a meio 2071 ms · abertura normal 148 ms
+03:33:21 · carga 0.33 · volta 5 · 104: atualização a meio 2061 ms · abertura normal 143 ms
+03:33:41 · carga 0.29 · volta 6 · 105-atual: atualização a meio 1980 ms · abertura normal 145 ms
+03:34:01 · carga 0.27 · volta 6 · 104: atualização a meio 1973 ms · abertura normal 142 ms
+03:34:20 · carga 0.46 · volta 6 · 105-f85a561: atualização a meio 2078 ms · abertura normal 147 ms
+03:34:40 · carga 0.39 · volta 7 · 104: atualização a meio 2098 ms · abertura normal 138 ms
+03:35:00 · carga 0.44 · volta 7 · 105-f85a561: atualização a meio 2216 ms · abertura normal 155 ms
+03:35:20 · carga 0.31 · volta 7 · 105-atual: atualização a meio 2089 ms · abertura normal 145 ms
+03:35:40 · carga 0.93 · volta 8 · 105-f85a561: atualização a meio 1938 ms · abertura normal 148 ms
+03:36:00 · carga 0.73 · volta 8 · 105-atual: atualização a meio 1802 ms · abertura normal 150 ms
+03:36:19 · carga 0.52 · volta 8 · 104: atualização a meio 1795 ms · abertura normal 145 ms
+03:36:39 · carga 0.40 · volta 9 · 105-atual: atualização a meio 2150 ms · abertura normal 162 ms
+03:36:58 · carga 0.29 · volta 9 · 104: atualização a meio 2070 ms · abertura normal 149 ms
+03:37:18 · carga 0.27 · volta 9 · 105-f85a561: atualização a meio 2176 ms · abertura normal 144 ms
+03:37:38 · carga 0.33 · volta 10 · 104: atualização a meio 1927 ms · abertura normal 140 ms
+03:37:57 · carga 0.40 · volta 10 · 105-f85a561: atualização a meio 1920 ms · abertura normal 146 ms
+03:38:17 · carga 0.52 · volta 10 · 105-atual: atualização a meio 1899 ms · abertura normal 142 ms
+03:38:37 · carga 0.37 · volta 11 · 105-f85a561: atualização a meio 2052 ms · abertura normal 150 ms
+03:38:56 · carga 0.27 · volta 11 · 105-atual: atualização a meio 1937 ms · abertura normal 137 ms
+03:39:16 · carga 0.19 · volta 11 · 104: atualização a meio 1932 ms · abertura normal 141 ms
+03:39:36 · carga 0.22 · volta 12 · 105-atual: atualização a meio 2040 ms · abertura normal 144 ms
+03:39:56 · carga 0.22 · volta 12 · 104: atualização a meio 1990 ms · abertura normal 132 ms
+03:40:16 · carga 0.22 · volta 12 · 105-f85a561: atualização a meio 2013 ms · abertura normal 145 ms
+03:40:35 · carga 0.22 · volta 13 · 104: atualização a meio 1936 ms · abertura normal 171 ms
+03:40:55 · carga 0.40 · volta 13 · 105-f85a561: atualização a meio 2057 ms · abertura normal 139 ms
+03:41:14 · carga 0.52 · volta 13 · 105-atual: atualização a meio 1938 ms · abertura normal 152 ms
+03:41:34 · carga 0.69 · volta 14 · 105-f85a561: atualização a meio 2149 ms · abertura normal 145 ms
+03:41:53 · carga 0.68 · volta 14 · 105-atual: atualização a meio 2023 ms · abertura normal 151 ms
+03:42:13 · carga 0.90 · volta 14 · 104: atualização a meio 2006 ms · abertura normal 145 ms
+03:42:33 · carga 0.64 · volta 15 · 105-atual: atualização a meio 2078 ms · abertura normal 145 ms
+03:42:52 · carga 0.73 · volta 15 · 104: atualização a meio 2087 ms · abertura normal 137 ms
+03:43:12 · carga 0.73 · volta 15 · 105-f85a561: atualização a meio 2200 ms · abertura normal 146 ms
+03:43:32 · carga 0.74 · volta 16 · 104: atualização a meio 2006 ms · abertura normal 140 ms
+03:43:51 · carga 0.61 · volta 16 · 105-f85a561: atualização a meio 2106 ms · abertura normal 141 ms
+03:44:11 · carga 0.63 · volta 16 · 105-atual: atualização a meio 1992 ms · abertura normal 143 ms
+03:44:30 · carga 0.76 · volta 17 · 105-f85a561: atualização a meio 2182 ms · abertura normal 149 ms
+03:44:49 · carga 0.61 · volta 17 · 105-atual: atualização a meio 1985 ms · abertura normal 154 ms
+03:45:09 · carga 0.54 · volta 17 · 104: atualização a meio 2085 ms · abertura normal 145 ms
+03:45:28 · carga 0.67 · volta 18 · 105-atual: atualização a meio 2142 ms · abertura normal 152 ms
+03:45:48 · carga 0.48 · volta 18 · 104: atualização a meio 2143 ms · abertura normal 142 ms
+03:46:08 · carga 0.34 · volta 18 · 105-f85a561: atualização a meio 2205 ms · abertura normal 144 ms
+03:46:28 · carga 0.32 · volta 19 · 104: atualização a meio 2165 ms · abertura normal 130 ms
+03:46:47 · carga 0.45 · volta 19 · 105-f85a561: atualização a meio 2201 ms · abertura normal 140 ms
+03:47:07 · carga 0.47 · volta 19 · 105-atual: atualização a meio 1994 ms · abertura normal 151 ms
+03:47:26 · carga 0.47 · volta 20 · 105-f85a561: atualização a meio 2245 ms · abertura normal 136 ms
+03:47:46 · carga 0.41 · volta 20 · 105-atual: atualização a meio 2182 ms · abertura normal 152 ms
+03:48:06 · carga 1.15 · volta 20 · 104: atualização a meio 2211 ms · abertura normal 127 ms
+
+Abrir com a atualização a meio (limite 3000 ms)
+  104: mediana 2006 · média 2008 · mínimo 1795 · máximo 2211 · acima de 3000: 0 · diferença para a 104: 0 ± 0 ms
+  105-f85a561: mediana 2106 · média 2102 · mínimo 1920 · máximo 2245 · acima de 3000: 0 · diferença para a 104: 93 ± 23 ms
+  105-atual: mediana 1994 · média 2005 · mínimo 1802 · máximo 2182 · acima de 3000: 0 · diferença para a 104: -4 ± 24 ms
+
+Abertura normal, já atualizada
+  104: mediana 141 · média 141 · mínimo 127 · máximo 171 · acima de 3000: 0 · diferença para a 104: 0 ± 0 ms
+  105-f85a561: mediana 145 · média 147 · mínimo 136 · máximo 175 · acima de 3000: 0 · diferença para a 104: 6 ± 5 ms
+  105-atual: mediana 150 · média 149 · mínimo 137 · máximo 168 · acima de 3000: 0 · diferença para a 104: 8 ± 5 ms
+
+# Abertura normal, com os textos do guia preparados só quando são pedidos (105-atual = commit deste ficheiro)
+# As voltas 1 a 19 e a 20 correram em separado: um limite de tempo cortou a primeira corrida
+20 voltas · 4 processadores · Intel(R) Xeon(R) Processor @ 2.10GHz · Node v22.23.5
+03:51:46 · carga 0.56 · volta 1 · 104: abertura normal 152 ms
+03:51:54 · carga 0.59 · volta 1 · 105-f85a561: abertura normal 151 ms
+03:52:02 · carga 0.90 · volta 1 · 105-atual: abertura normal 159 ms
+03:52:11 · carga 0.84 · volta 2 · 105-f85a561: abertura normal 149 ms
+03:52:19 · carga 0.93 · volta 2 · 105-atual: abertura normal 140 ms
+03:52:27 · carga 1.03 · volta 2 · 104: abertura normal 136 ms
+03:52:36 · carga 1.02 · volta 3 · 105-atual: abertura normal 148 ms
+03:52:44 · carga 0.94 · volta 3 · 104: abertura normal 146 ms
+03:52:52 · carga 0.79 · volta 3 · 105-f85a561: abertura normal 151 ms
+03:53:01 · carga 0.67 · volta 4 · 104: abertura normal 142 ms
+03:53:09 · carga 0.62 · volta 4 · 105-f85a561: abertura normal 146 ms
+03:53:18 · carga 0.52 · volta 4 · 105-atual: abertura normal 120 ms
+03:53:27 · carga 0.59 · volta 5 · 105-f85a561: abertura normal 162 ms
+03:53:35 · carga 0.80 · volta 5 · 105-atual: abertura normal 131 ms
+03:53:44 · carga 0.73 · volta 5 · 104: abertura normal 146 ms
+03:53:52 · carga 0.86 · volta 6 · 105-atual: abertura normal 126 ms
+03:54:00 · carga 0.73 · volta 6 · 104: abertura normal 162 ms
+03:54:08 · carga 0.67 · volta 6 · 105-f85a561: abertura normal 153 ms
+03:54:17 · carga 0.64 · volta 7 · 104: abertura normal 120 ms
+03:54:25 · carga 0.62 · volta 7 · 105-f85a561: abertura normal 145 ms
+03:54:34 · carga 0.57 · volta 7 · 105-atual: abertura normal 124 ms
+03:54:42 · carga 0.88 · volta 8 · 105-f85a561: abertura normal 147 ms
+03:54:50 · carga 0.74 · volta 8 · 105-atual: abertura normal 134 ms
+03:54:58 · carga 0.68 · volta 8 · 104: abertura normal 140 ms
+03:55:07 · carga 0.58 · volta 9 · 105-atual: abertura normal 133 ms
+03:55:15 · carga 0.64 · volta 9 · 104: abertura normal 141 ms
+03:55:23 · carga 0.67 · volta 9 · 105-f85a561: abertura normal 154 ms
+03:55:32 · carga 0.56 · volta 10 · 104: abertura normal 129 ms
+03:55:40 · carga 0.77 · volta 10 · 105-f85a561: abertura normal 171 ms
+03:55:49 · carga 0.79 · volta 10 · 105-atual: abertura normal 136 ms
+03:55:57 · carga 0.83 · volta 11 · 105-f85a561: abertura normal 144 ms
+03:56:05 · carga 0.85 · volta 11 · 105-atual: abertura normal 146 ms
+03:56:14 · carga 0.78 · volta 11 · 104: abertura normal 142 ms
+03:56:22 · carga 0.74 · volta 12 · 105-atual: abertura normal 130 ms
+03:56:30 · carga 0.63 · volta 12 · 104: abertura normal 140 ms
+03:56:39 · carga 0.58 · volta 12 · 105-f85a561: abertura normal 152 ms
+03:56:47 · carga 0.49 · volta 13 · 104: abertura normal 171 ms
+03:56:55 · carga 0.41 · volta 13 · 105-f85a561: abertura normal 172 ms
+03:57:04 · carga 0.46 · volta 13 · 105-atual: abertura normal 151 ms
+03:57:12 · carga 0.39 · volta 14 · 105-f85a561: abertura normal 139 ms
+03:57:21 · carga 0.48 · volta 14 · 105-atual: abertura normal 139 ms
+03:57:29 · carga 0.44 · volta 14 · 104: abertura normal 146 ms
+03:57:37 · carga 0.61 · volta 15 · 105-atual: abertura normal 137 ms
+03:57:45 · carga 0.52 · volta 15 · 104: abertura normal 139 ms
+03:57:54 · carga 0.56 · volta 15 · 105-f85a561: abertura normal 156 ms
+03:58:02 · carga 0.70 · volta 16 · 104: abertura normal 152 ms
+03:58:10 · carga 0.59 · volta 16 · 105-f85a561: abertura normal 145 ms
+03:58:19 · carga 0.62 · volta 16 · 105-atual: abertura normal 144 ms
+03:58:27 · carga 0.60 · volta 17 · 105-f85a561: abertura normal 147 ms
+03:58:35 · carga 0.58 · volta 17 · 105-atual: abertura normal 134 ms
+03:58:43 · carga 0.53 · volta 17 · 104: abertura normal 171 ms
+03:58:51 · carga 0.53 · volta 18 · 105-atual: abertura normal 164 ms
+03:58:59 · carga 0.48 · volta 18 · 104: abertura normal 135 ms
+03:59:08 · carga 0.48 · volta 18 · 105-f85a561: abertura normal 141 ms
+03:59:16 · carga 0.48 · volta 19 · 104: abertura normal 139 ms
+03:59:24 · carga 0.44 · volta 19 · 105-f85a561: abertura normal 146 ms
+03:59:33 · carga 0.45 · volta 19 · 105-atual: abertura normal 134 ms
+03:59:53 · carga 0.46 · volta 20 · 104: abertura normal 141 ms
+04:00:01 · carga 0.62 · volta 20 · 105-f85a561: abertura normal 150 ms
+04:00:10 · carga 0.57 · volta 20 · 105-atual: abertura normal 138 ms
+
+  104: n 20 · mediana 142 · média 144 · mínimo 120 · máximo 171 · diferença para a 104: 0 ± 0 ms
+  105-f85a561: n 20 · mediana 150 · média 151 · mínimo 139 · máximo 172 · diferença para a 104: 7 ± 6 ms
+  105-atual: n 20 · mediana 136 · média 138 · mínimo 120 · máximo 164 · diferença para a 104: -6 ± 7 ms

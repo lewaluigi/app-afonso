@@ -13,6 +13,7 @@ const nova = process.env.PARA || path.join(L.RAIZ, 'web-beta');
   const S = [...fs.readFileSync(path.join(nova, 'index.html'), 'utf8').matchAll(/<script\b([^>]*)>/g)].map(m => m[1]).filter(a => /\bsrc="(?!https?:)/.test(a)), sem = S.filter(a => !/\sdefer(?:\s|$)/.test(a));
   L.ok('T-104v: todos os scripts locais de index.html têm defer', S.length > 20 && !sem.length, { total: S.length, sem });
   L.ok('T-105y: o service worker novo descarrega-se com prioridade baixa, sem passar à frente do que a app pede', /new Request\(a, \{[^}]*priority: 'low'/.test(fs.readFileSync(path.join(nova, 'sw.js'), 'utf8')));
+  L.ok('T-105y: os textos do guia preparam-se quando são pedidos, e não ao abrir', /Object\.defineProperty\(e, 'b'/.test(fs.readFileSync(path.join(nova, 'kb.js'), 'utf8')));
   const b = await L.chromium.launch();
   for (let n = 1; n <= VOLTAS; n++) {
     const s = { dir: velha }; s.srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const dir = s.dir; setTimeout(() => fs.readFile(path.join(dir, p), (e, x) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream', 'cache-control': 'max-age=600' }); r.end(x); }), 150 * (0.5 + Math.random())); }); await new Promise(k => s.srv.listen(0, '127.0.0.1', k)); s.url = `http://127.0.0.1:${s.srv.address().port}/`;
