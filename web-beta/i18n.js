@@ -226,11 +226,23 @@ async function halfUp() {
   const say = wait => {
     const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
     document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
-    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); sessionStorage.removeItem('halfT'); } catch (e) { } location.reload(); });
+  };
+  // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
+  // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
+  // new one, once downloaded, is told to come in first (5 s at most; its download is not waited for: that took 3 s more). Says if it did.
+  const enter = async () => {
+    try {
+      const pause = ms => new Promise(k => setTimeout(k, ms)), g = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.getRegistration(), pause(3000)]); if (!g) return false;
+      const busy = () => g.waiting || g.active && g.active.state !== 'activated', was = !!busy(); let i = 0;
+      while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await pause(100); }
+      if (i) await pause(200); return was && !busy();
+    } catch (e) { return false; }
   };
   const slow = setTimeout(say, 1000, true);
   try {
-    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    const n = +(sessionStorage.getItem('half') || 0); // (an old app.js clears that count and then fails: three times in ten minutes is the limit, in a list it does not know, T-105w)
+    const L = JSON.parse(sessionStorage.getItem('halfT') || '[]').filter(t => Math.abs(Date.now() - t) < 6e5); if (n >= 3 || L.length >= 3) throw new Error('again'); sessionStorage.setItem('halfT', JSON.stringify([...L, Date.now()])); sessionStorage.setItem('half', n + 1);
     // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
     // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
     // still there to say it the next time.
@@ -244,12 +256,13 @@ async function halfUp() {
         const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
       } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
     }
-    // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
-    // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
-    // new one, once downloaded, is told to come in first (5 s at most; its download is not waited for: that took 3 s more), and a page that did not come is asked for again, three times.
-    try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(), busy = () => g && (g.waiting || g.active && g.active.state !== 'activated'); let i = 0; while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await new Promise(k => setTimeout(k, 100)); } if (i) await new Promise(k => setTimeout(k, 200)); } catch (e) { }
-    for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
-  } catch (e) { clearTimeout(slow); say(); }
+    await enter();
+    for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); setTimeout(say, 110e3); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
+  } catch (e) {
+    // without internet, but with the new version already downloaded: it comes in and opens from what is kept
+    if (e.message !== 'again' && await enter()) return location.reload();
+    clearTimeout(slow); say();
+  }
 }
 if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
   let bad = false; addEventListener('error', e => { const m = String(e.message || ''); if (/half an update/.test(m)) bad = null; else if (bad === false && /is not defined|Can't find variable/.test(m)) bad = true; });
