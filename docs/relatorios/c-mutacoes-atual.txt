@@ -234,11 +234,8 @@ Apanhado: NÃO
 
 ## 36. pronto nunca escrito na saída
 Ficheiro: .github/workflows/emulador.yml
--          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
-+          echo "prontos=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
-Comando: node tests/emulador/arranque.test.js (saída 0)
-36/36
-Apanhado: NÃO
+-          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || [ -n "${SITE_NAO_SAIU:-}" ] || echo "::warning::the tools for the test could not be downloaded"
++          [ "$PRONTO" = true ] || [ -n "${SITE_NAO_SAIU:-}" ] || echo "::warning::the tools for the test could not be downloaded"
 
 ## 37. simulação sempre ligada
 Ficheiro: .github/workflows/emulador.yml
@@ -602,8 +599,8 @@ Ficheiro: tests/emulador/tentativa.sh
 
 ## 8b. indisponível bloqueia
 Ficheiro: tests/emulador/tentativa.sh
--        F=indisponivel; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; L=warning; C=0;;
-+        F=indisponivel; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; L=warning; C=1;;
+-        else L=warning; C=0; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; fi
++        else L=warning; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e a publicação não fica bloqueada"; fi
 
 ## 10b. sem break depois de passou ou falhou
 Ficheiro: tests/emulador/tentativa.sh
@@ -800,13 +797,13 @@ Ficheiro: tests/emulador/correr.js
 
 ## Z1. ao publicar, basta o emulador passar, com qualquer versão da página
 Ficheiro: tests/emulador/tentativa.sh
--      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
-+      if [ "$F" != passou ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
+-      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"
++      if [ "$F" != passou ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"
 
 ## Z2. ao publicar, um emulador que não arranca não bloqueia
 Ficheiro: tests/emulador/tentativa.sh
--      if [ "$F" != passou ] || [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
-+      if [ "$F" = passou ] && [ "$VI" != "$VERSAO" ]; then F=versao; L=error; C=1; M="O APK não sai: o emulador não abriu a versão $VERSAO da página (abriu: ${VI:-nenhuma}). $M"; fi
+-        if [ -n "${PUBLICAR:-}" ] && [ $F != nao-testado ]; then L=error; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: decide o dono"
++        if [ -n "${PUBLICAR:-}" ] && [ $F != nao-testado ]; then L=warning; C=0; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: decide o dono"
 
 ## Z3. a versão da página nunca é pedida
 Ficheiro: .github/workflows/emulador.yml
@@ -837,3 +834,74 @@ Ficheiro: tests/emulador/correr.js
 Ficheiro: tests/emulador/correr.js
 -const morreu = (a, b) => !a ? 'sem saber quem estava vivo antes' : a.android !== b.android ? 'morreu o próprio Android (reiniciou), e a app com ele' : a.app !== b.app ? 'morreu a app; o Android não' : a.webview !== b.webview ? 'morreu o WebView que desenha a página; a app e o Android não' : 'não morreu nenhum dos três: só se perdeu a ligação do ensaio à página';
 +const morreu = (a, b) => !a ? 'sem saber quem estava vivo antes' : false ? 'morreu o próprio Android (reiniciou), e a app com ele' : a.app !== b.app ? 'morreu a app; o Android não' : a.webview !== b.webview ? 'morreu o WebView que desenha a página; a app e o Android não' : 'não morreu nenhum dos três: só se perdeu a ligação do ensaio à página';
+
+## Z9. ao publicar, basta o mesmo número de versão, com outra construção
+Ficheiro: tests/emulador/tentativa.sh
+-      elif [ "$PG" != igual ]; then F=versao; L=error; C=1; M="O APK não sai: a página que o emulador abriu tem o número $VERSAO, mas não é a deste commit (${PG:-sem resposta}). $M"; fi
++      elif false; then F=versao; L=error; C=1; M="O APK não sai: a página que o emulador abriu tem o número $VERSAO, mas não é a deste commit (${PG:-sem resposta}). $M"; fi
+
+## Z10. o site que não saiu é ignorado ao publicar
+Ficheiro: tests/emulador/tentativa.sh
+-    if [ -n "${PUBLICAR:-}" ] && [ -n "${SITE_NAO_SAIU:-}" ]; then
++    if [ -n "${PUBLICAR:-}" ] && false; then
+
+## Z11. o site que não saiu é dado como falha da app
+Ficheiro: tests/emulador/tentativa.sh
+-      M="O site não saiu: $SITE_NAO_SAIU. A app não foi testada no emulador, e o APK também não sai. Não é uma falha da app."
++      M="a app falhou. A app não foi testada no emulador, e o APK também não sai. Não é uma falha da app."
+
+## Z12. o emulador que não arranca não diz que decide o dono
+Ficheiro: tests/emulador/tentativa.sh
+-        if [ -n "${PUBLICAR:-}" ] && [ $F != nao-testado ]; then L=error; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: decide o dono"
++        if [ -n "${PUBLICAR:-}" ] && [ $F != nao-testado ]; then L=error; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: repete-se"
+
+## Z13. sem o site deste commit, o emulador arranca na mesma
+Ficheiro: .github/workflows/emulador.yml
+-          [ -z "${PUBLICAR:-}" ] || [ -z "${SITE_NAO_SAIU:-}" ] || PRONTO=false
++          [ -z "${PUBLICAR:-}" ] || [ -z "${SITE_NAO_SAIU:-}" ] || true
+
+## Z14. os scripts que a página corre não se comparam
+Ficheiro: tests/emulador/pagina.js
+-  for (const [f, t] of Object.entries(tem.scripts)) if (lim(t) !== ler(f)) mau.push(f);
++  for (const [f, t] of Object.entries(tem.scripts)) { }
+Comando: node tests/emulador/pagina.test.js
+
+## Z15. a página que não se consegue ler é dada como igual
+Ficheiro: tests/emulador/pagina.js
+-async function pagina(page, pasta) { try { const d = difere(pasta, await lePagina(page)); return d.length ? 'diferente: ' + d.slice(0, 8).join(', ') : 'igual'; } catch (e) { return 'não se conseguiu ler: ' + String(e && e.message || e).slice(0, 160); } }
++async function pagina(page, pasta) { try { const d = difere(pasta, await lePagina(page)); return d.length ? 'diferente: ' + d.slice(0, 8).join(', ') : 'igual'; } catch (e) { return 'igual'; } }
+Comando: node tests/emulador/pagina.test.js
+
+## Z16. a espera compara só o número da versão
+Ficheiro: tests/emulador/espera-site.sh
+-falta() { for f in "$D"/*.html "$D"/*.js "$D"/*.css "$D"/frases/*.js; do [ -e "$f" ] || continue; b=${f#"$D"/}; curl -fsSL --max-time 20 "$SITE$b?espera=$(date +%s)" -o "$F" 2>/dev/null && cmp -s "$F" "$f" || { echo "$b"; return; }; done; }
++falta() { for f in "$D"/extras.js; do [ -e "$f" ] || continue; b=${f#"$D"/}; curl -fsSL --max-time 20 "$SITE$b?espera=$(date +%s)" -o "$F" 2>/dev/null && cmp -s "$F" "$f" || { echo "$b"; return; }; done; }
+Comando: node tests/emulador/pagina.test.js
+
+## Z17. a espera acaba sem dizer que o site não saiu
+Ficheiro: tests/emulador/espera-site.sh
+-fim() { echo "::warning::O site ($1) não saiu: $2"; echo "SITE_NAO_SAIU=$2" >> "${GITHUB_ENV:-/dev/null}"; rm -f "$F"; exit 0; }
++fim() { echo "::warning::O site ($1) não saiu: $2"; rm -f "$F"; exit 0; }
+Comando: node tests/emulador/pagina.test.js
+
+## Z18. a publicação do site falhou e espera-se até ao limite
+Ficheiro: tests/emulador/espera-site.sh
+-  case "$C" in failure|cancelled|timed_out|startup_failure|action_required) fim "$1" "a publicação do site falhou ($C)";; esac
++  case "$C" in cancelled|timed_out|startup_failure|action_required) fim "$1" "a publicação do site falhou ($C)";; esac
+Comando: node tests/emulador/pagina.test.js
+
+## Z19. o site que não saiu só conta no Android 16
+Ficheiro: tests/emulador/tentativa.sh
+-    if [ -n "${PUBLICAR:-}" ] && [ -n "${SITE_NAO_SAIU:-}" ]; then
++    if [ -n "${VERSAO:-}" ] && [ -n "${SITE_NAO_SAIU:-}" ]; then
+
+## Z20. o emulador que não arranca só bloqueia no Android 16
+Ficheiro: tests/emulador/tentativa.sh
+-        if [ -n "${PUBLICAR:-}" ] && [ $F != nao-testado ]; then L=error; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: decide o dono"
++        if [ -n "${VERSAO:-}" ] && [ $F != nao-testado ]; then L=error; C=1; M="Emulador indisponível: $P. O APK NÃO foi testado no emulador e não sai. Não é uma falha da app. Não se repete nem se publica sem ele por iniciativa própria: decide o dono"
+
+## Z21. a espera não olha para as pastas de dentro
+Ficheiro: tests/emulador/espera-site.sh
+-falta() { for f in "$D"/*.html "$D"/*.js "$D"/*.css "$D"/frases/*.js; do [ -e "$f" ] || continue; b=${f#"$D"/}; curl -fsSL --max-time 20 "$SITE$b?espera=$(date +%s)" -o "$F" 2>/dev/null && cmp -s "$F" "$f" || { echo "$b"; return; }; done; }
++falta() { for f in "$D"/*.html "$D"/*.js "$D"/*.css; do [ -e "$f" ] || continue; b=${f#"$D"/}; curl -fsSL --max-time 20 "$SITE$b?espera=$(date +%s)" -o "$F" 2>/dev/null && cmp -s "$F" "$f" || { echo "$b"; return; }; done; }
+Comando: node tests/emulador/pagina.test.js

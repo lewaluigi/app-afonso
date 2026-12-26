@@ -51,3 +51,11 @@ Passaram 30 de 31 partes. Falhou `conversa`, em «aviso antes do limite», e pas
 **Correção:** o ensaio regista o aviso quando ele aparece e exige que a gravação ainda esteja a correr. Outras três esperas fixas do mesmo ficheiro passam a esperar pelo que verificam. Com a mesma carga, falharam 10 de 15 corridas do ensaio antigo e nenhuma de 15 do novo. Um aviso que nunca aparece, ou que só aparece depois de parar, continua a ser apanhado.
 
 Os 121 erros de propósito do emulador (os 113 e mais oito) foram todos apanhados nesta máquina, antes do push.
+
+## 6. A página que se fechou com o telemóvel cheio: por explicar
+
+Três execuções do emulador à parte, no `c65c666`, com o APK publicado e a página 104: [51961719011](https://github.com/lewaluigi/app-afonso/actions/runs/51961719011), [51961728784](https://github.com/lewaluigi/app-afonso/actions/runs/51961728784) e [51961738497](https://github.com/lewaluigi/app-afonso/actions/runs/51961738497). As três passaram à primeira, com 72 de 74 verificações; duas não se podem verificar neste Android.
+
+A página não se voltou a fechar. Nas três, com o disco sem espaço, a app avisou que a cópia não se fez. Depois de libertar espaço, não faltava nenhum registo e nenhum tinha mudado (241 antes; 242 depois, com o que se acrescentou).
+
+**Por explicar:** não se sabe se às 07:45:41 morreu a app, o WebView ou o Android, porque o registo desse momento já se tinha perdido. Também não se sabe se os registos estavam todos lá nessa execução, que não chegou a reabrir a app. Se voltar a acontecer, o ensaio guarda agora a prova, reabre a app, compara os registos um a um e bloqueia.

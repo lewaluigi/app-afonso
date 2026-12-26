@@ -19,7 +19,7 @@ def run(b):
             else: ok = False
         if not ok: return n, 'NÃO APLICADO', ''
         open(f'{d}/{f}', 'w', encoding='utf-8').write(s)
-        r = subprocess.run(['node', 'tests/emulador/arranque.test.js'], cwd=d, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['node', (re.search(r'^Comando: node (\S+)$', b, re.M) or [0, 'tests/emulador/arranque.test.js'])[1]], cwd=d, capture_output=True, text=True, timeout=300)
         bad = [l for l in r.stdout.split('\n') if l.startswith('✗')]
         return n, 'apanhado' if r.returncode else 'PASSOU SEM SER APANHADO', (bad or r.stderr.strip().split('\n')[-1:] if r.returncode else [''])[0][:150]
 blocks = re.split(r'^## ', src, flags=re.M)[1:]

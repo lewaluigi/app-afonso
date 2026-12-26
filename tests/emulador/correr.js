@@ -10,7 +10,7 @@
    onde o APK publicado (só arm64) não instala. Nunca é o APK que vai para os telemóveis. */
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
-const { analisar } = require('./claro.js');
+const { analisar } = require('./claro.js'), { pagina } = require('./pagina.js');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const PKG = arg('pkg', 'pt.afonso.tracker.beta'), OLD = arg('antigo', ''), NEW = arg('novo', ''), VAR = arg('variante', ''), OUT = arg('saida', 'emulador-saida');
 const PASS = 'copia-do-emulador-1';
@@ -273,7 +273,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   // ---------- 2. a ponte e os plugins, com a página vinda da rede e da cache do service worker (já com o APK novo:
   // é o APK novo que tem de pôr a ponte no início de cada página) ----------
   await part('2. ponte', async () => {
-    const b = await bridge(page); info.ua = b.ua; info.appVer = b.ver; log('ponte (rede)', JSON.stringify(b).slice(0, 900));
+    const b = await bridge(page); info.ua = b.ua; info.appVer = b.ver; info.pagina = await pagina(page, path.join(__dirname, '../..', PKG.endsWith('.beta') ? 'web-beta' : 'web')); log('a página é a deste commit?', info.pagina); log('ponte (rede)', JSON.stringify(b).slice(0, 900));
     bridgeOk('2. página da rede', b);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); 
     if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) { await page.reload(); await getPage(); }
@@ -515,7 +515,7 @@ function finish(info, all, cannot) {
   const falta = all === true ? PARTS.filter(p => !went.includes(p)) : []; if (falta.length) { ok('o teste passou por todas as partes', false, 'faltam: ' + falta.join(', ')); all = false; }
   const curtas = all === true ? Object.keys(MIN).filter(p => (did[p] || 0) < MIN[p]) : []; if (curtas.length) { ok('cada parte fez as suas verificações', false, curtas.map(p => `${p}: ${did[p] || 0} de ${MIN[p]}`).join(', ')); all = false; }
   const bad = res.filter(r => !r.ok && !r.info), inf = res.filter(r => !r.ok && r.info);
-  const md = [`# Emulador Android: ${PKG}`, '', `- Android ${info.release || '?'} (API ${info.sdk || '?'}), ${info.model || '?'}, ${info.abis || '?'}, imagem ${info.type || '?'}`, `- ${info.webview || ''}`, `- WebView: ${(/Chrome\/[\d.]+/.exec(info.ua || '') || ['?'])[0]} · versão da app na página: ${info.appVer || '?'}`, `- APK publicado: versionCode ${info.vOld || '?'}${NEW ? ' · APK novo: versionCode ' + (info.vNew || '?') : ' · sem APK novo (reinstalado o mesmo)'}`, `- Data: ${new Date().toISOString()} · commit ${process.env.GITHUB_SHA || '?'}`, '', `**${res.length - bad.length - inf.length} de ${res.length} verificações passaram**${bad.length ? `, ${bad.length} falharam` : ''}${inf.length ? `, ${inf.length} não se puderam verificar neste Android` : ''}.`, '', '| | Verificação | Detalhe |', '|---|---|---|', ...res.map(r => `| ${r.ok ? '✓' : r.info ? 'ℹ' : '✗'} | ${r.step} | ${r.detail.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} |`)].join('\n');
+  const md = [`# Emulador Android: ${PKG}`, '', `- Android ${info.release || '?'} (API ${info.sdk || '?'}), ${info.model || '?'}, ${info.abis || '?'}, imagem ${info.type || '?'}`, `- ${info.webview || ''}`, `- WebView: ${(/Chrome\/[\d.]+/.exec(info.ua || '') || ['?'])[0]} · versão da app na página: ${info.appVer || '?'} · ficheiros deste commit: ${info.pagina || '?'}`, `- APK publicado: versionCode ${info.vOld || '?'}${NEW ? ' · APK novo: versionCode ' + (info.vNew || '?') : ' · sem APK novo (reinstalado o mesmo)'}`, `- Data: ${new Date().toISOString()} · commit ${process.env.GITHUB_SHA || '?'}`, '', `**${res.length - bad.length - inf.length} de ${res.length} verificações passaram**${bad.length ? `, ${bad.length} falharam` : ''}${inf.length ? `, ${inf.length} não se puderam verificar neste Android` : ''}.`, '', '| | Verificação | Detalhe |', '|---|---|---|', ...res.map(r => `| ${r.ok ? '✓' : r.info ? 'ℹ' : '✗'} | ${r.step} | ${r.detail.replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} |`)].join('\n');
   fs.writeFileSync(path.join(OUT, 'resultado.md'), md + '\n'); fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ completo: all === true, parcial: all === 'partial', info, res }, null, 1));
   console.log('\n' + md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n\n');
   process.exit(bad.length ? 1 : cannot ? NOT_TESTED : all === 'partial' ? PARTIAL : all === true ? 0 : 1);
