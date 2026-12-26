@@ -13,13 +13,13 @@ const WHO_LMS = {
   m: { kg: [[0.3487, 3.3464, 0.14602], [0.2297, 4.4709, 0.13395], [0.197, 5.5675, 0.12385], [0.1738, 6.3762, 0.11727], [0.1553, 7.0023, 0.11316], [0.1395, 7.5105, 0.1108], [0.1257, 7.934, 0.10958], [0.1134, 8.297, 0.10902], [0.1021, 8.6151, 0.10882], [0.0917, 8.9014, 0.10881], [0.082, 9.1649, 0.10891], [0.073, 9.4122, 0.10906], [0.0644, 9.6479, 0.10925], [0.0563, 9.8749, 0.10949], [0.0487, 10.0953, 0.10976], [0.0413, 10.3108, 0.11007], [0.0343, 10.5228, 0.11041], [0.0275, 10.7319, 0.11079], [0.0211, 10.9385, 0.11119], [0.0148, 11.143, 0.11164], [0.0087, 11.3462, 0.11211], [0.0029, 11.5486, 0.11261], [-0.0028, 11.7504, 0.11314], [-0.0083, 11.9514, 0.11369], [-0.0137, 12.1515, 0.11426]], cm: [[1, 49.8842, 0.03795], [1, 54.7244, 0.03557], [1, 58.4249, 0.03424], [1, 61.4292, 0.03328], [1, 63.886, 0.03257], [1, 65.9026, 0.03204], [1, 67.6236, 0.03165], [1, 69.1645, 0.03139], [1, 70.5994, 0.03124], [1, 71.9687, 0.03117], [1, 73.2812, 0.03118], [1, 74.5388, 0.03125], [1, 75.7488, 0.03137], [1, 76.9186, 0.03154], [1, 78.0497, 0.03174], [1, 79.1458, 0.03197], [1, 80.2113, 0.03222], [1, 81.2487, 0.0325], [1, 82.2587, 0.03279], [1, 83.2418, 0.0331], [1, 84.1996, 0.03342], [1, 85.1348, 0.03376], [1, 86.0477, 0.0341], [1, 86.941, 0.03445], [1, 87.8161, 0.03479]], hc: [[1, 34.4618, 0.03686], [1, 37.2759, 0.03133], [1, 39.1285, 0.02997], [1, 40.5135, 0.02918], [1, 41.6317, 0.02868], [1, 42.5576, 0.02837], [1, 43.3306, 0.02817], [1, 43.9803, 0.02804], [1, 44.53, 0.02796], [1, 44.9998, 0.02792], [1, 45.4051, 0.0279], [1, 45.7573, 0.02789], [1, 46.0661, 0.02789], [1, 46.3395, 0.02789], [1, 46.5844, 0.02791], [1, 46.806, 0.02792], [1, 47.0088, 0.02795], [1, 47.1962, 0.02797], [1, 47.3711, 0.028], [1, 47.5357, 0.02803], [1, 47.6919, 0.02806], [1, 47.8408, 0.0281], [1, 47.9833, 0.02813], [1, 48.1201, 0.02817], [1, 48.2515, 0.02821]] },
   f: { kg: [[0.3809, 3.2322, 0.14171], [0.1714, 4.1873, 0.13724], [0.0962, 5.1282, 0.13], [0.0402, 5.8458, 0.12619], [-0.005, 6.4237, 0.12402], [-0.043, 6.8985, 0.12274], [-0.0756, 7.297, 0.12204], [-0.1039, 7.6422, 0.12178], [-0.1288, 7.9487, 0.12181], [-0.1507, 8.2254, 0.12199], [-0.17, 8.48, 0.12223], [-0.1872, 8.7192, 0.12247], [-0.2024, 8.9481, 0.12268], [-0.2158, 9.1699, 0.12283], [-0.2278, 9.387, 0.12294], [-0.2384, 9.6008, 0.12299], [-0.2478, 9.8124, 0.12303], [-0.2562, 10.0226, 0.12306], [-0.2637, 10.2315, 0.12309], [-0.2703, 10.4393, 0.12315], [-0.2762, 10.6464, 0.12323], [-0.2815, 10.8534, 0.12335], [-0.2862, 11.0608, 0.1235], [-0.2903, 11.2688, 0.12369], [-0.2941, 11.4775, 0.1239]], cm: [[1, 49.1477, 0.0379], [1, 53.6872, 0.0364], [1, 57.0673, 0.03568], [1, 59.8029, 0.0352], [1, 62.0899, 0.03486], [1, 64.0301, 0.03463], [1, 65.7311, 0.03448], [1, 67.2873, 0.03441], [1, 68.7498, 0.0344], [1, 70.1435, 0.03444], [1, 71.4818, 0.03452], [1, 72.771, 0.03464], [1, 74.015, 0.03479], [1, 75.2176, 0.03496], [1, 76.3817, 0.03514], [1, 77.5099, 0.03534], [1, 78.6055, 0.03555], [1, 79.671, 0.03576], [1, 80.7079, 0.03598], [1, 81.7182, 0.0362], [1, 82.7036, 0.03643], [1, 83.6654, 0.03666], [1, 84.604, 0.03688], [1, 85.5202, 0.03711], [1, 86.4153, 0.03734]], hc: [[1, 33.8787, 0.03496], [1, 36.5463, 0.0321], [1, 38.2521, 0.03168], [1, 39.5328, 0.0314], [1, 40.5817, 0.03119], [1, 41.459, 0.03102], [1, 42.1995, 0.03087], [1, 42.829, 0.03075], [1, 43.3671, 0.03063], [1, 43.83, 0.03053], [1, 44.2319, 0.03044], [1, 44.5844, 0.03035], [1, 44.8965, 0.03027], [1, 45.1752, 0.03019], [1, 45.4265, 0.03012], [1, 45.6551, 0.03006], [1, 45.865, 0.02999], [1, 46.0598, 0.02993], [1, 46.2424, 0.02987], [1, 46.4152, 0.02982], [1, 46.5801, 0.02977], [1, 46.7384, 0.02972], [1, 46.8913, 0.02967], [1, 47.0391, 0.02962], [1, 47.1822, 0.02957]] }
 };
-const PCT = ['3', '15', '50', '85', '97'], PCT_Z = [-1.88079, -1.03643, 0, 1.03643, 1.88079], WHO_MAX = 24;
+const GW_PCT = ['3', '15', '50', '85', '97'], PCT_Z = [-1.88079, -1.03643, 0, 1.03643, 1.88079], WHO_MAX = 24;
 const whoAt = ([l, m, s], z) => Math.abs(l) > 1e-9 ? m * Math.pow(1 + l * s * z, 1 / l) : m * Math.exp(s * z);
 const whoTab = (lbl, sx, k) => ({ l: lbl, d: WHO_LMS[sx][k].map(r => PCT_Z.map(z => Math.round(whoAt(r, z) * 10 + 1e-8) / 10)) });
 const WHO_ALL = Object.fromEntries(['m', 'f'].map(x => [x, { kg: whoTab('Peso (kg)', x, 'kg'), cm: whoTab('Comprimento (cm)', x, 'cm'), hc: whoTab('Perímetro cefálico (cm)', x, 'hc') }]));
 // the chart follows the sex in the baby profile; boys when it is not set (said on the screen)
-const whoS = () => S().sex === 'f' ? 'f' : 'm', whoSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
-const WHO = { get kg() { return WHO_ALL[whoS()].kg; }, get cm() { return WHO_ALL[whoS()].cm; }, get hc() { return WHO_ALL[whoS()].hc; } };
+const whoS = () => S().sex === 'f' ? 'f' : 'm', gwSex = () => S().sex === 'f' ? 'raparigas' : 'rapazes';
+const GW_OMS = { get kg() { return WHO_ALL[whoS()].kg; }, get cm() { return WHO_ALL[whoS()].cm; }, get hc() { return WHO_ALL[whoS()].hc; } };
 function growthPoints(key, to = Infinity) {
   const dob = dobMs(), s = S(), pts = []; if (dob == null) return pts;
   if (key === 'kg' && msBw()) pts.push([0, msBw(), dob]); if (key === 'cm' && msBl()) pts.push([0, msBl(), dob]);
@@ -45,15 +45,15 @@ function growthDelta(key) {
   return tx((v > 0 ? 'Mais {a} desde {b}' : v < 0 ? 'Menos {a} desde {b}' : 'Igual desde {b}') + (n === 1 ? ', em {n} dia.' : ', em {n} dias.'), { a: t, b: dmy(p.ts), n });
 }
 // Where it is on the WHO curves, in words; without a percentile, why.
-const growthWhere = (key, l) => l.m == null ? 'sem percentil: falta a data de nascimento' : band(key, l.m, l.v) || (l.m > WHO_MAX ? 'sem percentil: as curvas desta app vão até aos 24 meses' : 'sem percentil: a data é anterior ao nascimento');
+const gwWhere = (key, l) => l.m == null ? 'sem percentil: falta a data de nascimento' : band(key, l.m, l.v) || (l.m > WHO_MAX ? 'sem percentil: as curvas desta app vão até aos 24 meses' : 'sem percentil: a data é anterior ao nascimento');
 function growthLine(key) {
-  const l = growthLast(key); if (!l) return ''; const u = key === 'kg' ? 'kg' : 'cm', p = { a: dmy(l.ts), b: dc(l.v) + UM + ' ' + u, c: tr(growthWhere(key, l)) };
+  const l = growthLast(key); if (!l) return ''; const u = key === 'kg' ? 'kg' : 'cm', p = { a: dmy(l.ts), b: dc(l.v) + UM + ' ' + u, c: tr(gwWhere(key, l)) };
   return l.birth ? tx('A última medição é a do nascimento: {a}, {b}.', { a: p.b, b: p.c }) : tx('A última medição, de {a}, foi {b}, {c}.', p);
 }
 function band(key, m, v) {
-  if (!(m >= 0 && m <= WHO_MAX)) return ''; const i = Math.min(WHO_MAX - 1, Math.floor(m)), f = m - i, row = WHO[key].d[i].map((a, j) => a + (WHO[key].d[i + 1][j] - a) * f);
+  if (!(m >= 0 && m <= WHO_MAX)) return ''; const i = Math.min(WHO_MAX - 1, Math.floor(m)), f = m - i, row = GW_OMS[key].d[i].map((a, j) => a + (GW_OMS[key].d[i + 1][j] - a) * f);
   if (v < row[0]) return 'abaixo do percentil 3'; if (v > row[4]) return 'acima do percentil 97';
-  for (let j = 0; j < 4; j++) if (v <= row[j + 1]) return `entre os percentis ${PCT[j]} e ${PCT[j + 1]}`;
+  for (let j = 0; j < 4; j++) if (v <= row[j + 1]) return `entre os percentis ${GW_PCT[j]} e ${GW_PCT[j + 1]}`;
 }
 // how many of every 100 babies of the same age and sex have less than this
 function pctOf(key, m, v) {
@@ -260,18 +260,18 @@ function vGraphs() {
 const growthUnit = key => IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
 function growthAxis(key, lo, hi) { const f = IMPERIAL ? key === 'kg' ? 2.20462 : 1 / 2.54 : 1, a = lo * f, b = hi * f, st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 8) || 20, o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push([+v.toFixed(1), v / f]); return o; }
 function growthCard(key) {
-  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = WHO[key].d.slice(0, mx + 1), H0 = 270, R = 32, un = growthUnit(key);
+  const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = GW_OMS[key].d.slice(0, mx + 1), H0 = 270, R = 32, un = growthUnit(key);
   const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 26 + (hi - v) / (hi - lo) * (H0 - 26 - 38), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
   let g = area(0, 4, 'w1') + area(1, 3, 'w2');
   for (const [v, q] of growthAxis(key, lo, hi)) { const yy = y(q); g += `<line class="gl" x1="${GL}" x2="${GW - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${GL - 5}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${dc(+v.toFixed(1))}</text>`; }
   for (let m = 0; m <= mx; m += mx === 6 ? 1 : mx === 12 ? 2 : 4) g += `<text x="${x(m).toFixed(1)}" y="${H0 - 22}" text-anchor="middle">${m}</text>`; g += `<text x="${GW - R}" y="${H0 - 3}" text-anchor="end">${esc(tr('idade em meses'))}</text><text x="0" y="9">${un}</text>`;
-  let py = Infinity; const PY = PCT.map((p, j) => py = Math.min(y(d[mx][j]) + 4, py - 18)); // the names of the curves do not touch
-  g += PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${PY[j].toFixed(1)}">P${p}</text>`).join('');
+  let py = Infinity; const PY = GW_PCT.map((p, j) => py = Math.min(y(d[mx][j]) + 4, py - 18)); // the names of the curves do not touch
+  g += GW_PCT.map((p, j) => `<polyline class="pc${j === 2 ? ' m' : ''}" points="${d.map((r, m) => xy(r, m, j)).join(' ')}"/><text x="${GW - R + 4}" y="${PY[j].toFixed(1)}">P${p}</text>`).join('');
   if (pts.length > 1) g += `<polyline class="ln me" pathLength="1" points="${pts.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>`;
   const u = key === 'kg' ? ' kg' : ' cm', P = pts.map((p, i) => { g += `<g class="b" data-i="${i}"><circle class="f1" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4.500"/></g>`; const q = pctOf(key, p[0], p[1]), v = dc(p[1]) + UM + u; return { x: x(p[0]), y: y(p[1]), r: `${dmy(p[2])} · ${v}${q == null ? '' : ' · ' + tx('percentil {a}', { a: pctTxt(q) })}`, row: [dmy(p[2]), v, q == null ? '' : pctTxt(q)] }; });
   // the newest measurement there is, also after the end of the curves; and the table has them all
   const last = growthLast(key), q = last && last.m != null ? pctOf(key, last.m, last.v) : null, T = { kg: 'Quanto pesa?', cm: 'Quanto mede?', hc: 'Que tamanho tem a cabeça?' }[key];
-  const sub = !S().dob ? tr('Define a data de nascimento nas Definições para ver as medições.') : !last ? tr('Ainda sem medições. Junta a primeira no botão abaixo.') : q == null ? tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.' : pctSay(key, q);
+  const sub = !S().dob ? tr('Define a data de nascimento nas Definições para ver as medições.') : !last ? tr('Ainda sem medições. Junta a primeira no botão abaixo.') : q == null ? tr(gwWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.' : pctSay(key, q);
   const sub2 = growthDelta(key);
   const rows = [...list('growth')].reverse().filter(g => msGood(key, g[key], g.ts) && (dobMs() == null || g.ts > dobMs() + WHO_MAX * 30.4375 * DAY + DAY * 15)).map(g => [dmy(g.ts), dc(g[key]) + UM + u, '']);
   const note = `<small>${esc([growthLine(key), tr(S().sex === 'f' ? 'Faixas cinzentas: as curvas da OMS para raparigas. A linha do meio é o percentil 50: metade está acima e metade abaixo.' : 'Faixas cinzentas: as curvas da OMS para rapazes. A linha do meio é o percentil 50: metade está acima e metade abaixo.'), S().sex ? '' : tr('O sexo não está definido no perfil do bebé: a app usa as curvas dos rapazes.'), age > WHO_MAX ? tr('As curvas vão até aos 24 meses. As medições seguintes estão na tabela e na lista abaixo.') : '', tr('Conta mais seguir a sua curva ao longo do tempo do que o número de um só dia. Para conversar com o pediatra, não é um diagnóstico.')].filter(Boolean).join(' '))}</small>`;
@@ -308,3 +308,6 @@ Object.assign(EXTRA_ACTIONS, {
   grgrow() { tab = 'health'; sub = 'growth'; growthTab = 'kg'; enter = true; render(true); scrollTo(0, 0); }
 });
 ['grp', 'grnav', 'grgrow'].forEach(a => VIEW_OK.add(a));
+// The names the other files use. Not declared here: the app.js of 105 and before declares them itself, and a second declaration would
+// stop that whole file in half an update (T-106q).
+Object.assign(globalThis, { WHO: GW_OMS, PCT: GW_PCT, whoSex: gwSex, growthWhere: gwWhere });

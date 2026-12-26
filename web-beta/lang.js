@@ -1754,7 +1754,7 @@ TR.push(["últimos 30 dias", "last 30 days", "últimos 30 días", "30 derniers j
 ["{a} xixi e {b} cocó", "{a} wet and {b} dirty", "{a} pis y {b} caca", "{a} pipi et {b} caca"],
 ["máxima {a}", "highest {a}", "máxima {a}", "maximum {a}"],
 ["sem febre", "no fever", "sin fiebre", "pas de fièvre"],
-["{a}, medido a {b}", "{a}, measured on {b}", "{a}, medido el {b}", "{a}, mesuré le {b}"],
+["{a} kg a {b}", "{a} kg on {b}", "{a} kg el {b}", "{a} kg le {b}"],
 ["sem medições", "no measurements", "sin mediciones", "aucune mesure"],
 ["Em texto", "As text", "En texto", "En texte"],
 ["ao nascer", "at birth", "al nacer", "à la naissance"],

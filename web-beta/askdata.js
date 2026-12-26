@@ -16,6 +16,16 @@ if (typeof addEventListener === 'function' && typeof document !== 'undefined') a
 
 if (typeof require === 'function' && typeof module === 'object') Object.assign(globalThis, require('./periodos.js')); // (in the tests with node; in the app it is its own script)
 const AD_MIN = 60e3, AD_H = 3600e3, AD_DAY = 864e5;
+// Half an update: a periodos.js of 104 or 105 does not have these three yet (T-106p). The same rules, for as long as it is the old one.
+if (typeof pdIn === 'function' && typeof pdGaps !== 'function') Object.assign(globalThis, {
+  pdIsNight: r => r.type ? r.type === 'night' : (h => h >= 19 || h < 6)(new Date(r.ts).getHours()),
+  pdMedian: a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; },
+  pdGaps(C, a, from, to) {
+    const st = pdIn(C, a, from - 12.5 * AD_H, to).map(r => r.ts).sort((x, y) => x - y), g = [];
+    for (let i = 1; i < st.length; i++) { const ms = st[i] - st[i - 1]; if (st[i] >= from && ms >= 10 * AD_MIN && ms <= 12 * AD_H) g.push({ a: st[i - 1], b: st[i], ms }); }
+    return g;
+  }
+});
 const adDay0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const adAddDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const adMedian = a => pdMedian(a);

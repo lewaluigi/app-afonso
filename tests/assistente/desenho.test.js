@@ -20,7 +20,7 @@ const T = {
   },
   // T-106o: one key, one translation (the last one wins in silence: the period of the charts read "19/12 on 25/12")
   async chaves({ b, url }) {
-    const want = { en: ['19/12 to 25/12', 'measured on'], es: ['19/12 a 25/12', 'medido el'], fr: ['19/12 au 25/12', 'mesuré le'], pt: ['19/12 a 25/12', 'medido a'] };
+    const want = { en: ['19/12 to 25/12', 'kg on 17/12'], es: ['19/12 a 25/12', 'kg el 17/12'], fr: ['19/12 au 25/12', 'kg le 17/12'], pt: ['19/12 a 25/12', 'kg a 17/12'] };
     for (const lang of Object.keys(want)) {
       const p = await phone(b, url, { lang, at: '2026-12-25T18:30:00' }); await seed(p, days(30, '2026-12-25T18:30:00'));
       if (lang === 'en') { const two = await p.evaluate(() => { const m = {}, out = new Set(); for (const r of TR) { const v = r.slice(1).join('|'); if (m[r[0]] !== undefined && m[r[0]] !== v) out.add(r[0]); m[r[0]] = v; } return [TR.length, [...out]]; }); ok('T-106o: nenhum texto tem duas traduções diferentes', two[0] > 2000 && !two[1].length, two); }

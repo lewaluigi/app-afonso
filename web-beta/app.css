@@ -586,7 +586,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
 .asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
 .askans .alert.tight{display:flex;flex-direction:column}.alert.tight>b{order:-2}.alert.tight>.row{order:-1}
-.askpend.pin{position:sticky;bottom:var(--bar);z-index:1;box-shadow:0 -4px 14px rgba(0,0,0,.14)}
+.askpend.pin{position:sticky;bottom:var(--bar,0px);z-index:1;box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 .asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
 .askchart{max-width:22rem;margin-top:var(--s1)}
 .askopts{flex-wrap:wrap;gap:var(--s2)}.askopts .btn{flex:1 1 auto}
@@ -687,10 +687,14 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .mdsaid{color:var(--mute);font-size:var(--t-body);margin:.6rem 0;overflow-wrap:anywhere}
 .mdbig{font-size:1.4rem;font-weight:700;margin:.4rem 0;overflow-wrap:anywhere}
 .mdmiss,.mdtwin{background:var(--amberbg);box-shadow:inset 3px 0 0 var(--amber);overflow-wrap:anywhere}
-.mdnone{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0 .8rem}.mdnone p{margin:0;flex:1}.mdnone .btn{flex:none}
+.mdnone{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0 .8rem}.mdnone p{margin:0;flex:1 1 10rem;min-width:0}.mdnone .btn{flex:0 1 auto}
 .mdmiss p,.mdtwin p{margin:.2rem 0 .5rem}
 
 /* ---------- large letter: nothing is cut (version 106; after every rule it changes) ---------- */
+.seg:has(>[data-a=setshift]){flex-wrap:wrap}.seg:has(>[data-a=setshift])>button{flex:1 1 auto}
+/* a phone with a wide letter: the row wraps only when the name would not fit whole (T-79) */
+@container (max-width: 25rem){.tl li:is(:has(.day),:has(.badge)){flex-wrap:wrap}.tl li:is(:has(.day),:has(.badge)) .b{flex:1 1 7.4rem}}
+@container (max-width: 19.5rem){.count[style]{grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr))!important}}
 @container (max-width: 22rem){
   .tl li{gap:var(--s2)}
   .tl li:has(.day),.tl li:has(.badge){flex-wrap:wrap}.tl li:has(.day) .b,.tl li:has(.badge) .b{flex:1 1 9rem}
@@ -760,6 +764,9 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
   :is(.card,.alert,.mrow,.tl li,.kv,.lgrow,.empty){padding-inline:min(var(--s3),4cqw)}
   .btn,.chips button,.seg button,.dawnx{padding-inline:min(var(--s2),3cqw)}
   .mrow{gap:var(--s1)}.mrow .chev{font-size:1rem}
+  .aboutc .b span,.kv>*{font-size:min(var(--t-sub),7.4cqw)}.tl .b b{font-size:min(var(--t-body),9.4cqw)}
+  #view .run button{padding-inline:min(var(--s3),3cqw)}
+  .reps .seg button{white-space:normal}
   #view .quick.tiles .val{font-size:min(var(--t-num),14.5cqw)}
   .alert,.btn,.chips button,#sheet h3{hyphenate-limit-chars:12 5 4}
   h2,h3,summary{font-size:min(var(--t-h2),10.4cqw)}
@@ -768,7 +775,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
   input:is([type=datetime-local],[type=date]){font-size:min(var(--t-body),5.9cqw)}
   .row:has(>#lgwtime){flex-wrap:wrap}.row:has(>#lgwtime)>.mute{flex:1 1 100%!important}
   #hdr .name{font-size:min(var(--t-h1),13cqw)}
-  .big-num{font-size:min(3.6rem,27cqw)}.big-num input{max-width:100%}
+  .big-num{font-size:min(3.6rem,27cqw)}.big-num input{max-width:100%;padding-inline:0!important}
 }
 :root[data-dawn] body{padding-left:min(var(--s4),5vw);padding-right:min(var(--s4),5vw)}
 @container (max-width: 12rem){

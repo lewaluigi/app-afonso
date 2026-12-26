@@ -52,7 +52,7 @@ async function halfUp() {
     clearTimeout(slow); say();
   }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdGaps !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -984,7 +984,7 @@ function sumRows(P) {
     ['nappy', 'nappy', 'Fraldas', has ? tx('{a} xixi e {b} cocó', { a: dc(r1(v('wet'))), b: dc(r1(v('dirty'))) }) + per : NO],
     ['temp', 'temp', 'Temperatura', !T.length ? NO : one ? tx('máxima {a}', { a: mx }) + (F ? ' · ' + tr('Febre') : '') : [F ? tx(F === 1 ? 'febre em {n} dia' : 'febre em {n} dias', { n: F }) : tr('sem febre'), tx('máxima {a}', { a: mx })].join(' · ')],
     ['temp', 'med', 'Medicação', G.length ? G.map(x => tx(x.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: tr(x.name), n: x.a.length })).join(' · ') : NO],
-    ['grow', 'med', 'Crescimento', g ? tx('{a}, medido a {b}', { a: dc(g.v) + UM + ' kg', b: dmy(g.ts) }) : tr('sem medições')]
+    ['grow', 'med', 'Crescimento', g ? tx('{a} kg a {b}', { a: dc(g.v) + UM, b: dmy(g.ts) }) : tr('sem medições')]
   ];
 }
 // mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().
