@@ -1,0 +1,20 @@
+ESPERA=300
+✗ novo à espera · 1.ª abertura: registos no ecrã ou mensagem · ["abriu",{"v":105,"n":-1,"t":"A acabar de atualizar a app…\n\nOs registos estão guardados ne"},["half an update: the page is loaded again","LS is not defined"]]
+✓ novo à espera · 2.ª abertura: registos no ecrã ou mensagem · ["abriu",{"v":105,"n":21,"t":"Zebedeu\n11 semanas e 5d\nP\nAlimentar\nÚltima refeição\n10m\nBibe"},[]]
+✓ novo à espera: o corte aconteceu mesmo nesse ponto · [35,35]
+✗ T-105v: o service worker novo esteve mesmo à espera · {"0":"activated"}
+✓ T-105y: ao recompor-se, a app pede os ficheiros juntamente com a página, e não depois dela · 28
+✓ novo à espera · com rede de novo: registos no ecrã · ["abriu",{"v":105,"n":21,"t":"Zebedeu\n11 semanas e 5d\nP\nAlimentar\nÚltima refeição\n11m\nBibe"},[]]
+✗ T-105v: a app recarregou-se 0 vezes, nenhuma com o service worker novo à espera de entrar · []
+
+4/7 passaram
+ESPERA=1
+✓ novo à espera · 1.ª abertura: registos no ecrã ou mensagem · ["abriu",{"v":105,"n":21,"t":"Zebedeu\n11 semanas e 5d\nP\nAlimentar\nÚltima refeição\n10m\nBibe"},["half an update: the page is loaded again"]]
+✓ novo à espera · 2.ª abertura: registos no ecrã ou mensagem · ["abriu",{"v":105,"n":21,"t":"Zebedeu\n11 semanas e 5d\nP\nAlimentar\nÚltima refeição\n10m\nBibe"},[]]
+✓ novo à espera: o corte aconteceu mesmo nesse ponto · [35,35]
+✗ T-105v: o service worker novo esteve mesmo à espera · {"0":"activated"}
+✓ T-105y: ao recompor-se, a app pede os ficheiros juntamente com a página, e não depois dela · 28
+✓ novo à espera · com rede de novo: registos no ecrã · ["abriu",{"v":105,"n":21,"t":"Zebedeu\n11 semanas e 5d\nP\nAlimentar\nÚltima refeição\n10m\nBibe"},[]]
+✓ T-105v: a app recarregou-se 1 vezes, nenhuma com o service worker novo à espera de entrar · [["novo à espera","1.ª abertura","activated",69,false]]
+
+6/7 passaram

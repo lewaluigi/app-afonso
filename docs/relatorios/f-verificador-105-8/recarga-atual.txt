@@ -1,0 +1,13 @@
+✓ sem rede (1.ª abertura): abre com a versão que já tem e com os registos, sem recargas
+✓ sem rede, com uma versão nova publicada (1.ª abertura): abre com a versão que já tem e com os registos, sem recargas
+✓ sem rede (2.ª abertura): abre com a versão que já tem e com os registos, sem recargas
+✓ sem rede, com uma versão nova publicada (2.ª abertura): abre com a versão que já tem e com os registos, sem recargas
+✓ texto na caixa: com uma versão nova pronta, a app não se recarrega e o texto fica
+✓ folha com campos: com uma versão nova pronta, a app não se recarrega e o texto fica
+✓ T-105w: ficheiros sempre misturados: a app recarrega-se três vezes no máximo, e para
+✓ T-105w: a conta fica guardada entre recargas, e no fim há uma mensagem com um botão
+✓ T-105w: com o servidor já bom, o botão abre a app
+✓ folha com campos: acabado isso, atualiza-se uma vez
+✓ texto na caixa: acabado isso, atualiza-se uma vez
+
+11/11 passaram

@@ -1,0 +1,13 @@
+✓ página parada: a instalação acaba e tem tudo
+     {"ativo":true,"n":44,"ms":2864,"pedidos":0}
+✓ página que nunca pára de pedir: a instalação acaba e tem tudo
+     {"ativo":true,"n":45,"ms":56660,"pedidos":3183}
+✓ cinco pedidos presos para sempre: a instalação acaba e tem tudo
+     {"ativo":true,"n":44,"ms":6085,"pedidos":0}
+✓ um ficheiro falha na primeira instalação: a instalação acaba e tem tudo
+     {"ativo":true,"n":44,"ms":2523,"pedidos":0}
+✓ navegador que não conhece priority: a instalação acaba e tem tudo
+     {"ativo":true,"n":44,"ms":2653,"pedidos":0}
+✓ uma opção desconhecida em Request é ignorada, sem erro
+
+6/6 passaram

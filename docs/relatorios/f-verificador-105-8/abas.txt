@@ -1,0 +1,32 @@
+  v102: app.js novo na cache antiga antes de abrir: true
+✓ v102: o separador novo recompõe-se e abre na 105
+✓ v102: os mesmos registos no novo
+✓ v102: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v102: os dois registos novos e os antigos, uma vez cada
+  v102 em modo apk: app.js novo na cache antiga antes de abrir: true
+✓ v102 em modo apk: o separador novo recompõe-se e abre na 105
+✓ v102 em modo apk: os mesmos registos no novo
+✓ v102 em modo apk: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v102 em modo apk: os dois registos novos e os antigos, uma vez cada
+  v103: app.js novo na cache antiga antes de abrir: true
+✓ v103: o separador novo recompõe-se e abre na 105
+✓ v103: os mesmos registos no novo
+✓ v103: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v103: os dois registos novos e os antigos, uma vez cada
+  v103 em modo apk: app.js novo na cache antiga antes de abrir: true
+✓ v103 em modo apk: o separador novo recompõe-se e abre na 105
+✓ v103 em modo apk: os mesmos registos no novo
+✓ v103 em modo apk: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v103 em modo apk: os dois registos novos e os antigos, uma vez cada
+  v104: app.js novo na cache antiga antes de abrir: true
+✓ v104: o separador novo recompõe-se e abre na 105
+✓ v104: os mesmos registos no novo
+✓ v104: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v104: os dois registos novos e os antigos, uma vez cada
+  v104 em modo apk: app.js novo na cache antiga antes de abrir: true
+✗ v104 em modo apk: o separador novo recompõe-se e abre na 105 · {"v":104,"nav":1,"er":[]}
+✓ v104 em modo apk: os mesmos registos no novo
+✓ v104 em modo apk: 20 s depois, o separador antigo não se recarregou e tem o texto
+✓ v104 em modo apk: os dois registos novos e os antigos, uma vez cada
+
+23/24 passaram

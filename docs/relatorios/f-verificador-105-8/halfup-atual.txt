@@ -1,0 +1,59 @@
+✓ sessionStorage que não guarda nada (setItem lança): abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":null},"presos":0}
+✓ sessionStorage bloqueado: abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"x"},"presos":0}
+✓ sessionStorage bloqueado: com tudo bom, o botão abre a app com os mesmos registos
+✓ sessionStorage que não guarda nada (setItem lança): com tudo bom, o botão abre a app com os mesmos registos
+✓ normal: abre com os mesmos registos, e para
+✓ getRegistration nunca responde: abre com os mesmos registos, e para
+✓ getRegistration nunca responde, sem rede: diz que os registos estão guardados, com botão, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798258551276]"},"presos":0}
+✓ sem rede e sem versão nova: diz que os registos estão guardados, com botão, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798258555853]"},"presos":0}
+✓ getRegistration recusa: abre com os mesmos registos, e para
+✗ sessionStorage que esquece tudo, servidor sempre estragado: não há ciclo sem fim · {"nav":14,"abriu":false,"a":{"b":false,"t":"","ct":"[1798258578356]"},"er":["half an update: the page is loaded again","half an update: the page is loaded again"],"presos":0}
+     {"nav":14,"abriu":false,"a":{"b":false,"t":"","ct":"[1798258578356]"},"presos":0}
+✓ getRegistration nunca responde, sem rede: com tudo bom, o botão abre a app com os mesmos registos
+✓ sem rede e sem versão nova: com tudo bom, o botão abre a app com os mesmos registos
+✓ servidor sempre estragado: diz que os registos estão guardados, com botão, e para
+     {"nav":4,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798258554393,1798258565314,1798258578036]"},"presos":0}
+✓ servidor sempre estragado: com tudo bom, o botão abre a app com os mesmos registos
+✓ ficheiro antigo que já não existe (404): abre com os mesmos registos, e para
+✓ ficheiro antigo que já não existe (404): o caso aconteceu mesmo
+✓ ficheiro antigo que o servidor nunca responde: abre com os mesmos registos, e para
+✓ halfT com lixo: não é json: abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"não é json"},"presos":0}
+✓ página nova com ficheiros que a antiga não conhece: abre com os mesmos registos, e para
+✓ página nova com ficheiros que a antiga não conhece: o caso aconteceu mesmo
+✓ halfT com lixo: não é json: com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com lixo: null: abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"null"},"presos":0}
+✓ halfT com lixo: {}: abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"{}"},"presos":0}
+✓ halfT com lixo: null: com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com lixo: {}: com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com lixo: 5: abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"5"},"presos":0}
+✓ halfT com lixo: "x": abre, ou diz que os registos estão guardados, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"\"x\""},"presos":0}
+✓ halfT com lixo: [null]: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:06 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258624271]"},"presos":0}
+✓ halfT com lixo: "x": com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com lixo: 5: com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com lixo: [1e99,1,2,3]: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:07 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258655032]"},"presos":0}
+✓ halfT com lixo: [[],{},true]: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:07 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258670263]"},"presos":0}
+✓ halfT com lixo: []: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:07 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258669387]"},"presos":0}
+✓ halfT com lixo: ["a","b","c"]: abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:07 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258658178]"},"presos":0}
+✓ halfT com lixo: : abre, ou diz que os registos estão guardados, e para
+     {"nav":2,"abriu":true,"a":{"b":false,"t":"Zebedeu 11 semanas e 5d P Alimentar Última refeição 10m Biberão, 120 ml, às 04:07 Dormir Acordado 2h 10m Dormiu 1h 00m Fralda Últi","ct":"[1798258671939]"},"presos":0}
+✓ halfT com três recargas há 9 min: diz que os registos estão guardados, com botão, e para
+     {"nav":1,"abriu":false,"a":{"b":true,"t":"A atualização da app ficou a meio. Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez. Tentar outra ","ct":"[1798258168323,1798258168323,1798258168323]"},"presos":0}
+✓ halfT com três datas do futuro distante: abre com os mesmos registos, e para
+✓ halfT com três recargas há 9 min: com tudo bom, o botão abre a app com os mesmos registos
+✓ halfT com três recargas há 11 min: abre com os mesmos registos, e para
+
+38/39 passaram
