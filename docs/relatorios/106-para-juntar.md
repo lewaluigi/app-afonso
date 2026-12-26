@@ -2,6 +2,8 @@
 
 Escrito em 24/12/2026 pelo agente da 106, que só mexeu em `web-beta/graficos.js` e `web-beta/app.css`. Nada disto é preciso para os gráficos funcionarem. Os números de linha são os da base cfbb726.
 
+**Pontos 1 e 2 aplicados em 26/12/2026.** Os pontos 3 e 4 esperam pelo dono.
+
 ## 1. Nomes de separadores que já não existem (parte do T-36)
 
 A folha «O que esta app faz» fala em «Início» e «Histórico». Os separadores chamam-se «Hoje» e «Diário» (`web-beta/app.js`, linha 364).

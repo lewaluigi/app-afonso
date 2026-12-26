@@ -18,6 +18,27 @@ const T = {
     const t = await p.evaluate(() => { tab = 'health'; sub = 'growth'; growthTab = 'kg'; render(true); return document.querySelector('#view').textContent; }); ok('T-106m: o ecrã do peso avisa que há um valor por confirmar', /não é possível|por confirmar|impossív/i.test(t), t.slice(0, 500));
     const pdf = await p.evaluate(() => { repP = { k: '30', a: 0, b: 0 }; return Array.from(buildReport()); }), L0 = pdfLines(pdfText(pdf)), J = JSON.stringify(L0); ok('T-106m: o PDF avisa que há um valor que não entra no gráfico', /não entra no gráfico/.test(J), J.slice(0, 600)); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
+  // T-106o: one key, one translation (the last one wins in silence: the period of the charts read "19/12 on 25/12")
+  async chaves({ b, url }) {
+    const want = { en: ['19/12 to 25/12', 'measured on'], es: ['19/12 a 25/12', 'medido el'], fr: ['19/12 au 25/12', 'mesuré le'], pt: ['19/12 a 25/12', 'medido a'] };
+    for (const lang of Object.keys(want)) {
+      const p = await phone(b, url, { lang, at: '2026-12-25T18:30:00' }); await seed(p, days(30, '2026-12-25T18:30:00'));
+      if (lang === 'en') { const two = await p.evaluate(() => { const m = {}, out = new Set(); for (const r of TR) { const v = r.slice(1).join('|'); if (m[r[0]] !== undefined && m[r[0]] !== v) out.add(r[0]); m[r[0]] = v; } return [TR.length, [...out]]; }); ok('T-106o: nenhum texto tem duas traduções diferentes', two[0] > 2000 && !two[1].length, two); }
+      const t = await p.evaluate(() => { tab = 'hist'; hsub = 'week'; EXTRA_ACTIONS.grp({ v: '7' }); render(true); const a = document.querySelector('#view').textContent; A.summary({ v: 'per' }); return [a, document.querySelector('#sheet').textContent]; });
+      ok(`T-106o ${lang}: o período dos gráficos é um intervalo, e o peso tem a data da medição`, t[0].includes(want[lang][0]) && t[1].includes(want[lang][1]), [t[0].slice(0, 200), t[1].slice(0, 400)]); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+    }
+  },
+  // T-106n: the line of the average never crosses out the number of a bar; what is measured is what is drawn
+  async riscados({ b, url }) {
+    for (const font of [100, 200]) {
+      const p = await phone(b, url, { font }); await p.goto(url + '?demo=1'); await p.waitForFunction(() => typeof recs !== 'undefined' && [...recs.values()].some(r => r.k === 'feed'));
+      const r = await p.evaluate(() => { document.body.classList.remove('open'); tab = 'hist'; hsub = 'week'; EXTRA_ACTIONS.grp({ v: '7' }); render(true); const bad = []; let near = 0, nums = 0, lines = 0;
+        for (const c of document.querySelectorAll('.grc:not([data-gr=temp]):not([data-gr=gap])')) { const A = [...c.querySelectorAll('.avg')]; lines += A.length ? 1 : 0; const ys = A.map(l => +l.getAttribute('y1'));
+          for (const t of c.querySelectorAll('text.v')) { nums++; const q = t.getBBox(), f = parseFloat(getComputedStyle(t).fontSize), base = +t.getAttribute('y'), top = base - f * .74; if (ys.some(y => y > top && y < base)) near++; for (const l of A) { const y = +l.getAttribute('y1'); if (y > top && y < base && +l.getAttribute('x1') < q.x + q.width && +l.getAttribute('x2') > q.x) bad.push([c.dataset.gr, t.textContent]); } } }
+        return { bad, near, nums, lines }; });
+      ok(`T-106n, letra ${font}%: há números à altura da média, e a linha existe nos gráficos de barras`, r.near >= 3 && r.lines >= 3 && r.nums >= 21, r); ok(`T-106n, letra ${font}%: a linha da média não risca nenhum número`, !r.bad.length, r.bad); await p.context().close();
+    }
+  },
   // T-05 T-10 T-17: the charts, the PDF, the summary and the assistant give the same number, and it is the right one
   async contas({ b, url }) {
     const at = (Y, M, D, h, m = 0) => new Date(Y, M, D, h, m).getTime(), bot = (ts, ml) => ({ k: 'feed', m: 'bottle', ts, ml, milk: 'formula' }), sl = (ts, end, type = 'nap') => ({ k: 'sleep', ts, end, type });

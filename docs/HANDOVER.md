@@ -113,10 +113,10 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 |---|---|---|
 | 102 | Conta Google sem substituição silenciosa, porta da publicação, cabeçalho que tremia, live | **Publicada em 22/12.** Testes `4472909` (APK v196), live `81bf9bf` (APK v122). Prova: `docs/relatorios/a-RELATORIO.md`, secção 4v |
 | 103 | Dados seguros e só no telemóvel | **No live em 24/12** (`e7f13cd`, APK v123); nos testes em `3c1b154`, APK v206. Prova: `docs/relatorios/d-RELATORIO.md` |
-| 104 | Números, PDF e assistente (T-02 a T-25) | Em preparação |
-| 105 | Caixa negra e voz em pt-PT | Em preparação |
-| 106 | Design e gráficos | Em preparação |
-| 107 | Arquitetura, guias e `tools/verificar.js`. Pedido de 24/12: duas skills de projeto em `.claude/skills/`, `erro-real` e `publicar`, com 60 linhas no máximo, que apontam para os documentos; a prova é um agente novo resolver um erro inventado numa cópia e dizer o que falta para publicar, sem publicar. Só depois de fechadas a 104, a 105 e a 106 | Em preparação |
+| 104 | Números, PDF e assistente (T-02 a T-25) | **No live** (`abbb826`, APK v125). Prova: `docs/relatorios/e-RELATORIO.md` |
+| 105 | Caixa negra e voz em pt-PT | **Publicada nos testes em 26/12** (`c65c666`, APK v211). O live está preparado no ramo `ccr-live-105` (`cdb0375`) e só sai com o sim do dono |
+| 106 | Design e gráficos | Junta com a 105 no ramo de reserva `guarda-106`. Capturas antes e depois em `docs/relatorios/capturas/h-demo-*.png`; só vai para os testes depois de o dono as ver |
+| 107 | **Primeiro (pedido de 26/12): os três casos raros de perda na sincronização**, cada um com um teste que falha antes da correção: 1) repor uma cópia com alterações por enviar no outro telemóvel; 2) mudar um registo desligado da família e voltar a entrar; 3) dois telemóveis a mudar campos diferentes do mesmo medicamento. Depois: arquitetura, guias e `tools/verificar.js`. Pedido de 24/12: duas skills de projeto em `.claude/skills/`, `erro-real` e `publicar`, com 60 linhas no máximo, que apontam para os documentos; a prova é um agente novo resolver um erro inventado numa cópia e dizer o que falta para publicar, sem publicar. Só depois de fechadas a 104, a 105 e a 106 | Em preparação |
 
 **Como a 103 guarda os dados** (`web-beta/salvar.js`):
 

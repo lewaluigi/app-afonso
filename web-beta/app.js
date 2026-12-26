@@ -984,7 +984,7 @@ function sumRows(P) {
     ['nappy', 'nappy', 'Fraldas', has ? tx('{a} xixi e {b} cocó', { a: dc(r1(v('wet'))), b: dc(r1(v('dirty'))) }) + per : NO],
     ['temp', 'temp', 'Temperatura', !T.length ? NO : one ? tx('máxima {a}', { a: mx }) + (F ? ' · ' + tr('Febre') : '') : [F ? tx(F === 1 ? 'febre em {n} dia' : 'febre em {n} dias', { n: F }) : tr('sem febre'), tx('máxima {a}', { a: mx })].join(' · ')],
     ['temp', 'med', 'Medicação', G.length ? G.map(x => tx(x.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: tr(x.name), n: x.a.length })).join(' · ') : NO],
-    ['grow', 'med', 'Crescimento', g ? tx('{a} a {b}', { a: dc(g.v) + UM + ' kg', b: dmy(g.ts) }) : tr('sem medições')]
+    ['grow', 'med', 'Crescimento', g ? tx('{a}, medido a {b}', { a: dc(g.v) + UM + ' kg', b: dmy(g.ts) }) : tr('sem medições')]
   ];
 }
 // mode: 'day' (the day on screen), 'week' (7 days) or a period from repRange().

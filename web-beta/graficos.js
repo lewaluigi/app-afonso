@@ -125,7 +125,7 @@ const grAt = (d0, t, L = GL) => L + (t - d0) / (pdDayAdd(d0, 1) - d0) * (GW - L 
 
 // bars, one per day (or, for one day, one per record at its hour)
 function grBars(id, M, st, avg) {
-  const H0 = 182, one = st.length === 1, P = [], K = M.k || 1; let g = '', mx = 0, top = '';
+  const H0 = 182, one = st.length === 1, P = [], K = M.k || 1, num = []; let g = '', mx = 0, top = '';
   if (one) {
     const E = M.ev(st[0]); mx = Math.max(...E.map(e => e[1] / K), 0); const sc = grScale(mx), [y, ax] = grY(sc, H0, M.u); g = ax + grHours(H0);
     E.forEach((e, i) => { const x = grAt(st[0].d0, e[0]); g += `<g class="b" data-i="${i}">${grBar(Math.min(GW - GR_ - 8, Math.max(GL, x - 4)), 8, y(0), y(e[1] / K), 'f1')}</g>`; P.push({ x, r: `${hm(e[0])} · ${M.f(e[1])}${e[2] ? ' · ' + e[2] : ''}`, row: [hm(e[0]), M.f(e[1])] }); });
@@ -138,12 +138,16 @@ function grBars(id, M, st, avg) {
       if (M.side) { const [a, c] = M.side(s), q = Math.min(12, Math.max((sl - 3) / 2, sl * .35)); b = grBar(cx - q - (n > 30 ? 0 : 1), q, y(0), y(a), 'f1') + grBar(cx + (n > 30 ? 0 : 1), q, y(0), y(c), 'f2'); }
       else if (M.parts) { const [a, c] = M.parts(s).map(x => x / K), k = a && c ? 2 : 0; b = (a ? c ? `<rect class="f1" x="${(cx - w / 2).toFixed(1)}" width="${w.toFixed(1)}" y="${y(a).toFixed(1)}" height="${(y(0) - y(a)).toFixed(1)}"/>` : grBar(cx - w / 2, w, y(0), y(a), 'f1') : '') + (c ? grBar(cx - w / 2, w, y(a) - k, Math.min(y(a) - k - 1, y(a + c)), 'f2') : ''); }
       else b = grBar(cx - w / 2, w, y(0), y(h), 'f1');
-      if (n <= 7 && !M.side) top += `<text class="v" x="${cx.toFixed(1)}" y="${(y(h) - 5).toFixed(1)}" text-anchor="middle">${esc(grN(M === GR_M.ml && !IMPERIAL || M === GR_M.min ? Math.round(h) : h))}</text>`;
+      if (n <= 7 && !M.side) { const t = grN(M === GR_M.ml && !IMPERIAL || M === GR_M.min ? Math.round(h) : h); top += `<text class="v" x="${cx.toFixed(1)}" y="${(y(h) - 5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`; num.push([cx, y(h) - 5, String(t).length * 5.8 + 3]); }
     } else if (!s.before) b = `<text x="${cx.toFixed(1)}" y="${(y(0) - 4).toFixed(1)}" text-anchor="middle">–</text>`;
     g += `<g class="b${s.today ? ' now' : ''}" data-i="${i}">${b}</g>` + (n <= 7 ? `<text x="${cx.toFixed(1)}" y="${H0 - GB + 14}" text-anchor="middle">${esc(grWk(s.d0))}</text><text x="${cx.toFixed(1)}" y="${H0 - GB + 30}" text-anchor="middle">${new Date(s.d0).getDate()}</text>` : (n - 1 - i) % grStep(n) === 0 ? `<text x="${(i === n - 1 ? GW : Math.max(GL + 24, cx)).toFixed(1)}" y="${H0 - GB + 14}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${grDm(s.d0)}</text>` : '');
     const val = v == null ? tr('sem registos') : grSay(M, v), more = v == null ? '' : M.w(s); P.push({ x: cx, no: s.before, r: `${grDay(s.d0)}${s.today ? ' (' + tr('até agora') + ')' : ''} · ${val}${more ? ' · ' + more : ''}`, row: [grDay(s.d0), val, ...(M.leg ? (M.parts || M.side)(s).map(q => v == null ? '' : M.f(q)) : [])] });
   });
-  if (avg && !M.side && avg.n > 1) g += `<line class="avg" x1="${GL}" x2="${GW - GR_}" y1="${y(avg.v / K).toFixed(1)}" y2="${y(avg.v / K).toFixed(1)}"/>`;
+  if (avg && !M.side && avg.n > 1) { // the line stops at each number it would cross out (T-106n)
+    const ya = y(avg.v / K), seg = (a, b) => b > a ? `<line class="avg" x1="${a.toFixed(1)}" x2="${b.toFixed(1)}" y1="${ya.toFixed(1)}" y2="${ya.toFixed(1)}"/>` : ''; let x0 = GL;
+    for (const [cx, base, half] of num) if (ya > base - 15 && ya < base + 4) { g += seg(x0, cx - half); x0 = cx + half; }
+    g += seg(x0, GW - GR_);
+  }
   return { g: g + top, P, H0 };
 }
 // records of one day as dots on the hours, one line per kind

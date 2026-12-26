@@ -804,12 +804,12 @@ Object.assign(EXTRA_ACTIONS, {
 // ---------- "what this app does": a short tour ----------
 const ABOUT = [
   ['feed', 'Registar em 1 ou 2 toques', 'Peito com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
-  ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
+  ['hist', 'Ver o dia de relance', 'Hoje mostra há quanto tempo foi a última refeição, o sono e a fralda. O Diário tem a linha do tempo de cada dia, uma barra das 24 horas e os gráficos.'],
   ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
   ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
   ['temp', 'Avisos de segurança', 'Alerta para febre, poucas fraldas molhadas, cor das fezes e intervalos longos sem comer, com botões para ligar ao SNS 24 e ao 112.'],
   ['note', 'Partilha entre os pais', 'Os dois telemóveis veem os mesmos registos. Ao voltar, a app resume o que o outro registou. Há ainda um modo só de leitura para avós e familiares.'],
-  ['chart', 'Para a consulta', 'Resumo dos últimos 7 dias em texto ou PDF, com os gráficos de crescimento.'],
+  ['chart', 'Para a consulta', 'Resumo do período que escolheres, em texto ou PDF, com os gráficos de crescimento.'],
   ['med', 'Seguro e sem rede', 'Funciona sem internet e sincroniza depois. Os dados ficam no telemóvel e num repositório privado, com cópia de segurança diária.']
 ];
 const ABOUT_MORE = ['Registo por voz (Chrome no Android): toca no microfone e diz "fralda xixi" ou "biberão de 90".', 'Na app Android (APK): lembretes com a app fechada e widget de registo rápido no ecrã do telemóvel.', 'Modo noturno automático das 21:00 às 07:00, ainda mais escuro de madrugada.', 'Tamanho do texto ajustável nas Definições.'];
