@@ -1,6 +1,6 @@
 // Offline shell: serve from cache at once, refresh in the background (new version shows on next open).
 const BETA = /\/beta\//.test(self.registration.scope), PRE = BETA ? 'afonso-beta-' : 'afonso-v';
-const V = PRE + '105'; // (T-105i a T-105v) demonstração com dois meses de dados fictícios; o que se cala como conversa não leva registos nem o «não» de uma toma; caixa negra, voz em português, atualização que já não fica presa, centro antivenenos também em Espanha, nos Estados Unidos e no Brasil; o aviso de febre mostra o registo e diz se ficou por guardar, e os dois cabem em ecrãs pequenos; uma frase já não prende o ecrã; um bebé novo nunca herda marcas, cópias nem diário do anterior, a proposta de registos em falta diz o bebé e as datas, e uma família que pode ser de outro bebé espera pela resposta da pessoa
+const V = PRE + '105'; // (T-105i a T-105y) demonstração com dois meses de dados fictícios; o que se cala como conversa não leva registos nem o «não» de uma toma; caixa negra, voz em português, atualização que já não fica presa, centro antivenenos também em Espanha, nos Estados Unidos e no Brasil; o aviso de febre mostra o registo e diz se ficou por guardar, e os dois cabem em ecrãs pequenos; uma frase já não prende o ecrã; um bebé novo nunca herda marcas, cópias nem diário do anterior, a proposta de registos em falta diz o bebé e as datas, e uma família que pode ser de outro bebé espera pela resposta da pessoa
 const ASSETS = ['./', 'index.html', 'app.css', 'caixa.js', 'app.js', 'i18n.js', 'cloud.js', 'ledger.js', 'nlu.js', 'periodos.js', 'askdata.js', 'answer.js', 'falado.js', 'vozfix.js', 'conversa.js', 'hipoteses.js', 'frases.js', 'aprender.js', 'npal.js', 'corrigir.js', 'palavras.js', 'rede.js', 'medidas.js', 'lexico.js', 'qr.js', 'jsqr.js', 'lang.js', 'kb-en.js', 'kb-es.js', 'kb-fr.js', 'kb.js', 'assist.js', 'extras.js', 'backup.js', 'salvar.js', 'nano.js', 'vosk.js', 'manifest.webmanifest', 'privacidade.html', 'ver.html', 'ver.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 // failures go to the page's "caixa negra" (caixa.js): left in a cache of their own, because there is no localStorage here
 let noteN = 0;
@@ -12,8 +12,9 @@ async function note(c, e, f) {
   } catch (x) { }
 }
 self.addEventListener('error', e => note('SW-004', e.message)); self.addEventListener('unhandledrejection', e => note('SW-004', e.reason));
+// (low priority: what the open page asks for goes first; with six requests at a time, the install made it wait, T-105y)
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
+  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload', priority: 'low' })))).then(() => self.skipWaiting()).catch(async x => { await note('SW-002', x); throw x; }));
 });
 // the browser sometimes leaves the new version installed and never lets it in, even after the skipWaiting() above; asked again by the page (updNudge in extras.js), it goes in
 self.addEventListener('message', e => { if (e.data === 'entra') e.waitUntil(self.skipWaiting()); });

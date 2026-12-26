@@ -37,8 +37,11 @@ async function halfUp() {
       const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
       try {
         for (const [k, u] of kept) await (await caches.open(k)).delete(u);
-        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
-        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+        // (the files this page knows are asked for together with it, not after it: one wait less, T-105y)
+        const got = new Map(), ask = u => { if (!got.has(u)) { const w = need(u); w.catch(() => { }); got.set(u, w); } return got.get(u); }, first = need(base);
+        document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(e => { const u = e.src || e.href; if (u.startsWith(base) && !/[?#]/.test(u)) ask(u); });
+        const page = await first, js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(ask)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
       } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
     }
     await enter();
