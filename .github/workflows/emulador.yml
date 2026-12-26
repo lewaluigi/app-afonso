@@ -90,6 +90,8 @@ jobs:
       TZ: Europe/Lisbon
       GH_TOKEN: ${{ github.token }}
       KIND: ${{ matrix.apk }}
+      # 'sim': this run decides if an APK goes out (both images, Android 6 too)
+      PUBLICAR: ${{ github.ref == 'refs/heads/main' && inputs.artefacto != '' && 'sim' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -169,7 +171,9 @@ jobs:
           for n in 1 2 3; do o="$O"; t=$T
             case "$SIMULAR" in 'nunca arranca') o="$BAD"; t=120;; 'só arranca à segunda') [ $n != 1 ] || { o="$BAD"; t=120; };; esac
             echo "o$n=$o" >> "$GITHUB_OUTPUT"; echo "t$n=$t" >> "$GITHUB_OUTPUT"; done
-          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || echo "::warning::the tools for the test could not be downloaded"
+          # publishing without the site of this commit: there is nothing to test, and the verdict says so
+          [ -z "${PUBLICAR:-}" ] || [ -z "${SITE_NAO_SAIU:-}" ] || PRONTO=false
+          echo "pronto=$PRONTO" >> "$GITHUB_OUTPUT"; [ "$PRONTO" = true ] || [ -n "${SITE_NAO_SAIU:-}" ] || echo "::warning::the tools for the test could not be downloaded"
           [ -z "$SIMULAR" ] || echo "::warning::Deliberate emulator failure in this run: $SIMULAR"
           timeout 60 adb start-server || true
       - name: Emulator, attempt 1 of 3

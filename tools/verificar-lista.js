@@ -70,6 +70,7 @@ module.exports = ({ add, app, A, V }) => {
   add('atualizacao', 'sw-apk', ['node', A('sw-apk')]);
   add('sincronizacao', 'esquema', ['bash', 'tests/servidor/esquema-local.sh']);
   add('publicacao', 'emulador-arranque', ['node', 'tests/emulador/arranque.test.js']);
+  add('publicacao', 'emulador-pagina', ['node', 'tests/emulador/pagina.test.js']); // a página que o emulador abriu é a deste commit, e o site que não saiu
   add('publicacao', 'ficheiro-cifrado', ['node', 'tests/emulador/claro.test.js']);
   add('publicacao', 'porta', ['node', 'tests/publicacao/porta.test.js']); // só se publica com «Verificar tudo» verde no mesmo commit
   add('publicacao', 'play', ['python3', 'tests/play/verificar.py']);
