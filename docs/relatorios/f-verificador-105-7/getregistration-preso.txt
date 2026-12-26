@@ -1,0 +1,15 @@
+web-beta
+[
+  false,
+  'A acabar de atualizar a app…\n\nOs registos estão guardados neste telemóvel.'
+]
+.v7/vant/web-beta
+[
+  false,
+  'Bebé\n' +
+    'Data de nascimento por definir\n' +
+    '?\n' +
+    'Alimentar\n' +
+    'Última refeição\n' +
+    'Ainda sem regist'
+]

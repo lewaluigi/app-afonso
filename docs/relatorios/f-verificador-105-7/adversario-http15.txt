@@ -1,0 +1,11 @@
+✓ http sem serviceWorker nem caches: abre sozinha, sem ficar em branco mais de 5 s
+   http sem serviceWorker nem caches {"sw":["não há",false],"aberta":2.6,"recargas":1,"docs":2,"vazio":938,"ecra":[[0.8,"A abrir… Os registos estão guardados neste telemóv"],[1.3,""],[2,"A abrir… Os registos estão guardados neste telemóv"],[2.2,""],[2.6,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0.4,"chegou "],[1.7,"reload"],[1.8,"chegou "]],"servidor":[["0.4","/"],["2.0","/"]],"er":["half an update: the page is loaded again"]}
+✓ http sem serviceWorker nem caches: os mesmos registos, sem perder nem duplicar
+✓ http sem serviceWorker nem caches: 20 s depois de abrir, nenhuma recarga e o texto está lá
+✓ http sem serviceWorker, página 15 s: abre sozinha, sem ficar em branco mais de 5 s
+   http sem serviceWorker, página 15 s {"sw":["não há",false],"aberta":27.4,"recargas":2,"docs":2,"vazio":1215,"ecra":[[0.4,"A abrir… Os registos estão guardados neste telemóv"],[0.5,""],[1.6,"A abrir… Os registos estão guardados neste telemóv"],[2.6,"A acabar de atualizar a app…  Os registos estão gu"],[26.8,"A abrir… Os registos estão guardados neste telemóv"],[26.9,""],[27.4,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0.2,"chegou "],[1.6,"reload"],[11.6,"reload"],[26.6,"chegou "]],"servidor":[["0.2","/"],["1.8","/"],["11.7","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+✓ http sem serviceWorker, página 15 s: os mesmos registos, sem perder nem duplicar
+✓ http sem serviceWorker, página 15 s: 20 s depois de abrir, nenhuma recarga e o texto está lá
+
+6/6 passaram
+saida 0

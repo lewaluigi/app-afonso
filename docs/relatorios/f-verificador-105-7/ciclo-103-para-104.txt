@@ -1,0 +1,66 @@
+✓ só answer.js velho: sem ciclo e com ecrã
+✓ só app.js velho: sem ciclo e com ecrã
+✓ só assist.js velho: sem ciclo e com ecrã
+✓ só backup.js velho: sem ciclo e com ecrã
+✓ só askdata.js velho: sem ciclo e com ecrã
+✓ só cloud.js velho: sem ciclo e com ecrã
+✓ só conversa.js velho: sem ciclo e com ecrã
+✓ só corrigir.js velho: sem ciclo e com ecrã
+✓ só extras.js velho: sem ciclo e com ecrã
+✓ só frases.js velho: sem ciclo e com ecrã
+✓ só i18n.js velho: sem ciclo e com ecrã
+✓ só jsqr.js velho: sem ciclo e com ecrã
+✓ só kb.js velho: sem ciclo e com ecrã
+✓ só index.html velho: sem ciclo e com ecrã
+✓ só lang.js velho: sem ciclo e com ecrã
+✓ só ledger.js velho: sem ciclo e com ecrã
+✓ só medidas.js velho: sem ciclo e com ecrã
+✓ só nlu.js velho: sem ciclo e com ecrã
+✓ só periodos.js velho: sem ciclo e com ecrã
+✓ só rede.js velho: sem ciclo e com ecrã
+✓ só vozfix.js velho: sem ciclo e com ecrã
+✓ só answer.js novo: sem ciclo e com ecrã
+✓ só app.js novo: sem ciclo e com ecrã
+✓ só askdata.js novo: sem ciclo e com ecrã
+✓ só assist.js novo: sem ciclo e com ecrã
+✓ só backup.js novo: sem ciclo e com ecrã
+✓ só cloud.js novo: sem ciclo e com ecrã
+✓ só conversa.js novo: sem ciclo e com ecrã
+✓ só corrigir.js novo: sem ciclo e com ecrã
+✓ só extras.js novo: sem ciclo e com ecrã
+✓ só frases.js novo: sem ciclo e com ecrã
+✓ só i18n.js novo: sem ciclo e com ecrã
+✓ só index.html novo: sem ciclo e com ecrã
+✓ só jsqr.js novo: sem ciclo e com ecrã
+✓ só kb.js novo: sem ciclo e com ecrã
+✓ só lang.js novo: sem ciclo e com ecrã
+✓ só ledger.js novo: sem ciclo e com ecrã
+✓ só medidas.js novo: sem ciclo e com ecrã
+✓ só periodos.js novo: sem ciclo e com ecrã
+✓ só nlu.js novo: sem ciclo e com ecrã
+✓ só rede.js novo: sem ciclo e com ecrã
+✓ só vozfix.js novo: sem ciclo e com ecrã
+✓ ao acaso 0, velhos: corrigir.js nlu.js: sem ciclo e com ecrã
+✓ ao acaso 1, velhos: assist.js backup.js conversa.js extras.js jsqr.js lang.js ledger.js medidas.js nlu.js periodos.js: sem ciclo e com ecrã
+✓ ao acaso 2, velhos: answer.js app.js askdata.js backup.js cloud.js conversa.js corrigir.js extras.js frases.js i18n.js index.html kb.js ledger.js medidas.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 3, velhos: assist.js corrigir.js index.html kb.js: sem ciclo e com ecrã
+✓ ao acaso 4, velhos: app.js backup.js cloud.js conversa.js corrigir.js extras.js frases.js i18n.js index.html medidas.js nlu.js rede.js: sem ciclo e com ecrã
+✓ ao acaso 5, velhos: answer.js app.js askdata.js assist.js conversa.js corrigir.js extras.js frases.js i18n.js index.html kb.js ledger.js medidas.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 6, velhos: backup.js corrigir.js extras.js frases.js lang.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 7, velhos: askdata.js cloud.js conversa.js extras.js frases.js i18n.js index.html medidas.js periodos.js: sem ciclo e com ecrã
+✓ ao acaso 8, velhos: answer.js app.js askdata.js assist.js conversa.js extras.js frases.js i18n.js index.html jsqr.js kb.js lang.js ledger.js medidas.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 9, velhos: app.js askdata.js backup.js corrigir.js i18n.js index.html ledger.js: sem ciclo e com ecrã
+✓ ao acaso 10, velhos: assist.js cloud.js conversa.js corrigir.js frases.js kb.js nlu.js rede.js: sem ciclo e com ecrã
+✓ ao acaso 11, velhos: answer.js app.js assist.js backup.js cloud.js conversa.js corrigir.js extras.js frases.js i18n.js index.html jsqr.js kb.js lang.js ledger.js medidas.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 12, velhos: extras.js jsqr.js medidas.js: sem ciclo e com ecrã
+✓ ao acaso 13, velhos: app.js askdata.js assist.js backup.js extras.js frases.js i18n.js jsqr.js lang.js ledger.js medidas.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 14, velhos: answer.js app.js askdata.js assist.js backup.js cloud.js conversa.js extras.js i18n.js index.html jsqr.js kb.js lang.js ledger.js nlu.js periodos.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 15, velhos: app.js corrigir.js index.html vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 16, velhos: answer.js app.js assist.js backup.js corrigir.js extras.js i18n.js jsqr.js ledger.js medidas.js rede.js vozfix.js: sem ciclo e com ecrã
+✓ ao acaso 17, velhos: answer.js app.js askdata.js assist.js backup.js cloud.js conversa.js corrigir.js extras.js frases.js jsqr.js kb.js lang.js ledger.js medidas.js nlu.js periodos.js rede.js: sem ciclo e com ecrã
+✓ ao acaso 18, velhos: index.html: sem ciclo e com ecrã
+✓ ao acaso 19, velhos: askdata.js assist.js backup.js corrigir.js extras.js i18n.js ledger.js medidas.js nlu.js rede.js vozfix.js: sem ciclo e com ecrã
+páginas abertas : misturas {"1":55,"4":7}
+
+62/62 passaram
+saida 0

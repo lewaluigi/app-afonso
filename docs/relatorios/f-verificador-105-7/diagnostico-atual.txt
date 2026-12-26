@@ -1,0 +1,431 @@
+   p 0.1 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+   p 5.1 telemovel
+   p 5.1 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 10.7 N
+   p 10.7 fechou
+   p 10.7 init
+   p 11.0 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 11.7 fechou2
+   p 12.1 ve 1.ª abertura
+   p 12.9 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 20.9 le
+   p 20.9 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 20.9 q fechada
+   p 20.9 ve 2.ª abertura
+   p 21.2 goto abriu
+   p 29.2 le
+   p 29.2 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 29.2 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 29.2 ve com rede de novo
+   p 29.5 goto abriu
+   p 37.5 le
+   p 37.5 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 37.5 q fechada
+   p 37.5 c fechado
+   p 37.5 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 41.9 telemovel
+   p 41.9 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 47.5 N
+   p 47.5 fechou
+   p 47.5 init
+   p 47.8 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 48.5 fechou2
+   p 48.9 ve 1.ª abertura
+   p 49.5 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 57.5 le
+   p 57.5 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 57.5 q fechada
+   p 57.6 ve 2.ª abertura
+   p 57.8 goto abriu
+   p 65.8 le
+   p 65.8 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 65.8 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 65.9 ve com rede de novo
+   p 66.1 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 74.2 le
+   p 74.2 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 74.2 q fechada
+   p 74.2 c fechado
+   p 74.2 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 78.7 telemovel
+   p 78.7 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 84.2 N
+   p 84.2 fechou
+   p 84.2 init
+   p 84.5 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 85.2 fechou2
+   p 85.6 ve 1.ª abertura
+   p 86.3 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 94.3 le
+   p 94.3 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 94.3 q fechada
+   p 94.3 ve 2.ª abertura
+   p 94.5 goto abriu
+   p 102.6 le
+   p 102.6 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 102.6 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 102.6 ve com rede de novo
+   p 102.8 goto abriu
+   p 110.9 le
+   p 110.9 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 110.9 q fechada
+   p 110.9 c fechado
+   p 110.9 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 115.6 telemovel
+   p 115.6 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 121.6 N
+   p 121.6 fechou
+   p 121.6 init
+   p 122.1 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 122.8 fechou2
+   p 123.2 ve 1.ª abertura
+   p 124.0 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 132.0 le
+   p 132.1 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 132.1 q fechada
+   p 132.2 ve 2.ª abertura
+   p 132.6 goto abriu
+   p 140.6 le
+   p 140.6 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 140.6 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 140.7 ve com rede de novo
+   p 141.0 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 149.0 le
+   p 149.0 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 149.0 q fechada
+   p 149.1 c fechado
+   p 149.1 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 154.0 telemovel
+   p 154.0 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 160.2 N
+   p 160.2 fechou
+   p 160.2 init
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 160.7 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 161.4 fechou2
+   p 161.8 ve 1.ª abertura
+   p 162.6 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 170.6 le
+   p 170.6 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 170.6 q fechada
+   p 170.7 ve 2.ª abertura
+   p 171.2 goto abriu
+   p 179.2 le
+   p 179.2 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 179.2 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 179.3 ve com rede de novo
+   p 179.7 goto abriu
+   p 187.8 le
+   p 187.8 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 187.8 q fechada
+   p 187.8 c fechado
+   p 187.8 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 193.0 telemovel
+   p 193.0 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 198.6 N
+   p 198.6 fechou
+   p 198.6 init
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 199.1 goto
+   p 199.8 fechou2
+   p 200.2 ve 1.ª abertura
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 201.0 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 209.0 le
+   p 209.0 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 209.0 q fechada
+   p 209.0 ve 2.ª abertura
+   p 209.4 goto abriu
+   p 217.4 le
+   p 217.5 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 217.5 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 217.5 ve com rede de novo
+   p 217.8 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 225.8 le
+   p 225.9 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 225.9 q fechada
+   p 225.9 c fechado
+   p 225.9 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 230.8 telemovel
+   p 230.8 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 236.2 N
+   p 236.2 fechou
+   p 236.2 init
+   p 236.4 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 237.1 fechou2
+   p 237.6 ve 1.ª abertura
+   p 238.4 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 246.4 le
+   p 246.4 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 246.4 q fechada
+   p 246.4 ve 2.ª abertura
+   p 246.7 goto abriu
+   p 254.7 le
+   p 254.7 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 254.7 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 254.7 ve com rede de novo
+   p 254.9 goto abriu
+   p 263.0 le
+   p 263.0 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 263.0 q fechada
+   p 263.0 c fechado
+   p 263.0 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 267.4 telemovel
+   p 267.4 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 273.0 N
+   p 273.0 fechou
+   p 273.0 init
+   p 273.2 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 274.0 fechou2
+   p 274.4 ve 1.ª abertura
+   p 275.1 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 283.1 le
+   p 283.1 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 283.1 q fechada
+   p 283.1 ve 2.ª abertura
+   p 283.3 goto abriu
+   p 291.3 le
+   p 291.3 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 291.3 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 291.3 ve com rede de novo
+   p 291.6 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 299.6 le
+   p 299.6 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 299.6 q fechada
+   p 299.6 c fechado
+   p 299.6 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 303.9 telemovel
+   p 304.0 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 309.5 N
+   p 309.5 fechou
+   p 309.5 init
+   p 309.8 goto
+   p 310.5 fechou2
+   p 310.9 ve 1.ª abertura
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 311.5 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 319.5 le
+   p 319.5 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 319.5 q fechada
+   p 319.5 ve 2.ª abertura
+   p 319.7 goto abriu
+   p 327.7 le
+   p 327.7 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 327.8 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 327.8 ve com rede de novo
+   p 328.0 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 336.0 le
+   p 336.0 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 336.0 q fechada
+   p 336.1 c fechado
+   p 336.1 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 340.5 telemovel
+   p 340.6 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 346.2 N
+   p 346.2 fechou
+   p 346.2 init
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 346.4 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 347.2 fechou2
+   p 347.6 ve 1.ª abertura
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 348.3 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 356.3 le
+   p 356.4 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 356.4 q fechada
+   p 356.4 ve 2.ª abertura
+   p 356.6 goto abriu
+   p 364.6 le
+   p 364.6 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 364.6 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 364.6 ve com rede de novo
+   p 364.8 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 372.8 le
+   p 372.8 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 372.8 q fechada
+   p 372.9 c fechado
+   p 372.9 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 377.2 telemovel
+   p 377.2 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 382.9 N
+   p 383.0 fechou
+   p 383.0 init
+   p 383.2 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 383.9 fechou2
+   p 384.3 ve 1.ª abertura
+   p 384.9 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 392.9 le
+   p 392.9 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 393.0 q fechada
+   p 393.0 ve 2.ª abertura
+   p 393.2 goto abriu
+   p 401.2 le
+   p 401.2 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 401.2 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 401.3 ve com rede de novo
+   p 401.4 goto abriu
+   p 409.5 le
+   p 409.5 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 409.5 q fechada
+   p 409.5 c fechado
+   p 409.5 comeca
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 413.9 telemovel
+   p 413.9 enche
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 419.3 N
+   p 419.3 fechou
+   p 419.3 init
+   p 419.5 goto
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 420.2 fechou2
+   p 420.6 ve 1.ª abertura
+   p 421.3 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 429.3 le
+   p 429.3 lido
+✓ só app.js falha uma vez · 1.ª abertura: registos no ecrã ou mensagem
+   p 429.3 q fechada
+   p 429.4 ve 2.ª abertura
+   p 429.6 goto abriu
+   p 437.6 le
+   p 437.6 lido
+✓ só app.js falha uma vez · 2.ª abertura: registos no ecrã ou mensagem
+   p 437.6 q fechada
+✓ só app.js falha uma vez: o corte aconteceu mesmo nesse ponto
+   p 437.6 ve com rede de novo
+   p 437.8 goto abriu
+(node:2245) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+   p 445.8 le
+   p 445.8 lido
+✓ só app.js falha uma vez · com rede de novo: registos no ecrã
+   p 445.8 q fechada
+   p 445.9 c fechado
+
+48/48 passaram
+saida 0

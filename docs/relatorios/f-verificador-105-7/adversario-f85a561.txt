@@ -1,0 +1,21 @@
+✓ sw novo que nunca acaba de se instalar: abre sozinha, sem ficar em branco mais de 5 s
+   sw novo que nunca acaba de se instalar {"sw":["http://127.0.0.1:34697/sw.js",true],"aberta":5.6,"recargas":1,"docs":2,"vazio":1425,"ecra":[[1.4,"A abrir… Os registos estão guardados neste telemóv"],[2.7,"A acabar de atualizar a app…  Os registos estão gu"],[4.6,""],[5.6,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0,"chegou "],[4.3,"reload"],[4.4,"chegou "]],"servidor":[["0.4","/"],["4.6","/"]],"er":["half an update: the page is loaded again"]}
+✓ sw novo que nunca acaba de se instalar: os mesmos registos, sem perder nem duplicar
+✓ sw novo que fica sempre à espera: abre sozinha, sem ficar em branco mais de 5 s
+   sw novo que fica sempre à espera {"sw":["http://127.0.0.1:33079/sw.js",true],"aberta":9,"recargas":1,"docs":2,"vazio":1417,"ecra":[[1.4,"A abrir… Os registos estão guardados neste telemóv"],[2.9,"A acabar de atualizar a app…  Os registos estão gu"],[8.5,""],[9,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0.1,"chegou "],[8.2,"reload"],[8.3,"chegou "]],"servidor":[["0.1","/"],["8.4","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+✓ sw novo que fica sempre à espera: os mesmos registos, sem perder nem duplicar
+✓ sw novo que demora 30 s a ativar-se: abre sozinha, sem ficar em branco mais de 5 s
+   sw novo que demora 30 s a ativar-se {"sw":["http://127.0.0.1:34571/sw.js",true],"aberta":39.4,"recargas":1,"docs":2,"vazio":1654,"ecra":[[1.7,"A abrir… Os registos estão guardados neste telemóv"],[2.9,"A acabar de atualizar a app…  Os registos estão gu"],[38.2,"A abrir… Os registos estão guardados neste telemóv"],[38.2,""],[39.4,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0.1,"chegou "],[7.3,"reload"],[37.9,"chegou "]],"servidor":[["0.5","/"],["38.1","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+✓ sw novo que demora 30 s a ativar-se: os mesmos registos, sem perder nem duplicar
+✓ sem sw, página 45 s: abre sozinha, sem ficar em branco mais de 5 s
+   sem sw, página 45 s {"sw":["sem controlador",true],"aberta":48.2,"recargas":1,"docs":2,"vazio":2004,"ecra":[[0.2,"A abrir… Os registos estão guardados neste telemóv"],[0.7,""],[1.5,"A abrir… Os registos estão guardados neste telemóv"],[2,"A acabar de atualizar a app…  Os registos estão gu"],[46.6,""],[48.2,"Zebedeu 11 semanas e 5d P Alimentar Última refeiçã"]],"ped":[[0.1,"chegou "],[1.2,"reload"],[46.4,"chegou "]],"servidor":[["0.1","/"],["1.3","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+✓ sem sw, página 45 s: os mesmos registos, sem perder nem duplicar
+✓ sw novo que demora 30 s a ativar-se: 20 s depois de abrir, nenhuma recarga e o texto está lá
+✓ sw novo que nunca acaba de se instalar: 105 s depois de abrir, nenhuma recarga e o texto está lá
+✓ sw novo que fica sempre à espera: 105 s depois de abrir, nenhuma recarga e o texto está lá
+✓ sem sw, página 45 s: 105 s depois de abrir, nenhuma recarga e o texto está lá
+✗ sw novo que nunca se ativa: abre sozinha, sem ficar em branco mais de 5 s · {"sw":["http://127.0.0.1:44739/sw.js",true],"aberta":0,"recargas":1,"docs":1,"vazio":1830,"ecra":[[0.4,"A abrir… Os registos estão guardados neste telemóv"],[0.8,""],[2.2,"A abrir… Os registos estão guardados neste telemóv"],[3.6,"A acabar de atualizar a app…  Os registos estão gu"]],"ped":[[0.2,"chegou "],[8.5,"reload"]],"servidor":[["0.4","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+   sw novo que nunca se ativa {"sw":["http://127.0.0.1:44739/sw.js",true],"aberta":0,"recargas":1,"docs":1,"vazio":1830,"ecra":[[0.4,"A abrir… Os registos estão guardados neste telemóv"],[0.8,""],[2.2,"A abrir… Os registos estão guardados neste telemóv"],[3.6,"A acabar de atualizar a app…  Os registos estão gu"]],"ped":[[0.2,"chegou "],[8.5,"reload"]],"servidor":[["0.4","/"]],"er":["half an update: the page is loaded again","LS is not defined"]}
+
+12/13 passaram
+saida 1
