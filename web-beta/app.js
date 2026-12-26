@@ -29,7 +29,11 @@ async function halfUp() {
         const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
       } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
     }
-    location.reload();
+    // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
+    // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
+    // new one is told to come in first (5 s at most), and a page that did not come is asked for again, three times.
+    try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(), busy = () => g && (g.installing || g.waiting || g.active && g.active.state !== 'activated'); let i = 0; while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await new Promise(k => setTimeout(k, 100)); } if (i) await new Promise(k => setTimeout(k, 200)); } catch (e) { }
+    for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
   } catch (e) { clearTimeout(slow); say(); }
 }
 if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
