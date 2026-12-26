@@ -59,3 +59,10 @@ Três execuções do emulador à parte, no `c65c666`, com o APK publicado e a p�
 A página não se voltou a fechar. Nas três, com o disco sem espaço, a app avisou que a cópia não se fez. Depois de libertar espaço, não faltava nenhum registo e nenhum tinha mudado (241 antes; 242 depois, com o que se acrescentou).
 
 **Por explicar:** não se sabe se às 07:45:41 morreu a app, o WebView ou o Android, porque o registo desse momento já se tinha perdido. Também não se sabe se os registos estavam todos lá nessa execução, que não chegou a reabrir a app. Se voltar a acontecer, o ensaio guarda agora a prova, reabre a app, compara os registos um a um e bloqueia.
+
+## 7. «atualizar-live» instável na execução 52018658594 (26/12)
+
+- **O que falhou:** 3 de 32 verificações, todas do mesmo passo: a versão nova não entrou em 15 segundos. Só no ensaio do live, que ainda é a 104; no mesmo trabalho, o da 105 passou 34 de 34.
+- **Causa provável:** o defeito T-105a, que a 104 ainda tem. Às vezes o navegador instala a versão nova e deixa-a à espera. Provocado de propósito, a página da 104 fica presa na 104, com a versão nova à espera; a da 105 pede-lhe que entre e atualiza-se.
+- **O que não se sabe:** a execução do GitHub não guardou o estado do service worker, por isso a ligação é pela assinatura igual, e não por uma leitura direta.
+- **Quando acaba:** com a 105 no live.
