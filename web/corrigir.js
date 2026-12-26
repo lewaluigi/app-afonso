@@ -186,6 +186,7 @@ const scNorm = s => lgNorm(s).replace(/[^a-z0-9' -]/g, ' ');
 function scKinds(L, t) {
   const W = scNorm(t).split(/\s+/).filter(w => w && !/^\d*(ml|mililitros?|millilitres?|oz)$/.test(w)), out = [];
   for (let i = 0; i < W.length; i++) { let k = lgKindW(L, W[i]); if (!k && W[i + 1]) k = lgKindW(L, W[i] + ' ' + W[i + 1]); if (k === 'woke') k = 'sleep'; if (k && !out.includes(k)) out.push(k); }
+  if (out.includes('med') && !out.includes('solid') && W.some(w => /^cremes?$/.test(w))) out.push('solid'); // "o creme": the one for the skin or the one that was eaten
   // "o xixi", "a mama" are kinds; the unit of an amount and the milk of a bottle are values
   return L.bm.test(' ' + W.join(' ') + ' ') ? out.filter(k => k !== 'breast' || out.length === 1).map(k => k === 'breast' ? 'bottle' : k) : out;
 }
@@ -194,6 +195,7 @@ const SC_SMALL = /^(quarto|quarter|cuarto|quart|past|menos|less|moins|so|apenas|
 function scExtra(L, t) {
   const NW = (NLU_NUM[lgLc(L)] || NLU_NUM.pt).w, VAL = [L.left, L.right, L.both, L.wet, L.dirty, L.bm, L.fo, L.med, ...Object.values(L.col), ...Object.values(L.cons)], out = []; let val = 0;
   for (const w of scNorm(t).split(/\s+/).filter(Boolean)) {
+    if (/^(sangue|sangre|sang|blood\w*)$/.test(w)) { out.push(w); continue; } // blood is never only a colour
     if (/^\d/.test(w) || NW[w] != null || VAL.some(re => re.test(' ' + w + ' '))) { val++; continue; }
     if (LG_LINK.test(w) || L.fillers.test(w) || LG_TW.test(w) || PREP0.test(w) || LG_UNIT.test(w) || LG_WHENW[lgLc(L)].test(w) || SC_SMALL.test(w)) continue;
     out.push(w);
@@ -278,7 +280,7 @@ function scWhich(L, rest, Q) {
 // (a medicine the voice knows and the list of names does not, "a dipirona", is still that one: without it, "apaga a dipirona"
 // spoke of any medicine and proposed another)
 const SC_GENMED = /^(?:remedios?|medicamentos?|medicin[ae]s?|medicaments?|medications?|meds?|medicacao|medicacion|doses?|dosis|toma|vitaminas?|vitamins?|vitamines?|antibiotic\w*|suplementos?|supplements?|\d.*)$/;
-function scMeds(s) { const A = scMeds0(s); if (A.length) return A; const L = lgL(), w = scNorm(s).split(' ').filter(w => w && lgKindW(L, w) === 'med' && !SC_GENMED.test(w) && !SC_FORM.test(w) && !L.starters.test(w)); return w.map(x => ({ q: x, toks: [[x]], near: [] })); }
+function scMeds(s) { const A = scMeds0(s).filter(x => !x.toks.every(t => /^cremes?(?: nao\b.*)?$/.test(t.join(' ')))); if (A.length) return A; const L = lgL(), w = scNorm(s).split(' ').filter(w => w && lgKindW(L, w) === 'med' && !SC_GENMED.test(w) && !SC_FORM.test(w) && !/^cremes?$/.test(w) && !L.starters.test(w)); return w.map(x => ({ q: x, toks: [[x]], near: [] })); }
 function scMeds0(s) {
   if (typeof nluMedAsk !== 'function') return []; const names = [...new Set([...list('med').map(r => r.name), ...lgMeds().map(m => m.name)].filter(Boolean))], m = nluMedAsk(String(s), names);
   return m && (!m.unsure || lgL().med.test(' ' + lgNorm(m.q) + ' ') || names.some(x => nluMedIs(x, m))) ? m.toks.map(t => ({ toks: [t], q: m.q })) : [];
@@ -560,7 +562,7 @@ function scTalk(text, now) {
       if (h.length > 1) { const T = A.filter(r => now - r.ts < 36 * H && h.some(q => { const d = new Date(r.ts); return d.getHours() % 12 === q[0] % 12 && Math.abs(d.getMinutes() - q[1]) < 5; })); if (T.length) return { list: T.slice(0, 5) }; } } }
   // ("próxima dose de paracetamol" asks when)
   // still to be given: with nothing in the sentence that was given
-  if (T.later.test(f) && !lgIsQuestion(text) && (/\d/.test(f) || !/\b(?:proxim[oa]|next|prochaine?)\b/.test(f))) { let D = []; try { D = ledgerParse(String(text), now) || []; } catch (e) { } if (D.some(r => r.k === 'med')) { if (T.past.test(f.replace(/\b(?:quase (?:lhe )?dei|almost gave|casi le di)\b/g, ' '))) return null; // ("era para dar 5 ml mas só tomou 3" was given)
+  if (T.later.test(f) && !lgIsQuestion(text) && (/\d/.test(f) || !/\b(?:proxim[oa]|next|prochaine?)\b/.test(f))) { let D = []; const off = typeof ptFala === 'function' ? ptFala.off : null; if (off !== null) ptFala.off = true; /* (falado.js sets aside what is only planned: here it is what is looked for) */ try { D = ledgerParse(String(text), now) || []; } catch (e) { } finally { if (off !== null) ptFala.off = off; } if (D.some(r => r.k === 'med')) { if (T.past.test(f.replace(/\b(?:quase (?:lhe )?dei|almost gave|casi le di)\b/g, ' '))) return null; // ("era para dar 5 ml mas só tomou 3" was given)
       const g = T.later.exec(f), B = g && /[,;.]\s*[a-z ]*$/.test(f.slice(0, g.index)) ? (() => { try { return ledgerParse(String(text).slice(0, f.slice(0, g.index).search(/[,;.](?=[^,;.]*$)/)), now) || []; } catch (e) { return []; } })() : []; if (B.some(r => r.k === 'med' && r.dose && r._clk && r.ts <= now + 5 * MIN)) return null; return { later: true }; } }
   return null;
 }

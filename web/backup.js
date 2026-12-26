@@ -24,7 +24,7 @@ const bkOthers = () => { if (DEMO) return []; const out = []; for (const p of ['
 const bkOthersFolder = (name, pk) => { for (const k of bkOthers()) try { const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, folder: name, pk, err: '', errAt: 0 })); } catch (e) { } };
 // the folder of the Android app (plugin BackupFolder); null in a browser or in an APK without it
 const bkFolderOk = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'BackupFolder')); };
-const bkFolder = (m, o) => window.Capacitor.nativePromise('BackupFolder', m, o || {});
+const bkFolder = (m, o) => { const p = window.Capacitor.nativePromise('BackupFolder', m, o || {}); p.then(null, e => { if (!/cancel/i.test(String(e && e.message || e))) cxE(m === 'read' ? 'COP-006' : 'COP-001', e, { f: m }); }); return p; };
 const bkErr = e => String(e && (e.message || e.code || e) || '');
 
 // ---------- the key, kept in IndexedDB (one per baby profile) ----------
@@ -119,9 +119,9 @@ const bkChanged = () => { const t = bkState().at || 0; let n = 0; for (const r o
 let bkBusy = false;
 // mode: 'folder' (Android) or 'download' (browser). why: 'auto' or 'now'
 async function bkRun(why) {
-  if (bkBusy || VIEWER()) return { ok: false, err: 'busy' };
+  if (bkBusy || VIEWER() || typeof winOld === 'function' && winOld()) return { ok: false, err: 'busy' }; // (winOld: the key and the identity here are now of another baby)
   // the key kept in this browser is gone (site data cleared, another browser profile): said, not silent
-  const k = await bkKeyGet(); if (!k) { if (k === null && bkState().mode) bkSet({ err: 'no-key', errAt: Date.now() }); return { ok: false, err: k === null ? 'no-key' : 'no-idb' }; }
+  const k = await bkKeyGet(); if (!k) { if (k === null && bkState().mode) { cx('COP-002'); bkSet({ err: 'no-key', errAt: Date.now() }); } return { ok: false, err: k === null ? 'no-key' : 'no-idb' }; }
   bkBusy = true;
   try {
     const c = await bkMake(k), st = bkState();
@@ -129,7 +129,7 @@ async function bkRun(why) {
       if (!bkFolderOk()) return { ok: false, err: 'no-plugin' };
       try { await bkFolder('write', { name: c.name, data: c.text }); }
       catch (e) { bkSet({ err: bkErr(e).slice(0, 60), errAt: Date.now() }); return { ok: false, err: bkErr(e) }; }
-      bkSet({ at: c.made, n: c.n, err: '', errAt: 0 });
+      bkSet({ at: c.made, n: c.n, err: '', errAt: 0 }); cx('COP-101', { n: c.n, x: 'pasta · ' + (why === 'now' ? 'pedida' : 'automática') });
       try { // keep the 7 newest copies
         const l = (await bkFolder('list')).files || [], names = l.map(f => f.name).filter(n => BK_MINE_RE.test(n)).sort().reverse(), own = LS.get('bkOwn', null), seen = own && own.n && own.pk === st.pk ? own.n : {}, keep = {};
         seen[c.name] = k.salt; let kept = 0;
@@ -147,7 +147,7 @@ async function bkRun(why) {
       bkSet({ at: c.made, n: c.n, err: '', errAt: 0, nag: Date.now() });
     }
     return { ok: true, name: c.name, n: c.n };
-  } finally { bkBusy = false; }
+  } catch (e) { cxE('COP-003', e); bkSet({ err: 'fail', errAt: Date.now() }); return { ok: false, err: 'fail' }; } finally { bkBusy = false; }
 }
 // automatic copies (Android folder only): once a day, and after every 20 records changed
 let bkKeyChecked = false;
@@ -249,7 +249,8 @@ async function bkTry(f, pass, force, sameBaby) {
   const at = $('#bk-out'), b = force && bkPend ? bkPend : await bkUnlock(f, pass);
   if (!at || $('#bk-out') !== at || !document.body.classList.contains('open')) return; // the sheet was closed meanwhile: nothing goes in
   if (b === 'need') return bkAskPass(f);
-  if (b === 'wrong') { bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
+  if (b === 'wrong') { cx('COP-005'); bkAskPass(f); return bkOut($('#bk-out').innerHTML + `<div class="alert amber" style="margin-top:.6rem" id="bk-msg"><b>${tr('Palavra-passe errada.')}</b>${tr('Nada foi mudado.')}</div>`); }
+  if (b === 'damaged') cx('COP-004', { x: 'ficheiro danificado' });
   if (b === 'damaged') return bkOut(`<div class="alert amber" id="bk-msg" data-t><b>${tr('O ficheiro está danificado.')}</b>${tr('Nada foi mudado. Experimenta uma cópia mais antiga.')}</div>`);
   const o = force ? null : bkOther(b); // (force 'own': a copy this phone made of this same baby)
   if (o) { // a copy of another baby: nothing is merged without a clear warning and a confirmation
@@ -262,6 +263,7 @@ async function bkTry(f, pass, force, sameBaby) {
   if (m.full && sameBaby === true && id) LS.set('bkSame', LS.get('bkSame', []).filter(x => x !== id)); // nothing went in: nothing was said about this baby
   bkFileF = null; bkPend = null; if (!m.full && typeof msApply === 'function') msApply(); render(true); if (!m.full && !other) svAfter(b.sv, b.recs);
   if (m.full) toastOff(); if (m.full) return bkOut(bkFullHtml());
+  cx('COP-102', { n: m.add + m.upd });
   bkOut(`<div class="alert info" id="bk-msg"><b>${bkDone(m.add + m.upd)}</b>${m.same ? tx(m.same === 1 ? '{a} já estava igual ou mais recente neste telemóvel.' : '{a} já estavam iguais ou mais recentes neste telemóvel.', { a: m.same }) : ''}${bkLeft(m)}</div>${bkDead.length ? svDelBtn() : !$('#bk-st') ? `<button class="btn pri" style="margin-top:.7rem" data-a="svback">${tr('Continuar')}</button>` : ''}`);
 }
 async function bkFromText(text) {

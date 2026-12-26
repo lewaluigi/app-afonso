@@ -12,7 +12,7 @@ const VOSK_NAMES = { pt: 'Português', en: 'English', es: 'Español', fr: 'Fran�
 const voskRepo = () => /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/' + location.pathname.split('/')[1] : 'lewaluigi/app-afonso';
 const voskUrl = l => `https://github.com/${voskRepo()}/releases/download/voz-modelos/${VOSK[l].model}.zip`;
 const voskBridge = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'VoskSpeech')); };
-const vosk = (m, o) => window.Capacitor.nativePromise('VoskSpeech', m, o || {});
+const vosk = (m, o) => cxNat('VoskSpeech', m, window.Capacitor.nativePromise('VoskSpeech', m, o || {}));
 const voskLang = l => String(l || LANG || 'pt').slice(0, 2).toLowerCase();
 const MB = b => Math.max(1, Math.round(b / 1048576));
 let voskInfo = null;

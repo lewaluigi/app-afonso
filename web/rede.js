@@ -337,7 +337,20 @@ function mdBroken(t) {
 // "não foi ben-u-ron, foi brufen", "not Tylenol, it was Motrin", "smecta non, tiorfan oui": when one medicine is denied and another is not,
 // the dose proposed is the other's, with no amount
 const MD_DENY = new RegExp("(?:^|[^a-z'])(?:nao|nem|no|not|ni|pas|non|wasnt|didnt|isnt|[a-z]+n't)(?: (?:foi|era|e|dei|deu|demos|lhe|tomou|o|a|os|as|do|da|it|was|is|the|gave|give|given|took|take|any|any of|her|him|fue|es|di|dio|le|la|el|del|al|tomo|c'etait|etait|donne|pris|du|de|des|d'|l'|lui|un|une|um|uma))*[ ']*$");
-function mdDeny() {
+const MD_GAVEN = /\b(?:tomou|tomei|dei|demos|deu|dei-lhe|di|dio|dimos|tomo|gave|given|took|taken|had|donne|donnee|pris|prise)\b/, MD_WHEN = '(?:hoje|ainda|ontem|agora|tambem|nada|mais|nenhum|nenhuma|outra|esta|de|manha|tarde|noite|vez|dose|doses|gota|gotas|ml|mg|xarope|today|yet|yesterday|tonight|more|this|morning|afternoon|evening|some|of|dose|drops|hoy|ayer|todavia|aun|esta|manana|noche|gotas|aujourdhui|hier|encore|plus|ce|matin|soir|gouttes|(?:as|at|a las) (?:[a-z]+|\\d+[h:]?\\d*)|\\d+(?:[.,]\\d+)?)', MD_DENY1 = new RegExp(MD_DENY.source.replace('(?:nao|nem|', '(?:nao|nem|nunca|ninguem|never|nobody|nadie|jamais|personne|').replace('(?: (?:foi|', '(?: (?:' + MD_WHEN + '|foi|').replace('gave|give|given|took|take', 'gave|give|given|took|take|taken|had|have|been|lui|ai|avons|prendre|prise|donnee|me|se|lo|toma|tomado|dado|tomado'));
+// The only thing said of a medicine is that it was not given ("fez xixi mas não lhe dei brufen"): a note, never a dose
+function mdDeny1() {
+  if (!lgCtx) return; const said = mdSaid(), f = mdFlat(said).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/aujourd'hui/g, 'aujourdhui').replace(/\s+/g, ' ');
+  for (const r of lgDraft.filter(r => r.k === 'med')) {
+    const w = mdFlat(mdClean(r) || r.name).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').split(/[^a-z0-9]+/).filter(x => x.length > 2 && !/^(?:nao|nem|not|pas|dei|the|les?|ben)$/.test(x))[0]; if (!w) continue;
+    const at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); if (!at.length || !at.every(x => { const d = MD_DENY1.exec(f.slice(0, x.index)); return d && d[0].split(MD_GAVEN).length < 3; } /* (a second verb of giving is another matter: "não dei às oito dei brufen às nove") */)) continue;
+    const z = at[at.length - 1]; if (MD_GAVEN.test(f.slice(z.index + z[0].length).replace(/^ (?:was |has been )?(?:given|taken)\b/, ''))) continue; // "não dei às nove, dei às dez"
+    const part = said.split(/[.,;!?]+(?!\d)|\s(?:e|mas|and|but|y|pero|et|mais)\s/i).find(x => mdFlat(x).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').includes(z[0])) || said, t = part.trim().slice(0, 300);
+    const n = { k: 'note', ts: r.ts, text: t.charAt(0).toUpperCase() + t.slice(1) }; for (const k of ['_t', '_ci', '_cs', '_src']) if (r[k] !== undefined) n[k] = r[k]; lgDraft.splice(lgDraft.indexOf(r), 1, n);
+  }
+}
+function mdDeny() { mdDeny2(); mdDeny1(); } // (first the one that was given instead: "not Tylenol, it was Motrin")
+function mdDeny2() {
   if (!lgCtx || !lgDraft.some(r => r.k === 'med')) return; const N = mdNames().list; if (N.length < 2) return; const f = mdFlat(mdSaid()).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\s+/g, ' ');
   const no = N.filter(m => { const w = m.key.replace(/^ben u ron$/, 'benuron').split(' ')[0], at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); return at.length > 0 && at.every(x => MD_DENY.test(f.slice(0, x.index)) || /^[a-z0-9 -]{0,12}? (?:nao|non|no|not)(?: (?:dei|deu|demos|foi|tomou|di|dio|fue|era|tomo))?(?=\s*(?:[,.;]|$))/.test(f.slice(x.index + x[0].length))); });
   const yes = N.filter(m => !no.includes(m)); if (!no.length || !yes.length) return;
@@ -430,7 +443,7 @@ function mdOver() {
   const dad = typeof lgDad === 'function' ? lgDad(t) : null, W = mdFlat(dad ? dad.text : t).replace(/[^a-z0-9' ]+/g, ' . ').split(/\s+/).filter(Boolean), KN = mdFlat(N), C = [];
   W.forEach((w, i) => {
     if (/^\d/.test(w) || /^(?:ml|mililitros?|millilit\w+|oz|onca|kg|quilos|kilos|cm|peitos?|breasts?|boobs?|pechos?|tetas?|seins?)$/.test(w)) return; const k = MD_BATH.test(w) ? 'bath' : /^(?:adormec\w+|rendorm\w+|endormi\w*)$/.test(w) ? 'sleep' : lgKindW(L, w);
-    if (!MD_ACT[k] || have.has(k) || k === 'pump' && have.has('bottle') || k === 'breast' && have.has('pump') || w === 'couche' && /couché/i.test(t) || C.includes(k) || KN.includes(w) || MD_REF[l].test(W.slice(Math.max(0, i - 6), i).join(' ') + ' ')) return; C.push(k); });
+    if (!MD_ACT[k] || have.has(k) || k === 'pump' && have.has('bottle') || k === 'breast' && have.has('pump') || k === 'breast' && D.some(r => r.m === 'bottle' && r.ml === +W[i + 1]) /* "mamou 100": the bottle that was kept */ || w === 'couche' && /couché/i.test(t) || C.includes(k) || KN.includes(w) || MD_REF[l].test(W.slice(Math.max(0, i - 6), i).join(' ') + ' ')) return; C.push(k); });
   return [...A.map(q => q.s.replace(/ mils$/, ' ml')), ...H.map(h => { const n = new Date(), k = n.getHours() * 60 + n.getMinutes(), m = h.h * 60 + h.m, hh = !h.x && h.h < 12 && (m + 720 <= k || m > k) ? h.h + 12 : h.h; return `${String(hh).padStart(2, '0')}:${String(h.m).padStart(2, '0')}`; }) /* the last one that went by */, ...C.map(k => tr(MD_ACT[k]).toLowerCase())].filter((x, i, a) => a.indexOf(x) === i).slice(0, 8);
 }
 // what was missing the first time the records were shown, and still is: a record the person removes is not missing
@@ -438,8 +451,10 @@ function mdOverNow() { if (!lgCtx) return []; let a = []; try { a = mdOver(); } 
 const mdOverText = a => tx('Na frase há mais do que ficou nos registos: {a}. Confere antes de guardar.', { a: a.join(', ') });
 
 // ---------- the steps before saving ----------
+// a medicine that somebody else took ("o irmão tomou brufen e ele tomou o antibiótico"): its name is never given to the baby's dose
+function mdOthers(m) { if (typeof ptFala !== 'function' || mdL() !== 'pt') return false; const W = ptFala(mdSaid()).split(/\s+/), has = L => mdNamed(L.join(' ')).list.some(x => x.key === m.key); return W.some(w => /^\W*z_/.test(w)) && !has(W.filter(w => !/^\W*z_/.test(w))); }
 // the name alone, when words of the sentence came with it ("Brufen não", "quase o Brufen")
-function mdClean(r) { if (r._mdman2 === r.name) return r.name || ''; { const v = /^(?:\S{1,3} )?(vitamin\p{L}*)((?: \S+)*)$/iu.exec(String(r.name || '').trim()); if (v && !mdNamed(r.name).list.length) return v[1].charAt(0).toUpperCase() + v[1].slice(1); } const M = mdNamed(r.name || '').list; if (M.length === 1) return mdKey(M[0].name) === mdKey(r.name) ? r.name : M[0].name; /* the same name keeps the letters the person used */ if (M.length) { const o = lgDraft.filter(x => x !== r && x.k === 'med'); return (M.find(m => !o.some(x => mdIs(x, m) && mdNamed(x.name || '').list.length === 1)) || M[0]).name; } { const N = mdNames().list; if (N.length === 1 && !N[0].odd && r.name && MD_GEN[mdL()].test(mdFlat(r.name)) && lgDraft.filter(x => x.k === 'med').length === 1 && !MD_NO[mdL()].test(mdFlat(mdSaid()))) return N[0].name; } /* "gotas no carro", with one medicine named in the sentence and one dose: it is that one */ const n = String(r.name || '').trim(); return n.split(/\s+/).length > 4 || MD_NO[mdL()].test(mdFlat(n)) ? '' : n; }
+function mdClean(r) { if (r._mdman2 === r.name) return r.name || ''; { const v = /^(?:\S{1,3} )?(vitamin\p{L}*)((?: \S+)*)$/iu.exec(String(r.name || '').trim()); if (v && !mdNamed(r.name).list.length) return v[1].charAt(0).toUpperCase() + v[1].slice(1); } const M = mdNamed(r.name || '').list; if (M.length === 1) return mdKey(M[0].name) === mdKey(r.name) ? r.name : M[0].name; /* the same name keeps the letters the person used */ if (M.length) { const o = lgDraft.filter(x => x !== r && x.k === 'med'); return (M.find(m => !o.some(x => mdIs(x, m) && mdNamed(x.name || '').list.length === 1)) || M[0]).name; } { const N = mdNames().list; if (N.length === 1 && !N[0].odd && !mdOthers(N[0]) && r.name && MD_GEN[mdL()].test(mdFlat(r.name)) && lgDraft.filter(x => x.k === 'med').length === 1 && !MD_NO[mdL()].test(mdFlat(mdSaid()))) return N[0].name; } /* "gotas no carro", with one medicine named in the sentence and one dose: it is that one */ const n = String(r.name || '').trim(); return n.split(/\s+/).length > 4 || MD_NO[mdL()].test(mdFlat(n)) ? '' : n; }
 // the name on the sheet is not the one that was said ("clavados" read as "Clavamox"): the person is asked to look at it
 const mdBare = w => w.replace(/(.)\1/g, '$1').replace(/[aeo]$/, '');
 const mdOther = name => { const S = new Set(mdKey(mdSaid() + ' ' + (lgCtx && lgCtx.text || '')).trim().split(' ').map(mdBare)); return mdKey(name).trim().split(' ').some(w => w.length > 3 && w !== 'vitamina' && !S.has(mdBare(w))); };
@@ -581,5 +596,5 @@ const mdMissCards = () => mdMissing().map(m => `<div class="card mdmiss"><p data
 function mdLost() {
   if (mdCur) { mdCur = null; if (micCur) { micLast = null; micCur.stop('Confirmar'); } } // a sheet that closed confirms nothing
   if (!lgCtx || !document.body.classList.contains('open') || !$('#sheet') || !$('#sheet .mdf, #sheet .mdbig, #sheet .lgl, #sheet .lgwopts, #sheet #ms-ask[data-gate]')) return; const m = lgDraft.find(r => r.k === 'med') || mdMissing()[0]; if (!m) { if ($('#sheet #ms-ask[data-gate]')) toast(lgDraft.some(r => !r._unk && r.k !== 'growth') ? 'Nada foi guardado, nem os outros registos da frase.' : 'Nada foi guardado.'); return; }
-  toast(tx('Nada foi guardado. A toma de {a} não ficou registada.', { a: mdWhat(m) }));
+  toast(tx('Nada foi guardado. A toma de {a} não ficou registada.', { a: mdWhat(m) })); return true;
 }

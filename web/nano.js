@@ -10,7 +10,7 @@ const devKey = k => LS_BASE + 'p:' + k; // this phone, whatever baby is open
 const devGet = (k, d) => { try { const v = localStorage.getItem(devKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const devSet = (k, v) => { try { localStorage.setItem(devKey(k), JSON.stringify(v)); } catch (e) { } };
 const nanoBridge = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Nano')); };
-const nanoCall = (m, o) => window.Capacitor.nativePromise('Nano', m, o || {});
+const nanoCall = (m, o) => cxNat('Nano', m, window.Capacitor.nativePromise('Nano', m, o || {}));
 let nanoSt = devGet('nanoSt', null), nanoBusy = false;
 // Supported: the plugin is in the APK and the phone does not say "unavailable" (it may still need the download).
 // Gemini Nano is only in the test version for now (under /beta/): the live app reads with the rules alone
