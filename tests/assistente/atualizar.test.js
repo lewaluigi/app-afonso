@@ -41,7 +41,8 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
   const init = () => { if (sessionStorage.getItem('s')) return; const B = /\/beta\//.test(location.pathname) ? 'btb' : 'bt', set = (k, v) => localStorage.setItem(B + ':' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); set('micExplained', true); localStorage.setItem(B + 'p:lang', '"pt"'); sessionStorage.setItem('s', 1); };
   // the app leaves the screen and comes back, as Android does with the WebView
   const vis = (p, v) => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }, v);
-  const log = p => p.evaluate(() => cxMic(10).filter(x => x.ev === 'update').map(x => x.d).join(' | '));
+  // (the live may still be a version from before the black box, 105: its diary of the microphone is read where that version keeps it)
+  const log = p => p.evaluate(() => (typeof cxMic === 'function' ? cxMic(10) : LS.get('micLog', [])).filter(x => x.ev === 'update').map(x => x.d).join(' | '));
   const reloaded = async (p, ms) => { try { await p.waitForFunction(() => !window.__m, null, { timeout: ms || 15000 }); await p.waitForLoadState('load'); await p.waitForTimeout(1200); return true; } catch (e) { return false; } };
 
   // ================= the site =================
@@ -86,8 +87,10 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
     await p.evaluate(() => { const el = document.querySelector('#lgin'); if (el) el.value = ''; });
     ok(await reloaded(p), 'o texto foi enviado: atualiza');
 
+    // (corrected in 105: a live from before still has the defect, and the check starts to count by itself when 105 gets there)
     // 3b. T-105a: the browser leaves the new version installed without letting it in (seen in 1 of 200 updates). Here its first skipWaiting() does nothing
-    {
+    if (BASE < 105) console.log(`  ℹ T-105a não se aplica: a ${BASE} ainda tem esse defeito, corrigido na 105`);
+    else {
       const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), q = await c3.newPage(); await q.addInitScript(init); const antes = VER;
       await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.reload(); await q.waitForTimeout(800); await q.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01', meds: [] }, true); put({ id: 'preso1', k: 'nappy', ts: Date.now() - 6e5, w: 1, by: 'Mãe' }, true); closeSheet(); window.__m = 1; });
       presa = true; VER = antes + 100; await vis(q, 'hidden'); await vis(q, 'visible'); const r = await reloaded(q, 25000);

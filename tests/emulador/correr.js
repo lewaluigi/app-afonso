@@ -49,7 +49,13 @@ const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cim
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
 const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2 };
 const went = [], did = {};
-const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length; try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); } did[name] = res.length - n0; };
+// T-105z: why a part stopped, taken at once. In 51910781370 the page died with the phone full, and two minutes later Android's
+// own log (Bluetooth falling every second, with no space) no longer reached that moment. Says who died, does not excuse it
+const porque = antes => { const agora = sh('pidof system_server'), n = shotN; log(`system_server ${antes || '?'} → ${agora || '?'}: ${antes && agora && antes !== agora ? 'o próprio Android reiniciou' : 'o Android não reiniciou'}; a app: ${sh('pidof ' + PKG) || 'não está a correr'}`);
+  log('processos que morreram, e porquê:\n' + sh('logcat -d -v time -b events | grep -E "am_(kill|proc_died|crash|anr|low_memory|wtf)|boot_progress" | tail -40'));
+  try { fs.writeFileSync(path.join(OUT, `logcat-erro-${n}.txt`), adb(['logcat', '-d', '-v', 'threadtime', '-b', 'main', '-b', 'system', '-b', 'crash', '-b', 'events'], { timeout: 60000 }).split('\n').slice(-30000).join('\n')); } catch (e) { log('sem o registo inteiro', String(e.message).slice(0, 80)); }
+  log('erros à volta:\n' + sh('logcat -d -v time -b main -b system -b crash -t 4000 | grep -E "FATAL|Fatal signal|has died|Killing|lowmemory|lmkd|Watchdog|renderer|No space|ENOSPC" | grep -v bluetooth | tail -40')); };
+const part = async (name, f) => { log('==== ' + name); went.push(name); const n0 = res.length, sv = sh('pidof system_server'); try { await f(); } catch (e) { if (LINK.test(String(e && e.message || e))) { try { adb(['shell', 'true']); } catch (x) { lost(String(x.message)); } } const s = shot('erro'); peek(s); ok(name + ': correu até ao fim', false, (e && e.message || e) + ' · captura ' + s); porque(sv); sh('rm -f /data/local/tmp/cheio*'); /* (the disk this test filled never stays full for the next part) */ } did[name] = res.length - n0; };
 
 // ---------- Android (UIAutomator pelo adb) ----------
 // Only one UIAutomator client at a time: while Playwright's driver is alive "uiautomator dump" reads nothing.
@@ -161,7 +167,7 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
   if (!/^\d+$/.test(info.sdk)) lost('não diz a versão do Android: ' + info.sdk);
   const SDK = +info.sdk;
   if (/userdebug|eng/.test(info.type)) { try { adb(['root'], { soft: true }); } catch (e) { } await sleep(3000); try { adb(['wait-for-device'], { timeout: 60000, soft: true }); } catch (e) { } log('root:', sh('id -u')); }
-  sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
+  sh('logcat -G 16M'); sh('logcat -c'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard');
 
   // ---------- 1. instalar o APK publicado ----------
   let installed = false, usedVar = false, cannot = false, swapped = false;

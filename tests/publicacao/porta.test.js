@@ -44,6 +44,10 @@ const ex = (conclusion, o = {}) => ({ id: 1, head_sha: S, status: conclusion ? '
     for (const j of js) ok(`${f}: «${j}» espera pela porta`, [].concat(w.jobs[j].needs).includes('verificado') && !/always|failure|cancelled/.test(w.jobs[j].if || ''), w.jobs[j].needs);
     if (f.endsWith('pages.yml')) ok(`${f}: só publica a partir do main`, w.jobs.deploy.if === "github.ref == 'refs/heads/main'");
     const solto = Object.entries(w.jobs).filter(([k, j]) => !js.includes(k) && (j.steps || []).some(s => /deploy-pages/.test(s.uses || '') || PUB.test(s.run || ''))).map(([k]) => k); ok(`${f}: nenhum outro trabalho publica`, !solto.length, solto); }
+  // T-105z: o que uma publicação exige também está em «Verificar tudo»: senão só falha depois do push para o main (51910781385)
+  { const { P } = require(path.join(ROOT, 'tools/verificar.js')), limpa = a => a.join(' ').replace(/ --relatorio \S+/g, ''), tem = new Set(P.map(p => limpa(p.cmd).replace(/ \{url\}/g, '')));
+    for (const f of ['pages', 'apk-beta', 'apk']) { const w = y(`.github/workflows/${f}.yml`), c = Object.values(w.jobs).flatMap(j => j.steps || []).flatMap(s => (s.run || '').split('\n')).flatMap(l => l.match(/node tests\/[^|;&"']+/g) || []).map(x => limpa(x.trim().split(/\s+/)));
+      const falta = c.filter(x => !tem.has(x)); ok(`${f}.yml: «Verificar tudo» corre os mesmos ensaios (${c.length})`, c.length > 5 && !falta.length, falta); } }
   // T-105g: publicar nos testes nunca pode arrancar o APK do live (aconteceu a 24/12 com a android-src-proximo)
   { const on = y('docs/live/apk.yml'), p = ((on.on || on.true || {}).push || {}).paths; ok('docs/live/apk.yml: só arranca quando o próprio ficheiro muda', JSON.stringify(p) === '[".github/workflows/apk.yml"]', p);
     ok('docs/live/publicar.sh: muda sempre o apk.yml', /echo "# live: versão .*>> \.github\/workflows\/apk\.yml/.test(fs.readFileSync(path.join(ROOT, 'docs/live/publicar.sh'), 'utf8'))); }
