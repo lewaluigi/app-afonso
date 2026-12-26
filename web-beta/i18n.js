@@ -246,8 +246,8 @@ async function halfUp() {
     }
     // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
     // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
-    // new one is told to come in first (5 s at most), and a page that did not come is asked for again, three times.
-    try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(), busy = () => g && (g.installing || g.waiting || g.active && g.active.state !== 'activated'); let i = 0; while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await new Promise(k => setTimeout(k, 100)); } if (i) await new Promise(k => setTimeout(k, 200)); } catch (e) { }
+    // new one, once downloaded, is told to come in first (5 s at most; its download is not waited for: that took 3 s more), and a page that did not come is asked for again, three times.
+    try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(), busy = () => g && (g.waiting || g.active && g.active.state !== 'activated'); let i = 0; while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await new Promise(k => setTimeout(k, 100)); } if (i) await new Promise(k => setTimeout(k, 200)); } catch (e) { }
     for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
   } catch (e) { clearTimeout(slow); say(); }
 }
