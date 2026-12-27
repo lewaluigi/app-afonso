@@ -42,7 +42,7 @@ const VA_W = {
     query: '(?:e )?(?:ha )?(?:ja )?quanto tempo(?: e que)?(?: ja)?(?: (?:passou|leva|vai|tem|dura|esta|estamos|vamos|conta|marca|comecou|corre|correu))*(?: a contar)?|quanto (?:marca|vai|leva)(?=(?: (?:o|a))? @T)|quantos minutos(?: ja)? (?:passaram|leva|vao|tem|sao)',
     began: '(?:ja )?(?:afinal )?(?:comecou|comecei|comecamos|comecaram|iniciou|foi|arrancou)(?: a (?:contar|mamar|dormir|tirar leite))?', began0: /^(?:ja )?(?:afinal )?foi$/, before: 'antes|mais cedo|atras', ago: '(?:ha|faz|tem)(?: (?:cerca de|uns|umas|quase|mais ou menos|ai|ja))*', since: '(?:desde|a contar d|a partir d)', at: 'as|a|pelas|das|da|ao|desde as|desde a|desde o|a partir das|por volta das',
     is: '(?:(?:o|este|esse) )?(?:@T )?(?:e|era|foi)|(?:para|pra)', drank: '(?:bebeu|mamou|tomou|foram|sao|eram)', ml: 'ml|mililitros?|mls',
-    now: 'agora|ja', rem: '(?:avisa|avisar|avise|lembra|lembrar|lembre|recorda|chama|alerta|notifica|acorda|apita) (?:me|nos)|(?:avisa|lembra)|(?:me|nos) (?:avisa|avise|lembra|lembre|chama|acorda)', remn: '(?:alarme|despertador|lembrete|aviso|alerta)', fut: '(?:daqui a|dentro de|em|passad[oa]s?)', yes: 'sim|acordou|ja acordou|sim acordou|claro', no: 'nao|ainda dorme|ainda nao|continua a dormir|nao acordou',
+    now: 'agora|ja', rem: '(?:avisa|avisar|avise|lembra|lembrar|lembre|recorda|chama|alerta|notifica|acorda|apita) (?:me|nos)|(?:avisa|lembra)|(?:me|nos) (?:avisa|avise|lembra|lembre|chama|acorda)', remn: '(?:alarme|despertador|lembrete|aviso|alerta)', fut: '(?:daqui a|dentro de|em|passad[oa]s?)', yes: 'sim acordou|sim|acordou|ja acordou|claro', no: 'nao acordou|ainda dorme|ainda nao|continua a dormir|nao',
     noon: 'meio dia', midn: 'meia noite', join: 'e', less: 'menos', half: 'meia', quarter: '(?:um )?quarto', q3: 'tres quartos', hour: 'horas?|h', min: 'minutos?|minutinhos?|min|mins', sec: 'segundos?', halfh: 'meia hora|meia horinha', quarth: '(?:um )?quarto de hora', q3h: 'tres quartos de hora', pm: '(?:da|a|de) (?:tarde|noite)', am: '(?:da|de) (?:manha|madrugada)'
   },
   en: {
@@ -92,7 +92,7 @@ const VA_W = {
     int: { breast: '(?:je vais|on va|je m apprete a) (?:(?:lui )?donner (?:le sein|la tetee|a teter)|allaiter)|(?:il|elle) va (?:teter|prendre le sein)|va teter', pump: '(?:je vais|je m apprete a) (?:tirer|extraire|exprimer)(?: (?:mon|le|du))? lait', sleep: 'va (?:dormir|s endormir|faire (?:la|une|sa) sieste|faire dodo)|(?:je vais|on va) (?:le|la) (?:coucher|mettre au lit)', tummy: '(?:je vais|on va) (?:le|la) mettre sur le ventre|va (?:rester|etre) sur le ventre' }, bad: /^$/,
     sw: '(?:(?:change|changer|changez|passe|passer|change|bascule|on change|on passe)(?: (?:de|au|a|du|sur|l|le|la|cote))*|maintenant(?: (?:a|au|du|sur|le|la|c est))*|(?:l|a l))', sw2: '(?:(?:autre )?(?:cotes?|seins?)|autre)', sw1: '(?:cotes?|seins?)', to: '(?:a|vers la|vers le|au)',
     pause: '(?:(?:mets|met|mettre)(?: (?:le|en|la))?(?: @T)?(?: (?:en|sur))? pause|(?:fais|faire|on fait)(?: une)? pause|pause|en pause|suspends|interromps)', resume: '(?:continue|continuer|continuez|reprends|reprendre|reprend|reprenez|relance|enleve la pause|on reprend)(?: (?:a compter|de compter))?',
-    stop: '(?:c est )?(?:arrete|arreter|arretez|stop|termine|terminer|fini|finis|finir|fin|s est arrete|s est arretee|il a fini|elle a fini|il a arrete|elle a arrete|eteins)(?: de (?:teter|compter|tirer))?', save: '(?:enregistre|enregistrer|sauvegarde|garde)', and2: '(?: et)? (?:enregistre|sauvegarde)(?: le)?', toside: /^$/,
+    stop: '(?:(?:c )?est )?(?:arrete|arreter|arretez|stop|termine|terminer|fini|finis|finir|fin|s est arrete|s est arretee|il a fini|elle a fini|il a arrete|elle a arrete|eteins)(?: de (?:teter|compter|tirer))?', save: '(?:enregistre|enregistrer|sauvegarde|garde)', and2: '(?: et)? (?:enregistre|sauvegarde)(?: le)?', toside: /^$/,
     cancel: '(?:annule|annuler|supprime|supprimer|efface|oublie|enleve)(?: (?:le|la|ce|ca))?', query: '(?:ca fait |depuis |il y a )?combien de (?:temps|minutes)(?: (?:ca fait|s est ecoule|est passe|deja|depuis|il|elle|tourne|on en est))*',
     began: '(?:ca |il |elle |on |c )?(?:a |etait |avait )?(?:en fait )?(?:commence|demarre|debute|etait)(?: a (?:teter|dormir|compter))?', began0: /etait$/, before: 'avant|plus tot', ago: '(?:il y a)(?: (?:environ|a peu pres|presque))*', since: 'depuis', at: 'a|vers|depuis|a partir de',
     is: '(?:(?:le|ce) @T )?(?:c est|c etait|est)(?: (?:pour|celui de|celui du))?|pour', drank: '(?:il a bu|elle a bu|a bu|bu|a pris|c etait)', ml: 'ml|millilitres?',
@@ -123,8 +123,17 @@ function vaRead(text, o) {
   const end = k => k >= N || K[k].sep || eat(R('and'), k) > k;
   const num = k => {
     if (!(k >= 0 && k < N)) return null; if (/^\d+$/.test(K[k].f)) return [+K[k].f, k + 1]; if (/^\d+[.,]\d+$/.test(K[k].f)) return [parseFloat(K[k].f.replace(',', '.')), k + 1];
-    const D = (NLU_NUM[lc] || NLU_NUM.pt).w, v = t => D[t] === 'x100' ? 100 : D[t]; let a = K[k].f && v(K[k].f), q = k + 1, last = a; if (a == null) return null; if (lc === 'en' && a < 10 && q < N && K[q].f === 'hundred') { a *= 100; last = 100; q++; }
-    while (q < N) { const j = K[q].f === W.join ? q + 1 : q, x = j < N ? v(K[j].f) : null; if (x == null || !(last >= 100 && x < 100 || last >= 20 && last < 100 && last % 10 === 0 && (x < 10 || lc === 'fr' && x < 20) && (j > q || lc === 'en' || lc === 'fr'))) break; a += x; last = x; q = j + 1; } return [a, q]; };
+    const D = (NLU_NUM[lc] || NLU_NUM.pt).w, v = t => D[t] === 'x100' ? 100 : D[t], q20 = j => lc === 'fr' && j + 1 < N && K[j].f === 'quatre' && /^vingts?$/.test(K[j + 1].f); /* (quatre-vingt) */
+    let q = q20(k) ? k + 2 : k + 1, a = q > k + 1 ? 80 : v(K[k].f), last = a; if (a == null) return null; if (/^(?:en|fr)$/.test(lc) && a > 1 && a < 10 && q < N && D[K[q].f] === 'x100' || lc === 'en' && a === 1 && q < N && K[q].f === 'hundred') { a *= 100; last = 100; q++; }
+    while (q < N) { const j = K[q].f === W.join ? q + 1 : q, z = q20(j), x = z ? 80 : j < N ? v(K[j].f) : null; if (x == null || !(last >= 100 && x < 100 || last >= 20 && last < 100 && last % 10 === 0 && (x < 10 || lc === 'fr' && x < 20) && (j > q || lc === 'en' || lc === 'fr'))) break; a += x; last = x; q = j + (z ? 2 : 1); } return [a, q]; };
+  // what was drunk: "noventa", "120 ml", "quatro e meia", "4.5 oz". Without a unit it is in the one the app shows. [ml, where it ends, was the unit said]
+  const OZ = o.oz != null ? o.oz : typeof IMPERIAL !== 'undefined' && IMPERIAL;
+  const milk = X('milk', '(?:de |of )?(?:leite|milk|leche|lait)');
+  const amount = k => {
+    const n = num(k); if (!n) return null; let v = n[0], q = n[1], u = '', z; const half = () => { if (q < N && K[q].f === W.join && (z = eat(X('hf', '(?:a |un |une |um |uma )?(?:half|meia|meio|media|medio|demie?)'), q + 1)) > 0) { v += 0.5; q = z; } };
+    if (q + 1 < N && (NLU_NUM[lc] || NLU_NUM.pt).dec.test(K[q].f) && (z = num(q + 1)) && z[0] < 10) { v += z[0] / 10; q = z[1]; } half();
+    if ((z = eat(R('ml'), q)) > 0) { u = 'ml'; q = z; } else if ((z = eat(X('ozs', '(?:oz|ounces?|oncas?|onzas?|onces?)'), q)) > 0) { u = 'oz'; q = z; half(); }
+    return v > 0 ? [Math.round((u === 'oz' || !u && OZ ? v * 29.5735 : v) * 100) / 100, q, u] : null; };
   // a length of time: "cinco minutos", "meia hora", "uma hora e vinte"
   const dur = k => {
     let q; if ((q = eat(R('q3h'), k)) > k) return [45, q]; if ((q = eat(R('quarth'), k)) > k) return [15, q]; if ((q = eat(R('halfh'), k)) > k) return [30, q];
@@ -174,7 +183,24 @@ function vaRead(text, o) {
   // clean: nothing that is not a request or a word of no weight since the last full stop. What is said to a timer without naming it ("para",
   // "troca de lado", "começou às três") is only taken like that: in the middle of a report it is part of what is being told.
   let clean = true;
+  // An answer to what was just asked ({ d, e: where it ends, next: what is still asked }). It is the whole of what is said up to a pause.
+  const reply = (k, pend) => {
+    if (!(k < N)) return null; const l = many(R('link'), some(X('is'), k)), p = t => new RegExp(t).test(pend);
+    if (p('kind')) { const w = kindAt(l); if (w) { const d = { do: 'ident', kind: w[0], side: null }; let y = many(R('link'), w[1]); const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; } else y = w[1]; y = many(R('fill'), y); if (fin(y)) return { d, e: y, next: !d.side && /^(?:breast|pump)$/.test(w[0]) ? 'side' : null }; } }
+    if (p('side')) { const v = sideAt(l); if (v) { const y = many(R('fill'), some(X('sw1'), v[1])); if (fin(y)) return { d: { do: 'side', side: v[0] }, e: y, next: pend.replace('side', '') || null }; } }
+    if (p('big')) { const a = eat(X('yy', '(?:sim|yes|yeah|yep|si|oui|claro|certo|isso(?: mesmo)?|exato|correto|right|correct|exacto|exact|e|it is|es|c est ca)(?: (?:isso|mesmo|sim|it is|eso|es|ca|foi))*'), k), b = eat(X('nn', '(?:nao|no|nope|non)'), k), e = many(R('fill'), Math.max(a, b)); if (a > 0 || b > 0) { let j = e; while (j < N && K[j].sep) j++; const n = j < N && amount(some(R('drank'), j)); if (n && fin(many(R('fill'), n[1]))) return { d: { do: 'ml', ml: n[0] }, e: many(R('fill'), n[1]), next: null }; if (fin(e)) return { d: { do: 'big', yes: a > 0 }, e, next: null }; } }
+    if (p('ml|big')) { const n = amount(some(R('drank'), some(X('subj'), k))); if (n) { const y = many(R('fill'), some(milk, n[1])); if (fin(y)) return { d: { do: 'ml', ml: n[0] }, e: y, next: null }; } }
+    if (p('when')) { const d = {}, y = when(k, d); if (y > 0) { const e = many(R('fill'), y); if (fin(e)) return { d: { do: 'when', ...d }, e: y, next: null }; } }
+    if (p('woke')) { const y = eat(R('yes'), k), n = eat(R('no'), k), e = Math.max(y, n); if (e > 0 && fin(e)) return { d: { do: 'woke', yes: y >= n }, e, next: null }; }
+    return null; };
+  const fin = k => end(k) || eat(R('corr'), k) > 0;
+  let ans = null; // the last answer, that the next words may put right: "cento e vinte, não, noventa"
   for (let k = 0, bound = true; k < N;) {
+    if (ans && ans.e === k) {
+      const A = ans; ans = null; let j = k; while (j < N && K[j].sep) j++; const same = j > k ? reply(j, A.pend) : null, c1 = eat(R('corr'), j); let g = null, h = c1;
+      if (same && Object.keys(same.d).every(x => same.d[x] === A.c[x])) g = same; else if (c1 > 0) { while (h < N && K[h].sep) h++; g = reply(h, A.pend); }
+      if (g) { const c = A.c; if (!A.stop) { for (const x of ['side', 'kind', 'ml', 'clk', 'off', 'yes']) delete c[x]; Object.assign(c, g.d); pend = g.next; if (c.do === 'ident') for (const x of run) if (x.ans) x.kind = c.kind; } else if (g.d.do === 'ml') c.ml = g.d.ml; c.b = K[g.e - 1].j; c.open = g.e >= N; c.e = g.e; c.reach = undefined; ans = { ...A, e: g.e }; k = g.e; if (pend) near = k; bound = true; continue; }
+    }
     if (K[k].sep) { if (near === k) near = k + 1; if (K[k].f === '.') clean = true; k++; bound = true; continue; }
     let q, z; const prev = k ? F.slice(0, pos[k] - 1) : '';
     // ---- a reminder: not a timer. Said clearly, and nothing starts
@@ -200,34 +226,37 @@ function vaRead(text, o) {
       if (!no && clean && (q = eat(R('st'), k)) > 0) { const w = kindAt(q) || kindAt(many(R('link'), q)); if (w) { const d = { kind: w[0], side: null }, y = tail(w[1], d); if (y >= N || K[y].f === '.') { k = start(d, k, y); bound = clean = true; continue; } } }
       // ---- answers to what was just asked
       if (near === k && pend) {
-        const l = many(R('link'), some(X('is'), k));
-        if (/kind/.test(pend)) { const w = kindAt(l); if (w) { const d = { do: 'ident', kind: w[0], side: null }; let y = many(R('link'), w[1]); const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; } else y = w[1]; y = many(R('fill'), y); if (end(y)) { k = push(d, k, y); for (const r of run) if (r.kind === '?') r.kind = w[0]; pend = !d.side && /^(?:breast|pump)$/.test(w[0]) ? 'side' : null; near = k; bound = true; continue; } } }
-        if (/side/.test(pend)) { const v = sideAt(l); if (v) { const y = many(R('fill'), some(X('sw1'), v[1])); if (end(y)) { k = push({ do: 'side', side: v[0] }, k, y); pend = pend.replace('side', '') || null; near = k; bound = true; continue; } } }
-        if (/ml/.test(pend)) { const n = num(some(R('drank'), k)); if (n && n[0] > 0) { const y = many(R('fill'), some(R('ml'), n[1])); if (end(y)) { k = push({ do: 'ml', ml: n[0] }, k, y); pend = null; continue; } } }
-        if (/when/.test(pend)) { const d = {}, y = when(k, d); if (y > 0 && end(many(R('fill'), y))) { k = push({ do: 'when', ...d }, k, y); pend = null; continue; } }
-        if (/woke/.test(pend)) { const y = eat(R('yes'), k), n = eat(R('no'), k), e = Math.max(y, n); if (e > 0 && end(e)) { k = push({ do: 'woke', yes: y >= n }, k, e); pend = null; continue; } }
+        let g = reply(k, pend), c1; const p0 = pend; if (!g && (c1 = eat(R('corr'), k)) > 0 && c1 < N && K[c1].sep) g = reply(c1 + 1, pend); // "não, noventa"
+        if (g) { const d = g.d; k = push(d, k, g.e); pend = g.next; ans = { e: k, pend: p0, c: d }; if (d.do === 'ident') for (const x of run) if (x.kind === '?') { x.kind = d.kind; x.ans = 1; } if (d.do === 'ident' || pend) near = k; bound = true; continue; }
       }
       // ---- what is already counting
       const only = !out.length && k === many(R('fill'), 0);
-      let d = null, y = -1, kn = null, tn = false; const sb = many(R('link'), k), sk = eat(R('T'), sb) > 0 ? [null, eat(R('T'), sb)] : kindAt(sb); let v = k; if (sk && (has(sk[0]) || !sk[0])) { const m = many(R('link'), sk[1]); if (['stop', 'began', 'resume'].some(n => eat(R(n), m) > 0)) { v = m; kn = sk[0]; tn = !sk[0]; } }
+      let d = null, y = -1, kn = null, tn = false, k0 = k; const sb = many(R('link'), k), sk = eat(R('T'), sb) > 0 ? [null, eat(R('T'), sb)] : kindAt(sb); let v = k; if (sk && (has(sk[0]) || !sk[0])) { const m = many(R('link'), sk[1]); if (['stop', 'began', 'resume'].some(n => eat(R(n), m) > 0)) { v = m; kn = sk[0]; tn = !sk[0]; } }
       // the rest of what is said to a timer: its name, its kind, the hour. Anything else and it is not said to a timer
-      const rest = (q2, d, x) => { for (let j = 0; j < 9 && q2 < N && !K[q2].sep; j++) { let z2; if ((z2 = eat(obj, q2)) > 0) { tn = true; q2 = z2; continue; } if (x && (z2 = when(q2, d)) > 0) { q2 = z2; continue; } if (x && (z2 = eat(R('drank'), q2)) > 0 && num(z2)) { const n = num(z2); d.ml = n[0]; q2 = some(R('ml'), n[1]); continue; } const n = kindAt(q2); if (n && (!kn || kn === n[0])) { kn = n[0]; q2 = n[1]; continue; } const s2 = sideAt(q2); if (s2 && kn) { d.side0 = s2[0]; q2 = s2[1]; continue; } if ((z2 = eat(R('link'), q2)) > 0 && !(K[q2].f === 'que') || (z2 = eat(R('fill'), q2)) > 0) { q2 = z2; continue; } break; } return end(q2) && !(q2 < N && eat(R('and'), q2) > 0 && num(eat(R('and'), q2))) ? q2 : -1; };
+      const rest = (q2, d, x) => { for (let j = 0; j < 9 && q2 < N && !K[q2].sep; j++) { let z2; if ((z2 = eat(obj, q2)) > 0) { tn = true; q2 = z2; continue; } if (x && (z2 = when(q2, d)) > 0) { q2 = z2; continue; } if (x && takes()) { const g = eat(R('drank'), q2), n = amount(g > 0 ? g : q2); if (n && (g > 0 || n[2]) && end(many(R('fill'), n[1]))) { d.ml = n[0]; q2 = n[1]; continue; } } const n = kindAt(q2); if (n && (!kn || kn === n[0])) { kn = n[0]; q2 = n[1]; continue; } const s2 = sideAt(q2); if (s2 && kn) { d.side0 = s2[0]; q2 = s2[1]; continue; } if ((z2 = eat(R('link'), q2)) > 0 && !(K[q2].f === 'que') || (z2 = eat(R('fill'), q2)) > 0) { q2 = z2; continue; } break; } return end(q2) && !(q2 < N && eat(R('and'), q2) > 0 && num(eat(R('and'), q2))) ? q2 : -1; };
+      // the only one counting that has an amount (a bottle, the pump), or the one that was named
+      const takes = () => kn ? /^(?:bottle|pump)$/.test(kn) && has(kn) && kn : (L => L.length === 1 && L[0].kind)(run.filter(r => r.kind === 'bottle' || r.kind === 'pump'));
+      // "acabou o biberão, 90 ml", "…, bebeu 90": the amount said right after the end is of that one. What goes on ("90 ml de sopa") is something else
+      const after = q2 => { const T = takes(); if (!T) return null; let j = q2; while (j < N && (K[j].sep || eat(R('and'), j) > j)) j = K[j].sep ? j + 1 : eat(R('and'), j); if (j === q2 || j >= N) return null; const g = eat(T === 'pump' ? X('got', '(?:tirei|tiramos|deu|foram|got|had|it was|saque|salieron|j ai tire|c etait)') : R('drank'), some(X('subj'), j)), n = amount(g > 0 ? g : j); if (!n) return null; const e = many(R('fill'), some(milk, n[1])), sure = e >= N || K[e].f === '.' || eat(R('and'), e) > e || eat(R('corr'), K[e].sep ? e + 1 : e) > 0;
+        return (g > 0 || n[2] ? sure || K[e].sep && (eat(verb, e + 1) > 0 || eat(R('and'), e + 1) > 0) : e >= N || K[e].f === '.' || eat(R('corr'), K[e].sep ? e + 1 : e) > 0) ? [n[0], e, T] : null; };
+      // "bebeu 90 ml, acabou o biberão": said just before. [ml, where it begins]
+      const before = q2 => { const T = takes(); if (!T) return null; let j = q2 - 1; if (!(j > 0) || !(K[j].sep || K[j].f === W.join)) return null; let b = j; while (b > 0 && !K[b - 1].sep && !(out.length && out[out.length - 1].e === b)) b--; const g = eat(R('drank'), some(X('subj'), b)), n = T === 'bottle' && amount(g > 0 ? g : b); return n && (g > 0 || n[2]) && many(R('fill'), some(milk, n[1])) === j ? [n[0], b, T] : null; };
       const go = (dd, y2, need) => { if (y2 < 0) return false; if (kn && !has(kn)) return false; if (!has() && !(tn && need !== 'side')) return false; const fresh = run.length && run[run.length - 1].fresh; d = { ...dd, ...(kn ? { kind: kn } : {}), ...(!has() ? { none: 1 } : {}) }; y = y2; if (d.do === 'stop' && fresh && !kn && !tn && d.off == null && d.clk == null) d.soft = 1; return true; };
       // ("para a direita" goes to the right, it stops nothing)
       const isTo = W.toside.test(K[k].f) && (z = eat(R('to'), k)) > 0 && sideAt(z);
-      if (two() && (isTo || (z = eat(R('sw'), k)) > 0)) { const c2 = {}; let e = isTo ? isTo[1] : -1, sd = isTo ? isTo[0] : null; if (!isTo) { let l = z; const v1 = sideAt(l) || sideAt(l = many(R('link'), l)); if (v1) { sd = v1[0]; e = some(X('sw1'), v1[1]); } else { const m = eat(R('sw1'), z) > 0 && sideAt(eat(R('sw1'), z)); if (m) { sd = m[0]; e = m[1]; } else { for (let g = z; g >= k && g >= z - 2; g--) { const x = eat(R('sw2'), g); if (x > 0) { e = x; break; } } } } if (e > 0 && e - k < 2 && K[k].f.length < 3) e = -1; } if (sd === 'B') e = -1; if (e > 0) { const w = when(e, c2); if (w > 0) e = w; e = many(R('fill'), e); if (end(e)) go({ do: 'switch', side: sd, ...c2 }, e, 'side'); } }
+      if (two() && (isTo || (z = eat(R('sw'), k)) > 0)) { const c2 = {}; let e = isTo ? isTo[1] : -1, sd = isTo ? isTo[0] : null; if (!isTo) { let l = z; const v1 = sideAt(l) || sideAt(l = many(R('link'), l)); if (v1) { sd = v1[0]; e = some(X('sw1'), v1[1]); } else { const m = eat(R('sw1'), z) > 0 && sideAt(eat(R('sw1'), z)); if (m) { sd = m[0]; e = m[1]; } else { for (let g = z; g >= k && g >= z - 2; g--) { const x = eat(R('sw2'), g); if (x > 0) { if (/^(?:para|e|o|a|do|no|na|the|el|al|l)$/.test(K[k].f) && !/outr|other|otr|autre/.test(F.slice(pos[k], pos[x] || F.length))) break; /* ("para o peito" ends it, it is not the other one) */ e = x; break; } } } } if (e > 0 && e - k < 2 && K[k].f.length < 3) e = -1; } if (sd === 'B') e = -1; if (e > 0) { const w = when(e, c2); if (w > 0) e = w; e = many(R('fill'), e); if (end(e)) go({ do: 'switch', side: sd, ...c2 }, e, 'side'); } }
       else if (!two() && (z = eat(R('sw2'), k)) > 0) { }
       if (!d && two() && (z = eat(R('sw2'), k)) > 0 && /outr|other|otr|autre/.test(F.slice(pos[k], pos[z] || F.length)) && end(many(R('fill'), z))) go({ do: 'switch', side: null }, many(R('fill'), z), 'side');
       if (!d && (pk = null, z = pauseAt(v)) > 0) { const e = {}; if (pk) kn = pk; go(Object.assign(e, { do: 'pause' }), rest(z, e, true)); if (d) Object.assign(d, { clk: e.clk, off: e.off }); }
       if (!d && (z = eat(R('resume'), v)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || run.some(r => r.paused))) go({ do: 'resume' }, y2); }
       if (!d && (z = eat(R('cancel'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (tn || y2 > 0 && z >= y2 && !kn && (only || out.length && out[out.length - 1].e === k)) go({ do: 'cancel' }, y2); }
-      if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); const g = y2 < 0 ? -1 : eat(X('and2'), y2); if (y2 < 0) { } else if (g > 0 && end(g)) y2 = g; go({ do: 'stop', ...e }, y2); }
+      if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); const g = y2 < 0 ? -1 : eat(X('and2'), y2); if (y2 < 0) { } if (y2 > 0 && !e.ml) { const n = after(y2), b = n ? null : before(k); if (n) { e.ml = n[0]; y2 = n[1]; kn = kn || n[2]; } else if (b) { e.ml = b[0]; k0 = b[1]; kn = kn || b[2]; } } go({ do: 'stop', ...e }, y2); }
       if (!d && (z = eat(R('save'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || kn || only && y2 >= N)) go({ do: 'stop' }, y2); }
       if (!d && (z = eat(R('query'), k)) > 0) { const e = {}, y2 = rest(z, e, false); go({ do: 'query' }, y2); if (d && !kn && !tn && !end(y2)) d = null; }
       if (!d && (z = eat(R('began'), v)) > 0) { const e = {}, a = when(z, e), adj = !out.length ? k === many(R('fill'), 0) || v > k : out[out.length - 1].e >= k - 2; let y2 = a; if (a < 0) { const g = dur(some(R('ago'), z)), x = g && eat(R('before'), g[1]); if (x > 0) { e.rel = g[0]; y2 = x; } } if (y2 > 0 && (!W.began0.test(F.slice(pos[v], (pos[z] || F.length) - 1)) || adj)) { y2 = many(R('fill'), y2); if (end(y2)) go({ do: 'shift', ...e }, y2); } }
       if (!d && has('?')) { const i = eat(R('is'), k), l = many(R('link'), i > 0 ? i : k), w = kindAt(l); if (w && (i > 0 ? !/^(?:foi|was|fue)$/.test(K[i - 1].f) : only)) { const s1 = sideAt(many(R('link'), w[1])), e = many(R('fill'), s1 ? s1[1] : w[1]); if (end(e) && (i > 0 || e >= N)) { kn = null; if (i > 0 && eat(X('hasT', '(?:\\w+ )?@T'), k) > 0) tn = true; go({ do: 'ident', side: s1 ? s1[0] : null }, e); if (d) { d.kind = w[0]; for (const r of run) if (r.kind === '?') { r.kind = w[0]; break; } } } } }
-      if (d && !tn && (!clean || !kn && y < N && K[y].f === ',') || d && d.do === 'stop' && kn && W.toside.test(K[k].f) && kindAt(k + 1)) d = null;
-      if (d) { if (d.do === 'stop' || d.do === 'cancel') { if (!d.none && !d.soft) drop(d); } else if (d.do === 'pause' || d.do === 'resume') for (const r of run) if (!d.kind || r.kind === d.kind) r.paused = d.do === 'pause'; k = push(d, k, y); bound = clean = true; near = -1; continue; }
+      if (d && !tn && (!clean && k0 === k || !kn && y < N && K[y].f === ',') || d && d.do === 'stop' && kn && W.toside.test(K[k].f) && kindAt(k + 1)) d = null;
+      if (d) { if (d.do === 'stop' || d.do === 'cancel') { if (!d.none && !d.soft) drop(d); } else if (d.do === 'pause' || d.do === 'resume') for (const r of run) if (!d.kind || r.kind === d.kind) r.paused = d.do === 'pause'; const ml = d.do === 'stop' && d.ml > 0; k = push(d, k0, y); if (ml) ans = { e: k, pend: 'ml', c: out[out.length - 1], stop: 1 }; bound = clean = true; near = -1; continue; }
     }
     const g = eat(R('and'), k); if (g > 0) { if (near === k) near = g; k = g; bound = true; } else { k++; bound = clean = false; }
   }
@@ -263,6 +292,7 @@ function vaTarget(c) {
   if (A.length === 1) return { v: A[0] }; const own = VT.did.filter(d => d.do === 'start' && d.id).map(d => d.id), mine = A.filter(v => own.includes(v.id)); if (mine.length) return { v: mine[mine.length - 1] }; if (c.kind) return { v: A[A.length - 1] };
   return { ask: A };
 }
+const vaMl = ml => typeof btNum === 'function' ? btNum(ml) + ' ' + btUnit() : ml + ' ml';
 function vaAsk(q) { VT.qs = VT.qs.filter(x => !(x.f === q.f && x.id === q.id)); VT.qs.push(q); }
 const vaDrop = (id, f) => { VT.qs = VT.qs.filter(q => !(q.id === id && (!f || f === q.f))); };
 // After a start: what is still missing. The timer is already counting; without an answer it stays as it is, in sight.
@@ -277,7 +307,7 @@ function vaDo(c, base, tid) {
   }
   if (c.do === 'remind') { d.no = 'remind'; d.msg = tr('Ainda não sei avisar a uma hora marcada. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
   if (c.do === 'woke') { const q = VT.qs.find(x => x.f === 'woke'); vaDrop(q && q.id, 'woke'); if (!c.yes) { d.ok = true; d.quiet = true; return d; } const s = tmRun('sleep'); if (!s) return vaNo(d, 'gone'); r = tmStop(s.id, { at: Math.max(s.ts, base) }); if (!r.ok) return vaNo(d, r.why); d.ok = true; d.id = s.id; d.was = r.was; d.msg = tr('Acordou') + ' · ' + hm(r.r.end); return d; }
-  const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => x.f === 'ml') : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
+  const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => x.f === 'ml' || x.f === 'big') : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
   if (/^(?:side|ml|when)$/.test(c.do) && !q) return vaNo(d, 'gone');
   const T = tid ? { v: tmView(tid) } : q ? { v: tmView(q.id) } : vaTarget(c);
   if (T.ask) { vaAsk({ f: 'which', id: '', c: { ...c }, base, L: T.ask.map(v => [v.id, v.kind]) }); d.wait = true; d.msg = tr('Qual dos cronómetros?'); return d; }
@@ -295,7 +325,9 @@ function vaDo(c, base, tid) {
     if (v.kind === '?') { vaAsk({ f: 'kind', id, stop: at }); d.wait = true; d.msg = tr('É de quê?'); return d; }
     // forgotten: nobody but the person knows when it ended
     if (v.long && said == null && !(q && q.at)) { vaAsk({ f: 'when', id, kind: v.kind, ml: c.ml, now: at }); d.wait = true; d.msg = tr('A que horas acabou?'); return d; }
-    const end = q && q.at || at, ml = c.ml || q && q.ml; if (v.kind === 'bottle' && !(ml > 0)) { vaDrop(id); vaAsk({ f: 'ml', id, at: end }); d.wait = true; d.msg = tr('Quanto bebeu?'); return d; }
+    const end = q && q.at || at, ml = c.ml || q && q.ml; if (v.kind === 'bottle' && !(ml > 0 && ml <= 3000)) { vaDrop(id); vaAsk({ f: 'ml', id, at: end }); d.wait = true; d.msg = tr('Quanto bebeu?'); return d; }
+    // a zero too many: the same question as with the finger (decision 15)
+    if (v.kind === 'bottle' && ml > (typeof BT_BIG === 'number' ? BT_BIG : 400) && !(q && q.f === 'big' && Math.abs(q.ml - ml) < 1)) { vaDrop(id); vaAsk({ f: 'big', id, at: end, ml }); d.wait = true; d.msg = tx('É mesmo {a}?', { a: vaMl(ml) }); return d; }
     r = tmStop(id, { at: end, ...(ml > 0 ? { ml } : {}) }); if (r.ok) { vaDrop(id); d.msg = tr('Guardado') + ': ' + describe(r.r).filter(Boolean).join(' · '); }
   } else return vaNo(d, 'gone');
   if (!r.ok) return vaNo(d, r.why, v.kind); d.ok = true; d.was = r.was; return d;
@@ -312,6 +344,8 @@ function vaBack(d) {
 function vaAmend(d, c, t0) {
   if (!d.ok) { const n = vaDo(c, vaBase(c, t0)); Object.assign(d, { ok: undefined, no: undefined, wait: undefined }, n); return true; }
   if (d.quiet) { d.c = { ...c }; return false; }
+  if (c.do === 'side') { const x = tmSetSide(d.id, c.side); if (!x.ok) return false; d.id = x.r.id; d.msg = vaName(x.r.k === 'pump' ? 'pump' : 'breast', c.side); d.c = { ...c }; return true; }
+  if (c.do === 'ml' || c.do === 'when') { const id = d.id, f = c.do; vaBack(d); vaAsk({ f, id, at: d.base, now: d.base }); Object.assign(d, { undone: false, ok: undefined, wait: undefined }, vaDo(c, d.base, id)); return true; }
   if (VT.did.some(x => x !== d && x.ok && !x.undone && !x.quiet && x.id === d.id && VT.did.indexOf(x) > VT.did.indexOf(d))) { d.c = { ...c }; return false; } // something else was already done to it
   if (d.do === 'start') {
     const v = tmView(d.id); if (!v) { d.c = { ...c }; return false; } let r = null;
@@ -363,11 +397,11 @@ function vaTake(text, t0) {
 }
 // ----- what is shown -----
 const vaDone = () => VT ? VT.did.filter(d => d.msg && !d.undone && !(d.quiet && !d.say)) : [];
-function vaQText(q) { return q.f === 'kind' ? tr('É de quê?') : q.f === 'side' ? tr('De que lado?') : q.f === 'woke' ? tr('O sono ainda está a contar. Acordou?') : q.f === 'ml' ? tr('Quanto bebeu?') : q.f === 'when' ? tr('A que horas acabou?') : tr('Qual dos cronómetros?'); }
+function vaQText(q) { return q.f === 'kind' ? tr('É de quê?') : q.f === 'side' ? tr('De que lado?') : q.f === 'woke' ? tr('O sono ainda está a contar. Acordou?') : q.f === 'ml' ? tr('Quanto bebeu?') : q.f === 'big' ? tx('É mesmo {a}?', { a: vaMl(q.ml) }) : q.f === 'when' ? tr('A que horas acabou?') : tr('Qual dos cronómetros?'); }
 function vaQHtml(q, voice) {
   const b = (v, l) => `<button class="btn sm" data-a="vaans" data-v="${esc(v)}">${esc(l)}</button>`, N = vaKinds(), k = VT.qs.indexOf(q);
   const o = q.f === 'kind' ? ['breast', 'sleep', 'tummy', 'pump', 'bottle'].map(x => b(k + '|' + x, N[x])) : q.f === 'side' ? [b(k + '|L', tr('Esquerda')), b(k + '|R', tr('Direita')), ...(q.kind === 'pump' ? [b(k + '|B', tr('Os dois lados'))] : [])] : q.f === 'woke' ? [b(k + '|1', tr('Acordou')), b(k + '|0', tr('Ainda dorme'))]
-    : q.f === 'which' ? q.L.map(([id, x]) => b(k + '|' + id, N[x])) : q.f === 'when' ? [b(k + '|now', tr('Agora mesmo')), `<input type="time" id="vawhen" aria-label="${esc(tr('A que horas acabou?'))}">`, b(k + '|t', tr('Guardar'))] : [`<input type="text" id="vaml" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${esc(tr('Quanto bebeu?'))}" style="max-width:7rem"> <span>${IMPERIAL ? 'oz' : 'ml'}</span>`, b(k + '|m', tr('Guardar'))];
+    : q.f === 'big' ? [b(k + '|1', tx('É mesmo {a}', { a: vaMl(q.ml) })), b(k + '|0', tr('Corrigir o número'))] : q.f === 'which' ? q.L.map(([id, x]) => b(k + '|' + id, N[x])) : q.f === 'when' ? [b(k + '|now', tr('Agora mesmo')), `<input type="time" id="vawhen" aria-label="${esc(tr('A que horas acabou?'))}">`, b(k + '|t', tr('Guardar'))] : [`<input type="text" id="vaml" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${esc(tr('Quanto bebeu?'))}" style="max-width:7rem"> <span>${IMPERIAL ? 'oz' : 'ml'}</span>`, b(k + '|m', tr('Guardar'))];
   return `<div class="vaq" role="group"><p><b data-t>${esc(vaQText(q))}</b></p><div class="row" style="flex-wrap:wrap">${o.join('')}</div></div>`;
 }
 function vaHtml() {
@@ -404,8 +438,9 @@ function vaAnswer(q, v) {
   const at = q.f === 'when' ? q.now : Date.now(); let c = null;
   if (q.f === 'kind') c = { do: 'ident', kind: v, side: null }; else if (q.f === 'side') c = { do: 'side', side: v }; else if (q.f === 'woke') c = { do: 'woke', yes: v === '1' };
   else if (q.f === 'which') { VT.qs = VT.qs.filter(x => x !== q); const d = vaDo(q.c, q.base, v); d.tap = 1; VT.did.push(d); return d; }
-  else if (q.f === 'ml') c = { do: 'ml', ml: v }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
-  const d = vaDo(c, at, /^(?:kind|side|ml|when)$/.test(q.f) ? q.id : null); d.tap = 1; if (!d.no) VT.did.push(d); else toast(d.msg);
+  else if (q.f === 'big' && v === '0') { vaDrop(q.id); vaAsk({ f: 'ml', id: q.id, at: q.at }); return null; }
+  else if (q.f === 'big') c = { do: 'ml', ml: v === '1' ? q.ml : v }; else if (q.f === 'ml') c = { do: 'ml', ml: v }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
+  const d = vaDo(c, at, /^(?:kind|side|ml|big|when)$/.test(q.f) ? q.id : null); d.tap = 1; if (!d.no) VT.did.push(d); else toast(d.msg);
   if (q.f === 'kind' && q.stop && d.ok) { VT.qs = []; const s = vaDo({ do: 'stop', clk: q.stop }, q.stop, d.id); s.tap = 1; VT.did.push(s); } return d;
 }
 const vaIn = () => !!(VT && VT.with && VT.with === lgCtx && $('#valive') && $('#sheet [data-a="lgsave"]')); // shown inside the confirmation of the records
@@ -424,9 +459,11 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
 });
 // What is said to the question on the screen. Anything that is no answer is said to be so, and nothing changes.
 function vaHear(text) {
-  const q = VT.qs[0], C = vaRead(text, { lc: vaLc(), now: Date.now(), run: vaRunning(), pend: q.f }), c = C[0]; const no = () => { toast(tx('Não percebi: «{a}»', { a: text })); };
+  const q = VT.qs[0], C = vaRead(text, { lc: vaLc(), now: Date.now(), run: vaRunning(), pend: q.f }), c = C[0], rest = C.length ? vaRest(text, C, vaLc()) : ''; const no = () => { toast(tx('Não percebi: «{a}»', { a: text })); };
   if (!c) { if (q.f === 'which') { const R = vaRead(text, { lc: vaLc(), now: Date.now(), run: [{ kind: '?' }], pend: 'kind' })[0], v = R && R.do === 'ident' && q.L.find(x => x[1] === R.kind); if (v) return EXTRA_ACTIONS.vaans({ v: '0|' + v[0] }); } return no(); }
-  const v = c.do === 'ident' && q.f === 'kind' ? c.kind : c.do === 'side' ? c.side : c.do === 'woke' ? c.yes ? '1' : '0' : null;
+  // the answer is all that was said, or what follows is something that happened and goes to the records; "120, 90" is not understood
+  const told = rest && vaR(vaLc(), 'told'); if (told) told.lastIndex = 1; if (C.length > 1 || rest && !told.test(' ' + vaFold(rest).replace(/['’`-]/g, ' ') + ' ')) return no(); if (rest) setTimeout(() => { if (!document.body.classList.contains('open')) lgSubmit(rest, true); }, 60);
+  const v = c.do === 'big' ? c.yes ? '1' : '0' : c.do === 'ident' && q.f === 'kind' ? c.kind : c.do === 'side' ? c.side : c.do === 'woke' ? c.yes ? '1' : '0' : null;
   if (v != null) { VT.qs[0] = q; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
   if (c.do === 'ml' || c.do === 'when') { vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
   no();
@@ -769,7 +806,7 @@ function vaNames(o) {
   const F = L => L.filter(Boolean).map(x => [vaFlat(x), x]); const W = o.who || (typeof carers === 'function' ? carers() : ['Pai', 'Mãe']), M = o.meds || (typeof S === 'function' ? S().meds.filter(m => m.name).map(m => m.name) : []);
   const w = F(W), extra = { Pai: 'dad daddy papa', 'Mãe': 'mae mum mom mummy mama maman' }; for (const n of W) for (const e of (extra[n] || '').split(' ').filter(Boolean)) w.push([e, n]); if (typeof tr === 'function') for (const n of W) w.push([vaFlat(tr(n)), n]);
   const m = F(M); for (const [f, x] of m.slice()) if (/^vitamina /.test(f)) m.push([f.replace(/^vitamina/, 'vitamin'), x], [f.replace(/^vitamina/, 'vitamine'), x]);
-  return { w, m };
+  return { w, m, own: new Set(W.map(vaFlat)) };
 }
 const vaFlat = s => vaFold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 /* The patterns of a language. Nothing is made ready before it is needed: a sentence only has made, once, the patterns that
@@ -789,9 +826,8 @@ function vaRoom(X, lc, w) {
   const m = Object.keys(V).filter(x => own.test(V[x]) || x === 'o' && own.test(VA_PART)).join(''); M = { all: null, re: new RegExp(src + (m ? `|@[${m}]` : '') + `|\\{(?:${G.join('|')})\\}`) }; if (X.room.size > 600) X.room.clear(); X.room.set(w, M); return M;
 }
 function vaMake(x, X, lc) {
-  const V = VA_V[lc], N = X.N, cut = vaSets(lc).cut, cap = x.cap = [], kinds = () => Object.values(VA_KIND[lc]).join('|'), mon = () => VA_MON[lc].split(' ').join('|');
-  // the names keep only the words that are left in the sentence: the same cut is made here
-  const alt = L => L.length ? [...new Set(L.map(y => y[0].split(' ').filter(w => !cut.has(w)).join(' ') || y[0]))].sort((a, b) => b.length - a.length).map(vaEsc).join('|') : '\\u0002';
+  const V = VA_V[lc], N = X.N, cap = x.cap = [], kinds = () => Object.values(VA_KIND[lc]).join('|'), mon = () => VA_MON[lc].split(' ').join('|');
+  const alt = L => L.length ? [...new Set(L.map(y => y[0]))].sort((a, b) => b.length - a.length).map(vaEsc).join('|') : '\\u0002';
   // a word that the sentence loses ("phone's", "j'ai") may be written in a pattern, and asks for nothing
   const s = x.src.replace(vaSets(lc).drop, '(?:$1)?').replace(/((?:(?<=^|[|:])\(\?:(?! )[^()]*\))|\(\?:@[a-z](?:\|@[a-z])*\)|@[a-z])\? /g, (m, g) => '(?:' + g + ' )?').replace(/@([a-z])/g, (m, y) => '(?:' + V[y] + ')' + (y === 'o' ? `(?: (?:${VA_PART}))?` : ''))
     .replace(/ \{x\}$/, '{x}').replace(/\{([a-z]+)\}/g, (m, y) => { cap.push(y); return y === 'n' ? '(\\d+(?:[.,]\\d+)?)' : y === 'x' ? '(?: (.+))' : y === 'k' ? `(${kinds()})` : y === 't' ? '(\\d{1,2}(?:[:h]\\d\\d)?(?: (?:meia|media|30|15|45))?)(?: (?:horas?|h|am|pm))?' : y === 'kg' ? '(\\d+(?:[.,]\\d+)?(?: (?:quilos?|kg|kilos?))?(?: \\d{1,3})?)(?: (?:gramas?|gramos?|grams?|grammes?|quilos?|kg|kilos?))?' : y === 'cm' ? '(\\d+(?:[.,]\\d+)?)(?: (?:cm|centimetros?|centimetres?|centimeters?))?' : y === 'd' ? `(\\d{1,2} (?:${mon()})(?: \\d{4})?|(?:${mon()}) \\d{1,2}(?: \\d{4})?)` : `(${alt(N[y])})`; });
@@ -816,6 +852,8 @@ function vaCut(text, lc) {
 function vaParse(text, o) {
   o = o || {}; const lc = o.lc || vaLc(); text = String(text || '').normalize('NFC'); const out = []; if (!text.trim() || text.length > 4000) { out.rest = text; return out; }
   const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), C = VA_CUT[lc], n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
+  // the words of a name ("vitamin D") are never lost, nor do they end a clause
+  for (const [f] of N.w.concat(N.m)) { const T = f.split(' '); if (T.length > 1 || f.length > 2) for (let k = 0; k + T.length <= n; k++) if (T.every((t, q) => K[k + q].f === t)) for (let q = 0; q < T.length; q++) K[k + q].cut = K[k + q].join = false; }
   const words = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep && !K[k].join && (!K[k].cut)) w.push(K[k].f); return w.join(' '); };
   const full = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep) w.push(K[k].f); return w.join(' '); };
   // what is only the name of a thing, with no verb, is not an order by itself in three cases: a colour, a day, a boy or a girl told of
@@ -823,10 +861,16 @@ function vaParse(text, o) {
   const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
   // a name alone is somebody being spoken to; "é a Mãe" says who it is
   const bare = (c, w, i, j) => {
+    // "troca de mama" is of the breast; who logs is "mamã". And an order about a name that was not found is none
+    if (c && /^(?:setme|setshift)$/.test(c.a) && lc !== 'en' && !N.own.has('mama')) for (let q = i; q < j; q++) if (/^mama$/i.test(text.slice(K[q].i, K[q].j))) return null;
+    if (c && c.bad) return null;
     // "corrige a noite, adormeceu às dez", "muda o dia": the night of the diary, not the look of the app ("muda para noite" is)
     if (c && c.a === 'settheme' && /^(?!(?:tema|modo|theme|mode|ecra|tela|pantalla|ecran) )\S+ (?:noite|dia|night|day|noche|nuit|jour)$/.test(w) && !/ (?:para|pra|to|a|en|em|on|tema|modo) /.test(full(i, j).replace(/ [ao] (?=noite|dia)/, ' ').replace(/ (?=(?:noche|nuit|jour)$)/, ' '))) return null;
     if (!c || !weak(w) && !/^(?:a|an|the|o|os|um|uma|el|la|un|una|le|les|une)$/.test(K[i].f)) return c; const raw = full(i, j); // ("a record" is no "record")
-    if (/^(?:setme|setsex)$/.test(c.a) && !/ /.test(w) && !IS.test(K[i].f) || /^(?:setcor|settheme)$/.test(c.a) && !/ /.test(w)) return null;
+    let i1 = i; while (i1 < j - 1 && /^(?:agora|ja|now|ahora|maintenant|entao|olha|ok)$/.test(K[i1].f)) i1++;
+    // told of how something is ("o céu está estrelado", "it's night"): the look of the app is not changed
+    if (/^(?:setcor|settheme)$/.test(c.a) && / (?:esta|estao|estava|ta|e|is|are|was|s|es|est|estan|era|fait|ficou|fica) /.test(' ' + raw + ' ')) return null;
+    if (/^(?:setme|setsex)$/.test(c.a) && !/ /.test(w) && !IS.test(K[i1].f) || /^(?:setcor|settheme)$/.test(c.a) && !/ /.test(w)) return null;
     if (c.a === 'about' && /(?:fazer|do|hacer|faire)$/.test(w) && !/\b(?:podes|pode|consegues|consegue|sabes|puedes|puede|sabe|peux|peut|can you|can it|app|aplicacao)\b/.test(raw)) return null;
     c.weak = true; return c;
   };
@@ -855,7 +899,7 @@ function vaParse(text, o) {
 function vaMade(x, m, N, lc, said) {
   const c = { k: x.r.k, a: x.r.a, v: x.r.v, val: x.r.val, how: x.r.how };
   const caps = m.slice(1), vals = {}; x.cap.forEach((n, i) => { if (caps[i] != null && vals[n] == null) vals[n] = caps[i]; });
-  if (vals.w != null) { const w = N.w.find(z => z[0] === vals.w); c.v = w && w[1]; } if (vals.m != null) { const w = N.m.find(z => z[0] === vals.m); c.med = w && w[1]; if (c.a === 'given') c.v = c.med; }
+  if (vals.w != null) { const w = N.w.find(z => z[0] === vals.w); c.v = w && w[1]; if (!w) c.bad = 1; } if (vals.m != null) { const w = N.m.find(z => z[0] === vals.m); c.med = w && w[1]; if (c.a === 'given') c.v = c.med; if (!w) c.bad = 1; }
   if (vals.k != null) for (const k in VA_KIND[lc]) if (new RegExp('^(?:' + VA_KIND[lc][k] + ')$').test(vals.k)) { c.kind = k; break; }
   if (vals.n != null) c.val = vals.n.replace(',', '.'); if (vals.cm != null) c.val = vals.cm.replace(',', '.');
   if (vals.kg != null) { const q = /^(\d+(?:[.,]\d+)?)(?:[^\d]+)?(\d{1,3})?$/.exec(vals.kg); let v = q ? parseFloat(q[1].replace(',', '.')) : 0; if (q && q[2]) v += +q[2] / (q[2].length === 3 ? 1000 : q[2].length === 2 ? 100 : 10); if (v > 200) v /= 1000; c.val = String(Math.round(v * 1000) / 1000); }

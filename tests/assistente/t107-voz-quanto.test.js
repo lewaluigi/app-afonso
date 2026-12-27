@@ -1,0 +1,87 @@
+'use strict';
+/* T-107v60 a T-107v66: a quantidade dita a um cronómetro (onças, correções, valores grandes, dita com o fim) e as frases que faziam outra coisa,
+   nas cinco línguas, na app a correr. A quantidade que fica guardada é a que a pessoa disse, ou a app pergunta: nunca outra em silêncio.
+   Uso: node tests/assistente/t107-voz-quanto.test.js [url]   SO=<caso>,<caso>   Sem url abre um servidor seu. */
+const { chromium } = require('playwright'), { servir } = require('./t107-servir.js');
+let url = process.argv.slice(2).find(a => a.startsWith('http')); const SO = (process.env.SO || '').split(',').filter(Boolean);
+let n = 0, bad = 0, caso = ''; const ok = (v, m, x) => { n++; if (!v) { bad++; console.log(`  ✗ T-107v ${caso}: ${m}${x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 500) : ''}`); } };
+const MIN = 60e3, T0 = new Date(2026, 5, 10, 16, 40).getTime(), OZ = 29.5735, LN = ['pt', 'pt-BR', 'en', 'es', 'fr'];
+(async () => {
+  const srv = url ? null : await servir(); if (srv) url = srv.url; const b = await chromium.launch();
+  const abre = async (lang, oz) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: lang === 'en' ? 'en-GB' : 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = (await c.route(x => new URL(x).hostname !== '127.0.0.1', r => r.abort()), await c.newPage()); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.clock.install({ time: T0 });
+    await p.addInitScript(x => { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (sessionStorage.getItem('s')) return; s('me', 'Mãe'); s('ver', 9999); s('lang', x.lang); s('hideInstall', true); s('micExplained', true); s('units', x.oz ? 'i' : 'm'); sessionStorage.setItem('s', 1); }, { lang, oz });
+    await p.goto(url); await p.clock.runFor(1000); await p.evaluate(() => { setS({ meds: [{ id: 'm1', name: 'Vitamina D', dose: '', on: true }, { id: 'm2', name: 'Vitamina K', dose: '', on: true }] }, true); render(true); }); return p;
+  };
+  const corre = p => p.clock.runFor(900);
+  const novo = (p, kind, o) => p.evaluate(([k, o]) => { document.body.classList.remove('open'); document.querySelector('#toast').classList.remove('on'); lgDraft = []; lgW = null; VQ = null; vaBusy = null; VT = null; me = 'Mãe'; for (const r of [...recs.values()]) if (r.ts && !r.x) put({ ...r, x: 1 }, true); for (const [i, x] of [].concat(k || []).entries()) tmStart(x, { ...(o || {}), at: Date.now() - 6e5 + i * 1000 }); render(true); }, [kind, o]);
+  const diz = async (p, t) => { await p.evaluate(t => { if (document.body.classList.contains('open')) vaHearSheet(t); else lgSubmit(t, true); }, t); await corre(p); };
+  const ve = p => p.evaluate(() => ({ g: [...recs.values()].filter(r => !r.x && r.ts && r.k === 'feed' && r.m === 'bottle' && r.end).map(r => Math.round(r.ml)), conta: tmList().map(v => v.kind + (v.side ? '/' + v.side : '')), rasc: lgDraft.length, folha: document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : '', aviso: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '', me, cor: typeof thNow === 'function' ? thNow() : '', campo: !!document.querySelector('#vaml') }));
+  const FIM = { pt: 'acabou o biberão', 'pt-BR': 'acabou a mamadeira', en: 'finished the bottle', es: 'terminó el biberón', fr: 'le biberon est fini' }, CODE = { pt: 'pt', 'pt-BR': 'pt-BR', en: 'en', es: 'es', fr: 'fr' };
+  // a pergunta aberta, uma resposta: o que ficou guardado, ou null se a app não guardou nada
+  const resposta = async (p, t) => { await novo(p, 'bottle'); await p.evaluate(() => { vaNew(); vaDo({ do: 'stop', kind: 'bottle' }, Date.now()); VT.did = []; vaSheet(); }); await corre(p); await p.evaluate(t => vaHear(t), t); await corre(p); return ve(p); };
+  const CASOS = {
+    // a) sem unidade vale a da app; com unidade vale a dita
+    async oncas() {
+      const F = { pt: [['quatro', 4 * OZ], ['4', 4 * OZ], ['quatro onças', 4 * OZ], ['quatro e meia', 4.5 * OZ], ['bebeu 120 ml', 120], ['cento e vinte mililitros', 120]], 'pt-BR': [['quatro', 4 * OZ], ['cinco onças', 5 * OZ], ['4,5', 4.5 * OZ]], en: [['four', 4 * OZ], ['four ounces', 4 * OZ], ['four and a half ounces', 4.5 * OZ], ['4.5 oz', 4.5 * OZ], ['one ounce', OZ], ['120 ml', 120]], es: [['cuatro', 4 * OZ], ['cuatro onzas', 4 * OZ], ['cuatro y media', 4.5 * OZ], ['120 mililitros', 120]], fr: [['quatre', 4 * OZ], ['quatre onces', 4 * OZ], ['quatre onces et demie', 4.5 * OZ], ['120 millilitres', 120]] };
+      const M = { pt: [['noventa', 90], ['três onças', 3 * OZ]], 'pt-BR': [['noventa', 90]], en: [['ninety', 90], ['three ounces', 3 * OZ]], es: [['noventa', 90], ['tres onzas', 3 * OZ]], fr: [['quatre-vingt-dix', 90], ['trois onces', 3 * OZ]] };
+      for (const [T, oz] of [[F, true], [M, false]]) for (const l of LN) { const p = await abre(CODE[l], oz); for (const [t, ml] of T[l]) { const r = await resposta(p, t); ok(r.g.length === 1 && Math.abs(r.g[0] - ml) <= 1, `${l} ${oz ? 'onças' : 'ml'} «${t}» guarda ${Math.round(ml)} ml`, r); } ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
+    // b) quem se corrige fica com o que disse por último; o que não se percebe não se guarda
+    async corrige() {
+      const F = { pt: [['cento e vinte, não, noventa', 90], ['cento e vinte não noventa', 90], ['120, aliás 90', 90], ['120 ml, quer dizer, 90 ml', 90], ['não, noventa', 90], ['120, 90', null], ['cento e vinte, não', null], ['120 mais ou menos, não sei', null], ['60, não, 90, não, 100', 100]], 'pt-BR': [['cento e vinte, não, noventa', 90], ['120, desculpa, 90', 90]], en: [['one hundred and twenty, no, ninety', 90], ['120, sorry, 90', 90], ['120 no wait 90', 90], ['120, 90', null]], es: [['ciento veinte, no, noventa', 90], ['120, perdón, 90', 90], ['120, 90', null]], fr: [['cent vingt, non, quatre-vingt-dix', 90], ['120, pardon, 90', 90], ['120, 90', null]] };
+      for (const l of LN) { const p = await abre(CODE[l]); for (const [t, ml] of F[l]) { const r = await resposta(p, t); ok(ml == null ? !r.g.length && r.conta.length === 1 : r.g.length === 1 && r.g[0] === ml, `${l} «${t}» ${ml == null ? 'não guarda e volta a perguntar' : 'guarda ' + ml}`, r); } await p.context().close(); }
+      // a mesma coisa nas outras perguntas
+      const L = { pt: ['esquerda, não, direita', 'às quatro, não, às quatro e meia'], en: ['left, no, right', 'at four, no, at half past four'], es: ['izquierda, no, derecha', 'a las cuatro, no, a las cuatro y media'], fr: ['gauche, non, droite', 'à quatre heures, non, à quatre heures et demie'] };
+      for (const l in L) { const p = await abre(l); await novo(p); await p.evaluate(() => { vaNew(); vaDo({ do: 'start', kind: 'breast' }, Date.now()); vaSheet(); }); await p.evaluate(t => vaHear(t), L[l][0]); await corre(p); let r = await ve(p); ok(r.conta.join() === 'breast/R', `${l} «${L[l][0]}» fica à direita`, r);
+        await novo(p); const at = await p.evaluate(t => { tmStart('sleep', { at: Date.now() - 36e5 * 3 }); vaNew(); const v = tmList()[0]; vaAsk({ f: 'when', id: v.id, kind: 'sleep', now: Date.now() }); vaSheet(); vaHear(t); const s = [...recs.values()].find(r => r.k === 'sleep' && !r.x); return s && s.end && new Date(s.end).toTimeString().slice(0, 5); }, L[l][1]); ok(at === '16:30', `${l} «${L[l][1]}» acaba às 16:30`, at); await p.context().close(); }
+    },
+    // c) mais do que o limite pergunta se é mesmo, como com o dedo (decisão 15)
+    async grande() {
+      const F = { pt: ['450', 'sim', 'não, 45', 'quatrocentos e cinquenta', 'não'], 'pt-BR': ['450', 'sim', 'não, 45', 'quatrocentos e cinquenta', 'não'], en: ['450', 'yes', 'no, 45', 'four hundred and fifty', 'no'], es: ['450', 'sí', 'no, 45', 'cuatrocientos cincuenta', 'no'], fr: ['450', 'oui', 'non, 45', 'quatre cent cinquante', 'non'] };
+      for (const l of LN) { const p = await abre(CODE[l]), [a, sim, nao45, ext, nao] = F[l];
+        let r = await resposta(p, a); ok(!r.g.length && r.conta.length === 1 && /450/.test(r.folha), `${l} «${a}» pergunta se é mesmo e ainda não guarda`, r); await p.evaluate(t => vaHear(t), sim); await corre(p); r = await ve(p); ok(r.g.join() === '450', `${l} «${sim}» guarda 450`, r);
+        r = await resposta(p, ext); ok(!r.g.length && /450/.test(r.folha), `${l} «${ext}» também pergunta`, r); await p.evaluate(t => vaHear(t), nao45); await corre(p); r = await ve(p); ok(r.g.join() === '45', `${l} «${nao45}» guarda 45`, r);
+        r = await resposta(p, a); await p.evaluate(t => vaHear(t), nao); await corre(p); r = await ve(p); ok(!r.g.length && r.campo, `${l} «${nao}» volta a perguntar quanto`, r);
+        r = await resposta(p, a); await p.locator('#valive button').first().click(); await corre(p); r = await ve(p); ok(r.g.join() === '450', `${l} o botão guarda 450`, r);
+        r = await resposta(p, '400'); ok(r.g.join() === '400', `${l} 400 não pergunta`, r);
+        await novo(p, 'bottle'); await diz(p, FIM[l] + ', 450 ml'); r = await ve(p); ok(!r.g.length && !r.rasc && /450/.test(r.folha), `${l} dito com o fim também pergunta`, r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+      const p = await abre('en', true); let r = await resposta(p, '120'); ok(!r.g.length && r.conta.length === 1, 'en, em onças, «120» não guarda três litros e meio', r); await p.context().close();
+    },
+    // d) o nome do que está a contar não troca de lado
+    async paraOPeito() {
+      const F = { pt: ['para o peito', 'para a mama', 'para a mamada', 'pára o peito'], 'pt-BR': ['para o peito', 'para a mamada'], en: ['stop the breast', 'stop the feed'], es: ['para el pecho', 'para la toma'], fr: ['arrête le sein', 'arrête la tétée'] }, O = { pt: ['troca de mama', 'para o outro peito', 'agora o outro', 'para o lado direito', 'para a direita'], 'pt-BR': ['troca de peito', 'para o outro lado'], en: ['switch breast', 'other side'], es: ['cambia de pecho', 'al otro pecho'], fr: ['change de sein', "l'autre sein"] };
+      for (const l of LN) { const p = await abre(CODE[l]); for (const t of F[l]) { await novo(p, 'breast', { side: 'L' }); await diz(p, t); const r = await ve(p); ok(!r.conta.length, `${l} «${t}» para`, r); } for (const t of O[l]) { await novo(p, 'breast', { side: 'L' }); await diz(p, t); const r = await ve(p); ok(r.conta.join() === 'breast/R' && r.me === 'Mãe', `${l} «${t}» troca de lado`, r); } await p.context().close(); }
+    },
+    // e) o que se conta ou se pede ao cronómetro não muda quem regista nem as cores
+    async outraCoisa() {
+      const F = { pt: ['troca de mama', 'muda de mama', 'muda a mama', 'o céu está estrelado', 'o céu está azul', 'está de noite', 'já é de noite', 'o quarto está escuro', 'é de dia'], 'pt-BR': ['troca de mama', 'o céu está estrelado', 'está de noite'], en: ['switch breast', 'the sky is starry', 'it is night', "it's a starry night", 'the sky is blue', 'it is dark'], es: ['cambia de teta', 'cambia de mama', 'el cielo está estrellado', 'es de noche', 'está oscuro'], fr: ['change de sein', 'le ciel est étoilé', 'il fait nuit', "c'est la nuit", 'il fait sombre'] };
+      for (const l of LN) { const p = await abre(CODE[l]); await novo(p); await p.evaluate(() => { me = 'Pai'; }); const z = () => p.evaluate(() => JSON.stringify([me, thNow(), LS.get('theme', null)])); for (const t of F[l]) { await p.evaluate(() => { document.body.classList.remove('open'); me = 'Pai'; }); const a = await z(); await diz(p, t); const d = await z(); ok(d === a, `${l} «${t}» não muda nada`, d); } ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+      const S = { pt: ['agora é a mamã', 'muda para a Mãe'], en: ["it's mummy"], es: ['soy mamá'], fr: ["c'est maman"] }; for (const l in S) { const p = await abre(l); for (const t of S[l]) { await novo(p); await p.evaluate(() => { me = 'Pai'; }); await diz(p, t); const r = await ve(p); ok(r.me === 'Mãe', `${l} «${t}» muda quem regista`, r); } await p.context().close(); }
+    },
+    // f) o medicamento é o que se disse, nunca «undefined», e continua com a sua confirmação
+    async dado() {
+      const F = { pt: 'marca a vitamina X como dada', 'pt-BR': 'marca a vitamina X como dada', en: 'mark the vitamin X as given', es: 'marca la vitamina X como dada', fr: 'marque la vitamine X comme donnée' }, SIM = { pt: 'sim', 'pt-BR': 'sim', en: 'yes', es: 'sí', fr: 'oui' };
+      for (const l of LN) { const p = await abre(CODE[l]); for (const q of ['D', 'K']) { await novo(p); await diz(p, F[l].replace('X', q)); let r = await ve(p); ok(new RegExp('Vitamin[ae]? ' + q).test(r.folha) && !/undefined/.test(r.folha + r.aviso), `${l} vitamina ${q}: pergunta por ela`, r); await diz(p, SIM[l]); r = await ve(p); ok(!/undefined/.test(r.folha + r.aviso) && new RegExp(' ' + q + '\\b').test(r.folha), `${l} vitamina ${q}: a folha é a dela`, r); ok(!await p.evaluate(() => [...recs.values()].some(r => !r.x && r.k === 'med')), `${l}: nada gravado sem confirmação`); } ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
+    // g) a quantidade dita com o fim é deste biberão
+    async comOFim() {
+      const F = { pt: ['acabou o biberão, 90 ml', 'acabou o biberão, bebeu 90', 'acabou o biberão e bebeu 90 ml', 'acabou o biberão 90 ml', 'acabou, 90 ml', 'bebeu 90 ml, acabou o biberão', 'acabou o biberão, 120 ml, não, 90', 'acabou o biberão. Bebeu 90 ml.'], 'pt-BR': ['acabou a mamadeira, 90 ml', 'terminou a mamadeira, tomou 90 ml'], en: ['finished the bottle, 90 ml', 'finished the bottle, he drank 90 ml', 'stop the bottle, 90 ml', 'finished the bottle and had 90 ml'], es: ['terminó el biberón, 90 ml', 'acabó el biberón, bebió 90 ml', 'para el biberón, 90 ml'], fr: ['arrête le biberon, 90 ml', 'fini le biberon, il a bu 90 ml', 'le biberon est fini, 90 ml'] };
+      for (const l of LN) { const p = await abre(CODE[l]); for (const t of F[l]) { await novo(p, 'bottle'); await diz(p, t); const r = await ve(p); ok(r.g.join() === '90' && !r.conta.length && !r.rasc, `${l} «${t}» acaba com 90`, r); } await p.context().close(); }
+      const p = await abre('en', true); await novo(p, 'bottle'); await diz(p, 'finished the bottle, four ounces'); let r = await ve(p); ok(r.g.join() === '118', 'em onças', r); await p.context().close();
+      // o que se diz a mais não se perde, e outro cronómetro não fica com a quantidade
+      const q = await abre('pt'); await novo(q, 'bottle'); await diz(q, 'acabou o biberão, 90 ml, e fez cocó'); r = await ve(q); ok(r.g.join() === '90' && r.rasc === 1 && /coc/i.test(r.folha), 'a fralda dita a seguir vai para a confirmação', r); await novo(q, 'bottle'); await diz(q, 'acabou o biberão, 90 gramas de sopa'); r = await ve(q); ok(!r.g.length, '«90 gramas de sopa» não é o que bebeu', r); await novo(q, 'bottle'); await diz(q, 'acabou o biberão, às 4'); r = await ve(q); ok(!r.g.length, '«às 4» não é uma quantidade', r); for (const t of ['acabou o biberão, 5 ml, ben-u-ron', 'acabou o biberão, 5 ml de ben-u-ron', 'acabou o biberão, 120 ou 90', 'acabou o biberão, faltam 30 ml']) { await novo(q, 'bottle'); await diz(q, t); r = await ve(q); ok(!r.g.length, `«${t}» não se guarda como quantidade`, r); } ok(!await q.evaluate(() => [...recs.values()].some(r => !r.x && r.k === 'med')), 'nem fica medicamento gravado');
+      for (const [t, o] of [['para o peito, bebeu 90 ml', ['breast']]]) { await novo(q, o, { side: 'L' }); await diz(q, t); r = await ve(q); ok(!r.conta.length && r.rasc === 1, `«${t}» com o peito a contar: para o peito e o biberão é outro registo`, r); }
+      ok(!q.errs.length, 'sem erros', q.errs); await q.context().close();
+    },
+    // durante a gravação, com as palavras a chegar uma a uma: a emenda vale, e fica um só registo
+    async aoVivo() {
+      const F = { pt: [['acabou o biberão, 120 ml, não, 90 ml', '90', ''], ['acabou o biberão, bebeu 120, aliás, 90', '90', '']], en: [['finished the bottle, 120 ml, no, 90 ml', '90', '']], es: [['terminó el biberón, 120 ml, no, 90 ml', '90', '']], fr: [['arrête le biberon, 120 ml, non, 90 ml', '90', '']] };
+      const vivo = async (p, t) => { await p.evaluate(() => { vaNew(); window.__t0 = Date.now(); }); const w = t.split(' '); for (let i = 1; i <= w.length; i++) { const x = w.slice(0, i).join(' '); for (let k = 0; k < 5; k++) { await p.evaluate(x => vaLive(x, window.__t0), x); await p.clock.runFor(300); } } await p.evaluate(x => { VT.live = true; return vaText(x, { live: 1, voice: true }); }, t); await corre(p); return ve(p); };
+      for (const l in F) { const p = await abre(l); for (const [t, g] of F[l]) { await novo(p, 'bottle'); const r = await vivo(p, t); ok(r.g.join() === g && !r.conta.length && !r.rasc, `${l} «${t}» fica ${g}`, r); } ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+      const p = await abre('pt'); for (const [t, s] of [['põe um timer para o peito, esquerda, não, direita', 'breast/R'], ['põe um timer, do peito esquerdo, não, do sono', 'sleep']]) { await novo(p); const r = await vivo(p, t); ok(r.conta.join() === s, `«${t}» fica ${s}`, r); } await p.context().close();
+    }
+  };
+  for (const k of Object.keys(CASOS)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await CASOS[k](); } catch (e) { bad++; n++; console.log(`  ✗ T-107v ${k}: ${e.message.split('\n')[0]}`, e.stack.split('\n').find(l => /t107-voz/.test(l)) || ''); } }
+  await b.close(); console.log(`Quantidades e enganos pela voz (T-107v60 a 66): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})();
