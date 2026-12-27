@@ -1,5 +1,5 @@
 'use strict';
-/* T-107w1 a T-107w7 · A semana (pontos 30 e 31 do pedido): sete dias lado a lado, ver só uma coisa, abrir um dia, a tabela, e que dias entram na
+/* T-107w1 a T-107w8 · A semana (pontos 30 e 31 do pedido): sete dias lado a lado, ver só uma coisa, abrir um dia, a tabela, e que dias entram na
    média. Os números esperados são contados aqui, à mão, a partir dos registos inventados, sem usar as contas da app.
    Uso: node tests/assistente/t107-semana.test.js   APP=<pasta>  CAP=<pasta das capturas> */
 const L = require('./t107/lib.js'), D = require('./desenho/lib.js'), { ok, MIN } = L, H = 60 * MIN; let B, url;
@@ -37,5 +37,8 @@ const cenas = {
     ok('T-107w7 desenhar a semana três vezes cria no máximo 7 formatadores de datas', n <= 7, n);
     const mau = await p.evaluate(() => { const L0 = LANG, M = []; for (const [l, c] of Object.entries({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })) { LANG = l; for (let i = 0; i < 400; i++) for (const h of [0, 1, 23]) { const d = new Date(2026, 0, 1 + i, h, 30), q = d.toLocaleDateString(c, { weekday: 'short' }).replace(/\.$/, '').slice(0, 3); if (grWk(d.getTime()) !== q) M.push(l + ' ' + d + ' ' + grWk(d.getTime()) + '≠' + q); } } LANG = L0; return M; });
     ok('T-107w7 os nomes dos dias estão certos nas cinco línguas, em 400 dias, também nas mudanças da hora', !mau.length, mau.slice(0, 3)); await fim(p, 'T-107w7'); },
+  async w8() { // quem só vê os registos: o total em ml não mostra o resto da conta com decimais
+    const p = await abre([antigo]); const x = await p.evaluate(() => { [305.6, 305.6, 305.6].forEach((ml, i) => put({ id: 'w8bib' + i, k: 'feed', m: 'bottle', milk: 'formula', ml, ts: Date.now() - (i + 1) * 60e3 }, true)); const d = document.createElement('div'); d.innerHTML = viewerHome(); return [dayStats(day0(Date.now())).ml, [...d.querySelectorAll('.count div')].map(e => e.innerText || e.textContent).find(t => /ml/.test(t))]; });
+    ok('T-107w8 modo só de leitura: 916,8 ml, sem o resto da conta', /^916,8(?!\d)/.test(x[1]), x); await fim(p, 'T-107w8'); },
 };
 L.corre(cenas, async () => { url = (await L.site(L.APP)).url; return { b: B = await L.chromium.launch() }; });
