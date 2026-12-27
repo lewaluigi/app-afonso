@@ -1,7 +1,7 @@
 'use strict';
 /* T-108-34 · Dois telemóveis da mesma família, com e sem internet, com os dados novos da 108. Pedido, pontos 4, 5, 8 a 16, 21, 24 e 34; docs/108-CONTRATO.md, secção 2.
    Cenas do CONTRATO (passam já, sem o código das partes; estão na lista que bloqueia): objetos, sintoma, passagem, redeFraca. Os dados escrevem-se à mão.
-   Cenas que ESPERAM pelas partes (falham até o código existir, e dizem por quem esperam): eLimpa, eConfirma, eTurno, eSintoma.
+   Cenas pelos botões de cada parte («espera»: esperavam pelo código; passam desde que se juntaram as três partes, e bloqueiam): eLimpa, eConfirma, eTurno, eSintoma.
    mesmaAlergia: com uma chave por campo (settings.alg), as duas correções ficam.
    Uso: node tests/assistente/t108-dois.test.js [contrato | espera | cena,cena]   V=104 (só com essa versão; por omissão todas)   APP=<pasta da 108>  VER=1 */
 const L = require('./t108/lib.js'), { ok, MIN, H, J, get } = L, VS = (process.env.V || '104,105,106,107,108').split(',').map(Number); let B;
@@ -85,7 +85,7 @@ const cenas = {
     const { sv, a, b, F } = await familia([108, 108]), m = 'T-108-13 espera por Família'; await B.no(a, () => { me = 'Pai'; LS.set('me', me); }); await poe(a, { id: 'bib', k: 'feed', m: 'bottle', milk: 'formula', tm: 1, ts: B.V - 4 * MIN }); await poe(a, { id: 'dose', k: 'med', name: 'Paracetamol', dose: '2,5 ml', ts: B.V - 110 * MIN }); await B.hoje(a);
     await L.procura(a, /^Passar o turno/); await L.toca(a, /^Passar o turno/); const folha = (await L.texto(a)).replace(/\s+/g, ' '); ok(`${m}: a folha tem a refeição, a fralda ou «sem registo», o medicamento com a hora e o biberão a contar`, /Paracetamol/.test(folha) && folha.includes('08:10') && /[Bb]iberão/.test(folha), folha.slice(-900));
     await L.escreveEm(a, /[Nn]ota/, 'Está quase a acabar'); if (await L.acha(a, /^Mãe$/)) await L.toca(a, /^Mãe$/); await L.toca(a, /^(Passar|Passar o turno|Guardar|Confirmar)/); const n = (await L.mem(a)).filter(r => r.k === 'note' && r.tp === 1 && !r.x); ok(`${m}: grava uma passagem para a Mãe, e nada mais`, n.length === 1 && n[0].pa === 'Mãe' && /Está quase a acabar/.test(n[0].text), n); ok(`${m}: o biberão continua a contar`, !(await get(a, 'bib')).end && (await get(a, 'bib')).tm === 1, await get(a, 'bib'));
-    await B.sync(b); await B.sync(a); await B.sync(b); await B.reabre(b); const tx = await B.hoje(b); ok(`${m}: a Mãe vê a nota ao abrir a app, uma só vez`, tx.split('Está quase a acabar').length === 2, tx.slice(0, 900)); await B.certo(m, sv, F); await fecha(F);
+    await B.sync(b); await B.sync(a); await B.sync(b); await B.reabre(b); const tx = await B.hoje(b); ok(`${m}: a Mãe vê a nota ao abrir a app, uma só vez`, tx.split('Está quase a acabar').length === 2, tx.slice(0, 900)); await B.certo(m, sv, F, ['settings']); await fecha(F);
   },
   // sintomas pelos botões num telemóvel, «Já passou» no outro, ao mesmo tempo que se corrige no primeiro
   async eSintoma() {
