@@ -27,6 +27,24 @@ const T0 = +new Date('2026-06-10T16:40:00');
         ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
       { const p = await abre('en'); for (const [t, v] of [['four and a half ounces', 133.1], ['ninety', 90], ['ninety ml', 90]]) { await novo(p); const r = await diz(p, 'bottle of formula', t); ok(Math.abs((r.ml[0] || 0) - v) < 0.2, `en ml «${t}» são ${v} ml`, r); } await p.context().close(); }
       const p = await abre('en', true); for (const [t, v] of [['four and a half', 133.1], ['four ounces and a half', 133.1], ['one point five ounces', 44.4], ['four', 118.3]]) { await novo(p); const r = await diz(p, 'bottle of formula', t); ok(Math.abs((r.ml[0] || 0) - v) < 0.2, `en onças «${t}» são ${v} ml`, r); } await p.context().close();
+    },
+    // nota 7: em mãos livres, a pergunta «Leite ou medicamento?» ouve a resposta. Só o nome responde; «sim» não, e a dose escolhe-se no ecrã
+    async maos() {
+      const F = { pt: ['dei paracetamol', 'cinco ml', 'leite', 'é o paracetamol', 'não gravar'], 'pt-BR': ['dei paracetamol', 'cinco ml', 'é o leite', 'paracetamol', 'nenhum'], en: ['I gave paracetamol', 'five ml', 'milk', 'the paracetamol', 'neither'], es: ['le di paracetamol', 'cinco ml', 'la leche', 'paracetamol', 'ninguno'], fr: ["j'ai donné du paracetamol", 'cinq ml', 'du lait', 'le paracetamol', 'aucun'] };
+      for (const l of Object.keys(F)) { const p = await abre(l), [m, q, leite, med, nada] = F[l];
+        await p.evaluate(() => { lgSay = t => { window.fala.push(t); return Promise.resolve(); }; window.mic = null; window.nmic = 0; micStart = o => { window.nmic++; window.mic = o; return null; }; });
+        const ouve = async t => { const ha = await p.evaluate(t => { const o = window.mic; window.mic = null; if (o) o.onEnd(t); return !!o; }, t); await p.clock.runFor(900); return ha; };
+        const abrir = async () => { await novo(p); await p.evaluate(() => { LS.set('handsFree', true); window.mic = null; window.nmic = 0; window.fala = []; }); await diz(p, m); await ouve(q); return ve(p); };
+        let r = await abrir(); ok(/5 ml/.test(r.fala.join('|')) && await p.evaluate(() => !!window.mic), `${l}: a pergunta é lida e fica a ouvir`, r);
+        ok(await ouve(leite), `${l}: ouviu «${leite}»`); r = await ve(p); ok(r.ml.join() === '5' && !r.g.some(x => /^med/.test(x)) && await p.evaluate(() => !(mdCur && mdCur.bottle != null)), `${l} «${leite}»: é o leite, e o medicamento continua por confirmar`, r);
+        r = await abrir(); await ouve(med); r = await ve(p); ok(!r.ml.length && !r.g.length && r.ouvi.join() === '5 ml' && !r.campo && !r.conf, `${l} «${med}»: abre o medicamento com a dose por escolher`, r); ok(await p.evaluate(() => !window.mic), `${l}: a dose não se escolhe a falar`);
+        r = await abrir(); await ouve(nada); r = await ve(p); ok(!r.ml.length && !r.g.length, `${l} «${nada}»: a quantidade não fica`, r);
+        r = await abrir(); const sim = { en: 'yes', es: 'sí', fr: 'oui' }[l] || 'sim'; for (let i = 0; i < 8 && await ouve(sim); i++); r = await ve(p); ok(!r.g.length && r.ml.join() === '5' && await p.evaluate(() => !!mdCur && mdCur.bottle != null && window.nmic <= 6), `${l} «${sim}»: não responde, nada se grava e não fica a perguntar sem fim`, r);
+        r = await abrir(); await toca(p, 'mdno'); const antes = await p.evaluate(() => [...recs.values()].length); await p.evaluate(() => { }); r = await ve(p); ok(r.ml.join() === '5', `${l}: tocar em «Foi leite» continua a valer`, r); void antes;
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+      // a resposta que chega depois de a pergunta ter sido fechada não faz nada
+      const p = await abre('pt'); await p.evaluate(() => { lgSay = () => Promise.resolve(); window.mic = null; micStart = o => { window.mic = o; return null; }; }); await novo(p); await p.evaluate(() => LS.set('handsFree', true)); await diz(p, 'dei paracetamol'); await p.evaluate(() => { const o = window.mic; window.mic = null; o.onEnd('cinco ml'); }); await p.clock.runFor(900);
+      const o = await p.evaluateHandle(() => window.mic); await toca(p, 'mdskip'); await p.evaluate(o => o && o.onEnd('leite'), o); await p.clock.runFor(900); const r = await ve(p); ok(!r.ml.length && !r.g.length, 'a resposta atrasada não traz a quantidade de volta', r); await p.context().close();
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }

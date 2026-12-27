@@ -476,8 +476,16 @@ function mdAsk() {
   openSheet(`<h3>${bot ? 'Leite ou medicamento?' : 'Falta uma toma?'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
     <p class="mdbig" data-notr>${esc(bot ? typeof qtDrops === 'function' && qtDrops(r) ? tx('{a}: foi leite ou um medicamento?', { a: qtGt(r.ml) }) : tx('{a} ml: foi leite ou um medicamento?', { a: dc(r.ml) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
     <div class="row savebar mdbar"><button class="btn mdb" data-a="mdno">${bot ? 'Foi leite' : 'Não houve toma'}</button><button class="btn pri mdb" data-a="mdyes"${bot && who.length === 1 && who[0] ? ` data-v="${esc(who[0])}" data-notr>${esc(who[0])}` : `>${bot ? 'Medicamento' : 'Registar toma'}`}</button></div>${bot ? '<button class="btn wide" data-a="mdskip">Não gravar esta quantidade</button>' : ''}`);
-  if (bot && lgHands()) lgSay($('#sheet .mdbig').textContent);
+  if (bot && lgHands()) mdHear(mdCur, 1);
 }
+// Mãos livres: "Leite ou medicamento?" is read and the answer is listened to, at most three times. Only the milk, the medicine or "nenhum" answers (vaHearSheet)
+let mdEar = null;
+function mdHear(c, n) {
+  const up = () => mdCur === c && document.body.classList.contains('open') && $('#sheet [data-a="mdskip"]');
+  lgSay($('#sheet .mdbig').textContent).then(() => { if (!up() || micCur) return; mdEar = c; micStart({ btn: null, input: null, quiet: true, onEnd(t) { const on = mdEar === c; mdEar = null; if (!on || !up() || !t || !t.trim()) return; vaHearSheet(t); if (up() && n < 3) mdHear(c, n + 1); } }); });
+}
+// answered with the finger: what the microphone was still hearing is no answer any more
+const mdHush = () => { if (mdEar) { mdEar = null; if (micCur) micCur.stop('respondido'); } };
 const mdDay = ts => { const d = new Date(ts), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 function mdOpen(i) {
   const r = lgDraft[i], t = mdSaid(), R = mdRead(t); mdCur = { i }; const tm = mdTime(r); if (tm.w && !r._mdw && !r._mdin) r.ts = tm.w; r._mdw = 1;
@@ -541,11 +549,11 @@ Object.assign(EXTRA_ACTIONS, {
   mdnodose() { mdPick('', true); },
   mddrop() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; if (!r) return; for (const m of mdNames().list) if (mdIs(r, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); (lgCtx.mdNo = lgCtx.mdNo || []).push(''); lgDraft.splice(mdCur.i, 1); lgCtx.edited = true; mdNext(true); },
   mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value.trim(), none: !!$('#sheet .mdpick [data-a="mdnodose"].pri') }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
-  mdback() { mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
-  mdno() { if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle]; if (typeof qtDrops === 'function' && qtDrops(b)) mdOld(b); else b._mdmilk = 1; delete b._ml0; delete b._qt0; } else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; if (mdCur.list) return mdList(); mdNext(); },
-  mdskip() { if (!mdCur || mdCur.bottle == null) return; const l = mdCur.list; mdNoMilk(); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; if (l && lgDraft.length) return mdList(); mdNext(true); },
+  mdback() { mdHush(); mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
+  mdno() { mdHush(); if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle]; if (typeof qtDrops === 'function' && qtDrops(b)) mdOld(b); else b._mdmilk = 1; delete b._ml0; delete b._qt0; } else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; if (mdCur.list) return mdList(); mdNext(); },
+  mdskip() { mdHush(); if (!mdCur || mdCur.bottle == null) return; const l = mdCur.list; mdNoMilk(); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; if (l && lgDraft.length) return mdList(); mdNext(true); },
   mdyes(d) {
-    if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
+    mdHush(); if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
       const ml = b.ml, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; const own = typeof qtOwn === 'function' && qtOwn(b); if (key) { if (own || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
       if (own) { mdNoMilk(); return qtMed(N.length === 1 ? N[0].name : '', ml, gt); }
       lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
