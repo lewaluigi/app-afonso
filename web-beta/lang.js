@@ -1888,6 +1888,8 @@ TR.push(
 ["Não ficou guardado. Tenta outra vez.", "It was not saved. Try again.", "No se ha guardado. Inténtalo otra vez.", "Ce n'est pas enregistré. Réessaie."],
 ["Juntar registo", "Add an entry", "Añadir registro", "Ajouter une note"],
 ["Falta uma toma?", "Is a dose missing?", "¿Falta una toma?", "Une prise manque ?"],
+["gota", "drop", "gota", "goutte"], ["gotas", "drops", "gotas", "gouttes"],
+["{a}: foi leite ou um medicamento?", "{a}: was it milk or a medicine?", "{a}: ¿fue leche o un medicamento?", "{a} : lait ou médicament ?"],
 ["{a} ml: foi leite ou um medicamento?", "{a} ml: was it milk or a medicine?", "{a} ml: ¿fue leche o un medicamento?", "{a} ml : lait ou médicament ?"],
 ["A app não indica doses de medicamentos.", "The app does not give medicine doses.", "La app no indica dosis de medicamentos.", "L'app n'indique pas de doses de médicaments."],
 ["Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.", "Check the medicine leaflet, or ask your doctor or pharmacist.", "Consulta el prospecto del medicamento, o pregunta al médico o al farmacéutico.", "Consultez la notice du médicament, ou demandez au médecin ou au pharmacien."],
