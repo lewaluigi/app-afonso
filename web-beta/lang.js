@@ -2083,6 +2083,19 @@ TR.push(
 // 107 fim: registos
 // 107: semana
 TR.push(
+["sem média", "no average", "sin media", "pas de moyenne"],
+["dia incompleto", "incomplete day", "día incompleto", "jour incomplet"],
+["Abrir {a}", "Open {a}", "Abrir {a}", "Ouvrir {a}"],
+["Toca outra vez para ver tudo.", "Tap again to see everything.", "Toca otra vez para verlo todo.", "Touche encore pour tout voir."],
+["Toca em cima para ver só uma coisa, ou num dia para o abrir.", "Tap above to see just one thing, or a day to open it.", "Toca arriba para ver solo una cosa, o un día para abrirlo.", "Touche en haut pour ne voir qu'une chose, ou un jour pour l'ouvrir."],
+["Só {a} está completo. Para haver média são precisos {n} dias completos.", "Only {a} is complete. An average needs {n} complete days.", "Solo {a} está completo. Para tener media hacen falta {n} días completos.", "Seul {a} est complet. Il faut {n} jours complets pour une moyenne."],
+["Só {a} estão completos. Para haver média são precisos {n} dias completos.", "Only {a} are complete. An average needs {n} complete days.", "Solo {a} están completos. Para tener media hacen falta {n} días completos.", "Seuls {a} sont complets. Il faut {n} jours complets pour une moyenne."],
+["Ainda não há dias completos. Para haver média são precisos {n}.", "There are no complete days yet. An average needs {n}.", "Todavía no hay días completos. Para tener media hacen falta {n}.", "Il n'y a pas encore de jours complets. Il en faut {n} pour une moyenne."],
+["médias por dia, de {n} dias completos", "averages per day, from {n} complete days", "medias por día, de {n} días completos", "moyennes par jour, sur {n} jours complets"],
+["sem média: faltam dias completos", "no average: complete days are missing", "sin media: faltan días completos", "pas de moyenne : il manque des jours complets"],
+["A semana", "The week", "La semana", "La semaine"],
+["Ver só uma coisa", "See just one thing", "Ver solo una cosa", "Ne voir qu'une chose"],
+["Sete dias lado a lado, das 00h em cima às 24h em baixo, com sono, refeições e fraldas", "Seven days side by side, from 00h at the top to 24h at the bottom, with sleep, feeds and nappies", "Siete días lado a lado, de las 00h arriba a las 24h abajo, con sueño, tomas y pañales", "Sept jours côte à côte, de 00h en haut à 24h en bas, avec sommeil, repas et couches"]
 );
 // 107 fim: semana
 // 107: voz

@@ -69,6 +69,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107: registos
   // 107 fim: registos
   // 107: semana
+  add('app', 't107-semana', ['node', A('t107-semana')], { t: 25 }); // T-107w: sete dias lado a lado, e que dias entram na média
   // 107 fim: semana
   // 107: voz
   add('voz', 't107-cronometros', ['node', V + 'acoes/cronometros.js']); // T-107v: que frases pedem um cronómetro, e que relatos nunca o pedem
