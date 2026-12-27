@@ -75,6 +75,14 @@ const T0 = +new Date('2026-06-10T16:40:00');
         for (const [t, re] of [[onca, O], [ml, /^5 ml/]]) { await novo(p); let r = await diz(p, m, t); ok(re.test(await per(p)) && r.rasc[0] === 'med Paracetamol', `${l} ${un} «${m}», «${t}»: pergunta na unidade certa e não muda o nome`, [await per(p), r.rasc]);
           await novo(p, 'bottle'); r = await diz(p, m, `${fim}, ${t}`); ok(re.test(await per(p)), `${l} ${un} «${fim}, ${t}»: pergunta na unidade certa`, [await per(p), r.q]); if (t === ml && r.q === 'whose') { await diz(p, nao); ok(/^6 ml/.test(await per(p)), `${l} ${un} «${nao}»: a pergunta passa a 6 ml`, await per(p)); } }
         ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
+    // nota 8: com «Que leite?» aberta, uma quantidade nova aparece logo no ecrã, e o que se guarda é o que lá está ou é perguntado
+    async ecra() {
+      const F = { pt: ['bebeu 120 e dei 3 ml de paracetamol', 'cinco ml'], 'pt-BR': ['bebeu 120 e dei 3 ml de paracetamol', 'cinco ml'], en: ['he drank a 120 ml bottle and I gave 3 ml of paracetamol', 'five ml'], es: ['bebió 120 y le di 3 ml de paracetamol', 'cinco ml'], fr: ["il a bu 120 et j'ai donné 3 ml de paracetamol", 'cinq ml'] };
+      for (const l of Object.keys(F)) { const p = await abre(l); let r = await diz(p, F[l][0]); ok(/120 ml/.test(r.folha), `${l}: a pergunta mostra 120 ml`, r); r = await diz(p, F[l][1]); const av = await p.evaluate(() => document.querySelector('#toast').textContent);
+        ok(r.ml.join() === '5' && /(^|\D)5 ml/.test(r.folha) && !/120 ml/.test(r.folha) && /5 ml/.test(av), `${l} «${F[l][1]}»: o ecrã mostra 5 ml`, [r, av]);
+        r = await toca(p, 'lgwsave'); r = await toca(p, 'lgsave'); r = await toca(p, 'mdnodose'); r = await toca(p, 'mdok'); ok(!r.g.some(x => /^feed/.test(x)) && await p.evaluate(() => !!mdCur && mdCur.bottle != null), `${l}: antes de gravar pergunta se os 5 ml são leite`, r); r = await toca(p, 'mdskip'); r = await toca(p, 'mdnodose'); r = await toca(p, 'mdok'); ok(r.g.some(x => /feed bottle 120/.test(x)) && !r.g.some(x => /bottle 5$/.test(x)), `${l}: «Não gravar» fica com os 120`, r);
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }

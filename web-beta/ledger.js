@@ -2424,7 +2424,8 @@ function lgwHear(text) {
   const a = lgW.cur, r = lgDraft[a.i], P = nluParse(text, null, {}), e = P.ent || {}, n = (P.n || '').trim(), raw = nluFlat(text);
   const both = /\b(os dois|as duas|ambos|ambas|both|los dos|las dos|les deux|tous les deux)\b/.test(raw); // read before numbers turn "dois" into 2
   const min = (e.qty || []).find(q => q.u === 'min'), part = typeof qtPart === 'function' && qtPart(text) /* ("um ml e meio": the half is not lost) */, ml = part ? part.u ? part : null : (e.qty || []).find(q => q.u === 'ml' || q.u === 'oz'), num = part ? part.v : (e.nums || [])[0];
-  const no = () => toast('Não percebi. Toca numa opção.');
+  // (the question was not answered, but the amount changed: the screen says so)
+  const no = () => { if (r.ml === r0.ml) return toast('Não percebi. Toca numa opção.'); const x = lgLine(r), c = $('#sheet .lgwctx'); if (c) c.textContent = x; toast(x); };
   if (/^(saltar|salta|skip|siguiente|passer|nao sei|nada)$/.test(n)) return EXTRA_ACTIONS.lgwskip();
   if (/^(guardar|guarda|save|guardar ya|enregistrer|ja esta|pronto|listo)/.test(n)) return EXTRA_ACTIONS.lgwsave();
   const isFeed = r.k === 'feed', isBreast = isFeed && r.m === 'breast';
