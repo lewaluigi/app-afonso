@@ -320,9 +320,10 @@ function clean(r) {
   // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
   saClean(r); if (r.k === 'settings') sgClean(r); // (108: saude.js)
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
-  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
+  if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if ('fo' in r) { const f = foClean(r.fo); if (f) r.fo = f; else delete r.fo; } if ('tur' in r) { const t = tuClean(r.tur); if (t) r.tur = t; else delete r.tur; } if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
   for (const n of TXTF) if (n in r && typeof r[n] !== 'string') { if (typeof r[n] === 'number' && isFinite(r[n]) || typeof r[n] === 'boolean') r[n] = String(r[n]); else delete r[n]; }
+  if ('tp' in r || 'pa' in r) { if (r.k !== 'note' || r.tp !== 1 || !tuName(r.pa)) { delete r.tp; delete r.pa; } else r.pa = r.pa.trim(); } // a hand-over (turno.js)
   delete r.anc; // (a list of versions kept for a few days before 102)
   if ('vt' in r && !(typeof r.vt === 'object' && r.vt && !Array.isArray(r.vt) && Object.keys(r.vt).length <= 400 && Object.values(r.vt).every(n => typeof n === 'number' && n >= 0 && n <= (r.u || 0)))) delete r.vt; // when each value was last changed (cloud.js)
   for (const n in r) if (typeof r[n] === 'string' && r[n].length > 4000 && n !== 'photo') r[n] = r[n].slice(0, 4000);
@@ -577,19 +578,21 @@ function vHome() {
   // What is counting stays in view, under the warnings. The sleep has the arc and its button, always in the same place, so
   // that a second tap falls on the same button, which the double-tap guard ignores.
   h += '<div class="runs">' + rgStrip(now, { skip: ['sleep'] });
-  h += '</div>';
+  h += '</div>' + tuHandHtml();
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
   if (dawn) h = h.replace('<div class="hj">', () => `<div class="hj"><p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
-  h += hjTop(now, { plain: simple && !dawn }) + '</div>' + hjCards(now) + '<div class="hj-rest">';
-  if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button></div>`;
+  h += (tuSee('sleep') || running('sleep') ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now) + '<div class="hj-rest">';
+  if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button></div>`;
   // Everything that has no card waits behind "Mais registos".
-  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button></div>`;
+  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>`;
   if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   const recent = dayEvents(day0(now));
-  h += `<h2 class="h2day">Hoje</h2>`;
-  if (recent.length) h += todayNums(t);
+  const nums = recent.length && !tuCalm() && tuSee('nums'), L = tuSee('list'); // (calm mode and "O que quero acompanhar": turno.js)
+  if (nums || L) h += `<h2 class="h2day">Hoje</h2>`;
+  if (nums) h += todayNums(t);
+  if (!L) return h + '</div>';
   h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute intro">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute intro">Ainda sem registos hoje.</p>`;
   return h + '</div>';
 }
@@ -609,7 +612,7 @@ function describe(r) {
     case 'pump': return [j(L('Extração'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
     case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, r._mdq ? '' : L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C' + (msTempOk(r.c) ? '' : ' (' + L('por confirmar') + ')'), r.c >= 38 && msTempOk(r.c) ? L('Febre') : ''];
-    case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
+    case 'note': if (r.tp === 1) return [L('Passagem de turno'), j(tuWay(r), tuNote(r))]; return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), saLine(r)];
     case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(pdDur({ now: r.end }, r))) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
@@ -637,7 +640,7 @@ function clockSvg(d0) {
   for (const hh of [0, 6, 12, 18]) { const a = hh / 24 * 2 * Math.PI - Math.PI / 2; g += `<text x="${(C + (R + 22) * Math.cos(a)).toFixed(1)}" y="${(C + (R + 22) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="fill:var(--mute);font-size:12px;font-weight:600">${p2(hh)}</text>`; }
   if (d0 === day0(now)) g += `<path d="M${pt(ang(now), R - 12)}L${pt(ang(now), R + 12)}" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
   const t = dayStats(d0);
-  return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}<text x="${C}" y="${C - 6}" text-anchor="middle" style="fill:var(--ink);font-size:22px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 12}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')}</text><text x="${C}" y="${C + 28}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${t.feeds} ${tr(feedW(t.feeds))}</text></svg>`;
+  return `<svg class="clock24" viewBox="-4 -4 228 228" role="img" aria-label="Relógio de 24 horas: sono, refeições e fraldas">${g}${tuCalm() ? '' : `<text x="${C}" y="${C - 6}" text-anchor="middle" style="fill:var(--ink);font-size:22px;font-weight:800" data-notr>${dur(t.sleep)}</text><text x="${C}" y="${C + 12}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${tr('sono')}</text><text x="${C}" y="${C + 28}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${t.feeds} ${tr(feedW(t.feeds))}</text>`}</svg>`;
 }
 function vHist() {
   const tabs = `<div class="sub">${[['day', 'Dia'], ['clock', 'Relógio'], ['week', 'Gráficos']].map(([k, l]) => `<button data-a="hsub" data-v="${k}" class="${hsub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -647,7 +650,7 @@ function vHist() {
 const sleepOverlap = d0 => { const C = pctx(), d1 = pdDayAdd(d0, 1), a = pdOver(C, list('sleep'), d0, d1); return a.reduce((n, r) => n + pdTime(C, [r], d0, d1), 0) - pdTime(C, a, d0, d1) >= MIN; };
 // the longest sleep is counted whole and the total only inside the day: when that gives a longer part than the whole, say why (T-63)
 const LONG_WHY = 'O sono mais longo passou pela meia-noite: conta-se inteiro aqui, e no total só as horas deste dia.';
-const longNote = t => t.longest - t.sleep >= MIN ? `<p class="mute intro">${LONG_WHY}</p>` : '';
+const longNote = t => tuCalm() ? '' : t.longest - t.sleep >= MIN ? `<p class="mute intro">${LONG_WHY}</p>` : '';
 function vDay() {
   const d0 = viewDay, d1 = addDays(d0, 1), today = day0(Date.now()), ev = dayEvents(d0), t = dayStats(d0), span = d1 - d0, now = Date.now();
   const pos = (a, b) => `left:${((Math.max(a, d0) - d0) / span * 100).toFixed(2)}%;width:${(Math.max(0, Math.min(b, d1) - Math.max(a, d0)) / span * 100).toFixed(2)}%`;
@@ -661,11 +664,11 @@ function vDay() {
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
   if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
+  ${tuCalm() ? '' : `<div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>`}${longNote(t)}`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  ${tuCalm() ? '' : `<div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>`}
   ${longNote(t)}${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
@@ -781,7 +784,7 @@ function vMore() {
   const g = MORE_GROUPS.find(x => x[0] === msub);
   if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
   const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>', phone: esc(me || '?'), remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
-  return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--action)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>${k === 'phone' && typeof thRow === 'function' ? thRow() : ''}`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
+  return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--action)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>${k === 'baby' ? foRow() : ''}${k === 'phone' && typeof thRow === 'function' ? thRow() : ''}`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
 }
 function vMoreAll() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
@@ -792,6 +795,7 @@ function vMoreAll() {
     <div class="f"><span>Quem regista neste telemóvel</span>${seg('setme', me, carers().map(n => [esc(n), esc(n)]))}</div>
     ${inp('Outras pessoas que registam (separadas por vírgulas)', 'carers', (s.carers || []).join(', '), 'text', 'placeholder="Avó, Ama" maxlength="90"')}
     <div class="f"><span>Ecrã inicial</span><div class="seg">${[['0', 'Completo'], ['1', 'Simples']].map(([v, l]) => `<button data-a="setflag" data-k="simple" data-v="${v}" class="${(LS.get('simple', false) ? '1' : '0') === v ? 'on' : ''}">${l}</button>`).join('')}</div><small>O simples mostra só os quatro botões e a barra de escrever ou falar.</small></div>
+    ${tuPhoneHtml()}
     <button class="btn wide" data-a="dawn" style="margin-bottom:.9rem">Abrir ecrã de madrugada</button>
     <button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button>
     <div class="f"><span>De noite (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div>
@@ -805,10 +809,10 @@ function vMoreAll() {
     <button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
     <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
-  <h2>Perfil do bebé</h2><div class="card">${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
+  <h2>Perfil do bebé</h2><div class="card">${foBtn()}${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div>${msWarnHtml('birth')}</div>${sgCard()}
-  <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small>${s.shift ? (s.shift === me ? 'Estás de turno: os lembretes tocam neste telemóvel.' : 'Os lembretes ficam em silêncio neste telemóvel.') : 'Os lembretes tocam em todos os telemóveis.'}</small></div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
+  <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${tuOn() ? tuHorHtml() : seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small data-t>${esc(tuShiftSay())}</small>${tuHorBtns()}</div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}"  aria-label="Hora"><label class="tog"><span>Ativo</span><input type="checkbox" role="switch" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></label></div>`).join('')}
     <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div></div>
@@ -989,7 +993,7 @@ function summaryText(mode, alg) {
   L.push(...longLine(st)); if (!P.day) L.push('', ...avgLines(st));
   const md = medDoses(P.from, P.to);
   L.push('', tx('Medicação') + ':', ...(md.length ? md.map(d => `- ${dmy(d.ts)} ${hm(d.ts)} ${d.name}: ${d.dose}${d.note ? '. ' + d.note : ''}`) : ['- ' + tx('Sem medicação registada neste período.')]));
-  const sy = saIn(P.from, P.to), extra = [...['temp', 'note'].flatMap(k => pdIn(pctx(), list(k), P.from, P.to)), ...sy].sort((a, b) => a.ts - b.ts);
+  const sy = saIn(P.from, P.to), extra = [...['temp', 'note'].flatMap(k => pdIn(pctx(), list(k), P.from, P.to)).filter(r => !r.tp || tuNote(r)), ...sy].sort((a, b) => a.ts - b.ts);
   { L.push('', tx('Temperaturas, sintomas e notas') + ':'); if (!sy.length) L.push('- ' + saNone()); extra.forEach(r => { const [a, b] = describeT(r); L.push(`- ${dmy(r.ts)} ${hm(r.ts)} ${a}${b ? ': ' + b : ''}`); }); }
   const stools = stoolLines(P.from, P.to); if (stools.length) L.push('', tx('Cor das fezes') + ':', ...stools.map(x => '- ' + x));
   const g = growthRows(P.to); if (g.length) L.push('', tx('Crescimento') + ':', ...g.reverse().map(x => `- ${dmy(x.ts)}${x.age ? ' (' + x.age + ')' : ''}: ${x.c.filter(c => c.t).map(c => c.n + ' ' + c.t + (c.p ? ' (' + tx('percentil {a}', { a: c.p }) + ')' : '')).join(' · ')}`));
@@ -1041,13 +1045,13 @@ const A = {
   setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) svFirst(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
-  setshift(d) { if (VIEWER()) return; setS({ shift: carers().includes(d.v) ? d.v : '' }); scheduleNativeSoon(); render(true); },
+  setshift(d) { if (VIEWER()) return; if (tuOn()) return toast('O horário do turno está ligado: muda-o, ou usa «Passar o turno»'); setS({ shift: carers().includes(d.v) ? d.v : '', tur: { ...S().tur, e: Date.now() } }); scheduleNativeSoon(); render(true); },
   setdob() { enter = true; tab = 'more'; msub = 'baby'; render(true); scrollTo({ top: 0 }); },
   morelog() {
     const s = S(), md = medList()[0], rt = running('tummy'), now = Date.now();
     const row = (a, v, k, l, sub2) => `<button class="mrow" data-a="${a}" data-v="${v}"><span class="d" style="--c:var(--${k},var(--action))">${ic(k)}</span><span class="b"><b>${l}</b>${sub2 ? `<span>${sub2}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const when = md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? 'Hoje às ' : 'Amanhã às ') + hm(md.due)) : '';
-    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota')}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
+    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota')}${tuMoreRows(row)}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
   },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
@@ -1101,7 +1105,7 @@ const A = {
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
-  undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
+  undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); tuUndo(d.id); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
@@ -1168,7 +1172,7 @@ document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
   if (d.lc === 'lockCard' || d.lc === 'timerNotif') return lockToggle(d.lc, el.checked);
-  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts') render(true); return; }
+  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts' || d.lc === 'calm') render(true); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');
@@ -1262,10 +1266,10 @@ async function syncNow(manual) {
 // ---------- reminders ----------
 const notified = new Set(svArr(LS.get('notified', [])));
 async function checkNotify() {
+  tuAck();
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  if (S().shift && S().shift !== me) return;
   for (const a of alerts()) {
-    if (!a.notify || notified.has(a.id)) continue;
+    if (!a.notify || notified.has(a.id) || tuQuiet(Date.now(), !!a.med)) continue; // (someone else is on duty, for sure: turno.js)
     notified.add(a.id); LS.set('notified', [...notified].slice(-40));
     try { const reg = await navigator.serviceWorker.ready; reg.showNotification(a.t, { body: a.x, tag: a.id, icon: 'icons/icon-192.png' }); } catch (e) { try { new Notification(a.t, { body: a.x }); } catch (e2) { } }
   }

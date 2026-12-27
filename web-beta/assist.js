@@ -137,7 +137,7 @@ function insights() {
     const st = KB.filter(e => e.stage && age >= e.min && age <= e.max);
     if (st.length) { const e = st[Math.floor(now / DAY) % st.length]; add({ id: 'stage', pr: 10, lvl: 'tip', k: 'note', kb: e.id, t: tx('Nesta fase: {a}', { a: e.t.toLowerCase() }), x: e.b[0] }); }
   } else add({ id: 'nodob', pr: 5, lvl: 'tip', k: 'note', t: 'Define a data de nascimento', x: 'Com a data de nascimento nas Definições, as sugestões passam a ter em conta a idade do bebé.' });
-  return out.sort((a, b) => b.pr - a.pr);
+  out.sort((a, b) => b.pr - a.pr); return typeof tuTips === 'function' ? tuTips(out) : out; // (calm mode: turno.js)
 }
 
 // ---------- questions answered from the records ----------

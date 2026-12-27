@@ -89,20 +89,25 @@ function saPhone(when) {
 }
 
 // ---------- allergies and conditions ----------
-// settings.alg: an object by id, so that two phones can change different ones. Written by the family; the app checks nothing against it.
-const SG_K = { alergia: 'alergia', 'doença': 'doença crónica' }, SG_C = { 'médico': 'indicado pelo médico', suspeita: 'suspeita' }, SG_MAX = 100;
-const sgDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T12:00')) ? d : '';
+// settings.alg: one key for each field, <id>_t (name), _k (kind), _c (who said it) and _d (date), so that two phones can put right different
+// fields of the same one. Everything reads it through sgList(). Without a name there is nothing: a field left behind by one that was deleted
+// while the other phone was changing it is never shown. Written by the family; the app checks nothing against it.
+const SG_K = { alergia: 'alergia', 'doença': 'doença crónica' }, SG_C = { 'médico': 'indicado pelo médico', suspeita: 'suspeita' }, SG_MAX = 40, SG_F = /^([\w-]{1,40})_([tkcd])$/;
+const sgDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T12:00')) ? d : '';
+const sgVal = (f, v) => typeof v !== 'string' ? '' : f === 't' ? v.trim().slice(0, 120) : f === 'd' ? sgDate(v) : (f === 'k' ? SG_K : SG_C).hasOwnProperty(v) ? v : '';
 function sgClean(s) {
   if (!('alg' in s)) return; if (!isObj(s.alg)) { delete s.alg; return; } const o = {};
-  for (const [id, x] of Object.entries(s.alg).slice(0, SG_MAX)) {
-    if (!/^[\w-]{1,40}$/.test(id) || id === '__proto__' || !isObj(x) || typeof x.t !== 'string' || !x.t.trim() || !SG_K.hasOwnProperty(x.k)) continue;
-    const d = sgDate(String(x.d || '')); o[id] = { t: x.t.trim().slice(0, 120), k: x.k, c: x.c === 'médico' ? 'médico' : 'suspeita', ...(d ? { d } : {}) }; // (not sure who said it: never "by the doctor")
-  }
+  for (const [key, x] of Object.entries(s.alg).slice(0, 400)) { const m = SG_F.exec(key), v = m && sgVal(m[2], x); if (v) o[key] = v; }
   s.alg = o;
 }
 // The list for the screens, the summaries and the sheet for whoever looks after the baby (folha.js): [{ id, t, k, c, d }], the doctor's first
-const sgList = () => Object.entries(isObj(S().alg) ? S().alg : {}).map(([id, x]) => ({ id, t: x.t, k: x.k, c: x.c, d: x.d || '' })).sort((a, b) => (b.c === 'médico') - (a.c === 'médico') || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0) || a.t.localeCompare(b.t) || (a.id < b.id ? -1 : 1));
-const sgMeta = x => [tr(SG_K[x.k]), tr(SG_C[x.c]), x.d && x.d.split('-').reverse().join('/')].filter(Boolean);
+function sgList() {
+  const G = new Map(), a = S().alg; for (const [key, x] of isObj(a) ? Object.entries(a) : []) { const m = SG_F.exec(key), v = m && sgVal(m[2], x); if (v) { if (!G.has(m[1])) G.set(m[1], { id: m[1], t: '', k: '', c: 'suspeita', d: '' }); G.get(m[1])[m[2]] = v; } } // (not known who said it: never "by the doctor")
+  return [...G.values()].filter(x => x.t).sort((a, b) => (b.c === 'médico') - (a.c === 'médico') || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0) || a.t.localeCompare(b.t) || (a.id < b.id ? -1 : 1));
+}
+// what is kept: the list, with one changed (x) or taken out (x null)
+function sgPut(id, x) { const L = sgList().filter(y => y.id !== id), o = {}; if (x) L.push({ ...x, id }); for (const y of L) for (const f of ['t', 'k', 'c', 'd']) if (y[f]) o[y.id + '_' + f] = y[f]; return o; }
+const sgMeta = x => [x.k && tr(SG_K[x.k]), tr(SG_C[x.c]), x.d && x.d.split('-').reverse().join('/')].filter(Boolean);
 const sgLine = x => `${x.t} (${sgMeta(x).join(', ')})`;
 const sgText = () => { const L = sgList(); return ['', tx('Alergias e doenças crónicas') + ':', ...(L.length ? L.map(x => '- ' + sgLine(x)) : ['- ' + tr('sem registo')])]; };
 const SG_FIX = 'A app não verifica alimentos nem medicamentos. Em caso de dúvida, confirma com o médico ou o farmacêutico.';
@@ -145,10 +150,10 @@ Object.assign(EXTRA_ACTIONS, {
   },
   sgsave(d) {
     const v = n => $(`#sheet [data-n=${n}]`).dataset.val, t = $('#sg-t').value.trim(), dt = $('#sg-d').value; if (!t) return badField($('#sg-t'), 'Indica o nome'); if (!v('sgk')) return badField('sgk', 'Escolhe o tipo'); if (!v('sgc')) return badField('sgc', 'Diz se foi o médico ou se é uma suspeita'); if (sgDate(dt) > isoD(Date.now())) return badField($('#sg-d'), 'A data está no futuro');
-    const a = isObj(S().alg) ? S().alg : {}, id = d.v || newId(), x = { t, k: v('sgk'), c: v('sgc'), ...(sgDate(dt) ? { d: dt } : {}) }; if (!d.v && Object.keys(a).length >= SG_MAX) return toast('A lista está cheia: apaga uma para juntar outra');
-    document.body.classList.remove('open'); if (!sameV(a[id], x)) setS({ alg: { ...a, [id]: x } }, true); haptic(); render(true); toast('Guardado');
+    const L = sgList(), id = d.v || newId(), was = L.find(y => y.id === id), x = { t, k: v('sgk'), c: v('sgc'), ...(sgDate(dt) ? { d: dt } : {}) }; if (!was && L.length >= SG_MAX) return toast('A lista está cheia: apaga uma para juntar outra');
+    document.body.classList.remove('open'); const n = sgPut(id, x); if (!sameV(n, S().alg)) setS({ alg: n }, true); haptic(); render(true); toast('Guardado');
   },
   sgdel(d) { const x = sgList().find(x => x.id === d.v); if (!x) return; openSheet(`<h3>Apagar da lista?<button class="btn sm" data-a="close">Fechar</button></h3><p data-notr><b>${esc(x.t)}</b></p><p class="mute">Sai do perfil, do resumo para o médico e dos outros telemóveis da família.</p><div class="row"><button class="btn" data-a="sgopen" data-v="${esc(x.id)}">Cancelar</button><button class="btn red" style="flex:1" data-a="sgdelok" data-v="${esc(x.id)}">Apagar</button></div>`); },
-  sgdelok(d) { const a = { ...(S().alg || {}) }; document.body.classList.remove('open'); if (!(d.v in a)) return render(true); delete a[d.v]; setS({ alg: a }, true); haptic([10, 60, 10]); render(true); toast('Apagado', 'settings', 'del'); }
+  sgdelok(d) { document.body.classList.remove('open'); if (!sgList().some(y => y.id === d.v)) return render(true); setS({ alg: sgPut(d.v, null) }, true); haptic([10, 60, 10]); render(true); toast('Apagado', 'settings', 'del'); }
 });
 VIEW_OK.add('foods');

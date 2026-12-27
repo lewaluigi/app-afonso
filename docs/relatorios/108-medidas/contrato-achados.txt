@@ -1,0 +1,84 @@
+$ node tests/assistente/t108-versoes.test.js aberto104,aberto105,aberto106,aberto107   (falha: é o que o contrato tem de mudar)
+— aberto104
+✗ T-108-34 contrato na 104: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:00 Repor Pergunta Apagado em 22/12/2026 10:00 Repor"
+✗ T-108-34 contrato na 104: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 104: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 104: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 104: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797924607200,"end":1797927607200,"sy":["tosse"],"text":"Tosse","u":1797933607200,"by":"Mãe"}}
+— aberto105
+✗ T-108-34 contrato na 105: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:00 Repor Pergunta Apagado em 22/12/2026 10:00 Repor"
+✗ T-108-34 contrato na 105: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 105: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 105: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 105: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797924618600,"end":1797927618600,"sy":["tosse"],"text":"Tosse","u":1797933618600,"by":"Mãe"}}
+— aberto106
+✗ T-108-34 contrato na 106: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:00 Repor Pergunta Apagado em 22/12/2026 10:00 Repor"
+✗ T-108-34 contrato na 106: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 106: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 106: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 106: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Ontem Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797924630000,"end":1797927630000,"sy":["tosse"],"text":"Tosse","u":1797933630000,"by":"Mãe"}}
+— aberto107
+✗ T-108-34 contrato na 107: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:00 Repor Pergunta Apagado em 22/12/2026 10:00 Repor"
+✗ T-108-34 contrato na 107: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 107: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 107: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 107: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Ontem Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797924641400,"end":1797927641400,"sy":["tosse"],"text":"Tosse","u":1797933641400,"by":"Mãe"}}
+
+0/20 passaram
+saída 1
+
+$ node tests/assistente/t108-dois.test.js mesmaAlergia
+— mesmaAlergia
+✗ T-108-24 aberto: um corrige o nome de uma alergia e o outro muda «médico» para «suspeita»: ficam as duas · {"t":"Proteína do leite","k":"alergia","c":"suspeita","d":"2026-12-01"}
+
+0/1 passaram
+saída 1
+
+$ node tests/assistente/t108-versoes.test.js proposta104,proposta105,proposta106,proposta107   (a confirmação com u pequeno e crescente)
+— proposta104
+✓ T-108-34 confirmação com u pequeno na 104: a 1.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: a 2.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: a 3.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 104: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 104: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 104: os outros registos ficam como estavam, e ninguém dá erros
+— proposta105
+✓ T-108-34 confirmação com u pequeno na 105: a 1.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: a 2.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: a 3.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 105: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 105: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 105: os outros registos ficam como estavam, e ninguém dá erros
+— proposta106
+✓ T-108-34 confirmação com u pequeno na 106: a 1.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: a 2.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: a 3.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 106: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 106: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 106: os outros registos ficam como estavam, e ninguém dá erros
+— proposta107
+✓ T-108-34 confirmação com u pequeno na 107: a 1.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: a 2.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: a 3.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 107: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 107: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 107: os outros registos ficam como estavam, e ninguém dá erros
+
+40/40 passaram
+saída 0
