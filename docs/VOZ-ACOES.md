@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botões que não precisam de frase: 16.
+Ações com frase: **449**. Já se fazem a falar: **449**. Faltam: **0**. Botões que não precisam de frase: 18.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -75,7 +75,7 @@ Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botõe
 | `baguse:thawed` | «descongelei um saco de leite» | pede confirmação | já se faz |
 | `baguse:disc` | «deita fora o saco de leite mais antigo» | pede confirmação | já se faz |
 
-## Corrigir e apagar (15 de 15)
+## Corrigir e apagar (17 de 17)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -91,6 +91,8 @@ Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botõe
 | `msyes:*` | «sim, 5,2 kg» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mskeep` | «é mesmo 52 kg» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `msfix` | «corrigir o número» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msfgo` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msfno` | «agora não»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `msswap` | «sim, trocar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `msasis` | «não, está certo»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `msskip` | «saltar esta medida» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
@@ -493,6 +495,41 @@ Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botõe
 | `vano` | «não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `vaback` | «anula» | faz logo e dá para anular ou voltar | já se faz |
 
+## Ecrãs novos da 108 (30 de 30)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `turno` | «passa o turno»<br>«quero passar o turno» | faz logo e dá para anular ou voltar | já se faz |
+| `turno:*` | «passa o turno à Mãe» | faz logo e dá para anular ou voltar | já se faz |
+| `tupa:*` | «Mãe» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tugo` | «passar o turno à Mãe»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tutext` | «partilha a passagem de turno» | pede confirmação | já se faz |
+| `tuback` | «voltar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tusend` | «sim, partilhar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tucopy` | «copia a passagem de turno» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `tuhor` | «abre o horário do turno» | faz logo e dá para anular ou voltar | já se faz |
+| `tuhwho:*` | «Mãe» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tuhadd` | «juntar outra mudança» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tuhdel:*` | «tira a última mudança do turno» | pede confirmação | já se faz |
+| `tuhsave` | «guardar o horário»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tuhoff` | «desliga o horário do turno» | pede confirmação | já se faz |
+| `calmo:1` | «liga o modo calmo» | faz logo e dá para anular ou voltar | já se faz |
+| `calmo:0` | «desliga o modo calmo» | faz logo e dá para anular ou voltar | já se faz |
+| `acomp` | «o que quero acompanhar» | faz logo e dá para anular ou voltar | já se faz |
+| `folha` | «o que é que a avó precisa de saber»<br>«mostra a folha para quem fica com o bebé» | faz logo e dá para anular ou voltar | já se faz |
+| `foedit` | «quero escrever a folha para a avó» | faz logo e dá para anular ou voltar | já se faz |
+| `fosave` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `foshare` | «partilha a folha»<br>«imprime a folha» | pede confirmação | já se faz |
+| `fopdf` | «guardar em PDF, para imprimir» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `syend` | «a tosse já passou»<br>«já não tem tosse» | faz logo e dá para anular ou voltar | já se faz |
+| `syfever` | «febre» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `foods` | «que alimentos já provou» | faz logo e dá para anular ou voltar | já se faz |
+| `sgopen` | «adiciona uma alergia»<br>«adiciona uma alergia ao ovo» | faz logo e dá para anular ou voltar | já se faz |
+| `sgsave` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `sgdel` | «apaga a alergia ao ovo» | pede confirmação | já se faz |
+| `sgdelok` | «apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdskip` | «não gravar esta quantidade» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+
 ## Botões que não precisam de frase
 
 | Botão | Porquê |
@@ -500,8 +537,10 @@ Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botõe
 | `close` | fecha a folha aberta; não muda nada e o botão Atrás do telemóvel faz o mesmo |
 | `nbclose` | fecha o quadradinho das hipóteses; não muda nada |
 | `chip:*` | marca um valor dentro da folha de edição; a voz diz o valor na própria frase |
+| `sytap:*` | marca um sintoma na folha; a voz diz os sintomas na própria frase («está com tosse e nariz entupido») |
 | `tset:*` | põe um valor no campo da temperatura; a voz diz a temperatura |
 | `tstep:*` | acerta a temperatura uma décima de cada vez; a voz diz a temperatura |
+| `mednm:*` | escreve no campo um nome de medicamento já usado; a voz diz o nome na própria frase |
 | `tago:*` | recua a hora do campo; a voz diz a hora |
 | `tagy` | recua o dia do campo; a voz diz o dia |
 | `campo:folha` | campo de uma folha de edição; a voz diz o valor na própria frase |

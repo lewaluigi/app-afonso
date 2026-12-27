@@ -113,6 +113,7 @@ module.exports = ({ add, app, A, V }) => {
   add('sincronizacao', 't108-familia-dois', ['node', A('t108-familia-dois')], { t: 120 }); // T-108-15, 21, 34: turno, confirmações e folha entre telemóveis, com as versões 104 a 107 verdadeiras
   // 108 fim: familia
   // 108: voz
+  app('voz', 't108-voz-acoes', { t: 200 }); // T-108v1 a 8: passar o turno, modo calmo, folha, sintomas que passaram, alergias e horário do turno, a falar; o que apaga ou sai pergunta primeiro
   // 108 fim: voz
   // 108: geral
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques

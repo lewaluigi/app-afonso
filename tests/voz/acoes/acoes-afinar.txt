@@ -326,3 +326,21 @@ campo:carers=Avó | acrescenta a quem cuida a avó
 none | corrige a noite, adormeceu às dez; muda a noite; altera o dia; corrige a noite | | fix the night, he fell asleep at ten; change the day | corrige la noche, se durmió a las diez; cambia el día | corrige la nuit, elle s'est endormie à 22h; change la nuit
 settheme:night | muda para noite; muda para o tema da noite | muda pra noite | change to night | cambia a noche
 tab:hist | abre abre o diário; abre o o diário; hum abre tipo o diário | abre o diário né | open open the diary; um open like the diary | abre abre el diario | euh ouvre ouvre le journal
+# 108: as frases do pedido e as principais nas outras línguas
+turno:Mãe | passa o turno à Mãe; passar o turno à mãe | passa o turno pra mamãe | hand over the shift to Mum | pasa el turno a Mamá | passe le relais à Maman
+turno | passa o turno | passar o turno | hand over the shift | pasar el turno | passer le relais
+tuhor | horário do turno | horário do turno | shift schedule | horario del turno | horaire des relais
+tuhoff | desliga o horário do turno | desliga o horário do turno | turn off the shift schedule | desactiva el horario del turno | désactive l'horaire des relais
+tuhdel | tira a última mudança do turno; tira o segundo turno | tira o segundo turno | remove the second shift | quita el segundo turno | enlève le deuxième relais
+calmo:1 | liga o modo calmo; modo calmo | liga o modo calmo | turn on calm mode | activa el modo tranquilo | active le mode calme
+calmo:0 | desliga o modo calmo | desliga o modo calmo | turn off calm mode | desactiva el modo tranquilo | désactive le mode calme
+acomp | o que quero acompanhar | o que quero acompanhar | what I want to follow | lo que quiero seguir | ce que je veux suivre
+folha | o que é que a avó precisa de saber | o que a vovó precisa saber | what does grandma need to know | qué necesita saber la abuela | que doit savoir mamie
+foshare | partilha a folha com a avó | compartilha a folha | share the sheet with grandma | comparte la hoja | partage la fiche
+syend | a tosse já passou; já não tem tosse; passou a tosse | a tosse já passou | the cough is gone | la tos ya pasó | la toux est passée
+foods | que alimentos já provou | que alimentos já experimentou | which foods has he tried | qué alimentos ha probado | quels aliments a-t-il goûtés
+sgopen | adiciona uma alergia | adiciona uma alergia | add an allergy | añade una alergia | ajoute une allergie
+sgdel | apaga a alergia ao leite | apaga a alergia ao leite | delete the milk allergy | borra la alergia a la leche | supprime l'allergie au lait
+paconv | tenho um convite | tenho um convite | I have an invite | tengo una invitación | j'ai une invitation
+pahide | esse telemóvel já não se usa | esse celular não se usa mais | that phone isn't used any more | ese móvil ya no se usa | ce téléphone n'est plus utilisé
+none | não tem tosse; a tosse já passou?; está com tosse e nariz entupido; o turno do Pai acabou tarde; está muito calmo | não tem tosse | he doesn't have a cough; he is calm | no tiene tos; está tranquilo | il n'a pas de toux; il est calme

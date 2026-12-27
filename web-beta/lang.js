@@ -2400,6 +2400,15 @@ TR.push(
 // 108 fim: familia
 // 108: voz
 TR.push(
+["Não há nenhum sintoma desses por terminar.", "There is no symptom like that still open.", "No hay ningún síntoma de esos sin terminar.", "Aucun symptôme de ce genre n’est encore en cours."],
+["Não está na lista das alergias e doenças.", "It is not on the list of allergies and conditions.", "No está en la lista de alergias y enfermedades.", "Ce n’est pas dans la liste des allergies et maladies."],
+["Há mais do que uma: toca na que queres apagar.", "There is more than one: tap the one you want to delete.", "Hay más de una: toca la que quieres borrar.", "Il y en a plusieurs : touche celle à supprimer."],
+["Há mais do que um telemóvel: toca no que já não se usa.", "There is more than one phone: tap the one no longer used.", "Hay más de un móvil: toca el que ya no se usa.", "Il y a plusieurs téléphones : touche celui qui ne sert plus."],
+["Não há nenhum telemóvel para tirar da lista.", "There is no phone to take off the list.", "No hay ningún móvil que quitar de la lista.", "Aucun téléphone à retirer de la liste."],
+["O horário precisa de pelo menos duas mudanças.", "The schedule needs at least two changes.", "El horario necesita al menos dos cambios.", "L’horaire a besoin d’au moins deux changements."],
+["Essa mudança não existe.", "That change does not exist.", "Ese cambio no existe.", "Ce changement n’existe pas."],
+["Diz qual: «o segundo é a Mãe».", "Say which one: “the second is Mum”.", "Di cuál: «el segundo es Mamá».", "Dis lequel : « le deuxième est Maman »."],
+["Agora não dá.", "Not possible right now.", "Ahora no se puede.", "Impossible pour l’instant."]
 );
 // 108 fim: voz
 // 108: geral

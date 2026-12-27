@@ -3,6 +3,7 @@
 close | fecha a folha aberta; não muda nada e o botão Atrás do telemóvel faz o mesmo
 nbclose | fecha o quadradinho das hipóteses; não muda nada
 chip:* | marca um valor dentro da folha de edição; a voz diz o valor na própria frase
+sytap:* | marca um sintoma na folha; a voz diz os sintomas na própria frase («está com tosse e nariz entupido»)
 tset:* | põe um valor no campo da temperatura; a voz diz a temperatura
 tstep:* | acerta a temperatura uma décima de cada vez; a voz diz a temperatura
 mednm:* | escreve no campo um nome de medicamento já usado; a voz diz o nome na própria frase
