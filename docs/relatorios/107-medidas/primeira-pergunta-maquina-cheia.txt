@@ -1,0 +1,23 @@
+ 04:53:19 up  1:23,  0 user,  load average: 8.55, 7.50, 7.38
+%CPU COMMAND
+81.9 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell.real --type=rende
+67.5 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell.real --type=gpu-p
+66.3 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell.real --type=rende
+43.0 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell.real --type=rende
+106	saída 0	a do meio de 3: 203 ms (203, 280, 190) 
+107	saída 1	a do meio de 3: 279 ms (406, 275, 279) 
+106	saída 1	a do meio de 3: 314 ms (196, 314, 572) 
+107	saída 1	a do meio de 3: 447 ms (447, 257, 463) 
+106	saída 1	a do meio de 3: 354 ms (294, 354, 416) 
+107	saída 0	a do meio de 3: 189 ms (189, 188, 335) 
+106	saída 0	a do meio de 3: 231 ms (520, 124, 231) 
+107	saída 1	a do meio de 3: 206 ms (176, 206, 318) 
+106	saída 0	a do meio de 3: 151 ms (151, 276, 117) 
+107	saída 0	a do meio de 3: 243 ms (167, 243, 349) 
+106	saída 1	a do meio de 3: 258 ms (251, 258, 300) 
+107	saída 1	a do meio de 3: 257 ms (257, 291, 212) 
+106	saída 1	a do meio de 3: 262 ms (357, 183, 262) 
+107	saída 0	a do meio de 3: 218 ms (242, 218, 214) 
+ 04:55:12 up  1:25,  0 user,  load average: 10.24, 8.35, 7.69
+
+[exited with code 0]
