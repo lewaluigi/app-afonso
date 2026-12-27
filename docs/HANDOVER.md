@@ -69,6 +69,7 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 - **Nada vai para o `main` enquanto `web/` não for a 105** (hoje é a 104). Só o dono publica no live.
 - **Próximo comando:** `gh api "repos/lewaluigi/app-afonso/actions/runs?branch=guarda-107&per_page=1" --jq '.workflow_runs[0]|[.id,.status,.conclusion,.head_sha]'` para ver o «Verificar tudo» da última junção.
 - **Publicar a 106, depois de a 105 estar no live:** `git push origin 089e4368deb7bcd1043e41cb7594a8e3b26682ba:refs/heads/main`.
+- **Nunca publicar a 106 ou a 107 antes da 105 estar no live:** o `apk.yml` destes ramos é o da 105 e é diferente do que está hoje no `main`; o push arrancava o APK do live. Com a 105 no live, `git diff --stat cdb0375 <commit> -- .github/workflows/apk.yml web` sai vazio e só os testes arrancam (confirmado a 27/12). O microfone do widget está em `android-src/`, que os dois APK usam: entra no `afonso.apk` da próxima vez que o live for construído depois da 107.
 - **Falhas por explicar:** nenhuma. A de `atualizar-live` tem causa provável, o T-105a da 104, em `f-publicacao-0aa9541.md`, secção 7.
 - **Para a 108:** arrumação do código, documentos de arquitetura e as duas skills; «há 120h 20m» em dias.
 

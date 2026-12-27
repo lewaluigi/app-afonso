@@ -1083,3 +1083,4 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* ---------- 107: linguas ---------- */
 /* 107 fim: linguas */
 
+#view .card:empty{display:none}/* todas as consultas ou marcos apagados: sem caixa em branco */
