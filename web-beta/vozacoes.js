@@ -419,7 +419,7 @@ function vaHear(text) {
    of the sentence. where: what is opened first, in order. The patterns are of the whole clause, already without accents, articles,
    courtesies and hesitations (vaCut): a clause with one word more is no order, so what is told about the day is never taken for one.
    @x are the verbs of VA_V; {n} a number, {w} who logs, {m} a medicine, {k} a kind of record, {d} a date, {t} an hour, {x} the rest. */
-const VA_T = `tab:home|l||Hoje|@o? (?:hoje|home|ecra hoje|inicio|ecra inicial|pagina inicial|tela inicial|ecra principal)|(?:@o )?(?:back )?(?:go )?(?:home|today|home screen|today screen|start|main screen)|@o? (?:hoy|inicio|pantalla inicio|pantalla hoy|pantalla principal)|@o? (?:aujourd hui|accueil|ecran accueil|page accueil)
+const VA_T = `tab:home|l||Hoje|@o? (?:hoje|home|ecra hoje|inicio|ecra inicial|pagina inicial|tela inicial|ecra principal)|(?:@o )?(?:back )?(?:go )?(?:home|today|home screen|today screen|start screen|main screen)|@o? (?:hoy|inicio|pantalla inicio|pantalla hoy|pantalla principal)|@o? (?:aujourd hui|accueil|ecran accueil|page accueil)
 tab:hist|l||Diário|@o? (?:diario|historico|pagina diario|separador diario)|@o? (?:diary|history|journal)|@o? (?:diario|historial)|@o? (?:journal|historique)
 tab:health|l||Bebé|@o (?:bebe|separador bebe|parte bebe|aba bebe|pagina bebe)|@o? (?:baby|baby tab|baby page)|@o (?:bebe|pestana bebe|parte bebe)|@o? (?:bebe|onglet bebe|page bebe)
 tab:more|l||Mais e definições|@o? (?:mais|definicoes|configuracoes|ajustes|opcoes|menu|preferencias|ecra mais)|@o? (?:settings|more|options|menu|preferences)|@o? (?:ajustes|configuracion|opciones|mas|menu)|@o? (?:reglages|parametres|options|plus|menu)
@@ -428,7 +428,7 @@ tabhist|l||Diário|@o (?:dia (?:de )?hoje(?: diario)?|diario (?:de )?hoje|regist
 hsub:day|l|tab:hist|Diário|@o? (?:lista dia|diario dia|diario por dia|lista registos|dia por dia)|@o? (?:day list|list day|day by day|diary by day)|@o? (?:lista dia|diario por dia|dia por dia)|@o? (?:liste jour|liste journee|jour par jour|journal par jour)
 hsub:clock|l|tab:hist|Relógio|@o? (?:relogio|relogio dia|dia relogio)|@o? (?:day clock|clock|clock day)|@o? (?:reloj|reloj dia)|@o? (?:horloge|horloge journee|horloge jour)
 hsub:week|l|tab:hist|Gráficos|@o? (?:graficos|graficos semana|graficos diario|semana)|@o? (?:charts|graphs|weekly charts|week charts|charts week)|@o? (?:graficos|graficas|graficos semana)|@o? (?:graphiques|courbes|graphiques semaine)
-day:-1|l|hsub:day|Dia anterior|(?:@o? (?:dia|dia (?:de )?(?:ontem|anterior|antes)|ontem|anterior)|recua(?:r)? (?:um |1 )?dia|volta(?:r)? (?:um |1 )?dia(?: atras)?|(?:um |1 )?dia (?:atras|antes)|volta(?:r)? atras (?:um |1 )?dia|anda dia atras)|(?:@o? (?:previous day|day before|yesterday|yesterday s diary)|(?:go )?back (?:one |1 )?day)|(?:@o? (?:dia anterior|dia ayer|ayer)|retrocede (?:1 )?dia|(?:1 )?dia atras)|(?:@o? (?:jour precedent|jour hier|hier|jour avant|veille)|recule (?:1 )?jour)
+day:-1|l|hsub:day|Dia anterior|(?:@o? (?:dia (?:de )?(?:ontem|anterior|antes)|ontem|anterior)|recua(?:r)? (?:um |1 )?dia|volta(?:r)? (?:um |1 )?dia(?: atras)?|(?:um |1 )?dia (?:atras|antes)|volta(?:r)? atras (?:um |1 )?dia|anda dia atras)|(?:@o? (?:previous day|day before|yesterday|yesterday s diary)|(?:go )?back (?:one |1 )?day)|(?:@o? (?:dia anterior|dia ayer|ayer)|retrocede (?:1 )?dia|(?:1 )?dia atras)|(?:@o? (?:jour precedent|jour hier|hier|jour avant|veille)|recule (?:1 )?jour)
 day:1|l|hsub:day|Dia seguinte|(?:@o? (?:dia seguinte|proximo dia|dia depois|dia a seguir)|avanca(?:r)? (?:um |1 )?dia|(?:um |1 )?dia (?:a )?frente)|(?:@o? (?:next day|day after)|(?:go )?forward (?:one |1 )?day)|(?:@o? (?:dia siguiente|proximo dia|dia despues)|avanza (?:1 )?dia)|(?:@o? (?:jour suivant|jour apres|prochain jour|lendemain)|avance (?:1 )?jour)
 sub:log|l|tab:health|Saúde|@o (?:saude|registos saude|registros saude|pagina saude|parte saude)|@o? (?:health|health log|health entries)|@o? (?:salud|registros salud)|@o? (?:sante|entrees sante)
 sub:growth|l|tab:health|Peso|@o (?:crescimento|peso|pagina peso|pagina crescimento|pesos|medidas|curvas(?: crescimento)?)|@o (?:growth|weight|growth page|measurements|growth charts)|@o (?:crecimiento|peso|medidas|curvas(?: crecimiento)?)|@o (?:croissance|poids|mesures|courbes croissance)
@@ -622,7 +622,7 @@ edit|w||Editar|(?:@e|@o) ultim[oa] {k}|(?:@e|@o) (?:last|latest) {k}|(?:@e|@o) u
 repbottle|l||Repetir|(?:(?:repete|repetir|mais um|mais|outro) (?:ultimo |ultima |mesmo |mesma )?(?:biberao|mamadeira|leite)(?: (?:igual|outra vez|anterior|mesmo))?|(?:@a |da )?(?:outro |mesmo )(?:biberao|leite) (?:igual(?: ultimo)?|outra vez))|(?:(?:repeat|same|another) (?:last |same |the same )?bottle(?: (?:again|same))?|log same bottle(?: again)?)|(?:(?:repite|repetir|otro) (?:ultimo |mismo )?biberon(?: igual)?|mismo biberon(?: otra vez)?)|(?:(?:repete|repeter|refais|meme|autre) (?:dernier |meme )?biberon(?: identique)?)
 morelog|l||Mais registos|(?:@o? (?:mais|outros|todos) (?:registos|registros)|(?:que )?mais (?:posso )?registar)|(?:@o? (?:more|other) (?:entries|entry types|records|things log)|what else can i log)|(?:@o? (?:mas|otros) registros|que mas puedo registrar)|(?:@o? (?:plus|autres) (?:entrees|d entrees|types)|(?:@o )?(?:plus d entrees))
 addpast|l||Adicionar registo|(?:@a|registar) (?:registo|registro) (?:antigo|passado|atrasado|anterior|esquecido)|@a (?:past|old|earlier|forgotten) (?:entry|record)|@a registro (?:antiguo|pasado|olvidado)|@a (?:entree|note) (?:passee|ancienne|oubliee)
-q:nappy|l||Fralda|(?:registar|registrar|regista|@o|aponta|apontar|anotar) (?:fralda|fraldas|troca fralda)(?: nova)?|(?:log|record|add|open) (?:nappy|diaper|nappy change|diaper change)|(?:registrar|registra|anotar|abre) panal|(?:noter|note|enregistrer|ouvre|ajouter) couche
+q:nappy|l||Fralda|(?:registar|registrar|regista|abre|abrir|aponta|apontar|anotar) (?:fralda|fraldas|troca fralda)(?: nova)?|(?:log|record|add|open) (?:nappy|diaper|nappy change|diaper change)|(?:registrar|registra|anotar|abre) panal|(?:noter|note|enregistrer|ouvre|ajouter) couche
 q:temp|l||Temperatura|(?:registar|registrar|regista|@o|aponta|apontar|anotar|medir|mede) (?:temperatura|febre|temperatura nova)|(?:log|record|add|open|take) temperature|(?:registrar|registra|anotar|abre|medir) (?:temperatura|fiebre)|(?:noter|note|enregistrer|ouvre|ajouter|prendre) (?:temperature|fievre)
 q:med|c||Medicação|(?:registar|registrar|regista|@o|aponta|apontar|anotar) (?:medicamento|medicacao|remedio|toma|vitamina)|(?:log|record|add|open) (?:medicine|medication|dose|vitamin)|(?:registrar|registra|anotar|abre) (?:medicamento|medicacion|medicina|remedio)|(?:noter|note|enregistrer|ouvre|ajouter) (?:medicament|medicaments|medicament donne)
 q:note|l||Nota|(?:registar|escreve|escrever|@o|aponta|apontar|anotar|@a) (?:nota|coisa|nota nova|nova nota|apontamento)|(?:write|add|open|make|new|take) note|(?:escribir|escribe|anotar|abre|registrar|nueva) (?:nota|cosa)|(?:ecrire|ecris|noter|note|ajouter|ouvre) (?:note|chose|quelque chose)
@@ -730,6 +730,12 @@ const VA_CUT = {
   es: { s: 'el la los las un una unos unas me mi mis tu de del al a en para por favor porfa este esta ese esa ahora ya app aplicacion quiero quisiera necesito puedes podrias puede eh em mm pues vale oye mira bueno ok lo le con es se', j: 'y e despues luego tambien', no: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera', off: 'olvidalo|dejalo|no hace falta' },
   fr: { s: 'le la les l un une des du de d a au aux en dans sur pour moi me m mon ma mes notre s il vous te plait stp svp ce cette cet maintenant app application appli je j veux voudrais peux pourrais tu aimerais aimerai besoin ai euh heu ben bah alors ok bon merci on y est c', j: 'et puis ensuite aussi', no: 'non attends|non|pardon|plutot|je veux dire|enfin|attends', off: 'laisse tomber|oublie ca|pas la peine' }
 };
+const VA_GO = {
+  pt: 'aumenta|aumentar|diminui|diminuir|reduz|avisa|avisar|lembra|lembrar|recua|recuar|avanca|avancar|anda|guarda|guardar|escurece|mantem|manter|deixa|deixar|repete|repetir|agenda|agendar|procura|procurar|atualiza|atualizar|sincroniza|sincronizar|convida|convidar|anula|anular|desfaz|desfazer|cancela|cancelar|continua|continuar|tenta|tentar|fecha|fechar|fala|falar|exporta|exportar|importa|importar|esquece|sou',
+  en: 'increase|decrease|enlarge|remind|keep|let|repeat|book|schedule|search|look|find|update|sync|synchronize|synchronise|invite|undo|cancel|continue|try|close|speak|export|import|forget|store|save|mark|don t',
+  es: 'aumenta|aumentar|agranda|reduce|avisa|avisame|recuerda|retrocede|avanza|guarda|guardar|manten|deja|repite|repetir|agenda|agendar|busca|buscar|actualiza|actualizar|sincroniza|sincronizar|invita|anula|anular|deshaz|deshacer|cancela|continua|intenta|cierra|habla|exporta|importa|olvida|pide|pedir|programa|soy',
+  fr: 'agrandis|agrandir|augmente|diminue|reduis|previens|rappelle|recule|avance|garde|garder|laisse|repete|repeter|refais|cherche|chercher|synchronise|synchroniser|invite|annule|annuler|continue|essaie|ferme|parle|exporte|importe|oublie|prends|prendre|conserve|suis'
+};
 const VA_KIND = { pt: { nappy: 'fraldas?', breast: 'mamadas?|mama|peito', bottle: 'biberao|biberoes|mamadeira', sleep: 'sono|sesta|soneca', temp: 'temperatura|febre', med: 'medicamento|medicacao|remedio|toma|vitamina', note: 'notas?', pump: 'extracao(?: leite)?', tummy: 'brucos', growth: 'peso|medida', sym: 'sintoma', solid: 'sopa|solidos', '': 'registos?|registros?|entradas?|coisa' }, en: { nappy: 'nappy|nappies|diaper', breast: 'breastfeed|breast feed|feed|nursing', bottle: 'bottle', sleep: 'sleep|nap', temp: 'temperature', med: 'medicine|medication|dose', note: 'note', pump: 'pumping|pump', tummy: 'tummy time', growth: 'weight|measurement', sym: 'symptom', solid: 'solids|solid food', '': 'entry|record|one|log' }, es: { nappy: 'panal(?:es)?', breast: 'toma|pecho', bottle: 'biberon|mamadera', sleep: 'sueno|siesta', temp: 'temperatura|fiebre', med: 'medicamento|medicacion|medicina|remedio', note: 'nota', pump: 'extraccion(?: leche)?', tummy: 'boca abajo', growth: 'peso|medida', sym: 'sintoma', solid: 'solidos|comida', '': 'registro|entrada' }, fr: { nappy: 'couche', breast: 'tetee', bottle: 'biberon', sleep: 'sommeil|sieste', temp: 'temperature|fievre', med: 'medicament', note: 'note', pump: 'tirage|extraction', tummy: 'ventre', growth: 'poids|mesure', sym: 'symptome', solid: 'solides|repas', '': 'entree|enregistrement|note' } };
 const VA_MON = { pt: 'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro', en: 'january february march april may june july august september october november december', es: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre', fr: 'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre' };
 let vaRowsMem = null; const VA_X = {};
@@ -780,9 +786,17 @@ function vaParse(text, o) {
   const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), C = VA_CUT[lc], n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
   const words = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep && !K[k].join && (!K[k].cut)) w.push(K[k].f); return w.join(' '); };
   const full = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep) w.push(K[k].f); return w.join(' '); };
+  // what is only the name of a thing, with no verb, is not an order by itself in three cases: a colour, a day, a boy or a girl told of
+  // ("está roxo", "bom dia"), a name spoken to ("mamou, mãe"), and "que fazer?", that is a call for help. The others are weak: see the end
+  const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
   // a name alone is somebody being spoken to; "é a Mãe" says who it is
-  const bare = (c, w, i) => c && c.a === 'setme' && !/ /.test(w) && !/^(?:e|it|i|c|je|es|soy)$/.test(K[i].f) ? null : c;
-  const hit = (w, i, j) => { if (!w) return null; for (let q = 0; q < X.L.length; q++) { const m = X.re[q].exec(w); if (m) return bare(vaMade(X.L[q], m, N, lc, (w) => { let k = j, q = w.split(' ').length; while (q && k > i) { k--; if (!K[k].sep && !K[k].join && !K[k].cut) q--; } while (k > i && K[k - 1].cut && !K[k - 1].sep) k--; return text.slice(K[k].i, K[j - 1].j); }), w, i); } return null; };
+  const bare = (c, w, i, j) => {
+    if (!c || !weak(w) && !/^(?:a|an|the|o|os|um|uma|el|la|un|una|le|les|une)$/.test(K[i].f)) return c; const raw = full(i, j); // ("a record" is no "record")
+    if (/^(?:setme|setsex)$/.test(c.a) && !/ /.test(w) && !IS.test(K[i].f) || /^(?:setcor|settheme)$/.test(c.a) && !/ /.test(w)) return null;
+    if (c.a === 'about' && /(?:fazer|do|hacer|faire)$/.test(w) && !/\b(?:podes|pode|consegues|consegue|sabes|puedes|puede|sabe|peux|peut|can you|can it|app|aplicacao)\b/.test(raw)) return null;
+    c.weak = true; return c;
+  };
+  const hit = (w, i, j) => { if (!w) return null; for (let q = 0; q < X.L.length; q++) { const m = X.re[q].exec(w); if (m) return bare(vaMade(X.L[q], m, N, lc, (w) => { let k = j, q = w.split(' ').length; while (q && k > i) { k--; if (!K[k].sep && !K[k].join && !K[k].cut) q--; } while (k > i && K[k - 1].cut && !K[k - 1].sep) k--; return text.slice(K[k].i, K[j - 1].j); }), w, i, j); } return null; };
   const verbs = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr = new RegExp('^(?:' + C.no + ')(?: |$)'), off = new RegExp('^(?:' + C.off + ')$'); let verb = '', last = -1;
   for (let k = 0; k < n;) {
     if (K[k].sep || K[k].join || !start(k)) { k++; continue; }
@@ -800,6 +814,8 @@ function vaParse(text, o) {
   }
   // "para as cópias": the word that is mostly a preposition, when it is the first and the verb
   function paraOff(w, i, j) { return lc === 'pt' && K[i].f === 'para' ? hit('para ' + w, i, j) : null; }
+  // inside a longer talk only what has the verb of an order is one ("ontem", "listen", "é o pai"); and "e ontem?" goes on with a question
+  if (out.some(c => c.weak)) { const left = () => vaRest(text, out.map(c => ({ a: c.i, b: c.j })), lc).replace(/[^\p{L}\p{N}]/gu, ''), first = K.find(k => !k.sep); if (left() || first && first.join) for (let q = out.length - 1; q >= 0; q--) if (out[q].weak) out.splice(q, 1); }
   out.rest = out.length ? vaRest(text, out.map(c => ({ a: c.i, b: c.j })), lc) : text; return out;
 }
 function vaMade(x, m, N, lc, said) {
@@ -900,7 +916,10 @@ function vaFoot(voice, more, m) {
 let VA_NOLOOP = false; // (tests)
 /* From lgSubmit, lgTalk and the assistant. true: there were orders and this file goes on with them, and with the rest. */
 function vaOrders(text, o) {
-  if (!vaTableOn()) return false; const L = vaParse(text); if (!L.length) return false; micLog('ordem', L.map(c => c.k).join(' ')); vaQueue(L, L.rest, !!(o && o.voice)); return true;
+  if (!vaTableOn()) return false; const L = vaParse(text); if (!L.length) return false;
+  // a sign of alarm said with it comes first and alone; and "apaga a última fralda" already has its own sheet (corrigir.js)
+  if (L.rest && typeof nluParse === 'function' && nluParse(L.rest, null, { vocab: {} }).intent === 'alarm') return false; if (L.every(c => /^(?:delask|edit)$/.test(c.a)) && typeof scOpen === 'function') { let s = false; try { s = scOpen(text, !!(o && o.voice)); } catch (e) { } if (s) return true; }
+  micLog('ordem', L.map(c => c.k).join(' ')); vaQueue(L, L.rest, !!(o && o.voice)); return true;
 }
 const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
 // ----- what is said to an open sheet -----
