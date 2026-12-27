@@ -34,7 +34,7 @@ const pdEnd = (C, r) => Math.min(C.now, r.end != null ? r.end : r.k === 'sleep' 
 // little ahead, is on today's list and counts today too.
 // The pauses of a record, and the stretches of a feed or pumping still counting (the first one begins when the record does).
 const pdPauses = r => Array.isArray(r.pz) && r.k !== 'sleep' ? r.pz.filter(p => p && p.a > 0 && isFinite(p.a) && (p.b == null || isFinite(p.b))).sort((p, q) => p.a - q.a) : [];
-const pdSegs = r => Array.isArray(r.segs) && !r.end ? r.segs.filter(g => g && isFinite(g.a)).map((g, i) => i ? g : { ...g, a: r.ts }) : [];
+const pdSegs = r => Array.isArray(r.segs) && !r.end ? r.segs.filter(g => g && isFinite(g.a)).map((g, i) => { const o = i ? g : { ...g, a: r.ts }; return g.p >= o.a && g.b > g.p ? { ...o, b: g.p } : o; }) : []; // p: paused at. 104 to 106 write over the end of the stretch when they change the side of a paused timer (T-107v)
 // What a record that lasts really lasted, in pieces: from its start to its end, without the pauses.
 function pdParts(C, r) {
   const e = pdEnd(C, r); let a = r.ts; const out = [], add = b => { if (b > a) out.push([a, b]); };
