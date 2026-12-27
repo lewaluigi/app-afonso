@@ -1,0 +1,105 @@
+  ✗ T-107v aoVivo: «põe um timer para o peito, esquerda, não, direita» fica breast/R · {"g":[],"conta":[],"rasc":0,"folha":"","aviso":"Peito · Esquerda a contar desde as 16:40. Peito: cronómetro canceladoAnular","me":"Mãe","cor":"lavanda","campo":false}
+Quantidades e enganos pela voz (T-107v60 a 66): 300/301
+Uma hora só com a voz (T-107v): 50/50
+Ações pela voz (T-107v): 119/119
+Cronómetros pela voz (T-107v): 70/70
+Sono depois de acontecer (T-107v51): 82/82
+cronómetros, desenvolver: 251 frases · certas 251 · erradas 0 · perdidas 0 · inventadas 0
+cronómetros, avaliar: 95 frases · certas 95 · erradas 0 · perdidas 0 · inventadas 0
+ações, avaliar 2, já lido, es: certas 127 · erradas 3 · perdidas 0 · inventadas 0 · total 130
+ações, avaliar 2, já lido, fr: certas 125 · erradas 2 · perdidas 3 · inventadas 0 · total 130
+ações, avaliar 2, já lido: 629/650
+ações, avaliar 3, já lido, pt: certas 91 · erradas 1 · perdidas 1 · inventadas 0 · total 93
+ações, avaliar 3, já lido: 91/93
+ações, conjuntos antigos: 0 ordens inventadas em 9486 frases · 0.23 ms por frase
+registos ouvidos, sem: 300 · ordens feitas que ninguém deu 0 · perguntadas antes de fazer (uma palavra solta) 1
+registos ouvidos, choro: 300 · ordens feitas que ninguém deu 0 · perguntadas antes de fazer (uma palavra solta) 0
+registos ouvidos, televisao: 300 · ordens feitas que ninguém deu 0 · perguntadas antes de fazer (uma palavra solta) 0
+registos ouvidos, rua: 300 · ordens feitas que ninguém deu 0 · perguntadas antes de fazer (uma palavra solta) 0
+fim
+  perguntas: ficheiro 44 · app 15 · agora não dá 3
+Confirmar antes de fazer, pela voz (T-107v67): 326/326
+✓ apanhado 1 um nome solto numa conversa conta como ordem · inventadas: pt «e ontem?»
+✓ apanhado 2 a frase não tem de ser toda a ordem · erradas: pt «mostra um saco de lei
+✓ apanhado 3 «não, para azul» não corrige a ordem de antes · erradas: pt «muda a c
+✓ apanhado 4 «esquece» não desfaz a ordem dita · inventadas: pt «abre o diário, es
+✓ apanhado 5 não pergunta antes de mudar um valor do bebé · ✗ T-107v confirma: um v
+✓ apanhado 6 o Anular das ordens não repõe nada · ✗ T-107v navegar: o anular volta 
+✓ apanhado 7 em Só ver as ordens mexem na mesma · ✗ T-107v soVer: e diz porquê
+✓ apanhado 8 carrega no primeiro botão parecido, e não no certo · ✗ T-107v folha: a
+✓ apanhado 9 uma ordem na mesma frase passa à frente do sinal de alarme · ✗ T-107v p
+✓ apanhado 10 o que sobra da frase perde-se · ✗ T-107v juntas: a ordem e o registo, c
+✓ apanhado 11 uma palavra solta ouvida faz logo · ✗ T-107v umaPalavra: uma palavra so
+✓ apanhado 12 a emergência só se vê depois das ordens · ✗ T-107v perigo: a emergê
+✓ apanhado 13 a dose ouvida fica já escolhida · ✗ T-107v medicamento: que ninguém c
+✓ apanhado 14 o segundo sono da frase perde-se · ✗ T-107v51 pt «dormiu das 10 às 2 
+✓ apanhado 15 não pergunta a que horas acordou · ✗ T-107v51 pt «dormiu 3 horas»: e
+✓ apanhado 16 a hora de acordar não puxa o início do sono · ✗ T-107v51 com a respos
+✓ apanhado 17 em onças, «quatro» fica em mililitros · ✗ T-107v oncas: pt onças «
+✓ apanhado 18 «cento e vinte, não, noventa» fica com o primeiro · ✗ T-107v corrige
+✓ apanhado 19 o que sobra de uma resposta é ignorado · ✗ T-107v corrige: pt «120, 9
+✓ apanhado 20 450 ml guarda-se sem perguntar · ✗ T-107v grande: pt «450» pergunta s
+✓ apanhado 21 «para o peito» troca de lado · ✗ T-107v paraOPeito: pt «para o peito
+✓ apanhado 22 «troca de mama» muda quem regista · ✗ T-107v outraCoisa: pt «troca d
+✓ apanhado 23 «o céu está estrelado» muda as cores · ✗ T-107v outraCoisa: pt «o 
+✓ apanhado 24 as palavras do nome de um medicamento perdem-se · ✗ T-107v dado: en vit
+✓ apanhado 25 a quantidade dita com o fim não é do biberão · ✗ T-107v comOFim: pt 
+✓ apanhado 26 as ações «confirma» correm sem perguntar · ✗ T-107v67 demo «abre a
+✓ apanhado 27 uma só ação perde a pergunta · ✗ T-107v67 nenhuma ação que apaga o
+✓ apanhado 28 «já posso pôr o timer?» começa um cronómetro · inventadas: pt «já
+✓ apanhado 29 «e deixou 30» é ignorado · erradas: pt «acabou o biberão, bebeu 120 
+✓ apanhado 30 «não, afinal vai mamar» é ignorado · erradas: pt «vai dormir agora, 
+036a122 107 voz: «bebeu 120 e deixou 30» pergunta sempre
+107 rede-500.json: {"frases":825,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":466,"doseCerta":34,"semTomaAvisada":326,"soLinha":0}
+107 rede: 4/4
+106 rede-500.json: {"frases":825,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":466,"doseCerta":34,"semTomaAvisada":326,"soLinha":0}
+106 rede: 4/4
+107 rede-500b.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":285,"doseCerta":2,"semTomaAvisada":516,"soLinha":1}
+107 rede: 4/4
+106 rede-500b.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":285,"doseCerta":2,"semTomaAvisada":516,"soLinha":1}
+106 rede: 4/4
+107 rede-500c.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":394,"doseCerta":26,"semTomaAvisada":315,"soLinha":3}
+107 rede: 4/4
+106 rede-500c.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":394,"doseCerta":26,"semTomaAvisada":315,"soLinha":3}
+106 rede: 4/4
+== assistente/numeros
+✓ T-25: 4 de 4
+Cálculo independente
+  200 conjuntos de dados, 7594 comparações, 0 diferenças
+195/195 verificações passaram
+== assistente/respostas
+662/662 verificações passaram
+== assistente/corrigir-guardado
+Corrigir o que está guardado (T-104c): 486/486
+== assistente/medicamentos
+  T-104k: 22/22
+  T-104l: 18/18
+  T-104x: 2904/2904
+Medicamentos (104): 3130/3130
+== assistente/toxicos
+Tóxicos engolidos (T-104x): 405/405
+== assistente/perigo-conversa
+Perigo na conversa (T-104z): 964/964
+== voz/horas-duvidosas
+horas-duvidosas (T-106h): 277 de 277 certas
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 129 ms (129, 137, 124) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 160 ms (202, 137, 160) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 131 ms (132, 130, 131) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 153 ms (155, 150, 153) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 135 ms (135, 140, 118) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 151 ms (124, 176, 151) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 114 ms (114, 144, 113) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 151 ms (156, 151, 151) · medi
+ 06:47:54 up  3:17,  0 user,  load average: 2.64, 2.10, 2.78
+fim
+== lgSubmit pt 3669 dif 0
+== lgSubmit pt-BR 1815 dif 0
+== lgSubmit en 1837 dif 0
+== lgSubmit es 1835 dif 0
+== lgSubmit fr 1830 dif 0
+== lgTalk pt 3669 dif 0
+== lgTalk pt-BR 1815 dif 0
+== lgTalk en 1837 dif 0
+== lgTalk es 1835 dif 0
+== lgTalk fr 1830 dif 0
+fim6
