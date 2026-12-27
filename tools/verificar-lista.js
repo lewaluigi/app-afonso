@@ -74,6 +74,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107: linguas
   // 107 fim: linguas
   // 107: inventario
+  add('app', 'inventario', ['node', A('t107-inventario')], { t: 240 }); // T-107-27: nada do que a 106 tinha desaparece
   // 107 fim: inventario
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
