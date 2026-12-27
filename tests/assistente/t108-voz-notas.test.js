@@ -53,6 +53,18 @@ const T0 = +new Date('2026-06-10T16:40:00');
         for (const t of F[l].nao) { await novo(p); const r = await diz(p, t); ok(!r.rasc.some(x => /^(pump|feed)/.test(x)) && (!/pañal|couche/.test(t) || r.rasc.join() === 'nappy'), `${l} «${t}»: nenhuma extração`, r); }
         for (const [t, v] of F[l].sim) { await novo(p); const r = await diz(p, t); ok(r.rasc.some(x => x === 'pump' + (v ? ' ' + v : '')), `${l} «${t}»: é uma extração`, r); }
         ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
+    // nota 3: um biberão recusado, ou que não houve, não é um biberão vazio. O que se bebeu a seguir fica, e quem deixou o resto bebeu
+    async recusas() {
+      const F = { pt: { nao: ['recusou o biberão', 'ela rejeitou o biberão', 'recusou o biberão das 8', 'hoje não teve biberão', 'sem biberão hoje', 'recusou o biberão, estava cheio de sono'], sim: ['bebeu o biberão', 'recusou o resto do biberão', 'não acabou o biberão'], mas: ['recusou o biberão, bebeu 30 ml', 30] }, 'pt-BR': { nao: ['recusou a mamadeira', 'rejeitou a mamadeira'], sim: ['recusou o resto da mamadeira'], mas: ['recusou a mamadeira, bebeu 30 ml', 30] }, en: { nao: ['no bottle today', "he hasn't had a bottle today", 'he has not had a bottle yet', 'she had no bottle', 'turned down the bottle', 'refused the bottle'], sim: ['had a bottle', 'turned down the rest of the bottle'], mas: ['turned down the bottle, took 30 ml', 30] }, es: { nao: ['rechazó el biberón', 'hoy no hubo biberón', 'sin biberón hoy', 'no ha querido el biberón'], sim: ['tomó el biberón', 'rechazó el resto del biberón'], mas: ['rechazó el biberón, tomó 30 ml', 30] }, fr: { nao: ['il a refusé le biberon', "pas de biberon aujourd'hui", "aucun biberon aujourd'hui", 'elle a repoussé le biberon'], sim: ['il a bu le biberon', 'il a refusé la fin du biberon'], mas: ['il a refusé le biberon mais il a bu 30 ml', 30] } };
+      for (const l of Object.keys(F)) { const p = await abre(l);
+        for (const t of F[l].nao) { await novo(p); const r = await diz(p, t); ok(!r.rasc.some(x => /^feed/.test(x)) && r.rasc.join() === 'note' && !r.g.length, `${l} «${t}»: fica em nota, sem biberão`, r); }
+        for (const t of F[l].sim) { await novo(p); const r = await diz(p, t); ok(r.rasc.join() === 'feed bottle', `${l} «${t}»: houve biberão`, r); }
+        // e na gravação contínua do microfone, parte a parte
+        const fala = async t => { await p.evaluate(t => lgTalk(t), t); await p.clock.runFor(900); return ve(p); }; for (const t of F[l].nao) { await novo(p); const r = await fala(t); ok(!r.rasc.some(x => /^feed/.test(x)) && r.rasc[0] === 'note', `${l} gravação «${t}»: fica em nota, sem biberão`, r); }
+        for (const t of F[l].sim) { await novo(p); const r = await fala(t); ok(r.rasc.join() === 'feed bottle', `${l} gravação «${t}»: houve biberão`, r); } { await novo(p); const r = await fala(F[l].mas[0]); ok(r.rasc.filter(x => /^feed/.test(x)).join() === 'feed bottle 30', `${l} gravação «${F[l].mas[0]}»: só o que bebeu`, r); }
+        await novo(p); const r = await diz(p, F[l].mas[0]); ok(r.rasc.filter(x => /^feed/.test(x)).join() === 'feed bottle 30', `${l} «${F[l].mas[0]}»: só o que bebeu`, r);
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }

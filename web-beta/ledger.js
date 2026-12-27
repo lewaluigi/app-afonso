@@ -2158,7 +2158,7 @@ function lgTalk1(text) {
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
   lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];
   if (typeof VT !== 'undefined' && VT && VT.did.length) VT.with = lgCtx;
-  const plan = lgPlan(lgCtx.text, Date.now(), { talk: true });
+  let plan = lgPlan(lgCtx.text, Date.now(), { talk: true }); if (typeof scRefuse === 'function') plan = scRefuse(plan);
   lgCtx.nlu = lgSnap(plan.recs);
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, lgCtx.text)) { if (typeof cvThinking === 'function') cvThinking(); return lgNano(lgCtx.text, plan); }
   lgFlow(plan);
