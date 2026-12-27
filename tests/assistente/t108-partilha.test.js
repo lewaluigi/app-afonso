@@ -27,7 +27,7 @@ const cenas = {
     const { sv, a, b, F } = await familia(2); await B.no(b, () => { me = 'Pai'; LS.set('me', 'Pai'); }); B.passa(20 * MIN);
     const i = await regista(a), t = B.V; await B.sync(a); let c = await cartao(a); ok('enviado e ainda sem resposta: não diz que o outro recebeu até agora', !c.join().includes('até às ' + await hora(a, t)), c);
     await B.sync(b); ok('o outro tem-no', !!await get(b, i)); await B.sync(a); a.net = 1; c = await cartao(a); ok(`«Recebeu tudo até às ${await hora(a, t)}»`, c.length === 2 && c[1] === `Telemóvel do Pai Recebeu tudo até às ${await hora(a, t)}.`, c); ok('e nada por enviar', /Este telemóvel Não há nada por enviar\./.test(c[0]), c);
-    B.passa(2 * H); c = await cartao(a); a.net = 0; ok('passadas duas horas sem mudar nada: a mesma hora, e diz que nada mudou desde então', c[1].includes(await hora(a, t)) && /Desde então não mudaste nada aqui/.test(c[1]), c);
+    B.passa(2 * H); c = await cartao(a); a.net = 0; ok('passadas duas horas sem mudar nada: a mesma hora, e diz que nada mudou desde então', c[1].includes(await hora(a, t)) && /Desde então nada mudou aqui/.test(c[1]), c);
     for (let k = 0; k < 3; k++) { B.passa(MIN); await regista(a); } c = await cartao(a); ok('sem internet: diz «Sem internet» e «3 registos por enviar»', /Sem internet\. 3 registos por enviar\./.test(c[0]) && c[1].includes(await hora(a, t)) && !/Desde então/.test(c[1]), c);
     ok('nos registos fica só como apagada', (await L.mem(a)).concat(await L.mem(b), await disco(a), await disco(b)).filter(r => /^rc-/.test(r.id)).every(r => r.x === 1 && r.k === 'q' && r.u < 100));
     ok('no servidor há uma por telemóvel, cifrada', rcs(sv).length === 2 && rcs(sv).every(x => !/Pai|Mãe|"em"/.test(x.d)), rcs(sv).map(x => x.id));

@@ -131,7 +131,7 @@ function paHtml() {
   const L = Object.entries(s.t).filter(([d, t]) => !(s.hide[d] >= t.u) && now - t.at < PA_GONE * DAY).sort((a, b) => b[1].at - a[1].at), nm = {}; for (const [, t] of L) nm[t.by] = (nm[t.by] || 0) + 1; const no = {};
   for (const [d, t] of L) {
     const H = paUntil(s, t, pend), days = Math.floor((now - t.at) / DAY), two = nm[t.by] > 1, k = no[t.by] = (no[t.by] || 0) + 1, same = H && t.rc[s.d] === s.E[s.E.length - 1][0] && !s.np && !pend.length;
-    h += li(H ? 'ok' : '', esc(paPhone(t.by)) + (two ? ` <span data-notr>(${k})</span>` : ''), [H ? paAt(H) : tr('Ainda não confirmado.'), same && now - H > PA_EVERY ? tr('Desde então não mudaste nada aqui.') : '', two || days > 1 ? tx('Última notícia: {a}', { a: dmy(t.at).slice(0, 5) + ' ' + hm(t.at) }) : ''], days > 1 || two ? `<button class="btn sm" data-a="pahide" data-v="${esc(d)}" aria-label="${esc(tr('Já não se usa') + ': ' + paPhone(t.by) + (two ? ' ' + k : ''))}">${esc(tr('Já não se usa'))}</button>` : '');
+    h += li(H ? 'ok' : '', esc(paPhone(t.by)) + (two ? ` <span data-notr>(${k})</span>` : ''), [H ? paAt(H) : tr('Ainda não confirmado.'), same && now - H > PA_EVERY ? tr('Desde então nada mudou aqui.') : '', two || days > 1 ? tx('Última notícia: {a}', { a: dmy(t.at).slice(0, 5) + ' ' + hm(t.at) }) : ''], days > 1 || two ? `<button class="btn sm" data-a="pahide" data-v="${esc(d)}" aria-label="${esc(tr('Já não se usa') + ': ' + paPhone(t.by) + (two ? ' ' + k : ''))}">${esc(tr('Já não se usa'))}</button>` : '');
   }
   for (const n of Object.keys(s.old)) h += li('no', esc(paPhone(n)), [tr('Versão antiga da app: não envia confirmação.'), tr('Atualiza a app nesse telemóvel.')]);
   if (!L.length && !Object.keys(s.old).length) h += li('', esc(tr('Os outros telemóveis')), [tr('Ainda não confirmado.')]);
@@ -161,11 +161,11 @@ let invDraft = '', invView = false; // what was typed, in memory only (it opens 
 const paStart = () => recs.get('settings') ? A.who() : welcome();
 function paInv(why) {
   invView = false; openSheet(`<h3 id="inv">${tr('Tenho um convite')}<button class="btn sm" data-a="close">${tr('Voltar')}</button></h3>
-    <p>${tr('Quem te convida abre a app e vai a Mais › Família e partilha › Convidar para registar. Aparece um QR e um código: serve qualquer um.')}</p>
+    <p>${tr('No outro telemóvel, abre Mais › Família e partilha › Convidar para registar. Aparece um QR e um código: serve qualquer um.')}</p>
     <button class="btn pri wide" data-a="qrread">${tr('Ler o QR do outro telemóvel')}</button>
     <label class="f" style="margin-top:var(--s5)"><span>${tr('Ou cola o código')}</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(invDraft)}"></label>
     <button class="btn wide" data-a="usecode">${tr('Continuar')}</button>
-    <small class="mute" style="display:block;margin-top:var(--s3)">${tr('Nada é enviado nem criado antes de confirmares no ecrã seguinte.')}</small>`);
+    <small class="mute" style="display:block;margin-top:var(--s3)">${tr('Nada é enviado nem criado antes da confirmação, no ecrã seguinte.')}</small>`);
   if (why) paSay($('#sheet #sy-code'), why);
 }
 // closing a sheet while nobody was chosen yet: back one step, never a sheet that does not close
