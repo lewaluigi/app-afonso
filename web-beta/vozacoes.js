@@ -804,6 +804,8 @@ function vaParse(text, o) {
   const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
   // a name alone is somebody being spoken to; "é a Mãe" says who it is
   const bare = (c, w, i, j) => {
+    // "corrige a noite, adormeceu às dez", "muda o dia": the night of the diary, not the look of the app ("muda para noite" is)
+    if (c && c.a === 'settheme' && /^(?!(?:tema|modo|theme|mode|ecra|tela|pantalla|ecran) )\S+ (?:noite|dia|night|day|noche|nuit|jour)$/.test(w) && !/ (?:para|pra|to|a|en|em|on|tema|modo) /.test(full(i, j).replace(/ [ao] (?=noite|dia)/, ' ').replace(/ (?=(?:noche|nuit|jour)$)/, ' '))) return null;
     if (!c || !weak(w) && !/^(?:a|an|the|o|os|um|uma|el|la|un|una|le|les|une)$/.test(K[i].f)) return c; const raw = full(i, j); // ("a record" is no "record")
     if (/^(?:setme|setsex)$/.test(c.a) && !/ /.test(w) && !IS.test(K[i].f) || /^(?:setcor|settheme)$/.test(c.a) && !/ /.test(w)) return null;
     if (c.a === 'about' && /(?:fazer|do|hacer|faire)$/.test(w) && !/\b(?:podes|pode|consegues|consegue|sabes|puedes|puede|sabe|peux|peut|can you|can it|app|aplicacao)\b/.test(raw)) return null;
@@ -840,7 +842,7 @@ function vaMade(x, m, N, lc, said) {
   if (vals.kg != null) { const q = /^(\d+(?:[.,]\d+)?)(?:[^\d]+)?(\d{1,3})?$/.exec(vals.kg); let v = q ? parseFloat(q[1].replace(',', '.')) : 0; if (q && q[2]) v += +q[2] / (q[2].length === 3 ? 1000 : q[2].length === 2 ? 100 : 10); if (v > 200) v /= 1000; c.val = String(Math.round(v * 1000) / 1000); }
   if (vals.t != null) { const q = /^(\d{1,2})(?:[:h](\d\d))?(?: (\S+))?$/.exec(vals.t), mi = q[2] ? +q[2] : q[3] ? /^m/.test(q[3]) ? 30 : +q[3] : 0; c.val = +q[1] < 24 && mi < 60 ? String(q[1]).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }
   if (vals.d != null) { const M = VA_MON[lc].split(' '), w = vals.d.split(' '), mo = M.findIndex(z => w.includes(z)), nums = w.filter(z => /^\d+$/.test(z)).map(Number), now = new Date(); let y = nums[1] || now.getFullYear(); if (!nums[1] && new Date(y, mo, nums[0]) > now) y--; const d = new Date(y, mo, nums[0]); c.val = d.getMonth() === mo ? [y, String(mo + 1).padStart(2, '0'), String(nums[0]).padStart(2, '0')].join('-') : null; }
-  if (vals.x != null) c.x = said(vals.x); if (c.a === 'campo' && c.x && c.val == null) c.val = c.x.charAt(0).toUpperCase() + c.x.slice(1).replace(/[.!?]+$/, ''); return c;
+  if (vals.x != null) c.x = said(vals.x); if (c.a === 'campo' && c.x && c.val == null) { const n = c.x.replace(/^(?:(?:para|pra|por|to|as|al?|o|el|la|le|en|à) )+/i, '').replace(/[.!?]+$/, ''); c.val = n.charAt(0).toUpperCase() + n.slice(1); } return c;
 }
 // ----- doing it: the same button as the finger -----
 const vaSeen = el => !!el && !el.disabled && (el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null);

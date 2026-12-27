@@ -323,3 +323,5 @@ tab:hist | dormiu das dez às onze e abre o diário
 campo:name | muda o nome do bebé | muda o nome do bebê | change the baby's name | cambia el nombre del bebé | change le nom du bébé
 campo:name=Tomate | muda o nome do bebé para Tomate; o bebé chama-se Tomate | | change the baby's name to Tomate | cambia el nombre del bebé a Tomate | 
 campo:carers=Avó | acrescenta a quem cuida a avó
+none | corrige a noite, adormeceu às dez; muda a noite; altera o dia; corrige a noite | | fix the night, he fell asleep at ten; change the day | corrige la noche, se durmió a las diez; cambia el día | corrige la nuit, elle s'est endormie à 22h; change la nuit
+settheme:night | muda para noite; muda para o tema da noite | muda pra noite | change to night | cambia a noche
