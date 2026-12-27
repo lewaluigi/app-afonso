@@ -173,3 +173,13 @@ es empieza la toma del lado izquierdo => start:breast/L
 es empieza a mamar y se duerme => none
 fr commence la tétée à gauche => start:breast/L
 fr commence la sieste => start:sleep
+# pôr em pausa ou dizer de que é o cronómetro que já conta nunca começa outro
+pt mete a contar a mamada => start:breast
+pt põe a contar => start:?
+pt [breast] mete o timer em pausa => pause
+pt [breast] põe a mamada em pausa => pause:breast
+pt [?] este timer é do sono => ident:sleep
+pt o cronómetro é da mama => none
+en [breast] put the timer on pause => pause
+es [breast] pon el cronómetro en pausa => pause
+fr [breast] mets le chrono en pause => pause

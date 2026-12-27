@@ -42,6 +42,17 @@ const T0 = new Date(2026, 5, 10, 16, 40).getTime(), H = 36e5;
     async naoOrdens() {
       const p = await abre({}, REG); const a = await ver(p); for (const f of ['não abras o diário', 'está roxo', 'bom dia', 'ouve, a menina dormiu a manhã toda']) { await diz(p, f, 600); const v = await ver(p); ok(v.tab === a.tab && v.cor === a.cor && v.theme === a.theme || /ask|chart/.test(v.asub + v.tab), `«${f}» não muda nada`, v); await p.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; render(true); }); } ok((await vivos(p)).length === 2, 'e não grava nada'); await fim(p);
     },
+    async naoEspera() {
+      // quem regista e o que aconteceu, na mesma frase: a confirmação abre no mesmo instante, nas duas entradas
+      for (const f of ['lgSubmit', 'lgTalk']) { const p = await abre(); const r = await p.evaluate(f => { const t = 'sou o Pai, dei-lhe a vitamina D às nove e dez e bebeu 120 ml de fórmula às nove'; (f === 'lgTalk' ? lgTalk : lgSubmit)(t, true); return { me, aberta: document.body.classList.contains('open'), folha: document.querySelector('#sheet').innerText }; }, f); ok(r.me === 'Pai' && r.aberta && r.folha.length > 20, f + ': nada espera', r); await fim(p); }
+      // o que ficou à espera de uma folha fechar não se perde quando se diz outra coisa
+      const p = await abre(); await diz(p, 'abre o cartão de emergência e bebeu 90 ml de fórmula às oito'); ok((await ver(p)).aberta, 'a folha pedida está aberta'); await p.evaluate(() => lgSubmit('abre o diário', true)); await corre(p); const v = await p.evaluate(() => ({ cx: document.querySelector('#lgin').value, tab })); ok(/90 ml/.test(v.cx), 'o registo por fazer volta à caixa de escrever', v); await fim(p);
+    },
+    async respostas() {
+      // o que o assistente já respondia continua a ser respondido; «abre» abre a página
+      const p = await abre({}, REG); for (const t of ['resumo da semana', 'mostra o resumo da semana', 'mostra as consultas', 'mostra o leite congelado']) { await p.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; render(true); }); await p.evaluate(t => lgSubmit(t), t); await corre(p); ok(await p.evaluate(() => !!document.querySelector('#askout .askans')), 'responde: ' + t, await ver(p)); }
+      await p.evaluate(() => document.body.classList.remove('open')); await diz(p, 'abre as consultas'); const v = await ver(p); ok(v.tab === 'health' && v.sub === 'appts', 'abre a página', v); await fim(p);
+    },
     async umaPalavra() {
       const p = await abre(); await diz(p, 'definições'); let v = await ver(p); ok(v.tab === 'home' && /Ouvi: «definições»/.test(v.folha), 'uma palavra solta ouvida pergunta primeiro', v); await diz(p, 'sim'); ok((await ver(p)).tab === 'more', '«sim» e faz-se', await ver(p)); await p.evaluate(() => { tab = 'home'; render(true); lgSubmit('definições'); }); await corre(p); ok((await ver(p)).tab === 'more', 'escrita, faz-se logo'); await fim(p);
     },
