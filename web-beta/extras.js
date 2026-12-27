@@ -491,12 +491,12 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
   switch (a) {
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
-    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
+    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a || cur.b > ts) return false; if (cur.b == null) cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
     case 'stopfeed': { const r = running('feed'); if (!r || ts <= r.segs[0].a) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
-    case 'stoptummy': { const r = running('tummy'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+    case 'stoptummy': { const r = running('tummy'); return !!r && ts > r.ts && tmStop(r.id, { at: ts }).ok; }
   }
   return false;
 }
