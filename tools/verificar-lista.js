@@ -59,6 +59,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107: sincronizacao
   // 107 fim: sincronizacao
   // 107: temas
+  add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
   // 107 fim: temas
   // 107: hoje
   // 107 fim: hoje

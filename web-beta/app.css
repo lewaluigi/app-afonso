@@ -3,12 +3,38 @@
 
 /* ---------- tokens ---------- */
 :root{
-  /* colours, day */
-  --bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#6c6c70;--line:#e5e5ea;--btn:#e9e9ee;--fill:#f2f2f7;
-  --feed:#c4510e;--sleep:#5856d6;--nappy:#0a7d8c;--pump:#d1255f;--med:#1e7b35;--temp:#d70015;--note:#636366;--tummy:#8a6a00;--sym:#9a5220;
-  --red:#b3261e;--redbg:#fdeceb;--amber:#7a5200;--amberbg:#fff3d1;--infobg:#e9ebfb;--on:#fff;
-  --action:#1d4f91; /* what is tapped or chosen: main button, tab, chip (never the colour of a kind of record) */
-  --poo:#7a5200;    /* cocó in the charts */
+  /* colours, day. The colours of the app come only from here (T-107c, tests/assistente/t107-cores.test.js): a rule, or the
+     JavaScript, says var(--name). The theme (data-cor, temas.js) changes the background, the arc and the buttons; the colours
+     that mean something (meal, nappy, medicine, sleep, fever) are the same in the six light themes. */
+  --tema:#ddd6fb;--bg:#f6f4fe;--tema-ink:#2f2655;--action:#5b4b9e;--arco:#7d70c4; /* Lavanda, the first one */
+  --tema-mute:var(--tema-ink);                                  /* second text over --tema */
+  --pista:color-mix(in srgb,#fff 75%,var(--tema));              /* the part of the arc still empty */
+  --borda:color-mix(in srgb,var(--arco) 85%,var(--tema-ink));  /* the line of a card that has nearly the colour of the background */
+  --card:#fff;--ink:#000;--mute:#5f5f64;--on:#fff;
+  --line:color-mix(in srgb,var(--tema) 60%,#e5e5ea);--btn:color-mix(in srgb,var(--tema) 70%,#fff);--fill:color-mix(in srgb,var(--tema) 30%,#fff);
+  /* a kind of record, for letters, lines and bars over --card and --bg */
+  --feed:#b94c0d;--sleep:#5856d6;--nappy:#0a7a89;--pump:#d1255f;--med:#1e7b35;--temp:#d70015;--note:#636366;--tummy:#8a6a00;--sym:#9a5220;
+  --poo:#7a5200; /* cocó in the charts */
+  /* the same kinds as a surface: sf the card, sk its letters, si its full icon, sb its main button (letters --on-sb), sl a line around it, drawn only where the card would be lost in the background */
+  --sf-feed:#ffd2b3;--sk-feed:#5a2a10;--si-feed:#c4510e;--sb-feed:#a34a26;--sl-feed:transparent;
+  --sf-nappy:#bce6ea;--sk-nappy:#0d4650;--si-nappy:#0a7d8c;--sb-nappy:#07626e;--sl-nappy:transparent;
+  --sf-med:#cbeac4;--sk-med:#1f4a24;--si-med:#2c7a42;--sb-med:#256b39;--sl-med:transparent;
+  --sf-sleep:#ddd6fb;--sk-sleep:#2f2655;--si-sleep:#6a5bbd;--sb-sleep:#5b4b9e;--sl-sleep:var(--borda);
+  --sf-pump:#fbd6e3;--sk-pump:#5c1f38;--si-pump:#c0406f;--sb-pump:#a03a62;--sl-pump:transparent;
+  --sf-tummy:#fbecbd;--sk-tummy:#4d3b0c;--si-tummy:#8a6a14;--sb-tummy:#7a5c0e;--sl-tummy:transparent;
+  --sf-temp:#fbd3cf;--sk-temp:#6b140f;--si-temp:#c9302a;--sb-temp:#b3261e;--sl-temp:transparent;
+  --on-sb:#fff;
+  --pill:rgba(255,255,255,.5);--pill-ink:currentColor;--pill1:#fff;--pill1-ink:currentColor; /* buttons over sf: the usual ones, and the first or chosen one */
+  /* drawings */
+  --lua:#ffd97a;--lua-ink:#4a3514;--lua-face:#f8b195;--lua-aro:rgba(255,255,255,.65);--nuvem:rgba(255,255,255,.8);--estrela:transparent;
+  --vidro:#fff;--leite:#f7b489;--tampa:#f0935c;--leite-ink:#4a1c03;
+  /* states */
+  --red:#b3261e;--redbg:#fdeceb;--amber:#7a5200;--amberbg:#fff3d1;--infobg:color-mix(in srgb,var(--tema) 55%,#fff);
+  --run-btn:#fff;--run-ink:#1c1b22;--run-sec:rgba(0,0,0,.2); /* buttons over a timer that is running */
+  --knob:#fff;--grey:#808080;--sombra:#000;--veu:#0a0814;     /* the switch, half-tones, shadows, what is behind a sheet */
+  --hue0:#4285f4;--hue1:#ea8600;--hue2:#18a060;--hue3:#c83ca0;--hue4:#0096aa;--hue5:#825adc; /* which words became which record */
+  /* what the nappy looks like: real colours, the same in every theme */
+  --fz-meconium:#2f3a2a;--fz-yellow:#d9a520;--fz-green:#5f7d3a;--fz-brown:#8a5a2b;--fz-red:#b3261e;--fz-black:#161616;--fz-white:#e9e4d4;
   /* corners */
   --r-sm:.55rem;   /* small inner pieces: segment buttons, icon squares, fields inside rows */
   --r-md:.8rem;    /* cards, buttons, fields, alerts */
@@ -33,21 +59,87 @@
   /* motion */
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.25,.1,.25,1);--sheet:cubic-bezier(.3,1.3,.6,1);
 }
+:root[data-cor=ceu]{--tema:#cde5fb;--bg:#f2f8fe;--tema-ink:#173a5e;--action:#2b6199;--arco:#4884bd;--sl-nappy:var(--borda)}
+:root[data-cor=menta]{--tema:#cbeedd;--bg:#f1fbf6;--tema-ink:#17463a;--action:#256b57;--arco:#3e9272;--sl-sleep:transparent;--sl-nappy:var(--borda);--sl-med:var(--borda)}
+:root[data-cor=pessego]{--tema:#ffdccb;--bg:#fff7f2;--tema-ink:#5a2a17;--action:#a34a26;--arco:#c26841;--sl-sleep:transparent;--sl-feed:var(--borda);--sl-pump:var(--borda);--sl-tummy:var(--borda);--sl-temp:var(--borda)}
+:root[data-cor=rosa]{--tema:#fbd6e3;--bg:#fff5f8;--tema-ink:#5c1f38;--action:#a03a62;--arco:#c05f83;--sl-sleep:transparent;--sl-pump:var(--borda);--sl-temp:var(--borda)}
+:root[data-cor=baunilha]{--tema:#fbecbd;--bg:#fffcf1;--tema-ink:#4d3b0c;--action:#7a5c0e;--arco:#ab801a;--sl-sleep:transparent;--sl-tummy:var(--borda);--sl-feed:var(--borda)}
+/* Céu estrelado: strong colours over dark blue */
+:root[data-cor=estrelado]{color-scheme:dark;
+  --tema:#1c1f50;--bg:#14173a;--tema-ink:#fff;--tema-mute:#d3d5f4;--action:#ffd27a;--arco:#a9a7ff;--pista:color-mix(in srgb,#fff 15%,var(--tema));
+  --card:#23275f;--ink:#fff;--mute:#c3c6ec;--on:#14173a;--line:#3a3f7d;--btn:#343980;--fill:#1b1e4c;
+  --feed:#ffae80;--sleep:#b8b6ff;--nappy:#74d8e2;--pump:#ff9fc3;--med:#92d8a4;--temp:#ffa29b;--note:#c9cbe6;--tummy:#ecca6a;--sym:#efb48f;--poo:#e3bd7c;
+  --sf-feed:#a5430c;--sk-feed:#fff;--si-feed:#ffe9d8;--sb-feed:#ffd27a;
+  --sf-nappy:#07626e;--sk-nappy:#fff;--si-nappy:#b5ecf2;--sb-nappy:#ffd27a;
+  --sf-med:#256b39;--sk-med:#fff;--si-med:#dff5e4;--sb-med:#ffd27a;
+  --sf-sleep:#4a48c4;--sk-sleep:#fff;--si-sleep:#e3e2ff;--sb-sleep:#ffd27a;
+  --sf-pump:#a03360;--sk-pump:#fff;--si-pump:#ffdbe8;--sb-pump:#ffd27a;
+  --sf-tummy:#7a5c0e;--sk-tummy:#fff;--si-tummy:#ffeeb8;--sb-tummy:#ffd27a;
+  --sf-temp:#b3261e;--sk-temp:#fff;--si-temp:#ffdad6;--sb-temp:#ffd27a;
+  --sl-feed:transparent;--sl-nappy:transparent;--sl-med:transparent;--sl-sleep:transparent;--sl-pump:transparent;--sl-tummy:transparent;--sl-temp:transparent;
+  --on-sb:#14173a;--pill:rgba(0,0,0,.22);--pill1:#fff;--pill1-ink:#000;
+  --lua:#ffd27a;--lua-ink:#3a2a12;--lua-face:#f7a987;--lua-aro:rgba(255,210,122,.2);--nuvem:transparent;--estrela:#fff;
+  --vidro:#ffe9d8;--leite:#f6a86f;--tampa:#f6a86f;--leite-ink:#4a1c03;
+  --red:#ffa29b;--redbg:#4b1c33;--amber:#ffd27a;--amberbg:#3b3042;--infobg:#2c3172;
+  --run-btn:#14173a;--run-ink:#fff;--run-sec:rgba(255,255,255,.26);--veu:#05060f;
+}
+/* the night, the small hours and the screen for the small hours always win over the theme: they define every name */
 :root[data-theme=night]{color-scheme:dark;
+  --tema:#17110c;--tema-ink:#ecd9bd;--tema-mute:#b09a80;--arco:#9299dc;--pista:#30261c;
   --bg:#0f0b08;--card:#1c1611;--ink:#ecd9bd;--mute:#b09a80;--line:#30261c;--btn:#2b2219;--fill:#241c15;
   --feed:#d68b5c;--sleep:#9299dc;--nappy:#5fb0a6;--pump:#cf85a8;--med:#7fb383;--temp:#e0817a;--note:#b3a48c;--tummy:#cfa94e;--sym:#c98d68;
   --red:#f0897f;--redbg:#3a1512;--amber:#e6bb62;--amberbg:#33260d;--infobg:#1d2133;--on:#14100b;--action:#8fb8ee;--poo:#d9b36a;
+  --sf-feed:#3b2415;--sk-feed:#f0c9a8;--si-feed:#d68b5c;--sb-feed:#d68b5c;
+  --sf-nappy:#15302d;--sk-nappy:#bfe3de;--si-nappy:#5fb0a6;--sb-nappy:#5fb0a6;
+  --sf-med:#1f3221;--sk-med:#cfe6d0;--si-med:#7fb383;--sb-med:#7fb383;
+  --sf-sleep:#272a45;--sk-sleep:#d5d8f5;--si-sleep:#9299dc;--sb-sleep:#9299dc;
+  --sf-pump:#3a2230;--sk-pump:#ecc6d7;--si-pump:#cf85a8;--sb-pump:#cf85a8;
+  --sf-tummy:#372c12;--sk-tummy:#ecd9a8;--si-tummy:#cfa94e;--sb-tummy:#cfa94e;
+  --sf-temp:#3d1f1b;--sk-temp:#f5c9c4;--si-temp:#e0817a;--sb-temp:#e0817a;
+  --sl-feed:transparent;--sl-nappy:transparent;--sl-med:transparent;--sl-sleep:transparent;--sl-pump:transparent;--sl-tummy:transparent;--sl-temp:transparent;
+  --on-sb:#14100b;--pill:rgba(0,0,0,.28);--pill1:#ecd9bd;--pill1-ink:#14100b;
+  --lua:#d9b36a;--lua-ink:#2a1c08;--lua-face:#c48a5e;--lua-aro:rgba(217,179,106,.16);--nuvem:transparent;--estrela:#8c7860;
+  --vidro:#a88a6c;--leite:#d68b5c;--tampa:#d68b5c;--leite-ink:#14100b;
+  --run-btn:#14100b;--run-ink:#ecd9bd;--run-sec:rgba(255,255,255,.26);--knob:#ecd9bd;--veu:#050302;
 }
 :root[data-theme=night][data-deep]{
-  --bg:#090604;--card:#140f0b;--ink:#c9b291;--mute:#8c7860;--line:#241b14;--btn:#1e1711;--fill:#1a140f;
-  --feed:#a86f4e;--sleep:#7a7fb0;--nappy:#4a8a82;--pump:#9c6a82;--med:#628c66;--temp:#b46b63;--note:#8c806c;--tummy:#9f8443;--sym:#9b7052;
+  --tema:#0d0906;--tema-ink:#c9b291;--tema-mute:#927d64;--arco:#7a7fb0;--pista:#241b14;
+  --bg:#090604;--card:#140f0b;--ink:#c9b291;--mute:#927d64;--line:#241b14;--btn:#1e1711;--fill:#1a140f;
+  --feed:#a86f4e;--sleep:#7a7fb0;--nappy:#4a8a82;--pump:#a46f88;--med:#628c66;--temp:#b46b63;--note:#8c806c;--tummy:#9f8443;--sym:#a2764f;
   --red:#d07468;--infobg:#151826;--action:#6f93c4;--poo:#a88a55;
+  --sf-feed:#23150c;--sk-feed:#c9a184;--si-feed:#a86f4e;--sb-feed:#a86f4e;
+  --sf-nappy:#0c1d1b;--sk-nappy:#96b8b3;--si-nappy:#4a8a82;--sb-nappy:#4a8a82;
+  --sf-med:#121e13;--sk-med:#a5bca6;--si-med:#628c66;--sb-med:#628c66;
+  --sf-sleep:#171929;--sk-sleep:#a9add0;--si-sleep:#7a7fb0;--sb-sleep:#7a7fb0;
+  --sf-pump:#23141c;--sk-pump:#c09bac;--si-pump:#a46f88;--sb-pump:#a46f88;
+  --sf-tummy:#211a0a;--sk-tummy:#bfac7f;--si-tummy:#9f8443;--sb-tummy:#9f8443;
+  --sf-temp:#26120f;--sk-temp:#cc9c96;--si-temp:#b46b63;--sb-temp:#b46b63;
+  --pill1:#c9b291;
+  --lua:#a88a55;--lua-ink:#1a1005;--lua-face:#a2764f;--lua-aro:rgba(168,138,85,.14);--estrela:#5e5040;
+  --vidro:#80694f;--leite:#a86f4e;--tampa:#a86f4e;--leite-ink:#090604;
+  --run-ink:#c9b291;--knob:#c9b291;
 }
-/* the attribute is repeated on purpose: the small-hours palette must win over the night and "even darker" rules */
-:root[data-dawn][data-dawn][data-dawn]{--bg:#000;--card:#0b0504;--ink:#dc563d;--mute:#d24c35;--line:#2a0f0a;--btn:#150806;--fill:#0b0504;
+/* the attribute is repeated on purpose: the small-hours palette must win over the night and "even darker" rules. Only reds over black */
+:root[data-dawn][data-dawn][data-dawn]{color-scheme:dark;
+  --tema:#0b0504;--tema-ink:#dc563d;--tema-mute:#d24c35;--arco:#a8412b;--pista:#1e0a06;
+  --bg:#000;--card:#0b0504;--ink:#dc563d;--mute:#d24c35;--line:#2a0f0a;--btn:#150806;--fill:#0b0504;
   --feed:#d65038;--sleep:#d65038;--nappy:#d65038;--temp:#d65038;--med:#d65038;--tummy:#d65038;--pump:#d65038;--note:#d65038;--red:#d65038;--amber:#dc563d;
   --sym:#d65038;--action:#d65038;--poo:#d65038;
-  --redbg:#1a0705;--amberbg:#0b0504;--infobg:#0b0504;--on:#000}
+  --redbg:#1a0705;--amberbg:#0b0504;--infobg:#0b0504;--on:#000;
+  --sf-feed:#1c0b07;--sk-feed:#e0654d;--si-feed:#d65038;--sb-feed:#d65038;
+  --sf-nappy:#210d08;--sk-nappy:#e0654d;--si-nappy:#d65038;--sb-nappy:#d65038;
+  --sf-med:#170805;--sk-med:#e0654d;--si-med:#d65038;--sb-med:#d65038;
+  --sf-sleep:#1c0b07;--sk-sleep:#e0654d;--si-sleep:#d65038;--sb-sleep:#d65038;
+  --sf-pump:#1c0b07;--sk-pump:#e0654d;--si-pump:#d65038;--sb-pump:#d65038;
+  --sf-tummy:#1c0b07;--sk-tummy:#e0654d;--si-tummy:#d65038;--sb-tummy:#d65038;
+  --sf-temp:#210d08;--sk-temp:#e0654d;--si-temp:#d65038;--sb-temp:#d65038;
+  --sl-feed:transparent;--sl-nappy:transparent;--sl-med:transparent;--sl-sleep:transparent;--sl-pump:transparent;--sl-tummy:transparent;--sl-temp:transparent;
+  --on-sb:#000;--pill:rgba(224,101,77,.1);--pill1:#d65038;--pill1-ink:#000;
+  --lua:#a8412b;--lua-ink:#1a0805;--lua-face:#c4553b;--lua-aro:rgba(168,65,43,.2);--nuvem:transparent;--estrela:#74291a;
+  --vidro:#b84a32;--leite:#e2654b;--tampa:#d65038;--leite-ink:#000;
+  --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;
+  --hue0:#d65038;--hue1:#d65038;--hue2:#d65038;--hue3:#d65038;--hue4:#d65038;--hue5:#d65038;
+}
 
 /* ---------- base ---------- */
 html{font-size:100%;background:var(--bg)}
@@ -164,9 +256,8 @@ select{appearance:auto}
 .run{flex-wrap:wrap}.run .t{flex:1 1 8rem}.run .rb{display:flex;gap:var(--s2);flex:0 1 auto;max-width:100%} /* the buttons go under the time when they do not fit beside it (T-26) */
 .run .t b{display:block;font-size:var(--t-hero);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .run .t span{font-size:var(--t-sub);font-weight:650}
-.run button{min-height:3.6rem;padding:0 var(--s4);border-radius:var(--r-md);background:rgba(255,255,255,.94);color:#1c1b22;font-weight:750;font-size:var(--t-body)}
-.run button.sec{background:rgba(0,0,0,.2);color:inherit}
-:root:is([data-theme=night],[data-dawn]) .run button.sec{background:rgba(255,255,255,.26)}
+.run button{min-height:3.6rem;padding:0 var(--s4);border-radius:var(--r-md);background:var(--run-btn);color:var(--run-ink);font-weight:750;font-size:var(--t-body)}
+.run button.sec{background:var(--run-sec);color:inherit}
 .btn.rep,.btn.morelog{margin-top:var(--s3);min-height:3.4rem;background:var(--card);color:var(--ink);border-radius:var(--r-lg);font-size:var(--t-body)}
 .btn.morelog{justify-content:space-between;padding:0 var(--s4)}
 .btn.urg{margin-top:var(--s4);color:var(--red)}
@@ -193,20 +284,20 @@ select{appearance:auto}
 .chips button{min-height:2.85rem;padding:0 var(--s4);border-radius:var(--r-full);background:var(--card);font-weight:650;font-size:var(--t-ui);display:inline-flex;align-items:center;gap:var(--s2);border:2px solid transparent}
 .chips button.on{background:var(--action);color:var(--on)}
 .chips button.warn{border-color:var(--red)}
-.sw{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:1px solid rgba(128,128,128,.7)}
+.sw{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:1px solid color-mix(in srgb,var(--grey) 70%,transparent)}
 /* segmented controls: .seg inside forms, .sub for the pages of a tab */
 .seg,.sub{display:flex;background:var(--btn);border-radius:var(--r-md);padding:2px;gap:2px}
 .sub{flex-wrap:wrap;margin:0 0 var(--s4)}
 .seg button,.sub button{flex:1;min-height:var(--tap);padding:0 var(--s3);border-radius:var(--r-sm);font-weight:600;font-size:var(--t-ui);color:var(--ink)}
 .sub button{flex:1 1 auto;padding:0 var(--s2);font-size:var(--t-sub)}
-.seg button.on,.sub button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.seg button.on,.sub button.on{background:var(--card);box-shadow:0 1px 3px color-mix(in srgb,var(--sombra) 12%,transparent),0 0 0 .5px color-mix(in srgb,var(--sombra) 4%,transparent)}
 :root[data-theme=night] :is(.seg,.sub) button.on{box-shadow:none}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:3.1rem;padding:var(--s1) .1rem;border-bottom:1px solid var(--line)}
 .tog:last-child{border:0}
-.tog input{appearance:none;-webkit-appearance:none;flex:none;width:3.2rem;height:1.95rem;border-radius:var(--r-full);background:var(--btn);position:relative;cursor:pointer;border:1.5px solid var(--line)}
-.tog input::after{content:"";position:absolute;top:.12rem;left:.14rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog input{appearance:none;-webkit-appearance:none;flex:none;width:3.2rem;height:1.95rem;border-radius:var(--r-full);background:var(--btn);position:relative;cursor:pointer;border:1.5px solid var(--mute)}
+.tog input::after{content:"";position:absolute;top:.12rem;left:.14rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px color-mix(in srgb,var(--sombra) 30%,transparent)}
 .tog input:checked{background:var(--med);border-color:var(--med)}
-.tog input:checked::after{transform:translateX(1.22rem)}
+.tog input:checked::after{transform:translateX(1.22rem);background:var(--on)}
 .big-num{font-size:3.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.02em}
 .step{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin:var(--s2) 0 var(--s3)}
 .step button{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--card);font-size:2rem;font-weight:600}
@@ -223,11 +314,11 @@ textarea{min-height:5.5rem;resize:vertical}
 .medrow .tog{flex:1 1 auto;border:0;padding:0}
 
 /* ---------- sheet, scrim, toast ---------- */
-#scrim{position:fixed;inset:0;z-index:8;background:rgba(10,8,20,.38);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#scrim{position:fixed;inset:0;z-index:8;background:color-mix(in srgb,var(--veu) 38%,transparent);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* the sheet springs up in 300 ms and drops back in 240 ms; the second shadow fills the gap left by the overshoot */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;container-type:inline-size;overscroll-behavior:contain;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
   padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;
-  transition:transform .24s cubic-bezier(.4,0,1,1),visibility .24s;box-shadow:0 -10px 40px rgba(0,0,0,.12),0 3rem 0 var(--bg)}
+  transition:transform .24s cubic-bezier(.4,0,1,1),visibility .24s;box-shadow:0 -10px 40px color-mix(in srgb,var(--sombra) 12%,transparent),0 3rem 0 var(--bg)}
 body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
 #sheet .grab{width:2.4rem;height:.32rem;border-radius:.2rem;background:var(--mute);opacity:.35;margin:0 auto .2rem;padding:var(--s2) 0;background-clip:content-box;box-sizing:content-box;touch-action:none;cursor:grab}
@@ -238,7 +329,7 @@ body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(
 #sheet p{margin-bottom:var(--s3)}
 #toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(5.4rem + env(safe-area-inset-bottom));z-index:12;max-width:33.5rem;margin:auto;min-height:3.4rem;
   display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);font-weight:650;color:var(--bg);
-  background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.18);
+  background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px color-mix(in srgb,var(--sombra) 18%,transparent);
   opacity:0;visibility:hidden;transform:translateY(1.2rem) scale(.96);transition:transform .5s var(--ease),opacity .3s var(--soft),visibility .5s;pointer-events:none}
 body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
 #sheet h4.apart{margin-top:calc(var(--s5) + var(--s5) + env(safe-area-inset-bottom))}
@@ -256,7 +347,7 @@ body.open:has(#sheet [data-a="lgsave"],#sheet .mdbar) #toast{top:calc(var(--s2) 
 /* a sheet is open: the message goes to the top, away from the buttons at the bottom of the sheet (T-38) */
 body.open #toast{top:calc(var(--s2) + env(safe-area-inset-top));bottom:auto;margin:0 auto}
 body.open #toast:not(:has(button)){pointer-events:none}
-#toast button{border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:rgba(128,128,128,.34)}
+#toast button{border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:color-mix(in srgb,var(--grey) 34%,transparent)}
 
 /* ---------- Diário: day, 24-hour clock, week ---------- */
 .daynav{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0 var(--s3)}
@@ -429,9 +520,8 @@ body.open #lbar{visibility:hidden}
 .lghd{display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;margin-bottom:var(--s3)}
 .lghd .lgheard{align-self:stretch}
 .lgheard{flex:1;max-height:6.5rem;overflow-y:auto;padding:.45rem .6rem;border-radius:10px;background:var(--card);line-height:1.6;font-size:.95rem;overscroll-behavior:contain}
-.lgheard span{border-radius:5px;padding:.05rem .15rem;background:var(--hb);box-shadow:inset 0 -2px 0 var(--hl)}
-.lgh0{--hb:rgba(66,133,244,.16);--hl:#4285f4}.lgh1{--hb:rgba(234,134,0,.17);--hl:#ea8600}.lgh2{--hb:rgba(24,160,96,.17);--hl:#18a060}
-.lgh3{--hb:rgba(200,60,160,.15);--hl:#c83ca0}.lgh4{--hb:rgba(0,150,170,.16);--hl:#0096aa}.lgh5{--hb:rgba(130,90,220,.16);--hl:#825adc}
+.lgheard span{border-radius:5px;padding:.05rem .15rem;background:color-mix(in srgb,var(--hl) 16%,transparent);box-shadow:inset 0 -2px 0 var(--hl)}
+.lgh0{--hl:var(--hue0)}.lgh1{--hl:var(--hue1)}.lgh2{--hl:var(--hue2)}.lgh3{--hl:var(--hue3)}.lgh4{--hl:var(--hue4)}.lgh5{--hl:var(--hue5)}
 .lgrow.lghue{border-left:4px solid var(--hl)}
 .lgtx textarea{flex:1;min-height:2.6rem;resize:vertical;margin:0}
 .lgwctx{font-size:var(--t-sub)}
@@ -500,7 +590,7 @@ html[data-size=xl] .quick .ico{flex:none;width:2.2rem;height:2.2rem}
 
 /* ---------- system settings ---------- */
 @media (prefers-contrast: more){
-  :root{--mute:var(--ink);--line:var(--ink)}
+  :root:root:root:root:root{--mute:var(--ink);--line:var(--ink);--tema-mute:var(--tema-ink)} /* over every theme and the night */
   .card,.btn,.pill,.chips button,input,select,textarea{outline:1px solid var(--ink);outline-offset:-1px}
 }
 @media (forced-colors: active){.btn,.pill,.chips button{border:1px solid ButtonText}}
@@ -586,7 +676,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
 .asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
 .askans .alert.tight{display:flex;flex-direction:column}.alert.tight>b{order:-2}.alert.tight>.row{order:-1}
-.askpend.pin{position:sticky;bottom:var(--bar,0px);z-index:1;box-shadow:0 -4px 14px rgba(0,0,0,.14)}
+.askpend.pin{position:sticky;bottom:var(--bar,0px);z-index:1;box-shadow:0 -4px 14px color-mix(in srgb,var(--sombra) 14%,transparent)}
 .asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
 .askchart{max-width:22rem;margin-top:var(--s1)}
 .askopts{flex-wrap:wrap;gap:var(--s2)}.askopts .btn{flex:1 1 auto}
@@ -607,21 +697,21 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askin{position:sticky;bottom:0;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) 0 var(--s1);background:var(--bg);margin-top:var(--s3)}
 .askin input{flex:1;min-width:0;min-height:var(--tap);border-radius:var(--r-full);border:1px solid var(--line);background:var(--card);padding:0 var(--s4);font-size:var(--t-body)}
 .askin button{width:var(--tap);height:var(--tap);border-radius:50%;display:grid;place-items:center;flex:none;background:var(--btn)}
-.askin.rec .mic{background:var(--temp);color:#fff}
+.askin.rec .mic{background:var(--temp);color:var(--on)}
 .link.askmiss{align-self:flex-end;background:none;border:0;color:var(--mute);font-size:var(--t-sub);text-decoration:underline;min-height:var(--tap);padding:0 var(--s2)}
 .askfoot{display:block;margin-top:var(--s2)}
 .alert.info.soft{border-left:.3rem solid var(--c)}
 .kv{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s1) 0;border-bottom:1px solid var(--line);font-size:var(--t-sub)}.kv:last-child{border-bottom:0}.kv b{text-align:right;overflow-wrap:anywhere}
 /* listening: the button pulses with the sound level */
-.rec .mic,.mic.rec,button.rec[data-a="lgwmic"],button.rec[data-a="mictest"],button.rec[data-a="askmic"]{background:var(--temp)!important;color:#fff!important;box-shadow:0 0 0 calc(.25rem + var(--lvl,0) * .6rem) color-mix(in srgb,var(--temp) 35%,transparent);animation:micpulse 1.1s ease-in-out infinite}
+.rec .mic,.mic.rec,button.rec[data-a="lgwmic"],button.rec[data-a="mictest"],button.rec[data-a="askmic"]{background:var(--temp)!important;color:var(--on)!important;box-shadow:0 0 0 calc(.25rem + var(--lvl,0) * .6rem) color-mix(in srgb,var(--temp) 35%,transparent);animation:micpulse 1.1s ease-in-out infinite}
 @keyframes micpulse{50%{box-shadow:0 0 0 calc(.5rem + var(--lvl,0) * .6rem) color-mix(in srgb,var(--temp) 15%,transparent)}}
 #lbar.rec input::placeholder,.askin.rec input::placeholder{color:var(--temp);opacity:1}
 .lgwheard{min-height:1.4rem;margin:.6rem 0 0;font-size:var(--t-body);font-weight:600;color:var(--temp)}
-#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + .5rem);z-index:45;width:min(34rem,calc(100% - 1rem));display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);background:var(--card);box-shadow:0 .4rem 1.4rem rgb(0 0 0 / .18);font-weight:600}
+#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + .5rem);z-index:45;width:min(34rem,calc(100% - 1rem));display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);background:var(--card);box-shadow:0 .4rem 1.4rem color-mix(in srgb,var(--sombra) 18%,transparent);font-weight:600}
 #updbar[hidden]{display:none}
-#micsmall{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8.5rem);z-index:44;max-width:calc(100% - 2rem);padding:.35rem .8rem;border-radius:999px;background:var(--card);color:var(--mute);font-size:.85rem;box-shadow:0 1px 4px rgb(0 0 0 / .15)}
+#micsmall{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8.5rem);z-index:44;max-width:calc(100% - 2rem);padding:.35rem .8rem;border-radius:999px;background:var(--card);color:var(--mute);font-size:.85rem;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra) 15%,transparent)}
 #micsmall[hidden]{display:none}
-.micask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--s4);background:rgb(0 0 0 / .45)}
+.micask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--s4);background:color-mix(in srgb,var(--veu) 45%,transparent)}
 .micask .card{max-width:24rem;display:flex;flex-direction:column;gap:var(--s3)}.micask .card p{margin:0}.micask .row .btn{flex:1}
 /* theme change crossfades */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--soft)}
@@ -629,7 +719,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 #lbar.busy .send{opacity:.45;pointer-events:none}
 /* continuous recording ("modo conversa", conversa.js) */
 .cvtop{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 .7rem}
-.cvdot{width:.7rem;height:.7rem;border-radius:50%;background:var(--red,#d33);animation:cvp 1.2s ease-in-out infinite}
+.cvdot{width:.7rem;height:.7rem;border-radius:50%;background:var(--red);animation:cvp 1.2s ease-in-out infinite}
 @keyframes cvp{50%{opacity:.35}}
 .cvtime{font-variant-numeric:tabular-nums;font-size:1.25rem;min-width:3.2rem}
 .cvwave{flex:1;display:flex;align-items:center;gap:2px;height:2.2rem}
@@ -660,7 +750,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .big-num input{font:inherit;color:inherit;width:4.2ch;text-align:center;background:transparent;border:0;border-bottom:3px solid var(--btn);border-radius:0;padding:0;margin:0;min-height:0}
 .big-num input:focus{outline:none;border-bottom-color:var(--action)}
 /* Guardar stays at the bottom of the sheet, above the keyboard */
-#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
+#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px color-mix(in srgb,var(--sombra) 25%,transparent)}
 
 /* ---------- encrypted backup (version 99) ---------- */
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
@@ -788,6 +878,8 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 /* 107 fim: cronometros */
 
 /* ---------- 107: temas ---------- */
+/* before the choice of colours is known (caixa.js sets it, the second file to run) nothing is painted in a colour that may not be the one */
+html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* 107 fim: temas */
 
 /* ---------- 107: hoje ---------- */
