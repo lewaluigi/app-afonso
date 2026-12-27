@@ -17,7 +17,7 @@ function foClean(o) {
 const foT = k => { const f = S().fo; return f && typeof f[k] === 'string' ? f[k].trim() : ''; };
 // The allergies and conditions of the profile, as they were written (saude.js); nothing is concluded from an empty list.
 function foAlg() {
-  return typeof sgList === 'function' && typeof sgLine === 'function' ? sgList().map(sgLine) : []; // (the format of settings.alg is only known there)
+  return typeof sgList === 'function' ? sgList().map(x => `${x.t} (${[x.k && (x.k === 'doença' ? 'doença' : 'alergia'), x.c === 'médico' ? 'dita pelo médico' : 'suspeita dos pais'].filter(Boolean).map(tr).join(', ')})`) : []; // (the format of settings.alg is only known there)
 }
 // Medicines: the ones that are set, with the hour the family wrote, and the last one recorded with its dose as it was written.
 function foMeds(now) {

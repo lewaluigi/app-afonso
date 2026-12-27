@@ -2221,7 +2221,6 @@ TR.push(
 ["a {d} às {a}", "on {d} at {a}", "el {d} a las {a}", "le {d} à {a}"],
 ["Começou {a}", "Started {a}", "Empezó {a}", "A commencé {a}"],
 ["{a}: desde {b}", "{a}: since {b}", "{a}: desde {b}", "{a} : depuis {b}"],
-["sem registo", "not recorded", "sin registro", "non noté"],
 ["sem registo de ter passado", "not recorded as over", "sin registro de que haya pasado", "fin non notée"],
 ["sem registo nas últimas 48 horas", "not recorded in the last 48 hours", "sin registro en las últimas 48 horas", "non noté ces 48 dernières heures"],
 ["Temperaturas em 48 horas", "Temperatures in 48 hours", "Temperaturas en 48 horas", "Températures en 48 heures"],
