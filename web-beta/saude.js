@@ -54,7 +54,7 @@ function saTake(d, sh) {
 }
 // true when something has to be corrected before it is saved (it is already said on the sheet)
 function saBad(r) {
-  if (!r.text) { badField('text', 'Escolhe um sintoma ou escreve o que viste'); return true; }
+  if (!r.text) { badField('text', 'Escreve alguma coisa'); return true; }
   if (r.end > Date.now() + 5 * MIN) { badField('end', 'A hora está no futuro'); return true; } return false;
 }
 // Own words that are a warning sign get the same notice as on the bar, with the numbers to call. It is saved already: nothing is asked to be logged.

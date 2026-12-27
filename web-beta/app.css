@@ -1093,6 +1093,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .sa-rx{display:block;overflow-wrap:anywhere}
 #sheet textarea[rows="2"]{min-height:4.5rem}
 #sg>h3,#sg>p{margin:var(--s3) var(--s4)}
+@container (max-width: 17rem){#sg>h3,#sg>p{margin-inline:var(--s3)}#sg>h3{font-size:min(var(--t-h3),7.4cqw)}}
 #sg>.btn{margin:var(--s2) var(--s4);width:calc(100% - 2*var(--s4))}
 /* 108 fim: saude */
 

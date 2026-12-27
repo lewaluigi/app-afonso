@@ -2226,7 +2226,6 @@ TR.push(
 ["sem registo nas últimas 48 horas", "not recorded in the last 48 hours", "sin registro en las últimas 48 horas", "non noté ces 48 dernières heures"],
 ["Temperaturas em 48 horas", "Temperatures in 48 hours", "Temperaturas en 48 horas", "Températures en 48 heures"],
 ["Procura ajuda urgente se houver", "Get urgent help if there is", "Busca ayuda urgente si hay", "Demande une aide urgente en cas de"],
-["Escolhe um sintoma ou escreve o que viste", "Choose a symptom or write what you saw", "Elige un síntoma o escribe lo que has visto", "Choisis un symptôme ou écris ce que tu as vu"],
 ["Atenção a este sinal", "Watch this sign", "Atención a esta señal", "Attention à ce signe"],
 ["O registo já está guardado.", "The entry is already saved.", "El registro ya está guardado.", "La note est déjà enregistrée."],
 ["Registar a temperatura", "Log the temperature", "Registrar la temperatura", "Noter la température"],
