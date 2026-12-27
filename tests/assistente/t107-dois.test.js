@@ -16,7 +16,7 @@ const pausa = (p, id) => so107(p, id => tmPause(id), id, 'pausa'), segue = (p, i
 const NOME = { breast: /A mamar|Peito/, sleep: /A dormir/, tummy: /bruços/i };
 // este telemóvel vê o cronómetro a contar, com a hora de início certa e no ecrã Hoje?
 async function ve(m, p, k, id, ini) {
-  const r = p.v >= nova ? await B.no(p, ([k, id]) => { const t = tmRun(k); return t && { id: t.id, ini: t.start, ms: t.ms, l: tmList().filter(x => x.id === id).length }; }, [k, id]) : await B.no(p, ([k, id]) => { const t = running(k === 'breast' ? 'feed' : k); return t && { id: t.id, ini: t.ts, ms: Date.now() - t.ts, l: 1 }; }, [k, id]);
+  const r = p.v >= nova ? await B.no(p, ([k, id]) => { const r = tmRun(k), t = r && tmView(r.id); return t && { id: t.id, ini: t.start, ms: t.ms, l: tmList().filter(x => x.id === id).length }; }, [k, id]) : await B.no(p, ([k, id]) => { const t = running(k === 'breast' ? 'feed' : k); return t && { id: t.id, ini: t.ts, ms: Date.now() - t.ts, l: 1 }; }, [k, id]);
   const tx = await B.hoje(p); ok(m, r && r.id === id && r.ini === ini && r.l === 1 && NOME[k].test(tx), { r, ini, tx: tx.slice(0, 300) });
 }
 const par = v => [[nova, v], [v, nova]], sentido = (a, b) => `${a.v} e ${b.v}`;

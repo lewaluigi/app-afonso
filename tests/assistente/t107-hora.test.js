@@ -33,13 +33,16 @@ async function hora(m, p, le) {
 // o maior tempo 0:00 ou 0:00:00 à vista, em segundos
 const maior = p => p.evaluate(() => { let o = null; for (const e of document.querySelectorAll(document.body.classList.contains('open') ? '#sheet *' : '#view *')) { const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), m = /^(?:(\d+):)?(\d{1,2}):(\d\d)$/.exec(t); if (!m || !e.getClientRects().length) continue; const f = parseFloat(getComputedStyle(e).fontSize), s = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]; if (!o || f > o.f) o = { f, s }; } return o && o.s; });
 
+// o tempo do peito na faixa de Hoje: no resto do ecrã há horas do dia maiores («Vitamina D 09:05»)
+const doPeito = p => p.evaluate(() => { for (const e of document.querySelectorAll('#view *')) { const m = /^(?:(\d+):)?(\d{1,2}):(\d\d)$/.exec(e.children.length ? '' : e.textContent.trim()); if (m && e.getClientRects().length && /^A mamar/.test(e.parentElement.innerText)) return (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]; } return null; });
+
 const cenas = {
   async antes() { const p = await telemovel(106, () => { A.breast({ v: 'L' }); tab = 'home'; render(true); }); await hora('controlo, a 106 com um peito a contar em Hoje', p, maior); },
-  async hoje() { const p = await telemovel(107, () => { for (const k of ['breast', 'pump', 'bottle']) if (!tmStart(k, { side: 'L' }).ok) throw new Error('não começou ' + k); tab = 'home'; render(true); }); await hora('T-107n1 Hoje, com peito, tirar leite e biberão a contar', p, maior); },
+  async hoje() { const p = await telemovel(107, () => { for (const k of ['breast', 'pump', 'bottle']) if (!tmStart(k, { side: 'L' }).ok) throw new Error('não começou ' + k); tab = 'home'; render(true); }); await hora('T-107n1 Hoje, com peito, tirar leite e biberão a contar', p, doPeito); },
   async ecra() {
     const p = await telemovel(107, () => { const r = tmStart('breast', { side: 'L' }); if (!r.ok) throw new Error('não começou'); rgTimer(r.r.id); tick(); });
     // quem está com o dedo ou o leitor de ecrã num botão não o perde de baixo
-    const b = p.getByRole('dialog').getByRole('button', { name: /^Pausa/ }); await b.focus(); await p.evaluate(() => { window.__b = document.activeElement; }); await p.clock.runFor(25000); ok('T-107n1 ecrã do cronómetro: o botão em que se está não é refeito em cada segundo', await p.evaluate(() => /Pausa/.test(document.activeElement.textContent) && document.activeElement === window.__b)); await p.evaluate(() => { window.__b = null; });
+    const b = p.getByRole('dialog').getByRole('button', { name: /^Pausa/ }); await p.clock.runFor(1000); /* (ao abrir, a folha fica com o foco) */ await b.focus(); await p.evaluate(() => { window.__b = document.activeElement; }); await p.clock.runFor(25000); ok('T-107n1 ecrã do cronómetro: o botão em que se está não é refeito em cada segundo', await p.evaluate(() => /Pausa/.test(document.activeElement.textContent) && document.activeElement === window.__b)); await p.evaluate(() => { window.__b = null; });
     await hora('T-107n1 ecrã do cronómetro aberto', p, maior);
   }
 };
