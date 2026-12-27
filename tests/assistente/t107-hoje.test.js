@@ -49,6 +49,11 @@ const T = {
     await seed(p, F(6, 3 * HOUR, NOW - 3.5 * HOUR)); v = await ver(p); ok('T-107-24 já passou: «pode estar na hora», sem ícone no passado', /Pode estar na hora de comer/.test(v.next || '') && !v.prox && /é uma estimativa/i.test(v.next || ''), v.next);
     await seed(p, [...F(6, 3 * HOUR, NOW - HOUR), { k: 'feed', m: 'breast', ts: NOW - 5 * MIN, segs: [{ s: 'R', a: NOW - 5 * MIN }] }]); v = await ver(p); ok('T-107-24 a mamar: sem estimativa', !v.velho && !v.next && /A mamar à direita/.test(v.cards.feed.s), v.cards.feed); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
+  // a estimativa aparece e desaparece sem mexer em nenhum botão, nas cinco línguas e no ecrã estreito
+  async parado({ b, url }) {
+    for (const [lang, w] of [['pt', 390], ['pt-BR', 390], ['en', 390], ['es', 390], ['fr', 390], ['pt', 320], ['es', 320], ['fr', 320]]) { const p = await phone(b, url, { lang, w }); await seed(p, Array.from({ length: 6 }, (_, i) => ({ k: 'feed', m: 'bottle', ts: NOW - HOUR - i * 162 * MIN, ml: 100, milk: 'formula' })));
+      const r = await p.evaluate(() => { const q = () => [...document.querySelectorAll('#view .hj-go,#view .hjc-h')].map(x => Math.round(x.getBoundingClientRect().top)).join(), a = q(), com = !!document.querySelector('.nextf'), f = adNextFeed; adNextFeed = () => null; render(true); const z = q(), sem = !document.querySelector('.nextf'); adNextFeed = f; return { a, z, com, sem }; }); ok(`T-107-24 ${lang} ${w}px: a estimativa não empurra nenhum botão`, r.com && r.sem && !!r.a && r.a === r.z, r); await p.context().close(); }
+  },
   // T-107-25: cada cartão com o último registo e há quanto tempo; tocar abre os botões, um cartão de cada vez, sempre com Anular
   async cartoes({ b, url }) {
     const p = await phone(b, url, { motion: 'reduce' }), base = [{ k: 'feed', m: 'bottle', milk: 'breast', ts: NOW - 66 * MIN, ml: 120 }, { k: 'nappy', ts: NOW - 47 * MIN, w: 1, d: 0 }, { k: 'nappy', ts: NOW - 200 * MIN, w: 0, d: 1 }, { k: 'temp', ts: NOW - 3 * HOUR, c: 36.8 }, { k: 'med', ts: at(9, 6), mid: 'm1', name: 'Vitamina D', dose: '3 gotas' }]; await seed(p, base);

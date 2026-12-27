@@ -948,8 +948,8 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj .alert.info .btn.pri{background:var(--action)} /* (it was white on white) */
 .hj .nextf,.hj-none{display:block;margin:var(--s2) 0 0;padding:0;text-align:center;font-size:var(--t-sub);line-height:1.35;color:var(--tema-ink)}
 .hj .nextf b,.hj-none span{display:block;font-size:var(--t-sub);font-weight:700;color:inherit}
-.hj .nextf small,.hj-none small{font-size:var(--t-cap);color:var(--tema-mute)}
-.hj-n{min-height:calc(var(--s2) + 1.35*(var(--t-sub) + var(--t-cap)))}
+.hj .nextf small,.hj-none small{display:block;font-size:var(--t-cap);color:var(--tema-mute)}
+.hj-n{display:flow-root;min-height:calc(var(--s2) + 1.35*(var(--t-sub) + var(--t-cap)))}
 .hj-b{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3)}
 .btn.hj-go{flex:1 1 8rem;min-height:3.5rem;border-radius:var(--r-lg);background:var(--action);color:var(--on);font-size:var(--t-h3);font-weight:700}
 .hj-cards,.hj-rest{position:relative;margin:0 calc(-1 * min(var(--s4),5vw))} /* (what #view has at its sides) */
@@ -988,7 +988,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 :root[data-dawn]:not([data-hoje]) #view{display:block}
 .hj.hj-see{margin-bottom:var(--s4);padding-bottom:var(--s3)}
 /* a narrow phone: how long ago gives way to what it was */
-@container (max-width: 20rem){.hjc-v{font-size:1.15rem}}
+@container (max-width: 20rem){.hjc-v{font-size:1.15rem}.hj-n{min-height:calc(var(--s2) + 1.35*(var(--t-sub) + 2*var(--t-cap)))}}
 /* very large letters: what is in the middle of the arc goes under it, and nothing stays side by side */
 @container (max-width: 17rem){
   .hj-mid{position:static;margin-top:var(--s2)}.hj-mid span{font-size:var(--t-body)}.hj-mid b{font-size:min(3rem,19cqw)}.hj-mid small{font-size:var(--t-cap)}.hj-mid strong{font-size:var(--t-h1)}
