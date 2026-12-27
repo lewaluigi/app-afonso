@@ -176,7 +176,7 @@ function paBack() {
 }
 // the button of the field with a code, in the sheet above or in Mais › Família e partilha
 async function paUse() {
-  const E = [...document.querySelectorAll(document.body.classList.contains('open') && $('#sheet #sy-code') ? '#sheet #sy-code' : '#view #sy-code')], el = E.find(x => x.value.trim()) || E[0]; if (!el) return;
+  const E = document.body.classList.contains('open') && $('#sheet #sy-code') ? [$('#sheet #sy-code')] : [...document.querySelectorAll('#sy-code')].filter(x => !x.closest('#sheet')), el = E.find(x => x.value.trim()) || E[0]; if (!el) return;
   invDraft = el.value.trim(); invView = false; const code = paCode(invDraft); paSay(el, null);
   if (!code) { const w = paWhy(invDraft); paSay(el, w); return toast(w[1] === GH_GONE ? GH_GONE : 'Esse código não é válido'); }
   if (/^AV2\./.test(code) && cloudOn()) { joinSheet(code); return; } // only to see: asks first, as the link does
