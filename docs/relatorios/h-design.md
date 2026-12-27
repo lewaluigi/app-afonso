@@ -154,3 +154,13 @@ Base cfbb726. Só mudaram `graficos.js` e `app.css`. O que é preciso noutros fi
 - Código novo: 45 de 45 (`h-saidas/14-grelha-depois.txt`).
 
 **Verificação** `node tools/verificar.js --parte desenho,graficos,numeros,facil,brasil,linguas --trabalhos 1`: 6 de 6 partes (`h-saidas/14-verificar.txt`). Nenhum resultado esperado mudou. Capturas: `capturas/h-14-antes-…` e `h-14-depois-…`.
+
+## Abertura da app (27/12)
+
+`SO=normal VOLTAS=20 node docs/relatorios/f-arranque.js 105=<pasta> 106=<pasta>`, saída em `h-saidas/arranque-106.txt`.
+
+- **105:** mediana de 123 ms. **106:** 131 ms, ou seja, mais 7 ± 4 ms.
+- **Antes da correção:** mais 10 ± 3 ms. A cor da barra e as sugestões do campo de escrita obrigavam o browser a calcular os estilos a meio da abertura; agora esperam que a app acabe de carregar.
+- **O que resta:** cerca de 105 KB a mais de código, estilos e traduções.
+- **Primeira pergunta ao assistente:** igual, cerca de 124 ms nas duas. A pergunta mais lenta passou de cerca de 25 para cerca de 40 ms.
+- Medido neste computador, não num telemóvel real.

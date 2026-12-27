@@ -396,7 +396,7 @@ function applyTheme() {
   const n = isNight(), h = new Date().getHours(), deep = n && h < 5 && LS.get('deep', true);
   document.documentElement.dataset.theme = n ? 'night' : 'day';
   document.documentElement.toggleAttribute('data-deep', !!deep);
-  themeBar();
+  lookSoon();
 }
 // the bar of the browser is the background of the app, in whatever palette is on
 function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f2f2f7'; }
@@ -421,6 +421,11 @@ function badField(n, msg) {
 function fieldOk() { const e = $('#err'); if (e) e.remove(); for (const x of document.querySelectorAll('#sheet [aria-invalid]')) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); } }
 // a hint that does not fit gives way to a shorter one; the whole of it is in the aria-label (T-31)
 const HINTS = { 'Escreve, fala ou pergunta': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala o que aconteceu': ['Escreve ou fala', 'Escreve'], 'Escreve ou fala a tua pergunta': ['A tua pergunta', 'Escreve'], 'Escreve uma pergunta': ['A tua pergunta', 'Escreve'], 'Outra quantidade (ml)': ['Outra (ml)'], 'Avó, Ama': ['Avó'] };
+// both need the styles worked out: once, right before the screen is painted, and while the app opens only after all of it is loaded
+let lookQ = 0; function lookSoon() {
+  if (lookQ) return; const go = () => { lookQ = requestAnimationFrame(() => { lookQ = 0; themeBar(); fitHints(document); }); };
+  if (document.readyState === 'complete') return go(); lookQ = 1; addEventListener('load', go, { once: true });
+}
 let hintCv;
 function fitHints(root) {
   for (const el of root.querySelectorAll('input[placeholder]')) {
@@ -489,7 +494,7 @@ function render(force) {
   setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
   document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
   setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
-  tick(); afterRender(); hSync(); fitHints(document);
+  tick(); afterRender(); hSync(); lookSoon();
 }
 function renderHdr() {
   const s = S(); document.title = s.name;
@@ -582,7 +587,7 @@ function vHome() {
 
   h += '</div>';
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
-  document.documentElement.toggleAttribute('data-dawn', dawn); themeBar();
+  document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
   const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), la = list('nappy')[0], lt = list('temp')[0], md = medList()[0], ns = nextSide();
   const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `Mama, ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão, ${dc(lf.ml || 0)}${UM} ml` : 'Sólidos') + ', às ' + hm(lf.ts) : '';
   const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;

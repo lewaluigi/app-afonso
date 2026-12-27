@@ -1,0 +1,45 @@
+20 voltas · 4 processadores · Intel(R) Xeon(R) Processor @ 2.10GHz · Node v22.23.5
+00:39:10 · carga 1.75 · volta 1 · 105: abertura normal 122 ms
+00:39:18 · carga 1.85 · volta 1 · 106: abertura normal 134 ms
+00:39:27 · carga 1.57 · volta 2 · 106: abertura normal 125 ms
+00:39:35 · carga 1.41 · volta 2 · 105: abertura normal 126 ms
+00:39:43 · carga 1.37 · volta 3 · 105: abertura normal 135 ms
+00:39:52 · carga 1.68 · volta 3 · 106: abertura normal 143 ms
+00:40:01 · carga 1.57 · volta 4 · 106: abertura normal 128 ms
+00:40:09 · carga 1.41 · volta 4 · 105: abertura normal 122 ms
+00:40:18 · carga 1.37 · volta 5 · 105: abertura normal 128 ms
+00:40:27 · carga 1.16 · volta 5 · 106: abertura normal 130 ms
+00:40:35 · carga 1.06 · volta 6 · 106: abertura normal 132 ms
+00:40:43 · carga 1.06 · volta 6 · 105: abertura normal 125 ms
+00:40:52 · carga 0.89 · volta 7 · 105: abertura normal 134 ms
+00:41:01 · carga 1.07 · volta 7 · 106: abertura normal 128 ms
+00:41:09 · carga 0.91 · volta 8 · 106: abertura normal 128 ms
+00:41:17 · carga 0.83 · volta 8 · 105: abertura normal 130 ms
+00:41:25 · carga 0.70 · volta 9 · 105: abertura normal 122 ms
+00:41:34 · carga 0.60 · volta 9 · 106: abertura normal 124 ms
+00:41:43 · carga 0.55 · volta 10 · 106: abertura normal 140 ms
+00:41:51 · carga 0.61 · volta 10 · 105: abertura normal 125 ms
+00:41:59 · carga 0.66 · volta 11 · 105: abertura normal 120 ms
+00:42:08 · carga 0.61 · volta 11 · 106: abertura normal 134 ms
+00:42:16 · carga 0.60 · volta 12 · 106: abertura normal 126 ms
+00:42:25 · carga 0.50 · volta 12 · 105: abertura normal 120 ms
+00:42:33 · carga 0.62 · volta 13 · 105: abertura normal 119 ms
+00:42:41 · carga 1.01 · volta 13 · 106: abertura normal 136 ms
+00:42:50 · carga 0.93 · volta 14 · 106: abertura normal 128 ms
+00:42:58 · carga 1.02 · volta 14 · 105: abertura normal 125 ms
+00:43:07 · carga 0.86 · volta 15 · 105: abertura normal 121 ms
+00:43:15 · carga 0.81 · volta 15 · 106: abertura normal 136 ms
+00:43:23 · carga 0.99 · volta 16 · 106: abertura normal 139 ms
+00:43:32 · carga 0.83 · volta 16 · 105: abertura normal 122 ms
+00:43:40 · carga 0.93 · volta 17 · 105: abertura normal 123 ms
+00:43:48 · carga 0.86 · volta 17 · 106: abertura normal 134 ms
+00:43:56 · carga 1.21 · volta 18 · 106: abertura normal 131 ms
+00:44:05 · carga 1.09 · volta 18 · 105: abertura normal 111 ms
+00:44:13 · carga 1.09 · volta 19 · 105: abertura normal 122 ms
+00:44:21 · carga 0.99 · volta 19 · 106: abertura normal 112 ms
+00:44:30 · carga 0.99 · volta 20 · 106: abertura normal 120 ms
+00:44:38 · carga 1.00 · volta 20 · 105: abertura normal 125 ms
+
+Abertura normal, já atualizada
+  105: mediana 123 · média 124 · mínimo 111 · máximo 135 · acima de 3000: 0 · diferença para a 105: 0 ± 0 ms
+  106: mediana 131 · média 130 · mínimo 112 · máximo 143 · acima de 3000: 0 · diferença para a 105: 7 ± 4 ms
