@@ -18,8 +18,9 @@ const rgTime = (ms, on, now) => `<b class="rgt"${on ? ` data-t0="${now - ms}"` :
 const rgWhen = (t, now) => (day0(t) === day0(now) ? '' : dmy(t) + ', ') + hm(t);
 
 // ----- what is counting, on Hoje: one line each, with a button to stop it -----
-function rgStrip(now) {
-  const L = tmList(now), V = VIEWER(), D = tmDupes().filter(([a, b]) => !rgStill.has(a.id + b.id)); let h = '';
+// skip: the kinds that already have their place on Hoje (the sleep, in the arc); a forgotten one is shown all the same, because it has to ask.
+function rgStrip(now, o = {}) {
+  const L = tmList(now).filter(x => !(o.skip || []).includes(x.kind) || rgLong(x)), V = VIEWER(), D = tmDupes().filter(([a, b]) => !rgStill.has(a.id + b.id)); let h = '';
   for (const [a, b] of D) h += `<div class="rgq" role="status"><p>${esc(tx('Há dois cronómetros de {a} a contar: um desde as {b} e outro desde as {c}. Qual fica?', { a: tr(RG[a.kind].n).toLowerCase(), b: rgWhen(a.start, now), c: rgWhen(b.start, now) }))}</p>${V ? '' : `<div class="rgr">${rgBtn('tmkeep', esc(tx('O das {a}', { a: hm(a.start) })), { id: a.id, v: b.id })}${rgBtn('tmkeep', esc(tx('O das {a}', { a: hm(b.start) })) + (hm(a.start) === hm(b.start) ? ' (2)' : ''), { id: b.id, v: a.id })}${rgBtn('tmboth', 'Ficam os dois', { v: a.id + b.id })}</div>`}</div>`;
   for (const x of L) {
     const K = RG[x.kind], q = rgLong(x), side = x.side ? ' · ' + (x.both ? tr('dois lados') : tr(sideName(x.side))) : '', name = tr(x.paused ? K.n : K.go) + side;
