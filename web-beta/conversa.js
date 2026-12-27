@@ -11,7 +11,15 @@ function cvNew(now) { now = now || Date.now(); return { segs: [], cur: '', fin: 
 const cvWords = t => String(t || '').trim().split(/\s+/).filter(Boolean);
 const cvKey = w => String(w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 // What the current session has heard so far (partial or final): the latest replaces the one before.
-function cvHear(s, text, final) { const t = String(text || '').replace(/\s+/g, ' ').trim(); if (t && !final) s.live = true; if (t || final) { s.cur = t; s.fin = !!final; } }
+// at: when each word was said, as near as the partial results tell: it is first seen after it is said, and words that come together
+// were said one after the other (about a third of a second each), never before what was already heard. A timer counts from there.
+function cvHear(s, text, final, now) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim(); if (t && !final) s.live = true; if (!t && !final) return;
+  s.cur = t; s.fin = !!final; now = now || Date.now(); const n = cvWords(t).length, at = s.at = (s.at || []).slice(0, n), prev = s.last || s.ts;
+  for (let i = at.length; i < n; i++) at.push(Math.min(now, Math.max(prev, now - 350 * (n - i)))); if (n) s.last = now;
+}
+// When the word number i of all the text was said.
+const cvWhen = (s, i) => [...(s.w || []), ...(s.at || [])][i] || s.last || s.ts;
 // The same session delivered twice (the same words, 2 or more, as the whole session before, as a final result with no
 // partial result before it: nobody was speaking) goes once. Nothing else is taken out: a person who says the same
 // words again ("pañal con pis. Pañal con pis, tomó un baño") is heard word by word, and means them.
@@ -24,9 +32,9 @@ function cvEnd(s, err, now) {
   now = now || Date.now();
   let t = s.cur.trim(); const partial = !!t && !s.fin;
   if (t && !s.live && s.segs.length && cvOverlap(s.segs[s.segs.length - 1], t)) t = '';
-  if (t) s.segs.push(t);
+  if (t) { s.segs.push(t); s.w = (s.w || []).concat(s.at || []); }
   if (t || err || now - s.ts > 300) s.diag.push({ n: s.diag.length + 1, ms: now - s.ts, words: cvWords(t).length, err: err || '', partial });
-  s.cur = ''; s.fin = false; s.live = false; s.ts = now;
+  s.cur = ''; s.fin = false; s.live = false; s.at = []; s.last = 0; s.ts = now;
 }
 // Words that never end a sentence (articles, prepositions, "e"…): a session that ends on one was cut by a pause in
 // the middle of a sentence, and the next one goes on with it, without a full stop.
@@ -62,23 +70,25 @@ function cvOpen() {
   try { openSheet(`<h3>A ouvir<button class="btn sm" data-a="cvcancel">Cancelar</button></h3>
     <div class="cvtop"><span class="cvdot" aria-hidden="true"></span><b class="cvtime" data-notr>0:00</b><div class="cvwave" aria-hidden="true">${'<i></i>'.repeat(bars)}</div></div>
     <div class="cvtext" id="cvtext" aria-live="polite"><span class="mute">Fala à vontade, com pausas. Toca em Parar quando acabares.</span></div>
+    <div id="valive" hidden></div>
     <p class="cvwarn warn" hidden></p>
     <button class="btn pri wide" data-a="cvstop">Parar e perceber</button>`); } catch (e) { toast('A gravação não abriu. Toca outra vez no microfone.'); throw e; }
   const sh = $('#sheet'), run = cvRun = { t0: Date.now(), mode: '', lv: new Array(bars).fill(0), hidden: 0, warned: false, lock: null };
   const txt = sh.querySelector('#cvtext'), tm = sh.querySelector('.cvtime'), wv = [...sh.querySelectorAll('.cvwave i')], warn = sh.querySelector('.cvwarn');
   const draw = () => wv.forEach((b, k) => { b.style.height = Math.round(8 + run.lv[k] * 92) + '%'; });
   const push = v => { run.lv.push(Math.max(0, Math.min(1, +v || 0))); run.lv.shift(); draw(); };
-  cvAwake(true);
+  cvAwake(true); if (typeof vaNew === 'function') { vaNew(run.t0).live = true; }
   const bar = $('#lbar');
   run.mic = micStart({ cont: true, interim: true, quiet: true, btn: bar && bar.querySelector('.mic'), box: bar,
     onLevel(v) { run.lvSeen = true; push(v); },
-    onText(t) { run.text = t; if (txt) { txt.textContent = t; txt.scrollTop = txt.scrollHeight; } if (!run.lvSeen) push(0.35 + Math.random() * 0.5); },
+    onText(t) { run.text = t; if (txt) { txt.textContent = t; txt.scrollTop = txt.scrollHeight; } if (!run.lvSeen) push(0.35 + Math.random() * 0.5); cvTimers(run); },
     onEnd(text, err) { cvDone(run, text, err); } });
   if (!run.mic) { cvRun = null; cvAwake(false); closeSheet(); return; }
   run.tick = setInterval(() => {
     const el = Date.now() - run.t0;
     if (tm) tm.textContent = cvMs(el);
     if (!run.lvSeen) push(run.lv[run.lv.length - 1] * 0.6);
+    cvTimers(run);
     // the sheet was closed another way (back, outside): nothing is kept
     // (only when the sheet is really closed, twice in a row: another sheet over it, or a moment of the screen
     // changing, never ends the recording)
@@ -88,6 +98,11 @@ function cvOpen() {
     if (!run.warned && el >= cvWarnAt()) { run.warned = true; if (warn) { warn.textContent = tr('Faltam 30 segundos. A gravação para aos 5 minutos.'); warn.hidden = false; } if (typeof haptic === 'function') haptic(); }
     if (!run.mode && el >= cvMax()) { run.mode = 'go'; run.limit = true; if (micCur) micCur.stop('5 minutos'); }
   }, 250);
+}
+// "Põe um timer para o peito" in the middle of the recording: it starts at once (vozacoes.js) and the recording goes on.
+function cvTimers(run) {
+  const s = run.mic && run.mic.cv; if (run.mode || !s || typeof vaLive !== 'function') return;
+  try { const t = cvText(s, true); if (!t) return; const n = vaLive(t, i => cvWhen(s, i), !s.cur); if (n) micLog('timer', n + ' · ' + cvMs(Date.now() - run.t0)); vaDraw(); } catch (e) { micLog('error', 'timer: ' + e.message); }
 }
 function cvVisible() {
   if (!cvRun) return;
@@ -100,7 +115,7 @@ function cvDone(run, text, err) {
   if (cvRun === run) cvRun = null;
   const d = run.mic && run.mic.cv, diag = d ? { t: run.t0, ms: Date.now() - run.t0, engine: (LS.get('micEngine', {}) || {}).engine || '', segs: d.diag.slice(-60), words: cvWords(text).length, err: err || '', hidden: !!run.hidden, mode: run.mode || 'error' } : null;
   if (diag) { LS.set('cvDiag', diag); micLog('conversa', `${diag.segs.length} sessões · ${cvMs(diag.ms)} · ${diag.words} palavras${err ? ' · ' + err : ''}`); }
-  if (run.mode === 'cancel') { if ($('#cvtext')) closeSheet(); toast('Gravação cancelada. Nada foi guardado.'); return; }
+  if (run.mode === 'cancel') { if ($('#cvtext')) closeSheet(); if (typeof vaDone === 'function' && VT && VT.did.some(d => d.ok && !d.undone && !d.quiet)) { vaToast(); const m = $('#toast span'); if (m) m.prepend(tr('Gravação cancelada. Isto já estava feito:') + ' '); } else toast('Gravação cancelada. Nada foi guardado.'); return; }
   text = String(text || '').trim();
   // stopped by Android (the screen locked, an error): what was heard is kept, and the reason is said
   const lost = !run.mode && (run.hidden || err);
@@ -108,6 +123,7 @@ function cvDone(run, text, err) {
   // (nothing said about the recording may stop what was heard from being read)
   try { if (lost) micNotice(run.hidden ? 'Com o ecrã bloqueado, o Android parou o microfone. Percebi o que ouvi até aí.' : 'O microfone parou antes do tempo. Percebi o que ouvi até aí.');
   else if (run.limit) toast('Chegou aos 5 minutos. Percebi o que ouvi.'); } catch (e) { }
+  if (d && typeof VT !== 'undefined' && VT) VT.when = i => cvWhen(d, i);
   lgTalk(text);
 }
 // "A perceber…" while the whole text is read (and Gemini Nano, when there is one).
@@ -123,4 +139,4 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   cvstop() { if (!cvRun || cvRun.mode) return; cvRun.mode = 'go'; const b = $('#sheet [data-a="cvstop"]'); if (b) { b.disabled = true; b.textContent = tr('A perceber…'); } if (micCur) micCur.stop('Parar e perceber'); else cvDone(cvRun, cvRun.text || '', ''); },
   cvcancel() { if (!cvRun) return closeSheet(); cvRun.mode = 'cancel'; if (micCur) micCur.stop('Cancelar'); else cvDone(cvRun, '', ''); }
 });
-if (typeof module === 'object' && module.exports) module.exports = { cvNew, cvHear, cvEnd, cvText, cvOverlap, cvWords };
+if (typeof module === 'object' && module.exports) module.exports = { cvNew, cvHear, cvEnd, cvText, cvOverlap, cvWords, cvWhen };
