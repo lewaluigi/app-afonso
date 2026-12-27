@@ -24,7 +24,7 @@ const EXCECOES = [
 ];
 const semNotas = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')), achados = s => [HEX, FUN, NOME].flatMap(r => [...s.matchAll(r)]).map(m => [s.slice(0, m.index).split('\n').length, m[0].slice(-60)]);
 // o CSS sem os blocos de definições: regras que começam por :root e só têm nomes (--x)
-function foraDasDefinicoes(css) { return semNotas(css).replace(/(?<=^|\})(\s*)(:root(?:\[[^\]]+\])*)\{([^{}]*)\}/g, (m, sp, sel, corpo) => sp + sel + '{' + corpo.replace(/(?<=^|;|\{)(\s*)--[\w-]+:[^;]*/g, x => x.replace(/[^\n]/g, ' ')) + '}'); }
+function foraDasDefinicoes(css) { return semNotas(css).replace(/(?<=^|\})(\s*)((?::root(?:\[[^\]]+\])*|\.th-\w+)(?:,\.th-\w+)?)\{([^{}]*)\}/g, (m, sp, sel, corpo) => sp + sel + '{' + corpo.replace(/(?<=^|;|\{)(\s*)--[\w-]+:[^;]*/g, x => x.replace(/[^\n]/g, ' ')) + '}'); }
 
 const T = {
   // T-107c1: nenhuma cor fora das definições de app.css
