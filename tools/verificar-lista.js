@@ -70,6 +70,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107: voz
   // 107 fim: voz
   // 107: android
+  add('app', 't107-android', ['node', A('t107-android')]);
   // 107 fim: android
   // 107: linguas
   // 107 fim: linguas

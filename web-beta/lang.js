@@ -1969,6 +1969,16 @@ TR.push(
 // 107 fim: voz
 // 107: android
 TR.push(
+["Em pausa. Continua na app.", "Paused. Resume in the app.", "En pausa. Sigue en la app.", "En pause. Reprends dans l'app."],
+["Tirar leite à esquerda", "Pumping, left side", "Extracción, lado izquierdo", "Tirage, côté gauche"],
+["Tirar leite à direita", "Pumping, right side", "Extracción, lado derecho", "Tirage, côté droit"],
+["Tirar leite dos dois lados", "Pumping, both sides", "Extracción, los dos lados", "Tirage, des deux côtés"],
+["Extração terminada", "Pumping finished", "Extracción terminada", "Tirage terminé"],
+["Biberão a contar", "Bottle timer running", "Biberón en curso", "Biberon en cours"],
+["Toca para terminar e dizer a quantidade", "Tap to finish and enter the amount", "Toca para terminar e indicar la cantidad", "Touche pour terminer et indiquer la quantité"],
+["Cronómetro por identificar", "Timer without a type", "Cronómetro sin identificar", "Chronomètre à identifier"],
+["Toca para dizer de que é", "Tap to say what it is for", "Toca para decir de qué es", "Touche pour dire à quoi il sert"],
+["Este telemóvel está em modo Só ver", "This phone is in View only mode", "Este teléfono está en modo Solo ver", "Ce téléphone est en mode Lecture seule"]
 );
 // 107 fim: android
 // 107: linguas
