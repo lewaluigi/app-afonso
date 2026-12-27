@@ -76,6 +76,8 @@ msnew | logo | quero medir outra vez
 msyes:* | passo | ~sim, 5,2 kg
 mskeep | passo | ~é mesmo 52 kg
 msfix | passo | corrigir o número
+msfgo | passo | guardar; sim
+msfno | passo | agora não; não
 msswap | passo | sim, trocar; sim
 msasis | passo | não, está certo; não
 msskip | passo | ~saltar esta medida

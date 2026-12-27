@@ -5,6 +5,7 @@ nbclose | fecha o quadradinho das hipóteses; não muda nada
 chip:* | marca um valor dentro da folha de edição; a voz diz o valor na própria frase
 tset:* | põe um valor no campo da temperatura; a voz diz a temperatura
 tstep:* | acerta a temperatura uma décima de cada vez; a voz diz a temperatura
+mednm:* | escreve no campo um nome de medicamento já usado; a voz diz o nome na própria frase
 tago:* | recua a hora do campo; a voz diz a hora
 tagy | recua o dia do campo; a voz diz o dia
 campo:folha | campo de uma folha de edição; a voz diz o valor na própria frase

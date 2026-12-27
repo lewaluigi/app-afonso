@@ -2401,6 +2401,9 @@ TR.push(
 // 108 fim: voz
 // 108: geral
 TR.push(
+  ["Medidas ao nascer", "Measurements at birth", "Medidas al nacer", "Mesures à la naissance"],
+  ["É tudo opcional. Escreve só o que souberes: o que ficar vazio não conta. Podes mudar depois, no Perfil do bebé e no Crescimento.", "It is all optional. Write only what you know: what stays empty does not count. You can change it later, in Baby profile and in Growth.", "Todo es opcional. Escribe solo lo que sepas: lo que quede vacío no cuenta. Puedes cambiarlo después, en Perfil del bebé y en Crecimiento.", "Tout est facultatif. N'écris que ce que tu sais : ce qui reste vide ne compte pas. Tu peux le modifier plus tard, dans Profil du bébé et dans Croissance."],
+  ["Medicamentos já dados", "Medicines already given", "Medicamentos ya dados", "Médicaments déjà donnés"]
 );
 // 108 fim: geral
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }

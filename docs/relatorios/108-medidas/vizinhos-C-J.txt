@@ -1,0 +1,46 @@
+$ node tools/verificar.js --parte t108-menos,facil,soaqui,... --tudo   (27/12/2026, local)
+Verificar <pasta>/s108
+23 partes, 4 ao mesmo tempo · saídas em /tmp/verificar-x3s87l
+
+✓ salvar-1                   51 s  29/29 passaram
+✓ salvar-2                   90 s  31/31 passaram
+✓ salvar-4                   54 s  14/14 passaram
+✓ salvar-3                  114 s  29/29 passaram
+✓ t107-hora-hoje             72 s  7/7 passaram
+✓ t107-hora-ecra            146 s  8/8 passaram
+✓ t108-inventario           290 s  218/218 ok
+✓ medicamentos              210 s  Medicamentos (104): 3130/3130
+✓ t107-toques-1             195 s  74/74 passaram
+✓ t107-toques-2             129 s  62/62 passaram
+✓ t107-toques-3              99 s  59/59 passaram
+✓ app                       121 s  36/36 verificações passaram
+✓ soaqui                     66 s  29/29 passaram
+✓ registo                   103 s  77/77 verificações passaram
+✓ caca-casos-1               68 s  15/15
+✓ caca-casos-2               39 s  12/12
+✓ dados12-verificacao        89 s  14/14 passaram
+✓ medidas                    70 s  Medidas impossíveis (T-104p): 241/241
+✗ t108-menos                  1 s  0/1 ok
+✓ t108-inventario-voz         4 s  3/3 ok
+✓ aviso-registo             106 s  Registo na ajuda (T-105n): 167/167
+✓ facil                     660 s  820/820 verificações passaram
+✓ linguas                   537 s  1043859 textos verificados · 0 com palavras de outra língua
+
+22 de 23 partes passaram em 1101 s
+
+O QUE FALHOU
+
+✗ t108-menos (zona base): falha, exit 1
+  para repetir: node tests/assistente/t108-menos.test.js <endereço da app>
+  saída inteira: /tmp/verificar-x3s87l/t108-menos.txt
+    ✗ http://127.0.0.1:45669/: acabou · "T[k] is not a function"
+saida 1
+
+# t108-menos: estava mal registado na lista; corrigido e repetido:
+Verificar <pasta>/s108
+1 partes, 4 ao mesmo tempo · saídas em /tmp/verificar-HzoVYo
+
+✓ t108-menos                 64 s  77/77 ok
+
+1 de 1 partes passaram em 64 s
+TUDO CERTO

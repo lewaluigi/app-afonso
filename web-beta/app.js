@@ -443,6 +443,7 @@ function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="g
 function closeSheet() {
   if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); else if (pendingJoin) { pendingJoin = ''; recs.get('settings') ? A.who() : welcome(); } return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
+  const mf = document.body.classList.contains('open') && !!$('#sheet #ms-first'); if (mf) setTimeout(svFirst); // the first measurements closed without an answer: the copies are still to be said
   const said = mdLost(); if (typeof askLost === 'function') askLost(said); document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
@@ -875,11 +876,18 @@ function fieldHtml(x, r) {
     case 'col': return `<div class="f"><span>${x.l}</span><div class="chips" data-n="${x.n}" data-val="${esc(v || '')}">${COLS.map(([k, c, l, w]) => `<button data-a="chip" data-v="${k}" class="${v === k ? 'on' : ''} ${w ? 'warn' : ''}"><i class="sw" style="background:${c}"></i>${l}${w ? '<span aria-hidden="true"> ⚠</span>' : ''}</button>`).join('')}</div><small>Vermelho, preto (depois dos dias do mecónio) e branco/pálido ficam assinalados: contacta o médico.</small></div>`;
   }
 }
+// a new medicine: the names already given in the last 90 days, one button each. Only the name: the dose is never filled in (T-108-30)
+function medNames() {
+  const has = new Set(S().meds.map(m => pdName(m.name))), L = [];
+  for (const r of list('med').filter(r => r.name && Date.now() - r.ts < 90 * DAY).sort((a, b) => b.ts - a.ts)) { const k = pdName(r.name); if (!k || has.has(k)) continue; has.add(k); L.push(r.name); if (L.length === 6) break; }
+  return L.length ? `<div class="chips mednm" role="group" aria-label="Medicamentos já dados">${L.map(n => `<button data-a="mednm" data-v="${esc(n)}" data-notr>${esc(n)}</button>`).join('')}</div>` : '';
+}
+let agoOne = false; // "Há 5 min" was the only change on the sheet of a saved record: it is saved at once, with "Anular" (T-108-31)
 function editSheet(r, isNew) {
   draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>${isNew && draft.k === 'pump' ? '<button class="btn wide" data-a="tmkind" data-v="pump">Começar o cronómetro</button>' : ''}
-    ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
+    ${fields(draft).map(x => fieldHtml(x, draft) + (isNew && draft.k === 'med' && x.n === 'name' ? medNames() : '')).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="delask">Apagar</button>'}</div>`);
   draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
@@ -1042,7 +1050,7 @@ const A = {
   settheme(d) { LS.set('theme', d.v); themed(() => { applyTheme(); render(true); }); },
   who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--action)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
-  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) svFirst(); },
+  setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) msFirst(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
   setflag(d) { if (d.k === 'simple') LS.set('simple', d.v === '1'); render(true); },
   setshift(d) { if (VIEWER()) return; if (tuOn()) return toast('O horário do turno está ligado: muda-o, ou usa «Passar o turno»'); setS({ shift: carers().includes(d.v) ? d.v : '', tur: { ...S().tur, e: Date.now() } }); scheduleNativeSoon(); render(true); },
@@ -1108,7 +1116,8 @@ const A = {
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); tuUndo(d.id); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
-  tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
+  mednm(d) { const el = $('#sheet [name="name"]'), o = $('#sheet [name="dose"]'); if (!el) return; el.value = d.v; el.dispatchEvent(new Event('input', { bubbles: true })); fieldOk(); if (o) o.focus({ preventScroll: true }); haptic(); },
+  tago(d) { const el = $(`#sheet [name="${d.n}"]`); let one = false; if (el && d.n === 'ts' && draft && !draftNew && draft0 && $('#sheet [data-a="save"]')) { readDraft(); one = Object.keys({ ...draft, ...draft0 }).every(k => k === 'ts' || k === 'end' && draft.k === 'feed' || sameV(draft[k], draft0[k])); } if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } if (one) { agoOne = true; try { A.save(); } finally { agoOne = false; } } else haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
@@ -1125,7 +1134,7 @@ const A = {
     if (r.k === 'stash' && !(r.ml > 0)) return badField('ml', 'Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
     if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return badField('kg', 'Indica pelo menos uma medida'); if (msForm(r, () => A.save(), draftNew ? null : draft0)) return; // (grams in the kilos, millimetres, values in the wrong place: asked first)
-    if (r.k === 'sym' && saBad(r)) return; if (r.k === 'note' && !r.text && !r.mood) return badField('text', 'Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id), was = cur && { ...cur }; if (!cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r }))) put(r); haptic(); toast(EVENT_KINDS.includes(r.k) && r.ts ? tx('Guardado: {a}', { a: savedText(r) }) : 'Guardado'); saAfter(r, was); }, // (nothing changed: nothing is written over what another phone may have changed)
+    if (r.k === 'sym' && saBad(r)) return; if (r.k === 'note' && !r.text && !r.mood) return badField('text', 'Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id), was = cur && { ...cur }, wr = !cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r })); if (wr) put(r); haptic(); toast(EVENT_KINDS.includes(r.k) && r.ts ? tx('Guardado: {a}', { a: savedText(r) }) : 'Guardado', agoOne && wr ? r.id : '', true); saAfter(r, was); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
   delno() { const b = $('#sheet .savebar'); if (b && b.dataset.was) { b.innerHTML = b.dataset.was; b.style.flexWrap = ''; trDom(b); const c = $('[data-a="delask"]', b); if (c) c.focus({ preventScroll: true }); } else { document.body.classList.remove('open'); } },
@@ -1167,7 +1176,7 @@ document.addEventListener('click', e => {
   if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
   A[b.dataset.a](b.dataset, b, e);
 });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a], [role=button][data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a], [role=button][data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Enter' && !e.isComposing && !e.repeat && !VIEWER()) { if (e.target.id === 'tv') { e.preventDefault(); A.tsave(); } else if (e.target.id === 'ml-custom') { e.preventDefault(); A.bottle({ v: 'custom' }); } } if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;

@@ -114,6 +114,7 @@ module.exports = ({ add, app, A, V }) => {
   // 108: voz
   // 108 fim: voz
   // 108: geral
+  add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques
   // 108 fim: geral
   // 108: ensaios
   // (o que espera pelas partes fica fora até elas se juntarem: t108-dois espera, t108-versoes aberto*, t108-toques e t108-historias; t108-arranque compara tempos e corre sozinho, à mão)
