@@ -474,7 +474,7 @@ function mdQuote(r) { const t = mdSaid(); if (t.length <= 260) return t; const w
 function mdAsk() {
   const bot = mdCur.bottle != null, r = bot ? lgDraft[mdCur.bottle] : null, who = bot ? mdMilkOr() : [];
   openSheet(`<h3>${bot ? 'Leite ou medicamento?' : 'Falta uma toma?'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
-    <p class="mdbig" data-notr>${esc(bot ? tx('{a} ml: foi leite ou um medicamento?', { a: dc(r.ml) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
+    <p class="mdbig" data-notr>${esc(bot ? typeof qtDrops === 'function' && qtDrops(r) ? tx('{a}: foi leite ou um medicamento?', { a: qtGt(r.ml) }) : tx('{a} ml: foi leite ou um medicamento?', { a: dc(r.ml) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
     <div class="row savebar mdbar"><button class="btn mdb" data-a="mdno">${bot ? 'Foi leite' : 'Não houve toma'}</button><button class="btn pri mdb" data-a="mdyes"${bot && who.length === 1 && who[0] ? ` data-v="${esc(who[0])}" data-notr>${esc(who[0])}` : `>${bot ? 'Medicamento' : 'Registar toma'}`}</button></div>${bot ? '<button class="btn wide" data-a="mdskip">Não gravar esta quantidade</button>' : ''}`);
   if (bot && lgHands()) lgSay($('#sheet .mdbig').textContent);
 }
@@ -530,6 +530,10 @@ function mdGo(d) {
   const t = mdTwin(r, i), seen = d && d.v || ''; if (t && (t.id || 'x') !== seen) return mdOpen(i); // the hour or the name written now fall on another one
   r._mdok = mdSign(r); mdNext();
 }
+// the amount asked about was not milk: the milk of the list goes back to the amount it had, a bottle said with none stays with none, and what came only from that amount goes away
+function mdNoMilk() { const b = lgDraft[mdCur.bottle]; if (typeof qtOwn === 'function' && qtOwn(b)) mdOld(b); else lgDraft.splice(mdCur.bottle, 1); }
+function mdOld(b) { if (b._ml0) { b.ml = b._ml0; b._qt = b._qt0; } else { delete b.ml; delete b._qt; } delete b._ml0; delete b._qt0; delete b._qu; }
+function mdList() { mdCur = null; lgCtx.edited = true; lgSheet(); }
 Object.assign(EXTRA_ACTIONS, {
   mdheard(d) { mdPick(d.v, false); },
   mdother() { mdPick('', false); const e = $('#mddose'); if (e) e.focus(); },
@@ -538,11 +542,12 @@ Object.assign(EXTRA_ACTIONS, {
   mddrop() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; if (!r) return; for (const m of mdNames().list) if (mdIs(r, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); (lgCtx.mdNo = lgCtx.mdNo || []).push(''); lgDraft.splice(mdCur.i, 1); lgCtx.edited = true; mdNext(true); },
   mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value.trim(), none: !!$('#sheet .mdpick [data-a="mdnodose"].pri') }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
   mdback() { mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
-  mdno() { if (!mdCur) return; if (mdCur.bottle != null) lgDraft[mdCur.bottle]._mdmilk = 1; else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; mdNext(); },
-  mdskip() { if (!mdCur || mdCur.bottle == null) return; lgDraft.splice(mdCur.bottle, 1); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; mdNext(true); },
+  mdno() { if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle]; if (typeof qtDrops === 'function' && qtDrops(b)) mdOld(b); else b._mdmilk = 1; delete b._ml0; delete b._qt0; } else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; if (mdCur.list) return mdList(); mdNext(); },
+  mdskip() { if (!mdCur || mdCur.bottle == null) return; const l = mdCur.list; mdNoMilk(); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; if (l && lgDraft.length) return mdList(); mdNext(true); },
   mdyes(d) {
     if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
-      if (key) { const ml = b.ml; b._mdmilk = 1; if (lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) lgDraft.splice(mdCur.bottle, 1); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml); } // (the medicine is there already: one dose, not two)
+      const ml = b.ml, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; const own = typeof qtOwn === 'function' && qtOwn(b); if (key) { if (own || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
+      if (own) { mdNoMilk(); return qtMed(N.length === 1 ? N[0].name : '', ml, gt); }
       lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
     EXTRA_ACTIONS.mdadd({ v: mdCur.ask.name });
   },
@@ -556,7 +561,7 @@ Object.assign(EXTRA_ACTIONS, {
 // ---------- where the rest of the app meets it ----------
 const MD_YN = /^(?:sim|s|yes|yeah|yep|si|oui|ok|okay|d'accord|claro|certo|confirmo|confirma|confirmar|confirm|je confirme|guarda|guardar|save|vale|nao|no|nope|non)[.!, ]*$/;
 // what is said to correct the draft is part of the sentence
-{ const vf0 = vfAnswer; vfAnswer = function (text) { const c = lgCtx; if (!c) return vf0(text); if (MD_YN.test(mdFlat(text).trim())) return false; /* "sim" alone is an answer, never a new name */ const n = (c.said2 = c.said2 || []).push(String(text || '')); const r = vf0(text); if (!r) c.said2.splice(n - 1, 1); if (!r && mdOnlyNum(text) && lgDraft.some(x => x.k === 'med' && !mdOk(x))) { const m = tr('Falta a dose. Escolhe-a no ecrã.'); toast(m); if (lgHands()) lgSay(m); return true; } return r; }; }
+{ const vf0 = vfAnswer; vfAnswer = function (text) { const c = lgCtx; if (!c) return vf0(text); if (MD_YN.test(mdFlat(text).trim())) return false; /* "sim" alone is an answer, never a new name */ const n = (c.said2 = c.said2 || []).push(String(text || '')); const r = typeof qtList === 'function' ? qtList(text, vf0) : vf0(text); if (!r) c.said2.splice(n - 1, 1); if (!r && mdOnlyNum(text) && lgDraft.some(x => x.k === 'med' && !mdOk(x))) { const m = tr('Falta a dose. Escolhe-a no ecrã.'); toast(m); if (lgHands()) lgSay(m); return true; } return r; }; }
 // "cinco", "foram 5": a number and nothing else. Of what, nobody said: it changes no name and no dose
 function mdOnlyNum(text) { const T = mdRead(text).T.filter(w => /[a-z0-9]/.test(w)), NW = (NLU_NUM[mdL()] || NLU_NUM.pt).w; return T.length > 0 && T.length < 8 && T.some(w => /^\d/.test(w) || typeof NW[w] === 'number') && T.every(w => /^\d/.test(w) || typeof NW[w] === 'number' || /^(?:foram|foi|eram|era|sao|fueron|fue|son|it|was|were|c'|c'etait|etait|ce|sim|si|yes|oui|e|y|and|et|virgula|ponto|coma|punto|virgule|point|meio|medio|demi|half|a)$/.test(w)); }
 // how a dose shows while it is not confirmed

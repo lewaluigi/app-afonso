@@ -83,7 +83,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 't107-lista', ['node', V + 'acoes/lista.js']); // T-107v41: cada ação da app tem frase ou justificação, e docs/VOZ-ACOES.md está em dia
   add('voz', 't107-medir', ['node', V + 'acoes/medir.js']); // T-107v49: as ordens com erros de reconhecimento imitados; zero inventadas e zero que mexam em dados sem perguntar
   app('voz', 't107-voz-hora'); // T-107v47: cada ação da lista dita, do início ao fim, sem tocar no ecrã
-  app('voz', 't107-voz-quantidade', { t: 700 }); // T-107v70 a 76: uma quantidade sem nome com um medicamento por perto pergunta sempre; «bebeu 120» e «5 ml de leite» gravam como sempre
+  for (const [k, c] of [['1', 'gravacao,pergunta'], ['2', 'frase,claras,controlo'], ['3', 'seguidas,caminhos'], ['4', 'voltas']]) add('voz', 't107-voz-quantidade-' + k, ['node', A('t107-voz-quantidade'), c], { t: 240 }); // T-107v70 a 77: uma quantidade sem nome com um medicamento por perto pergunta sempre; «bebeu 120» e «5 ml de leite» gravam como sempre
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);
