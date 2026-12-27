@@ -1,0 +1,23 @@
+— 105
+✓ T-107n13 105 → 107: começa na 105 verdadeira, com o service worker a mandar
+✓ T-107n13 105 → 107: há dois meses de registos e três cronómetros a contar
+✓ T-107n13 105 → 107: nem um registo a menos, a mais ou diferente, na memória e no telemóvel
+✓ T-107n13 105 → 107: sem erros ao abrir
+✓ T-107n13 105 → 107: breast continua a contar com a mesma hora de início
+✓ T-107n13 105 → 107: sleep continua a contar com a mesma hora de início
+✓ T-107n13 105 → 107: tummy continua a contar com a mesma hora de início
+✓ T-107n13 105 → 107: o peito tem os dois lados, cada um com o seu tempo
+✓ T-107n13 105 → 107: um biberão e um tirar leite antigos sem fim não aparecem a contar
+✓ T-107n13 105 → 107: a 107 faz pausa em bruços e começa tirar leite, biberão e um por identificar
+✓ T-107n13 105 → 107 → 105: ao voltar atrás, os mesmos registos, também os cronómetros novos
+✓ T-107n13 105 → 107 → 105: peito, sono e bruços continuam a contar na 105
+✓ T-107n13 105 → 107 → 105: os ecrãs abrem
+✓ T-107n13 105 → 107 → 105: a 105 termina o peito com os minutos certos
+✓ 105 → 107 outra vez: tudo igual
+✓ 105 → 107 outra vez: os cinco que faltavam continuam, com o mesmo início e as mesmas pausas
+✓ 105 → 107 outra vez: tirar leite e biberão terminam com a quantidade
+✓ T-107n13 105 → 107: sem erros em todo o caminho
+i T-107n13 105 → 107: registos · {"antes":{"registos":900,"apagados":16},"depois":{"registos":903,"apagados":16}}
+
+18/18 passaram
+saída 0

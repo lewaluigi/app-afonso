@@ -24,11 +24,12 @@ const hjArc = (a, b) => `M${hjPt(a).join(' ')}A${HJ.r} ${HJ.r} 0 0 1 ${hjPt(b).j
 const hjDay = now => { const d0 = pdDay0(now), d1 = pdDayAdd(d0, 1); return { d0, d1, f: t => (t - d0) / (d1 - d0) }; };
 // Where the next feed goes: on the arc at its hour, or as near as it can be, inwards or outwards, without covering the moon,
 // the letters (boxes no: [left, top, right, bottom]) or the edge of the screen; a little smaller, or a little later on the arc (just past
-// the moon, never before it), if that is what it takes. null: there is no such place (the moon at the end of the day), and the sentence under the arc says the hour.
+// the moon, never before it), if that is what it takes. It keeps away from the letters and the moon (g), and only comes nearer when
+// nowhere else is left. null: there is no such place (the moon at the end of the day), and the sentence under the arc says the hour.
 function hjNext(fn, fl, no = []) {
-  const l = hjPt(fl); for (let a = 0; a <= 0.12 && (!a || fn + a <= 1); a += 0.005) for (const k of [1, 0.8]) for (let d = 0, R = 16.5 * k; d <= 62; d++) for (const r of d ? [HJ.r - d, HJ.r + d] : [HJ.r]) {
-    const p = hjPt(fn + a, r), [x, y] = p; if (Math.hypot(x - l[0], y - l[1]) < 32.5 + R || x < R - 12 || x > 370 - R || y < R) continue;
-    if (no.every(b => Math.hypot(x - Math.max(b[0], Math.min(x, b[2])), y - Math.max(b[1], Math.min(y, b[3]))) > R + 1)) return [...p, k];
+  const l = hjPt(fl); for (const g of [8, 4, 1]) for (let a = 0; a <= 0.12 && (!a || fn + a <= 1); a += 0.005) for (const k of [1, 0.8]) for (let d = 0, R = 16.5 * k; d <= 62; d++) for (const r of d ? [HJ.r - d, HJ.r + d] : [HJ.r]) {
+    const p = hjPt(fn + a, r), [x, y] = p; if (Math.hypot(x - l[0], y - l[1]) < 31.5 + g + R || x < R - 12 || x > 370 - R || y < R) continue;
+    if (no.every(b => Math.hypot(x - Math.max(b[0], Math.min(x, b[2])), y - Math.max(b[1], Math.min(y, b[3]))) > R + g)) return [...p, k];
   } return null;
 }
 // the letters in the middle of the arc and the "z z" of the moon, measured in the drawing
