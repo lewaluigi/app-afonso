@@ -34,7 +34,14 @@ const R = path.join(__dirname, '../../..'), A = ['tests/voz/acoes/acoes.js'], P 
   ['«e deixou 30» é ignorado', 'vozacoes.js', 'if (f > 0) return [null, f, T];', '', ['tests/voz/acoes/cronometros.js']],
   ['«não, afinal vai mamar» é ignorado', 'vozacoes.js', 'if (c.bell == null && !c.kill) q = second(c, q);', '', ['tests/voz/acoes/cronometros.js']],
   ['ao vivo, «esquerda, não,» cancela antes de se ouvir o resto', 'vozacoes.js', "if (c.do === 'cancel' && c.fresh && c.open) return false;", '', ['tests/assistente/t107-voz-quanto.test.js']],
-  ['as gotas ditas com «marca como dada» perdem-se', 'vozacoes.js', "if (rest && L.length === 1 && L[0].a === 'given')", 'if (false)', ['tests/assistente/t107-voz-quanto.test.js']]
+  ['as gotas ditas com «marca como dada» perdem-se', 'vozacoes.js', "if (rest && L.length === 1 && L[0].a === 'given')", 'if (false)', ['tests/assistente/t107-voz-quanto.test.js']],
+  ['o que se diz a mais na resposta perde-se', 'vozacoes.js', "if (rest) setTimeout(() => { if (!document.body.classList.contains('open')) lgSubmit(rest, true); }, 60);", "", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['uma resposta com duas quantidades é aceite', 'vozacoes.js', "if (C.length > 1 || rest && !told", "if (rest && !told", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['quantidade sem nome com biberão e tirar leite vai para o primeiro', 'vozacoes.js', "L.length === 1 && L[0].kind", "L.length && L[0].kind", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['a resposta a «Quanto bebeu?» vai para o medicamento da mesma folha', 'vozacoes.js', "if (!vaIn() || !VT.qs.length || /^(?:which|woke)$/", "if (true || /^(?:which|woke)$/", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['com «Quanto bebeu?» aberto, dizer o medicamento muda a dose', 'vozacoes.js', "if (!r || i < 0) return r;", "return r;", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['«cinco ml» vai para o biberão sem perguntar', 'vozacoes.js', "return vaWhose();\n  if (c.milk)", ";\n  if (c.milk)", ['tests/assistente/t107-voz-quanto.test.js']],
+  ['«já bebeu tudo» não acaba o biberão a contar', 'vozacoes.js', "if (!d && has('bottle') && !has('breast') && !out.length)", "if (false)", ['tests/assistente/t107-voz-quanto.test.js']]
 ];
 let mau = 0; M.forEach(([n, f, a, b, e], i) => {
   if (process.argv[2] && +process.argv[2] !== i + 1) return; const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mutar-')); fs.cpSync(path.join(R, 'web-beta'), d, { recursive: true });

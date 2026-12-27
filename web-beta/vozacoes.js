@@ -41,7 +41,7 @@ const VA_W = {
     cancel: '(?:cancela|cancelar|cancele|apaga|apagar|apague|anula|anular|esquece|elimina|eliminar|descarta|deita fora|tira|remove)(?: (?:o|a|este|esse|isso|lo|la))?',
     query: '(?:e )?(?:ha )?(?:ja )?quanto tempo(?: e que)?(?: ja)?(?: (?:passou|leva|vai|tem|dura|esta|estamos|vamos|conta|marca|comecou|corre|correu))*(?: a contar)?|quanto (?:marca|vai|leva)(?=(?: (?:o|a))? @T)|quantos minutos(?: ja)? (?:passaram|leva|vao|tem|sao)',
     began: '(?:ja )?(?:afinal )?(?:comecou|comecei|comecamos|comecaram|iniciou|foi|arrancou)(?: a (?:contar|mamar|dormir|tirar leite))?', began0: /^(?:ja )?(?:afinal )?foi$/, before: 'antes|mais cedo|atras', ago: '(?:ha|faz|tem)(?: (?:cerca de|uns|umas|quase|mais ou menos|ai|ja))*', since: '(?:desde|a contar d|a partir d)', at: 'as|a|pelas|das|da|ao|desde as|desde a|desde o|a partir das|por volta das',
-    is: '(?:(?:o|este|esse) )?(?:@T )?(?:e|era|foi)|(?:para|pra)', drank: '(?:bebeu|mamou|tomou|foram|sao|eram)', ml: 'ml|mililitros?|mls',
+    is: '(?:(?:o|este|esse) )?(?:@T )?(?:e|era|foi)|(?:para|pra)', drank: '(?:bebeu|mamou|tomou|foram|sao|eram)', empty: '(?:ja )?(?:bebeu|mamou|tomou) (?:tudo|(?:o|a) (?:biberao|mamadeira) (?:todo|toda|inteir[oa]))', ml: 'ml|mililitros?|mls',
     now: 'agora|ja', rem: '(?:avisa|avisar|avise|lembra|lembrar|lembre|recorda|chama|alerta|notifica|acorda|apita) (?:me|nos)|(?:avisa|lembra)|(?:me|nos) (?:avisa|avise|lembra|lembre|chama|acorda)', remn: '(?:alarme|despertador|lembrete|aviso|alerta)', fut: '(?:daqui a|dentro de|em|passad[oa]s?)', yes: 'sim acordou|sim|acordou|ja acordou|claro', no: 'nao acordou|ainda dorme|ainda nao|continua a dormir|nao',
     noon: 'meio dia', midn: 'meia noite', join: 'e', less: 'menos', half: 'meia', quarter: '(?:um )?quarto', q3: 'tres quartos', hour: 'horas?|h', min: 'minutos?|minutinhos?|min|mins', sec: 'segundos?', halfh: 'meia hora|meia horinha', quarth: '(?:um )?quarto de hora', q3h: 'tres quartos de hora', pm: '(?:da|a|de) (?:tarde|noite)', am: '(?:da|de) (?:manha|madrugada)'
   },
@@ -59,7 +59,7 @@ const VA_W = {
     stop: '(?:(?:(?:is|has|s) )?(?:finished|ended|stopped|done|over)|stop|stopped|end|ended|finish|finished|done|all done|it stopped|it ended|he stopped|she stopped|he finished|she finished|he s done|she s done)(?: (?:feeding|nursing|pumping|counting|with))?', save: '(?:save|keep)', toside: /^$/,
     cancel: '(?:cancel|delete|discard|forget|scrap|remove)(?: (?:the|that|this|it))?', query: 'how long(?: (?:has|have|is|was|s))?(?: (?:it|he|she|that|the|we))?(?: (?:been|running|going|on|so far|feeding|counting|@T))*|how many minutes(?: (?:so far|is it|has it been))?|how much time(?: (?:has|is))?(?: passed)?',
     began: '(?:it |he |she |we |that )?(?:actually )?(?:started|began|was)(?: (?:feeding|sleeping|nursing|counting))?', began0: /was$/, before: 'earlier|before|sooner', ago: '(?:about|around)?', agoAfter: 'ago', since: 'since', at: 'at|since|around|about|from',
-    is: '(?:(?:it|that) (?:is|was)|it s|that s|the @T is)(?: (?:for|a))?|for', drank: '(?:he had|she had|he drank|she drank|drank|had|it was|took)', ml: 'ml|mls|millilit(?:re|er)s?',
+    is: '(?:(?:it|that) (?:is|was)|it s|that s|the @T is)(?: (?:for|a))?|for', drank: '(?:he had|she had|he drank|she drank|drank|had|it was|took)', empty: '(?:(?:has|had|s) )?(?:already )?(?:drank|drunk|finished|had|took) (?:it all|all of it|everything|the (?:whole|entire) (?:bottle|thing))', ml: 'ml|mls|millilit(?:re|er)s?',
     now: 'now', rem: '(?:remind|alert|warn|tell|notify|wake|call|buzz|ping) (?:me|us)(?: up)?', remn: '(?:alarm|reminder|alert)', fut: '(?:in|within)', yes: 'yes|yeah|yep|(?:he|she) woke up|woke up|he s awake|she s awake', no: 'no|nope|still asleep|still sleeping|not yet',
     noon: 'noon|midday', midn: 'midnight', join: 'and', less: '', half: 'half', quarter: '(?:a )?quarter', q3: 'three quarters', hour: 'hours?|h|hrs?', min: 'minutes?|mins?|min', sec: 'seconds?|secs?', halfh: 'half an hour|half hour', quarth: '(?:a )?quarter of an hour', q3h: 'three quarters of an hour', pm: 'pm|p m|in the (?:afternoon|evening)|at night', am: 'am|a m|in the morning'
   },
@@ -77,7 +77,7 @@ const VA_W = {
     stop: '(?:ya )?(?:para|parar|pare|paro|deten|detener|termina|terminar|termino|ha terminado|acaba|acabar|acabo|ha acabado|ha parado|apaga|stop|fin|finaliza)', save: '(?:guarda|guardar)', toside: /^para$/,
     cancel: '(?:cancela|cancelar|borra|borrar|anula|anular|olvida|elimina|descarta|quita)(?: (?:el|la|este|ese|lo))?', query: '(?:hace )?(?:ya )?cuanto tiempo(?: (?:ha pasado|lleva|llevamos|va|paso|tiene|hace|dura|esta))*(?: contando)?|cuantos minutos(?: (?:lleva|van|han pasado|son))?',
     began: '(?:ya )?(?:al final )?(?:empezo|empece|empezamos|comenzo|inicio|fue|ha empezado|arranco)(?: a (?:contar|mamar|dormir))?', began0: /fue$/, before: 'antes', ago: '(?:hace)(?: (?:unos|unas|casi|como))*', since: 'desde', at: 'a las|a la|desde las|desde la|a|al|a eso de las|sobre las',
-    is: '(?:(?:el|este|ese) )?(?:@T )?(?:es|era|fue)|para', drank: '(?:bebio|tomo|ha bebido|ha tomado|se tomo|fueron|son)', ml: 'ml|mililitros?',
+    is: '(?:(?:el|este|ese) )?(?:@T )?(?:es|era|fue)|para', drank: '(?:bebio|tomo|ha bebido|ha tomado|se tomo|fueron|son)', empty: '(?:ya )?(?:(?:se|lo|la) )*(?:ha )?(?:bebio|tomo|bebido|tomado) (?:todo|(?:el biberon|la mamadera) enter[oa]|todo el biberon|toda la mamadera)', ml: 'ml|mililitros?',
     now: 'ahora|ya', rem: '(?:avisame|avisar me|recuerdame|despiertame|llamame|alertame|avisa)', remn: '(?:alarma|despertador|recordatorio|aviso)', fut: '(?:dentro de|en|de aqui a)', yes: 'si|se desperto|ya se desperto|desperto|claro', no: 'no|sigue durmiendo|todavia no|aun no',
     noon: 'mediodia', midn: 'medianoche', join: 'y', less: 'menos', half: 'media', quarter: 'cuarto', q3: 'tres cuartos', hour: 'horas?|h', min: 'minutos?|minutitos?|min', sec: 'segundos?', halfh: 'media hora|media horita', quarth: '(?:un )?cuarto de hora', q3h: 'tres cuartos de hora', pm: '(?:de|por) la (?:tarde|noche)', am: '(?:de|por) la (?:manana|madrugada)'
   },
@@ -95,7 +95,7 @@ const VA_W = {
     stop: '(?:(?:c )?est )?(?:arrete|arreter|arretez|stop|termine|terminer|fini|finis|finir|fin|s est arrete|s est arretee|il a fini|elle a fini|il a arrete|elle a arrete|eteins)(?: de (?:teter|compter|tirer))?', save: '(?:enregistre|enregistrer|sauvegarde|garde)', toside: /^$/,
     cancel: '(?:annule|annuler|supprime|supprimer|efface|oublie|enleve)(?: (?:le|la|ce|ca))?', query: '(?:ca fait |depuis |il y a )?combien de (?:temps|minutes)(?: (?:ca fait|s est ecoule|est passe|deja|depuis|il|elle|tourne|on en est))*',
     began: '(?:ca |il |elle |on |c )?(?:a |etait |avait )?(?:en fait )?(?:commence|demarre|debute|etait)(?: a (?:teter|dormir|compter))?', began0: /etait$/, before: 'avant|plus tot', ago: '(?:il y a)(?: (?:environ|a peu pres|presque))*', since: 'depuis', at: 'a|vers|depuis|a partir de',
-    is: '(?:(?:le|ce) @T )?(?:c est|c etait|est)(?: (?:pour|celui de|celui du))?|pour', drank: '(?:il a bu|elle a bu|a bu|bu|a pris|c etait)', ml: 'ml|millilitres?',
+    is: '(?:(?:le|ce) @T )?(?:c est|c etait|est)(?: (?:pour|celui de|celui du))?|pour', drank: '(?:il a bu|elle a bu|a bu|bu|a pris|c etait)', empty: '(?:a )?(?:deja )?(?:tout (?:bu|pris)|bu (?:tout|le biberon en entier))', ml: 'ml|millilitres?',
     now: 'maintenant|tout de suite', rem: '(?:previens|prevenez|rappelle|rappelez|reveille|reveillez|alerte|avertis|appelle)(?: (?:moi|nous))', remn: '(?:alarme|reveil|rappel|alerte)', fut: '(?:dans|d ici)', yes: 'oui|(?:il|elle) s est reveillee?|(?:il|elle) est reveillee?|reveille', no: 'non|(?:il|elle) dort encore|pas encore',
     noon: 'midi', midn: 'minuit', join: 'et', less: 'moins', half: 'demie?', quarter: '(?:le |un )?quart', q3: 'trois quarts', hour: 'heures?|h', min: 'minutes?|min|mn', sec: 'secondes?', halfh: '(?:une )?demi heure', quarth: '(?:un )?quart d heure', q3h: 'trois quarts d heure', pm: '(?:de l apres midi|du soir)', am: '(?:du matin)'
   }
@@ -107,7 +107,7 @@ function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] ||
 function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
 
 // The same when something is counting: is there any word that can be said to it ("troca", "outro lado", "acabou", "noventa" is not one)?
-function vaMayRun(f, lc) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$run || (m.$run = new RegExp('(?<![a-z0-9])(?:' + [W.sw2, W.S.L, W.S.R, W.S.B, W.pause, W.resume, W.stop, W.save, W.cancel, W.query, W.began].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return r.test(f); }
+function vaMayRun(f, lc) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$run || (m.$run = new RegExp('(?<![a-z0-9])(?:' + [W.sw2, W.S.L, W.S.R, W.S.B, W.empty, W.pause, W.resume, W.stop, W.save, W.cancel, W.query, W.began].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return r.test(f); }
 
 /* The requests about timers in a text, in order: [{ do, kind, side, off, rel, clk, ml, a, b, w, open }]. off: minutes ago; rel: minutes
    before what it was; clk: an hour said; a, b: where it is in the text; w: how many words come before it.
@@ -131,7 +131,9 @@ function vaRead(text, o) {
     while (q < N) { const j = K[q].f === W.join ? q + 1 : q, z = q20(j), x = z ? 80 : j < N ? v(K[j].f) : null; if (x == null || !(last >= 100 && x < 100 || last >= 20 && last < 100 && last % 10 === 0 && (x < 10 || lc === 'fr' && x < 20) && (j > q || lc === 'en' || lc === 'fr'))) break; a += x; last = x; q = j + (z ? 2 : 1); } return [a, q]; };
   // what was drunk: "noventa", "120 ml", "quatro e meia", "4.5 oz". Without a unit it is in the one the app shows. [ml, where it ends, was the unit said]
   const OZ = o.oz != null ? o.oz : typeof IMPERIAL !== 'undefined' && IMPERIAL;
-  const milk = X('milk', '(?:de |of )?(?:leite|milk|leche|lait)');
+  const milkF = X('milkF', '(?:de |of |d )?(?:(?:leite|leche|lait) (?:de |en )?(?:formula|artificial|adaptado|adaptada|infantile|artificiel|em po|poudre|en polvo)|formula(?: milk)?)'), milkB = X('milkB', '(?:de |of )?(?:(?:leite|leche|lait) (?:matern[oa]|maternel|d[oe] peito|de pecho|de mae)|breast ?milk)'), milk1 = X('milk', '(?:de |of )?(?:leite|milk|leche|lait)');
+  // "90 ml de fórmula": where it ends, and which milk in d
+  const milk = (k, d) => { let z; if ((z = eat(milkF, k)) > 0) { d.milk = 'formula'; return z; } if ((z = eat(milkB, k)) > 0) { d.milk = 'breast'; return z; } return some(milk1, k); };
   const amount = k => {
     const n = num(k); if (!n) return null; let v = n[0], q = n[1], u = '', z; const half = () => { if (q < N && K[q].f === W.join && (z = eat(X('hf', '(?:a |un |une |um |uma )?(?:half|meia|meio|media|medio|demie?)'), q + 1)) > 0) { v += 0.5; q = z; } };
     if (q + 1 < N && (NLU_NUM[lc] || NLU_NUM.pt).dec.test(K[q].f) && (z = num(q + 1)) && z[0] < 10) { v += z[0] / 10; q = z[1]; } half();
@@ -203,7 +205,7 @@ function vaRead(text, o) {
     if (p('kind')) { const s0 = sideAt(l), w = kindAt(s0 ? many(R('link'), s0[1]) : l) || kindAt(l); if (w) { const d = { do: 'ident', kind: w[0], side: s0 && /^(?:breast|pump)$/.test(w[0]) ? s0[0] : null }; let y = many(R('link'), w[1]); const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; } else y = w[1]; y = many(R('fill'), y); if (fin(y)) return { d, e: y, next: !d.side && /^(?:breast|pump)$/.test(w[0]) ? 'side' : null }; } }
     if (p('side')) { const v = sideAt(l); if (v) { const y = many(R('fill'), some(X('sw1'), v[1])); if (fin(y)) return { d: { do: 'side', side: v[0] }, e: y, next: pend.replace('side', '') || null }; } }
     if (p('big')) { const a = eat(X('yy', '(?:sim|yes|yeah|yep|si|oui|claro|certo|isso(?: mesmo)?|exato|correto|right|correct|exacto|exact|e|it is|es|c est ca)(?: (?:isso|mesmo|sim|it is|eso|es|ca|foi))*'), k), b = eat(X('nn', '(?:nao|no|nope|non)'), k), e = many(R('fill'), Math.max(a, b)); if (a > 0 || b > 0) { let j = e; while (j < N && K[j].sep) j++; const n = j < N && amount(some(R('drank'), j)); if (n && fin(many(R('fill'), n[1]))) return { d: { do: 'ml', ml: n[0] }, e: many(R('fill'), n[1]), next: null }; if (fin(e)) return { d: { do: 'big', yes: a > 0 }, e, next: null }; } }
-    if (p('ml|big')) { const n = amount(some(R('drank'), some(X('subj'), k))); if (n) { const y = many(R('fill'), some(milk, n[1])); if (fin(y) && leaves(y) < 0) return { d: { do: 'ml', ml: n[0] }, e: y, next: null }; } }
+    if (p('ml|big')) { const n = amount(some(R('drank'), some(X('subj'), k))); if (n) { const d = { do: 'ml', ml: n[0] }, y = many(R('fill'), milk(n[1], d)); if (fin(y) && leaves(y) < 0) return { d, e: y, next: null }; } }
     if (p('when')) { const d = {}, y = when(k, d); if (y > 0) { const e = many(R('fill'), y); if (fin(e)) return { d: { do: 'when', ...d }, e: y, next: null }; } }
     if (p('woke')) { const y = eat(R('yes'), k), n = eat(R('no'), k), e = Math.max(y, n); if (e > 0 && fin(e)) return { d: { do: 'woke', yes: y >= n }, e, next: null }; }
     return null; };
@@ -213,7 +215,7 @@ function vaRead(text, o) {
     if (ans && ans.e === k) {
       const A = ans; ans = null; let j = k; while (j < N && K[j].sep) j++; const same = j > k ? reply(j, A.pend) : null, c1 = eat(R('corr'), j); let g = null, h = c1;
       if (same && Object.keys(same.d).every(x => same.d[x] === A.c[x])) g = same; else if (c1 > 0) { while (h < N && K[h].sep) h++; g = reply(h, A.pend); }
-      if (g) { const c = A.c; if (!A.stop) { for (const x of ['side', 'kind', 'ml', 'clk', 'off', 'yes']) delete c[x]; Object.assign(c, g.d); pend = g.next; if (c.do === 'ident') for (const x of run) if (x.ans) x.kind = c.kind; } else if (g.d.do === 'ml') c.ml = g.d.ml; c.b = K[g.e - 1].j; c.open = g.e >= N; c.e = g.e; c.reach = undefined; ans = { ...A, e: g.e }; k = g.e; if (pend) near = k; bound = true; continue; }
+      if (g) { const c = A.c; if (!A.stop) { for (const x of ['side', 'kind', 'ml', 'milk', 'clk', 'off', 'yes']) delete c[x]; Object.assign(c, g.d); pend = g.next; if (c.do === 'ident') for (const x of run) if (x.ans) x.kind = c.kind; } else if (g.d.do === 'ml') { c.ml = g.d.ml; if (g.d.milk) c.milk = g.d.milk; } c.b = K[g.e - 1].j; c.open = g.e >= N; c.e = g.e; c.reach = undefined; ans = { ...A, e: g.e }; k = g.e; if (pend) near = k; bound = true; continue; }
     }
     if (K[k].sep) { if (near === k) near = k + 1; if (K[k].f === '.') clean = true; k++; bound = true; continue; }
     let q, z; const prev = k ? F.slice(0, pos[k] - 1) : '';
@@ -253,10 +255,10 @@ function vaRead(text, o) {
       // the only one counting that has an amount (a bottle, the pump), or the one that was named
       const takes = () => kn ? /^(?:bottle|pump)$/.test(kn) && has(kn) && kn : (L => L.length === 1 && L[0].kind)(run.filter(r => r.kind === 'bottle' || r.kind === 'pump'));
       // "acabou o biberão, 90 ml", "…, bebeu 90": the amount said right after the end is of that one. What goes on ("90 ml de sopa") is something else
-      const after = q2 => { const T = takes(); if (!T) return null; let j = q2; while (j < N && (K[j].sep || eat(R('and'), j) > j)) j = K[j].sep ? j + 1 : eat(R('and'), j); if (j === q2 || j >= N) return null; const g = eat(T === 'pump' ? X('got', '(?:tirei|tiramos|deu|foram|sao|got|had|it was|(?:i|we) (?:got|had|pumped)|pumped|saque|salieron|fueron|son|j ai tire|c etait)') : R('drank'), some(X('subj'), j)), n = amount(g > 0 ? g : j); if (!n) return null; const e = many(R('fill'), some(milk, n[1])); const f = leaves(e); if (f > 0) return [null, f, T]; /* ("120 e deixou 30": it is asked) */ const sure = e >= N || K[e].f === '.' || eat(R('and'), e) > e || eat(R('corr'), K[e].sep ? e + 1 : e) > 0;
-        return (g > 0 || n[2] ? sure || K[e].sep && (eat(verb, e + 1) > 0 || eat(R('and'), e + 1) > 0) : e >= N || K[e].f === '.' || eat(R('corr'), K[e].sep ? e + 1 : e) > 0) ? [n[0], e, T] : null; };
+      const after = q2 => { const T = takes(); if (!T) return null; let j = q2; while (j < N && (K[j].sep || eat(R('and'), j) > j)) j = K[j].sep ? j + 1 : eat(R('and'), j); if (j === q2 || j >= N) return null; const g = eat(T === 'pump' ? X('got', '(?:tirei|tiramos|deu|foram|sao|got|had|it was|(?:i|we) (?:got|had|pumped)|pumped|saque|salieron|fueron|son|j ai tire|c etait)') : R('drank'), some(X('subj'), j)), n = amount(g > 0 ? g : j); if (!n) return null; const m = {}, e = many(R('fill'), milk(n[1], m)); if (T !== 'bottle' && m.milk) return null; const f = leaves(e); if (f > 0) return [null, f, T]; /* ("120 e deixou 30": it is asked) */ const sure = e >= N || K[e].f === '.' || eat(R('and'), e) > e || eat(R('corr'), K[e].sep ? e + 1 : e) > 0;
+        return (g > 0 || n[2] ? sure || K[e].sep && (eat(verb, e + 1) > 0 || eat(R('and'), e + 1) > 0) : e >= N || K[e].f === '.' || eat(R('corr'), K[e].sep ? e + 1 : e) > 0) ? [n[0], e, T, m.milk] : null; };
       // "bebeu 90 ml, acabou o biberão": said just before. [ml, where it begins]
-      const before = q2 => { const T = takes(); if (!T) return null; let j = q2 - 1; if (!(j > 0) || !(K[j].sep || K[j].f === W.join)) return null; let b = j; while (b > 0 && !K[b - 1].sep && !(out.length && out[out.length - 1].e === b)) b--; const g = eat(R('drank'), some(X('subj'), b)), n = T === 'bottle' && amount(g > 0 ? g : b); return n && (g > 0 || n[2]) && many(R('fill'), some(milk, n[1])) === j ? [n[0], b, T] : null; };
+      const before = q2 => { const T = takes(); if (!T) return null; let j = q2 - 1; if (!(j > 0) || !(K[j].sep || K[j].f === W.join)) return null; let b = j; while (b > 0 && !K[b - 1].sep && !(out.length && out[out.length - 1].e === b)) b--; const g = eat(R('drank'), some(X('subj'), b)), n = T === 'bottle' && amount(g > 0 ? g : b); const m = {}; return n && (g > 0 || n[2]) && many(R('fill'), milk(n[1], m)) === j ? [n[0], b, T, m.milk] : null; };
       const go = (dd, y2, need) => { if (y2 < 0) return false; if (kn && !has(kn)) return false; if (!has() && !(tn && need !== 'side')) return false; const fresh = run.length && run[run.length - 1].fresh; d = { ...dd, ...(kn ? { kind: kn } : {}), ...(!has() ? { none: 1 } : {}) }; y = y2; if (d.do === 'stop' && fresh && !kn && !tn && d.off == null && d.clk == null) d.soft = 1; return true; };
       // ("para a direita" goes to the right, it stops nothing)
       // what comes next is to begin something else: "acabou, agora vai dormir"
@@ -268,12 +270,14 @@ function vaRead(text, o) {
       if (!d && (pk = null, z = pauseAt(v)) > 0) { const e = {}; if (pk) kn = pk; go(Object.assign(e, { do: 'pause' }), rest(z, e, true)); if (d) Object.assign(d, { clk: e.clk, off: e.off }); }
       if (!d && (z = eat(R('resume'), v)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || run.some(r => r.paused))) go({ do: 'resume' }, y2); }
       if (!d && (z = eat(R('cancel'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (tn || y2 > 0 && z >= y2 && !kn && (only || out.length && out[out.length - 1].e === k)) go({ do: 'cancel' }, y2); }
-      if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); if (y2 > 0) { const a = eat(R('and'), y2), g = eat(X('sv', W.save + '(?: (?:tudo|isso|it|that|lo|todo|le|tout))?'), a > 0 ? a : y2); if (g > 0 && end(g)) y2 = g; } if (y2 > 0 && !e.ml) { const n = after(y2), b = n ? null : before(k); if (n) { e.ml = n[0]; y2 = n[1]; kn = kn || n[2]; } else if (b) { e.ml = b[0]; k0 = b[1]; kn = kn || b[2]; } } go({ do: 'stop', ...e }, y2); }
+      // "pronto, já bebeu tudo, foram 110", with a bottle counting: that one ended. Only as the first thing said, and never asked or denied
+      if (!d && has('bottle') && !has('breast') && !out.length) { let f0 = 0; for (let f; f0 < k && (f = K[f0].sep ? f0 + 1 : eat(R('fill'), f0)) > f0;) f0 = f; if (f0 >= k) for (const u of heads(k)) if ((z = eat(R('empty'), u)) > 0) { z = many(R('fill'), z); if (!end(z) || z < N && text[K[z].i] === '?') break; kn = 'bottle'; const e = {}, n = after(z); if (!n && z < N && amount(many(R('fill'), some(R('drank'), z + 1)))) { kn = null; break; } /* (an amount with more told after it, "180, eram dez para as quatro": it goes whole to the records, as before) */ if (n) { e.ml = n[0]; z = n[1]; if (n[3]) e.milk = n[3]; } go({ do: 'stop', ...e }, z); break; } }
+      if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); if (y2 > 0) { const a = eat(R('and'), y2), g = eat(X('sv', W.save + '(?: (?:tudo|isso|it|that|lo|todo|le|tout))?'), a > 0 ? a : y2); if (g > 0 && end(g)) y2 = g; } if (y2 > 0 && !e.ml) { const n = after(y2), b = n ? null : before(k); if (n) { e.ml = n[0]; y2 = n[1]; kn = kn || n[2]; } else if (b) { e.ml = b[0]; k0 = b[1]; kn = kn || b[2]; } const mk = (n || b || [])[3]; if (mk) e.milk = mk; } go({ do: 'stop', ...e }, y2); }
       if (!d && (z = eat(R('save'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || kn || only && y2 >= N)) go({ do: 'stop' }, y2); }
       if (!d && (z = eat(R('query'), k)) > 0) { const e = {}, y2 = rest(z, e, false); go({ do: 'query' }, y2); if (d && !kn && !tn && !end(y2)) d = null; }
       if (!d && (z = eat(R('began'), v)) > 0) { const e = {}, a = when(z, e), adj = !out.length ? k === many(R('fill'), 0) || v > k : out[out.length - 1].e >= k - 2; let y2 = a; if (a < 0) { const g = dur(some(R('ago'), z)), x = g && eat(R('before'), g[1]); if (x > 0) { e.rel = g[0]; y2 = x; } } if (y2 > 0 && (!W.began0.test(F.slice(pos[v], (pos[z] || F.length) - 1)) || adj)) { y2 = many(R('fill'), y2); if (end(y2)) go({ do: 'shift', ...e }, y2); } }
       if (!d && has('?')) { const i = eat(R('is'), k), l = many(R('link'), i > 0 ? i : k), w = kindAt(l); if (w && (i > 0 ? !/^(?:foi|was|fue)$/.test(K[i - 1].f) : only)) { const s1 = sideAt(many(R('link'), w[1])), e = many(R('fill'), s1 ? s1[1] : w[1]); if (end(e) && (i > 0 || e >= N)) { kn = null; if (i > 0 && eat(X('hasT', '(?:\\w+ )?@T'), k) > 0) tn = true; go({ do: 'ident', side: s1 ? s1[0] : null }, e); if (d) { d.kind = w[0]; for (const r of run) if (r.kind === '?') { r.kind = w[0]; break; } } } } }
-      if (d && !tn && (!clean && k0 === k || !kn && y < N && K[y].f === ',' && !(d.do === 'stop' && run.length === 1 && goes(y + 1))) || d && d.do === 'stop' && kn && W.toside.test(K[k].f) && kindAt(k + 1)) d = null;
+      if (d && !tn && (!clean && k0 === k && !(d.do === 'stop' && kn === 'bottle' && has('bottle')) || !kn && y < N && K[y].f === ',' && !(d.do === 'stop' && run.length === 1 && goes(y + 1))) || d && d.do === 'stop' && kn && W.toside.test(K[k].f) && kindAt(k + 1)) d = null;
       if (d) { if (d.do === 'stop' || d.do === 'cancel') { if (!d.none && !d.soft) drop(d); } else if (d.do === 'pause' || d.do === 'resume') for (const r of run) if (!d.kind || r.kind === d.kind) r.paused = d.do === 'pause'; const ml = d.do === 'stop' && d.ml > 0; k = push(d, k0, y); if (ml) ans = { e: k, pend: 'ml', c: out[out.length - 1], stop: 1 }; bound = clean = true; near = -1; continue; }
     }
     const g = eat(R('and'), k); if (g > 0) { if (near === k) near = g; k = g; bound = true; } else { k++; bound = clean = false; }
@@ -281,7 +285,7 @@ function vaRead(text, o) {
   return out;
 }
 // How a request is written in the tests and in the diagnosis: "start:breast/L-5".
-const vaShow = c => c.do + (c.kind ? ':' + c.kind : '') + (c.side ? '/' + c.side : '') + (c.off != null && c.do !== 'remind' ? '-' + Math.round(c.off * 10) / 10 : '') + (c.rel != null ? '~' + c.rel : '') + (c.clk ? '@' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(c.clk)) : '') + (c.ml ? '=' + c.ml : '');
+const vaShow = c => c.do + (c.kind ? ':' + c.kind : '') + (c.side ? '/' + c.side : '') + (c.off != null && c.do !== 'remind' ? '-' + Math.round(c.off * 10) / 10 : '') + (c.rel != null ? '~' + c.rel : '') + (c.clk ? '@' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(c.clk)) : '') + (c.ml ? '=' + c.ml : '') + (c.milk ? '+' + c.milk : '');
 // What is left of a text without the requests that are in it, for the records. Not one other word is lost.
 function vaRest(text, C, lc) {
   if (!C.length) return String(text || '').trim(); const W = VA_W[lc || vaLc()], A = new RegExp('^(?:[\\s.,;:!?…]|(?:' + W.and + ')(?![a-z0-9]))+'), Z = new RegExp('(?:[\\s,;:]|(?<![a-z0-9])(?:' + W.and + '))+$'), fl = new RegExp('^(?:[\\s.,;:!?…]|(?:' + [W.fill, W.and, W.subj].join('|') + ')(?![a-z0-9]))*$'); const P = []; let a = 0;
@@ -297,7 +301,7 @@ const vaOn = () => typeof tmStart === 'function' && !!me && !VIEWER();
 const vaRunning = now => tmList(now).map(v => ({ kind: v.kind, paused: v.paused }));
 // (opt.pend: a question of the timer that is on the screen and that this recording may answer)
 function vaNew(now) { return VT = { t0: now || Date.now(), run: vaOn() ? vaRunning(now) : [], did: [], qs: [], seen: new Map(), text: '', voice: false }; }
-const vaSame = (a, b) => a.kind === b.kind && a.side === b.side && a.off === b.off && a.rel === b.rel && a.clk === b.clk && a.ml === b.ml && a.yes === b.yes;
+const vaSame = (a, b) => a.kind === b.kind && a.side === b.side && a.off === b.off && a.rel === b.rel && a.clk === b.clk && a.ml === b.ml && a.milk === b.milk && a.yes === b.yes;
 const vaKinds = () => ({ breast: tr('Peito'), sleep: tr('Sono'), tummy: tr('Bruços'), pump: tr('Tirar leite'), bottle: tr('Biberão'), '?': tr('Cronómetro') });
 const vaName = (kind, side) => vaKinds()[kind] + (side ? ' · ' + tr(side === 'B' ? 'Os dois lados' : side === 'L' ? 'Esquerda' : 'Direita') : '');
 const vaBase = (c, t0) => { const t = typeof t0 === 'function' ? t0(c.w) : t0; return Math.min(Date.now(), t > 0 ? t : Date.now()); };
@@ -342,11 +346,11 @@ function vaDo(c, base, tid) {
   else if (/^(?:stop|ml|when)$/.test(c.do)) {
     if (v.kind === '?') { vaAsk({ f: 'kind', id, stop: at }); d.wait = true; d.msg = tr('É de quê?'); return d; }
     // forgotten: nobody but the person knows when it ended
-    if (v.long && said == null && !(q && q.at)) { vaAsk({ f: 'when', id, kind: v.kind, ml: c.ml, now: at }); d.wait = true; d.msg = tr('A que horas acabou?'); return d; }
-    const end = q && q.at || at, ml = c.ml || q && q.ml; if (v.kind === 'bottle' && !(ml > 0 && ml <= 3000)) { vaDrop(id); vaAsk({ f: 'ml', id, at: end }); d.wait = true; d.msg = tr('Quanto bebeu?'); return d; }
+    if (v.long && said == null && !(q && q.at)) { vaAsk({ f: 'when', id, kind: v.kind, ml: c.ml, milk: c.milk, now: at }); d.wait = true; d.msg = tr('A que horas acabou?'); return d; }
+    const end = q && q.at || at, ml = c.ml || q && q.ml, milk = v.kind === 'bottle' && (c.milk || q && q.milk); if (v.kind === 'bottle' && !(ml > 0 && ml <= 3000)) { vaDrop(id); vaAsk({ f: 'ml', id, at: end, milk }); d.wait = true; d.msg = tr('Quanto bebeu?'); return d; }
     // a zero too many: the same question as with the finger (decision 15)
-    if (v.kind === 'bottle' && ml > (typeof BT_BIG === 'number' ? BT_BIG : 400) && !(q && q.f === 'big' && Math.abs(q.ml - ml) < 1)) { vaDrop(id); vaAsk({ f: 'big', id, at: end, ml }); d.wait = true; d.msg = tx('É mesmo {a}?', { a: vaMl(ml) }); return d; }
-    r = tmStop(id, { at: end, ...(ml > 0 ? { ml } : {}) }); if (r.ok) { vaDrop(id); d.msg = tr('Guardado') + ': ' + describe(r.r).filter(Boolean).join(' · '); }
+    if (v.kind === 'bottle' && ml > (typeof BT_BIG === 'number' ? BT_BIG : 400) && !(q && q.f === 'big' && Math.abs(q.ml - ml) < 1)) { vaDrop(id); vaAsk({ f: 'big', id, at: end, ml, milk }); d.wait = true; d.msg = tx('É mesmo {a}?', { a: vaMl(ml) }); return d; }
+    r = tmStop(id, { at: end, ...(ml > 0 ? { ml } : {}), ...(milk ? { set: { milk } } : {}) }); if (r.ok) { vaDrop(id); d.msg = tr('Guardado') + ': ' + describe(r.r).filter(Boolean).join(' · '); }
   } else return vaNo(d, 'gone');
   if (!r.ok) return vaNo(d, r.why, v.kind); d.ok = true; d.was = r.was; return d;
 }
@@ -457,8 +461,8 @@ function vaAnswer(q, v) {
   const at = q.f === 'when' ? q.now : Date.now(); let c = null;
   if (q.f === 'kind') c = { do: 'ident', kind: v, side: null }; else if (q.f === 'side') c = { do: 'side', side: v }; else if (q.f === 'woke') c = { do: 'woke', yes: v === '1' };
   else if (q.f === 'which') { VT.qs = VT.qs.filter(x => x !== q); const d = vaDo(q.c, q.base, v); d.tap = 1; VT.did.push(d); return d; }
-  else if (q.f === 'big' && v === '0') { vaDrop(q.id); vaAsk({ f: 'ml', id: q.id, at: q.at }); return null; }
-  else if (q.f === 'big') c = { do: 'ml', ml: v === '1' ? q.ml : v }; else if (q.f === 'ml') c = { do: 'ml', ml: v }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
+  else if (q.f === 'big' && v === '0') { vaDrop(q.id); vaAsk({ f: 'ml', id: q.id, at: q.at, milk: q.milk }); return null; }
+  else if (q.f === 'big') c = { do: 'ml', ml: v === '1' ? q.ml : v, milk: q.milk }; else if (q.f === 'ml') c = { do: 'ml', ml: v }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
   const d = vaDo(c, at, /^(?:kind|side|ml|big|when)$/.test(q.f) ? q.id : null); d.tap = 1; if (!d.no) VT.did.push(d); else toast(d.msg);
   if (q.f === 'kind' && q.stop && d.ok) { VT.qs = []; const s = vaDo({ do: 'stop', clk: q.stop }, q.stop, d.id); s.tap = 1; VT.did.push(s); } return d;
 }
@@ -484,9 +488,33 @@ function vaHear(text) {
   const told = rest && vaR(vaLc(), 'told'); if (told) told.lastIndex = 1; if (C.length > 1 || rest && !told.test(' ' + vaFold(rest).replace(/['’`-]/g, ' ') + ' ')) return no(); if (rest) setTimeout(() => { if (!document.body.classList.contains('open')) lgSubmit(rest, true); }, 60);
   const v = c.do === 'big' ? c.yes ? '1' : '0' : c.do === 'ident' && q.f === 'kind' ? c.kind : c.do === 'side' ? c.side : c.do === 'woke' ? c.yes ? '1' : '0' : null;
   if (v != null) { VT.qs[0] = q; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
-  if (c.do === 'ml' || c.do === 'when') { vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
+  if (c.do === 'ml' || c.do === 'when') { if (c.milk) q.milk = c.milk; vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
   no();
 }
+/* The question of a timer on the same sheet as the records still to confirm ("Quanto bebeu?" over a medicine). What is said there is first an
+   answer to that question, when it is one and nothing else. The dose of a medicine is never changed by it: when it may be either of them (the
+   medicine is named, or it is as small as a dose and nobody said milk), it is asked and nothing changes. true: it was dealt with here. */
+const VA_SMALL = 15; // (ml: the same limit as in corrigir.js, above which a dose is asked again)
+function vaFirst(text) {
+  if (!vaIn() || !VT.qs.length || /^(?:which|woke)$/.test(VT.qs[0].f)) return false; const q = VT.qs[0], lc = vaLc(), M = lgDraft.filter(r => r.k === 'med' && !r._unk);
+  const C = vaRead(text, { lc, now: Date.now(), run: vaRunning(), pend: q.f }), c = C[0], v = c && (c.do === 'big' ? c.yes ? '1' : '0' : c.do === 'ident' ? c.kind : c.do === 'side' ? c.side : c.do === 'ml' ? c.ml : c.do === 'when' ? c.clk != null ? c.clk : Date.now() - c.off * 60e3 : null);
+  if (C.length !== 1 || v == null || vaRest(text, C, lc) || c.do === 'big' && VT.last !== q) return false; // ("sim" is for "Guardo?", but not when the last thing asked was "É mesmo 450 ml?")
+  if (c.do === 'ml' && M.length && !vaMilk(text, lc) && (c.ml <= VA_SMALL || M.some(r => parseFloat(String(r.dose || '').replace(',', '.')) === c.ml))) return vaWhose();
+  if (c.milk) q.milk = c.milk; const n = VT.did.length; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); if (typeof lockUpdate === 'function') lockUpdate(); vaDraw();
+  const nx = VT.last = VT.qs[0] || null, m = nx ? vaQText(nx) : VT.did.slice(n).map(d => d.msg).filter(Boolean).join('. '); if (lgHands()) lgSay(m).then(() => { if (!vaIn() && nx) return; if (!nx) return lgSheet(); micStart({ btn: null, input: null, quiet: true, onEnd: lgHandsEnd }); }); return true;
+}
+// "bebeu cinco ml", "cinco ml de leite": of the milk for sure
+const vaMilk = (text, lc) => { const W = VA_W[lc], f = vaFold(text).replace(/['’`-]/g, ' '); return new RegExp('(?<![a-z0-9])(?:leite|milk|leche|lait|formula|' + W.K.bottle + '|' + { pt: 'bebeu|mamou', en: 'drank|drunk', es: 'bebio|bebido', fr: 'bu' }[lc] + ')(?![a-z0-9])').test(f); };
+function vaWhose() {
+  const m = tx('É o leite ou o medicamento? Não mudei nada. Diz «{a} de leite», ou escolhe a dose no ecrã.', { a: vaMl(90) }); toast(m); if (lgHands()) lgSay(m.replace(/[«»]/g, '')).then(() => { if (lgCtx) lgSheet(); }); return true;
+}
+// Every way of correcting the records by voice goes through vfAnswer (corrigir.js, rede.js): the question comes first, and while "Quanto
+// bebeu?" is open no correction reaches a dose
+if (typeof vfAnswer === 'function') { const vf1 = vfAnswer; vfAnswer = function (text) {
+  if (vaFirst(text)) return true; if (!vaIn() || !VT.qs.length || !/^(?:ml|big)$/.test(VT.qs[0].f) || !lgDraft.some(r => r.k === 'med')) return vf1(text);
+  const c = lgCtx, D = lgDraft.slice(), was = D.map(r => ({ ...r })), c0 = { edited: c.edited, vfix: c.vfix, said2: c.said2 && c.said2.slice() }, r = vf1(text); const i = D.findIndex((x, k) => was[k].k === 'med' && lgDraft.includes(x) && (x.dose !== was[k].dose || x.name !== was[k].name || x.k !== 'med')); if (!r || i < 0) return r;
+  D.forEach((x, k) => { for (const f of Object.keys(x)) delete x[f]; Object.assign(x, was[k]); }); lgDraft.splice(0, lgDraft.length, ...D); Object.assign(c, c0); lgSheet(); return vaWhose();
+}; }
 // ---------- the other actions: every button of the app, said (107: 41 to 47) ----------
 /* VA_T has one line for each action: key ¦ how ¦ where ¦ name ¦ pt ¦ en ¦ es ¦ fr (a bar of its own, so it is
    cut in one go; | is the "or" of the patterns). The key is the button (data-a, or data-a:data-v), or
@@ -1052,7 +1080,7 @@ function vaNamed(text, lc) {
 function vaHearSheet(text) {
   text = String(text || '').trim(); if (!text) return; const lc = vaLc(); if (lgTox(text, { voice: true })) return;
   if (VT && VT.qs.length && $('#valive') && !$('#sheet [data-a="lgsave"]')) return vaHear(text); if (typeof lgW !== 'undefined' && lgW && lgW.cur && $('#sheet [data-a="lgwskip"]')) return lgwHear(text);
-  const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
+  if (vaFirst(text)) return; const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
   const pick = L => { for (const a of L) { const b = [...$('#sheet').querySelectorAll(`[data-a="${a}"]`)].filter(vaSeen); if (b.length) return b[0]; } return null; };
   // a list of records or choices: "o segundo", "tira o segundo", "corrige o último", or "sim" when there is only one
   const said = vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '), dm = new RegExp('^(?:' + VA_V[lc].d + ') ').exec(said), em = !dm && new RegExp('^(?:' + VA_V[lc].e + '|' + VA_TAP[lc] + ') ').exec(said), what = said.slice((dm || em || [''])[0].length).replace(/ (?:regist\w*|registros?|entry|entries|entrees?|one)$/, '');
