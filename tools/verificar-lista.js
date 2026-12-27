@@ -58,7 +58,7 @@ module.exports = ({ add, app, A, V }) => {
   app('dados', 't107-crono', { t: 60 }); // T-107a a T-107o: o modelo dos cronómetros, e o que ainda conta fora das somas
   // 107 fim: cronometros
   // 107: sincronizacao
-  add('sincronizacao', 't107-dados-sinc-1', ['node', A('t107-dados-sinc'), 'cop,fora,meds,acaso'], { t: 60 }); add('sincronizacao', 't107-dados-sinc-2', ['node', A('t107-dados-sinc'), 'medsVelhas,conta'], { t: 90 }); // T-107p a T-107s: os três casos raros de perda, e com um telemóvel na 104, 105 ou 106
+  add('sincronizacao', 't107-dados-sinc-1', ['node', A('t107-dados-sinc'), 'cop,fora,meds,acaso'], { t: 60 }); add('sincronizacao', 't107-dados-sinc-2', ['node', A('t107-dados-sinc'), 'medsVelhas,conta'], { t: 90 }); add('sincronizacao', 't107-dados-sinc-3', ['node', A('t107-dados-sinc'), 'medsTres'], { t: 60 }); // T-107p a T-107s: os três casos raros de perda, e com um telemóvel na 104, 105 ou 106
   add('sincronizacao', 't107-dados-temp', ['node', A('t107-dados-temp')], { t: 40 }); add('sincronizacao', 't107-dados-meia', ['node', A('t107-dados-meia')], { t: 40 }); // T-107t: uma temperatura impossível nunca é a máxima; T-107u: só o app.js é o da versão anterior
   // 107 fim: sincronizacao
   // 107: temas

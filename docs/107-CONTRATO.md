@@ -47,11 +47,11 @@ Não há tipos de registo novos: a 104, a 105 e a 106 deitam fora um tipo que n�
 |---|---|
 | `tmKindOf(r)` | o `kind` de um registo, ou `null` se não está a contar |
 | `tmList(now)` | os que estão a contar, do mais antigo para o mais novo: `[{r, id, kind, start, ms, paused, side, both, L, R, long}]`, com `ms`, `L` e `R` em milissegundos e `long` se está esquecido |
-| `tmRun(kind)` | o primeiro desse tipo, ou `null` |
+| `tmRun(kind)` | o **registo** (não o elemento de `tmList`) do mais recente desse tipo, como `running(k)`, ou `null`. Para `ms`, `start` e lados: `tmView(id)` |
 | `tmView(id, now)` | um elemento de `tmList` pelo identificador |
 | `tmStart(kind, {side, milk, at})` | começa. Recusa com `why:'running'` se já houver um desse tipo. Peito com sono aberto: começa e devolve `ask:'woke'` |
 | `tmSwitch(id, {side, at})`, `tmPause(id, {at})`, `tmResume(id, {at})` | trocar de lado, pausa, continuar. O sono recusa pausa com `why:'nopause'` |
-| `tmShift(id, minutos)`, `tmSetStart(id, ts)` | corrigir o início. Nunca para o futuro nem para depois de uma troca ou de uma pausa: `why:'order'` |
+| `tmShift(id, minutos)`, `tmSetStart(id, ts)` | corrigir o início. `minutos` soma-se ao início: -5 é «foi 5 min antes». Nunca para o futuro nem para depois de uma troca ou de uma pausa: `why:'order'` |
 | `tmStop(id, {at, ml})` | termina e grava. Biberão sem `ml`: `why:'ml'`. Hora antes do início ou no futuro: `why:'when'` |
 | `tmCancel(id)` | apaga (`x:1`), com anular |
 | `tmIdentify(id, kind, {side})` | dá tipo ao que está por identificar |
