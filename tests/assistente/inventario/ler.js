@@ -86,17 +86,18 @@ async function anda({ abre, conhecidas, fundo }) {
 async function abrir(b, url, st) {
   const p = await L.phone(b, url, { set: st.set || {} }); p.setDefaultTimeout(240e3);
   await p.evaluate(ls => { for (const k in ls) LS.set(k, ls[k]); if (ls.me) me = ls.me; applyTheme(); }, st.ls || {});
-  if (st.dois) await p.evaluate(() => { const k = Object.keys(localStorage).find(k => /profiles/.test(k)); void k; if (typeof profSave === 'function') profSave([...profIds(), 'x9']); });
+  if (st.dois) await p.evaluate(() => { profSave([...profIds(), '2']); render(true); });
   await L.seed(p, st.R); if (st.faz) await p.evaluate(f => { (0, eval)(f); render(true); }, st.faz); return p;
 }
 const lerAvisos = p => p.evaluate(() => {
   scrollTo(0, 0); const lb = $('#lbar'), nv = $('#nav'), lim = Math.min(innerHeight, ...[lb, nv].filter(e => e && !e.hidden && e.checkVisibility()).map(e => e.getBoundingClientRect().top)), hd = $('#hdr'), topo = hd.checkVisibility() ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
   return [...document.querySelectorAll('#view .alert, #view .bkwarn, #view .card.install, #view .card.hand, #view .nextf')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), t = e.querySelector('b') || e.querySelector('span') || e; return { titulo: t.textContent.replace(/\d+/g, '#').replace(/\u2060/g, '').trim(), acoes: [...e.querySelectorAll('[data-a],a[href]')].map(x => x.dataset.a || x.getAttribute('href')), vista: r.top >= topo - 1 && r.bottom <= lim + 1, baixo: Math.round(r.bottom), lim: Math.round(lim) }; });
 });
-async function ler(b, url, conhecidas) {
+// mais: toques a mais que se seguem; um cartão que abre os seus botões gasta um, e o ensaio continua a exigir «no máximo mais um toque»
+async function ler(b, url, conhecidas, mais = 0) {
   const out = { ecras: {}, estados: {}, avisos: {} };
   if (!conhecidas) { const p = await abrir(b, url, { R: [] }); conhecidas = [...new Set([...fonte(), ...await p.evaluate(() => Object.keys(A))])].sort(); await p.context().close(); } out.acoes = conhecidas;
-  await fila(Object.entries(ESTADOS).map(([n, st]) => async () => { const p = await abrir(b, url, st), r = await p.evaluate(anda, { abre: ABRE, conhecidas, fundo: st.fundo }); if (p.errs.length) throw new Error(n + ': ' + p.errs[0]); await p.context().close(); out.estados[n] = r; }));
+  await fila(Object.entries(ESTADOS).map(([n, st]) => async () => { const p = await abrir(b, url, st), r = await p.evaluate(anda, { abre: ABRE, conhecidas, fundo: st.fundo + (st.fundo < 2 ? mais : 0) }); if (p.errs.length) throw new Error(n + ': ' + p.errs[0]); await p.context().close(); out.estados[n] = r; }));
   await fila(Object.entries(AVISOS).map(([n, st]) => async () => { for (const m in MODOS) { const p = await abrir(b, url, { ...st, ls: MODOS[m] }); (out.avisos[n] = out.avisos[n] || {})[m] = await lerAvisos(p); if (p.errs.length) throw new Error(n + ' ' + m + ': ' + p.errs[0]); await p.context().close(); } }));
   return out;
 }

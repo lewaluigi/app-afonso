@@ -250,6 +250,7 @@ function vGraphs() {
   b += sec(st.some(s => s.temps.length) ? 'Temperatura' : 'Medicação', grFever(st));
   if (!b) b = `<div class="card empty">${first == null ? 'Ainda não há registos para mostrar. Os gráficos aparecem com o primeiro registo.' : 'Sem registos neste período.'}</div>`;
   const gl = growthLast('kg'), gp = gl && [gl.m, gl.v, gl.ts]; if (gp && S().mods.growth) { const pc = gp[0] == null ? null : pctOf('kg', gp[0], gp[1]); b += sec('Crescimento', `<div class="card grc" data-t style="--c:var(--med)"><h3>${esc(tr('Quanto pesa?'))}</h3><p class="grn"><b>${dc(gp[1])}${UM} kg</b> <span>${grDm(gp[2])}</span></p><p class="mute grs">${esc([growthDelta('kg'), pc != null ? pctSay('kg', pc) : ''].filter(Boolean).join(' '))}</p>${VIEWER() ? '' : `<button class="btn wide" data-a="grgrow">${esc(tr('Ver as curvas de crescimento'))}</button>`}</div>`); }
+  if (b && p === 7) b = smHtml(st) + b;
   h += `<div class="grw ${grMove > 0 ? 'back' : grMove < 0 ? 'fwd' : ''}">${b}</div>`; grMove = 0;
   return h + `<p class="mute intro">O dia de hoje ainda não acabou e não entra na média. Um dia sem registos também não.</p><h2>Para a consulta</h2>${repHtml()}
   <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="per">Resumo em texto</button></div>
@@ -300,7 +301,7 @@ function grNear(v, cx, cy) {
     const el = e.target.classList && e.target.classList.contains('grv') && e.target; if (!el || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const id = el.closest('.grc').dataset.gr, P = GR[id] || [], s = /Right|Down/.test(e.key) ? 1 : -1; let i = grSel[id] == null ? s > 0 ? -1 : P.length : grSel[id];
     do i += s; while (P[i] && P[i].no); if (P[i]) grPick(el, i); e.preventDefault();
   });
-  addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('grt')) { const id = d.closest('.grc').dataset.gr; d.open ? grOpen.add(id) : grOpen.delete(id); } }, true);
+  addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('grt')) { const id = d.dataset.id || d.closest('.grc').dataset.gr; d.open ? grOpen.add(id) : grOpen.delete(id); } }, true);
 })();
 // the button used with the keyboard keeps the focus after the screen is drawn again
 function grKeep(a, f) {

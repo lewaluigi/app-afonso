@@ -181,11 +181,11 @@ const CASES = {
   },
   'T-13': async b => {
     const p = await open(b, 'pt', '2026-12-23T05:10:00'); await seed(p, [{ k: 'nappy', ts: T(0, 2), w: 1 }, { k: 'nappy', ts: T(0, 5), d: 1 }], SET);
-    const tile = () => p.$eval('#view .quick.tiles', e => [...e.children].find(x => /Fralda/.test(x.textContent)).innerText.replace(/\s+/g, ' '));
+    const tile = () => p.$eval('#view .hj-cards', e => [...e.children].find(x => /Fralda/.test(x.textContent)).innerText.replace(/\s+/g, ' ')); // (107: o cartão da fralda)
     await p.evaluate(() => { LS.set('dawn', true); if (typeof applyDawn === 'function') applyDawn(); document.documentElement.setAttribute('data-dawn', ''); tab = 'home'; render(true); }); await p.clock.runFor(1100); let v = await tile();
     ok(/10m/.test(v) && !/3h/.test(v), 'T-13 de madrugada, a última fralda foi há 10 minutos: ' + v);
     await seed(p, [{ k: 'nappy', ts: T(0, 5), w: 1 }, { k: 'nappy', ts: T(0, 2), d: 1 }], SET); await p.clock.runFor(1100); ok(/10m/.test(await tile()), 'T-13 também quando a última é só xixi');
-    await p.evaluate(() => { LS.set('dawn', false); document.documentElement.removeAttribute('data-dawn'); render(true); }); await p.clock.runFor(1100); v = await tile(); ok(/xixi/i.test(v) && /Cocó/.test(v), 'T-13 no ecrã normal continua a separar xixi e cocó: ' + v);
+    await p.evaluate(() => { LS.set('dawn', false); document.documentElement.removeAttribute('data-dawn'); render(true); document.querySelector('.hjc[data-kind="nappy"] .hjc-h').click(); }); await p.clock.runFor(1100); v = await tile(); ok(/Último xixi há 10m/.test(v) && /Último cocó há 3h 10m/.test(v), 'T-13 no ecrã normal continua a separar xixi e cocó: ' + v);
     ok(!p.errs.length, 'T-13 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
   'T-17': async b => {
