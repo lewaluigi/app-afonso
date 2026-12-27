@@ -21,12 +21,12 @@ O pedido está em `docs/108-PEDIDO.md` (os números 1 a 37 referem-se a ele). O 
 
 | O quê | Como se guarda | O que vê uma versão antiga |
 |---|---|---|
-| Confirmação (4, 5) | `{id:'rc-<telemóvel>', k:'q', x:1, u, by, em, rc:{<telemóvel>: hora}}`: um por telemóvel, só ele o escreve | nada: é um registo apagado |
+| Confirmação (4, 5) | `{id:'rc-<telemóvel>', k:'q', x:1, u, by, em, rc:{<telemóvel>: hora}}`: um por telemóvel, só ele o escreve. `u` é um contador pequeno (1, 2, 3…), nunca a hora, e grava-se sem `put()` | nada. Com `u` igual à hora aparecia em «Apagados recentemente», com «Repor» (provado nas quatro versões, `108-medidas/contrato-achados.txt`) |
 | Sintoma (8 a 10) | `{k:'sym', ts, sy:['tosse','nariz',…], text, end?}` | o `text`, com os nomes escritos por extenso |
-| Passagem de turno (13, 14) | `{k:'note', ts, tp:1, pa:'Mãe', text}`: só a nota livre e quem recebe; o resto calcula-se dos registos | uma nota |
-| Horário do turno (15) | `settings.tur`, objeto com uma chave por troço | com horário ligado, `settings.shift` fica vazio: os telemóveis antigos tocam todos |
+| Passagem de turno (13, 14) | `{k:'note', ts, tp:1, pa:'Mãe', text}`: só a nota livre e quem recebe, e «Passagem de turno» se não houver nota; o resto calcula-se dos registos | uma nota |
+| Horário do turno (15) | `settings.tur`, objeto com uma chave por troço | com horário ligado, `settings.shift` fica vazio: os telemóveis antigos tocam todos. Se uma versão antiga o preencher, tocam os dois |
 | Folha (21) | `settings.fo`, objeto com uma chave por campo | nada |
-| Alergias e doenças (24) | `settings.alg`, objeto `{<id>: {t, k:'alergia'\|'doença', c:'médico'\|'suspeita', d}}`; apagar é tirar a chave | nada |
+| Alergias e doenças (24) | `settings.alg`, objeto com uma chave por campo (`a1_t`, `a1_k`, `a1_c`, `a1_d`), para duas correções ao mesmo tempo não se apagarem uma à outra. Lê-se sempre por `sgList()`; sem nome não existe; apagar é tirar as quatro | nada |
 | Modo calmo e cartões (17 a 19) | `LS`, só neste telemóvel | nada |
 | Alimentos (27) | nada de novo: lê-se dos registos de sólidos | igual |
 
