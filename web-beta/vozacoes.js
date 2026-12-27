@@ -21,7 +21,7 @@ const vaLc = () => { const l = typeof LANG === 'string' ? LANG : 'pt'; return l 
 // The words of each language, without accents and with apostrophes and hyphens as spaces. Patterns of whole words.
 const VA_W = {
   pt: {
-    T: '(?:timer|taimer|temporizador|cronometro|contador|cronografo)',
+    st: '(?:comeca|comecar|comece|inicia|iniciar|inicie)(?: (?:agora|ja))?', T: '(?:timer|taimer|temporizador|cronometro|contador|cronografo)',
     vb: '(?:poe|ponha|ponham|por|mete|meter|meta|bota|botar|coloca|colocar|coloque|liga|ligar|ligue|inicia|iniciar|inicie|comeca|comecar|comece|arranca|arrancar|abre|abrir|abra|cria|criar|ativa|activa|ativar|faz|fazer|da|dar|quero|queria|gostava de|preciso de|lanca|usa|usar)(?: (?:me|nos|la|lhe|ai|ja|agora|so))*',
     ct: '(?:(?:ja )?a (?:contar|correr|funcionar)(?: o tempo)?|o tempo a (?:contar|correr))', ct0: '(?:conta|contar|conte)(?: (?:me|la|ai))? o tempo|(?:comeca|comecar|comece|vai)(?: ja)? a (?:contar|cronometrar)(?: o tempo)?|cronometra|cronometrar|cronometre',
     K: { pump: '(?:tirar|tira|extrair|ordenhar|bombear)(?: o)?(?: meu)? leite|extracao(?: de leite)?|(?:a )?bomba(?: de leite)?|bombinha|ordenha|ordenhar', bottle: 'biberao|biberoes|biberon|mamadeira|dar (?:o|um) biberao', tummy: 'brucos|(?:de )?barriga para baixo|(?:de )?barriguinha para baixo', sleep: 'sono|soninho|sesta|sestinha|soneca|dormir|adormecer|nanar|dormida', breast: 'dar(?: lhe)?(?: de)? (?:mamar|mama|maminha|peito)|peitos?|peitinho|mamas?|maminhas?|mamadas?|mamar|amamentar|amamentacao|seios?' },
@@ -46,7 +46,7 @@ const VA_W = {
     noon: 'meio dia', midn: 'meia noite', join: 'e', less: 'menos', half: 'meia', quarter: '(?:um )?quarto', q3: 'tres quartos', hour: 'horas?|h', min: 'minutos?|minutinhos?|min|mins', sec: 'segundos?', halfh: 'meia hora|meia horinha', quarth: '(?:um )?quarto de hora', q3h: 'tres quartos de hora', pm: '(?:da|a|de) (?:tarde|noite)', am: '(?:da|de) (?:manha|madrugada)'
   },
   en: {
-    T: '(?:timer|stopwatch|chronometer|clock)', vb: '(?:start|set|put|begin|run|open|create|add|make|need|want|get|turn on|launch|use)(?: (?:me|on|up|off|now|us|him|her|down))*',
+    st: '(?:start|begin)(?: now)?', T: '(?:timer|stopwatch|chronometer|clock)', vb: '(?:start|set|put|begin|run|open|create|add|make|need|want|get|turn on|launch|use)(?: (?:me|on|up|off|now|us|him|her|down))*',
     ct: '(?:counting(?: the time)?|running|timing)', ct0: '(?:start|begin|keep) (?:counting|timing)(?: the time)?|count the time|time(?= (?:the|his|her|this|a) (?:feed|nap|sleep|breast|bottle|pump|tummy))',
     K: { pump: '(?:breast )?pump(?:ing)?(?: (?:some )?milk)?|express(?:ing)?(?: milk)?', bottle: 'bottles?|bottle feed(?:ing)?', tummy: 'tummy time|(?:on )?(?:his|her|the)? ?tummy|on (?:his|her) (?:tummy|front)', sleep: 'sleep|sleeping|naps?|nap time|bedtime', breast: 'breast ?feed(?:ing)?|nursing|nurse|breasts?|feeds?|feeding|boobs?' },
     S: { B: 'both(?: sides| breasts)?', L: 'left', R: 'right' }, link: 'for|to|the|a|an|on|of|his|her|him|baby|this|that|it|with|side|in|my|s|time',
@@ -64,7 +64,7 @@ const VA_W = {
     noon: 'noon|midday', midn: 'midnight', join: 'and', less: '', half: 'half', quarter: '(?:a )?quarter', q3: 'three quarters', hour: 'hours?|h|hrs?', min: 'minutes?|mins?|min', sec: 'seconds?|secs?', halfh: 'half an hour|half hour', quarth: '(?:a )?quarter of an hour', q3h: 'three quarters of an hour', pm: 'pm|p m|in the (?:afternoon|evening)|at night', am: 'am|a m|in the morning'
   },
   es: {
-    T: '(?:timer|temporizador|cronometro|contador|crono)', vb: '(?:pon|poner|ponga|ponme|pone|inicia|iniciar|empieza|empezar|comienza|arranca|arrancar|abre|abrir|crea|crear|activa|activar|enciende|haz|dale|quiero|necesito|lanza|usa)(?: (?:me|nos|ya|ahora|a))*',
+    st: '(?:empieza|empezar|comienza|inicia|iniciar)(?: (?:ya|ahora))?', T: '(?:timer|temporizador|cronometro|contador|crono)', vb: '(?:pon|poner|ponga|ponme|pone|inicia|iniciar|empieza|empezar|comienza|arranca|arrancar|abre|abrir|crea|crear|activa|activar|enciende|haz|dale|quiero|necesito|lanza|usa)(?: (?:me|nos|ya|ahora|a))*',
     ct: '(?:(?:ya )?a (?:contar|correr)(?: el tiempo)?|el tiempo a contar)', ct0: '(?:cuenta|contar)(?: me)? el tiempo|(?:empieza|comienza|empezar)(?: ya)? a (?:contar|cronometrar)(?: el tiempo)?|cronometra|cronometrar',
     K: { pump: '(?:sacar|extraer|sacarme|extraerme)(?: me)?(?: la)? leche|extraccion(?: de leche)?|sacaleches', bottle: 'biberon|biberones|mamadera|tetero|dar el biberon', tummy: 'boca abajo|bocabajo', sleep: 'sueno|siesta|siestecita|dormir|dormida', breast: 'dar(?: le)?(?: de)?(?: el)? (?:mamar|pecho|teta)|pechos?|tetas?|tomas?|mamar|amamantar|lactancia|senos?' },
     S: { B: '(?:los )?dos lados|(?:los )?dos pechos|ambos(?: lados| pechos)?|ambas', L: 'izquierd[oa]', R: 'derech[oa]' }, link: 'para|de|del|al|a|el|la|los|las|en|con|un|una|que|lado|bebe|nin[oa]|su|este|esta|ese|tiempo',
@@ -82,7 +82,7 @@ const VA_W = {
     noon: 'mediodia', midn: 'medianoche', join: 'y', less: 'menos', half: 'media', quarter: 'cuarto', q3: 'tres cuartos', hour: 'horas?|h', min: 'minutos?|minutitos?|min', sec: 'segundos?', halfh: 'media hora|media horita', quarth: '(?:un )?cuarto de hora', q3h: 'tres cuartos de hora', pm: '(?:de|por) la (?:tarde|noche)', am: '(?:de|por) la (?:manana|madrugada)'
   },
   fr: {
-    T: '(?:timer|minuteur|chronometre|chrono|compteur|minuterie)', vb: '(?:mets|met|mettez|mettre|lance|lancer|lancez|demarre|demarrer|commence|commencer|commencez|ouvre|ouvrir|cree|active|fais|je veux|j ai besoin d|il me faut|declenche)(?: (?:moi|nous|en marche|en route|maintenant))*',
+    st: '(?:commence|commencer|commencez|demarre|demarrer)(?: maintenant)?', T: '(?:timer|minuteur|chronometre|chrono|compteur|minuterie)', vb: '(?:mets|met|mettez|mettre|lance|lancer|lancez|demarre|demarrer|commence|commencer|commencez|ouvre|ouvrir|cree|active|fais|je veux|j ai besoin d|il me faut|declenche)(?: (?:moi|nous|en marche|en route|maintenant))*',
     ct: '(?:a (?:compter|chronometrer)(?: le temps)?|en marche|en route)', ct0: '(?:compte|compter|comptez)(?: moi)? le temps|(?:commence|commencez|commencer) a (?:compter|chronometrer)(?: le temps)?|chronometrer|chronometrez',
     K: { pump: '(?:tirer|tire|extraire|exprimer)(?: (?:mon|le|du))? lait|tirage(?: de lait)?|tire lait|extraction', bottle: 'biberons?|bib|donner le biberon', tummy: '(?:sur|a plat) (?:le )?ventre|plat ventre', sleep: 'sommeil|siestes?|dodo|dormir|sieste', breast: '(?:donner|donne) (?:le sein|la tetee|a teter)|seins?|tetees?|teter|allaiter|allaitement' },
     S: { B: '(?:les )?deux cotes|(?:les )?deux seins|(?:les )?deux', L: 'gauche', R: 'droite?' }, link: 'pour|de|du|des|d|l|le|la|les|a|au|aux|sur|un|une|avec|cote|bebe|son|sa|ce|cette|qui|que|temps|en',
@@ -104,7 +104,7 @@ const VA_W = {
 const VA_R = {};
 function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] || (m[k] = new RegExp('(?:' + (src != null ? src : VA_W[lc][k]).replace(/@T/g, VA_W[lc].T) + ')(?= )', 'y')); }
 // A quick look before anything else is worked out: most sentences have no word of a request.
-function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct0, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
+function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
 
 /* The requests about timers in a text, in order: [{ do, kind, side, off, rel, clk, ml, a, b, w, open }]. off: minutes ago; rel: minutes
    before what it was; clk: an hour said; a, b: where it is in the text; w: how many words come before it.
@@ -193,6 +193,8 @@ function vaRead(text, o) {
       const u0 = many(X('subj'), k); let hit = null;
       if (!no) for (const n in W.int) { for (const u of new Set([k, u0])) { const y = eat(X('int' + n, W.int[n]), u); if (y > 0 && !W.bad.test(F.slice(pos[u], pos[y] ? pos[y] - 1 : F.length - 1)) && (!hit || y > hit[1])) hit = [n, y]; } }
       if (hit) { const d = { kind: hit[0], side: null }; let y = hit[1]; for (let j = 0; j < 6; j++) { const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; continue; } const l = many(R('link'), y), v2 = l > y ? sideAt(l) : null; if (v2) { d.side = v2[0]; y = v2[1]; continue; } const w = l > y ? kindAt(l) : kindAt(y); if (w && (w[0] === d.kind || d.kind === 'pump' && w[0] === 'breast')) { y = w[1]; continue; } if ((z = eat(R('fill'), y)) > 0) { y = z; continue; } break; } if (end(y) && (clean || new RegExp('(?:^| )(?:' + W.now + ')(?: |$)').test(F.slice(pos[k], pos[y] || F.length)))) { k = start(d, k, y); bound = clean = true; continue; } }
+      // "começa a mamada", "inicia a sesta": to begin, what, and nothing else in the sentence. "Começa a mamar e adormece" is being told
+      if (!no && clean && (q = eat(R('st'), k)) > 0) { const w = kindAt(q) || kindAt(many(R('link'), q)); if (w) { const d = { kind: w[0], side: null }, y = tail(w[1], d); if (y >= N || K[y].f === '.') { k = start(d, k, y); bound = clean = true; continue; } } }
       // ---- answers to what was just asked
       if (near === k && pend) {
         const l = many(R('link'), some(X('is'), k));
