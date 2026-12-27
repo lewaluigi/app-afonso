@@ -1,5 +1,5 @@
 'use strict';
-/* T-107n1 a T-107n14 · Os cronómetros como uma pessoa os usa: um caso por cada ponto 1 a 14 da secção 4 do pedido, com o que se lê no ecrã e com os
+/* T-107n1 a T-107n14, e T-107n28 · Os cronómetros como uma pessoa os usa: um caso por cada ponto 1 a 14 da secção 4 do pedido, com o que se lê no ecrã e com os
    papéis de acessibilidade, nunca com classes. Da app só se chama tmStart e rgTimer(id) do contrato, para chegar ao ecrã, e lêem-se os registos.
    O que estes casos pedem ao ecrã do cronómetro: é um diálogo, com os botões «Esquerda» e «Direita» (aria-pressed no que conta), «Pausa» ou
    «Continuar», «Foi 5 min antes», «Terminar e guardar» («Acordou» no sono) e «Esconder», a hora de início num botão, e o tempo grande no maior texto.
@@ -122,6 +122,13 @@ const cenas = {
     for (const k of ['breast', 'pump', 'bottle']) { const id = await comeca(p, k), r = await get(p, id), c = await cartao(); ok(`T-107n14 ${PT[k]}: a notificação mostra-o, a contar desde o início`, c && NOME[k].test(c.titulo) && c.desde === r.ts, [c, r.ts]); if (k === 'bottle') ok('T-107n14 biberão: diz que se toca nele para terminar, e nenhum botão o fecha sem a quantidade (decisão 9)', c && /Toca para terminar e dizer a quantidade/.test(c.titulo) && !c.botoes.some(t => /Parar|Terminar/i.test(t)), c); else ok(`T-107n14 ${PT[k]}: com um botão para o terminar`, c && c.botoes.some(t => /Parar|Terminar/i.test(t)), c && c.botoes);
       const w = await p.evaluate(id => { const r = tmPause(id); return r.ok; }, id); await passa(p, 5 * MIN); await p.evaluate(id => tmResume(id), id); const z = await cartao(), ms = await p.evaluate(id => tmView(id).ms, id), n = await agora(p); if (k !== 'breast') ok(`T-107n14 ${PT[k]}: depois de uma pausa, o tempo da notificação é o da app`, w && z && Math.abs(n - z.desde - ms) < 1500, [z, n - ms]); await p.evaluate(id => tmCancel(id), id); await passa(p, 2000); }
     ok('T-107n14 sem nada a contar, a notificação sai', await cartao() === null, await cartao()); await acaba(p, 'T-107n14');
+  },
+  async n28() { // a folha do biberão grava a hora e a quantidade que mostra (verificação independente, V-14)
+    const p = await tel(), ult = ml => p.evaluate(ml => { const r = list('feed').find(f => f.m === 'bottle' && (!ml || f.ml === ml)); return r ? { ml: r.ml, ts: r.ts, n: list('feed').length } : { n: list('feed').length }; }, ml || 0), abre = ml => p.evaluate(ml => rgBottle({ ml }), ml);
+    for (const [v, min] of [['0', 0], ['15', 15], ['30', 30]]) { await abre(90 + min); await p.click(`#bt [data-a="btwhen"][data-v="${v}"]`); const n = await agora(p); await p.click('#bt [data-a="btsave"]'); const r = await ult(90 + min); ok(`T-107n28 biberão ${min ? 'há ' + min + ' min' : 'agora'}: fica com essa hora`, r.ml === 90 + min && Math.abs(n - min * MIN - r.ts) < 5000, [r, n]); await passa(p, 2000); }
+    await abre(90); await p.click('#bt [data-a="btwhen"][data-v="x"]'); const alvo = await p.evaluate(() => { const i = document.querySelector('#bt [name=btat]'), d = new Date(Date.now() - 95 * 6e4); d.setSeconds(0, 0); i.value = toLocal(d.getTime()); return d.getTime(); }); await p.click('#bt [data-a="btsave"]'); ok('T-107n28 biberão com outra hora: fica com a que se escreveu', (await p.evaluate(t => list('feed').some(f => f.ts === t && f.ml === 90), alvo)), alvo); await passa(p, 2000);
+    const antes = (await ult()).n; await abre(1350); await p.click('#bt [data-a="btsave"]'); ok('T-107n28 1350 ml: não grava à primeira e pergunta (decisão 15)', (await ult()).n === antes && /Sim, são 1350/.test(await p.innerText('#bt [data-a="btsave"]'))); await passa(p, 2000); await p.click('#bt [data-a="btsave"]'); ok('T-107n28 1350 ml confirmados: grava uma vez', (await ult()).n === antes + 1, await ult());
+    await abre(400); await passa(p, 2000); await p.click('#bt [data-a="btsave"]'); ok('T-107n28 400 ml: grava logo', (await ult()).n === antes + 2, await ult()); await acaba(p, 'T-107n28');
   }
 };
 L.corre(cenas, async () => { url = (await L.site(L.APP)).url; return { b: B = await L.chromium.launch() }; });

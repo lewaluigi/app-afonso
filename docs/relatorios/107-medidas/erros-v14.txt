@@ -1,0 +1,14 @@
+== cronometros.js: (TM_LONG[kind] || 180)  →  (kind === 'bottle' ? 180 : TM_LONG[kind] || 180)
+✗ T-107k: a partir de quando parece esquecido (decisão 6) · [["breast",90],["sleep",840],["tummy",60],["pump",90],["bottle",180],["?",180]]
+4/5
+== registos.js: bt.x : Date.now() - bt.w * MIN  →  bt.x : Date.now()
+✗ T-107n28 biberão há 15 min: fica com essa hora · [{"ml":105,"ts":1798038062000,"n":2},1798038062000]
+✗ T-107n28 biberão há 30 min: fica com essa hora · [{"ml":120,"ts":1798038064000,"n":3},1798038064000]
+6/8 passaram
+== registos.js: BT_BIG = 400  →  BT_BIG = 4000
+✗ T-107n28 1350 ml: não grava à primeira e pergunta (decisão 15)
+✗ n28: a cena chega ao fim · "page.click: Timeout 30000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('#bt [data-a=\"btsave\"]')\u001b[22m"
+4/6 passaram
+== backup.js: recs.has(r.id))) { if  →  r.id === 'x')) { if
+✗ cópia de outro bebé com um registo do mesmo identificador: o deste bebé não muda, e o resto junta-se · {"igual":false,"add":1,"left":0,"upd":1,"novo":true}
+22/23
