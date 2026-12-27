@@ -146,3 +146,14 @@ Contrato da 108 confirmado. Prioridade para a parte Voz, antes da lentidão:
 2. Ensaia com pausas curtas e longas, nas 5 línguas, em ml, gotas e onças, e com as frases por outra ordem. Gravações sem confirmação nestes casos: zero.
 3. Faz esta correção num commit pequeno e separado, que se possa levar para a 107 antes de ir para o live.
 4. Os outros defeitos da secção 1 do 107-MANHA.md também entram na 108.
+
+## Autorização do dono para a 107, 27/12/2026
+
+Autorizo juntar a correção do leite e do medicamento ao guarda-107, quando estiver pronta e o verificador a aprovar.
+
+1. Só a correção, os textos e o ensaio. Nada da 108.
+2. A regra não pode incomodar quem é claro: "5 ml de leite", "biberão de 90" ou "bebeu 120" gravam como hoje, mesmo com um medicamento por confirmar. Junta ensaios para isto e mede quantas perguntas a mais aparecem nas frases normais. Se forem muitas, diz-me.
+3. No commit novo do guarda-107: "Verificar tudo", emulador e verificador, todos verdes.
+4. Junta a mesma correção ao guarda-108, sem a escrever duas vezes.
+5. Dá-me o SHA final da 107, que passa a ser a versão candidata. O 879e3e5 fica como reserva.
+6. Nenhum push para o main.
