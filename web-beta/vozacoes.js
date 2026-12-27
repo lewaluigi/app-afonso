@@ -304,29 +304,30 @@ let VT = null;
    record is saved. With no medicine around nothing changes. */
 const QT_MIN = 10; // (minutes: how long a medicine that was said, saved, cancelled or not understood is still "around")
 const QT_W = {
-  pt: { m: 'leite(?: (?:de formula|formula|materno|artificial|adaptado|em po|do peito|de peito))?|leitinho|formula|materno', b: '[bv]iber[aoe]\\w*|mamadeir\\w+|bibe|bibas', p: 'bomba', d: 'beber|bebeu|bebi|beberam|bebido|mamou|mamaram|mamado', x: 'bombei|bombeei|bombeou|tirei|tiramos|tirou|extrai|extraiu|extraimos', c: 'de|com|a', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|parou|parei|fim|deixou|desliga|fecha' },
-  en: { m: '(?:breast ?|formula )?milk|breastmilk|formula', b: '(?:baby )?bottles?', p: 'pump\\w*', d: 'drink|drank|drunk|drinks|nursed', x: 'pumped|expressed', c: 'of|with|at', s: 'finish\\w*|end(?:ed)?|stop\\w*|done|over|gone' },
-  es: { m: 'leche(?: (?:de formula|formula|materna|artificial|de pecho|en polvo))?|formula|materna', b: 'biberon|biberones|[bv]iberon\\w*|mamadera|tetero|bibe', p: 'sacaleches', d: 'beber|bebio|bebido|bebieron|mamo|mamado', x: 'saque|sacamos|extraje|extrajo|extrajimos', c: 'de|con|a', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|paro|fin|listo|dejo|apaga' },
-  fr: { m: 'lait(?: (?:maternel|infantile|artificiel|en poudre))?|maternel|formule', b: 'biberons?|bib', p: 'tire lait', d: 'boire|bu|boit|tete', x: 'tire', c: 'de|avec|a', s: 'fini\\w*|termin\\w*|arret\\w*|fin|stop|eteins' }
+  pt: { m: 'leite(?: (?:de formula|formula|materno|artificial|adaptado|em po|do peito|de peito))?|leitinho|formula|materno', b: '[bv]iber[aoe]\\w*|mamadeir\\w+|bibe|bibas', p: 'bomba', d: 'beber|bebeu|bebi|beberam|bebido|mamou|mamaram|mamado', x: 'bombei|bombeei|bombeou|tirei|tiramos|tirou|extrai|extraiu|extraimos', c: 'de|com|a', n: 'nao|nem|sem|recus\\w+', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|parou|parei|fim|deixou|desliga|fecha' },
+  en: { m: '(?:breast ?|formula )?milk|breastmilk|formula', b: '(?:baby )?bottles?', p: 'pump\\w*', d: 'drink|drank|drunk|drinks|nursed', x: 'pumped|expressed', c: 'of|with|at', n: 'not|t|never|no|without|refus\\w+', s: 'finish\\w*|end(?:ed)?|stop\\w*|done|over|gone' },
+  es: { m: 'leche(?: (?:de formula|formula|materna|artificial|de pecho|en polvo))?|formula|materna', b: 'biberon|biberones|[bv]iberon\\w*|mamadera|tetero|bibe', p: 'sacaleches', d: 'beber|bebio|bebido|bebieron|mamo|mamado', x: 'saque|sacamos|extraje|extrajo|extrajimos', c: 'de|con|a', n: 'no|ni|sin|rechaz\\w+', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|paro|fin|listo|dejo|apaga' },
+  fr: { m: 'lait(?: (?:maternel|infantile|artificiel|en poudre))?|maternel|formule', b: 'biberons?|bib', p: 'tire lait', d: 'boire|bu|boit|tete', x: 'tire', c: 'de|avec|a', n: 'pas|ni|sans|refus\\w+', s: 'fini\\w*|termin\\w*|arret\\w*|fin|stop|eteins' }
 };
 const QT_F = 'o|a|os|as|um|uma|uns|umas|de|do|da|d|del|du|des|the|an|of|el|la|los|las|un|una|unos|le|les|une|l|so|ja|agora|hoje|cerca|quase|mais|mas|menos|ou|todo|toda|tudo|inteiro|inteira|tambem|ele|ela|only|just|about|around|almost|nearly|all|it|now|already|another|solo|casi|unos|entero|entera|ahora|ya|seulement|environ|presque|encore|tout|entier|maintenant|1';
 let QT_R = {}; const qtR = l => QT_R[l] || (QT_R[l] = (W => { const N = `(?:${W.m}|${W.b})`, r = s => new RegExp(s); return {
   a: /(?<=[ ])(\d+(?:p\d+)?)((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)(?: (ml|mls|mililitros?|millilit(?:re|er)s?|millilitres?|oz|ounces?|oncas?|onzas?|onces?)(?= ))?((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)/g,
   drops: /^ (?:gotas?|gotinhas?|gotitas?|goticas?|drops?|gouttes?)(?= )/, side: new RegExp('^(?: (?:' + QT_F + '|' + N + '|peitos?|mamas?|lados?|esquerd[ao]|direit[ao]|breasts?|sides?|left|right|both|from|on|at|pechos?|tetas?|izquierd[ao]|derech[ao]|seins?|cotes?|gauche|droite?|no|na|por|por|en|du|au|with|com|con|avec|foram|foi|eram|fueron|fue|were|was|got|i))* $'),
   other: /^ (?:mg|mcg|miligramas?|miligramos?|milligram\w*|ui|iu|unidades?|units?|unites?|h|horas?|hours?|heures?|min|mins|minutos?|minutes?|segundos?|seconds?|secondes?|dias?|days?|jours?|graus|grados|degres|degrees|kg|kilos?|quilos?|gramas?|gramos?|grams?|grammes|g|cm|comprimidos?|tablets?|vezes|times|veces|fois)(?= )/,
-  drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), thing: r(` (?:${N}|${W.p})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), own: r(` (?:${W.b}|${W.d})(?= )`), used: r(` ${W.p}(?= )`), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
+  drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), thing: r(` (?:${N}|${W.p})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), own: r(` ${N}(?= )`), used: r(` (?:${W.m}|${W.p}|bombe\\w+)(?= )`), deny: new RegExp(` (?:${W.n})(?: (?!mas |but |pero |mais )[a-z0-9]+){0,4}? (?:${W.m}|${W.b}|${W.p})(?= )`, 'g'), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
 // (without the repairs of vozFix, which makes "setenta e cinco" a bottle: only what was said counts here)
 const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(\d+) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, '$1p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
+const qtFlatOf = text => qtFlat(text).replace(/ (?:uma?|one|an|una|une) (?=(?:oz|ounces?|oncas?|onzas?|onces?) )/g, ' 1 ');
 // The amounts of a text that may be milk: [{ v, u: the unit said, nm: do its own words say that it is }]
 function qtRead(text, one) { // (one: a bare "1" counts too. In ounces it is an amount, and it is also only "um")
-  const R = qtR(vaLc()), f = qtFlat(text).replace(/ (?:uma?|one|an|una|une) (?=(?:oz|ounces?|oncas?|onzas?|onces?) )/g, ' 1 '), out = []; for (const m of f.matchAll(R.a)) {
+  const R = qtR(vaLc()), f = qtFlatOf(text), out = []; for (const m of f.matchAll(R.a)) {
     const v = +m[1].replace('p', '.') + (m[2] || m[4] ? 0.5 : 0), a = f.slice(0, m.index).split(' . ').pop().replace(/^(?! )/, ' '), z = f.slice(m.index + m[0].length), b = z.split(' . ')[0] + ' ', u = !m[3] ? '' : /^m/.test(m[3]) ? 'ml' : 'oz';
-    if (R.drops.test(z)) { if (v > 0) out.push({ v, u: 'gt', nm: false }); continue; } // (drops are never milk, and the amount of a bottle may have come from them)
+    if (R.drops.test(z)) { if (v > 0) out.push({ v, u: 'gt', nm: false, i: m.index, n: m[0].length }); continue; } // (drops are never milk, and the amount of a bottle may have come from them)
     if (R.other.test(z) || v === 1 && !u && !one || !(v > 0)) continue; const near = a.slice(a.lastIndexOf(',') + 1), stop = R.stop.test(near) || R.stop.test(b.split(',')[0]);
     // the same sentence speaks of milk, of nothing that ended and of no medicine, with no "dei" in between: "bebeu o leitinho todo, deixa ver, foram 90". Not as small as a dose
     const all = a + '0' + b, last = R.milky.exec(a), pump = R.pump.exec(a), wide = (v > 15 || u === 'oz') && last && (R.said.test(a) || (v > 30 || u === 'oz') && R.thing.test(a) || pump && R.side.test(a.slice(pump[0].length).replace(/,/g, ' ').replace(/ +/g, ' '))) /* ("tirei a fralda, 18 ml", "o biberão já está, 18 ml": as small as a dose, and not said to be milk. "biberão às oito, uns cem": no dose is that big; "tirei" alone may be a nappy) */ && !a.slice(last[0].length).split(' ').some(w => MD_GAVE[mdL()].test(w) && !(w === 'deu' && R.pumped.test(a))) && !R.stop.test(all) && !MD_GEN[mdL()].test(all) && !mdNamed(all).list.some(m => !m.odd);
     const med = /^ (?:de|do|da|d|del|du|of|para|for) /.test(b) && !!qtIn(b.trim().split(' ').slice(0, 5).join(' ').split(',')[0]);
-    out.push({ v, u, nm: R.after.test(b) || !stop && R.next.test(b) || !med && (wide || R.drank.test(a) || R.drew.test(near) || R.of.test(near) || !stop && R.by.test(near)) }); }
+    out.push({ v, u, i: m.index, n: m[0].length, nm: R.after.test(b) || !stop && R.next.test(b) || !med && (wide || R.drank.test(a) || R.drew.test(near) || R.of.test(near) || !stop && R.by.test(near)) }); }
   return out;
 }
 const qtNamed = text => qtRead(text).some(q => q.nm);
@@ -369,10 +370,14 @@ function qtList(text, vf0) {
       put(r, o); lgDraft.push({ k: 'feed', m: 'bottle', ml: qtMlOf(A[0]), ts: Date.now(), _t: 1, _qt: text, _qn: 1 }); return ask(lgDraft.length - 1); } }
   return done;
 }
-// was this bottle or pump said, apart from its amount? One that came only from "5 ml" goes away with it
+/* Was this bottle or pump said, apart from its amount? The words are read again without the amount: when as many are still understood, it was,
+   and it stays, with none. One that came only from the amount ("bebeu 5 ml", "cinco ml") goes away with it, and so does one that was denied */
 function qtOwn(r) {
-  if (r._ml0 != null || r._own) return true; if (r._qn || lgDraft.some(x => x !== r && x.k === r.k && (x.k === 'pump' || x.m === 'bottle'))) return false;
-  const R = qtR(vaLc()), t = qtFlat(mdSaid()); return r.k === 'pump' ? R.used.test(t) : R.own.test(t);
+  if (r._ml0 != null || r._own) return true; if (r._qn) return false;
+  const R = qtR(vaLc()), pump = r.k === 'pump', same = x => pump ? x.k === 'pump' : x.k === 'feed' && x.m === 'bottle'; let t = qtFlatOf(mdSaid());
+  for (const q of qtRead(mdSaid(), 1).reverse()) if (!q.nm && [q.v, q.v * 29.5735].some(v => Math.abs(v - r.ml) < 0.6)) t = t.slice(0, q.i) + ' , ' + t.slice(q.i + q.n).replace(R.drops, '');
+  t = t.replace(R.deny, ' , '); if (!(pump ? R.used : R.own).test(t)) return false;
+  return ledgerParse(t.replace(/(\d)p(?=\d)/g, '$1,'), Date.now(), {}).filter(same).length >= lgDraft.filter(same).length;
 }
 const qtBare = text => mdOnlyNum(String(text).replace(/(\d)(?=[a-z])/gi, '$1 ').replace(/(?<![\p{L}])(?:ml|mls|mililitros?|millilit(?:re|er)s?|oz|ounces?|on[çc]as?|onzas?|onces?)(?![\p{L}])/giu, ' ')), qtMlOf = q => q.u === 'oz' || IMPERIAL && q.u !== 'ml' ? Math.round(q.v * 2957.35) / 100 : q.v, qtGt = v => dc(v) + ' ' + tr(v === 1 ? 'gota' : 'gotas');
 // what was heard, as a dose that can be offered in «Ouvi: …» and is never filled in
