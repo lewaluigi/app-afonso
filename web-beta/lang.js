@@ -1953,6 +1953,33 @@ TR.push(
 // 107 fim: temas
 // 107: hoje
 TR.push(
+["Como está agora?", "How is the baby now?", "¿Cómo está ahora?", "Comment va bébé maintenant ?"],
+["Ainda não há registos hoje", "No entries yet today", "Aún no hay registros hoy", "Pas encore de notes aujourd'hui"],
+["Um toque chega para começar", "One tap is enough to start", "Basta un toque para empezar", "Un toucher suffit pour commencer"],
+["Arco do dia, das 00h às 24h", "Arc of the day, from 00h to 24h", "Arco del día, de las 00h a las 24h", "Arc de la journée, de 00h à 24h"],
+["Sonos de hoje: {a}.", "Sleeps today: {a}.", "Sueños de hoy: {a}.", "Sommeils d'aujourd'hui : {a}."],
+["Sem sonos registados hoje", "No sleep logged today", "Sin sueños registrados hoy", "Aucun sommeil noté aujourd'hui"],
+["{a} até agora", "{a} until now", "{a} hasta ahora", "{a} jusqu'à maintenant"],
+["{a} às {b}", "{a} to {b}", "{a} a {b}", "{a} à {b}"],
+["{a}, às {b}", "{a}, at {b}", "{a}, a las {b}", "{a}, à {b}"],
+["{a}, {n} min", "{a}, {n} min", "{a}, {n} min", "{a}, {n} min"],
+["{a}, {n} ml", "{a}, {n} ml", "{a}, {n} ml", "{a}, {n} ml"],
+["Repetir {a} ml", "Repeat {a} ml", "Repetir {a} ml", "Répéter {a} ml"],
+["Outra refeição", "Another feed", "Otra toma", "Un autre repas"],
+["Xixi e cocó", "Wee and poo", "Pis y caca", "Pipi et selles"],
+["Último cocó", "Last dirty nappy", "Última caca", "Dernières selles"],
+["Medir", "Measure", "Medir", "Mesurer"],
+["Registar temperatura", "Log temperature", "Registrar temperatura", "Noter la température"],
+["Registar toma", "Log a dose", "Registrar toma", "Noter une prise"],
+["Sem registo hoje", "No entry today", "Sin registro hoy", "Rien de noté aujourd'hui"],
+["Com registo hoje", "Logged today", "Con registro hoy", "Noté aujourd'hui"],
+["{n} registos hoje", "{n} entries today", "{n} registros hoy", "{n} notes aujourd'hui"],
+["Acordou agora", "Just woke up", "Se acaba de despertar", "Vient de se réveiller"],
+["Para guardar também o sono, diz a que horas adormeceu", "To save the sleep too, say what time the baby fell asleep", "Para guardar también el sueño, di a qué hora se durmió", "Pour enregistrer aussi le sommeil, dis à quelle heure bébé s'est endormi"],
+["A que horas adormeceu?", "What time did the baby fall asleep?", "¿A qué hora se durmió?", "À quelle heure bébé s'est endormi ?"],
+["Guardar o sono", "Save the sleep", "Guardar el sueño", "Enregistrer le sommeil"],
+["Não sei a hora", "I don't know the time", "No sé la hora", "Je ne sais pas l'heure"],
+["Isso dá mais de 24 horas a dormir", "That is more than 24 hours asleep", "Eso son más de 24 horas durmiendo", "Cela fait plus de 24 heures de sommeil"]
 );
 // 107 fim: hoje
 // 107: registos
