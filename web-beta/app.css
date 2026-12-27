@@ -927,6 +927,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* they stop in the small hours, with the screen hidden and with little battery (data-quieto, temas.js); with less motion asked for, too */
 :root:is([data-dawn],[data-quieto]) :is(.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda,.run){animation:none}
 :root:is([data-dawn],[data-quieto]) :is(.an-nivel,button,.btn){transition:none}
+#hdr{transition:none}#lbar .mic{transition:transform .4s var(--spring)} /* they change colour with the screen: half a second of repainting made the next tap wait (T-107c16) */
 :root:is([data-dawn],[data-quieto]) :is(button,.btn):active{transform:none}
 @media (prefers-reduced-motion:reduce){.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda{animation:none}.an-nivel{transition:none}:is(button,.btn,.tl li):active{transform:none!important}}
 /* 107 fim: temas */

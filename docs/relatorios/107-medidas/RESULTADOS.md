@@ -40,3 +40,21 @@ O limite do pedido (mediana pior mais de 10%) é para os registos no ecrã, e cu
 107 código 6885 ms, trabalho total 7450 ms
 ```
 Uma medição anterior, com cinco agentes a trabalhar, tinha dado +22% de código: era ruído da máquina.
+
+# A diferença que faltava explicar nos toques (T-24, T-25), testado localmente
+Ao sair do Hoje, a cor da barra de cima e do microfone mudava aos poucos (0,5 s e 0,3 s, regra antiga para todos os
+botões e para a barra). Na 106 essas cores eram iguais em todos os separadores e nada mexia; na 107 mudam, e o
+navegador redesenhava a barra a cada quadro. `DE=home node docs/relatorios/107-medidas/troca-de-separador.js`
+(trabalho do navegador a passar do Hoje para o Bebé, mediana de 11):
+```
+106                                26.0 e 21.7 ms
+107                               109.5 e 65.7 ms
+107 cabeçalho sem transição        83.0 e 56.3 ms
+107 cabeçalho e microfone          19.7 e 21.6 ms
+depois da correção                 106 21.2 ms, 107 19.1 ms
+```
+T-24 e T-25 com seis navegadores ao mesmo tempo, 4 voltas, máquina com carga 22:
+```
+falhas do limite de 2 s {"106":[0,12],"107":[0,12]}
+```
+Ensaio: `t107-cores.test.js poupa`, T-107c16 (4 de 7 no código antigo, 7 de 7 no novo).
