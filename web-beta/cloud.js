@@ -142,7 +142,7 @@ const bigHtml = () => { const n = LS.get('recBig', []).length; return n ? `<div 
 async function cloudSync(manual) {
   if (syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); joinTold(syncCfg, 'Sem rede'); return; }
-  syncSt.busy = true; let changed = false; const t0 = Date.now();
+  syncSt.busy = true; let changed = false; const t0 = Date.now(); paSweep(syncCfg);
   // the family can change while the server answers (left, and another one joined): what was asked for the old one is dropped
   const cfg = syncCfg, left = () => syncCfg !== cfg, stay = x => { if (left()) throw new Error('left'); return x; };
   try {
@@ -155,13 +155,14 @@ async function cloudSync(manual) {
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map(), got = [], pg = { rc: [], bad: [], ok: [], fresh: [], low: 0 };
-      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = await cloudDec(row.d); if (paIs(row.id)) { stay(); if (r && r.id === row.id) pg.rc.push(r); continue; } r = clean(r); } catch (e) { stay(); if (paIs(row.id)) continue; bad++; pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) { got.push(r); pg.ok.push(r.id); } else { pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); } } // the server cannot swap one record for another
-      if (joinSeen && joinSeen.cfg === cfg) for (const r of got) joinSeen.ids.add(r.id);
+      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = await cloudDec(row.d); if (paIs(row.id)) { stay(); if (r && r.id === row.id && r.x && r.k === 'q') { pg.rc.push(r); if (r = clean({ ...r })) got.push(r); } continue; } r = clean(r); } catch (e) { stay(); if (paIs(row.id)) continue; bad++; pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) { got.push(r); pg.ok.push(r.id); } else { pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); } } // the server cannot swap one record for another
+      if (joinSeen && joinSeen.cfg === cfg) for (const r of got) if (!paIs(r.id)) joinSeen.ids.add(r.id);
       for (let r of got) {
         const l = recs.get(r.id), cu = r.u; let mixed = false;
+        if (paIs(r.id)) { if (l && l.u >= cu) continue; if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); if (!touched.has('core')) touched.set('core', cSent('core')); touched.get('core')[r.id] = cu; continue; } // (only one phone writes it: the newest is the one)
         if (l && VIEWER()) { if (!((cu || 0) > (l.u || 0) || l.u === cu && !sameV(l, r))) continue; }
         else if (l) { const g = edMerge(l, r, cSent(bucketOf(l))[r.id]); if (g === l) continue; if (g !== r) { if (g._here) delete g._here; else mixed = true; r = g; if (mixed) pg.low = paMin(pg.low, l.u); } }
-        else if (!all) pg.fresh.push(r);
+        else if (!all) pg.fresh.push(r); pg.o = 1;
         const b = bucketOf(r); if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true;
         if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1);
       }
@@ -177,11 +178,11 @@ async function cloudSync(manual) {
     const went = new Map(), big = new Set(LS.get('recBig', [])); // too large for the server, which would leave them out without a word
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
-      const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u), todo = all.filter(r => !held.has(r.id));
+      const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u && !paIs(r.id)), todo = all.filter(r => !held.has(r.id));
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
         for (const r of part) { const c = { ...r }; let d = stay(await cloudEnc(c)); if (d.length > REC_MAX && r.x) { const s = { x: 1 }; for (const k of ['id', 'k', 'ts', 'u', 'by']) if (r[k] !== undefined) s[k] = r[k]; s.vt = { ...vtOf(r), $: r.u, '!': 1 }; d = stay(await cloudEnc(s)); } /* deleted: only that goes, or the others would never know */ if (d.length > REC_MAX) big.add(c.id); else { big.delete(c.id); rows.push({ id: c.id, u: c.u, d }); } }
-        if (rows.length) { const hi = await paHello(part, cfg); stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: hi ? [...rows, hi] : rows })); }
+        if (rows.length) { const hi = await paHello(part, cfg); stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: hi ? [...rows, hi.row] : rows })); if (hi) paSent(cfg, hi.r); }
         for (const w of rows) { sent[w.id] = w.u; went.set(w.id, w.u); } LS.set('cs:' + b, sent);
       }
       if (dirty.get(b) === v && todo.length === all.length) dirty.delete(b);

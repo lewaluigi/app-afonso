@@ -22,8 +22,9 @@ function mgSet() {
 addEventListener('margens', mgSet); addEventListener('resize', mgSet);
 
 // ---------- what the other phones have received (T-108b) ----------
-// Each phone keeps one record on the server, encrypted like the others and written only by it: rc-<phone>. It never enters
-// recs here (no screen, copy or export has it); versions 104 to 107 keep it as a deleted record and show nothing.
+// Each phone keeps one record on the server, encrypted like the others and written only by it: rc-<phone>. It is kept
+// in recs as a record already deleted: no screen, list or count of 104 to 108 shows it. It stays out of what is exported, and
+// a copy never brings one in. A phone alone in the family writes none: only after something of another phone came (s.o).
 //   em: up to what hour, by its own clock, it has sent everything. Goes after the records, and only when all of them are there.
 //   rc: { <other phone>: the em it had when everything before it was already kept here }
 // Nobody compares the clocks of two phones: em comes back as it went, and only the phone that wrote it reads it as an hour.
@@ -33,46 +34,57 @@ const PA_EVERY = 10 * 6e4, PA_GONE = 30, paIs = id => /^rc-/.test(id);
 const paNewId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(36).padStart(2, '0')).join('');
 function paS(cfg = syncCfg) {
   const s = LS.get('pa', null); if (s && s.f === cfg.fam && Array.isArray(s.E)) return s;
-  return { f: cfg.fam, d: paNewId(), u: 0, w: 0, n: '', E: [], lo: 0, np: 0, full: 0, t: {}, a: {}, bad: [], old: {}, hide: {}, as: [] };
+  return { f: cfg.fam, d: paNewId(), u: 0, w: 0, n: '', E: [], lo: 0, np: 0, full: 0, o: 0, q: 0, t: {}, a: {}, bad: [], old: {}, may: {}, hide: {}, as: [] };
 }
 const paKeep = s => LS.set('pa', s, true);
 const paMin = (a, b) => !a ? b : !b ? a : Math.min(a, b);
 // everything is read again once: what a version before could not read, or lost, would be confirmed as received
 const paFirst = cfg => !DEMO && !VIEWER() && !!cfg.wk && !paS(cfg).full;
 // what is here and not on the server yet
-function paPend() { const o = [], C = {}; for (const r of recs.values()) if (r.u > 0) { const b = bucketOf(r); if ((C[b] || (C[b] = cSent(b)))[r.id] !== r.u) o.push(r); } return o; }
-// one page came and is kept on this phone. P: { rc: the confirmations, bad: ids that could not be read, ok: ids that could, fresh: new records of others, low }
+function paPend() { const o = [], C = {}; for (const r of recs.values()) if (r.u > 0 && !paIs(r.id)) { const b = bucketOf(r); if ((C[b] || (C[b] = cSent(b)))[r.id] !== r.u) o.push(r); } return o; }
+const paOut = L => L.filter(r => !r || !paIs(r.id)); // what goes in an export
+// those of a family left before do not go into this one
+function paSweep(cfg) { if (DEMO) return; let n = 0; for (const r of [...recs.values()]) if (paIs(r.id) && r.fm !== cfg.fam.slice(0, 8)) { recs.delete(r.id); n++; } if (n) persist('core'); }
+// the server has it: it stays here as it is there
+function paSent(cfg, r) {
+  const s = paS(cfg); if (s.u === r.u && s.q) { s.q = 0; paKeep(s); } const l = recs.get(r.id), c = clean({ ...r }); if (l && l.u >= r.u || !c) return;
+  recs.set(c.id, c); if (persist('core')) { const m = cSent('core'); m[c.id] = c.u; LS.set('cs:core', m); }
+}
+// one page came and is kept on this phone. P: { rc: the confirmations, bad: ids that could not be read, ok: ids that could, fresh: new records of others, low, o: something of another phone }
 function paPage(cfg, P) {
-  if (DEMO || VIEWER() || !cfg.wk) return; const s = paS(cfg), now = Date.now(), was = JSON.stringify(s);
+  if (DEMO || VIEWER() || !cfg.wk) return; const s = paS(cfg), now = Date.now(), was = JSON.stringify(s); if (P.o) s.o = 1;
   for (const r of P.rc) {
     if (!r || typeof r !== 'object' || r.fm !== cfg.fam.slice(0, 8) || !(r.u > 0)) continue; const d = String(r.id).slice(3); if (!/^[a-z0-9]{8,24}$/.test(d)) continue;
     if (d === s.d) { // this phone's own, back from the server. Not the last one written here: another phone has the same mark (moved to a new phone with all its data), and one of the two takes another
       if (r.u > s.u || r.u === s.u && r.n !== s.n) Object.assign(s, { d: paNewId(), u: 0, w: 0, n: '', E: [], lo: 0, np: 0, a: {} }); continue; }
     if (s.t[d] && s.t[d].u >= r.u) continue;
     const rc = {}; if (isObj(r.rc)) for (const k of Object.keys(r.rc).slice(0, 40)) if (r.rc[k] > 0) rc[k] = +r.rc[k];
-    s.t[d] = { u: r.u, by: typeof r.by === 'string' ? r.by.slice(0, 20) : '', em: r.em > 0 ? +r.em : 0, rc, as: (Array.isArray(r.as) ? r.as : []).filter(x => typeof x === 'string').slice(0, 8), at: now };
+    s.o = 1; s.t[d] = { u: r.u, by: typeof r.by === 'string' ? r.by.slice(0, 20) : '', em: r.em > 0 ? +r.em : 0, rc, as: (Array.isArray(r.as) ? r.as : []).filter(x => typeof x === 'string').slice(0, 8), at: now };
   }
   const T = Object.keys(s.t); if (T.length > 20) for (const d of T.sort((a, b) => s.t[b].at - s.t[a].at).slice(20)) { delete s.t[d]; delete s.a[d]; }
   const bad = new Set(s.bad); for (const i of P.ok) bad.delete(i); for (const i of P.bad) bad.add(i); s.bad = [...bad].slice(0, 50);
   if (P.low) s.lo = paMin(s.lo, P.low);
-  // Someone's record made just now, and no phone of this version ever sent anything in that name: every phone from 108 on
-  // sends its rc- together with its first records (paHello). So that one is older.
+  // Someone's records keep coming, and no phone of this version ever showed up in that name. One from 108 on that has seen
+  // this phone's rc- sends its own together with its next records (paHello): the first ones may have crossed with it on the
+  // way, those of three separate times, over ten minutes, did not. So that one is older.
   const known = n => Object.values(s.t).some(t => t.by === n || t.as.includes(n));
-  for (const r of P.fresh) if (r.by && r.by !== me && !s.as.includes(r.by) && !r.x && Math.abs(now - r.u) < 36e5 && Math.abs(now - (parseInt(String(r.id).slice(0, 9), 36) || 0)) < 36e5 && carers().includes(r.by) && !known(r.by)) s.old[r.by] = now;
+  for (const r of P.fresh) if (r.by && r.by !== me && !s.as.includes(r.by) && !r.x && Math.abs(now - r.u) < 36e5 && Math.abs(now - (parseInt(String(r.id).slice(0, 9), 36) || 0)) < 36e5 && carers().includes(r.by) && !known(r.by) && s.u && !s.q) { const c = s.may[r.by] = s.may[r.by] || { t: now, n: 0, at: 0 }; if (Math.abs(now - c.at) >= 6e4) { c.n++; c.at = now; } if (c.n >= 3 && Math.abs(now - c.t) >= PA_EVERY) s.old[r.by] = now; }
+  for (const n of Object.keys(s.may)) if (known(n)) delete s.may[n];
   for (const n of Object.keys(s.old)) if (known(n) || Math.abs(now - s.old[n]) > 14 * DAY) delete s.old[n];
   if (JSON.stringify(s) !== was) paKeep(s);
 }
 const paFull = cfg => { if (paFirst(cfg)) { const s = paS(cfg); s.full = 1; paKeep(s); } };
 async function paRow(s, cfg) {
   s.u = Math.max(Date.now(), s.u + 1); s.n = paNewId().slice(0, 8); const rc = {}; for (const d in s.a) rc[d] = s.a[d]; const e = s.E[s.E.length - 1];
-  return { id: 'rc-' + s.d, u: s.u, d: await cloudEnc({ id: 'rc-' + s.d, k: 'q', x: 1, u: s.u, by: me || '', ...(e ? { em: e[0] } : {}), rc, as: s.as, fm: cfg.fam.slice(0, 8), n: s.n, v: APP_VER, vt: { _: s.u, $: s.u, '!': 1 } }, cfg) };
+  const r = { id: 'rc-' + s.d, k: 'q', x: 1, u: s.u, by: me || '', ...(e ? { em: e[0] } : {}), rc, as: s.as, fm: cfg.fam.slice(0, 8), n: s.n, v: APP_VER, vt: { _: s.u, $: s.u, '!': 1 } }; s.q = 1; // until the server answers
+  return { r, row: { id: r.id, u: r.u, d: await cloudEnc(r, cfg) } };
 }
 // before these records go: what is about to be sent is noted first (a phone that dies in between tells less, never more).
 // Returns the rc- to send in the same request, when this phone has not shown up yet, or not in one of these names
 async function paHello(part, cfg) {
-  if (DEMO || VIEWER()) return null; const s = paS(cfg), N = [...new Set(part.map(r => r.by).filter(n => typeof n === 'string' && n && n.length <= 20))].filter(n => !s.as.includes(n)), first = !s.u;
+  if (DEMO || VIEWER()) return null; const s = paS(cfg), N = [...new Set(part.map(r => r.by).filter(n => typeof n === 'string' && n && n.length <= 20))].filter(n => !s.as.includes(n)), first = !s.u || s.q;
   for (const r of part) s.lo = paMin(s.lo, r.u); s.np = 1; let row = null;
-  if (first || N.length && s.as.length < 8) { s.as = [...s.as, ...N].slice(0, 8); row = await paRow(s, cfg); }
+  if (s.o && (first || N.length && s.as.length < 8)) { s.as = [...s.as, ...N].slice(0, 8); row = await paRow(s, cfg); }
   return paKeep(s) ? row : null;
 }
 // The end of a sync that went well. sent: Map id -> u of what went now; since: how far it was read; t0: when it started.
@@ -82,7 +94,7 @@ async function paTell(cfg, sent, since, t0, stay) {
   if (DEMO || VIEWER() || !cfg.wk || !me || unsaved.size) return;
   let s = paS(cfg); const now = Date.now(); if (s.w && Math.abs(now - s.w) < PA_EVERY) return;
   const news = s => s.full && !s.bad.length ? Object.keys(s.t).filter(d => s.t[d].em && s.a[d] !== s.t[d].em) : [];
-  let tell = !s.E.length || !!s.np && Object.keys(s.t).length > 0; if (!tell && !s.q && !news(s).length) return;
+  if (!s.o) return; let tell = !s.E.length || !!s.np && Object.keys(s.t).length > 0; if (!tell && !s.q && !news(s).length) return;
   const big = new Set(LS.get('recBig', [])); if (tell && paPend().some(r => r.u <= t0 && !big.has(r.id))) tell = false; // (what is too large never goes: paUntil stops before it)
   if (tell && sent.size) for (let i = 0; i < 20 && tell; i++) { // was any of it left behind, because another phone changed the same record first? It is joined and sent in the next one
     const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })) || []; for (const x of rows) { since = Math.max(since, x.seq); if (x.u > sent.get(x.id)) tell = false; } if (rows.length < 500) break; if (i === 19) tell = false; }
@@ -91,10 +103,10 @@ async function paTell(cfg, sent, since, t0, stay) {
     const last = s.E[s.E.length - 1]; s.E.push([Math.max(t0, last ? last[0] + 1 : 0), t0, s.lo]); s.lo = 0; s.np = 0;
     const used = new Set(Object.values(s.t).map(t => t.rc[s.d])); while (s.E.length > 40) { const i = s.E.slice(0, -1).findIndex(e => !used.has(e[0])); if (i < 0) break; s.E[i + 1][2] = paMin(s.E[i + 1][2], s.E[i][2]); s.E.splice(i, 1); }
   }
-  for (const d of A) s.a[d] = s.t[d].em; s.w = now; s.q = 1; /* until the server answers */ const row = await paRow(s, cfg);
+  for (const d of A) s.a[d] = s.t[d].em; s.w = now; const hi = await paRow(s, cfg);
   if (!paKeep(s)) return; // (no room to note it: nothing is told)
-  let e0 = null; try { stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: [row] })); } catch (e) { e0 = e; }
-  if (syncCfg !== cfg) throw e0 || new Error('left'); const z = paS(cfg); if (z.u === s.u) { if (e0) z.w = 0; else z.q = 0; paKeep(z); } if (e0) throw e0;
+  let e0 = null; try { stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: [hi.row] })); } catch (e) { e0 = e; }
+  if (syncCfg !== cfg) throw e0 || new Error('left'); const z = paS(cfg); if (z.u === s.u) { if (e0) { z.w = 0; paKeep(z); } } if (e0) throw e0; paSent(cfg, hi.r);
 }
 // up to what hour of this phone does that one have everything? 0: not known
 function paUntil(s, t, pend) {
