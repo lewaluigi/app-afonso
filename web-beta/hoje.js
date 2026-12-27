@@ -54,7 +54,7 @@ const HJ_BOTTLE = '<path d="M-3.5 -2.5H3.5V6.5H-3.5ZM-2 -2.5V-6H2V-2.5" fill="no
 // that the markup stays the same and the screen is not drawn again because time went by.
 function hjArcHtml(now, st, nf) {
   const D = hjDay(now), S0 = pdStretches(pctx(), list('sleep'), D.d0, D.d1), live = x => st.s === 'dorme' && x[1] >= now;
-  const txt = S0.map(x => tx(live(x) ? '{a} até agora' : '{a} às {b}', { a: hm(Math.max(x[0], D.d0)), b: x[1] >= D.d1 ? '24:00' : hm(x[1]) })).join(', ');
+  const txt = S0.map(x => tx(live(x) ? '{a} até agora' : 'das {a} às {b}', { a: hm(Math.max(x[0], D.d0)), b: x[1] >= D.d1 ? '24:00' : hm(x[1]) })).join(', ');
   const label = tr('Arco do dia, das 00h às 24h.') + ' ' + (txt ? tx('Sonos de hoje: {a}.', { a: txt }) : tr('Sem sonos registados hoje.'));
   return `<svg class="hj-arc" viewBox="0 0 358 246" role="img" aria-label="${esc(label)}" data-d0="${D.d0}" data-d1="${D.d1}">${HJ_SKY}
     <path d="${hjArc(0, 1)}" fill="none" stroke="var(--pista)" stroke-width="22" stroke-linecap="round"/>
