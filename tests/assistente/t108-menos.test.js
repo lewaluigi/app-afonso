@@ -67,6 +67,21 @@ const T = {
     await p.evaluate(() => { closeSheet(); A.new({ v: 'med' }); }); await p.clock.runFor(900); const c = await p.locator('#sheet .mednm button').allInnerTexts(); ok('T-108-30 medicamentos já dados: um botão por nome, sem repetidos nem antigos', c.join('|') === 'Paracetamol|Lactulose|<img src=x>' || c.join('|') === 'Paracetamol|Vitamina D|Lactulose|<img src=x>', c);
     if (c.length) await toca(p, '#sheet .mednm button >> nth=0'); ok('T-108-30 o botão escreve o nome e a dose continua vazia', await p.inputValue('#sheet [name="name"]') === 'Paracetamol' && await p.inputValue('#sheet [name="dose"]') === '' && await p.evaluate(() => list('med').length) === 6, await p.inputValue('#sheet [name="name"]')); ok('T-108-30 nenhuma dose antiga aparece na folha', !/2,5|3 ml/.test(await folha(p)), await folha(p)); ok('sem erros na página', !p.errs.length, p.errs);
     await p.evaluate(() => { closeSheet(); EXTRA_ACTIONS; editSheet(recs.get('a1'), false); }); await p.clock.runFor(600); ok('T-108-30 ao corrigir um medicamento já registado não há botões de nomes', await p.locator('#sheet .mednm').count() === 0); await p.context().close();
+  },
+  // chega um registo do outro telemóvel enquanto o dedo está no botão: o ecrã muda, e o toque conta na mesma
+  async aMeio({ b, url }) {
+    const p = await phone(b, url), chega = id => p.evaluate(id => { recs.set(id, { id, k: 'nappy', w: true, ts: Date.now() - 6e4, u: Date.now(), by: 'Mãe' }); cache = {}; render(true); }, id), ha = id => p.evaluate(id => !!document.querySelector(`#view [data-id="${id}"]`), id);
+    const poe = async q => { const e = p.locator(q).first(); await e.scrollIntoViewIfNeeded(); const r = await e.boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); };
+    await p.clock.runFor(900); await poe('#view [data-a="morelog"]'); await chega('m1x'); await p.mouse.up(); await p.clock.runFor(600); ok('T-108-30 chega um registo a meio do toque: o toque conta', await folha(p) !== ''); ok('T-108-30 e o registo aparece logo a seguir', await ha('m1x'));
+    await p.evaluate(() => closeSheet()); await p.clock.runFor(900); await poe('#view [data-a="morelog"]'); await chega('m2x'); await p.clock.runFor(2000); ok('T-108-30 com o dedo parado muito tempo, o ecrã não fica preso', await ha('m2x')); await p.mouse.up(); await p.clock.runFor(600);
+    await p.evaluate(() => closeSheet()); await p.clock.runFor(900); await poe('#view [data-a="morelog"]'); await chega('m3x'); await p.evaluate(() => dispatchEvent(new PointerEvent('pointercancel'))); await p.clock.runFor(100); ok('T-108-30 se o dedo desliza, o registo aparece logo', await ha('m3x')); await p.mouse.up(); await chega('m4x'); ok('T-108-30 sem dedo no ecrã, desenha na hora', await ha('m4x')); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+  },
+  // a app aberta em dois separadores: o que se escolhe num (noite, noite mais escura, tamanho da letra) vê-se logo no outro
+  async separadores({ b, url }) {
+    const p = await phone(b, url), q = await p.context().newPage(); await q.goto(p.url()); await q.waitForFunction(() => typeof LS === 'object' && !!document.querySelector('#view').children.length);
+    const ve = x => x.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.size || '', document.documentElement.dataset.cor].join()), espera = async () => { for (let i = 0; i < 40 && await ve(p) !== await ve(q); i++) await new Promise(r => setTimeout(r, 50)); return [await ve(p), await ve(q)]; };
+    for (const [k, v] of [['theme', 'night'], ['theme', 'day'], ['size', 'xl']]) { await p.evaluate(([k, v]) => { LS.set(k, v); applyTheme(); }, [k, v]); const r = await espera(); ok(`T-108-37 (R-5) ${k} «${v}» num separador vê-se logo no outro`, r[0] === r[1], r); }
+    await p.evaluate(() => thSet('menta')); const r = await espera(); ok('T-108-37 (R-5) e a cor também', r[0] === r[1] && /menta/.test(r[0]), r); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   }
 };
 (async () => {

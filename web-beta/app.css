@@ -149,8 +149,8 @@ html[data-size=l]{font-size:112.5%}
 html[data-size=xl]{font-size:125%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.01em;
-  padding:0 0 calc(5.2rem + env(safe-area-inset-bottom));overflow-x:clip;overflow-wrap:break-word;-webkit-text-size-adjust:100%;transition:background .4s,color .4s}
-body.haslbar{padding-bottom:calc(9.2rem + env(safe-area-inset-bottom))}
+  padding:0 0 calc(5.2rem + var(--sab));overflow-x:clip;overflow-wrap:break-word;-webkit-text-size-adjust:100%;transition:background .4s,color .4s}
+body.haslbar{padding-bottom:calc(9.2rem + var(--sab))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 h2{font-size:var(--t-h2);font-weight:700;margin:var(--s5) var(--s1) var(--s2);letter-spacing:-.01em}
@@ -166,7 +166,7 @@ select{appearance:auto}
 
 /* ---------- header: large title that tightens on scroll ---------- */
 #hdr{position:sticky;top:0;z-index:5;container-type:inline-size;display:flex;align-items:center;gap:var(--s2);max-width:35rem;margin:auto;
-  padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s2);
+  padding:calc(var(--s3) + var(--sat)) var(--s4) var(--s2);
   background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .3s}
 #hdr.compact::after{opacity:1}
@@ -185,8 +185,8 @@ select{appearance:auto}
 .pill.sync.err{color:var(--red)}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--mute)}
 .dot.ok{background:var(--med)}.dot.pend{background:var(--tummy)}.dot.err{background:var(--red)}
-:root[data-beta] body::before{content:"VERSÃO DE TESTES";position:fixed;top:0;left:0;right:0;z-index:20;background:var(--amber);color:var(--bg);font-size:.7rem;font-weight:800;letter-spacing:.06em;text-align:center;padding:calc(.1rem + env(safe-area-inset-top)) 0 .1rem;pointer-events:none}
-:root[data-beta] #hdr{padding-top:calc(var(--s5) + env(safe-area-inset-top))}
+:root[data-beta] body::before{content:"VERSÃO DE TESTES";position:fixed;top:0;left:0;right:0;z-index:20;background:var(--amber);color:var(--bg);font-size:.7rem;font-weight:800;letter-spacing:.06em;text-align:center;padding:calc(.1rem + var(--sat)) 0 .1rem;pointer-events:none}
+:root[data-beta] #hdr{padding-top:calc(var(--s5) + var(--sat))}
 
 /* ---------- page and tab bar ---------- */
 /* while the app is still arriving, on a slow connection: something to read instead of an empty screen. Gone as soon as there is a screen */
@@ -194,7 +194,7 @@ select{appearance:auto}
 #view:not(:empty)~#opening{display:none}
 @keyframes opening{to{visibility:visible}}
 #view{max-width:35rem;margin:auto;padding:0 var(--s4);container-type:inline-size}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding-bottom:var(--sab);border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #nav button{flex:1;max-width:7.5rem;min-height:3.9rem;display:grid;place-items:center;align-content:center;gap:.15rem;padding:0 1px;
   font-size:clamp(.625rem,2.9vw,.75rem);font-weight:500;letter-spacing:-.01em;color:var(--mute)}
@@ -318,7 +318,7 @@ textarea{min-height:5.5rem;resize:vertical}
 #scrim{position:fixed;inset:0;z-index:8;background:color-mix(in srgb,var(--veu) 38%,transparent);opacity:0;pointer-events:none;transition:opacity .3s var(--soft);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* the sheet springs up in 300 ms and drops back in 240 ms; the second shadow fills the gap left by the overshoot */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;container-type:inline-size;overscroll-behavior:contain;max-width:35rem;max-height:92dvh;margin:auto;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;
-  padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;
+  padding:var(--s2) var(--s4) calc(var(--s5) + var(--sab));transform:translateY(105%);visibility:hidden;
   transition:transform .24s cubic-bezier(.4,0,1,1),visibility .24s;box-shadow:0 -10px 40px color-mix(in srgb,var(--sombra) 12%,transparent),0 3rem 0 var(--bg)}
 body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(--sheet),visibility 0s}
@@ -328,12 +328,12 @@ body.open #sheet{transform:none;visibility:visible;transition:transform .3s var(
 @container (max-width: 17rem){#sheet h3{flex-wrap:wrap}}
 #sheet h4{margin:var(--s4) var(--s1) var(--s2);font-size:var(--t-sub);color:var(--mute);font-weight:650}
 #sheet p{margin-bottom:var(--s3)}
-#toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(5.4rem + env(safe-area-inset-bottom));z-index:12;max-width:33.5rem;margin:auto;min-height:3.4rem;
+#toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(5.4rem + var(--sab));z-index:12;max-width:33.5rem;margin:auto;min-height:3.4rem;
   display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);font-weight:650;color:var(--bg);
   background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px color-mix(in srgb,var(--sombra) 18%,transparent);
   opacity:0;visibility:hidden;transform:translateY(1.2rem) scale(.96);transition:transform .5s var(--ease),opacity .3s var(--soft),visibility .5s;pointer-events:none}
-body.haslbar #toast{bottom:calc(8.9rem + env(safe-area-inset-bottom))}
-#sheet h4.apart{margin-top:calc(var(--s5) + var(--s5) + env(safe-area-inset-bottom))}
+body.haslbar #toast{bottom:calc(8.9rem + var(--sab))}
+#sheet h4.apart{margin-top:calc(var(--s5) + var(--s5) + var(--sab))}
 .btn.wide.apart{margin-top:var(--s3)}
 ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
@@ -341,12 +341,12 @@ ul.list li .b{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
 ul.list .t{font-weight:650}
 ul.list .s{color:var(--mute);font-size:var(--t-sub)}
 #toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-body.open:has(#sheet [data-a="lgsave"],#sheet .mdbar) #toast{top:calc(var(--s2) + env(safe-area-inset-top));bottom:auto} /* never over "Guardar" nor "Confirmar toma" */
+body.open:has(#sheet [data-a="lgsave"],#sheet .mdbar) #toast{top:calc(var(--s2) + var(--sat));bottom:auto} /* never over "Guardar" nor "Confirmar toma" */
 #toast{flex-wrap:wrap}#toast span{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
 /* very large text: the message on its own lines and the buttons side by side under it, instead of half a screen (T-33) */
 #toast{font-size:min(1em,24px)}#toast button{font-size:1em;min-height:min(2.75rem,56px);padding:0 min(var(--s3),14px)}
 /* a sheet is open: the message goes to the top, away from the buttons at the bottom of the sheet (T-38) */
-body.open #toast{top:calc(var(--s2) + env(safe-area-inset-top));bottom:auto;margin:0 auto}
+body.open #toast{top:calc(var(--s2) + var(--sat));bottom:auto;margin:0 auto}
 body.open #toast:not(:has(button)){pointer-events:none}
 #toast button{border-radius:var(--r-sm);font-weight:750;color:var(--bg);background:color-mix(in srgb,var(--grey) 34%,transparent)}
 
@@ -495,7 +495,7 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .qr{display:flex;justify-content:center;margin:var(--s2) 0 var(--s4)}.qr svg{border-radius:var(--r-md);max-width:100%;height:auto}
 
 /* ---------- free-text bar and its sheet ---------- */
-#lbar{position:fixed;left:0;right:0;bottom:calc(3.9rem + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:var(--s2);max-width:35rem;margin:0 auto;padding:var(--s2) var(--s3);
+#lbar{position:fixed;left:0;right:0;bottom:calc(3.9rem + var(--sab));z-index:6;display:flex;align-items:center;gap:var(--s2);max-width:35rem;margin:0 auto;padding:var(--s2) var(--s3);
   background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #lbar[hidden]{display:none}
 body.open #lbar{visibility:hidden}
@@ -708,9 +708,9 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 @keyframes micpulse{50%{box-shadow:0 0 0 calc(.5rem + var(--lvl,0) * .6rem) color-mix(in srgb,var(--temp) 15%,transparent)}}
 #lbar.rec input::placeholder,.askin.rec input::placeholder{color:var(--temp);opacity:1}
 .lgwheard{min-height:1.4rem;margin:.6rem 0 0;font-size:var(--t-body);font-weight:600;color:var(--temp)}
-#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + .5rem);z-index:45;width:min(34rem,calc(100% - 1rem));display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);background:var(--card);box-shadow:0 .4rem 1.4rem color-mix(in srgb,var(--sombra) 18%,transparent);font-weight:600}
+#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat) + .5rem);z-index:45;width:min(34rem,calc(100% - 1rem));display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-lg);background:var(--card);box-shadow:0 .4rem 1.4rem color-mix(in srgb,var(--sombra) 18%,transparent);font-weight:600}
 #updbar[hidden]{display:none}
-#micsmall{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8.5rem);z-index:44;max-width:calc(100% - 2rem);padding:.35rem .8rem;border-radius:999px;background:var(--card);color:var(--mute);font-size:.85rem;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra) 15%,transparent)}
+#micsmall{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 8.5rem);z-index:44;max-width:calc(100% - 2rem);padding:.35rem .8rem;border-radius:999px;background:var(--card);color:var(--mute);font-size:.85rem;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra) 15%,transparent)}
 #micsmall[hidden]{display:none}
 .micask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--s4);background:color-mix(in srgb,var(--veu) 45%,transparent)}
 .micask .card{max-width:24rem;display:flex;flex-direction:column;gap:var(--s3)}.micask .card p{margin:0}.micask .row .btn{flex:1}
@@ -751,7 +751,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .big-num input{font:inherit;color:inherit;width:4.2ch;text-align:center;background:transparent;border:0;border-bottom:3px solid var(--btn);border-radius:0;padding:0;margin:0;min-height:0}
 .big-num input:focus{outline:none;border-bottom-color:var(--action)}
 /* Guardar stays at the bottom of the sheet, above the keyboard */
-#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));z-index:2;margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(-1 * (var(--s5) + env(safe-area-inset-bottom)));padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -12px color-mix(in srgb,var(--sombra) 25%,transparent)}
+#sheet .savebar{position:sticky;bottom:calc(-1 * (var(--s5) + var(--sab)));z-index:2;margin:var(--s4) calc(-1 * min(var(--s4),5vw)) calc(-1 * (var(--s5) + var(--sab)));padding:var(--s2) var(--s4) calc(var(--s3) + var(--sab));background:var(--bg);box-shadow:0 -8px 16px -12px color-mix(in srgb,var(--sombra) 25%,transparent)}
 
 /* ---------- encrypted backup (version 99) ---------- */
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
@@ -980,14 +980,14 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj-who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s3);margin:0 0 var(--s2)}
 .hj-who b{font-size:var(--t-h1);letter-spacing:-.02em}
 .hj-who small{font-size:var(--t-sub);color:var(--tema-mute)}
-:root[data-dawn][data-hoje] body{padding:0 0 calc(5rem + env(safe-area-inset-bottom))}
+:root[data-dawn][data-hoje] body{padding:0 0 calc(5rem + var(--sab))}
 :root[data-dawn][data-hoje] #view{display:block;min-height:0}
-:root[data-dawn][data-hoje] .hj{padding-top:calc(var(--s4) + env(safe-area-inset-top))}
-:root[data-dawn][data-hoje] #lbar{display:flex;bottom:env(safe-area-inset-bottom)}
+:root[data-dawn][data-hoje] .hj{padding-top:calc(var(--s4) + var(--sat))}
+:root[data-dawn][data-hoje] #lbar{display:flex;bottom:var(--sab)}
 :root[data-dawn][data-hoje] #lbar[hidden]{display:none}
 :root[data-dawn]:not([data-hoje]) #hdr,:root[data-dawn]:not([data-hoje]) #nav{display:flex}
 :root[data-dawn]:not([data-hoje]) #lbar:not([hidden]){display:flex}
-:root[data-dawn]:not([data-hoje]) body{padding:0 0 calc(9.2rem + env(safe-area-inset-bottom))}
+:root[data-dawn]:not([data-hoje]) body{padding:0 0 calc(9.2rem + var(--sab))}
 :root[data-dawn]:not([data-hoje]) #view{display:block}
 .hj.hj-see{margin-bottom:var(--s4);padding-bottom:var(--s3)}
 /* a narrow phone: how long ago gives way to what it was */
@@ -1087,6 +1087,19 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 #view .card:empty{display:none}/* todas as consultas ou marcos apagados: sem caixa em branco */
 
 /* ---------- 108: entrada ---------- */
+/* what the system draws over the page. env(): browser, iPhone and installed page. --mg-*: the Android app, which says it itself (partilha.js) */
+:root{--env-b:env(safe-area-inset-bottom,0px);--sat:max(env(safe-area-inset-top,0px),var(--mg-t,0px));--sar:max(env(safe-area-inset-right,0px),var(--mg-r,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--mg-b,0px));--sal:max(env(safe-area-inset-left,0px),var(--mg-l,0px))}
+body{margin-left:var(--sal);margin-right:var(--sar)}
+#nav{padding-left:var(--sal);padding-right:var(--sar)}
+#lbar,#sheet{left:var(--sal);right:var(--sar)}
+#toast{left:max(var(--s3),var(--sal));right:max(var(--s3),var(--sar))}
+#sheet{max-height:min(92dvh,calc(100dvh - var(--sat) - .5rem))}
+.pa-l{margin:var(--s3) 0 0}
+.pa-l li{align-items:flex-start}
+.pa-l .d{flex:none;width:.7rem;height:.7rem;margin:.42em 0 0;border-radius:50%;border:2px solid var(--mute)}
+.pa-l .d.ok{background:var(--med);border-color:var(--med)}
+.pa-l .d.no{background:var(--amber);border-color:var(--amber)}
+.inv-wel{margin:0 0 var(--s4)}
 /* 108 fim: entrada */
 
 /* ---------- 108: saude ---------- */

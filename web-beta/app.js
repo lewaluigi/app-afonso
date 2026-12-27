@@ -195,6 +195,7 @@ addEventListener('storage', e => {
   if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
+  if (['theme', 'deep', 'size'].some(k => e.key === LS.pre + k)) return applyTheme(); // the look chosen in the other window
   if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
   const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
   diskIn.has = null; const came = diskIn(b) || lost;
@@ -310,6 +311,7 @@ const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 
 function clean(r) {
   if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[\w-]{1,40}$/.test(r.id) || !KINDS.includes(r.k)) return null;
   for (const n of NUMF) if (n in r) { const v = Number(r[n]); if (r[n] === '' || r[n] == null || !isFinite(v)) delete r[n]; else r[n] = v; }
+  if (paIs(r.id)) paClean(r);
   if (r.k === 'appt' && 'm' in r) { const v = Number(r.m); if (r.m == null || r.m === '' || !isFinite(v)) delete r.m; else r.m = v; }
   // "m" is the feed type on feeds; restore it where an earlier version dropped it
   if (r.k === 'feed' && !['breast', 'bottle', 'solid'].includes(r.m)) r.m = r.ml != null || r.milk ? 'bottle' : r.food != null ? 'solid' : 'breast';
@@ -441,7 +443,7 @@ function fitHints(root) {
 addEventListener('resize', () => fitHints(document));
 function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; [...sh.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10))); sh.scrollTop = 0; trDom(sh); document.body.classList.add('open'); toastFit(); fitHints(sh); const h = $('h3', sh); sh.setAttribute('aria-label', h ? h.firstChild.textContent : 'Painel'); setTimeout(() => sh.focus({ preventScroll: true }), 50); }
 function closeSheet() {
-  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); else if (pendingJoin) { pendingJoin = ''; recs.get('settings') ? A.who() : welcome(); } return; } // ("Recuperar dados" opened from the welcome: back to it)
+  if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); else { pendingJoin = ''; paBack(); } return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
   const mf = document.body.classList.contains('open') && !!$('#sheet #ms-first'); if (mf) setTimeout(svFirst); // the first measurements closed without an answer: the copies are still to be said
   const said = mdLost(); if (typeof askLost === 'function') askLost(said); document.body.classList.remove('open'); draft = null; }
@@ -491,7 +493,13 @@ for (const t of ['click', 'keydown']) addEventListener(t, () => { if (!hArmed) {
 // ---------- render ----------
 // Only touch the DOM when the markup changed, so a redraw never swallows a tap in progress.
 function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; trDom(el); } }
+// While a finger is on the screen it is not drawn again: the button under it would be another one when the finger lifts, and
+// the tap would be lost (a record of the other phone came in the middle). At most 1.5 s; it is drawn as soon as the finger lifts or slides.
+let finger = 0, fingerT = 0, fingerR = 0;
+const fingerUp = () => { finger = 0; if (!fingerR) return; clearTimeout(fingerT); const f = fingerR > 1; fingerR = 0; setTimeout(() => render(f), 0); };
+addEventListener('pointerdown', () => { finger = Date.now(); }, true); addEventListener('pointerup', fingerUp, true); addEventListener('pointercancel', fingerUp, true);
 function render(force) {
+  if (finger && Math.abs(Date.now() - finger) < 1500) { if (!fingerR) fingerT = setTimeout(fingerUp, 1500); fingerR = Math.max(fingerR, force ? 2 : 1); return; }
   const ae = document.activeElement;
   if (!force && ae && $('#view').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
   renderHdr(); lgBar();
@@ -589,7 +597,7 @@ function vHome() {
   h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>`;
   if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
-  const recent = dayEvents(day0(now));
+  const hand = tuPend(), recent = dayEvents(day0(now)).filter(r => !hand || r.id !== hand.id); // (the hand-over not seen yet is in its card, above)
   const nums = recent.length && !tuCalm() && tuSee('nums'), L = tuSee('list'); // (calm mode and "O que quero acompanhar": turno.js)
   if (nums || L) h += `<h2 class="h2day">Hoje</h2>`;
   if (nums) h += todayNums(t);
@@ -1048,7 +1056,7 @@ const A = {
   install() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); },
   copyinstall() { copy(new URL('instalar.html', location.href).href); },
   settheme(d) { LS.set('theme', d.v); themed(() => { applyTheme(); render(true); }); },
-  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--action)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>`); },
+  who() { openSheet(`<h3>Quem está a registar?</h3><div class="row" style="flex-wrap:wrap">${carers().map(n => `<button class="btn xl" style="--c:var(--action)" data-a="setme" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>${paNameHtml()}${me || syncCfg ? '' : '<button class="btn wide" style="margin-top:.8rem" data-a="paconv">Tenho um convite</button>'}${!me && syncCfg ? '' : '<button class="btn wide" style="margin-top:.8rem" data-a="viewer">Só ver (avós e familiares)</button>'}`); },
   setsex(d) { if (VIEWER()) return; setS({ sex: d.v === 'f' ? 'f' : 'm' }); render(true); },
   setme(d) { if (!carers().includes(d.v) || VIEWER()) return; const first = !!$('#sheet #wel') && !syncCfg; me = d.v; LS.set('me', me); document.body.classList.remove('open'); render(true); lockUpdate(); if (first) msFirst(); },
   dawn() { LS.set('dawn', !LS.get('dawn', false)); enter = true; tab = 'home'; render(true); scrollTo({ top: 0 }); },
@@ -1157,13 +1165,13 @@ const A = {
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
   export(d) {
     const stamp = dmy(Date.now()).replace(/\//g, '-');
-    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify([...recs.values()], null, 1);
+    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify(paOut([...recs.values()]), null, 1);
     if (NATIVE || IOS && standalone()) return openSheet(`<h3>Exportar ${csvMode ? 'CSV' : 'JSON'}<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Copia o conteúdo e cola-o numa nota ou num email.</p><textarea id="sumtx" readonly style="min-height:40dvh;font-size:.8rem">${esc(text)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" data-a="sumcopy">Copiar</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}</div>`);
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
   async notif() { if (await enableNativeNotif()) return; if (!('Notification' in window)) return toast('Notificações não suportadas aqui'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativas' : 'Notificações bloqueadas nas definições do telemóvel'); render(true); },
   syncnow() { if (!syncCfg && LS.get('pjoin', '')) return pjTry(); if (!syncCfg) { tab = 'more'; render(true); return toast('Configura a sincronização nas Definições'); } syncNow(true); },
-  async usecode() { const cv = [...document.querySelectorAll('#sy-code')].map(x => x.value.trim()).find(Boolean) || ''; if (/^AV2\./.test(cv) && cloudOn() && cloudParse(cv)) { joinSheet(cv); return; } /* only to see: asks first, as the link does */ if (await cloudJoin(cv)) return; toast(/^A[FV]1\./.test(cv) ? GH_GONE : 'Esse código não é válido'); },
+  usecode() { return paUse(); },
   unsync() { if (ghOld() && LS.get('ghMark', null)) ghUnclaim(syncCfg); if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);

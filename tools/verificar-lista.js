@@ -99,6 +99,9 @@ module.exports = ({ add, app, A, V }) => {
   for (const [k, c] of [['1', 'n1,n2,n3,n4'], ['2', 'n5,n6,n7,n8,n9'], ['3', 'n10,n11,n12,n13,n14']]) add('app', 't107-toques-' + k, ['node', A('t107-toques'), c], { t: 45 });
   // 107 fim: inventario
   // 108: entrada
+  add('app', 't108-margens', ['node', A('t108-margens')], { t: 90 }); // T-108a: a barra do Android não tapa nada
+  for (const [k, c] of [['1', 'dois,cheio,relogios,tarde,atropelo,ilegivel,iguais,copiado,voltar,bebes,soVer,poupado,copias'], ['2', 'velhas'], ['3', 'acaso']]) add('sincronizacao', 't108-partilha-' + k, ['node', A('t108-partilha'), c], { t: 90 }); // T-108b: o que os outros telemóveis confirmaram
+  add('sincronizacao', 't108-partilha-convite', ['node', A('t108-partilha-convite')], { t: 90 }); // T-108c: «Tenho um convite»
   // 108 fim: entrada
   // 108: saude
   add('app', 't108-saude', ['node', A('t108-saude')]); // T-108s, g, f: sintomas com botões, alergias, alimentos experimentados
@@ -117,9 +120,10 @@ module.exports = ({ add, app, A, V }) => {
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques
   // 108 fim: geral
   // 108: ensaios
-  // (o que espera pelas partes fica fora até elas se juntarem: t108-dois espera, t108-versoes aberto*, t108-toques e t108-historias; t108-arranque compara tempos e corre sozinho, à mão)
+  // (fora da lista: t108-versoes aberto*, que mostra o que as versões antigas não sabem dizer e já não se pode mudar nelas; t108-toques e t108-historias, à mão; t108-arranque compara tempos e corre sozinho, à mão)
   for (const v of ['104', '105', '106', '107']) { add('atualizacao', 't108-versoes-' + v, ['node', A('t108-versoes'), `le${v},volta${v}`], { t: 40 }); add('sincronizacao', 't108-proposta-' + v, ['node', A('t108-versoes'), 'proposta' + v], { t: 20 }); } // T-108-34: os dados novos lidos pelas versões verdadeiras, e o vaivém com dois meses de registos
   for (const v of ['104', '105', '106', '107', '108']) add('sincronizacao', 't108-dois-' + v, ['env', 'V=' + v, 'node', A('t108-dois'), 'contrato'], { t: 60 }); // T-108-34: dois telemóveis mudam ao mesmo tempo, sem internet
+  add('sincronizacao', 't108-dois-partes', ['node', A('t108-dois'), 'espera'], { t: 60 }); // T-108-4, 8, 13 e 24: confirmação, sintomas, passagem de turno e alergias entre dois telemóveis, pelos botões
   add('app', 't108-inventario', ['node', A('t108-inventario'), 'ecras'], { t: 240 }); add('voz', 't108-inventario-voz', ['node', A('t108-inventario'), 'voz']); // T-108-35: nada do que a 107 tem desaparece
   // 108 fim: ensaios
   // voz

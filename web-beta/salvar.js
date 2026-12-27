@@ -167,7 +167,7 @@ const svAlien = m => m.pre === LS.pre && (svArr(LS.get('svNot', [])).includes(m.
 // Being older is proof only the first time this place is looked at (svSeen), when the baby's mark is from the day it was made (jrN: made again
 // after a loss) and their records are in a copy of a baby that was removed (with any mark). Without that, they are of this baby, which lost its records (T-105t).
 // This baby then gets a mark of its own, on the phone, in its copies and in its last changes. The other copies stay as they are.
-const svReal = l => (l || []).filter(r => r && typeof r.id === 'string' && r.u > 0 && r.id !== 'settings' && !/^[am]-/.test(r.id)).map(r => r.id); // (a-, m-: the same in every baby)
+const svReal = l => (l || []).filter(r => r && typeof r.id === 'string' && r.u > 0 && r.id !== 'settings' && !/^([am]|rc)-/.test(r.id)).map(r => r.id); // (a-, m-: the same in every baby)
 async function svUnmix(metas) {
   let did = false;
   for (const p of profIds()) {
