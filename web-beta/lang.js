@@ -2099,7 +2099,6 @@ TR.push(
 // 107: voz
 TR.push(
 ["Cronómetro", "Timer", "Cronómetro", "Chronomètre"],
-["Tirar leite", "Pumping", "Sacar leche", "Tirer le lait"],
 ["Os dois lados", "Both sides", "Los dos lados", "Les deux côtés"],
 ["{a} a contar desde as {b}", "{a}: counting since {b}", "{a}: contando desde las {b}", "{a} : compte depuis {b}"],
 ["{a} a contar outra vez", "{a}: counting again", "{a}: contando otra vez", "{a} : compte à nouveau"],
