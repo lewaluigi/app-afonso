@@ -103,12 +103,20 @@ module.exports = ({ add, app, A, V }) => {
   // 108: saude
   // 108 fim: saude
   // 108: familia
+  add('app', 't108-turno-1', ['node', A('t108-turno'), 'folha,passa,recebe,texto,horario'], { t: 60 }); add('app', 't108-turno-2', ['node', A('t108-turno'), 'quem,lembretes,limpeza'], { t: 60 }); add('app', 't108-turno-3', ['node', A('t108-turno'), 'acesso'], { t: 120 }); // T-108-13 a 16: passar o turno e o horário
+  add('app', 't108-calmo-1', ['node', A('t108-calmo'), 'liga,ecras,inicio,respostas,seguranca,acompanhar,soVer,fora'], { t: 90 }); add('app', 't108-calmo-2', ['node', A('t108-calmo'), 'acesso'], { t: 90 }); // T-108-17 a 20: modo calmo e o que quero acompanhar
+  add('app', 't108-folha-1', ['node', A('t108-folha'), 'vazia,cheia,escreve,sai,privada,limpeza'], { t: 60 }); add('app', 't108-folha-2', ['node', A('t108-folha'), 'acesso'], { t: 90 }); // T-108-21 a 23: a folha para quem fica com o bebé
+  add('sincronizacao', 't108-familia-dois', ['node', A('t108-familia-dois')], { t: 120 }); // T-108-15, 21, 34: turno, confirmações e folha entre telemóveis, com as versões 104 a 107 verdadeiras
   // 108 fim: familia
   // 108: voz
   // 108 fim: voz
   // 108: geral
   // 108 fim: geral
   // 108: ensaios
+  // (o que espera pelas partes fica fora até elas se juntarem: t108-dois espera, t108-versoes aberto*, t108-toques e t108-historias; t108-arranque compara tempos e corre sozinho, à mão)
+  for (const v of ['104', '105', '106', '107']) { add('atualizacao', 't108-versoes-' + v, ['node', A('t108-versoes'), `le${v},volta${v}`], { t: 40 }); add('sincronizacao', 't108-proposta-' + v, ['node', A('t108-versoes'), 'proposta' + v], { t: 20 }); } // T-108-34: os dados novos lidos pelas versões verdadeiras, e o vaivém com dois meses de registos
+  for (const v of ['104', '105', '106', '107', '108']) add('sincronizacao', 't108-dois-' + v, ['env', 'V=' + v, 'node', A('t108-dois'), 'contrato'], { t: 60 }); // T-108-34: dois telemóveis mudam ao mesmo tempo, sem internet
+  add('app', 't108-inventario', ['node', A('t108-inventario'), 'ecras'], { t: 240 }); add('voz', 't108-inventario-voz', ['node', A('t108-inventario'), 'voz']); // T-108-35: nada do que a 107 tem desaparece
   // 108 fim: ensaios
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);

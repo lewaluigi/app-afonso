@@ -54,6 +54,23 @@ Na dúvida mostra-se a hora mais antiga, ou «ainda não confirmado». Nunca se 
 6. Nada sai do telemóvel sem mostrar o que leva e pedir confirmação. O código de convite nunca vai para a caixa negra, registos do GitHub ou servidor.
 7. Nenhuma mudança no servidor. Se for precisa, escreve-se a proposta e não se faz.
 
+8. Com um medicamento por confirmar ou acabado de dizer, uma quantidade sem nome nunca se grava sozinha: a app pergunta se é o leite ou o medicamento.
+
+## 3A. Defeitos da 107 que entram na 108
+
+Da secção 1 de `docs/relatorios/107-MANHA.md`, por ordem do dono de 27/12.
+
+| Defeito | Quem | Ordem |
+|---|---|---|
+| Quantidade sem nome gravada como leite, na gravação contínua e na resposta parecida com a dose | Voz, num commit separado feito sobre a 107 | 1 |
+| Frases sobre o biberão ainda mal percebidas | Voz | 2 |
+| Primeira pergunta mais lenta | Voz | 3 |
+| Muitas frases seguidas mais lentas | Voz | 3 |
+| Ícone da próxima refeição com menos espaço, ou escondido, depois das 22h | Coordenador, depois de juntar a Família | 4 |
+| Ensaio do ícone que depende da letra instalada | Voz | 4 |
+| Outro separador aberto só mostra o tema novo depois de recarregar | Coordenador | 4 |
+| Biberão a contar sem quantidade num telemóvel com a 106 ou anterior | Coordenador: ver o que a 108 pode escrever para essas versões o mostrarem melhor | 4 |
+
 ## 4. Regras para todos
 
 1. Cada um no seu clone, no ramo `t108-<parte>`, com commits pequenos. **Sem push.**

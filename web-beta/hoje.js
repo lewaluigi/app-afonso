@@ -81,7 +81,7 @@ const hjNextHtml = (now, nf) => !nf ? '' : `<p class="nextf"><b>${nf.at < now - 
 // The place of the estimate is always kept, so that no button moves when it comes or goes.
 // The top of Today: arc, moon, since when, next feed and one button. o.see: only to see, without buttons. o.plain: without the estimate.
 function hjTop(now, o = {}) {
-  const st = hjState(now), nf = o.plain ? null : hjFeed(now), none = !dayEvents(day0(now)).length, see = o.see || VIEWER(), r = st.r;
+  const st = hjState(now), calm = typeof tuCalm === 'function' && tuCalm(), nf = o.plain || calm || typeof tuSee === 'function' && !tuSee('next') ? null : hjFeed(now), none = !dayEvents(day0(now)).length, see = o.see || VIEWER(), r = st.r;
   const sub = st.s === 'dorme' ? tx('Desde as {a}', { a: hm(st.t) }) : r ? tx('Dormiu {a}', { a: dur(r.end - r.ts) }) : st.t ? tx('Desde as {a}', { a: hm(st.t) }) : '';
   const go = (a, v, l) => `<button class="btn hj-go" data-a="${a}"${v ? ` data-v="${v}"` : ''} data-kind="sleep">${l}</button>`;
   return `<div class="hj-c" data-est="${st.s}"${st.s === 'dorme' ? ` data-run="${esc(r.id)}"` : ''}>${hjArcHtml(now, st, nf)}<div class="hj-mid">${st.t ? `<span>${st.s === 'dorme' ? 'A dormir há' : 'Acordado há'}</span><b data-dur="${st.t}" data-notr></b>${sub ? `<small data-t>${esc(sub)}</small>` : ''}` : see ? '<span>Ainda sem registos</span>' : '<strong>Como está agora?</strong>'}</div></div>
@@ -103,6 +103,7 @@ const hjAgo = (ts, now) => now - ts < DAY ? agoH(ts) : ts >= pdDayAdd(now, -1) ?
 const hjAt = (what, ts) => tx('{a}, às {b}', { a: tr(what), b: hm(ts) });
 const hjLow = s => { const t = tr(s); return t[0].toLowerCase() + t.slice(1); };
 function hjCard(k, title, sub, val, body) {
+  if (k !== 'med' && typeof tuSee === 'function' && !tuSee(k)) return ''; // ("O que quero acompanhar": turno.js)
   const on = hjOpen === k;
   return `<section class="hjc" data-kind="${k}" style="--sf:var(--sf-${k});--sk:var(--sk-${k});--si:var(--si-${k});--sl:var(--sl-${k})"><button class="hjc-h" data-a="hjcard" data-v="${k}" aria-expanded="${on}"><svg viewBox="0 0 210 210" aria-hidden="true" fill="currentColor">${HJ_ICO[k]}</svg><span class="hjc-t"><b>${title}</b><small data-t>${sub}</small></span>${val ? `<b class="hjc-v">${val}</b>` : ''}</button>${on ? `<div class="hjc-q">${body}</div>` : ''}</section>`;
 }
@@ -120,9 +121,9 @@ function hjCards(now) {
   h += hjCard('temp', 'Temperatura', lt ? esc(hjAt(dc(lt.c, 1) + UM + ' °C', lt.ts)) : none, lt ? hjAgo(lt.ts, now) : '', hjBtn('q', 'temp', 'Medir', 1, ' aria-label="Registar temperatura"') + hjBtn('hjlog', '', 'Ver registos'));
   // medicines: only what was logged and when. Never what to give, how much, or that it is time for another one.
   const M = S().meds.filter(m => m.on !== false && m.name), lm = list('med')[0], n = list('med').filter(r => r.ts >= day0(now)).length, one = M.length === 1 && (!lm || pdMedOf(lm, M[0]) || !n) ? M[0] : null, last = one ? list('med').find(r => pdMedOf(r, one)) : lm, today = last && last.ts >= day0(now);
-  h += hjCard('med', one ? `<span data-notr>${esc(tr(one.name))}</span>` : 'Medicação', esc(!today ? tr('Sem registo hoje') : one ? n > 1 ? tx('{n} registos hoje', { n }) : tr('Com registo hoje') : tr(last.name || 'Medicação')), today ? `<span data-notr>${hm(last.ts)}</span>` : last ? last.ts >= pdDayAdd(now, -1) ? 'ontem' : `<span data-t>${dmy(last.ts).slice(0, 5)}</span>` : '',
+  h += hjCard('med', one ? `<span data-notr>${esc(tr(one.name))}</span>` : 'Medicação', esc(!today ? tr('Sem registo hoje') : one ? n > 1 && !(typeof tuCalm === 'function' && tuCalm()) ? tx('{n} registos hoje', { n }) : tr('Com registo hoje') : tr(last.name || 'Medicação')), today ? `<span data-notr>${hm(last.ts)}</span>` : last ? last.ts >= pdDayAdd(now, -1) ? 'ontem' : `<span data-t>${dmy(last.ts).slice(0, 5)}</span>` : '',
     hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (one || !M.length ? '' : `<p class="hjc-p">${M.map(m => { const x = list('med').find(r => pdMedOf(r, m)); return `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`; }).join('')}</p>`));
-  return `<div class="hj-cards">${h}</div>`;
+  return h ? `<div class="hj-cards">${h}</div>` : '';
 }
 
 Object.assign(EXTRA_ACTIONS, {

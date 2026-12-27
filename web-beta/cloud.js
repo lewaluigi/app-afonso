@@ -178,7 +178,7 @@ async function cloudSync(manual) {
     const went = new Map(), big = new Set(LS.get('recBig', [])); // too large for the server, which would leave them out without a word
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
-      const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u && !paIs(r.id)), todo = all.filter(r => !held.has(r.id));
+      const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u), todo = all.filter(r => !held.has(r.id));
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
         for (const r of part) { const c = { ...r }; let d = stay(await cloudEnc(c)); if (d.length > REC_MAX && r.x) { const s = { x: 1 }; for (const k of ['id', 'k', 'ts', 'u', 'by']) if (r[k] !== undefined) s[k] = r[k]; s.vt = { ...vtOf(r), $: r.u, '!': 1 }; d = stay(await cloudEnc(s)); } /* deleted: only that goes, or the others would never know */ if (d.length > REC_MAX) big.add(c.id); else { big.delete(c.id); rows.push({ id: c.id, u: c.u, d }); } }
@@ -526,7 +526,7 @@ function joinSheet(code) {
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
     <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar. Para registar é preciso outro convite: «Convidar para registar».' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
     ${view ? '' : outHtml(['Todos os registos deste bebé, cifrados antes de sair. O servidor não os consegue ler.', ...OUT_FAM])}${warn ? joinWarnHtml() : ''}
-    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin" style="background:var(--red)">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div><button class="btn wide" style="margin-top:.6rem" data-a="linkjoin" data-v="outra">Outra pessoa: escolho depois de entrar</button>${warn ? '<button class="btn wide apart" data-a="close">Não entrar</button>' : ''}`}`);
+    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin" style="background:var(--red)">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div><button class="btn wide" style="margin-top:.6rem" data-a="linkjoin">Outra pessoa: escolho depois de entrar</button>${warn ? '<button class="btn wide apart" data-a="close">Não entrar</button>' : ''}`}`);
   return true;
 }
 

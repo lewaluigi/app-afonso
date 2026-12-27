@@ -63,6 +63,8 @@ function askReading(P, over) {
 
 // ---------- the answers ----------
 // Each answer: { intent, lead, big, ctx[], chart, sugg[], act, interp, why, alarm, guide, help, ask }
+let askCalm = false; // calm mode (turno.js), and the question does not ask for an average, a comparison or a percentile: they are not added to the answer
+const ASK_WANTS = /m[eé]dia|habitua|percenti|curva|compar|normal|average|usual|mean|promedio|moyenn|gr[aá]fic|chart|graph|courbe/i;
 function askAnswer(P, over) {
   const R = askReading(P, over), k = R.kind, M = askMedOf(P, k), D = askCtx(M && !M.none ? M.ok : null), seed = (P.n || '') + day0(Date.now()), A = { intent: P.intent, ctx: [], sugg: [], seed };
   A.med = M;
@@ -138,7 +140,7 @@ function askLast(D, k, A, R) {
   if (k === 'temp' && rg) { const t = adTotals(D, k, rg[0], rg[1]); if (t.n > 1) A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C, ${dmy(t.maxAt)} às ${hm(t.maxAt)}.`); }
   // the usual gap, when there is one
   const g = adGaps(D, k, Date.now() - 3 * DAY, Date.now());
-  if (!L.running && g.n >= 4 && ['feed', 'breast', 'bottle', 'nappy', 'wet', 'dirty'].includes(k)) A.ctx.push(`O intervalo habitual nos últimos 3 dias é de ${dur(g.median)}.`);
+  if (!askCalm && !L.running && g.n >= 4 && ['feed', 'breast', 'bottle', 'nappy', 'wet', 'dirty'].includes(k)) A.ctx.push(`O intervalo habitual nos últimos 3 dias é de ${dur(g.median)}.`);
   A.why = g.n >= 4 ? 'O intervalo habitual é a mediana dos intervalos entre registos dos últimos 3 dias.' : 'É o registo mais recente deste tipo.';
   A.sugg = askSugg(k, 'last');
   if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' };
@@ -190,8 +192,8 @@ function askTotal(D, k, R, A) {
   // same time yesterday, for today; the 7-day average for longer periods
   if (per.p === 'today') {
     const y0 = pdDayAdd(Date.now(), -1), yt = new Date(y0).setHours(new Date().getHours(), new Date().getMinutes(), new Date().getSeconds()), yv = adValue(D, k, y0, yt, metric);
-    if (D.first != null && D.first < yt && pdHas(D, y0, pdDayAdd(y0, 1))) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
-  } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) { A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); A.ctx.push(askDays(av.n)); } }
+    if (!askCalm && D.first != null && D.first < yt && pdHas(D, y0, pdDayAdd(y0, 1))) A.ctx.push(`Ontem a esta hora: ${askVal(k, yv, metric)}.`);
+  } else if (askCalm) { /* only what was asked */ } else if (['yday', 'd2'].includes(per.p)) { const av = adAvgPerDay(D, k, 7, { metric }); if (av.avg != null) { A.ctx.push(`A média dos últimos 7 dias é ${askVal(k, av.avg, metric)} por dia.`); A.ctx.push(askDays(av.n)); } }
   else if (k !== 'temp' && range[1] - range[0] > 1.5 * DAY && !['lastH', 'night', 'dawn', 'morning', 'afternoon', 'birth'].includes(per.p)) { const av = adAvgOf(adDaysOf(D, k, range[0], range[1] - 1, metric), 1); if (av.avg != null) A.ctx.push(tx('Média por dia: {a}. {b}', { a: askVal(k, av.avg, metric), b: askDays(av.n) })); }
   if (!['30d', 'lastmonth', 'mon', 'lastyear', 'year', 'span', 'date', 'wd', 'agoD'].includes(per.p)) { A.chart = askDayChart(D, k, metric); A.metric = metric; }
   A.why = 'Somei os registos deste período. Um sono que passa a meia-noite conta só a parte dentro do período.';
@@ -274,7 +276,7 @@ function askNext(D, k, A) {
   if (!nf) return askEmpty(A, 'feed', 'Ainda não há refeições registadas.');
   if (!nf.at) { A.lead = 'Ainda não consigo estimar a próxima refeição.'; A.ctx.push('Preciso de pelo menos 5 refeições nas últimas 48 horas.'); A.empty = true; A.sugg = ['Quando foi a última refeição?']; return A; }
   A.lead = nf.late ? 'Pode estar na hora de comer' : 'Próxima refeição por volta das'; A.big = hm(nf.at);
-  A.ctx.push(`O intervalo habitual nas últimas 48 horas é de ${dur(nf.gap)}. A última começou às ${hm(nf.last.ts)}.`);
+  A.ctx.push(askCalm ? tx('A última começou às {a}.', { a: hm(nf.last.ts) }) : `O intervalo habitual nas últimas 48 horas é de ${dur(nf.gap)}. A última começou às ${hm(nf.last.ts)}.`);
   A.ctx.push('É uma estimativa: o melhor sinal é o próprio bebé.');
   A.why = 'Somo à última refeição a mediana dos intervalos das últimas 48 horas, contados de início a início.';
   A.sugg = ['Qual é o próximo lado?', 'Quantas refeições hoje?']; A.interp = { kind: fk, period: { p: 'lastH', n: 48 } };
@@ -302,8 +304,8 @@ function askNormal(D, k, R, P, A) {
   if (ref && av.avg != null) A.ctx.push(av.avg >= ref[0] && av.avg <= ref[1] ? 'Está dentro do que é habitual nesta idade.' : av.avg < ref[0] ? 'Está abaixo do que é habitual nesta idade. A app só conta o que foi registado: se faltar algum registo, o número real é maior. Se o bebé estiver bem-disposto, falar nisto na próxima consulta chega; se estiver sonolento ou com poucas fraldas molhadas, fala hoje com o médico ou o SNS 24.' : 'Está acima do intervalo habitual, o que costuma não ser motivo de preocupação se o bebé estiver bem.');
   if (ref) A.ctx.push(ref[2]);
   const pt = adPatterns(D);
-  if (k === 'sleep' && pt.sleepDay) A.ctx.push(`A média dos últimos 7 dias deste bebé: ${dur(pt.sleepDay)} por dia.`);
-  if (['feed', 'breast', 'bottle'].includes(k) && pt.feedGap) A.ctx.push(`O intervalo habitual deste bebé: ${dur(pt.feedGap)}.`);
+  if (!askCalm && k === 'sleep' && pt.sleepDay) A.ctx.push(`A média dos últimos 7 dias deste bebé: ${dur(pt.sleepDay)} por dia.`);
+  if (!askCalm && ['feed', 'breast', 'bottle'].includes(k) && pt.feedGap) A.ctx.push(`O intervalo habitual deste bebé: ${dur(pt.feedGap)}.`);
   A.why = ref ? 'Comparo a média dos últimos 3 dias com a referência para a idade e com os últimos 7 dias do próprio bebé.' : 'Comparo com os últimos 7 dias do próprio bebé.';
   A.ctx.push('Orientação geral. Não substitui o médico.');
   A.sugg = askSugg(k, 'normal'); A.chart = askDayChart(D, k === 'nappy' ? 'wet' : k, metric); A.metric = metric;
@@ -316,10 +318,10 @@ function askGrowth(D, k, A) {
   if (!L) { const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (k === 'weight' && bw) { A.lead = 'Peso ao nascer'; A.big = `${dc(bw)}${UM} kg`; A.ctx.push('Ainda não há pesagens registadas depois do nascimento.'); return A; } return askEmpty(A, 'note', pend.length ? 'Ainda não há uma medição que se possa usar.' : 'Ainda não há pesagens registadas.'); }
   const v = k === 'weight' ? L.r.kg : L.r.cm, dob = D.dob;
   A.lead = k === 'weight' ? `Último peso, ${dmy(L.ts)}` : `Última medida, ${dmy(L.ts)}`; A.big = k === 'weight' ? `${dc(v)}${UM} kg` : `${dc(v)}${UM} cm`;
-  if (dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
+  if (!askCalm && dob != null) { const b = band(k === 'weight' ? 'kg' : 'cm', (L.ts - dob) / DAY / 30.4375, v); A.ctx.push(b ? `Está ${b} das curvas da OMS para ${whoSex()}.` : tr(growthWhere(k === 'weight' ? 'kg' : 'cm', { m: (L.ts - dob) / DAY / 30.4375, v })).replace(/^./, c => c.toUpperCase()) + '.'); }
   if (k === 'weight') {
     const pts = D.recs('weight').filter(r => r.ts < L.ts - 6 * DAY);
-    if (pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
+    if (!askCalm && pts.length) { const p = pts[0], g = Math.round((L.r.kg - p.kg) * 1000 / ((L.ts - p.ts) / DAY) * 7); A.ctx.push(`Ganho desde ${dmy(p.ts).slice(0, 5)}: ${g}${UM} g por semana.`); }
     const bw = typeof msGood === 'function' ? msBw() : +S().bw || 0; if (bw > 0) A.ctx.push(`Peso ao nascer: ${dc(bw)}${UM} kg.`);
   }
   A.why = 'As curvas são as da OMS. Um ponto isolado diz pouco: o que conta é o andamento ao longo das semanas.';
@@ -522,7 +524,7 @@ function askStarters() {
 
 // ---------- on screen ----------
 function askChart(A) {
-  if (!A.chart || A.chart.every(d => !d.v) || typeof grBar !== 'function') return ''; // (without graficos.js, in half an update, the answer goes without its drawing)
+  if (askCalm || !A.chart || A.chart.every(d => !d.v) || typeof grBar !== 'function') return ''; // (without graficos.js, in half an update, the answer goes without its drawing)
   // the same look as the charts of the Diary: the value over each bar, weekday and day below, today lighter (not over yet)
   const M = A.metric, big = d => M === 'ms' ? dc(r1(d.v / H)) + 'h' : M === 'ml' ? IMPERIAL ? U.oz(+(+d.v).toFixed(2)) : String(Math.round(d.v)) : dc(r1(d.v)), max = Math.max(...A.chart.map(d => d.v || 0)) || 1, sl = 44, W = 7 * sl, Hh = 112, un = M === 'ml' ? IMPERIAL ? 'oz' : 'ml' : '';
   const g = A.chart.map((d, i) => { const x = i * sl + 9, y = 78 - (d.v || 0) / max * 58; return (d.v ? grBar(x, sl - 18, 78, Math.min(y, 76), d.today ? 'f1 now' : 'f1') + `<text class="v" x="${i * sl + sl / 2}" y="${(Math.min(y, 76) - 5).toFixed(1)}" text-anchor="middle">${big(d)}</text>` : `<text x="${i * sl + sl / 2}" y="73" text-anchor="middle">–</text>`) + `<text x="${i * sl + sl / 2}" y="93" text-anchor="middle">${grWk(d.d0)}</text><text x="${i * sl + sl / 2}" y="106" text-anchor="middle">${new Date(d.d0).getDate()}</text>`; }).join('');
@@ -698,7 +700,7 @@ function askFrequent(n) { const F = LS.get('askFreq', {}); return Object.values(
 const askStarters0 = askStarters;
 askStarters = function () { const f = askFrequent(2), base = askStarters0(); return [...f, ...base.filter(x => !f.some(y => kbNorm(y) === kbNorm(x)))].slice(0, 4); };
 const askRun1 = askRun;
-askRun = function (text) { const A = askRun1(text); if (askState.P) askCount(askState.P, text); return A; };
+askRun = function (text) { askCalm = typeof tuCalm === 'function' && tuCalm() && !ASK_WANTS.test(text); const A = askRun1(text); if (askState.P) askCount(askState.P, text); return A; };
 // The baby's own patterns, against what is happening now: discreet notes on Hoje, in a calm tone.
 function askPatternAlerts(existing) {
   if (!ASK_ON() || LS.get('askAlerts', true) === false || VIEWER()) return [];
