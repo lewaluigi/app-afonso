@@ -38,7 +38,7 @@ const T = {
     await p.evaluate(() => { LS.set('hjw', 0); render(true); }); await p.click('.hj-go >> nth=1'); const h = await p.evaluate(() => toLocal(Date.now() - 90 * 6e4)); await p.fill('#hj-since', h); await p.click('#sheet [data-a="hjwokeok"]'); await p.waitForTimeout(100); s = await sonos(p); ok('T-107-23 com a hora dita, grava esse sono, com Anular', s.length === 1 && Math.abs(s[0].end - s[0].ts - 90 * MIN) < MIN && await p.locator('#toast.on [data-a="undo"]').count() === 1, s);
     await seed(p, []); await p.evaluate(() => { LS.set('hjw', 0); render(true); }); await p.click('.hj-go >> nth=1'); await p.click('#sheet [data-a="hjwokeno"]'); v = await ver(p); ok('T-107-25 «Anular» volta a não saber', v.est === 'neutra', v.est);
     // dois telemóveis abriram o mesmo sono sem internet: um toque fecha os dois
-    await seed(p, [{ k: 'sleep', type: 'nap', ts: NOW - 20 * MIN }, { k: 'sleep', type: 'nap', ts: NOW - 19 * MIN }]); await p.click('.hj-go'); s = await sonos(p); ok('T-107-23 com o mesmo sono aberto em dois telemóveis, «Acordou» fecha-os', s.every(x => x.end), s); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+    await seed(p, [{ k: 'sleep', type: 'nap', ts: NOW - 20 * MIN }, { k: 'sleep', type: 'nap', ts: NOW - 19 * MIN }]); await p.waitForTimeout(1000); /* two taps on one button in less than 900 ms count as one */ await p.click('.hj-go'); s = await sonos(p); ok('T-107-23 com o mesmo sono aberto em dois telemóveis, «Acordou» fecha-os', s.every(x => x.end), s); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
   // T-107-24: a próxima refeição só com registos suficientes, sempre como estimativa, e o ícone nunca debaixo da lua
   async proxima({ b, url }) {
