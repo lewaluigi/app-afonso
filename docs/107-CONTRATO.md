@@ -70,10 +70,11 @@ Todas as que mudam devolvem `{ok, r, was, why, ask}`. **Não mostram nada no ecr
 | `--bg` | fundo da página | #f6f4fe | #f2f8fe | #f1fbf6 | #fff7f2 | #fff5f8 | #fffcf1 |
 | `--tema-ink` | letra sobre `--tema` | #2f2655 | #173a5e | #17463a | #5a2a17 | #5c1f38 | #4d3b0c |
 | `--action` | botões e escolhas | #5b4b9e | #2b6199 | #256b57 | #a34a26 | #a03a62 | #7a5c0e |
-| `--arco` | sonos no arco | #8779d2 | #4f8fcc | #429a78 | #d9764b | #d26a90 | #b5871b |
+| `--arco` | sonos no arco | #7d70c4 | #4884bd | #3e9272 | #c26841 | #c05f83 | #ab801a |
 
 - `--pista`: o arco por preencher. `--on`: letra sobre `--action`.
 - **Significado, igual em todos os temas de dia:** `--sf-feed` #ffd2b3 com letra `--sk-feed` #5a2a10; `--sf-nappy` #bce6ea com `--sk-nappy` #0d4650; `--sf-med` #cbeac4 com `--sk-med` #1f4a24; `--sf-sleep` #ddd6fb com `--sk-sleep` #2f2655; `--sf-pump` #fbd6e3 com `--sk-pump` #5c1f38; `--sf-tummy` #fbecbd com `--sk-tummy` #4d3b0c; `--sf-temp` e `--sk-temp` em vermelho. `sf` é a superfície do cartão ou do ecrã, `sk` a letra, `si` (`--si-feed`, etc.) o ícone cheio, `sb` (`--sb-feed`, etc.) o botão principal desse ecrã, com letra `--on-sb`.
+- Nomes juntos depois: `--tema-mute` (segunda letra sobre `--tema`); `--sl-<tipo>` (contorno do cartão: desenhar sempre `box-shadow:0 0 0 2px var(--sl-feed)`); `--pill`/`--pill-ink` (botão sobre `--sf-*`) e `--pill1`/`--pill1-ink` (o principal ou escolhido); `--lua-aro`, `--estrela` e `--nuvem` (desenham-se sempre as duas: cada modo esconde uma); `--vidro --leite --tampa --leite-ink` (biberão); `--fz-…` (cores das fezes); `--sombra`, `--veu`.
 - Os nomes antigos (`--feed`, `--sleep`, `--nappy`, `--med`, `--temp`…) ficam para letra, riscos e barras sobre `--card`.
 - Desenho da lua: `--lua` #ffd97a, `--lua-ink` #4a3514, `--lua-face` #f8b195, `--nuvem`.
 - Cores soltas só nas definições de `app.css`. No JavaScript e no resto do CSS usa-se `var(--nome)`. Exceções: `manifest`, `theme-color`, PDF e código QR, numa lista curta no ensaio.

@@ -49,7 +49,8 @@ const adSpan = kind => !!(AD_KINDS[kind] && AD_KINDS[kind].span);
 
 function adCtx(o) {
   const cache = {}, now = o.now;
-  const L = k => cache[k] || (cache[k] = (o.list(k) || []).filter(r => r && !r.x));
+  const wait = r => typeof pdWait === 'function' && pdWait(r); // what is still being timed (tm:1) is not an answer yet
+  const L = k => cache[k] || (cache[k] = (o.list(k) || []).filter(r => r && !r.x && !wait(r)));
   const recs = kind => {
     const d = AD_KINDS[kind]; if (!d) return [];
     const key = '@' + kind; if (cache[key]) return cache[key];

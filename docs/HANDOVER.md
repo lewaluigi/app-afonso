@@ -64,10 +64,12 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
 
 - **Feito:** 104 no live (v125). 105 nos testes, `main` em `c65c666`, APK v211, confirmada pelo dono. `ccr-live-105` em `cdb0375`, com «Verificar tudo» verde [52014177765](https://github.com/lewaluigi/app-afonso/actions/runs/52014177765): só o dono publica.
-- **A meio:** 106 no ramo `guarda-106`, que não lança workflows. Tem o desenho novo, as horas duvidosas a amarelo (`h-horas-duvidosas.md`), a regra da página do commit (`f-pagina-do-commit.md`) e as correções da verificação independente (`h-correcoes-verificacao.md`).
-- **Próximo comando:** zonas locais verdes, confirmação das correções com o guião do verificador, um só push para o `prep-106` e `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-106`. Com tudo verde, emulador à mão nesse commit, que tem de dizer que a página é diferente. Só depois o `main`, e só com o sim do dono às capturas.
+- **106, a meio:** ramo `guarda-106` em `8b7042d`, já por cima do `ccr-live-105`. Falta a confirmação do verificador (`h-verificacao-independente-2.md`), um só push para o `prep-106`, `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-106` e o emulador à mão nesse commit.
+- **107, a meio:** ramo `guarda-107`. Pedido completo em `docs/107-PEDIDO.md`, contrato entre as partes em `docs/107-CONTRATO.md`, decisões em `docs/relatorios/DECISOES-107.md`. Equipa em curso: dados e cronómetros, cores, Hoje, voz. A seguir: registos, semana, Android, línguas, ensaios de atualização, verificador.
+- **Nada vai para o `main` enquanto `web/` não for a 105** (hoje é a 104). Só o dono publica no live.
+- **Próximo comando:** `git fetch origin guarda-107 && git log --oneline origin/guarda-107` para ver a última junção; o que estiver por fazer está na linha acima.
 - **Falhas por explicar:** nenhuma. A de `atualizar-live` tem causa provável, o T-105a da 104, em `f-publicacao-0aa9541.md`, secção 7.
-- **Lista para a 107, por esta ordem:** os três casos raros de perda na sincronização, cada um com um ensaio que hoje falhe; 375 °C vindos de um ficheiro aceites como máxima; PDF e resumo parados quando só o `app.js` é o da versão anterior; «há 120h 20m» em dias; o resto do pedido da 107.
+- **Para a 108:** arrumação do código, documentos de arquitetura e as duas skills; «há 120h 20m» em dias.
 
 **Antes disto (24/12)**
 
