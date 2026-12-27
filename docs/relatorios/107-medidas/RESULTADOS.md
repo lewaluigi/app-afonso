@@ -58,3 +58,9 @@ T-24 e T-25 com seis navegadores ao mesmo tempo, 4 voltas, máquina com carga 22
 falhas do limite de 2 s {"106":[0,12],"107":[0,12]}
 ```
 Ensaio: `t107-cores.test.js poupa`, T-107c16 (4 de 7 no código antigo, 7 de 7 no novo).
+
+# Zona voz mais demorada no GitHub
+`voz-essencial` 1208 s (execução 52059623670) contra 961 s na 106 (52043889587); os ensaios que só leem frases ficaram
+todos entre 1,22 e 1,38 vezes. Medido aqui, `node docs/relatorios/107-medidas/leitura.js`, 400 frases, 6 voltas
+alternadas, mediana: 106 841 ms, 107 800 ms. A leitura não ficou mais lenta. O mais provável é o computador que o
+GitHub deu a essa execução; não foi provado.
