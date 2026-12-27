@@ -202,7 +202,7 @@ function bkMerge(arr, keepProfile, fill) {
         miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
       if (!miss.length) { same++; continue; }
       was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k];
-      if (typeof edNote === 'function') { edNote(l, n); const h = vtOf(r); if (n.vt) for (const k of miss) if (n.vt[k]) n.vt[k] = Math.max(vtGet(vtOf(l), k), vtGet(h, k)); } // only that is new, and it is of when the copy says: what another phone chose meanwhile stays (T-107p)
+      if (typeof edNote === 'function') { edNote(l, n); if (n.vt) for (const k of miss) if (n.vt[k]) n.vt[k] = vtGet(vtOf(l), k); } // only that is new, and it is not of now (the copy is not newer than what is here): what another phone chose meanwhile stays (T-107p)
       recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
     }
     was.has(r.id) || was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
