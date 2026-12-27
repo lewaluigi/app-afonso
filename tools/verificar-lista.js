@@ -65,7 +65,7 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
   // 107 fim: temas
   // 107: hoje
-  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,avisos', 'acesso', 'icone']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
+  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,soma,avisos', 'acesso', 'icone']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
   // 107 fim: hoje
   // 107: registos
   // 107 fim: registos
