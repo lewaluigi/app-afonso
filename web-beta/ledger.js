@@ -2423,6 +2423,7 @@ function lgwHear(text) {
   // one answer may fill more than the question: "esquerda, quinze minutos"
   if (e.side && (isBreast || r.k === 'pump')) lgSetSide(r, e.side);
   if (min && (isBreast || r.k === 'tummy' || r.k === 'pump')) lgSetMin(r, min.v);
+  if (ml || a.f === 'ml') r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
   if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) r.ml = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v;
   if (e.milk && isFeed && r.m === 'bottle') r.milk = e.milk;
   switch (a.f) {

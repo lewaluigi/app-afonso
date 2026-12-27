@@ -2167,6 +2167,9 @@ TR.push(
 ["Não há nada para anular.", "There is nothing to undo.", "No hay nada que anular.", "Il n'y a rien à annuler."],
 ["A que horas acordou?", "What time did they wake up?", "¿A qué hora se despertó?", "À quelle heure s'est-il réveillé ?"],
 ["É o leite ou o medicamento? Não mudei nada. Diz «{a} de leite», ou escolhe a dose no ecrã.", "Is that the milk or the medicine? Nothing was changed. Say “{a} of milk”, or choose the dose on the screen.", "¿Es la leche o el medicamento? No he cambiado nada. Di «{a} de leche», o elige la dosis en la pantalla.", "C'est le lait ou le médicament ? Rien n'a changé. Dites « {a} de lait », ou choisissez la dose à l'écran."],
+["{a}: é leite ou {b}?", "{a}: is it milk or {b}?", "{a}: ¿es leche o {b}?", "{a} : c'est du lait ou {b} ?"],
+["Não gravar esta quantidade", "Do not save this amount", "No guardar esta cantidad", "Ne pas enregistrer cette quantité"],
+["Não ficou gravada nenhuma quantidade.", "No amount was saved.", "No se guardó ninguna cantidad.", "Aucune quantité n'a été enregistrée."],
 ["Não disseste a que horas acordou: ficou como se fosse agora", "You did not say when they woke up: saved as if it were now", "No dijiste a qué hora se despertó: quedó como si fuera ahora", "Vous n'avez pas dit l'heure du réveil : noté comme maintenant"]
 );
 // 107 fim: voz

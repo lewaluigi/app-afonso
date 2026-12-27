@@ -405,7 +405,8 @@ function mdLooseLeft(text, has) {
 }
 const mdMissText = m => m && m.part ? tx('Não percebi «{a}». Se foi um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.part }) : m && m.plus ? tr('Parece haver mais uma toma nesta frase. Queres registar?') : m && m.odd ? tx('Não conheço «{a}». Se é um medicamento, não ficou nenhuma toma. Queres registar?', { a: m.name }) : tx('Falaste de {a}, mas não ficou nenhuma toma. Queres registar?', { a: mdWhat(m) });
 // a small bottle in a sentence that never speaks of milk: most likely a medicine whose name was not known
-const mdBottle = r => r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && r.ml <= 20 && !r.milk && !r._mdmilk && (r.ml <= 5 || !mdMilk(mdSaid()));
+const mdBottle = r => r.k === 'feed' && r.m === 'bottle' && r.ml > 0 && r.ml <= 20 && !r.milk && !r._mdmilk && (r.ml <= 5 || !mdMilk(mdSaid())) || typeof qtLoose === 'function' && qtLoose(r); // (or any amount with no name while a medicine is around: vozacoes.js)
+const mdMilkOr = () => { const N = mdNames().list.map(m => m.name); return (typeof qtNear === 'function' && qtNear(mdSaid())) || (N.length ? N : ['']); };
 // The same medicine at about the same time, in the diary or already confirmed here
 function mdTwin(r, i) {
   const m = { key: mdKey(r.name).trim() }; if (!m.key) return null; const near = x => x !== r && !(r._sid && x.id === r._sid) && x.k === 'med' && Math.abs(x.ts - r.ts) <= 30 * 60e3 && mdIs(x, m);
@@ -461,6 +462,7 @@ const mdOther = name => { const S = new Set(mdKey(mdSaid() + ' ' + (lgCtx && lgC
 let mdCur = null; // { i } a dose to confirm, { ask } a medicine with no record, { bottle: i }
 // true when there is still something to confirm: nothing is saved yet
 function mdGate() {
+  if (typeof qtKeep === 'function') qtKeep(qtDraft());
   mdCur = null; if (!lgCtx) return lgDraft.some(r => r.k === 'med' && !mdOk(r));
   const b = lgDraft.findIndex(mdBottle); if (b >= 0) { mdCur = { bottle: b }; mdAsk(); return true; }
   const i = lgDraft.findIndex(r => r.k === 'med' && !mdOk(r)); if (i >= 0) { mdOpen(i); return true; }
@@ -470,10 +472,11 @@ function mdGate() {
 // the words around the medicine: a long talk does not fit
 function mdQuote(r) { const t = mdSaid(); if (t.length <= 260) return t; const w = mdFlat(r && r.name || '').split(/[^a-z0-9]+/)[0], at = w ? mdFlat(t).indexOf(w) : -1, a = Math.max(0, (at < 0 ? 0 : at) - 120); return (a ? '…' : '') + t.slice(a, a + 260) + (a + 260 < t.length ? '…' : ''); }
 function mdAsk() {
-  const bot = mdCur.bottle != null, r = bot ? lgDraft[mdCur.bottle] : null;
+  const bot = mdCur.bottle != null, r = bot ? lgDraft[mdCur.bottle] : null, who = bot ? mdMilkOr() : [];
   openSheet(`<h3>${bot ? 'Leite ou medicamento?' : 'Falta uma toma?'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
     <p class="mdbig" data-notr>${esc(bot ? tx('{a} ml: foi leite ou um medicamento?', { a: dc(r.ml) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
-    <div class="row savebar mdbar"><button class="btn mdb" data-a="mdno">${bot ? 'Foi leite' : 'Não houve toma'}</button><button class="btn pri mdb" data-a="mdyes">${bot ? 'Medicamento' : 'Registar toma'}</button></div>`);
+    <div class="row savebar mdbar"><button class="btn mdb" data-a="mdno">${bot ? 'Foi leite' : 'Não houve toma'}</button><button class="btn pri mdb" data-a="mdyes"${bot && who.length === 1 && who[0] ? ` data-v="${esc(who[0])}" data-notr>${esc(who[0])}` : `>${bot ? 'Medicamento' : 'Registar toma'}`}</button></div>${bot ? '<button class="btn wide" data-a="mdskip">Não gravar esta quantidade</button>' : ''}`);
+  if (bot && lgHands()) lgSay($('#sheet .mdbig').textContent);
 }
 const mdDay = ts => { const d = new Date(ts), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 function mdOpen(i) {
@@ -486,8 +489,8 @@ function mdOpen(i) {
     ${twin ? `<div class="card mdtwin" role="alert"><b data-notr>${esc(tx('Já há uma toma de {a} às {b}.', { a: twin.name, b: hm(twin.ts) }) + (twin.dose ? ` (${twin.dose})` : ''))}</b><p>É outra toma ou é a mesma?</p></div>` : ''}
     <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>${name && !r._mdin && r._mdman2 !== r.name && mdOther(name) ? `<p class="mdwarn">Este nome não está assim na frase. Confirma-o.</p>` : ''}
     <label class="mdf${dose || none ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
-    ${dose || none ? '' : `<p class="mdwarn">${heard ? 'Escolhe a dose que foi dada.' : 'A dose não ficou clara. Escreve a que foi dada.'}</p>`}
-    <div class="row lgwopts mdpick">${heard ? `<button class="btn${dose === heard ? ' pri' : ''}" data-a="mdheard" data-v="${esc(heard)}" aria-pressed="${dose === heard}" data-notr>${esc(tx('Ouvi: {a}', { a: heard }))}</button><button class="btn" data-a="mdother">Outra dose</button>` : ''}<button class="btn${none ? ' pri' : ''}" data-a="mdnodose" aria-pressed="${none}">Não sei a dose</button></div>
+    ${dose || none ? '' : `<p class="mdwarn">${heard || r._mdx ? 'Escolhe a dose que foi dada.' : 'A dose não ficou clara. Escreve a que foi dada.'}</p>`}
+    <div class="row lgwopts mdpick">${heard || r._mdx ? [heard, r._mdx].filter((x, j, a) => x && a.indexOf(x) === j).map(x => `<button class="btn${dose === x ? ' pri' : ''}" data-a="mdheard" data-v="${esc(x)}" aria-pressed="${dose === x}" data-notr>${esc(tx('Ouvi: {a}', { a: x }))}</button>`).join('') + `<button class="btn" data-a="mdother">Outra dose</button>` : ''}<button class="btn${none ? ' pri' : ''}" data-a="mdnodose" aria-pressed="${none}">Não sei a dose</button></div>
     <div class="row mdwhen"><label class="mdf">Hora<input id="mdtime" class="mdin" type="time" value="${hm(ts)}"></label><label class="mdf">Dia<input id="mdday" class="mdin mdd" type="date" value="${mdDay(ts)}"></label></div>
     ${r._hq || tm.ask || R.H.length > 1 || R.H.length && !mine ? `<p class="mdwarn">Confirma também a hora.</p>` : ''}
     ${more ? `<p class="mdwarn" data-notr>${esc([left.length ? tx('Na frase há outra hora: {a}.', { a: left.map(hh).join(', ') }) : '', leftQ.length > T.filter(x => !x.dose).length && !R.no ? tx('Na frase há outra quantidade: {a}.', { a: leftQ.map(q => q.s).join(', ') }) : '', R.many || R.more ? tr('Na frase há mais do que uma vez.') : ''].filter(Boolean).join(' '))} ${esc(tr('Se houve outra toma, toca em «Mais uma toma».'))}</p><button class="btn sm" data-a="mdmore">Mais uma toma</button>` : ''}
@@ -536,8 +539,11 @@ Object.assign(EXTRA_ACTIONS, {
   mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value.trim(), none: !!$('#sheet .mdpick [data-a="mdnodose"].pri') }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
   mdback() { mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
   mdno() { if (!mdCur) return; if (mdCur.bottle != null) lgDraft[mdCur.bottle]._mdmilk = 1; else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; mdNext(); },
-  mdyes() {
-    if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list; lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
+  mdskip() { if (!mdCur || mdCur.bottle == null) return; lgDraft.splice(mdCur.bottle, 1); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; mdNext(true); },
+  mdyes(d) {
+    if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
+      if (key) { const ml = b.ml; b._mdmilk = 1; if (lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) lgDraft.splice(mdCur.bottle, 1); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml); } // (the medicine is there already: one dose, not two)
+      lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
     EXTRA_ACTIONS.mdadd({ v: mdCur.ask.name });
   },
   // a medicine with no record: an empty dose to fill in, at the hour of the sentence when there is only one
@@ -594,6 +600,7 @@ const mdSheetCard = () => { const m = mdMissCards(); return m + mdNone(!!m); };
 const mdMissCards = () => mdMissing().map(m => `<div class="card mdmiss"><p data-notr>${esc(mdMissText(m))}</p><button class="btn sm" data-a="mdadd" data-v="${esc(m.name)}">Registar toma</button></div>`).join('');
 // closing without saving: what is lost is said
 function mdLost() {
+  if (typeof qtKeep === 'function') qtKeep(qtDraft());
   if (mdCur) { mdCur = null; if (micCur) { micLast = null; micCur.stop('Confirmar'); } } // a sheet that closed confirms nothing
   if (!lgCtx || !document.body.classList.contains('open') || !$('#sheet') || !$('#sheet .mdf, #sheet .mdbig, #sheet .lgl, #sheet .lgwopts, #sheet #ms-ask[data-gate]')) return; const m = lgDraft.find(r => r.k === 'med') || mdMissing()[0]; if (!m) { if ($('#sheet #ms-ask[data-gate]')) toast(lgDraft.some(r => !r._unk && r.k !== 'growth') ? 'Nada foi guardado, nem os outros registos da frase.' : 'Nada foi guardado.'); return; }
   toast(tx('Nada foi guardado. A toma de {a} não ficou registada.', { a: mdWhat(m) })); return true;
