@@ -2038,9 +2038,9 @@ TR.push(
 ["Não, ainda dorme", "No, still asleep", "No, sigue durmiendo", "Non, dort encore"],
 ["por começar", "not started", "sin empezar", "pas commencé"],
 ["a contar", "running", "en curso", "en cours"],
-["toca para começar", "tap to start", "toca para empezar", "touche pour commencer"],
-["toca para trocar", "tap to switch", "toca para cambiar", "touche pour changer"],
-["toca se for só este", "tap if only this one", "toca si es solo este", "touche si c'est celui-ci"],
+["toca para começar", "tap to start", "toca para empezar", "touchez pour commencer"],
+["toca para trocar", "tap to switch", "toca para cambiar", "touchez pour changer"],
+["toca se for só este", "tap if only this one", "toca si es solo este", "touchez si c'est celui-ci"],
 ["Os dois lados", "Both sides", "Los dos lados", "Les deux côtés"],
 ["Começar", "Start", "Empezar", "Commencer"],
 ["Foi 5 min antes", "It was 5 min earlier", "Fue 5 min antes", "C'était 5 min avant"],
@@ -2099,7 +2099,6 @@ TR.push(
 // 107: voz
 TR.push(
 ["Cronómetro", "Timer", "Cronómetro", "Chronomètre"],
-["Tirar leite", "Pumping", "Sacar leche", "Tirer le lait"],
 ["Os dois lados", "Both sides", "Los dos lados", "Les deux côtés"],
 ["{a} a contar desde as {b}", "{a}: counting since {b}", "{a}: contando desde las {b}", "{a} : compte depuis {b}"],
 ["{a} a contar outra vez", "{a}: counting again", "{a}: contando otra vez", "{a} : compte à nouveau"],
