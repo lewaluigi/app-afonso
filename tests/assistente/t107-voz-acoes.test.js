@@ -34,6 +34,14 @@ const T0 = new Date(2026, 5, 10, 16, 40).getTime(), H = 36e5;
       const p = await abre(); const antes = await ver(p); await diz(p, 'muda a cor para verde'); let v = await ver(p); ok(v.cor === 'menta', 'cor verde', v.cor); await diz(p, 'desfaz'); ok((await ver(p)).cor === antes.cor, 'e desfaz-se', (await ver(p)).cor);
       await diz(p, 'põe o tema de noite'); ok((await ver(p)).theme === 'night', 'tema de noite'); await diz(p, 'aumenta a letra'); ok((await ver(p)).size === 'l', 'letra maior'); await diz(p, 'liga as mãos livres'); ok((await ver(p)).hands === true, 'mãos livres ligadas'); await fim(p);
     },
+    // num telemóvel lento a animação das cores arranca tarde: a escolha já está guardada e o «Anular» aparece na mesma (aqui a animação só arranca quando o ensaio deixa)
+    async animacaoLenta() {
+      for (const [frase, campo, valor, normal] of [['põe o tema de noite', 'theme', 'night', 'auto'], ['aumenta a letra', 'size', 'l', '']]) /* (normal: o que vale quando ainda não se escolheu nada) */ {
+        const p = await abre(); await p.evaluate(() => { window.__fila = []; document.startViewTransition = f => { __fila.push(f); const x = Promise.resolve(); return { ready: x, finished: x, updateCallbackDone: x }; }; });
+        await diz(p, frase); let v = await ver(p); ok(v[campo] === valor, `«${frase}» fica guardado sem esperar pela animação`, v[campo]); ok(/Anular/.test(v.aviso), `«${frase}»: com Anular`, v.aviso);
+        await p.evaluate(() => { for (const f of __fila.splice(0)) f(); }); await diz(p, 'desfaz'); await p.evaluate(() => { for (const f of __fila.splice(0)) f(); }); ok((await ver(p))[campo] === normal, `«${frase}» desfaz-se`, (await ver(p))[campo]); await fim(p);
+      }
+    },
     async juntas() {
       const p = await abre(); await diz(p, 'abre o diário, põe o tema de noite e aumenta a letra', 3000); let v = await ver(p); ok(v.tab === 'hist' && v.theme === 'night' && v.size === 'l', 'três na mesma frase', v);
       await diz(p, 'muda a cor para rosa, não, para azul', 2000); v = await ver(p); ok(v.cor === 'ceu', 'a emenda: só o azul', v.cor);
