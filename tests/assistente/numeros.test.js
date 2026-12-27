@@ -45,7 +45,7 @@ const rowAt = (pages, f) => { for (const pg of pages) { const a = pg.find(f); if
 // A tap as a person does it: when the screen has stopped moving and the button is in sight, not behind the bar below.
 // Without this, 1.6 of the 2 s went on tries during the entry animation and on a wait behind the bar (52106075021). The limit is the same.
 const tap = async (p, sel) => {
-  await p.evaluate(async s => { const v = document.querySelector('#view'); await Promise.all(v.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().endTime < 3000).map(a => a.finished.catch(() => {}))); const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' }); }, sel);
+  await p.evaluate(async s => { const v = document.querySelector('#view'); await Promise.all(v.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().endTime < 1500).map(a => a.finished.catch(() => {}))); const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' }); }, sel);
   await p.click(sel, { timeout: 2000 });
 };
 const pick = async (p, v) => { await p.evaluate(() => { if (document.body.classList.contains('open')) closeSheet(); tab = 'hist'; hsub = 'week'; render(true); }); await tap(p, `#view [data-a="repper"][data-v="${v}"]`); };
