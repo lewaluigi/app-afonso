@@ -1,14 +1,14 @@
 // T-108 design: as quantidades do biberão, os totais do Diário, a próxima consulta e os dados. node t108-desenho.test.js [cena,cena]
 const { serve, phone, seed, chromium, HOUR, MIN } = require('./desenho/lib.js');
 const R = [], ok = (n, c, x) => { R.push(!!c); console.log((c ? '✓ ' : '✗ ') + n + (c ? '' : ' · ' + JSON.stringify(x))); };
-const DAY = 24 * HOUR, TAM = [[360, '', 'day'], [393, '', 'night'], [360, 'xl', 'day'], [320, '', 'day']], onde = ([w, z, t]) => `${w} px${z ? ', letra ' + z : ''}${t === 'night' ? ', de noite' : ''}`;
-const abre = async (b, url, [w, z, t], recs) => { const p = await phone(b, url, { width: w }); await p.setViewportSize({ width: w, height: 800 }); const n = await p.evaluate(() => Date.now()); await seed(p, recs(n)); await p.evaluate(([z, t]) => { LS.set('size', z); LS.set('theme', t); applyTheme(); }, [z, t]); return p; };
+const DAY = 24 * HOUR, TAM = [[360, '', 'day'], [393, '', 'night'], [360, 'xl', 'day'], [320, '', 'day'], [390, '2', 'day'], [320, '2', 'day']], onde = ([w, z, t]) => `${w} px${z ? ', letra ' + (z === '2' ? 'a 200%' : z) : ''}${t === 'night' ? ', de noite' : ''}`;
+const abre = async (b, url, [w, z, t], recs) => { const p = await phone(b, url, { width: w }); await p.setViewportSize({ width: w, height: 800 }); const n = await p.evaluate(() => Date.now()); await seed(p, recs(n)); await p.evaluate(([z, t]) => { LS.set('size', z === '2' ? '' : z); LS.set('theme', t); applyTheme(); if (z === '2') document.documentElement.style.fontSize = '200%'; }, [z, t]); return p; };
 const larga = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 const cenas = {
   async quantias({ b, url }) {
     for (const T of TAM) for (const ml of [90, 105, 0]) {
       const p = await abre(b, url, T, n => ml ? [{ k: 'feed', m: 'bottle', ml, milk: 'formula', ts: n - 3 * HOUR }] : []);
-      const v = await p.evaluate(() => { A.q({ v: 'feed' }); return [...document.querySelectorAll('#sheet .btn.amt')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.v, Math.round(r.width), Math.round(r.height), e.scrollWidth <= e.clientWidth + 1]; }); });
+      const v = await p.evaluate(() => { A.q({ v: 'feed' }); return [...document.querySelectorAll('#sheet .btn.amt')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.v, Math.round(r.width), Math.round(r.height), e.scrollWidth <= e.clientWidth + 1 && [...e.childNodes].every(c => { const g = document.createRange(); g.selectNodeContents(c); return c.nodeType === 3 || g.getClientRects().length === 1; })]; }); });
       ok(`T-108 refeição a ${onde(T)}, último ${ml || 'nenhum'}: as quantidades têm todas o mesmo tamanho e a palavra cabe`, v.length === (ml === 105 ? 6 : 5) && new Set(v.map(x => x[1])).size === 1 && new Set(v.map(x => x[2])).size === 1 && v.every(x => x[3]), v); await p.context().close(); }
   },
   async totais({ b, url }) {
