@@ -55,9 +55,10 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 'caixa', ['node', A('caixa')]); // (tem o seu próprio servidor e a pasta como argumento: com o endereço nem arrancava)
   add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
   // 107: cronometros
-  app('dados', 't107-crono', { t: 60 }); // T-107a a T-107n: o modelo dos cronómetros, e o que ainda conta fora das somas
+  app('dados', 't107-crono', { t: 60 }); // T-107a a T-107o: o modelo dos cronómetros, e o que ainda conta fora das somas
   // 107 fim: cronometros
   // 107: sincronizacao
+  add('sincronizacao', 't107-dados-sinc-1', ['node', A('t107-dados-sinc'), 'cop,fora,meds,acaso'], { t: 60 }); add('sincronizacao', 't107-dados-sinc-2', ['node', A('t107-dados-sinc'), 'medsVelhas,conta'], { t: 90 }); // T-107p a T-107s: os três casos raros de perda, e com um telemóvel na 104, 105 ou 106
   // 107 fim: sincronizacao
   // 107: temas
   add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
@@ -68,8 +69,11 @@ module.exports = ({ add, app, A, V }) => {
   // 107: registos
   // 107 fim: registos
   // 107: semana
+  add('app', 't107-semana', ['node', A('t107-semana')], { t: 25 }); // T-107w: sete dias lado a lado, e que dias entram na média
   // 107 fim: semana
   // 107: voz
+  add('voz', 't107-cronometros', ['node', V + 'acoes/cronometros.js']); // T-107v: que frases pedem um cronómetro, e que relatos nunca o pedem
+  app('voz', 't107-voz'); // T-107v: o cronómetro começa a meio da gravação, com a hora certa, uma só vez
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);
@@ -78,6 +82,12 @@ module.exports = ({ add, app, A, V }) => {
   // 107 fim: linguas
   // 107: inventario
   add('app', 'inventario', ['node', A('t107-inventario')], { t: 240 }); // T-107-27: nada do que a 106 tinha desaparece
+  // (Ensaios, escritos antes do código: atualizar e voltar atrás com as versões verdadeiras, dois telemóveis, app morta, uma hora aberta, um caso de ecrã por ponto do pedido)
+  for (const v of ['104', '105', '106']) add('atualizacao', 't107-atualizar-' + v, ['node', A('t107-atualizar'), v], { t: 20 });
+  for (const v of ['104', '105', '106', '107']) for (const [k, c] of [['1', 'passa,pausa,pausaTroca,semRede,relogios'], ['2', 'aoMesmoTempo,novos,redeFraca,identificam']]) add('sincronizacao', `t107-dois-${v}-${k}`, ['env', 'V=' + v, 'node', A('t107-dois'), c], { t: 25 });
+  add('dados', 't107-morta-1', ['node', A('t107-morta'), 'morta,relogio,mudanca,meiaNoite'], { t: 30 }); add('dados', 't107-morta-2', ['node', A('t107-morta'), 'meio'], { t: 40 });
+  add('app', 't107-hora-hoje', ['node', A('t107-hora'), 'hoje'], { t: 45 }); add('app', 't107-hora-ecra', ['node', A('t107-hora'), 'ecra'], { t: 45 });
+  for (const [k, c] of [['1', 'n1,n2,n3,n4'], ['2', 'n5,n6,n7,n8,n9'], ['3', 'n10,n11,n12,n13,n14']]) add('app', 't107-toques-' + k, ['node', A('t107-toques'), c], { t: 45 });
   // 107 fim: inventario
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);

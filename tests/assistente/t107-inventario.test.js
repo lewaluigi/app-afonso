@@ -9,7 +9,9 @@ let n = 0, bad = 0; const ok = (m, c, d) => { n++; if (!c) bad++; if (!c || proc
 /* O que na 107 se faz por outro botão, com o mesmo resultado. chave da 106: [chaves de agora, porquê].
    Só entra aqui o que faz a mesma coisa; uma função que saiu não se põe nesta lista. */
 const IGUAIS = {
-  'q:nappy': [['hjcard:nappy'], 'o cartão da fralda abre com os mesmos três botões e as cores do cocó, sem folha pelo meio']
+  'q:nappy': [['hjcard:nappy'], 'o cartão da fralda abre com os mesmos três botões e as cores do cocó, sem folha pelo meio'],
+  stopfeed: [['tmend'], 'o mesmo botão «Parar» na faixa de Hoje, que agora serve para todos os cronómetros'],
+  switch: [['tmside:R', 'tmside:L', 'tmside'], 'o mesmo botão «→ Direita» ou «→ Esquerda» na faixa de Hoje']
 };
 /* Folhas e ecrãs que mudaram de nome: nome da 106: [nomes de agora, porquê]. */
 const FOLHAS = { 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fralda estão agora no cartão, no próprio ecrã'] };

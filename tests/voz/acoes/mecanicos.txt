@@ -1,0 +1,10 @@
+# O único sítio onde se diz que um botão não precisa de frase, e porquê. Ficam aqui só os gestos do dedo que não fazem nada pela pessoa:
+# a voz diz logo o resultado. Tudo o resto está em acoes.txt.
+close | fecha a folha aberta; não muda nada e o botão Atrás do telemóvel faz o mesmo
+nbclose | fecha o quadradinho das hipóteses; não muda nada
+chip:* | marca um valor dentro da folha de edição; a voz diz o valor na própria frase
+tset:* | põe um valor no campo da temperatura; a voz diz a temperatura
+tstep:* | acerta a temperatura uma décima de cada vez; a voz diz a temperatura
+tago:* | recua a hora do campo; a voz diz a hora
+tagy | recua o dia do campo; a voz diz o dia
+campo:folha | campo de uma folha de edição; a voz diz o valor na própria frase

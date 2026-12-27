@@ -190,15 +190,20 @@ function bkMerge(arr, keepProfile, fill) {
   for (const r0 of arr) {
     const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
-    const l = recs.get(r.id);
+    let l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
+    // of the same record, each value stays as last changed, here or in the copy, as between two phones: what was not sent yet, on either side, is not undone (T-107p)
+    const g = l && r.u > 0 && l.u > 0 && (l.vt || r.vt) && typeof edMerge === 'function' ? edMerge(l, r, cSent(bucketOf(l))[r.id]) : null; if (g) delete g._here;
+    if (g && g !== l && g !== r) { was.has(r.id) || was.set(r.id, l); touched.add(bucketOf(l)); recs.set(r.id, g); touched.add(bucketOf(g)); upd++; if (l.x && !r.x && g.x) bkDead.push(r.id); if (r.id !== 'settings' || !fill) continue; l = g; }
     if (l && (l.u || 0) >= (r.u || 0)) {
       if (l.x && !r.x && r.u > 0) bkDead.push(r.id); // deleted after the copy was made: it stays deleted, and the person is asked
       // the profile filled in at the welcome screens is newer than the copy, but knows less: what was never set here comes from the copy
       const empty = (v, k) => v == null || v === '' || k === 'name' && v === DEF.name, // (a value equal to the one the app starts with can have been chosen: it stays)
         miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
       if (!miss.length) { same++; continue; }
-      was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
+      was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k];
+      if (typeof edNote === 'function') { edNote(l, n); const h = vtOf(r); if (n.vt) for (const k of miss) if (n.vt[k]) n.vt[k] = Math.max(vtGet(vtOf(l), k), vtGet(h, k)); } // only that is new, and it is of when the copy says: what another phone chose meanwhile stays (T-107p)
+      recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
     }
     was.has(r.id) || was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }
