@@ -530,8 +530,9 @@ function mdGo(d) {
   const t = mdTwin(r, i), seen = d && d.v || ''; if (t && (t.id || 'x') !== seen) return mdOpen(i); // the hour or the name written now fall on another one
   r._mdok = mdSign(r); mdNext();
 }
-// the amount asked about was not milk: the milk of the list goes back to the amount it had, and what came only from that amount goes away
-function mdNoMilk() { const b = lgDraft[mdCur.bottle]; if (b._ml0) { b.ml = b._ml0; b._qt = b._qt0; delete b._ml0; delete b._qt0; } else lgDraft.splice(mdCur.bottle, 1); }
+// the amount asked about was not milk: the milk of the list goes back to the amount it had, a bottle said with none stays with none, and what came only from that amount goes away
+function mdNoMilk() { const b = lgDraft[mdCur.bottle]; if (typeof qtOwn === 'function' && qtOwn(b)) mdOld(b); else lgDraft.splice(mdCur.bottle, 1); }
+function mdOld(b) { if (b._ml0) { b.ml = b._ml0; b._qt = b._qt0; } else { delete b.ml; delete b._qt; } delete b._ml0; delete b._qt0; delete b._qu; }
 function mdList() { mdCur = null; lgCtx.edited = true; lgSheet(); }
 Object.assign(EXTRA_ACTIONS, {
   mdheard(d) { mdPick(d.v, false); },
@@ -541,12 +542,12 @@ Object.assign(EXTRA_ACTIONS, {
   mddrop() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; if (!r) return; for (const m of mdNames().list) if (mdIs(r, m)) (lgCtx.mdNo = lgCtx.mdNo || []).push(m.key); (lgCtx.mdNo = lgCtx.mdNo || []).push(''); lgDraft.splice(mdCur.i, 1); lgCtx.edited = true; mdNext(true); },
   mdmore() { if (!mdCur || mdCur.i == null) return; const r = lgDraft[mdCur.i]; r._mdin = { name: $('#mdname').value, dose: $('#mddose').value.trim(), none: !!$('#sheet .mdpick [data-a="mdnodose"].pri') }; lgDraft.splice(mdCur.i + 1, 0, { k: 'med', name: $('#mdname').value.trim() || r.name, ts: r.ts, _t: 1, _hq: { why: 'nonum' } }); lgCtx.edited = true; mdOpen(mdCur.i); toast('Juntei outra toma: confirma-a a seguir'); },
   mdback() { mdCur = null; if (lgDraft.length) return lgSheet(); closeSheet(); },
-  mdno() { if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle]; if (typeof qtDrops === 'function' && qtDrops(b)) { if (b._ml0) mdNoMilk(); else { delete b.ml; delete b._qt; } } else b._mdmilk = 1; delete b._ml0; delete b._qt0; } else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; if (mdCur.list) return mdList(); mdNext(); },
+  mdno() { if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle]; if (typeof qtDrops === 'function' && qtDrops(b)) mdOld(b); else b._mdmilk = 1; delete b._ml0; delete b._qt0; } else (lgCtx.mdNo = lgCtx.mdNo || []).push(mdCur.ask.key); if (mdCur.bottle != null) lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; if (mdCur.list) return mdList(); mdNext(); },
   mdskip() { if (!mdCur || mdCur.bottle == null) return; const l = mdCur.list; mdNoMilk(); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; if (l && lgDraft.length) return mdList(); mdNext(true); },
   mdyes(d) {
     if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
-      const ml = b.ml, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; if (key) { if (b._ml0 || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
-      if (b._ml0) { mdNoMilk(); return qtMed(N.length === 1 ? N[0].name : '', ml, gt); }
+      const ml = b.ml, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; const own = typeof qtOwn === 'function' && qtOwn(b); if (key) { if (own || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
+      if (own) { mdNoMilk(); return qtMed(N.length === 1 ? N[0].name : '', ml, gt); }
       lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
     EXTRA_ACTIONS.mdadd({ v: mdCur.ask.name });
   },

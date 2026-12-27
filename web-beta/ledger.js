@@ -2423,15 +2423,14 @@ function lgwHear(text) {
   // one answer may fill more than the question: "esquerda, quinze minutos"
   if (e.side && (isBreast || r.k === 'pump')) lgSetSide(r, e.side);
   if (min && (isBreast || r.k === 'tummy' || r.k === 'pump')) lgSetMin(r, min.v);
-  const r0 = { ...r }; if (ml || a.f === 'ml' && num > 0) r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
-  if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) r.ml = r._qu = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v;
-  if (r0.ml > 0 && typeof qtHold === 'function') qtHold(r, r0); // ("cinco ml" said to «Que leite?»: the 120 are not lost)
+  const r0 = { ...r }, hold = () => typeof qtHold === 'function' && qtHold(r, r0); /* ("cinco ml" said to «Que leite?»: the 120 are not lost) */ if (ml || a.f === 'ml' && num > 0) r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
+  if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) { r.ml = r._qu = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v; hold(); }
   if (e.milk && isFeed && r.m === 'bottle') r.milk = e.milk;
   switch (a.f) {
     case 'type': if ((e.kinds || []).includes('bottle') || ml) r.m = 'bottle'; else if ((e.kinds || []).includes('solid')) r.m = 'solid'; else if ((e.kinds || []).includes('breast') || e.side || /\b(mama|peito|breast|pecho|sein)\b/.test(n)) { r.m = 'breast'; if (e.side) lgSetSide(r, e.side); if (min) lgSetMin(r, min.v); } else return no(); break;
     case 'side': if (!e.side) { if (both) lgSetSide(r, 'B'); else return no(); } break;
     case 'min': if (!min) { if (num > 0 && num < 180) lgSetMin(r, num); else return no(); } break;
-    case 'ml': if (!ml) { if (num > 0) r.ml = r._qu = IMPERIAL && r.k !== 'pump' ? uOut('ml', num) : num; else return no(); } break;
+    case 'ml': if (!ml) { if (num > 0) { r.ml = r._qu = IMPERIAL && r.k !== 'pump' ? uOut('ml', num) : num; hold(); } else return no(); } break;
     case 'what': { const w = (e.kinds || []).includes('wet'), d = (e.kinds || []).includes('dirty') || /\b(coco|caca|poo)\b/.test(n); if (!w && !d && !both) return no(); lgwApply(a, both ? 'wd' : (w ? 'w' : '') + (d ? 'd' : '')); break; }
     case 'food': lgwApply(a, /^(nada|nothing|no|rien)$/.test(n) ? '' : text.trim()); break;
     case 'milk': if (!e.milk) return no(); break;
