@@ -73,6 +73,12 @@ module.exports = ({ add, app, A, V }) => {
   // 107: linguas
   // 107 fim: linguas
   // 107: inventario
+  // (Ensaios, escritos antes do código: atualizar e voltar atrás com as versões verdadeiras, dois telemóveis, app morta, uma hora aberta, um caso de ecrã por ponto do pedido)
+  for (const v of ['104', '105', '106']) add('atualizacao', 't107-atualizar-' + v, ['node', A('t107-atualizar'), v], { t: 20 });
+  for (const v of ['104', '105', '106', '107']) for (const [k, c] of [['1', 'passa,pausa,pausaTroca,semRede,relogios'], ['2', 'aoMesmoTempo,novos,redeFraca,identificam']]) add('sincronizacao', `t107-dois-${v}-${k}`, ['env', 'V=' + v, 'node', A('t107-dois'), c], { t: 25 });
+  add('dados', 't107-morta-1', ['node', A('t107-morta'), 'morta,relogio,mudanca,meiaNoite'], { t: 30 }); add('dados', 't107-morta-2', ['node', A('t107-morta'), 'meio'], { t: 40 });
+  add('app', 't107-hora-hoje', ['node', A('t107-hora'), 'hoje'], { t: 45 }); add('app', 't107-hora-ecra', ['node', A('t107-hora'), 'ecra'], { t: 45 });
+  for (const [k, c] of [['1', 'n1,n2,n3,n4'], ['2', 'n5,n6,n7,n8,n9'], ['3', 'n10,n11,n12,n13,n14']]) add('app', 't107-toques-' + k, ['node', A('t107-toques'), c], { t: 45 });
   // 107 fim: inventario
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
