@@ -1,0 +1,40 @@
+$ N=15 node tests/assistente/t108-toques.js --so 107
+2026-12-27 14:36 UTC · 107 verdadeira 879e3e5 · nproc 4 · carga antes 11.00, depois 9.79 (máquina partilhada: os toques são certos, os ms só servem lado a lado, na mesma corrida)
+# toques e tempo por registo · 107 · 15 voltas à vez · mediana [mínimo-máximo] em ms
+fralda, xixi | 107: 2 toque(s), 175 ms [151-194] | ^Fralda → ^Xixi
+fralda, cocó | 107: 2 toque(s), 195 ms [150-290] | ^Fralda → ^Cocó
+biberão repetido | 107: 1 toque(s), 89 ms [67-157] | ^Repetir 130
+biberão, outra quantidade da lista | 107: 2 toque(s), 196 ms [164-249] | ^Outra refeição → ^90
+biberão, quantidade escrita | 107: 3 toque(s) + 2 letras, 291 ms [262-362] | MAIS DE DOIS TOQUES | ^Outra refeição → [^Outra quantidade] → ^Registar$
+peito, começar | 107: 2 toque(s), 197 ms [180-261] | ^Peito$ → ^Direita
+peito, acabar | 107: 1 toque(s), 82 ms [64-127] | ^(Parar|Terminar)
+sono, começar | 107: 1 toque(s), 82 ms [66-134] | ^Adormeceu
+sono, acabar | 107: 1 toque(s), 88 ms [68-115] | ^Acordou
+medicamento conhecido, por dar | 107: 2 toque(s), desliza 2, 246 ms [148-282] | ^Vitamina D → ^(Dado|Já dei|Marcar como dado|Vitamina D: dado)
+medicamento conhecido, com a dose | 107: 6 toque(s) + 17 letras, desliza 1, 654 ms [525-818] | MAIS DE DOIS TOQUES | ^Vitamina D → ^Registar toma → ^Outra medicação → [^(Nome|Medicamento|Medicação)] → [^Dose] → ^Guardar$
+temperatura, valor da lista | 107: 4 toque(s), 386 ms [343-472] | MAIS DE DOIS TOQUES | ^Temperatura → Medir|Registar temperatura → ^37,5 → ^Guardar$
+temperatura, valor escrito | 107: 4 toque(s) + 4 letras, 403 ms [339-488] | MAIS DE DOIS TOQUES | ^Temperatura → Medir|Registar temperatura → [^Temperatura] → ^Guardar$
+corrigir a hora, fralda, «há 5 min» | 107: 3 toque(s), desliza 1, 296 ms [273-366] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, fralda, hora exata | 107: 3 toque(s) + relógio, desliza 1, 323 ms [256-419] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, biberão, «há 5 min» | 107: 3 toque(s), desliza 1, 301 ms [274-356] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, biberão, hora exata | 107: 3 toque(s) + relógio, desliza 1, 331 ms [288-389] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, peito, «há 5 min» | 107: 3 toque(s), desliza 1, 304 ms [263-374] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, peito, hora exata | 107: 3 toque(s) + relógio, desliza 1, 311 ms [261-415] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, sono, «há 5 min» | 107: 3 toque(s), desliza 1, 310 ms [259-375] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, sono, hora exata | 107: 3 toque(s) + relógio, desliza 1, 321 ms [258-516] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, medicamento, «há 5 min» | 107: 3 toque(s), desliza 1, 309 ms [257-365] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, medicamento, hora exata | 107: 3 toque(s) + relógio, desliza 1, 322 ms [280-402] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, temperatura, «há 5 min» | 107: 3 toque(s), desliza 1, 298 ms [258-350] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, temperatura, hora exata | 107: 3 toque(s) + relógio, desliza 1, 329 ms [278-410] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, sintoma, «há 5 min» | 107: 3 toque(s), desliza 1, 303 ms [261-356] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, sintoma, hora exata | 107: 3 toque(s) + relógio, desliza 1, 312 ms [285-354] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+corrigir a hora, nota, «há 5 min» | 107: 3 toque(s), desliza 1, 306 ms [270-372] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → ^Há 5 min → ^Guardar$
+corrigir a hora, nota, hora exata | 107: 3 toque(s) + relógio, desliza 1, 318 ms [274-472] | MAIS DE DOIS TOQUES | ^(14:20|40 min|há 40) → [^(Hora|Início|Adormeceu)] → ^Guardar$
+saída 0
+
+Propostas onde há mais de dois toques (a dose de um medicamento nunca vem preenchida):
+- corrigir a hora (3 toques; o ponto 31 pede 2): tocar em «Há 5 min» grava logo, com «Anular»; ou tocar na hora da linha abre só a hora.
+- temperatura da lista (4): o cartão abre logo a folha de medir e tocar no valor grava logo, com «Anular» (passa a 2).
+- temperatura escrita (4 e 4 letras): o cartão abre logo a folha (passa a 3); o Enter do teclado guarda.
+- biberão escrito (3 e 2 letras): o Enter do teclado regista (passa a 2).
+- medicamento com a dose (6 e 17 letras): os nomes já usados em botões na primeira folha, o campo da dose sempre vazio, e «Guardar» só depois de a dose ser escrita ou escolhida (passa a 4, sem escrever o nome).
