@@ -23,13 +23,13 @@ function vStash() {
 let handFrom = 0, lastSeen = 0;
 function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
 function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
-function periodLines(from, to, pick) {
+function periodLines(from, to, pick, brief) { // brief: without how it is now, which whoever calls says already
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [], one = day0(from) === day0(to - 1), at = t => (one ? '' : dmy(t).slice(0, 5) + ' ') + hm(t);
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: dc(r1(sum(bo, 'ml'))) + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
+  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: dc(r1(sum(bo, 'ml'))) + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '.' + (brief ? '' : ' ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.')]);
   // sleep: the time inside the period, overlaps once, as everywhere else (periodos.js)
   const C = pctx(), sa = list('sleep').filter(r => !pick || pick(r)), sl = pdStretches(C, sa, from, to);
-  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '. ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.']); }
+  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '.' + (brief ? '' : ' ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.')]); }
   const np = list('nappy').filter(inP);
   if (np.length) L.push(['nappy', tx(np.length === 1 ? '{n} fralda: {a} com xixi, {b} com cocó' : '{n} fraldas: {a} com xixi, {b} com cocó', { n: np.length, a: np.filter(n => n.w).length, b: np.filter(n => n.d).length }) + '.']);
   // every dose, with its hour (and the day, when the period has more than one)
@@ -40,12 +40,13 @@ function periodLines(from, to, pick) {
   if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => (typeof msTempOk !== 'function' || msTempOk(x.c) ? '' : tr('por confirmar') + ': ') + (one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`)).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
   if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: dc(r1(sum(pm, 'ml'))) + UM }) + '.']);
-  for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
+  for (const n of [...list('sym'), ...list('note')].filter(inP)) if (n.tp !== 1) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]); else if (typeof tuNote === 'function' && tuNote(n)) L.push(['note', tr('Passagem de turno') + ', ' + tuWay(n) + ': ' + tuNote(n)]);
   return L;
 }
 function handoverHtml() {
+  if (typeof tuPend === 'function' && tuPend()) return ''; // the shift was handed over: one card for both, under the warnings (tuHandHtml in turno.js)
   if (!handFrom) return '';
-  const L = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me);
+  const L0 = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me), L = typeof tuCalmL === 'function' ? tuCalmL(L0, 1) : L0;
   if (!L.length) return '';
   return `<div class="card hand" data-seen="hand:${handFrom}"><small>Enquanto estiveste fora</small><b>Desde ${day0(handFrom) === day0(Date.now()) ? 'as ' + hm(handFrom) : dmy(handFrom).slice(0, 5) + ' às ' + hm(handFrom)}</b>
     <ul class="handl">${L.map(([k, t]) => `<li><span class="d" style="--c:${colOf(k)}">${ic(k)}</span><span data-t>${esc(t)}</span></li>`).join('')}</ul>
@@ -394,17 +395,16 @@ let nnT;
 function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
 function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
-  if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => pdMedOf(r, m) && r.ts >= day0(now));
-    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
+    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, med: 1, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
   });
   const lf = list('feed')[0];
   if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
-  return out;
+  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med)) : out; // who is on duty at the hour of each one, not now (turno.js)
 }
 async function scheduleNative() {
-  lockUpdate();
+  lockUpdate(); if (typeof tuAck === 'function') tuAck();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -710,7 +710,7 @@ function buildReport(mode) {
   if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
   const stools = stoolLines(P.from, P.to);
   if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
-  const notes = inP('note').filter(r => r.text || r.mood).sort(asc);
+  const notes = inP('note').filter(r => (r.text || r.mood) && !(r.tp && typeof tuNote === 'function' && !tuNote(r))).sort(asc);
   if (notes.length) { head('Notas'); for (const r of notes) para(`${date(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
   return d.bytes();
 }

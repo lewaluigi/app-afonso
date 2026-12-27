@@ -103,6 +103,8 @@ module.exports = ({ add, app, A, V }) => {
   // 108: saude
   // 108 fim: saude
   // 108: familia
+  add('app', 't108-turno-1', ['node', A('t108-turno'), 'folha,passa,recebe,texto,horario'], { t: 60 }); add('app', 't108-turno-2', ['node', A('t108-turno'), 'quem,lembretes,limpeza'], { t: 60 }); add('app', 't108-turno-3', ['node', A('t108-turno'), 'acesso'], { t: 120 }); // T-108-13 a 16: passar o turno e o horário
+  add('sincronizacao', 't108-familia-dois', ['node', A('t108-familia-dois')], { t: 120 }); // T-108-15, 21, 34: turno, confirmações e folha entre telemóveis, com as versões 104 a 107 verdadeiras
   // 108 fim: familia
   // 108: voz
   // 108 fim: voz
