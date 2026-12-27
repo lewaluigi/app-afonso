@@ -5,3 +5,9 @@ Cada uma foi tomada sem perguntar, como o dono pediu: a mais segura para os dado
 1. **O ramo `guarda-108` nasce em `8fda523`,** e não em `879e3e5`. A app é a mesma; `8fda523` só junta os relatórios que fecham a 107. Desfazer: nada a desfazer.
 2. **Não há tipos de registo novos.** As versões 104 a 107 deitavam-nos fora e mostravam um aviso. Os dados novos vão em campos dos tipos que já existem (`docs/108-CONTRATO.md`). Desfazer: os campos novos são ignorados por quem não os conhece.
 3. **A confirmação entre telemóveis devolve a hora do relógio de quem enviou.** Assim um relógio errado nunca faz a app dizer que o outro recebeu o que não recebeu. Desfazer: tirar o registo `rc-` de cada telemóvel; nada depende dele.
+4. **Leite ou medicamento:** «dei 5 ml» e «tomou 5 ml» também perguntam, porque se dizem das duas coisas. Desfazer: na regra da quantidade sem nome, juntar esses verbos aos do leite.
+5. **Um telemóvel só fica calado quando sabe que o outro vai tocar:** o outro tem de ter dado sinal há menos de dois dias, com a mesma escolha de turno, os mesmos medicamentos e o mesmo fuso horário. Senão, tocam os dois. Desfazer: `tuQuiet`, em `turno.js`, a devolver sempre `false` (tocam sempre todos).
+6. **Medicamentos e turno:** para um telemóvel se calar num medicamento, o outro tem de conseguir tocar com a app fechada. Na refeição basta que o outro toque com a app aberta, como já acontecia. Desfazer: em `tuSay`, trocar `med && p.r < 2` por `p.r < 2`.
+7. **Passagem contra o horário:** tocam os dois até à próxima mudança do horário. No dia em que muda a hora, e 10 minutos antes e depois de cada troca, também.
+8. **O modo calmo não é mais um ecrã inicial:** tira os números do ecrã Completo, do Simples e do de madrugada. O resumo e o PDF saem completos, porque foram pedidos. Desfazer: desligar em Mais.
+9. **A morada só sai do telemóvel com um «sim» de cada vez.** Nunca vai no resumo do médico, na ligação do pediatra nem na caixa negra.
