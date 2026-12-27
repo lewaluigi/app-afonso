@@ -1942,6 +1942,39 @@ TR.push(
 ["Nada foi guardado, nem os outros registos da frase.", "Nothing was saved, nor the other entries in the phrase.", "No se guardó nada, tampoco los otros registros de la frase.", "Rien n'a été enregistré, ni les autres notes de la phrase."],
 ["Nada foi guardado. A toma de {a} não ficou registada.", "Nothing was saved. The dose of {a} was not logged.", "No se guardó nada. La toma de {a} no quedó registrada.", "Rien n'a été enregistré. La prise de {a} n'a pas été notée."]
 );
+// 107: each part of the work writes only between its own two marks (docs/107-CONTRATO.md)
+// 107: cronometros
+TR.push(
+);
+// 107 fim: cronometros
+// 107: temas
+TR.push(
+);
+// 107 fim: temas
+// 107: hoje
+TR.push(
+);
+// 107 fim: hoje
+// 107: registos
+TR.push(
+);
+// 107 fim: registos
+// 107: semana
+TR.push(
+);
+// 107 fim: semana
+// 107: voz
+TR.push(
+);
+// 107 fim: voz
+// 107: android
+TR.push(
+);
+// 107 fim: android
+// 107: linguas
+TR.push(
+);
+// 107 fim: linguas
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.

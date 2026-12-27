@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Cores da app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d4f91}a:hover{color:#163c6e}
+.nuvem{animation:nuvem 14s ease-in-out infinite alternate}
+@keyframes nuvem{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.boia{animation:boia 3.6s ease-in-out infinite alternate}
+@keyframes boia{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+.pisca{transform-box:fill-box;transform-origin:center;animation:pisca 4.5s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.z{animation:z 2.8s ease-in-out infinite}
+@keyframes z{0%{opacity:0;transform:translateY(6px)}40%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.onda{animation:onda 3.2s linear infinite}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(-142px)}}
+.nivel{transition:transform .6s cubic-bezier(.34,1.3,.64,1)}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #2b6199;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.nuvem,.boia,.pisca,.z,.onda{animation:none}.nivel,button{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{b}}; color: {{i}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif; padding: 22px 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px">
+<div style="padding: 0 4px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Cores da app</h1><div style="font-size: 15px; margin-top: 2px">Cada pessoa escolhe a sua, só neste telemóvel.</div></div>
+<div style="border-radius: 26px; background: {{h}}; padding: 14px; display: flex; align-items: center; gap: 16px"><svg width="104" height="104" viewBox="0 0 210 210" aria-hidden="true"><g class="boia"><circle cx="105" cy="105" r="104" fill="#fff" opacity="0.65"></circle><circle cx="105" cy="105" r="88" fill="#ffd97a"></circle><g fill="#f8b195"><circle cx="58" cy="116" r="11"></circle><circle cx="152" cy="116" r="11"></circle></g><g class="pisca" fill="#4a3514"><circle cx="76" cy="92" r="9"></circle><circle cx="134" cy="92" r="9"></circle></g><path d="M86 118Q105 136 124 118" fill="none" stroke="#4a3514" stroke-width="8" stroke-linecap="round"></path></g></svg><div style="font-size: 16px; line-height: 1.3">Acordado há<br><b style="font-size: 38px; letter-spacing: -0.03em; white-space: nowrap">1h 19m</b><div style="margin-top: 6px; display: inline-block; border-radius: 12px; background: {{bt}}; color: #fff; padding: 7px 14px; font-size: 14.5px; font-weight: 600">Adormeceu</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{temas}}" as="t" hint-placeholder-count="6"><button onClick="{{t.ver}}" aria-pressed="{{t.on}}" style="border: 3px solid {{t.bd}}; border-radius: 22px; background: {{t.h}}; color: {{t.i}}; padding: 13px 4px 11px; display: flex; flex-direction: column; align-items: center; gap: 9px; font: 600 15px system-ui, sans-serif"><svg width="62" height="34" viewBox="0 0 62 34" aria-hidden="true"><path d="M7 30A24 24 0 0 1 55 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"></path><path d="M7 30A24 24 0 0 1 43 9.2" fill="none" stroke="{{t.a}}" stroke-width="8" stroke-linecap="round"></path><circle cx="44" cy="10" r="8" fill="#ffd97a" stroke="#fff" stroke-width="2"></circle></svg>{{t.n}}</button></sc-for></div>
+<button style="border: 0; border-radius: 22px; background: #1c1f50; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 14px; text-align: left; font: 400 14.5px system-ui, sans-serif; line-height: 1.35"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="24" cy="23" r="14" fill="#ffd27a"></circle><g fill="#fff"><circle cx="5" cy="9" r="1.8"></circle><circle cx="40" cy="6" r="1.6"></circle><circle cx="4" cy="34" r="1.6"></circle></g></svg><span><b style="font-size: 16px">Céu estrelado</b><br>cores fortes sobre azul-escuro</span></button>
+<div style="border-radius: 22px; background: #fff; padding: 14px 14px; display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15.5px"><b>De noite</b><br>escurece sozinha, para não encandear</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{noite}}" as="t" hint-placeholder-count="3"><button onClick="{{t.ver}}" aria-pressed="{{t.on}}" style="min-height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: {{t.f}}; color: {{t.c}}; font: 600 14.5px system-ui, sans-serif">{{t.n}}</button></sc-for></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 0, n: 0 }; }
+  renderVals() {
+    const T = [["Lavanda", "#ddd6fb", "#f6f4fe", "#2f2655", "#5b4b9e", "#8779d2"], ["Céu", "#cde5fb", "#f2f8fe", "#173a5e", "#2b6199", "#4f8fcc"], ["Menta", "#cbeedd", "#f1fbf6", "#17463a", "#256b57", "#429a78"], ["Pêssego", "#ffdccb", "#fff7f2", "#5a2a17", "#a34a26", "#d9764b"], ["Rosa", "#fbd6e3", "#fff5f8", "#5c1f38", "#a03a62", "#d26a90"], ["Baunilha", "#fbecbd", "#fffcf1", "#4d3b0c", "#7a5c0e", "#b5871b"]], { t, n } = this.state, [, h, b, i, bt] = T[t];
+    return { h, b, i, bt, temas: T.map(([nome, hh, , ii, bb, a], k) => ({ n: nome, h: hh, i: ii, a, bd: k === t ? bb : '#ffffff', on: k === t, ver: () => this.setState({ t: k }) })),
+      noite: ['Automático', 'Sempre', 'Nunca'].map((nome, k) => ({ n: nome, on: k === n, f: k === n ? bt : '#efeff4', c: k === n ? '#fff' : '#000', ver: () => this.setState({ n: k }) })) };
+  }
+}
+</script>
+</body>
+</html>

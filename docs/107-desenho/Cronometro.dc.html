@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Cronómetro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d4f91}a:hover{color:#163c6e}
+.nuvem{animation:nuvem 14s ease-in-out infinite alternate}
+@keyframes nuvem{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.boia{animation:boia 3.6s ease-in-out infinite alternate}
+@keyframes boia{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+.pisca{transform-box:fill-box;transform-origin:center;animation:pisca 4.5s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.z{animation:z 2.8s ease-in-out infinite}
+@keyframes z{0%{opacity:0;transform:translateY(6px)}40%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.onda{animation:onda 3.2s linear infinite}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(-142px)}}
+.nivel{transition:transform .6s cubic-bezier(.34,1.3,.64,1)}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #2b6199;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.nuvem,.boia,.pisca,.z,.onda{animation:none}.nivel,button{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{bg}}; color: {{ink}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif; padding: 22px 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px"><h1 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Cronómetro</h1><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #fff; color: {{ink}}; font: 600 16px system-ui, sans-serif">Esconder</button></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{tipos}}" as="t" hint-placeholder-count="4"><button onClick="{{t.ver}}" aria-pressed="{{t.on}}" style="min-height: 48px; padding: 0 2px; border: 0; border-radius: 16px; background: {{t.f}}; color: {{t.c}}; font: 600 14.5px system-ui, sans-serif">{{t.n}}</button></sc-for></div>
+<div style="display: flex; justify-content: center"><svg width="292" height="292" viewBox="0 0 292 292" role="img" aria-label="Tempo a contar"><circle cx="146" cy="146" r="112" fill="#fff"></circle><circle cx="146" cy="146" r="130" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="18"></circle><path d="{{volta}}" fill="none" stroke="{{cor}}" stroke-width="18" stroke-linecap="round"></path><g transform="translate(110 42) scale(0.34)"><g class="boia"><circle cx="105" cy="105" r="104" fill="#fff" opacity="0.65"></circle><circle cx="105" cy="105" r="88" fill="#ffd97a"></circle><g fill="#f8b195"><circle cx="58" cy="116" r="11"></circle><circle cx="152" cy="116" r="11"></circle></g><sc-if value="{{acordada}}" hint-placeholder-val="{{ true }}"><g class="pisca" fill="#4a3514"><circle cx="76" cy="92" r="9"></circle><circle cx="134" cy="92" r="9"></circle></g><path d="M86 118Q105 136 124 118" fill="none" stroke="#4a3514" stroke-width="8" stroke-linecap="round"></path></sc-if><sc-if value="{{dorme}}" hint-placeholder-val="{{ false }}"><path d="M62 92Q76 106 90 92M120 92Q134 106 148 92M94 122Q105 130 116 122" fill="none" stroke="#4a3514" stroke-width="8" stroke-linecap="round"></path></sc-if></g></g><text x="146" y="180" text-anchor="middle" font-size="62" font-weight="700" letter-spacing="-2" fill="{{ink}}">{{total}}</text><text x="146" y="210" text-anchor="middle" font-size="16" fill="{{ink}}">{{estado}}</text></svg></div>
+<sc-if value="{{lados}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{lado}}" as="l" hint-placeholder-count="2"><button onClick="{{l.ver}}" aria-pressed="{{l.on}}" style="border: 3px solid {{l.bd}}; border-radius: 22px; background: #fff; color: {{ink}}; padding: 11px 6px; font: 400 15px system-ui, sans-serif; line-height: 1.3">{{l.n}}<br><b style="font-size: 27px; letter-spacing: -0.02em">{{l.t}}</b><br><span style="font-size: 14px">{{l.s}}</span></button></sc-for></div></sc-if>
+<div style="border-radius: 20px; background: rgba(255,255,255,0.6); padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 15.5px">Começou às <b>{{inicio}}</b></span><button onClick="{{antes}}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; color: {{ink}}; font: 600 14.5px system-ui, sans-serif; white-space: nowrap">Foi 5 min antes</button></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px"><button onClick="{{pausa}}" style="min-height: 60px; border: 0; border-radius: 20px; background: #fff; color: {{ink}}; font: 700 17px system-ui, sans-serif">{{bp}}</button><button style="min-height: 60px; border: 0; border-radius: 20px; background: {{bt}}; color: #fff; font: 700 17px system-ui, sans-serif">Terminar e guardar</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 0, s: [660, 204], l: 1, on: true, m: 1096 }; }
+  componentDidMount() { this.r = setInterval(() => { if (this.state.on) this.setState(e => ({ s: e.s.map((x, i) => i === e.l ? x + 1 : x) })); }, 1000); }
+  componentWillUnmount() { clearInterval(this.r); }
+  renderVals() {
+    const T = [['Peito', '#ffe2cf', '#5a2a10', '#a34a26', '#e0763a', 1], ['Sono', '#ddd6fb', '#2f2655', '#5b4b9e', '#8779d2', 0], ['Tirar leite', '#fbd6e3', '#5c1f38', '#a03a62', '#d26a90', 1], ['Bruços', '#fbecbd', '#4d3b0c', '#7a5c0e', '#b5871b', 0]];
+    const { t, s, l, on, m } = this.state, [, bg, ink, bt, cor, lados] = T[t], z = x => String(x).padStart(2, '0'), f = x => (x >= 3600 ? Math.floor(x / 3600) + ':' + z(Math.floor(x / 60) % 60) : Math.floor(x / 60)) + ':' + z(x % 60);
+    const tot = s[0] + s[1], a = Math.max(1, tot % 60) / 60 * 2 * Math.PI, X = 146 + 130 * Math.sin(a), Y = 146 - 130 * Math.cos(a);
+    return { bg, ink, bt, cor, lados: !!lados, acordada: t !== 1, dorme: t === 1, total: f(tot), estado: on ? 'a contar' : 'em pausa', bp: on ? 'Pausa' : 'Continuar', inicio: z(Math.floor(m / 60)) + ':' + z(m % 60),
+      volta: `M146 16A130 130 0 ${a > Math.PI ? 1 : 0} 1 ${X.toFixed(1)} ${Y.toFixed(1)}`, pausa: () => this.setState({ on: !on }), antes: () => this.setState({ m: m - 5, s: s.map((x, i) => i === l ? x + 300 : x) }),
+      tipos: T.map((x, i) => ({ n: x[0], on: i === t, f: i === t ? ink : 'rgba(255,255,255,0.7)', c: i === t ? '#fff' : ink, ver: () => this.setState({ t: i }) })),
+      lado: ['Esquerda', 'Direita'].map((n, i) => ({ n, on: i === l, t: f(s[i]), s: i === l ? (on ? 'a contar' : 'em pausa') : 'toca para trocar', bd: i === l ? cor : '#ffffff', ver: () => this.setState({ l: i, on: true }) })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -54,6 +54,26 @@ module.exports = ({ add, app, A, V }) => {
   app('linguas', 'lingua-escolha'); app('linguas', 'brasil'); app('linguas', 'linguas', { longo: true });
   add('app', 'caixa', ['node', A('caixa')]); // (tem o seu próprio servidor e a pasta como argumento: com o endereço nem arrancava)
   add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
+  // 107: cronometros
+  // 107 fim: cronometros
+  // 107: sincronizacao
+  // 107 fim: sincronizacao
+  // 107: temas
+  // 107 fim: temas
+  // 107: hoje
+  // 107 fim: hoje
+  // 107: registos
+  // 107 fim: registos
+  // 107: semana
+  // 107 fim: semana
+  // 107: voz
+  // 107 fim: voz
+  // 107: android
+  // 107 fim: android
+  // 107: linguas
+  // 107 fim: linguas
+  // 107: inventario
+  // 107 fim: inventario
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador

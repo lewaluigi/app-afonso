@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Hoje: tema Pêssego</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d4f91}a:hover{color:#163c6e}
+.nuvem{animation:nuvem 14s ease-in-out infinite alternate}
+@keyframes nuvem{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.boia{animation:boia 3.6s ease-in-out infinite alternate}
+@keyframes boia{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+.pisca{transform-box:fill-box;transform-origin:center;animation:pisca 4.5s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.z{animation:z 2.8s ease-in-out infinite}
+@keyframes z{0%{opacity:0;transform:translateY(6px)}40%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.onda{animation:onda 3.2s linear infinite}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(-142px)}}
+.nivel{transition:transform .6s cubic-bezier(.34,1.3,.64,1)}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #2b6199;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.nuvem,.boia,.pisca,.z,.onda{animation:none}.nivel,button{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #fff7f2; color: #5a2a17; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; background: #ffdccb; padding: 22px 16px 44px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px">
+<div style="width: 100%; box-sizing: border-box; padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 26px; letter-spacing: -0.02em">Bebé</h1><span style="font-size: 15px">8 semanas e 5 dias</span></div>
+<svg width="358" height="238" viewBox="0 0 358 238" role="img" aria-label="Arco do dia, das 00h às 24h, com os sonos e a hora atual">
+<g transform="translate(8 4) scale(0.75)"><g class="nuvem" fill="#fff" opacity="0.8"><circle cx="16" cy="18" r="11"></circle><circle cx="32" cy="12" r="14"></circle><circle cx="48" cy="18" r="11"></circle><rect x="6" y="17" width="52" height="12" rx="6"></rect></g></g><g transform="translate(286 0) scale(0.9)"><g class="nuvem" fill="#fff" opacity="0.8"><circle cx="16" cy="18" r="11"></circle><circle cx="32" cy="12" r="14"></circle><circle cx="48" cy="18" r="11"></circle><rect x="6" y="17" width="52" height="12" rx="6"></rect></g></g><g transform="translate(150 74) scale(0.55)"><g class="nuvem" fill="#fff" opacity="0.8"><circle cx="16" cy="18" r="11"></circle><circle cx="32" cy="12" r="14"></circle><circle cx="48" cy="18" r="11"></circle><rect x="6" y="17" width="52" height="12" rx="6"></rect></g></g>
+<path d="{{pista}}" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="22" stroke-linecap="round"></path>
+<sc-for list="{{sonos}}" as="s" hint-placeholder-count="6"><path d="{{s.d}}" fill="none" stroke="#d9764b" stroke-width="22"></path></sc-for>
+<g transform="{{prox}}"><circle r="15" fill="#e0763a" stroke="#fff" stroke-width="3"></circle><path d="M-3.5 -2.5H3.5V6.5H-3.5ZM-2 -2.5V-6H2V-2.5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"></path></g>
+<g transform="{{lua}}"><g class="boia"><circle cx="105" cy="105" r="104" fill="#fff" opacity="0.65"></circle><circle cx="105" cy="105" r="88" fill="#ffd97a"></circle><g fill="#f8b195"><circle cx="58" cy="116" r="11"></circle><circle cx="152" cy="116" r="11"></circle></g><sc-if value="{{acordado}}" hint-placeholder-val="{{ true }}"><g class="pisca" fill="#4a3514"><circle cx="76" cy="92" r="9"></circle><circle cx="134" cy="92" r="9"></circle></g><path d="M86 118Q105 136 124 118" fill="none" stroke="#4a3514" stroke-width="8" stroke-linecap="round"></path></sc-if><sc-if value="{{dorme}}" hint-placeholder-val="{{ false }}"><path d="M62 92Q76 106 90 92M120 92Q134 106 148 92M94 122Q105 130 116 122" fill="none" stroke="#4a3514" stroke-width="8" stroke-linecap="round"></path></sc-if></g></g>
+<sc-if value="{{dorme}}" hint-placeholder-val="{{ false }}"><g fill="#5a2a17" font-weight="700"><text class="z" x="318" y="78" font-size="16">z</text><text class="z" x="330" y="60" font-size="21" style="animation-delay: .6s">z</text></g></sc-if>
+<text x="179" y="140" text-anchor="middle" font-size="17" fill="#5a2a17">{{rot}}</text><text x="179" y="191" text-anchor="middle" font-size="50" font-weight="700" letter-spacing="-1.8" fill="#5a2a17">{{tempo}}</text>
+<g font-size="13" fill="#5a2a17" text-anchor="middle"><text x="31" y="232">00h</text><text x="327" y="232">24h</text></g>
+</svg>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><b>Próxima refeição por volta das 20:23</b><br>é uma estimativa</div>
+<button onClick="{{troca}}" style="width: 100%; min-height: 56px; border: 0; border-radius: 18px; background: #a34a26; color: #fff; font: 700 18px system-ui, sans-serif">{{botao}}</button>
+</div>
+<div style="margin-top: -26px; border-top: 3px solid #fff; border-radius: 28px 28px 0 0; background: #ffd2b3; color: #5a2a10; padding: 0 16px 28px; display: flex; flex-direction: column">
+<button onClick="{{verR}}" aria-expanded="{{abR}}" style="border: 0; background: transparent; color: #5a2a10; min-height: 70px; padding: 8px 2px; display: flex; align-items: center; gap: 12px; text-align: left; font: 400 15px system-ui, sans-serif"><svg width="46" height="46" viewBox="0 0 210 210" aria-hidden="true"><path d="M88 46V38Q88 32 94 29Q97 27 97 18Q97 6 105 6T113 18Q113 27 116 29Q122 32 122 38V46Z" fill="#fff"></path><rect x="68" y="46" width="74" height="16" rx="6" fill="#f0935c"></rect><rect x="52" y="66" width="106" height="140" rx="26" fill="#fff"></rect><path d="M52 130Q78 118 105 130T158 130V180A26 26 0 0 1 132 206H78A26 26 0 0 1 52 180Z" fill="#f7b489"></path></svg><span style="flex: 1; line-height: 1.3"><b style="font-size: 18px">Refeição</b><br>biberão, 120 ml</span><b style="font-size: 25px; letter-spacing: -0.02em; white-space: nowrap">há 1h 06m</b></button>
+<sc-if value="{{abR}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; padding: 2px 0 10px"><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: #fff; color: #5a2a10; font: 600 15.5px system-ui, sans-serif">Repetir 120 ml</button><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: rgba(255,255,255,0.5); color: #5a2a10; font: 600 15.5px system-ui, sans-serif">Peito</button><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: rgba(255,255,255,0.5); color: #5a2a10; font: 600 15.5px system-ui, sans-serif">Outro</button></div></sc-if>
+</div>
+<div style="margin-top: -26px; border-top: 3px solid #fff; border-radius: 28px 28px 0 0; background: #bce6ea; color: #0d4650; padding: 0 16px 28px; display: flex; flex-direction: column">
+<button onClick="{{verF}}" aria-expanded="{{abF}}" style="border: 0; background: transparent; color: #0d4650; min-height: 70px; padding: 8px 2px; display: flex; align-items: center; gap: 12px; text-align: left; font: 400 15px system-ui, sans-serif"><svg width="46" height="46" viewBox="0 0 210 210" aria-hidden="true"><path d="M105 4C140 52 176 88 176 134A71 71 0 0 1 34 134C34 88 70 52 105 4Z" fill="#4fb3c0"></path><path d="M58 138A47 47 0 0 0 84 180" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"></path></svg><span style="flex: 1; line-height: 1.3"><b style="font-size: 18px">Fralda</b><br>xixi, às 17:43</span><b style="font-size: 25px; letter-spacing: -0.02em; white-space: nowrap">há 47m</b></button>
+<sc-if value="{{abF}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; padding: 2px 0 10px"><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: #fff; color: #0d4650; font: 600 15.5px system-ui, sans-serif">Xixi</button><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: rgba(255,255,255,0.5); color: #0d4650; font: 600 15.5px system-ui, sans-serif">Cocó</button><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: rgba(255,255,255,0.5); color: #0d4650; font: 600 15.5px system-ui, sans-serif">Os dois</button></div></sc-if>
+</div>
+<div style="margin-top: -26px; border-top: 3px solid #fff; border-radius: 28px 28px 0 0; background: #cbeac4; color: #1f4a24; padding: 0 16px 28px; display: flex; flex-direction: column">
+<button onClick="{{verM}}" aria-expanded="{{abM}}" style="border: 0; background: transparent; color: #1f4a24; min-height: 70px; padding: 8px 2px; display: flex; align-items: center; gap: 12px; text-align: left; font: 400 15px system-ui, sans-serif"><svg width="46" height="46" viewBox="0 0 210 210" aria-hidden="true"><rect x="70" y="16" width="70" height="34" rx="10" fill="#5fae72"></rect><rect x="48" y="58" width="114" height="146" rx="24" fill="#fff"></rect><path d="M105 102V162M75 132H135" stroke="#5fae72" stroke-width="16" stroke-linecap="round"></path></svg><span style="flex: 1; line-height: 1.3"><b style="font-size: 18px">Vitamina D</b><br>já dada hoje</span><b style="font-size: 25px; letter-spacing: -0.02em; white-space: nowrap">09:06</b></button>
+<sc-if value="{{abM}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; padding: 2px 0 10px"><button style="flex: 1 1 auto; padding: 0 12px; white-space: nowrap; min-height: 50px; border: 0; border-radius: 16px; background: #fff; color: #1f4a24; font: 600 15.5px system-ui, sans-serif">Ver registos</button></div></sc-if>
+</div>
+<div style="margin-top: -26px; border-top: 3px solid #fff; border-radius: 28px 28px 0 0; background: #fff7f2; padding: 12px 16px 14px; display: flex; gap: 10px"><div style="flex: 1; min-height: 50px; box-sizing: border-box; border-radius: 25px; background: #fff; color: #5f5f64; padding: 0 20px; display: flex; align-items: center; font-size: 16px">Escreve, fala ou pergunta</div><button aria-label="Falar" style="width: 50px; height: 50px; border: 0; border-radius: 25px; background: #a34a26; color: #fff; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"></rect><path d="M5 11.5A7 7 0 0 0 19 11.5M12 18.5V21.5"></path></svg></button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { a: 'R', d: false }; }
+  renderVals() {
+    const R = 148, P = m => { const t = Math.PI * (1 - m / 1440); return [(179 + R * Math.cos(t)).toFixed(1), (200 - R * Math.sin(t)).toFixed(1)]; };
+    const arco = (a, b) => `M${P(a).join(' ')}A${R} ${R} 0 0 1 ${P(b).join(' ')}`, l = P(1110), { a, d } = this.state, v = k => () => this.setState({ a: a === k ? '' : k });
+    return { pista: arco(0, 1440), sonos: [[0, 73], [113, 322], [354, 558], [610, 706], [774, 866], [923, 1031]].map(([x, y]) => ({ d: arco(x, y) })),
+      prox: `translate(${P(1232).join(' ')})`, lua: `translate(${l[0] - 31.5} ${l[1] - 31.5}) scale(0.3)`,
+      acordado: !d, dorme: d, rot: d ? 'A dormir há' : 'Acordado há', tempo: d ? '0m' : '1h 19m', botao: d ? 'Acordou' : 'Adormeceu', troca: () => this.setState({ d: !d }),
+      abR: a === 'R', abF: a === 'F', abM: a === 'M', verR: v('R'), verF: v('F'), verM: v('M') };
+  }
+}
+</script>
+</body>
+</html>

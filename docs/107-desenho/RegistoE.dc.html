@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Registar um biberão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d4f91}a:hover{color:#163c6e}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #a5430c; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif; padding: 22px 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px"><h1 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Biberão</h1><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(0,0,0,0.22); color: #fff; font: 600 16px system-ui, sans-serif">Fechar</button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+<button onClick="{{menos}}" aria-label="Menos 10 ml" style="width: 68px; height: 68px; border: 0; border-radius: 34px; background: rgba(0,0,0,0.22); color: #fff; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+<svg width="170" height="310" viewBox="0 0 170 310" role="img" aria-label="Biberão com a quantidade escolhida"><path d="M60 58V48Q60 40 68 36Q73 33 73 21Q73 5 85 5T97 21Q97 33 102 36Q110 40 110 48V58Z" fill="#ffd9bd"></path><rect x="36" y="58" width="98" height="22" rx="8" fill="#f6a86f"></rect><rect x="14" y="85" width="142" height="222" rx="36" fill="#ffe9d8"></rect><clipPath id="corpo"><rect x="14" y="85" width="142" height="222" rx="36"></rect></clipPath><rect x="14" y="{{y}}" width="142" height="230" fill="#f6a86f" clip-path="url(#corpo)"></rect><path d="M132 141H156M142 169H156M132 197H156M142 225H156M132 253H156" stroke="#a5430c" stroke-width="4" stroke-linecap="round" opacity="0.55"></path><text x="78" y="212" text-anchor="middle" font-size="58" font-weight="700" letter-spacing="-2" fill="#4a1c03">{{ml}}</text><text x="78" y="240" text-anchor="middle" font-size="20" font-weight="600" fill="#4a1c03">ml</text></svg>
+<button onClick="{{mais}}" aria-label="Mais 10 ml" style="width: 68px; height: 68px; border: 0; border-radius: 34px; background: rgba(0,0,0,0.22); color: #fff; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+</div>
+<div style="text-align: center; font-size: 15px">{{nota}}</div>
+<div style="display: flex; flex-direction: column; gap: 9px"><div style="font-size: 15px; font-weight: 600; padding: 0 4px">Leite</div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{leites}}" as="b" hint-placeholder-count="2"><button onClick="{{b.ver}}" aria-pressed="{{b.on}}" style="min-height: 52px; border: 0; border-radius: 16px; background: {{b.f}}; color: {{b.c}}; font: 600 16px system-ui, sans-serif">{{b.t}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><div style="font-size: 15px; font-weight: 600; padding: 0 4px">Quando</div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{horas}}" as="b" hint-placeholder-count="4"><button onClick="{{b.ver}}" aria-pressed="{{b.on}}" style="min-height: 52px; padding: 0; border: 0; border-radius: 16px; background: {{b.f}}; color: {{b.c}}; font: 600 15px system-ui, sans-serif">{{b.t}}</button></sc-for></div></div>
+<button style="min-height: 60px; border: 0; border-radius: 20px; background: #ffd27a; color: #2b1200; font: 700 19px system-ui, sans-serif">Guardar {{ml}} ml</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ml: 120, l: 0, h: 0 }; }
+  renderVals() {
+    const { ml, l, h } = this.state, B = (k, i, s) => t => ({ t, on: i === s, f: i === s ? '#fff' : 'rgba(0,0,0,0.22)', c: i === s ? '#000' : '#fff', ver: () => this.setState({ [k]: i }) });
+    return { ml, y: (307 - ml / 240 * 210).toFixed(1), nota: ml === 120 ? 'igual ao último' : 'o último foi de 120 ml',
+      menos: () => this.setState({ ml: Math.max(10, ml - 10) }), mais: () => this.setState({ ml: Math.min(240, ml + 10) }),
+      leites: ['Materno', 'Fórmula'].map((t, i) => B('l', i, l)(t)), horas: ['Agora', 'há 15 min', 'há 30 min', 'Outra'].map((t, i) => B('h', i, h)(t)) };
+  }
+}
+</script>
+</body>
+</html>

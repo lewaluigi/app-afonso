@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>A semana num só quadro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d4f91}a:hover{color:#163c6e}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f2f2f7; color: #000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif; padding: 22px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="padding: 0 4px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">A semana</h1><div style="font-size: 15px; color: #5f5f64; margin-top: 2px">19 a 25 de dezembro · médias por dia</div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{botoes}}" as="b" hint-placeholder-count="3"><button onClick="{{b.ver}}" aria-pressed="{{b.on}}" style="border: 0; border-radius: 20px; padding: 12px 4px; background: {{b.f}}; color: {{b.c}}; font: 400 14px system-ui, sans-serif; line-height: 1.35"><b style="font-size: 21px; letter-spacing: -0.02em">{{b.n}}</b><br>{{b.t}}</button></sc-for>
+</div>
+<div style="flex: 1; border-radius: 26px; background: #fff; padding: 14px 12px 10px; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="334" height="560" viewBox="0 0 334 560" role="img" aria-label="Sete dias lado a lado, das 00h em cima às 24h em baixo, com sono, refeições e fraldas">
+<sc-for list="{{horas}}" as="h" hint-placeholder-count="5"><path d="{{h.d}}" stroke="#e5e5ea"></path><text x="0" y="{{h.y}}" font-size="12.5" fill="#5f5f64">{{h.t}}</text></sc-for>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="7"><g transform="{{d.t}}">
+<text x="18" y="13" text-anchor="middle" font-size="13" font-weight="{{d.w}}">{{d.n}}</text>
+<rect x="0" y="24" width="36" height="{{d.fim}}" rx="9" fill="#f4f4f8"></rect>
+<g opacity="{{oS}}"><sc-for list="{{d.s}}" as="s" hint-placeholder-count="8"><rect x="0" y="{{s.y}}" width="36" height="{{s.h}}" rx="{{s.r}}" fill="#7a78e0"></rect></sc-for></g>
+<g opacity="{{oR}}"><sc-for list="{{d.r}}" as="s" hint-placeholder-count="7"><circle cx="10" cy="{{s.y}}" r="7" fill="#c4510e" stroke="#fff" stroke-width="2"></circle></sc-for></g>
+<g opacity="{{oF}}"><sc-for list="{{d.f}}" as="s" hint-placeholder-count="7"><circle cx="26" cy="{{s.y}}" r="7" fill="#0a8b9b" stroke="#fff" stroke-width="2"></circle></sc-for></g>
+</g></sc-for>
+</svg>
+<div style="font-size: 14px; color: #5f5f64; padding: 0 2px">{{dica}}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: '' }; }
+  renderVals() {
+    const D = [[[[0,110],[151,355],[394,604],[661,787],[848,957],[1038,1147],[1206,1323],[1360,1440]],[121,367,611,797,971,1153,1331],[143,386,633,822,991,1172,1352]],[[[0,125],[169,364],[399,608],[670,760],[830,932],[1000,1088],[1145,1224],[1290,1388],[1431,1440]],[133,369,620,767,939,1092,1236,1402],[161,391,639,787,963,1117,1255,1423]],[[[0,187],[221,423],[485,591],[660,737],[802,907],[981,1063],[1143,1230],[1301,1401]],[191,431,599,747,919,1076,1235,1406],[213,449,618,766,945,1094,1254,1435]],[[[3,211],[255,454],[528,625],[707,786],[851,962],[1028,1147],[1221,1333],[1366,1440]],[222,468,638,793,974,1158,1339],[247,493,657,818,998,1184,1358]],[[[0,128],[166,361],[405,603],[662,783],[860,958],[1019,1129],[1194,1288],[1329,1440]],[133,372,608,793,963,1136,1293],[158,397,633,812,987,1160,1321]],[[[0,104],[136,349],[380,592],[659,768],[843,939],[999,1116],[1181,1271],[1310,1440]],[109,354,605,780,946,1129,1277],[128,372,623,802,965,1153,1302]],[[[0,73],[113,322],[354,558],[610,706],[774,866],[923,1031]],[80,327,564,717,875,1044],[105,346,583,737,896,1063]]], Y = m => 24 + m / 1440 * 530, v = this.state.v, o = k => !v || v === k ? 1 : 0.1;
+    const N = ['sáb', 'dom', 'seg', 'ter', 'qua', 'qui', 'hoje'], C = { S: '#4a48c4', R: '#a5430c', F: '#07626e' };
+    return { oS: o('S'), oR: o('R'), oF: o('F'), dica: v ? 'Toca outra vez para ver tudo.' : 'Toca em cima para ver só uma coisa.',
+      botoes: [['S', '17h 01m', 'sono'], ['R', '7,3', 'refeições'], ['F', '7,3', 'fraldas']].map(([k, n, t]) => ({ n, t, on: v === k, f: !v || v === k ? C[k] : '#e1e1e8', c: !v || v === k ? '#fff' : '#000', ver: () => this.setState({ v: v === k ? '' : k }) })),
+      horas: [0, 6, 12, 18, 24].map(h => ({ t: String(h).padStart(2, '0') + 'h', y: (Y(h * 60) + 4.5).toFixed(1), d: `M28 ${Y(h * 60).toFixed(1)}H334` })),
+      dias: D.map(([s, r, f], i) => ({ t: `translate(${32 + i * 43.5} 0)`, n: N[i], w: i === 6 ? 700 : 400, fim: i === 6 ? (1110 / 1440 * 530).toFixed(1) : 530,
+        s: s.map(([a, b]) => { const h = Math.max(2, Y(b) - Y(a) - 1); return { y: Y(a).toFixed(1), h: h.toFixed(1), r: Math.min(8, h / 2).toFixed(1) }; }),
+        r: r.map(m => ({ y: Y(m).toFixed(1) })), f: f.map(m => ({ y: Y(m).toFixed(1) })) })) };
+  }
+}
+</script>
+</body>
+</html>
