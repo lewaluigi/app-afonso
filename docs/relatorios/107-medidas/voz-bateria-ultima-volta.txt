@@ -1,0 +1,57 @@
+2bf4083 107 voz: a resposta a «Quanto bebeu?» é do biberão e nunca do medicamento; «já bebeu tudo» e o leite dito acabam o biberão a contar; ensaios N-5
+Quantidades e enganos pela voz (T-107v60 a 66): 519/519
+Ações pela voz (T-107v): 129/129
+  perguntas: ficheiro 44 · app 15 · agora não dá 3
+Confirmar antes de fazer, pela voz (T-107v67): 326/326
+  ditas: fez 214 · pergunta 20 · dedo 25 · agora não 53 · nada 0
+  agora não (falta o que a ação usa): babygo:*, babydel:*, handok, askalertseen:*, install, baguse:thawed, msopen:*, msnew, askadd, askmore, sharecopy:*, sharesend:*, sharedel:*, famcopy:*, famdelete, joinretry, pjtry, qrpaste, viewleave, recsave, recdel, gask:save, gdel, ghmove, ghstay, bkoff, bkpick, bkread:*, bkrestore, bklater, backupask:*, svnew:*, svnow:*, svone:*, svpick, svfolder, svski
+Uma hora só com a voz (T-107v): 50/50
+Cronómetros pela voz (T-107v): 70/70
+Sono depois de acontecer (T-107v51): 82/82
+cronómetros, desenvolver: 251 frases · certas 251 · erradas 0 · perdidas 0 · inventadas 0
+cronómetros, avaliar: 95 frases · certas 95 · erradas 0 · perdidas 0 · inventadas 0
+Dose ouvida (T-104x): 638/638
+2bf40836 107 voz: a resposta a «Quanto bebeu?» é do biberão e nunca do medicamento; «já bebeu tudo» e o leite dito acabam o biberão a contar; ensaios N-5
+107 rede-500.json: {"frases":825,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":466,"doseCerta":34,"semTomaAvisada":326,"soLinha":0}
+107 rede: 4/4
+106 rede-500.json: {"frases":825,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":466,"doseCerta":34,"semTomaAvisada":326,"soLinha":0}
+106 rede: 4/4
+107 rede-500b.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":285,"doseCerta":2,"semTomaAvisada":516,"soLinha":1}
+107 rede: 4/4
+106 rede-500b.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":285,"doseCerta":2,"semTomaAvisada":516,"soLinha":1}
+106 rede: 4/4
+107 rede-500c.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":394,"doseCerta":26,"semTomaAvisada":315,"soLinha":3}
+107 rede: 4/4
+106 rede-500c.json: {"frases":800,"semConf":0,"perdidas":0,"doseErrada":0,"doseVazia":394,"doseCerta":26,"semTomaAvisada":315,"soLinha":3}
+106 rede: 4/4
+== assistente/numeros
+✓ T-25: 4 de 4
+Cálculo independente
+  200 conjuntos de dados, 7594 comparações, 0 diferenças
+195/195 verificações passaram
+== assistente/respostas
+662/662 verificações passaram
+== assistente/corrigir-guardado
+Corrigir o que está guardado (T-104c): 486/486
+== assistente/medicamentos
+  T-104k: 22/22
+  T-104l: 18/18
+  T-104x: 2904/2904
+Medicamentos (104): 3130/3130
+== assistente/toxicos
+Tóxicos engolidos (T-104x): 405/405
+== assistente/perigo-conversa
+Perigo na conversa (T-104z): 964/964
+== voz/horas-duvidosas
+horas-duvidosas (T-106h): 277 de 277 certas
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 130 ms (143, 130, 98) · media
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 208 ms (213, 172, 208) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 167 ms (167, 166, 178) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 176 ms (150, 176, 198) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 121 ms (121, 126, 115) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 134 ms (127, 134, 208) · medi
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 154 ms (159, 154, 120) · medi
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 236 ms (237, 187, 236) · medi
+ 09:24:32 up  5:54,  0 user,  load average: 5.77, 5.18, 4.73
+fim
+fim8

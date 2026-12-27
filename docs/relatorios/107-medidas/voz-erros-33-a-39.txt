@@ -1,0 +1,7 @@
+✓ apanhado 33 o que se diz a mais na resposta perde-se · ✗ T-107v semPerder: pt «noventa e fez cocó»: 90 e a fralda por confirmar · {"g":[90],"conta":[],"rasc":0,"folha":"","aviso":"Guardado: Biberão · 90 ml
+✓ apanhado 34 uma resposta com duas quantidades é aceite · ✗ T-107v semPerder: pt «noventa, acabou o biberão, 120 ml»: duas quantidades, não guarda nenhuma · {"g":[90],"conta":[],"rasc":0,"folha":"","aviso":"G
+✓ apanhado 35 quantidade sem nome com biberão e tirar leite vai para o primeiro · ✗ T-107v semPerder: pt «acabou, 90 ml» com bottle e pump: a quantidade não vai para nenhum à sorte · {"g":[90],"conta":["pump/B"],"rasc":0,"folha":"",
+✓ apanhado 36 a resposta a «Quanto bebeu?» vai para o medicamento da mesma folha · ✗ T-107v comMedicamento: pt «acabou o biberão, 2,5 ml de vitamina D» → «noventa ml»: 90 no biberão, o medicamento igual e por confirmar · [{"g":[],"co
+✓ apanhado 37 com «Quanto bebeu?» aberto, dizer o medicamento muda a dose · ✗ T-107v comMedicamento: pt «a vitamina D foram 90 ml»: não se sabe de qual é, pergunta e nada muda · [{"g":[],"conta":["bottle"],"rasc":1,"folha":"Pe
+✓ apanhado 38 «cinco ml» vai para o biberão sem perguntar · ✗ T-107v comMedicamento: pt «dois e meio»: não se sabe de qual é, pergunta e nada muda · [{"g":[3],"conta":[],"rasc":1,"folha":"Percebi 1 registo\nCan
+✓ apanhado 39 «já bebeu tudo» não acaba o biberão a contar · ✗ T-107v bebeuTudo: pt «pronto, já bebeu tudo, foram 110» acaba este biberão com 110 · {"g":[],"conta":["bottle"],"rasc":1,"folha":"Que leite?\nCancel

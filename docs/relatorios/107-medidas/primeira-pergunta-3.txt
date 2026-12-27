@@ -1,0 +1,16 @@
+Sun Dec 27 09:26:31 WET 2026
+2bf4083 107 voz: a resposta a «Quanto bebeu?» é do biberão e nunca do medicamento; «já bebeu tudo» e o leite dito acabam o biberão a contar; ensaios N-5
+ 09:26:31 up  5:56,  0 user,  load average: 0.84, 3.52, 4.17
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 136 ms (128, 136, 198) · mediana 24 ms · pergunta mais lenta 36 ms («está a dormir mais?») · pior medição isolada 101 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 153 ms (160, 153, 127) · mediana 24 ms · pergunta mais lenta 35 ms («está a dormir mais?») · pior medição isolada 105 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 127 ms (127, 124, 137) · mediana 24 ms · pergunta mais lenta 36 ms («é normal dormir tanto?») · pior medição isolada 95 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 152 ms (152, 168, 150) · mediana 24 ms · pergunta mais lenta 37 ms («é normal dormir tanto?») · pior medição isolada 102 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 126 ms (132, 117, 126) · mediana 23 ms · pergunta mais lenta 40 ms («quantos ml bebeu hoje») · pior medição isolada 96 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 159 ms (163, 151, 159) · mediana 25 ms · pergunta mais lenta 33 ms («quanto dormiu esta noite») · pior medição isolada 130 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 116 ms (107, 116, 130) · mediana 23 ms · pergunta mais lenta 40 ms («é normal dormir tanto?») · pior medição isolada 105 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 161 ms (172, 158, 161) · mediana 26 ms · pergunta mais lenta 39 ms («é normal dormir tanto?») · pior medição isolada 126 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 125 ms (123, 127, 125) · mediana 21 ms · pergunta mais lenta 41 ms («é normal dormir tanto?») · pior medição isolada 96 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 154 ms (154, 161, 132) · mediana 26 ms · pergunta mais lenta 34 ms («quanto dormiu esta noite») · pior medição isolada 131 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 127 ms (127, 109, 127) · mediana 23 ms · pergunta mais lenta 39 ms («é normal dormir tanto?») · pior medição isolada 116 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 146 ms (172, 146, 120) · mediana 26 ms · pergunta mais lenta 35 ms («é normal dormir tanto?») · pior medição isolada 132 ms
+ 09:27:22 up  5:57,  0 user,  load average: 1.85, 3.39, 4.09
