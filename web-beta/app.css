@@ -229,6 +229,7 @@ select{appearance:auto}
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 .count b{display:block;font-size:var(--t-h2);font-variant-numeric:tabular-nums;font-weight:800}
 .count span{font-size:var(--t-cap);color:var(--mute)}
+.count b span,.today4 b span{display:inline;font:inherit;color:inherit} /* a number that is still counting is a number, not the word under it */
 .tag{display:inline-block;font-size:var(--t-cap);font-weight:700;padding:.1rem var(--s2);border-radius:var(--r-sm);background:var(--btn);color:var(--ink);margin-right:var(--s1)}
 .tag.v{background:var(--infobg);color:var(--ink)}
 .badge{flex:none;font-size:var(--t-cap);font-weight:700;padding:.2rem var(--s2);border-radius:var(--r-md);background:var(--fill);color:color-mix(in srgb,var(--mute) 75%,var(--ink));white-space:nowrap}
@@ -1127,3 +1128,13 @@ body{margin-left:var(--sal);margin-right:var(--sar)}
 /* ---------- 108: geral ---------- */
 .mednm{margin:-.3rem 0 1rem}
 /* 108 fim: geral */
+/* 108, design: the amounts all alike; the totals of the day with room between them; the next appointment on top; the data in three groups */
+.amts{--n:33%;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(4.8rem,calc(var(--n) - .75*var(--s2))),1fr));gap:var(--s2)}.amts:has(>:nth-child(7)){--n:24.9%} /* three across, or as many as the letters allow */
+.amts .btn.amt{min-width:0;min-height:3.25rem;padding-inline:var(--s1)}
+.day4{gap:var(--s2)}.day4 b{white-space:nowrap;letter-spacing:-.02em}
+@container (max-width: 25rem){.day4{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4)}}
+@container (max-width: 14rem){.day4{grid-template-columns:minmax(0,1fr)}}
+.hjc.nx{--sf:var(--sf-sleep);--sk:var(--sk-sleep);--si:var(--si-sleep);--sl:var(--sl-sleep);border-radius:var(--r-lg);padding:var(--s2) var(--s4);margin-bottom:var(--s4);box-shadow:0 0 0 2px var(--sl)}
+.hjc.nx .hjc-h>svg{width:2.2rem;height:2.2rem}
+.dg{display:flex;flex-direction:column;gap:var(--s2)}.dg h3{margin:0 0 var(--s1)}.dg .btn{width:100%;margin:0}.dg small{display:block;margin-bottom:var(--s2)}.dg small:last-child{margin:0}
+.dg2 .btn{padding-inline:var(--s1)}.dg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:var(--s2)}

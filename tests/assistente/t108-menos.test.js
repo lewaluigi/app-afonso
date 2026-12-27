@@ -45,8 +45,18 @@ const T = {
     const p = await L.phone(b, url, { units: 'i' }); await p.evaluate(() => { recs.clear(); cache = {}; (0, eval)("me=''"); LS.set('me', ''); welcome(); }); await p.clock.runFor(500); await nasce(p); if (await p.evaluate(() => IMPERIAL)) { await p.fill('#sheet [name="bw"]', '7.5'); await p.fill('#sheet [name="bl"]', '20'); await p.fill('#sheet [name="hc"]', '13.5'); await toca(p, '#sheet [data-a="msfgo"]'); const g = await guardado(p); ok('T-108-07 em libras e polegadas grava em quilos e centímetros', Math.abs(g.bw - 3.402) < .002 && g.bl === 50.8 && g.G[0] && g.G[0].hc === 34.3, g); } else ok('unidades em libras não ligaram no ensaio', false); await p.context().close();
   },
   // 31: da lista, um toque abre o registo e outro acerta a hora; o que não se quis volta com o Anular
+  // medicamentos e temperaturas: nenhum atalho da hora grava sozinho, só «Guardar» (ordem do dono, 27/12)
+  async horaComGuardar({ b, url }) {
+    const agora = new Date(2026, 11, 23, 15).getTime(), ts = agora - 40 * MIN;
+    for (const [k, x] of [['temp', { c: 38.2 }], ['med', { name: 'Paracetamol', dose: '2,5 ml' }], ['med', { name: 'Vitamina D', mid: 'm1' }]]) for (const at of [...[0, 5, 10, 15, 30].map(v => `#sheet .tago [data-v="${v}"]`), '#sheet .tagy button']) {
+      const p = await phone(b, url), m = `T-108-31 ${x.name || 'temperatura'}, ${at.includes('tagy') ? 'Ontem' : 'há ' + at.match(/\d+/)[0] + ' min'}`; await seed(p, [{ id: 'r1', k, ts, by: 'Pai', ...x }]); await p.evaluate(() => { tab = 'hist'; hsub = 'day'; render(true); }); await toca(p, '#view li[data-id="r1"]');
+      const v = () => p.evaluate(() => ({ ts: recs.get('r1').ts, open: document.body.classList.contains('open'), n: recs.size })), campo = () => p.inputValue('#sheet [name="ts"]'), c0 = await campo(); await toca(p, at); let y = await v(); ok(`${m}: não grava, a folha fica aberta com a hora nova no campo`, y.open && y.ts === ts && await campo() !== c0, y);
+      await p.evaluate(() => closeSheet()); await p.clock.runFor(600); y = await v(); ok(`${m}: fechar sem Guardar deixa a hora como estava`, y.ts === ts, y);
+      await toca(p, '#view li[data-id="r1"]'); await toca(p, at); await toca(p, '#sheet [data-a="save"]'); y = await v(); ok(`${m}: com Guardar, a hora muda`, !y.open && y.ts !== ts, y); ok(`${m}: sem erros`, !p.errs.length, p.errs); await p.context().close();
+    }
+  },
   async hora({ b, url }) {
-    const agora = new Date(2026, 11, 23, 15).getTime(), R = [['feed', { m: 'bottle', ml: 90, milk: 'formula' }], ['nappy', { w: true }], ['temp', { c: 37.2 }], ['med', { name: 'Paracetamol', dose: '2,5 ml' }], ['sym', { text: 'Tosse' }], ['note', { text: 'Uma nota' }], ['feed', { m: 'breast', lm: 6, rm: 4, end: 1 }]];
+    const agora = new Date(2026, 11, 23, 15).getTime(), R = [['feed', { m: 'bottle', ml: 90, milk: 'formula' }], ['nappy', { w: true }], ['sym', { text: 'Tosse' }], ['note', { text: 'Uma nota' }], ['feed', { m: 'breast', lm: 6, rm: 4, end: 1 }]];
     for (const [k, x] of R) {
       const ts = agora - 40 * MIN, r = { id: 'r1', k, ts, by: 'Pai', ...x }; if (x.end) r.end = ts + 10 * MIN;
       const p = await phone(b, url); await seed(p, [r]); await p.evaluate(() => { tab = 'hist'; hsub = 'day'; render(true); }); await toca(p, '#view li[data-id="r1"]'); await toca(p, '#sheet .tago [data-v="5"]'); const y = await p.evaluate(() => ({ r: { ...recs.get('r1') }, open: document.body.classList.contains('open'), t: document.querySelector('#toast').innerText, now: Date.now() })), nome = x.m || k;

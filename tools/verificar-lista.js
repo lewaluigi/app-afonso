@@ -65,7 +65,7 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
   // 107 fim: temas
   // 107: hoje
-  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,avisos', 'acesso', 'icone', 'estreita']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
+  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,soma,avisos', 'acesso', 'icone', 'estreita']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
   // 107 fim: hoje
   // 107: registos
   // 107 fim: registos
@@ -101,7 +101,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107 fim: inventario
   // 108: entrada
   add('app', 't108-margens', ['node', A('t108-margens')], { t: 90 }); // T-108a: a barra do Android não tapa nada
-  for (const [k, c] of [['1', 'dois,cheio,relogios,tarde,atropelo,ilegivel,iguais,copiado,voltar,bebes,soVer,poupado,copias'], ['2', 'velhas'], ['3', 'acaso']]) add('sincronizacao', 't108-partilha-' + k, ['node', A('t108-partilha'), c], { t: 90 }); // T-108b: o que os outros telemóveis confirmaram
+  for (const [k, c] of [['1', 'dois,cheio,relogios,tarde,atropelo,ilegivel,iguais,copiado,voltar,bebes,soVer,poupado,copias'], ['2', 'velhas'], ['3', 'acaso'], ['4', 'mistura']]) add('sincronizacao', 't108-partilha-' + k, ['node', A('t108-partilha'), c], { t: 90 }); // T-108b: o que os outros telemóveis confirmaram
   add('sincronizacao', 't108-partilha-convite', ['node', A('t108-partilha-convite')], { t: 90 }); // T-108c: «Tenho um convite»
   // 108 fim: entrada
   // 108: saude
@@ -121,6 +121,7 @@ module.exports = ({ add, app, A, V }) => {
   // 108 fim: voz
   // 108: geral
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques
+  for (const x of ['quantias,consulta', 'totais,dados']) add('base', 't108-desenho-' + x.split(',')[0], ['node', A('t108-desenho'), x], { t: 60 }); // T-108 design: quantidades, totais do Diário, próxima consulta e dados em grupos
   // 108 fim: geral
   // 108: ensaios
   // (fora da lista: t108-versoes aberto*, que mostra o que as versões antigas não sabem dizer e já não se pode mudar nelas; t108-toques e t108-historias, à mão; t108-arranque compara tempos e corre sozinho, à mão)

@@ -3,7 +3,7 @@
    A regra: a app nunca diz que o outro recebeu algo que não recebeu. A cena «acaso» compara, passo a passo, o que está escrito com o que o outro tem mesmo.
    Uso: node tests/assistente/t108-partilha.test.js [cena,cena]   APP=<pasta>  VER=1  SEM=<sementes>  V=104,105,106,107 (cena «velhas») */
 const L = require('./t107/lib.js'), { ok, MIN, H, J, get, disco } = L, fs = require('fs'), os = require('os'), path = require('path'), { execSync } = require('child_process');
-let B; const DIA = 24 * H, nova = 108;
+const LB = L; let B; const DIA = 24 * H, nova = 108;
 // as versões verdadeiras, da história do repositório: a 104 tal como está no live, a 105, a 106 e a 107
 const VERD = { 104: ['c65c666', 'web'], 105: ['c65c666', 'web-beta'], 106: ['089e436', 'web-beta'], 107: ['879e3e5', 'web-beta'] }; let tmp = null;
 async function verdadeira(v) {
@@ -140,6 +140,35 @@ const cenas = {
     }
     // entre duas 108 nunca aparece «versão antiga», mesmo com registos em nome de outra pessoa ou corrigidos pelo outro
     const { a, b, F } = await familia(2); await B.no(b, () => { me = 'Pai'; LS.set('me', 'Pai'); }); B.passa(20 * MIN); const i = await regista(b); await B.sync(b); await B.sync(a); for (let k = 0; k < 12; k++) { B.passa(3 * MIN); await regista(b); await B.sync(b); await B.sync(a); } ok('duas 108: os registos do Pai não o dão como versão antiga', !/antiga/.test((await cartao(a)).join()), await cartao(a)); await B.no(a, i => put({ ...recs.get(i), note: 'x' }, true), i); await regista(a, { by: 'Pai' }); await tudo([a, b, a]); ok('nem um registo dele corrigido, ou feito em nome dele', !/antiga/.test((await cartao(a)).concat(await cartao(b)).join())); await fecha(F);
+  },
+  // As marcas ligadas, como vão para os telemóveis: dois na 108, e a mesma família com uma 104 e uma 105 verdadeiras. Cada registo feito, mudado
+  // ou apagado aqui é seguido até ao fim: nada se perde, nada se repete, nada apagado volta, nada aparece apagado sem ninguém o apagar.
+  // E em cada telemóvel, tudo o que se vê é igual com e sem as marcas: histórico, gráficos, PDF, exportações e «Apagados recentemente».
+  async mistura() {
+    const mostra = p => B.no(p, async () => {
+      const o = {}, le = k => { const S = document.body.classList.contains('open') ? document.querySelector('#sheet').innerHTML : ''; o[k] = document.querySelector('#hdr').innerHTML + document.querySelector('#view').innerHTML + S; if (S) closeSheet(); };
+      for (const t of ['home', 'health']) { tab = t; sub = ''; render(true); le(t); } for (const h of ['day', 'clock', 'week']) { tab = 'hist'; hsub = h; render(true); le('Diário ' + h); }
+      for (const v of ['day', 'week']) { A.summary({ v }); le('resumo ' + v); o['texto ' + v] = summaryText(v); const r = buildReport(v); o['PDF ' + v] = typeof r === 'string' ? r : Array.from(r).join(); } svTrash(); le('Apagados recentemente'); o.csv = csv(); o.apagados = JSON.stringify(typeof svDel === 'function' ? svDel() : []); o.perguntas = String(list('q').length); return o;
+    });
+    for (const VS of [[108, 108], [108, 108, 104, 105]]) for (const sem of (process.env.SEM || '1,2').split(',').map(Number)) {
+      for (const v of VS) if (v !== 108) await verdadeira(v); const { sv, F } = await familia(VS), m = `${VS.join(' + ')}, semente ${sem}`, criados = new Map(), apag = new Map(); await B.no(F[1], () => { me = 'Pai'; LS.set('me', 'Pai'); }); let s = sem * 104729, ops = 0; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+      for (const r of await B.vivos(F[0])) if (!/^rc-/.test(r.id) && r.id !== 'settings') r.x ? apag.set(r.id, 1) : criados.set(r.id, null);
+      sv.down = () => { const x = rnd(); return x < .05 ? 'pedido' : x < .1 ? 'resposta' : null; };
+      for (let k = 0; k < 140; k++) {
+        const p = F[Math.floor(rnd() * F.length)], x = rnd(); B.passa(1000 + Math.floor(rnd() * 5 * MIN)); if (x < .04) await B.reabre(p);
+        else if (x < .3) { const q = rnd(), id = await regista(p, q < .4 ? { by: p === F[1] ? 'Pai' : 'Mãe' } : q < .7 ? { k: 'feed', m: 'bottle', ml: 60 + k, milk: 'formula' } : q < .85 ? { k: 'temp', c: 37.1 } : { k: 'med', name: 'Paracetamol', dose: '2,5 ml' }); criados.set(id, null); ops++; }
+        else if (x < .5) { const r = await B.no(p, ([z, k]) => { const L = [...recs.values()].filter(r => !r.x && r.ts && r.u > 0); if (!L.length) return null; const r = L[Math.floor(z * L.length)], ap = z * 1000 % 1 < .4; put(ap ? { ...r, x: 1 } : { ...r, note: 'mudado ' + k }, true); return [r.id, ap, 'mudado ' + k]; }, [rnd(), k]); if (r) { ops++; if (r[1]) apag.set(r[0], 1); else { apag.delete(r[0]); criados.set(r[0], r[2]); } } }
+        else await B.sync(p);
+      }
+      sv.down = null; for (let k = 0; k < 4; k++) await tudo(F); const parou = await B.assenta(sv, F), M = await Promise.all(F.map(p => B.vivos(p))), D = await Promise.all(F.map(async p => (await disco(p)).filter(r => r.u > 0))), S = [...sv.recs.values()], id = L => L.map(r => r.id), rc = L => id(L).filter(i => /^rc-/.test(i)).sort().join();
+      ok(`${m}: marcas ligadas, uma por cada 108 e nenhuma das antigas (${ops} mudanças)`, rc(M[0]).split(',').length === 2 && [...M, ...D].every(L => rc(L) === rc(M[0])) && rc(S) === rc(M[0]) && ops > 40, [M.map(rc), rc(S)]);
+      ok(`${m}: memória, disco e servidor iguais em todos, com as marcas, e os envios param`, parou && [...M, ...D].every(L => LB.dif(M[0], L).nada) && S.length === M[0].length && S.every(x => M[0].some(r => r.id === x.id && r.u === x.u)), { parou, n: [...M, ...D].map(L => L.length), servidor: S.length });
+      for (const [i, p] of F.entries()) { const T = new Map(M[i].map(r => [r.id, r])), q = `${m}, ${p.nome} na ${p.v}`;
+        const perdidos = [...criados.keys()].filter(i => !T.has(i)), valor = [...criados].filter(([i, n]) => n && !apag.has(i) && T.get(i).note !== n), voltou = [...apag.keys()].filter(i => !T.get(i) || !T.get(i).x), sozinho = [...T.values()].filter(r => r.x && !apag.has(r.id) && !/^rc-/.test(r.id)), dobro = D[i].length - new Set(id(D[i])).size, estranhos = id(M[i]).filter(i => !criados.has(i) && !apag.has(i) && i !== 'settings' && !/^rc-/.test(i));
+        ok(`${q}: nada se perde, repete, volta ou aparece apagado sozinho (${criados.size} registos, ${apag.size} apagados)`, !perdidos.length && !valor.length && !voltou.length && !sozinho.length && !dobro && !estranhos.length && apag.size > 5, { perdidos, valor, voltou, sozinho, dobro, estranhos });
+        const com = await mostra(p); await B.no(p, () => { for (const k of [...recs.keys()]) if (/^rc-/.test(k)) recs.delete(k); cache = {}; }); const semM = await mostra(p), dif = Object.keys(com).filter(k => com[k] !== semM[k]); ok(`${q}: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (${Object.keys(com).length} vistas)`, !dif.length && !/rc-/.test(J(com).replace(/src-|orc-/g, '')) && com['PDF week'].length > 2000 && com['Diário week'].length > 2000 && com.apagados.length > 20, [dif, com['PDF week'].length, com.apagados.length]); ok(`${q}: sem erros na página`, !p.errs.length, p.errs); }
+      await fecha(F);
+    }
   },
   // ao acaso: três telemóveis, registos, correções, apagados, redes que falham, relógios que saltam, app fechada a meio
   async acaso() {
