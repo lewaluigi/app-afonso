@@ -45,6 +45,14 @@ const T0 = +new Date('2026-06-10T16:40:00');
       // a resposta que chega depois de a pergunta ter sido fechada não faz nada
       const p = await abre('pt'); await p.evaluate(() => { lgSay = () => Promise.resolve(); window.mic = null; micStart = o => { window.mic = o; return null; }; }); await novo(p); await p.evaluate(() => LS.set('handsFree', true)); await diz(p, 'dei paracetamol'); await p.evaluate(() => { const o = window.mic; window.mic = null; o.onEnd('cinco ml'); }); await p.clock.runFor(900);
       const o = await p.evaluateHandle(() => window.mic); await toca(p, 'mdskip'); await p.evaluate(o => o && o.onEnd('leite'), o); await p.clock.runFor(900); const r = await ve(p); ok(!r.ml.length && !r.g.length, 'a resposta atrasada não traz a quantidade de volta', r); await p.context().close();
+    },
+    // nota 4: tirar a fralda não é tirar leite. «saqué leche», «j'ai tiré 40 ml» e o peito continuam a ser
+    async fralda() {
+      const F = { es: { nao: ['saqué el pañal', 'le saqué el pañal', 'saqué el pañal a las 3', 'saqué la basura', 'saqué al perro'], sim: [['me saqué leche'], ['saqué la leche'], ['saqué 40 ml', 40], ['saqué leche, 40 ml', 40], ['me saqué del pecho izquierdo'], ['saqué el pecho izquierdo'], ['saqué leche y cambié el pañal']] }, fr: { nao: ["j'ai tiré la couche", "j'ai tiré la couche sale", "j'ai tiré les rideaux"], sim: [["j'ai tiré mon lait"], ["j'ai tiré le lait"], ["j'ai tiré 40 ml", 40], ["j'ai tiré du sein gauche"], ["j'ai tiré le sein gauche"]] } };
+      for (const l of Object.keys(F)) { const p = await abre(l);
+        for (const t of F[l].nao) { await novo(p); const r = await diz(p, t); ok(!r.rasc.some(x => /^(pump|feed)/.test(x)) && (!/pañal|couche/.test(t) || r.rasc.join() === 'nappy'), `${l} «${t}»: nenhuma extração`, r); }
+        for (const [t, v] of F[l].sim) { await novo(p); const r = await diz(p, t); ok(r.rasc.some(x => x === 'pump' + (v ? ' ' + v : '')), `${l} «${t}»: é uma extração`, r); }
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }
