@@ -22,8 +22,21 @@ const HJ = { x: 179, y: 200, r: 148, lua: 0.3 };
 const hjPt = (f, r) => { const t = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [+(HJ.x + (r || HJ.r) * Math.cos(t)).toFixed(1), +(HJ.y - (r || HJ.r) * Math.sin(t)).toFixed(1)]; };
 const hjArc = (a, b) => `M${hjPt(a).join(' ')}A${HJ.r} ${HJ.r} 0 0 1 ${hjPt(b).join(' ')}`;
 const hjDay = now => { const d0 = pdDay0(now), d1 = pdDayAdd(d0, 1); return { d0, d1, f: t => (t - d0) / (d1 - d0) }; };
-// Where the next feed goes: on the arc, or pulled towards the middle at the same hour when it would sit under the moon.
-function hjNext(fn, fl) { const l = hjPt(fl); let r = HJ.r, p = hjPt(fn, r); while (r > 90 && Math.hypot(p[0] - l[0], p[1] - l[1]) < 49) p = hjPt(fn, --r); return p; }
+// Where the next feed goes: on the arc at its hour, or as near as it can be, inwards or outwards, without covering the moon,
+// the letters (boxes no: [left, top, right, bottom]) or the edge of the screen; a little smaller, or a little later on the arc (just past
+// the moon, never before it), if that is what it takes. null: there is no such place (the moon at the end of the day), and the sentence under the arc says the hour.
+function hjNext(fn, fl, no = []) {
+  const l = hjPt(fl); for (let a = 0; a <= 0.12 && (!a || fn + a <= 1); a += 0.005) for (const k of [1, 0.8]) for (let d = 0, R = 16.5 * k; d <= 62; d++) for (const r of d ? [HJ.r - d, HJ.r + d] : [HJ.r]) {
+    const p = hjPt(fn + a, r), [x, y] = p; if (Math.hypot(x - l[0], y - l[1]) < 32.5 + R || x < R - 12 || x > 370 - R || y < R) continue;
+    if (no.every(b => Math.hypot(x - Math.max(b[0], Math.min(x, b[2])), y - Math.max(b[1], Math.min(y, b[3]))) > R + 1)) return [...p, k];
+  } return null;
+}
+// the letters in the middle of the arc and the "z z" of the moon, measured in the drawing
+function hjBusy(v, l) {
+  const b = v.getBoundingClientRect(), k = b.width / 358, no = []; if (!(k > 0)) return no;
+  for (const e of v.parentElement.querySelectorAll('.hj-mid>*')) { const g = document.createRange(); g.selectNodeContents(e); const c = g.getBoundingClientRect(); if (c.width) no.push([(c.left - b.left) / k, (c.top - b.top) / k, (c.right - b.left) / k, (c.bottom - b.top) / k]); }
+  if (v.querySelector('.an-z')) no.push([l[0] + 18, l[1] - 52, l[0] + 46, l[1] - 18]); return no;
+}
 
 /* How the baby is: { s: 'acordada' | 'dorme' | 'neutra', t: since when, r }. It is what the records say, or "Acordou" said by
    someone when no sleep was open (kept only on this phone, until there is a sleep after it). Nothing in the last 24 hours:
@@ -58,7 +71,7 @@ function hjTick(now) {
   const f = t => (t - d0) / (d1 - d0), l = hjPt(f(now)), g = v.querySelector('.hj-lua'), n = v.querySelector('.hj-nx'), h = 105 * HJ.lua;
   g.setAttribute('transform', `translate(${(l[0] - h).toFixed(1)} ${(l[1] - h).toFixed(1)})`);
   for (const p of v.querySelectorAll('[data-live]')) p.setAttribute('d', hjArc(f(+p.dataset.live), f(now)));
-  if (n) n.setAttribute('transform', `translate(${hjNext(f(+n.dataset.at), f(now)).join(' ')})`);
+  if (n) { const p = hjNext(f(+n.dataset.at), f(now), hjBusy(v, l)); n.style.display = p ? '' : 'none'; if (p) n.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${p[2]})`); }
 }
 // The estimate is only shown with enough feeds (adNextFeed), and never while the baby is feeding.
 const hjFeed = now => { const nf = running('feed') ? null : adNextFeed(askCtx()); return !nf || !nf.at || now - nf.last.ts > 12 * H ? null : nf; };
