@@ -438,7 +438,7 @@ const qrLib = () => window.jsQR ? Promise.resolve(true) : new Promise(ok => { co
 async function qrRead() {
   qrStop(); const n = QRR.n;
   openSheet(`<h3>Ler QR<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Aponta a câmara ao QR do convite. A imagem não sai deste telemóvel.</p>
-    <video id="qr-v" playsinline muted hidden data-notr aria-label="${esc(tr('Imagem da câmara'))}" style="width:100%;max-height:52vh;object-fit:cover;border-radius:var(--r-m,16px);background:#000"></video>
+    <video id="qr-v" playsinline muted hidden data-notr aria-label="${esc(tr('Imagem da câmara'))}" style="width:100%;max-height:52vh;object-fit:cover;border-radius:var(--r-md);background:var(--sombra)"></video>
     <div id="qr-msg" role="status" style="margin-top:var(--s2)"></div>
     <button class="btn pri wide" data-a="qrread" style="display:none">Ligar a câmara</button><button class="btn wide" style="margin-top:.6rem" data-a="qrpaste">Colar o código</button>`);
   // an app installed before 104 has no permission for the camera in it: Android would refuse without asking

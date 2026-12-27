@@ -26,7 +26,7 @@
   --on-sb:#fff;
   --pill:rgba(255,255,255,.5);--pill-ink:currentColor;--pill1:#fff;--pill1-ink:currentColor; /* buttons over sf: the usual ones, and the first or chosen one */
   /* drawings */
-  --lua:#ffd97a;--lua-ink:#4a3514;--lua-face:#f8b195;--lua-aro:rgba(255,255,255,.65);--nuvem:rgba(255,255,255,.8);--estrela:transparent;
+  --lua:#ffd97a;--lua-ink:#4a3514;--lua-face:#f8b195;--lua-aro:rgba(255,255,255,.65);--nuvem:rgba(255,255,255,.8);--estrela:transparent;--tht-clara:rgba(255,255,255,.8);
   --vidro:#fff;--leite:#f7b489;--tampa:#f0935c;--leite-ink:#4a1c03;
   /* states */
   --red:#b3261e;--redbg:#fdeceb;--amber:#7a5200;--amberbg:#fff3d1;--infobg:color-mix(in srgb,var(--tema) 55%,#fff);
@@ -59,13 +59,15 @@
   /* motion */
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.25,.1,.25,1);--sheet:cubic-bezier(.3,1.3,.6,1);
 }
-:root[data-cor=ceu]{--tema:#cde5fb;--bg:#f2f8fe;--tema-ink:#173a5e;--action:#2b6199;--arco:#4884bd;--sl-nappy:var(--borda)}
-:root[data-cor=menta]{--tema:#cbeedd;--bg:#f1fbf6;--tema-ink:#17463a;--action:#256b57;--arco:#3e9272;--sl-sleep:transparent;--sl-nappy:var(--borda);--sl-med:var(--borda)}
-:root[data-cor=pessego]{--tema:#ffdccb;--bg:#fff7f2;--tema-ink:#5a2a17;--action:#a34a26;--arco:#c26841;--sl-sleep:transparent;--sl-feed:var(--borda);--sl-pump:var(--borda);--sl-tummy:var(--borda);--sl-temp:var(--borda)}
-:root[data-cor=rosa]{--tema:#fbd6e3;--bg:#fff5f8;--tema-ink:#5c1f38;--action:#a03a62;--arco:#c05f83;--sl-sleep:transparent;--sl-pump:var(--borda);--sl-temp:var(--borda)}
-:root[data-cor=baunilha]{--tema:#fbecbd;--bg:#fffcf1;--tema-ink:#4d3b0c;--action:#7a5c0e;--arco:#ab801a;--sl-sleep:transparent;--sl-tummy:var(--borda);--sl-feed:var(--borda)}
+/* .th-name: the same colours in one piece of the screen, to show a theme that is not the chosen one (Cores da app) */
+.th-lavanda{--tema:#ddd6fb;--bg:#f6f4fe;--tema-ink:#2f2655;--action:#5b4b9e;--arco:#7d70c4}
+:root[data-cor=ceu],.th-ceu{--tema:#cde5fb;--bg:#f2f8fe;--tema-ink:#173a5e;--action:#2b6199;--arco:#4884bd;--sl-nappy:var(--borda)}
+:root[data-cor=menta],.th-menta{--tema:#cbeedd;--bg:#f1fbf6;--tema-ink:#17463a;--action:#256b57;--arco:#3e9272;--sl-sleep:transparent;--sl-nappy:var(--borda);--sl-med:var(--borda)}
+:root[data-cor=pessego],.th-pessego{--tema:#ffdccb;--bg:#fff7f2;--tema-ink:#5a2a17;--action:#a34a26;--arco:#c26841;--sl-sleep:transparent;--sl-feed:var(--borda);--sl-pump:var(--borda);--sl-tummy:var(--borda);--sl-temp:var(--borda)}
+:root[data-cor=rosa],.th-rosa{--tema:#fbd6e3;--bg:#fff5f8;--tema-ink:#5c1f38;--action:#a03a62;--arco:#c05f83;--sl-sleep:transparent;--sl-pump:var(--borda);--sl-temp:var(--borda)}
+:root[data-cor=baunilha],.th-baunilha{--tema:#fbecbd;--bg:#fffcf1;--tema-ink:#4d3b0c;--action:#7a5c0e;--arco:#ab801a;--sl-sleep:transparent;--sl-tummy:var(--borda);--sl-feed:var(--borda)}
 /* Céu estrelado: strong colours over dark blue */
-:root[data-cor=estrelado]{color-scheme:dark;
+:root[data-cor=estrelado],.th-estrelado{color-scheme:dark;
   --tema:#1c1f50;--bg:#14173a;--tema-ink:#fff;--tema-mute:#d3d5f4;--action:#ffd27a;--arco:#a9a7ff;--pista:color-mix(in srgb,#fff 15%,var(--tema));
   --card:#23275f;--ink:#fff;--mute:#c3c6ec;--on:#14173a;--line:#3a3f7d;--btn:#343980;--fill:#1b1e4c;
   --feed:#ffae80;--sleep:#b8b6ff;--nappy:#74d8e2;--pump:#ff9fc3;--med:#92d8a4;--temp:#ffa29b;--note:#c9cbe6;--tummy:#ecca6a;--sym:#efb48f;--poo:#e3bd7c;
@@ -100,7 +102,7 @@
   --on-sb:#14100b;--pill:rgba(0,0,0,.28);--pill1:#ecd9bd;--pill1-ink:#14100b;
   --lua:#d9b36a;--lua-ink:#2a1c08;--lua-face:#c48a5e;--lua-aro:rgba(217,179,106,.16);--nuvem:transparent;--estrela:#8c7860;
   --vidro:#a88a6c;--leite:#d68b5c;--tampa:#d68b5c;--leite-ink:#14100b;
-  --run-btn:#14100b;--run-ink:#ecd9bd;--run-sec:rgba(255,255,255,.26);--knob:#ecd9bd;--veu:#050302;
+  --tht-escuro:#1c1611;--tht-letra:#ecd9bd;--tht-pista:#3a2f24;--run-btn:#14100b;--run-ink:#ecd9bd;--run-sec:rgba(255,255,255,.26);--knob:#ecd9bd;--veu:#050302;
 }
 :root[data-theme=night][data-deep]{
   --tema:#0d0906;--tema-ink:#c9b291;--tema-mute:#927d64;--arco:#7a7fb0;--pista:#241b14;
@@ -117,7 +119,7 @@
   --pill1:#c9b291;
   --lua:#a88a55;--lua-ink:#1a1005;--lua-face:#a2764f;--lua-aro:rgba(168,138,85,.14);--estrela:#5e5040;
   --vidro:#80694f;--leite:#a86f4e;--tampa:#a86f4e;--leite-ink:#090604;
-  --run-ink:#c9b291;--knob:#c9b291;
+  --tht-escuro:#140f0b;--tht-letra:#c9b291;--tht-pista:#2c2219;--run-ink:#c9b291;--knob:#c9b291;
 }
 /* the attribute is repeated on purpose: the small-hours palette must win over the night and "even darker" rules. Only reds over black */
 :root[data-dawn][data-dawn][data-dawn]{color-scheme:dark;
@@ -137,7 +139,7 @@
   --on-sb:#000;--pill:rgba(224,101,77,.1);--pill1:#d65038;--pill1-ink:#000;
   --lua:#a8412b;--lua-ink:#1a0805;--lua-face:#c4553b;--lua-aro:rgba(168,65,43,.2);--nuvem:transparent;--estrela:#74291a;
   --vidro:#b84a32;--leite:#e2654b;--tampa:#d65038;--leite-ink:#000;
-  --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;
+  --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;--tht-escuro:#0b0504;--tht-letra:#dc563d;--tht-pista:#2a0f0a;--tht-clara:#2a0f0a;
   --hue0:#d65038;--hue1:#d65038;--hue2:#d65038;--hue3:#d65038;--hue4:#d65038;--hue5:#d65038;
 }
 
@@ -290,8 +292,7 @@ select{appearance:auto}
 .sub{flex-wrap:wrap;margin:0 0 var(--s4)}
 .seg button,.sub button{flex:1;min-height:var(--tap);padding:0 var(--s3);border-radius:var(--r-sm);font-weight:600;font-size:var(--t-ui);color:var(--ink)}
 .sub button{flex:1 1 auto;padding:0 var(--s2);font-size:var(--t-sub)}
-.seg button.on,.sub button.on{background:var(--card);box-shadow:0 1px 3px color-mix(in srgb,var(--sombra) 12%,transparent),0 0 0 .5px color-mix(in srgb,var(--sombra) 4%,transparent)}
-:root[data-theme=night] :is(.seg,.sub) button.on{box-shadow:none}
+.seg button.on,.sub button.on{background:var(--action);color:var(--on)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:3.1rem;padding:var(--s1) .1rem;border-bottom:1px solid var(--line)}
 .tog:last-child{border:0}
 .tog input{appearance:none;-webkit-appearance:none;flex:none;width:3.2rem;height:1.95rem;border-radius:var(--r-full);background:var(--btn);position:relative;cursor:pointer;border:1.5px solid var(--mute)}
@@ -880,6 +881,52 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 /* ---------- 107: temas ---------- */
 /* before the choice of colours is known (caixa.js sets it, the second file to run) nothing is painted in a colour that may not be the one */
 html:not([data-cor]),html:not([data-cor]) body{background:transparent}
+
+/* Mais › Cores da app (temas.js) */
+.thp{margin:0 var(--s1) var(--s3)}
+.thv{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s3) var(--s4);margin-bottom:var(--s3);border-radius:var(--r-xl);background:var(--tema);color:var(--tema-ink)}
+.thv>svg{flex:none;width:5.5rem;height:5.5rem}.thv>div{flex:1 1 9rem}
+.thv span{display:block}.thv b{display:block;font-size:var(--t-hero);line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.thv b.w,.thv b.now{font-size:var(--t-h3);letter-spacing:0}
+.thv .thb{display:inline-block;margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--action);color:var(--on);font-size:var(--t-sub);font-weight:600;line-height:1.2}
+.thn{margin:0 var(--s1) var(--s3);font-size:var(--t-ui)}
+.thg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.tht{--pista:var(--tht-clara);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);min-height:5.6rem;padding:var(--s3) var(--s1);
+  border:3px solid transparent;border-radius:var(--r-xl);background:var(--tema);color:var(--tema-ink);font-weight:600;font-size:var(--t-ui);line-height:1.2;overflow-wrap:anywhere}
+.tht svg:not(.i){width:min(3.9rem,56%);height:2.2rem;fill:none;stroke-width:8;stroke-linecap:round}
+.tht[aria-pressed=true]{border-color:var(--action)}
+.tht-ok{position:absolute;top:.3rem;right:.4rem;width:1.15rem;height:1.15rem;color:var(--action);stroke-width:3}
+.tht.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:var(--s3);padding:var(--s2) var(--s4);text-align:left;min-height:4.2rem}
+.tht.wide svg:not(.i){flex:none;width:2.75rem;height:2.75rem}.tht.wide b,.tht.wide small{display:block}.tht.wide small{color:var(--tema-mute);font-weight:400}.tht.wide b{font-size:var(--t-body)}
+.thd b,.thd span{display:block}.thd span{color:var(--mute);font-size:var(--t-sub)}
+:is(.seg:has(>[data-a=settheme]),#thbox .seg){flex-wrap:wrap}:is(.seg:has(>[data-a=settheme]),#thbox .seg)>button{flex:1 1 auto;padding-inline:var(--s2)}
+/* at night the samples do not dazzle: only their arc keeps the colour */
+:root[data-theme=night] .tht{background:var(--tht-escuro);color:var(--tht-letra);--pista:var(--tht-pista);--tema-mute:var(--tht-letra)}
+:root[data-theme=night] .tht[aria-pressed=true]{border-color:var(--arco)}:root[data-theme=night] .tht-ok{color:var(--tht-letra)}
+.mrow .d.thi{background:var(--action);--arco:var(--on);--lua:var(--on);--pista:color-mix(in srgb,var(--on) 45%,var(--action))}.mrow .d.thi svg{width:1.45rem;height:1rem;fill:none;stroke-width:9;stroke-linecap:round}
+@container (max-width: 17rem){.thg{grid-template-columns:repeat(2,minmax(0,1fr))}.tht{font-size:min(var(--t-ui),8.4cqw)}.tht.wide{padding-inline:var(--s3)}.tht.wide svg:not(.i){display:none}}
+@container (max-width: 12rem){.thg{grid-template-columns:minmax(0,1fr)}.thv .thb{font-size:min(var(--t-sub),8cqw)}}
+
+/* Animations (contract, section 3): only transform and opacity, so that they never hold a tap. Clouds go by, the moon floats and
+   blinks, "z z" asleep, the milk waves and its level goes up and down. --onda: the length of one wave of the drawing */
+@keyframes an-nuvem{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@keyframes an-boia{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+@keyframes an-pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes an-z{0%{opacity:0;transform:translateY(6px)}40%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes an-onda{from{transform:translateX(0)}to{transform:translateX(var(--onda,-142px))}}
+.an-nuvem{animation:an-nuvem 14s ease-in-out infinite alternate}
+.an-boia{animation:an-boia 3.6s ease-in-out infinite alternate}
+.an-pisca{transform-box:fill-box;transform-origin:center;animation:an-pisca 4.5s infinite}
+.an-z{animation:an-z 2.8s ease-in-out infinite}
+.an-onda{animation:an-onda 3.2s linear infinite}
+.an-nivel{transition:transform .6s cubic-bezier(.34,1.3,.64,1)}
+.tht:active,.mrow:active{transform:scale(.97)}
+:is(.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda,.an-nivel){pointer-events:none}
+/* they stop in the small hours, with the screen hidden and with little battery (data-quieto, temas.js); with less motion asked for, too */
+:root:is([data-dawn],[data-quieto]) :is(.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda,.run){animation:none}
+:root:is([data-dawn],[data-quieto]) :is(.an-nivel,button,.btn){transition:none}
+:root:is([data-dawn],[data-quieto]) :is(button,.btn):active{transform:none}
+@media (prefers-reduced-motion:reduce){.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda{animation:none}.an-nivel{transition:none}:is(button,.btn,.tl li):active{transform:none!important}}
 /* 107 fim: temas */
 
 /* ---------- 107: hoje ---------- */

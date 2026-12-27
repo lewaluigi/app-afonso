@@ -15,6 +15,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="app.css">
+<!-- the language and the colours of this phone, before the first painting: blocking="render" holds only the painting, not the other files (T-107c10) -->
+<script src="i18n.js" defer blocking="render"></script>
+<script src="caixa.js" defer blocking="render"></script>
 </head>
 <body>
 <header id="hdr"></header>
@@ -27,8 +30,6 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- defer: every file is asked for at the same time. Without it the browser sometimes asked for them one by one after an update (T-104v) -->
 <!-- i18n.js first: on a slow network the opening sentence is in the app's language without waiting for any other file (T-104z) -->
-<script src="i18n.js" defer></script>
-<script src="caixa.js" defer></script>
 <script src="lang.js" defer></script><script src="kb-en.js" defer></script><script src="kb-es.js" defer></script><script src="kb-fr.js" defer></script>
 <script src="kb.js" defer></script>
 <script src="periodos.js" defer></script><script src="assist.js" defer></script>

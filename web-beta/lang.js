@@ -1949,6 +1949,25 @@ TR.push(
 // 107 fim: cronometros
 // 107: temas
 TR.push(
+["Cores da app", "App colours", "Colores de la app", "Couleurs de l'app"],
+["Cada pessoa escolhe a sua, só neste telemóvel.", "Each person chooses their own, only on this phone.", "Cada persona elige el suyo, solo en este móvil.", "Chacun choisit la sienne, seulement sur ce téléphone."],
+["Lavanda", "Lavender", "Lavanda", "Lavande"],
+["Céu", "Sky", "Cielo", "Ciel"],
+["Menta", "Mint", "Menta", "Menthe"],
+["Pêssego", "Peach", "Melocotón", "Pêche"],
+["Rosa", "Pink", "Rosa", "Rose"],
+["Baunilha", "Vanilla", "Vainilla", "Vanille"],
+["Céu estrelado", "Starry sky", "Cielo estrellado", "Ciel étoilé"],
+["cores fortes sobre azul-escuro", "strong colours on dark blue", "colores vivos sobre azul oscuro", "couleurs vives sur bleu foncé"],
+["Assim fica o ecrã Hoje", "This is how the Today screen looks", "Así queda la pantalla Hoy", "Voici l'écran Aujourd'hui"],
+["Assim ficam os botões", "This is how buttons look", "Así quedan los botones", "Voici les boutons"],
+["Agora o ecrã está no modo de noite. A cor que escolheres vê-se de dia.", "The screen is in night mode now. You will see the colour you choose during the day.", "Ahora la pantalla está en modo noche. El color que elijas se ve de día.", "L'écran est en mode nuit. La couleur choisie se verra de jour."],
+["De noite", "At night", "De noche", "La nuit"],
+["escurece sozinha das 21:00 às 07:00, para não encandear", "it goes dark by itself from 21:00 to 07:00, so it does not dazzle", "se oscurece sola de 21:00 a 07:00, para no deslumbrar", "elle s'assombrit seule de 21 h à 7 h, pour ne pas éblouir"],
+["De noite (automático: das 21:00 às 07:00)", "At night (automatic: 21:00 to 07:00)", "De noche (automático: de 21:00 a 07:00)", "La nuit (automatique : de 21 h à 7 h)"],
+["Automático", "Automatic", "Automático", "Automatique"],
+["Sempre", "Always", "Siempre", "Toujours"],
+["Nunca", "Never", "Nunca", "Jamais"]
 );
 // 107 fim: temas
 // 107: hoje
