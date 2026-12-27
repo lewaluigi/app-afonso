@@ -2166,7 +2166,9 @@ TR.push(
 ["Repetir", "Repeat", "Repetir", "Répéter"],
 ["Sim, faz", "Yes, do it", "Sí, hazlo", "Oui, vas-y"],
 ["Toca em «{a}»: isto só se faz com o dedo.", "Tap “{a}”: this can only be done with a finger.", "Toca «{a}»: esto solo se hace con el dedo.", "Touchez « {a} » : cela ne se fait qu'avec le doigt."],
-["Ver mais", "See more", "Ver más", "Voir plus"]
+["Ver mais", "See more", "Ver más", "Voir plus"],
+["A que horas acordou?", "What time did they wake up?", "¿A qué hora se despertó?", "À quelle heure s'est-il réveillé ?"],
+["Não disseste a que horas acordou: ficou como se fosse agora", "You did not say when they woke up: saved as if it were now", "No dijiste a qué hora se despertó: quedó como si fuera ahora", "Vous n'avez pas dit l'heure du réveil : noté comme maintenant"]
 );
 // 107 fim: voz
 // 107: android
