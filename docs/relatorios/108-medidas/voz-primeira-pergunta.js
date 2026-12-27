@@ -1,0 +1,13 @@
+// Tempo de processador gasto pela página (não conta a espera por outros processos). Uso: node voz-primeira-pergunta.js <pares> nome=<web-beta> …   [ESPERA=1500: com a app aberta há 1,5 s]
+const { chromium } = require('playwright'); const R=require('path').join(__dirname, '../../..'); const { demo } = require(R+'/tests/assistente/demo.js'), { servir } = require(R+'/tests/assistente/t107-servir.js');
+const N=+process.argv[2], V=process.argv.slice(3).map(x=>x.split('='));
+(async()=>{ const b=await chromium.launch(), O={}; for(const v of V){v.s=await servir(v[1]);O[v[0]]=[];}
+ for(let i=0;i<N;i++) for(const v of (i%2?[...V].reverse():V)){ const ctx=await b.newContext({viewport:{width:390,height:844}}),p=await ctx.newPage();
+  await p.addInitScript(()=>{localStorage.setItem('bt:me','"Mãe"');localStorage.setItem('bt:ver','9999')}); await p.goto(v.s.url);if(process.env.ESPERA)await p.waitForTimeout(+process.env.ESPERA);
+  const dm=demo(122,Date.now()); await p.evaluate(([recs,settings])=>{setS(settings,true);for(const r of recs)put({...r},true);Object.assign(A,ASK_ACTIONS);openSheet('<div id="askout"></div>')},[dm.recs,{name:'Bebé',dob:dm.settings.dob,meds:dm.settings.meds}]);
+  const cdp=await ctx.newCDPSession(p);await cdp.send('Performance.enable',{timeDomain:'threadTicks'});const M=async()=>(await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='TaskDuration').value*1000;await p.evaluate(()=>1);const m0=await M();
+  const r=await p.evaluate(split=>{const T={};if(split)for(const k of ['vaText','vaOrders','nluParse','askShow','voWords','nluVocab','vaRead'].filter(k=>typeof window[k]==='function')){const f=window[k];window[k]=function(...a){const t=performance.now();try{return f.apply(this,a)}finally{T[k]=(T[k]||0)+performance.now()-t}}}
+    const t=performance.now();askRun('quando mamou?');T.total=performance.now()-t;return T},!!process.env.SPLIT); r.total=(await M())-m0;O[v[0]].push(r); await ctx.close(); }
+ for(const v of V){const L=O[v[0]],ks=[...new Set(L.flatMap(Object.keys))];console.log(v[0],ks.map(k=>{const s=L.map(x=>x[k]||0).sort((a,b)=>a-b);return `${k} med ${s[s.length>>1].toFixed(1)} [${s[s.length>>2].toFixed(0)}-${s[3*s.length>>2].toFixed(0)}]`}).join(' · '))}
+ const B=O[V[0][0]].map(x=>x.total),q=(a,f)=>a[Math.floor(a.length*f)];for(const v of V.slice(1)){const r=O[v[0]].map((x,i)=>x.total/B[i]).sort((a,b)=>a-b),d=O[v[0]].map((x,i)=>x.total-B[i]).sort((a,b)=>a-b);console.log('  '+v[0]+' / '+V[0][0]+': '+((q(r,.5)-1)*100).toFixed(0)+' % ['+((q(r,.25)-1)*100).toFixed(0)+' a '+((q(r,.75)-1)*100).toFixed(0)+'] · '+q(d,.5).toFixed(0)+' ms · melhor em '+d.filter(x=>x<0).length+' de '+d.length)}
+ await b.close();process.exit()})()

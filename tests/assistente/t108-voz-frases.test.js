@@ -47,11 +47,16 @@ const T0 = +new Date('2026-06-10T16:40:00'), LN = ['pt', 'pt-BR', 'en', 'es', 'f
         // uma quantidade com o leite dito é clara: propõe-se como sempre, sem mais perguntas
         await novo(p, 'bottle'); await diz(p, f[3]); r = await ve(p); ok(r.conta === 'bottle' && !r.g && r.rasc === 'feed bottle 90' && !r.q, `${l} «${f[3]}» não faz pergunta nenhuma a mais`, r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     },
+    // o medicamento acabado de dizer sabe-se logo, mesmo antes de haver um momento livre, e não se perde ao sair da app
+    async memoria() {
+      const p = await abre('pt'), r = await p.evaluate(() => { const o = []; qtMem = null; qtNote('dei paracetamol'); o.push(qtNear('bebeu') || []); qtMem = null; qtNote('dei ibuprofeno'); Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); o.push((LS.get('qtMed', null) || { L: [] }).L); return o.map(String); });
+      ok(r[0] === 'Paracetamol', 'lembra-se logo a seguir', r); ok(r[1] === 'Ibuprofeno', 'fica guardado ao sair', r); await p.context().close();
+    },
     // «não bebeu tudo» na gravação contínua
     async continua() {
       const p = await abre('pt'); await novo(p, 'bottle'); let x = ''; await p.evaluate(() => { vaNew(); window.t0 = Date.now(); }); for (const w of 'não bebeu tudo'.split(' ')) { x += (x ? ' ' : '') + w; await p.evaluate(x => vaLive(x, window.t0), x); await p.clock.runFor(300); } await p.clock.runFor(2500); await p.evaluate(x => vaLive(x, window.t0, true), x); await p.evaluate(x => { VT.live = true; lgTalk(x); }, x); await p.clock.runFor(900); const r = await ve(p); ok(r.conta === 'bottle' && !r.g && !r.rasc, 'continua a contar, sem nada por gravar', r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close();
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }
-  console.log(`Frases da 107 por resolver (T-108v10 a 14): ${n - bad}/${n}`); await b.close(); if (srv && srv.close) srv.close(); process.exit(bad ? 1 : 0);
+  console.log(`Frases da 107 por resolver (T-108v10 a 15): ${n - bad}/${n}`); await b.close(); if (srv && srv.close) srv.close(); process.exit(bad ? 1 : 0);
 })();

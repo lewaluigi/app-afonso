@@ -356,10 +356,12 @@ function qtIn(text) {
 }
 const qtJoin = L => { const o = []; for (const n of L) if (n && !o.some(x => mdKey(x) === mdKey(n))) o.push(n); return o.length ? o.slice(0, 4) : ['']; };
 // written on this phone only when the app is closed or left, so that opening it again does not forget
-let qtMem; if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && qtMem) LS.set('qtMed', qtMem); });
-const qtLast = () => { if (qtMem === undefined) qtMem = LS.get('qtMed', null); const x = qtMem; return x && Array.isArray(x.L) && Math.abs(Date.now() - x.t) <= QT_MIN * 60e3 ? x.L : null; };
-function qtKeep(L) { if (L && L.length) qtMem = { L: qtJoin([...L, ...(qtLast() || [])]), t: Date.now() }; }
-const qtNote = text => { try { qtKeep(qtIn(text)); } catch (e) { } };
+let qtMem; if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) qtDue(); if (document.hidden && qtMem) LS.set('qtMed', qtMem); });
+const qtLast = () => { qtDue(); if (qtMem === undefined) qtMem = LS.get('qtMed', null); const x = qtMem; return x && Array.isArray(x.L) && Math.abs(Date.now() - x.t) <= QT_MIN * 60e3 ? x.L : null; };
+function qtKeep(L, t) { if (L && L.length) qtMem = { L: qtJoin([...L, ...(qtLast() || [])]), t: t || Date.now() }; }
+// What was said is kept at once and read right after the answer is on the screen, or before, by whoever needs to know (qtLast)
+let qtWait = []; const qtNote = text => { qtWait.push([text, Date.now()]); if (qtWait.length === 1) setTimeout(qtDue, 0); };
+function qtDue() { while (qtWait.length) { const [x, t] = qtWait.shift(); try { qtKeep(qtIn(x), t); } catch (e) { } } }
 const qtDraft = () => lgCtx && document.body.classList.contains('open') ? lgDraft.filter(r => r.k === 'med').map(r => typeof mdClean === 'function' ? mdClean(r) : r.name || '') : [];
 // the medicines around now, or null
 function qtNear(text) { const D = qtDraft(), L = [...D, ...(qtIn(text) || []), ...(qtLast() || [])]; return L.length ? qtJoin(L) : null; }
@@ -1012,7 +1014,8 @@ const vaFlat = s => vaFold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const VA_PART = 'parte|pagina|separador|zona|seccao|area|part|page|section|tab|seccion|pestana|partie|onglet|rubrique';
 const VA_PLUS = { t: 'horas h am pm meia media', kg: 'quilos quilo kg kilos kilo gramas grama gramos grams grammes', cm: 'cm centimetros centimetres centimeters' };
 function vaRegs(lc) { return VA_X[lc] || (VA_X[lc] = { L: vaRows().map((r, n) => ({ r, n, src: r.p[['pt', 'en', 'es', 'fr'].indexOf(lc)] })).filter(x => x.src), room: new Map(), key: '' }); }
-const VA_SETS = {}, vaSets = lc => VA_SETS[lc] || (VA_SETS[lc] = { cut: new Set(VA_CUT[lc].s.split(' ').map(vaFold)), join: new Set(VA_CUT[lc].j.split(' ').map(vaFold)), drop: new RegExp('(?<![a-z0-9@{\\\\])((?:' + VA_CUT[lc].s.split(' ').map(vaFold).filter(w => /^[a-z]+$/.test(w)).join('|') + ') )(?![?*])', 'g') });
+const VA_SETS = {}, vaSets = lc => VA_SETS[lc] || (VA_SETS[lc] = { cut: new Set(VA_CUT[lc].s.split(' ').map(vaFold)), join: new Set(VA_CUT[lc].j.split(' ').map(vaFold)), drop: new RegExp('(?<![a-z0-9@{\\\\])((?:' + VA_CUT[lc].s.split(' ').map(vaFold).filter(w => /^[a-z]+$/.test(w)).join('|') + ') )(?![?*])', 'g'),
+  go: new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), verbs: new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr: new RegExp('^(?:' + VA_CUT[lc].no + ')(?: |$)'), off: new RegExp('^(?:' + VA_CUT[lc].off + ')$') });
 function vaReady(lc, N) { const X = vaRegs(lc), key = JSON.stringify([N.w, N.m]); if (X.key !== key) { X.key = key; X.N = N; X.names = new Set(N.w.concat(N.m).flatMap(x => x[0].split(' '))); X.room.clear(); for (const x of X.L) x.re = null; } return X; }
 /* Which patterns have a place where this word can be: by its first two letters at the beginning of a word of the pattern, of a verb
    (@x) or of a gap ({k}). It may say yes to one that has not, never no to one that has. */
@@ -1048,14 +1051,14 @@ function vaCut(text, lc) {
    as mãos livres"); "não, …" puts right the one before; "esquece" takes it back. rest: what is no order, for the records. */
 function vaParse(text, o) {
   o = o || {}; const lc = o.lc || vaLc(); text = String(text || '').normalize('NFC'); const out = []; if (!text.trim() || text.length > 4000) { out.rest = text; return out; }
-  const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), C = VA_CUT[lc], n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
+  const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
   // the words of a name ("vitamin D") are never lost, nor do they end a clause
   for (const [f] of N.w.concat(N.m)) { const T = f.split(' '); if (T.length > 1 || f.length > 2) for (let k = 0; k + T.length <= n; k++) if (T.every((t, q) => K[k + q].f === t)) for (let q = 0; q < T.length; q++) K[k + q].cut = K[k + q].join = false; }
   const words = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep && !K[k].join && (!K[k].cut)) w.push(K[k].f); return w.join(' '); };
   const full = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep) w.push(K[k].f); return w.join(' '); };
   // what is only the name of a thing, with no verb, is not an order by itself in three cases: a colour, a day, a boy or a girl told of
   // ("está roxo", "bom dia"), a name spoken to ("mamou, mãe"), and "que fazer?", that is a call for help. The others are weak: see the end
-  const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
+  const { go, verbs, corr, off } = vaSets(lc), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
   // a name alone is somebody being spoken to; "é a Mãe" says who it is
   const bare = (c, w, i, j) => {
     // "troca de mama" is of the breast; who logs is "mamã". And an order about a name that was not found is none
@@ -1074,7 +1077,7 @@ function vaParse(text, o) {
     c.weak = true; return c;
   };
   const hit = (w, i, j) => { if (!w) return null; let L = null; for (const q of new Set(w.split(' '))) { const M = vaRoom(X, lc, q); L = L ? L.filter(x => M.re.test(x.src)) : M.all || (M.all = X.L.filter(x => M.re.test(x.src))); if (!L.length) return null; } for (const x of L) { const m = (x.re || vaMake(x, X, lc)).exec(w); if (m) return bare(vaMade(x, m, N, lc, (w) => { let k = j, q = w.split(' ').length; while (q && k > i) { k--; if (!K[k].sep && !K[k].join && !K[k].cut) q--; } while (k > i && K[k - 1].cut && !K[k - 1].sep) k--; return text.slice(K[k].i, K[j - 1].j); }), w, i, j); } return null; };
-  const verbs = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr = new RegExp('^(?:' + C.no + ')(?: |$)'), off = new RegExp('^(?:' + C.off + ')$'); let verb = '', last = -1;
+  let verb = '', last = -1;
   for (let k = 0; k < n;) {
     if (K[k].sep || K[k].join || !start(k)) { k++; continue; }
     const ends = []; for (let j = k + 1; j <= n && ends.length < 4 && j - k <= 24; j++) if (end(j)) ends.push(j); let got = null, e = -1, fix = false, i0 = k;
@@ -1298,3 +1301,9 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   vafala() { micStart({ btn: $('#sheet [data-a="vafala"]'), quiet: true, onEnd(t) { if (t && t.trim() && vaOpen()) vaHearSheet(t); else if (t && t.trim()) lgSubmit(t, true); } }); }
 });
 if (typeof module === 'object' && module.exports) module.exports = { vaEnd, vaRead, vaShow, vaRest, vaFold, VA_W, vaParse, vaRows, vaCut };
+// Made while nobody is touching the app, a small piece in each pause, so that the first question or sentence does not wait for it
+if (typeof requestIdleCallback === 'function') addEventListener('load', () => {
+  const lc = vaLc(), q = VA_WARM[lc], F = [() => vaSets(lc), () => vaRegs(lc), () => vaMay('x', lc), () => vaMayRun('x', lc), () => vaParse(q[0]), () => vaRead(q[1], { lc, run: [] })];
+  const go = d => { do { try { F.shift()(); } catch (e) { } } while (F.length && d.timeRemaining() > 10); if (F.length) requestIdleCallback(go); }; requestIdleCallback(go);
+});
+const VA_WARM = { pt: ['quando mamou?', 'quando começou o cronómetro?'], en: ['when did she feed?', 'when did the timer start?'], es: ['¿cuándo comió?', '¿cuándo empezó el cronómetro?'], fr: ['quand a-t-il mangé ?', 'quand a commencé le chrono ?'] };
