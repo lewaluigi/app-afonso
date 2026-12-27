@@ -55,9 +55,10 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 'caixa', ['node', A('caixa')]); // (tem o seu próprio servidor e a pasta como argumento: com o endereço nem arrancava)
   add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
   // 107: cronometros
-  app('dados', 't107-crono', { t: 60 }); // T-107a a T-107n: o modelo dos cronómetros, e o que ainda conta fora das somas
+  app('dados', 't107-crono', { t: 60 }); // T-107a a T-107o: o modelo dos cronómetros, e o que ainda conta fora das somas
   // 107 fim: cronometros
   // 107: sincronizacao
+  add('sincronizacao', 't107-dados-sinc-1', ['node', A('t107-dados-sinc'), 'cop,fora,meds,acaso'], { t: 60 }); add('sincronizacao', 't107-dados-sinc-2', ['node', A('t107-dados-sinc'), 'medsVelhas,conta'], { t: 90 }); // T-107p a T-107s: os três casos raros de perda, e com um telemóvel na 104, 105 ou 106
   // 107 fim: sincronizacao
   // 107: temas
   add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
