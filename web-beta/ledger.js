@@ -2423,8 +2423,9 @@ function lgwHear(text) {
   // one answer may fill more than the question: "esquerda, quinze minutos"
   if (e.side && (isBreast || r.k === 'pump')) lgSetSide(r, e.side);
   if (min && (isBreast || r.k === 'tummy' || r.k === 'pump')) lgSetMin(r, min.v);
-  if (ml || a.f === 'ml') r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
+  const r0 = { ...r }; if (ml || a.f === 'ml') r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
   if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) r.ml = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v;
+  if (r0.ml > 0 && typeof qtHold === 'function') qtHold(r, r0); // ("cinco ml" said to «Que leite?»: the 120 are not lost)
   if (e.milk && isFeed && r.m === 'bottle') r.milk = e.milk;
   switch (a.f) {
     case 'type': if ((e.kinds || []).includes('bottle') || ml) r.m = 'bottle'; else if ((e.kinds || []).includes('solid')) r.m = 'solid'; else if ((e.kinds || []).includes('breast') || e.side || /\b(mama|peito|breast|pecho|sein)\b/.test(n)) { r.m = 'breast'; if (e.side) lgSetSide(r, e.side); if (min) lgSetMin(r, min.v); } else return no(); break;

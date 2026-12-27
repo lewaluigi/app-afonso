@@ -314,7 +314,7 @@ let QT_R = {}; const qtR = l => QT_R[l] || (QT_R[l] = (W => { const N = `(?:${W.
   a: /(?<=[ ])(\d+(?:p\d+)?)((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)(?: (ml|mls|mililitros?|millilit(?:re|er)s?|millilitres?|oz|ounces?|oncas?|onzas?|onces?)(?= ))?((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)/g,
   drops: /^ (?:gotas?|gotinhas?|gotitas?|goticas?|drops?|gouttes?)(?= )/, side: new RegExp('^(?: (?:' + QT_F + '|' + N + '|peitos?|mamas?|lados?|esquerd[ao]|direit[ao]|breasts?|sides?|left|right|both|from|on|at|pechos?|tetas?|izquierd[ao]|derech[ao]|seins?|cotes?|gauche|droite?|no|na|por|por|en|du|au|with|com|con|avec|foram|foi|eram|fueron|fue|were|was|got|i))* $'),
   other: /^ (?:mg|mcg|miligramas?|miligramos?|milligram\w*|ui|iu|unidades?|units?|unites?|h|horas?|hours?|heures?|min|mins|minutos?|minutes?|segundos?|seconds?|secondes?|dias?|days?|jours?|graus|grados|degres|degrees|kg|kilos?|quilos?|gramas?|gramos?|grams?|grammes|g|cm|comprimidos?|tablets?|vezes|times|veces|fois)(?= )/,
-  drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
+  drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), told: r(` (?:${W.m})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
 // (without the repairs of vozFix, which makes "setenta e cinco" a bottle: only what was said counts here)
 const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(\d+) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, '$1p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
 // The amounts of a text that may be milk: [{ v, u: the unit said, nm: do its own words say that it is }]
@@ -324,7 +324,7 @@ function qtRead(text) {
     if (R.drops.test(z)) { if (v > 0) out.push({ v, u: 'gt', nm: false }); continue; } // (drops are never milk, and the amount of a bottle may have come from them)
     if (R.other.test(z) || v === 1 && !u || !(v > 0)) continue; const near = a.slice(a.lastIndexOf(',') + 1), stop = R.stop.test(near) || R.stop.test(b.split(',')[0]);
     // the same sentence speaks of milk, of nothing that ended and of no medicine, with no "dei" in between: "bebeu o leitinho todo, deixa ver, foram 90". Not as small as a dose
-    const all = a + '0' + b, last = R.milky.exec(a), pump = R.pump.exec(a), wide = (v > 15 || u === 'oz') && last && (R.said.test(a) || pump && R.side.test(a.slice(pump[0].length).replace(/,/g, ' ').replace(/ +/g, ' '))) /* ("tirei a fralda, 18 ml", "o biberão já está, 18 ml": not of milk) */ && !a.slice(last[0].length).split(' ').some(w => MD_GAVE[mdL()].test(w) && !(w === 'deu' && R.pumped.test(a))) && !R.stop.test(all) && !MD_GEN[mdL()].test(all) && !mdNamed(all).list.some(m => !m.odd);
+    const all = a + '0' + b, last = R.milky.exec(a), pump = R.pump.exec(a), wide = (v > 15 || u === 'oz') && (last || v > 30 && R.told.test(b)) && (R.said.test(a) || v > 30 || u === 'oz' || pump && R.side.test(a.slice(pump[0].length).replace(/,/g, ' ').replace(/ +/g, ' '))) /* ("tirei a fralda, 18 ml", "o biberão já está, 18 ml": as small as a dose, and not said to be milk. "biberão às oito, uns cem": no dose is that big) */ && (v > 30 && R.told.test(b) || !a.slice(last ? last[0].length : 0).split(' ').some(w => MD_GAVE[mdL()].test(w) && !(w === 'deu' && R.pumped.test(a)))) && !R.stop.test(all) && !MD_GEN[mdL()].test(all) && !mdNamed(all).list.some(m => !m.odd);
     const med = /^ (?:de|do|da|d|del|du|of|para|for) /.test(b) && !!qtIn(b.trim().split(' ').slice(0, 5).join(' ').split(',')[0]);
     out.push({ v, u, nm: R.after.test(b) || !stop && R.next.test(b) || !med && (wide || R.drank.test(a) || R.drew.test(near) || R.of.test(near) || !stop && R.by.test(near)) }); }
   return out;
@@ -352,13 +352,18 @@ function qtLoose(r) {
   return A.length > 0 && !A.some(q => q.nm) && !!qtNear(qtWords(r));
 }
 const qtWords = r => mdSaid() + (r._qt ? '. ' + r._qt : ''), qtOf = r => qtRead(qtWords(r)).filter(q => [q.v, q.v * 29.5735].some(v => Math.abs(v - r.ml) < 0.6)), qtDrops = r => { const A = qtOf(r); return A.length > 0 && A.every(q => q.u === 'gt'); };
+// the amount of r was just replaced by words that do not say it is milk: the one it had (o: the record before) is kept until that is answered
+function qtHold(r, o) {
+  if (r.ml === o.ml) return false; delete r._mdmilk; delete r._ml0; delete r._qt0; if (!qtLoose(r)) return false;
+  if (o._ml0) { r._ml0 = o._ml0; r._qt0 = o._qt0; } else if (o.ml > 0) { r._ml0 = o.ml; r._qt0 = o._qt; } return true;
+}
 /* An amount alone, said over the list with a medicine in it ("cinco ml", "18 ml"): it may be the milk of the list, more milk, or the dose. It is
    asked at once, and until it is answered nothing that was right is lost: the amount the milk had is kept in _ml0. vf0: the correction as it was */
 function qtList(text, vf0) {
   const near = lgCtx && lgDraft.some(r => r.k === 'med'), D = near ? lgDraft.map(r => [r, { ...r }]) : [], done = vf0(text); if (!done || !near || !lgCtx) return done;
   const A = qtRead(text), ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); }; if (A.length !== 1 || A[0].nm) return done;
   for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
-    if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { delete r._mdmilk; r._qt = text; if (o._ml0) { r._ml0 = o._ml0; r._qt0 = o._qt0; } else if (o.ml > 0) { r._ml0 = o.ml; r._qt0 = o._qt; } if (qtLoose(r)) return ask(i); }
+    if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; if (qtHold(r, o)) return ask(i); }
     if (r.k === 'med' && r.dose !== o.dose && !mdNamed(text).list.length) { // (with "não" or "afinal" it is a correction of the dose, which is still to be chosen)
       if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
       put(r, o); lgDraft.push({ k: 'feed', m: 'bottle', ml: qtMlOf(A[0]), ts: Date.now(), _t: 1, _qt: text, _qn: 1 }); return ask(lgDraft.length - 1); } }
