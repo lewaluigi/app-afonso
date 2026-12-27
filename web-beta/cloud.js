@@ -43,6 +43,10 @@ const cSent = b => LS.get('cs:' + b, {});
 // as changed by every change made: the last action stays. A record written by a version of the app that does not keep the
 // list counts as changed whole, except over what was changed here and not sent yet.
 // The names of the values: "ml", "mods/feed" (a setting inside another), "meds/id" and "carers/name" (each one by itself).
+// Inside a medicine each field has its own hour too ("meds/id/at"), so that one phone can change the hour and another the interval
+// (T-107r). Up to 106 a medicine is one value only, "meds/id": it still gets the hour of its last change, and "meds/id/$" says that
+// the hours of the fields are of that very change. When it is not, a version that does not keep them changed the medicine after,
+// and they are all of then. "meds/id/*": the hour of the fields that have none of their own.
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const vtOf = r => isObj(r.vt) && r.vt.$ === r.u && r.vt._ >= 0 ? r.vt : { _: r.u || 0 };
 const vtGet = (t, p) => { const q = p.indexOf('/'); let v = Math.max(t[p] || 0, t._ || 0, q > 0 && t[p.slice(0, q)] || 0); if (q < 0) for (const n in t) if (n.startsWith(p + '/')) v = Math.max(v, t[n]); return v; };
@@ -58,11 +62,27 @@ function vtVals(a, b) { // the values of both, by name: Map name -> [value in a,
   if (!out.has('x')) add('x', undefined, undefined);
   return out;
 }
+const vtSub = t => Object.keys(t).filter(p => /^meds\/[^/]+\//.test(p));
+const vtMed = (t, id) => { const p = 'meds/' + id; return t[p] > 0 && t[p + '/$'] === t[p]; }; // are the hours of its fields known?
+const vtMedF = (t, id, f) => { const p = 'meds/' + id; return vtMed(t, id) ? Math.max(t._ || 0, t.meds || 0, t[p + '/*'] || 0, f !== '*' && t[p + '/' + f] || 0) : vtGet(t, p); };
+const vtMedCut = (t, id) => { for (const n of vtSub(t)) if (n.startsWith('meds/' + id + '/')) delete t[n]; };
+const medFields = (...a) => { const o = ['id', 'name', 'everyH', 'at', 'on'], K = new Set(a.flatMap(m => m ? Object.keys(m) : [])); return [...o.filter(f => K.has(f)), ...[...K].filter(f => !o.includes(f)).sort()].filter(f => f !== 'id' && f !== '$' && f !== '*'); };
+// (a record with more than 400 hours loses them all in clean(): with very many medicines, each one goes back to a single hour)
+const vtFit = t => { if (Object.keys(t).length > 320) for (const n of vtSub(t)) delete t[n]; };
 function edNote(was, r) { // a change made here: r replaces was
-  if (!syncCfg || !syncCfg.cloud || VIEWER()) { delete r.vt; return; }
+  // (out of the family for now, the hours go on being kept: coming back, what the others changed meanwhile stays too, T-107q)
+  if (VIEWER() || !(syncCfg ? syncCfg.cloud : LS.get('famWas', ''))) { delete r.vt; return; }
   if (!was) { delete r.vt; return; } const t = { ...vtOf(was) }; delete t['!']; // (new, or changed in place, with nothing to compare: all of it is of now)
-  for (const [p, [x, y]] of vtVals(was, r)) if (!sameV(x, y)) t[p] = r.u;
-  t.x = t.$ = r.u; r.vt = t;
+  for (const [p, [x, y]] of vtVals(was, r)) if (!sameV(x, y)) {
+    if (r.k === 'settings' && p.startsWith('meds/')) {
+      const id = p.slice(5); if (!isObj(x) || !isObj(y)) vtMedCut(t, id); else {
+        if (!vtMed(t, id)) { const base = vtGet(t, p); vtMedCut(t, id); t[p + '/*'] = base; }
+        for (const f of medFields(x, y)) if (!sameV(x[f], y[f])) t[p + '/' + f] = r.u; t[p + '/$'] = r.u;
+      }
+    }
+    t[p] = r.u;
+  }
+  vtFit(t); t.x = t.$ = r.u; r.vt = t;
 }
 const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
 // Joins what this phone has (mine) with what came. Returns mine, came, or a new record with something of both.
@@ -71,12 +91,25 @@ function edMerge(mine, came, sent) {
   const V = vtVals(mine, came), a = { ...vtOf(mine) }, b = vtOf(came), u = Math.max(mine.u || 0, came.u || 0) + 1, js = x => x === undefined ? '' : JSON.stringify(x);
   if (isObj(mine.vt) && mine.vt.$ === mine.u && !(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these (one of version 101 here says nothing of each value: the last change wins, as there)
   const w = new Map(); let nM = 0, nC = 0; // w: 1 mine, -1 the other's, 0 the same value
-  const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 };
+  const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 }, mixM = new Map(), subs = new Set(); // mixM: medicines with fields of both
   for (const [p, [x, y]] of V) {
+    const id = mine.k === 'settings' && p.startsWith('meds/') ? p.slice(5) : '';
+    if (id && isObj(x) && isObj(y) && (vtMed(a, id) || vtMed(b, id))) {
+      const p1 = vtGet(a, p), p2 = vtGet(b, p), M = { id }; let m = 0, c = 0, d1 = 0, d2 = 0; subs.add(id);
+      const base = Math.max(vtMedF(a, id, '*'), vtMedF(b, id, '*')), F = new Set(medFields(x, y)); for (const n of [...vtSub(a), ...vtSub(b)]) if (n.startsWith(p + '/') && !/\/[$*]$/.test(n)) F.add(n.slice(p.length + 1));
+      for (const f of F) {
+        const t1 = vtMedF(a, id, f), t2 = vtMedF(b, id, f), t = Math.max(t1, t2), e = sameV(x[f], y[f]), one = e || (t1 !== t2 ? t1 > t2 : js(x[f]) > js(y[f])), v = one ? x[f] : y[f];
+        if (v !== undefined) M[f] = v; if (!e) one ? m++ : c++; if (t > base && t > at._) at[p + '/' + f] = t; if (t > t2) d1++; if (t > t1) d2++;
+      }
+      if (base > at._) at[p + '/*'] = base; if (base > vtMedF(b, id, '*')) d1++; if (base > vtMedF(a, id, '*')) d2++;
+      if (m) nM++; if (c) nC++; if (d1) nM++; if (d2) nC++;
+      const v = m && c ? 2 : m ? 1 : c ? -1 : 0, W = v === 2 || v === 1 && p1 <= p2 || v === -1 && p2 <= p1 ? u : Math.max(p1, p2); // a value that is not of the last change is a change of now, or 106 would not take it
+      if (W > p2) nM++; if (W > p1) nC++; if (W > at._) at[p] = at[p + '/$'] = W; if (v === 2) mixM.set(p, M); w.set(p, v); continue;
+    }
     const p1 = vtGet(a, p), p2 = vtGet(b, p), eq = sameV(x, y), v = eq ? 0 : p1 !== p2 ? (p1 > p2 ? 1 : -1) : js(x) > js(y) ? 1 : -1; w.set(p, v);
     const t = Math.max(p1, p2); if (t > at._) at[p] = t; if (v === 1 || t > p2) nM++; if (v === -1 || t > p1) nC++;
   }
-  for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (!V.has(p) && !['_', '$', '!'].includes(p)) { // taken out on both sides: when, or a phone that still has it would put it back
+  for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (!V.has(p) && !['_', '$', '!'].includes(p) && !(mine.k === 'settings' && /^meds\/[^/]+\//.test(p) && subs.has(p.split('/')[1]))) { // taken out on both sides: when, or a phone that still has it would put it back
     const p1 = vtGet(a, p), p2 = vtGet(b, p), t = Math.max(p1, p2); if (t > at._) at[p] = t; if (t > p2) nM++; if (t > p1) nC++; }
   if (!nM && !nC) return (came.u || 0) > (mine.u || 0) || came.u === mine.u && js({ ...mine, vt: 0 }) !== js({ ...came, vt: 0 }) ? came : mine;
   const x = w.get('x') > 0 ? mine.x : came.x;
@@ -84,7 +117,7 @@ function edMerge(mine, came, sent) {
   if (!nM && came.u >= mine.u) return came;
   if (!nC && mine.u > came.u) return mine;
   const late = mine.u !== came.u ? mine.u > came.u : js([mine.by, ...[...V.keys()].sort().map(p => V.get(p)[0])]) > js([came.by, ...[...V.keys()].sort().map(p => V.get(p)[1])]), L = late ? mine : came, o = { id: mine.id, k: mine.k };
-  const val = p => { const [m, c] = V.get(p); return w.get(p) > 0 ? m : c; };
+  const val = p => { if (mixM.has(p)) return mixM.get(p); const [m, c] = V.get(p); return w.get(p) > 0 ? m : c; };
   for (const k of new Set([...Object.keys(L), ...Object.keys(mine), ...Object.keys(came)])) {
     if (['id', 'k', 'u', 'vt', 'anc'].includes(k)) continue; if (k === 'by') { if (L.by) o.by = L.by; continue; }
     if (V.has(k)) { const v = val(k); if (v !== undefined) o[k] = v; continue; }
@@ -102,7 +135,7 @@ function edMerge(mine, came, sent) {
     if (o.k === 'feed' && (o.m || 'breast') === 'breast' && !o.segs && o.end && sum2 > 0 && o.end !== o.ts + sum2 * MIN) { o.end = o.ts + sum2 * MIN; at.end = u; }
     if (T.includes('segs') || T.includes('dur') || o.end != null && !(o.end > o.ts)) from(top(a) !== top(b) ? (top(a) > top(b) ? mine : came) : late ? mine : came);
   }
-  o.u = at.$ = u; o.vt = at; return clean(o) || came;
+  vtFit(at); o.u = at.$ = u; o.vt = at; return clean(o) || came;
 }
 const REC_MAX = 120000; // the same limit as rec_push in supabase/schema.sql
 const bigHtml = () => { const n = LS.get('recBig', []).length; return n ? `<div class="alert amber" id="rec-big" data-t><b>${tr('Há registos grandes demais para a família')}</b>${tx(n === 1 ? '{a} registo fica só neste telemóvel. Continua na cópia de segurança.' : '{a} registos ficam só neste telemóvel. Continuam na cópia de segurança.', { a: n })}</div>` : ''; };

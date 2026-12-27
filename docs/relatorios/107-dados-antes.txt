@@ -1,0 +1,38 @@
+✗ T-107p: logo ao repor ficam as duas mudanças · [[100,"bolsou"],[77,"n1"]]
+✗ T-107p: e nos dois telemóveis, p primeiro · [[100,"bolsou"],[100,"bolsou"],[77,"do outro"],[77,"do outro"]]
+✓ T-107p: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107p: logo ao repor ficam as duas mudanças · [[100,"bolsou"],[77,"n1"]]
+✗ T-107p: e nos dois telemóveis, q primeiro · [[100,"bolsou"],[100,"bolsou"],[77,"do outro"],[77,"do outro"]]
+✓ T-107p: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107p: o que a cópia preenche não desfaz o que o outro mudou · [["f","Bia",9],["f","Bia",9]]
+✓ T-107p perfil: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107p: a cópia antiga não recua nada, e diz o que foi apagado
+✓ T-107p antiga: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107q: desligado, o outro mudou depois, 1 mudança(s): ficam todas
+✓ T-107q: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107q: desligado, o outro mudou depois, 2 mudança(s): ficam todas · [[120,"n0","breast"],[120,"n0","breast"]]
+✓ T-107q: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107q: desligado, o outro mudou antes, 1 mudança(s): ficam todas · [[120,"n0","formula"],[120,"n0","formula"]]
+✓ T-107q: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107q: desligado, o outro mudou antes, 2 mudança(s): ficam todas · [[120,"n0","breast"],[120,"n0","breast"]]
+✓ T-107q: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107r um: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r um: ficam todas as mudanças do medicamento · [["Vitamina D","09:00",12,true],["Vitamina D","09:00",12,true]]
+✓ T-107r um, outra vez: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r um: do mesmo campo fica o último · [["Vitamina D","07:00",8,true],["Vitamina D","07:00",8,true]]
+✓ T-107r um, tirado: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107r um: tirado depois, sai dos dois
+✓ T-107r junto: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r junto: ficam todas as mudanças do medicamento · [["Vitamina D","09:00",12,true],["Vitamina D","09:00",12,true]]
+✓ T-107r junto, outra vez: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r junto: do mesmo campo fica o último · [["Vitamina D","07:00",8,true],["Vitamina D","07:00",8,true]]
+✓ T-107r junto, tirado: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107r junto: tirado depois, sai dos dois
+✓ T-107r tres: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r tres: ficam todas as mudanças do medicamento · [["Vitamina D3","09:00",24,true],["Vitamina D3","09:00",24,true],["Vitamina D3","09:00",24,true]]
+✓ T-107r tres, outra vez: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✗ T-107r tres: do mesmo campo fica o último · [["Vitamina D3","07:00",8,true],["Vitamina D3","07:00",8,true],["Vitamina D3","07:00",8,true]]
+✓ T-107r tres, tirado: param de enviar e ficam iguais, no ecrã, no disco e no servidor
+✓ T-107r tres: tirado depois, sai dos dois
+✗ T-107r: 400 histórias ao calhas: tudo igual em todos, e nenhum campo recua · [[0,"bat","08:01",[24000,"00:07"],[[0,"b","name",7000],[2,"b","at",8000],[0,"a","everyH",9000],[0,"b","on",14000],[0,"a","nova",17000],[0,"a","on",18000],[2,"b","on",23000],[0,"b","at",24000],[0,"b","name",26000],[0,"a","at",29000],[2,"b","name",31000],[1,"a","name",33000],[1,"a","everyH",35000]]],[0,"anova",null,[17000,"nova17000"],[[0,"b","name",7000],[2,"b","at",8000],[0,"a","everyH",9000],[0,"b","on",14000],[0,"a","nova",17000],[0,"a","on",18000],[2,"b","on",23000],[0,"b","at",24000],[0,"b","name",26000],[0,"a","at",29000],[2,"b","name",31000],[1,"a","name",33000],[1,"a","everyH",35000]]],[0,"aon",true,[18000,false],[[0,"b","name",7000],[2,"b","at",8000],[0,"a","everyH",9000],[0,"b","on",14000],[0,"a","nova",17000],[0,"a","on",18000],[2,"b","on",23000],[0,"b","at",24000],[0,"b","name",26000],[0,"a","at",29000],[2,"b","name",31000],[1,"a","name",33000],[1,"a","everyH",35000]]],965]
+22/37
