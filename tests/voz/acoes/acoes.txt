@@ -54,7 +54,7 @@ new:growth | confirma | pesa cinco quilos e duzentos
 new:sym | confirma | está com o nariz entupido
 new:stash | confirma | guarda 90 ml de leite no frigorífico
 new:appt | confirma | marca uma consulta para sexta às dez
-new:mile | confirma | hoje sorriu pela primeira vez
+new:mile | confirma | regista um marco
 lgeditok:* | passo | guarda a correção
 msback | passo | volta à folha da medida
 addq | confirma | aponta uma pergunta para a consulta: quando começa a sopa
@@ -114,8 +114,8 @@ mdnodose | passo | sem dose
 mdother | passo | foi outra dose
 mdover | passo | foi a outra hora
 mdmore | passo | mostra os outros campos do medicamento
-mdadd:* | confirma | junta esse medicamento
-mdask:* | confirma | regista esse medicamento
+mdadd:* | passo | junta esse medicamento
+mdask:* | passo | regista esse medicamento
 mdback | passo | volta aos registos
 ## Assistente
 openask | logo | abre as perguntas
@@ -124,7 +124,7 @@ asksend | logo | a que horas foi a última fralda
 asknext:* | logo | mostra outra pergunta parecida
 askex | logo | dá-me um exemplo de pergunta
 askclear | logo | limpa a pergunta
-askadd | logo | junta esta pergunta à lista da consulta
+askadd | logo | guarda esta pergunta para a consulta
 askact | passo | sim, faz isso
 askmore | logo | mostra o resto da resposta
 askother | passo | não era isso que eu queria saber
@@ -138,10 +138,10 @@ askforget | confirma | esquece o que aprendeste comigo
 askforgetok | passo | sim, esquece
 missclear | confirma | apaga a lista do que não percebeste
 misscopy | dedo | copia a lista do que não percebeste
-asub:tips | logo | mostra as sugestões
-asub:ask | logo | abre o assistente
+asub:tips | logo | mostra as sugestões de hoje
+asub:ask | logo | abre a página das perguntas
 asub:guide | logo | abre o guia
-totips | logo | abre os conselhos para hoje
+totips | logo | mostra todas as sugestões
 gtopic | logo | mostra os temas do guia
 gtopic:Alimentação | logo | mostra o guia da alimentação
 gtopic:Cuidados diários | logo | mostra o guia dos cuidados diários
@@ -180,13 +180,13 @@ grp:c | logo | mostra os gráficos desde a última consulta
 grnav:-1 | logo | mostra a semana anterior nos gráficos
 grnav:1 | logo | mostra a semana seguinte nos gráficos
 grgrow | logo | vai dos gráficos para o peso
-govisit | logo | leva-me às consultas
-morehealth | logo | mostra registos de saúde mais antigos
+govisit | logo | abre a ficha das consultas
+morehealth | logo | mostra mais registos de saúde
 stoolcard | logo | mostra as cores do cocó
 urgent | logo | quando devo procurar ajuda urgente
 emcard | logo | o que digo ao telefone numa emergência
 emloc | dedo | diz-me onde estou para a emergência
-msub | logo | volta às definições
+msub | logo | mostra todas as definições
 msub:baby | logo | abre os dados do bebé
 msub:data | logo | abre os dados e cópias
 msub:family | logo | abre a família
@@ -204,7 +204,6 @@ dawn | logo | liga o modo madrugada; desliga o modo madrugada
 settheme:day | logo | muda para o tema de dia
 settheme:night | logo | muda para o tema de noite
 settheme:auto | logo | põe o tema automático
-settheme:* | logo | muda para o tema azul
 setsize | logo | põe a letra normal
 setsize:l | logo | põe a letra maior
 setsize:xl | logo | põe a letra muito grande
@@ -220,7 +219,7 @@ addmed | confirma | acrescenta um medicamento aos lembretes
 campo:askAlerts | logo | desliga os avisos do assistente
 campo:askNew | logo | desliga o assistente novo
 campo:awake | logo | não deixes o ecrã apagar
-campo:deep | logo | desliga as respostas aprofundadas
+campo:deep | logo | tira o ainda mais escuro
 campo:handsFree | logo | liga as mãos livres
 campo:carers | confirma | acrescenta a Avó a quem cuida
 campo:gapH | logo | avisa quando passarem quatro horas sem comer
@@ -239,7 +238,7 @@ campo:solids | logo | liga os sólidos
 campo:dob | confirma | nasceu a 13 de setembro
 campo:bw | confirma | nasceu com três quilos e duzentos
 campo:bl | confirma | nasceu com cinquenta centímetros
-campo:mdone | confirma | já se senta sozinho
+campo:mdone | confirma | marca um marco como feito
 campo:name | confirma | muda o nome do bebé
 campo:done | logo | a consulta já foi feita
 campo:select-one | logo | muda a língua para inglês
@@ -266,7 +265,7 @@ pdf:week | dedo | faz o PDF da semana
 export:json | confirma | exporta todos os dados
 export:csv | confirma | exporta para uma folha de cálculo
 sharelink | logo | quero uma ligação para o pediatra
-sharemake | confirma | cria a ligação para o pediatra
+sharemake | confirma | cria já a ligação
 sharecopy:* | dedo | copia a ligação para o pediatra
 sharesend:* | dedo | envia a ligação ao pediatra
 sharedel:* | confirma | apaga a ligação do pediatra
@@ -291,8 +290,8 @@ linkjoin:* | passo | entra neste bebé
 pjtry | logo | tenta outra vez entrar na família
 qrread | dedo | lê o código QR
 qrpaste | dedo | quero colar o código de convite
-invapp | dedo | abre o convite na app
-invcopy | dedo | copia o código do convite
+invapp | passo | abre o convite na app
+invcopy | passo | copia o código do convite
 invweb | passo | continua no navegador
 viewer | logo | quero só ver
 viewjoin | confirma | entra só para ver
@@ -307,14 +306,14 @@ recdel | confirma | apaga o acesso de recuperação
 recdelok | passo | sim, apaga o acesso
 gask:get | dedo | recupera a família com a conta Google
 gask:save | dedo | guarda a família na conta Google
-gget | dedo | mostra a família da conta Google
-gsave | dedo | guarda na conta Google
+gget | passo | mostra a família da conta Google
+gsave | passo | guarda na conta Google
 ggetok | passo | sim, recupera da conta Google
 gsaveok | passo | sim, guarda na conta Google
 gdel | confirma | apaga o que está na conta Google
-gdelgo | dedo | entra na conta Google para apagar
+gdelgo | passo | entra na conta Google para apagar
 gdelok | passo | sim, apaga da conta Google
-gswap:* | dedo | usa outra conta Google
+gswap:* | passo | usa outra conta Google
 ghmove | confirma | passa os registos para a sincronização nova
 ghmovego:* | passo | sim, passa os registos
 ghstay | confirma | fica na sincronização antiga
@@ -341,9 +340,9 @@ impcancel | passo | cancela a importação
 impforce | passo | importa mesmo assim
 impsame | passo | importa, é o mesmo bebé
 impasnew | passo | importa como bebé novo
-svoffer | logo | vê se há dados para recuperar
+svoffer | passo | vê se há dados para recuperar
 svopen | logo | quero recuperar dados
-svget:* | confirma | recupera este bebé
+svget:* | confirma | recupera o bebé apagado
 svnew:* | confirma | recupera como bebé novo
 svnow:* | confirma | apaga de vez os dados deste bebé
 svone:* | confirma | repõe este registo
@@ -353,14 +352,14 @@ svskip | confirma | continua sem recuperar
 svtrash | logo | mostra os registos apagados
 svtrash:* | logo | mostra mais registos apagados
 svundel | confirma | repõe os registos apagados
-svback | logo | volta à recuperação
+svback | passo | volta à recuperação
 ## Voz e microfone
 voice | dedo | começa a ditar
 lgmic | dedo | quero falar
 askmic | dedo | quero perguntar a falar
-lgwmic | dedo | quero responder a falar
-vamic | dedo | quero responder a falar ao cronómetro
-vfmic | dedo | fala outra vez
+lgwmic | passo | quero responder a falar
+vamic | passo | quero responder a falar ao cronómetro
+vfmic | passo | fala outra vez
 cvstop | passo | já está, acabei de falar
 cvcancel | passo | cancela a gravação
 micvosk | logo | escolhe como a app ouve
@@ -371,7 +370,7 @@ voskstop:* | logo | para de descarregar a voz
 voskwant:* | logo | descarrega a voz quando houver Wi-Fi
 micdl | confirma | descarrega o reconhecimento do telemóvel
 micdiag | logo | verifica o microfone
-mictest | dedo | experimenta o microfone
+mictest | logo | testa a minha voz
 micprobe | logo | vê o que o reconhecimento aceita
 micxreset | logo | volta a experimentar tudo no microfone
 miccopy | dedo | copia o diagnóstico do microfone
@@ -385,7 +384,7 @@ lgmisses | logo | mostra os registos que não percebeste
 lgmissclear | confirma | apaga a lista dos registos mal percebidos
 ## Ajuda, diagnóstico e versão
 feedback | logo | quero dar uma opinião
-fbsend | dedo | envia a opinião
+fbsend | passo | envia a opinião
 nanosheet | logo | mostra a inteligência do telemóvel
 nanodl | confirma | descarrega o modelo do telemóvel
 nanotest | logo | experimenta o modelo do telemóvel

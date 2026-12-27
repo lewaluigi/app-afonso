@@ -1,0 +1,248 @@
+# Frases de DESENVOLVER das ações (107, ponto 43). Mesmo formato de acoes-avaliar.txt; «a + b» são duas ordens na mesma frase.
+q:nappy | regista uma fralda
+q:temp | quero registar a temperatura
+q:med | quero registar um medicamento
+q:note | quero escrever uma nota
+undo | anula; não era isso; desfaz
+repbottle | repete o último biberão; outro biberão igual
+morelog | mostra mais registos
+addpast | quero acrescentar um registo antigo
+askopen | quero fazer uma pergunta
+who | quem está a registar?
+babies | mostra os bebés
+babygo | muda para o outro bebé
+babyadd | adiciona um bebé
+babydel | remove este bebé do telemóvel
+handok | já vi o que aconteceu enquanto estive fora
+askalertseen | já vi este aviso
+install | instala a app
+hideinstall | não mostres mais o convite para instalar
+new:stash | guarda 90 ml de leite no frigorífico
+new:appt | marca uma consulta para sexta às dez
+new:mile | regista um marco
+addq | aponta uma pergunta para a consulta: quando começa a sopa
+bag | mostra um saco de leite da reserva
+baguse:used | usei o saco de leite mais antigo
+baguse:freezer | passa o saco de leite para o congelador
+baguse:thawed | descongelei um saco de leite
+baguse:disc | deita fora o saco de leite mais antigo
+edit | corrige o último registo; abre a última fralda
+delask | apaga o último registo; apaga a última fralda
+msopen | abre a medida que parece errada
+msnew | quero medir outra vez
+lgundo | anula o que acabei de guardar
+openask | abre as perguntas
+askex | dá-me um exemplo de pergunta
+askclear | limpa a pergunta
+askadd | guarda esta pergunta para a consulta
+askmore | mostra o resto da resposta
+askspeak | lê a resposta em voz alta
+askmisses | mostra o que o assistente não percebeu
+askmiss | aponta que não percebeste
+askforget | esquece o que aprendeste comigo
+missclear | apaga a lista do que não percebeste
+misscopy | copia a lista do que não percebeste
+asub:tips | mostra as sugestões de hoje
+asub:ask | abre a página das perguntas
+asub:guide | abre o guia
+totips | mostra todas as sugestões
+gtopic | mostra os temas do guia
+gtopic:Alimentação | mostra o guia da alimentação
+gtopic:Cuidados diários | mostra o guia dos cuidados diários
+gtopic:Desenvolvimento | mostra o guia do desenvolvimento
+gtopic:Fraldas | mostra o guia das fraldas
+gtopic:Leite e extração | mostra o guia do leite e da extração
+gtopic:Pais | mostra o guia dos pais
+gtopic:Saúde | mostra o guia da saúde
+gtopic:Sono | mostra o guia do sono
+kb | como se conserva o leite
+tab:home | abre o Hoje; volta ao início
+tab:hist | abre o Diário
+tab:health | abre o separador do bebé
+tab:chart | abre os conselhos
+tab:more | abre o Mais; abre as definições
+tabhist | mostra o dia de hoje no Diário
+hsub:day | mostra o Diário por dia
+hsub:clock | mostra o relógio do dia
+hsub:week | mostra os gráficos da semana
+day:-1 | mostra o dia anterior; mostra o dia de ontem
+day:1 | mostra o dia seguinte
+sub:log | mostra os registos de saúde
+sub:growth | abre o crescimento
+sub:stash | abre a reserva de leite
+sub:appts | mostra as consultas
+sub:miles | mostra as etapas
+gtab:kg | mostra o gráfico do peso
+gtab:cm | mostra o gráfico do comprimento
+gtab:hc | mostra o gráfico do perímetro da cabeça
+grp:1 | mostra os gráficos de um dia
+grp:7 | mostra os gráficos de sete dias
+grp:14 | mostra os gráficos de catorze dias
+grp:30 | mostra os gráficos de trinta dias
+grp:c | mostra os gráficos desde a última consulta
+grnav:-1 | mostra a semana anterior nos gráficos
+grnav:1 | mostra a semana seguinte nos gráficos
+grgrow | vai dos gráficos para o peso
+govisit | abre a ficha das consultas
+morehealth | mostra mais registos de saúde
+stoolcard | mostra as cores do cocó
+urgent | quando devo procurar ajuda urgente
+emcard | o que digo ao telefone numa emergência
+emloc | diz-me onde estou para a emergência
+msub | mostra todas as definições
+msub:baby | abre os dados do bebé
+msub:data | abre os dados e cópias
+msub:family | abre a família
+msub:help | abre a ajuda
+msub:lang | abre a língua e as unidades
+msub:mods | abre os módulos
+msub:phone | abre as opções deste telemóvel
+msub:remind | abre os lembretes
+about | o que faz esta app
+news | mostra as novidades
+demo | abre a demonstração
+demoexit | sai da demonstração
+dawn | liga o modo madrugada; desliga o modo madrugada
+settheme:day | muda para o tema de dia
+settheme:night | muda para o tema de noite
+settheme:auto | põe o tema automático
+setsize | põe a letra normal
+setsize:l | põe a letra maior
+setsize:xl | põe a letra muito grande
+setsex:f | é uma menina
+setsex:m | é um menino
+setdob | define a data de nascimento
+setshift | tira o turno da noite
+setshift | o turno da noite é do Pai
+notif | liga as notificações
+addmed | acrescenta um medicamento aos lembretes
+campo:askAlerts | desliga os avisos do assistente
+campo:askNew | desliga o assistente novo
+campo:awake | não deixes o ecrã apagar
+campo:deep | tira o ainda mais escuro
+campo:handsFree | liga as mãos livres
+campo:carers | acrescenta a Avó a quem cuida
+campo:gapH | avisa quando passarem quatro horas sem comer
+campo:gapWeeks | usa esse aviso até às seis semanas
+campo:wetMin | avisa com menos de seis fraldas molhadas
+campo:med.at | muda a hora da vitamina D para as dez
+campo:med.name | muda o nome do medicamento
+campo:med.on | desliga o lembrete da vitamina D
+campo:mod.appts | esconde as consultas
+campo:mod.growth | esconde o crescimento
+campo:mod.miles | esconde as etapas
+campo:mod.pump | esconde a extração
+campo:mod.stash | esconde a reserva de leite
+campo:mod.tummy | esconde o tempo de bruços
+campo:solids | liga os sólidos
+campo:dob | nasceu a 13 de setembro
+campo:bw | nasceu com três quilos e duzentos
+campo:bl | nasceu com cinquenta centímetros
+campo:mdone | marca um marco como feito
+campo:name | muda o nome do bebé
+campo:done | a consulta já foi feita
+campo:select-one | muda a língua para inglês
+campo:cal | junta a consulta ao calendário
+campo:sy-code | quero escrever o código de convite
+campo:import | importa um ficheiro
+summary:day | mostra o resumo do dia
+summary:week | mostra o resumo da semana
+summary:per | mostra o resumo deste período
+sumcopy | copia o resumo
+sumdl | descarrega o resumo
+sumshare | partilha o resumo
+pdf | faz o PDF para o pediatra
+pdf:day | faz o PDF do dia
+pdf:week | faz o PDF da semana
+export:json | exporta todos os dados
+export:csv | exporta para uma folha de cálculo
+sharelink | quero uma ligação para o pediatra
+sharemake | cria já a ligação
+sharecopy | copia a ligação para o pediatra
+sharesend | envia a ligação ao pediatra
+sharedel | apaga a ligação do pediatra
+copyinstall | copia a ligação para instalar
+syncnow | sincroniza agora
+famask | cria uma família
+faminvite:full | convida alguém para registar
+faminvite:view | convida alguém só para ver
+famcopy | copia o convite
+famdelete | apaga a família do servidor
+unsync | desliga a sincronização; sai da família
+usecode | entra com o código de convite
+joinretry | tenta entrar outra vez
+pjtry | tenta outra vez entrar na família
+qrread | lê o código QR
+qrpaste | quero colar o código de convite
+viewer | quero só ver
+viewjoin | entra só para ver
+viewleave | sai do modo só de leitura
+recget | recupera a família
+recsave | guarda um acesso de recuperação
+recdel | apaga o acesso de recuperação
+gask:get | recupera a família com a conta Google
+gask:save | guarda a família na conta Google
+gdel | apaga o que está na conta Google
+ghmove | passa os registos para a sincronização nova
+ghstay | fica na sincronização antiga
+bkopen | abre a cópia de segurança
+bkon | liga a cópia de segurança
+bkoff | desliga a cópia de segurança
+bknow | faz já uma cópia de segurança
+bkpick | escolhe a pasta da cópia
+bklist | mostra as cópias que estão na pasta
+bkread | abre a última cópia
+bkrestore | repõe a cópia de segurança
+bklater | lembra-me da cópia mais tarde
+backups | mostra as cópias do servidor
+backupask | repõe a cópia de ontem
+svopen | quero recuperar dados
+svget | recupera o bebé apagado
+svnew | recupera como bebé novo
+svnow | apaga de vez os dados deste bebé
+svone | repõe este registo
+svpick | procura a pasta das cópias
+svfolder | recupera da pasta das cópias
+svskip | continua sem recuperar
+svtrash | mostra os registos apagados
+svtrash | mostra mais registos apagados
+svundel | repõe os registos apagados
+voice | começa a ditar
+lgmic | quero falar
+askmic | quero perguntar a falar
+micvosk | escolhe como a app ouve
+vosksheet | mostra as línguas da voz
+voskget | descarrega a voz em português
+voskdel | apaga a voz descarregada
+voskstop | para de descarregar a voz
+voskwant | descarrega a voz quando houver Wi-Fi
+micdl | descarrega o reconhecimento do telemóvel
+micdiag | verifica o microfone
+mictest | testa a minha voz
+micprobe | vê o que o reconhecimento aceita
+micxreset | volta a experimentar tudo no microfone
+miccopy | copia o diagnóstico do microfone
+micfix | resolve o problema do microfone
+lrnsheet | mostra o que aprendeste com as minhas correções
+lrndel | esquece esta correção
+npopen | mostra as palavras que não conheces
+npcopy | copia as palavras que não conheces
+npclear | esvazia a lista de palavras
+lgmisses | mostra os registos que não percebeste
+lgmissclear | apaga a lista dos registos mal percebidos
+feedback | quero dar uma opinião
+nanosheet | mostra a inteligência do telemóvel
+nanodl | descarrega o modelo do telemóvel
+nanotest | experimenta o modelo do telemóvel
+srvdiag | verifica a ligação ao servidor
+srvcopy | copia o diagnóstico do servidor
+cxopen | abre a caixa negra
+cxsel | mostra tudo na caixa negra
+cxsel:! | mostra só os erros da caixa negra
+cxcopy | copia a caixa negra
+cxshare | partilha a caixa negra
+cxclear | esvazia a caixa negra
+updcheck | há uma versão nova
+updnow | atualiza a app
+apkupd | descarrega a versão nova
+apkallow | deixa instalar a versão nova
