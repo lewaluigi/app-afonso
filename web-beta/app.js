@@ -914,7 +914,7 @@ function feedSheet() {
     <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" aria-pressed="false">${l}${milk === k ? sug : ''}</button>`).join('')}</div>
     <div class="row">${amts.map(n => { const v = IMPERIAL ? uNum(uIn('ml', n)) : dc(n); return `<button class="btn amt${lml && Math.abs(n - lml) < 0.5 ? ' sug' : ''}" data-a="bottle" data-v="${n}" aria-label="${IMPERIAL ? v + ' oz' : tx('{a} mililitros', { a: v })}" data-notr>${v}${lml && Math.abs(n - lml) < 0.5 ? `<em>${tr('sugerido')}</em>` : ''}</button>`; }).join('')}</div>
     <div class="row" style="margin-top:.6rem"><input type="text" id="ml-custom" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
-    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
+    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="tmkind" data-v="bottle">Contar o tempo de um biberão</button><button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
 }
 let tempVal = 37;
 const tShow = c => IMPERIAL ? uNum(c * 1.8 + 32) : dc(c, 1);
