@@ -879,7 +879,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 /* 107 fim: cronometros */
 
 /* ---------- 107: temas ---------- */
-/* before the choice of colours is known (caixa.js sets it, the second file to run) nothing is painted in a colour that may not be the one */
+/* before the choice of colours is known (i18n.js sets it, the first file to run) nothing is painted in a colour that may not be the one */
 html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 
 /* Mais › Cores da app (temas.js) */
