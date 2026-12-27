@@ -42,7 +42,13 @@ const pdfOf = async (p, mode) => pdfText(await p.evaluate(m => { let o = null; c
 const pdfAll = pages => pages.flat().map(i => i.t).join('\n');
 // the cells on the same line of the PDF as the first text that fits
 const rowAt = (pages, f) => { for (const pg of pages) { const a = pg.find(f); if (a) return pg.filter(i => Math.abs(i.y - a.y) < 1).sort((x, y) => x.x - y.x).map(i => i.t).filter(t => t !== ''); } return []; };
-const pick = async (p, v) => { await p.evaluate(() => { if (document.body.classList.contains('open')) closeSheet(); tab = 'hist'; hsub = 'week'; render(true); }); await p.click(`#view [data-a="repper"][data-v="${v}"]`, { timeout: 2000 }); };
+// A tap as a person does it: when the screen has stopped moving and the button is in sight, not behind the bar below.
+// Without this, 1.6 of the 2 s went on tries during the entry animation and on a wait behind the bar (52106075021). The limit is the same.
+const tap = async (p, sel) => {
+  await p.evaluate(async s => { const v = document.querySelector('#view'); await Promise.all(v.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().endTime < 3000).map(a => a.finished.catch(() => {}))); const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' }); }, sel);
+  await p.click(sel, { timeout: 2000 });
+};
+const pick = async (p, v) => { await p.evaluate(() => { if (document.body.classList.contains('open')) closeSheet(); tab = 'hist'; hsub = 'week'; render(true); }); await tap(p, `#view [data-a="repper"][data-v="${v}"]`); };
 const setDates = async (p, a, b) => { await pick(p, 'x'); for (const [k, v] of [['b', b], ['a', a], ['b', b]]) await p.$eval(`#view [data-rep="${k}"]`, (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, v); };
 
 // The charts of the Week page (106): the table of each one, and whether a day before the first record or without records is drawn or written as zero.
@@ -220,7 +226,7 @@ const CASES = {
     const p = await open(b, 'pt', NOW), R = [{ k: 'temp', ts: T(-60, 8), c: 39.4 }]; for (let i = 0; i < 95; i++) R.push(i % 2 ? { k: 'med', ts: T(0, 9) - i * 6 * 36e5, name: 'Vitamina D', dose: '3 gotas' } : { k: 'temp', ts: T(0, 9) - i * 6 * 36e5, c: 36.6 }); await seed(p, R, SET);
     await p.evaluate(() => { tab = 'health'; render(true); }); const rows = () => p.$$eval('#view ul.tl li', e => e.length); let v = clean(await p.$eval('#view', e => e.innerText));
     ok(await rows() === 40 && /A mostrar 40 de 96 registos/.test(v), 'T-25 a lista diz quantos mostra e quantos há: ' + (v.match(/A mostrar.*/) || ['não diz'])[0]);
-    await p.click('#view [data-a="morehealth"]', { timeout: 2000 }); ok(await rows() === 80, 'T-25 «Ver mais» abre mais 40'); await p.click('#view [data-a="morehealth"]', { timeout: 2000 }); v = clean(await p.$eval('#view', e => e.innerText)); ok(await rows() === 96 && /39,4 °C/.test(v) && !/Ver mais/.test(v), 'T-25 no fim estão todos, incluindo a febre antiga');
+    await tap(p, '#view [data-a="morehealth"]'); ok(await rows() === 80, 'T-25 «Ver mais» abre mais 40'); await tap(p, '#view [data-a="morehealth"]'); v = clean(await p.$eval('#view', e => e.innerText)); ok(await rows() === 96 && /39,4 °C/.test(v) && !/Ver mais/.test(v), 'T-25 no fim estão todos, incluindo a febre antiga');
     ok(!p.errs.length, 'T-25 sem erros na consola: ' + p.errs[0]); await p.context().close();
   }
 };
