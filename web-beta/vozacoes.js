@@ -106,6 +106,9 @@ function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] ||
 // A quick look before anything else is worked out: most sentences have no word of a request.
 function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
 
+// The same when something is counting: is there any word that can be said to it ("troca", "outro lado", "acabou", "noventa" is not one)?
+function vaMayRun(f, lc) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$run || (m.$run = new RegExp('(?<![a-z0-9])(?:' + [W.sw2, W.S.L, W.S.R, W.S.B, W.pause, W.resume, W.stop, W.save, W.cancel, W.query, W.began].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return r.test(f); }
+
 /* The requests about timers in a text, in order: [{ do, kind, side, off, rel, clk, ml, a, b, w, open }]. off: minutes ago; rel: minutes
    before what it was; clk: an hour said; a, b: where it is in the text; w: how many words come before it.
    o: { lc, now, run: [{ kind, paused }] what was counting when the person began to speak, pend: a question waiting for an answer }. */
@@ -427,8 +430,8 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 function vaText(text, o) {
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
   o = o || {}; if (!vaOn()) return text;
-  // most sentences have no word of a timer and none is counting: nothing else is worked out
-  if (!o.pend && !(VT && VT.live) && !o.t0) { vaNew(); VT.voice = !!o.voice; if (!VT.run.length && !vaMay(vaFold(text).replace(/['’`-]/g, ' '), vaLc())) { VT.text = text; VT.C = []; return text; } }
+  // most sentences have no word of a timer, nor one that can be said to what is counting: nothing else is worked out
+  if (!o.pend && !(VT && VT.live) && !o.t0) { vaNew(); VT.voice = !!o.voice; const f = vaFold(text).replace(/['’`-]/g, ' '); if (!VT.run.some(x => x.kind === '?') && !vaMay(f, vaLc()) && !(VT.run.length && vaMayRun(f, vaLc()))) { VT.text = text; VT.C = []; return text; } }
   if (vaTableOn()) { const P = vaParse(text); if (P.length && !P.rest && P.every(c => c.a === 'campo')) return text; } /* a value of the settings ("avisa até às seis semanas") is no timer */ if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
   const rest = vaTake(text, o.t0 || VT.when || VT.t0); VT.live = false; if (!VT.did.length) return text; if (!rest) { vaShowEnd(); return ''; } vaToast(); return rest;
 }
