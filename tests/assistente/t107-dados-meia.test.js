@@ -1,0 +1,27 @@
+'use strict';
+/* T-107u · Meia atualização: só o app.js ainda é o da 104, 105 ou 106, e o resto é novo. O PDF (dia, semana, período), o resumo e o ecrã de
+   quem só vê têm de funcionar, e o PDF diz as mesmas febres e cores de alerta que com o app.js novo. Só dados inventados.
+   (uma temperatura impossível, com o app.js da 106, ainda conta nessa abertura: a regra T-107t está também no app.js)
+   Uso: node tests/assistente/t107-dados-meia.test.js   APP=<pasta da app> */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const W = process.env.APP || path.join(__dirname, '../../web-beta'), TP = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.webmanifest': 'application/json' };
+let n = 0, bad = 0; const ok = (m, v, x) => { n++; if (!v) bad++; console.log((v ? '✓ ' : '✗ ') + 'T-107u: ' + m + (v || x === undefined ? '' : ' · ' + JSON.stringify(x).slice(0, 900))); };
+(async () => {
+  const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; fs.readFile(path.join(W, p), (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TP[path.extname(p)] || 'application/octet-stream' }); s.end(b); }); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), fim = {};
+  for (const [v, cm] of [['nova', ''], ['104', 'abbb826'], ['105', 'c65c666'], ['106', '8b7042d']]) for (const viewer of [false, true]) {
+    let velho = null; if (cm) { try { velho = require('child_process').execFileSync('git', ['show', cm + ':web-beta/app.js'], { cwd: path.join(__dirname, '../..'), encoding: 'utf8', maxBuffer: 3e7, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { } if (!velho) { ok(`o histórico do git tem a ${v} (sem ela, este ensaio não prova nada)`, false); continue; } }
+    const c = await b.newContext({ serviceWorkers: 'block', timezoneId: 'Europe/Lisbon', locale: 'pt-PT' }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.clock.install({ time: new Date('2026-10-20T14:20:00Z') });
+    await c.addInitScript(w => { const s = (k, v) => localStorage.setItem(k, JSON.stringify(v)); s('bt:me', 'Mãe'); s('bt:ver', 9999); s('btp:lang', 'pt'); s('bt:lang', 'pt'); s('bt:country', 'PT'); s('bt:hideInstall', true); }, viewer);
+    if (velho) await p.route('**/app.js*', r => r.fulfill({ contentType: 'text/javascript', body: velho })); await p.goto(url); await p.waitForFunction(() => typeof A === 'object' && document.querySelector('#view').children.length, null, { timeout: 8000 }).catch(() => { });
+    const r = await p.evaluate(viewer => { const folha = () => document.querySelector('#sheet').innerText + [...document.querySelectorAll('#sheet textarea')].map(x => x.value).join(' '), o = {}, t = Date.now(), H = h => t - h * 36e5; setS({ name: 'Bebé', dob: '2026-09-13', meds: [] }, true); for (let i = 1; i < 60; i++) { put({ id: 'f' + i, k: 'feed', m: 'bottle', ml: 100, ts: H(i * 3) }, true); put({ id: 's' + i, k: 'sleep', type: 'nap', ts: H(i * 3 - 1), end: H(i * 3 - 2) }, true); }
+      put({ id: 't1', k: 'temp', c: 38.4, ts: H(5) }, true); put({ id: 't2', k: 'temp', c: 36.9, ts: H(4) }, true); put({ id: 'n1', k: 'nappy', d: true, col: 'white', ts: H(6) }, true); put({ id: 'n2', k: 'nappy', d: true, col: 'yellow', ts: H(7) }, true);
+      if (viewer) LS.set('viewer', true); document.querySelectorAll('#view').length; const pdf = m => { const d = buildReport(m); let s = ''; for (const x of d) s += String.fromCharCode(x); return s.replace(/\\([()])/g, '$1'); };
+      for (const [k, f] of Object.entries({ dia: () => pdf('day'), semana: () => pdf('week'), periodo: () => pdf(), folhaDia: () => { A.summary({ v: 'day' }); return folha(); }, folhaPer: () => { A.summary({ v: 'per' }); return folha(); }, texto: () => summaryText(repRange()), hoje: () => { document.body.classList.remove('open'); tab = 'home'; render(true); return document.querySelector('#view').innerText; }, vazio: () => { for (const x of ['t1', 't2', 'n1', 'n2']) recs.delete(x); cache = {}; return pdf(); } })) try { o[k] = f(); } catch (e) { o[k] = 'ERRO ' + e.message; } return o; }, viewer).catch(e => ({ e: 'ERRO ' + e.message }));
+    const q = v + (viewer ? ', só ver' : ''), al = s => (String(s).match(/\((?:Febre \(38|Fezes com cor)[^\n]*(?=\) Tj)/g) || []).map(x => x.slice(1).replace(/ \(Há uma medi[^\n]*?: /, ' (por confirmar: ')); const er = Object.entries(r).filter(([, x]) => /^ERRO/.test(x) || x.length < 100);
+    ok(`app.js ${q}: o PDF, o resumo e o Hoje funcionam`, Object.keys(r).length === 8 && !er.length && !errs.length, [er, errs]); if (viewer) { ok(`app.js ${q}: o ecrã de quem só vê diz as refeições de hoje`, /refeiç/.test(r.hoje || ''), r.hoje); }
+    for (const k of ['dia', 'semana', 'periodo', 'vazio']) { const a = al(r[k]); if (v === 'nova') fim[k + viewer] = a; ok(`app.js ${q}: as linhas de alerta do PDF (${k}) são as mesmas`, a.length >= 2 && JSON.stringify(a.map(x => x.slice(0, 60))) === JSON.stringify(fim[k + viewer].map(x => x.slice(0, 60))) && (k === 'vazio' ? /sem temperaturas/.test(a[0]) : /38,4/.test(a[0]) && /pálido|Branco/i.test(a.join())), [a, fim[k + viewer]]); }
+    await c.close();
+  }
+  await b.close(); srv.close(); console.log(`${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})();

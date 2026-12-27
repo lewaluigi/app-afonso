@@ -37,7 +37,7 @@ function periodLines(from, to, pick) {
   if (one && md.length) L.push(['med', tx('Dado: {a}', { a: md.map(m => tx('{a} ({b}) às {c}', { a: m.name, b: m.dose, c: hm(m.ts) })).join('; ') }) + '.']);
   else for (const g of medGroups(md)) L.push(['med', tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }) + '. ' + g.a.map(m => `${at(m.ts)} (${m.dose})`).join('; ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`).join(', ') }) + '.']);
+  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => (typeof msTempOk !== 'function' || msTempOk(x.c) ? '' : tr('por confirmar') + ': ') + (one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`)).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
   if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: dc(r1(sum(pm, 'ml'))) + UM }) + '.']);
   for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
@@ -606,9 +606,16 @@ function pdfDoc() {
   };
   return api;
 }
+// Half an update: with the app.js of 104 or 105 there is no alertLines (nor repAt, nor longLine), and the PDF stopped there. The same two
+// lines, in the same words: a PDF without them would not say that there was fever. (T-107u; from 106 on, app.js has its own)
+function exAlertLines(from, to) {
+  const good = r => typeof msTempOk === 'function' ? msTempOk(r.c) : r.c > 0, all = pdIn(pctx(), list('temp'), from, to).sort((a, b) => a.ts - b.ts), T = all.filter(good), F = T.filter(t => t.c >= 38), W = all.filter(r => !good(r)), D = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((a, b) => a.ts - b.ts), R = COLS.filter(c => c[3]).map(c => [c[0], D.filter(r => r.col === c[0])]).filter(x => x[1].length), deg = r => dc(r.c, 1) + UM + ' °C', at = r => dmy(r.ts) + ' ' + hm(r.ts);
+  return [tx('Febre ({v} ou mais): {a}', { v: '38' + UM + ' °C', a: F.length ? F.map(t => at(t) + ', ' + deg(t)).join('; ') : tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') }) + (W.length ? ' (' + tr('por confirmar') + ': ' + W.map(deg).join('; ') + ')' : ''),
+    tx('Fezes com cor de alerta: {a}', { a: R.length ? R.map(([c, a]) => tr(lab(c)) + ', ' + a.map(at).join('; ')).join('. ') : tr(D.length ? 'nenhuma registada' : 'sem cores registadas') })];
+}
 // mode: 'day' (the day on screen), 'week' (7 days) or, without it, the period chosen in Week. Every list is whole: what does not fit goes on to the next page.
 function buildReport(mode) {
-  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, at = repAt(P), MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
+  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, at = typeof repAt === 'function' ? repAt(P) : Math.max(Math.min(now, P.to - 1), Math.min(now, dobMs() ?? 0)), MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
   let y = 0;
   const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
   const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, d.wrap(s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText(at)), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, R - L)[0], 10, false, MUTE); foot(); y = 86; };
@@ -620,7 +627,7 @@ function buildReport(mode) {
   head(P.day ? dmy(P.last) : tx('Período: {a} a {b}', { a: dmy(P.from), b: dmy(P.last) }));
   const Oz = v => IMPERIAL ? U.oz(v) : dc(r1(v));
   // 1. what a doctor asks first
-  head('Alertas'); for (const t of alertLines(P.from, P.to)) para(t); y += 8;
+  head('Alertas'); for (const t of (typeof alertLines === 'function' ? alertLines : exAlertLines)(P.from, P.to)) para(t); y += 8;
   // 2. every dose of the period, by medicine: day, hour and dose
   const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
   head('Medicação e vitaminas');
@@ -683,7 +690,7 @@ function buildReport(mode) {
   rows.forEach((x, i) => { if (y > END) { more(); thead(); } if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); if (x.length === 2) { d.text(X[0], y, x[0], fs); d.text(X[1], y, x[1], fs, false, MUTE); } else x.forEach((v, k) => d.text(X[k], y, v, fs)); y += 15; });
   d.line(L, y - 8, R, y - 8, 0.5); y += 4;
   if (avg) { if (y > END) { more(); thead(); } avg.forEach((v, k) => d.text(X[k], y, v, fs, true)); y += 16; }
-  for (const t of [...(P.day ? [] : avgLines(st).slice(1)), ...longLine(st)]) para(t, 8.5, false, MUTE);
+  for (const t of [...(P.day ? [] : avgLines(st).slice(1)), ...(typeof longLine === 'function' ? longLine(st) : [])]) para(t, 8.5, false, MUTE);
   y += 12;
   const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
   const ts = [...inP('temp'), ...inP('sym')].sort(asc);
@@ -741,7 +748,7 @@ const VIEWER = () => LS.get('viewer', false) === true;
 const ghViewWarnHtml = () => syncCfg && !syncCfg.cloud ? `<div class="alert amber" style="margin-top:.6rem"><b>A sincronização por GitHub envia os registos sem cifra</b>Pede a quem te convidou um convite novo, da família cifrada.</div>` : '';
 const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
 function viewerHome() {
-  const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
+  const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = (typeof msTemps === 'function' ? msTemps() : list('temp'))[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
@@ -749,7 +756,7 @@ function viewerHome() {
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
     ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
-    <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)}</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
+    <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>${t.feeds === 1 ? 'refeição' : 'refeições'}</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
     <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
 }
 function viewerSettings() {
@@ -832,7 +839,7 @@ function langCountryHtml() {
 }
 // What to tell the operator: read aloud, nothing is sent anywhere.
 function emergencyLines() {
-  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = (typeof msTemps === 'function' ? msTemps() : list('temp'))[0], lf = list('feed')[0];
   const when = t => (day0(t) === day0(now) ? tr('hoje') : day0(t) === pdDayAdd(now, -1) ? tr('ontem') : dmy(t)) + ' ' + tr('às ' + hm(t));
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
   if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);

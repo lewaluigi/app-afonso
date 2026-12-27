@@ -64,7 +64,7 @@ function nanoContext(now) {
   if (so) last.solid = H2(so.ts);
   const n = list('nappy')[0]; if (n) last.nappy = H2(n.ts) + (n.w ? ' wet' : '') + (n.d ? ' dirty' : '');
   const s = list('sleep')[0]; if (s) last.sleep = s.end ? H2(s.ts) + '-' + H2(s.end) : 'asleep since ' + H2(s.ts);
-  const t = list('temp')[0]; if (t) last.temp = H2(t.ts) + ' ' + t.c + ' C';
+  const t = (typeof msTemps === 'function' ? msTemps() : list('temp'))[0]; if (t) last.temp = H2(t.ts) + ' ' + t.c + ' C';
   const m = list('med')[0]; if (m) last.med = H2(m.ts);
   const a = ageDays();
   return { now: hm(now), baby_age_days: a, units: IMPERIAL ? 'imperial' : 'metric', next_breast_side: nextSide(), last };
