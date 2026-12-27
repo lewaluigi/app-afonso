@@ -31,7 +31,7 @@ const R = path.join(__dirname, '../../..'), A = ['tests/voz/acoes/acoes.js'], P 
   ['as ações «confirma» correm sem perguntar', 'vozacoes.js', "if (c.ask || R.how === 'C' || R.how === 'c' &&", "if (c.ask || R.how === 'z' &&", ['tests/assistente/t107-voz-confirma.test.js']],
   ['uma só ação perde a pergunta', 'vozacoes.js', '\nlgmissclear¦C¦', '\nlgmissclear¦l¦', ['tests/assistente/t107-voz-confirma.test.js']],
   ['«já posso pôr o timer?» começa um cronómetro', 'vozacoes.js', '|posso|podemos|devo|', '|', ['tests/voz/acoes/cronometros.js']],
-  ['«e deixou 30» é ignorado', 'vozacoes.js', 'if (a2) return [null,', 'if (false) return [null,', ['tests/voz/acoes/cronometros.js']],
+  ['«e deixou 30» é ignorado', 'vozacoes.js', 'if (f > 0) return [null, f, T];', '', ['tests/voz/acoes/cronometros.js']],
   ['«não, afinal vai mamar» é ignorado', 'vozacoes.js', 'if (c.bell == null && !c.kill) q = second(c, q);', '', ['tests/voz/acoes/cronometros.js']]
 ];
 let mau = 0; M.forEach(([n, f, a, b, e], i) => {
