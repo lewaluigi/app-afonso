@@ -8,3 +8,11 @@ tstep:* | acerta a temperatura uma décima de cada vez; a voz diz a temperatura
 tago:* | recua a hora do campo; a voz diz a hora
 tagy | recua o dia do campo; a voz diz o dia
 campo:folha | campo de uma folha de edição; a voz diz o valor na própria frase
+btstep:* | acerta os ml do biberão de cinco em cinco; a voz diz a quantidade
+lgwtime | o OK ao lado da hora escrita; a voz diz logo a hora («às três e um quarto») e a pergunta fica respondida
+lgwmic | abre o microfone para responder; com «Mãos livres» abre-se sozinho
+vamic | abre o microfone para responder ao cronómetro; com «Mãos livres» abre-se sozinho
+vfmic | abre o microfone para corrigir; com «Mãos livres» abre-se sozinho
+vafala | abre o microfone para responder a uma folha; com «Mãos livres» abre-se sozinho
+famask2 | o mesmo que famask, num aviso; diz-se «cria uma família»
+svoffer | o mesmo que a página de recuperação, num aviso; diz-se «abre a recuperação»

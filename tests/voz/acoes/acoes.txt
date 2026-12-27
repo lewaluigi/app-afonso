@@ -1,7 +1,7 @@
 # Cada ação da app e a frase que a deve fazer (107, ponto 41). Lido por lista.js, que o compara com o código e gera docs/VOZ-ACOES.md.
 #   chave | como | frases separadas por ;        chave = data-a, ou data-a:data-v; «:*» vale para qualquer valor
 #   como: logo (faz e dá para anular ou voltar), confirma (pergunta antes), dedo (o Android ou outra app pede o dedo: abre no sítio certo e explica),
-#         passo (resposta a uma folha já aberta). [a contar] antes de uma frase diz que cronómetro está a contar.
+#         passo (resposta a uma folha já aberta: diz-se o nome do botão, ou sim e não. «~» antes: o nome muda com os dados, e este é um exemplo). [a contar] antes de uma frase diz que cronómetro está a contar.
 ## Hoje e cronómetros
 breast:L | logo | começa a mamar do lado esquerdo; cronómetro para o peito esquerdo
 breast:R | logo | começa a mamar do lado direito
@@ -17,7 +17,7 @@ stopfeed | logo | [breast] para o cronómetro; [breast] acabou de mamar
 switch | logo | [breast] troca de lado; [breast] agora do outro lado
 undo | logo | anula; não era isso; desfaz
 vaundo | logo | [breast] anula o cronómetro
-vaans:* | passo | [?] é da mama; [breast] lado esquerdo
+vaans:* | passo | ~peito; ~esquerda
 repbottle | logo | repete o último biberão; outro biberão igual
 bottle:# | confirma | bebeu 120 ml de fórmula agora
 bottle:custom | confirma | bebeu 95 ml de leite materno
@@ -34,7 +34,7 @@ babies | logo | mostra os bebés
 babygo:* | logo | muda para o outro bebé
 babyadd | confirma | adiciona um bebé
 babydel:* | confirma | remove este bebé do telemóvel
-babydelok:* | passo | sim, remove
+babydelok:* | passo | remover deste telemóvel; sim
 handok | logo | já vi o que aconteceu enquanto estive fora
 askalertseen:* | logo | já vi este aviso
 install | dedo | instala a app
@@ -55,8 +55,8 @@ new:sym | confirma | está com o nariz entupido
 new:stash | confirma | guarda 90 ml de leite no frigorífico
 new:appt | confirma | marca uma consulta para sexta às dez
 new:mile | confirma | regista um marco
-lgeditok:* | passo | guarda a correção
-msback | passo | volta à folha da medida
+lgeditok:* | passo | feito; sim
+msback | passo | voltar
 addq | confirma | aponta uma pergunta para a consulta: quando começa a sopa
 bag | logo | mostra um saco de leite da reserva
 baguse:used | confirma | usei o saco de leite mais antigo
@@ -65,77 +65,76 @@ baguse:thawed | confirma | descongelei um saco de leite
 baguse:disc | confirma | deita fora o saco de leite mais antigo
 ## Corrigir e apagar
 edit | logo | corrige o último registo; abre a última fralda
-del | passo | sim, apaga
+del | passo | apagar; sim
 delask | confirma | apaga o último registo; apaga a última fralda
-delgo:* | passo | sim, apaga esse
-delno | passo | não apagues
-save | passo | guarda
-tsave | passo | guarda a temperatura
+delgo:* | passo | apagar; sim
+delno | passo | cancelar; não
+save | passo | guardar; sim
+tsave | passo | guardar; sim
 msopen:* | logo | abre a medida que parece errada
 msnew | logo | quero medir outra vez
-msyes:* | passo | é o valor sugerido
-mskeep | passo | o valor está certo
-msfix | passo | quero corrigir o valor
-msswap | passo | estão trocados, troca
-msasis | passo | não estão trocados
-msskip | passo | não graves essa medida
+msyes:* | passo | ~sim, 5,2 kg
+mskeep | passo | ~é mesmo 52 kg
+msfix | passo | corrigir o número
+msswap | passo | sim, trocar; sim
+msasis | passo | não, está certo; não
+msskip | passo | ~saltar esta medida
 ## Ditar e confirmar o que foi dito
 lgsend | logo | bebeu 60 ml às onze
-lgsave | passo | guarda; está certo
-lgdel:* | passo | tira o segundo registo
-lgedit:* | passo | corrige o primeiro registo
-lgedtx | passo | quero mudar o texto
-lgreread | passo | lê outra vez o texto
-lgback | passo | volta atrás
+lgsave | passo | guardar; sim
+lgdel:* | passo | tira o segundo; apaga o último registo
+lgedit:* | passo | corrige o primeiro; muda o segundo registo
+lgedtx | passo | corrigir o texto
+lgreread | passo | voltar a ler
+lgback | passo | voltar
 lgundo | logo | anula o que acabei de guardar
-lgtq:* | passo | foi de manhã
-lgtqsplit:* | passo | cada um tem a sua hora
-lgunk:* | passo | o que não percebeste foi uma fralda
-lgunkk:* | passo | é uma fralda
-lgwans:* | passo | lado esquerdo; cento e vinte
-lgwskip | passo | não sei; salta essa pergunta
-lgwsave | passo | guarda já
-lgwsplit | passo | não é igual para todos
-lgwtime | passo | foi às três e um quarto
-lgwrong | passo | percebeste mal
-nbuse:* | passo | fica com a outra hipótese
-nbalt:* | passo | mostra as outras hipóteses
-scalt:* | passo | não é esse, é o outro
-scok | passo | sim, muda
+lgtq:* | passo | ~foi da fralda
+lgtqsplit:* | passo | escolher em separado
+lgunk:* | passo | registar
+lgunkk:* | passo | ~fralda
+lgwans:* | passo | ~esquerda; ~120 ml
+lgwskip | passo | saltar
+lgwsave | passo | guardar já
+lgwsplit | passo | escolher em separado
+lgwrong | passo | percebi mal
+nbuse:* | passo | ~sesta
+nbalt:* | passo | ~peito
+scalt:* | passo | o segundo; o último
+scok | passo | corrigir; sim
 scnew | passo | é um registo novo
-scnote | passo | guarda como nota
+scnote | passo | guardar como nota
 ## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida)
-mdok:* | passo | sim, foi esse
-mdyes | passo | sim, já dei
-mdno | passo | não dei
-mddrop | passo | tira esse medicamento
-mdheard:* | passo | sim, a dose é a que eu disse
-mdnodose | passo | sem dose
-mdother | passo | foi outra dose
-mdover | passo | foi a outra hora
-mdmore | passo | mostra os outros campos do medicamento
-mdadd:* | passo | junta esse medicamento
-mdask:* | passo | regista esse medicamento
-mdback | passo | volta aos registos
+mdok:* | passo | confirmar toma; sim
+mdyes | passo | registar toma; sim
+mdno | passo | não houve toma; não
+mddrop | passo | não foi dada
+mdheard:* | passo | ~ouvi 5 ml
+mdnodose | passo | não sei a dose
+mdother | passo | outra dose
+mdover | passo | juntar registo
+mdmore | passo | mais uma toma
+mdadd:* | passo | registar toma
+mdask:* | passo | registar toma
+mdback | passo | voltar
 ## Assistente
 openask | logo | abre as perguntas
 ask | logo | quantas vezes mamou hoje
 asksend | logo | a que horas foi a última fralda
-asknext:* | logo | mostra outra pergunta parecida
+asknext:* | passo | ~quanto mamou hoje
 askex | logo | dá-me um exemplo de pergunta
 askclear | logo | limpa a pergunta
 askadd | logo | guarda esta pergunta para a consulta
-askact | passo | sim, faz isso
+askact | passo | sim; ~abrir o diário
 askmore | logo | mostra o resto da resposta
-askother | passo | não era isso que eu queria saber
-askopt:* | passo | é a primeira opção
-askk:* | passo | quero saber do sono
-askp:* | passo | e na última semana
+askother | passo | outra coisa
+askopt:* | passo | ~quanto dormiu hoje
+askk:* | passo | ~sono
+askp:* | passo | ~últimos 7 dias
 askspeak | logo | lê a resposta em voz alta
 askmisses | logo | mostra o que o assistente não percebeu
 askmiss | logo | aponta que não percebeste
 askforget | confirma | esquece o que aprendeste comigo
-askforgetok | passo | sim, esquece
+askforgetok | passo | apagar; sim
 missclear | confirma | apaga a lista do que não percebeste
 misscopy | dedo | copia a lista do que não percebeste
 asub:tips | logo | mostra as sugestões de hoje
@@ -252,7 +251,7 @@ campo:askq | logo | quanto dormiu ontem
 summary:day | logo | mostra o resumo do dia
 summary:week | logo | mostra o resumo da semana
 summary:per | logo | mostra o resumo deste período
-sumgo:* | logo | mostra-me as refeições do resumo
+sumgo:* | passo | ~refeições; ~sono
 sumcopy | dedo | copia o resumo
 sumdl | confirma | descarrega o resumo
 sumshare | dedo | partilha o resumo
@@ -273,52 +272,51 @@ copyinstall | dedo | copia a ligação para instalar
 ## Família e sincronização
 syncnow | logo | sincroniza agora
 famask | confirma | cria uma família
-famnew | passo | sim, cria a família
+famnew | passo | criar família; sim
 faminvite:full | logo | convida alguém para registar
 faminvite:view | logo | convida alguém só para ver
 famcopy:* | dedo | copia o convite
-famyes | passo | sim, é a minha família
-famno | passo | não, não é a minha família
-famask2 | passo | cria outra família
+famyes | passo | é a família certa: continuar; sim
+famno | passo | desligar este telemóvel; não
 famdelete | confirma | apaga a família do servidor
-famdeleteok | passo | sim, apaga a família
+famdeleteok | passo | apagar do servidor; sim
 unsync | confirma | desliga a sincronização; sai da família
 usecode | confirma | entra com o código de convite
-joinok:* | passo | sim, entra na família
+joinok:* | passo | entrar mesmo assim; sim
 joinretry | logo | tenta entrar outra vez
-linkjoin:* | passo | entra neste bebé
+linkjoin:* | passo | ver registos
 pjtry | logo | tenta outra vez entrar na família
 qrread | dedo | lê o código QR
 qrpaste | dedo | quero colar o código de convite
-invapp | passo | abre o convite na app
-invcopy | passo | copia o código do convite
-invweb | passo | continua no navegador
+invapp | passo | abrir na app
+invcopy | passo | copiar código
+invweb | passo | continuar no browser
 viewer | logo | quero só ver
 viewjoin | confirma | entra só para ver
-viewapart | passo | abre à parte dos meus bebés
+viewapart | passo | abrir à parte
 viewleave | confirma | sai do modo só de leitura
-viewleaveok | passo | sim, sai
+viewleaveok | passo | sair e apagar; sim
 recget | confirma | recupera a família
-recgetok | passo | recupera com este nome e frase
+recgetok | passo | recuperar; sim
 recsave | confirma | guarda um acesso de recuperação
-recsaveok | passo | guarda este nome e frase
+recsaveok | passo | guardar; sim
 recdel | confirma | apaga o acesso de recuperação
-recdelok | passo | sim, apaga o acesso
+recdelok | passo | apagar do servidor; sim
 gask:get | dedo | recupera a família com a conta Google
 gask:save | dedo | guarda a família na conta Google
-gget | passo | mostra a família da conta Google
-gsave | passo | guarda na conta Google
-ggetok | passo | sim, recupera da conta Google
-gsaveok | passo | sim, guarda na conta Google
+gget | passo | continuar com Google
+gsave | passo | continuar com Google
+ggetok | passo | recuperar; sim
+gsaveok | passo | guardar; sim
 gdel | confirma | apaga o que está na conta Google
-gdelgo | passo | entra na conta Google para apagar
-gdelok | passo | sim, apaga da conta Google
-gswap:* | passo | usa outra conta Google
+gdelgo | passo | iniciar sessão com o Google
+gdelok | passo | apagar a conta do servidor; sim
+gswap:* | passo | usar outra conta Google
 ghmove | confirma | passa os registos para a sincronização nova
-ghmovego:* | passo | sim, passa os registos
+ghmovego:* | passo | passar agora; sim
 ghstay | confirma | fica na sincronização antiga
-ghstayok:* | passo | sim, fica
-ghwasok | passo | percebi o aviso da sincronização antiga
+ghstayok:* | passo | ficar só neste telemóvel; sim
+ghwasok | passo | já apaguei
 ## Cópias de segurança e recuperar
 bkopen | logo | abre a cópia de segurança
 bkon | dedo | liga a cópia de segurança
@@ -328,19 +326,18 @@ bkpick | dedo | escolhe a pasta da cópia
 bklist | logo | mostra as cópias que estão na pasta
 bkread:* | confirma | abre a última cópia
 bkrestore | confirma | repõe a cópia de segurança
-bkcancel | passo | cancela a reposição
-bkforce | passo | repõe mesmo assim
-bksame | passo | é o mesmo bebé
-bkasnew | passo | repõe como bebé novo
+bkcancel | passo | não, cancelar; não
+bkforce | passo | repor mesmo assim
+bksame | passo | sim, é o mesmo; sim
+bkasnew | passo | abrir como outro bebé
 bklater | logo | lembra-me da cópia mais tarde
 backups | logo | mostra as cópias do servidor
 backupask:* | confirma | repõe a cópia de ontem
-backupdo:* | passo | sim, repõe
-impcancel | passo | cancela a importação
-impforce | passo | importa mesmo assim
-impsame | passo | importa, é o mesmo bebé
-impasnew | passo | importa como bebé novo
-svoffer | passo | vê se há dados para recuperar
+backupdo:* | passo | repor esta cópia; sim
+impcancel | passo | não importar; não
+impforce | passo | importar mesmo assim
+impsame | passo | sim, é o mesmo; sim
+impasnew | passo | abrir como outro bebé
 svopen | logo | quero recuperar dados
 svget:* | confirma | recupera o bebé apagado
 svnew:* | confirma | recupera como bebé novo
@@ -352,16 +349,13 @@ svskip | confirma | continua sem recuperar
 svtrash | logo | mostra os registos apagados
 svtrash:* | logo | mostra mais registos apagados
 svundel | confirma | repõe os registos apagados
-svback | passo | volta à recuperação
+svback | passo | continuar; deixar apagados
 ## Voz e microfone
 voice | dedo | começa a ditar
 lgmic | dedo | quero falar
 askmic | dedo | quero perguntar a falar
-lgwmic | passo | quero responder a falar
-vamic | passo | quero responder a falar ao cronómetro
-vfmic | passo | fala outra vez
-cvstop | passo | já está, acabei de falar
-cvcancel | passo | cancela a gravação
+cvstop | logo | já está, acabei de falar; termina a gravação
+cvcancel | logo | cancela a gravação; apaga esta gravação
 micvosk | logo | escolhe como a app ouve
 vosksheet | logo | mostra as línguas da voz
 voskget:* | confirma | descarrega a voz em português
@@ -384,7 +378,7 @@ lgmisses | logo | mostra os registos que não percebeste
 lgmissclear | confirma | apaga a lista dos registos mal percebidos
 ## Ajuda, diagnóstico e versão
 feedback | logo | quero dar uma opinião
-fbsend | passo | envia a opinião
+fbsend | passo | escolher onde enviar
 nanosheet | logo | mostra a inteligência do telemóvel
 nanodl | confirma | descarrega o modelo do telemóvel
 nanotest | logo | experimenta o modelo do telemóvel
@@ -400,3 +394,42 @@ updcheck | logo | há uma versão nova
 updnow | confirma | atualiza a app
 apkupd | dedo | descarrega a versão nova
 apkallow | dedo | deixa instalar a versão nova
+## Ecrãs novos da 107
+cores | logo | abre as cores da app; quero ver as cores
+setcor:* | logo | muda a cor para verde; põe o tema azul
+setcor:estrelado | logo | põe o tema céu estrelado
+setnoite:* | logo | põe o tema de noite
+coresdawn | logo | abre o ecrã de madrugada
+hjcard:* | logo | abre o cartão das fraldas
+hjbottle | logo | regista um biberão
+hjbreast | logo | abre o cronómetro do peito
+hjlog | logo | ver registos
+hjwoke | logo | acordou
+hjwokeno | passo | anular; não
+hjwokeok | passo | guardar o sono; sim
+smday:* | logo | mostra o dia de ontem
+smk:* | logo | mostra a semana do sono
+btcount | passo | contar o tempo deste biberão
+btmilk:* | passo | materno; fórmula
+btsave | passo | ~guardar 120 ml; sim
+btwhen:* | passo | ~agora
+tmgo:* | logo | começa a mamar do lado esquerdo; põe um timer para os dois peitos
+tmkind:* | logo | começa a tirar leite; põe um timer para o biberão
+tmopen | logo | [sleep] quanto tempo leva o sono?
+tmpause | logo | [breast] pausa; [breast] faz uma pausa no cronómetro
+tmside:* | logo | [breast] troca de lado
+tmboth:* | passo | ficam os dois
+tmdrop | logo | [breast] apaga o cronómetro
+tmend | logo | [breast] acabou de mamar; [sleep] para o cronómetro do sono
+tmendat | logo | [breast] acabou às quatro e meia
+tmago | logo | [breast] começou cinco minutos antes
+tmhour | logo | [breast] começou às quatro
+tmhourok | logo | [breast] afinal começou às quatro e um quarto
+tmis:* | logo | [?] é da mama
+tmask | logo | [breast] acabou às quatro e meia
+tmkeep:* | passo | ~o das 14:20
+tmstill | passo | ainda está a contar
+tmwoke:* | passo | sim, acordou; não, ainda dorme
+vayes | passo | sim, faz; sim
+vano | passo | não
+vaback | logo | anula

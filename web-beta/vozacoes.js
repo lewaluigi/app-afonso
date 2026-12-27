@@ -165,7 +165,7 @@ function vaRead(text, o) {
   const out = [], push = (c, k, q, soft) => { let e = q; while (e < N && !K[e].sep && eat(R('fill'), e) > e && !soft) e = eat(R('fill'), e); c.a = K[k].i; c.b = K[e - 1].j; c.w = k ? text.slice(0, c.a).trim().split(/\s+/).filter(Boolean).length : 0; c.open = e >= N; c.k = k; c.e = e; out.push(c); return e; };
   const has = k => run.some(r => !k || r.kind === k), two = k => run.some(r => (r.kind === 'breast' || r.kind === 'pump') && (!k || r.kind === k));
   const drop = c => { const i = c.kind ? run.map(r => r.kind).lastIndexOf(c.kind) : run.length - 1; if (i >= 0) run.splice(i, 1); };
-  const start = (c, k, q) => { if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
+  const start = (c, k, q) => { if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; if (!c.kind && c.side === 'B' && /(?:mamas|peitos|breasts|boobs|pechos|tetas|seins)(?= )/.test(F.slice(pos[k]))) { c.kind = 'breast'; c.side = null; } c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
   let near = o.pend ? 0 : -1; // where an answer to the question just asked would be
   const obj = X('obj', `(?:@T|${W.ct})`);
   // clean: nothing that is not a request or a word of no weight since the last full stop. What is said to a timer without naming it ("para",
@@ -335,7 +335,19 @@ function vaSync(text, t0, ready) {
 /* While the recording goes on (conversa.js), with every partial result and four times a second: starts what is already certain.
    t0: when the person began to say it, a time or a function of the number of words before it. paused: the session of the
    recogniser ended and these words will not change any more. Returns how many things were done now. */
+const VA_END = {
+  pt: ['(?:ja esta |pronto |ok )?(?:acabei|terminei) de falar|(?:acaba|termina|para|fecha) (?:a )?gravacao|fim da gravacao|(?:para|podes parar) de (?:ouvir|gravar)', '(?:cancela|cancelar|apaga|esquece|anula) (?:a |esta |essa )?gravacao'],
+  en: ['i m done (?:talking|speaking)|(?:stop|end|finish) (?:the )?recording|stop listening', '(?:cancel|discard|delete) (?:the |this )?recording'],
+  es: ['(?:ya )?(?:he acabado|termine|acabe) de hablar|(?:para|termina|acaba) (?:la )?grabacion|deja de (?:escuchar|grabar)', '(?:cancela|borra|descarta) (?:la |esta )?grabacion'],
+  fr: ['j ai fini de parler|(?:arrete|termine) (?:l )?enregistrement|arrete d ecouter', '(?:annule|supprime) (?:l |cet )?enregistrement']
+};
+// "acabei de falar", "cancela a gravação", as the last words: 0 stop, 1 cancel, and where they begin
+function vaEnd(text, lc) {
+  const W = [...String(text).matchAll(/[\p{L}\p{N}]+/gu)].slice(-7); for (let k = 0; k < W.length; k++) { const f = W.slice(k).map(m => vaFold(m[0])).join(' '); for (const i of [0, 1]) if (new RegExp('^(?:' + VA_END[lc][i] + ')$').test(f)) return { i, at: W[k].index }; } return null;
+}
+let vaEndT = null;
 function vaLive(text, t0, paused) {
+  if (typeof cvRun !== 'undefined' && cvRun) { clearTimeout(vaEndT); const e = vaEnd(text, vaLc()); if (e) vaEndT = setTimeout(() => { const b = $(`#sheet [data-a="${e.i ? 'cvcancel' : 'cvstop'}"]`); if (b) b.click(); }, VA_CALM); }
   if (!vaOn()) return 0; if (!VT) vaNew(); const now = Date.now(); VT.text = text = String(text || '');
   return vaSync(text, t0, (c, C, i) => {
     if (paused && c.open) return true; const rest = text.slice(c.reach || c.b); if (rest.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length >= 2 && !/^[\s,]*(?:n[ãa]o|no|non|ali[áa]s|afinal)(?!\p{L})/iu.test(rest)) return true;
@@ -376,6 +388,7 @@ function vaToast() {
 function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classList.remove('open'); vaToast(); } }
 /* From lgSubmit, lgTalk and the assistant: does the requests of a sentence and returns what is left to log. '' : there was nothing else. */
 function vaText(text, o) {
+  { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
   o = o || {}; if (!vaOn()) return text; if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
   const rest = vaTake(text, o.t0 || VT.when || VT.t0); VT.live = false; if (!VT.did.length) return text; if (!rest) { vaShowEnd(); return ''; } vaToast(); return rest;
 }
@@ -446,9 +459,9 @@ grp:c|l|hsub:week|Desde a consulta|@o? graficos desde (?:a )?(?:ultima )?consult
 grnav:-1|l|hsub:week|Período anterior|@o? (?:semana (?:anterior|passada)(?: graficos)?|graficos semana (?:anterior|passada)|graficos anteriores|periodo anterior)|@o? (?:(?:previous|last) week(?: charts)?|charts last week|previous (?:charts|period))|@o? (?:semana (?:anterior|pasada)(?: graficos)?|graficos semana (?:anterior|pasada)|periodo anterior)|@o? (?:semaine (?:precedente|derniere)(?: graphiques)?|graphiques semaine (?:precedente|derniere)|periode precedente)
 grnav:1|l|hsub:week|Período seguinte|@o? (?:semana seguinte(?: graficos)?|graficos semana seguinte|graficos seguintes|periodo seguinte|proxima semana graficos)|@o? (?:next week(?: charts)?|next (?:charts|period)|charts next week)|@o? (?:semana siguiente(?: graficos)?|graficos semana siguiente|periodo siguiente)|@o? (?:semaine suivante(?: graphiques)?|graphiques semaine suivante|periode suivante)
 grgrow|l|hsub:week|Ver as curvas de crescimento|(?:@o )?(?:graficos (?:vai |ir )?peso|curvas crescimento graficos)|@o charts weight|@o graficos peso crecimiento|@o graphiques poids croissance
-smk:sleep|l|hsub:week|Sono|(?:@o|so)(?: so)? (?:sono|sonos) semana|(?:@o )?only sleep(?: week)?|(?:@o )?solo sueno(?: semana)?|(?:@o )?seulement sommeil(?: semaine)?
+smk:sleep|l|hsub:week|Sono|(?:(?:@o|so)(?: so)? (?:sono|sonos) semana|@o semana sono)|(?:@o )?only sleep(?: week)?|(?:@o )?solo sueno(?: semana)?|(?:@o )?seulement sommeil(?: semaine)?
 govisit|l||Consultas|@o (?:ficha consultas|consultas bebe)|@o visits|@o visitas|@o visites
-hjlog|l||Ver registos|@o (?:registos medicacao|toma[s]? medicacao|medicacao dada|medicamentos dados)|@o (?:medicines given|medicine log|given medicines)|@o (?:medicamentos dados|registros medicacion)|@o (?:medicaments donnes|journal medicaments)
+hjlog|l||Ver registos|@o (?:registos|registros|registos medicacao|toma[s]? medicacao|medicacao dada|medicamentos dados)|@o (?:medicines given|medicine log|given medicines)|@o (?:medicamentos dados|registros medicacion)|@o (?:medicaments donnes|journal medicaments)
 morehealth|l|sub:log|Ver mais|@o (?:mais|outros) registos saude|@o (?:more|older) health entries|@o mas registros salud|@o plus entrees sante
 stoolcard|l||Cores das fezes: o que é normal|@o? (?:(?:tabela |cores )(?:coco|fezes|cocos)|cores coco normais|tabela cores coco)|@o? (?:poo|stool|poop) (?:colou?rs|chart|colou?r chart)|@o? (?:colores|tabla) (?:caca|heces|cacas)|@o? (?:couleurs|tableau) (?:selles|caca)
 urgent|l||Quando procurar ajuda urgente|(?:@o? (?:sinais (?:alarme|alerta|perigo)|ajuda urgente|quando (?:procurar|devo procurar|pedir) ajuda(?: urgente)?|urgencias)|quando (?:e )?(?:vou|devo ir|ir) urgencias?|quando ligar medico)|(?:@o? (?:warning signs|red flags|urgent help|danger signs)|when (?:should i|should|to|do i|do) (?:get|seek|call|go to|go)(?: urgent)? (?:help|doctor|hospital|er))|(?:@o? (?:senales alarma|senales alerta|ayuda urgente)|cuando (?:debo )?(?:ir|pedir|buscar) (?:urgencias|ayuda(?: urgente)?))|(?:@o? (?:signes (?:alerte|alarme)|aide urgente)|quand (?:aller|dois je aller|demander) (?:urgences|aide(?: urgente)?))
@@ -923,13 +936,13 @@ function vaOrders(text, o) {
 }
 const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
 // ----- what is said to an open sheet -----
-const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok'], VA_NO = ['vano', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close'];
+const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame'], VA_NO = ['vano', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close'];
 const vaLabel = e => vaFlat(e.getAttribute('aria-label') || '') ? [vaFlat(e.getAttribute('aria-label') || ''), vaFlat(e.textContent)] : [vaFlat(e.textContent)];
 const VA_NTH = { pt: ['1|primeir[oa]', '2|segund[oa]', '3|terceir[oa]', '4|quart[oa]', '5|quint[oa]', 'ultim[oa]'], en: ['1|first|first one', '2|second|second one', '3|third|third one', '4|fourth|fourth one', '5|fifth|fifth one', 'last|last one'], es: ['1|primer[oa]?', '2|segund[oa]', '3|tercer[oa]?', '4|cuart[oa]', '5|quint[oa]', 'ultim[oa]'], fr: ['1|premiere?', '2|deuxieme|seconde?', '3|troisieme', '4|quatrieme', '5|cinquieme', 'derniere?'] };
 const VA_TAP = { pt: 'carrega|carregar|toca|tocar|clica|clicar|escolhe|seleciona|aperta', en: 'tap|press|click|choose|select|hit', es: 'pulsa|pulsar|toca|tocar|haz clic|elige|selecciona|dale', fr: 'appuie|appuyer|touche|clique|choisis|selectionne' };
 // The button whose name was said: the whole name, or its words in order at the start when only one button begins like that.
 function vaNamed(text, lc) {
-  const strip = s => vaCut(s, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '), tap = new RegExp('^(?:' + VA_TAP[lc] + ')(?: |$)'), t0 = strip(text), t = t0.replace(tap, '').trim(); if (!t) return null;
+  const strip = s => { const K = vaCut(s, lc).filter(k => !k.sep); return (K.some(k => !k.cut && !k.join) ? K.filter(k => !k.cut && !k.join) : K).map(k => k.f).join(' '); }, tap = new RegExp('^(?:' + VA_TAP[lc] + ')(?: |$)'), t0 = strip(vaFlat(text)), t = t0.replace(tap, '').trim(); if (!t) return null;
   const B = [...vaRoot().querySelectorAll('[data-a], label.tog, input[type=submit]')].filter(vaSeen).filter(e => !/^(?:vafala|vfmic|lgmic|vamic)$/.test(e.dataset.a || '')), N = B.map(e => vaLabel(e).map(strip).filter(Boolean)); let i = N.findIndex(L => L.includes(t)); if (i < 0 && t.length >= 4) { const M = N.map((L, k) => L.some(l => l.startsWith(t + ' ')) ? k : -1).filter(k => k >= 0); if (M.length === 1) i = M[0]; } return i < 0 ? null : B[i];
 }
 function vaHearSheet(text) {
@@ -937,8 +950,9 @@ function vaHearSheet(text) {
   if (VT && VT.qs.length && $('#valive') && !$('#sheet [data-a="lgsave"]')) return vaHear(text); if (typeof lgW !== 'undefined' && lgW && lgW.cur && $('#sheet [data-a="lgwskip"]')) return lgwHear(text);
   const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
   const pick = L => { for (const a of L) { const b = [...$('#sheet').querySelectorAll(`[data-a="${a}"]`)].filter(vaSeen); if (b.length) return b[0]; } return null; };
-  // a list of records or choices: "o segundo", or "sim" when there is only one
-  const list = [...$('#sheet').querySelectorAll('[data-a="edit"], [data-a="scalt"]')].filter(vaSeen), nth = list.length ? VA_NTH[lc].findIndex(x => new RegExp('^(?:' + x + ')$').test(vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '))) : -1, one = nth >= 0 ? list[nth === 5 ? list.length - 1 : nth] : yn && only && list.length === 1 && !pick(VA_YES) ? list[0] : null;
+  // a list of records or choices: "o segundo", "tira o segundo", "corrige o último", or "sim" when there is only one
+  const said = vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '), dm = new RegExp('^(?:' + VA_V[lc].d + ') ').exec(said), em = !dm && new RegExp('^(?:' + VA_V[lc].e + '|' + VA_TAP[lc] + ') ').exec(said), what = said.slice((dm || em || [''])[0].length).replace(/ (?:regist\w*|registros?|entry|entries|entrees?|one)$/, '');
+  const list = [...$('#sheet').querySelectorAll(dm ? '[data-a="lgdel"]' : '[data-a="edit"], [data-a="scalt"], [data-a="lgedit"]')].filter(vaSeen), nth = list.length ? VA_NTH[lc].findIndex(x => new RegExp('^(?:' + x + ')$').test(what)) : -1, one = nth >= 0 ? list[nth === 5 ? list.length - 1 : nth] : yn && only && list.length === 1 && list[0].dataset.a !== 'lgedit' && !pick(VA_YES) ? list[0] : null;
   if (one) { one.click(); return setTimeout(() => vaFoot(true), 120); }
   if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { b.click(); return setTimeout(() => vaFoot(true), 120); } }
   if (draftOn && typeof vfAnswer === 'function' && vfAnswer(text)) return; const L = vaParse(text);
@@ -950,4 +964,4 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   vaback() { const u = VU; VU = null; $('#toast').classList.remove('on'); if (u) { vaPutBack(u); toast('Anulado'); } },
   vafala() { micStart({ btn: $('#sheet [data-a="vafala"]'), quiet: true, onEnd(t) { if (t && t.trim() && vaOpen()) vaHearSheet(t); else if (t && t.trim()) lgSubmit(t, true); } }); }
 });
-if (typeof module === 'object' && module.exports) module.exports = { vaRead, vaShow, vaRest, vaFold, VA_W, vaParse, vaRows, vaCut };
+if (typeof module === 'object' && module.exports) module.exports = { vaEnd, vaRead, vaShow, vaRest, vaFold, VA_W, vaParse, vaRows, vaCut };
