@@ -1,0 +1,19 @@
+$ node docs/relatorios/108-medidas/erros-ensaios.js
+✓ limpa-sy: clean() deita fora o sy · t108-versoes.test.js le104 · saída 1 · 2 linha(s): ✗ T-108-34 dados da 108 na 104: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir · [["s-1","sy",["tosse","nariz"],null],["s-2","sy",["colicas"],null],["s-3","sy",["outro"],null]]
+✓ limpa-alg: clean() deita fora as alergias · t108-versoes.test.js le107,volta107 · saída 1 · 12 linha(s): ✗ T-108-34 dados da 108 na 107: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir · [["settings","alg",{"a1":{"t":"Proteína do leite","k":"alergia","c":"médico","d":"2026-12-01"},"a2":{"t":"Asma","k":"doe
+✓ tipo-novo: a passagem de turno grava-se com um tipo novo · t108-versoes.test.js le106 · saída 1 · 1 linha(s): ✗ le106: a cena chega ao fim · "Cannot read properties of undefined (reading 'map')"
+✓ objeto-inteiro: alg, fo e tur juntam-se inteiros, e não chave a chave · t108-dois.test.js objetos · saída 1 · 3 linha(s): ✗ T-108-34 contrato, 108 e 107, sem internet, chega primeiro o segundo: na 108 ficam todas as mudanças de alg, fo e tur, e nada volta · [{"a1":{"t":"Proteína do leite","k":"alergia","c":"suspeita","d":"2026-12-01"},"a2":{"t":"Asma
+✓ fim-perde-se: numa junção, o fim de um sintoma perde-se · t108-dois.test.js sintoma · saída 1 · 12 linha(s): ✗ T-108-34 contrato, 108 e 108, sintoma, chega primeiro o primeiro: acabado num e texto mudado no outro: ficam os dois (na 108) · {"id":"s1","k":"sym","ts":1797915603000,"sy":["tosse","nariz"],"text":"Tosse seca","by":"Mãe","u":17
+✓ nota-sem-dono: quem recebe o turno perde-se ao enviar · t108-dois.test.js passagem · saída 1 · 6 linha(s): ✗ T-108-13 contrato, 108 e 105: chega inteira, com quem recebe e a hora de quem passou · {"id":"turno","k":"note","ts":1797933603000,"tp":1,"text":"Está a acabar o biberão","u":1797933603000,"by":"Mãe"}
+✓ mais-um-toque: a fralda passa a pedir confirmação · t108-toques.js fralda, xixi · saída 1 · 1 linha(s): FALHOU
+✓ dose-escrita: a dose de um medicamento vem preenchida · t108-toques.js medicamento conhecido, com a dose · saída 1 · 1 linha(s): Error: a dose veio preenchida: 5 ml
+✓ registo-lento: gravar uma fralda leva mais 0,4 s · t108-toques.js fralda, xixi · saída 1 · 2 linha(s): PIOROU
+✓ botao-saiu: o botão de repetir o biberão desaparece · t108-inventario.test.js ecras · saída 1 · 8 linha(s): ✗ T-108-35 registos: os 309 botões, campos e ligações continuam lá · ["repbottle (ecrã: Hoje)"]
+✓ frase-saiu: «repete o último biberão» deixa de ter frase · t108-inventario.test.js voz · saída 1 · 3 linha(s): ✗ T-108-35: as 298 ações que se fazem a falar continuam na lista · [298,["repbottle"]]
+✓ abre-devagar: a app faz mais 60 ms de trabalho ao abrir (240 no processador lento) · t108-arranque.js  · saída 1 · 1 linha(s): FALHOU: passou os 10%, ou houve erros
+✓ chamada-sem-nome: «O que dizer ao telefone» muda de nome · t108-historias.js 3 · saída 1 · 4 linha(s): ✗ FALTA em «O Pai abre o que dizer ao telefone»: o botão /dizer ao telefone|Preparar a chamada/i não está em nenhum ecrã principal · h3-04-falta-o-pai-abre-o-que-dizer-ao-telefone.png
+✓ referencia-limpeza: com uma limpeza que cumpre o contrato, eLimpa passa · t108-dois.test.js eLimpa · saída 0
+✓ referencia-confirmacao: com uma confirmação que cumpre o contrato (e u pequeno), eConfirma passa · t108-dois.test.js eConfirma · saída 0
+✓ referencia-pingue-pongue: a mesma, mas cada confirmação provoca outra: eConfirma apanha · t108-dois.test.js eConfirma · saída 1 · 3 linha(s): ✗ T-108-4 espera por Entrada: vinte minutos parados, no máximo dois envios por telemóvel e nenhum pingue-pongue · {"envios":40,"min":20}
+16/16
+saída 0

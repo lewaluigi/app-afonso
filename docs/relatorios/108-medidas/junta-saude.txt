@@ -1,0 +1,50 @@
+# Depois de juntar a parte Saúde (1fbf813), local, 27/12/2026
+Verificar <pasta>/s108
+31 partes, 4 ao mesmo tempo · saídas em /tmp/verificar-0gnPIo
+
+✓ t108-turno-3               17 s  98/98 ok
+✓ t108-calmo-1               31 s  75/75 ok
+✗ t108-familia-dois          57 s  64/65 passaram
+✓ t108-calmo-2               15 s  42/42 ok
+✓ t108-folha-2               20 s  43/43 ok
+✓ t108-turno-2                8 s  53/53 ok
+✓ t108-turno-1               34 s  59/59 ok
+✓ t108-folha-1               20 s  52/52 ok
+✓ t108-dois-104              60 s  49/49 passaram
+✓ t108-menos                 91 s  77/77 ok
+✓ t108-inventario           231 s  218/218 ok
+✓ t108-dois-105              86 s  49/49 passaram
+✓ t108-dois-106              77 s  49/49 passaram
+✓ t108-versoes-104           27 s  28/28 passaram
+✓ t108-dois-107              70 s  49/49 passaram
+✓ t108-dois-108              70 s  49/49 passaram
+✓ t108-versoes-105           33 s  28/28 passaram
+✓ inventario                330 s  217/217 ok
+✓ t108-versoes-106           33 s  28/28 passaram
+✓ t108-versoes-107           29 s  28/28 passaram
+✓ t108-saude-v104            34 s  30/30 passaram
+✓ t108-saude                 52 s  108/108 passaram
+✓ t108-saude-dois            40 s  6/6 passaram
+✓ t108-inventario-voz         2 s  3/3 ok
+✓ t108-saude-v106            53 s  36/36 passaram
+✓ t108-proposta-104          12 s  10/10 passaram
+✓ t108-proposta-105          19 s  10/10 passaram
+✓ t108-proposta-106          19 s  10/10 passaram
+✓ t108-proposta-107          11 s  10/10 passaram
+✓ linguas                   393 s  1064291 textos verificados · 0 com palavras de outra língua
+✓ desenho                   410 s  469/469
+
+30 de 31 partes passaram em 756 s
+
+O QUE FALHOU
+
+✗ t108-familia-dois (zona sincronizacao): instável (sozinha passa), exit 1
+  para repetir: node tests/assistente/t108-familia-dois.test.js
+  saída inteira: /tmp/verificar-0gnPIo/t108-familia-dois.txt
+    ✗ T-108-14 no fim: os telemóveis e o servidor ficam iguais, e os envios param · {"para":true,"dif":{"faltam":[],"aMais":[],"dobro":0,"mudou":[["settings","u",1797994923000,1797994930000],["settings","tur",{"e":1797994923
+
+## A falha intermitente de t108-familia-dois, explicada
+A app confirma o turno 3 segundos depois de uma mudança (scheduleNativeSoon). Com a máquina carregada, a confirmação saía depois de o
+ensaio dar os envios por terminados e antes de comparar os telemóveis. Provado: forçar a confirmação nesse momento dá a mesma falha sempre,
+e mais uma volta de sincronização deixa tudo igual. Na app nada se perde: a confirmação segue no envio seguinte.
+O ensaio passou a disparar a confirmação antes de comparar. O que exige é o mesmo. Depois: quatro corridas ao mesmo tempo, 9/9 em todas; ficheiro inteiro 65/65.

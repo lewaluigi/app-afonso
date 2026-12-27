@@ -241,6 +241,7 @@ function grMetric(id, st, pv) {
   return grCard(id, M.c, M.q, grSay(M, avg ? avg.v : M.v(last)), sub, grBars(id, M, st, avg), { unit: !avg ? last.today ? tr('hoje, até agora') : grDay(last.d0) : M.mean ? tr('o mais habitual') : tr('por dia, em média'), leg: grLeg(M.leg, avg ? M.mean ? tx(avg.n === 1 ? 'intervalo do meio, em {n} dia' : 'intervalo do meio, em {n} dias', { n: avg.n }) : grAvgTxt(M, avg) : '', avg && avg.n > 1 && !M.side, st[p - 1].today), head: ['Dia', M.leg ? 'Total' : 'Valor', ...(M.leg || [])] });
 }
 function vGraphs() {
+  if (typeof tuCalm === 'function' && tuCalm()) return tuCalmCard('Os gráficos, as médias e as comparações estão escondidos. Os registos continuam todos no Dia.') + grOut(); // (turno.js)
   if (!grP) { const v = LS.get('grP', 7); grP = GR_PER.includes(v) ? v : 7; }
   const p = grSpan(), cv = grP === 'c', none = cv && lastVisit() == null, st = grDays(p, grOff * p), pv = p === 1 ? grDays(7, grOff + 1) : grDays(p, (grOff + 1) * p), first = grFirst(), a = st[0].d0, z = st[p - 1].d0, today = day0(Date.now());
   const lbl = p === 1 ? (a === today ? tr('Hoje') : a === pdDayAdd(today, -1) ? tr('Ontem') : grWk(a)) + ' ' + dmy(a) : tx('{a} a {b}', { a: grDm(a), b: grDm(z) }), more = first != null && a > first;
@@ -254,16 +255,18 @@ function vGraphs() {
   const gl = growthLast('kg'), gp = gl && [gl.m, gl.v, gl.ts]; if (gp && S().mods.growth) { const pc = gp[0] == null ? null : pctOf('kg', gp[0], gp[1]); b += sec('Crescimento', `<div class="card grc" data-t style="--c:var(--med)"><h3>${esc(tr('Quanto pesa?'))}</h3><p class="grn"><b>${dc(gp[1])}${UM} kg</b> <span>${grDm(gp[2])}</span></p><p class="mute grs">${esc([growthDelta('kg'), pc != null ? pctSay('kg', pc) : ''].filter(Boolean).join(' '))}</p>${VIEWER() ? '' : `<button class="btn wide" data-a="grgrow">${esc(tr('Ver as curvas de crescimento'))}</button>`}</div>`); }
   if (b && p === 7) b = smHtml(st) + b;
   h += `<div class="grw ${grMove > 0 ? 'back' : grMove < 0 ? 'fwd' : ''}">${b}</div>`; grMove = 0;
-  return h + `<p class="mute intro">O dia de hoje ainda não acabou e não entra na média. Um dia sem registos também não.</p><h2>Para a consulta</h2>${repHtml()}
+  return h + `<p class="mute intro">O dia de hoje ainda não acabou e não entra na média. Um dia sem registos também não.</p>` + grOut();
+}
+const grOut = () => `<h2>Para a consulta</h2>${repHtml()}
   <div class="row"><button class="btn pri" style="flex:1" data-a="pdf">PDF para o pediatra</button><button class="btn" style="flex:1" data-a="summary" data-v="per">Resumo em texto</button></div>
   <button class="btn wide" style="margin-top:.6rem" data-a="sharelink">Ligação para o pediatra</button>`;
-}
 
 // ---------- growth curves (Bebé › Peso) ----------
 // Round values for the scale, in the units of the app: [value written, value in kg or cm] (T-75, T-28)
 const growthUnit = key => IMPERIAL ? key === 'kg' ? 'lb' : 'in' : key === 'kg' ? 'kg' : 'cm';
 function growthAxis(key, lo, hi) { const f = IMPERIAL ? key === 'kg' ? 2.20462 : 1 / 2.54 : 1, a = lo * f, b = hi * f, st = [.5, 1, 2, 5, 10, 20].find(s => (b - a) / s <= 8) || 20, o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push([+v.toFixed(1), v / f]); return o; }
 function growthCard(key) {
+  if (typeof tuCalm === 'function' && tuCalm()) return tuGrow(key);
   const pts = growthPoints(key), age = (ageDays() ?? 0) / 30.4375, far = Math.max(age, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, d = GW_OMS[key].d.slice(0, mx + 1), H0 = 270, R = 32, un = growthUnit(key);
   const lo = Math.min(d[0][0], ...pts.map(p => p[1])) * .97, hi = Math.max(d[mx][4], ...pts.map(p => p[1])) * 1.02, x = m => GL + m / mx * (GW - GL - R), y = v => 26 + (hi - v) / (hi - lo) * (H0 - 26 - 38), xy = (r, m, j) => x(m).toFixed(1) + ',' + y(r[j]).toFixed(1), area = (a, b, c) => `<polygon class="${c}" points="${d.map((r, m) => xy(r, m, a)).join(' ')} ${d.map((r, m) => xy(r, m, b)).reverse().join(' ')}"/>`;
   let g = area(0, 4, 'w1') + area(1, 3, 'w2');

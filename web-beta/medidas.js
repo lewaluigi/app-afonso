@@ -140,6 +140,30 @@ function msBirth(key, v, raw) {
   const q = msAskOf(key, v, { raw }); if (!q) return false;
   msSheet(q, { yes(x) { document.body.classList.remove('open'); setS({ [key]: x }, true); toast('Guardado'); render(true); } }); return true;
 }
+// ---------- the first data (108, point C) ----------
+/* After the welcome, only for a baby started on this phone: weight, length and head at birth. All optional and empty, never 0.
+   Weight and length go to the settings that already kept them; the head has no field of its own, so it is a measurement of the day of birth. */
+function msFirst() {
+  const dob = dobMs(), day = dob != null && dob <= Date.now(); if (DEMO || VIEWER() || S().bw || S().bl || list('growth').length) return svFirst(); msSure = {};
+  const inp = (n, l) => `<label class="f"><span${IMPERIAL ? ' data-u' : ''}>${l}</span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" name="${n}" value=""></label>`;
+  openSheet(`<h3 id="ms-first">Medidas ao nascer</h3><p class="mute">É tudo opcional. Escreve só o que souberes: o que ficar vazio não conta. Podes mudar depois, no Perfil do bebé e no Crescimento.</p>
+    ${inp('bw', 'Peso ao nascer (kg)')}${inp('bl', 'Comprimento ao nascer (cm)')}${day ? inp('hc', 'Perímetro cefálico (cm)') : ''}
+    <div class="row savebar"><button class="btn pri" style="flex:1" data-a="msfgo">Guardar</button><button class="btn" data-a="msfno">Agora não</button></div>`);
+}
+Object.assign(EXTRA_ACTIONS, {
+  msfno() { document.body.classList.remove('open'); svFirst(); },
+  msfgo() {
+    if (VIEWER() || !$('#sheet #ms-first')) return; const o = {}, dob = dobMs();
+    for (const n of ['bw', 'bl', 'hc']) {
+      const el = $(`#sheet [name="${n}"]`); if (!el || !el.value.trim()) continue; const raw = pNum(el.value); if (Number.isNaN(raw)) return badField(n, 'Há um número que não percebi'); if (!(raw > 0)) return badField(n, 'Indica um número acima de zero');
+      const v = el.dataset.t && el.dataset.t === el.value ? +el.dataset.v : uOut(n, raw), q = msSure[n] === v ? null : msAskOf(n, v, { raw, ts: dob });
+      if (q) return msInline(q, { yes(x) { msSure[n] = x; if (x !== v) { el.value = nShow(uIn(n, x)); el.dataset.v = x; el.dataset.t = el.value; } EXTRA_ACTIONS.msfgo(); } }); o[n] = v;
+    }
+    const { hc, ...b } = o; if (Object.keys(b).length) setS(b, true); if (hc && dob != null) put(ev('growth', { ts: Math.min(dob + 12 * H, Date.now()), hc }), true);
+    document.body.classList.remove('open'); if (Object.keys(o).length) { haptic(); render(true); toast('Guardado'); } svFirst();
+  }
+});
+addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#sheet') && $('#sheet #ms-first') && e.target.tagName === 'INPUT') { e.preventDefault(); EXTRA_ACTIONS.msfgo(); } });
 // ---------- what was said or written in words ----------
 // the values of a draft still to confirm: { i, q }
 function msDraft() {

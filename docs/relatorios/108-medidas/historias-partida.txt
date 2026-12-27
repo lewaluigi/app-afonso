@@ -1,0 +1,56 @@
+$ node tests/assistente/t108-historias.js   (108 ainda só com o esqueleto: o que falta é o que as partes têm de fazer)
+História 1: a Mãe recebe um convite num telemóvel novo e vê os registos do Pai
+  ✓ O Pai abre o convite: 3 toque(s) · h1-01-o-pai-abre-o-convite.png
+  i o código não está escrito no ecrã do Pai, só no QR ou no botão de copiar: usa-se o da família
+  ✗ O primeiro ecrã de um telemóvel novo: falta /Tenho um convite/ · h1-02-o-primeiro-ecra-de-um-telemovel-novo.png
+  ✗ FALTA em «Tenho um convite»: não há um botão /^Tenho um convite/ à vista. Há: Pai | Mãe | Só ver (avós e familiares) | Ver demonstração | Já usei a app: recuperar dados · h1-03-falta-tenho-um-convite.png
+  ✗ FALTA em «Um código errado»: não há um campo /[Cc]ódigo|[Cc]onvite/ à vista. Há: 1. Língua Auto (Português (Portugal)) Português (Portugal) Português (Brasil) English Espa | Nome | Data de nascimento | Curvas de crescimento Rapaz Rapariga · h1-04-falta-um-codigo-errado.png
+  ✗ Diz porque falhou e o que fazer: falta /convite|código/i · h1-05-diz-porque-falhou-e-o-que-fazer.png
+  ✓ um código errado não cria uma família em silêncio
+  ✗ FALTA em «Voltar ao convite»: não há um botão /^Tenho um convite|^Tentar/ à vista. Há: Pai | Mãe | Só ver (avós e familiares) | Ver demonstração | Já usei a app: recuperar dados · h1-06-falta-voltar-ao-convite.png
+  ✗ FALTA em «Colar o código e entrar»: não há um campo /[Cc]ódigo|[Cc]onvite/ à vista. Há: 1. Língua Auto (Português (Portugal)) Português (Portugal) Português (Brasil) English Espa | Nome | Data de nascimento | Curvas de crescimento Rapaz Rapariga · h1-07-falta-colar-o-codigo-e-entrar.png
+  ✓ Escolher quem regista: 2 toque(s) · h1-08-escolher-quem-regista.png
+  ✓ Abrir o Diário: 1 toque(s) · h1-09-abrir-o-diario.png
+  ✗ A Mãe vê o que o Pai registou: falta /14:50/; falta /do Pai/ · h1-10-a-mae-ve-o-que-o-pai-registou.png
+  ✓ O Pai vê se ela recebeu: 2 toque(s) · h1-11-o-pai-ve-se-ela-recebeu.png
+  ✗ A Mãe recebeu tudo até: falta /recebeu tudo até/i · h1-12-a-mae-recebeu-tudo-ate.png
+  história 1: 8 toques, 8 por resolver
+
+História 2: o Pai passa o turno às 03:00, com um biberão a contar e um medicamento dado à 01:10
+  ✓ Dar um medicamento, com a dose: 6 toque(s) · h2-01-dar-um-medicamento-com-a-dose.png
+  ✓ Pôr o biberão a contar: 4 toque(s) · h2-02-por-o-biberao-a-contar.png
+  ✗ FALTA em «Passar o turno»: o botão /^Passar o turno/ não está em nenhum ecrã principal · h2-03-falta-passar-o-turno.png
+  ✓ A folha da passagem · h2-04-a-folha-da-passagem.png
+  ✗ FALTA em «Escrever a nota e passar à Mãe»: não há um campo /[Nn]ota/ à vista. Há: Escreve, fala ou pergunta Escreve, fala ou pergunta · h2-05-falta-escrever-a-nota-e-passar-a-mae.png
+  ✓ O biberão continua a contar no telemóvel do Pai · h2-06-o-biberao-continua-a-contar-no-telemovel-do-pai.png
+  ✓ passar o turno não acabou o cronómetro
+  ✗ A Mãe abre a app e vê a passagem: falta /Ainda bebe devagar/ · h2-07-a-mae-abre-a-app-e-ve-a-passagem.png
+  ✓ A Mãe acaba o biberão: 2 toque(s) · h2-08-a-mae-acaba-o-biberao.png
+  ✓ acabado num telemóvel, acaba no outro
+  história 2: 12 toques, 3 por resolver
+
+História 3: o bebé fica com tosse e 38,2 °C, e os pais preparam a chamada
+  ✗ FALTA em «Registar tosse»: não há um botão /^Tosse/ à vista. Há: Fechar | Agora mesmo | Há 5 min | Há 10 min | Há 15 min | Há 30 min | Ontem | Guardar · h3-01-falta-registar-tosse.png
+  ✓ Medir 38,2: 3 toque(s) · h3-02-medir-382.png
+  ✓ O aviso, com o botão de telefonar · h3-03-o-aviso-com-o-botao-de-telefonar.png
+  ✓ O Pai abre o que dizer ao telefone: 3 toque(s) · h3-04-o-pai-abre-o-que-dizer-ao-telefone.png
+  ✗ O resumo para a chamada: falta /[Tt]osse/; falta /[Nn]ariz entupido/; falta /14:00/ · h3-05-o-resumo-para-a-chamada.png
+  ✗ FALTA em «Já passou»: o botão /^Já passou/ não está em nenhum ecrã principal · h3-06-falta-ja-passou.png
+  história 3: 9 toques, 3 por resolver
+
+História 4: a avó fica com o bebé uma tarde, só com a folha
+  ✗ FALTA em «Abrir a folha»: o botão /[Ff]olha|quem fica com/ não está em nenhum ecrã principal · h4-01-falta-abrir-a-folha.png
+  ✗ FALTA em «Escrever Biberão de 120 ml, sentado»: não há um campo /come/i à vista. Há: Escreve, fala ou pergunta Escreve, fala ou pergunta · h4-02-falta-escrever-biberao-de-120-ml-sentado.png
+  ✗ FALTA em «Escrever Ao colo, com a luz apagada»: não há um campo /adormece|dorme/i à vista. Há: Escreve, fala ou pergunta Escreve, fala ou pergunta · h4-03-falta-escrever-ao-colo-com-a-luz-apagada.png
+  ✗ FALTA em «Escrever Música baixinha»: não há um campo /acalma/i à vista. Há: Escreve, fala ou pergunta Escreve, fala ou pergunta · h4-04-falta-escrever-musica-baixinha.png
+  ✗ FALTA em «Escrever Mãe: 900 000 000»: não há um campo /[Cc]ontacto|[Tt]elefone/ à vista. Há: Escreve, fala ou pergunta Escreve, fala ou pergunta · h4-05-falta-escrever-mae-900-000-000.png
+  ✗ A folha inteira: falta /120 ml, sentado/; falta /Ao colo/; falta /Música baixinha/; falta /900 000 000/; falta /112/; falta /27\/12\/2026|27 de dezembro/ · h4-06-a-folha-inteira.png
+  i altura da folha 2232 px, ecrã 915 px, não passa para o lado
+  ✗ FALTA em «Partilhar»: não há um botão /^Partilhar/ à vista. Há: Bebés Bebé 11 semanas e 6d | Mais e definições. A registar: Mãe M | Marcar como dado | Adormeceu | Refeição biberão, 100 ml, às 09:00 há 4h 00m | Fralda Ainda sem registos | Temperatura Ainda sem registos | Registar temperatura Medir | Ver registos | Vitamina D Sem registo hoje | Perguntar | Mais registos › | 09:00 Biberão · 100 ml Fórmula · n0 Mãe | 08:00 Sesta · 1h 00m até  · h4-08-falta-partilhar.png
+  ✗ Antes de sair, mostra tudo o que leva e pede confirmação: falta /120 ml, sentado/; falta /900 000 000/ · h4-09-antes-de-sair-mostra-tudo-o-que-leva-e-pede-confir.png
+  ✗ há um botão para confirmar e outro para desistir
+  história 4: 0 toques, 9 por resolver
+
+23 pontos por resolver
+capturas fora do repositório
+saída 1
