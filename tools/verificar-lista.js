@@ -100,7 +100,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107 fim: inventario
   // 108: entrada
   add('app', 't108-margens', ['node', A('t108-margens')], { t: 90 }); // T-108a: a barra do Android não tapa nada
-  for (const [k, c] of [['1', 'dois,cheio,relogios,tarde,atropelo,ilegivel,iguais,copiado,voltar,bebes,soVer,poupado,copias'], ['2', 'velhas'], ['3', 'acaso']]) add('sincronizacao', 't108-partilha-' + k, ['node', A('t108-partilha'), c], { t: 90 }); // T-108b: o que os outros telemóveis confirmaram
+  for (const [k, c] of [['1', 'dois,cheio,relogios,tarde,atropelo,ilegivel,iguais,copiado,voltar,bebes,soVer,poupado,copias'], ['2', 'velhas'], ['3', 'acaso'], ['4', 'mistura']]) add('sincronizacao', 't108-partilha-' + k, ['node', A('t108-partilha'), c], { t: 90 }); // T-108b: o que os outros telemóveis confirmaram
   add('sincronizacao', 't108-partilha-convite', ['node', A('t108-partilha-convite')], { t: 90 }); // T-108c: «Tenho um convite»
   // 108 fim: entrada
   // 108: saude

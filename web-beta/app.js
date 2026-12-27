@@ -890,7 +890,7 @@ function medNames() {
   for (const r of list('med').filter(r => r.name && Date.now() - r.ts < 90 * DAY).sort((a, b) => b.ts - a.ts)) { const k = pdName(r.name); if (!k || has.has(k)) continue; has.add(k); L.push(r.name); if (L.length === 6) break; }
   return L.length ? `<div class="chips mednm" role="group" aria-label="Medicamentos já dados">${L.map(n => `<button data-a="mednm" data-v="${esc(n)}" data-notr>${esc(n)}</button>`).join('')}</div>` : '';
 }
-let agoOne = false; // "Há 5 min" was the only change on the sheet of a saved record: it is saved at once, with "Anular" (T-108-31)
+let agoOne = false; // "Há 5 min" was the only change on the sheet of a saved record: it is saved at once, with "Anular" (T-108-31); never a medicine or a temperature
 function editSheet(r, isNew) {
   draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
@@ -1125,7 +1125,7 @@ const A = {
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   mednm(d) { const el = $('#sheet [name="name"]'), o = $('#sheet [name="dose"]'); if (!el) return; el.value = d.v; el.dispatchEvent(new Event('input', { bubbles: true })); fieldOk(); if (o) o.focus({ preventScroll: true }); haptic(); },
-  tago(d) { const el = $(`#sheet [name="${d.n}"]`); let one = false; if (el && d.n === 'ts' && draft && !draftNew && draft0 && $('#sheet [data-a="save"]')) { readDraft(); one = Object.keys({ ...draft, ...draft0 }).every(k => k === 'ts' || k === 'end' && draft.k === 'feed' || sameV(draft[k], draft0[k])); } if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } if (one) { agoOne = true; try { A.save(); } finally { agoOne = false; } } else haptic(); },
+  tago(d) { const el = $(`#sheet [name="${d.n}"]`); let one = false; if (el && d.n === 'ts' && draft && !draftNew && draft0 && !['med', 'temp'].includes(draft.k) && $('#sheet [data-a="save"]')) { readDraft(); one = Object.keys({ ...draft, ...draft0 }).every(k => k === 'ts' || k === 'end' && draft.k === 'feed' || sameV(draft[k], draft0[k])); } if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } if (one) { agoOne = true; try { A.save(); } finally { agoOne = false; } } else haptic(); },
   chip(d, el) { const box = el.parentElement, on = el.classList.contains('on'); [...box.children].forEach(c => { c.classList.remove('on'); if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false'); }); if (!on || d.keep) { el.classList.add('on'); if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true'); box.dataset.val = d.v; } else box.dataset.val = ''; },
   save() {
     readDraft(); const r = draftOver(); if (r.x && !draftNew) { document.body.classList.remove('open'); draft = null; return toast('Este registo foi apagado noutro telemóvel'); }
