@@ -180,3 +180,30 @@ Object.assign(EXTRA_ACTIONS, {
 const tuCalm = () => LS.get('calm', false) === true;
 // "Enquanto estiveste fora" in calm mode: what was given, measured or written stays; the counts of feeds, sleep and nappies do not. now: with how each one is now in their place
 const tuCalmL = (L, now) => !tuCalm() ? L : [...(now ? tuLines().filter(([k, , v]) => ['feed', 'nappy', 'sleep'].includes(k) && L.some(x => x[0] === k)).slice(0, 3).map(([k, l, v]) => [k, l + ': ' + v]) : []), ...L.filter(x => ['med', 'temp', 'sym', 'note'].includes(x[0]))];
+/* A choice of this phone (LS "calm"), of Today, Diary, charts, growth and answers alike: no averages, comparisons, percentiles or
+   counts. It is not one more home screen: "Completo", "Simples" and the one for the small hours choose what is on the screen, and
+   this only takes the numbers out of whichever is on. What is asked for by hand (summary, PDF, a question about an average) keeps them. */
+const tuOffHtml = () => `<label class="tog calb" style="margin-bottom:.6rem"><span>Modo calmo<br><small>Esconde médias, comparações, percentis e contagens. Ficam os botões, o último registo e há quanto tempo foi. Funciona com o ecrã completo, com o simples e com o de madrugada. Só neste telemóvel.</small></span><input type="checkbox" role="switch" data-lc="calm" ${tuCalm() ? 'checked' : ''}></label>`;
+const tuPhoneHtml = () => tuOffHtml() + '<button class="btn wide" data-a="acomp" aria-haspopup="dialog" style="margin-bottom:.9rem">O que quero acompanhar</button>';
+const tuCalmCard = t => `<div class="card cal"><b>Modo calmo ligado</b><p>${t}</p><button class="btn sm" data-a="calmo" data-v="0">Desligar o modo calmo</button></div>`;
+// Growth in calm mode: the newest measurement and its day, as it was written; the list of all of them is under it as always.
+function tuGrow(key) { const l = growthLast(key); return `<div class="card cal" data-t><b>${esc(tr({ kg: 'Quanto pesa?', cm: 'Quanto mede?', hc: 'Que tamanho tem a cabeça?' }[key]))}</b><p>${esc(l ? dc(l.v) + UM + (key === 'kg' ? ' kg' : ' cm') + ' · ' + dmy(l.ts) : tr('Ainda sem medições. Junta a primeira no botão abaixo.'))}</p><p class="mute">${esc(tr('As curvas e os percentis estão escondidos pelo modo calmo.'))}</p><button class="btn sm" data-a="calmo" data-v="0">${esc(tr('Desligar o modo calmo'))}</button></div>`; }
+// The suggestions: what is there for safety always stays; of the others, only the ones that are not an average, a comparison or a count.
+const TU_TIPS = /^(appt|stash|stage$|solidsOn$|nodob$|med)/;
+const tuTips = L => !tuCalm() ? L : L.filter(i => i.lvl === 'watch' || TU_TIPS.test(i.id)).map(i => /^med/.test(i.id) && i.lvl !== 'watch' ? { ...i, t: i.t.replace(/: registada em .*$/, tr(': há dias sem registo')) } : i);
+
+/* "O que quero acompanhar": the cards of Today this person does not want to see (LS "see", on this phone only). Nothing is deleted
+   and nothing changes for the others; what is hidden is still logged by voice and in "Mais registos". Medicines, warnings and what
+   is counting are not in the list, so they cannot be hidden. */
+const TU_SEE = [['sleep', 'Sono'], ['feed', 'Refeição'], ['nappy', 'Fralda'], ['temp', 'Temperatura'], ['next', 'Próxima refeição'], ['nums', 'Números do dia'], ['list', 'Registos de hoje']];
+const tuHid = () => { const h = LS.get('see', []); return Array.isArray(h) ? h.filter(k => TU_SEE.some(x => x[0] === k)) : []; }, tuSee = k => !tuHid().includes(k);
+const tuMoreRows = row => TU_SEE.slice(0, 4).filter(([k]) => !tuSee(k)).map(([k, l]) => row('q', k, k, l)).join('');
+Object.assign(EXTRA_ACTIONS, {
+  calmo(d) { const v = d && d.v != null ? String(d.v) === '1' : !tuCalm(); LS.set('calm', v); render(true); toast(v ? 'Modo calmo ligado' : 'Modo calmo desligado'); },
+  acomp() { openSheet(`<h3>O que quero acompanhar<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Escolhe o que aparece no ecrã Hoje deste telemóvel. Esconder não apaga nada, nem muda o que os outros veem.</p><div class="card">${TU_SEE.map(([k, l]) => `<label class="tog"><span>${l}</span><input type="checkbox" role="switch" data-lsee="${k}" ${tuSee(k) ? 'checked' : ''}></label>`).join('')}</div><p class="mute">A medicação, os avisos e o que está a contar aparecem sempre.</p><p class="mute">O que esconderes continua em «Mais registos» e por voz.</p>`); }
+});
+VIEW_OK.add('calmo');
+document.addEventListener('change', e => {
+  const d = e.target && e.target.dataset || {}, k = d.lsee; if (d.lc === 'calm' && VIEWER()) { LS.set('calm', e.target.checked); return render(true); } // (app.js takes no choice from who only sees)
+  if (!k) return; const h = new Set(tuHid()); if (e.target.checked) h.delete(k); else h.add(k); LS.set('see', [...h]); render(true);
+});

@@ -2262,7 +2262,23 @@ TR.push(
 ["Escolhe quem fica", "Choose who stays", "Elige quién se queda", "Choisissez qui prend le relais"],
 ["Escolhe pelo menos duas pessoas diferentes", "Choose at least two different people", "Elige al menos dos personas distintas", "Choisissez au moins deux personnes différentes"],
 ["O horário do turno está ligado: muda-o, ou usa «Passar o turno»", "The shift schedule is on: change it, or use “Hand over the shift”", "El horario del turno está activado: cámbialo o usa «Pasar el turno»", "L’horaire des relais est activé : changez-le, ou utilisez « Passer le relais »"],
-["Confirma o que vai sair", "Check what will go out", "Confirma lo que va a salir", "Vérifiez ce qui va partir"]
+["Confirma o que vai sair", "Check what will go out", "Confirma lo que va a salir", "Vérifiez ce qui va partir"],
+["Modo calmo", "Calm mode", "Modo tranquilo", "Mode calme"],
+["Esconde médias, comparações, percentis e contagens. Ficam os botões, o último registo e há quanto tempo foi. Funciona com o ecrã completo, com o simples e com o de madrugada. Só neste telemóvel.", "Hides averages, comparisons, percentiles and counts. The buttons, the last entry and how long ago it was stay. Works with the full screen, the simple one and the late night one. On this phone only.", "Oculta medias, comparaciones, percentiles y recuentos. Quedan los botones, el último registro y cuánto hace de él. Funciona con la pantalla completa, con la simple y con la de madrugada. Solo en este móvil.", "Masque les moyennes, comparaisons, percentiles et totaux. Restent les boutons, la dernière saisie et depuis combien de temps. Fonctionne avec l’écran complet, le simple et celui de la nuit. Sur ce téléphone seulement."],
+["O que quero acompanhar", "What I want to follow", "Lo que quiero seguir", "Ce que je veux suivre"],
+["Modo calmo ligado", "Calm mode is on", "Modo tranquilo activado", "Mode calme activé"],
+["Modo calmo desligado", "Calm mode is off", "Modo tranquilo desactivado", "Mode calme désactivé"],
+["Desligar o modo calmo", "Turn calm mode off", "Desactivar el modo tranquilo", "Désactiver le mode calme"],
+["As curvas e os percentis estão escondidos pelo modo calmo.", "The curves and percentiles are hidden by calm mode.", "Las curvas y los percentiles están ocultos por el modo tranquilo.", "Les courbes et les percentiles sont masqués par le mode calme."],
+["Os gráficos, as médias e as comparações estão escondidos. Os registos continuam todos no Dia.", "Charts, averages and comparisons are hidden. All entries are still in Day.", "Los gráficos, las medias y las comparaciones están ocultos. Todos los registros siguen en Día.", "Les graphiques, moyennes et comparaisons sont masqués. Toutes les saisies restent dans Jour."],
+[": há dias sem registo", ": some days have no entry", ": hay días sin registro", ": certains jours sans saisie"],
+["Próxima refeição", "Next feed", "Próxima toma", "Prochain repas"],
+["Números do dia", "Numbers of the day", "Números del día", "Chiffres du jour"],
+["Registos de hoje", "Today's entries", "Registros de hoy", "Saisies du jour"],
+["Escolhe o que aparece no ecrã Hoje deste telemóvel. Esconder não apaga nada, nem muda o que os outros veem.", "Choose what shows on the Today screen of this phone. Hiding deletes nothing and does not change what others see.", "Elige lo que aparece en la pantalla Hoy de este móvil. Ocultar no borra nada ni cambia lo que ven los demás.", "Choisissez ce qui apparaît sur l’écran Aujourd’hui de ce téléphone. Masquer n’efface rien et ne change pas ce que voient les autres."],
+["A medicação, os avisos e o que está a contar aparecem sempre.", "Medication, warnings and running timers always show.", "La medicación, los avisos y lo que está en marcha aparecen siempre.", "Les médicaments, les alertes et ce qui est en cours restent toujours visibles."],
+["O que esconderes continua em «Mais registos» e por voz.", "What you hide is still in “More entries” and by voice.", "Lo que ocultes sigue en «Más registros» y por voz.", "Ce que vous masquez reste dans « Plus de saisies » et à la voix."],
+["A última começou às {a}.", "The last one began at {a}.", "La última empezó a las {a}.", "Le dernier a commencé à {a}."]
 );
 // 108 fim: familia
 // 108: voz
