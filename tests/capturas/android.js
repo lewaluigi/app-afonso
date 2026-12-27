@@ -25,6 +25,7 @@ const cartao = () => { const t = sh('dumpsys notification --noredact'), i = t.in
 (async () => {
   log(adb(['install', '-r', OLD], { t: 240000 }).trim()); for (const p of ['POST_NOTIFICATIONS', 'RECORD_AUDIO']) sh(`pm grant ${PKG} android.permission.${p}`); sh('settings put system screen_off_timeout 1800000'); sh('svc power stayon true');
   abre(); await espera(9000); await liga();
+  await page.evaluate(() => localStorage.setItem('btbp:lang', '"pt"')); await page.reload(); await liga(); // (o emulador está em inglês)
   await page.evaluate(() => { LS.set('ver', 9999); LS.set('hideInstall', true); LS.set('micExplained', true); LS.set('timerNotif', true); me = 'Mãe'; LS.set('me', me); const t = Date.now(); setS({ name: 'Bebé', dob: '2026-10-05' }, true);
     for (let i = 1; i < 9; i++) { put(ev('feed', { m: 'bottle', ml: 90, milk: 'formula', ts: t - i * 3 * 36e5 }), true); put(ev('nappy', { w: 1, ts: t - i * 2 * 36e5 }), true); }
     put(ev('sleep', { type: 'nap', ts: t - 34 * 6e4 }), true); put(ev('feed', { m: 'breast', ts: t - 12 * 6e4, segs: [{ s: 'L', a: t - 12 * 6e4 }] }), true); closeSheet(); render(true); });
@@ -57,6 +58,11 @@ const cartao = () => { const t = sh('dumpsys notification --noredact'), i = t.in
   }
   ok('o widget está no ecrã principal', posto(), (sh('dumpsys appwidget').match(/provider=[^\n]*afonso[^\n]*/g) || []).join(' ').slice(0, 300)); await casa(); foto('widget');
   N = nos('ecra-principal'); const B = ['Xixi', 'Cocó', 'Biberão', 'Sono', 'Falar'].map(t => [t, !!acha(N, new RegExp('^' + t + '$'))]); ok('o widget tem os quatro botões e o microfone', B.every(x => x[1]), B);
-  e = acha(N, /^Falar$/); if (e) { toca(e); await espera(4000); foto('microfone-do-widget'); const r = await page.evaluate(() => ({ v: APP_VER, a: typeof cvRun !== 'undefined' && !!cvRun, folha: (document.querySelector('#sheet') || {}).innerText || '' })).catch(x => ({ erro: String(x.message).slice(0, 200) })); ok('tocar no microfone abre a app', sh('dumpsys activity activities | grep -E "ResumedActivity" | head -2').includes(PKG), r); }
+  e = acha(N, /^Falar$/); if (e) {
+    // quando aparece cada parte, contado desde o pedido da página: o cabeçalho, o Hoje e a folha «A ouvir»
+    await page.addInitScript(() => { const T = window.__quando = {}, q = { cabecalho: () => (document.querySelector('#hdr') || {}).textContent.trim(), hoje: () => document.querySelector('#view .hj'), folha: () => document.body.classList.contains('open') && document.querySelector('#cvtext') && document.querySelector('#cvtext').getBoundingClientRect().top < innerHeight }, f = () => { for (const k in q) try { if (!T[k] && q[k]()) T[k] = Math.round(performance.now()); } catch (e) { } requestAnimationFrame(f); }; f(); });
+    toca(e); for (const s of [2, 4, 7, 11]) { await espera(1500); foto(`microfone-do-widget-${s}s`); }
+    const r = await page.evaluate(() => { const s = document.querySelector('#sheet').getBoundingClientRect(); return { v: APP_VER, a: typeof cvRun !== 'undefined' && !!cvRun, quando: window.__quando, folha: [Math.round(s.top), innerHeight, document.querySelector('#sheet').innerText.slice(0, 120)], hoje: document.querySelector('#view').children.length, pedidos: performance.getEntriesByType('resource').length, carregou: Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd) }; }).catch(x => ({ erro: String(x.message).slice(0, 200) }));
+    ok('tocar no microfone abre a app já a ouvir, com a folha à vista', sh('dumpsys activity activities | grep -E "ResumedActivity" | head -2').includes(PKG) && r.a && r.folha[0] < r.folha[1] && r.hoje > 0, r); }
   log(mau ? `${mau} por fazer ou a falhar` : 'tudo feito'); process.exit(mau ? 1 : 0);
 })().catch(e => { log('✗ parou:', e && e.stack || e); try { foto('onde-parou'); } catch (x) { } process.exit(1); });
