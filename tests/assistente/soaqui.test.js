@@ -20,7 +20,7 @@ const SEGREDOS = ['Zebedeu', 'nota-muito-privada', 'Xaroparcano', '2026-03-17', 
   };
   const txt = p => p.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : ''), toca = async (p, a) => { await p.evaluate(a => { const el = document.querySelector(`#sheet [data-a="${a}"], #view [data-a="${a}"]`); if (!el) throw new Error('sem botão ' + a); el.click(); }, a); await p.waitForTimeout(500); };
   const usa = async p => { // o primeiro uso e um dia inteiro, pelos botões e pelas funções da app
-    await p.fill('#sheet [data-s="name"]', 'Zebedeu'); await p.fill('#sheet [data-s="dob"]', '2026-03-17'); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(200); await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="setme"]')][1].click()); await p.waitForTimeout(500);
+    await p.fill('#sheet [data-s="name"]', 'Zebedeu'); await p.fill('#sheet [data-s="dob"]', '2026-03-17'); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(200); await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="setme"]')][1].click()); await p.waitForTimeout(500); await p.evaluate(() => { const b = document.querySelector('#sheet [data-a="msfno"]'); if (b) b.click(); }); await p.waitForTimeout(500); /* (108, ponto C: as medidas ao nascer vêm antes das cópias; «Agora não») */
   };
   const dia = async p => {
     await p.evaluate(async () => {
