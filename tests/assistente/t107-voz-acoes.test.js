@@ -9,7 +9,7 @@ const T0 = new Date(2026, 5, 10, 16, 40).getTime(), H = 36e5;
 (async () => {
   const srv = url ? null : await servir(); if (srv) url = srv.url; const b = await chromium.launch();
   const abre = async (extra, R) => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = (await c.route(x => new URL(x).hostname !== '127.0.0.1', r => r.abort()), await c.newPage()); /* (nada sai deste computador) */  p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.clock.install({ time: T0 }); await p.addInitScript(([x, R]) => { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (sessionStorage.getItem('s')) return; s('me', 'Mãe'); s('ver', 9999); s('lang', 'pt'); s('hideInstall', true); s('micExplained', true);  for (const k in x) s(k, x[k]); sessionStorage.setItem('s', 1); }, [extra || {}, R || null]);
     await p.goto(url); await p.clock.runFor(1000); if (R) { await p.evaluate(R => { const v = LS.get('viewer', false); LS.set('viewer', false); for (const r of R) put(r); LS.set('viewer', v); render(true); }, R); await p.clock.runFor(300); }
     // conta os toques verdadeiros: só os da pessoa (isTrusted) e nenhum neste ensaio

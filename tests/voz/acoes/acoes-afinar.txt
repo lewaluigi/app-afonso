@@ -320,3 +320,6 @@ none | mamou dez minutos, mãe; ó mãe, a fralda está suja; pai, dormiu duas h
 none | não respira bem e está roxo; está roxo; está amarelo; bom dia; boa noite; e ontem?; e de noite?; o que fazer; vou agora mudar-lhe a fralda; podes mudar-lhe a fralda; bom dia, é o pai, ela mamou às nove; ouve, a menina dormiu a manhã toda; hoje, dormiu das dez às onze e meia; é menina, nasceu ontem | | what do I do; he is all purple; it was yellow; listen, he slept for two hours; and yesterday?; good night | qué hacer; está morado; ¿y ayer? | que faire; il est tout jaune; et hier?
 day:-1 + settheme:night | ontem e tema escuro
 tab:hist | dormiu das dez às onze e abre o diário
+campo:name | muda o nome do bebé | muda o nome do bebê | change the baby's name | cambia el nombre del bebé | change le nom du bébé
+campo:name=Tomate | muda o nome do bebé para Tomate; o bebé chama-se Tomate | | change the baby's name to Tomate | cambia el nombre del bebé a Tomate | 
+campo:carers=Avó | acrescenta a quem cuida a avó

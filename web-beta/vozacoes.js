@@ -389,7 +389,7 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 /* From lgSubmit, lgTalk and the assistant: does the requests of a sentence and returns what is left to log. '' : there was nothing else. */
 function vaText(text, o) {
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
-  o = o || {}; if (!vaOn()) return text; if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
+  o = o || {}; if (!vaOn()) return text; if (vaTableOn()) { const P = vaParse(text); if (P.length && !P.rest && P.every(c => c.a === 'campo')) return text; } /* a value of the settings ("avisa até às seis semanas") is no timer */ if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
   const rest = vaTake(text, o.t0 || VT.when || VT.t0); VT.live = false; if (!VT.did.length) return text; if (!rest) { vaShowEnd(); return ''; } vaToast(); return rest;
 }
 // After the records of the same talk were saved: the question about the timer, if nobody answered it yet.
@@ -520,7 +520,7 @@ campo:handsFree=1|l|msub:phone|Mãos livres ao registar a falar|(?:@n )?(?:modo 
 campo:handsFree=0|l|msub:phone|Mãos livres ao registar a falar|@f (?:modo )?maos livres|@f hands free(?: mode)?|@f (?:modo )?manos libres|@f (?:mode )?mains libres
 campo:lockCard=1|d|msub:phone|Ecrã bloqueado|@n (?:cartao )?ecra bloqueado|@n lock screen(?: card)?|@n pantalla bloqueo|@n ecran verrouille
 campo:timerNotif=1|d|msub:phone|Notificação do cronómetro|@n notificacao cronometro|@n timer notification|@n notificacion cronometro|@n notification chronometre
-campo:carers|c|msub:phone|Outras pessoas que registam|@a (?:pessoa(?: que regista)?|quem cuida|avo quem cuida|alguem quem cuida|cuidador)|@a (?:carer|person who logs|caregiver)|@a (?:cuidador|persona que registra)|@a (?:personne qui note|aidant)
+campo:carers|c|msub:phone|Outras pessoas que registam|@a (?:pessoa(?: que regista)?|quem cuida|quem cuida(?:{x})?|avo quem cuida|alguem quem cuida|cuidador)|@a (?:carer|person who logs|caregiver)|@a (?:cuidador|persona que registra)|@a (?:personne qui note|aidant)
 campo:gapH={n}|l|msub:remind|Lembrete de refeição (horas)|(?:(?:avisa|lembra|@s|avisar|lembrar)(?: (?:se|quando))?(?: (?:ele|ela|bebe))? (?:estiver|passarem|passar|ficar) {n} horas?(?: sem (?:comer|mamar))?|(?:@s )?lembrete (?:refeicao|refeicoes|mamada|comer)(?: cada)? {n} horas?)|(?:(?:@s )?(?:feeding|feed|meal) reminder(?: every)? {n} hours?|remind(?: me)?(?: (?:if|when|after))?(?: (?:he|she|baby))?(?: goes)? {n} hours?(?: without (?:eating|feeding|feed|food))?)|(?:(?:@s )?recordatorio (?:toma|tomas|comida)(?: cada)? {n} horas?|avisa(?:me)?(?: (?:si|cuando))? (?:pasan|pasen|lleva) {n} horas? sin comer)|(?:(?:@s )?rappel repas(?: toutes)? {n} heures?|previens(?: moi)?(?: si)? {n} heures? sans manger)
 campo:gapWeeks={n}|l|msub:remind|…até à idade (semanas)|(?:@s )?(?:lembrete|aviso)(?: refeicao)?(?: so)? ate(?: idade)? {n} semanas|(?:@s )?(?:feeding )?reminder until {n} weeks|(?:@s )?recordatorio(?: toma)? hasta {n} semanas|(?:@s )?rappel(?: repas)? jusqu {n} semaines
 campo:wetMin={n}|l|msub:remind|Mínimo de fraldas com xixi em 24h|(?:(?:@s )?minimo(?: fraldas)? {n}(?: fraldas?)?(?: (?:xixi|molhadas))?|avisa(?: se)?(?: (?:houver|fizer|tiver))?(?: com)? menos {n} fraldas(?: (?:xixi|molhadas))?)|(?:(?:@s )?minimum(?: (?:number )?(?:nappies|diapers|wet nappies|wet diapers))? {n}(?: (?:wet )?(?:nappies|diapers))?|warn(?: me)?(?: if)?(?: with)? fewer than {n} (?:wet )?(?:nappies|diapers))|(?:(?:@s )?minimo(?: panales)? {n}(?: panales?)?(?: mojados)?|avisa(?:me)?(?: con)? menos {n} panales)|(?:(?:@s )?minimum(?: couches)? {n}(?: couches?)?(?: mouillees)?)
@@ -538,7 +538,7 @@ campo:mod.tummy=1|l|msub:mods|Tempo de bruços|(?:liga|ativa|ativar|ligar) (?:te
 campo:mod.tummy=0|l|msub:mods|Tempo de bruços|@f (?:tempo )?brucos|@f tummy time|@f (?:tiempo )?boca abajo|@f (?:temps )?ventre
 campo:solids=1|l|msub:mods|Sólidos|@n (?:solidos|alimentacao solida|sopa)|@n solids|@n solidos|@n solides
 campo:solids=0|l|msub:mods|Sólidos|@f (?:solidos|alimentacao solida)|@f solids|@f solidos|@f solides
-campo:name|c|msub:baby|Nome|@s nome bebe|@s (?:baby s name|baby name|name baby)|@s nombre bebe|@s (?:nom|prenom) bebe
+campo:name|c|msub:baby|Nome|(?:@s nome bebe|bebe chama se)(?:{x})?|@s (?:baby s name|baby name|name baby)(?:{x})?|(?:@s nombre bebe|bebe llama)(?:{x})?|@s (?:nom|prenom) bebe(?:{x})?
 campo:dob|c|msub:baby|Data de nascimento|(?:bebe )?nasceu (?:dia )?{d}|(?:baby )?(?:was )?born(?: on)? {d}|(?:bebe )?nacio (?:dia )?{d}|(?:(?:il|elle|bebe) )?(?:est )?nee? {d}
 campo:bw={kg}|c|msub:baby|Peso ao nascer (kg)|(?:nasceu (?:com|pesar) {kg}|(?:@s )?peso (?:nascer|nascimento|nascenca) {kg})|(?:born weighing {kg}|(?:@s )?birth weight {kg}|weighed {kg} birth)|(?:nacio pesando {kg}|(?:@s )?peso nacer {kg})|(?:(?:@s )?poids naissance {kg})
 campo:bl={cm}|c|msub:baby|Comprimento ao nascer (cm)|(?:nasceu (?:com|medir) {cm}|(?:@s )?(?:comprimento|altura) (?:nascer|nascimento|nascenca) {cm})|(?:(?:@s )?birth length {cm}|measured {cm} birth)|(?:nacio midiendo {cm}|(?:@s )?talla nacer {cm})|(?:(?:@s )?taille naissance {cm})
@@ -622,7 +622,7 @@ who|l||Quem está a registar?|(?:(?:@s|@o)(?: pessoa)? )?(?:quem (?:esta )?(?:re
 setme:{w}|l||A registar|(?:(?:sou )?(?:eu )?{w}(?: agora)?|(?:agora )?(?:e |sou |fica )?{w}(?: (?:que )?(?:regista|registar|a registar|registra))|(?:quem )?(?:(?:esta )?(?:regista|registra|registar|registrar|registrando)) (?:e )?{w}|@s {w})|(?:(?:it s |i m |m )?{w}|{w} logging|{w} is logging|(?:@s )?{w} logs)|(?:(?:soy|es) {w}|registra {w}|{w} registra)|(?:(?:c est |je suis |suis )?{w}(?: qui note)?|{w} note)
 babies|l||Bebés|(?:(?:@o|@s)? bebes(?: todos)?|(?:troca|trocar|muda|mudar) bebe)|(?:(?:@o|@s)? babies|(?:switch|change) baby)|(?:(?:@o|@s)? (?:bebes)|cambia(?:r)? bebe)|(?:(?:@o|@s)? (?:bebes|tous bebes)|change(?:r)? bebe)
 babygo|l|babies|Abrir|(?:@s|@o) outro bebe|(?:@s|@o|switch) other baby|(?:@s|@o) otro bebe|(?:@s|@o) autre bebe
-babyadd|c|babies|Adicionar bebé|@a (?:(?:outro |novo )?bebe(?: novo)?)|@a (?:(?:another |new |second )?baby)|@a (?:(?:otro |nuevo )?bebe(?: nuevo)?)|@a (?:(?:autre |nouveau |deuxieme )?bebe)
+babyadd|C|babies|Adicionar bebé|@a (?:(?:outro |novo )?bebe(?: novo)?)|@a (?:(?:another |new |second )?baby)|@a (?:(?:otro |nuevo )?bebe(?: nuevo)?)|@a (?:(?:autre |nouveau |deuxieme )?bebe)
 babydel|c|babies|Remover|@d bebe(?: (?:telemovel|celular))?|@d baby(?: (?:from )?phone)?|@d bebe(?: (?:telefono|movil))?|@d bebe(?: telephone)?
 handok|l||Visto|(?:(?:ja )?vi(?: (?:tudo|que (?:aconteceu|se passou)(?: enquanto estive fora)?))?|visto)|(?:i ve seen (?:it|that|what happened)|seen)|(?:ya (?:lo )?(?:he visto|vi)|visto)|(?:j ai vu|vu|c est vu)
 askalertseen|l||Visto|(?:ja )?vi (?:este )?aviso|(?:i ve )?seen (?:this )?(?:alert|warning)|ya vi(?: este)? aviso|j ai vu(?: cette)? alerte
@@ -840,7 +840,7 @@ function vaMade(x, m, N, lc, said) {
   if (vals.kg != null) { const q = /^(\d+(?:[.,]\d+)?)(?:[^\d]+)?(\d{1,3})?$/.exec(vals.kg); let v = q ? parseFloat(q[1].replace(',', '.')) : 0; if (q && q[2]) v += +q[2] / (q[2].length === 3 ? 1000 : q[2].length === 2 ? 100 : 10); if (v > 200) v /= 1000; c.val = String(Math.round(v * 1000) / 1000); }
   if (vals.t != null) { const q = /^(\d{1,2})(?:[:h](\d\d))?(?: (\S+))?$/.exec(vals.t), mi = q[2] ? +q[2] : q[3] ? /^m/.test(q[3]) ? 30 : +q[3] : 0; c.val = +q[1] < 24 && mi < 60 ? String(q[1]).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }
   if (vals.d != null) { const M = VA_MON[lc].split(' '), w = vals.d.split(' '), mo = M.findIndex(z => w.includes(z)), nums = w.filter(z => /^\d+$/.test(z)).map(Number), now = new Date(); let y = nums[1] || now.getFullYear(); if (!nums[1] && new Date(y, mo, nums[0]) > now) y--; const d = new Date(y, mo, nums[0]); c.val = d.getMonth() === mo ? [y, String(mo + 1).padStart(2, '0'), String(nums[0]).padStart(2, '0')].join('-') : null; }
-  if (vals.x != null) c.x = said(vals.x); return c;
+  if (vals.x != null) c.x = said(vals.x); if (c.a === 'campo' && c.x && c.val == null) c.val = c.x.charAt(0).toUpperCase() + c.x.slice(1).replace(/[.!?]+$/, ''); return c;
 }
 // ----- doing it: the same button as the finger -----
 const vaSeen = el => !!el && !el.disabled && (el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null);
@@ -853,7 +853,7 @@ function vaFind(c) {
 }
 const VA_ANYV = /^(?:famcopy|sharecopy|sharesend|sharedel|bkread|backupask|svget|svnew|svnow|svone|babydel|babygo|voskget|voskdel|voskstop|voskwant|lrndel|askex|bag|askalertseen|msopen)$/;
 // These need the button itself, with what is around it; the others do the same from anywhere.
-const VA_BTN = /^(?:askspeak|askmore|handok|askalertseen|bklater|joinretry|pjtry|askadd|askmiss|msopen|msnew|askex|bag|babygo|btcount|sum\w+|voskstop|voskwant|svback|smk)$/;
+const VA_BTN = /^(?:askspeak|askmore|handok|askalertseen|bklater|joinretry|pjtry|askadd|askmiss|msopen|msnew|askex|bag|babygo|btcount|sum(?:copy|share|go)|micprobe|micdl|mictest|micxreset|voskstop|voskwant|svback|smk)$/;
 const vaStub = c => { const b = document.createElement('button'); b.dataset.a = c.a; if (c.v != null) b.dataset.v = c.v; if (c.a === 'setflag') b.dataset.k = 'simple'; return b; };
 const vaUi = () => ({ nav: [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic, typeof grP !== 'undefined' ? grP : 0, typeof grOff !== 'undefined' ? grOff : 0], ls: ['theme', 'size', 'simple', 'dawn', 'deep', 'handsFree', 'askAlerts', 'askNew', 'awake', 'me', 'milk'].map(k => [k, LS.get(k, null)]), cor: typeof thNow === 'function' ? thNow() : '', me, s: JSON.parse(JSON.stringify(S())), y: scrollY });
 let VU = null, VQ = null; // VU: what the last order changed and can be put back; VQ: an order waiting for "sim"
@@ -873,7 +873,8 @@ function vaPoint(el) { // the phone only lets a finger do it: the button is show
 }
 async function vaPath(c) {
   const R = vaRow(c.k); if (!R || !R.via.length || vaFind(c)) return; document.body.classList.remove('open');
-  for (const s of R.via) {
+  const my = vaBusy; for (const s of R.via) {
+    if (vaBusy !== my) return;
     const [a, v] = s.split(':'), t = { k: s, a, v }; if (a === 'msub') A.tab({ v: 'more' }); const b = /^(?:tab|sub|hsub|msub|asub)$/.test(a) ? null : vaFind(t);
     if (vaRow(s) && vaRow(s).via.length && !b && !/^(?:tab|msub)$/.test(a)) await vaPath({ ...t });
     const el = /^(?:tab|sub|hsub|msub|asub)$/.test(a) ? null : vaFind(t) || await vaSoon(t, 800); if (el) el.click(); else if (typeof A[a] === 'function') try { await A[a](vaStub(t).dataset, vaStub(t)); } catch (e) { } await vaWait(30);
@@ -881,7 +882,7 @@ async function vaPath(c) {
 }
 async function vaSoon(c, ms) { for (let i = 0; i * 60 < ms; i++) { const el = vaFind(c); if (el) return el; await vaWait(60); } return null; }
 function vaField(c, el) {
-  if (el.type === 'checkbox') { const on = c.val !== '0'; if (el.checked === on) return 'same'; el.checked = on; } else if (c.val == null) return 'open'; else { if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === c.val)) return 'open'; el.value = /^(?:bw|bl)$/.test(c.v) ? nShow(+c.val) : el.dataset.num != null && typeof nShow === 'function' ? nShow(+c.val) : c.val; }
+  if (el.type === 'checkbox') { const on = c.val !== '0'; if (el.checked === on) return 'same'; el.checked = on; } else if (c.val == null) return 'open'; else { if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === c.val)) return 'open'; el.value = c.v === 'carers' && el.value.trim() ? el.value.trim() + ', ' + c.val : /^(?:bw|bl)$/.test(c.v) ? nShow(+c.val) : el.dataset.num != null && typeof nShow === 'function' ? nShow(+c.val) : c.val; }
   el.dispatchEvent(new Event('change', { bubbles: true })); return 'ok';
 }
 // What a tap alone does not say: which record, what was undone.
@@ -889,7 +890,8 @@ const VA_DO = {
   undo() {
     const t = $('#toast.on [data-a="undo"], #toast.on [data-a="vaundo"], #toast.on [data-a="lgundo"], #toast.on [data-a="vaback"]'); if (t) { t.click(); return ''; }
     if (VT && VT.did.some(d => d.ok && !d.undone && !d.quiet) && Date.now() - VT.t0 < 6e5) { EXTRA_ACTIONS.vaundo({}); return ''; } if (VU) { const u = VU; VU = null; vaPutBack(u); return tr('Anulado'); }
-    const L = LS.get('lgLast', []).filter(id => { const r = recs.get(id); return r && !r.x && Date.now() - r.u < 6e5; }); if (L.length) { EXTRA_ACTIONS.lgundo(); return ''; } return VA_DO.delask({});
+    const L = LS.get('lgLast', []).filter(id => { const r = recs.get(id); return r && !r.x && Date.now() - r.u < 6e5; }); if (L.length) { EXTRA_ACTIONS.lgundo(); return ''; }
+    const z = VA_DO.last(); return z && Date.now() - z.u < 6e5 ? VA_DO.delask({}) : tr('Não há nada para anular.');
   },
   lgundo() { return VA_DO.undo(); },
   last(kind) { const ok = r => !kind ? true : kind === 'bottle' || kind === 'breast' || kind === 'solid' ? r.k === 'feed' && r.m === kind : r.k === kind; return [...recs.values()].filter(r => !r.x && r.ts && EVENT_KINDS.includes(r.k) && ok(r) && r.ts <= Date.now() + 6e4).sort((a, b) => b.ts - a.ts)[0]; },
@@ -905,7 +907,7 @@ async function vaRun(c) {
   if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v, false); return ''; } // (the sheet of the medicines, with its own confirmation)
   if (R.how === 'w' && VA_DO[c.a]) { const m = VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
   else {
-    await vaPath(c); let el = vaFind(c); if (!el && R.via.length) el = await vaSoon(c, 1200); const no = () => vaMsg(tx('Agora não dá: {a}', { a: vaTitle(c) }));
+    const my = vaBusy, old = () => vaBusy !== my; /* (another order was said meanwhile: this one is left) */ await vaPath(c); if (old()) return ''; let el = vaFind(c); if (!el && R.via.length) el = await vaSoon(c, 1200); if (old()) return ''; const no = () => vaMsg(tx('Agora não dá: {a}', { a: '«' + String(c.text || vaTitle(c)).trim() + '»' }));
     if (c.a === 'addq') { const i = $('#qtext'); if (!i || !c.x) return no(); i.value = c.x; A.addq(); return vaMsg(tr('Pergunta guardada para a consulta')); }
     if (c.a === 'campo') { if (!el) return no(); const r = R.how === 'd' ? 'open' : vaField(c, el); if (r === 'open') { vaPoint(el); return vaMsg(R.how === 'd' ? tx('Toca em «{a}»: isto só se faz com o dedo.', { a: vaTitle(c) }) : tx('Escreve aqui: {a}', { a: vaTitle(c) })); } if (r === 'same') return vaMsg(tx('Já estava assim: {a}', { a: vaTitle(c) })); await vaWait(30); }
     else if (R.how === 'd') { if (!el) return no(); vaPoint(el); return vaMsg(tx('Toca em «{a}»: isto só se faz com o dedo.', { a: (el.textContent || '').trim().slice(0, 40) || vaTitle(c) })); }
@@ -956,7 +958,7 @@ function vaHearSheet(text) {
   if (one) { one.click(); return setTimeout(() => vaFoot(true), 120); }
   if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { b.click(); return setTimeout(() => vaFoot(true), 120); } }
   if (draftOn && typeof vfAnswer === 'function' && vfAnswer(text)) return; const L = vaParse(text);
-  if (L.length) { if (draftOn && lgDraft.length) return vaMsg(tr('Primeiro guarda ou fecha o que está aberto.')); document.body.classList.remove('open'); return vaQueue(L, L.rest, true); }
+  if (L.length) { if (draftOn && lgDraft.length) return vaMsg(tr('Primeiro guarda ou fecha o que está aberto.')); if (!(vaOpen() && vaFind(L[0]))) document.body.classList.remove('open'); /* ("lê a resposta": it is on the sheet that is open) */ return vaQueue(L, L.rest, true); }
   vaMsg(tx('Não percebi: «{a}»', { a: text })); vaFoot(true);
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
