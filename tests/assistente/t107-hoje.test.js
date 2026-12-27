@@ -1,7 +1,7 @@
 'use strict';
 /* 107, ecrã Hoje: números 22 a 27, 33 e 34 do pedido. Uso: node tests/assistente/t107-hoje.test.js [ensaio,ensaio]   (APP=<pasta> corre contra outra versão)
    O lugar da lua e dos sonos é contado aqui, a partir das horas dos registos, sem usar nada da app. Só dados inventados. */
-const L = require('./desenho/lib.js'), { seed, days, MIN } = L, phone = async (...a) => { const p = await L.phone(...a); p.setDefaultTimeout(5000); return p; }, HOUR = 36e5, DAY = 864e5;
+const { letra } = require('./letra-fixa.js'), L = require('./desenho/lib.js'), { seed, days, MIN } = L, phone = async (...a) => { const p = await L.phone(...a); p.setDefaultTimeout(5000); return p; }, HOUR = 36e5, DAY = 864e5;
 let n = 0, bad = 0; const ok = (m, c, d) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m + (c || d === undefined ? '' : ' · ' + JSON.stringify(d).slice(0, 700))); };
 const only = process.argv[2] || '', NOW = new Date('2026-12-23T15:00:00').getTime(), at = (h, m = 0, d = 23) => new Date(2026, 11, d, h, m).getTime();
 const X = 179, Y = 200, R = 148, pt = f => [X + R * Math.cos(Math.PI * (1 - f)), Y - R * Math.sin(Math.PI * (1 - f))], perto = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
@@ -49,20 +49,23 @@ const T = {
     await seed(p, F(6, 3 * HOUR, NOW - 3.5 * HOUR)); v = await ver(p); ok('T-107-24 já passou: «pode estar na hora», sem ícone no passado', /Pode estar na hora de comer/.test(v.next || '') && !v.prox && /é uma estimativa/i.test(v.next || ''), v.next);
     await seed(p, [...F(6, 3 * HOUR, NOW - HOUR), { k: 'feed', m: 'breast', ts: NOW - 5 * MIN, segs: [{ s: 'R', a: NOW - 5 * MIN }] }]); v = await ver(p); ok('T-107-24 a mamar: sem estimativa', !v.velho && !v.next && /A mamar à direita/.test(v.cards.feed.s), v.cards.feed); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
-  // o ícone da próxima refeição nunca fica em cima das letras, da lua nem fora do ecrã, a qualquer hora, nas cinco línguas
-  async icone({ b, url }) {
+  // o ícone da próxima refeição nunca fica em cima das letras, da lua nem fora do ecrã, a qualquer hora, nas cinco línguas. O lugar que sobra
+  // depende da largura da letra, que muda de telemóvel para telemóvel: mede-se com uma letra larga e com uma estreita, sempre as mesmas (I-1)
+  async icone(o) { await T.iconeCom(o, 0.72, ''); },
+  async estreita(o) { await T.iconeCom(o, 0.58, ' letra estreita'); },
+  async iconeCom({ b, url }, larg, nome) {
     const casos = [['2026-12-23T18:32:00', 60, 0]]; for (const h of ['01:10', '03:00', '05:20', '08:15', '10:40', '13:00', '16:30', '18:32', '20:10', '21:40', '23:05']) for (const m of [8, 50]) for (const x of [0, 1, 2]) casos.push([`2026-12-23T${h}:00`, m, x]);
     for (const [lang, w, font] of [['pt', 390], ['pt-BR', 390], ['en', 390], ['es', 390], ['fr', 390], ['es', 320], ['fr', 320], ['es', 390, 200]]) {
-      const p = await phone(b, url, { lang, w, font }), mau = [], sem = [], perto = []; let vi = 0, com = 0;
+      if (process.env.SO_LINGUA && process.env.SO_LINGUA !== lang + w + (font || '')) continue; const p = await phone(b, url, { lang, w, font }); await letra(p, larg); const mau = [], sem = [], perto = []; let vi = 0, com = 0;
       for (const [q, falta, x] of casos) {
         const t = new Date(q).getTime(), u = t + falta * MIN - 3 * HOUR; await p.clock.setSystemTime(new Date(t)); // x: 0 acordado há 95 min, 1 a dormir há 10h 25m, 2 acordado há 10h 25m
         await seed(p, [...Array.from({ length: 6 }, (_, i) => ({ k: 'feed', m: 'bottle', ts: u - i * 3 * HOUR, ml: 100, milk: 'formula' })), x === 1 ? { k: 'sleep', type: 'night', ts: t - 625 * MIN } : { k: 'sleep', type: 'nap', ts: t - (x ? 700 : 170) * MIN, end: t - (x ? 625 : 95) * MIN }]);
         const r = await p.evaluate(() => { render(true); tick(); const g = document.querySelector('.hj-nx'); if (!g) return null; if (getComputedStyle(g).display === 'none') return { fora: 1 }; const B = e => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; }, c = B(g.querySelector('circle')), X = (c[0] + c[2]) / 2, Y = (c[1] + c[3]) / 2, R = (c[2] - c[0]) / 2, m = B(document.querySelector('.hj-lua [data-face] circle')), o = [], u = document.querySelector('.hj-arc').getBoundingClientRect().width / 358, f = [];
           for (const e of [...document.querySelectorAll('.hj-mid>*'), ...document.querySelectorAll('.hj-lua .an-z'), document.querySelector('.nextf'), document.querySelector('#hdr')]) { const z = document.createRange(); z.selectNodeContents(e); const k = z.getBoundingClientRect().width ? z.getBoundingClientRect() : e.getBoundingClientRect(), d = Math.hypot(X - Math.max(k.left, Math.min(X, k.right)), Y - Math.max(k.top, Math.min(Y, k.bottom))) - R; if (d < -.5) o.push(e.textContent.trim().slice(0, 30)); if (e.closest('.hj-c')) f.push(d / u); }
           const dl = Math.hypot(X - (m[0] + m[2]) / 2, Y - (m[1] + m[3]) / 2) - R - (m[2] - m[0]) / 2; if (dl < -.5) o.push('lua'); if (c[0] < 0 || c[2] > innerWidth) o.push('fora do ecrã'); return { o, letras: +Math.min(...f).toFixed(1), lua: +(dl / u).toFixed(1) }; });
-        if (!r) continue; com++; if (r.fora) { if (q.slice(11, 13) < 22) sem.push([q.slice(11, 16), falta]); continue; } vi++; if (r.o.length) mau.push([q.slice(11, 16), falta, x, r.o]); if (r.letras < 7.5 || r.lua < 5.5) perto.push([q.slice(11, 16), falta, x, r.letras, r.lua]);
+        if (!r) continue; com++; if (r.fora) { if (q.slice(11, 13) < 22) sem.push([q.slice(11, 16), falta]); continue; } vi++; if (r.o.length) mau.push([q.slice(11, 16), falta, x, r.o]); /* com a letra estreita, depois das 22h já só há lugar mais perto (decisão 26): aí basta não tocar */ const noite = nome && +q.slice(11, 13) >= 22; if (r.letras < (noite ? 0.5 : 7.5) || r.lua < (noite ? 0.5 : 5.5)) perto.push([q.slice(11, 16), falta, x, r.letras, r.lua]);
       }
-      ok(`T-107-24 ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}: o ícone nunca tapa letras nem lua (${vi} de ${com} com ícone)`, com > 30 && !mau.length, mau); ok(`T-107-24 ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}: vê-se a qualquer hora até às 22h`, !sem.length, sem); ok(`T-107-24b ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}: o ícone fica afastado das letras (8) e da lua (6), nas medidas do arco`, !perto.length, perto); await p.context().close();
+      ok(`T-107-24 ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}${nome}: o ícone nunca tapa letras nem lua (${vi} de ${com} com ícone)`, com > 30 && !mau.length, mau); ok(`T-107-24 ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}${nome}: vê-se a qualquer hora até às 22h`, !sem.length, sem); ok(`T-107-24b ${lang} ${w}px${font ? ' letra ' + font + '%' : ''}${nome}: o ícone fica afastado das letras (8) e da lua (6), nas medidas do arco`, !perto.length, perto); await p.context().close();
     }
   },
   // a estimativa aparece e desaparece sem mexer em nenhum botão, nas cinco línguas e no ecrã estreito
@@ -158,4 +161,4 @@ const T = {
     const q = await phone(b, url); await seed(q, []); const c = await q.evaluate(() => { const e = document.querySelector('.hj .alert .btn.pri'); if (!e) return null; const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }); ok('T-107-27 o botão «Marcar como dado» do aviso lê-se', !!c && c[0] !== c[1], c); await q.context().close(); await p.context().close();
   }
 };
-(async () => { const s = await L.serve(), b = await L.chromium.launch(); for (const k in T) if (!only || only.split(',').includes(k)) try { await T[k]({ b, url: s.url }); } catch (e) { ok(k + ': rebentou', false, e.message); } await b.close(); s.close(); console.log(`${n - bad}/${n} ` + (bad ? 'FALHOU' : 'ok')); process.exit(bad ? 1 : 0); })();
+(async () => { const s = await L.serve(), b = await L.chromium.launch(); for (const k in T) if (k !== 'iconeCom') if (!only || only.split(',').includes(k)) try { await T[k]({ b, url: s.url }); } catch (e) { ok(k + ': rebentou', false, e.message); } await b.close(); s.close(); console.log(`${n - bad}/${n} ` + (bad ? 'FALHOU' : 'ok')); process.exit(bad ? 1 : 0); })();
