@@ -27,7 +27,12 @@ const R = path.join(__dirname, '../../..'), A = ['tests/voz/acoes/acoes.js'], P 
   ['«troca de mama» muda quem regista', 'vozacoes.js', "lc !== 'en' && !N.own.has('mama')", 'false', Q('outraCoisa')],
   ['«o céu está estrelado» muda as cores', 'vozacoes.js', "if (/^(?:setcor|settheme)$/.test(c.a) && / (?:esta|", "if (false && / (?:esta|", Q('outraCoisa')],
   ['as palavras do nome de um medicamento perdem-se', 'vozacoes.js', 'K[k + q].cut = K[k + q].join = false;', ';', Q('dado')],
-  ['a quantidade dita com o fim não é do biberão', 'vozacoes.js', 'const n = after(y2), b = n ? null : before(k);', 'const n = null, b = null;', Q('comOFim')]
+  ['a quantidade dita com o fim não é do biberão', 'vozacoes.js', 'const n = after(y2), b = n ? null : before(k);', 'const n = null, b = null;', Q('comOFim')],
+  ['as ações «confirma» correm sem perguntar', 'vozacoes.js', "if (c.ask || R.how === 'C' || R.how === 'c' &&", "if (c.ask || R.how === 'z' &&", ['tests/assistente/t107-voz-confirma.test.js']],
+  ['uma só ação perde a pergunta', 'vozacoes.js', '\nlgmissclear¦C¦', '\nlgmissclear¦l¦', ['tests/assistente/t107-voz-confirma.test.js']],
+  ['«já posso pôr o timer?» começa um cronómetro', 'vozacoes.js', '|posso|podemos|devo|', '|', ['tests/voz/acoes/cronometros.js']],
+  ['«e deixou 30» é ignorado', 'vozacoes.js', 'if (a2) return [null,', 'if (false) return [null,', ['tests/voz/acoes/cronometros.js']],
+  ['«não, afinal vai mamar» é ignorado', 'vozacoes.js', 'if (c.bell == null && !c.kill) q = second(c, q);', '', ['tests/voz/acoes/cronometros.js']]
 ];
 let mau = 0; M.forEach(([n, f, a, b, e], i) => {
   if (process.argv[2] && +process.argv[2] !== i + 1) return; const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mutar-')); fs.cpSync(path.join(R, 'web-beta'), d, { recursive: true });

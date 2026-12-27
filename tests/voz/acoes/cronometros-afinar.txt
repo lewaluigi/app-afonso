@@ -183,3 +183,75 @@ pt o cronómetro é da mama => none
 en [breast] put the timer on pause => pause
 es [breast] pon el cronómetro en pausa => pause
 fr [breast] mets le chrono en pause => pause
+# da verificação independente: a quantidade dita com o fim, no tipo que está a contar
+pt [bottle] parou, bebeu 110 => stop:bottle=110 | 
+pt [bottle] acabou, bebeu 90 => stop:bottle=90 | 
+pt [bottle] acabou o biberão, 90 ml => stop:bottle=90 | 
+pt [bottle] acabou o biberão, bebeu 120 e deixou 30 => stop:bottle | 
+pt [bottle] acabou, bebeu 120 mas sobraram 30 => stop:bottle | 
+pt [pump] para e guarda, 60 ml => stop:pump=60 | 
+pt [pump] acabei, foram 60 ml => stop:pump=60 | 
+pt [pump] para, tirei 60 ml => stop:pump=60 | 
+pt [pump] acabei a bomba, tirei 60 ml => stop:pump=60 | 
+pt [breast,bottle] acabou, bebeu 90 ml => stop:bottle=90 | 
+pt-BR [bottle] parou, tomou 110 => stop:bottle=110 | 
+pt-BR [pump] parei, tirei 60 ml => stop:pump=60 | 
+en [bottle] the bottle is finished => stop:bottle | 
+en [bottle] the bottle is finished, 90 ml => stop:bottle=90 | 
+en [bottle] stop, she drank 110 => stop:bottle=110 | 
+en [bottle] stop the bottle, he drank 4 ounces => stop:bottle=118.29 | 
+en [bottle] finished the bottle, he had 120 and left 30 => stop:bottle | 
+en [pump] stop and save, 60 ml => stop:pump=60 | 
+en [pump] stop, I got 60 ml => stop:pump=60 | 
+en [pump] finished pumping, 60 ml => stop:pump=60 | 
+es [bottle] terminó, bebió 110 => stop:bottle=110 | 
+es [bottle] terminó el biberón, bebió 120 y dejó 30 => stop:bottle | 
+es [pump] para y guarda, 60 ml => stop:pump=60 | 
+es [pump] para, saqué 60 ml => stop:pump=60 | 
+fr [bottle] stop, il a bu 110 => stop:bottle=110 | 
+fr [bottle] fini le biberon, il a bu 120 et a laissé 30 => stop:bottle | 
+fr [pump] arrête et enregistre, 60 ml => stop:pump=60 | 
+fr [pump] stop, j'ai tiré 60 ml => stop:pump=60 | 
+# perguntas, conversas e outras contas não começam nada
+pt já posso pôr o timer? => none
+pt será que devia pôr um timer para o peito? => none
+pt o pai disse para pôr um timer mas eu não quero => none
+pt a avó mandou pôr um timer => none
+pt conta o tempo que ele dormiu ontem => none
+pt começa a contar as fraldas de hoje => none
+pt podes pôr um timer para o peito? => start:breast
+pt começa a contar => start:?
+pt-BR será que eu devo ligar o cronômetro? => none
+pt-BR começa a contar as mamadeiras de ontem => none
+en can I start the timer now? => none
+en should I start a timer for the breast? => none
+en dad said to start a timer but I don't want to => none
+en count the time he slept yesterday => none
+en start counting today's nappies => none
+en can you start a timer for the breast? => start:breast
+es ¿puedo poner el temporizador? => none
+es ¿debería poner un cronómetro para el pecho? => none
+es papá dijo de poner un temporizador pero no quiero => none
+es cuenta el tiempo que durmió ayer => none
+es empieza a contar los pañales de hoy => none
+fr est-ce que je peux mettre le chrono ? => none
+fr je devrais mettre un minuteur pour le sein ? => none
+fr papa a dit de mettre un minuteur mais je ne veux pas => none
+fr compte le temps qu'il a dormi hier => none
+fr commence à compter les couches d'aujourd'hui => none
+# mudar de ideias a meio
+pt vai dormir agora, não, afinal vai mamar => start:breast | 
+pt vai mamar agora, aliás, vai dormir => start:sleep | 
+en he's going to sleep now, no, actually he's going to nurse => start:breast | 
+es va a dormir ahora, no, va a mamar => start:breast | 
+fr il va dormir maintenant, non, il va téter => start:breast | 
+pt [breast] acabou, agora vai dormir => stop; start:sleep | 
+en [breast] finished, now he's going to sleep => stop; start:sleep | 
+es [breast] terminó, ahora va a dormir => stop; start:sleep | 
+fr [breast] fini, maintenant il va dormir => stop; start:sleep | 
+# a hora com «menos»
+pt põe o timer do peito a contar desde as quatro menos dez => start:breast@15:50 | 
+pt põe um timer para o sono desde as quatro menos um quarto => start:sleep@15:45 | 
+es pon el temporizador del pecho desde las cuatro menos diez => start:breast@15:50 | 
+fr mets le minuteur du sein depuis quatre heures moins dix => start:breast@15:50 | 
+en start the breast timer since ten to four => start:breast@15:50 | 

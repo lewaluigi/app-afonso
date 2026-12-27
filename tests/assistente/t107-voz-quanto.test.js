@@ -74,6 +74,15 @@ const MIN = 60e3, T0 = new Date(2026, 5, 10, 16, 40).getTime(), OZ = 29.5735, LN
       for (const [t, o] of [['para o peito, bebeu 90 ml', ['breast']]]) { await novo(q, o, { side: 'L' }); await diz(q, t); r = await ve(q); ok(!r.conta.length && r.rasc === 1, `«${t}» com o peito a contar: para o peito e o biberão é outro registo`, r); }
       ok(!q.errs.length, 'sem erros', q.errs); await q.context().close();
     },
+    // o que está a contar é que diz de que é a quantidade; o que se bebeu e o que sobrou pergunta-se; a mama e o lado na mesma resposta
+    async tipo() {
+      const F = { pt: [['bottle', 'parou, bebeu 110', 110], ['bottle', 'acabou, bebeu 90', 90], ['pump', 'para e guarda, 60 ml', 60], ['pump', 'acabei, foram 60 ml', 60], ['pump', 'para, tirei 60 ml', 60]], 'pt-BR': [['bottle', 'parou, tomou 110', 110], ['pump', 'para, tirei 60 ml', 60]], en: [['bottle', 'stop the bottle, he drank 4 ounces', 118], ['bottle', 'the bottle is finished, 90 ml', 90], ['pump', 'stop and save, 60 ml', 60]], es: [['bottle', 'terminó, bebió 110', 110], ['pump', 'para, saqué 60 ml', 60]], fr: [['bottle', 'stop, il a bu 110', 110], ['pump', "stop, j'ai tiré 60 ml", 60]] };
+      const D = { pt: 'bebeu 120 e deixou 30', 'pt-BR': 'tomou 120 e deixou 30', en: 'he drank 120 and left 30', es: 'bebió 120 y dejó 30', fr: 'il a bu 120 et a laissé 30' }, P = { pt: 'peito direito', 'pt-BR': 'peito direito', en: 'right breast', es: 'pecho derecho', fr: 'sein droit' };
+      const g = p => p.evaluate(() => [...recs.values()].filter(r => !r.x && r.end && (r.k === 'pump' || r.m === 'bottle')).map(r => (r.k === 'pump' ? 'pump' : 'bottle') + Math.round(r.ml || 0)).join());
+      for (const l of LN) { const p = await abre(CODE[l]); for (const [k, t, ml] of F[l]) { await novo(p, k, k === 'pump' ? { side: 'L' } : {}); await diz(p, t); const r = await ve(p), x = await g(p); ok(x === k + ml && !r.conta.length && !r.rasc, `${l} «${t}» acaba ${k} com ${ml}`, [x, r]); }
+        let r = await resposta(p, D[l]); ok(!r.g.includes(120), `${l} «${D[l]}» não guarda 120`, r); await novo(p, 'bottle'); await diz(p, FIM[l] + ', ' + D[l]); r = await ve(p); ok(!r.g.length && /\?/.test(r.folha) && !r.rasc, `${l} dito com o fim: pergunta quanto`, r);
+        await novo(p); await p.evaluate(() => { vaNew(); vaDo({ do: 'start', kind: '?' }, Date.now()); vaSheet(); }); await p.evaluate(t => vaHear(t), P[l]); await corre(p); r = await ve(p); ok(r.conta.join() === 'breast/R', `${l} «${P[l]}» responde ao tipo e ao lado`, r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
     // durante a gravação, com as palavras a chegar uma a uma: a emenda vale, e fica um só registo
     async aoVivo() {
       const F = { pt: [['acabou o biberão, 120 ml, não, 90 ml', '90', ''], ['acabou o biberão, bebeu 120, aliás, 90', '90', '']], en: [['finished the bottle, 120 ml, no, 90 ml', '90', '']], es: [['terminó el biberón, 120 ml, no, 90 ml', '90', '']], fr: [['arrête le biberon, 120 ml, non, 90 ml', '90', '']] };
