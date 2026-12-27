@@ -150,17 +150,90 @@ function nbMix(p, now) {
   return { ...p, text, mixed, diffs: diffs.slice(0, 8) };
 }
 // The readings of the recording in progress: the chosen text of each session and its doubtful words.
-let nbSess = [];
+const NB_CLOSE = 1.5; let nbSess = [];
 function nbReset() { nbSess = []; }
 function nbNote(p, final) {
   if (!p) return;
   if (final) {
-    nbSess.push({ text: p.text, diffs: p.diffs });
+    // the other readings: the ones as likely as this one, and the rest (far), that only count for the hour of a medicine
+    const o = [...new Set(p.alts.map(a => a.text))].filter(t => t !== p.text), close = t => p.alts.some((a, k) => a.text === t && (k === p.i || a.near == null || a.near >= p.alts[p.i].near - NB_CLOSE));
+    nbSess.push({ text: p.text, diffs: p.diffs, alts: o.filter(close), far: o.filter(t => !close(t)) });
     const log = LS.get('nbLog', []); log.push({ t: Date.now(), i: p.i, alts: p.alts.map(a => ({ text: a.text, s: a.s, conf: a.conf })) }); LS.set('nbLog', log.slice(-12));
   }
 }
 // For the confirmation: the doubtful words of the whole text, in order, as [{ words, opts }]
 const nbDoubts = () => nbSess.flatMap(s => s.diffs.map(d => ({ words: d.words, opts: d.opts })));
+// ---- the hour of a record, when what was heard is in doubt (T-106h) ----
+// The rules read one text and never knew that the other readings said another hour, or that the words of the hour were
+// cut short. The record stays as it was read; only its hour goes to yellow, with the question ("Não percebi bem a hora").
+// 1. Another reading of the same recording gives the same record another hour, or an hour when this one gives none (or none);
+//    or hears a medicine where this one only has a note.
+// 2. The words of the hour do not make one: "às novamente", "às 2 mil e 39", "às 2 primeiras", "às" and nothing more; an hour
+//    that belongs to no record ("com morango · foi ontem"); a length of time that no record took ("há" was lost).
+// 3. A note with an hour, made only of words nobody says to this app ("vitória de banho às 2"), so its hour is no better than them.
+// The one function that the app (lgFlow) and the measures (tests/voz) use.
+const nbReadings = () => nbSess.map(s => ({ text: s.text, alts: s.alts || [], far: s.far || [] }));
+const NB_LM = -5; // below this, the words are not the ones of who talks about a baby (docs/relatorios/h-horas-duvidosas.md)
+const NB_CUE = { pt: /^(as|pelas)$/, en: /^at$/, es: /^las$/, fr: /^vers$/ };
+const nbHourOf = r => r._upd ? r.end : r.ts, nbSame = (a, b) => Math.abs(a - b) <= 6e4;
+function nbHourDiff(s, now, ctx) {
+  const fix = t => typeof lrnApply === 'function' ? lrnApply(t).text : t; // (the model of phrases never changes a record or its hour, and is slow)
+  const memo = new Map(), read = t => { let k = t; try { k = fix(t); if (!memo.has(k)) memo.set(k, ledgerParse(k, now, ctx).filter(r => !r._unk)); } catch (e) { memo.set(k, []); } return memo.get(k); };
+  const base = read(s.text), out = []; if (!base.length) return out;
+  const A = s.alts.map(read), F = base.some(r => r.k === 'med') && s.far ? s.far.map(read) : [], nth = {};
+  for (const r of base) {
+    const k = lgKind(r), n = nth[k] = (nth[k] == null ? -1 : nth[k]) + 1, at = nbHourOf(r);
+    for (const R of k === 'med' ? A.concat(F) : A) {
+      const same = R.filter(x => lgKind(x) === k), one = same.find(x => nbSame(nbHourOf(x), at)) || same[n] || same[0];
+      const T = one ? [one] : R.filter(x => x._t); // without the record itself, the hours that reading heard
+      // where this one has a note, another reading heard a medicine (or something else the app knows, at that hour)
+      const other = k === 'note' && r._t && (R.some(x => x.k === 'med') && !base.some(x => x.k === 'med') || !one && R.some(x => x._t && x.k !== 'note' && nbSame(nbHourOf(x), at)));
+      if (other || T.length && !T.some(x => nbSame(nbHourOf(x), at))) { out.push({ k, at }); break; }
+    }
+  }
+  return out;
+}
+// the words of one clause: do they hold an hour that is not one?
+function nbCutHour(W, L, lc) {
+  const cue = NB_CUE[lc] || NB_CUE.pt, kn = nbKnown(L), F = W.map(w => lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, ''));
+  return F.some((w, i) => {
+    if (!cue.test(w) || lc === 'es' && F[i - 1] !== 'a') return false;
+    const x = F[i + 1], y = F[i + 2]; if (!x) return i === F.length - 1 && F.length > 1;
+    if (/^\d+$/.test(x)) return +x > 24 && !y || /^(mil|thousand|mille)$/.test(y || '') || /[a-z]s$/.test(y || '') && +x <= 24 && !kn(y) && !LG_TW.test(y); // a number of things, not of hours
+    return (lc === 'pt' || lc === 'es') && F[i - 1] !== 'ate' && (!kn(x) || /mente$/.test(x)) && !LG_TW.test(x);
+  });
+}
+// Nothing found in the reading chosen, but another reading of the same recording has a record (or, however unlikely, a medicine): it was not just conversation. What was
+// heard is shown to be put right ("Não percebi: …"), instead of a short notice that goes away with the words. No record is made.
+function nbNothing(plan, now, how) {
+  const t = String(plan.text || '').trim(), rec = (x, k) => { try { return ledgerParse(typeof lrnApply === 'function' ? lrnApply(x).text : x, now).some(r => !r._unk && (!k || r.k === k)); } catch (e) { return false; } };
+  if (!t || !how.sess || !how.sess.length) return plan;
+  if (how.sess.some(s => s.alts.some(x => rec(x)) || (s.far || []).some(x => rec(x, 'med')))) plan.recs.push({ k: 'note', ts: now, text: t.slice(0, 300), _unk: 1, _cs: [] });
+  return plan;
+}
+function nbHours(plan, now, how) {
+  how = how || {}; if (!plan || !plan.recs || !NB_ON()) return plan;
+  if (!plan.recs.length) return nbNothing(plan, now, how);
+  const R = plan.recs, L = lgL(), lc = lgLc(L), C = R.words || [], hit = new Set(), real = r => r && !r._unk;
+  const ctx = how.talk || how.sleep ? { ...(how.talk ? { talk: true } : {}), ...(how.sleep ? { sleep: how.sleep } : {}) } : undefined;
+  const D = (how.sess || []).filter(s => s.alts.length + (s.far || []).length).flatMap(s => nbHourDiff(s, now, ctx));
+  const words = r => (r._cs || []).flatMap(c => C[c] || []);
+  // the record a loose hour could be of: the one before without an hour of its own, or the one after
+  const by = c => { const P = R.filter(r => real(r) && !r._t && (r._cs || []).some(q => q === c - 1)), N = R.filter(r => real(r) && !r._t && (r._cs || []).some(q => q === c + 1)); return P.length ? P : N; };
+  R.forEach(r => {
+    if (!real(r)) { if (r._t) (r._cs || []).slice(0, 1).flatMap(by).forEach(x => hit.add(x)); return; }
+    if (D.some(d => d.k === lgKind(r) && nbSame(d.at, nbHourOf(r)))) hit.add(r);
+    const W = words(r); if (!W.length) return;
+    if (!r._t && !(r.end > r.ts) && !r.dur && /(^| )\d+ (min\w*|horas?|hours?|heures?)( |$)/.test(lgNorm(W.join(' ')))) hit.add(r);
+    if (r.k === 'note' && r._t && typeof frScore === 'function' && frModel() && frScore(W.join(' ')).avg < NB_LM) hit.add(r);
+  });
+  C.forEach((W, c) => { if (!W || !nbCutHour(W, L, lc)) return; const own = R.filter(r => real(r) && (r._cs || []).includes(c)); own.concat(own.some(r => r.k !== 'note') ? [] : by(c)).forEach(r => hit.add(r)); });
+  // who took the hour of the one before takes its doubt too ("às nove mamou e fez cocó")
+  R.forEach((r, i) => { if (real(r) && r._lead && r._t) for (let k = i - 1; k >= 0; k--) if (real(R[k])) { if (hit.has(R[k]) && nbSame(nbHourOf(R[k]), nbHourOf(r))) hit.add(r); break; } });
+  const add = []; R.forEach((r, i) => { if (!hit.has(r) || r._hq && !(r.k === 'med' && r._hq.why === 'which')) return; /* (the hour of a medicine is asked itself, and not only whose it is) */ r._hq = { why: 'noise', nb: 1 }; add.push({ i, f: 'when', why: 'noise', opts: lgWhenOpts(r, now) }); });
+  if (add.length && (typeof ASK_ON !== 'function' || ASK_ON())) { const w = plan.asks.filter(a => a.f === 'when'); plan.asks = w.concat(add).sort((a, b) => a.i - b.i).concat(plan.asks.filter(a => a.f !== 'when')); }
+  return plan;
+}
 // On the confirmation, the words of the transcription that have other readings are underlined (lgHeard).
 // toks: the transcription split into words and spaces; returns, for each word, the doubt it belongs to (or -1).
 function nbMark(toks, doubts) {

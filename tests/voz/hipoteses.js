@@ -48,7 +48,8 @@ function hyps(text, R) {
   return L;
 }
 
-(async () => {
+module.exports = { hyps };
+if (require.main === module) (async () => {
   const srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), rows = [], ex = [];
   for (const lang of LS_) {
     const ctx = await b.newContext({ locale: lang === 'pt' ? 'pt-PT' : lang, timezoneId: TZ }), p = await ctx.newPage(), errs = [];

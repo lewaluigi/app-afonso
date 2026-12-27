@@ -1924,7 +1924,7 @@ const LGW_MAX = 3;
 const lgIsQuestion = s => /\?\s*$/.test(s) || /^(quando|quanto|quantas|quantos|qual|como|porque|o que|que |posso|devo|when|how|what|which|why|can |should|cuando|cuanto|cual|que |puedo|comment|combien|quel|quand|pourquoi|est-ce)/i.test(s.trim());
 function lgDayLabel(ts) { const d = day0(ts), t = day0(Date.now()); return (d === t ? 'Hoje' : d === addDays(t, -1) ? 'Ontem' : dmy(ts)); }
 // What was said and how it was read, kept for "Percebi mal" (on this phone only).
-function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false, nb: voice && typeof nbDoubts === 'function' && NB_ON() ? nbDoubts() : null }; }
+function lgBegin(text, voice) { lgCtx = { text: String(text || '').slice(0, voice ? 6000 : 600), voice: !!voice, engine: voice ? (LS.get('micEngine', {}).engine || 'voz') : 'texto', t: Date.now(), nlu: null, nano: null, edited: false, nb: voice && typeof nbDoubts === 'function' && NB_ON() ? nbDoubts() : null, sess: voice && typeof nbReadings === 'function' && NB_ON() ? nbReadings() : null }; }
 // the words the model of phrases repaired (what was heard is the other choice) or would repair (offered): underlined
 function lgRepaired(heard, fx) { if (!lgCtx || !fx || !fx.fixes.length && !(fx.offers || []).length) return; if (fx.fixes.length) lgCtx.heard = heard; lgCtx.nb = (lgCtx.nb || []).concat(fx.fixes.map(f => ({ words: f.to, opts: [f.from], fix: 1, learned: f.learned })), (fx.offers || []).map(f => ({ words: f.from, opts: [f.to], offer: 1, learned: f.learned }))); const T = lgCtx.text.toLowerCase(); lgCtx.nb.sort((a, b) => T.indexOf(a.words.toLowerCase()) - T.indexOf(b.words.toLowerCase())); }
 const lgSnap = rs => rs.map(r => { const o = {}; for (const k in r) if (k[0] !== '_' || k === '_upd' || k === '_unk') o[k] = r[k]; return o; });
@@ -2222,6 +2222,8 @@ function lgwDone(a) {
 }
 function lgFlow(plan) {
   if (lgHalf(lgCtx && lgCtx.text)) return;
+  // said out loud: an hour heard badly, or that the readings do not agree on, is asked (hipoteses.js)
+  if (lgCtx && lgCtx.sess && typeof nbHours === 'function') plan = nbHours(plan, lgCtx.t, { talk: !!lgCtx.talk, sess: lgCtx.sess });
   // the words of a dictation that made no difference go to Mais › Ajuda › Palavras não percebidas, once, with nobody in them
   if (lgCtx && lgCtx.voice && !lgCtx.np && typeof npLater === 'function' && !DEMO) { lgCtx.np = 1; npLater(lgCtx.text, { talk: !!lgCtx.talk, engine: lgCtx.engine, now: lgCtx.t }); }
   // a long talk: the records in the order of their times, and everything on the confirmation, questions included
@@ -2503,7 +2505,7 @@ function lgEdit(i) {
 }
 function lgReread() {
   const el = $('#lgtext'); if (!el) return; const v = el.value.trim(); if (!v) return el.focus();
-  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; lgCtx.nb = was.nb; lgCtx.shown = was.shown; lgCtx.lrnMade = was.lrnMade; } lgCtx.typed = true;
+  const was = lgCtx; lgBegin(v, false); if (was && was.talk) { lgCtx.text = v.slice(0, 6000); lgCtx.talk = true; } if (was) { lgCtx.heard = was.heard || was.text; lgCtx.engine = was.engine; lgCtx.nano = null; lgCtx.edited = true; lgCtx.nb = was.nb; lgCtx.sess = was.sess; lgCtx.shown = was.shown; lgCtx.lrnMade = was.lrnMade; } lgCtx.typed = true;
   const plan = lgPlan(v, Date.now(), lgCtx.talk ? { talk: true } : undefined); lgCtx.nlu = lgSnap(plan.recs); lgFlow(plan);
 }
 // "Percebi mal": what was said, how it was read and how it was fixed, kept on this phone only (Mais › Dados).

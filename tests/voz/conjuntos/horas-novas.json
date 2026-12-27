@@ -1,0 +1,29 @@
+{
+ "nota": "Escritas antes de afinar a regra das horas duvidosas (T-106h). claras: bem ouvidas, a hora não deve ficar a amarelo. duvida: a hora do registo indicado tem de ficar a amarelo.",
+ "claras": [
+  ["mamou na esquerda às nove e um quarto", 720], ["deu-lhe sede e bebeu noventa ao meio-dia", 800], ["dei paracetamol às quatro da tarde, três mililitros", 1000], ["fez cocó às oito e meia", 560],
+  ["adormeceu às duas e um quarto", 900], ["trinta e sete e oito às dez da manhã", 640], ["comeu sopa de abóbora às sete da tarde", 1200], ["banho às seis e meia", 1130],
+  ["brufen às onze da noite, dois mililitros", 1400], ["mudei a fralda agora", 700], ["mamou dez minutos na direita", 700], ["bebeu cento e cinquenta há vinte minutos", 700],
+  ["vomitou às três da tarde", 1000], ["dei a vitamina D às nove da manhã", 600], ["pesa seis quilos e duzentos", 700], ["dormiu das duas às quatro da tarde", 1100],
+  ["xixi às cinco, cocó às seis", 1150], ["mamou às dez e depois fez cocó", 660], ["tirei oitenta com a bomba às oito da noite", 1300], ["acordou às sete", 480],
+  ["ben-u-ron às oito, quatro mililitros, porque tinha trinta e oito e meio", 1260], ["papa de fruta ao lanche às quatro e meia", 1020], ["está com tosse desde ontem à noite", 700], ["biberão de cento e vinte às seis da manhã", 480],
+  ["já tomou o antibiótico às oito da manhã", 600], ["mamou na direita há meia hora", 700], ["fralda com xixi há cinco minutos", 700], ["arrotou e adormeceu", 800],
+  ["fez vinte minutos de barriga para baixo às onze", 720], ["bebeu cem às três e outra vez às seis", 1140]
+ ],
+ "duvida": [
+  {"n": "outra hora", "now": 720, "k": "breast", "alts": ["mamou às nove", "mamou às onze", "mamou às nove"]},
+  {"n": "outra hora", "now": 1200, "k": "med", "alts": ["dei brufen às duas", "dei brufen às duas e meia", "dei brufen às duas e dez"]},
+  {"n": "hora que uma não ouviu", "now": 1000, "k": "med", "alts": ["dei paracetamol às três", "dei paracetamol", "dei paracetamol as três"]},
+  {"n": "hora que a escolhida não ouviu", "now": 1000, "k": "bottle", "alts": ["bebeu 120", "bebeu 120 às três", "bebeu 120 as três"]},
+  {"n": "manhã ou tarde", "now": 1300, "k": "nappy", "alts": ["fez xixi às sete da manhã", "fez xixi às sete da tarde", "fez xixi às sete da manhã"]},
+  {"n": "há quanto tempo", "now": 900, "k": "breast", "alts": ["mamou há vinte minutos", "mamou há oitenta minutos", "mamou há vinte minutos"]},
+  {"n": "hora herdada", "now": 720, "k": "nappy", "alts": ["às nove mamou e fez cocó", "às onze mamou e fez cocó", "às nove mamou e fez cocó"]},
+  {"n": "uma só, hora partida", "now": 1200, "k": "med", "alts": ["dei brufen às duas mil e trinta"]},
+  {"n": "uma só, hora que não existe", "now": 1200, "k": "bottle", "alts": ["bebeu 120 às novamente"]},
+  {"n": "uma só, hora cortada", "now": 1000, "k": "sleep", "alts": ["adormeceu às"]},
+  {"n": "uma só, medicamento com a hora colada a outra coisa", "now": 1200, "k": "med", "alts": ["paracetamol às duas primeiras com o lustro"]},
+  {"n": "en", "lang": "en", "now": 720, "k": "breast", "alts": ["breastfed at nine", "breastfed at eleven", "breastfed at nine"]},
+  {"n": "es", "lang": "es", "now": 1200, "k": "med", "alts": ["le di apiretal a las dos", "le di apiretal a las doce", "le di apiretal a las dos"]},
+  {"n": "fr", "lang": "fr", "now": 720, "k": "nappy", "alts": ["caca à neuf heures", "caca à onze heures", "caca à neuf heures"]}
+ ]
+}
