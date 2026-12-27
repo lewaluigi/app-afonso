@@ -55,6 +55,7 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 'caixa', ['node', A('caixa')]); // (tem o seu próprio servidor e a pasta como argumento: com o endereço nem arrancava)
   add('app', 'graficos', ['node', A('graficos')]); add('app', 'desenho', ['node', A('desenho')]);
   // 107: cronometros
+  app('dados', 't107-crono', { t: 60 }); // T-107a a T-107n: o modelo dos cronómetros, e o que ainda conta fora das somas
   // 107 fim: cronometros
   // 107: sincronizacao
   // 107 fim: sincronizacao
@@ -70,6 +71,7 @@ module.exports = ({ add, app, A, V }) => {
   // 107: voz
   // 107 fim: voz
   // 107: android
+  add('app', 't107-android', ['node', A('t107-android')]);
   // 107 fim: android
   // 107: linguas
   // 107 fim: linguas

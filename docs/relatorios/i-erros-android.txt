@@ -1,0 +1,8 @@
+a pausa conta no cartão: APANHADO ✗ T-107-14: a pausa não conta no cartão (10 minutos, e não 20) · 1200001
+terminar no cartão grava a hora de abrir a app: APANHADO ✗ T-107-14: trocar e terminar no ecrã bloqueado gravam a hora do toque · {"a":true,"z":true,"again":false,"end":-15,"lm":6,"rm":4,"dur":10}
+biberão e por identificar não mostram notificação: APANHADO ✗ T-107-14: a notificação aparece e sai: bottle · {"on":false,"to":null,"off":true}
+Só ver grava pelo widget: APANHADO ✗ T-107-50: em Só ver, o widget não grava nem ouve, e diz porquê · {"o":0,"s":0,"t":"Fralda: xixi registadaAnularEditar"}
+em pausa o cartão continua a contar: APANHADO ✗ T-107-14: Tirar leite à esquerda em pausa: o tempo do cartão não anda e diz que está em pausa · {"chrono":"pump","text":"","acts":["switch
+trocar de lado no cartão não muda o lado: APANHADO ✗ T-107-14: a notificação aparece e sai: pump · {"on":true,"to":"Tirar leite dos dois lados","off":true}
+o microfone do widget não faz nada: APANHADO ✗ T-107-50: o microfone do widget abre a app já a ouvir · 0
+os dois lados aparecem como esquerda: APANHADO ✗ T-107-14: Tirar leite dos dois lados: aparece no cartão, com 12 minutos · {"ok":true,"title":"Tirar leite à esquerda","acts":["switchpump"
