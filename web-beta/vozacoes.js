@@ -405,6 +405,7 @@ function vaLive(text, t0, paused) {
   if (typeof cvRun !== 'undefined' && cvRun) { clearTimeout(vaEndT); const e = vaEnd(text, vaLc()); if (e) vaEndT = setTimeout(() => { const b = $(`#sheet [data-a="${e.i ? 'cvcancel' : 'cvstop'}"]`); if (b) b.click(); }, VA_CALM); }
   if (!vaOn()) return 0; if (!VT) vaNew(); const now = Date.now(); VT.text = text = String(text || '');
   return vaSync(text, t0, (c, C, i) => {
+    if (c.do === 'cancel' && c.fresh && c.open) return false; // "esquerda, não, …": what comes next may only change it; with nothing more, it is done at the end
     if (paused && c.open) return true; const rest = text.slice(c.reach || c.b); if (rest.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length >= 2 && !/^[\s,]*(?:n[ãa]o|no|non|ali[áa]s|afinal)(?!\p{L})/iu.test(rest)) return true;
     const key = i + ':' + vaFold(text.slice(c.a)), was = VT.seen.get(i); if (!was || was.key !== key) { VT.seen.set(i, { key, t: now }); return false; }
     return now - was.t >= (c.do === 'start' && (c.kind === '?' || /^\s*\S/.test(text.slice(c.b)) && c.going) ? VA_CALM0 : VA_CALM); });
@@ -987,7 +988,7 @@ async function vaRun(c) {
   const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (!me) return tr('Diz primeiro quem está a registar.');
   if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size;
   if (c.ask || R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) return vaMsg(tr('Não mudei nada.')); document.body.classList.remove('open'); }
-  if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v, false); return ''; } // (the sheet of the medicines, with its own confirmation)
+  if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v + (c.more ? ', ' + c.more : ''), !!c.more); return ''; } /* (more: read as something heard, so that a dose said is never filled in) */ // (the sheet of the medicines, with its own confirmation)
   if (R.how === 'w' && VA_DO[c.a]) { const m = VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
   else {
     const my = vaBusy, old = () => vaBusy !== my; /* (another order was said meanwhile: this one is left) */ await vaPath(c); if (old()) return ''; let el = vaFind(c); if (!el && R.via.length) el = await vaSoon(c, 1200); if (old()) return ''; const no = () => vaMsg(tx('Agora não dá: {a}', { a: '«' + String(c.text || vaTitle(c)).trim() + '»' }));
@@ -1003,6 +1004,7 @@ async function vaRun(c) {
 // The orders one after the other: one that opens a sheet is finished, or closed, before the next one; the records are read last.
 let vaBusy = null;
 async function vaQueue(L, rest, voice, talk) {
+  if (rest && L.length === 1 && L[0].a === 'given') { L[0].more = rest; rest = ''; } // "… como dada, 4 gotas": what else was said goes to the same sheet; the dose is still asked there
   vaLeave(); const my = vaBusy = {}; let m = ''; vaLeft = rest || null; for (let i = 0; i < L.length; i++) { try { m = await vaRun(L[i]); } catch (e) { micLog('error', 'ordem: ' + e.message); m = vaMsg(tr('Não consegui fazer isso.')); } if (vaBusy !== my) return; if (vaOpen() && (i < L.length - 1 || rest)) { vaFoot(voice, true); while (vaOpen()) { await vaWait(200); if (vaBusy !== my) return; } } }
   vaBusy = null; vaLeft = null; if (rest) return (talk ? lgTalk : lgSubmit)(rest, voice); vaFoot(voice, false, m);
 }

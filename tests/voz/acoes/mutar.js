@@ -32,7 +32,9 @@ const R = path.join(__dirname, '../../..'), A = ['tests/voz/acoes/acoes.js'], P 
   ['uma só ação perde a pergunta', 'vozacoes.js', '\nlgmissclear¦C¦', '\nlgmissclear¦l¦', ['tests/assistente/t107-voz-confirma.test.js']],
   ['«já posso pôr o timer?» começa um cronómetro', 'vozacoes.js', '|posso|podemos|devo|', '|', ['tests/voz/acoes/cronometros.js']],
   ['«e deixou 30» é ignorado', 'vozacoes.js', 'if (f > 0) return [null, f, T];', '', ['tests/voz/acoes/cronometros.js']],
-  ['«não, afinal vai mamar» é ignorado', 'vozacoes.js', 'if (c.bell == null && !c.kill) q = second(c, q);', '', ['tests/voz/acoes/cronometros.js']]
+  ['«não, afinal vai mamar» é ignorado', 'vozacoes.js', 'if (c.bell == null && !c.kill) q = second(c, q);', '', ['tests/voz/acoes/cronometros.js']],
+  ['ao vivo, «esquerda, não,» cancela antes de se ouvir o resto', 'vozacoes.js', "if (c.do === 'cancel' && c.fresh && c.open) return false;", '', ['tests/assistente/t107-voz-quanto.test.js']],
+  ['as gotas ditas com «marca como dada» perdem-se', 'vozacoes.js', "if (rest && L.length === 1 && L[0].a === 'given')", 'if (false)', ['tests/assistente/t107-voz-quanto.test.js']]
 ];
 let mau = 0; M.forEach(([n, f, a, b, e], i) => {
   if (process.argv[2] && +process.argv[2] !== i + 1) return; const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mutar-')); fs.cpSync(path.join(R, 'web-beta'), d, { recursive: true });
