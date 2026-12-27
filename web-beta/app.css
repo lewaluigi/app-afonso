@@ -229,6 +229,7 @@ select{appearance:auto}
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 .count b{display:block;font-size:var(--t-h2);font-variant-numeric:tabular-nums;font-weight:800}
 .count span{font-size:var(--t-cap);color:var(--mute)}
+.count b span,.today4 b span{display:inline;font:inherit;color:inherit} /* a number that is still counting is a number, not the word under it */
 .tag{display:inline-block;font-size:var(--t-cap);font-weight:700;padding:.1rem var(--s2);border-radius:var(--r-sm);background:var(--btn);color:var(--ink);margin-right:var(--s1)}
 .tag.v{background:var(--infobg);color:var(--ink)}
 .badge{flex:none;font-size:var(--t-cap);font-weight:700;padding:.2rem var(--s2);border-radius:var(--r-md);background:var(--fill);color:color-mix(in srgb,var(--mute) 75%,var(--ink));white-space:nowrap}

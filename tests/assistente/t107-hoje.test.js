@@ -153,6 +153,13 @@ const T = {
     for (const k in v) ok(`T-107 o total de ml do dia sem casas a mais, em ${k}`, /916,8 ml/.test(v[k]) && !/\d,\d{3,}/.test(v[k]), v[k].slice(0, 300)); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
   // os avisos vêm primeiro
+  // o total de sono a contar é um número como os outros três: mesmo tamanho, cor e peso, também com letra grande e de noite
+  async soma({ b, url }) {
+    for (const [w, size, th] of [[360, '', 'day'], [393, '', 'night'], [360, 'xl', 'day'], [320, '', 'day']]) {
+      const p = await phone(b, url, { width: w }); await p.setViewportSize({ width: w, height: 800 }); await seed(p, [{ k: 'feed', m: 'bottle', ts: at(8), ml: 90, milk: 'formula' }, { k: 'nappy', w: true, ts: at(8) }, { k: 'sleep', type: 'nap', ts: at(9) }]);
+      const v = await p.evaluate(([size, th]) => { LS.set('size', size); LS.set('theme', th); applyTheme(); tab = 'home'; render(true); tick(); return [...document.querySelectorAll('#view .today4 b')].map(e => { while (e.firstElementChild) e = e.firstElementChild; const c = getComputedStyle(e); return [e.innerText, c.fontSize, c.color, c.fontWeight, c.lineHeight]; }); }, [size, th]), so = new Set(v.map(x => x.slice(1).join()));
+      ok(`T-107 resumo do dia a ${w} px${size ? ', letra ' + size : ''}${th === 'night' ? ', de noite' : ''}: o sono a decorrer fica igual aos outros números`, v.length === 4 && so.size === 1 && /\d/.test(v[1][0]), v); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close(); }
+  },
   async avisos({ b, url }) {
     const p = await phone(b, url); await seed(p, [...days(3, NOW), { k: 'temp', ts: NOW - HOUR, c: 38.4 }]); const r = await p.evaluate(() => { const a = document.querySelector('.alert'), h = document.querySelector('.hj-c'); return h ? [a.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 1, a.querySelectorAll('a[href^="tel:"]').length] : null; }); ok('T-107-27 o aviso da febre está antes do arco, com as chamadas', !!r && r[0] && r[1] === 2, r);
     const q = await phone(b, url); await seed(q, []); const c = await q.evaluate(() => { const e = document.querySelector('.hj .alert .btn.pri'); if (!e) return null; const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }); ok('T-107-27 o botão «Marcar como dado» do aviso lê-se', !!c && c[0] !== c[1], c); await q.context().close(); await p.context().close();
