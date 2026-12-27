@@ -137,3 +137,12 @@ docs/relatorios/108-RELATORIO.md e um resumo curto na conversa, em linguagem sim
 5. Capturas das quatro histórias.
 
 Separa sempre testado localmente, testado no GitHub e não testado. Nenhum número sem comando e saída guardados. Mantém a secção 6 do HANDOVER.md atualizada a cada ponto fechado: feito, a meio e próximo comando.
+
+## Acrescento do dono, 27/12/2026
+
+Contrato da 108 confirmado. Prioridade para a parte Voz, antes da lentidão:
+
+1. "dei 3 ml de paracetamol", "acabou o biberão", "cinco ml", com pausas, grava 5 ml de leite sem perguntar. E "18 ml" com "20 ml de lactulose" por confirmar grava leite. Regra: com um medicamento por confirmar ou acabado de dizer, uma quantidade sem nome nunca se grava sozinha. Pergunta sempre se é o leite ou o medicamento.
+2. Ensaia com pausas curtas e longas, nas 5 línguas, em ml, gotas e onças, e com as frases por outra ordem. Gravações sem confirmação nestes casos: zero.
+3. Faz esta correção num commit pequeno e separado, que se possa levar para a 107 antes de ir para o live.
+4. Os outros defeitos da secção 1 do 107-MANHA.md também entram na 108.
