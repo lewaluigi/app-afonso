@@ -139,7 +139,7 @@
   --on-sb:#000;--pill:rgba(224,101,77,.1);--pill1:#d65038;--pill1-ink:#000;
   --lua:#a8412b;--lua-ink:#1a0805;--lua-face:#c4553b;--lua-aro:rgba(168,65,43,.2);--nuvem:transparent;--estrela:#74291a;
   --vidro:#b84a32;--leite:#e2654b;--tampa:#d65038;--leite-ink:#000;
-  --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;--tht-escuro:#0b0504;--tht-letra:#dc563d;--tht-pista:#2a0f0a;
+  --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;--tht-escuro:#0b0504;--tht-letra:#dc563d;--tht-pista:#2a0f0a;--tht-clara:#2a0f0a;
   --hue0:#d65038;--hue1:#d65038;--hue2:#d65038;--hue3:#d65038;--hue4:#d65038;--hue5:#d65038;
 }
 
@@ -903,7 +903,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* at night the samples do not dazzle: only their arc keeps the colour */
 :root[data-theme=night] .tht{background:var(--tht-escuro);color:var(--tht-letra);--pista:var(--tht-pista);--tema-mute:var(--tht-letra)}
 :root[data-theme=night] .tht[aria-pressed=true]{border-color:var(--arco)}:root[data-theme=night] .tht-ok{color:var(--tht-letra)}
-.mrow .d.thi{background:var(--tema)}.mrow .d.thi svg{width:1.45rem;height:1rem;fill:none;stroke-width:9;stroke-linecap:round}
+.mrow .d.thi{background:var(--action);--arco:var(--on);--lua:var(--on);--pista:color-mix(in srgb,var(--on) 45%,var(--action))}.mrow .d.thi svg{width:1.45rem;height:1rem;fill:none;stroke-width:9;stroke-linecap:round}
 @container (max-width: 17rem){.thg{grid-template-columns:repeat(2,minmax(0,1fr))}.tht{font-size:min(var(--t-ui),8.4cqw)}.tht.wide{padding-inline:var(--s3)}.tht.wide svg:not(.i){display:none}}
 @container (max-width: 12rem){.thg{grid-template-columns:minmax(0,1fr)}.thv .thb{font-size:min(var(--t-sub),8cqw)}}
 
