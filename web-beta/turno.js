@@ -120,9 +120,9 @@ const tuKeep = () => { const n = $('#tu-note'); if (n) tuF.note = n.value.trim()
 /* Everything that leaves the phone from here (this sheet, and the one of folha.js) goes through this: all of it on the screen, as it will
    go, and only then the button that sends it. back: the action that goes back. */
 let tuOut = null;
-function tuShow(title, text, back) {
+function tuShow(title, text, back, more = '') {
   tuOut = { title, text }; openSheet(`<h3>Confirma o que vai sair<button class="btn sm" data-a="${back}">Voltar</button></h3><p class="mute">Vai sair deste telemóvel o texto todo que está aqui, e mais nada. Depois de enviado, já não se pode retirar.</p><div class="card tup" id="tu-out" data-notr tabindex="0">${esc(text)}</div>
-    <div class="row savebar">${navigator.share ? '<button class="btn pri" data-a="tusend">Sim, partilhar</button>' : ''}<button class="btn${navigator.share ? '' : ' pri'}" data-a="tucopy">Copiar</button></div>`);
+    <div class="row savebar">${navigator.share ? '<button class="btn pri" data-a="tusend">Sim, partilhar</button>' : ''}<button class="btn${navigator.share ? '' : ' pri'}" data-a="tucopy">Copiar</button></div>${more}`);
 }
 let tuDone = null; // the last hand-over made here, for "Anular"
 function tuPass(to, note) {

@@ -1098,6 +1098,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .tuw{flex-wrap:wrap}.tuw button{flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .tub{flex:1 1 9rem}.hj-rest .tub{display:block;margin-top:var(--s3)}
 .tup{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.fop{display:block;white-space:pre-line}.fop+.fop{margin-top:var(--s1)}.fop a{color:var(--action);font-weight:700;display:inline-block;min-width:var(--tap);min-height:var(--tap);line-height:var(--tap)}.fol .d{width:1.5rem;height:1.5rem}.fol li>span:last-child{padding-top:0}
 .cal p{margin:var(--s1) 0 var(--s3)}.cal .mute{font-size:var(--t-cap)}
 .tuh1{display:flex;gap:var(--s2);align-items:flex-end;flex-wrap:wrap;margin-bottom:var(--s2)}.tuh1 .f{flex:1 1 8rem;margin:0}
 /* 108 fim: familia */

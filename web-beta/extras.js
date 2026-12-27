@@ -715,15 +715,19 @@ function buildReport(mode) {
   return d.bytes();
 }
 async function sharePdf(mode) {
-  const bytes = buildReport(mode), name = `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
+  return pdfOut(buildReport(mode), `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, 'Resumo para a consulta');
+}
+// a PDF that is ready: to share on a phone, to save in a browser (also folha.js)
+async function pdfOut(bytes, name, title) {
+  const C = window.Capacitor;
   try {
     if (NATIVE && C && C.Plugins && C.Plugins.Filesystem && C.Plugins.Share) {
       let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       const f = await C.Plugins.Filesystem.writeFile({ path: name, data: btoa(b), directory: 'CACHE' });
-      await C.Plugins.Share.share({ title: 'Resumo para a consulta', url: f.uri }); return;
+      await C.Plugins.Share.share({ title, url: f.uri }); return;
     }
     const file = new File([bytes], name, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && (IOS || /Android/i.test(navigator.userAgent))) { await navigator.share({ files: [file], title: 'Resumo para a consulta' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && (IOS || /Android/i.test(navigator.userAgent))) { await navigator.share({ files: [file], title }); return; }
     if (NATIVE) return toast('Nesta versão não foi possível criar o PDF: usa o resumo em texto');
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast('PDF criado');
   } catch (e) { if (!e || e.name !== 'AbortError') toast('Não foi possível criar o PDF: usa o resumo em texto'); }
@@ -775,7 +779,7 @@ function viewerHome() {
 function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button><div class="f"><span>De noite</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>${typeof tuOffHtml === 'function' ? tuOffHtml() : ''}</div>
+  return aboutCard() + (typeof foBtn === 'function' ? foBtn() : '') + `<h2>Este telemóvel</h2><div class="card"><button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button><div class="f"><span>De noite</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>${typeof tuOffHtml === 'function' ? tuOffHtml() : ''}</div>
     <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
