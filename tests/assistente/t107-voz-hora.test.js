@@ -28,7 +28,7 @@ const ANTES = { askadd: Q, askmore: Q, askspeak: Q, askmiss: Q, askother: Q, mis
   const corre = async (p, ms) => { for (let t = 0; t < ms; t += 100) await p.clock.runFor(100); };
   // (uma ação que abre outro bebé recarrega a página: conta como feita, e a seguinte começa noutra)
   const ve = async p => { try { return await ve1(p); } catch (e) { return { corre: [], aberta: false, folha: '', aviso: 'recarregou', dedo: 0, novo: 1 }; } }, ve1 = p => p.evaluate(() => ({ corre: window.__corre.splice(0), aberta: document.body.classList.contains('open'), folha: document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : '', aviso: document.querySelector('#toast').classList.contains('on') ? document.querySelector('#toast').textContent : '', dedo: window.__dedo }));
-  const conta = { fez: 0, pergunta: 0, dedo: 0, 'agora não': 0, nada: 0 }, falta = [], naoda = [];
+  const conta = { fez: 0, pergunta: 0, dedo: 0, 'agora não': 0, nada: 0 }, falta = [], naoda = [], outra = [];
   if (!SO || SO === 'lista') {
     let p = await abre(), i = 0; const KS = (process.env.K || '').split(',').filter(Boolean); for (const x of L.tabela().filter(x => (!KS.length || KS.includes(x.k.split(':')[0])) && x.como !== 'passo' && !/^cv/.test(x.k))) for (const f of x.fr.slice(0, 1)) try {
       if (i++ % 40 === 39) { toques += (await ve(p)).dedo; ok(!p.errs.length, 'sem erros na página', p.errs); await p.context().close(); p = await abre(); }
@@ -37,10 +37,13 @@ const ANTES = { askadd: Q, askmore: Q, askspeak: Q, askmiss: Q, askother: Q, mis
       await p.evaluate(t => { window.__corre = []; if (document.body.classList.contains('open')) vaHearSheet(t); else lgSubmit(t, true); }, f.t); await corre(p, 3500); let r = await ve(p), q = 0; if (/Sim, faz/.test(r.folha)) { q = 1; ok(!r.corre.some(c => c.split(':')[0] === x.k.split(':')[0] && !/^(?:campo|q|given)$/.test(x.k.split(':')[0])), `«${f.t}»: nada corre antes do sim`, r.corre); await p.evaluate(() => vaHearSheet('sim')); await corre(p, 1600); const z = await ve(p); r = { ...z, corre: r.corre.concat(z.corre) }; }
       if (r.novo) { await p.context().close(); p = await abre(); }
       const [a, v] = x.k.split(':'), quer = [a, IGUAL[a]].filter(Boolean), feito = r.corre.some(c => { const [ca, cv] = c.split(/:(.*)/); return quer.includes(ca) && (!v || /^[*#]$/.test(v) || cv === v || cv == null || quer.length > 1); }) || a === 'campo' && r.corre.some(c => c.startsWith('campo:' + v.split('.')[0])) ;
-      const st = feito || r.novo ? q ? 'pergunta' : 'fez' : /só se faz com o dedo|Escreve aqui/.test(r.aviso) ? 'dedo' : /Agora não dá|Não há nenhum/.test(r.aviso) ? 'agora não' : r.aberta || r.aviso || r.corre.length ? 'fez' : 'nada'; conta[st]++;
+      // fez outra coisa: só chegar ao sítio (abrir o ecrã onde está o botão, que hoje não está lá) é «agora não»; qualquer outra ação é um erro
+      const so = r.corre.length && !feito && !r.novo, sitio = so && r.corre.every(c => /^(?:tab|sub|asub|msub|hsub|vayes|sharelink|vosksheet|addq|askmisses|lrnsheet|bkopen|svopen|babies|summary|backups|svtrash|bklist|bag|faminvite|micdiag|npopen|close)\b/.test(c));
+      if (so && !sitio && x.k !== 'undo') outra.push(x.k + ' → ' + r.corre.join()); // «anula» sem nada para anular abre o último registo, com «Apagar»
+      const st = feito || r.novo ? q ? 'pergunta' : 'fez' : /só se faz com o dedo|Escreve aqui/.test(r.aviso) ? 'dedo' : /Agora não dá|Não há nenhum/.test(r.aviso) ? 'agora não' : sitio && a !== 'campo' ? 'agora não' : r.aberta || r.aviso || r.corre.length ? 'fez' : 'nada'; conta[st]++;
       if (mostra) console.log(`${st.padEnd(10)} ${x.k.padEnd(22)} «${f.t}» ${feito ? '' : r.corre.join(',') + ' | ' + (r.aviso || r.folha.split('\n')[0]).slice(0, 70)}`); if (st === 'nada') falta.push(x.k); if (st === 'agora não') naoda.push(x.k);
     } catch (e) { if (!/navigation|context/i.test(e.message)) throw e; conta.fez++; if (mostra) console.log(`fez        ${x.k} «${f.t}» recarregou a app`); await p.context().close(); p = await abre(); }
-    toques += (await ve(p)).dedo; ok(!falta.length, 'nenhuma frase fica sem nada', falta); ok(!p.errs.length, 'sem erros na página', p.errs); await p.context().close();
+    toques += (await ve(p)).dedo; ok(!falta.length, 'nenhuma frase fica sem nada', falta); ok(!outra.length, 'nenhuma frase faz outra coisa', outra); ok(!p.errs.length, 'sem erros na página', p.errs); await p.context().close();
     console.log('  ditas: ' + Object.entries(conta).map(([k, v]) => k + ' ' + v).join(' · ') + (naoda.length ? '\n  agora não (falta o que a ação usa): ' + naoda.join(', ') : ''));
   }
   ok(!toques, 'sem tocar no ecrã', toques); await b.close(); console.log(`Uma hora só com a voz (T-107v): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

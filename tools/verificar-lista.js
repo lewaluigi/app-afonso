@@ -77,6 +77,9 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 't107-acoes', ['node', V + 'acoes/acoes.js']); // T-107v41: que ação pede cada frase, em cinco línguas; zero ordens inventadas em nove mil frases
   app('voz', 't107-voz-acoes'); // T-107v42 a 47: as ordens na página, com Anular, confirmação, o que é só do dedo e as respostas a uma folha
   app('voz', 't107-voz-sono'); // T-107v51: o sono contado depois de acontecer, mostrado antes de gravar, com a hora perguntada quando falta
+  add('voz', 't107-lista', ['node', V + 'acoes/lista.js']); // T-107v41: cada ação da app tem frase ou justificação, e docs/VOZ-ACOES.md está em dia
+  add('voz', 't107-medir', ['node', V + 'acoes/medir.js']); // T-107v49: as ordens com erros de reconhecimento imitados; zero inventadas e zero que mexam em dados sem perguntar
+  app('voz', 't107-voz-hora'); // T-107v47: cada ação da lista dita, do início ao fim, sem tocar no ecrã
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);
