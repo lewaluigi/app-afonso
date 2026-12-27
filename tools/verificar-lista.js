@@ -101,6 +101,9 @@ module.exports = ({ add, app, A, V }) => {
   // 108: entrada
   // 108 fim: entrada
   // 108: saude
+  add('app', 't108-saude', ['node', A('t108-saude')]); // T-108s, g, f: sintomas com botões, alergias, alimentos experimentados
+  for (const v of ['v104,v105', 'v106,v107,novos']) add('sincronizacao', 't108-saude-' + v.slice(0, 4), ['node', A('t108-saude-versoes'), v]); // T-108v: com as versões antigas verdadeiras, dois telemóveis e sem internet
+  add('sincronizacao', 't108-saude-dois', ['node', A('t108-dois'), 'mesmaAlergia,eSintoma']); // T-108-8 e 24: dois telemóveis mudam a mesma alergia e o mesmo sintoma
   // 108 fim: saude
   // 108: familia
   add('app', 't108-turno-1', ['node', A('t108-turno'), 'folha,passa,recebe,texto,horario'], { t: 60 }); add('app', 't108-turno-2', ['node', A('t108-turno'), 'quem,lembretes,limpeza'], { t: 60 }); add('app', 't108-turno-3', ['node', A('t108-turno'), 'acesso'], { t: 120 }); // T-108-13 a 16: passar o turno e o horário

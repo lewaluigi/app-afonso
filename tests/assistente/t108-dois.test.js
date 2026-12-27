@@ -2,10 +2,10 @@
 /* T-108-34 · Dois telemóveis da mesma família, com e sem internet, com os dados novos da 108. Pedido, pontos 4, 5, 8 a 16, 21, 24 e 34; docs/108-CONTRATO.md, secção 2.
    Cenas do CONTRATO (passam já, sem o código das partes; estão na lista que bloqueia): objetos, sintoma, passagem, redeFraca. Os dados escrevem-se à mão.
    Cenas que ESPERAM pelas partes (falham até o código existir, e dizem por quem esperam): eLimpa, eConfirma, eTurno, eSintoma.
-   Cena aberta, que o contrato de hoje não cumpre: mesmaAlergia.
+   mesmaAlergia: com uma chave por campo (settings.alg), as duas correções ficam.
    Uso: node tests/assistente/t108-dois.test.js [contrato | espera | cena,cena]   V=104 (só com essa versão; por omissão todas)   APP=<pasta da 108>  VER=1 */
 const L = require('./t108/lib.js'), { ok, MIN, H, J, get } = L, VS = (process.env.V || '104,105,106,107,108').split(',').map(Number); let B;
-const GRUPO = { contrato: 'objetos,sintoma,passagem,redeFraca', espera: 'eLimpa,eConfirma,eTurno,eSintoma' }; if (GRUPO[process.argv[2]]) process.argv[2] = GRUPO[process.argv[2]];
+const GRUPO = { contrato: 'objetos,sintoma,passagem,redeFraca,mesmaAlergia', espera: 'eLimpa,eConfirma,eTurno,eSintoma' }; if (GRUPO[process.argv[2]]) process.argv[2] = GRUPO[process.argv[2]];
 const familia = async (vs, sk) => { const sv = B.servidor(), F = await B.familia(sv, vs, sk); return { sv, a: F[0], b: F[1], F }; }, fecha = async F => { for (const p of F) await p.context().close(); };
 const def = (p, o) => B.no(p, o => setS(o, true), o), poe = (p, o) => B.no(p, o => put({ ...(recs.get(o.id) || {}), ...o }, true).id, o), S = p => get(p, 'settings');
 const muda = (p, k, o) => B.no(p, ([k, o]) => { const x = { ...(S()[k] || {}) }; for (const c in o) if (o[c] === null) delete x[c]; else x[c] = o[c]; setS({ [k]: x }, true); }, [k, o]);
@@ -16,12 +16,12 @@ const cenas = {
   objetos: () => pares(async v => {
     for (const ord of [0, 1]) {
       const { sv, a, b, F } = await familia([108, v]), m = `T-108-34 contrato, ${nome(a, b)}, sem internet, ${ord ? 'chega primeiro o segundo' : 'chega primeiro o primeiro'}`; await def(a, L.definicoes()); await B.assenta(sv, F);
-      B.passa(MIN); await muda(a, 'alg', { a3: { t: 'Ovo', k: 'alergia', c: 'suspeita', d: '2026-12-20' }, a2: null }); await muda(a, 'fo', { come: 'Sopa às 12:00', medos: 'Barulhos' }); await muda(a, 'tur', { t1: { q: 'Mãe', a: '21:00', b: '02:00' } });
-      B.passa(MIN); await muda(b, 'alg', { a4: { t: 'Refluxo', k: 'doença', c: 'médico', d: '2026-12-21' }, a1: { ...L.ALG.a1, c: 'suspeita' } }); await muda(b, 'fo', { acalma: 'Passear ao colo' }); await muda(b, 'tur', { t2: { q: 'Pai', a: '02:00', b: '09:00' } }); await def(b, { gapH: 3 });
+      B.passa(MIN); await muda(a, 'alg', L.plana({ a3: { t: 'Ovo', k: 'alergia', c: 'suspeita', d: '2026-12-20' }, a2: null })); await muda(a, 'fo', { come: 'Sopa às 12:00', medos: 'Barulhos' }); await muda(a, 'tur', { t1: { q: 'Mãe', a: '21:00', b: '02:00' } });
+      B.passa(MIN); await muda(b, 'alg', L.plana({ a4: { t: 'Refluxo', k: 'doença', c: 'médico', d: '2026-12-21' }, a1: { ...L.ALG.a1, c: 'suspeita' } })); await muda(b, 'fo', { acalma: 'Passear ao colo' }); await muda(b, 'tur', { t2: { q: 'Pai', a: '02:00', b: '09:00' } }); await def(b, { gapH: 3 });
       for (const p of ord ? [b, a] : [a, b]) await B.sync(p); await B.assenta(sv, F);
-      for (const p of F) { const s = await S(p); ok(`${m}: na ${p.v} ficam todas as mudanças de alg, fo e tur, e nada volta`, J(Object.keys(s.alg).sort()) === '["a1","a3","a4"]' && s.alg.a1.c === 'suspeita' && s.fo.come === 'Sopa às 12:00' && s.fo.medos === 'Barulhos' && s.fo.acalma === 'Passear ao colo' && s.fo.dorme === L.FO.dorme && s.tur.t1.b === '02:00' && s.tur.t2.b === '09:00' && s.gapH === 3, [s.alg, s.fo, s.tur, s.gapH]); }
+      for (const p of F) { const s = await S(p); s.alg = L.junta(s.alg); ok(`${m}: na ${p.v} ficam todas as mudanças de alg, fo e tur, e nada volta`, J(Object.keys(s.alg).sort()) === '["a1","a3","a4"]' && s.alg.a1.c === 'suspeita' && s.fo.come === 'Sopa às 12:00' && s.fo.medos === 'Barulhos' && s.fo.acalma === 'Passear ao colo' && s.fo.dorme === L.FO.dorme && s.tur.t1.b === '02:00' && s.tur.t2.b === '09:00' && s.gapH === 3, [s.alg, s.fo, s.tur, s.gapH]); }
       // apagar tudo de um lado e juntar do outro: não ressuscita o que se apagou
-      B.passa(MIN); await muda(a, 'alg', { a1: null, a3: null, a4: null }); B.passa(MIN); await muda(b, 'alg', { a5: { t: 'Morango', k: 'alergia', c: 'suspeita', d: '2026-12-22' } }); for (const p of ord ? [b, a] : [a, b]) await B.sync(p); await B.assenta(sv, F); await B.reabre(a); const s = await S(a); ok(`${m}: apagadas num e uma nova no outro: fica só a nova`, J(Object.keys(s.alg)) === '["a5"]', s.alg);
+      B.passa(MIN); await muda(a, 'alg', L.plana({ a1: null, a3: null, a4: null })); B.passa(MIN); await muda(b, 'alg', L.plana({ a5: { t: 'Morango', k: 'alergia', c: 'suspeita', d: '2026-12-22' } })); for (const p of ord ? [b, a] : [a, b]) await B.sync(p); await B.assenta(sv, F); await B.reabre(a); const s = await S(a); s.alg = L.junta(s.alg); ok(`${m}: apagadas num e uma nova no outro: fica só a nova`, J(Object.keys(s.alg)) === '["a5"]', s.alg);
       await B.certo(m, sv, F, ['settings']); await fecha(F);
     }
   }),
@@ -54,17 +54,17 @@ const cenas = {
   }),
   // ---------- aberto: o contrato de hoje perde uma das duas mudanças ----------
   async mesmaAlergia() {
-    const { sv, a, b, F } = await familia([108, 108]); await def(a, L.definicoes()); await B.assenta(sv, F); B.passa(MIN); await muda(a, 'alg', { a1: { ...L.ALG.a1, t: 'Proteína do leite de vaca' } }); B.passa(MIN); await muda(b, 'alg', { a1: { ...L.ALG.a1, c: 'suspeita' } }); await B.assenta(sv, F); const x = (await S(a)).alg.a1;
-    ok('T-108-24 aberto: um corrige o nome de uma alergia e o outro muda «médico» para «suspeita»: ficam as duas', x.t === 'Proteína do leite de vaca' && x.c === 'suspeita', x); await fecha(F);
+    const { sv, a, b, F } = await familia([108, 108]); await def(a, L.definicoes()); await B.assenta(sv, F); B.passa(MIN); await muda(a, 'alg', L.plana({ a1: { ...L.ALG.a1, t: 'Proteína do leite de vaca' } })); B.passa(MIN); await muda(b, 'alg', L.plana({ a1: { ...L.ALG.a1, c: 'suspeita' } })); await B.assenta(sv, F); const x = L.junta((await S(a)).alg).a1;
+    ok('T-108-24: um corrige o nome de uma alergia e o outro muda «médico» para «suspeita»: ficam as duas', x.t === 'Proteína do leite de vaca' && x.c === 'suspeita', x); await fecha(F);
   },
   // ---------- esperam pelas partes ----------
   // contrato: «clean() tem de limpar cada campo novo: um valor estranho apaga-se, nunca parte o ecrã» (Entrada, Saúde e Família)
   async eLimpa() {
     const { a, F } = await familia([108]), m = 'T-108-34 espera por Entrada, Saúde e Família: clean()', mal = [['texto'], 7, 'x', true, { a: { b: { c: 1 } } }, null, ['a', { b: 1 }], 'y'.repeat(9000)], txt = v => typeof v === 'string' && v.length <= 4000;
-    const bom = { sy: v => Array.isArray(v) && v.length > 0 && v.length <= 20 && v.every(x => typeof x === 'string' && x.length <= 30), tp: v => v === 1, pa: v => txt(v) && v.length <= 20, em: v => typeof v === 'number' && isFinite(v), rc: v => L_obj(v) && Object.values(v).every(n => typeof n === 'number' && isFinite(n)), tur: L_obj, fo: v => L_obj(v) && Object.values(v).every(txt), alg: v => L_obj(v) && Object.values(v).every(x => L_obj(x) && txt(x.t) && ['alergia', 'doença'].includes(x.k) && ['médico', 'suspeita'].includes(x.c)) };
+    const bom = { sy: v => Array.isArray(v) && v.length > 0 && v.length <= 20 && v.every(x => typeof x === 'string' && x.length <= 30), tp: v => v === 1, pa: v => txt(v) && v.length <= 20, em: v => typeof v === 'number' && isFinite(v), rc: v => L_obj(v) && Object.values(v).every(n => typeof n === 'number' && isFinite(n)), tur: L_obj, fo: v => L_obj(v) && Object.values(v).every(txt), alg: v => L_obj(v) && Object.entries(v).every(([c, x]) => txt(x) && (/_t$/.test(c) || /_k$/.test(c) && ['alergia', 'doença'].includes(x) || /_c$/.test(c) && ['médico', 'suspeita'].includes(x) || /_d$/.test(c) && /^\d{4}-\d\d-\d\d$/.test(x))) };
     function L_obj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
     for (const [k, base, cs] of [['sym', { id: 'l1', k: 'sym', ts: B.V, text: 'Tosse' }, ['sy']], ['note', { id: 'l2', k: 'note', ts: B.V, text: 'nota' }, ['tp', 'pa']], ['q', { id: 'rc-x', k: 'q', x: 1, u: 5 }, ['em', 'rc']], ['settings', { id: 'settings', k: 'settings', u: 5 }, ['tur', 'fo', 'alg']]]) for (const c of cs) { const o = []; for (const v of mal) { const r = await B.no(a, r => clean(r), { ...base, [c]: v }); if (!r) o.push(['o registo perdeu-se', v]); else if (c in r && !bom[c](r[c])) o.push([String(J(v)).slice(0, 40), String(J(r[c])).slice(0, 60)]); } ok(`${m}: ${k}.${c} com valores estranhos limpa-se, e o registo fica`, !o.length, o.slice(0, 5)); }
-    const r = await B.no(a, r => clean(r), { id: 'settings', k: 'settings', u: 5, ...L.definicoes() }); ok(`${m}: e os valores do contrato ficam como estão`, J([r.tur, r.fo, r.alg]) === J([L.TUR, L.FO, L.ALG]), [r.tur, r.fo, r.alg]); await fecha(F);
+    const r = await B.no(a, r => clean(r), { id: 'settings', k: 'settings', u: 5, ...L.definicoes() }); ok(`${m}: e os valores do contrato ficam como estão`, J([r.tur, r.fo, r.alg]) === J([L.TUR, L.FO, L.plana(L.ALG)]), [r.tur, r.fo, r.alg]); await fecha(F);
   },
   // confirmação: só o que chegou, à hora do telemóvel de quem enviou, sem pingue-pongue
   async eConfirma() {

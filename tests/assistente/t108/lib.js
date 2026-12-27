@@ -20,6 +20,9 @@ class Banco extends L.Banco { async tel(sv, v = NOVA, skew = 0) { this.S[v] = th
 const TEL_A = 'telemovela1', TEL_B = 'telemovelb2';
 const TUR = { t1: { q: 'Mãe', a: '21:00', b: '03:00' }, t2: { q: 'Pai', a: '03:00', b: '08:00' } }, FO = { come: 'Biberão de 120 ml, sentado', dorme: 'Ao colo, com a luz apagada', acalma: 'Música baixinha' };
 const ALG = { a1: { t: 'Proteína do leite', k: 'alergia', c: 'médico', d: '2026-12-01' }, a2: { t: 'Asma', k: 'doença', c: 'suspeita', d: '2026-12-10' } };
+// settings.alg guarda uma chave por campo (a1_t, a1_k, a1_c, a1_d). plana: de { a1: { t, k, c, d } } para chaves; null apaga as quatro. junta: o contrário
+const plana = o => Object.fromEntries(Object.entries(o).flatMap(([id, x]) => ['t', 'k', 'c', 'd'].filter(f => !x || x[f]).map(f => [id + '_' + f, x ? x[f] : null])));
+const junta = a => { const o = {}; for (const [k, v] of Object.entries(a || {})) { const [, id, f] = /^(.*)_([tkcd])$/.exec(k); (o[id] = o[id] || {})[f] = v; } return o; };
 const registos = agora => [
   { id: 's-1', k: 'sym', ts: agora - 20 * H, sy: ['tosse', 'nariz'], text: 'Tosse, nariz entupido', end: agora - 2 * H, by: 'Mãe' },
   { id: 's-2', k: 'sym', ts: agora - 3 * H, sy: ['colicas'], text: 'Cólicas', by: 'Pai' },
@@ -27,7 +30,7 @@ const registos = agora => [
   { id: 'n-1', k: 'note', ts: agora - 1 * H, tp: 1, pa: 'Mãe', text: 'Acordou às 02:40 e voltou a adormecer', by: 'Pai' }
 ];
 const confirma = agora => [{ id: 'rc-' + TEL_A, k: 'q', x: 1, by: 'Mãe', em: agora - 5 * MIN, rc: { [TEL_B]: agora - 9 * MIN } }, { id: 'rc-' + TEL_B, k: 'q', x: 1, by: 'Pai', em: agora - 4 * MIN, rc: { [TEL_A]: agora - 5 * MIN } }];
-const definicoes = () => JSON.parse(JSON.stringify({ tur: TUR, fo: FO, alg: ALG, shift: '' }));
+const definicoes = () => JSON.parse(JSON.stringify({ tur: TUR, fo: FO, alg: plana(ALG), shift: '' }));
 // grava-os num telemóvel, pela gravação comum da app (put e setS), que existe desde a 104
 const escreve = (p, no, agora) => no(p, ([R, s]) => { setS(s, true); for (const r of R) put(r, true); render(true); }, [[...registos(agora), ...confirma(agora)], definicoes()]);
 const NOVOS = { sym: ['sy', 'end', 'text'], note: ['tp', 'pa', 'text'], q: ['x', 'em', 'rc'], settings: ['tur', 'fo', 'alg'] };
@@ -61,4 +64,4 @@ async function procura(p, re, campo) {
   await inicio(); const x = new Error(`o botão ${re} não está em nenhum ecrã principal`); x.falta = true; throw x;
 }
 async function escreveEm(p, re, val) { const d = await toca(p, re, { campo: true }), e = await acha(p, re, true); await e.fill(val); return d; }
-module.exports = { ...L, versao, Banco, DIA, NOVA, TEL_A, TEL_B, TUR, FO, ALG, registos, confirma, definicoes, escreve, campos, ids, nomes, acha, parou, procura, toca, escreveEm };
+module.exports = { ...L, versao, Banco, DIA, NOVA, TEL_A, TEL_B, TUR, FO, ALG, plana, junta, registos, confirma, definicoes, escreve, campos, ids, nomes, acha, parou, procura, toca, escreveEm };
