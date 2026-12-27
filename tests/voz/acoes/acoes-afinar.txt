@@ -325,3 +325,4 @@ campo:name=Tomate | muda o nome do bebé para Tomate; o bebé chama-se Tomate | 
 campo:carers=Avó | acrescenta a quem cuida a avó
 none | corrige a noite, adormeceu às dez; muda a noite; altera o dia; corrige a noite | | fix the night, he fell asleep at ten; change the day | corrige la noche, se durmió a las diez; cambia el día | corrige la nuit, elle s'est endormie à 22h; change la nuit
 settheme:night | muda para noite; muda para o tema da noite | muda pra noite | change to night | cambia a noche
+tab:hist | abre abre o diário; abre o o diário; hum abre tipo o diário | abre o diário né | open open the diary; um open like the diary | abre abre el diario | euh ouvre ouvre le journal

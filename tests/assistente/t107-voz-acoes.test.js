@@ -42,6 +42,9 @@ const T0 = new Date(2026, 5, 10, 16, 40).getTime(), H = 36e5;
     async naoOrdens() {
       const p = await abre({}, REG); const a = await ver(p); for (const f of ['não abras o diário', 'está roxo', 'bom dia', 'ouve, a menina dormiu a manhã toda']) { await diz(p, f, 600); const v = await ver(p); ok(v.tab === a.tab && v.cor === a.cor && v.theme === a.theme || /ask|chart/.test(v.asub + v.tab), `«${f}» não muda nada`, v); await p.evaluate(() => { document.body.classList.remove('open'); tab = 'home'; render(true); }); } ok((await vivos(p)).length === 2, 'e não grava nada'); await fim(p);
     },
+    async umaPalavra() {
+      const p = await abre(); await diz(p, 'definições'); let v = await ver(p); ok(v.tab === 'home' && /Ouvi: «definições»/.test(v.folha), 'uma palavra solta ouvida pergunta primeiro', v); await diz(p, 'sim'); ok((await ver(p)).tab === 'more', '«sim» e faz-se', await ver(p)); await p.evaluate(() => { tab = 'home'; render(true); lgSubmit('definições'); }); await corre(p); ok((await ver(p)).tab === 'more', 'escrita, faz-se logo'); await fim(p);
+    },
     async apagar() {
       const p = await abre({}, REG); await diz(p, 'apaga a última fralda'); let v = await ver(p); ok(v.aberta, 'pergunta antes de apagar', v); ok((await vivos(p)).length === 2, 'e ainda nada foi apagado'); await diz(p, 'não'); ok((await vivos(p)).length === 2, '«não»: fica');
       await p.evaluate(() => document.body.classList.remove('open')); await diz(p, 'apaga a última fralda'); await diz(p, 'sim'); ok(/Apagar/.test((await ver(p)).folha), '«sim» abre esse registo', (await ver(p)).folha.slice(0, 200)); await diz(p, 'apagar'); ok((await vivos(p)).length === 2, '«apagar» ainda pergunta'); await diz(p, 'sim'); const L = await vivos(p); ok(L.length === 1 && L[0].id === 'f1', '«sim»: só a fralda sai', L); await diz(p, 'anula'); ok((await vivos(p)).length === 2, 'e o anular trá-la de volta', await vivos(p)); await fim(p);

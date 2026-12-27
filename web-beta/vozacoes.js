@@ -738,10 +738,10 @@ const VA_V = {
 };
 // What a clause loses before it is compared: articles, "por favor", "quero", "hum". j: what joins two orders; no: what takes back the one before.
 const VA_CUT = {
-  pt: { s: 'o a os as um uma uns umas me mim lhe lho la lo de do da dos das em no na nos nas para pra pro pros ao à aos às este esta estes estas esse essa este aquele aquela meu minha meus minhas nosso nossa ja já agora entao ai aí ca lá podes pode podias consegues consegue poderias quero queria queriamos gostava gostaria preciso precisava vou app aplicacao hum hm hmm ah ahn eh uh olha olhe ok okay bem bom pronto pa tipo assim voce você outra-vez te ti', j: 'e depois tambem', no: 'nao espera|nao|alias|ou melhor|quer dizer|quero dizer|digo|afinal|desculpa|enganei me|perdao|espera', off: 'esquece|deixa estar|nao e preciso|deixa la|esquece isso' },
-  en: { s: 'the a an my our me us please to of for in at with this these now just can could you would i want need d like let lets s hey ok okay so um uh er erm app thanks then it', j: 'and then also plus', no: 'no wait|no|sorry|i mean|actually|rather|wait|make that', off: 'never mind|forget it|cancel that|scrap that' },
-  es: { s: 'el la los las un una unos unas me mi mis tu de del al a en para por favor porfa este esta ese esa ahora ya app aplicacion quiero quisiera necesito puedes podrias puede eh em mm pues vale oye mira bueno ok lo le con es se', j: 'y e despues luego tambien', no: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera', off: 'olvidalo|dejalo|no hace falta' },
-  fr: { s: 'le la les l un une des du de d a au aux en dans sur pour moi me m mon ma mes notre s il vous te plait stp svp ce cette cet maintenant app application appli je j veux voudrais peux pourrais tu aimerais aimerai besoin ai euh heu ben bah alors ok bon merci on y est c', j: 'et puis ensuite aussi', no: 'non attends|non|pardon|plutot|je veux dire|enfin|attends', off: 'laisse tomber|oublie ca|pas la peine' }
+  pt: { s: 'o a os as um uma uns umas me mim lhe lho la lo de do da dos das em no na nos nas para pra pro pros ao à aos às este esta estes estas esse essa este aquele aquela meu minha meus minhas nosso nossa ja já agora entao ai aí ca lá podes pode podias consegues consegue poderias quero queria queriamos gostava gostaria preciso precisava vou app aplicacao hum hm hmm ah ahn eh uh olha olhe ok okay bem bom pronto pa tipo assim voce você outra-vez te ti né', j: 'e depois tambem', no: 'nao espera|nao|alias|ou melhor|quer dizer|quero dizer|digo|afinal|desculpa|enganei me|perdao|espera', off: 'esquece|deixa estar|nao e preciso|deixa la|esquece isso' },
+  en: { s: 'the a an my our me us please to of for in at with this these now just can could you would i want need d like let lets s hey ok okay so um uh er erm app thanks then it like hmm er erm', j: 'and then also plus', no: 'no wait|no|sorry|i mean|actually|rather|wait|make that', off: 'never mind|forget it|cancel that|scrap that' },
+  es: { s: 'el la los las un una unos unas me mi mis tu de del al a en para por favor porfa este esta ese esa ahora ya app aplicacion quiero quisiera necesito puedes podrias puede eh em mm pues vale oye mira bueno ok lo le con es se hum', j: 'y e despues luego tambien', no: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera', off: 'olvidalo|dejalo|no hace falta' },
+  fr: { s: 'le la les l un une des du de d a au aux en dans sur pour moi me m mon ma mes notre s il vous te plait stp svp ce cette cet maintenant app application appli je j veux voudrais peux pourrais tu aimerais aimerai besoin ai euh heu ben bah alors ok bon merci on y est c hum genre', j: 'et puis ensuite aussi', no: 'non attends|non|pardon|plutot|je veux dire|enfin|attends', off: 'laisse tomber|oublie ca|pas la peine' }
 };
 const VA_GO = {
   pt: 'aumenta|aumentar|diminui|diminuir|reduz|avisa|avisar|lembra|lembrar|recua|recuar|avanca|avancar|anda|guarda|guardar|escurece|mantem|manter|deixa|deixar|repete|repetir|agenda|agendar|procura|procurar|atualiza|atualizar|sincroniza|sincronizar|convida|convidar|anula|anular|desfaz|desfazer|cancela|cancelar|continua|continuar|tenta|tentar|fecha|fechar|fala|falar|exporta|exportar|importa|importar|esquece|sou',
@@ -789,6 +789,8 @@ function vaCut(text, lc) {
     K.push({ f: n != null ? String(n) : f, i: m.index, j: m.index + m[0].length, sep, join: !sep && J.has(f) && low !== 'é', cut: !sep && n == null && X.cut.has(f) && low !== 'dá' || low === 'é', num: n != null });
   }
   for (const m of (' ' + K.map(k => k.f).join(' ') + ' ').matchAll(VA_PLEASE)) { const a = m.index ? (' ' + K.map(k => k.f).join(' ') + ' ').slice(1, m.index + 1).split(' ').length - 1 : 0; for (let q = 0; q < m[1].split(' ').length; q++) K[a + q].cut = true; }
+  // a word said twice in a row ("abre abre o diário") is said once
+  for (let k = K.length - 1; k > 0; k--) if (!K[k].sep && !K[k].num && K[k].f === K[k - 1].f) K[k - 1].cut = true, K[k - 1].join = false;
   for (let k = 0; k + 1 < K.length; k++) if (K[k].num && +K[k].f >= 20 && +K[k].f % 10 === 0) { const q = K[k + 1].join ? k + 2 : k + 1; if (K[q] && K[q].num && +K[q].f < (+K[k].f >= 100 ? 100 : 10)) { K[k].f = String(+K[k].f + +K[q].f); K[k].j = K[q].j; K.splice(k + 1, q - k); k--; } }
   return K;
 }
@@ -905,7 +907,7 @@ const VA_DO = {
 async function vaRun(c) {
   const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (!me) return tr('Diz primeiro quem está a registar.');
   if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size;
-  if (R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) return vaMsg(tr('Não mudei nada.')); document.body.classList.remove('open'); }
+  if (c.ask || R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) return vaMsg(tr('Não mudei nada.')); document.body.classList.remove('open'); }
   if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v, false); return ''; } // (the sheet of the medicines, with its own confirmation)
   if (R.how === 'w' && VA_DO[c.a]) { const m = VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
   else {
@@ -936,6 +938,8 @@ function vaOrders(text, o) {
   if (!vaTableOn()) return false; const L = vaParse(text); if (!L.length) return false;
   // a sign of alarm said with it comes first and alone; and "apaga a última fralda" already has its own sheet (corrigir.js)
   if (L.rest && typeof nluParse === 'function' && nluParse(L.rest, null, { vocab: {} }).intent === 'alarm') return false; if (L.every(c => /^(?:delask|edit)$/.test(c.a)) && typeof scOpen === 'function') { let s = false; try { s = scOpen(text, !!(o && o.voice)); } catch (e) { } if (s) return true; }
+  // one word heard and nothing else ("hoje", "mais"): a baby crying is sometimes read like that. It is asked, and not done
+  if (o && o.voice && L.length === 1 && L[0].weak && !/\S\s+\S/.test(text.trim())) L[0].ask = 1;
   micLog('ordem', L.map(c => c.k).join(' ')); vaQueue(L, L.rest, !!(o && o.voice)); return true;
 }
 const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
