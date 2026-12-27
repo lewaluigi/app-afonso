@@ -1090,6 +1090,10 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* 108 fim: entrada */
 
 /* ---------- 108: saude ---------- */
+.sa-rx{display:block;overflow-wrap:anywhere}
+#sheet textarea[rows="2"]{min-height:4.5rem}
+#sg>h3,#sg>p{margin:var(--s3) var(--s4)}
+#sg>.btn{margin:var(--s2) var(--s4);width:calc(100% - 2*var(--s4))}
 /* 108 fim: saude */
 
 /* ---------- 108: familia ---------- */

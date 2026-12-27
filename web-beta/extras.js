@@ -20,9 +20,9 @@ function vStash() {
 }
 
 // ---------- hand-over: what the other parent logged while this phone was away ----------
-let handFrom = 0, lastSeen = 0;
+let handFrom = 0, handTo = 0, lastSeen = 0;
 function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
-function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
+function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) { handFrom = prev; handTo = now; } seenTick(); }
 function periodLines(from, to, pick) {
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [], one = day0(from) === day0(to - 1), at = t => (one ? '' : dmy(t).slice(0, 5) + ' ') + hm(t);
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
@@ -40,7 +40,7 @@ function periodLines(from, to, pick) {
   if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => (typeof msTempOk !== 'function' || msTempOk(x.c) ? '' : tr('por confirmar') + ': ') + (one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`)).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
   if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: dc(r1(sum(pm, 'ml'))) + UM }) + '.']);
-  for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
+  if (typeof saPeriod === 'function') L.push(...saPeriod(from, to, pick)); else for (const n of list('sym').filter(inP)) L.push(['sym', tx('Sintoma: {a}', { a: n.text || '' })]); /* (half an update: an app.js that does not know saude.js) */ for (const n of list('note').filter(inP)) L.push([n.k, tx('Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
   return L;
 }
 function handoverHtml() {
@@ -641,6 +641,7 @@ function buildReport(mode) {
   const Oz = v => IMPERIAL ? U.oz(v) : dc(r1(v));
   // 1. what a doctor asks first
   head('Alertas'); for (const t of (typeof alertLines === 'function' ? alertLines : exAlertLines)(P.from, P.to)) para(t); y += 8;
+  if (typeof sgList === 'function') { head('Alergias e doenças crónicas'); for (const t of sgList().map(sgLine)) para('• ' + t); if (!sgList().length) para(tr('sem registo')); y += 8; }
   // 2. every dose of the period, by medicine: day, hour and dose
   const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
   head('Medicação e vitaminas');
@@ -706,8 +707,8 @@ function buildReport(mode) {
   for (const t of [...(P.day ? [] : avgLines(st).slice(1)), ...(typeof longLine === 'function' ? longLine(st) : [])]) para(t, 8.5, false, MUTE);
   y += 12;
   const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
-  const ts = [...inP('temp'), ...inP('sym')].sort(asc);
-  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
+  const sy = typeof saIn === 'function' ? saIn(P.from, P.to) : inP('sym'), ts = [...inP('temp'), ...sy].sort(asc);
+  { head('Temperaturas e sintomas'); if (!sy.length && typeof saNone === 'function') para(saNone()); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
   const stools = stoolLines(P.from, P.to);
   if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
   const notes = inP('note').filter(r => r.text || r.mood).sort(asc);
@@ -852,16 +853,13 @@ function langCountryHtml() {
 }
 // What to tell the operator: read aloud, nothing is sent anywhere.
 function emergencyLines() {
-  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = (typeof msTemps === 'function' ? msTemps() : list('temp'))[0], lf = list('feed')[0];
+  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lf = list('feed')[0];
   const when = t => (day0(t) === day0(now) ? tr('hoje') : day0(t) === pdDayAdd(now, -1) ? tr('ontem') : dmy(t)) + ' ' + tr('às ' + hm(t));
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
-  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
-  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${when(lt.ts)}`]);
-  const md = list('med').filter(m => now - m.ts < DAY);
-  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)} (${m.dose || tr('dose não registada')}) ${when(m.ts)}`).join('; ')]);
-  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${when(lf.ts)}`]);
-  const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
-  const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
+  const E = typeof saPhone === 'function' ? saPhone(when) : { no: '', sym: list('sym').map(r => r.text).join('; '), temp: '', med: '', alg: '' }; // (symptoms, temperatures and medicines by hour, and what is not recorded: saude.js)
+  L.push(['Peso', w.length ? dc(w[w.length - 1].kg) + UM + ' kg' : E.no], ['Sintomas registados', E.sym], ['Última temperatura', E.temp]); if (E.temps) L.push(['Temperaturas em 48 horas', E.temps]);
+  L.push(['Medicação nas últimas 24 horas', E.med], ['Alergias e doenças crónicas', E.alg], ['Última refeição', lf ? `${tr(describe(lf)[0])}, ${when(lf.ts)}` : E.no]);
+  const np = list('nappy').filter(n => now - n.ts < DAY); L.push(['Fraldas com xixi em 24 horas', np.length ? String(np.filter(n => n.w).length) : E.no]);
   return L;
 }
 Object.assign(EXTRA_ACTIONS, {
@@ -1166,14 +1164,14 @@ VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('govisit'); VIEW_OK
 // in the link fragment, so the server cannot read the summary. No family or account is needed.
 const SHARE_DAYS = 7;
 const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
-function shareText() {
-  return unitText(emText(summaryText(repRange())));
+function shareText(alg) { // alg: the yes of this very time to the allergies and conditions
+  return unitText(emText(summaryText(repRange(), alg === true)));
 }
-async function shareMake() {
+async function shareMake(alg) {
   const rnd = n => cb64(crypto.getRandomValues(new Uint8Array(n)));
   const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText(alg) }))));
   if (ct.length > 88e3) throw Object.assign(new Error('grande'), { big: true }); // what the server takes; never sent with a part missing
   const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
   const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
@@ -1187,14 +1185,14 @@ function shareSheet(fresh) {
       <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
       <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
       : `<p class="mute">Cria uma ligação que abre o resumo do período escolhido e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
-      ${repHtml()}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+      ${repHtml()}${typeof sgAsk === 'function' ? sgAsk() : ''}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
     ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
 }
 Object.assign(EXTRA_ACTIONS, {
   sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
   async sharemake(d, b) {
-    if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
-    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+    if (DEMO || !cloudOn()) return; const alg = typeof sgYes === 'function' && sgYes(); if (b) b.disabled = true;
+    try { await shareMake(alg); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
   },
   sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
   sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },

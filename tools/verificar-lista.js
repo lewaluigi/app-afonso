@@ -101,6 +101,8 @@ module.exports = ({ add, app, A, V }) => {
   // 108: entrada
   // 108 fim: entrada
   // 108: saude
+  add('app', 't108-saude', ['node', A('t108-saude')]); // T-108s, g, f: sintomas com botões, alergias, alimentos experimentados
+  for (const v of ['v104,v105', 'v106,v107,novos']) add('sincronizacao', 't108-saude-' + v.slice(0, 4), ['node', A('t108-saude-versoes'), v]); // T-108v: com as versões antigas verdadeiras, dois telemóveis e sem internet
   // 108 fim: saude
   // 108: familia
   // 108 fim: familia
