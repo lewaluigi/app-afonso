@@ -186,7 +186,7 @@ const T = {
     for (const k of ['breast', 'sleep', 'pump', 'tummy', '?', 'bottle']) {
       if (k !== 'bottle') { await p.evaluate(k => { closeSheet(); rgTimer(k); }, k); await p.waitForTimeout(120); if (await p.$('#sheet .rg')) await mede('começar ' + k, '#sheet'); else faltou.push(['começar ' + k]); }
       const r = await p.evaluate(k => { closeSheet(); const r = tmStart(k, { side: k === 'breast' || k === 'pump' ? 'L' : undefined, at: Date.now() - 12 * 6e4 }); if (r.ok) rgTimer(r.r.id); return [r.ok, r.why]; }, k); await p.waitForTimeout(120); if (r[0] && await p.$('#sheet .rg')) { await mede('a contar ' + k, '#sheet'); await p.evaluate(() => closeSheet()); } else { faltou.push(['a contar ' + k, r]); continue; }
-      await p.evaluate(() => { const h = document.createElement('div'); h.id = 'fx'; h.innerHTML = rgStrip(Date.now()); document.querySelector('#view').prepend(h); }); await mede('faixa ' + k, '#fx', /^$/); await p.evaluate(() => { document.querySelector('#fx').remove(); });
+      await p.evaluate(() => { const h = document.createElement('div'); h.id = 'fx'; h.innerHTML = rgStrip(Date.now()); document.body.prepend(h); }); await mede('faixa ' + k, '#fx', /^$/); await p.evaluate(() => { document.querySelector('#fx').remove(); });
     }
     await p.evaluate(() => rgBottle({ ml: 120 })); await p.waitForTimeout(120); await mede('biberão', '#sheet'); await p.evaluate(() => closeSheet());
     await p.evaluate(() => { tab = 'hist'; hsub = 'week'; render(); }); await p.waitForTimeout(250); if (!await p.$('.smw')) faltou.push(['semana']); else { await mede('semana', '.smw'); await p.click('.sm-k [data-v=sleep]'); await p.waitForTimeout(150); await mede('semana só com o sono', '.smw', /^sono/); }
