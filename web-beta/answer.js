@@ -114,7 +114,7 @@ function askMedNone(M, A) {
 }
 // One dose in words: day (when it is not today), hour, name and dose. A dose that was not written down is said so.
 const askDoseLine = (d, name) => `${day0(d.ts) === day0(Date.now()) ? '' : dmy(d.ts) + ' '}${hm(d.ts)} · ${name ? d.name + ': ' : ''}${d.dose}`;
-const askEmpty = (A, k, text) => { A.lead = text || 'Ainda não há registos disto.'; A.ctx.push('Quando registares, a resposta aparece aqui.'); if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' }; A.empty = true; return A; };
+const askEmpty = (A, k, text) => { const W = k === 'temp' && typeof msPendTemps === 'function' ? msPendTemps() : []; if (W.length) { A.lead = 'Ainda não há uma medição que se possa usar.'; A.ctx.push(msCount(W.length) + ' ' + msLine(W[0]) + '.'); A.empty = true; return A; } A.lead = text || 'Ainda não há registos disto.'; A.ctx.push('Quando registares, a resposta aparece aqui.'); if (ASK_LOGK[k] && !VIEWER()) A.act = { a: 'q', v: ASK_LOGK[k], label: 'Registar agora' }; A.empty = true; return A; };
 const askDayChart = (D, k, metric) => adDays(D, k, 7, { today: true, metric }).map(d => ({ d0: d.d0, v: d.v, today: d.today }));
 
 const ASK_LASTT = { feed: 'Última refeição', breast: 'Último peito', bottle: 'Último biberão', solid: 'Últimos sólidos', nappy: 'Última fralda', wet: 'Último xixi', dirty: 'Último cocó', sleep: 'Último sono', nap: 'Última sesta', night: 'Último sono da noite', temp: 'Última temperatura', med: 'Última toma', pump: 'Última extração', tummy: 'Último período de bruços', bath: 'Último banho', note: 'Última nota' };

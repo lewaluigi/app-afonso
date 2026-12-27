@@ -38,7 +38,7 @@ function tmPut(r, was, more) { const w = was ? { ...was } : null, n = put(r, tru
 // behind the one that began, the hour is the last one known; far behind, nobody can tell the hour and it has to be asked.
 function tmAt(at, low, why) {
   const now = Date.now(); if (at == null) return now >= low ? { t: now } : low - now <= TM_SKEW ? { t: low } : { why: 'when' };
-  if (!isFinite(at) || at > now + 60e3) return { why: 'when' };
+  if (!isFinite(at) || at > now + 1e3) return { why: 'when' };
   return at < low ? { why } : { t: Math.max(low, Math.min(+at, now)) };
 }
 const tmGet = id => { const r = recs.get(id); return VIEWER() ? { no: tmNo('viewer', r) } : !tmKindOf(r) ? { no: tmNo('gone', r) } : { r, kind: tmBare(r) }; };
@@ -80,7 +80,7 @@ function tmSetSide(id, side) {
 function tmPause(id, o = {}) {
   const { r, kind, no } = tmGet(id); if (no) return no; if (kind === 'sleep') return tmNo('nopause', r); if (tmPaused(r)) return tmNo('paused', r);
   const T = tmAt(o.at, tmLast(r), 'order'); if (T.why) return tmNo(T.why, r);
-  if (tmHasSegs(r)) { const segs = tmSegs(r); segs[segs.length - 1].b = T.t; return tmPut({ ...r, segs }, r); }
+  if (tmHasSegs(r)) { const segs = tmSegs(r); const cur = segs[segs.length - 1]; cur.b = cur.p = T.t; return tmPut({ ...r, segs }, r); } // (p: see pdSegs)
   return tmPut({ ...r, pz: [...tmPz(r), { a: T.t }] }, r);
 }
 function tmResume(id, o = {}) {

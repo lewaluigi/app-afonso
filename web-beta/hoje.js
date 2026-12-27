@@ -22,8 +22,21 @@ const HJ = { x: 179, y: 200, r: 148, lua: 0.3 };
 const hjPt = (f, r) => { const t = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [+(HJ.x + (r || HJ.r) * Math.cos(t)).toFixed(1), +(HJ.y - (r || HJ.r) * Math.sin(t)).toFixed(1)]; };
 const hjArc = (a, b) => `M${hjPt(a).join(' ')}A${HJ.r} ${HJ.r} 0 0 1 ${hjPt(b).join(' ')}`;
 const hjDay = now => { const d0 = pdDay0(now), d1 = pdDayAdd(d0, 1); return { d0, d1, f: t => (t - d0) / (d1 - d0) }; };
-// Where the next feed goes: on the arc, or pulled towards the middle at the same hour when it would sit under the moon.
-function hjNext(fn, fl) { const l = hjPt(fl); let r = HJ.r, p = hjPt(fn, r); while (r > 90 && Math.hypot(p[0] - l[0], p[1] - l[1]) < 49) p = hjPt(fn, --r); return p; }
+// Where the next feed goes: on the arc at its hour, or as near as it can be, inwards or outwards, without covering the moon,
+// the letters (boxes no: [left, top, right, bottom]) or the edge of the screen; a little smaller, or a little later on the arc (just past
+// the moon, never before it), if that is what it takes. null: there is no such place (the moon at the end of the day), and the sentence under the arc says the hour.
+function hjNext(fn, fl, no = []) {
+  const l = hjPt(fl); for (let a = 0; a <= 0.12 && (!a || fn + a <= 1); a += 0.005) for (const k of [1, 0.8]) for (let d = 0, R = 16.5 * k; d <= 62; d++) for (const r of d ? [HJ.r - d, HJ.r + d] : [HJ.r]) {
+    const p = hjPt(fn + a, r), [x, y] = p; if (Math.hypot(x - l[0], y - l[1]) < 32.5 + R || x < R - 12 || x > 370 - R || y < R) continue;
+    if (no.every(b => Math.hypot(x - Math.max(b[0], Math.min(x, b[2])), y - Math.max(b[1], Math.min(y, b[3]))) > R + 1)) return [...p, k];
+  } return null;
+}
+// the letters in the middle of the arc and the "z z" of the moon, measured in the drawing
+function hjBusy(v, l) {
+  const b = v.getBoundingClientRect(), k = b.width / 358, no = []; if (!(k > 0)) return no;
+  for (const e of v.parentElement.querySelectorAll('.hj-mid>*')) { const g = document.createRange(); g.selectNodeContents(e); const c = g.getBoundingClientRect(); if (c.width) no.push([(c.left - b.left) / k, (c.top - b.top) / k, (c.right - b.left) / k, (c.bottom - b.top) / k]); }
+  if (v.querySelector('.an-z')) no.push([l[0] + 18, l[1] - 52, l[0] + 46, l[1] - 18]); return no;
+}
 
 /* How the baby is: { s: 'acordada' | 'dorme' | 'neutra', t: since when, r }. It is what the records say, or "Acordou" said by
    someone when no sleep was open (kept only on this phone, until there is a sleep after it). Nothing in the last 24 hours:
@@ -41,7 +54,7 @@ const HJ_BOTTLE = '<path d="M-3.5 -2.5H3.5V6.5H-3.5ZM-2 -2.5V-6H2V-2.5" fill="no
 // that the markup stays the same and the screen is not drawn again because time went by.
 function hjArcHtml(now, st, nf) {
   const D = hjDay(now), S0 = pdStretches(pctx(), list('sleep'), D.d0, D.d1), live = x => st.s === 'dorme' && x[1] >= now;
-  const txt = S0.map(x => tx(live(x) ? '{a} até agora' : '{a} às {b}', { a: hm(Math.max(x[0], D.d0)), b: x[1] >= D.d1 ? '24:00' : hm(x[1]) })).join(', ');
+  const txt = S0.map(x => tx(live(x) ? '{a} até agora' : 'das {a} às {b}', { a: hm(Math.max(x[0], D.d0)), b: x[1] >= D.d1 ? '24:00' : hm(x[1]) })).join(', ');
   const label = tr('Arco do dia, das 00h às 24h.') + ' ' + (txt ? tx('Sonos de hoje: {a}.', { a: txt }) : tr('Sem sonos registados hoje.'));
   return `<svg class="hj-arc" viewBox="0 0 358 246" role="img" aria-label="${esc(label)}" data-d0="${D.d0}" data-d1="${D.d1}">${HJ_SKY}
     <path d="${hjArc(0, 1)}" fill="none" stroke="var(--pista)" stroke-width="22" stroke-linecap="round"/>
@@ -58,7 +71,7 @@ function hjTick(now) {
   const f = t => (t - d0) / (d1 - d0), l = hjPt(f(now)), g = v.querySelector('.hj-lua'), n = v.querySelector('.hj-nx'), h = 105 * HJ.lua;
   g.setAttribute('transform', `translate(${(l[0] - h).toFixed(1)} ${(l[1] - h).toFixed(1)})`);
   for (const p of v.querySelectorAll('[data-live]')) p.setAttribute('d', hjArc(f(+p.dataset.live), f(now)));
-  if (n) n.setAttribute('transform', `translate(${hjNext(f(+n.dataset.at), f(now)).join(' ')})`);
+  if (n) { const p = hjNext(f(+n.dataset.at), f(now), hjBusy(v, l)); n.style.display = p ? '' : 'none'; if (p) n.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${p[2]})`); }
 }
 // The estimate is only shown with enough feeds (adNextFeed), and never while the baby is feeding.
 const hjFeed = now => { const nf = running('feed') ? null : adNextFeed(askCtx()); return !nf || !nf.at || now - nf.last.ts > 12 * H ? null : nf; };
@@ -94,7 +107,7 @@ function hjCard(k, title, sub, val, body) {
 }
 const hjBtn = (a, v, l, first, more) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ''}${first ? ' class="on"' : ''}${more || ''}>${l}</button>`;
 function hjCards(now) {
-  const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = list('temp')[0];
+  const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = msTemps()[0];
   // feed: the last bottle again in one tap while it is recent, as before; the side, the amounts and the rest are in "Outro"
   const rep = lb && !rf && now - lb.ts < 6 * H, cur = rf && rf.segs[rf.segs.length - 1];
   let h = hjCard('feed', 'Refeição', rf ? esc(tr('A mamar à ' + sideName(cur.s).toLowerCase())) : lf ? esc(hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round((lf.lm || 0) + (lf.rm || 0))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: dc(lf.ml || 0) + UM }) : hjLow('Sólidos'), lf.ts)) : none,

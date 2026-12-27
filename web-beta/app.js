@@ -52,7 +52,7 @@ async function halfUp() {
     clearTimeout(slow); say();
   }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof pdWait !== 'function' || typeof tmList !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof pdWait !== 'function' || typeof tmList !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof msPendTemps !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function' || typeof mlN !== 'function' || typeof thApply !== 'function' || typeof hjCards !== 'function' || typeof rgStrip !== 'function' || typeof smHtml !== 'function' || typeof vaNew !== 'function' || typeof hjTop !== 'function') { // (the files of 107: temas.js, hoje.js, registos.js, semana.js, vozacoes.js, and tmList of cronometros.js; from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -363,7 +363,7 @@ const COLS = [['meconium', 'var(--fz-meconium)', 'Mecónio'], ['yellow', 'var(--
 function alerts() {
   const a = [], t = Date.now(), s = S(), age = ageDays(), young = age == null || age < 91;
   if (syncCfg && !syncCfg.cloud) a.push({ id: 'ghplain', lvl: 'amber', t: 'A sincronização por GitHub envia os registos sem cifra', x: VIEWER() ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Um telemóvel passa para a família cifrada e os outros entram com o convite dele: nenhum registo se perde.', gh: !VIEWER() });
-  const lt = list('temp')[0];
+  const lt = msTemps()[0];
   if (lt && t - lt.ts < DAY && lt.c >= 38) {
     a.push(young ? { id: 'T' + lt.id, lvl: 'red', t: `Temperatura ${dc(lt.c, 1)}${UM} °C às ${hm(lt.ts)}`, x: 'Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.', call: 1 }
       : { id: 'T' + lt.id, lvl: 'amber', t: `Temperatura ${dc(lt.c, 1)}${UM} °C às ${hm(lt.ts)}`, x: 'Febre. Se o bebé parecer doente ou a febre persistir, contacta o pediatra ou o SNS 24 (808 24 24 24).', call: 1 });
@@ -556,9 +556,11 @@ function alertHtml(a) {
 // Today so far in four numbers, always in the same order, from periodos.js like every other number. They only inform: nothing to tap. (plan, section 4)
 // where a running total counts from. It is worked out from «now», so it wobbles by milliseconds: a wobble is not a change, or the list would be drawn again
 let durB = 0; const durBase = b => Math.abs(b - durB) > 1500 ? (durB = b) : durB;
+// a sum of amounts, as exact as they are in the list below it, without the noise of adding decimals (916,8000000000001)
+const mlSum = v => dc(+(+v).toFixed(2)) + UM;
 function todayNums(t) {
   const c = t.temps.length ? Math.max(...t.temps.map(x => x.c)) : null, cell = (k, v, l, d) => `<div style="--c:var(--${k})"><b data-t>${v}</b><span>${l}</span>${d ? `<small data-t>${d}</small>` : ''}</div>`;
-  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: mlN(t.ml) })) : '')}${cell('sleep', running('sleep') ? `<span data-dur="${durBase(Date.now() - t.sleep)}"></span>` : dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
+  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: mlSum(t.ml) })) : '')}${cell('sleep', running('sleep') ? `<span data-dur="${durBase(Date.now() - t.sleep)}"></span>` : dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
 }
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
@@ -605,7 +607,7 @@ function describe(r) {
     case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))), r.note)];
     case 'pump': return [j(L('Extração'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
     case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, r._mdq ? '' : L('dado'))];
-    case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
+    case 'temp': return [dc(r.c, 1) + UM + ' °C' + (msTempOk(r.c) ? '' : ' (' + L('por confirmar') + ')'), r.c >= 38 && msTempOk(r.c) ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), r.text || ''];
     case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(pdDur({ now: r.end }, r))) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
@@ -658,11 +660,11 @@ function vDay() {
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
   if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlN(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlN(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlSum(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
   ${longNote(t)}${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
@@ -721,10 +723,10 @@ function vHealth() {
   const s = S(), subs = [['log', 'Saúde'], s.mods.growth && ['growth', 'Peso'], s.mods.appts && ['appts', 'Consultas'], s.mods.miles && ['miles', 'Marcos'], s.mods.stash && ['stash', 'Leite']].filter(Boolean);
   let h = `<div class="sub">${subs.map(([k, l]) => `<button data-a="sub" data-v="${k}" class="${sub === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (sub === 'log') {
-    h += assistHome();
+    h += msWarnHtml('temp') + assistHome();
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
     h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>
-    <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda sem registos'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
+    <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog hj-m"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda sem registos'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_ day">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
     h += msWarnHtml() + `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
@@ -899,7 +901,7 @@ function readDraft() {
 function logged(r, msg) { haptic(); celebrate(r.k); toast(msg, r.id, true); }
 function ev(k, extra) { return { id: newId(), k, ts: Date.now(), ...extra }; }
 function stopFeed(r, at, quiet) {
-  const now = at || Date.now(), segs = r.segs.map(g => ({ ...g, b: g.b || now }));
+  const now = at || Date.now(), segs = pdSegs(r).map(g => ({ ...g, b: g.b || now }));
   const side = s => r1(sum(segs.filter(g => g.s === s), g => g.b - g.a) / MIN);
   const o = { ...r, end: now, lm: side('L'), rm: side('R'), s0: segs[0].s, s1: segs[segs.length - 1].s }; delete o.segs; return put(o, quiet);
 }
@@ -949,8 +951,8 @@ function stoolLines(from, to, alarm) {
 }
 // What a doctor asks first: was there fever, was there a colour of stool to worry about. "None" is said, and so is "not measured".
 function alertLines(from, to) {
-  const T = pdIn(pctx(), list('temp'), from, to).sort((a, b) => a.ts - b.ts), F = T.filter(t => t.c >= 38), C = pdIn(pctx(), list('nappy'), from, to).some(r => r.d && r.col), R = stoolLines(from, to, true), v = '38' + UM + ' °C';
-  return [tx('Febre ({v} ou mais): {a}', { v, a: F.length ? F.map(t => `${dmy(t.ts)} ${hm(t.ts)}, ${dc(t.c, 1)}${UM} °C`).join('; ') : tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') }),
+  const T = pdIn(pctx(), msTemps(), from, to).sort((a, b) => a.ts - b.ts), W = msPendTemps(from, to), F = T.filter(t => t.c >= 38), C = pdIn(pctx(), list('nappy'), from, to).some(r => r.d && r.col), R = stoolLines(from, to, true), v = '38' + UM + ' °C';
+  return [tx('Febre ({v} ou mais): {a}', { v, a: F.length ? F.map(t => `${dmy(t.ts)} ${hm(t.ts)}, ${dc(t.c, 1)}${UM} °C`).join('; ') : T.length || !W.length ? tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') : '' }).trim() + (W.length ? ' (' + msCount(W.length).replace(/\.$/, '') + ': ' + W.map(x => dc(x.v, 1) + UM + ' °C').join('; ') + ')' : ''),
     tx('Fezes com cor de alerta: {a}', { a: R.length ? R.join('. ') : tr(C ? 'nenhuma registada' : 'sem cores registadas') })];
 }
 // The sleep that began the day before: why the longest one is more than the total (T-63).
