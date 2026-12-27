@@ -11,11 +11,23 @@ async function halfUp() {
   const say = wait => {
     const T = { pt: ['A atualização da app ficou a meio.', 'Os registos estão guardados neste telemóvel. Liga à internet e tenta outra vez.', 'Tentar outra vez', 'A acabar de atualizar a app…', 'Os registos estão guardados neste telemóvel.'], 'pt-BR': ['A atualização do app ficou pela metade.', 'Os registros estão salvos neste celular. Conecte-se à internet e tente de novo.', 'Tentar de novo', 'Terminando de atualizar o app…', 'Os registros estão salvos neste celular.'], en: ['The app update stopped halfway.', 'Your entries are safe on this phone. Connect to the internet and try again.', 'Try again', 'Finishing the app update…', 'Your entries are safe on this phone.'], es: ['La actualización de la app se quedó a medias.', 'Los registros están guardados en este móvil. Conéctate a internet e inténtalo otra vez.', 'Intentar otra vez', 'Terminando de actualizar la app…', 'Los registros están guardados en este móvil.'], fr: ["La mise à jour de l'app s'est arrêtée à mi-chemin.", 'Les notes sont conservées sur ce téléphone. Connectez-vous à internet et réessayez.', 'Réessayer', "Fin de la mise à jour de l'app…", 'Les notes sont conservées sur ce téléphone.'] }, t = T[typeof LANG === 'string' ? LANG : 'pt'] || T.pt;
     document.body.innerHTML = '<main role="alert" id="half" style="padding:4rem 1.4rem;max-width:30rem;margin:auto;font:1.1rem/1.5 system-ui,sans-serif"><h1 style="font-size:1.4rem"></h1><p></p><button style="min-height:3rem;padding:0 1.4rem;border-radius:.8rem;font:inherit;font-weight:700"></button></main>';
-    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); } catch (e) { } location.reload(); });
+    document.querySelector('#half h1').textContent = t[wait ? 3 : 0]; document.querySelector('#half p').textContent = t[wait ? 4 : 1]; const b = document.querySelector('#half button'); if (wait) return b.remove(); b.textContent = t[2]; b.addEventListener('click', () => { try { sessionStorage.removeItem('half'); sessionStorage.removeItem('halfT'); } catch (e) { } location.reload(); });
+  };
+  // The new service worker takes the place of the old one at the first moment the old one has nothing to answer, and that can be the
+  // reload itself: the page was then asked of the one being stopped, and stayed blank until the app was opened again (T-105v). So the
+  // new one, once downloaded, is told to come in first (5 s at most; its download is not waited for: that took 3 s more). Says if it did.
+  const enter = async () => {
+    try {
+      const pause = ms => new Promise(k => setTimeout(k, ms)), g = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.getRegistration(), pause(3000)]); if (!g) return false;
+      const busy = () => g.waiting || g.active && g.active.state !== 'activated', was = !!busy(); let i = 0;
+      while (busy() && i < 50) { if (g.waiting && i % 5 === 0) g.waiting.postMessage('entra'); i++; await pause(100); }
+      if (i) await pause(200); return was && !busy();
+    } catch (e) { return false; }
   };
   const slow = setTimeout(say, 1000, true);
   try {
-    const n = +(sessionStorage.getItem('half') || 0); if (n >= 3) throw new Error('again'); sessionStorage.setItem('half', n + 1);
+    const n = +(sessionStorage.getItem('half') || 0); // (an old app.js clears that count and then fails: three times in ten minutes is the limit, in a list it does not know, T-105w)
+    const L = JSON.parse(sessionStorage.getItem('halfT') || '[]').filter(t => Math.abs(Date.now() - t) < 6e5); if (n >= 3 || L.length >= 3) throw new Error('again'); sessionStorage.setItem('halfT', JSON.stringify([...L, Date.now()])); sessionStorage.setItem('half', n + 1);
     // Each file is asked for again with its kept copy out of the way (the service worker would answer with it), and only when
     // all of them are here is the page loaded again. If one fails, what was kept goes back and it is said: this file is
     // still there to say it the next time.
@@ -25,14 +37,22 @@ async function halfUp() {
       const need = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); const t = await r.clone().text(); return [u, r, t]; };
       try {
         for (const [k, u] of kept) await (await caches.open(k)).delete(u);
-        const page = await need(base), js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
-        const files = await Promise.all(js.map(need)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
+        // (the files this page knows are asked for together with it, not after it: one wait less, T-105y)
+        const got = new Map(), ask = u => { if (!got.has(u)) { const w = need(u); w.catch(() => { }); got.set(u, w); } return got.get(u); }, first = need(base);
+        document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(e => { const u = e.src || e.href; if (u.startsWith(base) && !/[?#]/.test(u)) ask(u); });
+        const page = await first, js = [...page[2].matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => base + m[1]); if (!js.some(u => /salvar\.js$/.test(u))) throw new Error('old page');
+        const files = await Promise.all(js.map(ask)); for (const k of new Set(kept.map(x => x[0]))) { const c = await caches.open(k); for (const q of await c.keys()) if (/\/(index\.html)?$/.test(new URL(q.url).pathname)) await c.delete(q); for (const [u, r] of [page, [base + 'index.html', page[1]], ...files]) await c.put(u, r.clone()); }
       } catch (e) { for (const [k, u, r] of kept) await (await caches.open(k)).put(u, r).catch(() => { }); throw e; }
     }
-    location.reload();
-  } catch (e) { clearTimeout(slow); say(); }
+    await enter();
+    for (const s of [10, 40, 100]) setTimeout(() => location.reload(), s * 1000); setTimeout(say, 110e3); location.reload(); // (further and further apart: a page still coming over a slow network is not cut off for ever)
+  } catch (e) {
+    // without internet, but with the new version already downloaded: it comes in and opens from what is kept
+    if (e.message !== 'again' && await enter()) return location.reload();
+    clearTimeout(slow); say();
+  }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function') { // (the last five: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -60,10 +80,17 @@ const nShow = v => v == null || v === '' || isNaN(v) ? '' : dc(v);
 const dc = (n, d) => { const v = d == null ? String(n) : (+n).toFixed(d); return LANG === 'en' ? v : v.replace('.', ','); };
 const LS = {
   pre: LS_PRE,
-  get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  get(k, d) { try { const v = localStorage.getItem(LS.pre + k); return v == null ? d : JSON.parse(v); } catch (e) { cx('DAD-002', { f: k.replace(/:.*/, '') }); return d; } },
   off: false, // leaving "só ver": what is still on its way is not written again
-  set(k, v, quiet) { if (LS.off) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) { if (!quiet) toast('Armazenamento cheio: exporta os dados'); return false; } } // false: not written
+  set(k, v, quiet) { if (LS.off || winOld()) return true; try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e) {
+    // full: the technical log goes first, then once more
+    cxFree(); try { localStorage.setItem(LS.pre + k, JSON.stringify(v)); return true; } catch (e2) { } if (!quiet) { cx('DAD-001', { f: k.replace(/:.*/, '') }); toast('Armazenamento cheio: exporta os dados'); } return false; // not written
+  } }
 };
+// This window still shows a baby that is no longer in this place of the phone: removed in another window, or removed and the place given
+// to another baby meanwhile (every baby put in a place writes there when it started). Nothing of it is written there any more (T-105q).
+const placeStart = pre => { try { return localStorage.getItem(pre + 'start'); } catch (e) { return null; } }, winStart = placeStart(LS_PRE);
+const winOld = () => { if (DEMO) return false; const v = placeStart(LS.pre); return v != null && v !== winStart || typeof profGone === 'function' && profGone(); };
 // A short buzz when something is saved, two when it is deleted. Phones without vibration ignore it.
 const haptic = (p = 12) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
@@ -143,6 +170,7 @@ if (undoCh) undoCh.onmessage = e => {
 };
 const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
+  if (winOld()) return false; // (what is on the disk is of another baby)
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
   let L = [], came = false; try { L = JSON.parse(raw); } catch (e) { } if (!Array.isArray(L)) return false; diskIn.has = new Map(L.map(r => [r && r.id, r && r.u || 0]));
   for (const r0 of L) { const r = clean(r0), l = r && recs.get(r.id); if (r && !wasUndone(r) && (!l || (r.u || 0) > (l.u || 0))) { recs.set(r.id, r); came = true; } }
@@ -153,7 +181,7 @@ function diskIn(b, sent) { // sent: what another window says it wrote, which may
 // It takes what is on the phone, and only then writes, so that nothing of one family goes to the other.
 const famKey = c => !c ? '' : c.cloud ? 'c' + c.fam + (c.wk ? 'w' : '') : 'g' + c.repo;
 function adopt() {
-  if (DEMO || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
+  if (DEMO || winOld() || famKey(LS.get('sync', null)) === famKey(syncCfg)) return false;
   recs.clear(); onDisk.clear(); prev.clear(); dirty.clear(); cache = {}; syncCfg = LS.get('sync', null); shas = LS.get('shas', {}); LS.get('dirty', []).forEach(b => dirty.set(b, 1)); load(); return true;
 }
 // while a copy is going in, or a family is being joined, the other windows wait: all of it, or nothing
@@ -162,6 +190,7 @@ const held = () => { const t = LS.get('hold', 0); return t > 0 && Math.abs(Date.
 let heldBy = 0;
 addEventListener('storage', e => {
   if (e.storageArea !== localStorage) return;
+  if (winOld() && !profGone()) return location.reload(); // another baby has this place now
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
   if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
@@ -205,7 +234,7 @@ function undoRec(id) {
 }
 function put(r, quiet) {
   if (VIEWER()) return r; adopt();
-  if (typeof profGone === 'function' && profGone()) { location.reload(); return r; } // this baby was just removed in the other window
+  if (winOld()) { location.reload(); return r; } // this baby was just removed in the other window
   const old = recs.get(r.id); const was = old ? { ...old } : null, self = old === r;
   r.u = Math.max(Date.now(), old && old.u ? old.u + 1 : 0); if (!r.by) r.by = me; // never older than what it replaces, also with this phone's clock behind
   recs.set(r.id, r); cache = {};
@@ -380,7 +409,7 @@ function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = '<div class="g
 function closeSheet() {
   if (!me) { if ($('#sheet [data-a="svback"]') && !SV.pend) svBack(); else if (pendingJoin) { pendingJoin = ''; recs.get('settings') ? A.who() : welcome(); } return; } // ("Recuperar dados" opened from the welcome: back to it)
   if ($('#sheet #del-ask') && document.body.classList.contains('open')) return EXTRA_ACTIONS.delno ? EXTRA_ACTIONS.delno() : A.delno(); // going back from "Apagar este registo?" only takes the question away
-  mdLost(); document.body.classList.remove('open'); draft = null; }
+  const said = mdLost(); if (typeof askLost === 'function') askLost(said); document.body.classList.remove('open'); draft = null; }
 
 // ---------- back button ----------
 // One history entry per level that "back" undoes, from the bottom: the exit guard on Hoje, a tab other than Hoje,
@@ -822,7 +851,7 @@ function vMoreAll() {
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
   <h2>Dados</h2><div class="card">${VIEWER() ? '' : '<button class="btn wide" data-a="svopen" style="margin-bottom:.6rem">Recuperar dados</button>'}<button class="btn wide" data-a="bkopen" style="margin-bottom:.4rem">Cópia de segurança cifrada</button><small style="display:block;margin-bottom:.9rem">${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small><button class="btn sm" data-a="lgmisses" style="margin-bottom:.6rem">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button> ${ASK_ON() ? `<button class="btn sm" data-a="askmisses" style="margin-bottom:.6rem">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button><button class="btn sm" data-a="askforget" style="margin:0 0 .6rem .4rem">Apagar o que o assistente aprendeu</button>` : ''}<div class="row"><button class="btn sm" data-a="export" data-v="json">Exportar JSON</button><button class="btn sm" data-a="export" data-v="csv">Exportar CSV</button><button class="btn sm" data-a="summary" data-v="week">Resumo semanal</button><label class="btn sm">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label></div>
     <small style="display:block;margin-top:.5rem"><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
-  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
+  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
 }
 
@@ -1201,8 +1230,12 @@ async function push(b, tries = 0) {
   shas[b] = sha;
   if (dirty.get(b) === v) dirty.delete(b);
 }
+// A family that came from an older version, in a place that may have had another baby, waits until the copies were looked at; and while the
+// person has not said if it is the right one (famLook)
+const famHeld = () => { const a = LS.get('famAsk', null); return !!(a && syncCfg && syncCfg.cloud && a.f === syncCfg.fam); };
+const famNew = () => !!(typeof famLook === 'function' && PROFILE && syncCfg && syncCfg.cloud && !DEMO && !VIEWER() && LS.get('famOk', '') !== syncCfg.fam);
 async function syncNow(manual) {
-  adopt();
+  if (winOld()) return; adopt(); if (famHeld()) { if (manual === true) famAskSheet(); return; } if (famNew() && !SV.looked) { SV.famWait = true; return; } // (what was sent and received, here, is now of another baby)
   if (syncCfg && syncCfg.cloud) return cloudSync(manual);
   if (!syncCfg || syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); return; }
@@ -1215,7 +1248,7 @@ async function syncNow(manual) {
     if (VIEWER()) dirty.clear(); else { for (const b of [...dirty.keys()]) await push(b); try { await backupMaybe(); } catch (e) { } }
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { if (syncSt.run !== run) return; syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
+  } catch (e) { if (syncSt.run !== run) return; cxE('SYNC-006', e, { http: e && e.status }); syncSt.err = e.message || 'Falha na sincronização'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); }
   if (syncSt.run !== run) return;
   syncSt.busy = false; LS.set('shas', shas); LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
@@ -1279,7 +1312,7 @@ document.addEventListener('visibilitychange', () => { saveAgain(); lockUpdate();
 setInterval(() => { if (!document.hidden) seenTick(); }, 60000);
 addEventListener('online', () => syncNow());
 syncNow();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register(NATIVE ? 'sw.js?apk=1' : 'sw.js').catch(() => { }); updWatch(); }
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register(NATIVE ? 'sw.js?apk=1' : 'sw.js').catch(e => { if (navigator.onLine !== false) cxE('SW-001', e); }); updWatch(); }
 
 // ---------- hold the round button at the top to open "Quem está a registar?" at once ----------
 (() => {

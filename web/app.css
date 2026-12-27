@@ -529,6 +529,8 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .askbig{font-size:var(--t-hero);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
 .askctx{margin:0;font-size:var(--t-ui);line-height:1.45}
 .asklines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
+.askans .alert.tight{display:flex;flex-direction:column}.alert.tight>b{order:-2}.alert.tight>.row{order:-1}
+.askpend.pin{position:sticky;bottom:var(--bar);z-index:1;box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 .asklines li{border-left:.25rem solid var(--c);padding-left:var(--s2)}
 .askchart{width:100%;max-width:16rem;height:auto;margin-top:var(--s1)}
 .askchart rect{fill:var(--c,var(--mute));opacity:.45}.askchart rect.on{opacity:1}
@@ -609,6 +611,9 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .bkwarn{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r-md);background:var(--card);font-size:var(--t-sub);color:var(--mute)}
 .bkwarn span{flex:1}
 
+/* caixa negra: one line per event, the code readable, failures marked by a border and not only by colour */
+.cx{list-style:none;margin:var(--s3) 0 0;padding:0}.cx li{padding:var(--s2) var(--s3);border-left:.25rem solid transparent;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.cx li.bad{border-left-color:var(--amber)}
+.cx .s{font-size:var(--t-sub);color:var(--mute)}.cx .s b{color:var(--ink)}
 /* a title that opens something is a full touch target; a date never breaks in the middle */
 summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸';margin-right:var(--s2);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}
 .nw{white-space:nowrap}

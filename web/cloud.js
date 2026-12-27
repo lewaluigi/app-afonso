@@ -26,12 +26,12 @@ async function cloudRpc(fn, body, tok) {
   // a server that never answers is an answer too: 15 s (the family records, which can be many, 60 s)
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), /^rec_/.test(fn) ? 60e3 : 15e3); let r, t;
   try { r = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: h, body: JSON.stringify(body), signal: ac.signal }); t = await r.text(); }
-  catch (e) { if (!ac.signal.aborted) throw e; const x = new Error('O servidor não respondeu'); x.code = 'TIMEOUT'; throw x; } finally { clearTimeout(tm); }
+  catch (e) { cxE('SYNC-001', e, { f: fn, x: ac.signal.aborted ? 'sem resposta a tempo' : '' }); if (!ac.signal.aborted) throw e; const x = new Error('O servidor não respondeu'); x.code = 'TIMEOUT'; throw x; } finally { clearTimeout(tm); }
   if (!r.ok) {
     let m = '', c = ''; try { const j = JSON.parse(t); m = j.message || ''; c = j.code || ''; } catch (e) { }
     // PGRST202: the function is not on the server (schema older than the app); 42501: no permission to call it
     const e = new Error(m === 'forbidden' ? 'Sem permissão para escrever nesta família' : m === 'family_full' ? 'A família atingiu o limite de registos' : c === 'PGRST202' ? 'O servidor precisa de ser atualizado (Mais › Ajuda › Diagnóstico do servidor)' : c === '42501' ? 'O servidor recusou o pedido (Mais › Ajuda › Diagnóstico do servidor)' : 'O servidor deu um erro. Tenta mais tarde.');
-    e.status = r.status; e.code = c; e.forbidden = m === 'forbidden'; throw e;
+    e.status = r.status; e.code = c; e.forbidden = m === 'forbidden'; e.cx = 1; cx(c === 'PGRST202' ? 'SYNC-004' : m === 'forbidden' || c === '42501' || r.status === 401 || r.status === 403 ? 'SYNC-003' : 'SYNC-002', { f: fn, http: r.status, n: c }); throw e;
   }
   return t ? JSON.parse(t) : null;
 }
@@ -117,12 +117,12 @@ async function cloudSync(manual) {
     // page kept only in memory when the network failed was lost at the next start (up to 101). The first sync of this
     // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
     // read again, for a record that was still being written on the server when a later one was read.
-    let since = LS.get('csince', 0), full = false; const held = new Set(); // held: changed by another phone too, and there was no room to join the two: it waits here instead of going over the other
+    let since = LS.get('csince', 0), bad = 0, full = false; const held = new Set(); // held: changed by another phone too, and there was no room to join the two: it waits here instead of going over the other
      const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
       const touched = new Map(), was = new Map(), got = [];
-      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) got.push(r); else if (joinSeen) joinSeen.bad.add(row.id); } // the server cannot swap one record for another
+      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); bad++; if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) got.push(r); else if (joinSeen) joinSeen.bad.add(row.id); } // the server cannot swap one record for another
       if (joinSeen && joinSeen.cfg === cfg) for (const r of got) joinSeen.ids.add(r.id);
       for (let r of got) {
         const l = recs.get(r.id), cu = r.u; let mixed = false;
@@ -151,11 +151,13 @@ async function cloudSync(manual) {
       }
       if (dirty.get(b) === v && todo.length === all.length) dirty.delete(b);
     }
-    { const L = [...big].filter(id => recs.has(id)).slice(0, 200); if (L.join() !== LS.get('recBig', []).join()) LS.set('recBig', L); }
+    if (bad) cx('SYNC-005', { n: bad });
+    { const L = [...big].filter(id => recs.has(id)).slice(0, 200); if (L.join() !== LS.get('recBig', []).join()) { LS.set('recBig', L); if (L.length) cx('SYNC-009', { n: L.length }); } }
     if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
+    if (syncSt.err || manual === true) cx('SYNC-101');
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
-  } catch (e) { if (!left()) { syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
+  } catch (e) { if (!left()) { if (!e.cx && !/fetch|network/i.test(e.message || '')) cxE('SYNC-007', e); syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
   render(); if (left() && syncCfg) setTimeout(syncNow, 0); else joinTold(cfg, syncSt.err);
@@ -188,7 +190,7 @@ function joinFail(e, code, asViewer, onJoin) {
 // Returns false, with everything as it was, when the phone has no room to note the family (the old sync would go on by itself).
 function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
-  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); // the recovery access saved before is of another family
+  if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); LS.set('famOk', cfg.fam); LS.set('famAsk', null); // the recovery access saved before is of another family
   ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0); if (LS.get('recBig', []).length) LS.set('recBig', []); // coming in: what the family has is what counts
   for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
@@ -309,7 +311,7 @@ async function cloudJoin(code, asViewer, onJoin) {
   // when the family has records of this same baby, this phone's profile is not older by definition: the newest one wins.
   let same = false;
   if (ghOld() && !asViewer) {
-    if (!noGh) try { await ghPullAll(); } catch (e) { cloudJoin.code = code; cloudJoin.then = onJoin || null; ghMoveSheet('joingh', ghErr(e)); return true; }
+    if (!noGh) try { await ghPullAll(); } catch (e) { cxE('SYNC-008', e, { f: 'ler' }); cloudJoin.code = code; cloudJoin.then = onJoin || null; ghMoveSheet('joingh', ghErr(e)); return true; }
     try { same = await famHasMine(cfg); } catch (e) { toast('Sem ligação ao servidor'); return true; }
   }
   // (another window open waits, and then takes both from the phone: it must not put its own profile back)
@@ -706,11 +708,14 @@ function srvHtml(c) {
     ${srvNeedsFix(c) ? `<div class="alert amber"><b>${tr('O servidor precisa de ser atualizado.')}</b>${tr('Quem gere o servidor corre o ficheiro supabase/schema.sql no SQL Editor do Supabase. Pode ser repetido sem perder dados.')}</div>` : ''}
     <p class="mute">${tr('A app continua a funcionar neste telemóvel: os registos ficam guardados aqui e o que precisa do servidor volta quando ele estiver pronto.')}</p>`;
 }
+// the last events of the synchronisation, from the "caixa negra"
+const srvLog = () => cxAll().filter(x => cxType(x.c) === 'SYNC').slice(-10).reverse();
+const srvBox = () => { const L = srvLog(); return `<h2>${tr('Últimos eventos')}</h2><div class="card" id="srvev">${L.length ? L.map(x => `<div class="kv"><span data-notr>${esc(cxWhen(x.t))} · ${esc(x.c)}${x.n > 1 ? ' ×' + x.n : ''}</span><b data-t>${esc(tr(CX_CODES[x.c][0]))}</b></div>`).join('') : `<p class="mute">${tr('Ainda não há eventos.')}</p>`}</div>`; };
 Object.assign(CLOUD_ACTIONS, {
   async srvdiag() {
     openSheet(`<h3>${tr('Diagnóstico do servidor')}<button class="btn sm" data-a="close">Fechar</button></h3><div id="srvdg"><p class="mute">${tr('A verificar…')}</p></div><button class="btn wide" data-a="srvcopy">${tr('Copiar diagnóstico')}</button>`);
-    srvLast = await srvCheck();
-    const el = $('#srvdg'); if (el) { el.innerHTML = srvHtml(srvLast); trDom(el); }
+    srvLast = await srvCheck(); cx('SYNC-102', { x: srvLast.net, v: srvLast.v, http: srvLast.status, n: srvNeedsFix(srvLast) ? 1 : 0 });
+    const el = $('#srvdg'); if (el) { el.innerHTML = srvHtml(srvLast) + srvBox(); trDom(el); }
   },
   async srvcopy() {
     const c = srvLast || await srvCheck();
@@ -822,7 +827,7 @@ async function ghMoveDo(localOnly, skipBig, mine) {
   syncSt.busy = true; syncSt.run = null; const free = () => { ghMove.busy = false; syncSt.busy = false; LS.set('ghLock', 0); }; await ghTidy.p; await ghTryDrop();
   let cfg = null, made = false, all, since = 0;
   try {
-    if (!localOnly) { say('A ler o repositório do GitHub…'); try { await ghPullAll(); } catch (e) { free(); return ghOld() && ghMoveSheet('gh', ghErr(e)); } }
+    if (!localOnly) { say('A ler o repositório do GitHub…'); try { await ghPullAll(); } catch (e) { cxE('SYNC-008', e, { f: 'ler' }); free(); return ghOld() && ghMoveSheet('gh', ghErr(e)); } }
     // what does not fit is known before anything is created, and stays out only when the person says so
     const big = []; const only = await cloudFromSecret(cb64(crypto.getRandomValues(new Uint8Array(32)))); for (const r of recs.values()) if (r.u > 0 && JSON.stringify(r).length > CLOUD_MAX / 4 && (await cloudEnc(r, only)).length > CLOUD_MAX) big.push(r);
     if (big.length && !skipBig) { cKeyFor = ''; free(); return ghMoveSheet('big', big.slice(0, 5).map(r => new Date(r.ts || r.u).toLocaleDateString('pt-PT')).join(', ') + (big.length > 5 ? ' +' + (big.length - 5) : '')); }
@@ -851,7 +856,7 @@ async function ghMoveDo(localOnly, skipBig, mine) {
     await ghUnclaim(from); // (also when this phone was disconnected half way)
     if (made) await ghTryDrop(); // without network now, it is deleted at the next start
     cKeyFor = ''; free(); if (syncCfg !== from) { document.body.classList.remove('open'); render(true); return void toast('Desligado: os dados ficam neste telemóvel'); }
-    return ghMoveSheet('fail', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação ao servidor');
+    cxE('SYNC-008', e, { f: 'passar' }); return ghMoveSheet('fail', e.message && !/fetch/i.test(e.message) ? e.message : 'sem ligação ao servidor');
   }
   ghTrySet(ghTries().filter(t => t.fam !== cfg.fam));
   const by = {}; for (const r of all) { const b = bucketOf(r); (by[b] = by[b] || {})[r.id] = r.u; }
