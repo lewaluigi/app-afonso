@@ -167,7 +167,31 @@ function lgRange(L, n, m, now, day) {
   };
   const A = cand(m[1], m[2], m[3]), B = cand(m[4], m[5], m[6]); let best = null;
   for (const a of A) for (const b of B) { const len = b - a; if (len <= 0 || len > 16 * 3600e3 || b > now + 5 * 60e3) continue; if (day != null && day0(a) !== day0(day)) continue; if (!best || len < best[1] - best[0] - 60e3 || Math.abs(len - (best[1] - best[0])) <= 60e3 && b > best[1]) best = [a, b]; }
+  // "ontem à noite das 10 às 6", "esta noite das 11 às 7": a night starts in the evening, or after midnight, and ends the next morning
+  if (!best && LG_NIGHT.test(n) && !qs[0] && !qs[1]) { const mi = w => !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, h1 = +m[1], h2 = +m[4], a1 = m[2] ? +m[2] : mi(m[3]), b1 = m[5] ? +m[5] : mi(m[6]), s0 = h1 >= 6 && h1 < 12 ? h1 + 12 : h1 === 12 ? 0 : h1;
+    for (const k of s0 >= 18 ? [0, -1] : [1, 0]) { const a = lgMk(day != null ? day : now, k, s0, a1), ends = [h2 % 12, h2 % 12 + 12].flatMap(h => [0, 1].map(d => lgMk(a, d, h, b1))).filter(b => b > a && b - a <= 14 * 3600e3 && b <= now + 5 * 60e3).sort((x, y) => x - y); if (ends.length) { best = [a, ends[0]]; break; } } }
   return best && [best[0], Math.min(best[1], now)];
+}
+/* "dormiu das 10 às 2 e das 3 às 7": the second span is another sleep, and the verb is said once. It is put back before each span, only when
+   nothing but "e", "depois", "outra vez" is between them and no other action comes after ("e das 3 às 7 mamou"). */
+const LG_SPANS = (() => {
+  const T = { pt: ['uma|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|meia[- ]noite|meio[- ]dia', 'e', 'meia|um quarto|\\d{1,2}|cinco|dez|quinze|vinte(?: e cinco)?|trinta(?: e cinco)?|quarenta(?: e cinco)?|cinquenta(?: e cinco)?', '(?:da|de) (?:manh[ãa]|tarde|noite|madrugada)', '(?:das?|desde as?|da)', '(?:[àa]s?|at[ée] [àa]s?)', '(?:horas?|h)', '(?:dormiu|dormi|sestas?|sono|soneca)', 'bem|mal|ontem|hoje|esta|[àa]|noite|s[óo]|muito|bem|seguido', 'e|depois|outra vez|de novo|a seguir|mais tarde|ainda|tamb[ée]m', 'ontem'],
+    en: ['one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight', '', 'thirty|fifteen|forty[- ]five|ten|twenty|forty|fifty|five', '(?:am|pm|a\\.m\\.|p\\.m\\.|in the (?:morning|afternoon|evening)|at night)', 'from', '(?:to|till|until|til)', "(?:o'?clock)", '(?:slept|napped|nap|sleep|asleep)', 'well|badly|yesterday|last|night|today|only', 'and|then|again|later|after that|also', 'yesterday'],
+    es: ['una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce', 'y', 'media|cuarto|\\d{1,2}|cinco|diez|veinte|veinticinco', '(?:de|por) la (?:ma[ñn]ana|tarde|noche|madrugada)', '(?:de|desde) ?(?:las?)?', '(?:a|hasta) ?(?:las?)?', '(?:horas?|h)', '(?:durmi[óo]|siesta|sue[ñn]o)', 'bien|mal|ayer|hoy|esta|noche|anoche|por|la|solo', 'y|luego|despu[ée]s|otra vez|de nuevo|m[áa]s tarde|tambi[ée]n', 'ayer'],
+    fr: ['une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|minuit|midi', 'et', 'demie?|quart', '(?:du (?:matin|soir)|de l.apr[èe]s[- ]midi)', '(?:de|depuis)', "(?:[àa]|jusqu.[àa])", '(?:heures?|h)', '(?:dormi|sieste|dodo)', 'bien|mal|hier|soir|cette|nuit|la', 'et|puis|ensuite|encore|apr[èe]s|plus tard|aussi', 'hier'] }, O = {};
+  for (const l in T) { const [w, a, mw, dp, from, to, hw, sl, fill, gap, yest] = T[l], H = `(?:\\d{1,2}(?:\\s?[:h.]\\s?\\d{2}(?!\\d))?|(?:${w})(?![\\p{L}]))(?:\\s?${hw}(?![\\p{L}]))?(?:\\s${a ? a + '\\s' : ''}(?:${mw})(?![\\p{L}\\d]))?(?:\\s?${dp})?`;
+    O[l] = { r: new RegExp(`(?<![\\p{L}])${from}\\s?${H}\\s${to}\\s?${H}`, 'giu'), head: new RegExp(`(?<![\\p{L}])${sl}(?:\\s+(?:${fill}))*\\s*$`, 'iu'), gap: new RegExp(`^(?:[\\s,;.]|(?<![\\p{L}])(?:${gap})(?![\\p{L}]))+$`, 'iu'), after: new RegExp(`^\\s*(?:$|[.,;!?]|(?:${gap})(?![\\p{L}]))`, 'iu'), yest: new RegExp(`(?<![\\p{L}])(?:${yest})(?![\\p{L}])`, 'iu'), night: /noite|night|noche|nuit|soir/i }; }
+  return O;
+})();
+function lgSpans(text) {
+  const X = LG_SPANS[typeof LANG === 'string' ? LANG : 'pt'] || LG_SPANS.pt; if (!/\d|\p{L}/u.test(text)) return text; X.r.lastIndex = 0; const M = [...text.matchAll(X.r)]; if (M.length < 2) return text;
+  let out = '', at = 0, head = ''; for (let i = 0; i < M.length; i++) {
+    const m = M[i], a = m.index, p = M[i - 1], h = X.head.exec(text.slice(0, a)), mid = p ? text.slice(p.index + p[0].length, a) : '';
+    if (h) { const s = text.slice(Math.max(text.lastIndexOf('.', a), 0), a), v = h[0].trim().split(/\s+/)[0]; head = X.yest.test(s) && !X.night.test(s) ? v + ' ' + X.yest.exec(s)[0] : v; continue; }
+    if (!head || !X.gap.test(mid) || !X.after.test(text.slice(a + m[0].length))) { head = ''; continue; }
+    out += text.slice(at, a) + head + ' '; at = a;
+  }
+  return out + text.slice(at);
 }
 // Noon and midnight: no morning or afternoon to choose.
 function lgFixed(h, w, now, day) {
@@ -1842,8 +1866,9 @@ function lgBetween(recs, now, whom) {
     whom.push({ i, j, ids: [i, j], f: 'whom', between: 1, a: [r, B], b: [a2, b2] });
   });
 }
+const LG_JUSTNOW = /\b(agora\w*|acab(?:ou|ei|ado)|acord\w+|ha (?:pouco|bocado)|mesmo ja|now|just|woke\w*|awake|up|ahora|acaba|despert\w+|recien|maintenant|vient|reveil\w*)\b/;
 function lgPlan(text, now, ctx) {
-  now = now || Date.now(); text = lgAgoJoin(String(text || ''));
+  const said = String(text || ''); now = now || Date.now(); text = lgSpans(lgAgoJoin(said));
   const recs = ledgerParse(text, now, ctx), on = typeof ASK_ON !== 'function' || ASK_ON(), whom = [];
   for (const alt of recs.alts || []) {
     const r2 = ledgerParse(text, now, { ...(ctx || {}), _clauses: alt });
@@ -1856,11 +1881,13 @@ function lgPlan(text, now, ctx) {
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
   lgDupClear(recs);
+  // "dormiu 3 horas": how long, and no word of when. It is not known that it ended now: it is asked ("Agora" is the first answer)
+  if (!LG_JUSTNOW.test(lgNorm(text))) for (const r of recs) if (r.k === 'sleep' && !r._t && !r._hq && !r._upd && !r._woke && !r._unk && r.end > r.ts && Math.abs(now - r.end) < 60e3) r._hq = { why: 'end' };
   const asks = on ? lgAsksQ(recs).filter(a => a.f === 'when').concat(whom, lgAsksQ(recs).filter(a => a.f !== 'when')).slice(0, Math.max(LGW_MAX, recs.filter(r => r._hq).length)) : [];
   for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
   // the time asked as "de qual registo" is not asked again as "A que horas"
   for (let k = asks.length - 1; k >= 0; k--) if (asks[k].f === 'when' && recs[asks[k].i]._hq && recs[asks[k].i]._hq.why === 'which' && asks.some(w => w.f === 'whom' && (w.ids || [w.i, w.j]).includes(asks[k].i))) asks.splice(k, 1);
-  return { text: String(text || ''), recs, asks };
+  return { text: said, recs, asks };
 }
 
 // A whole recording, read a second time as if the pauses were not there. A time or a value said at a pause can be the
@@ -2096,6 +2123,7 @@ function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
+  if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   const to = lgToxPass ? 'log' : lgRoute(text);
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
@@ -2116,6 +2144,7 @@ function lgTalk1(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
   if (lgTox(text, { talk: true })) return;
   if (typeof vaText === 'function' && !(text = vaText(text, { voice: true, live: !!(VT && VT.live) }))) return; // the timers that began during the recording are not begun again
+  if (typeof vaOrders === 'function' && vaOrders(text, { voice: true, talk: true })) return;
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
   if (mdOnlyAsk(text) && mdNamed(text).list.length && lgRoute(text) === 'ask') return askOpen(text); // "já dei brufen hoje?", alone: a question here too, and no dose to confirm
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
@@ -2177,16 +2206,16 @@ function lgSummary() {
 }
 
 // ---------- follow-up questions: over the whole draft, in order, at most 3, then the confirmation ----------
-const LGW_Q = { nodose: 'Qual foi a dose?', dose: 'Não percebi bem a dose. Foi {a}?', type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi depois das {a}?', before: 'Foi antes, por volta das {a}?', same: 'Também foi às {a}?', start: 'A que horas adormeceu?', noise: 'Não percebi bem a hora. Foi às {a}?', part: 'A que horas foi?', half: 'De manhã ou à tarde?' };
+const LGW_Q = { nodose: 'Qual foi a dose?', dose: 'Não percebi bem a dose. Foi {a}?', type: 'Mama, biberão ou sólidos?', side: 'Que lado?', min: 'Quanto tempo mamou?', ml: 'Quantos ml bebeu?', milk: 'Que leite?', food: 'O que comeu?', what: 'Xixi, cocó ou os dois?', tummy: 'Quanto tempo de bruços?', pumpml: 'Quantos ml tiraste?', pick: 'Qual está certo?', kind: 'O que foi?', whom: 'A hora {a} é de qual registo?', fut: 'Hoje mais tarde não pode ser. Foi ontem às {a}?', nonum: 'A que horas foi?', rel: 'Foi logo a seguir, às {a}?', then: 'Foi depois das {a}?', before: 'Foi antes, por volta das {a}?', same: 'Também foi às {a}?', start: 'A que horas adormeceu?', end: 'A que horas acordou?', noise: 'Não percebi bem a hora. Foi às {a}?', part: 'A que horas foi?', half: 'De manhã ou à tarde?' };
 // Why a time is shown in yellow in the confirmation
-const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: depois das {a}', before: 'Hora deduzida: antes do anterior, às {a}', same: 'Hora deduzida: a mesma de antes, às {a}', start: 'Falta a hora a que adormeceu: sem ela fica só uma nota', noise: 'Não percebi bem a hora: ficou {a}', which: 'A hora {a} pode ser de outro registo: confirma', part: 'Não disseste a hora certa: ficou {a}', half: 'De manhã ou à tarde? Ficou {a}' };
+const LG_WHY = { fut: 'Hora no futuro: ficou ontem às {a}', nonum: 'Não ouvi a hora: ficou {a}', rel: 'Hora deduzida: logo a seguir, às {a}', then: 'Hora deduzida: depois das {a}', before: 'Hora deduzida: antes do anterior, às {a}', same: 'Hora deduzida: a mesma de antes, às {a}', start: 'Falta a hora a que adormeceu: sem ela fica só uma nota', end: 'Não disseste a que horas acordou: ficou como se fosse agora', noise: 'Não percebi bem a hora: ficou {a}', which: 'A hora {a} pode ser de outro registo: confirma', part: 'Não disseste a hora certa: ficou {a}', half: 'De manhã ou à tarde? Ficou {a}' };
 // The likely times for an uncertain one: [value, label, time]
 function lgWhenOpts(r, now) {
   now = now || Date.now(); const at = r._upd ? r.end : r.ts, why = r._hq && r._hq.why, r5 = t => Math.round(t / 3e5) * 3e5;
   if (why === 'start') { const e = r.end || now; return [30, 60, 90, 120].map(m => { const t = r5(e - m * 60e3); return [String(t), hm(t), t]; }); }
   if (why === 'part' && r._hq.opts) return r._hq.opts.map(t => [String(t), hm(t), t]);
   if (why === 'half') return [[String(at), hm(at), at], [String(at + 12 * 3600e3), hm(at + 12 * 3600e3), at + 12 * 3600e3]].filter(o => o[2] <= now + 5 * MIN);
-  if (why === 'nonum') return [['now', 'Agora', now]].concat([15, 30, 60].map(m => { const t = r5(now - m * 60e3); return [String(t), hm(t), t]; }));
+  if (why === 'nonum' || why === 'end') return [['now', 'Agora', now]].concat([15, 30, 60].map(m => { const t = r5(now - m * 60e3); return [String(t), hm(t), t]; }));
   // "depois" with no time, after a record with one: "depois das 07:00" first, then a bit later, then now
   if (why === 'then') return [['y', tx('Depois das {a}', { a: hm(at) }), at]].concat([15, 30].map(m => at + m * 60e3).filter(t => t < now - 60e3).map(t => [String(r5(t)), hm(r5(t)), r5(t)]), [['now', 'Agora', now]]);
   if (why === 'fut') return [['y', tx('Sim, ontem às {a}', { a: hm(at) }), at], ['now', 'Agora', now]];
@@ -2377,6 +2406,7 @@ function lgSetWhen(r, a, v) {
   let t = v === 'y' ? r[key] : v === 'now' ? now : /^t:(\d\d):(\d\d)$/.test(v) ? (() => { const m = /^t:(\d\d):(\d\d)$/.exec(v), x = lgMk(now, 0, +m[1], +m[2], now); const hp = new Date(r[key]).getHours(), nx = hp >= 18 && +m[1] < 7 ? 1 : hp < 7 && +m[1] >= 18 ? -1 : 0, y = lgMk(r[key], nx, +m[1], +m[2], now); return !r._upd && day0(r[key]) < day0(now) ? (y > now + 5 * 60e3 ? lgMk(r[key], 0, +m[1], +m[2], now) : y) : x > now + 5 * 60e3 ? lgMk(now, -1, +m[1], +m[2]) : x; })() : +v;
   if (!(t > 0)) return;
   if (a.why === 'start') { if (r.end != null && t > r.end) t = lgYest(t); r.ts = t; } // the start of a sleep: its end stays
+  else if (a.why === 'end' && len != null) { r.end = t; r.ts = t - len; } // how long is known: the hour it ended moves both
   else { r[key] = t; if (len != null) r.end = Math.min(t + len, now); }
   delete r._hq; r._t = 1; a.answered = 1;
 }
@@ -2404,7 +2434,7 @@ function lgwHear(text) {
     case 'food': lgwApply(a, /^(nada|nothing|no|rien)$/.test(n) ? '' : text.trim()); break;
     case 'milk': if (!e.milk) return no(); break;
     case 'dose': { const v = lgDoseHeard(text, r.dose); if (!v || v === 'y' && !r.dose) return no(); lgwApply(a, v); break; }
-    case 'when': { const yes = lgYesNo(text), t = lgTime(lgL(), lgNorm(vozFix(text, LANG)), Date.now()); if (t.ts != null) lgwApply(a, String(Math.min(t.ts, Date.now()))); else if (/\b(agora|now|ahora|maintenant)\b/.test(n)) lgwApply(a, 'now'); else if (yes === true && !/^(nonum|start|part|half)$/.test(a.why)) lgwApply(a, 'y'); else return no(); break; }
+    case 'when': { const yes = lgYesNo(text), t = lgTime(lgL(), lgNorm(vozFix(text, LANG)), Date.now()); if (t.ts != null) lgwApply(a, String(Math.min(t.ts, Date.now()))); else if (/\b(agora|now|ahora|maintenant)\b/.test(n)) lgwApply(a, 'now'); else if (yes === true && !/^(nonum|start|end|part|half)$/.test(a.why)) lgwApply(a, 'y'); else return no(); break; }
     case 'pick': case 'kind': case 'whom': { const yes = lgYesNo(text); const pick = lgwPickHeard(a, text); if (pick) lgwApply(a, pick); else if (yes != null) lgwApply(a, yes ? 'a' : 'b'); else return no(); break; }
   }
   if (a.group) for (const g of a.group) if (g.i !== a.i) lgwCopy(a.f, r, lgDraft[g.i]);

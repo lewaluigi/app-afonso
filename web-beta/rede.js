@@ -395,7 +395,7 @@ function mdMissing() {
   if (!out.length) for (const r of lgDraft) if (r._unk && r.text && !no.includes(r.text)) { const R = mdRead(r.text), w = (mdFlat(r.text).match(/[a-z]{3,}/g) || []).filter(x => !MD_LITTLE[mdL()].has(x)); const few = mdFew(r.text); if (w.length && (few || R.H.length) && !mdBig(mdFlat(r.text)) && !mdRx(MD_CARE, mdL()).test(mdFlat(r.text))) { const p = String(r.text).slice(0, 90); if (!no.includes(p)) out.push({ key: p, name: '', part: p }); break; } }
   // "a bomba azul 2 vezes": a pump with no milk, no amount and no minutes
   if (!out.length && !no.includes('') && lgDraft.some(r => r.k === 'pump' && !r.ml && !(r.end > r.ts)) && !/\b(?:leite|tirei|extra\w*|milk|express\w*|leche|saque|lait|tire\w*|ml|min\w*)\b/.test(mdFlat(mdSaid()))) out.push({ key: '', name: '' });
-  if (!out.length) for (const c of mdLooseLeft(mdSaid(), M.length > 0)) if (!no.includes(c)) { out.push({ key: c, name: '', part: c }); break; }
+  if (!out.length) for (const c of mdLooseLeft(typeof lgSpans === 'function' ? lgSpans(mdSaid()) : mdSaid(), M.length > 0)) if (!no.includes(c)) { out.push({ key: c, name: '', part: c }); break; }
   return out.filter(m => { if (!m.part) return true; const L = mdNamed(m.part).list; return !L.length || L.some(x => !no.includes(x.key)); });
 }
 const mdWhat = m => m && m.name ? m.name : tr('um medicamento');

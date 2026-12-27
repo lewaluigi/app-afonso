@@ -16,7 +16,7 @@ const IGUAIS = {
 /* Folhas e ecrãs que mudaram de nome: nome da 106: [nomes de agora, porquê]. */
 const FOLHAS = { 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fralda estão agora no cartão, no próprio ecrã'] };
 (async () => {
-  const s = await L.serve(), b = await L.chromium.launch(), N = await I.ler(b, s.url, V.acoes, 1); await b.close(); s.close();
+  const s = await L.serve(), b = await L.chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), N = await I.ler(b, s.url, V.acoes, 1); await b.close(); s.close();
   for (const e in V.estados) {
     const a = V.estados[e], d = N.estados[e], falta = [], longe = [];
     for (const k in a.achou) { const T = [k, ...(IGUAIS[k] ? IGUAIS[k][0] : [])].filter(x => d.achou[x]).map(x => d.achou[x].t), t = Math.min(...T); if (!T.length) falta.push(`${k} (${a.achou[k].onde})`); else if (t > a.achou[k].t + 1) longe.push([k, a.achou[k].t, t]); }

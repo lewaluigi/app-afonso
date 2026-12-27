@@ -1,0 +1,322 @@
+# Frases de DESENVOLVER das ações (107, ponto 43). Mesmo formato de acoes-avaliar.txt; «a + b» são duas ordens na mesma frase.
+q:nappy | regista uma fralda
+q:temp | quero registar a temperatura
+q:med | quero registar um medicamento
+q:note | quero escrever uma nota
+undo | anula; não era isso; desfaz
+repbottle | repete o último biberão; outro biberão igual
+morelog | mostra mais registos
+addpast | quero acrescentar um registo antigo
+askopen | quero fazer uma pergunta
+who | quem está a registar?
+babies | mostra os bebés
+babygo | muda para o outro bebé
+babyadd | adiciona um bebé
+babydel | remove este bebé do telemóvel
+handok | já vi o que aconteceu enquanto estive fora
+askalertseen | já vi este aviso
+install | instala a app
+hideinstall | não mostres mais o convite para instalar
+new:stash | guarda 90 ml de leite no frigorífico
+new:appt | marca uma consulta para sexta às dez
+new:mile | regista um marco
+addq | aponta uma pergunta para a consulta: quando começa a sopa
+bag | mostra um saco de leite da reserva
+baguse:used | usei o saco de leite mais antigo
+baguse:freezer | passa o saco de leite para o congelador
+baguse:thawed | descongelei um saco de leite
+baguse:disc | deita fora o saco de leite mais antigo
+edit | corrige o último registo; abre a última fralda
+delask | apaga o último registo; apaga a última fralda
+msopen | abre a medida que parece errada
+msnew | quero medir outra vez
+lgundo | anula o que acabei de guardar
+openask | abre as perguntas
+askex | dá-me um exemplo de pergunta
+askclear | limpa a pergunta
+askadd | guarda esta pergunta para a consulta
+askmore | mostra o resto da resposta
+askspeak | lê a resposta em voz alta
+askmisses | mostra o que o assistente não percebeu
+askmiss | aponta que não percebeste
+askforget | esquece o que aprendeste comigo
+missclear | apaga a lista do que não percebeste
+misscopy | copia a lista do que não percebeste
+asub:tips | mostra as sugestões de hoje
+asub:ask | abre a página das perguntas
+asub:guide | abre o guia
+totips | mostra todas as sugestões
+gtopic | mostra os temas do guia
+gtopic:Alimentação | mostra o guia da alimentação
+gtopic:Cuidados diários | mostra o guia dos cuidados diários
+gtopic:Desenvolvimento | mostra o guia do desenvolvimento
+gtopic:Fraldas | mostra o guia das fraldas
+gtopic:Leite e extração | mostra o guia do leite e da extração
+gtopic:Pais | mostra o guia dos pais
+gtopic:Saúde | mostra o guia da saúde
+gtopic:Sono | mostra o guia do sono
+kb:conservar | como se conserva o leite
+tab:home | abre o Hoje; volta ao início
+tab:hist | abre o Diário
+tab:health | abre o separador do bebé
+tab:chart | abre os conselhos
+tab:more | abre o Mais; abre as definições
+tabhist | mostra o dia de hoje no Diário
+hsub:day | mostra o Diário por dia
+hsub:clock | mostra o relógio do dia
+hsub:week | mostra os gráficos da semana
+day:-1 | mostra o dia anterior; mostra o dia de ontem
+day:1 | mostra o dia seguinte
+sub:log | mostra os registos de saúde
+sub:growth | abre o crescimento
+sub:stash | abre a reserva de leite
+sub:appts | mostra as consultas
+sub:miles | mostra as etapas
+gtab:kg | mostra o gráfico do peso
+gtab:cm | mostra o gráfico do comprimento
+gtab:hc | mostra o gráfico do perímetro da cabeça
+grp:1 | mostra os gráficos de um dia
+grp:7 | mostra os gráficos de sete dias
+grp:14 | mostra os gráficos de catorze dias
+grp:30 | mostra os gráficos de trinta dias
+grp:c | mostra os gráficos desde a última consulta
+grnav:-1 | mostra a semana anterior nos gráficos
+grnav:1 | mostra a semana seguinte nos gráficos
+grgrow | vai dos gráficos para o peso
+govisit | abre a ficha das consultas
+morehealth | mostra mais registos de saúde
+stoolcard | mostra as cores do cocó
+urgent | quando devo procurar ajuda urgente
+emcard | o que digo ao telefone numa emergência
+emloc | diz-me onde estou para a emergência
+msub | mostra todas as definições
+msub:baby | abre os dados do bebé
+msub:data | abre os dados e cópias
+msub:family | abre a família
+msub:help | abre a ajuda
+msub:lang | abre a língua e as unidades
+msub:mods | abre os módulos
+msub:phone | abre as opções deste telemóvel
+msub:remind | abre os lembretes
+about | o que faz esta app
+news | mostra as novidades
+demo | abre a demonstração
+demoexit | sai da demonstração
+dawn | liga o modo madrugada; desliga o modo madrugada
+settheme:day | muda para o tema de dia
+settheme:night | muda para o tema de noite
+settheme:auto | põe o tema automático
+setsize | põe a letra normal
+setsize:l | põe a letra maior
+setsize:xl | põe a letra muito grande
+setsex:f | é uma menina
+setsex:m | é um menino
+setdob | define a data de nascimento
+setshift | tira o turno da noite
+setshift:Pai | o turno da noite é do Pai
+notif | liga as notificações
+addmed | acrescenta um medicamento aos lembretes
+campo:askAlerts | desliga os avisos do assistente
+campo:askNew | desliga o assistente novo
+campo:awake | não deixes o ecrã apagar
+campo:deep | tira o ainda mais escuro
+campo:handsFree | liga as mãos livres
+campo:carers | acrescenta a Avó a quem cuida
+campo:gapH | avisa quando passarem quatro horas sem comer
+campo:gapWeeks | usa esse aviso até às seis semanas
+campo:wetMin | avisa com menos de seis fraldas molhadas
+campo:med.at | muda a hora da vitamina D para as dez
+campo:med.name | muda o nome do medicamento
+campo:med.on | desliga o lembrete da vitamina D
+campo:mod.appts | esconde as consultas
+campo:mod.growth | esconde o crescimento
+campo:mod.miles | esconde as etapas
+campo:mod.pump | esconde a extração
+campo:mod.stash | esconde a reserva de leite
+campo:mod.tummy | esconde o tempo de bruços
+campo:solids | liga os sólidos
+campo:dob | nasceu a 13 de setembro
+campo:bw | nasceu com três quilos e duzentos
+campo:bl | nasceu com cinquenta centímetros
+campo:mdone | marca um marco como feito
+campo:name | muda o nome do bebé
+campo:done | a consulta já foi feita
+campo:select-one | muda a língua para inglês
+campo:cal | junta a consulta ao calendário
+campo:sy-code | quero escrever o código de convite
+campo:import | importa um ficheiro
+summary:day | mostra o resumo do dia
+summary:week | mostra o resumo da semana
+summary:per | mostra o resumo deste período
+sumcopy | copia o resumo
+sumdl | descarrega o resumo
+sumshare | partilha o resumo
+pdf | faz o PDF para o pediatra
+pdf:day | faz o PDF do dia
+pdf:week | faz o PDF da semana
+export:json | exporta todos os dados
+export:csv | exporta para uma folha de cálculo
+sharelink | quero uma ligação para o pediatra
+sharemake | cria já a ligação
+sharecopy | copia a ligação para o pediatra
+sharesend | envia a ligação ao pediatra
+sharedel | apaga a ligação do pediatra
+copyinstall | copia a ligação para instalar
+syncnow | sincroniza agora
+famask | cria uma família
+faminvite:full | convida alguém para registar
+faminvite:view | convida alguém só para ver
+famcopy | copia o convite
+famdelete | apaga a família do servidor
+unsync | desliga a sincronização; sai da família
+usecode | entra com o código de convite
+joinretry | tenta entrar outra vez
+pjtry | tenta outra vez entrar na família
+qrread | lê o código QR
+qrpaste | quero colar o código de convite
+viewer | quero só ver
+viewjoin | entra só para ver
+viewleave | sai do modo só de leitura
+recget | recupera a família
+recsave | guarda um acesso de recuperação
+recdel | apaga o acesso de recuperação
+gask:get | recupera a família com a conta Google
+gask:save | guarda a família na conta Google
+gdel | apaga o que está na conta Google
+ghmove | passa os registos para a sincronização nova
+ghstay | fica na sincronização antiga
+bkopen | abre a cópia de segurança
+bkon | liga a cópia de segurança
+bkoff | desliga a cópia de segurança
+bknow | faz já uma cópia de segurança
+bkpick | escolhe a pasta da cópia
+bklist | mostra as cópias que estão na pasta
+bkread | abre a última cópia
+bkrestore | repõe a cópia de segurança
+bklater | lembra-me da cópia mais tarde
+backups | mostra as cópias do servidor
+backupask | repõe a cópia de ontem
+svopen | quero recuperar dados
+svget | recupera o bebé apagado
+svnew | recupera como bebé novo
+svnow | apaga de vez os dados deste bebé
+svone | repõe este registo
+svpick | procura a pasta das cópias
+svfolder | recupera da pasta das cópias
+svskip | continua sem recuperar
+svtrash | mostra os registos apagados
+svtrash | mostra mais registos apagados
+svundel | repõe os registos apagados
+voice | começa a ditar
+lgmic | quero falar
+askmic | quero perguntar a falar
+micvosk | escolhe como a app ouve
+vosksheet | mostra as línguas da voz
+voskget | descarrega a voz em português
+voskdel | apaga a voz descarregada
+voskstop | para de descarregar a voz
+voskwant | descarrega a voz quando houver Wi-Fi
+micdl | descarrega o reconhecimento do telemóvel
+micdiag | verifica o microfone
+mictest | testa a minha voz
+micprobe | vê o que o reconhecimento aceita
+micxreset | volta a experimentar tudo no microfone
+miccopy | copia o diagnóstico do microfone
+micfix | resolve o problema do microfone
+lrnsheet | mostra o que aprendeste com as minhas correções
+lrndel | esquece esta correção
+npopen | mostra as palavras que não conheces
+npcopy | copia as palavras que não conheces
+npclear | esvazia a lista de palavras
+lgmisses | mostra os registos que não percebeste
+lgmissclear | apaga a lista dos registos mal percebidos
+feedback | quero dar uma opinião
+nanosheet | mostra a inteligência do telemóvel
+nanodl | descarrega o modelo do telemóvel
+nanotest | experimenta o modelo do telemóvel
+srvdiag | verifica a ligação ao servidor
+srvcopy | copia o diagnóstico do servidor
+cxopen | abre a caixa negra
+cxsel | mostra tudo na caixa negra
+cxsel:! | mostra só os erros da caixa negra
+cxcopy | copia a caixa negra
+cxshare | partilha a caixa negra
+cxclear | esvazia a caixa negra
+updcheck | há uma versão nova
+updnow | atualiza a app
+apkupd | descarrega a versão nova
+apkallow | deixa instalar a versão nova
+# mais maneiras de dizer, as outras línguas, duas ou três ordens, emendas e hesitações
+tab:home | início; vai para o Hoje; ecrã principal; volta ao Hoje | vai pra home; volta pra hoje | home; go home; show me today | inicio; ve a la pantalla principal | accueil; retourne à l'accueil
+tab:hist | diário; histórico; vê o diário | abre o histórico; vai pro diário | diary; go to the diary; show the history | historial; ve al diario | journal; va au journal
+tab:more | definições; menu; abre as opções | configurações; abre o menu | settings; go to settings; open the menu | ajustes; ve a ajustes | réglages; va aux réglages
+tab:health | vai para o bebé; mostra o bebé | mostra o bebê | go to the baby page; show the baby | ve al bebé | montre bébé
+hsub:week | gráficos; abre os gráficos; vai para os gráficos | mostra os gráficos | charts; open the graphs | gráficos; abre las gráficas | graphiques; ouvre les courbes
+hsub:clock | relógio; abre o relógio do dia | abre o relógio | open the clock | abre el reloj | ouvre l'horloge
+day:-1 | ontem; dia anterior; volta atrás um dia; mostra ontem | dia anterior; mostra ontem | yesterday; show yesterday; back one day | ayer; día anterior | hier; jour précédent
+day:1 | dia seguinte; próximo dia; mostra o próximo dia | próximo dia | next day; forward one day | día siguiente | jour suivant
+sub:growth | abre o peso; mostra o peso; vai para o crescimento | mostra o peso | show the weight; open the growth page | muestra el peso | montre le poids
+sub:appts | consultas; abre as consultas; vai para as vacinas | abre as consultas | appointments; open the appointments | citas; abre las citas | rendez-vous; ouvre les rendez-vous
+sub:stash | reserva de leite; mostra o leite congelado | leite guardado | milk stash; open the stored milk | leche guardada | réserve de lait
+settheme:night | liga o modo noturno; tema de noite; modo escuro; ativa o tema escuro | liga o modo escuro; tema escuro | dark mode; switch on dark mode | modo oscuro; pon el modo oscuro | mode sombre; mets le mode sombre
+settheme:day | tema de dia; desliga o modo escuro; desliga o modo noturno | desliga o modo escuro | light mode; switch off dark mode | modo claro; desactiva el modo oscuro | mode clair; désactive le mode sombre
+setcor:ceu | muda para azul; põe o tema azul; tema céu | coloca azul | blue theme; change the colour to blue | color azul; pon el tema azul | thème bleu; mets le thème bleu
+setcor:menta | cor verde; muda para verde | tema verde | green theme | tema verde | thème vert
+setcor:rosa | tema rosa; põe rosa | cor rosa | pink theme | color rosa | thème rose
+setcor:lavanda | tema lavanda; muda para roxo | tema roxo | purple theme | tema lavanda | thème lavande
+setcor:pessego | tema pêssego; muda para laranja | tema pêssego | peach theme | tema melocotón | thème pêche
+setcor:baunilha | tema baunilha; muda para amarelo | tema baunilha | vanilla theme | tema vainilla | thème vanille
+dawn | madrugada; modo madrugada; fecha o ecrã de madrugada; sai do modo madrugada | modo madrugada | dawn mode; turn off dawn mode | modo madrugada | mode nuit profonde
+setsize:l | letra maior; aumentar a letra; põe a letra grande; texto maior | letra maior | bigger text; increase the text size | letra más grande; aumenta la letra | texte plus grand; agrandir le texte
+setsize:xl | letra enorme; texto muito grande | letra enorme | very big text | letra enorme | texte énorme
+setflag:1 | modo simples; põe o ecrã simples; liga o ecrã simples | modo simples | simple mode; use the simple screen | modo sencillo | mode simple
+setflag:0 | desliga o modo simples; ecrã completo | tela completa | full screen; turn off simple mode | pantalla completa | écran complet
+campo:handsFree=1 | mãos livres; liga o modo mãos livres; põe em mãos livres | mãos livres | hands free; enable hands free mode | manos libres | mains libres
+campo:handsFree=0 | desliga as mãos livres; tira as mãos livres | desliga as mãos livres | turn off hands free | desactiva manos libres | désactive les mains libres
+campo:awake=1 | deixa o ecrã ligado; liga a luz sempre acesa | não deixa a tela apagar | keep the screen awake | deja la pantalla encendida | garde l'écran allumé
+campo:awake=0 | deixa o ecrã apagar | deixa a tela apagar | let the screen turn off | deja apagar la pantalla | laisse l'écran s'éteindre
+campo:solids=0 | desliga os sólidos; esconde os sólidos | desliga os sólidos | turn off solids | desactiva los sólidos | désactive les solides
+campo:gapH=3 | avisa se passarem três horas sem mamar; lembrete de refeição três horas | lembrete de refeição três horas | feeding reminder every three hours; remind me if he goes three hours without eating | recordatorio de toma cada tres horas | rappel de repas toutes les trois heures
+campo:wetMin=6 | mínimo de seis fraldas; avisa com menos de seis fraldas | mínimo de seis fraldas | minimum of six nappies | mínimo de seis pañales | minimum de six couches
+campo:dob=2026-09-13 | o bebé nasceu a 13 de setembro; nasceu no dia 13 de setembro de 2026 | nasceu em 13 de setembro | born on 13 september 2026; the baby was born on september 13 | nació el 13 de septiembre | il est né le 13 septembre 2026
+campo:bw=3.2 | nasceu com três quilos e duzentos; peso ao nascer 3,2 quilos; muda o peso de nascimento para 3,2 | nasceu com três quilos e duzentos | birth weight 3.2 kilos | peso al nacer 3,2 kilos | poids de naissance 3,2 kilos
+campo:bl=50 | nasceu com 50 centímetros; comprimento à nascença 50 | nasceu com cinquenta centímetros | birth length 50 | talla al nacer 50 | taille de naissance 50
+campo:med.at=10:00 | muda a hora da vitamina D para as dez | muda a hora da vitamina D para as dez | change the vitamin D time to 10 | |
+campo:med.on=0 | desliga o lembrete da vitamina D | desliga o lembrete da vitamina D | | |
+campo:select-one=en | muda para inglês; língua inglesa inglês; fala em inglês | muda pra inglês | speak English | cambia a inglés | change en anglais
+campo:select-one=pt | põe em português; muda para português | português | change to Portuguese | en portugués | en portugais
+summary:day | resumo do dia; mostra o resumo de hoje | resumo de hoje | today's summary; show the summary of today | resumen de hoy | résumé du jour; montre le résumé de la journée
+summary:week | resumo da semana; mostra o resumo semanal | resumo da semana | weekly summary | resumen semanal | résumé de la semaine
+pdf | PDF; cria um PDF para o médico; quero mandar um PDF ao pediatra | faz o PDF | PDF for the doctor | PDF para el médico | PDF pour le médecin
+syncnow | sincronizar; sincroniza tudo | sincroniza tudo | sync; synchronize the phones | sincroniza todo | synchronise tout
+who | troca de pessoa que regista; quem está a registar; muda quem regista | quem está registrando | who is logging | quién registra | qui note
+setme:Mãe | é a Mãe a registar; quem está a registar é a Mãe; muda para a Mãe; sou eu, a Mãe | sou a Mãe | I'm Mum; it's Mum now | soy Mamá | c'est Maman
+setme:Pai | sou o Pai; é o Pai; muda para o Pai | é o Pai agora | I'm Dad; it's Dad | soy Papá | c'est Papa; je suis Papa
+setshift:Mãe | a Mãe fica de turno; muda o turno para a Mãe | a Mãe está de turno | Mum is on shift | turno de Mamá | garde de Maman
+delask | apaga a última mamada; apaga o último biberão; apaga a última; elimina o último registo; remove a última sesta | apaga a última mamadeira | delete the last nappy; delete last | borra el último pañal | supprime la dernière couche
+edit | edita a última fralda; altera o último biberão; muda a última sesta; corrige a última temperatura | edita a última mamada | fix the last bottle; change the last nap | corrige el último biberón | corrige le dernier biberon
+undo | cancela isso; anula o que fiz; desfaz o último | desfaz | undo; undo the last one | anula eso; deshacer | annule; annule le dernier
+repbottle | mais um biberão igual; outro biberão igual; repetir o biberão | repete a mamadeira | same bottle again; another bottle the same | otro biberón igual | même biberon
+q:nappy | registar fralda; aponta uma fralda | registrar fralda | add a nappy; record a diaper | registra un pañal | enregistrer une couche
+q:temp | registar temperatura; medir a temperatura; medir a febre | medir a temperatura | take the temperature; record the temperature | medir la temperatura | prendre la température
+new:appt | marca consulta; agenda uma vacina; marcar consulta com o pediatra na sexta às dez | marca uma consulta | book an appointment | pide una cita | prendre rendez-vous
+new:stash | guarda 120 ml de leite no congelador; junta 90 ml à reserva | guarda leite no congelador | store milk in the freezer; add 90 ml to the stash | guarda leche en el congelador | ajoute 90 ml à la réserve
+addq | aponta uma pergunta para o pediatra: pode comer iogurte; junta uma pergunta: quando deixa a chupeta | anota uma pergunta pro médico: pode viajar | add a question for the doctor: can he fly | apunta una pregunta para el pediatra: puede viajar | ajoute une question pour le pédiatre: peut-il voyager
+askopen | tenho uma pergunta; assistente; perguntar | tenho uma pergunta | ask something; I have a question | tengo una pregunta | poser une question
+news | novidades; o que mudou | novidades | news | novedades | nouveautés
+about | para que serve isto; o que consegues fazer | o que você faz | what can you do | qué puedes hacer | à quoi ça sert
+urgent | sinais de alarme; quando devo ir às urgências; ajuda urgente | sinais de alerta | warning signs; when should I call the doctor | señales de alarma; cuándo ir a urgencias | signes d'alerte; quand aller aux urgences
+updnow | atualizar; instala a atualização | atualizar | update; install the update | actualizar | mettre à jour
+tab:hist + settheme:night | abre o diário e põe o tema de noite; abre o diário, depois liga o modo noturno; podes abrir o diário e ligar o modo escuro | abre o diário e liga o modo escuro | open the diary and turn on dark mode | abre el diario y activa el modo oscuro | ouvre le journal et active le mode sombre
+setflag:1 + campo:handsFree=1 | liga o modo simples e as mãos livres; ativa o ecrã simples e também as mãos livres | liga o modo simples e as mãos livres | turn on simple mode and hands free | activa el modo simple y manos libres | active le mode simple et les mains libres
+settheme:night + setsize:l + tab:home | põe o tema de noite, aumenta a letra e volta ao Hoje | liga o modo noturno, aumenta a letra e vai pro início | turn on night mode, bigger text and go home | |
+setcor:ceu | muda a cor para rosa, não, para azul; põe o tema rosa, aliás, azul; muda a cor para verde, quer dizer, para azul | muda a cor pra rosa, não, pra azul | change the theme to pink, no, blue | cambia el tema a rosa, no, a azul | mets le thème rose, non, bleu
+sub:growth | abre as consultas, não, o crescimento; mostra o leite guardado, ou melhor, mostra o peso | abre as consultas, não, o crescimento | open the appointments, no wait, the growth page | abre las citas, no, el crecimiento | ouvre les rendez-vous, non, la croissance
+tab:hist | hum, abre, ah, o diário; olha, podes abrir o diário por favor; pronto, então abre lá o diário; ó app, abre-me aí o diário se faz favor | ah, abre aí o diário | um, open, uh, the diary; could you please open the diary | eh, abre, em, el diario | euh, ouvre, bah, le journal s'il te plaît
+none | abre o diário, esquece; põe o tema rosa, deixa estar | | open the diary, never mind | abre el diario, olvídalo | ouvre le journal, laisse tomber
+none | não abras o diário; não apagues o último registo; não mudes a cor; não ligues o modo noturno; não faças a cópia de segurança; não saias da família; não apagues a família | não abre o diário | don't open the diary; don't delete the last entry; don't leave the family | no abras el diario; no borres el último registro | n'ouvre pas le journal; ne supprime pas la dernière entrée
+none | mamou dez minutos do lado esquerdo; bebeu 120 ml às três; mudei a fralda às nove; dormiu das 2 às 5; tem 37 e meio de temperatura; pesa cinco quilos; dei a vitamina D às nove; o pai abriu o diário; ele apaga a luz sozinho; a ama mudou-lhe a fralda e abriu a janela; tirei 80 ml de leite; esteve de bruços cinco minutos; está rabugento; não quer comer; quando foi a última fralda; quantas vezes mamou hoje; ontem mudámos o tema do quarto; acordou às sete e fez cocó | tomou a mamadeira | he slept two hours; she drank 90 ml; when was the last nappy; dad opened the window | durmió dos horas; tomó 90 ml | il a dormi deux heures; elle a bu 90 ml
+none | mamou dez minutos, mãe; ó mãe, a fralda está suja; pai, dormiu duas horas
+none | não respira bem e está roxo; está roxo; está amarelo; bom dia; boa noite; e ontem?; e de noite?; o que fazer; vou agora mudar-lhe a fralda; podes mudar-lhe a fralda; bom dia, é o pai, ela mamou às nove; ouve, a menina dormiu a manhã toda; hoje, dormiu das dez às onze e meia; é menina, nasceu ontem | | what do I do; he is all purple; it was yellow; listen, he slept for two hours; and yesterday?; good night | qué hacer; está morado; ¿y ayer? | que faire; il est tout jaune; et hier?
+day:-1 + settheme:night | ontem e tema escuro
+tab:hist | dormiu das dez às onze e abre o diário

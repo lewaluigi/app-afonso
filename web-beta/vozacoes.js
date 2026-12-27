@@ -165,7 +165,7 @@ function vaRead(text, o) {
   const out = [], push = (c, k, q, soft) => { let e = q; while (e < N && !K[e].sep && eat(R('fill'), e) > e && !soft) e = eat(R('fill'), e); c.a = K[k].i; c.b = K[e - 1].j; c.w = k ? text.slice(0, c.a).trim().split(/\s+/).filter(Boolean).length : 0; c.open = e >= N; c.k = k; c.e = e; out.push(c); return e; };
   const has = k => run.some(r => !k || r.kind === k), two = k => run.some(r => (r.kind === 'breast' || r.kind === 'pump') && (!k || r.kind === k));
   const drop = c => { const i = c.kind ? run.map(r => r.kind).lastIndexOf(c.kind) : run.length - 1; if (i >= 0) run.splice(i, 1); };
-  const start = (c, k, q) => { if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
+  const start = (c, k, q) => { if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; if (!c.kind && c.side === 'B' && /(?:mamas|peitos|breasts|boobs|pechos|tetas|seins)(?= )/.test(F.slice(pos[k]))) { c.kind = 'breast'; c.side = null; } c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
   let near = o.pend ? 0 : -1; // where an answer to the question just asked would be
   const obj = X('obj', `(?:@T|${W.ct})`);
   // clean: nothing that is not a request or a word of no weight since the last full stop. What is said to a timer without naming it ("para",
@@ -335,7 +335,19 @@ function vaSync(text, t0, ready) {
 /* While the recording goes on (conversa.js), with every partial result and four times a second: starts what is already certain.
    t0: when the person began to say it, a time or a function of the number of words before it. paused: the session of the
    recogniser ended and these words will not change any more. Returns how many things were done now. */
+const VA_END = {
+  pt: ['(?:ja esta |pronto |ok )?(?:acabei|terminei) de falar|(?:acaba|termina|para|fecha) (?:a )?gravacao|fim da gravacao|(?:para|podes parar) de (?:ouvir|gravar)', '(?:cancela|cancelar|apaga|esquece|anula) (?:a |esta |essa )?gravacao'],
+  en: ['i m done (?:talking|speaking)|(?:stop|end|finish) (?:the )?recording|stop listening', '(?:cancel|discard|delete) (?:the |this )?recording'],
+  es: ['(?:ya )?(?:he acabado|termine|acabe) de hablar|(?:para|termina|acaba) (?:la )?grabacion|deja de (?:escuchar|grabar)', '(?:cancela|borra|descarta) (?:la |esta )?grabacion'],
+  fr: ['j ai fini de parler|(?:arrete|termine) (?:l )?enregistrement|arrete d ecouter', '(?:annule|supprime) (?:l |cet )?enregistrement']
+};
+// "acabei de falar", "cancela a gravação", as the last words: 0 stop, 1 cancel, and where they begin
+function vaEnd(text, lc) {
+  const W = [...String(text).matchAll(/[\p{L}\p{N}]+/gu)].slice(-7); for (let k = 0; k < W.length; k++) { const f = W.slice(k).map(m => vaFold(m[0])).join(' '); for (const i of [0, 1]) if (new RegExp('^(?:' + VA_END[lc][i] + ')$').test(f)) return { i, at: W[k].index }; } return null;
+}
+let vaEndT = null;
 function vaLive(text, t0, paused) {
+  if (typeof cvRun !== 'undefined' && cvRun) { clearTimeout(vaEndT); const e = vaEnd(text, vaLc()); if (e) vaEndT = setTimeout(() => { const b = $(`#sheet [data-a="${e.i ? 'cvcancel' : 'cvstop'}"]`); if (b) b.click(); }, VA_CALM); }
   if (!vaOn()) return 0; if (!VT) vaNew(); const now = Date.now(); VT.text = text = String(text || '');
   return vaSync(text, t0, (c, C, i) => {
     if (paused && c.open) return true; const rest = text.slice(c.reach || c.b); if (rest.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length >= 2 && !/^[\s,]*(?:n[ãa]o|no|non|ali[áa]s|afinal)(?!\p{L})/iu.test(rest)) return true;
@@ -376,6 +388,7 @@ function vaToast() {
 function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classList.remove('open'); vaToast(); } }
 /* From lgSubmit, lgTalk and the assistant: does the requests of a sentence and returns what is left to log. '' : there was nothing else. */
 function vaText(text, o) {
+  { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
   o = o || {}; if (!vaOn()) return text; if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
   const rest = vaTake(text, o.t0 || VT.when || VT.t0); VT.live = false; if (!VT.did.length) return text; if (!rest) { vaShowEnd(); return ''; } vaToast(); return rest;
 }
@@ -412,4 +425,543 @@ function vaHear(text) {
   if (c.do === 'ml' || c.do === 'when') { vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
   no();
 }
-if (typeof module === 'object' && module.exports) module.exports = { vaRead, vaShow, vaRest, vaFold, VA_W };
+// ---------- the other actions: every button of the app, said (107: 41 to 47) ----------
+/* VA_T has one line for each action: key | how | where | name | pt | en | es | fr. The key is the button (data-a, or data-a:data-v), or
+   "campo:x=v" for a field of Mais. how: l at once, with "Anular"; c the app itself asks before it does it; C this file asks; d the
+   phone wants the finger: it opens in the right place, shows the button and says so; w has its own function in VA_DO; p takes the rest
+   of the sentence. where: what is opened first, in order. The patterns are of the whole clause, already without accents, articles,
+   courtesies and hesitations (vaCut): a clause with one word more is no order, so what is told about the day is never taken for one.
+   @x are the verbs of VA_V; {n} a number, {w} who logs, {m} a medicine, {k} a kind of record, {d} a date, {t} an hour, {x} the rest. */
+const VA_T = `tab:home|l||Hoje|@o? (?:hoje|home|ecra hoje|inicio|ecra inicial|pagina inicial|tela inicial|ecra principal)|(?:@o )?(?:back )?(?:go )?(?:home|today|home screen|today screen|start screen|main screen)|@o? (?:hoy|inicio|pantalla inicio|pantalla hoy|pantalla principal)|@o? (?:aujourd hui|accueil|ecran accueil|page accueil)
+tab:hist|l||Diário|@o? (?:diario|historico|pagina diario|separador diario)|@o? (?:diary|history|journal)|@o? (?:diario|historial)|@o? (?:journal|historique)
+tab:health|l||Bebé|@o (?:bebe|separador bebe|parte bebe|aba bebe|pagina bebe)|@o? (?:baby|baby tab|baby page)|@o (?:bebe|pestana bebe|parte bebe)|@o? (?:bebe|onglet bebe|page bebe)
+tab:more|l||Mais e definições|@o? (?:mais|definicoes|configuracoes|ajustes|opcoes|menu|preferencias|ecra mais)|@o? (?:settings|more|options|menu|preferences)|@o? (?:ajustes|configuracion|opciones|mas|menu)|@o? (?:reglages|parametres|options|plus|menu)
+tab:chart|l||Sugestões e guia|@o? (?:conselhos|sugestoes|dicas|sugestoes guia)|@o? (?:tips|suggestions|advice)|@o? (?:consejos|sugerencias)|@o? (?:conseils|suggestions|astuces)
+tabhist|l||Diário|@o (?:dia (?:de )?hoje(?: diario)?|diario (?:de )?hoje|registos (?:de )?hoje|tudo (?:de )?hoje)|@o (?:today s (?:diary|entries)|todays (?:diary|entries)|diary today)|@o (?:diario hoy|registros hoy|dia hoy)|@o (?:journal aujourd hui|entrees aujourd hui)
+hsub:day|l|tab:hist|Diário|@o? (?:lista dia|diario dia|diario por dia|lista registos|dia por dia)|@o? (?:day list|list day|day by day|diary by day)|@o? (?:lista dia|diario por dia|dia por dia)|@o? (?:liste jour|liste journee|jour par jour|journal par jour)
+hsub:clock|l|tab:hist|Relógio|@o? (?:relogio|relogio dia|dia relogio)|@o? (?:day clock|clock|clock day)|@o? (?:reloj|reloj dia)|@o? (?:horloge|horloge journee|horloge jour)
+hsub:week|l|tab:hist|Gráficos|@o? (?:graficos|graficos semana|graficos diario|semana)|@o? (?:charts|graphs|weekly charts|week charts|charts week)|@o? (?:graficos|graficas|graficos semana)|@o? (?:graphiques|courbes|graphiques semaine)
+day:-1|l|hsub:day|Dia anterior|(?:@o? (?:dia (?:de )?(?:ontem|anterior|antes)|ontem|anterior)|recua(?:r)? (?:um |1 )?dia|volta(?:r)? (?:um |1 )?dia(?: atras)?|(?:um |1 )?dia (?:atras|antes)|volta(?:r)? atras (?:um |1 )?dia|anda dia atras)|(?:@o? (?:previous day|day before|yesterday|yesterday s diary)|(?:go )?back (?:one |1 )?day)|(?:@o? (?:dia anterior|dia ayer|ayer)|retrocede (?:1 )?dia|(?:1 )?dia atras)|(?:@o? (?:jour precedent|jour hier|hier|jour avant|veille)|recule (?:1 )?jour)
+day:1|l|hsub:day|Dia seguinte|(?:@o? (?:dia seguinte|proximo dia|dia depois|dia a seguir)|avanca(?:r)? (?:um |1 )?dia|(?:um |1 )?dia (?:a )?frente)|(?:@o? (?:next day|day after)|(?:go )?forward (?:one |1 )?day)|(?:@o? (?:dia siguiente|proximo dia|dia despues)|avanza (?:1 )?dia)|(?:@o? (?:jour suivant|jour apres|prochain jour|lendemain)|avance (?:1 )?jour)
+sub:log|l|tab:health|Saúde|@o (?:saude|registos saude|registros saude|pagina saude|parte saude)|@o? (?:health|health log|health entries)|@o? (?:salud|registros salud)|@o? (?:sante|entrees sante)
+sub:growth|l|tab:health|Peso|@o (?:crescimento|peso|pagina peso|pagina crescimento|pesos|medidas|curvas(?: crescimento)?)|@o (?:growth|weight|growth page|measurements|growth charts)|@o (?:crecimiento|peso|medidas|curvas(?: crecimiento)?)|@o (?:croissance|poids|mesures|courbes croissance)
+sub:stash|l|tab:health|Leite|@o? (?:reserva|reserva leite|leite guardado|estoque leite|banco leite|leite congelado|leite reserva)|@o? (?:milk stash|stash|stored milk|milk storage|milk)|@o? (?:reserva leche|leche guardada|banco leche|reserva)|@o? (?:reserve lait|reserve|lait stocke|lait conserve|stock lait)
+sub:appts|l|tab:health|Consultas|(?:@o? (?:consultas|vacinas|consultas vacinas|consultas marcadas|proximas consultas|proxima consulta)|quais sao consultas @o?)|@o? (?:appointments|vaccines|appointments vaccines|next appointments|doctor s appointments)|@o? (?:citas|vacunas|consultas|proximas citas|citas medicas)|@o? (?:rendez|rendez vous|vaccins|consultations|prochains rendez vous)
+sub:miles|l|tab:health|Marcos|@o? (?:marcos|etapas|marcos bebe|etapas bebe|conquistas)|@o? (?:milestones|baby milestones)|@o? (?:hitos|hitos bebe|etapas)|@o? (?:etapes|etapes bebe|jalons|etapes developpement)
+gtab:kg|l|sub:growth|Peso|@o? (?:grafico|curva|curvas) peso|@o? weight (?:chart|curve|graph)|@o? (?:grafico|grafica|curva) peso|@o? (?:graphique|courbe) poids
+gtab:cm|l|sub:growth|Comprimento|@o? (?:grafico|curva) (?:comprimento|altura|tamanho)|@o? (?:length|height) (?:chart|curve|graph)|@o? (?:grafico|grafica|curva) (?:talla|altura|longitud)|@o? (?:graphique|courbe) (?:taille|longueur)
+gtab:hc|l|sub:growth|Perímetro da cabeça|@o? (?:(?:(?:grafico|curva) )?perimetro (?:cabeca|cefalico)|(?:grafico|curva) cabeca)|@o? head (?:circumference(?: chart| curve)?|chart|curve|graph)|@o? (?:(?:(?:grafico|curva) )?perimetro (?:cabeza|cefalico)|(?:grafico|curva) cabeza)|@o? (?:(?:(?:graphique|courbe) )?perimetre (?:tete|cranien)|(?:graphique|courbe) tete)
+grp:1|l|hsub:week|1 dia|@o? graficos (?:um |1 )?dia|@o? (?:(?:charts|graphs) (?:one |1 )day|(?:one |1 )day (?:charts|graphs))|@o? graficos (?:1 )?dia|@o? graphiques (?:1 )?(?:jour|journee)
+grp:7|l|hsub:week|7 dias|@o? graficos (?:ultimos |ultimas )?(?:7 dias|(?:1 )?semana|ultima semana)|@o? (?:(?:charts|graphs) (?:last )?(?:7 days|(?:1 )?week)|7 day (?:charts|graphs))|@o? graficos (?:ultimos )?(?:7 dias|ultima semana)|@o? graphiques (?:derniers )?(?:7 (?:derniers )?jours|derniere semaine)
+grp:14|l|hsub:week|14 dias|@o? graficos (?:ultimos |ultimas )?(?:14 dias|2 (?:ultimas )?semanas|quinzena|15 dias)|@o? (?:(?:charts|graphs) (?:last )?(?:14 days|2 weeks)|14 day (?:charts|graphs))|@o? graficos (?:ultimos |ultimas )?(?:14 dias|2 semanas)|@o? graphiques (?:14 (?:derniers )?jours|2 (?:dernieres )?semaines)
+grp:30|l|hsub:week|30 dias|@o? graficos (?:ultimos )?(?:30 dias|(?:1 )?mes|ultimo mes)|@o? (?:(?:charts|graphs) (?:last )?(?:30 days|(?:1 )?month)|30 day (?:charts|graphs))|@o? graficos (?:ultimos )?(?:30 dias|ultimo mes|mes)|@o? graphiques (?:30 (?:derniers )?jours|dernier mois|mois)
+grp:c|l|hsub:week|Desde a consulta|@o? graficos desde (?:a )?(?:ultima )?consulta|@o? (?:charts|graphs) since (?:last )?appointment|@o? graficos desde (?:ultima )?(?:cita|consulta)|@o? graphiques depuis (?:derniere? )?(?:consultation|rendez vous)
+grnav:-1|l|hsub:week|Período anterior|@o? (?:semana (?:anterior|passada)(?: graficos)?|graficos semana (?:anterior|passada)|graficos anteriores|periodo anterior)|@o? (?:(?:previous|last) week(?: charts)?|charts last week|previous (?:charts|period))|@o? (?:semana (?:anterior|pasada)(?: graficos)?|graficos semana (?:anterior|pasada)|periodo anterior)|@o? (?:semaine (?:precedente|derniere)(?: graphiques)?|graphiques semaine (?:precedente|derniere)|periode precedente)
+grnav:1|l|hsub:week|Período seguinte|@o? (?:semana seguinte(?: graficos)?|graficos semana seguinte|graficos seguintes|periodo seguinte|proxima semana graficos)|@o? (?:next week(?: charts)?|next (?:charts|period)|charts next week)|@o? (?:semana siguiente(?: graficos)?|graficos semana siguiente|periodo siguiente)|@o? (?:semaine suivante(?: graphiques)?|graphiques semaine suivante|periode suivante)
+grgrow|l|hsub:week|Ver as curvas de crescimento|(?:@o )?(?:graficos (?:vai |ir )?peso|curvas crescimento graficos)|@o charts weight|@o graficos peso crecimiento|@o graphiques poids croissance
+smk:sleep|l|hsub:week|Sono|(?:(?:@o|so)(?: so)? (?:sono|sonos) semana|@o semana sono)|(?:@o )?only sleep(?: week)?|(?:@o )?solo sueno(?: semana)?|(?:@o )?seulement sommeil(?: semaine)?
+govisit|l||Consultas|@o (?:ficha consultas|consultas bebe)|@o visits|@o visitas|@o visites
+hjlog|l||Ver registos|@o (?:registos|registros|registos medicacao|toma[s]? medicacao|medicacao dada|medicamentos dados)|@o (?:medicines given|medicine log|given medicines)|@o (?:medicamentos dados|registros medicacion)|@o (?:medicaments donnes|journal medicaments)
+morehealth|l|sub:log|Ver mais|@o (?:mais|outros) registos saude|@o (?:more|older) health entries|@o mas registros salud|@o plus entrees sante
+stoolcard|l||Cores das fezes: o que é normal|@o? (?:(?:tabela |cores )(?:coco|fezes|cocos)|cores coco normais|tabela cores coco)|@o? (?:poo|stool|poop) (?:colou?rs|chart|colou?r chart)|@o? (?:colores|tabla) (?:caca|heces|cacas)|@o? (?:couleurs|tableau) (?:selles|caca)
+urgent|l||Quando procurar ajuda urgente|(?:@o? (?:sinais (?:alarme|alerta|perigo)|ajuda urgente|quando (?:procurar|devo procurar|pedir) ajuda(?: urgente)?|urgencias)|quando (?:e )?(?:vou|devo ir|ir) urgencias?|quando ligar medico)|(?:@o? (?:warning signs|red flags|urgent help|danger signs)|when (?:should i|should|to|do i|do) (?:get|seek|call|go to|go)(?: urgent)? (?:help|doctor|hospital|er))|(?:@o? (?:senales alarma|senales alerta|ayuda urgente)|cuando (?:debo )?(?:ir|pedir|buscar) (?:urgencias|ayuda(?: urgente)?))|(?:@o? (?:signes (?:alerte|alarme)|aide urgente)|quand (?:aller|dois je aller|demander) (?:urgences|aide(?: urgente)?))
+emcard|l||O que dizer ao telefone|(?:@o? (?:ficha (?:112|emergencia)|cartao emergencia)|que(?: que)? (?:digo|dizer|devo dizer) (?:112|telefone|emergencia)(?: (?:numa )?emergencia)?)|(?:@o? (?:emergency (?:card|sheet))|what (?:do i|to|should i) (?:say|tell)(?: (?:on )?(?:phone|112|911|999|emergency))?)|(?:@o? (?:ficha emergencia|tarjeta emergencia)|que (?:digo|decir) (?:telefono|112|emergencias))|(?:@o? fiche (?:urgence|urgences)|que dire (?:telephone|112|urgences))
+emloc|d|emcard|Mostrar as minhas coordenadas|(?:@o? (?:minhas )?(?:coordenadas|localizacao|morada emergencia)|onde estou|diz onde estou(?: emergencia)?)|(?:@o? (?:coordinates|location)|where am i)|(?:@o? (?:coordenadas|ubicacion)|donde estoy)|(?:@o? (?:coordonnees|position)|ou suis je)
+msub:family|l||Família e partilha|@o? (?:familia|opcoes familia|familia partilha|pagina familia|sincronizacao)|@o? (?:family|family settings|sharing|family sharing)|@o? (?:familia|opciones familia|sincronizacion)|@o? (?:famille|options famille|partage famille|synchronisation)
+msub:baby|l||Perfil do bebé|(?:@o|@s)? (?:perfil(?: bebe)?|dados bebe|ficha bebe)|(?:@o|@s)? (?:(?:baby )?profile|baby s profile|baby details|baby data)|(?:@o|@s)? (?:perfil(?: bebe)?|datos bebe)|(?:@o|@s)? (?:profil(?: bebe)?|donnees bebe|fiche bebe)
+msub:phone|l||Este telemóvel|@o? (?:opcoes telemovel|definicoes telemovel|telemovel|opcoes deste (?:telemovel|celular)|opcoes celular|deste (?:telemovel|celular)|celular|aspeto)|@o? (?:phone|this phone|phone settings|phone options)|@o? (?:movil|telefono|opciones movil|ajustes movil)|@o? (?:telephone|options telephone|reglages telephone)
+msub:remind|l||Lembretes e medicação|@o? (?:lembretes|lembretes medicacao|lembretes limites|alarmes)|@o? (?:reminders|reminders medicines)|@o? (?:recordatorios|recordatorios medicacion)|@o? (?:rappels|rappels medicaments)
+msub:lang|l||Língua, país e unidades|(?:@o|@s)? (?:lingua|idioma|linguagem|unidades|pais|lingua(?: e)? (?:unidades|pais)|lingua app)|(?:@o|@s)? (?:language|units|country|language units)|(?:@o|@s)? (?:idioma|lengua|unidades|pais|idioma unidades)|(?:@o|@s)? (?:langue|unites|pays|langue unites)
+msub:mods|l||Módulos|(?:@o? modulos|(?:escolhe|escolher) (?:que )?(?:aparece|aparecer|partes)(?: app)?)|(?:@o? modules|choose what (?:shows|appears))|(?:@o? modulos|elegir que aparece)|(?:@o? modules|choisir qui apparait)
+msub:data|l||Dados e privacidade|@o? (?:dados|dados privacidade|dados copias|privacidade|dados app)|@o? (?:data|data privacy|privacy)|@o? (?:datos|datos privacidad|privacidad)|@o? (?:donnees|donnees confidentialite|confidentialite)
+msub:help|l||Ajuda|(?:@o? (?:ajuda|pagina ajuda)|(?:preciso )?ajuda com|ajuda)|(?:@o? help|help me(?: with)?)|@o? ayuda|@o? aide
+msub|l||Mais e definições|@o (?:todas definicoes|tras definicoes)|@o back settings|@o atras ajustes|@o retour reglages
+about|l||O que esta app faz|(?:(?:(?:o )?que(?: e)?(?: que)? faz(?:er)?|(?:para )?(?:que )?serve(?: isto| isso)?|(?:o )?que(?: e)?(?: que)? (?:consegues|sabes|podes) fazer)|@o? sobre)|(?:what (?:does|do|can) (?:you |it )?(?:do|does)(?: do)?|what do|what does do|@o? about|what is it)|(?:(?:que|para que) (?:hace|haces|sirve|hacer|puedes hacer)|@o? acerca)|(?:(?:que|a quoi|quoi|qu est) (?:ca )?(?:fait|fais|sert|faire|peux faire)(?: elle)?|@o? a propos)
+news|l||Novidades|(?:@o? novidades|(?:o )?que ha (?:de )?novo|que mudou|quais sao novidades)|(?:@o? (?:news|what s new|whats new|what is new))|(?:@o? novedades|que hay nuevo)|(?:@o? nouveautes|quoi neuf|quoi nouveau)
+demo|C||Ver demonstração|(?:@o|@k)? (?:demonstracao|demo|modo demonstracao)|(?:@o|@k)? (?:demo|demonstration|demo mode)|(?:@o|@k)? (?:demostracion|demo)|(?:@o|@k)? (?:demonstration|demo)
+demoexit|l||Sair da demonstração|(?:@f|termina|acaba) (?:demonstracao|demo)|(?:exit|leave|close|end|stop) (?:demo|demonstration)|(?:sal|salir|cierra|termina) (?:demostracion|demo)|(?:sors|sortir|quitte|quitter|ferme) (?:demonstration|demo)
+dawn|w||Ecrã de madrugada|(?:(?:@o|@n)? (?:ecra |modo |tela )?madrugada|(?:@f|fecha|fechar) (?:ecra |modo |tela )?madrugada)|(?:(?:@o|@n)? (?:small hours|dawn)(?: screen| mode)?|@f (?:small hours|dawn)(?: screen| mode)?)|(?:(?:@o|@n)? (?:pantalla |modo )?madrugada|@f (?:pantalla |modo )?madrugada)|(?:(?:@o|@n)? (?:ecran |mode )?(?:nuit profonde|petit matin)|@f (?:ecran |mode )?(?:nuit profonde|petit matin))
+cores|l||Cores da app|(?:@o|@s)? (?:cores|temas|tema|cor)|(?:@o|@s)? (?:colou?rs|themes?|colou?r)|(?:@o|@s)? (?:colores|temas?|color)|(?:@o|@s)? (?:couleurs?|themes?)
+setcor:lavanda|l||Lavanda|(?:@s|cor|tema)? (?:cor |tema |fica )?(?:lavanda|roxo|lilas|cor normal|cor original)|(?:@s|theme|colou?r)? (?:theme |colou?r )?(?:lavender|purple|lilac)(?: (?:theme|colou?r))?|@s? (?:tema |color )?(?:lavanda|morado|lila)|@s? (?:theme |couleur )?(?:lavande|violet|lilas)
+setcor:ceu|l||Céu|(?:@s? (?:cor|tema) (?:ceu|azul|azul claro)|@s (?:azul|azul claro))|@s? (?:(?:theme|colou?r) (?:sky|blue|light blue)|(?:sky|blue|light blue)(?: theme)?)|(?:@s? (?:tema|color) (?:cielo|azul)|@s azul)|(?:@s? (?:theme|couleur) (?:ciel|bleu)|@s bleu)
+setcor:menta|l||Menta|@s? (?:cor |tema )?(?:menta|verde)|@s? (?:theme |colou?r )?(?:mint|green)(?: theme)?|@s? (?:tema |color )?(?:menta|verde)|@s? (?:theme |couleur )?(?:menthe|vert)
+setcor:pessego|l||Pêssego|@s? (?:cor |tema )?(?:pessego|laranja)|@s? (?:theme |colou?r )?(?:peach|orange)(?: theme)?|@s? (?:tema |color )?(?:melocoton|naranja|durazno)|@s? (?:theme |couleur )?(?:peche|orange)
+setcor:rosa|l||Rosa|@s? (?:cor |tema )?(?:rosa|cor rosa)|@s? (?:theme |colou?r )?pink(?: theme)?|@s? (?:tema |color )?(?:rosa|rosado)|@s? (?:theme |couleur )?rose
+setcor:baunilha|l||Baunilha|@s? (?:cor |tema )?(?:baunilha|amarelo)|@s? (?:theme |colou?r )?(?:vanilla|yellow)(?: theme)?|@s? (?:tema |color )?(?:vainilla|amarillo)|@s? (?:theme |couleur )?(?:vanille|jaune)
+setcor:estrelado|l||Céu estrelado|@s? (?:cor |tema )?(?:ceu )?(?:estrelado|estrelas)|@s? (?:theme |colou?r )?starry(?: sky| night)?(?: theme)?|@s? (?:tema |color )?(?:cielo )?(?:estrellado|estrellas)|@s? (?:theme |couleur )?(?:ciel )?(?:etoile|etoiles)
+settheme:night|l||De noite|(?:(?:@n|@s)? (?:tema |ecra |modo |tela )?(?:noite|noturno|nocturno|escuro)(?: sempre)?|escurece(?: ecra)?)|(?:@n|@s)? (?:always )?(?:night|dark)(?: mode| theme| screen)?|(?:@n|@s)? (?:tema |modo |pantalla )?(?:noche|nocturno|oscuro)|(?:@n|@s)? (?:theme |mode |ecran )?(?:nuit|sombre)
+settheme:day|l||De dia|(?:(?:@n|@s)? (?:tema |ecra |modo |tela )?(?:dia|claro|diurno)|@f (?:tema |ecra |modo |tela )?(?:noite|noturno|nocturno|escuro))|(?:(?:@n|@s)? (?:day|light)(?: mode| theme| screen)|@f (?:night|dark)(?: mode| theme| screen)?)|(?:(?:@n|@s)? (?:tema |modo |pantalla )(?:dia|claro|diurno)|@f (?:tema |modo |pantalla )?(?:noche|nocturno|oscuro))|(?:(?:@n|@s)? (?:theme |mode |ecran )(?:jour|clair)|@f (?:theme |mode |ecran )?(?:nuit|sombre))
+settheme:auto|l||Automático|(?:@n|@s)? (?:(?:tema |modo |ecra )?(?:(?:noite|noturno|nocturno|escuro) )?automatic[oa]|automatic[oa] (?:noite|modo noturno)|noite sozinha)|(?:@n|@s)? (?:(?:automatic|auto) (?:night|dark|theme)(?: mode| theme)?|(?:night|dark|theme)(?: mode)? (?:automatic|auto))|(?:@n|@s)? (?:(?:tema|modo)(?: noche| nocturno)?|noche) automatic[oa]|(?:@n|@s)? (?:(?:theme|mode)(?: nuit)?|nuit) automatique
+campo:deep=1|l|msub:phone|Ainda mais escuro de madrugada|(?:@n )?(?:(?:ainda )?mais escuro(?: madrugada)?)|(?:@n )?(?:(?:even )?darker(?: small hours| at night| night)?)|(?:@n )?(?:aun )?mas oscuro(?: madrugada)?|(?:@n )?(?:encore )?plus sombre(?: nuit)?
+campo:deep=0|l|msub:phone|Ainda mais escuro de madrugada|@f (?:(?:tao|ainda mais|mais) escuro(?: madrugada)?)|@f (?:(?:even )?darker(?: small hours| night)?)|@f (?:aun )?mas oscuro(?: madrugada)?|@f (?:encore )?plus sombre(?: nuit)?
+setsize|l||Tamanho do texto|(?:@n|@s|@o)? (?:letra|texto|tamanho|tamanho letra|tamanho texto) (?:normal|original|normal letra)|(?:@n|@s)? (?:normal|default) (?:text|font|letters?)(?: size)?|(?:@n|@s)? (?:letra|texto|tamano) normal(?: letra)?|(?:@n|@s)? (?:texte|lettres?|taille|police) normale?(?: texte)?
+setsize:l|l||Grande|(?:(?:aumenta|aumentar) (?:letra|texto|tamanho letra|letras)|(?:@n|@s)? (?:(?:letra|texto|letras)(?: mais)? (?:maior|grande|grandes)|tamanho letra grande))|(?:(?:make|@s) )?(?:increase text(?: size)?|(?:text|font|letters)(?: size)? (?:bigger|larger|big|large)|(?:bigger|larger|big|large) (?:text|font|letters))|(?:(?:aumenta|agranda) (?:letra|texto)|(?:@n|@s)? (?:letra|texto)(?: mas)? grande)|(?:(?:agrandis|agrandir|augmente) (?:texte|lettres|police)|(?:@n|@s)? (?:texte|lettres|police)(?: plus)? (?:grande?|grandes|gros))
+setsize:xl|l||Muito grande|(?:@n|@s)? (?:letra|texto|letras) (?:muito (?:grande|grandes|maior)|enorme|gigante|maior possivel)|(?:(?:make|@s) )?(?:(?:text|font|letters)(?: size)? (?:very big|very large|huge|biggest)|(?:very big|very large|huge|biggest) (?:text|font|letters))|(?:@n|@s)? (?:letra|texto) (?:muy grande|enorme|gigante)|(?:@n|@s)? (?:texte|lettres|police) (?:tres (?:grande?|grandes|gros)|enorme)
+setflag:1|l||Simples|(?:(?:@n|@s)? (?:ecra|modo|tela) (?:inicial )?simples|simplifica(?: ecra)?)|(?:@n|@s)? simple (?:screen|mode|home)|(?:@n|@s)? (?:pantalla|modo) (?:simple|sencill[oa])|(?:@n|@s)? (?:ecran|mode|accueil) simple
+setflag:0|l||Completo|(?:(?:@n|@s|@o)? (?:ecra|modo|tela) (?:inicial )?complet[oa]|@f (?:ecra|modo|tela) simples)|(?:(?:@n|@s)? (?:full|complete) (?:screen|mode|home)|@f simple (?:screen|mode|home))|(?:(?:@n|@s)? (?:pantalla|modo) complet[oa]|@f (?:pantalla|modo) (?:simple|sencill[oa]))|(?:(?:@n|@s)? (?:ecran|mode|accueil) complet|@f (?:ecran|mode|accueil) simple)
+setsex:f|l||Rapariga|(?:bebe )?(?:e |@s )?(?:menina|rapariga)|(?:it s |she s |baby is )?girl|(?:es |bebe es )?nina|(?:c est |bebe est )?fille
+setsex:m|l||Rapaz|(?:bebe )?(?:e |@s )?(?:menino|rapaz)|(?:it s |he s |baby is )?boy|(?:es |bebe es )?nino|(?:c est |bebe est )?garcon
+setdob|l||Definir a data de nascimento|(?:@o|@s) (?:data|dia) nascimento(?: bebe)?|(?:@o|@s) (?:birth date|date birth|birthday|date of birth|birth)|(?:@o|@s) fecha nacimiento|(?:@o|@s) (?:date naissance)
+setshift|l|msub:remind|Todos|(?:@f turno(?: noite)?|(?:lembretes|turno) (?:tocam )?(?:todos|toda gente)|ninguem turno|nao ha turno)|(?:@f (?:night )?shift|no shift|reminders everyone|everyone s shift)|(?:@f turno(?: noche)?|turno todos|recordatorios todos)|(?:@f (?:tour|garde)(?: nuit)?|rappels tout monde)
+setshift:{w}|l|msub:remind|Quem está de turno recebe os lembretes|(?:turno(?: noite)?(?: hoje)?(?: e)? {w}|{w} (?:(?:fica|esta|faz)(?: de)? )?turno(?: noite)?|@s turno(?: noite)? {w})|(?:{w} s (?:night )?shift|{w} is on shift|(?:night )?shift {w}|{w} on shift)|(?:turno(?: noche)? (?:es )?{w}|{w} (?:esta|hace) turno(?: noche)?)|(?:tour(?: nuit)? {w}|garde(?: nuit)? {w}|{w} est garde(?: nuit)?)
+notif|d|msub:phone|Ativar notificações de lembrete|(?:@n )?(?:notificacoes|lembretes telemovel|notificacoes lembrete)|(?:@n )?notifications|(?:@n )?notificaciones|(?:@n )?notifications
+addmed|c|msub:remind|Adicionar medicação|(?:@a (?:medicamento|remedio|vitamina|medicacao|lembrete)s?(?: novo)? (?:lembretes?|medicacao|medicamento|remedio)(?: novo)?|lembrete medicacao novo|novo lembrete (?:medicacao|medicamento)|lembrete novo (?:medicacao|medicamento))|(?:@a (?:medicine|medication|vitamin|new medicine) reminders?|@a reminder (?:medicine|medication)|@a medicine reminders)|(?:@a (?:(?:recordatorio )(?:medicamento|medicacion)|medicamento recordatorios))|(?:@a (?:rappel (?:medicament|medicaments)|medicament rappels))
+campo:med.on=0|c|msub:remind|Medicação e vitaminas|@f lembrete(?: medicamento| medicacao)? {m}|@f (?:{m} reminder|reminder {m})|@f recordatorio {m}|@f rappel {m}
+campo:med.on=1|c|msub:remind|Medicação e vitaminas|@n lembrete(?: medicamento| medicacao)? {m}|@n (?:{m} reminder|reminder {m})|@n recordatorio {m}|@n rappel {m}
+campo:med.at={t}|c|msub:remind|Medicação e vitaminas|@s hora(?: lembrete)? {m} {t}|@s (?:{m} time|time {m}|{m} reminder)(?: to)? {t}|@s hora {m} {t}|@s heure {m} {t}
+campo:med.name|c|msub:remind|Medicação e vitaminas|@s nome (?:medicamento|remedio|vitamina|medicacao)|@s (?:medicine|medication) name|@s nombre medicamento|@s nom medicament
+campo:askAlerts=1|l|msub:phone|Avisos do assistente no ecrã Hoje|@n avisos(?: assistente)?|@n assistant (?:alerts|warnings)|@n avisos asistente|@n alertes assistant
+campo:askAlerts=0|l|msub:phone|Avisos do assistente no ecrã Hoje|@f avisos(?: assistente)?|@f assistant (?:alerts|warnings)|@f avisos asistente|@f alertes assistant
+campo:askNew=1|l|msub:phone|Assistente novo (experimental)|@n assistente novo|@n new assistant|@n asistente nuevo|@n (?:nouvel assistant|nouveau assistant)
+campo:askNew=0|l|msub:phone|Assistente novo (experimental)|@f assistente(?: novo)?|@f (?:new )?assistant|@f asistente(?: nuevo)?|@f (?:nouvel )?assistant
+campo:awake=1|l|msub:phone|Manter a luz do telemóvel acesa enquanto um cronómetro conta|(?:(?:mantem|manter|deixa|@n) (?:ecra|luz|tela|luz telemovel)(?: sempre)? (?:aces[oa]|ligad[oa])|nao (?:deixes |deixa |deixar |apagues |apaga |apagar )(?:ecra|luz|tela)(?: (?:apagar|desligar))?)|(?:keep (?:screen|phone)(?: always)? (?:on|awake)|don t (?:let |turn )?screen off|don t turn off screen)|(?:(?:manten|deja) pantalla (?:encendida|activa)|no apagues pantalla)|(?:garde(?:r)? ecran allume|ne eteins pas ecran|n eteins pas ecran)
+campo:awake=0|l|msub:phone|Manter a luz do telemóvel acesa enquanto um cronómetro conta|(?:(?:deixa) (?:ecra|luz|tela) apagar|@f (?:ecra|luz|tela) (?:aces[oa]|ligad[oa]))|(?:(?:let )?screen (?:turn )?off|@f keep screen on)|(?:deja apagar pantalla|@f pantalla encendida)|(?:laisse ecran (?:s )?eteindre|@f ecran allume)
+campo:handsFree=1|l|msub:phone|Mãos livres ao registar a falar|(?:@n )?(?:modo )?maos livres|(?:@n )?hands free(?: mode)?|(?:@n )?(?:modo )?manos libres|(?:@n )?(?:mode )?mains libres
+campo:handsFree=0|l|msub:phone|Mãos livres ao registar a falar|@f (?:modo )?maos livres|@f hands free(?: mode)?|@f (?:modo )?manos libres|@f (?:mode )?mains libres
+campo:lockCard=1|d|msub:phone|Ecrã bloqueado|@n (?:cartao )?ecra bloqueado|@n lock screen(?: card)?|@n pantalla bloqueo|@n ecran verrouille
+campo:timerNotif=1|d|msub:phone|Notificação do cronómetro|@n notificacao cronometro|@n timer notification|@n notificacion cronometro|@n notification chronometre
+campo:carers|c|msub:phone|Outras pessoas que registam|@a (?:pessoa(?: que regista)?|quem cuida|avo quem cuida|alguem quem cuida|cuidador)|@a (?:carer|person who logs|caregiver)|@a (?:cuidador|persona que registra)|@a (?:personne qui note|aidant)
+campo:gapH={n}|l|msub:remind|Lembrete de refeição (horas)|(?:(?:avisa|lembra|@s|avisar|lembrar)(?: (?:se|quando))?(?: (?:ele|ela|bebe))? (?:estiver|passarem|passar|ficar) {n} horas?(?: sem (?:comer|mamar))?|(?:@s )?lembrete (?:refeicao|refeicoes|mamada|comer)(?: cada)? {n} horas?)|(?:(?:@s )?(?:feeding|feed|meal) reminder(?: every)? {n} hours?|remind(?: me)?(?: (?:if|when|after))?(?: (?:he|she|baby))?(?: goes)? {n} hours?(?: without (?:eating|feeding|feed|food))?)|(?:(?:@s )?recordatorio (?:toma|tomas|comida)(?: cada)? {n} horas?|avisa(?:me)?(?: (?:si|cuando))? (?:pasan|pasen|lleva) {n} horas? sin comer)|(?:(?:@s )?rappel repas(?: toutes)? {n} heures?|previens(?: moi)?(?: si)? {n} heures? sans manger)
+campo:gapWeeks={n}|l|msub:remind|…até à idade (semanas)|(?:@s )?(?:lembrete|aviso)(?: refeicao)?(?: so)? ate(?: idade)? {n} semanas|(?:@s )?(?:feeding )?reminder until {n} weeks|(?:@s )?recordatorio(?: toma)? hasta {n} semanas|(?:@s )?rappel(?: repas)? jusqu {n} semaines
+campo:wetMin={n}|l|msub:remind|Mínimo de fraldas com xixi em 24h|(?:(?:@s )?minimo(?: fraldas)? {n}(?: fraldas?)?(?: (?:xixi|molhadas))?|avisa(?: se)?(?: (?:houver|fizer|tiver))?(?: com)? menos {n} fraldas(?: (?:xixi|molhadas))?)|(?:(?:@s )?minimum(?: (?:number )?(?:nappies|diapers|wet nappies|wet diapers))? {n}(?: (?:wet )?(?:nappies|diapers))?|warn(?: me)?(?: if)?(?: with)? fewer than {n} (?:wet )?(?:nappies|diapers))|(?:(?:@s )?minimo(?: panales)? {n}(?: panales?)?(?: mojados)?|avisa(?:me)?(?: con)? menos {n} panales)|(?:(?:@s )?minimum(?: couches)? {n}(?: couches?)?(?: mouillees)?)
+campo:mod.appts=1|l|msub:mods|Consultas e vacinas|(?:liga|ativa|ativar|ligar) consultas|(?:turn on|enable) appointments|(?:activa|enciende) citas|active(?:r)? rendez vous
+campo:mod.appts=0|l|msub:mods|Consultas e vacinas|@f consultas(?: vacinas)?|@f appointments|@f citas|@f rendez vous
+campo:mod.growth=1|l|msub:mods|Crescimento|(?:liga|ativa|ativar|ligar) crescimento|(?:turn on|enable) growth|(?:activa|enciende) crecimiento|active(?:r)? croissance
+campo:mod.growth=0|l|msub:mods|Crescimento|@f crescimento|@f growth|@f crecimiento|@f croissance
+campo:mod.miles=1|l|msub:mods|Marcos|(?:liga|ativa|ativar|ligar) (?:marcos|etapas)|(?:turn on|enable) milestones|(?:activa|enciende) hitos|active(?:r)? etapes
+campo:mod.miles=0|l|msub:mods|Marcos|@f (?:marcos|etapas)|@f milestones|@f hitos|@f etapes
+campo:mod.pump=1|l|msub:mods|Extração de leite|(?:liga|ativa|ativar|ligar) extracao(?: leite)?|(?:turn on|enable) (?:pumping|pump)|(?:activa|enciende) extraccion(?: leche)?|active(?:r)? tire lait
+campo:mod.pump=0|l|msub:mods|Extração de leite|@f extracao(?: leite)?|@f (?:pumping|pump)|@f extraccion(?: leche)?|@f tire lait
+campo:mod.stash=1|l|msub:mods|Reserva de leite|(?:liga|ativa|ativar|ligar) reserva(?: leite)?|(?:turn on|enable) (?:milk )?stash|(?:activa|enciende) reserva(?: leche)?|active(?:r)? reserve(?: lait)?
+campo:mod.stash=0|l|msub:mods|Reserva de leite|@f reserva(?: leite)?|@f (?:milk )?stash|@f reserva(?: leche)?|@f reserve(?: lait)?
+campo:mod.tummy=1|l|msub:mods|Tempo de bruços|(?:liga|ativa|ativar|ligar) (?:tempo )?brucos|(?:turn on|enable) tummy time|(?:activa|enciende) (?:tiempo )?boca abajo|active(?:r)? (?:temps )?ventre
+campo:mod.tummy=0|l|msub:mods|Tempo de bruços|@f (?:tempo )?brucos|@f tummy time|@f (?:tiempo )?boca abajo|@f (?:temps )?ventre
+campo:solids=1|l|msub:mods|Sólidos|@n (?:solidos|alimentacao solida|sopa)|@n solids|@n solidos|@n solides
+campo:solids=0|l|msub:mods|Sólidos|@f (?:solidos|alimentacao solida)|@f solids|@f solidos|@f solides
+campo:name|c|msub:baby|Nome|@s nome bebe|@s (?:baby s name|baby name|name baby)|@s nombre bebe|@s (?:nom|prenom) bebe
+campo:dob|c|msub:baby|Data de nascimento|(?:bebe )?nasceu (?:dia )?{d}|(?:baby )?(?:was )?born(?: on)? {d}|(?:bebe )?nacio (?:dia )?{d}|(?:(?:il|elle|bebe) )?(?:est )?nee? {d}
+campo:bw={kg}|c|msub:baby|Peso ao nascer (kg)|(?:nasceu (?:com|pesar) {kg}|(?:@s )?peso (?:nascer|nascimento|nascenca) {kg})|(?:born weighing {kg}|(?:@s )?birth weight {kg}|weighed {kg} birth)|(?:nacio pesando {kg}|(?:@s )?peso nacer {kg})|(?:(?:@s )?poids naissance {kg})
+campo:bl={cm}|c|msub:baby|Comprimento ao nascer (cm)|(?:nasceu (?:com|medir) {cm}|(?:@s )?(?:comprimento|altura) (?:nascer|nascimento|nascenca) {cm})|(?:(?:@s )?birth length {cm}|measured {cm} birth)|(?:nacio midiendo {cm}|(?:@s )?talla nacer {cm})|(?:(?:@s )?taille naissance {cm})
+campo:mdone|c|sub:miles|Marcos|(?:@o )?(?:marca marco|marcar marco|(?:marca |marcar )?marco (?:como )?feito|ja (?:consegue|atingiu) marco)|mark milestone(?: done)?|marca hito|(?:marque|cocher) etape
+campo:done|l|sub:appts|Consultas|(?:marca |marcar )?consulta (?:ja )?(?:foi )?feita|(?:mark )?appointment (?:is )?done|(?:marca )?cita (?:ya )?hecha|(?:marque )?rendez vous (?:est )?(?:fait|passe)
+campo:select-one=pt|l|msub:lang|Língua|(?:(?:@s|fala) )?(?:lingua |idioma )?(?:portugues|portugues portugal)|(?:(?:@s|speak) )?(?:language )?portuguese|(?:(?:@s|habla) )?(?:idioma )?portugues|(?:(?:@s|parle|@n) )?(?:langue )?portugais
+campo:select-one=pt-BR|l|msub:lang|Língua|(?:(?:@s|fala) )?(?:lingua |idioma )?(?:portugues brasil|portugues brasileiro|brasileiro)|(?:(?:@s|speak) )?(?:brazilian portuguese|portuguese brazil)|(?:(?:@s|habla) )?portugues brasil|(?:(?:@s|parle|@n) )?portugais bresil
+campo:select-one=en|l|msub:lang|Língua|(?:(?:@s|fala) )?(?:lingua |idioma )?(?:inglesa )?ingles|(?:(?:@s|speak) )?(?:language )?english|(?:(?:@s|habla) )?(?:idioma )?ingles|(?:(?:@s|parle|@n) )?(?:langue )?anglais
+campo:select-one=es|l|msub:lang|Língua|(?:(?:@s|fala) )?(?:lingua |idioma )?(?:espanhol|castelhano)|(?:(?:@s|speak) )?(?:language )?spanish|(?:(?:@s|habla) )?(?:idioma )?(?:espanol|castellano)|(?:(?:@s|parle|@n) )?(?:langue )?espagnol
+campo:select-one=fr|l|msub:lang|Língua|(?:(?:@s|fala) )?(?:lingua |idioma )?frances|(?:(?:@s|speak) )?(?:language )?french|(?:(?:@s|habla) )?(?:idioma )?frances|(?:(?:@s|parle|@n) )?(?:langue )?francais
+campo:cal|d|sub:appts|Consultas|(?:@a|@p|@s|exporta) consultas? calendario|(?:@a|export) appointments? calendar|(?:@a|exporta) citas? calendario|(?:@a|exporte) rendez vous (?:calendrier|agenda)
+campo:sy-code|d|msub:family|Entrar na família|(?:escreve|escrever|mete|poe|introduz|colocar) codigo(?: convite| familia)?|(?:type|enter|write) (?:invite |family |invitation )?code|(?:escribir|escribe|poner|introducir) codigo(?: invitacion| familia)?|(?:ecrire|saisir|entrer) code(?: invitation| famille)?
+campo:import|d|msub:data|Importar|(?:importa|importar|abre) (?:um )?(?:dados|ficheiro|arquivo|ficheiro copia|registos)|import (?:file|data|backup)|(?:importa|importar) (?:archivo|datos|fichero)|(?:importe|importer) (?:fichier|donnees)
+summary:day|l|tab:hist|Resumo para o médico|(?:@o|@m)? resumo (?:dia|hoje|diario)|(?:(?:@o|@m|give) )?(?:summary (?:day|today)|day(?: s)? summary|today summary|daily summary|today s summary)|(?:(?:@o|@m) )?resumen (?:dia|hoy|diario)|(?:(?:@o|@m) )?resume (?:jour|journee|aujourd hui)
+summary:week|l||Resumo semanal|(?:@o|@m)? resumo (?:semana|semanal|ultima semana)|(?:(?:@o|@m|give) )?(?:summary week|week s summary|weekly summary|week summary)|(?:(?:@o|@m) )?resumen (?:semana|semanal)|(?:(?:@o|@m) )?resume (?:semaine|hebdomadaire)
+summary:per|l|hsub:week|Resumo em texto|(?:@o|@m)? resumo (?:deste periodo|periodo|texto|em texto|medico|pediatra)|(?:(?:@o|@m|give) )?(?:summary (?:period|doctor)|text summary|period summary)|(?:(?:@o|@m) )?resumen (?:periodo|texto|medico|pediatra)|(?:(?:@o|@m) )?resume (?:periode|texte|medecin|pediatre)
+sumcopy|d|summary:day|Copiar|@c resumo|@c summary|@c resumen|@c resume
+sumdl|C|summary:day|Transferir|(?:@l|guarda|guardar) resumo|(?:@l|save) summary|(?:@l|guarda) resumen|(?:@l|enregistre) resume
+sumshare|d|summary:day|Partilhar|@p resumo(?: pediatra| medico)?|@p summary(?: doctor)?|@p resumen(?: pediatra)?|@p resume(?: pediatre)?
+repper:14|l|hsub:week|14 dias|(?:@m|@o)? relatorio (?:ultimos )?(?:14 dias|2 (?:ultimas )?semanas)|(?:@m|@o)? report (?:last )?(?:14 days|2 weeks)|(?:@m|@o)? informe (?:ultimos )?(?:14 dias|2 semanas)|(?:@m|@o)? rapport (?:14 (?:derniers )?jours|2 (?:dernieres )?semaines)
+repper:7|l|hsub:week|7 dias|(?:@m|@o)? relatorio (?:ultimos |ultima )?(?:7 dias|semana)|(?:@m|@o)? report (?:last )?(?:7 days|week)|(?:@m|@o)? informe (?:ultimos |ultima )?(?:7 dias|semana)|(?:@m|@o)? rapport (?:7 (?:derniers )?jours|semaine)
+repper:30|l|hsub:week|30 dias|(?:@m|@o)? relatorio (?:ultimos |ultimo )?(?:30 dias|mes)|(?:@m|@o)? report (?:last )?(?:30 days|month)|(?:@m|@o)? informe (?:ultimos |ultimo )?(?:30 dias|mes)|(?:@m|@o)? rapport (?:30 (?:derniers )?jours|mois)
+repper:c|l|hsub:week|Desde a consulta|(?:@m|@o)? relatorio desde (?:ultima )?consulta|(?:@m|@o)? report since (?:last )?appointment|(?:@m|@o)? informe desde (?:ultima )?(?:cita|consulta)|(?:@m|@o)? rapport depuis (?:dernier |derniere )?(?:rendez vous|consultation)
+repper:x|l|hsub:week|Outras datas|(?:@m|@o|@s)? (?:relatorio (?:outras )?datas|datas relatorio|outras datas)|(?:choose|@s) (?:report dates|dates report)|(?:elegir|elige|@s) fechas informe|(?:choisir|@s) dates rapport
+pdf|d|hsub:week|PDF para o pediatra|(?:@m|@o|@p|exporta)? pdf(?: (?:pediatra|medico|medica))?|(?:@m|@o|@p|export)? pdf(?: (?:doctor|paediatrician|pediatrician))?|(?:@m|@o|@p|exporta)? pdf(?: (?:pediatra|medico))?|(?:@m|@o|@p|exporte)? pdf(?: (?:pediatre|medecin))?
+pdf:day|d|summary:day|PDF para o pediatra|(?:@m|@o|@p)? pdf (?:dia|hoje)|(?:@m|@o|@p)? (?:pdf (?:day|today)|day pdf)|(?:@m|@o|@p)? pdf (?:dia|hoy)|(?:@m|@o|@p)? pdf (?:jour|journee|aujourd hui)
+pdf:week|d|summary:week|PDF para o pediatra|(?:@m|@o|@p)? pdf (?:semana|semanal)|(?:@m|@o|@p)? (?:pdf week|week pdf|weekly pdf)|(?:@m|@o|@p)? pdf (?:semana|semanal)|(?:@m|@o|@p)? pdf (?:semaine)
+export:json|C|msub:data|Exportar os dados|(?:exporta|exportar) (?:(?:todos )?(?:dados|registos|registros)(?: todos)?|tudo|json)|export (?:all )?(?:data|entries|everything|json)|(?:exporta|exportar) (?:(?:todos )?(?:datos|registros)|todo|json)|(?:exporte|exporter) (?:(?:toutes )?(?:donnees|entrees)|tout|json)
+export:csv|C|msub:data|Exportar CSV|(?:(?:exporta|exportar) (?:(?:dados )?(?:folha calculo|excel|csv|planilha))|(?:folha calculo|excel|planilha)(?: com)? dados)|export (?:data )?(?:spreadsheet|excel|csv)|(?:exporta|exportar) (?:datos )?(?:hoja calculo|excel|csv)|(?:exporte|exporter) (?:donnees )?(?:vers )?(?:tableur|excel|csv)
+sharelink|l||Ligação para o pediatra|(?:@m|@o|@a)? (?:ligacao|link|ligacoes)(?: (?:mandar|enviar))? (?:pediatra|medico|medica)|(?:@m|@o|@a)? link (?:doctor|paediatrician|pediatrician)|(?:@m|@o|@a)? (?:enlace|link) (?:pediatra|medico)|(?:@m|@o|@a)? lien (?:pediatre|medecin)
+sharemake|c|sharelink|Criar ligação|(?:cria|criar|gera) (?:ja )?ligacao|(?:create|make) link|(?:crea|crear) enlace|(?:cree|creer) lien
+sharecopy|d|sharelink|Copiar ligação|@c (?:ligacao|link)(?: (?:pediatra|medico))?|@c link(?: doctor)?|@c enlace(?: pediatra)?|@c lien(?: pediatre)?
+sharesend|d|sharelink|Partilhar|@p (?:ligacao|link)(?: (?:pediatra|medico))?|@p link(?: doctor)?|@p enlace(?: pediatra)?|@p lien(?: pediatre)?
+sharedel|C|sharelink|Apagar|@d (?:ligacao|link)(?: (?:pediatra|medico))?|@d link(?: doctor)?|@d enlace(?: pediatra)?|@d lien(?: pediatre)?
+copyinstall|d|msub:phone|Copiar ligação para instalar noutro telemóvel|@c (?:ligacao|link) instalar(?: outro telemovel)?|@c (?:install link|link install)|@c enlace instalar|@c lien installation
+syncnow|l||Sincronizar agora|(?:sincroniza|sincronizar|atualiza com)(?: (?:telemoveis|outro telemovel|tudo|dados|registos))?|(?:sync|synchroni[sz]e)(?: (?:phones|everything|data))?|sincroniza(?:r)?(?: (?:telefonos|moviles|todo))?|(?:synchronise|synchroniser)(?: (?:telephones|tout))?
+famask|c|msub:family|Criar família|@m familia(?: nova)?|(?:create|make|start|new) (?:new )?family|(?:crea|crear|haz) familia(?: nueva)?|(?:cree|creer|fais) (?:nouvelle )?famille
+faminvite:full|l|msub:family|Convidar para registar|(?:convida|convidar|convite)(?: (?:alguem|outra pessoa|pessoa|pai|mae|avo|familia))?(?: registar| registrar| familia)?|(?:invite|invitation)(?: (?:someone|person|dad|mum|mom|grandma|family))?(?: (?:to )?log| family)?|(?:invita|invitar|invitacion)(?: (?:alguien|otra persona|papa|mama|abuela))?(?: registrar)?|(?:invite|inviter|invitation)(?: (?:quelqu(?: |un)?(?:un)?|personne|autre personne|papa|maman))?(?: noter)?
+faminvite:view|l|msub:family|Convidar só para ver|(?:(?:convida|convidar|convite)(?: (?:alguem|outra pessoa|avo|avos))? so (?:ver|leitura))|(?:(?:invite|invitation)(?: someone)? (?:view only|only view|read only|just view|just look|to view only))|(?:(?:invita|invitar|invitacion)(?: alguien)? (?:solo|solamente) (?:ver|lectura))|(?:(?:invite|inviter|invitation)(?: (?:quelqu(?: |un)?(?:un)?))? (?:lecture seule|(?:juste|seulement) (?:voir|regarder)))
+famcopy|d|faminvite:full|Copiar código|@c (?:codigo )?convite|@c (?:invite|invitation)(?: code)?|@c (?:codigo )?invitacion|@c (?:code )?invitation
+famdelete|c|msub:family|Apagar a família do servidor|@d (?:familia|nossa familia)(?: servidor)?|@d family(?: from)?(?: server)?|@d familia(?: servidor)?|@d famille(?: serveur)?
+unsync|C|msub:family|Desligar este telemóvel|(?:(?:sai|sair|@f) (?:telemovel )?(?:familia|sincronizacao)|@f sincronizar|@d telemovel familia)|(?:(?:leave|exit) family|@f sync(?:ing|hroni[sz]ation)?|disconnect phone)|(?:(?:sal|salir) familia|@f sincronizacion|desconecta (?:telefono|movil))|(?:(?:quitte|quitter|sors) famille|@f synchronisation|deconnecte telephone)
+usecode|d|msub:family|Entrar na família|(?:entra|entrar|usa|usar) (?:familia(?: com)?(?: codigo)?|(?:com )?codigo(?: convite)?)|(?:join family|use (?:invite )?code|join with code)|(?:entra|entrar|usa|unirme) (?:familia|(?:con )?codigo(?: invitacion)?)|(?:rejoins|rejoindre|utilise) (?:famille|code(?: invitation)?)
+joinretry|l||Tentar outra vez|tenta(?:r)? entrar (?:outra vez|novamente|familia outra vez)|try join(?:ing)? again|intenta entrar otra vez|reessaie rejoindre
+pjtry|l||Tentar outra vez|tenta(?:r)? (?:outra vez|novamente)(?: entrar)? familia|try family again|intenta otra vez familia|reessaie famille
+qrread|d|msub:family|Ler QR|(?:le|ler|scaneia|digitaliza|abre|usa) (?:codigo )?qr(?: code)?|(?:scan|read|open) qr(?: code)?|(?:lee|leer|escanea) (?:codigo )?qr|(?:lis|lire|scanne|scanner) (?:code )?qr(?: code)?
+qrpaste|d|msub:family|Colar o código|cola(?:r)? codigo(?: convite)?|paste (?:invite )?code|pega(?:r)? codigo(?: invitacion)?|colle(?:r)? code(?: invitation)?
+viewer|l|who|Só ver (avós e familiares)|(?:(?:@n|@s|entrar) )?(?:modo )?so (?:ver|leitura)|(?:(?:@n) )?(?:view only|read only|just view)(?: mode)?|(?:(?:@n) )?(?:modo )?(?:solo ver|solo lectura)|(?:(?:@n) )?(?:mode )?(?:lecture seule|juste voir)
+viewjoin|d|viewer|Entrar|entra(?:r)? so ver(?: (?:com )?codigo)?|join view only|entra(?:r)? solo ver|entrer lecture seule
+viewleave|c||Sair e apagar os dados deste telemóvel|(?:sai|sair|@f) (?:modo )?so (?:ver|leitura)|(?:leave|exit|@f) (?:view only|read only)(?: mode)?|(?:sal|salir|@f) (?:modo )?solo (?:ver|lectura)|(?:sors|quitte|quitter|@f) (?:mode )?lecture seule
+recget|d|msub:family|Recuperar com nome e frase|@r familia(?: (?:com )?nome(?: e)? frase)?|@r family(?: (?:with )?name(?: and)? phrase)?|@r familia(?: (?:con )?nombre(?: y)? frase)?|@r famille(?: (?:avec )?nom(?: et)? phrase)?
+recsave|c|msub:family|Guardar com nome e frase|(?:guarda|guardar|cria|criar) (?:acesso|nome(?: e)? frase|acesso recuperacao)|(?:save|create) (?:recovery(?: access)?|name(?: and)? phrase)|(?:guarda|crea) (?:acceso|acceso recuperacion)|(?:enregistre|cree) (?:acces|acces recuperation)
+recdel|c|msub:family|Apagar o acesso com nome e frase|@d acesso(?: recuperacao| (?:com )?nome(?: e)? frase)?|@d recovery(?: access)?|@d acceso(?: recuperacion)?|@d acces(?: recuperation)?
+gask:get|d|msub:family|Recuperar com Google|@r (?:familia )?(?:com )?(?:conta )?google|@r (?:family )?(?:with |from )?google(?: account)?|@r (?:familia )?(?:con )?(?:cuenta )?google|@r (?:famille )?(?:avec )?(?:compte )?google
+gask:save|d|msub:family|Guardar com a conta Google|(?:guarda|guardar) (?:familia |acesso )?(?:conta )?google|(?:save|store) (?:family )?google(?: account)?|(?:guarda|guardar) (?:familia )?(?:cuenta )?google|(?:enregistre|enregistrer) (?:famille )?(?:compte )?google
+gdel|c|msub:family|Apagar a conta Google do servidor|@d (?:(?:acesso |esta |que )*(?:conta )?google(?: servidor)?)|@d google(?: account)?(?: server)?|@d (?:cuenta )?google(?: servidor)?|@d (?:compte )?google(?: serveur)?
+ghmove|c|msub:family|Passar para a família cifrada|(?:passa|passar|muda|mudar) (?:registos )?(?:familia cifrada|sincronizacao nova|nova sincronizacao)|(?:move|switch) (?:encrypted family|new sync)|(?:pasa|cambia) (?:familia cifrada|sincronizacion nueva)|(?:passe|passer) (?:famille chiffree|nouvelle synchronisation)
+ghstay|c|msub:family|Ficar só neste telemóvel|(?:fica|ficar) (?:so (?:neste )?telemovel|sincronizacao antiga)|(?:stay (?:only )?phone|keep old sync)|(?:quedar|queda) solo (?:telefono|movil)|(?:rester|reste) seulement telephone
+bkopen|l|msub:data|Cópia de segurança cifrada|@o? (?:copias?(?: de)? seguranca|copias?|backup)|@o? (?:backups?|safety copy)|@o? (?:copias?(?: de)? seguridad|copias?|backup)|@o? (?:sauvegardes?|copies?(?: de)? securite)
+bkon|d|msub:data>bkopen|Ligar as cópias cifradas|@n (?:copias?(?: seguranca)?|backup)|@n (?:backups?)|@n (?:copias?(?: seguridad)?|backup)|@n (?:sauvegardes?)
+bkoff|C|msub:data>bkopen|Desligar as cópias cifradas|@f (?:mais )?(?:copias?(?: seguranca)?|backup)|@f (?:backups?)|@f (?:mas )?(?:copias?(?: seguridad)?|backup)|@f (?:sauvegardes?)
+bknow|l|msub:data>bkopen|Fazer cópia agora|(?:faz|fazer|guarda|guardar|cria|criar) (?:copia(?: seguranca)?|backup)|(?:back up|(?:make|do|run) backup|backup now)|(?:haz|hacer|crea|guarda) (?:copia(?: seguridad)?|backup)|(?:fais|faire|cree|lance) sauvegarde
+bkpick|d|msub:data>bkopen|Mudar de pasta|(?:@s|escolhe) pasta(?: (?:copia|copias|copias seguranca|copia seguranca))?|(?:@s|choose) (?:backup )?folder|(?:@s|elige) carpeta(?: copias?)?|(?:@s|choisis) dossier(?: sauvegardes?)?
+bklist|l|msub:data>bkopen|Cópias da pasta|@o copias?(?: seguranca)?(?: que estao)? pasta|@o backups folder|@o copias? carpeta|@o sauvegardes dossier
+bkread|c|msub:data>bkopen>bklist|Recuperar|(?:@r|@o) ultima copia(?: seguranca)?|(?:@r|@o) (?:last|latest) backup|(?:@r|@o) ultima copia(?: seguridad)?|(?:@r|@o) derniere sauvegarde
+bkrestore|d|msub:data>bkopen|Repor|@r (?:copia(?: seguranca)?|backup)|@r backup|@r (?:copia(?: seguridad)?|backup)|@r sauvegarde
+bklater|l||Lembrar mais tarde|(?:lembra (?:copia|backup)(?: seguranca)? (?:mais tarde|depois)|copia(?: seguranca)? (?:mais tarde|depois))|(?:remind(?: me)? )?backup later|(?:recuerda(?:me)? )?copia(?: seguridad)? mas tarde|(?:rappelle(?: moi)? )?sauvegarde plus tard
+backups|l|msub:family|Ver e repor cópias|@o copias?(?: seguranca)? servidor|@o server backups|@o copias? servidor|@o sauvegardes serveur
+backupask|c|msub:family>backups|Repor|@r copia(?: seguranca)? (?:ontem|servidor|(?:de )?ontem servidor)|@r (?:yesterday s|server) backup|@r copia (?:ayer|servidor)|@r sauvegarde (?:hier|serveur)
+svopen|l|msub:data|Recuperar dados|(?:@o? recuperar dados|@r (?:(?:meus )?dados|bebe|tudo|los|registos)|perdi (?:dados|registos|tudo))|(?:@r (?:data|lost data|everything|baby|entries)|(?:i )?lost (?:data|everything))|(?:@r (?:(?:mis )?datos|todo|bebe)|perdi datos)|(?:@r (?:(?:mes )?donnees|tout|bebe)|(?:j ai )?perdu donnees)
+svget|c|msub:data>svopen|Recuperar|@r (?:este |outro )?bebe(?: apagado| removido)|@r (?:this |deleted )baby|@r (?:este )?bebe borrado|@r (?:bebe )supprime
+svnew|c|msub:data>svopen|Abrir como outro bebé|(?:@r|@o) (?:como )?(?:bebe novo|outro bebe|novo bebe)|(?:@r|@o) (?:as )?(?:new|another) baby|(?:@r|@o) como (?:bebe nuevo|otro bebe)|(?:@r|@o) (?:comme )?(?:nouveau|autre) bebe
+svnow|C|msub:data>svopen|Apagar já|@d (?:de )?vez (?:dados|registos)(?: (?:este |deste )?bebe)?|(?:@d|erase) (?:data )?(?:forever|permanently)(?: baby)?(?: data)?|@d (?:definitivamente|siempre) datos(?: bebe)?|@d definitivement donnees(?: bebe)?
+svone|c|msub:data>svopen>svtrash|Repor|@r (?:ultimo )?(?:registo|registro)(?: apagado)?|@r (?:last )?(?:deleted )?entry|@r (?:ultimo )?registro(?: borrado)?|@r (?:derniere )?entree(?: supprimee)?
+svpick|d|msub:data>svopen|Escolher outra pasta|(?:procura|procurar) (?:outra )?pasta(?: copias?)?|(?:find|look) (?:other )?folder|busca(?:r)? (?:otra )?carpeta(?: copias?)?|cherche(?:r)? (?:autre )?dossier
+svfolder|d|msub:data>svopen|Procurar na pasta|(?:@r|procura|procurar)(?: dados)?(?: a partir)? pasta(?: copias?)?|@r (?:from )?folder|@r carpeta|@r dossier
+svskip|C||Continuar sem recuperar|continua(?:r)? sem recuperar|(?:continue|carry on) without (?:recovering|restoring)|(?:continua|continuar|seguir) sin recuperar|continue(?:r)? sans recuperer
+svtrash|l|msub:data>svopen|Apagados recentemente|@o? (?:(?:mais )?(?:registos|registros) apagados|que (?:foi )?apagad[oa]|apagados(?: recentemente)?|lixo|reciclagem)|@o? (?:deleted (?:entries|records|items)|recently deleted|trash|bin|what was deleted)|@o? (?:registros borrados|borrados|papelera|que (?:se )?borro)|@o? (?:entrees supprimees|supprimes|corbeille|supprimees)
+svundel|C|msub:data>bkopen|Repor os apagados|@r (?:todos )?(?:registos |registros )?apagados|@r (?:all )?(?:deleted (?:entries|records)|deleted)|@r (?:registros )?borrados|@r (?:entrees )?supprimees
+who|l||Quem está a registar?|(?:(?:@s|@o)(?: pessoa)? )?(?:quem (?:esta )?(?:regista|registar|registra|registrando|registrar)|pessoa(?: que)? (?:regista|registra))|(?:(?:@s|@o) )?(?:who (?:is |s )?(?:logging|logs)|person (?:who )?(?:logs|logging))|(?:(?:@s|@o) )?(?:quien (?:esta )?(?:registra|registrando)|persona que registra)|(?:(?:@s|@o) )?(?:(?:personne )?qui (?:note|enregistre))
+setme:{w}|l||A registar|(?:(?:sou )?(?:eu )?{w}(?: agora)?|(?:agora )?(?:e |sou |fica )?{w}(?: (?:que )?(?:regista|registar|a registar|registra))|(?:quem )?(?:(?:esta )?(?:regista|registra|registar|registrar|registrando)) (?:e )?{w}|@s {w})|(?:(?:it s |i m |m )?{w}|{w} logging|{w} is logging|(?:@s )?{w} logs)|(?:(?:soy|es) {w}|registra {w}|{w} registra)|(?:(?:c est |je suis |suis )?{w}(?: qui note)?|{w} note)
+babies|l||Bebés|(?:(?:@o|@s)? bebes(?: todos)?|(?:troca|trocar|muda|mudar) bebe)|(?:(?:@o|@s)? babies|(?:switch|change) baby)|(?:(?:@o|@s)? (?:bebes)|cambia(?:r)? bebe)|(?:(?:@o|@s)? (?:bebes|tous bebes)|change(?:r)? bebe)
+babygo|l|babies|Abrir|(?:@s|@o) outro bebe|(?:@s|@o|switch) other baby|(?:@s|@o) otro bebe|(?:@s|@o) autre bebe
+babyadd|c|babies|Adicionar bebé|@a (?:(?:outro |novo )?bebe(?: novo)?)|@a (?:(?:another |new |second )?baby)|@a (?:(?:otro |nuevo )?bebe(?: nuevo)?)|@a (?:(?:autre |nouveau |deuxieme )?bebe)
+babydel|c|babies|Remover|@d bebe(?: (?:telemovel|celular))?|@d baby(?: (?:from )?phone)?|@d bebe(?: (?:telefono|movil))?|@d bebe(?: telephone)?
+handok|l||Visto|(?:(?:ja )?vi(?: (?:tudo|que (?:aconteceu|se passou)(?: enquanto estive fora)?))?|visto)|(?:i ve seen (?:it|that|what happened)|seen)|(?:ya (?:lo )?(?:he visto|vi)|visto)|(?:j ai vu|vu|c est vu)
+askalertseen|l||Visto|(?:ja )?vi (?:este )?aviso|(?:i ve )?seen (?:this )?(?:alert|warning)|ya vi(?: este)? aviso|j ai vu(?: cette)? alerte
+install|d||Instalar|(?:instala|instalar)|install|(?:instala|instalar)|(?:installe|installer)
+hideinstall|l||Agora não|(?:@f|nao mostres mais|nao mostrar) (?:convite )?instalar(?: app)?|(?:hide|don t show) install(?: invitation)?|(?:oculta|no muestres) instalar|(?:masque|ne montre plus) installer
+undo|w||Anular|(?:(?:anula|anular|desfaz|desfazer|cancela|reverte|desfaca)(?: (?:isso|isto|ultimo|ultima|tudo|que fiz|que acabei fazer))?|nao era isso|nao era isto|volta atras nisso)|(?:undo(?: (?:that|it|this|last|last one))?|not that|that s not it|take (?:that|it) back)|(?:(?:deshaz|deshacer|anula|anular)(?: (?:eso|esto|lo|ultimo))?|no era eso)|(?:(?:annule|annuler|defais)(?: (?:ca|cela|c|dernier))?|c etait pas ca|ce n etait pas ca)
+lgundo|w||Anular|(?:anula|desfaz) (?:que )?(?:acabei (?:guardar|registar|gravar)|guardei|registei|ultimos registos)|undo (?:what i (?:just )?(?:saved|logged)|last entries)|(?:deshaz|anula) (?:lo que )?(?:acabo guardar|guarde)|annule (?:ce que )?(?:j ai|je viens|viens)(?: d)? (?:enregistre|enregistrer|note|noter)
+delask|w||Apagar|@d (?:(?:ultim[oa]s?(?: |$)|que (?:registei|registrei|guardei|escrevi)(?: ultimo)?)?{k}?(?: que (?:registei|guardei))?|(?:registei|guardei|que registei|que guardei)(?: ultimo)?)|@d (?:last|latest)(?: {k})?|@d (?:ultim[oa] {k}|{k} ultim[oa])|@d (?:derniere?|dernier)(?: {k})?
+edit|w||Editar|(?:@e|@o) ultim[oa] {k}|(?:@e|@o) (?:last|latest) {k}|(?:@e|@o) ultim[oa] {k}|(?:@e|@o) (?:derniere?|dernier) {k}
+repbottle|l||Repetir|(?:(?:repete|repetir|mais um|mais|outro) (?:ultimo |ultima |mesmo |mesma )?(?:biberao|mamadeira|leite)(?: (?:igual|outra vez|anterior|mesmo))?|(?:@a |da )?(?:outro |mesmo )(?:biberao|leite) (?:igual(?: ultimo)?|outra vez))|(?:(?:repeat|same|another) (?:last |same |the same )?bottle(?: (?:again|same))?|log same bottle(?: again)?)|(?:(?:repite|repetir|otro) (?:ultimo |mismo )?biberon(?: igual)?|mismo biberon(?: otra vez)?)|(?:(?:repete|repeter|refais|meme|autre) (?:dernier |meme )?biberon(?: identique)?)
+morelog|l||Mais registos|(?:@o? (?:mais|outros|todos) (?:registos|registros)|(?:que )?mais (?:posso )?registar)|(?:@o? (?:more|other) (?:entries|entry types|records|things log)|what else can i log)|(?:@o? (?:mas|otros) registros|que mas puedo registrar)|(?:@o? (?:plus|autres) (?:entrees|d entrees|types)|(?:@o )?(?:plus d entrees))
+addpast|l||Adicionar registo|(?:@a|registar) (?:registo|registro) (?:antigo|passado|atrasado|anterior|esquecido)|@a (?:past|old|earlier|forgotten) (?:entry|record)|@a registro (?:antiguo|pasado|olvidado)|@a (?:entree|note) (?:passee|ancienne|oubliee)
+q:nappy|l||Fralda|(?:registar|registrar|regista|abre|abrir|aponta|apontar|anotar) (?:fralda|fraldas|troca fralda)(?: nova)?|(?:log|record|add|open) (?:nappy|diaper|nappy change|diaper change)|(?:registrar|registra|anotar|abre) panal|(?:noter|note|enregistrer|ouvre|ajouter) couche
+q:temp|l||Temperatura|(?:registar|registrar|regista|@o|aponta|apontar|anotar|medir|mede) (?:temperatura|febre|temperatura nova)|(?:log|record|add|open|take) temperature|(?:registrar|registra|anotar|abre|medir) (?:temperatura|fiebre)|(?:noter|note|enregistrer|ouvre|ajouter|prendre) (?:temperature|fievre)
+q:med|c||Medicação|(?:registar|registrar|regista|@o|aponta|apontar|anotar) (?:medicamento|medicacao|remedio|toma|vitamina)|(?:log|record|add|open) (?:medicine|medication|dose|vitamin)|(?:registrar|registra|anotar|abre) (?:medicamento|medicacion|medicina|remedio)|(?:noter|note|enregistrer|ouvre|ajouter) (?:medicament|medicaments|medicament donne)
+q:note|l||Nota|(?:registar|escreve|escrever|@o|aponta|apontar|anotar|@a) (?:nota|coisa|nota nova|nova nota|apontamento)|(?:write|add|open|make|new|take) note|(?:escribir|escribe|anotar|abre|registrar|nueva) (?:nota|cosa)|(?:ecrire|ecris|noter|note|ajouter|ouvre) (?:note|chose|quelque chose)
+hjbottle|l||Biberão|(?:registar|registrar|regista|@o|aponta|apontar|anotar) (?:biberao|mamadeira|biberon)|(?:log|record|add|open) (?:bottle|bottle feed)|(?:registrar|registra|anotar|abre) (?:biberon|mamadera)|(?:noter|note|enregistrer|ouvre|ajouter) biberon
+hjbreast|l||Peito|(?:@o|ecra) (?:cronometro|peito|mamada|cronometro peito|mama)|@o (?:timer|breast timer|breastfeeding|feeding timer)|@o (?:cronometro|pecho|toma)|@o (?:minuteur|chronometre|sein|tetee)
+btcount|l|hjbottle|Contar o tempo|(?:conta|contar) (?:tempo )?biberao|(?:time|count) bottle|(?:cuenta|contar) (?:tiempo )?biberon|(?:compte|chronometre) biberon
+hjcard:feed|l|tab:home|Alimentação|@o cartao (?:alimentacao|refeicoes|leite|mamadas)|@o (?:feeding|feeds|milk) card|@o tarjeta (?:tomas|alimentacion)|@o carte (?:repas|alimentation)
+hjcard:nappy|l|tab:home|Fraldas|@o cartao fraldas?|@o (?:nappy|diaper|nappies) card|@o tarjeta panal(?:es)?|@o carte couches?
+hjcard:med|l|tab:home|Medicação|@o cartao (?:medicacao|medicamentos)|@o (?:medicine|medication) card|@o tarjeta (?:medicacion|medicamentos)|@o carte medicaments?
+hjcard:sleep|l|tab:home|Sono|@o cartao sono|@o sleep card|@o tarjeta sueno|@o carte sommeil
+new:growth|l||Crescimento|(?:registar|registrar|regista|aponta|apontar|anotar|@a|pesar|@o) (?:peso|medida|medidas|medida nova|nova medida|comprimento|altura|peso novo|novo peso)|(?:log|record|add|new) (?:weight|measurement|length|height|growth)|(?:registrar|registra|anotar|@a) (?:peso|medida|medidas|talla)|(?:noter|note|enregistrer|ajouter) (?:poids|mesure|taille)
+new:sym|l||Sintoma|(?:registar|registrar|regista|aponta|apontar|anotar|@a) sintomas?(?: novo)?|(?:log|record|add|new) symptom|(?:registrar|registra|anotar|@a) sintoma|(?:noter|note|enregistrer|ajouter) symptome
+new:appt|l||Consulta|(?:marca|marcar|@a|agendar|agenda) (?:consulta|vacina)(?: (?:nova|pediatra))?(?:{x})?|(?:add|make|book|schedule|new|log) (?:appointment|vaccine|doctor s appointment)|(?:pide|pedir|@a|agendar|programa) (?:cita|consulta|vacuna)(?: nueva)?|(?:prendre|prends|ajouter|ajoute|@a) (?:rendez|rendez vous|vaccin|consultation)
+new:mile|l||Marco|(?:registar|registrar|regista|@a) (?:marco|etapa|marco novo|novo marco|conquista)|(?:add|log|record|new) milestone|(?:registrar|@a) (?:hito|etapa)(?: nuevo)?|(?:ajouter|ajoute|noter|@a) (?:etape|jalon)
+new:stash|l||Reserva de leite|(?:@a|guarda|guardar|registar) (?:{n} ml (?:leite )?(?:reserva|estoque|congelador|frigorifico)|leite (?:reserva|estoque|congelado|congelador|frigorifico)|saco leite|saco)|(?:add|store|log) (?:{n} (?:ml|oz) (?:milk )?(?:stash|freezer|fridge)|milk (?:to )?(?:stash|freezer|fridge)|milk bag|bag milk)|(?:@a|guarda|guardar) (?:{n} ml (?:leche )?(?:reserva|congelador|nevera)|leche (?:reserva|congelador|nevera)|bolsa leche)|(?:ajouter|ajoute|range) (?:{n} ml (?:lait )?(?:reserve|congelateur|frigo)|lait (?:reserve|congelateur|frigo)|sachet lait)
+new:solid|l||Sólidos|(?:registar|registrar|regista|@a) (?:solidos|sopa|refeicao solida|comida|solido)|(?:add|log|record) (?:solids|solid food|solid meal)|(?:registrar|@a) (?:solidos|comida)|(?:ajouter|noter) (?:solides|repas solide)
+new:pump|l||Extração|(?:registar|registrar|regista|aponta) extracao(?: leite)?|(?:add|log|record) (?:pumping|pump session|pumping session)|(?:registrar|@a) extraccion(?: leche)?|(?:ajouter|noter) (?:tirage|extraction)(?: lait)?
+new:sleep|l||Sono|(?:registar|registrar|regista|aponta) (?:sono|sesta|soneca)|(?:add|log|record) (?:sleep|nap)|(?:registrar|@a) (?:sueno|siesta)|(?:ajouter|noter) (?:sommeil|sieste)
+new:breast|l||Peito|(?:registar|registrar|regista|aponta) (?:mamada|peito)|(?:add|log|record) (?:breastfeed|breast feed|breastfeeding)|(?:registrar|@a) (?:toma|pecho)|(?:ajouter|noter) tetee
+new:tummy|l||Bruços|(?:registar|registrar|regista|aponta) (?:tempo )?brucos|(?:add|log|record) tummy time|(?:registrar|@a) (?:tiempo )?boca abajo|(?:ajouter|noter) (?:temps )?(?:sur )?ventre
+addq|p|sub:appts|Perguntas para a consulta|(?:@a|aponta|apontar) pergunta(?: (?:consulta|pediatra|medico))? {x}|(?:add|write|note)(?: (?:down|a))? question(?: (?:for )?(?:doctor|appointment|paediatrician))? {x}|(?:@a|apunta) pregunta(?: (?:cita|pediatra|medico))? {x}|(?:@a|note) question(?: (?:rendez vous|pediatre|medecin))? {x}
+bag|l|sub:stash|Reserva de leite|@o saco(?: mais antigo)?(?: leite)?(?: reserva)?|@o (?:oldest )?(?:milk bag|bag milk)|@o bolsa leche|@o sachet lait
+baguse:used|c|bag|Usei este leite|(?:usei|usar|gastei) saco(?: leite)?(?: mais antigo)?|(?:used|use) (?:oldest )?(?:milk bag|bag milk|bag)|(?:use|usar) bolsa(?: leche)?(?: mas antigua)?|(?:utilise|utiliser|j ai utilise) sachet(?: lait)?(?: plus ancien)?
+baguse:freezer|c|bag|Passei para o congelador|(?:passa|passei|passar|mete|poe) saco(?: leite)?(?: mais antigo)? congelador|(?:move|moved|put) (?:milk bag|bag milk|bag) freezer|(?:pasa|pase|pon) bolsa(?: leche)? congelador|(?:passe|mets|mettre) sachet(?: lait)? congelateur
+baguse:thawed|c|bag|Descongelei|(?:descongela|descongelei|descongelar) (?:um )?saco(?: leite)?|(?:thaw|thawed) (?:milk bag|bag milk|bag)|(?:descongela|descongele) bolsa(?: leche)?|(?:decongele|j ai decongele) sachet(?: lait)?
+baguse:disc|c|bag|Deitei fora|(?:deita fora|deitei fora|deitar fora|joga fora) saco(?: leite)?(?: mais antigo)?|(?:throw away|threw away|discard|bin) (?:oldest )?(?:milk bag|bag milk|bag)|(?:tira|tire) bolsa(?: leche)?(?: mas antigua)?|(?:jette|jeter|j ai jete) sachet(?: lait)?(?: plus ancien)?
+given:{m}|c||Marcar como dado|(?:marca|marcar) {m} (?:como )?dad[oa]|mark {m} (?:as )?given|marca {m} (?:como )?dad[oa]|marque {m} (?:comme )?donnee?
+msopen|l||Corrigir|(?:@o|@e) medida (?:que )?(?:parece )?errada|(?:@o|@e) (?:wrong|odd|suspicious) measurement|(?:@o|@e) medida (?:rara|mal|equivocada)|(?:@o|@e) mesure (?:bizarre|fausse)
+msnew|l||Continuar|medir (?:outra vez|novamente)|measure again|medir otra vez|mesurer (?:encore|nouveau)
+openask|l||Perguntar|@o perguntas|@o questions|@o preguntas|@o questions
+askopen|l||Perguntar|(?:@o? assistente|(?:fazer|faz|tenho) pergunta|perguntar(?: coisa)?|pergunta)|(?:@o? assistant|ask (?:something|question)|i have question|have question)|(?:@o? asistente|(?:hacer|tengo) pregunta|preguntar(?: algo)?)|(?:@o? assistant|poser question|demander quelque chose|j ai question)
+askex|l|asub:ask|Perguntar|(?:(?:da|@o) )?exemplos?(?: perguntas?)?|(?:(?:give|@o) )?(?:example|examples)(?: questions?)?|(?:(?:dame|@o) )?ejemplos?(?: preguntas?)?|(?:(?:donne|@o) )?exemples?(?: questions?)?
+askclear|l|asub:ask|Nova pergunta|(?:@d pergunta|nova pergunta|pergunta nova)|(?:clear question|new question)|(?:@d pregunta|nueva pregunta)|(?:(?:@d|efface) question|nouvelle question)
+askadd|l||Juntar às perguntas para a consulta|(?:@a|guarda) (?:esta )?pergunta (?:lista |perguntas )?consulta|(?:add|save) question (?:appointment|list|doctor)(?: list)?|(?:@a|guarda) pregunta (?:lista )?(?:cita|consulta)|(?:@a|garde) question (?:liste )?(?:consultation|rendez vous)
+askmore|l||Ver mais|@o (?:resto|mais|resto resposta|resposta (?:toda|inteira))|@o (?:rest|rest answer|full answer|whole answer)|@o (?:resto|resto respuesta|respuesta completa)|@o (?:reste|suite|reste reponse|reponse complete)
+askspeak|l||Ler em voz alta|(?:le|ler|diz)(?: (?:resposta|isso))?(?: em)? (?:voz alta|alto)|(?:read|say)(?: (?:answer|it|that))? (?:aloud|out loud)|(?:lee|leer)(?: respuesta)? (?:en )?voz alta|(?:lis|lire)(?: reponse)? (?:a )?(?:voix )?haute(?: voix)?
+askmisses|l|msub:data|Enviar perguntas mal percebidas|@o (?:que assistente nao (?:percebeu|entendeu)|perguntas (?:mal percebidas|que nao percebeste|nao percebidas))|@o questions (?:you )?(?:didn t understand|not understood)|@o preguntas (?:no entendidas|que no entendiste)|@o questions (?:mal comprises|pas comprises)
+askmiss|l||Percebi mal|(?:aponta que |marca que )?(?:nao percebeste|percebeste mal)|(?:you )?(?:misunderstood|got it wrong|didn t understand)|(?:no (?:me )?entendiste|entendiste mal)|(?:tu (?:n )?as (?:mal|pas) compris|pas compris)
+askforget|c|msub:data|Apagar o que o assistente aprendeu|(?:(?:esquece|esquecer) (?:(?:o )?que )?(?:aprendeste|aprendeu)(?: comigo)?|@d (?:o )?que assistente aprendeu)|(?:forget what (?:you )?(?:ve )?(?:learned|learnt)|(?:@d|erase) what assistant (?:learned|learnt))|(?:olvida (?:lo )?que (?:aprendiste|has aprendido)|@d (?:lo )?que asistente aprendio)|(?:oublie (?:ce )?que (?:tu )?(?:as|a) appris|@d (?:ce )?qu(?:e)? assistant appris)
+missclear|C|msub:data>askmisses|Apagar a lista|@d lista(?: (?:perguntas|que nao percebeste|perguntas mal percebidas))|@d (?:list questions|questions list)|@d lista preguntas|@d liste questions
+misscopy|d|msub:data>askmisses|Copiar texto|@c lista(?: (?:perguntas|que nao percebeste))?|@c (?:list|questions list)|@c lista(?: preguntas)?|@c liste(?: questions)?
+lgmisses|l|msub:data|Enviar registos mal percebidos|@o (?:(?:registos|registros|frases) (?:que )?(?:nao percebeste|nao entendeu|mal percebid[oa]s|nao percebid[oa]s)|(?:o )?que (?:voce )?nao (?:percebeste|entendeu|entendeste))|@o (?:entries (?:you )?(?:didn t understand|not understood)|what (?:you )?didn t understand)|@o (?:registros (?:no entendidos|que no entendiste)|(?:lo )?que no entendiste)|@o (?:entrees (?:mal comprises|pas comprises)|(?:ce )?que tu n as pas compris)
+lgmissclear|C|msub:data>lgmisses|Apagar lista|@d lista (?:registos|registros|frases)(?: (?:mal percebid[oa]s|nao percebid[oa]s))?|@d (?:list entries|entries list)|@d lista registros|@d liste entrees
+asub:tips|l|tab:chart|Para hoje|@o (?:sugestoes|conselhos) hoje|@o (?:tips today|today s tips)|@o consejos hoy|@o conseils aujourd hui
+asub:ask|l|tab:chart|Perguntar|@o (?:separador|pagina) perguntas?|@o (?:ask|questions) tab|@o pestana preguntas?|@o onglet questions?
+asub:guide|l|tab:chart|Guia|@o? (?:guia|guia bebe|livro)|@o? (?:guide|baby guide)|@o? (?:guia|guia bebe)|@o? (?:guide|guide bebe)
+totips|l||Sugestões e guia|@o (?:todas (?:sugestoes|conselhos)|todos conselhos|(?:sugestoes|conselhos) tod[ao]s)|@o all tips|@o todos consejos|@o tous conseils
+gtopic|l|asub:guide|Guia|@o temas guia|@o guide topics|@o temas guia|@o themes guide
+gtopic:Alimentação|l|asub:guide|Alimentação|@o? guia (?:alimentacao|comida|comer)|(?:@o )?(?:feeding guide|guide feeding)|@o? guia (?:alimentacion|comida)|@o? guide (?:alimentation|repas)
+gtopic:Cuidados diários|l|asub:guide|Cuidados diários|@o? guia (?:cuidados(?: diarios)?|banho)|(?:@o )?(?:daily care guide|care guide|guide daily care)|@o? guia cuidados(?: diarios)?|@o? guide soins(?: quotidiens)?
+gtopic:Desenvolvimento|l|asub:guide|Desenvolvimento|@o? guia desenvolvimento|(?:@o )?(?:development guide|guide development)|@o? guia desarrollo|@o? guide developpement
+gtopic:Fraldas|l|asub:guide|Fraldas|@o? guia (?:sobre )?fraldas?|(?:@o )?(?:(?:nappy|nappies|diaper|diapers) guide|guide (?:nappies|diapers))|@o? guia (?:sobre )?panal(?:es)?|@o? guide couches?
+gtopic:Leite e extração|l|asub:guide|Leite e extração|@o? guia (?:leite(?: (?:e )?extracao)?|extracao)|(?:@o )?(?:(?:milk|pumping|milk pumping) guide|guide (?:milk|pumping))|@o? guia (?:leche(?: (?:y )?extraccion)?|extraccion)|@o? guide (?:lait(?: (?:et )?(?:tirage|extraction))?|tirage)
+gtopic:Pais|l|asub:guide|Pais|@o? guia pais|(?:@o )?(?:parents guide|guide parents)|@o? guia padres|@o? guide parents
+gtopic:Saúde|l|asub:guide|Saúde|@o? guia (?:sobre )?saude|(?:@o )?(?:health guide|guide health)|@o? guia (?:sobre )?salud|@o? guide sante
+gtopic:Sono|l|asub:guide|Sono|@o? guia (?:sobre )?sono|(?:@o )?(?:sleep guide|guide sleep)|@o? guia (?:sobre )?sueno|@o? guide sommeil
+kb:conservar|l||Prazos de conservação|@o? (?:prazos? conservacao(?: leite)?|como (?:se )?(?:conserva|guarda) leite|quanto tempo dura leite)|@o? (?:how (?:long )?(?:to )?(?:store|does) milk(?: last)?|milk storage times)|@o? (?:como (?:se )?conserva leche|cuanto dura leche)|@o? (?:comment conserver lait|combien temps garder lait)
+lgmic|l||Falar|(?:falar|comecar gravar|grava(?:r)?|ouve|ouvir)|(?:(?:start )?(?:listen(?:ing)?|record(?:ing)?)|talk|speak)|(?:hablar|graba(?:r)?|escucha)|(?:parler|enregistre(?: moi)?|ecoute)
+voice|l||Falar|(?:comeca|comecar) (?:ditar|ditado)|start dictat(?:ing|ion)|(?:empieza|empezar) dictar|commence(?:r)? dicter
+askmic|l|askopen|Falar|perguntar(?: (?:a )?(?:falar|falando|por voz))|ask by voice|preguntar (?:hablando|voz)|demander (?:en parlant|voix)
+micvosk|l|msub:help|Voz sem internet|(?:escolhe|escolher|@s) (?:como )?(?:ouve|ouves|voz|reconhecimento)|(?:choose|@s) (?:voice|recognition|how you hear)|(?:elige|elegir|@s) (?:voz|reconocimiento)|(?:choisis|choisir|@s) (?:voix|reconnaissance)
+vosksheet|l|msub:help|Voz sem internet|(?:(?:@o|@l|@n)? (?:vozes?|linguas voz)(?: (?:sem internet|offline|descarregadas?|usar sem internet))|@o linguas voz)|(?:(?:@o|@l|@n)? offline voices?|@o voice languages)|(?:(?:@o|@l|@n)? vo(?:z|ces) (?:sin (?:conexion|internet)|offline|descargadas?))|(?:(?:@o|@l|@n)? voix (?:hors ligne|sans internet|telechargees?))
+voskget|c|vosksheet|Descarregar|@l voz(?: (?:portugues|portuguesa|lingua))?|@l (?:portuguese )?voice|@l voz(?: (?:espanol|espanola))?|@l voix(?: francaise?)?
+voskdel|C|vosksheet|Apagar|@d voz(?: (?:descarregada|sem internet|portugues|portuguesa))?|@d (?:(?:offline|downloaded) )?voice|@d voz(?: descargada)?|@d voix(?: telechargee)?
+voskstop|l|vosksheet|Parar|(?:para|parar|cancela) (?:descarregar|download|transferencia)(?: voz)?|(?:stop|cancel) download(?:ing)?(?: voice)?|(?:para|cancela) descarga(?: voz)?|(?:arrete|annule) telechargement(?: voix)?
+voskwant|l|vosksheet|Sim|@l voz (?:quando )?(?:houver )?(?:wi fi|wifi)|@l voice (?:when )?(?:on )?(?:wi fi|wifi)|@l voz (?:cuando )?(?:haya )?(?:wi fi|wifi)|@l voix (?:quand )?(?:wi fi|wifi)
+micdl|c|msub:help>micdiag|Descarregar voz offline|@l reconhecimento(?: (?:voz|telemovel))?|@l (?:speech )?recognition|@l reconocimiento(?: voz)?|@l reconnaissance(?: vocale)?
+micdiag|l|msub:help|Diagnóstico do microfone|(?:@k (?:microfone(?: (?:funciona|esta bem))?)|@o? diagnostico microfone|(?:problema|problemas) microfone)|(?:@k (?:microphone|mic)(?: works)?|@o? (?:microphone|mic) (?:diagnosis|diagnostics))|(?:@k microfono(?: funciona)?|@o? diagnostico microfono)|(?:@k (?:micro|microphone)(?: marche)?|@o? diagnostic (?:micro|microphone))
+mictest|l|msub:help>micdiag|Testar agora|(?:testa|testar|experimenta|experimentar) (?:fala|voz|microfone (?:agora|falar))|(?:test|try) (?:speech|voice)|(?:prueba|probar) (?:voz|habla)|(?:teste|tester|essaie) (?:voix|parole)
+micprobe|l|msub:help>micdiag|Testar extras um a um|(?:@k )(?:extras(?: microfone)?|que reconhecimento aceita)|(?:@k )(?:extras|microphone extras)|(?:@k )extras(?: microfono)?|(?:@k )(?:extras|supplements)(?: micro)?
+micxreset|l|msub:help>micdiag|Voltar a usar todos|(?:volta (?:a )?(?:usar|experimentar) (?:todos|tudo)(?: (?:extras|microfone|extras microfone))?|repoe microfone)|(?:reset microphone|use all extras(?: again)?)|(?:usar todos extras|reinicia microfono)|(?:reinitialise micro|utiliser tous extras)
+miccopy|d|msub:help>micdiag|Copiar diagnóstico|@c diagnostico microfone|@c (?:microphone|mic) (?:diagnosis|diagnostics)|@c diagnostico microfono|@c diagnostic (?:micro|microphone)
+micfix|d|msub:help>micdiag|Diagnóstico do microfone|(?:resolve|resolver|arranja|corrige) (?:problema )?microfone|(?:fix|repair) (?:microphone|mic)|(?:arregla|repara) microfono|(?:repare|reparer) (?:micro|microphone)
+lrnsheet|l|msub:help|Reparações aprendidas|@o? (?:reparacoes aprendidas|(?:o )?que aprendeste(?: (?:com )?(?:minhas )?correcoes)?|correcoes aprendidas)|@o? (?:learned (?:repairs|corrections|fixes)|what you (?:ve )?learned)|@o? (?:correcciones aprendidas|(?:lo )?que aprendiste)|@o? (?:corrections apprises|(?:ce )?que tu as appris)
+lrndel|C|msub:help>lrnsheet|Apagar|(?:@d|esquece) (?:ultima )?(?:correcao|reparacao)(?: aprendida)?|(?:@d|forget) (?:last )?(?:learned )?(?:correction|repair)|(?:@d|olvida) (?:ultima )?correccion(?: aprendida)?|(?:@d|oublie) (?:derniere )?correction(?: apprise)?
+npopen|l|msub:help|Palavras não percebidas|@o? palavras (?:nao percebidas|(?:que )?nao (?:conheces|percebes|percebeste)|desconhecidas)|@o? (?:words (?:not understood|you don t know)|unknown words)|@o? palabras (?:no entendidas|desconocidas|que no conoces)|@o? mots (?:non compris|inconnus|pas compris)
+npcopy|d|msub:help>npopen|Copiar|@c palavras(?: (?:nao percebidas|(?:que )?nao conheces|desconhecidas))?|@c (?:unknown )?words|@c palabras(?: desconocidas)?|@c mots(?: inconnus)?
+npclear|C|msub:help>npopen|Esvaziar|@d (?:lista )?palavras(?: (?:nao percebidas|desconhecidas))?|(?:@d|empty|clear) (?:words list|list words|unknown words|words)|(?:@d|vacia) (?:lista )?palabras|(?:@d|vide) (?:liste )?mots
+feedback|l|msub:help|Enviar opinião|(?:@a|@p|@m|escrever)? (?:opiniao|sugestao|comentario|reclamacao)|(?:(?:@p|give|write|leave) )?(?:feedback|suggestion|comment|opinion)|(?:@p|dar|escribir)? (?:opinion|sugerencia|comentario)|(?:@p|donner|ecrire)? (?:avis|suggestion|commentaire|opinion)
+nanosheet|l|msub:help|Compreensão avançada|@o? (?:compreensao avancada|inteligencia(?: (?:telemovel|artificial))?|gemini(?: nano)?)|@o? (?:advanced understanding|phone intelligence|gemini(?: nano)?)|@o? (?:comprension avanzada|inteligencia(?: telefono)?|gemini(?: nano)?)|@o? (?:comprehension avancee|gemini(?: nano)?)
+nanodl|c|msub:help>nanosheet|Descarregar o modelo|@l (?:modelo(?: telemovel)?|gemini(?: nano)?)|@l (?:model|gemini(?: nano)?)|@l (?:modelo|gemini(?: nano)?)|@l (?:modele|gemini(?: nano)?)
+nanotest|l|msub:help>nanosheet|Testar|(?:testa|testar|experimenta) (?:modelo(?: telemovel)?|gemini(?: nano)?)|(?:test|try) (?:model|gemini(?: nano)?)|(?:prueba|probar) (?:modelo|gemini(?: nano)?)|(?:teste|tester) (?:modele|gemini(?: nano)?)
+srvdiag|l|msub:help|Diagnóstico do servidor|(?:@k (?:servidor(?: funciona)?|ligacao(?: servidor)?)|@o? diagnostico servidor)|(?:@k (?:server(?: works)?|connection|server connection)|@o? server (?:diagnosis|diagnostics))|(?:@k (?:servidor(?: funciona)?|conexion(?: servidor)?)|@o? diagnostico servidor)|(?:@k (?:serveur(?: marche)?|connexion(?: serveur)?)|@o? diagnostic serveur)
+srvcopy|d|msub:help>srvdiag|Copiar diagnóstico|@c diagnostico servidor|@c server (?:diagnosis|diagnostics)|@c diagnostico servidor|@c diagnostic serveur
+cxopen|l|msub:help|Caixa negra|@o? caixa (?:negra|preta)|@o? black box|@o? caja negra|@o? boite noire
+cxsel|l|msub:help>cxopen|Tudo|@o tudo caixa (?:negra|preta)|@o (?:all|everything) black box|@o todo caja negra|@o tout boite noire
+cxsel:!|l|msub:help>cxopen|Erros|@o (?:so )?erros(?: caixa (?:negra|preta))?|@o (?:only )?(?:errors(?: black box)?|black box errors)|@o (?:solo )?errores(?: caja negra)?|@o (?:seulement )?erreurs(?: boite noire)?
+cxcopy|d|msub:help>cxopen|Copiar|@c caixa (?:negra|preta)|@c black box|@c caja negra|@c boite noire
+cxshare|d|msub:help>cxopen|Partilhar|@p caixa (?:negra|preta)|@p black box|@p caja negra|@p boite noire
+cxclear|C|msub:help>cxopen|Esvaziar|@d caixa (?:negra|preta)|(?:@d|empty|clear) black box|(?:@d|vacia) caja negra|(?:@d|vide|vider) boite noire
+updcheck|l|msub:help|Procurar atualizações|(?:procura|procurar|busca|ha|@k|ve) (?:se (?:ha )?)?(?:atualizacoes|atualizacao|versao nova|nova versao|versoes novas)|(?:(?:(?:check|look|find|search|any) )updates?|updates|(?:(?:check|look|find|search|any) )?(?:new version|is there new version))|(?:(?:busca|buscar|hay) )?(?:actualizaciones|actualizacion|version nueva|nueva version)|(?:(?:cherche|chercher|y a t il) )?(?:mises? jour|nouvelle version)
+updnow|C|msub:help|Atualizar|(?:atualiza|atualizar|instala|instalar)(?: (?:ja|versao nova|nova versao|atualizacao))?|(?:update|install (?:update|new version))|(?:actualiza|actualizar|instala (?:actualizacion|version nueva|nueva version))|(?:mets jour|mettre jour|mise jour|installe (?:mise jour|nouvelle version))
+apkupd|d|msub:help|Atualizar|@l (?:versao nova|nova versao|atualizacao)|@l (?:new version|update)|@l (?:version nueva|nueva version|actualizacion)|@l (?:nouvelle version|mise jour)
+apkallow|d||Abrir definições|(?:deixa|permite|autoriza|permitir) (?:instalar|instalacao)(?: (?:versao nova|apps))?|(?:allow|let) install(?:ing|ation)?(?: new version)?|(?:permite|deja) instalar(?: version nueva)?|(?:autorise|permets) installation(?: nouvelle version)?`;
+const VA_V = {
+  pt: { o: 'abre|abrir|abra|mostra|mostrar|mostre|ver|ve|vai|vamos|ir|leva|entra|entrar|passa|passar|volta|voltar|onde esta|onde estao|onde fica|consulta|consultar|ensina|le|ler|da|quais sao|mudar', n: 'liga|ligar|ativa|ativar|activa|poe|por|ponha|mete|meter|usa|usar|mostra|mostrar|ver|coloca|colocar|bota|abre|abrir|receber|muda|mudar', f: 'desliga|desligar|desativa|desativar|desactiva|tira|tirar|esconde|esconder|para|parar|nao|nao ver|nao mostres|nao mostrar|remove|sai|sair|acaba com', d: 'apaga|apagar|elimina|eliminar|remove|remover|limpa|limpar|esvazia|esvaziar|deita fora|tira|tirar|exclui|excluir|deleta|deletar', c: 'copia|copiar', p: 'partilha|partilhar|envia|enviar|manda|mandar|compartilha|compartilhar', m: 'faz|fazer|cria|criar|gera|gerar|prepara|preparar|tira|da|dar|monta', s: 'muda|mudar|poe|por|ponha|altera|alterar|troca|trocar|escolhe|escolher|define|definir|passa|passar|usa|usar|mete|meter|coloca|colocar|bota|corrige|corrigir', a: 'adiciona|adicionar|acrescenta|acrescentar|junta|juntar|regista|registar|registra|registrar|aponta|apontar|marca|marcar|cria|criar|anota|anotar|escreve|escrever|poe|por|nova|novo|abre|faz|fazer', r: 'recupera|recuperar|repoe|repor|restaura|restaurar', l: 'descarrega|descarregar|baixa|baixar|instala|instalar|transfere|transferir|saca', k: 'verifica|verificar|testa|testar|ve se|ve|ver se|ver|experimenta|experimentar|analisa|confirma se|abre|mostra|faz', e: 'corrige|corrigir|edita|editar|muda|mudar|altera|alterar|emenda|emendar|acerta|acertar' },
+  en: { o: 'open|show|see|view|go|go back|take|where is|where are|bring up|read|give', n: 'turn on|switch on|enable|use|show|activate|put on|set|make|change|get|receive', f: 'turn off|switch off|disable|hide|stop|deactivate|don t show|no more|remove', d: 'delete|remove|erase|clear|empty|discard', c: 'copy', p: 'share|send', m: 'make|create|generate|prepare|give', s: 'change|set|switch|put|make|choose|use|pick|fix', a: 'add|log|record|create|new|write|make|note', r: 'recover|restore|bring back|get back', l: 'download|install|get', k: 'check|test|try|verify|see if|run', e: 'edit|fix|correct|change' },
+  es: { o: 'abre|abrir|muestra|mostrar|ensena|ver|ve|ir|lleva|entra|vuelve|pasa|donde esta|donde estan|lee|leer|da|dame|cambiar', n: 'activa|activar|enciende|encender|pon|poner|usa|usar|muestra|cambia|cambiar|recibir', f: 'desactiva|desactivar|apaga|apagar|quita|quitar|oculta|ocultar|esconde|para|no', d: 'borra|borrar|elimina|eliminar|quita|vacia|vaciar|limpia', c: 'copia|copiar', p: 'comparte|compartir|envia|enviar|manda|mandar', m: 'haz|hacer|crea|crear|genera|prepara|da|dame', s: 'cambia|cambiar|pon|poner|elige|elegir|usa|usar|define|corrige|pasa', a: 'anade|anadir|agrega|agregar|registra|registrar|apunta|apuntar|crea|crear|anota|anotar|marca|nuevo|nueva', r: 'recupera|recuperar|restaura|restaurar|repon', l: 'descarga|descargar|instala|instalar|baja', k: 'comprueba|comprobar|verifica|prueba|probar|mira si|revisa', e: 'edita|editar|corrige|corregir|cambia|cambiar|modifica|modificar' },
+  fr: { o: 'ouvre|ouvrir|montre|montrer|voir|va|aller|reviens|retourne|passe|emmene|ou est|ou sont|affiche|lis|donne|changer', n: 'active|activer|allume|mets|mettre|utilise|affiche|montre|recevoir', f: 'desactive|desactiver|eteins|enleve|enlever|masque|masquer|cache|cacher|arrete|arreter|pas', d: 'supprime|supprimer|efface|effacer|enleve|vide|vider', c: 'copie|copier', p: 'partage|partager|envoie|envoyer', m: 'fais|faire|cree|creer|genere|prepare|donne', s: 'change|changer|mets|mettre|choisis|choisir|utilise|passe|modifie|corrige', a: 'ajoute|ajouter|note|noter|enregistre|cree|creer|marque|nouveau|nouvelle|nouvel', r: 'recupere|recuperer|restaure|restaurer|retablis', l: 'telecharge|telecharger|installe|installer', k: 'verifie|verifier|teste|tester|essaie|controle|regarde si', e: 'modifie|modifier|corrige|corriger|change|changer|edite' }
+};
+// What a clause loses before it is compared: articles, "por favor", "quero", "hum". j: what joins two orders; no: what takes back the one before.
+const VA_CUT = {
+  pt: { s: 'o a os as um uma uns umas me mim lhe lho la lo de do da dos das em no na nos nas para pra pro pros ao à aos às este esta estes estas esse essa este aquele aquela meu minha meus minhas nosso nossa ja já agora entao ai aí ca lá podes pode podias consegues consegue poderias quero queria queriamos gostava gostaria preciso precisava vou app aplicacao hum hm hmm ah ahn eh uh olha olhe ok okay bem bom pronto pa tipo assim voce você outra-vez te ti', j: 'e depois tambem', no: 'nao espera|nao|alias|ou melhor|quer dizer|quero dizer|digo|afinal|desculpa|enganei me|perdao|espera', off: 'esquece|deixa estar|nao e preciso|deixa la|esquece isso' },
+  en: { s: 'the a an my our me us please to of for in at with this these now just can could you would i want need d like let lets s hey ok okay so um uh er erm app thanks then it', j: 'and then also plus', no: 'no wait|no|sorry|i mean|actually|rather|wait|make that', off: 'never mind|forget it|cancel that|scrap that' },
+  es: { s: 'el la los las un una unos unas me mi mis tu de del al a en para por favor porfa este esta ese esa ahora ya app aplicacion quiero quisiera necesito puedes podrias puede eh em mm pues vale oye mira bueno ok lo le con es se', j: 'y e despues luego tambien', no: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera', off: 'olvidalo|dejalo|no hace falta' },
+  fr: { s: 'le la les l un une des du de d a au aux en dans sur pour moi me m mon ma mes notre s il vous te plait stp svp ce cette cet maintenant app application appli je j veux voudrais peux pourrais tu aimerais aimerai besoin ai euh heu ben bah alors ok bon merci on y est c', j: 'et puis ensuite aussi', no: 'non attends|non|pardon|plutot|je veux dire|enfin|attends', off: 'laisse tomber|oublie ca|pas la peine' }
+};
+const VA_GO = {
+  pt: 'aumenta|aumentar|diminui|diminuir|reduz|avisa|avisar|lembra|lembrar|recua|recuar|avanca|avancar|anda|guarda|guardar|escurece|mantem|manter|deixa|deixar|repete|repetir|agenda|agendar|procura|procurar|atualiza|atualizar|sincroniza|sincronizar|convida|convidar|anula|anular|desfaz|desfazer|cancela|cancelar|continua|continuar|tenta|tentar|fecha|fechar|fala|falar|exporta|exportar|importa|importar|esquece|sou',
+  en: 'increase|decrease|enlarge|remind|keep|let|repeat|book|schedule|search|look|find|update|sync|synchronize|synchronise|invite|undo|cancel|continue|try|close|speak|export|import|forget|store|save|mark|don t',
+  es: 'aumenta|aumentar|agranda|reduce|avisa|avisame|recuerda|retrocede|avanza|guarda|guardar|manten|deja|repite|repetir|agenda|agendar|busca|buscar|actualiza|actualizar|sincroniza|sincronizar|invita|anula|anular|deshaz|deshacer|cancela|continua|intenta|cierra|habla|exporta|importa|olvida|pide|pedir|programa|soy',
+  fr: 'agrandis|agrandir|augmente|diminue|reduis|previens|rappelle|recule|avance|garde|garder|laisse|repete|repeter|refais|cherche|chercher|synchronise|synchroniser|invite|annule|annuler|continue|essaie|ferme|parle|exporte|importe|oublie|prends|prendre|conserve|suis'
+};
+const VA_KIND = { pt: { nappy: 'fraldas?', breast: 'mamadas?|mama|peito', bottle: 'biberao|biberoes|mamadeira', sleep: 'sono|sesta|soneca', temp: 'temperatura|febre', med: 'medicamento|medicacao|remedio|toma|vitamina', note: 'notas?', pump: 'extracao(?: leite)?', tummy: 'brucos', growth: 'peso|medida', sym: 'sintoma', solid: 'sopa|solidos', '': 'registos?|registros?|entradas?|coisa' }, en: { nappy: 'nappy|nappies|diaper', breast: 'breastfeed|breast feed|feed|nursing', bottle: 'bottle', sleep: 'sleep|nap', temp: 'temperature', med: 'medicine|medication|dose', note: 'note', pump: 'pumping|pump', tummy: 'tummy time', growth: 'weight|measurement', sym: 'symptom', solid: 'solids|solid food', '': 'entry|record|one|log' }, es: { nappy: 'panal(?:es)?', breast: 'toma|pecho', bottle: 'biberon|mamadera', sleep: 'sueno|siesta', temp: 'temperatura|fiebre', med: 'medicamento|medicacion|medicina|remedio', note: 'nota', pump: 'extraccion(?: leche)?', tummy: 'boca abajo', growth: 'peso|medida', sym: 'sintoma', solid: 'solidos|comida', '': 'registro|entrada' }, fr: { nappy: 'couche', breast: 'tetee', bottle: 'biberon', sleep: 'sommeil|sieste', temp: 'temperature|fievre', med: 'medicament', note: 'note', pump: 'tirage|extraction', tummy: 'ventre', growth: 'poids|mesure', sym: 'symptome', solid: 'solides|repas', '': 'entree|enregistrement|note' } };
+const VA_MON = { pt: 'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro', en: 'january february march april may june july august september october november december', es: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre', fr: 'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre' };
+let vaRowsMem = null; const VA_X = {};
+function vaRows() {
+  return vaRowsMem || (vaRowsMem = VA_T.trim().split('\n').map(l => { const f = []; let d = 0, s = ''; for (const c of l) { if (c === '(' || c === '{') d++; else if (c === ')' || c === '}') d--; if (c === '|' && !d) { f.push(s); s = ''; } else s += c; } f.push(s); const [k, how, via, name, ...p] = f, m = /^([^:=]+)(?::([^=]*))?(?:=(.*))?$/.exec(k); return { k, how, via: via ? via.split('>') : [], name, p, a: m[1], v: m[2], val: m[3] }; }));
+}
+const vaRow = k => vaRows().find(r => r.k === k);
+const vaEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Names that are only known on this phone: who logs, the medicines.
+function vaNames(o) {
+  const F = L => L.filter(Boolean).map(x => [vaFlat(x), x]); const W = o.who || (typeof carers === 'function' ? carers() : ['Pai', 'Mãe']), M = o.meds || (typeof S === 'function' ? S().meds.filter(m => m.name).map(m => m.name) : []);
+  const w = F(W), extra = { Pai: 'dad daddy papa', 'Mãe': 'mae mum mom mummy mama maman' }; for (const n of W) for (const e of (extra[n] || '').split(' ').filter(Boolean)) w.push([e, n]); if (typeof tr === 'function') for (const n of W) w.push([vaFlat(tr(n)), n]);
+  const m = F(M); for (const [f, x] of m.slice()) if (/^vitamina /.test(f)) m.push([f.replace(/^vitamina/, 'vitamin'), x], [f.replace(/^vitamina/, 'vitamine'), x]);
+  return { w, m };
+}
+const vaFlat = s => vaFold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function vaRegs(lc) {
+  if (VA_X[lc]) return VA_X[lc]; const i = ['pt', 'en', 'es', 'fr'].indexOf(lc), V = VA_V[lc], kinds = Object.values(VA_KIND[lc]).join('|');
+  const cut = new Set(VA_CUT[lc].s.split(' ').map(vaFold));
+  const L = vaRows().filter(r => r.p[i]).map(r => {
+    const cap = []; let s = r.p[i].replace(/((?:(?<=^|[|:])\(\?:(?! )[^()]*\))|\(\?:@[a-z](?:\|@[a-z])*\)|@[a-z])\? /g, (m, g) => '(?:' + g + ' )?').replace(/@([a-z])/g, (m, x) => '(?:' + V[x] + ')')
+      .replace(/ \{x\}$/, '{x}').replace(/\{([a-z]+)\}/g, (m, x) => { cap.push(x); return x === 'n' ? '(\\d+(?:[.,]\\d+)?)' : x === 'x' ? '(?: (.+))' : x === 'k' ? `(${kinds})` : x === 't' ? '(\\d{1,2}(?:[:h]\\d\\d)?(?: (?:meia|media|30|15|45))?)(?: (?:horas?|h|am|pm))?' : x === 'kg' ? '(\\d+(?:[.,]\\d+)?(?: (?:quilos?|kg|kilos?))?(?: \\d{1,3})?)(?: (?:gramas?|gramos?|grams?|grammes?|quilos?|kg|kilos?))?' : x === 'cm' ? '(\\d+(?:[.,]\\d+)?)(?: (?:cm|centimetros?|centimetres?|centimeters?))?' : x === 'd' ? `(\\d{1,2} (?:${VA_MON[lc].split(' ').join('|')})(?: \\d{4})?|(?:${VA_MON[lc].split(' ').join('|')}) \\d{1,2}(?: \\d{4})?)` : `(\\u0001${x})`; });
+    // the verbs keep a word that was cut from the sentence ("faz favor", "s il"): the same cut is made here
+    return { r, cap, s };
+  });
+  return VA_X[lc] = { L, cut, re: null, key: '' };
+}
+function vaReady(lc, N) {
+  const X = vaRegs(lc), key = JSON.stringify([N.w, N.m]); if (X.re && X.key === key) return X; X.key = key; const alt = L => L.length ? [...new Set(L.map(x => x[0].split(' ').filter(w => !X.cut.has(w)).join(' ') || x[0]))].sort((a, b) => b.length - a.length).map(vaEsc).join('|') : '\\u0002';
+  X.re = X.L.map(x => new RegExp('^(?:' + (/\u0001|\\u0001/.test(x.s) ? x.s.replace(/\\u0001w/g, alt(N.w)).replace(/\\u0001m/g, alt(N.m)) : x.s) + ')$')); return X;
+}
+const VA_PLEASE = / (se faz favor|faz favor|por favor|por favor|porfa|s il (?:vous|te) plait)(?= )/g;
+// The words of a sentence, those that count, with the numbers in figures.
+function vaCut(text, lc) {
+  const C = VA_CUT[lc], X = vaRegs(lc), J = new Set(C.j.split(' ').map(vaFold)), D = (typeof NLU_NUM === 'object' && NLU_NUM[lc] || { w: {} }).w, K = [];
+  for (const m of String(text).matchAll(/\d+(?:[:.,h]\d+)?|\p{L}[\p{L}\p{M}]*|\.{2,}|[.,;:!?…]/gu)) {
+    const sep = /^[.,;:!?…]/.test(m[0]), f = sep ? m[0][0] : vaFold(m[0]), low = m[0].toLowerCase(); let n = !sep && D[f] != null && !(/^(?:um|uma|un|una|une|one|a|an)$/.test(f)) ? D[f] : null; if (n === 'x100') n = 100;
+    K.push({ f: n != null ? String(n) : f, i: m.index, j: m.index + m[0].length, sep, join: !sep && J.has(f) && low !== 'é', cut: !sep && n == null && X.cut.has(f) && low !== 'dá' || low === 'é', num: n != null });
+  }
+  for (const m of (' ' + K.map(k => k.f).join(' ') + ' ').matchAll(VA_PLEASE)) { const a = m.index ? (' ' + K.map(k => k.f).join(' ') + ' ').slice(1, m.index + 1).split(' ').length - 1 : 0; for (let q = 0; q < m[1].split(' ').length; q++) K[a + q].cut = true; }
+  for (let k = 0; k + 1 < K.length; k++) if (K[k].num && +K[k].f >= 20 && +K[k].f % 10 === 0) { const q = K[k + 1].join ? k + 2 : k + 1; if (K[q] && K[q].num && +K[q].f < (+K[k].f >= 100 ? 100 : 10)) { K[k].f = String(+K[k].f + +K[q].f); K[k].j = K[q].j; K.splice(k + 1, q - k); k--; } }
+  return K;
+}
+/* The orders in a text, in order: [{ k, a, v, val, x, i, j }]. o: { lc, who, meds }. A verb serves the next one too ("liga o modo simples e
+   as mãos livres"); "não, …" puts right the one before; "esquece" takes it back. rest: what is no order, for the records. */
+function vaParse(text, o) {
+  o = o || {}; const lc = o.lc || vaLc(); text = String(text || '').normalize('NFC'); const out = []; if (!text.trim() || text.length > 4000) { out.rest = text; return out; }
+  const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), C = VA_CUT[lc], n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
+  const words = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep && !K[k].join && (!K[k].cut)) w.push(K[k].f); return w.join(' '); };
+  const full = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep) w.push(K[k].f); return w.join(' '); };
+  // what is only the name of a thing, with no verb, is not an order by itself in three cases: a colour, a day, a boy or a girl told of
+  // ("está roxo", "bom dia"), a name spoken to ("mamou, mãe"), and "que fazer?", that is a call for help. The others are weak: see the end
+  const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
+  // a name alone is somebody being spoken to; "é a Mãe" says who it is
+  const bare = (c, w, i, j) => {
+    if (!c || !weak(w) && !/^(?:a|an|the|o|os|um|uma|el|la|un|una|le|les|une)$/.test(K[i].f)) return c; const raw = full(i, j); // ("a record" is no "record")
+    if (/^(?:setme|setsex)$/.test(c.a) && !/ /.test(w) && !IS.test(K[i].f) || /^(?:setcor|settheme)$/.test(c.a) && !/ /.test(w)) return null;
+    if (c.a === 'about' && /(?:fazer|do|hacer|faire)$/.test(w) && !/\b(?:podes|pode|consegues|consegue|sabes|puedes|puede|sabe|peux|peut|can you|can it|app|aplicacao)\b/.test(raw)) return null;
+    c.weak = true; return c;
+  };
+  const hit = (w, i, j) => { if (!w) return null; for (let q = 0; q < X.L.length; q++) { const m = X.re[q].exec(w); if (m) return bare(vaMade(X.L[q], m, N, lc, (w) => { let k = j, q = w.split(' ').length; while (q && k > i) { k--; if (!K[k].sep && !K[k].join && !K[k].cut) q--; } while (k > i && K[k - 1].cut && !K[k - 1].sep) k--; return text.slice(K[k].i, K[j - 1].j); }), w, i, j); } return null; };
+  const verbs = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr = new RegExp('^(?:' + C.no + ')(?: |$)'), off = new RegExp('^(?:' + C.off + ')$'); let verb = '', last = -1;
+  for (let k = 0; k < n;) {
+    if (K[k].sep || K[k].join || !start(k)) { k++; continue; }
+    const ends = []; for (let j = k + 1; j <= n && ends.length < 4 && j - k <= 24; j++) if (end(j)) ends.push(j); let got = null, e = -1, fix = false, i0 = k;
+    // "não, …": the clause after it, with the verb of the one before, takes its place
+    if (out.length && last >= k - 2) {
+      for (const j of ends) if (off.test(full(k, j))) { out.pop(); got = 'off'; e = j; break; }
+      if (!got) { const m = corr.exec(full(k, Math.min(n, k + 5)) + ' '); if (m) { let c = m[0].trim().split(' ').length; i0 = k + c; while (i0 < n && (K[i0].sep || K[i0].join)) i0++; fix = i0 < n; if (!fix) i0 = k; } }
+    }
+    if (got === 'off') { k = e; last = e; continue; }
+    const E = fix ? [] : ends; if (fix) for (let j = i0 + 1; j <= n && E.length < 4 && j - i0 <= 24; j++) if (end(j)) E.push(j);
+    for (const j of E.slice().reverse()) { const w = words(i0, j), c = paraOff(w, i0, j) || hit(w, i0, j) || verb && !verbs.test(w + ' ') && hit(verb + ' ' + w, i0, j); if (c) { got = c; e = j; const v = verbs.exec(w + ' '); if (v) verb = v[0]; break; } }
+    if (!got) { k = ends.length ? ends[0] : n; continue; }
+    got.i = K[i0].i; got.j = K[e - 1].j; got.text = text.slice(got.i, got.j); if (fix) { const p = out.pop(); got.i = p.i; } out.push(got); k = e; last = e;
+  }
+  // "para as cópias": the word that is mostly a preposition, when it is the first and the verb
+  function paraOff(w, i, j) { return lc === 'pt' && K[i].f === 'para' ? hit('para ' + w, i, j) : null; }
+  // inside a longer talk only what has the verb of an order is one ("ontem", "listen", "é o pai"); and "e ontem?" goes on with a question
+  if (out.some(c => c.weak)) { const left = () => vaRest(text, out.map(c => ({ a: c.i, b: c.j })), lc).replace(/[^\p{L}\p{N}]/gu, ''), first = K.find(k => !k.sep); if (left() || first && first.join) for (let q = out.length - 1; q >= 0; q--) if (out[q].weak) out.splice(q, 1); }
+  out.rest = out.length ? vaRest(text, out.map(c => ({ a: c.i, b: c.j })), lc) : text; return out;
+}
+function vaMade(x, m, N, lc, said) {
+  const c = { k: x.r.k, a: x.r.a, v: x.r.v, val: x.r.val, how: x.r.how };
+  const caps = m.slice(1), vals = {}; x.cap.forEach((n, i) => { if (caps[i] != null && vals[n] == null) vals[n] = caps[i]; });
+  if (vals.w != null) { const w = N.w.find(z => z[0] === vals.w); c.v = w && w[1]; } if (vals.m != null) { const w = N.m.find(z => z[0] === vals.m); c.med = w && w[1]; if (c.a === 'given') c.v = c.med; }
+  if (vals.k != null) for (const k in VA_KIND[lc]) if (new RegExp('^(?:' + VA_KIND[lc][k] + ')$').test(vals.k)) { c.kind = k; break; }
+  if (vals.n != null) c.val = vals.n.replace(',', '.'); if (vals.cm != null) c.val = vals.cm.replace(',', '.');
+  if (vals.kg != null) { const q = /^(\d+(?:[.,]\d+)?)(?:[^\d]+)?(\d{1,3})?$/.exec(vals.kg); let v = q ? parseFloat(q[1].replace(',', '.')) : 0; if (q && q[2]) v += +q[2] / (q[2].length === 3 ? 1000 : q[2].length === 2 ? 100 : 10); if (v > 200) v /= 1000; c.val = String(Math.round(v * 1000) / 1000); }
+  if (vals.t != null) { const q = /^(\d{1,2})(?:[:h](\d\d))?(?: (\S+))?$/.exec(vals.t), mi = q[2] ? +q[2] : q[3] ? /^m/.test(q[3]) ? 30 : +q[3] : 0; c.val = +q[1] < 24 && mi < 60 ? String(q[1]).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }
+  if (vals.d != null) { const M = VA_MON[lc].split(' '), w = vals.d.split(' '), mo = M.findIndex(z => w.includes(z)), nums = w.filter(z => /^\d+$/.test(z)).map(Number), now = new Date(); let y = nums[1] || now.getFullYear(); if (!nums[1] && new Date(y, mo, nums[0]) > now) y--; const d = new Date(y, mo, nums[0]); c.val = d.getMonth() === mo ? [y, String(mo + 1).padStart(2, '0'), String(nums[0]).padStart(2, '0')].join('-') : null; }
+  if (vals.x != null) c.x = said(vals.x); return c;
+}
+// ----- doing it: the same button as the finger -----
+const vaSeen = el => !!el && !el.disabled && (el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null);
+const vaOpen = () => document.body.classList.contains('open'), vaRoot = () => vaOpen() ? $('#sheet') : document;
+const vaWait = ms => new Promise(k => setTimeout(k, ms));
+function vaFind(c) {
+  const R = vaRoot(), q = s => { try { return [...R.querySelectorAll(s)].filter(vaSeen); } catch (e) { return []; } };
+  if (c.a === 'campo') { const [x, y] = String(c.v).split('.'), id = c.v === 'select-one' ? '[data-lc2="lang"]' : x === 'med' ? `[data-m="${y}"]` : `[data-s="${c.v}"],[data-lc="${c.v}"],[data-dev="${c.v}"],#${CSS.escape(c.v)},[data-c="${c.v}"]`; let L = [...R.querySelectorAll(id)].filter(e => vaSeen(e) || vaSeen(e.closest('label'))); if (x === 'med' && c.med) { const m = S().meds.find(z => z.name === c.med); L = L.filter(e => m && e.dataset.mid === m.id); } return L[0] || (c.v === 'import' ? R.querySelector('input[type=file]') : c.v === 'cal' ? R.querySelector('[data-s="cal"]') : null); }
+  const L = q(`[data-a="${c.a}"]`); return (c.v != null ? L.find(e => (e.dataset.v || '') === c.v) : null) || (c.v == null || VA_ANYV.test(c.a) ? L[0] : null) || null;
+}
+const VA_ANYV = /^(?:famcopy|sharecopy|sharesend|sharedel|bkread|backupask|svget|svnew|svnow|svone|babydel|babygo|voskget|voskdel|voskstop|voskwant|lrndel|askex|bag|askalertseen|msopen)$/;
+// These need the button itself, with what is around it; the others do the same from anywhere.
+const VA_BTN = /^(?:askspeak|askmore|handok|askalertseen|bklater|joinretry|pjtry|askadd|askmiss|msopen|msnew|askex|bag|babygo|btcount|sum\w+|voskstop|voskwant|svback|smk)$/;
+const vaStub = c => { const b = document.createElement('button'); b.dataset.a = c.a; if (c.v != null) b.dataset.v = c.v; if (c.a === 'setflag') b.dataset.k = 'simple'; return b; };
+const vaUi = () => ({ nav: [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic, typeof grP !== 'undefined' ? grP : 0, typeof grOff !== 'undefined' ? grOff : 0], ls: ['theme', 'size', 'simple', 'dawn', 'deep', 'handsFree', 'askAlerts', 'askNew', 'awake', 'me', 'milk'].map(k => [k, LS.get(k, null)]), cor: typeof thNow === 'function' ? thNow() : '', me, s: JSON.parse(JSON.stringify(S())), y: scrollY });
+let VU = null, VQ = null; // VU: what the last order changed and can be put back; VQ: an order waiting for "sim"
+function vaPutBack(u) {
+  const n = vaUi(); [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic] = u.nav; if (typeof grP !== 'undefined' && u.nav[8]) { grP = u.nav[8]; grOff = u.nav[9]; if (typeof grReset === 'function') grReset(); }
+  u.ls.forEach(([k, v], i) => { if (JSON.stringify(v) !== JSON.stringify(n.ls[i][1])) { if (v === null) { try { LS.del ? LS.del(k) : LS.set(k, k === 'size' ? '' : k === 'theme' ? 'auto' : k === 'askAlerts' || k === 'askNew' || k === 'deep' ? true : false); } catch (e) { } } else LS.set(k, v); } });
+  if (u.cor && n.cor !== u.cor) thSet(u.cor); me = u.me; const d = {}; for (const k of new Set([...Object.keys(u.s), ...Object.keys(n.s)])) if (JSON.stringify(u.s[k]) !== JSON.stringify(n.s[k])) d[k] = u.s[k]; if (Object.keys(d).length) setS(d, true);
+  document.body.classList.remove('open'); applyTheme(); render(true); scrollTo(0, u.y || 0);
+}
+const vaChanged = (a, b) => JSON.stringify([a.nav, a.ls, a.cor, a.me, a.s]) !== JSON.stringify([b.nav, b.ls, b.cor, b.me, b.s]);
+const vaTitle = c => c.v && /^(?:setme|setshift)$/.test(c.a) ? c.v : c.med && c.a === 'given' ? c.med : tr((vaRow(c.k) || {}).name || c.a);
+function vaMsg(t, undo) { const el = $('#toast'); el.innerHTML = `<span data-t>${esc(t)}</span>` + (undo ? '<button data-a="vaback">Anular</button>' : ''); trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), undo ? 7000 : 5000); return t; }
+// Asks before doing it, on a sheet of its own; "sim" and "não" are heard there too.
+function vaAskFirst(c) { return new Promise(res => { VQ = { c, res }; const v = c.val != null && c.val !== '1' && c.val !== '0' ? ': ' + c.val : c.a === 'campo' && c.val === '0' ? ': ' + tr('Desligar') : ''; openSheet(`<h3>${esc(vaTitle(c) + v)}<button class="btn sm" data-a="vano">Fechar</button></h3><p data-t>${esc(tx('Ouvi: «{a}». Faço isto?', { a: c.text || '' }))}</p><div class="row" style="flex-wrap:wrap"><button class="btn pri" data-a="vayes">Sim, faz</button><button class="btn" data-a="vano">Não</button></div>`); const w = setInterval(() => { if (VQ && VQ.res === res && !($('#sheet [data-a="vayes"]') && vaOpen())) { VQ = null; res(false); } if (!VQ || VQ.res !== res) clearInterval(w); }, 400); }); }
+function vaPoint(el) { // the phone only lets a finger do it: the button is shown and said
+  el.scrollIntoView({ block: 'center' }); const box = el.closest('label') || el, was = box.style.outline; box.style.outline = '3px solid var(--action)'; box.style.outlineOffset = '3px'; setTimeout(() => { box.style.outline = was; box.style.outlineOffset = ''; }, 12e3); try { el.focus({ preventScroll: true }); } catch (e) { }
+}
+async function vaPath(c) {
+  const R = vaRow(c.k); if (!R || !R.via.length || vaFind(c)) return; document.body.classList.remove('open');
+  for (const s of R.via) {
+    const [a, v] = s.split(':'), t = { k: s, a, v }; if (a === 'msub') A.tab({ v: 'more' }); const b = /^(?:tab|sub|hsub|msub|asub)$/.test(a) ? null : vaFind(t);
+    if (vaRow(s) && vaRow(s).via.length && !b && !/^(?:tab|msub)$/.test(a)) await vaPath({ ...t });
+    const el = /^(?:tab|sub|hsub|msub|asub)$/.test(a) ? null : vaFind(t) || await vaSoon(t, 800); if (el) el.click(); else if (typeof A[a] === 'function') try { await A[a](vaStub(t).dataset, vaStub(t)); } catch (e) { } await vaWait(30);
+  }
+}
+async function vaSoon(c, ms) { for (let i = 0; i * 60 < ms; i++) { const el = vaFind(c); if (el) return el; await vaWait(60); } return null; }
+function vaField(c, el) {
+  if (el.type === 'checkbox') { const on = c.val !== '0'; if (el.checked === on) return 'same'; el.checked = on; } else if (c.val == null) return 'open'; else { if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === c.val)) return 'open'; el.value = /^(?:bw|bl)$/.test(c.v) ? nShow(+c.val) : el.dataset.num != null && typeof nShow === 'function' ? nShow(+c.val) : c.val; }
+  el.dispatchEvent(new Event('change', { bubbles: true })); return 'ok';
+}
+// What a tap alone does not say: which record, what was undone.
+const VA_DO = {
+  undo() {
+    const t = $('#toast.on [data-a="undo"], #toast.on [data-a="vaundo"], #toast.on [data-a="lgundo"], #toast.on [data-a="vaback"]'); if (t) { t.click(); return ''; }
+    if (VT && VT.did.some(d => d.ok && !d.undone && !d.quiet) && Date.now() - VT.t0 < 6e5) { EXTRA_ACTIONS.vaundo({}); return ''; } if (VU) { const u = VU; VU = null; vaPutBack(u); return tr('Anulado'); }
+    const L = LS.get('lgLast', []).filter(id => { const r = recs.get(id); return r && !r.x && Date.now() - r.u < 6e5; }); if (L.length) { EXTRA_ACTIONS.lgundo(); return ''; } return VA_DO.delask({});
+  },
+  lgundo() { return VA_DO.undo(); },
+  last(kind) { const ok = r => !kind ? true : kind === 'bottle' || kind === 'breast' || kind === 'solid' ? r.k === 'feed' && r.m === kind : r.k === kind; return [...recs.values()].filter(r => !r.x && r.ts && EVENT_KINDS.includes(r.k) && ok(r) && r.ts <= Date.now() + 6e4).sort((a, b) => b.ts - a.ts)[0]; },
+  edit(c) { const r = VA_DO.last(c.kind); if (!r) return tr('Não há nenhum registo desses.'); A.edit(Object.assign(vaStub({ a: 'edit' }).dataset, { id: r.id })); return ''; },
+  delask(c) { const m = VA_DO.edit(c); if (m) return m; const b = $('#sheet [data-a="delask"]'); if (b) b.click(); return ''; },
+  dawn(c) { const off = new RegExp('^(?:' + VA_V[vaLc()].f + ')(?= )').test(vaFold(c.text || '').trim()), on = !!LS.get('dawn', false); if (off !== on && c.text) return tr(on ? 'O ecrã de madrugada já está aberto.' : 'O ecrã de madrugada já está fechado.'); A.dawn(); return null; }
+};
+/* One order. Says how it went: '' when the app itself says or shows it. */
+async function vaRun(c) {
+  const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (!me) return tr('Diz primeiro quem está a registar.');
+  if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size;
+  if (R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) return vaMsg(tr('Não mudei nada.')); document.body.classList.remove('open'); }
+  if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v, false); return ''; } // (the sheet of the medicines, with its own confirmation)
+  if (R.how === 'w' && VA_DO[c.a]) { const m = VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
+  else {
+    await vaPath(c); let el = vaFind(c); if (!el && R.via.length) el = await vaSoon(c, 1200); const no = () => vaMsg(tx('Agora não dá: {a}', { a: vaTitle(c) }));
+    if (c.a === 'addq') { const i = $('#qtext'); if (!i || !c.x) return no(); i.value = c.x; A.addq(); return vaMsg(tr('Pergunta guardada para a consulta')); }
+    if (c.a === 'campo') { if (!el) return no(); const r = R.how === 'd' ? 'open' : vaField(c, el); if (r === 'open') { vaPoint(el); return vaMsg(R.how === 'd' ? tx('Toca em «{a}»: isto só se faz com o dedo.', { a: vaTitle(c) }) : tx('Escreve aqui: {a}', { a: vaTitle(c) })); } if (r === 'same') return vaMsg(tx('Já estava assim: {a}', { a: vaTitle(c) })); await vaWait(30); }
+    else if (R.how === 'd') { if (!el) return no(); vaPoint(el); return vaMsg(tx('Toca em «{a}»: isto só se faz com o dedo.', { a: (el.textContent || '').trim().slice(0, 40) || vaTitle(c) })); }
+    else if (el) el.click(); else if (/^[cC]$/.test(R.how) && !/^(?:q|famask|demo|updnow|unsync)$/.test(c.a) || VA_BTN.test(c.a) || typeof A[c.a] !== 'function') return no(); else try { const b = vaStub(c); await A[c.a](b.dataset, b); } catch (e) { return no(); }
+    await vaWait(60);
+  }
+  const now = vaUi(); if (vaChanged(was, now)) VU = was; if (vaOpen()) return ''; const t = $('#toast'); if (t.classList.contains('on') && t.querySelector('button')) return ''; if (recs.size !== n0 && !vaChanged(was, now)) return '';
+  const v = c.a === 'campo' && c.val === '0' ? ' · ' + tr('Desativado') : c.a === 'campo' && c.val === '1' ? ' · ' + tr('Ativado') : c.a === 'campo' && c.val != null ? ' · ' + c.val : ''; return vaMsg(vaTitle(c) + v, vaChanged(was, now));
+}
+// The orders one after the other: one that opens a sheet is finished, or closed, before the next one; the records are read last.
+let vaBusy = null;
+async function vaQueue(L, rest, voice) {
+  const my = vaBusy = {}; let m = ''; for (let i = 0; i < L.length; i++) { try { m = await vaRun(L[i]); } catch (e) { micLog('error', 'ordem: ' + e.message); m = vaMsg(tr('Não consegui fazer isso.')); } if (vaBusy !== my) return; if (vaOpen() && (i < L.length - 1 || rest)) { vaFoot(voice, true); while (vaOpen()) { await vaWait(200); if (vaBusy !== my) return; } } }
+  vaBusy = null; if (rest) return lgSubmit(rest, voice); vaFoot(voice, false, m);
+}
+// After an order: the sheet can be answered by voice; with "Mãos livres" it is read and the answer is listened to at once.
+function vaFoot(voice, more, m) {
+  const sh = $('#sheet'); if (vaOpen() && voice && !cvRun && !sh.querySelector('.mic,[data-a="vafala"],[data-a="vamic"],[data-a="vfmic"],[data-a="lgwmic"],[data-a="cvstop"]')) sh.insertAdjacentHTML('beforeend', `<button class="btn wide" style="margin-top:.8rem" data-a="vafala">${esc(tr('Responder a falar'))}</button>`);
+  if (!voice || !LS.get('handsFree', false) || cvRun || VA_NOLOOP) return; const h = vaOpen() && sh.querySelector('h3'), say = m || (h ? h.firstChild.textContent : ''); (say ? lgSay(say) : Promise.resolve()).then(() => { if (micCur || cvRun) return; if (vaOpen()) EXTRA_ACTIONS.vafala(); else micStart({ btn: $('#lbar .mic'), quiet: true, onEnd(t) { if (t && t.trim()) lgSubmit(t, true); } }); });
+}
+let VA_NOLOOP = false; // (tests)
+/* From lgSubmit, lgTalk and the assistant. true: there were orders and this file goes on with them, and with the rest. */
+function vaOrders(text, o) {
+  if (!vaTableOn()) return false; const L = vaParse(text); if (!L.length) return false;
+  // a sign of alarm said with it comes first and alone; and "apaga a última fralda" already has its own sheet (corrigir.js)
+  if (L.rest && typeof nluParse === 'function' && nluParse(L.rest, null, { vocab: {} }).intent === 'alarm') return false; if (L.every(c => /^(?:delask|edit)$/.test(c.a)) && typeof scOpen === 'function') { let s = false; try { s = scOpen(text, !!(o && o.voice)); } catch (e) { } if (s) return true; }
+  micLog('ordem', L.map(c => c.k).join(' ')); vaQueue(L, L.rest, !!(o && o.voice)); return true;
+}
+const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
+// ----- what is said to an open sheet -----
+const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame'], VA_NO = ['vano', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close'];
+const vaLabel = e => vaFlat(e.getAttribute('aria-label') || '') ? [vaFlat(e.getAttribute('aria-label') || ''), vaFlat(e.textContent)] : [vaFlat(e.textContent)];
+const VA_NTH = { pt: ['1|primeir[oa]', '2|segund[oa]', '3|terceir[oa]', '4|quart[oa]', '5|quint[oa]', 'ultim[oa]'], en: ['1|first|first one', '2|second|second one', '3|third|third one', '4|fourth|fourth one', '5|fifth|fifth one', 'last|last one'], es: ['1|primer[oa]?', '2|segund[oa]', '3|tercer[oa]?', '4|cuart[oa]', '5|quint[oa]', 'ultim[oa]'], fr: ['1|premiere?', '2|deuxieme|seconde?', '3|troisieme', '4|quatrieme', '5|cinquieme', 'derniere?'] };
+const VA_TAP = { pt: 'carrega|carregar|toca|tocar|clica|clicar|escolhe|seleciona|aperta', en: 'tap|press|click|choose|select|hit', es: 'pulsa|pulsar|toca|tocar|haz clic|elige|selecciona|dale', fr: 'appuie|appuyer|touche|clique|choisis|selectionne' };
+// The button whose name was said: the whole name, or its words in order at the start when only one button begins like that.
+function vaNamed(text, lc) {
+  const strip = s => { const K = vaCut(s, lc).filter(k => !k.sep); return (K.some(k => !k.cut && !k.join) ? K.filter(k => !k.cut && !k.join) : K).map(k => k.f).join(' '); }, tap = new RegExp('^(?:' + VA_TAP[lc] + ')(?: |$)'), t0 = strip(vaFlat(text)), t = t0.replace(tap, '').trim(); if (!t) return null;
+  const B = [...vaRoot().querySelectorAll('[data-a], label.tog, input[type=submit]')].filter(vaSeen).filter(e => !/^(?:vafala|vfmic|lgmic|vamic)$/.test(e.dataset.a || '')), N = B.map(e => vaLabel(e).map(strip).filter(Boolean)); let i = N.findIndex(L => L.includes(t)); if (i < 0 && t.length >= 4) { const M = N.map((L, k) => L.some(l => l.startsWith(t + ' ')) ? k : -1).filter(k => k >= 0); if (M.length === 1) i = M[0]; } return i < 0 ? null : B[i];
+}
+function vaHearSheet(text) {
+  text = String(text || '').trim(); if (!text) return; const lc = vaLc(); if (lgTox(text, { voice: true })) return;
+  if (VT && VT.qs.length && $('#valive') && !$('#sheet [data-a="lgsave"]')) return vaHear(text); if (typeof lgW !== 'undefined' && lgW && lgW.cur && $('#sheet [data-a="lgwskip"]')) return lgwHear(text);
+  const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
+  const pick = L => { for (const a of L) { const b = [...$('#sheet').querySelectorAll(`[data-a="${a}"]`)].filter(vaSeen); if (b.length) return b[0]; } return null; };
+  // a list of records or choices: "o segundo", "tira o segundo", "corrige o último", or "sim" when there is only one
+  const said = vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '), dm = new RegExp('^(?:' + VA_V[lc].d + ') ').exec(said), em = !dm && new RegExp('^(?:' + VA_V[lc].e + '|' + VA_TAP[lc] + ') ').exec(said), what = said.slice((dm || em || [''])[0].length).replace(/ (?:regist\w*|registros?|entry|entries|entrees?|one)$/, '');
+  const list = [...$('#sheet').querySelectorAll(dm ? '[data-a="lgdel"]' : '[data-a="edit"], [data-a="scalt"], [data-a="lgedit"]')].filter(vaSeen), nth = list.length ? VA_NTH[lc].findIndex(x => new RegExp('^(?:' + x + ')$').test(what)) : -1, one = nth >= 0 ? list[nth === 5 ? list.length - 1 : nth] : yn && only && list.length === 1 && list[0].dataset.a !== 'lgedit' && !pick(VA_YES) ? list[0] : null;
+  if (one) { one.click(); return setTimeout(() => vaFoot(true), 120); }
+  if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { b.click(); return setTimeout(() => vaFoot(true), 120); } }
+  if (draftOn && typeof vfAnswer === 'function' && vfAnswer(text)) return; const L = vaParse(text);
+  if (L.length) { if (draftOn && lgDraft.length) return vaMsg(tr('Primeiro guarda ou fecha o que está aberto.')); document.body.classList.remove('open'); return vaQueue(L, L.rest, true); }
+  vaMsg(tx('Não percebi: «{a}»', { a: text })); vaFoot(true);
+}
+if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
+  vayes() { const q = VQ; VQ = null; if (q) q.res(true); }, vano() { const q = VQ; VQ = null; document.body.classList.remove('open'); if (q) q.res(false); },
+  vaback() { const u = VU; VU = null; $('#toast').classList.remove('on'); if (u) { vaPutBack(u); toast('Anulado'); } },
+  vafala() { micStart({ btn: $('#sheet [data-a="vafala"]'), quiet: true, onEnd(t) { if (t && t.trim() && vaOpen()) vaHearSheet(t); else if (t && t.trim()) lgSubmit(t, true); } }); }
+});
+if (typeof module === 'object' && module.exports) module.exports = { vaEnd, vaRead, vaShow, vaRest, vaFold, VA_W, vaParse, vaRows, vaCut };
