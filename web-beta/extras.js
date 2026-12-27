@@ -375,7 +375,8 @@ function voiceStart() {
 
 // ---------- one-tap actions from the app icon shortcuts and the Android widget (?a=...) ----------
 function quickAction(a) {
-  if (!me) return;
+  if (a === 'mic') { if (VIEWER()) return toast('Este telemóvel está em modo Só ver'); if (!me) return; /* (the first screen asks who is here) */ tab = 'home'; render(true); return cvOpen(); } // the widget's microphone: open, already listening
+  if (!me || VIEWER()) return;
   const map = { wet: { a: 'nappy', v: 'w' }, dirty: { a: 'nappy', v: 'd' }, both: { a: 'nappy', v: 'wd' }, repbottle: { a: 'repbottle' }, vitd: { a: 'med', n: 'vitamina' } };
   if (map[a]) { if (!runCommand(map[a])) toast('Não foi possível registar'); }
   else if (['feed', 'nappy', 'sleep'].includes(a)) A.q({ v: a });
@@ -429,15 +430,18 @@ const lockPlugin = () => nativePlugin('LockCard');
 // 'all': always shown; 'timers': only while something is counting; '': off.
 const lockMode = () => !lockPlugin() || !me || VIEWER() || DEMO ? '' : LS.get('lockCard', false) === true ? 'all' : LS.get('timerNotif', true) !== false ? 'timers' : '';
 const lockOn = () => !!lockMode();
-const counting = st => !!(st.f || st.z || st.t);
+const counting = st => !!(st.f || st.z || st.t || st.l || st.i || st.q); // f breast, z sleep, t tummy, l pumping, i bottle, q kind not said yet; h: which of them are on pause
 const lt = s => unitText(tr(s));
 const otherSide = s => s === 'L' ? 'R' : 'L';
 // What the card needs to know, from the records on this phone.
 function lockNow() {
-  const rf = running('feed'), rs = running('sleep'), rt = running('tummy'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  const now = Date.now(), T = {}; for (const x of tmList(now)) if (!T[x.kind]) T[x.kind] = x;
+  const rf = T.breast && T.breast.r, fs = list('feed').filter(f => !f.tm), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  // the counter starts where the time without the pauses says: what is seen here is what will be written
+  const from = k => T[k] ? now - T[k].ms : 0;
   return {
-    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, t: !!rt, m: 0, n: nextSide() },
-    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0, tummy: rt ? rt.ts : 0 },
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!T.sleep, t: !!T.tummy, l: T.pump ? T.pump.both ? 'B' : T.pump.side : '', i: !!T.bottle, q: !!T['?'], h: ['breast', 'pump', 'bottle', 'tummy', '?'].filter(k => T[k] && T[k].paused).join(), m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: from('breast'), sleep: from('sleep'), tummy: from('tummy'), pump: from('pump'), bottle: from('bottle'), other: from('?') },
     bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
   };
 }
@@ -453,15 +457,22 @@ function lockNext(s, a) {
     case 'sleep': return [{ ...s, z: true }, ['sleep']];
     case 'wake': return [{ ...s, z: false }, []];
     case 'stoptummy': return [{ ...s, t: false }, []];
+    case 'switchpump': return [{ ...s, l: otherSide(s.l) }, []];
+    case 'stoppump': return [{ ...s, l: '' }, []];
   }
   return [s, []];
 }
 // One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
-  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  const top = s.f ? 'breast' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? '?' : '', off = !!top && String(s.h).split(',').includes(top), rest = off ? 'Em pausa. Continua na app.' : ''; // on pause nothing moves here
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', off ? '' : s.f ? 'feed' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? 'other' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.f && off) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', rest, '', [['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
   if (s.f) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
-  if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
+  if (s.l) return [s.l === 'L' ? 'Tirar leite à esquerda' : s.l === 'R' ? 'Tirar leite à direita' : 'Tirar leite dos dois lados', rest, off ? '' : 'pump', [...s.l === 'B' || off ? [] : [['switchpump', s.l === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true]], ['stoppump', 'Terminar', 'Extração terminada', true], nappy]];
+  if (s.i) return ['Biberão a contar', off ? rest : 'Toca para terminar e dizer a quantidade', off ? '' : 'bottle', [nappy]]; // the amount is asked in the app: without it nothing is written
+  if (s.q) return ['Cronómetro por identificar', off ? rest : 'Toca para dizer de que é', off ? '' : 'other', [nappy]];
+  if (s.t) return ['Tempo de bruços', rest, off ? '' : 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
   const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Peito iniciado', true] : ['breastr', 'Mama direita', 'Peito iniciado', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
@@ -491,12 +502,14 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
   switch (a) {
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
-    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
+    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a || cur.b > ts) return false; if (cur.b == null) cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
     case 'stopfeed': { const r = running('feed'); if (!r || ts <= r.segs[0].a) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
-    case 'stoptummy': { const r = running('tummy'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+    case 'stoptummy': { const x = tmRun('tummy'); return !!x && tmStop(x.id, { at: ts }).ok; }
+    case 'switchpump': { const x = tmRun('pump'); return !!x && tmSwitch(x.id, { at: ts }).ok; }
+    case 'stoppump': { const x = tmRun('pump'); return !!x && tmStop(x.id, { at: ts }).ok; }
   }
   return false;
 }
@@ -870,7 +883,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 107;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
-  [107, ["Cronómetros para peito, sono, bruços, tirar leite e biberão"]],
+  [107, ["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "A voz também começa, troca, pausa e termina os cronómetros"]],
   [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase", "Gráficos e resumos também por 14 dias e desde a última consulta. A temperatura traz as tomas de medicação por baixo, e o intervalo entre refeições mostra cada intervalo", "PDF para o pediatra por outra ordem: alertas, medicação, crescimento com percentis, médias, curvas e dia a dia. O resumo abre com seis linhas, e cada uma leva ao seu gráfico", "O botão para ligar ao 112 vem primeiro na ajuda urgente, os erros aparecem junto do campo, nada fica cortado com letra grande, e a app pergunta quando uma mamada passa dos 90 minutos"]],
   [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também", "Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [104, ["Um peso escrito em gramas no campo dos quilos já não fica guardado assim: a app pergunta «Querias dizer 2,715 kg?». O mesmo para o comprimento e o perímetro cefálico. Um valor antigo que não seja possível aparece num aviso, com «Corrigir», e não estraga o gráfico.", "O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar.", "Se disseres ou escreveres que o bebé bebeu lixívia ou detergente, ou engoliu uma pilha, a app mostra logo o número de emergência.", "Se uma frase tiver mais do que ficou nos registos, a app diz o que falta antes de guardares."]],

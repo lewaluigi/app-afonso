@@ -1,0 +1,73 @@
+'use strict';
+/* T-107v35 a T-107v40 e T-107v48: os cronómetros pela voz, na app a correr, com o reconhecimento do Android imitado palavra a palavra.
+   As frases sem página estão em tests/voz/acoes/. Uso: node tests/assistente/t107-voz.test.js [url]   SO=<caso>,<caso> */
+const { chromium } = require('playwright'), { ANDROID_TESTES } = require('./apk-falso.js');
+const url = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://127.0.0.1:8767/', SO = (process.env.SO || '').split(',').filter(Boolean);
+let n = 0, bad = 0, caso = ''; const ok = (v, m, x) => { n++; if (!v) { bad++; console.log(`  ✗ T-107v ${caso}: ${m}${x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 600) : ''}`); } };
+const MIN = 60e3, T0 = new Date(2026, 5, 10, 16, 40).getTime();
+(async () => {
+  const b = await chromium.launch();
+  const abre = async (extra) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.clock.install({ time: T0 }); await p.addInitScript(ANDROID_TESTES, { nano: false, vosk: false });
+    await p.addInitScript(x => { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (sessionStorage.getItem('s')) return; s('me', 'Mãe'); s('ver', 9999); s('lang', 'pt'); s('hideInstall', true); s('micExplained', true); for (const k in x) s(k, x[k]); sessionStorage.setItem('s', 1); }, extra || {});
+    await p.goto(url); await p.clock.runFor(1000); await p.evaluate(() => { window.__mode = 'hold'; }); return p;
+  };
+  const grava = async p => { await p.click('#lbar [data-a="lgmic"]'); for (let i = 0; i < 20 && !await p.evaluate(() => !!(micCur && micCur.r && micCur.r.plug)); i++) await p.clock.runFor(100); };
+  // as palavras chegam uma a uma, a cada 400 ms, como no Android; no fim da frase, o resultado final e uma sessão nova
+  const diz = async (p, t, o = {}) => { const w = t.split(' '), ja = o.ja || 0; for (let i = ja + 1; i <= w.length; i++) { await p.clock.runFor(400); await p.evaluate(x => micCur.r.onresult({ results: [Object.assign([{ transcript: x }], { isFinal: false })] }), w.slice(0, i).join(' ')); } if (o.fim) { await p.clock.runFor(300); await p.evaluate(x => { micCur.r.onresult({ results: [Object.assign([{ transcript: x }], { isFinal: true })] }); micCur.r.onsegment({ ms: 3000, err: '' }); }, o.fim === true ? t : o.fim); await p.clock.runFor(600); } };
+  const para = async p => { await p.click('#sheet [data-a="cvstop"]'); await p.clock.runFor(800); };
+  const escreve = async (p, t) => { await p.evaluate(() => { document.body.classList.remove('open'); }); await p.fill('#lgin', t); await p.press('#lgin', 'Enter'); await p.clock.runFor(700); };
+  const conta = p => p.evaluate(() => tmList().map(v => ({ k: v.kind, s: v.side, t: v.start, ms: v.ms, p: v.paused, id: v.id })));
+  const vivos = p => p.evaluate(() => [...recs.values()].filter(r => !r.x && r.ts && !['settings', 'appt', 'mile', 'q'].includes(r.k)).map(r => ({ ...r })));
+  const folha = p => p.evaluate(() => document.body.classList.contains('open') ? document.querySelector('#sheet').innerText : ''), aviso = p => p.evaluate(() => { const t = document.querySelector('#toast'); return t.classList.contains('on') ? t.textContent : ''; });
+  const agora = p => p.evaluate(() => Date.now());
+  const CASOS = {
+    // começa a meio da gravação, com a hora em que se falou, a gravação continua e a transcrição final não o repete
+    async comeca() {
+      const p = await abre(); await grava(p); await p.clock.fastForward(7000); const ini = await agora(p); await diz(p, 'põe um timer para o peito esquerdo'); ok((await conta(p)).length === 0, 'enquanto se fala ainda não começou'); await p.clock.runFor(1500);
+      let c = await conta(p); ok(c.length === 1 && c[0].k === 'breast' && c[0].s === 'L', 'começou o peito esquerdo com a gravação a correr', c); ok(c.length && Math.abs(c[0].t - ini) <= 900, 'conta desde que a pessoa começou a falar', c.length && c[0].t - ini); const t = c.length && c[0].t;
+      ok(await p.evaluate(() => !!cvRun && !!micCur), 'a gravação continua'); ok(/Peito/.test(await folha(p)) && await p.locator('#valive [data-a="vaundo"]').count() === 1, 'vê-se na folha, com Anular');
+      await diz(p, 'põe um timer para o peito esquerdo e mudei a fralda com xixi', { ja: 7, fim: 'Põe um timer para o peito esquerdo e mudei a fralda com xixi.' }); ok((await conta(p)).length === 1, 'os parciais seguintes não o repetem'); await para(p);
+      c = await conta(p); ok(c.length === 1 && c[0].t === t, 'a transcrição final não o repete nem muda a hora', c); const f = await folha(p); ok(/xixi/i.test(f) && !/timer/.test(await p.evaluate(() => lgDraft.map(r => r.text || '').join())), 'a fralda segue para a confirmação', f.slice(0, 200)); ok((await vivos(p)).length === 1, 'nada mais fica guardado sem Guardar');
+      ok(/Peito/.test(f), 'a confirmação mostra o cronómetro que começou'); await p.click('#sheet [data-a="lgsave"]'); await p.clock.runFor(600); const v = await vivos(p); ok(v.length === 2 && v.some(r => r.k === 'nappy' && r.w), 'e guarda-se', v); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close();
+    },
+    // o parcial muda: nunca dois cronómetros, nunca o tipo errado
+    async muda() {
+      let p = await abre(); await grava(p); await diz(p, 'põe um timer para o pei'); await p.clock.runFor(500); ok(!(await conta(p)).length, 'a meio de uma palavra espera'); await diz(p, 'põe um timer para o peito', { ja: 5 }); await p.clock.runFor(1200); let c = await conta(p); ok(c.length === 1 && c[0].k === 'breast', 'o peito, uma vez', c); const t = c[0] && c[0].t;
+      await diz(p, 'põe um timer para o peito não para o sono', { ja: 6, fim: true }); c = await conta(p); ok(c.length === 1 && c[0].k === 'sleep' && c[0].t === t, '«não, para o sono»: muda o tipo e fica a hora', c); await para(p); c = await conta(p); ok(c.length === 1 && c[0].k === 'sleep', 'e fica assim no fim', c); ok(!(await vivos(p)).some(r => r.k === 'feed'), 'sem mamada inventada'); await p.context().close();
+      p = await abre(); await grava(p); await diz(p, 'põe um timer para o peito esquerdo'); await p.clock.runFor(1200); const a = (await conta(p))[0]; await diz(p, 'põe um timer para o peito esquerdo não à direita', { ja: 7, fim: true }); c = await conta(p); ok(c.length === 1 && c[0].s === 'R' && c[0].t === a.t, '«não, à direita»: só a direita, desde o início', c); const v = await vivos(p); ok(v.length === 1 && v[0].segs.length === 1, 'sem um troço à esquerda', v); await p.context().close();
+    },
+    // sem tipo: conta já, pergunta, a resposta mantém a hora; sem resposta fica por identificar
+    async semTipo() {
+      let p = await abre(); await grava(p); await diz(p, 'põe um timer', { fim: true }); let c = await conta(p); ok(c.length === 1 && c[0].k === '?', 'conta já, por identificar', c); const t = c[0].t; ok(/É de quê\?/.test(await folha(p)), 'pergunta «É de quê?»'); await p.clock.fastForward(9000); await diz(p, 'é do peito', { fim: true }); c = await conta(p); ok(c.length === 1 && c[0].k === 'breast' && c[0].t === t, 'a resposta falada mantém a hora de início', c); ok(/De que lado\?/.test(await folha(p)), 'e pergunta o lado'); await p.click('#valive [data-v="0|R"]'); await p.clock.runFor(300); c = await conta(p); ok(c[0].s === 'R' && c[0].t === t, 'o lado por toque', c); await para(p); c = await conta(p); ok(c.length === 1 && c[0].k === 'breast' && c[0].s === 'R' && c[0].t === t, 'fica igual no fim', c); await p.context().close();
+      p = await abre(); await grava(p); await diz(p, 'põe um timer', { fim: true }); await para(p); ok(/É de quê\?/.test(await folha(p)), 'no fim volta a perguntar'); await p.click('#sheet [data-a="close"]'); await p.clock.runFor(300); c = await conta(p); ok(c.length === 1 && c[0].k === '?', 'sem resposta fica por identificar', c); await escreve(p, 'é do sono'); c = await conta(p); ok(c.length === 1 && c[0].k === 'sleep', 'e identifica-se mais tarde', c); await p.context().close();
+    },
+    async comandos() {
+      const p = await abre(); await escreve(p, 'põe um timer para o peito esquerdo que começou há dez minutos'); let c = await conta(p); ok(c.length === 1 && c[0].t === T0 + (await agora(p) - T0) - 700 - 10 * MIN || Math.abs(c[0].t - (await agora(p) - 700 - 10 * MIN)) < 300, 'começou há dez minutos', c); ok(/Anular/.test(await aviso(p)), 'com Anular', await aviso(p));
+      await escreve(p, 'troca de lado'); c = await conta(p); ok(c[0].s === 'R', 'troca de lado', c); await escreve(p, 'pausa'); ok((await conta(p))[0].p, 'pausa'); await p.clock.fastForward(2 * MIN); await escreve(p, 'continua'); ok(!(await conta(p))[0].p, 'continua'); await escreve(p, 'quanto tempo já passou?'); ok(/10 ?m/.test(await aviso(p)), 'quanto tempo', await aviso(p)); ok(await p.evaluate(() => !document.body.classList.contains('open')), 'sem abrir outra folha');
+      await p.clock.fastForward(5 * MIN); await escreve(p, 'parou há três minutos'); ok(!(await conta(p)).length, 'parou'); let v = await vivos(p); ok(v.length === 1 && Math.abs(v[0].end - (await agora(p) - 700 - 3 * MIN)) < 300, 'à hora dita', v); await p.click('#toast [data-a="vaundo"]'); await p.clock.runFor(300); ok((await conta(p)).length === 1, 'Anular volta a contar');
+      await escreve(p, 'cancela o cronómetro'); ok(!(await conta(p)).length && !(await vivos(p)).length, 'cancela'); await escreve(p, 'para o cronómetro'); ok(/nenhum cronómetro/.test(await aviso(p)), 'diz que não há nenhum', await aviso(p)); ok(!(await vivos(p)).length, 'e não inventa registos');
+      await escreve(p, 'avisa-me daqui a 10 minutos'); ok(/Ainda não sei avisar/.test(await aviso(p)) && !(await conta(p)).length, 'um lembrete não é um cronómetro', await aviso(p)); await escreve(p, 'põe um timer de 10 minutos'); ok(!(await conta(p)).length, 'nem um timer de 10 minutos');
+      await escreve(p, 'põe um timer para o sono'); await p.clock.fastForward(MIN); await escreve(p, 'pausa'); ok(/não tem pausa/.test(await aviso(p)) && !(await conta(p))[0].p, 'o sono não tem pausa', await aviso(p)); await escreve(p, 'põe um timer para o sono'); ok(/Já há/.test(await aviso(p)) && (await conta(p)).length === 1, 'um só por tipo', await aviso(p)); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close();
+    },
+    // um relato nunca é um pedido, e os outros caminhos ficam como eram
+    async relatos() {
+      const p = await abre(); for (const t of ['mamou dez minutos na esquerda', 'dormiu das 2 às 5', 'esteve de bruços 5 minutos', 'esqueci-me de pôr o cronómetro', 'vou dormir', 'está a mamar há dez minutos']) { await escreve(p, t); ok(!(await conta(p)).length && !(await vivos(p)).length, 'não começa nem grava: ' + t); }
+      await escreve(p, 'põe um timer para a sesta e dei 5 ml de ben-u-ron'); const f = await folha(p); ok((await conta(p)).length === 1, 'o cronómetro começa'); ok(!(await vivos(p)).some(r => r.k === 'med'), 'o medicamento não se grava sozinho'); ok(/5 ml/.test(f) && /en-?u-?ron/i.test(f), 'e pede a confirmação da dose', f.slice(0, 200));
+      await escreve(p, 'põe um timer para o peito, bebeu lixívia'); ok(/112|venenos/i.test(await folha(p)), 'a emergência vem primeiro', (await folha(p)).slice(0, 200)); await p.context().close();
+    },
+    async anular() {
+      let p = await abre(); await grava(p); await diz(p, 'põe um timer para o peito direito', { fim: true }); await p.click('#valive [data-a="vaundo"]'); await p.clock.runFor(300); ok(!(await conta(p)).length, 'Anular durante a gravação'); await diz(p, 'fez cocó', { fim: true }); ok(!(await conta(p)).length, 'não volta com o que se diz a seguir'); await para(p); ok(!(await conta(p)).length, 'nem com a transcrição final'); await p.context().close();
+      p = await abre(); await grava(p); await diz(p, 'põe um timer para o peito direito', { fim: true }); await p.click('#sheet [data-a="cvcancel"]'); await p.clock.runFor(500); ok((await conta(p)).length === 1, 'cancelar a gravação não perde o cronómetro'); const a = await aviso(p); ok(/cancelada/.test(a) && /Anular/.test(a) && !/Nada foi guardado/.test(a), 'e di-lo', a); await p.context().close();
+    },
+    async perguntas() {
+      const p = await abre(); await escreve(p, 'põe um timer para o biberão'); await p.clock.fastForward(9 * MIN); const fim = await agora(p); await escreve(p, 'para o biberão'); ok(/Quanto bebeu/.test(await folha(p)) && (await conta(p)).length === 1, 'pergunta a quantidade'); await p.clock.fastForward(30000); await p.fill('#vaml', '120'); await p.click('#valive [data-v="0|m"]'); await p.clock.runFor(300); let v = await vivos(p); ok(v.length === 1 && v[0].ml === 120 && Math.abs(v[0].end - fim) < 900, 'e o fim é quando se disse para parar', v);
+      await escreve(p, 'põe um timer para o sono'); await p.clock.fastForward(5 * MIN); await escreve(p, 'põe um timer para o peito esquerdo'); ok(/Acordou\?/.test(await folha(p)), 'com um sono aberto pergunta se acordou', await folha(p)); ok((await conta(p)).length === 2, 'e não o fecha sozinho'); await p.click('#sheet [data-a="close"]'); await escreve(p, 'para'); ok(/Qual dos cronómetros/.test(await folha(p)) && (await conta(p)).length === 2, 'com dois a contar pergunta qual'); await p.click('#valive button:has-text("Peito")'); await p.clock.runFor(300); let c = await conta(p); ok(c.length === 1 && c[0].k === 'sleep', 'para o escolhido', c);
+      await escreve(p, 'cancela o cronómetro'); await escreve(p, 'põe um timer para o peito esquerdo'); await p.clock.fastForward(5 * 60 * MIN); await escreve(p, 'para o cronómetro'); ok(/A que horas acabou/.test(await folha(p)) && (await conta(p)).length === 1, 'esquecido aberto: pergunta a hora e não a inventa', await folha(p)); await escreve(p, 'parou às cinco'); v = (await vivos(p)).filter(r => r.m === 'breast' && r.end); ok(v.some(r => new Date(r.end).getHours() === 17 && new Date(r.end).getMinutes() === 0), 'com a hora dita usa-a', v); await p.context().close();
+    },
+    async soVer() { const p = await abre({ viewer: true }); await p.evaluate(() => vaText('põe um timer para o peito', {})); ok(!(await vivos(p)).length, 'no modo Só ver nada começa'); await p.context().close(); }
+  };
+  for (const k of Object.keys(CASOS)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await CASOS[k](); } catch (e) { bad++; n++; console.log(`  ✗ T-107v ${k}: ${e.message.split('\n')[0]}`, e.stack.split('\n').find(l => /t107-voz/.test(l)) || ''); } }
+  await b.close(); console.log(`Cronómetros pela voz (T-107v): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})();

@@ -52,7 +52,7 @@ async function halfUp() {
     clearTimeout(slow); say();
   }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof pdWait !== 'function' || typeof tmList !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -261,7 +261,7 @@ function list(k) {
     // untouched entries of another country's calendar stay out of sight
     return cache[k] = [...recs.values()].filter(r => r.k === k && !r.x && !(SEED_CAL[r.id] && SEED_CAL[r.id] !== cal && !r.u)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   }
-  return cache[k] || (cache[k] = [...recs.values()].filter(r => r.k === k && !r.x).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+  return cache[k] || (cache[k] = [...recs.values()].filter(r => r.k === k && !r.x && !pdWait(r)).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
 }
 const DEF = {
   name: 'Bebé', dob: '', bw: '', bl: '', gapH: 4, gapWeeks: 8, wetMin: 6, solids: false,
@@ -381,7 +381,7 @@ function alerts() {
     const lf = list('feed')[0];
     if (lf && !running('feed') && t - lf.ts > s.gapH * H) a.push({ id: 'G' + lf.id, lvl: 'info', t: `A última refeição começou há ${dur(t - lf.ts)}`, x: `Lembrete: passaram mais de ${s.gapH}h desde a última refeição.`, notify: 1 });
   }
-  for (const m of medList()) if (m.isDue) a.push({ id: 'M' + m.m.id + day0(t), lvl: 'info', t: `${m.m.name}: está na hora`, x: m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) : 'Ainda não foi dado', med: m.m.id, notify: 1 });
+  for (const m of medList()) if (m.isDue) a.push({ id: 'M' + m.m.id + day0(t), lvl: 'info', t: `${m.m.name}: está na hora`, x: m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) : 'Ainda sem registos', med: m.m.id, notify: 1 });
   return a;
 }
 
@@ -399,7 +399,7 @@ function applyTheme() {
   lookSoon();
 }
 // the bar of the browser is the background of the app, in whatever palette is on
-function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f2f2f7'; }
+function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue(document.documentElement.hasAttribute('data-hoje') ? '--tema' : '--bg').trim() || '#f2f2f7'; }
 let toastT;
 function toast(msg, id, undo) {
   if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
@@ -493,8 +493,8 @@ function render(force) {
   if (!force && ae && $('#view').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
   renderHdr(); lgBar();
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
-  setHtml($('#view'), V && tab === 'home' ? viewerHome() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
-  document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
+  setHtml($('#view'), V && tab === 'home' ? hjViewer() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
+  document.documentElement.toggleAttribute('data-hoje', tab === 'home'); document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
   setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
   tick(); afterRender(); hSync(); lookSoon();
 }
@@ -516,7 +516,7 @@ function afterRender() {
   if (enter) {
     enter = false;
     [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 14)));
-    [...v.querySelectorAll('.quick, .grid2, .tl, .count, .chips'), ...[...v.querySelectorAll('.card')].filter(c => c.querySelector(':scope > .chk'))].forEach(g => [...g.children].forEach((c, k) => c.style.setProperty('--k', Math.min(k, 12))));
+    [...v.querySelectorAll('.grid2, .tl, .count, .chips'), ...[...v.querySelectorAll('.card')].filter(c => c.querySelector(':scope > .chk'))].forEach(g => [...g.children].forEach((c, k) => c.style.setProperty('--k', Math.min(k, 12))));
     v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
     clearTimeout(enterT); enterT = setTimeout(() => v.classList.remove('enter'), 1300);
   }
@@ -526,9 +526,7 @@ function afterRender() {
 }
 function celebrate(k) {
   const v = $('#view');
-  const q = v.querySelector(`.quick [data-v="${k}"]`);
-  if (q) { q.classList.remove('done'); void q.offsetWidth; q.classList.add('done'); setTimeout(() => q.classList.remove('done'), 1000); }
-  v.querySelectorAll(`.stat[data-kind="${k}"], .tile[data-kind="${k}"], .count`).forEach(e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
+    v.querySelectorAll(`.stat[data-kind="${k}"], .hjc[data-kind="${k}"], .count`).forEach(e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
 }
 function themed(fn) { if (document.startViewTransition && motionOK()) { try { const t = document.startViewTransition(fn); for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => { }); } catch (e) { fn(); } } else fn(); }
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -539,33 +537,32 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 let wakeL = null, wakeP = false;
 function wakeTick() {
   if (!('wakeLock' in navigator)) return;
-  const want = LS.get('awake', false) === true && !document.hidden && !!(running('feed') || running('sleep') || running('tummy'));
+  const want = LS.get('awake', false) === true && !document.hidden && tmList().length > 0;
   if (want && !wakeL && !wakeP) { wakeP = true; navigator.wakeLock.request('screen').then(l => { wakeL = l; l.addEventListener('release', () => { if (wakeL === l) wakeL = null; }); }).catch(() => { }).finally(() => { wakeP = false; }); }
   else if (!want && wakeL) { const l = wakeL; wakeL = null; l.release().catch(() => { }); }
 }
+const put1 = (e, t) => { if (e.textContent !== t) e.textContent = t; }; // (every second: nothing is touched while the text is the same)
 function tick() {
   const now = Date.now(); wakeTick();
-  document.querySelectorAll('[data-t0]').forEach(e => { e.textContent = clock(now - +e.dataset.t0 + (+e.dataset.base || 0)); });
-  document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; e.textContent = ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms); e.classList.toggle('now', ms < MIN); });
+  document.querySelectorAll('[data-t0]').forEach(e => { put1(e, clock(now - +e.dataset.t0 + (+e.dataset.base || 0))); });
+  document.querySelectorAll('[data-dur]').forEach(e => put1(e, dur(now - +e.dataset.dur)));
+  document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; put1(e, ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms)); e.classList.toggle('now', ms < MIN); });
+  hjTick(now);
 }
 
 function alertHtml(a) {
   return `<div class="alert ${a.lvl}" data-seen="a:${esc(a.id)}" role="${a.lvl === 'info' ? 'status' : 'alert'}"><b>${esc(a.t)}</b>${esc(a.x)}${a.gh ? `<div class="row"><button class="btn pri sm" data-a="ghmove">Passar para a família cifrada</button></div>` : ''}${a.call || a.med ? `<div class="row">${a.call ? `<a class="btn red sm" href="tel:808242424">SNS 24 · 808 24 24 24</a><a class="btn sm" href="tel:112">Ligar 112</a><button class="btn sm" data-a="emcard">O que dizer</button>` : ''}${a.med ? `<button class="btn pri sm" data-a="given" data-v="${esc(a.med)}">Marcar como dado</button>` : ''}</div>` : ''}</div>`;
 }
 // Today so far in four numbers, always in the same order, from periodos.js like every other number. They only inform: nothing to tap. (plan, section 4)
+// where a running total counts from. It is worked out from «now», so it wobbles by milliseconds: a wobble is not a change, or the list would be drawn again
+let durB = 0; const durBase = b => Math.abs(b - durB) > 1500 ? (durB = b) : durB;
 function todayNums(t) {
   const c = t.temps.length ? Math.max(...t.temps.map(x => x.c)) : null, cell = (k, v, l, d) => `<div style="--c:var(--${k})"><b data-t>${v}</b><span>${l}</span>${d ? `<small data-t>${d}</small>` : ''}</div>`;
-  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: dc(t.ml) + UM })) : '')}${cell('sleep', dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
-}
-// When the next feed is likely: the same estimate the assistant gives (adNextFeed: the last one plus the middle gap of the
-// last 48 hours, from at least 5 feeds). Under the four buttons, so that none of them changes place. (plan, section 4)
-function nextFeedHtml(now, rf) {
-  const nf = rf ? null : adNextFeed(askCtx()); if (!nf || !nf.at || now - nf.last.ts > 12 * H) return '';
-  return `<p class="nextf"><b>${nf.at < now - 10 * MIN ? 'Pode estar na hora de comer' : tx('Próxima refeição por volta das {a}', { a: hm(nf.at) })}</b> <small>${tx('Intervalo habitual: {a}. É uma estimativa.', { a: dur(nf.gap) })}</small></p>`;
+  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: mlN(t.ml) })) : '')}${cell('sleep', running('sleep') ? `<span data-dur="${durBase(Date.now() - t.sleep)}"></span>` : dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
 }
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
-  let h = '';
+  let h = '<div class="hj">';
   if (!standalone() && !NATIVE && !LS.get('hideInstall', false)) {
     if (IOS) h += `<div class="card install"><b>Instalar no iPhone</b><p>No Safari, toca em <span class="kbd">Partilhar</span> e depois em <span class="kbd">Adicionar ao ecrã principal</span>. Depois configura a sincronização dentro da app instalada: o Safari e a app guardam os dados em separado.</p><button class="btn sm" data-a="hideinstall">Agora não</button></div>`;
     else if (installEvt) h += `<div class="card install"><b>Instalar a app</b><p>Fica no ecrã principal, abre sem o browser e funciona sem rede.</p><div class="row"><button class="btn sm pri" data-a="install">Instalar</button><button class="btn sm" data-a="hideinstall">Agora não</button></div></div>`;
@@ -574,49 +571,24 @@ function vHome() {
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
   h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
-  const rs = running('sleep'), rf = running('feed'), rt = running('tummy');
-
-  // Running timers sit between the search bar and the buttons: they stay in view, and a second tap that lands
-  // where a button was falls on the timer's own button, which the double-tap guard ignores.
-  h += '<div class="runs">'; 
-  if (rf) {
-    const cur = rf.segs[rf.segs.length - 1], closed = rf.segs.filter(g => g.b), o = cur.s === 'L' ? 'R' : 'L';
-    h += `<div class="run" data-seen="r:${esc(rf.id)}" style="--c:var(--feed)"><div class="t"><span>A mamar · ${sideName(cur.s)} <i data-t0="${cur.a}" data-base="${sum(closed.filter(g => g.s === cur.s), g => g.b - g.a)}"></i></span><b data-t0="${cur.a}" data-base="${sum(closed, g => g.b - g.a)}"></b></div>
-      <div class="rb"><button class="sec" data-a="switch"><span aria-hidden="true">→</span> <span>${sideName(o)}</span></button><button data-a="stopfeed">Parar</button></div></div>`;
-  }
-  if (rs) h += `<div class="run" data-seen="r:${esc(rs.id)}" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div><button data-a="q" data-v="sleep">Acordou</button></div>`;
-  if (rt) h += `<div class="run" data-seen="r:${esc(rt.id)}" style="--c:var(--tummy)"><div class="t"><span>Tempo de bruços</span><b data-t0="${rt.ts}"></b></div><button data-a="q" data-v="tummy">Parar</button></div>`;
-
+  // What is counting stays in view, under the warnings. The sleep has the arc and its button, always in the same place, so
+  // that a second tap falls on the same button, which the double-tap guard ignores.
+  h += '<div class="runs">' + rgStrip(now, { skip: ['sleep'] });
   h += '</div>';
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
-  const lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), la = list('nappy')[0], lt = list('temp')[0], md = medList()[0], ns = nextSide();
-  const feedSub = lf ? (lf.m === 'breast' ? (lf.end ? `Mama, ${Math.round((lf.lm || 0) + (lf.rm || 0))} min` : 'A mamar agora') : lf.m === 'bottle' ? `Biberão, ${dc(lf.ml || 0)}${UM} ml` : 'Sólidos') + ', às ' + hm(lf.ts) : '';
-  const okIc = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${P.check}"/></svg>`;
-  // No record yet: the value line says so in plain words instead of an abbreviation.
-  const none = '<span class="none">Ainda sem registos</span>';
-  const tile = (k, label, ctx, val, sub2) => `<button class="tile" style="--c:var(--${k})" data-a="q" data-v="${k}" data-kind="${k}"><span class="top"><span class="ico">${ic(k === "feed" && rf ? "breast" : k)}${okIc}</span><span class="lbl">${label}</span></span><span class="ctx">${ctx}</span><b class="val">${val}</b>${sub2 ? `<small>${sub2}</small>` : ''}</button>`;
-  const ago = t => t ? `<span data-ago="${t}"></span>` : none;
-  h += `<div class="quick tiles">
-    ${tile('feed', 'Alimentar', 'Última refeição', rf ? 'A decorrer' : ago(lf && lf.ts), rf ? 'Mama ' + sideName(rf.segs[rf.segs.length - 1].s).toLowerCase() : esc(feedSub))}
-    ${tile('sleep', rs ? 'Acordou' : 'Dormir', rs ? 'A dormir' : 'Acordado', ago(rs ? rs.ts : ls && ls.end), rs ? 'Desde as ' + hm(rs.ts) : ls ? 'Dormiu ' + dur(ls.end - ls.ts) : '')}
-    ${dawn ? tile('nappy', 'Fralda', 'Última fralda', ago(la && la.ts), '') : tile('nappy', 'Fralda', 'Último xixi', ago(lw && lw.ts), ld ? `<span>Cocó ${agoH(ld.ts)}</span>` : '')/* at night only the number is seen: it is any nappy (T-13) */}
-    ${tile('temp', 'Temperatura', 'Última medição', lt ? dc(lt.c, 1) + UM + ' °C' : none, lt ? agoH(lt.ts) : '')}
-  </div>`;
-  if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>`;
-  if (!simple) h += nextFeedHtml(now, rf);
-  // Everything that is not one of the four main buttons waits behind "Mais registos".
-  if (ASK_ON()) h += `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>`;
-  h += `<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>`;
-  const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0);
-  if (lb && !rf && now - lb.ts < 6 * H) h += `<button class="btn wide rep" data-a="repbottle" data-seen="b:${esc(lb.ml)}:${lb.milk === 'breast' ? 'b' : 'f'}">↻ Repetir biberão de ${esc(dc(lb.ml))}${UM} ml</button>`;
-  if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button>`;
+  if (dawn) h = h.replace('<div class="hj">', () => `<div class="hj"><p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
+  h += hjTop(now, { plain: simple && !dawn }) + '</div>' + hjCards(now) + '<div class="hj-rest">';
+  if (dawn) return h + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button></div>`;
+  // Everything that has no card waits behind "Mais registos".
+  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button></div>`;
+  if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   const recent = dayEvents(day0(now));
   h += `<h2 class="h2day">Hoje</h2>`;
   if (recent.length) h += todayNums(t);
   h += recent.length ? `<div class="card"><ul class="tl">${recent.map(r => tlRow(r, true)).join('')}</ul></div>${LS.get('swHint', 0) < 3 && !VIEWER() ? '<p class="mute intro">Toca num registo para corrigir. Desliza para a esquerda para apagar.</p>' : ''}` : `<p class="mute intro">Ainda sem registos hoje.</p>`;
-  return h;
+  return h + '</div>';
 }
 
 // What a record says, in the app's language: labels by key, values as they are, and the parents' own words (notes,
@@ -636,7 +608,7 @@ function describe(r) {
     case 'temp': return [dc(r.c, 1) + UM + ' °C', r.c >= 38 ? L('Febre') : ''];
     case 'note': return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
     case 'sym': return [L('Sintoma'), r.text || ''];
-    case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(r.end - r.ts)) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
+    case 'tummy': return [r.end ? j(L('Tempo de bruços'), r.end > r.ts && dur(pdDur({ now: r.end }, r))) : L('Tempo de bruços') + ' (' + L('a decorrer') + ')', ''];
     case 'stash': return [j(L('Reserva de leite'), dc(r.ml || 0) + UM + ' ml'), j(L(lab(r.loc || 'fridge')), r.used && L(r.disc ? 'deitado fora' : 'usado'), r.note)];
     case 'growth': return [L('Crescimento'), j(...['kg', 'cm', 'hc'].map(n => r[n] && (n === 'hc' ? L('PC') + ' ' : '') + dc(r[n]) + UM + (n === 'kg' ? ' kg' : ' cm') + (msGood(n, r[n], r.ts) ? '' : ' (' + L('por confirmar') + ')')))];
     default: return [L(KIND[r.k] || r.k), r.title || r.text || ''];
@@ -686,11 +658,11 @@ function vDay() {
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
   if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${dc(t.ml)}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlN(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${dc(t.ml)}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${mlN(t.ml)} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
   ${longNote(t)}${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
@@ -752,7 +724,7 @@ function vHealth() {
     h += assistHome();
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
     h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>
-    <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda não foi dado'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : m.last ? 'Dar outra vez' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
+    <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda sem registos'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_ day">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
     h += msWarnHtml() + `<div class="chips" style="margin-bottom:10px">${Object.keys(WHO).map(k => `<button data-a="gtab" data-v="${k}" data-u class="${growthTab === k ? 'on' : ''}">${WHO[k].l}</button>`).join('')}</div>
@@ -860,6 +832,7 @@ function draftOver() {
 const f = (t, n, l, o) => ({ t, n, l, o });
 function fields(r) {
   const opt = a => a.map(x => [x, cap(lab(x))]);
+  if (pdWait(r)) return [f('tx', 'note', 'Nota')]; // still being timed: the hours are of the timer
   switch (r.k) {
     case 'feed':
       if (r.m === 'bottle') return [f('dt', 'ts', 'Hora'), f('ch', 'milk', 'Leite', [['formula', 'Fórmula'], ['breast', 'Leite materno']]), f('num', 'ml', 'Quantidade (ml)', 5), f('tx', 'note', 'Nota')];
@@ -897,7 +870,7 @@ function fieldHtml(x, r) {
 function editSheet(r, isNew) {
   draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
-  openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>
+  openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>${isNew && draft.k === 'pump' ? '<button class="btn wide" data-a="tmkind" data-v="pump">Começar o cronómetro</button>' : ''}
     ${fields(draft).map(x => fieldHtml(x, draft)).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="delask">Apagar</button>'}</div>`);
@@ -939,7 +912,7 @@ function feedSheet() {
     <h4 data-u>Biberão: toca numa quantidade (ml) para registar</h4><div class="seg" data-n="milk" data-val="" style="margin-bottom:.6rem">${[['formula', 'Fórmula'], ['breast', 'Leite materno']].map(([k, l]) => `<button data-a="chip" data-v="${k}" data-keep="1" aria-pressed="false">${l}${milk === k ? sug : ''}</button>`).join('')}</div>
     <div class="row">${amts.map(n => { const v = IMPERIAL ? uNum(uIn('ml', n)) : dc(n); return `<button class="btn amt${lml && Math.abs(n - lml) < 0.5 ? ' sug' : ''}" data-a="bottle" data-v="${n}" aria-label="${IMPERIAL ? v + ' oz' : tx('{a} mililitros', { a: v })}" data-notr>${v}${lml && Math.abs(n - lml) < 0.5 ? `<em>${tr('sugerido')}</em>` : ''}</button>`; }).join('')}</div>
     <div class="row" style="margin-top:.6rem"><input type="text" id="ml-custom" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Outra quantidade (ml)" aria-label="Outra quantidade em ml" style="flex:1" data-u><button class="btn" data-a="bottle" data-v="custom">Registar</button></div>
-    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
+    <div class="row" style="margin-top:1rem">${s.solids ? '<button class="btn sm" data-a="new" data-v="solid">Sólidos…</button>' : ''}<button class="btn sm" data-a="tmkind" data-v="bottle">Contar o tempo de um biberão</button><button class="btn sm" data-a="new" data-v="breast">Adicionar peito passado…</button></div>`);
 }
 let tempVal = 37;
 const tShow = c => IMPERIAL ? uNum(c * 1.8 + 32) : dc(c, 1);
@@ -1076,7 +1049,7 @@ const A = {
     const k = d.v;
     if (k === 'feed') return feedSheet();
     if (k === 'sleep' || k === 'tummy') {
-      const r = running(k); document.body.classList.remove('open');
+      const r = running(k); document.body.classList.remove('open'); if (r && (rgLong(tmView(r.id)) || r.pz)) return rgStop(r.id); // forgotten (asks when it ended) or with pauses
       if (r) { const t = Date.now(); for (const o of list(k)) if (!o.end && o.id !== r.id && Math.abs(o.ts - r.ts) < 10 * 60e3) put({ ...o, end: t }, true); // begun on two phones at once: it is the same one
         put({ ...r, end: t }); return logged(r, (k === 'sleep' ? 'Dormiu ' : 'Bruços: ') + dur(Date.now() - r.ts), el); }
       const h = new Date().getHours(), n = put(ev(k, k === 'sleep' ? { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' } : {}));
@@ -1086,11 +1059,11 @@ const A = {
       return openSheet(`<h3>Fralda<button class="btn sm" data-a="close">Fechar</button></h3><div class="row">${[['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Ambos']].map(([v, l]) => `<button class="btn xl" style="--c:var(--nappy)" data-a="nappy" data-v="${v}">${l}${lt === v ? '<em>sugerido</em>' : ''}</button>`).join('')}</div><p class="mute" style="margin-top:12px">Depois de registar, toca em Editar para juntar cor e consistência.</p><button class="btn sm" data-a="stoolcard">Cores das fezes: o que é normal</button>`); }
     if (k === 'temp') return tempSheet();
     if (k === 'med') return medSheet();
-    if (k === 'pump') return editSheet(ev('pump', { side: 'B', dur: 15, stash: S().mods.stash, loc: 'fridge' }), true);
+    if (k === 'pump') return tmRun('pump') ? rgTimer('pump') : editSheet(ev('pump', { side: 'B', dur: 15, stash: S().mods.stash, loc: 'fridge' }), true);
     if (k === 'note') return editSheet(ev('note'), true);
   },
-  breast(d) { const n = put(ev('feed', { m: 'breast', segs: [{ s: d.v, a: Date.now() }] })); document.body.classList.remove('open'); logged(n, 'A mamar à ' + sideName(d.v).toLowerCase()); },
-  switch() { const r = running('feed'); if (!r) return; const now = Date.now(), segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; cur.b = now; segs.push({ s: cur.s === 'L' ? 'R' : 'L', a: now }); put({ ...r, segs }); haptic(); },
+  breast(d) { if (tmRun('sleep')) return rgStart('breast', { side: d.v }); const n = put(ev('feed', { m: 'breast', segs: [{ s: d.v, a: Date.now() }] })); document.body.classList.remove('open'); logged(n, 'A mamar à ' + sideName(d.v).toLowerCase()); },
+  switch() { const r = running('feed'); if (r && tmSwitch(r.id).ok) { render(); haptic(); } },
   stopfeed() {
     const r = running('feed'); if (!r) return; const o = stopFeed(r), n = Math.round(o.lm + o.rm); logged(o, 'Mamou ' + n + ' min');
     // a timer left running by someone who fell asleep: it is saved, and the app asks (T-41)
@@ -1123,7 +1096,7 @@ const A = {
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
   edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
-  undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
+  undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
   tago(d) { const el = $(`#sheet [name="${d.n}"]`); if (el) { el.value = toLocal(el.dataset.t = Date.now() - +d.v * MIN); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },

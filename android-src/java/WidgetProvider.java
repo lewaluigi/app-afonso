@@ -7,10 +7,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-/** Home-screen widget with four one-tap buttons. Each opens the app, which logs the event and shows Undo. */
+/** Home-screen widget: four one-tap buttons, each opens the app, which logs the event and shows Undo; and a microphone, that opens the app already listening. */
 public class WidgetProvider extends AppWidgetProvider {
-    private static final String[] ACTIONS = { "wet", "dirty", "repbottle", "sleep" };
-    private static final int[] BUTTONS = { R.id.w_wet, R.id.w_dirty, R.id.w_bottle, R.id.w_sleep };
+    private static final String[] ACTIONS = { "wet", "dirty", "repbottle", "sleep", "mic" };
+    private static final int[] BUTTONS = { R.id.w_wet, R.id.w_dirty, R.id.w_bottle, R.id.w_sleep, R.id.w_mic };
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
