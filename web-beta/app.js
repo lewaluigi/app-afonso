@@ -134,7 +134,6 @@ const icR = r => ic(r && r.k === 'feed' && r.m === 'breast' ? 'breast' : r && r.
 const KIND = { feed: 'Refeição', sleep: 'Sono', nappy: 'Fralda', pump: 'Extração', med: 'Medicação', temp: 'Temperatura', note: 'Nota', sym: 'Sintoma', tummy: 'Tempo de bruços', stash: 'Reserva de leite', growth: 'Crescimento', mile: 'Marco', appt: 'Consulta', q: 'Pergunta' };
 const T = { cot: 'berço', pram: 'carrinho', arms: 'colo', car: 'carro', other: 'outro', runny: 'líquida', soft: 'mole', seedy: 'granulosa', formed: 'moldada', hard: 'dura', mucousy: 'com muco', calm: 'calmo', happy: 'feliz', fussy: 'rabugento', unsettled: 'agitado', unwell: 'adoentado', meconium: 'mecónio', yellow: 'amarelo', green: 'verde', brown: 'castanho', red: 'vermelho', black: 'preto', white: 'branco/pálido', fridge: 'frigorífico', freezer: 'congelador', thawed: 'descongelado' };
 const lab = k => T[k] || k;
-const THEME = { auto: 'Auto', day: 'Dia', night: 'Noite' };
 P.growth = P.chart; P.stash = P.pump;
 const colOf = k => `var(--${({ growth: 'med', stash: 'pump' })[k] || (['feed', 'sleep', 'nappy', 'pump', 'med', 'temp', 'sym', 'tummy'].includes(k) ? k : 'note')})`;
 
@@ -360,7 +359,7 @@ function medStatus(m) {
   return { m, last, due, isDue: due <= now };
 }
 const medList = () => S().meds.filter(m => m.on !== false && m.name).map(medStatus).sort((a, b) => a.due - b.due);
-const COLS = [['meconium', '#1f2a22', 'Mecónio'], ['yellow', '#e2b93b', 'Amarelo'], ['green', '#6b8f3a', 'Verde'], ['brown', '#8a5a33', 'Castanho'], ['red', '#c0392b', 'Vermelho', 1], ['black', '#0c0c0c', 'Preto', 1], ['white', '#ece7da', 'Branco / pálido', 1]];
+const COLS = [['meconium', 'var(--fz-meconium)', 'Mecónio'], ['yellow', 'var(--fz-yellow)', 'Amarelo'], ['green', 'var(--fz-green)', 'Verde'], ['brown', 'var(--fz-brown)', 'Castanho'], ['red', 'var(--fz-red)', 'Vermelho', 1], ['black', 'var(--fz-black)', 'Preto', 1], ['white', 'var(--fz-white)', 'Branco / pálido', 1]];
 function alerts() {
   const a = [], t = Date.now(), s = S(), age = ageDays(), young = age == null || age < 91;
   if (syncCfg && !syncCfg.cloud) a.push({ id: 'ghplain', lvl: 'amber', t: 'A sincronização por GitHub envia os registos sem cifra', x: VIEWER() ? 'Pede a quem te convidou um convite novo, da família cifrada.' : 'Um telemóvel passa para a família cifrada e os outros entram com o convite dele: nenhum registo se perde.', gh: !VIEWER() });
@@ -396,6 +395,7 @@ function applyTheme() {
   const n = isNight(), h = new Date().getHours(), deep = n && h < 5 && LS.get('deep', true);
   document.documentElement.dataset.theme = n ? 'night' : 'day';
   document.documentElement.toggleAttribute('data-deep', !!deep);
+  if (typeof thApply === 'function') thApply(); // the theme of this phone (temas.js)
   lookSoon();
 }
 // the bar of the browser is the background of the app, in whatever palette is on
@@ -805,8 +805,8 @@ function vMore() {
   if (msub === 'all') return full;
   const g = MORE_GROUPS.find(x => x[0] === msub);
   if (g) return `<button class="back" data-a="msub" data-v="">‹ Mais</button><h1 class="pgt">${g[2]}</h1>` + parts.filter(p => g[3].includes(title(p))).map(p => g[3].length > 1 ? p : p.replace(/^<h2>[^<]*<\/h2>/, '')).join('');
-  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>', phone: esc(me || '?') + ' · ' + THEME[LS.get('theme', 'auto')], remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
-  return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--action)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
+  const subOf = { family: syncCfg ? (syncSt.err ? 'Erro' : 'Ligado') : 'Só neste telemóvel', baby: nameHtml(s.name) + ' · <span>' + esc(ageText()) + '</span>', phone: esc(me || '?'), remind: s.meds.filter(m => m.on).map(m => esc(m.name)).join(', ') || 'Nada configurado', lang: esc(LANGS[LANG] || '') + ' · ' + esc(EM().e), mods: '', data: 'Exportar, resumo semanal' };
+  return (DEMO ? demoBar() : '') + `<div class="card menu">${me ? `<button class="mrow" data-a="who"><span class="d" style="--c:var(--action)"><b>${esc(me[0])}</b></span><span class="b"><b>A registar: ${esc(me)}</b><span>Toca para mudar</span></span><span class="chev" aria-hidden="true">›</span></button>` : ''}${MORE_GROUPS.map(([k, icn, l, , col]) => `<button class="mrow" data-a="msub" data-v="${k}"><span class="d" style="--c:var(--${col})">${ic(icn)}</span><span class="b"><b>${l}</b>${subOf[k] ? `<span>${subOf[k]}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>${k === 'phone' && typeof thRow === 'function' ? thRow() : ''}`).join('')}</div>` + head.replace(DEMO ? demoBar() : '\u0000', '');
 }
 function vMoreAll() {
   const s = S(), th = LS.get('theme', 'auto'), sz = LS.get('size', '');
@@ -818,7 +818,8 @@ function vMoreAll() {
     ${inp('Outras pessoas que registam (separadas por vírgulas)', 'carers', (s.carers || []).join(', '), 'text', 'placeholder="Avó, Ama" maxlength="90"')}
     <div class="f"><span>Ecrã inicial</span><div class="seg">${[['0', 'Completo'], ['1', 'Simples']].map(([v, l]) => `<button data-a="setflag" data-k="simple" data-v="${v}" class="${(LS.get('simple', false) ? '1' : '0') === v ? 'on' : ''}">${l}</button>`).join('')}</div><small>O simples mostra só os quatro botões e a barra de escrever ou falar.</small></div>
     <button class="btn wide" data-a="dawn" style="margin-bottom:.9rem">Abrir ecrã de madrugada</button>
-    <div class="f"><span>Modo noturno (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div>
+    <button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button>
+    <div class="f"><span>De noite (automático: das 21:00 às 07:00)</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div>
     <label class="tog" style="margin-bottom:.6rem"><span>Ainda mais escuro de madrugada<br><small>Das 00:00 às 05:00, quando o modo noturno está ativo</small></span><input type="checkbox" role="switch" data-lc="deep" ${LS.get('deep', true) ? 'checked' : ''}></label>
     <label class="tog" style="margin-bottom:.6rem"><span>Assistente novo (experimental)<br><small>Perguntas sobre o bebé e a app, respondidas neste telemóvel</small></span><input type="checkbox" role="switch" data-lc="askNew" ${ASK_ON() ? 'checked' : ''}></label>
     ${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() ? `<label class="tog" style="margin-bottom:.6rem"><span>Compreensão avançada (Gemini Nano no telemóvel)<br><small>Percebe melhor o que escreves ou dizes ao registar. Tudo é feito no telemóvel: nada é enviado.</small></span><input type="checkbox" role="switch" data-dev="nano" ${devGet('nano', true) !== false ? 'checked' : ''}></label>` : ''}

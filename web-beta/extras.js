@@ -375,7 +375,8 @@ function voiceStart() {
 
 // ---------- one-tap actions from the app icon shortcuts and the Android widget (?a=...) ----------
 function quickAction(a) {
-  if (!me) return;
+  if (a === 'mic') { if (VIEWER()) return toast('Este telemóvel está em modo Só ver'); if (!me) return; /* (the first screen asks who is here) */ tab = 'home'; render(true); return cvOpen(); } // the widget's microphone: open, already listening
+  if (!me || VIEWER()) return;
   const map = { wet: { a: 'nappy', v: 'w' }, dirty: { a: 'nappy', v: 'd' }, both: { a: 'nappy', v: 'wd' }, repbottle: { a: 'repbottle' }, vitd: { a: 'med', n: 'vitamina' } };
   if (map[a]) { if (!runCommand(map[a])) toast('Não foi possível registar'); }
   else if (['feed', 'nappy', 'sleep'].includes(a)) A.q({ v: a });
@@ -429,15 +430,18 @@ const lockPlugin = () => nativePlugin('LockCard');
 // 'all': always shown; 'timers': only while something is counting; '': off.
 const lockMode = () => !lockPlugin() || !me || VIEWER() || DEMO ? '' : LS.get('lockCard', false) === true ? 'all' : LS.get('timerNotif', true) !== false ? 'timers' : '';
 const lockOn = () => !!lockMode();
-const counting = st => !!(st.f || st.z || st.t);
+const counting = st => !!(st.f || st.z || st.t || st.l || st.i || st.q); // f breast, z sleep, t tummy, l pumping, i bottle, q kind not said yet; h: which of them are on pause
 const lt = s => unitText(tr(s));
 const otherSide = s => s === 'L' ? 'R' : 'L';
 // What the card needs to know, from the records on this phone.
 function lockNow() {
-  const rf = running('feed'), rs = running('sleep'), rt = running('tummy'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  const now = Date.now(), T = {}; for (const x of tmList(now)) if (!T[x.kind]) T[x.kind] = x;
+  const rf = T.breast && T.breast.r, fs = list('feed').filter(f => !f.tm), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  // the counter starts where the time without the pauses says: what is seen here is what will be written
+  const from = k => T[k] ? now - T[k].ms : 0;
   return {
-    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, t: !!rt, m: 0, n: nextSide() },
-    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0, tummy: rt ? rt.ts : 0 },
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!T.sleep, t: !!T.tummy, l: T.pump ? T.pump.both ? 'B' : T.pump.side : '', i: !!T.bottle, q: !!T['?'], h: ['breast', 'pump', 'bottle', 'tummy', '?'].filter(k => T[k] && T[k].paused).join(), m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: from('breast'), sleep: from('sleep'), tummy: from('tummy'), pump: from('pump'), bottle: from('bottle'), other: from('?') },
     bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
   };
 }
@@ -453,15 +457,22 @@ function lockNext(s, a) {
     case 'sleep': return [{ ...s, z: true }, ['sleep']];
     case 'wake': return [{ ...s, z: false }, []];
     case 'stoptummy': return [{ ...s, t: false }, []];
+    case 'switchpump': return [{ ...s, l: otherSide(s.l) }, []];
+    case 'stoppump': return [{ ...s, l: '' }, []];
   }
   return [s, []];
 }
 // One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
-  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  const top = s.f ? 'breast' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? '?' : '', off = !!top && String(s.h).split(',').includes(top), rest = off ? 'Em pausa. Continua na app.' : ''; // on pause nothing moves here
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', off ? '' : s.f ? 'feed' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? 'other' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.f && off) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', rest, '', [['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
   if (s.f) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
-  if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
+  if (s.l) return [s.l === 'L' ? 'Tirar leite à esquerda' : s.l === 'R' ? 'Tirar leite à direita' : 'Tirar leite dos dois lados', rest, off ? '' : 'pump', [...s.l === 'B' || off ? [] : [['switchpump', s.l === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true]], ['stoppump', 'Terminar', 'Extração terminada', true], nappy]];
+  if (s.i) return ['Biberão a contar', off ? rest : 'Toca para terminar e dizer a quantidade', off ? '' : 'bottle', [nappy]]; // the amount is asked in the app: without it nothing is written
+  if (s.q) return ['Cronómetro por identificar', off ? rest : 'Toca para dizer de que é', off ? '' : 'other', [nappy]];
+  if (s.t) return ['Tempo de bruços', rest, off ? '' : 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
   const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Peito iniciado', true] : ['breastr', 'Mama direita', 'Peito iniciado', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
@@ -496,7 +507,9 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
-    case 'stoptummy': { const r = running('tummy'); return !!r && ts > r.ts && tmStop(r.id, { at: ts }).ok; }
+    case 'stoptummy': { const x = tmRun('tummy'); return !!x && tmStop(x.id, { at: ts }).ok; }
+    case 'switchpump': { const x = tmRun('pump'); return !!x && tmSwitch(x.id, { at: ts }).ok; }
+    case 'stoppump': { const x = tmRun('pump'); return !!x && tmStop(x.id, { at: ts }).ok; }
   }
   return false;
 }
@@ -762,7 +775,7 @@ function viewerHome() {
 function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
+  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button><div class="f"><span>De noite</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
     <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
@@ -1138,9 +1151,9 @@ Object.assign(EXTRA_ACTIONS, {
     const row = (c, t, x) => `<div class="stl"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
     openSheet(`<h3>Cores das fezes<button class="btn sm" data-a="close">Fechar</button></h3>
       <div class="card"><h3>Habituais</h3>
-        ${row('#2f3a2a', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('#d9a520', 'Amarelo', 'O mais comum em bebés amamentados')}${row('#8a5a2b', 'Castanho', 'Comum com fórmula')}${row('#5f7d3a', 'Verde', 'Costuma ser normal')}</div>
+        ${row('var(--fz-meconium)', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('var(--fz-yellow)', 'Amarelo', 'O mais comum em bebés amamentados')}${row('var(--fz-brown)', 'Castanho', 'Comum com fórmula')}${row('var(--fz-green)', 'Verde', 'Costuma ser normal')}</div>
       <div class="card"><h3 style="color:var(--red)">Contacta o médico</h3>
-        ${row('#b3261e', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('#161616', 'Preto', 'Depois dos primeiros dias')}${row('#e9e4d4', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
+        ${row('var(--fz-red)', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('var(--fz-black)', 'Preto', 'Depois dos primeiros dias')}${row('var(--fz-white)', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
       <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
   }
 });

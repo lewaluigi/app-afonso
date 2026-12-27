@@ -1949,6 +1949,25 @@ TR.push(
 // 107 fim: cronometros
 // 107: temas
 TR.push(
+["Cores da app", "App colours", "Colores de la app", "Couleurs de l'app"],
+["Cada pessoa escolhe a sua, só neste telemóvel.", "Each person chooses their own, only on this phone.", "Cada persona elige el suyo, solo en este móvil.", "Chacun choisit la sienne, seulement sur ce téléphone."],
+["Lavanda", "Lavender", "Lavanda", "Lavande"],
+["Céu", "Sky", "Cielo", "Ciel"],
+["Menta", "Mint", "Menta", "Menthe"],
+["Pêssego", "Peach", "Melocotón", "Pêche"],
+["Rosa", "Pink", "Rosa", "Rose"],
+["Baunilha", "Vanilla", "Vainilla", "Vanille"],
+["Céu estrelado", "Starry sky", "Cielo estrellado", "Ciel étoilé"],
+["cores fortes sobre azul-escuro", "strong colours on dark blue", "colores vivos sobre azul oscuro", "couleurs vives sur bleu foncé"],
+["Assim fica o ecrã Hoje", "This is how the Today screen looks", "Así queda la pantalla Hoy", "Voici l'écran Aujourd'hui"],
+["Assim ficam os botões", "This is how buttons look", "Así quedan los botones", "Voici les boutons"],
+["Agora o ecrã está no modo de noite. A cor que escolheres vê-se de dia.", "The screen is in night mode now. You will see the colour you choose during the day.", "Ahora la pantalla está en modo noche. El color que elijas se ve de día.", "L'écran est en mode nuit. La couleur choisie se verra de jour."],
+["De noite", "At night", "De noche", "La nuit"],
+["escurece sozinha das 21:00 às 07:00, para não encandear", "it goes dark by itself from 21:00 to 07:00, so it does not dazzle", "se oscurece sola de 21:00 a 07:00, para no deslumbrar", "elle s'assombrit seule de 21 h à 7 h, pour ne pas éblouir"],
+["De noite (automático: das 21:00 às 07:00)", "At night (automatic: 21:00 to 07:00)", "De noche (automático: de 21:00 a 07:00)", "La nuit (automatique : de 21 h à 7 h)"],
+["Automático", "Automatic", "Automático", "Automatique"],
+["Sempre", "Always", "Siempre", "Toujours"],
+["Nunca", "Never", "Nunca", "Jamais"]
 );
 // 107 fim: temas
 // 107: hoje
@@ -1969,6 +1988,16 @@ TR.push(
 // 107 fim: voz
 // 107: android
 TR.push(
+["Em pausa. Continua na app.", "Paused. Resume in the app.", "En pausa. Sigue en la app.", "En pause. Reprends dans l'app."],
+["Tirar leite à esquerda", "Pumping, left side", "Extracción, lado izquierdo", "Tirage, côté gauche"],
+["Tirar leite à direita", "Pumping, right side", "Extracción, lado derecho", "Tirage, côté droit"],
+["Tirar leite dos dois lados", "Pumping, both sides", "Extracción, los dos lados", "Tirage, des deux côtés"],
+["Extração terminada", "Pumping finished", "Extracción terminada", "Tirage terminé"],
+["Biberão a contar", "Bottle timer running", "Biberón en curso", "Biberon en cours"],
+["Toca para terminar e dizer a quantidade", "Tap to finish and enter the amount", "Toca para terminar e indicar la cantidad", "Touche pour terminer et indiquer la quantité"],
+["Cronómetro por identificar", "Timer without a type", "Cronómetro sin identificar", "Chronomètre à identifier"],
+["Toca para dizer de que é", "Tap to say what it is for", "Toca para decir de qué es", "Touche pour dire à quoi il sert"],
+["Este telemóvel está em modo Só ver", "This phone is in View only mode", "Este teléfono está en modo Solo ver", "Ce téléphone est en mode Lecture seule"]
 );
 // 107 fim: android
 // 107: linguas

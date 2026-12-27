@@ -58,6 +58,11 @@ Não há tipos de registo novos: a 104, a 105 e a 106 deitam fora um tipo que n�
 | `tmDupes()` | pares do mesmo tipo a contar ao mesmo tempo (dois telemóveis sem internet). Nada se junta sozinho |
 | `tmLongMs(kind)` | a partir de quanto tempo se pergunta a que horas acabou |
 
+| `tmSetSide(id, 'L'\|'R'\|'B')` | o lado dito depois. `side0:true` no resultado de `tmStart`: ninguém disse o lado |
+| `tmUndo(id)` | anula uma identificação |
+
+Outros `why`: `gone, viewer, kind, same, both, paused, counting`. `tmStart(…, {id})` não repete o mesmo pedido; `tmStop(…, {set})` grava outros campos no mesmo Anular. `list()` já não traz biberões e extrações por terminar (`pdWait`): só se veem por `tmList`.
+
 Todas as que mudam devolvem `{ok, r, was, why, ask}`. **Não mostram nada no ecrã** e gravam com `put(…, true)`: quem chama desenha, mostra o aviso e o Anular (`logged` para registos novos, `undoable` para o resto). `running(k)` de `app.js` continua a valer para peito, sono e bruços.
 
 ## 3. Cores
