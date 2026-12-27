@@ -2003,6 +2003,7 @@ TR.push(
 // 107 fim: hoje
 // 107: registos
 TR.push(
+["Contar o tempo de um biberão", "Time a bottle", "Cronometrar un biberón", "Chronométrer un biberon"],
 ["Começar o cronómetro", "Start the timer", "Empezar el cronómetro", "Démarrer le chronomètre"],
 ["A tirar leite", "Pumping", "Extrayendo leche", "Tirage en cours"],
 ["De bruços", "On the tummy", "Boca abajo", "Sur le ventre"],
@@ -2148,6 +2149,10 @@ TR.push(
 // 107 fim: android
 // 107: linguas
 TR.push(
+["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "New timers for breast, sleep, tummy time, pumping and bottle, each side with its own time, with pause, a start time you can correct and \"Undo\". They stay right with the app closed", "Cronómetros nuevos para pecho, sueño, boca abajo, extracción y biberón, cada lado con su tiempo, con pausa, hora de inicio que se corrige y «Deshacer». Siguen bien con la app cerrada", "Nouveaux chronomètres pour le sein, le sommeil, le temps sur le ventre, le tirage et le biberon, chaque côté avec son temps, avec pause, heure de début modifiable et « Annuler ». Ils restent justes quand l'app est fermée"],
+["Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "Today shows the day as an arc, with sleep, the next expected feed and a single big button. Choose the colour in More › App colours: each phone has its own, and it goes dark at night by itself if you want", "Hoy muestra el día en un arco, con el sueño, la próxima toma prevista y un solo botón grande. Elige el color en Más › Colores de la app: cada teléfono tiene el suyo, y de noche se oscurece solo si quieres", "Aujourd'hui montre la journée en arc, avec le sommeil, le prochain repas prévu et un seul grand bouton. Choisis la couleur dans Plus › Couleurs de l'app : chaque téléphone a la sienne, et elle s'assombrit seule la nuit si tu veux"],
+["A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "The week in one picture, in Diary › Charts: seven days side by side, with sleep, feeds and nappies. An incomplete day does not count in the average", "La semana en un solo cuadro, en Diario › Gráficos: siete días lado a lado, con sueño, tomas y pañales. Un día incompleto no entra en la media", "La semaine en un seul tableau, dans Journal › Graphiques : sept jours côte à côte, avec sommeil, repas et couches. Un jour incomplet n'entre pas dans la moyenne"],
+["A voz também começa, troca, pausa e termina os cronómetros", "The voice also starts, switches, pauses and ends the timers", "La voz también empieza, cambia, pausa y termina los cronómetros", "La voix démarre, change, met en pause et termine aussi les chronomètres"]
 );
 // 107 fim: linguas
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }

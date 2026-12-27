@@ -1,12 +1,4 @@
 'use strict';
-/* The colours of the first instant, before temas.js and app.js arrive: the theme of this phone and whether it is night, so
-   that the page is never painted first in other colours (T-107c). temas.js (thApply) and app.js (applyTheme) say it again later. */
-try {
-  const E = document.documentElement, pre = DEMO ? 'btd:' : LS_BASE + 'p:'; let c = ''; try { c = JSON.parse(localStorage.getItem(pre + 'cor')); } catch (e) { }
-  E.dataset.cor = typeof c === 'string' && /^[a-z]{3,12}$/.test(c) ? c : 'lavanda';
-  const m = lsRaw('theme', 'auto'), h = new Date().getHours(), n = m === 'night' || m !== 'day' && (h >= 21 || h < 7);
-  E.dataset.theme = n ? 'night' : 'day'; E.toggleAttribute('data-deep', n && h < 5 && !!lsRaw('deep', true)); if (lsRaw('dawn', false) === true && lsRaw('viewer', false) !== true) E.setAttribute('data-dawn', '');
-} catch (e) { }
 /* Caixa negra: the technical events and errors of this phone, the last 500, so that a problem can be told from its code
    (docs/ERROS.md). Second script of the page, so that an error in any other one is caught; of i18n.js, the only one before
    it, it is noted that it did not come.
