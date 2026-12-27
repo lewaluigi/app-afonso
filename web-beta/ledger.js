@@ -2419,7 +2419,7 @@ function lgwHear(text) {
   if (!lgW || !lgW.cur) return;
   const a = lgW.cur, r = lgDraft[a.i], P = nluParse(text, null, {}), e = P.ent || {}, n = (P.n || '').trim(), raw = nluFlat(text);
   const both = /\b(os dois|as duas|ambos|ambas|both|los dos|las dos|les deux|tous les deux)\b/.test(raw); // read before numbers turn "dois" into 2
-  const min = (e.qty || []).find(q => q.u === 'min'), ml = (e.qty || []).find(q => q.u === 'ml' || q.u === 'oz'), num = (e.nums || [])[0];
+  const min = (e.qty || []).find(q => q.u === 'min'), part = typeof qtPart === 'function' && qtPart(text) /* ("um ml e meio": the half is not lost) */, ml = part ? part.u ? part : null : (e.qty || []).find(q => q.u === 'ml' || q.u === 'oz'), num = part ? part.v : (e.nums || [])[0];
   const no = () => toast('Não percebi. Toca numa opção.');
   if (/^(saltar|salta|skip|siguiente|passer|nao sei|nada)$/.test(n)) return EXTRA_ACTIONS.lgwskip();
   if (/^(guardar|guarda|save|guardar ya|enregistrer|ja esta|pronto|listo)/.test(n)) return EXTRA_ACTIONS.lgwsave();
@@ -2428,7 +2428,7 @@ function lgwHear(text) {
   if (e.side && (isBreast || r.k === 'pump')) lgSetSide(r, e.side);
   if (min && (isBreast || r.k === 'tummy' || r.k === 'pump')) lgSetMin(r, min.v);
   const r0 = { ...r }, hold = () => typeof qtHold === 'function' && qtHold(r, r0); /* ("cinco ml" said to «Que leite?»: the 120 are not lost) */ if (ml || a.f === 'ml' && num > 0) r._qt = text; // (the words of the amount: is it milk? vozacoes.js)
-  if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) { r.ml = r._qu = IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v; hold(); }
+  if (ml && (isFeed && r.m === 'bottle' || r.k === 'pump')) { r.ml = r._qu = part && part.u === 'oz' ? Math.round(part.v * 295.735) / 10 : IMPERIAL && ml.u === 'oz' ? uOut('ml', ml.v) : ml.v; hold(); }
   if (e.milk && isFeed && r.m === 'bottle') r.milk = e.milk;
   switch (a.f) {
     case 'type': if ((e.kinds || []).includes('bottle') || ml) r.m = 'bottle'; else if ((e.kinds || []).includes('solid')) r.m = 'solid'; else if ((e.kinds || []).includes('breast') || e.side || /\b(mama|peito|breast|pecho|sein)\b/.test(n)) { r.m = 'breast'; if (e.side) lgSetSide(r, e.side); if (min) lgSetMin(r, min.v); } else return no(); break;

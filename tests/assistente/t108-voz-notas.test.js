@@ -1,0 +1,34 @@
+'use strict';
+/* T-108v20 a T-108v25: as notas do verificador da 107 (107-verificacao-independente-7.md) resolvidas na 108, na página a correr.
+   Uso: node tests/assistente/t108-voz-notas.test.js [url]   SO=<caso>,<caso>   PARA=<pasta da app> */
+const { chromium } = require('playwright'), { servir } = require('./t107-servir.js');
+let url = process.argv.slice(2).find(a => a.startsWith('http')); const SO = (process.env.SO || '').split(',').filter(Boolean);
+let n = 0, bad = 0, caso = ''; const ok = (v, m, x) => { n++; if (!v) { bad++; console.log(`  ✗ T-108v ${caso}: ${m}${x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 420) : ''}`); } };
+const T0 = +new Date('2026-06-10T16:40:00');
+(async () => {
+  const srv = url ? null : await servir(); if (srv) url = srv.url; const b = await chromium.launch();
+  const abre = async (lang, oz) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }); await c.route(x => new URL(x).hostname !== '127.0.0.1', r => r.abort()); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.clock.install({ time: T0 });
+    await p.addInitScript(([l, oz]) => { if (sessionStorage.getItem('s')) return; const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); s('me', 'Mãe'); s('ver', 9999); s('lang', l); s('units', oz ? 'i' : 'm'); s('hideInstall', true); s('micExplained', true); sessionStorage.setItem('s', 1); }, [lang, !!oz]);
+    await p.goto(url); await p.clock.runFor(800); await p.evaluate(() => { setS({ name: 'Bebé', dob: '2026-03-01', meds: [{ id: 'm1', name: 'Vitamina D', dose: '', on: true }] }, true); render(true); window.fala = []; const f = lgSay; lgSay = t => { window.fala.push(t); return f(t); }; }); return p;
+  };
+  const novo = (p, k) => p.evaluate(k => { LS.set('handsFree', false); document.body.classList.remove('open'); mdCur = null; lgDraft = []; lgCtx = null; lgW = null; VQ = null; vaBusy = null; VT = null; qtDue(); qtMem = null; LS.set('qtMed', null); for (const r of [...recs.values()]) if (r.ts) recs.delete(r.id); cache = {}; if (k) tmStart(k, { at: Date.now() - 6e5 }); document.querySelector('#toast').classList.remove('on'); }, k || null);
+  const diz = async (p, ...T) => { for (const t of T) { await p.evaluate(t => { if (document.body.classList.contains('open')) vaHearSheet(t); else lgSubmit(t, true); }, t); await p.clock.runFor(900); } return ve(p); };
+  const toca = async (p, a) => { await p.evaluate(a => { const e = document.querySelector(`#sheet [data-a="${a}"]`); if (e) e.click(); }, a); await p.clock.runFor(600); return ve(p); };
+  const ve = p => p.evaluate(() => ({ ml: lgDraft.filter(r => r.ml != null).map(r => r.ml), rasc: lgDraft.map(r => [r.k, r.m, r.name, r.ml].filter(Boolean).join(' ')), doses: lgDraft.filter(r => r.k === 'med').map(r => r.dose || ''), conf: lgDraft.filter(r => r.k === 'med' && mdOk(r)).length, ouvi: [...document.querySelectorAll('body.open #sheet [data-a="mdheard"]')].map(e => e.dataset.v), campo: (document.querySelector('body.open #sheet #mddose') || {}).value, folha: document.body.classList.contains('open') ? document.querySelector('#sheet').innerText.replace(/\s+/g, ' ') : '', q: VT ? VT.qs.map(q => q.f).join() : '', g: [...recs.values()].filter(r => !r.x && r.ts).map(r => [r.k, r.m, r.ml, r.end && 'fim'].filter(Boolean).join(' ')), conta: tmList().map(v => v.kind).join(), fala: window.fala }));
+  const casos = {
+    // nota 1: uma metade ou uma casa decimal ditas não se perdem, em ml e com a app em onças. A dose fica sempre por escolher
+    async metades() {
+      const F = { en: { m: 'I gave paracetamol', b: 'I gave paracetamol, bottle of formula', q: [['one and a half ml', 1.5], ['one ml and a half', 1.5], ['two and a half ml', 2.5], ['one point five ml', 1.5], ['two point five ml', 2.5], ['zero point five ml', 0.5]] }, pt: { m: 'dei paracetamol', b: 'dei paracetamol, biberão de fórmula', q: [['um ml e meio', 1.5], ['um vírgula cinco ml', 1.5], ['dois vírgula cinco ml', 2.5], ['dois ml e meio', 2.5], ['zero vírgula cinco ml', 0.5]] }, 'pt-BR': { m: 'dei paracetamol', b: 'dei paracetamol, mamadeira de fórmula', q: [['um ml e meio', 1.5], ['um ponto cinco ml', 1.5]] }, es: { m: 'le di paracetamol', b: 'le di paracetamol, biberón de fórmula', q: [['un ml y medio', 1.5], ['uno coma cinco ml', 1.5], ['dos ml y medio', 2.5]] }, fr: { m: "j'ai donné du paracetamol", b: "j'ai donné du paracetamol, biberon de lait infantile", q: [['un ml et demi', 1.5], ['un virgule cinq ml', 1.5], ['deux ml et demi', 2.5]] } };
+      for (const l of Object.keys(F)) for (const oz of [false, true]) { const p = await abre(l, oz), un = oz ? 'onças' : 'ml';
+        for (const [t, v] of F[l].q) { const d = String(v).replace('.', l === 'en' ? '.' : ',') + ' ml';
+          await novo(p); let r = await diz(p, F[l].m, t); r = await toca(p, 'mdyes'); ok(r.ouvi.join() === d && !r.conf && !r.campo, `${l} ${un} «${F[l].m}», «${t}»: oferece ${d} e não preenche`, r);
+          await novo(p); r = await diz(p, F[l].b, t); ok(r.ml.join() === String(v), `${l} ${un} «${F[l].b}», «${t}»: são ${v} ml`, r); }
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+      { const p = await abre('en'); for (const [t, v] of [['four and a half ounces', 133.1], ['ninety', 90], ['ninety ml', 90]]) { await novo(p); const r = await diz(p, 'bottle of formula', t); ok(Math.abs((r.ml[0] || 0) - v) < 0.2, `en ml «${t}» são ${v} ml`, r); } await p.context().close(); }
+      const p = await abre('en', true); for (const [t, v] of [['four and a half', 133.1], ['four ounces and a half', 133.1], ['one point five ounces', 44.4], ['four', 118.3]]) { await novo(p); const r = await diz(p, 'bottle of formula', t); ok(Math.abs((r.ml[0] || 0) - v) < 0.2, `en onças «${t}» são ${v} ml`, r); } await p.context().close();
+    }
+  };
+  for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }
+  console.log(`Notas da 107 resolvidas (T-108v20 a 25): ${n - bad}/${n}`); await b.close(); if (srv && srv.close) srv.close(); process.exit(bad ? 1 : 0);
+})();

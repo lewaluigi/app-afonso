@@ -336,7 +336,7 @@ let QT_R = {}; const qtR = l => QT_R[l] || (QT_R[l] = (W => { const N = `(?:${W.
   other: /^ (?:mg|mcg|miligramas?|miligramos?|milligram\w*|ui|iu|unidades?|units?|unites?|h|horas?|hours?|heures?|min|mins|minutos?|minutes?|segundos?|seconds?|secondes?|dias?|days?|jours?|graus|grados|degres|degrees|kg|kilos?|quilos?|gramas?|gramos?|grams?|grammes|g|cm|comprimidos?|tablets?|vezes|times|veces|fois)(?= )/,
   drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), thing: r(` (?:${N}|${W.p})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), own: r(` ${N}(?= )`), used: r(` (?:${W.m}|${W.p}|bombe\\w+)(?= )`), deny: new RegExp(` (?:${W.n})(?: (?!(?:mas|but|pero|mais|acab\\w*|termin\\w*|fini\\w*|${QT_ALL}) )[a-z0-9]+){0,4}? (?:${W.m}|${W.b}|${W.p})(?= )(?! (?:en )?(?:${QT_ALL}) (?!(?:(?:o|a|el|la|le|the|en) )?(?:dia|tarde|noite|manha|semana|day|morning|afternoon|evening|night|week|noche|manana|journee|matinee|soiree|nuit|semaine)s? ))`, 'g'), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
 // (without the repairs of vozFix, which makes "setenta e cinco" a bottle: only what was said counts here)
-const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(\d+) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, '$1p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
+const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(?<![a-z\d])(\d+|uma?|uno?|une|one|zero|cero) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, (m, w) => (/^\d/.test(w) ? w : /^[zc]/.test(w) ? 0 : 1) + 'p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
 const qtFlatOf = text => qtFlat(text).replace(/ (?:uma?|one|an|una|une) (?=(?:oz|ounces?|oncas?|onzas?|onces?) )/g, ' 1 ');
 // The amounts of a text that may be milk: [{ v, u: the unit said, nm: do its own words say that it is }]
 function qtRead(text, one) { // (one: a bare "1" counts too. In ounces it is an amount, and it is also only "um")
@@ -350,6 +350,8 @@ function qtRead(text, one) { // (one: a bare "1" counts too. In ounces it is an 
     out.push({ v, u, i: m.index, n: m[0].length, nm: R.after.test(b) || !stop && R.next.test(b) || !med && (wide || R.drank.test(a) || R.drew.test(near) || R.of.test(near) || !stop && R.by.test(near)) }); }
   return out;
 }
+// The one amount of an answer when it has a half or decimals, which the common reading of numbers loses ("um ml e meio", "one point five ml"), or null
+function qtPart(text) { const A = qtRead(text, 1), q = A[0]; return A.length === 1 && q.u !== 'gt' && q.v % 1 && (q.u || qtBare(text)) ? q : null; }
 const qtNamed = text => qtRead(text).some(q => q.nm);
 // The medicines spoken of in a text, their names ('' when only "o xarope" was said); null: none
 function qtIn(text) {
@@ -402,7 +404,7 @@ function qtOwn(r) {
   t = t.replace(R.deny, ' , '); if (!(pump ? R.used : R.own).test(t)) return false;
   return ledgerParse(t.replace(/(\d)p(?=\d)/g, '$1,'), Date.now(), {}).filter(same).length >= lgDraft.filter(same).length;
 }
-const qtBare = text => mdOnlyNum(String(text).replace(/(\d)(?=[a-z])/gi, '$1 ').replace(/(?<![\p{L}])(?:ml|mls|mililitros?|millilit(?:re|er)s?|oz|ounces?|on[çc]as?|onzas?|onces?)(?![\p{L}])/giu, ' ')), qtMlOf = q => q.u === 'oz' || IMPERIAL && q.u !== 'ml' ? Math.round(q.v * 2957.35) / 100 : q.v, qtGt = v => dc(v) + ' ' + tr(v === 1 ? 'gota' : 'gotas');
+const qtBare = text => mdOnlyNum(String(text).replace(/(?<![\p{L}\d])[zc]ero(?= )/giu, '0').replace(/(\d)(?=[a-z])/gi, '$1 ').replace(/(?<![\p{L}])(?:ml|mls|mililitros?|millilit(?:re|er)s?|oz|ounces?|on[çc]as?|onzas?|onces?)(?![\p{L}])/giu, ' ')), qtMlOf = q => q.u === 'oz' || IMPERIAL && q.u !== 'ml' ? Math.round(q.v * 2957.35) / 100 : q.v, qtGt = v => dc(v) + ' ' + tr(v === 1 ? 'gota' : 'gotas');
 // what was heard, as a dose that can be offered in «Ouvi: …» and is never filled in
 const qtDose = ml => Math.abs(ml * 10 - Math.round(ml * 10)) < 1e-6 && ml <= 100 ? dc(ml) + ' ml' : '';
 /* The answer, said, to "é leite ou paracetamol?": 'milk', 'm0' (the medicine, by its place in L), 'none', or null. It has to be the answer and
