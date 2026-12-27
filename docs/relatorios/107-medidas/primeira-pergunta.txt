@@ -1,0 +1,10 @@
+Sun Dec 27 04:43:53 UTC 2026
+ 04:43:53 up  1:13,  0 user,  load average: 4.30, 4.25, 7.12
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 156 ms (156, 130, 192) · mediana 18 ms · pergunta mais lenta 37 ms («quantos ml bebeu hoje») · pior medição isolada 104 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 173 ms (149, 173, 207) · mediana 23 ms · pergunta mais lenta 42 ms («quantas fraldas hoje?») · pior medição isolada 111 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 160 ms (202, 160, 138) · mediana 26 ms · pergunta mais lenta 41 ms («é normal dormir tanto?») · pior medição isolada 98 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 156 ms (156, 176, 150) · mediana 24 ms · pergunta mais lenta 37 ms («está a dormir mais?») · pior medição isolada 264 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 144 ms (144, 141, 147) · mediana 23 ms · pergunta mais lenta 37 ms («quantas fraldas hoje?») · pior medição isolada 113 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 156 ms (156, 136, 176) · mediana 20 ms · pergunta mais lenta 36 ms («quantas fraldas hoje?») · pior medição isolada 89 ms
+106 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 136 ms (136, 123, 147) · mediana 25 ms · pergunta mais lenta 48 ms («quantas fraldas hoje?») · pior medição isolada 108 ms
+107 · saída 0 · processador 4x mais lento · primeira pergunta (constrói o vocabulário), a do meio de 3: 181 ms (181, 202, 180) · mediana 22 ms · pergunta mais lenta 59 ms («quantos ml bebeu hoje») · pior medição isolada 168 ms
