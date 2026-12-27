@@ -8,7 +8,7 @@ let n = 0, bad = 0; const J = JSON.stringify, ok = (m, v, x) => { n++; if (!v) b
 const PC = { pt: 'por confirmar', 'pt-BR': 'por confirmar', en: 'to confirm', es: 'por confirmar', fr: 'à confirmer' };
 (async () => {
   const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; fs.readFile(path.join(W, p), (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TP[path.extname(p)] || 'application/octet-stream' }); s.end(b); }); });
-  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), errs = [];
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), errs = [];
   const abre = async (lang, extra) => {
     const c = await b.newContext({ serviceWorkers: 'block', timezoneId: 'Europe/Lisbon', viewport: { width: 393, height: 852 } }), p = await c.newPage(); p.on('pageerror', e => errs.push(lang + ': ' + e.message.slice(0, 200)));
     await p.clock.install({ time: new Date('2026-05-24T14:20:00Z') }); await p.addInitScript(([l, x]) => { const s = (k, v) => localStorage.setItem(k, JSON.stringify(v)); s('bt:me', 'Mãe'); s('bt:ver', 9999); s('btp:lang', l); s('bt:country', 'PT'); s('bt:hideInstall', true); for (const k in x) s(k, x[k]); }, [lang, extra || {}]);

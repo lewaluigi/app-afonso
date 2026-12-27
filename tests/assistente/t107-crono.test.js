@@ -7,7 +7,7 @@ const J = JSON.stringify; let n = 0, bad = 0; const ok = (m, c, d) => { n++; if 
 const MIN = 6e4, H = 36e5, T0 = Date.parse('2026-12-22T10:00:00Z');
 (async () => {
   let url = url0, srv; if (!url) { srv = http.createServer((q, r) => fs.readFile(path.join(APP, q.url.split('?')[0].replace(/\/$/, '/index.html')), (e, x) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' }[path.extname(q.url.split('?')[0])] || (q.url === '/' ? 'text/html' : 'application/octet-stream') }); r.end(x); })); await new Promise(k => srv.listen(0, '127.0.0.1', k)); url = `http://127.0.0.1:${srv.address().port}/`; }
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
   const abre = async (t = T0, ls = {}) => {
     const c = await b.newContext({ locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block', viewport: { width: 412, height: 915 } }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await c.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());
     await c.addInitScript(([t, ls]) => { const D = Date; window.__t = +localStorage.getItem('__t') || t; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(window.__t); } static now() { return window.__t; } }; if (!localStorage.getItem('bt:hideInstall')) { for (const [k, v] of Object.entries({ me: 'Mãe', ver: 9999, hideInstall: true, ...ls })) localStorage.setItem('bt:' + k, JSON.stringify(v)); localStorage.setItem('btp:lang', '"pt"'); } }, [t, ls]);

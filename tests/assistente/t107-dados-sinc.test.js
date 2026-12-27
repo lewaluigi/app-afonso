@@ -17,7 +17,7 @@ const VELHAS = [['104', 'abbb826'], ['105', 'c65c666'], ['106', '8b7042d']];
 const T0 = Date.UTC(2026, 11, 22, 10); // hora certa do ensaio; só anda quando se manda
 
 (async () => {
-  const b = await chromium.launch(), sites = {}; let V = T0;
+  const b = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), sites = {}; let V = T0;
   const servidor = () => ({ fams: {}, recs: new Map(), seq: 0, push: 0, rows: 0, hist: [], down: null, grupo: null, solta: null });
   const phone = async (sv, dir = NEW, skew = 0, seed = 1) => {
     const s = dir.novo ? sites['m' + Object.keys(sites).length] = await site(dir.novo) : sites[dir] = sites[dir] || await site(dir), c = await b.newContext({ locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block', viewport: { width: 412, height: 915 } }), p = await c.newPage(); p.nome = 'p' + (sv.np = (sv.np || 0) + 1); p.skew = skew; p.sv = sv; p.errs = []; p.site = s;
