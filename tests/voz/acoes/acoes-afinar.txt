@@ -344,3 +344,5 @@ sgdel | apaga a alergia ao leite | apaga a alergia ao leite | delete the milk al
 paconv | tenho um convite | tenho um convite | I have an invite | tengo una invitación | j'ai une invitation
 pahide | esse telemóvel já não se usa | esse celular não se usa mais | that phone isn't used any more | ese móvil ya no se usa | ce téléphone n'est plus utilisé
 none | não tem tosse; a tosse já passou?; está com tosse e nariz entupido; o turno do Pai acabou tarde; está muito calmo | não tem tosse | he doesn't have a cough; he is calm | no tiene tos; está tranquilo | il n'a pas de toux; il est calme
+syend | já não tem febre nem tosse; já não tem tosse nem diarreia | não tem mais tosse nem febre | no more coughing; no longer has a cough; he has no more cough or fever | ya no tiene fiebre ni tos | il n'a plus de fièvre ni de toux
+none | não tem febre nem tosse; já não tem febre | não tem febre nem tosse | he doesn't have a fever or a cough; no cough | no tiene fiebre ni tos | il n'a ni fièvre ni toux

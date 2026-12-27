@@ -466,3 +466,6 @@ sgsave | passo | guardar; sim
 sgdel | confirma | apaga a alergia ao ovo
 sgdelok | passo | apagar; sim
 mdskip | passo | não gravar esta quantidade
+paconv | logo | tenho um convite
+pahide | logo | esse telemóvel já não se usa
+paname | passo | usar este nome

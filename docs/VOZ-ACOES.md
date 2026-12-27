@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **449**. Já se fazem a falar: **449**. Faltam: **0**. Botões que não precisam de frase: 18.
+Ações com frase: **452**. Já se fazem a falar: **452**. Faltam: **0**. Botões que não precisam de frase: 18.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -495,7 +495,7 @@ Ações com frase: **449**. Já se fazem a falar: **449**. Faltam: **0**. Botõe
 | `vano` | «não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `vaback` | «anula» | faz logo e dá para anular ou voltar | já se faz |
 
-## Ecrãs novos da 108 (30 de 30)
+## Ecrãs novos da 108 (33 de 33)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -529,6 +529,9 @@ Ações com frase: **449**. Já se fazem a falar: **449**. Faltam: **0**. Botõe
 | `sgdel` | «apaga a alergia ao ovo» | pede confirmação | já se faz |
 | `sgdelok` | «apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mdskip` | «não gravar esta quantidade» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `paconv` | «tenho um convite» | faz logo e dá para anular ou voltar | já se faz |
+| `pahide` | «esse telemóvel já não se usa» | faz logo e dá para anular ou voltar | já se faz |
+| `paname` | «usar este nome» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
 ## Botões que não precisam de frase
 
