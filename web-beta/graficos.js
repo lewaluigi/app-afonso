@@ -76,7 +76,9 @@ let grP = 0, grOff = 0, grMove = 0; const GR_PER = [1, 7, 14, 30, 'c'], GR_MAX =
 const grVal = v => v === 'c' ? 'c' : +v, grSpan = () => { if (grP !== 'c') return grP; const v = lastVisit(); return v == null ? 30 : Math.min(GR_MAX, pdCount(v, day0(Date.now())) + 1); };
 const grSel = {}, grOpen = new Set(), GR = {}; // GR[id]: the points on screen, { x, y, r: text, row: cells of the table }
 const grLoc = () => ({ pt: 'pt-PT', 'pt-BR': 'pt-BR', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' })[LANG] || 'pt-PT';
-const grWk = d => { try { return new Date(d).toLocaleDateString(grLoc(), { weekday: 'short' }).replace(/\.$/, '').slice(0, 3); } catch (e) { return ''; } };
+// The seven names, made once for each language: a new formatter for every name was the slowest part of opening this screen. Chosen by
+// the local day, so that a change of time zone never leaves an old name behind (2 January 2000 was a Sunday).
+const grWkN = {}, grWk = d => { const l = grLoc(), i = new Date(d).getDay(); if (!(i >= 0)) return ''; try { return (grWkN[l] = grWkN[l] || [...Array(7).keys()].map(k => new Date(2000, 0, 2 + k, 12).toLocaleDateString(l, { weekday: 'short' }).replace(/\.$/, '').slice(0, 3)))[i]; } catch (e) { return ''; } };
 const grDm = d => dmy(d).slice(0, 5), grDay = d => grWk(d) + ' ' + grDm(d);
 const grN = v => dc(r1(v));
 const grUml = IMPERIAL ? 'oz' : 'ml', grMl = v => IMPERIAL ? U.oz(+(+v).toFixed(2)) : dc(Math.round(v)); // the ounces of the rest of the app, not a rounding of its own (T-106s)
