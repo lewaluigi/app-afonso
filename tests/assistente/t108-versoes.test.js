@@ -2,7 +2,7 @@
 /* T-108-34 · Os dados novos da 108 (docs/108-CONTRATO.md, secção 2) lidos pelas versões verdadeiras 104, 105, 106 e 107, e de volta. Pedido, ponto 34.
    Cenas, uma por versão: le104 (entra na família quando os dados já lá estão, abre tudo, mexe no que conhece, e a 108 volta a encontrar os campos novos),
    volta104 (um só telemóvel com dois meses de registos: antiga → 108 → antiga → 108, pelo service worker verdadeiro), aberto104 (onde a versão antiga
-   mostra ao utilizador uma coisa que o contrato diz que ela não mostra: achados, ver docs/relatorios/108-medidas/contrato.md).
+   mostra ao utilizador uma coisa que o contrato diz que ela não mostra: achados, ver docs/relatorios/108-medidas/contrato-achados.txt).
    Uso: node tests/assistente/t108-versoes.test.js [le104,volta104,…]   APP=<pasta da 108>  VER=1 */
 const L = require('./t108/lib.js'), D = require('./desenho/lib.js'), { ok, H, MIN, J } = L; let B;
 const VS = [104, 105, 106, 107], limpo = s => s.replace(/\s+/g, ' ');
@@ -73,7 +73,7 @@ const aberto = v => async () => {
   const m = `T-108-34 contrato na ${v}`, sv = B.servidor(), F = await B.familia(sv, [108, v]), [a, o] = F; await L.escreve(a, (p, f, x) => B.no(p, f, x), B.V);
   await B.no(a, () => { put({ id: 'n-vazia', k: 'note', ts: Date.now() - 5 * 6e4, tp: 1, pa: 'Mãe', text: '' }, true); }); await B.assenta(sv, F);
   const lixo = limpo(await B.no(o, () => { svTrash(); const t = document.querySelector('#sheet').innerText; closeSheet(); return t; })); ok(`${m}: a confirmação (rc-) não aparece em «Apagados recentemente»`, /Nada foi apagado/.test(lixo), lixo);
-  await B.no(o, i => svRevive([i]), 'rc-' + L.TEL_A); const q = await B.no(o, () => list('q').length); ok(`${m}: ninguém a pode «Repor» e transformar numa pergunta vazia`, q === 0, { perguntas: q });
+  await B.no(o, i => svRevive([i]), 'rc-' + L.TEL_A); const q = await B.no(o, () => list('q').length); ok(`${m}: ninguém a pode «Repor» e transformar numa pergunta vazia`, q === 0, { perguntas: q }); const und = await B.no(o, () => summaryText('week').split('\n').filter(l => /undefined/.test(l))); ok(`${m}: o resumo para o médico não fica com «undefined»`, !und.length, und);
   const nota = await B.no(o, () => describe(recs.get('n-vazia'))); ok(`${m}: uma passagem de turno sem nota livre diz o que é`, !!nota[1], nota);
   // «Já passou» às 10:00 na 108; a versão antiga acerta o início para depois disso (não mostra o fim, por isso recusa sem dizer porquê, ou grava um fim antes do início)
   await B.no(a, () => { put({ id: 's-9', k: 'sym', ts: Date.now() - 9e6, end: Date.now() - 6e6, sy: ['tosse'], text: 'Tosse' }, true); }); await B.assenta(sv, F);

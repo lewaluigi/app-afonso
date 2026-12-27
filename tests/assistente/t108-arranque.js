@@ -4,6 +4,7 @@
    Uso: node tests/assistente/t108-arranque.js [--base]     N=25 (voltas)  RATE=4 (processador mais lento)  APP=<pasta da 108>
    --base: a 107 contra ela própria, para saber quanto a medida oscila sem nada ter mudado. Sai com 1 se a mediana do ecrã ou do código passar os 10%. */
 const L = require('./t108/lib.js'), D = require('./desenho/lib.js'), N = +process.env.N || 25, RATE = +process.env.RATE || 4, BASE = process.argv.includes('--base'), LIMITE = 1.10;
+const quarto = a => [...a].sort((x, y) => x - y)[a.length >> 2]; // (numa máquina cheia, o quarto mais rápido oscila menos do que a mediana; só para ler o resultado, o limite é da mediana)
 const med = a => { a = [...a].sort((x, y) => x - y); const i = a.length >> 1; return a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2; };
 (async () => {
   const B = await L.chromium.launch(), V = [['107', L.versao(107)], BASE ? ['107 outra vez', L.versao(107)] : ['108', L.APP]], P = {}, O = {}, H = new Date(); H.setSeconds(0, 0);
@@ -20,6 +21,6 @@ const med = a => { a = [...a].sort((x, y) => x - y); const i = a.length >> 1; re
     const [p, c] = P[n]; await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__m && __m.t, null, { timeout: 30000, polling: 50 }); const t = await p.evaluate(() => ({ t: __m.t, n: recs.size })), m = Object.fromEntries((await c.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
     if (!i) console.log(`${n}: ${t.n} registos`); if (i > 2) { O[n].ecra.push(t.t); O[n].codigo.push(m.ScriptDuration * 1000); } await p.evaluate(() => new Promise(k => requestIdleCallback(k, { timeout: 5000 }))); // o que a app faz depois de abrir não conta na volta da outra
   }
-  let mal = 0; const [a, b] = q; for (const [k, nome] of [['ecra', 'registos no ecrã'], ['codigo', 'código até aí']]) { const x = med(O[a][k]), y = med(O[b][k]), f = v => `${med(v).toFixed(0)} ms [${Math.min(...v).toFixed(0)}-${Math.max(...v).toFixed(0)}]`, par = med(O[a][k].map((v, i) => O[b][k][i] / v)); if (y > x * LIMITE) mal++; console.log(`${nome} | ${a} ${f(O[a][k])} | ${b} ${f(O[b][k])} | ${((y / x - 1) * 100).toFixed(1)}% | volta a volta ${((par - 1) * 100).toFixed(1)}%`); }
+  let mal = 0; const [a, b] = q; for (const [k, nome] of [['ecra', 'registos no ecrã'], ['codigo', 'código até aí']]) { const x = med(O[a][k]), y = med(O[b][k]), f = v => `${med(v).toFixed(0)} ms [${Math.min(...v).toFixed(0)}-${Math.max(...v).toFixed(0)}]`, par = med(O[a][k].map((v, i) => O[b][k][i] / v)); if (y > x * LIMITE) mal++; console.log(`${nome} | ${a} ${f(O[a][k])} | ${b} ${f(O[b][k])} | ${((y / x - 1) * 100).toFixed(1)}% | volta a volta ${((par - 1) * 100).toFixed(1)}% | melhor quarto ${((quarto(O[b][k]) / quarto(O[a][k]) - 1) * 100).toFixed(1)}%`); }
   const e = q.flatMap(n => P[n][0].errs); if (e.length) { mal++; console.log('erros: ' + e[0]); } console.log(mal ? 'FALHOU: passou os 10%, ou houve erros' : 'ok: dentro dos 10%'); await B.close(); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

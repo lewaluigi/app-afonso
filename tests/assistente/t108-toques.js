@@ -4,9 +4,9 @@
    Cada caso tem vários caminhos, pelo texto dos botões; conta o melhor que existir em cada versão. Uma parte que faça um caminho novo junta-o aqui.
    Toque: um dedo num botão ou campo. Letras: o que se escreve no teclado. Relógio: a hora escolhe-se no relógio do Android, que não se mede aqui.
    Tempo: desde antes do primeiro toque até o registo estar gravado, com «menos movimento» ligado; é o da app nesta máquina, sem o tempo da pessoa.
-   Uso: node tests/assistente/t108-toques.js [--so 107] [caso,caso]   N=9 (voltas)   APP=<pasta da 108> */
+   Uso: node tests/assistente/t108-toques.js [--so 107] ['caso;caso']   N=9 (voltas)   APP=<pasta da 108> */
 const L = require('./t108/lib.js'), D = require('./desenho/lib.js'), fs = require('fs'), path = require('path'), { J, MIN, H } = L;
-const arg = process.argv.slice(2), so = arg[0] === '--so' ? +arg.splice(0, 2)[1] : 0, quais = arg[0] ? arg[0].split(',') : null, N = +process.env.N || 9, AT = '2026-12-23T15:00:00', T0 = new Date(AT).getTime();
+const arg = process.argv.slice(2), so = arg[0] === '--so' ? +arg.splice(0, 2)[1] : 0, quais = arg[0] ? arg[0].split(';') : null, N = +process.env.N || 9, AT = '2026-12-23T15:00:00', T0 = new Date(AT).getTime();
 const med = a => [...a].sort((x, y) => x - y)[a.length >> 1], c = (re, val, rel) => ({ campo: re, val, rel });
 const novo = f => (a, d) => d.some(r => !r.x && !a.some(x => x.id === r.id) && f(r)), HORA = c(/^(Hora|Início|Adormeceu)/, '2026-12-23T08:15', 1);
 // base: o que já está registado quando se começa, com xixis que cheguem para não haver aviso de poucas fraldas a empurrar os botões para baixo

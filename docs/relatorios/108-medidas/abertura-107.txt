@@ -1,0 +1,16 @@
+$ N=25 node tests/assistente/t108-arranque.js --base; N=25 node tests/assistente/t108-arranque.js
+2026-12-27 14:23 UTC · 107 verdadeira 879e3e5 · 108 = 2f6760d (só o esqueleto) · carga 18.61, 18.89, 16.08
+# abertura com dois meses de registos · 107 contra 107 outra vez · 25 voltas à vez, mais 3 de aquecimento · processador 4x mais lento
+107: 883 registos
+107 outra vez: 883 registos
+registos no ecrã | 107 837 ms [500-1740] | 107 outra vez 855 ms [601-1233] | 2.2% | volta a volta 9.2%
+código até aí | 107 304 ms [112-885] | 107 outra vez 333 ms [117-656] | 9.3% | volta a volta -0.8%
+ok: dentro dos 10%
+saída 0
+# abertura com dois meses de registos · 107 contra 108 · 25 voltas à vez, mais 3 de aquecimento · processador 4x mais lento
+107: 883 registos
+108: 883 registos
+registos no ecrã | 107 832 ms [593-1452] | 108 841 ms [505-1315] | 1.1% | volta a volta -1.0%
+código até aí | 107 354 ms [159-1014] | 108 310 ms [134-765] | -12.4% | volta a volta -3.7%
+ok: dentro dos 10%
+saída 0 · carga 14.61, 16.41, 15.68
