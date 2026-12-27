@@ -98,6 +98,18 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 't107-hora-hoje', ['node', A('t107-hora'), 'hoje'], { t: 45 }); add('app', 't107-hora-ecra', ['node', A('t107-hora'), 'ecra'], { t: 45 });
   for (const [k, c] of [['1', 'n1,n2,n3,n4'], ['2', 'n5,n6,n7,n8,n9'], ['3', 'n10,n11,n12,n13,n14']]) add('app', 't107-toques-' + k, ['node', A('t107-toques'), c], { t: 45 });
   // 107 fim: inventario
+  // 108: entrada
+  // 108 fim: entrada
+  // 108: saude
+  // 108 fim: saude
+  // 108: familia
+  // 108 fim: familia
+  // 108: voz
+  // 108 fim: voz
+  // 108: geral
+  // 108 fim: geral
+  // 108: ensaios
+  // 108 fim: ensaios
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador

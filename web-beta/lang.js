@@ -2192,6 +2192,27 @@ TR.push(
 ["A voz também começa, troca, pausa e termina os cronómetros", "The voice also starts, switches, pauses and ends the timers", "La voz también empieza, cambia, pausa y termina los cronómetros", "La voix démarre, change, met en pause et termine aussi les chronomètres"]
 );
 // 107 fim: linguas
+// 108: each part writes only between its own two marks (docs/108-CONTRATO.md)
+// 108: entrada
+TR.push(
+);
+// 108 fim: entrada
+// 108: saude
+TR.push(
+);
+// 108 fim: saude
+// 108: familia
+TR.push(
+);
+// 108 fim: familia
+// 108: voz
+TR.push(
+);
+// 108 fim: voz
+// 108: geral
+TR.push(
+);
+// 108 fim: geral
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
