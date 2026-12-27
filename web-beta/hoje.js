@@ -94,7 +94,7 @@ function hjCard(k, title, sub, val, body) {
 }
 const hjBtn = (a, v, l, first, more) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ''}${first ? ' class="on"' : ''}${more || ''}>${l}</button>`;
 function hjCards(now) {
-  const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = list('temp')[0];
+  const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = msTemps()[0];
   // feed: the last bottle again in one tap while it is recent, as before; the side, the amounts and the rest are in "Outro"
   const rep = lb && !rf && now - lb.ts < 6 * H, cur = rf && rf.segs[rf.segs.length - 1];
   let h = hjCard('feed', 'Refeição', rf ? esc(tr('A mamar à ' + sideName(cur.s).toLowerCase())) : lf ? esc(hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round((lf.lm || 0) + (lf.rm || 0))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: dc(lf.ml || 0) + UM }) : hjLow('Sólidos'), lf.ts)) : none,

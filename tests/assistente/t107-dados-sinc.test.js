@@ -17,7 +17,7 @@ const VELHAS = [['104', 'abbb826'], ['105', 'c65c666'], ['106', '8b7042d']];
 const T0 = Date.UTC(2026, 11, 22, 10); // hora certa do ensaio; só anda quando se manda
 
 (async () => {
-  const b = await chromium.launch(), sites = {}; let V = T0;
+  const b = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), sites = {}; let V = T0;
   const servidor = () => ({ fams: {}, recs: new Map(), seq: 0, push: 0, rows: 0, hist: [], down: null, grupo: null, solta: null });
   const phone = async (sv, dir = NEW, skew = 0, seed = 1) => {
     const s = dir.novo ? sites['m' + Object.keys(sites).length] = await site(dir.novo) : sites[dir] = sites[dir] || await site(dir), c = await b.newContext({ locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block', viewport: { width: 412, height: 915 } }), p = await c.newPage(); p.nome = 'p' + (sv.np = (sv.np || 0) + 1); p.skew = skew; p.sv = sv; p.errs = []; p.site = s;
@@ -66,6 +66,9 @@ const T0 = Date.UTC(2026, 11, 22, 10); // hora certa do ensaio; só anda quando 
       // a cópia preenche o que falta no perfil: só isso conta como mudado agora
       V = T0; const sv = servidor(), L = await familia(sv, [NEW, NEW]), [p, q] = L, cop = (await mem(p)).map(r => r.id === 'settings' ? { ...r, sex: 'f', gapH: 9 } : r); passa(6e4); await no(q, () => setS({ name: 'Bia Maria', gapH: 2.5 }, true)); passa(6e4); await sync(q); passa(6e4); await no(p, c => bkMerge(c, false, true), cop); passa(3e3); await troca(p, q);
       const s = await Promise.all(L.map(x => get(x, 'settings'))); ok('T-107p: o que a cópia preenche não desfaz o que o outro mudou', s.every(x => x.sex === 'f' && x.name === 'Bia Maria' && x.gapH === 2.5), s.map(x => [x.sex, x.name, x.gapH])); await iguais(sv, L, 'T-107p perfil'); await close(L);
+      // o que a cópia preenche tem a hora da cópia: ganha ao que o outro escolheu antes dela, e perde com o que escolheu depois
+      for (const depois of [false, true]) { V = T0; const sv = servidor(), L = await familia(sv, [NEW, NEW]), [p, q] = L; const esc = () => no(q, () => setS({ sex: 'm' }, true)); passa(6e4); if (!depois) await esc(); passa(6e4); const cop = (await mem(p)).map(r => r.id === 'settings' ? { ...r, sex: 'f', u: V, vt: undefined } : r); passa(6e4); if (depois) await esc(); passa(6e4); await no(p, () => setS({ gapH: 3 }, true)); await no(p, c => bkMerge(JSON.parse(JSON.stringify(c)), false, true), cop); passa(3e3); await troca(p, q);
+        const s = await Promise.all(L.map(x => get(x, 'settings'))); ok(`T-107p: o outro escolheu ${depois ? 'depois' : 'antes'} da cópia: fica ${depois ? 'o dele' : 'o da cópia'}`, s.every(x => x.sex === (depois ? 'm' : 'f') && x.gapH === 3), s.map(x => [x.sex, x.gapH])); await iguais(sv, L, 'T-107p hora'); await close(L); }
       // apagado depois da cópia fica apagado; uma cópia antiga do próprio telemóvel não recua nada
       V = T0; { const sv = servidor(), L = await familia(sv, [NEW, NEW]), [p, q] = L, ids = await bib(p); const c0 = await mem(p); passa(6e4); await poe(p, { id: ids[0], ml: 33 }); await poe(p, { id: ids[1], x: 1 }); await poe(p, { id: ids[2], note: undefined }); passa(6e4); const a = J(await mem(p)); const m = await no(p, c => [bkMerge(c, false, false), bkDead], c0); ok('T-107p: a cópia antiga não recua nada, e diz o que foi apagado', a === J(await mem(p)) && m[0].upd === 0 && J(m[1]) === J([ids[1]]), m); await troca(p, q); await iguais(sv, L, 'T-107p antiga'); await close(L); }
     },

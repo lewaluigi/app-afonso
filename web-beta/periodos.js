@@ -34,7 +34,7 @@ const pdEnd = (C, r) => Math.min(C.now, r.end != null ? r.end : r.k === 'sleep' 
 // little ahead, is on today's list and counts today too.
 // The pauses of a record, and the stretches of a feed or pumping still counting (the first one begins when the record does).
 const pdPauses = r => Array.isArray(r.pz) && r.k !== 'sleep' ? r.pz.filter(p => p && p.a > 0 && isFinite(p.a) && (p.b == null || isFinite(p.b))).sort((p, q) => p.a - q.a) : [];
-const pdSegs = r => Array.isArray(r.segs) && !r.end ? r.segs.filter(g => g && isFinite(g.a)).map((g, i) => i ? g : { ...g, a: r.ts }) : [];
+const pdSegs = r => Array.isArray(r.segs) && !r.end ? r.segs.filter(g => g && isFinite(g.a)).map((g, i) => { const o = i ? g : { ...g, a: r.ts }; return g.p >= o.a && g.b > g.p ? { ...o, b: g.p } : o; }) : []; // p: paused at. 104 to 106 write over the end of the stretch when they change the side of a paused timer (T-107v)
 // What a record that lasts really lasted, in pieces: from its start to its end, without the pauses.
 function pdParts(C, r) {
   const e = pdEnd(C, r); let a = r.ts; const out = [], add = b => { if (b > a) out.push([a, b]); };
@@ -101,7 +101,7 @@ const pdBegan = (C, from, to) => PD_KINDS.some(k => pdIn(C, C.L(k), from, to).le
 // Everything a day (or any period) adds up to.
 function pdStats(C, from, to) {
   const add = (a, f) => a.reduce((n, r) => n + (+f(r) || 0), 0), inP = k => pdIn(C, C.L(k), from, to);
-  const feeds = inP('feed'), br = feeds.filter(r => r.m === 'breast'), bo = feeds.filter(r => r.m === 'bottle'), nap = inP('nappy'), temps = inP('temp').filter(r => r.c > 0), lg = pdLongest(C, C.L('sleep'), from, to), sleep = pdTime(C, C.L('sleep'), from, to), night = pdTime(C, pdSleeps(C)[0], from, to);
+  const feeds = inP('feed'), br = feeds.filter(r => r.m === 'breast'), bo = feeds.filter(r => r.m === 'bottle'), nap = inP('nappy'), temps = inP('temp').filter(r => typeof msTempOk === 'function' ? msTempOk(r.c) : r.c > 0) /* 375 is never the highest one (T-107t) */, lg = pdLongest(C, C.L('sleep'), from, to), sleep = pdTime(C, C.L('sleep'), from, to), night = pdTime(C, pdSleeps(C)[0], from, to);
   return {
     feeds: feeds.length, breast: br.length, bottle: bo.length, solid: feeds.filter(r => r.m === 'solid').length,
     breastMin: add(br, r => pdBreastMin(C, r)), ml: add(bo, r => r.ml),

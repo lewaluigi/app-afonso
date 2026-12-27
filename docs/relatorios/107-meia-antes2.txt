@@ -1,0 +1,53 @@
+✓ T-107u: app.js nova: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js nova: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js nova, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js nova, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 104: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 104: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 104: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 104: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 104: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 104, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 104, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js 104, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 104, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 104, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 104, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 105: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 105: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 105: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 105: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 105: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 105, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 105, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js 105, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 105, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 105, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 105, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 106: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 106: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 106, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 106, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: sem cronometros.js: a app diz que a atualização ficou a meio e volta a carregar
+✗ T-107u: sem temas.js: a app diz que a atualização ficou a meio e volta a carregar · []
+✗ T-107u: sem hoje.js: a app diz que a atualização ficou a meio e volta a carregar · ["hjTop is not defined"]
+✗ T-107u: sem registos.js: a app diz que a atualização ficou a meio e volta a carregar · ["rgStrip is not defined"]
+✗ T-107u: sem semana.js: a app diz que a atualização ficou a meio e volta a carregar · []
+✗ T-107u: sem vozacoes.js: a app diz que a atualização ficou a meio e volta a carregar · []
+✓ T-107u: sem nenhum dos ficheiros novos: a app diz que a atualização ficou a meio e volta a carregar
+✗ T-107u: somas de ml sem casas a mais · ["Hoje: 916,8000000000001 ml de biberão 3 biberões.","Reserva: 60.699999999999996 ml em 3 porções A usar primeiro: 0,1 ml (frigorífico), até 15/10 às 15:20.","3 refeições nas últimas 24 horas Nas primeiras semanas é habitual o bebé mamar 8 a 12 vezes em 24 horas. Oferece mais vezes, e fala com o enfermeiro ou o pediatra se o bebé estiver muito sonolento ou com poucas fraldas molhadas.","Leite fora do prazo na reserva (60.699999999999996 ml) Há leite na reserva que já passou o prazo de referência. Vê a lista em Saúde → Reserva de leite e marca o que foi usado ou deitado fora.","Vacina do rotavírus Prevista por volta de 29/10/2026. Confirma a marcação.","Vitamina D: registada em 0 dos últimos 7 dias A toma diária é mais fácil de manter associada a um momento fixo, como a primeira muda de fralda da manhã. Se foi dada e não registada, ignora esta sugestão.","Tempo de bruços hoje: 0 min A OMS
+46/52

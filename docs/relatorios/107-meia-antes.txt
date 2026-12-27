@@ -1,0 +1,45 @@
+✓ T-107u: app.js nova: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js nova: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js nova: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js nova, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js nova, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js nova, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+✗ T-107u: app.js 104: o PDF, o resumo e o Hoje funcionam · [[["dia","ERRO repAt is not defined"],["semana","ERRO repAt is not defined"],["periodo","ERRO repAt is not defined"],["vazio","ERRO repAt is not defined"]],[]]
+✗ T-107u: app.js 104: as linhas de alerta do PDF (dia) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104: as linhas de alerta do PDF (semana) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104: as linhas de alerta do PDF (periodo) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104: as linhas de alerta do PDF (vazio) são as mesmas · [[],["Febre (38 °C ou mais): sem temperaturas registadas","Fezes com cor de alerta: sem cores registadas"]]
+✗ T-107u: app.js 104, só ver: o PDF, o resumo e o Hoje funcionam · [[["dia","ERRO repAt is not defined"],["semana","ERRO repAt is not defined"],["periodo","ERRO repAt is not defined"],["hoje","ERRO feedW is not defined"],["vazio","ERRO repAt is not defined"]],[]]
+✗ T-107u: app.js 104, só ver: o ecrã de quem só vê diz as refeições de hoje · "ERRO feedW is not defined"
+✗ T-107u: app.js 104, só ver: as linhas de alerta do PDF (dia) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104, só ver: as linhas de alerta do PDF (semana) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104, só ver: as linhas de alerta do PDF (periodo) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 104, só ver: as linhas de alerta do PDF (vazio) são as mesmas · [[],["Febre (38 °C ou mais): sem temperaturas registadas","Fezes com cor de alerta: sem cores registadas"]]
+✗ T-107u: app.js 105: o PDF, o resumo e o Hoje funcionam · [[["dia","ERRO repAt is not defined"],["semana","ERRO repAt is not defined"],["periodo","ERRO repAt is not defined"],["vazio","ERRO repAt is not defined"]],[]]
+✗ T-107u: app.js 105: as linhas de alerta do PDF (dia) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105: as linhas de alerta do PDF (semana) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105: as linhas de alerta do PDF (periodo) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105: as linhas de alerta do PDF (vazio) são as mesmas · [[],["Febre (38 °C ou mais): sem temperaturas registadas","Fezes com cor de alerta: sem cores registadas"]]
+✗ T-107u: app.js 105, só ver: o PDF, o resumo e o Hoje funcionam · [[["dia","ERRO repAt is not defined"],["semana","ERRO repAt is not defined"],["periodo","ERRO repAt is not defined"],["hoje","ERRO feedW is not defined"],["vazio","ERRO repAt is not defined"]],[]]
+✗ T-107u: app.js 105, só ver: o ecrã de quem só vê diz as refeições de hoje · "ERRO feedW is not defined"
+✗ T-107u: app.js 105, só ver: as linhas de alerta do PDF (dia) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105, só ver: as linhas de alerta do PDF (semana) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105, só ver: as linhas de alerta do PDF (periodo) são as mesmas · [[],["Febre (38 °C ou mais): 20/10/2026 10:20, 38,4 °C","Fezes com cor de alerta: branco/pálido, 20/10/2026 09:20"]]
+✗ T-107u: app.js 105, só ver: as linhas de alerta do PDF (vazio) são as mesmas · [[],["Febre (38 °C ou mais): sem temperaturas registadas","Fezes com cor de alerta: sem cores registadas"]]
+✓ T-107u: app.js 106: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 106: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 106: as linhas de alerta do PDF (vazio) são as mesmas
+✓ T-107u: app.js 106, só ver: o PDF, o resumo e o Hoje funcionam
+✓ T-107u: app.js 106, só ver: o ecrã de quem só vê diz as refeições de hoje
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (dia) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (semana) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (periodo) são as mesmas
+✓ T-107u: app.js 106, só ver: as linhas de alerta do PDF (vazio) são as mesmas
+22/44
