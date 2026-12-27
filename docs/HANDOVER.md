@@ -59,9 +59,17 @@ O site e os APK só saem com «Verificar tudo» verde **no mesmo commit** (`tool
 
 **Critérios de verde:** voz-essencial a zero (perdidos, a mais sem aviso, inventados, trocados sem aviso), regressão e `reais.txt` a 100%, ponta a ponta a 100%, testes antigos a passar, dicionários sem falhas, dados antigos sem perdas, workflows verdes, horas a amarelo nas conversas longas abaixo de 30%.
 
-## 6. Estado a 24/12/2026
+## 6. Estado a 27/12/2026
 
 **Ponto da situação (o primeiro sítio a ler se o trabalho foi interrompido)**
+
+- **Feito:** 104 no live (v125). 105 nos testes, `main` em `c65c666`, APK v211, confirmada pelo dono. `ccr-live-105` em `cdb0375`, com «Verificar tudo» verde [52014177765](https://github.com/lewaluigi/app-afonso/actions/runs/52014177765): só o dono publica.
+- **A meio:** 106 no ramo `guarda-106`, que não lança workflows. Tem o desenho novo, as horas duvidosas a amarelo (`h-horas-duvidosas.md`), a regra da página do commit (`f-pagina-do-commit.md`) e as correções da verificação independente (`h-correcoes-verificacao.md`).
+- **Próximo comando:** zonas locais verdes, confirmação das correções com o guião do verificador, um só push para o `prep-106` e `gh api -X POST repos/lewaluigi/app-afonso/actions/workflows/verificar.yml/dispatches -f ref=prep-106`. Com tudo verde, emulador à mão nesse commit, que tem de dizer que a página é diferente. Só depois o `main`, e só com o sim do dono às capturas.
+- **Falhas por explicar:** nenhuma. A de `atualizar-live` tem causa provável, o T-105a da 104, em `f-publicacao-0aa9541.md`, secção 7.
+- **Lista para a 107, por esta ordem:** os três casos raros de perda na sincronização, cada um com um ensaio que hoje falhe; 375 °C vindos de um ficheiro aceites como máxima; PDF e resumo parados quando só o `app.js` é o da versão anterior; «há 120h 20m» em dias; o resto do pedido da 107.
+
+**Antes disto (24/12)**
 
 - **Equipa (24/12):** quem junta e faz push é um só; em cópias próprias estão o convite da família (aviso e «Copiar código», para a 103 se estiver pronto a tempo), a 104 e a seguir a 106. 105 e 107 só depois da 104 fechada.
 - **103 corrigida, publicada nos testes (24/12):** commit `9c4784384b05cc7be4cc47e055ac99b4b68f5ca7` no `main`, com a rede de segurança dos medicamentos (T-103t, `web-beta/rede.js`) e o aviso do convite da família. «Verificar tudo» verde [51493956262](https://github.com/lewaluigi/app-afonso/actions/runs/51493956262); verificador independente: aprovada (`d-verificador-rede-5.md`); APK e emulador [51497528395](https://github.com/lewaluigi/app-afonso/actions/runs/51497528395). O dono autorizou só este push para o `main`.
