@@ -86,7 +86,7 @@ async function anda({ abre, conhecidas, fundo }) {
 async function abrir(b, url, st) {
   const p = await L.phone(b, url, { set: st.set || {} }); p.setDefaultTimeout(240e3);
   await p.evaluate(ls => { for (const k in ls) LS.set(k, ls[k]); if (ls.me) me = ls.me; applyTheme(); }, st.ls || {});
-  if (st.dois) await p.evaluate(() => { const k = Object.keys(localStorage).find(k => /profiles/.test(k)); void k; if (typeof profSave === 'function') profSave([...profIds(), 'x9']); });
+  if (st.dois) await p.evaluate(() => { profSave([...profIds(), '2']); render(true); });
   await L.seed(p, st.R); if (st.faz) await p.evaluate(f => { (0, eval)(f); render(true); }, st.faz); return p;
 }
 const lerAvisos = p => p.evaluate(() => {

@@ -64,13 +64,14 @@ function hjTick(now) {
 const hjFeed = now => { const nf = running('feed') ? null : adNextFeed(askCtx()); return !nf || !nf.at || now - nf.last.ts > 12 * H ? null : nf; };
 const hjNextHtml = (now, nf) => !nf ? '' : `<p class="nextf"><b>${nf.at < now - 10 * MIN ? 'Pode estar na hora de comer' : tx('Próxima refeição por volta das {a}', { a: hm(nf.at) })}</b> <small>${tx('Intervalo habitual: {a}. É uma estimativa.', { a: dur(nf.gap) })}</small></p>`;
 
+// The place of the estimate is always kept, so that no button moves when it comes or goes.
 // The top of Today: arc, moon, since when, next feed and one button. o.see: only to see, without buttons. o.plain: without the estimate.
 function hjTop(now, o = {}) {
   const st = hjState(now), nf = o.plain ? null : hjFeed(now), none = !dayEvents(day0(now)).length, see = o.see || VIEWER(), r = st.r;
   const sub = st.s === 'dorme' ? tx('Desde as {a}', { a: hm(st.t) }) : r ? tx('Dormiu {a}', { a: dur(r.end - r.ts) }) : st.t ? tx('Desde as {a}', { a: hm(st.t) }) : '';
   const go = (a, v, l) => `<button class="btn hj-go" data-a="${a}"${v ? ` data-v="${v}"` : ''} data-kind="sleep">${l}</button>`;
-  return `<div class="hj-c" data-est="${st.s}">${hjArcHtml(now, st, nf)}<div class="hj-mid">${st.t ? `<span>${st.s === 'dorme' ? 'A dormir há' : 'Acordado há'}</span><b data-dur="${st.t}" data-notr></b>${sub ? `<small data-t>${esc(sub)}</small>` : ''}` : see ? '<span>Ainda sem registos</span>' : '<strong>Como está agora?</strong>'}</div></div>
-    ${hjNextHtml(now, nf)}${none && !see ? '<p class="hj-none"><span>Ainda não há registos hoje.</span> <small>Um toque chega para começar.</small></p>' : ''}
+  return `<div class="hj-c" data-est="${st.s}"${st.s === 'dorme' ? ` data-run="${esc(r.id)}"` : ''}>${hjArcHtml(now, st, nf)}<div class="hj-mid">${st.t ? `<span>${st.s === 'dorme' ? 'A dormir há' : 'Acordado há'}</span><b data-dur="${st.t}" data-notr></b>${sub ? `<small data-t>${esc(sub)}</small>` : ''}` : see ? '<span>Ainda sem registos</span>' : '<strong>Como está agora?</strong>'}</div></div>
+    ${o.plain ? '' : `<div class="hj-n">${hjNextHtml(now, nf) || (none && !see ? '<p class="hj-none"><span>Ainda não há registos hoje.</span> <small>Um toque chega para começar.</small></p>' : '')}</div>`}
     ${see ? '' : `<div class="hj-b">${st.s === 'neutra' ? go('q', 'sleep', 'Adormeceu') + go('hjwoke', '', 'Acordou') : go('q', 'sleep', st.s === 'dorme' ? 'Acordou' : 'Adormeceu')}</div>`}`;
 }
 

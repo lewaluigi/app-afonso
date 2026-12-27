@@ -902,11 +902,12 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj .nextf,.hj-none{display:block;margin:var(--s2) 0 0;padding:0;text-align:center;font-size:var(--t-sub);line-height:1.35;color:var(--tema-ink)}
 .hj .nextf b,.hj-none span{display:block;font-size:var(--t-sub);font-weight:700;color:inherit}
 .hj .nextf small,.hj-none small{font-size:var(--t-cap);color:var(--tema-mute)}
+.hj-n{min-height:calc(var(--s2) + 1.35*(var(--t-sub) + var(--t-cap)))}
 .hj-b{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3)}
 .btn.hj-go{flex:1 1 8rem;min-height:3.5rem;border-radius:var(--r-lg);background:var(--action);color:var(--on);font-size:var(--t-h3);font-weight:700}
-.hj-cards,.hj-rest{position:relative;margin:0 calc(-1 * var(--s4))}
+.hj-cards,.hj-rest{position:relative;margin:0 calc(-1 * min(var(--s4),5vw))} /* (what #view has at its sides) */
 .hj-cards{margin-top:-1.6rem}
-.hjc{position:relative;background:var(--sf);color:var(--sk);border-radius:1.7rem 1.7rem 0 0;padding:0 var(--s4) 1.7rem;box-shadow:0 0 0 2px var(--sl),0 -3px 0 var(--bg)}
+.hjc{position:relative;background:var(--sf);color:var(--sk);border-radius:1.7rem 1.7rem 0 0;padding:0 min(var(--s4),5vw) 1.7rem;box-shadow:0 0 0 2px var(--sl),0 -3px 0 var(--bg)}
 .hjc+.hjc{margin-top:-1.6rem}
 .hjc-h{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:4.4rem;padding:var(--s2) 2px;text-align:left;color:inherit}
 .hjc-h>svg{flex:none;width:2.6rem;height:2.6rem;color:var(--si)}
@@ -921,7 +922,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hjc-q button[data-wide]{flex:1 1 100%;min-height:2.75rem;font-weight:500}
 .hjc-p{flex:1 1 100%;margin:0;display:flex;flex-wrap:wrap;gap:0 var(--s4);font-size:var(--t-cap)}
 .hjc.bump .hjc-v{animation:pop .6s var(--spring)}
-.hj-rest{margin-top:-1.6rem;border-radius:1.7rem 1.7rem 0 0;background:var(--bg);padding:var(--s4) var(--s4) 0}
+.hj-rest{margin-top:-1.6rem;border-radius:1.7rem 1.7rem 0 0;background:var(--bg);padding:var(--s4) min(var(--s4),5vw) 0}
 .hj-more{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
 .hj-more .btn.wide{flex:1 1 9rem;width:auto;min-height:3.4rem;margin:0}
 :root[data-hoje] #lbar .mic{background:var(--action);color:var(--on);border:0}

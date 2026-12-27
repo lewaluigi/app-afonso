@@ -554,9 +554,11 @@ function alertHtml(a) {
   return `<div class="alert ${a.lvl}" data-seen="a:${esc(a.id)}" role="${a.lvl === 'info' ? 'status' : 'alert'}"><b>${esc(a.t)}</b>${esc(a.x)}${a.gh ? `<div class="row"><button class="btn pri sm" data-a="ghmove">Passar para a família cifrada</button></div>` : ''}${a.call || a.med ? `<div class="row">${a.call ? `<a class="btn red sm" href="tel:808242424">SNS 24 · 808 24 24 24</a><a class="btn sm" href="tel:112">Ligar 112</a><button class="btn sm" data-a="emcard">O que dizer</button>` : ''}${a.med ? `<button class="btn pri sm" data-a="given" data-v="${esc(a.med)}">Marcar como dado</button>` : ''}</div>` : ''}</div>`;
 }
 // Today so far in four numbers, always in the same order, from periodos.js like every other number. They only inform: nothing to tap. (plan, section 4)
+// where a running total counts from. It is worked out from «now», so it wobbles by milliseconds: a wobble is not a change, or the list would be drawn again
+let durB = 0; const durBase = b => Math.abs(b - durB) > 1500 ? (durB = b) : durB;
 function todayNums(t) {
   const c = t.temps.length ? Math.max(...t.temps.map(x => x.c)) : null, cell = (k, v, l, d) => `<div style="--c:var(--${k})"><b data-t>${v}</b><span>${l}</span>${d ? `<small data-t>${d}</small>` : ''}</div>`;
-  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: mlN(t.ml) })) : '')}${cell('sleep', dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
+  return `<div class="card count today4">${cell('feed', t.feeds, t.feeds === 1 ? 'refeição' : 'refeições', t.ml ? esc(tx('{n} ml em biberão', { n: mlN(t.ml) })) : '')}${cell('sleep', running('sleep') ? `<span data-dur="${durBase(Date.now() - t.sleep)}"></span>` : dur(t.sleep), 'sono')}${cell('nappy', t.nappies, t.nappies === 1 ? 'fralda' : 'fraldas', esc(tx('{a} xixi · {b} cocó', { a: t.wet, b: t.dirty })))}${cell('temp', c == null ? '–' : dc(c, 1) + UM + ' °C', 'temperatura', c == null ? esc(tr('sem medição')) : t.temps.length > 1 ? esc(tr('a mais alta')) : '')}</div>`;
 }
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
