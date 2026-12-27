@@ -134,6 +134,12 @@ const T = {
     { // antes de se saber a cor, não se pinta nenhuma
       const c = await b.newContext({ serviceWorkers: 'block' }), p = await c.newPage(); await c.route(/\.js$/, r => r.abort()); await p.goto(url); const f = await p.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor]); ok('T-107c10: antes de se saber a cor escolhida não se pinta outra', f.every(x => x === 'rgba(0, 0, 0, 0)'), f); await c.close(); }
   },
+  // T-107c10: com os ficheiros a chegar devagar, a primeira pintura já é com a cor e a noite deste telemóvel (sem clarão)
+  async clarao({ b, url }) {
+    const c = await b.newContext({ serviceWorkers: 'block' }), p = await c.newPage(); await c.route(/\.js$/, async r => { await new Promise(f => setTimeout(f, 400)); await r.continue(); });
+    await p.addInitScript(() => { localStorage.setItem('bt:theme', '"night"'); localStorage.setItem('btp:cor', '"menta"'); new MutationObserver(() => { const E = document.documentElement; if (E && E.dataset.cor && !window.__cor) window.__cor = [performance.now(), E.dataset.cor, E.dataset.theme]; }).observe(document, { subtree: true, attributes: true, childList: true }); });
+    await p.goto(url); await p.waitForTimeout(600); const r = await p.evaluate(() => [window.__cor, (performance.getEntriesByName('first-paint')[0] || {}).startTime]); ok('T-107c10: a primeira pintura só acontece depois de a cor e a noite estarem postas', r[0] && r[0][1] === 'menta' && r[0][2] === 'night' && r[1] >= r[0][0] - 20, r); await c.close();
+  },
   // T-107c11: as animações: só transform e opacity, e param quando devem
   async animacoes({ b, url }) {
     const css = semNotas(fs.readFileSync(path.join(L.APP, 'app.css'), 'utf8')), N = ['an-nuvem', 'an-boia', 'an-pisca', 'an-z', 'an-onda'], K = N.map(k => (css.match(new RegExp(`@keyframes ${k}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`)) || [])[1] || ''), props = [...new Set(K.flatMap(k => [...k.matchAll(/[{;]\s*([\w-]+)\s*:/g)].map(m => m[1])))];
