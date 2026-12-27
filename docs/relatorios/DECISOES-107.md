@@ -17,3 +17,9 @@
 | 13 | Biberão nos tipos do ecrã do cronómetro | Só aparece lá quando está a contar; começa-se na folha do biberão, em «Contar o tempo deste biberão» | O desenho tem quatro tipos e com cinco os botões não cabiam numa linha | `rgDraw` em `registos.js` |
 | 14 | Extração em «Mais registos» | Abre o formulário de sempre, com o botão «Começar o cronómetro» em cima | Quem só quer escrever a quantidade não ganha um toque a mais | `q` em `app.js` |
 | 15 | Biberão com mais de 400 ml | A app pergunta uma vez se é mesmo e o segundo toque guarda | Apanha um zero a mais sem impedir nada | `BT_BIG` em `registos.js` |
+
+## 16. As animações do Hoje andam em passos pequenos
+- **Dúvida:** o desenho pede nuvens, lua e «z z» sempre a mexer. Assim, o Hoje parado gastava 28% de um processador, e na 106 gastava 0%.
+- **O que escolhi:** o mesmo movimento, no mesmo tempo, em passos de um quarto a meio píxel. Desce para cerca de 4%.
+- **Porquê:** a app fica muitas vezes aberta à noite, com pouca bateria, e o ponto 34 diz que as animações nunca atrasam um toque.
+- **Como se desfaz:** em `app.css`, trocar `steps(…)` por `ease-in-out` nas quatro linhas `.an-…`. O ensaio T-107c15 fica vermelho.

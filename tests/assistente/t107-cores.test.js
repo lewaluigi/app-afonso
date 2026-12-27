@@ -176,6 +176,10 @@ const T = {
       const t = await p.evaluate(() => { A.cores(); const t0 = performance.now(); document.querySelector('#thbox [data-v=ceu]').click(); return [document.documentElement.dataset.cor, document.getAnimations().some(a => /view-transition/.test(a.effect.pseudoElement || ''))]; }); ok('T-107c11: a cor muda no próprio toque, sem uma transição a prender o ecrã', t.join() === 'ceu,false', t); await p.context().close(); }
   },
   // T-107c14: as peças novas (folha dos cronómetros em cada tipo, biberão, faixa de Hoje, semana) em todas as cores e modos
+  async poupa({ b, url }) { // T-107c15: o Hoje parado não pode repintar o céu a cada instante (gastava 28% de um processador; em passos, 4%)
+    for (const dorme of [false, true]) { const p = await phone(b, url); await p.emulateMedia({ reducedMotion: 'no-preference' }); await p.evaluate(d => { recs.clear(); cache = {}; const t = Date.now(); recs.set('n1', { id: 'n1', k: 'sleep', type: 'nap', ts: t - 36e5, by: 'Mãe', u: 1, ...(d ? {} : { end: t - 18e5 }) }); cache = {}; tab = 'home'; render(true); }, dorme);
+      const R = await p.evaluate(() => { const o = {}; for (const a of document.getAnimations()) { const e = a.effect, k = a.animationName, d = e.getTiming().duration; if (e.getTiming().iterations !== Infinity || !/^an-/.test(k) || o[k]) continue; a.pause(); let n = 0, u = ''; for (let t = 0; t < d; t += 1000 / 60) { a.currentTime = t + d * 4; const c = getComputedStyle(e.target), v = c.transform + c.opacity; if (v !== u) n++; u = v; } o[k] = Math.round(n / d * 1e4) / 10; } return o; });
+      const nome = dorme ? 'a dormir' : 'acordado', K = Object.keys(R); ok(`T-107c15 Hoje ${nome}: o céu mexe (${K.join(', ')})`, K.includes('an-nuvem') && K.includes('an-boia'), R); ok(`T-107c15 Hoje ${nome}: cada desenho muda no máximo 10 vezes por segundo`, K.every(k => R[k] <= 10), R); await p.context().close(); } },
   async pecas({ b, url }) {
     const todos = CORES.flatMap(c => [[c, 'day'], [c, 'night'], [c, 'dim'], [c, 'dawn']]);
     const p = await phone(b, url, { motion: 'reduce' }); await seed(p, days(9, '2026-12-23T15:00:00')); const low = {}, soma = {}, faltou = []; let mt = 0;
