@@ -2095,6 +2095,7 @@ function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); thr
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
+  if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   const to = lgToxPass ? 'log' : lgRoute(text);
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
@@ -2103,6 +2104,7 @@ function lgSubmit1(text, voice) {
   // the repairs learned on this phone (aprender.js), then the model of baby phrases (frases.js)
   const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
   lgBegin(text, voice); lgRepaired(heard, fx); if (voice) { lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : []; }
+  if (typeof VT !== 'undefined' && VT && VT.did.length) VT.with = lgCtx;
   let plan = lgPlanCopy(text); if (typeof scAfter === 'function') try { plan = scAfter(text, plan, Date.now()); } catch (e) { }
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
@@ -2113,10 +2115,12 @@ function lgSubmit1(text, voice) {
 function lgTalk1(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
   if (lgTox(text, { talk: true })) return;
+  if (typeof vaText === 'function' && !(text = vaText(text, { voice: true, live: !!(VT && VT.live) }))) return; // the timers that began during the recording are not begun again
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
   if (mdOnlyAsk(text) && mdNamed(text).list.length && lgRoute(text) === 'ask') return askOpen(text); // "já dei brufen hoje?", alone: a question here too, and no dose to confirm
   const heard = text, fx = typeof lrnFix === 'function' ? lrnFix(text, Date.now(), true) : typeof frFix === 'function' ? frFix(text, Date.now(), true) : null; if (fx) text = fx.text;
   lgBegin(text, true); lgCtx.talk = true; lgRepaired(heard, fx); lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : [];
+  if (typeof VT !== 'undefined' && VT && VT.did.length) VT.with = lgCtx;
   const plan = lgPlan(lgCtx.text, Date.now(), { talk: true });
   lgCtx.nlu = lgSnap(plan.recs);
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, lgCtx.text)) { if (typeof cvThinking === 'function') cvThinking(); return lgNano(lgCtx.text, plan); }
@@ -2435,12 +2439,14 @@ function lgSheet() {
     ${talk && n ? `<p class="lgsum" data-t>${esc(lgSummary())}</p>` : ''}
     ${u ? `<p class="mute lgunkn" style="margin-top:0">${u === 1 ? '1 parte ficou por perceber' : tx('{n} partes ficaram por perceber', { n: u })}</p>` : ''}
     ${t ? `<div class="lghd"><div class="lgheard" data-notr aria-label="O que foi dito">${lgHeard(t)}</div><button class="btn sm" data-a="lgedtx">Corrigir o texto</button></div><div class="lgtx" hidden><textarea id="lgtext" rows="${t.length > 200 ? 6 : 2}" maxlength="6000" aria-label="O que foi dito" data-notr>${esc(t)}</textarea><button class="btn sm" data-a="lgreread">Voltar a ler</button></div>` : ''}
+    ${typeof vaDone === 'function' && VT && VT.with === lgCtx && (vaDone().length || VT.qs.length) ? '<div class="card" id="valive"></div>' : ''}
     ${mdOverCard(over)}
     <div class="card menu lgl">${lgDraft.map(row).join('')}</div>
     ${mdSheetCard()}
     ${tq.length ? `<div class="card lgq"><b class="lgqh">${tq.length === 1 ? 'Falta saber uma coisa' : tx('Falta saber {n} coisas', { n: tq.length })}</b>${tq.map(a => `<div class="lgqi"><p data-t>${esc(tr(lgwQ(a)))}${lgDraft.length > 1 && !a.group ? ` <small class="mute">· ${esc(lgLine(lgDraft[a.i]))}</small>` : ''}</p><div class="row lgwopts">${lgwLikely(a).map(([v, l]) => `<button class="btn sm" data-a="lgtq" data-v="${esc(lgwKey(a) + '|' + v)}">${esc(String(l))}</button>`).join('')}${a.group ? `<button class="btn sm" data-a="lgtqsplit" data-v="${esc(a.f + ':' + a.kind)}">Escolher em separado</button>` : ''}</div></div>`).join('')}</div>` : ''}
     ${n ? `<button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>` : ''}
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small>${n && typeof VC_ON === 'function' && VC_ON() && lgCtx && lgCtx.voice ? '<button class="btn sm" data-a="vfmic">Corrigir a falar</button> ' : ''}<button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
+  if ($('#valive')) vaDraw();
   if (lgHands()) {
     const said = (!n ? tr('Não percebi nenhum registo') + '. ' : '') + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + tx('às {a}', { a: hm(r.end) }) : lgSpoken(r) + (r._hv && r._hv.f === 'med' ? '. ' + tr('Isto pode ser um medicamento, e não leite: confirma') : '')).join('. ') + (over.length ? '. ' + mdOverText(over) : '') + (n ? '. ' + tr('Guardo?') : '');
     lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd: lgHandsEnd }); });
@@ -2607,6 +2613,7 @@ Object.assign(EXTRA_ACTIONS, {
     try { lgExSave(lgDraft); } catch (e) { }
     try { if (lgCtx && lgCtx.shown && typeof lrnCommit === 'function') lrnCommit(lgCtx.shown, lgCtx.text, lgCtx); } catch (e) { }
     const ids = []; for (const r of lgDraft) { if (r._unk) continue; let o = lgClean(r); delete o._upd; if (lgNoStart(o)) o = { k: 'note', ts: o.end, text: tr('Acordou') }; /* no start known: what was said, never a sleep of zero minutes (T-19) */ if (!o.id) o.id = r._sid || (r._sid = newId()); /* (the same record when saving is tried again) */ if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } try { put(o); } catch (e) { toast('Não ficou guardado. Tenta outra vez.'); throw e; } ids.push(o.id); }
+    if (typeof vaLater === 'function' && VT && VT.with === lgCtx) vaLater();
     const n = ids.length, k0 = lgDraft.find(r => !r._unk), k = k0 && k0.k; if (!n) return; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
     LS.set('lgLast', ids); if (Date.now() - fullAt < 1500) return toast(''); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000);
   },

@@ -1,0 +1,403 @@
+# Cada ação da app e a frase que a deve fazer (107, ponto 41). Lido por lista.js, que o compara com o código e gera docs/VOZ-ACOES.md.
+#   chave | como | frases separadas por ;        chave = data-a, ou data-a:data-v; «:*» vale para qualquer valor
+#   como: logo (faz e dá para anular ou voltar), confirma (pergunta antes), dedo (o Android ou outra app pede o dedo: abre no sítio certo e explica),
+#         passo (resposta a uma folha já aberta). [a contar] antes de uma frase diz que cronómetro está a contar.
+## Hoje e cronómetros
+breast:L | logo | começa a mamar do lado esquerdo; cronómetro para o peito esquerdo
+breast:R | logo | começa a mamar do lado direito
+q:feed | logo | vai mamar agora; põe um timer para o peito
+q:sleep | logo | vai dormir agora; põe um temporizador para a sesta
+q:tummy | logo | cronómetro de bruços
+q:pump | logo | vou tirar leite
+q:nappy | logo | regista uma fralda
+q:temp | logo | quero registar a temperatura
+q:med | confirma | quero registar um medicamento
+q:note | logo | quero escrever uma nota
+stopfeed | logo | [breast] para o cronómetro; [breast] acabou de mamar
+switch | logo | [breast] troca de lado; [breast] agora do outro lado
+undo | logo | anula; não era isso; desfaz
+vaundo | logo | [breast] anula o cronómetro
+vaans:* | passo | [?] é da mama; [breast] lado esquerdo
+repbottle | logo | repete o último biberão; outro biberão igual
+bottle:# | confirma | bebeu 120 ml de fórmula agora
+bottle:custom | confirma | bebeu 95 ml de leite materno
+nappy:w | confirma | fralda com xixi
+nappy:d | confirma | fralda com cocó
+nappy:wd | confirma | fralda com xixi e cocó
+given:* | confirma | dei a vitamina D
+morelog | logo | mostra mais registos
+addpast | logo | quero acrescentar um registo antigo
+askopen | logo | quero fazer uma pergunta
+who | logo | quem está a registar?
+setme:* | logo | agora é o Pai a registar; sou a Mãe
+babies | logo | mostra os bebés
+babygo:* | logo | muda para o outro bebé
+babyadd | confirma | adiciona um bebé
+babydel:* | confirma | remove este bebé do telemóvel
+babydelok:* | passo | sim, remove
+handok | logo | já vi o que aconteceu enquanto estive fora
+askalertseen:* | logo | já vi este aviso
+install | dedo | instala a app
+hideinstall | logo | não mostres mais o convite para instalar
+## Registos novos, por escrito na folha
+new:bottle | confirma | bebeu um biberão de 90 ml às três
+new:breast | confirma | mamou dez minutos do lado esquerdo
+new:solid | confirma | comeu puré de cenoura ao almoço
+new:sleep | confirma | dormiu das duas às três e meia da tarde
+new:nappy | confirma | mudei a fralda, tinha cocó
+new:temp | confirma | tem 37 e meio de temperatura
+new:med | confirma | dei o paracetamol às duas
+new:note | confirma | nota: hoje esteve muito calmo
+new:pump | confirma | tirei 80 ml de leite
+new:tummy | confirma | esteve de bruços cinco minutos
+new:growth | confirma | pesa cinco quilos e duzentos
+new:sym | confirma | está com o nariz entupido
+new:stash | confirma | guarda 90 ml de leite no frigorífico
+new:appt | confirma | marca uma consulta para sexta às dez
+new:mile | confirma | hoje sorriu pela primeira vez
+lgeditok:* | passo | guarda a correção
+msback | passo | volta à folha da medida
+addq | confirma | aponta uma pergunta para a consulta: quando começa a sopa
+bag | logo | mostra um saco de leite da reserva
+baguse:used | confirma | usei o saco de leite mais antigo
+baguse:freezer | confirma | passa o saco de leite para o congelador
+baguse:thawed | confirma | descongelei um saco de leite
+baguse:disc | confirma | deita fora o saco de leite mais antigo
+## Corrigir e apagar
+edit | logo | corrige o último registo; abre a última fralda
+del | passo | sim, apaga
+delask | confirma | apaga o último registo; apaga a última fralda
+delgo:* | passo | sim, apaga esse
+delno | passo | não apagues
+save | passo | guarda
+tsave | passo | guarda a temperatura
+msopen:* | logo | abre a medida que parece errada
+msnew | logo | quero medir outra vez
+msyes:* | passo | é o valor sugerido
+mskeep | passo | o valor está certo
+msfix | passo | quero corrigir o valor
+msswap | passo | estão trocados, troca
+msasis | passo | não estão trocados
+msskip | passo | não graves essa medida
+## Ditar e confirmar o que foi dito
+lgsend | logo | bebeu 60 ml às onze
+lgsave | passo | guarda; está certo
+lgdel:* | passo | tira o segundo registo
+lgedit:* | passo | corrige o primeiro registo
+lgedtx | passo | quero mudar o texto
+lgreread | passo | lê outra vez o texto
+lgback | passo | volta atrás
+lgundo | logo | anula o que acabei de guardar
+lgtq:* | passo | foi de manhã
+lgtqsplit:* | passo | cada um tem a sua hora
+lgunk:* | passo | o que não percebeste foi uma fralda
+lgunkk:* | passo | é uma fralda
+lgwans:* | passo | lado esquerdo; cento e vinte
+lgwskip | passo | não sei; salta essa pergunta
+lgwsave | passo | guarda já
+lgwsplit | passo | não é igual para todos
+lgwtime | passo | foi às três e um quarto
+lgwrong | passo | percebeste mal
+nbuse:* | passo | fica com a outra hipótese
+nbalt:* | passo | mostra as outras hipóteses
+scalt:* | passo | não é esse, é o outro
+scok | passo | sim, muda
+scnew | passo | é um registo novo
+scnote | passo | guarda como nota
+## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida)
+mdok:* | passo | sim, foi esse
+mdyes | passo | sim, já dei
+mdno | passo | não dei
+mddrop | passo | tira esse medicamento
+mdheard:* | passo | sim, a dose é a que eu disse
+mdnodose | passo | sem dose
+mdother | passo | foi outra dose
+mdover | passo | foi a outra hora
+mdmore | passo | mostra os outros campos do medicamento
+mdadd:* | confirma | junta esse medicamento
+mdask:* | confirma | regista esse medicamento
+mdback | passo | volta aos registos
+## Assistente
+openask | logo | abre as perguntas
+ask | logo | quantas vezes mamou hoje
+asksend | logo | a que horas foi a última fralda
+asknext:* | logo | mostra outra pergunta parecida
+askex | logo | dá-me um exemplo de pergunta
+askclear | logo | limpa a pergunta
+askadd | logo | junta esta pergunta à lista da consulta
+askact | passo | sim, faz isso
+askmore | logo | mostra o resto da resposta
+askother | passo | não era isso que eu queria saber
+askopt:* | passo | é a primeira opção
+askk:* | passo | quero saber do sono
+askp:* | passo | e na última semana
+askspeak | logo | lê a resposta em voz alta
+askmisses | logo | mostra o que o assistente não percebeu
+askmiss | logo | aponta que não percebeste
+askforget | confirma | esquece o que aprendeste comigo
+askforgetok | passo | sim, esquece
+missclear | confirma | apaga a lista do que não percebeste
+misscopy | dedo | copia a lista do que não percebeste
+asub:tips | logo | mostra as sugestões
+asub:ask | logo | abre o assistente
+asub:guide | logo | abre o guia
+totips | logo | abre os conselhos para hoje
+gtopic | logo | mostra os temas do guia
+gtopic:Alimentação | logo | mostra o guia da alimentação
+gtopic:Cuidados diários | logo | mostra o guia dos cuidados diários
+gtopic:Desenvolvimento | logo | mostra o guia do desenvolvimento
+gtopic:Fraldas | logo | mostra o guia das fraldas
+gtopic:Leite e extração | logo | mostra o guia do leite e da extração
+gtopic:Pais | logo | mostra o guia dos pais
+gtopic:Saúde | logo | mostra o guia da saúde
+gtopic:Sono | logo | mostra o guia do sono
+kb:* | logo | como se conserva o leite
+## Andar pela app
+tab:home | logo | abre o Hoje; volta ao início
+tab:hist | logo | abre o Diário
+tab:health | logo | abre o separador do bebé
+tab:chart | logo | abre os conselhos
+tab:more | logo | abre o Mais; abre as definições
+tabhist | logo | mostra o dia de hoje no Diário
+hsub:day | logo | mostra o Diário por dia
+hsub:clock | logo | mostra o relógio do dia
+hsub:week | logo | mostra os gráficos da semana
+day:-1 | logo | mostra o dia anterior; mostra o dia de ontem
+day:1 | logo | mostra o dia seguinte
+sub:log | logo | mostra os registos de saúde
+sub:growth | logo | abre o crescimento
+sub:stash | logo | abre a reserva de leite
+sub:appts | logo | mostra as consultas
+sub:miles | logo | mostra as etapas
+gtab:kg | logo | mostra o gráfico do peso
+gtab:cm | logo | mostra o gráfico do comprimento
+gtab:hc | logo | mostra o gráfico do perímetro da cabeça
+grp:1 | logo | mostra os gráficos de um dia
+grp:7 | logo | mostra os gráficos de sete dias
+grp:14 | logo | mostra os gráficos de catorze dias
+grp:30 | logo | mostra os gráficos de trinta dias
+grp:c | logo | mostra os gráficos desde a última consulta
+grnav:-1 | logo | mostra a semana anterior nos gráficos
+grnav:1 | logo | mostra a semana seguinte nos gráficos
+grgrow | logo | vai dos gráficos para o peso
+govisit | logo | leva-me às consultas
+morehealth | logo | mostra registos de saúde mais antigos
+stoolcard | logo | mostra as cores do cocó
+urgent | logo | quando devo procurar ajuda urgente
+emcard | logo | o que digo ao telefone numa emergência
+emloc | dedo | diz-me onde estou para a emergência
+msub | logo | volta às definições
+msub:baby | logo | abre os dados do bebé
+msub:data | logo | abre os dados e cópias
+msub:family | logo | abre a família
+msub:help | logo | abre a ajuda
+msub:lang | logo | abre a língua e as unidades
+msub:mods | logo | abre os módulos
+msub:phone | logo | abre as opções deste telemóvel
+msub:remind | logo | abre os lembretes
+about | logo | o que faz esta app
+news | logo | mostra as novidades
+demo | confirma | abre a demonstração
+demoexit | logo | sai da demonstração
+## Aspeto e definições
+dawn | logo | liga o modo madrugada; desliga o modo madrugada
+settheme:day | logo | muda para o tema de dia
+settheme:night | logo | muda para o tema de noite
+settheme:auto | logo | põe o tema automático
+settheme:* | logo | muda para o tema azul
+setsize | logo | põe a letra normal
+setsize:l | logo | põe a letra maior
+setsize:xl | logo | põe a letra muito grande
+setflag:1 | logo | liga o modo simples
+setflag:0 | logo | desliga o modo simples
+setsex:f | logo | é uma menina
+setsex:m | logo | é um menino
+setdob | logo | define a data de nascimento
+setshift | logo | tira o turno da noite
+setshift:* | logo | o turno da noite é do Pai
+notif | dedo | liga as notificações
+addmed | confirma | acrescenta um medicamento aos lembretes
+campo:askAlerts | logo | desliga os avisos do assistente
+campo:askNew | logo | desliga o assistente novo
+campo:awake | logo | não deixes o ecrã apagar
+campo:deep | logo | desliga as respostas aprofundadas
+campo:handsFree | logo | liga as mãos livres
+campo:carers | confirma | acrescenta a Avó a quem cuida
+campo:gapH | logo | avisa quando passarem quatro horas sem comer
+campo:gapWeeks | logo | usa esse aviso até às seis semanas
+campo:wetMin | logo | avisa com menos de seis fraldas molhadas
+campo:med.at | confirma | muda a hora da vitamina D para as dez
+campo:med.name | confirma | muda o nome do medicamento
+campo:med.on | confirma | desliga o lembrete da vitamina D
+campo:mod.appts | logo | esconde as consultas
+campo:mod.growth | logo | esconde o crescimento
+campo:mod.miles | logo | esconde as etapas
+campo:mod.pump | logo | esconde a extração
+campo:mod.stash | logo | esconde a reserva de leite
+campo:mod.tummy | logo | esconde o tempo de bruços
+campo:solids | logo | liga os sólidos
+campo:dob | confirma | nasceu a 13 de setembro
+campo:bw | confirma | nasceu com três quilos e duzentos
+campo:bl | confirma | nasceu com cinquenta centímetros
+campo:mdone | confirma | já se senta sozinho
+campo:name | confirma | muda o nome do bebé
+campo:done | logo | a consulta já foi feita
+campo:select-one | logo | muda a língua para inglês
+campo:cal | dedo | junta a consulta ao calendário
+campo:sy-code | dedo | quero escrever o código de convite
+campo:import | dedo | importa um ficheiro
+campo:qtext | logo | aponta uma pergunta: pode comer iogurte
+campo:lgin | logo | bebeu 70 ml às nove
+campo:askq | logo | quanto dormiu ontem
+## Resumos e partilhar
+summary:day | logo | mostra o resumo do dia
+summary:week | logo | mostra o resumo da semana
+summary:per | logo | mostra o resumo deste período
+sumgo:* | logo | mostra-me as refeições do resumo
+sumcopy | dedo | copia o resumo
+sumdl | confirma | descarrega o resumo
+sumshare | dedo | partilha o resumo
+repper:# | logo | faz o relatório dos últimos catorze dias
+repper:c | logo | faz o relatório desde a última consulta
+repper:x | logo | quero escolher as datas do relatório
+pdf | dedo | faz o PDF para o pediatra
+pdf:day | dedo | faz o PDF do dia
+pdf:week | dedo | faz o PDF da semana
+export:json | confirma | exporta todos os dados
+export:csv | confirma | exporta para uma folha de cálculo
+sharelink | logo | quero uma ligação para o pediatra
+sharemake | confirma | cria a ligação para o pediatra
+sharecopy:* | dedo | copia a ligação para o pediatra
+sharesend:* | dedo | envia a ligação ao pediatra
+sharedel:* | confirma | apaga a ligação do pediatra
+copyinstall | dedo | copia a ligação para instalar
+## Família e sincronização
+syncnow | logo | sincroniza agora
+famask | confirma | cria uma família
+famnew | passo | sim, cria a família
+faminvite:full | logo | convida alguém para registar
+faminvite:view | logo | convida alguém só para ver
+famcopy:* | dedo | copia o convite
+famyes | passo | sim, é a minha família
+famno | passo | não, não é a minha família
+famask2 | passo | cria outra família
+famdelete | confirma | apaga a família do servidor
+famdeleteok | passo | sim, apaga a família
+unsync | confirma | desliga a sincronização; sai da família
+usecode | confirma | entra com o código de convite
+joinok:* | passo | sim, entra na família
+joinretry | logo | tenta entrar outra vez
+linkjoin:* | passo | entra neste bebé
+pjtry | logo | tenta outra vez entrar na família
+qrread | dedo | lê o código QR
+qrpaste | dedo | quero colar o código de convite
+invapp | dedo | abre o convite na app
+invcopy | dedo | copia o código do convite
+invweb | passo | continua no navegador
+viewer | logo | quero só ver
+viewjoin | confirma | entra só para ver
+viewapart | passo | abre à parte dos meus bebés
+viewleave | confirma | sai do modo só de leitura
+viewleaveok | passo | sim, sai
+recget | confirma | recupera a família
+recgetok | passo | recupera com este nome e frase
+recsave | confirma | guarda um acesso de recuperação
+recsaveok | passo | guarda este nome e frase
+recdel | confirma | apaga o acesso de recuperação
+recdelok | passo | sim, apaga o acesso
+gask:get | dedo | recupera a família com a conta Google
+gask:save | dedo | guarda a família na conta Google
+gget | dedo | mostra a família da conta Google
+gsave | dedo | guarda na conta Google
+ggetok | passo | sim, recupera da conta Google
+gsaveok | passo | sim, guarda na conta Google
+gdel | confirma | apaga o que está na conta Google
+gdelgo | dedo | entra na conta Google para apagar
+gdelok | passo | sim, apaga da conta Google
+gswap:* | dedo | usa outra conta Google
+ghmove | confirma | passa os registos para a sincronização nova
+ghmovego:* | passo | sim, passa os registos
+ghstay | confirma | fica na sincronização antiga
+ghstayok:* | passo | sim, fica
+ghwasok | passo | percebi o aviso da sincronização antiga
+## Cópias de segurança e recuperar
+bkopen | logo | abre a cópia de segurança
+bkon | dedo | liga a cópia de segurança
+bkoff | confirma | desliga a cópia de segurança
+bknow | logo | faz já uma cópia de segurança
+bkpick | dedo | escolhe a pasta da cópia
+bklist | logo | mostra as cópias que estão na pasta
+bkread:* | confirma | abre a última cópia
+bkrestore | confirma | repõe a cópia de segurança
+bkcancel | passo | cancela a reposição
+bkforce | passo | repõe mesmo assim
+bksame | passo | é o mesmo bebé
+bkasnew | passo | repõe como bebé novo
+bklater | logo | lembra-me da cópia mais tarde
+backups | logo | mostra as cópias do servidor
+backupask:* | confirma | repõe a cópia de ontem
+backupdo:* | passo | sim, repõe
+impcancel | passo | cancela a importação
+impforce | passo | importa mesmo assim
+impsame | passo | importa, é o mesmo bebé
+impasnew | passo | importa como bebé novo
+svoffer | logo | vê se há dados para recuperar
+svopen | logo | quero recuperar dados
+svget:* | confirma | recupera este bebé
+svnew:* | confirma | recupera como bebé novo
+svnow:* | confirma | apaga de vez os dados deste bebé
+svone:* | confirma | repõe este registo
+svpick | dedo | procura a pasta das cópias
+svfolder | dedo | recupera da pasta das cópias
+svskip | confirma | continua sem recuperar
+svtrash | logo | mostra os registos apagados
+svtrash:* | logo | mostra mais registos apagados
+svundel | confirma | repõe os registos apagados
+svback | logo | volta à recuperação
+## Voz e microfone
+voice | dedo | começa a ditar
+lgmic | dedo | quero falar
+askmic | dedo | quero perguntar a falar
+lgwmic | dedo | quero responder a falar
+vamic | dedo | quero responder a falar ao cronómetro
+vfmic | dedo | fala outra vez
+cvstop | passo | já está, acabei de falar
+cvcancel | passo | cancela a gravação
+micvosk | logo | escolhe como a app ouve
+vosksheet | logo | mostra as línguas da voz
+voskget:* | confirma | descarrega a voz em português
+voskdel:* | confirma | apaga a voz descarregada
+voskstop:* | logo | para de descarregar a voz
+voskwant:* | logo | descarrega a voz quando houver Wi-Fi
+micdl | confirma | descarrega o reconhecimento do telemóvel
+micdiag | logo | verifica o microfone
+mictest | dedo | experimenta o microfone
+micprobe | logo | vê o que o reconhecimento aceita
+micxreset | logo | volta a experimentar tudo no microfone
+miccopy | dedo | copia o diagnóstico do microfone
+micfix | dedo | resolve o problema do microfone
+lrnsheet | logo | mostra o que aprendeste com as minhas correções
+lrndel:* | confirma | esquece esta correção
+npopen | logo | mostra as palavras que não conheces
+npcopy | dedo | copia as palavras que não conheces
+npclear | confirma | esvazia a lista de palavras
+lgmisses | logo | mostra os registos que não percebeste
+lgmissclear | confirma | apaga a lista dos registos mal percebidos
+## Ajuda, diagnóstico e versão
+feedback | logo | quero dar uma opinião
+fbsend | dedo | envia a opinião
+nanosheet | logo | mostra a inteligência do telemóvel
+nanodl | confirma | descarrega o modelo do telemóvel
+nanotest | logo | experimenta o modelo do telemóvel
+srvdiag | logo | verifica a ligação ao servidor
+srvcopy | dedo | copia o diagnóstico do servidor
+cxopen | logo | abre a caixa negra
+cxsel | logo | mostra tudo na caixa negra
+cxsel:! | logo | mostra só os erros da caixa negra
+cxcopy | dedo | copia a caixa negra
+cxshare | dedo | partilha a caixa negra
+cxclear | confirma | esvazia a caixa negra
+updcheck | logo | há uma versão nova
+updnow | confirma | atualiza a app
+apkupd | dedo | descarrega a versão nova
+apkallow | dedo | deixa instalar a versão nova
