@@ -1,4 +1,4 @@
-# 108: famílias da N-3, N-4 e R-4, escritas antes de medir. Primeira medida: 38 em 44 (7 em 44 antes da correção). Depois foram lidas para corrigir.
+# 108: famílias da N-3, N-4 e R-4, escritas antes de medir. Primeira medida: 38 em 44 (7 em 44 antes da correção). Depois foram lidas para corrigir. As três que pediam a pergunta «o biberão acabou?» passaram a none: a pergunta foi retirada.
 pt contei à minha sogra que ia ligar o temporizador => none
 pt a Mãe ia começar o cronómetro do sono => none
 pt-BR eu ia iniciar o cronômetro agora => none
@@ -36,9 +36,9 @@ fr [bottle] je ne sais pas s'il a tout bu => still:bottle |
 pt [bottle] a bebé não bebeu o biberão todo => still:bottle | 
 en [bottle] she hasn't finished the whole bottle yet => still:bottle | 
 fr [bottle] elle n'a pas fini le biberon => still:bottle | 
-pt [bottle] 120 de leite materno => amt:bottle=120+breast | 
-en [bottle] 4 ounces of formula => amt:bottle=118.29+formula | 
-es [bottle] 110 de fórmula => amt:bottle=110+formula | 
+pt [bottle] 120 de leite materno => none
+en [bottle] 4 ounces of formula => none
+es [bottle] 110 de fórmula => none
 pt [bottle] 5 ml de paracetamol => none
 pt [bottle] 90 ml de água => none
 pt [bottle] não quero que beba tudo => none

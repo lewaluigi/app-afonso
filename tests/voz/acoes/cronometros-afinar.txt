@@ -302,10 +302,10 @@ es [bottle] no se lo ha tomado todo => still:bottle |
 fr [bottle] il n'a pas tout bu => still:bottle | 
 pt não bebeu tudo => none
 pt [bottle] ainda não bebeu tudo, bebeu 60 => none
-pt [bottle] 90 ml de fórmula => amt:bottle=90+formula | 
-en [bottle] 90 ml of breast milk => amt:bottle=90+breast | 
-es [bottle] 90 ml de leche materna => amt:bottle=90+breast | 
-fr [bottle] 90 ml de lait maternel => amt:bottle=90+breast | 
+pt [bottle] 90 ml de fórmula => none
+en [bottle] 90 ml of breast milk => none
+es [bottle] 90 ml de leche materna => none
+fr [bottle] 90 ml de lait maternel => none
 pt [sleep] 90 ml de fórmula => none
 pt 90 ml de fórmula => none
 pt [bottle] bebeu 90 ml de fórmula às três => none

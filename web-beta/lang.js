@@ -2453,9 +2453,6 @@ TR.push(
 ["Essa mudança não existe.", "That change does not exist.", "Ese cambio no existe.", "Ce changement n’existe pas."],
 ["Diz qual: «o segundo é a Mãe».", "Say which one: “the second is Mum”.", "Di cuál: «el segundo es Mamá».", "Dis lequel : « le deuxième est Maman »."],
 ["Agora não dá.", "Not possible right now.", "Ahora no se puede.", "Impossible pour l’instant."],
-["O biberão acabou, com {a}?", "Is the bottle finished, with {a}?", "¿Ha terminado el biberón, con {a}?", "Le biberon est fini, avec {a} ?"],
-["Sim, acabou", "Yes, finished", "Sí, terminó", "Oui, fini"],
-["Ainda não acabou", "Not finished yet", "Todavía no", "Pas encore"],
 ["O biberão continua a contar. Quando acabar, diz quanto bebeu.", "The bottle is still counting. When it is finished, say how much was drunk.", "El biberón sigue contando. Cuando termine, di cuánto bebió.", "Le biberon compte toujours. Quand il sera fini, dis combien a été bu."],
 ["A mamada conta um lado de cada vez. Diz em que lado está agora.", "A feed counts one side at a time. Say which side it is on now.", "La toma cuenta un lado cada vez. Di en qué lado está ahora.", "La tétée compte un côté à la fois. Dis quel côté c’est maintenant."]
 );

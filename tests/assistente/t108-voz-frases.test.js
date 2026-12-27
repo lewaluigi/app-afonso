@@ -41,11 +41,11 @@ const T0 = +new Date('2026-06-10T16:40:00'), LN = ['pt', 'pt-BR', 'en', 'es', 'f
     },
     // R-4: um biberão a contar não dá um segundo registo
     async biberao() {
-      const F = { pt: ['a avó disse que bebeu tudo, foram 110', 'não bebeu tudo', 'será que bebeu tudo', '90 ml de fórmula', 'sim', 'não'], 'pt-BR': ['a vovó falou que tomou tudo, foram 110', 'não tomou tudo', 'não sei se tomou tudo', '90 ml de fórmula', 'sim', 'não'], en: ['grandma said he drank it all, 110 ml', "he didn't drink it all", 'I wonder if he drank it all', '90 ml of formula', 'yes', 'no'], es: ['se tomó todo el biberón, 110', 'no se lo ha tomado todo', 'no sé si se lo bebió todo', '90 ml de fórmula', 'sí', 'no'], fr: ["mamie a dit qu'il a tout bu, 110 ml", "il n'a pas tout bu", "je ne sais pas s'il a tout bu", '90 ml de lait infantile', 'oui', 'non'] };
+      const F = { pt: ['a avó disse que bebeu tudo, foram 110', 'não bebeu tudo', 'será que bebeu tudo', '90 ml de fórmula'], 'pt-BR': ['a vovó falou que tomou tudo, foram 110', 'não tomou tudo', 'não sei se tomou tudo', '90 ml de fórmula'], en: ['grandma said he drank it all, 110 ml', "he didn't drink it all", 'I wonder if he drank it all', '90 ml of formula'], es: ['se tomó todo el biberón, 110', 'no se lo ha tomado todo', 'no sé si se lo bebió todo', '90 ml de fórmula'], fr: ["mamie a dit qu'il a tout bu, 110 ml", "il n'a pas tout bu", "je ne sais pas s'il a tout bu", '90 ml de lait infantile'] };
       for (const l of LN) { const p = await abre(l), f = F[l]; await novo(p, 'bottle'); await diz(p, f[0]); let r = await ve(p); ok(!r.conta && /^bottle 110/.test(r.g) && !r.rasc, `${l} «${f[0]}» acaba este biberão`, r);
         for (const t of [f[1], f[2]]) { await novo(p, 'bottle'); await diz(p, t); r = await ve(p); ok(r.conta === 'bottle' && !r.g && !r.rasc && r.aviso, `${l} «${t}»: continua a contar, nada por gravar, e diz-se isso`, r); }
-        await novo(p, 'bottle'); await diz(p, f[3]); r = await ve(p); ok(r.conta === 'bottle' && !r.g && !r.rasc && r.q === 'big', `${l} «${f[3]}» pergunta se o biberão acabou`, r); await diz(p, f[4]); r = await ve(p); ok(!r.conta && r.g === 'bottle 90 formula' && !r.rasc, `${l} «${f[4]}»: um só registo, com o leite dito`, r);
-        await novo(p, 'bottle'); await diz(p, f[3]); await diz(p, f[5]); r = await ve(p); ok(r.conta === 'bottle' && !r.g && r.aviso, `${l} «${f[5]}»: continua, e diz que não gravou`, r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+        // uma quantidade com o leite dito é clara: propõe-se como sempre, sem mais perguntas
+        await novo(p, 'bottle'); await diz(p, f[3]); r = await ve(p); ok(r.conta === 'bottle' && !r.g && r.rasc === 'feed bottle 90' && !r.q, `${l} «${f[3]}» não faz pergunta nenhuma a mais`, r); ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     },
     // «não bebeu tudo» na gravação contínua
     async continua() {
