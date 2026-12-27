@@ -118,7 +118,7 @@
   --sf-temp:#26120f;--sk-temp:#cc9c96;--si-temp:#b46b63;--sb-temp:#b46b63;
   --pill1:#c9b291;
   --lua:#a88a55;--lua-ink:#1a1005;--lua-face:#a2764f;--lua-aro:rgba(168,138,85,.14);--estrela:#5e5040;
-  --vidro:#80694f;--leite:#a86f4e;--tampa:#a86f4e;--leite-ink:#090604;
+  --vidro:#8f7659;--leite:#a86f4e;--tampa:#a86f4e;--leite-ink:#090604;
   --tht-escuro:#140f0b;--tht-letra:#c9b291;--tht-pista:#2c2219;--run-ink:#c9b291;--knob:#c9b291;
 }
 /* the attribute is repeated on purpose: the small-hours palette must win over the night and "even darker" rules. Only reds over black */
@@ -138,7 +138,7 @@
   --sl-feed:transparent;--sl-nappy:transparent;--sl-med:transparent;--sl-sleep:transparent;--sl-pump:transparent;--sl-tummy:transparent;--sl-temp:transparent;
   --on-sb:#000;--pill:rgba(224,101,77,.1);--pill1:#d65038;--pill1-ink:#000;
   --lua:#a8412b;--lua-ink:#1a0805;--lua-face:#c4553b;--lua-aro:rgba(168,65,43,.2);--nuvem:transparent;--estrela:#74291a;
-  --vidro:#b84a32;--leite:#e2654b;--tampa:#d65038;--leite-ink:#000;
+  --vidro:#c8543a;--leite:#e2654b;--tampa:#d65038;--leite-ink:#000;
   --run-btn:#000;--run-ink:#dc563d;--run-sec:rgba(255,110,80,.45);--knob:#dc563d;--grey:#a8412b;--veu:#000;--tht-escuro:#0b0504;--tht-letra:#dc563d;--tht-pista:#2a0f0a;--tht-clara:#2a0f0a;
   --hue0:#d65038;--hue1:#d65038;--hue2:#d65038;--hue3:#d65038;--hue4:#d65038;--hue5:#d65038;
 }
@@ -1039,6 +1039,8 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .btb{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
 .btr{flex:none;width:4.25rem;height:4.25rem;border-radius:var(--r-full);font-size:2.2rem;padding:0;font-weight:500;color:var(--pill1-ink)}
 .btv{position:relative;flex:0 1 auto;height:min(19rem,38dvh);aspect-ratio:170/310}.btv svg{height:100%;width:100%;display:block}
+/* the marks are in the ink of the number, seen on the milk and on the empty glass in every colour (T-107c14), and shorter, so that they do not touch it */
+.btv path[stroke-width]{stroke:var(--leite-ink);opacity:1;transform:translateX(12px);clip-path:inset(-3px 11px -3px -3px)}
 .btv label{position:absolute;left:8%;right:8%;top:52%;display:flex;flex-direction:column;align-items:center;color:var(--leite-ink);line-height:1;font-weight:600}
 .btv input{width:100%;padding:0;border:0;background:none;text-align:center;font-size:min(3.3rem,14vw);font-weight:750;letter-spacing:-.03em;color:inherit;border-radius:var(--r-sm)}
 .btn1,.btw{text-align:center;font-size:var(--t-ui)}
@@ -1063,7 +1065,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .sm-g button{position:absolute;top:0;bottom:0;display:block;padding:0;border-radius:var(--r-sm);background:none;color:var(--ink);text-align:center}
 .sm-g button span{position:absolute;top:0;left:-.2rem;right:-.2rem;font-size:min(var(--t-cap),3.6vw);line-height:1.2}.sm-g button .now{font-weight:750}
 .sm-d{fill:var(--btn);opacity:.45}.sm-d.full{fill:color-mix(in srgb,var(--sleep) 20%,var(--card));opacity:1}
-.sm-sleep{fill:color-mix(in srgb,var(--sleep) 78%,var(--card))}.sm-feed{fill:var(--feed);stroke:var(--card);stroke-width:2}.sm-nappy{fill:var(--nappy);stroke:var(--card);stroke-width:2}
+.sm-sleep{fill:color-mix(in srgb,var(--sleep) 90%,var(--card))}.sm-feed{fill:var(--feed);stroke:var(--card);stroke-width:2}.sm-nappy{fill:var(--nappy);stroke:var(--card);stroke-width:2}
 .sm-g .off{opacity:.1}.sm-g g{transition:opacity .2s}
 /* 107 fim: semana */
 
