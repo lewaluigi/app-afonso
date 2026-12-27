@@ -392,7 +392,10 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 /* From lgSubmit, lgTalk and the assistant: does the requests of a sentence and returns what is left to log. '' : there was nothing else. */
 function vaText(text, o) {
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
-  o = o || {}; if (!vaOn()) return text; if (vaTableOn()) { const P = vaParse(text); if (P.length && !P.rest && P.every(c => c.a === 'campo')) return text; } /* a value of the settings ("avisa até às seis semanas") is no timer */ if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
+  o = o || {}; if (!vaOn()) return text;
+  // most sentences have no word of a timer and none is counting: nothing else is worked out
+  if (!o.pend && !(VT && VT.live) && !o.t0) { vaNew(); VT.voice = !!o.voice; if (!VT.run.length && !vaMay(vaFold(text).replace(/['’`-]/g, ' '), vaLc())) { VT.text = text; VT.C = []; return text; } }
+  if (vaTableOn()) { const P = vaParse(text); if (P.length && !P.rest && P.every(c => c.a === 'campo')) return text; } /* a value of the settings ("avisa até às seis semanas") is no timer */ if (!o.live || !VT) { const pend = o.pend; vaNew(); VT.pend = pend || null; } VT.voice = !!o.voice;
   const rest = vaTake(text, o.t0 || VT.when || VT.t0); VT.live = false; if (!VT.did.length) return text; if (!rest) { vaShowEnd(); return ''; } vaToast(); return rest;
 }
 // After the records of the same talk were saved: the question about the timer, if nobody answered it yet.
