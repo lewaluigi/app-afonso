@@ -838,7 +838,7 @@ function vaFind(c) {
   if (c.a === 'campo') { const [x, y] = String(c.v).split('.'), id = c.v === 'select-one' ? '[data-lc2="lang"]' : x === 'med' ? `[data-m="${y}"]` : `[data-s="${c.v}"],[data-lc="${c.v}"],[data-dev="${c.v}"],#${CSS.escape(c.v)},[data-c="${c.v}"]`; let L = [...R.querySelectorAll(id)].filter(e => vaSeen(e) || vaSeen(e.closest('label'))); if (x === 'med' && c.med) { const m = S().meds.find(z => z.name === c.med); L = L.filter(e => m && e.dataset.mid === m.id); } return L[0] || (c.v === 'import' ? R.querySelector('input[type=file]') : c.v === 'cal' ? R.querySelector('[data-s="cal"]') : null); }
   const L = q(`[data-a="${c.a}"]`); return (c.v != null ? L.find(e => (e.dataset.v || '') === c.v) : null) || (c.v == null || VA_ANYV.test(c.a) ? L[0] : null) || null;
 }
-const VA_ANYV = /^(?:famcopy|sharecopy|sharesend|sharedel|bkread|backupask|svget|svnew|svnow|svone|babydel|babygo|voskget|voskdel|voskstop|voskwant|lrndel|askex|bag|askalertseen|msopen|q)$/;
+const VA_ANYV = /^(?:famcopy|sharecopy|sharesend|sharedel|bkread|backupask|svget|svnew|svnow|svone|babydel|babygo|voskget|voskdel|voskstop|voskwant|lrndel|askex|bag|askalertseen|msopen)$/;
 // These need the button itself, with what is around it; the others do the same from anywhere.
 const VA_BTN = /^(?:askspeak|askmore|handok|askalertseen|bklater|joinretry|pjtry|askadd|askmiss|msopen|msnew|askex|bag|babygo|btcount|sum\w+|voskstop|voskwant|svback|smk)$/;
 const vaStub = c => { const b = document.createElement('button'); b.dataset.a = c.a; if (c.v != null) b.dataset.v = c.v; if (c.a === 'setflag') b.dataset.k = 'simple'; return b; };
@@ -925,6 +925,7 @@ const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'obj
 // ----- what is said to an open sheet -----
 const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok'], VA_NO = ['vano', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close'];
 const vaLabel = e => vaFlat(e.getAttribute('aria-label') || '') ? [vaFlat(e.getAttribute('aria-label') || ''), vaFlat(e.textContent)] : [vaFlat(e.textContent)];
+const VA_NTH = { pt: ['1|primeir[oa]', '2|segund[oa]', '3|terceir[oa]', '4|quart[oa]', '5|quint[oa]', 'ultim[oa]'], en: ['1|first|first one', '2|second|second one', '3|third|third one', '4|fourth|fourth one', '5|fifth|fifth one', 'last|last one'], es: ['1|primer[oa]?', '2|segund[oa]', '3|tercer[oa]?', '4|cuart[oa]', '5|quint[oa]', 'ultim[oa]'], fr: ['1|premiere?', '2|deuxieme|seconde?', '3|troisieme', '4|quatrieme', '5|cinquieme', 'derniere?'] };
 const VA_TAP = { pt: 'carrega|carregar|toca|tocar|clica|clicar|escolhe|seleciona|aperta', en: 'tap|press|click|choose|select|hit', es: 'pulsa|pulsar|toca|tocar|haz clic|elige|selecciona|dale', fr: 'appuie|appuyer|touche|clique|choisis|selectionne' };
 // The button whose name was said: the whole name, or its words in order at the start when only one button begins like that.
 function vaNamed(text, lc) {
@@ -936,6 +937,9 @@ function vaHearSheet(text) {
   if (VT && VT.qs.length && $('#valive') && !$('#sheet [data-a="lgsave"]')) return vaHear(text); if (typeof lgW !== 'undefined' && lgW && lgW.cur && $('#sheet [data-a="lgwskip"]')) return lgwHear(text);
   const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
   const pick = L => { for (const a of L) { const b = [...$('#sheet').querySelectorAll(`[data-a="${a}"]`)].filter(vaSeen); if (b.length) return b[0]; } return null; };
+  // a list of records or choices: "o segundo", or "sim" when there is only one
+  const list = [...$('#sheet').querySelectorAll('[data-a="edit"], [data-a="scalt"]')].filter(vaSeen), nth = list.length ? VA_NTH[lc].findIndex(x => new RegExp('^(?:' + x + ')$').test(vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '))) : -1, one = nth >= 0 ? list[nth === 5 ? list.length - 1 : nth] : yn && only && list.length === 1 && !pick(VA_YES) ? list[0] : null;
+  if (one) { one.click(); return setTimeout(() => vaFoot(true), 120); }
   if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { b.click(); return setTimeout(() => vaFoot(true), 120); } }
   if (draftOn && typeof vfAnswer === 'function' && vfAnswer(text)) return; const L = vaParse(text);
   if (L.length) { if (draftOn && lgDraft.length) return vaMsg(tr('Primeiro guarda ou fecha o que está aberto.')); document.body.classList.remove('open'); return vaQueue(L, L.rest, true); }
