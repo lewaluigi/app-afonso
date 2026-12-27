@@ -319,7 +319,7 @@ let QT_R = {}; const qtR = l => QT_R[l] || (QT_R[l] = (W => { const N = `(?:${W.
 const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(\d+) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, '$1p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
 // The amounts of a text that may be milk: [{ v, u: the unit said, nm: do its own words say that it is }]
 function qtRead(text, one) { // (one: a bare "1" counts too. In ounces it is an amount, and it is also only "um")
-  const R = qtR(vaLc()), f = qtFlat(text), out = []; for (const m of f.matchAll(R.a)) {
+  const R = qtR(vaLc()), f = qtFlat(text).replace(/ (?:uma?|one|an|una|une) (?=(?:oz|ounces?|oncas?|onzas?|onces?) )/g, ' 1 '), out = []; for (const m of f.matchAll(R.a)) {
     const v = +m[1].replace('p', '.') + (m[2] || m[4] ? 0.5 : 0), a = f.slice(0, m.index).split(' . ').pop().replace(/^(?! )/, ' '), z = f.slice(m.index + m[0].length), b = z.split(' . ')[0] + ' ', u = !m[3] ? '' : /^m/.test(m[3]) ? 'ml' : 'oz';
     if (R.drops.test(z)) { if (v > 0) out.push({ v, u: 'gt', nm: false }); continue; } // (drops are never milk, and the amount of a bottle may have come from them)
     if (R.other.test(z) || v === 1 && !u && !one || !(v > 0)) continue; const near = a.slice(a.lastIndexOf(',') + 1), stop = R.stop.test(near) || R.stop.test(b.split(',')[0]);
@@ -349,7 +349,7 @@ function qtNear(text) { const D = qtDraft(), L = [...D, ...(qtIn(text) || []), .
 // a bottle or a pump still to be saved whose amount came from words that do not say it is milk
 function qtLoose(r) {
   if (!(r.k === 'feed' && r.m === 'bottle' || r.k === 'pump') || !(r.ml > 0) || r._mdmilk || !lgCtx) return false; const A = qtOf(r); // (the kind of milk, said before, is no name for the amount)
-  return A.length > 0 && !A.some(q => q.nm) && !!qtNear(qtWords(r));
+  return (A.length > 0 || r._qt && r._qu === r.ml) && !A.some(q => q.nm) && !!qtNear(qtWords(r)); // (_qu: the amount an answer became. When its words cannot be read here, it is asked about too)
 }
 const qtWords = r => mdSaid() + (r._qt ? '. ' + r._qt : ''), qtOf = r => qtRead(qtWords(r), 1).filter(q => [q.v, q.v * 29.5735].some(v => Math.abs(v - r.ml) < 0.6)), qtDrops = r => { const A = qtOf(r); return A.length > 0 && A.every(q => q.u === 'gt'); };
 // the amount of r was just replaced by words that do not say it is milk: the one it had (o: the record before) is kept until that is answered
@@ -363,7 +363,7 @@ function qtList(text, vf0) {
   const near = lgCtx && lgDraft.some(r => r.k === 'med'), D = near ? lgDraft.map(r => [r, { ...r }]) : [], done = vf0(text); if (!done || !near || !lgCtx) return done;
   const A = qtRead(text), ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); }; if (A.length !== 1 || A[0].nm) return done;
   for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
-    if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; if (qtHold(r, o)) return ask(i); }
+    if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; r._qu = r.ml; if (qtHold(r, o)) return ask(i); }
     if (r.k === 'med' && r.dose !== o.dose && !mdNamed(text).list.length) { // (with "não" or "afinal" it is a correction of the dose, which is still to be chosen)
       if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
       put(r, o); lgDraft.push({ k: 'feed', m: 'bottle', ml: qtMlOf(A[0]), ts: Date.now(), _t: 1, _qt: text, _qn: 1 }); return ask(lgDraft.length - 1); } }
