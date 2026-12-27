@@ -1,0 +1,29 @@
+'use strict';
+/* Erros de propósito, um de cada vez, numa cópia da app: o ensaio indicado tem de falhar. Não corre no «Verificar tudo» (demora).
+   Uso: node tests/voz/acoes/mutar.js [número] */
+const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+const R = path.join(__dirname, '../../..'), A = ['tests/voz/acoes/acoes.js'], P = c => ['tests/assistente/t107-voz-acoes.test.js', c], S = c => ['tests/assistente/t107-voz-sono.test.js', c], M = [
+  ['um nome solto numa conversa conta como ordem', 'vozacoes.js', 'if (left() || first && first.join)', 'if (false)', A],
+  ['a frase não tem de ser toda a ordem', 'vozacoes.js', "new RegExp('^(?:' + (/\\u0001", "new RegExp('(?:' + (/\\u0001", A],
+  ['«não, para azul» não corrige a ordem de antes', 'vozacoes.js', 'if (fix) { const p = out.pop(); got.i = p.i; }', '', A],
+  ['«esquece» não desfaz a ordem dita', 'vozacoes.js', "{ out.pop(); got = 'off'; e = j; break; }", "{ got = 'off'; e = j; break; }", A],
+  ['não pergunta antes de mudar um valor do bebé', 'vozacoes.js', 'if (!await vaAskFirst(c)) return', 'if (false) return', P('confirma')],
+  ['o Anular das ordens não repõe nada', 'vozacoes.js', 'function vaPutBack(u) {\n', 'function vaPutBack(u) {\n  return;\n', P('navegar')],
+  ['em Só ver as ordens mexem na mesma', 'vozacoes.js', 'if (VIEWER() && !VIEW_OK.has(c.a)) return', 'if (false) return', P('soVer')],
+  ['carrega no primeiro botão parecido, e não no certo', 'vozacoes.js', '|askalertseen|msopen)$/;', '|askalertseen|msopen|q)$/;', P('folha')],
+  ['uma ordem na mesma frase passa à frente do sinal de alarme', 'vozacoes.js', ".intent === 'alarm') return false; if (L.every", ".intent === 'nada') return false; if (L.every", P('perigo')],
+  ['o que sobra da frase perde-se', 'vozacoes.js', 'vaBusy = null; if (rest) return lgSubmit(rest, voice);', 'vaBusy = null;', P('juntas')],
+  ['uma palavra solta ouvida faz logo', 'vozacoes.js', 'L[0].ask = 1;', ';', P('umaPalavra')],
+  ['a emergência só se vê depois das ordens', 'ledger.js', '  if (lgTox(text, { voice })) return;\n', '', P('perigo')],
+  ['a dose ouvida fica já escolhida', 'rede.js', 'aria-pressed="${dose === heard}"', 'aria-pressed="true"', P('medicamento')],
+  ['o segundo sono da frase perde-se', 'ledger.js', 'if (M.length < 2) return text;', 'return text;', S('ler')],
+  ['não pergunta a que horas acordou', 'ledger.js', "r._hq = { why: 'end' };", ';', S('ler')],
+  ['a hora de acordar não puxa o início do sono', 'ledger.js', '{ r.end = t; r.ts = t - len; }', '{ r.end = t; }', S('folha')]
+];
+let mau = 0; M.forEach(([n, f, a, b, e], i) => {
+  if (process.argv[2] && +process.argv[2] !== i + 1) return; const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mutar-')); fs.cpSync(path.join(R, 'web-beta'), d, { recursive: true });
+  const t = fs.readFileSync(path.join(d, f), 'utf8'); if (t.split(a).length !== 2) { mau++; console.log(`✗ ${i + 1} ${n}: o sítio do erro mudou (${t.split(a).length - 1})`); fs.rmSync(d, { recursive: true }); return; }
+  fs.writeFileSync(path.join(d, f), t.replace(a, () => b)); const r = spawnSync('node', [path.join(R, e[0])], { env: { ...process.env, PARA: d, ...(e[1] ? { SO: e[1] } : {}) }, encoding: 'utf8', timeout: 240e3 }); fs.rmSync(d, { recursive: true });
+  const l = (r.stdout || '').split('\n').find(x => /✗|inventadas:|erradas:|perdidas:/.test(x)) || ''; if (r.status === 0 || !l) mau++; console.log(`${r.status && l ? '✓ apanhado' : '✗ PASSOU'} ${i + 1} ${n} · ${l.trim().slice(0, 150)}`);
+});
+process.exit(mau ? 1 : 0);
