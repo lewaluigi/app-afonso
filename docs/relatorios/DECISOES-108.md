@@ -15,3 +15,6 @@ Cada uma foi tomada sem perguntar, como o dono pediu: a mais segura para os dado
 11. **Corrigir a hora em dois toques:** «Há 5 min» e os outros atalhos gravam logo num registo que já existe, com «Anular». Se mais alguma coisa mudou na folha, ou se o registo é novo, continua a ser preciso «Guardar». Uma hora exata, no relógio, também continua a pedir «Guardar». Desfazer: em `tago`, deixar `one` sempre falso.
 12. **Temperatura escolhida da lista:** continua a pedir «Guardar». Seria menos um toque, mas um toque ao lado gravava uma febre que não existe. Escrita à mão, o Enter do teclado já guarda.
 13. **Medicamento novo:** os nomes dados nos últimos 90 dias aparecem em botões. A dose fica sempre vazia, e nenhuma dose antiga aparece na folha.
+14. **Sintoma por passar:** aparece como «ainda não passou» durante 14 dias, em Bebé, Saúde, e também na passagem de turno. Desfazer: `SA_OPEN`, em `saude.js`.
+15. **Alergias e doenças:** sem se dizer quem o disse, fica «suspeita», nunca «indicado pelo médico». Se um telemóvel apaga e o outro corrige o nome ao mesmo tempo, a alergia fica, como suspeita. No máximo 40. Na ligação do pediatra só vai com um «sim» de cada vez.
+16. **Vómitos, bolçar muito e diarreia em bebés com menos de 3 meses:** a app não tem aviso próprio, e não se inventou nenhum. Fica como proposta, à espera de fonte clínica.

@@ -99,7 +99,7 @@ function tuLines(now = tuNow()) {
   const z = hjState(now); add('sleep', 'Sono', z.s === 'dorme' ? tx('a dormir desde as {a}', { a: hm(z.t) }) : z.t ? tx('acordado desde as {a}', { a: hm(z.t) }) : '');
   add('med', 'Medicamentos nas últimas 24 horas', medDoses(now - DAY, now + MIN).map(d => tx('{a} ({b}) {c}', { a: tr(d.name), b: d.dose, c: tuWhen(d.ts, now) })).join('; '));
   const t = msTemps().filter(r => r.ts >= now - DAY && past(r)).sort((a, b) => a.ts - b.ts); if (t.length) add('temp', 'Temperatura', t.map(r => dc(r.c, 1) + UM + ' °C ' + tuWhen(r.ts, now)).join('; '));
-  const y = list('sym').filter(r => past(r) && (r.ts >= now - DAY || r.sy && !r.end && r.ts >= now - 7 * DAY)).sort((a, b) => a.ts - b.ts); add('sym', 'Sintomas', y.map(r => ((typeof saText === 'function' ? saText(r) : r.text) || tr('Sintoma')) + ' ' + tuWhen(r.ts, now) + (r.end ? ' (' + tr('já passou') + ')' : '')).join('; '));
+  const y = list('sym').filter(r => past(r) && (r.ts >= now - DAY || typeof saIsOpen === 'function' && saIsOpen(r, now))).sort((a, b) => a.ts - b.ts); add('sym', 'Sintomas', y.map(r => ((typeof saText === 'function' ? saText(r) : r.text) || tr('Sintoma')) + ' ' + tuWhen(r.ts, now) + (r.end ? ' (' + tr('já passou') + ')' : '')).join('; '));
   for (const x of tmList(now)) if (x.kind !== 'sleep') add(x.kind === 'breast' || x.kind === 'bottle' ? 'feed' : x.kind === '?' ? 'note' : x.kind, 'A contar', [tr(TU_TM[x.kind]), x.kind === 'breast' && lo(tr(sideName(x.side)))].filter(Boolean).join(', ') + ', ' + tx('desde as {a}', { a: hm(x.start) }) + (x.paused ? ' (' + tr('em pausa') + ')' : ''));
   return L;
 }
