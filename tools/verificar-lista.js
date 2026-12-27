@@ -103,6 +103,10 @@ module.exports = ({ add, app, A, V }) => {
   // 108: saude
   // 108 fim: saude
   // 108: familia
+  add('app', 't108-turno-1', ['node', A('t108-turno'), 'folha,passa,recebe,texto,horario'], { t: 60 }); add('app', 't108-turno-2', ['node', A('t108-turno'), 'quem,lembretes,limpeza'], { t: 60 }); add('app', 't108-turno-3', ['node', A('t108-turno'), 'acesso'], { t: 120 }); // T-108-13 a 16: passar o turno e o horário
+  add('app', 't108-calmo-1', ['node', A('t108-calmo'), 'liga,ecras,inicio,respostas,seguranca,acompanhar,soVer,fora'], { t: 90 }); add('app', 't108-calmo-2', ['node', A('t108-calmo'), 'acesso'], { t: 90 }); // T-108-17 a 20: modo calmo e o que quero acompanhar
+  add('app', 't108-folha-1', ['node', A('t108-folha'), 'vazia,cheia,escreve,sai,privada,limpeza'], { t: 60 }); add('app', 't108-folha-2', ['node', A('t108-folha'), 'acesso'], { t: 90 }); // T-108-21 a 23: a folha para quem fica com o bebé
+  add('sincronizacao', 't108-familia-dois', ['node', A('t108-familia-dois')], { t: 120 }); // T-108-15, 21, 34: turno, confirmações e folha entre telemóveis, com as versões 104 a 107 verdadeiras
   // 108 fim: familia
   // 108: voz
   // 108 fim: voz
