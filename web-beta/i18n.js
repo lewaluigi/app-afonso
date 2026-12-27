@@ -12,6 +12,15 @@ let PROFILE = ''; try { PROFILE = localStorage.getItem(LS_BASE + 'p:cur') || '';
 try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); if (Array.isArray(l) && l.length && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE)) PROFILE = l[0]; } catch (e) { } // a baby that was removed, the first one too, is never opened again: the first of the list is
 const LS_PRE = DEMO ? 'btd:' : LS_BASE + PROFILE + ':';
 const lsRaw = (k, d) => { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+/* The colours of the first instant, before temas.js and app.js arrive: the theme of this phone and whether it is night, so
+   that the page is never painted first in other colours (T-107c). This file is the only one that
+   holds the first painting (blocking="render" in index.html). temas.js (thApply) and app.js (applyTheme) say it again later. */
+try {
+  const E = document.documentElement, pre = DEMO ? 'btd:' : LS_BASE + 'p:'; let c = ''; try { c = JSON.parse(localStorage.getItem(pre + 'cor')); } catch (e) { }
+  E.dataset.cor = typeof c === 'string' && /^[a-z]{3,12}$/.test(c) ? c : 'lavanda';
+  const m = lsRaw('theme', 'auto'), h = new Date().getHours(), n = m === 'night' || m !== 'day' && (h >= 21 || h < 7);
+  E.dataset.theme = n ? 'night' : 'day'; E.toggleAttribute('data-deep', n && h < 5 && !!lsRaw('deep', true)); if (lsRaw('dawn', false) === true && lsRaw('viewer', false) !== true) E.setAttribute('data-dawn', '');
+} catch (e) { }
 const LANGS = { pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español', fr: 'Français' };
 function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); return n === 'pt-br' ? 'pt-BR' : n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : n.startsWith('fr') ? 'fr' : 'en'; }
 // The language belongs to the phone, not to a baby: one key for every profile. Choices saved per baby by earlier

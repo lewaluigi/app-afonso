@@ -21,8 +21,8 @@ const COLLECT = () => {
     for (const m of document.querySelectorAll('.micask')) roots.push(m);
     for (const r of roots) {
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
-      while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('[data-notr],script,style') || !n.nodeValue.trim()) continue; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') continue; out.push([where, n.nodeValue.trim(), !!p.closest('.grc,svg.gr')]); }
-      for (const el of r.querySelectorAll('[aria-label],[placeholder],[title]')) for (const a of ['aria-label', 'placeholder', 'title']) { const v = el.getAttribute(a); if (v && !el.closest('[data-notr]')) out.push([where + ' @' + a, v, !!el.closest('.grc,svg.gr')]); }
+      while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('[data-notr],script,style') || !n.nodeValue.trim()) continue; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') continue; out.push([where, n.nodeValue.trim(), !!p.closest('.grc,svg.gr,.sm-c')]); }
+      for (const el of r.querySelectorAll('[aria-label],[placeholder],[title]')) for (const a of ['aria-label', 'placeholder', 'title']) { const v = el.getAttribute(a); if (v && !el.closest('[data-notr]')) out.push([where + ' @' + a, v, !!el.closest('.grc,svg.gr,.sm-c')]); }
       for (const ta of r.querySelectorAll('textarea')) if (!ta.hasAttribute('data-notr') || ta.id === 'sumtx') out.push([where + ' (texto)', ta.value]);
     }
     window.__seen.push(...out); return out.length;

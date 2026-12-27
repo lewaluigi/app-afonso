@@ -1,0 +1,115 @@
+# Frases de AVALIAR das ações (107, ponto 43), escritas antes do código. Quem corrige não as lê: o ensaio só diz quantas saem certas.
+#   chave | português europeu, separadas por ; | pt-BR | en | es | fr
+tab:home | vai para o ecrã Hoje; hum, volta lá ao início | volta pra tela inicial | go back to the home screen | vuelve a la pantalla de inicio | reviens à l'accueil
+tab:hist | quero ver o Diário; leva-me ao diário se faz favor | me mostra o diário | open the diary please | abre el diario | ouvre le journal
+tab:health | mostra-me a parte do bebé; vai ao separador Bebé | abre a aba do bebê | open the baby tab | abre la pestaña del bebé | ouvre l'onglet bébé
+tab:more | quero ir às definições; onde estão as definições | abre as configurações | open settings | abre los ajustes | ouvre les réglages
+tab:chart | mostra-me os conselhos; quero ver as sugestões | mostra as dicas | show me the tips | muéstrame los consejos | montre-moi les conseils
+hsub:week | quero ver os gráficos; mostra os gráficos da semana | abre os gráficos | show me the charts | enséñame los gráficos | montre les graphiques
+hsub:clock | podes mostrar o relógio do dia; vai para o relógio | mostra o relógio do dia | show the day clock | muestra el reloj del día | montre l'horloge de la journée
+hsub:day | quero ver a lista do dia; abre o diário do dia | mostra a lista do dia | show the day list | muestra la lista del día | montre la liste du jour
+day:-1 | recua um dia; mostra-me o dia de ontem | volta um dia | go to the previous day | ve al día anterior | va au jour précédent
+day:1 | avança um dia; passa para o dia seguinte | vai pro próximo dia | go to the next day | pasa al día siguiente | passe au jour suivant
+sub:growth | quero ver o crescimento; vai à página do peso | abre o crescimento | open growth | abre el crecimiento | ouvre la croissance
+sub:stash | mostra-me o leite guardado; quero ver a reserva de leite | abre o estoque de leite | show the milk stash | abre la reserva de leche | ouvre la réserve de lait
+sub:appts | quais são as consultas, mostra-me; quero ver as consultas marcadas | mostra as consultas | show the appointments | enséñame las citas | montre les rendez-vous
+sub:miles | quero ver os marcos; abre os marcos do bebé | abre os marcos | open the milestones | abre los hitos | ouvre les étapes
+sub:log | mostra-me a saúde; quero ver os registos de saúde | abre a saúde | open health | abre la salud | ouvre la santé
+gtab:kg | quero ver a curva do peso; mostra-me o gráfico do peso | mostra a curva de peso | show the weight chart | muestra la curva de peso | montre la courbe de poids
+gtab:cm | quero ver a curva do comprimento; mostra-me o gráfico da altura | mostra a curva de altura | show the length chart | muestra la curva de talla | montre la courbe de taille
+gtab:hc | quero ver a curva da cabeça; mostra-me o perímetro cefálico | mostra a curva da cabeça | show the head chart | muestra la curva de la cabeza | montre la courbe de la tête
+grp:7 | mostra os gráficos dos últimos sete dias; gráficos de uma semana | gráficos de sete dias | charts for seven days | gráficos de siete días | graphiques sur sept jours
+grp:14 | mostra os gráficos das últimas duas semanas; quero gráficos de catorze dias | gráficos de quatorze dias | charts for fourteen days | gráficos de catorce días | graphiques sur quatorze jours
+grp:30 | mostra os gráficos do último mês; quero os gráficos de trinta dias | gráficos de trinta dias | charts for thirty days | gráficos de treinta días | graphiques sur trente jours
+settheme:night | põe o ecrã de noite; muda para o modo noturno | ativa o modo noturno | turn on night mode | activa el modo noche | active le mode nuit
+settheme:day | põe o ecrã de dia; tira o modo noturno | desativa o modo noturno | turn off night mode | quita el modo noche | désactive le mode nuit
+settheme:auto | põe a noite automática; modo noturno automático | modo noturno automático | automatic night mode | modo noche automático | mode nuit automatique
+dawn | abre o ecrã de madrugada; quero o modo madrugada | abre a tela da madrugada | open the small hours screen | abre la pantalla de madrugada | ouvre l'écran de nuit profonde
+setcor:rosa | muda a cor para rosa; quero a app cor-de-rosa | coloca o tema rosa | make the theme pink | pon el tema rosa | mets le thème rose
+setcor:menta | põe o tema menta; troca a cor para menta | muda pro tema menta | change the theme to mint | cambia al tema menta | passe au thème menthe
+setcor:estrelado | põe o tema céu estrelado; muda para o céu estrelado | coloca o tema céu estrelado | use the starry sky theme | pon el tema cielo estrellado | mets le thème ciel étoilé
+cores | quero mudar as cores da app; mostra-me os temas | abre as cores do app | open the app colours | abre los colores de la app | ouvre les couleurs de l'app
+setsize:l | aumenta a letra; quero a letra maior | aumenta a letra | make the text bigger | pon la letra más grande | agrandis le texte
+setsize:xl | quero a letra muito grande; põe o texto enorme | letra muito grande | make the text very big | letra muy grande | texte très grand
+setsize | põe a letra normal; volta ao tamanho normal da letra | letra normal | normal text size | letra normal | texte normal
+setflag:1 | quero o ecrã simples; ativa o modo simples | ativa a tela simples | turn on the simple screen | activa la pantalla simple | active l'écran simple
+setflag:0 | quero o ecrã completo; tira o modo simples | volta pra tela completa | turn off the simple screen | quita la pantalla simple | désactive l'écran simple
+campo:handsFree | ativa as mãos livres; quero mãos livres | ativa o modo mãos livres | turn on hands free | activa manos libres | active les mains libres
+campo:awake | mantém o ecrã aceso; não apagues o ecrã | mantém a tela ligada | keep the screen on | mantén la pantalla encendida | garde l'écran allumé
+campo:askAlerts | tira os avisos do assistente; não quero avisos do assistente | desativa os avisos do assistente | turn off the assistant alerts | quita los avisos del asistente | désactive les alertes de l'assistant
+campo:solids | ativa os sólidos; mostra os sólidos | ativa os sólidos | turn on solids | activa los sólidos | active les solides
+campo:mod.tummy | esconde os bruços; tira o tempo de bruços da app | desativa o tempo de bruços | hide tummy time | oculta el tiempo boca abajo | masque le temps sur le ventre
+campo:mod.pump | desativa a extração de leite; não quero ver a extração | esconde a extração de leite | hide pumping | oculta la extracción | masque le tire-lait
+campo:gapH | lembra-me se ele estiver quatro horas sem comer; muda o lembrete de refeição para quatro horas | lembrete de refeição a cada quatro horas | set the feeding reminder to four hours | pon el recordatorio de toma en cuatro horas | mets le rappel de repas à quatre heures
+campo:wetMin | muda o mínimo de fraldas para cinco; mínimo de cinco fraldas molhadas | mínimo de cinco fraldas | set the minimum of nappies to five | mínimo de cinco pañales | minimum de cinq couches
+campo:select-one | põe a app em inglês; quero a app em espanhol | coloca o app em inglês | put the app in French | pon la app en inglés | mets l'app en anglais
+msub:family | quero ver a família; vai às opções da família | abre a família | open family | abre la familia | ouvre la famille
+msub:remind | quero ver os lembretes; vai aos lembretes | abre os lembretes | open reminders | abre los recordatorios | ouvre les rappels
+msub:data | quero ver os dados; vai aos dados da app | abre os dados | open data | abre los datos | ouvre les données
+msub:help | preciso de ajuda com a app; vai à ajuda | abre a ajuda | open help | abre la ayuda | ouvre l'aide
+msub:lang | quero mudar a língua; vai à língua | quero mudar o idioma | change the language | quiero cambiar el idioma | je veux changer la langue
+msub:phone | vai às opções do telemóvel; mostra-me este telemóvel | abre as opções deste celular | open this phone | abre este móvil | ouvre ce téléphone
+msub:baby | mostra-me o perfil do bebé; quero mudar os dados do bebé | abre o perfil do bebê | open the baby profile | abre el perfil del bebé | ouvre le profil du bébé
+msub:mods | quero escolher o que aparece na app; mostra-me os módulos | abre os módulos | open modules | abre los módulos | ouvre les modules
+summary:day | faz-me o resumo de hoje; quero o resumo do dia | me dá o resumo do dia | give me the summary of the day | dame el resumen del día | donne-moi le résumé du jour
+summary:week | faz-me o resumo da semana; quero o resumo semanal | me dá o resumo da semana | give me the weekly summary | dame el resumen de la semana | donne-moi le résumé de la semaine
+pdf | faz um PDF para a pediatra; quero o PDF | gera o PDF pro pediatra | make a PDF for the doctor | haz un PDF para el pediatra | fais un PDF pour le pédiatre
+sumshare | manda o resumo; quero partilhar o resumo | compartilha o resumo | share the summary | comparte el resumen | partage le résumé
+sharelink | faz uma ligação para mandar ao pediatra; quero um link para o pediatra | cria um link pro pediatra | make a link for the doctor | haz un enlace para el pediatra | fais un lien pour le pédiatre
+export:json | exporta os registos todos; quero exportar os dados | exporta os dados | export all the data | exporta los datos | exporte les données
+export:csv | exporta para Excel; quero uma folha de cálculo com os dados | exporta pra planilha | export to a spreadsheet | exporta a una hoja de cálculo | exporte vers un tableur
+campo:import | quero importar os dados; abre um ficheiro de cópia | importa um arquivo | import a file | importa un archivo | importe un fichier
+bkopen | mostra-me a cópia de segurança; quero ver as cópias de segurança | abre o backup | open the backup | abre la copia de seguridad | ouvre la sauvegarde
+bknow | faz uma cópia de segurança agora; guarda uma cópia já | faz um backup agora | back up now | haz una copia de seguridad ahora | fais une sauvegarde maintenant
+bkoff | não quero mais cópias de segurança; para as cópias de segurança | desativa o backup | turn off the backup | desactiva la copia de seguridad | désactive la sauvegarde
+svopen | recupera os meus dados; perdi os dados, quero recuperá-los | recuperar os dados | recover my data | recupera mis datos | récupère mes données
+svtrash | mostra o que foi apagado; quero ver os registos apagados | mostra os registros apagados | show the deleted entries | muestra los registros borrados | montre les entrées supprimées
+syncnow | sincroniza os telemóveis; atualiza com o outro telemóvel | sincroniza agora | sync now | sincroniza ahora | synchronise maintenant
+unsync | quero sair da família; tira este telemóvel da família | sair da família | leave the family | sal de la familia | quitte la famille
+famdelete | apaga a família do servidor; elimina a nossa família do servidor | apaga a família do servidor | delete the family from the server | borra la familia del servidor | supprime la famille du serveur
+famask | quero criar uma família; faz uma família nova | cria uma família | create a family | crea una familia | crée une famille
+faminvite:full | convida outra pessoa; quero convidar o pai | convida outra pessoa | invite someone | invita a alguien | invite quelqu'un
+faminvite:view | convida alguém só para ver; quero um convite só de leitura | convida alguém só pra ver | invite someone to view only | invita a alguien solo para ver | invite quelqu'un en lecture seule
+qrread | quero ler um código QR; lê o QR | lê o QR code | scan the QR code | lee el código QR | lis le code QR
+who | muda quem está a registar; troca a pessoa que regista | troca quem está registrando | change who is logging | cambia quién registra | change la personne qui note
+setme:Pai | agora sou o Pai; quem regista é o Pai | agora é o Pai | it's Dad logging now | ahora registra Papá | c'est Papa qui note
+babies | quero mudar de bebé; mostra-me os bebés todos | trocar de bebê | show the babies | muestra los bebés | montre les bébés
+babyadd | quero juntar outro bebé; cria um bebé novo | adiciona outro bebê | add another baby | añade otro bebé | ajoute un autre bébé
+delask | apaga o que registei por último; elimina a última fralda | apaga o último registro | delete the last entry | borra el último registro | supprime la dernière entrée
+edit | quero corrigir o último registo; muda a última mamada | corrige o último registro | edit the last entry | edita el último registro | modifie la dernière entrée
+undo | anula isso; desfaz o último | desfaz isso | undo that | deshaz eso | annule ça
+repbottle | dá o mesmo biberão outra vez; regista outro biberão igual ao último | repete a última mamadeira | repeat the last bottle | repite el último biberón | répète le dernier biberon
+q:nappy | quero registar uma fralda; abre a fralda | quero registrar uma fralda | log a nappy | quiero registrar un pañal | noter une couche
+q:temp | quero apontar a temperatura; abre a temperatura | quero registrar a temperatura | log the temperature | quiero registrar la temperatura | noter la température
+q:med | quero apontar um remédio; abre a medicação | quero registrar um remédio | log a medicine | quiero registrar un medicamento | noter un médicament
+q:note | quero apontar uma coisa; abre uma nota nova | quero escrever uma nota | write a note | quiero escribir una nota | écrire une note
+hjbottle | quero registar um biberão; abre o biberão | abre a mamadeira | log a bottle | quiero registrar un biberón | noter un biberon
+new:growth | quero registar o peso; abre uma medida nova | quero registrar o peso | log the weight | quiero registrar el peso | noter le poids
+new:appt | quero marcar uma consulta; cria uma consulta nova | quero marcar uma consulta | add an appointment | quiero añadir una cita | ajouter un rendez-vous
+new:mile | quero registar um marco; junta um marco novo | quero registrar um marco | add a milestone | quiero añadir un hito | ajouter une étape
+new:stash | quero juntar leite à reserva; junta um saco de leite | adiciona leite no estoque | add milk to the stash | añade leche a la reserva | ajoute du lait à la réserve
+morelog | que mais posso registar; abre os outros registos | mostra mais registros | show more entry types | muestra más registros | montre plus d'entrées
+urgent | quando é que vou às urgências; abre os sinais de alarme | sinais de alerta | show the warning signs | muestra las señales de alarma | montre les signes d'alerte
+emcard | mostra a ficha para o 112; o que é que digo ao 112 | mostra a ficha de emergência | show the emergency card | muestra la ficha de emergencia | montre la fiche d'urgence
+stoolcard | mostra-me as cores das fezes; quero ver a tabela do cocó | mostra as cores do cocô | show the poo colours | muestra los colores de la caca | montre les couleurs des selles
+asub:guide | quero ler o guia; vai ao guia | abre o guia | open the guide | abre la guía | ouvre le guide
+gtopic:Sono | guia sobre o sono; abre o guia do sono | guia do sono | open the sleep guide | guía del sueño | guide du sommeil
+gtopic:Fraldas | guia sobre fraldas; abre o guia das fraldas | guia das fraldas | open the nappy guide | guía de pañales | guide des couches
+askopen | quero perguntar uma coisa; abre o assistente | abre o assistente | open the assistant | abre el asistente | ouvre l'assistant
+askforget | esquece o que aprendeste; apaga o que o assistente aprendeu | apaga o que o assistente aprendeu | forget what you learned | olvida lo que aprendiste | oublie ce que tu as appris
+news | o que há de novo na app; quais são as novidades | mostra as novidades | what's new | qué hay de nuevo | quoi de neuf
+about | o que é que esta app faz; para que serve a app | o que este app faz | what does this app do | qué hace esta app | que fait cette app
+demo | quero experimentar a demonstração; mostra a demonstração | abre a demonstração | open the demo | abre la demostración | ouvre la démonstration
+updcheck | procura atualizações; vê se há uma versão nova | procura atualizações | check for updates | busca actualizaciones | cherche les mises à jour
+feedback | quero mandar uma sugestão; envia uma opinião | quero dar uma opinião | send feedback | quiero dar mi opinión | envoyer un avis
+micdiag | vê se o microfone funciona; abre o diagnóstico do microfone | testa o microfone | check the microphone | comprueba el micrófono | vérifie le micro
+srvdiag | vê se o servidor funciona; abre o diagnóstico do servidor | testa o servidor | check the server | comprueba el servidor | vérifie le serveur
+cxopen | mostra-me a caixa negra; quero ver a caixa negra | abre a caixa preta | open the black box | abre la caja negra | ouvre la boîte noire
+vosksheet | quero instalar a voz para usar sem internet; mostra as vozes descarregadas | abre as vozes offline | open the offline voices | abre las voces sin conexión | ouvre les voix hors ligne
+lgmisses | mostra o que não percebeste; quero ver as frases que não percebeste | mostra o que você não entendeu | show what you didn't understand | muestra lo que no entendiste | montre ce que tu n'as pas compris
+notif | quero receber notificações; ativa os lembretes no telemóvel | ativa as notificações | turn on notifications | activa las notificaciones | active les notifications
+addmed | junta um medicamento aos lembretes; quero um lembrete de medicação novo | adiciona um remédio nos lembretes | add a medicine reminder | añade un recordatorio de medicamento | ajoute un rappel de médicament
+setsex:f | é uma rapariga; o bebé é menina | é menina | it's a girl | es una niña | c'est une fille
+setsex:m | é um rapaz; o bebé é menino | é menino | it's a boy | es un niño | c'est un garçon
+updnow | instala a versão nova; atualiza já a app | atualiza o app | update the app | actualiza la app | mets l'app à jour
+none | ontem abri a janela do quarto; apaguei a luz às nove; o pai mudou a cor do quarto; a avó convidou a tia; o pediatra mostrou o gráfico do peso; hoje fizemos a cópia da chave; ele gosta da luz de noite; mudámos de casa; a letra do médico é má; já partilhei o berço | a babá abriu a porta | the doctor showed us the chart; we changed the nappy; he woke up at night; grandma opened the bottle | el médico abrió el informe; cambiamos el pañal | le médecin a montré la courbe; on a changé la couche
