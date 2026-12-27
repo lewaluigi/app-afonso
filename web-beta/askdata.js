@@ -40,7 +40,7 @@ const AD_KINDS = {
   feed: { src: 'feed' }, breast: { src: 'feed', f: r => r.m === 'breast', span: true }, bottle: { src: 'feed', f: r => r.m === 'bottle' }, solid: { src: 'feed', f: r => r.m === 'solid' },
   nappy: { src: 'nappy' }, wet: { src: 'nappy', f: r => !!r.w }, dirty: { src: 'nappy', f: r => !!r.d },
   sleep: { src: 'sleep', span: true }, nap: { src: 'sleep', f: r => !adIsNight(r), span: true }, night: { src: 'sleep', f: adIsNight, span: true },
-  temp: { src: 'temp' }, med: { src: 'med' }, pump: { src: 'pump' }, tummy: { src: 'tummy', span: true }, note: { src: 'note' }, sym: { src: 'sym' },
+  temp: { src: 'temp', f: r => typeof msTempOk !== 'function' || msTempOk(r.c) }, med: { src: 'med' }, pump: { src: 'pump' }, tummy: { src: 'tummy', span: true }, note: { src: 'note' }, sym: { src: 'sym' },
   weight: { src: 'growth', f: r => typeof msGood === 'function' ? msGood('kg', r.kg, r.ts) : r.kg > 0 }, height: { src: 'growth', f: r => typeof msGood === 'function' ? msGood('cm', r.cm, r.ts) : r.cm > 0 },
   vax: { src: 'appt', f: r => r.cat === 'vax' }, appt: { src: 'appt', f: r => r.cat !== 'vax' },
   bath: { src: 'note', f: r => AD_BATH.test((r.text || '') + ' ' + (r.note || '')), also: 'sym' }

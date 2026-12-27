@@ -4,6 +4,8 @@
    Three levels: 0 usual; 1 unusual but possible (a premature or a very big baby), saved once confirmed; 2 impossible.
    What is already saved is never changed: an impossible value stays as it is, is left out of charts and sums, and a
    warning opens that record. */
+/* Temperatures too (T-107t): the form takes 30 to 45 °C, and anything else can only have come in a file or from another phone.
+   It stays as it came, and is never the highest one, a fever or the last temperature: msTempOk and msTemps. */
 const MS_KEYS = ['kg', 'cm', 'hc'], MS_OF = { bw: 'kg', bl: 'cm' };
 const MS_LB = 0.45359237;
 // percentile 3 (girls) and 97 (boys) of the WHO, rounded: [months, kg, kg, cm, cm, head, head]
@@ -23,8 +25,10 @@ function msLimits(key, m) {
   return [14, m == null || m < 0 ? 70 : 65];
 }
 const msAge = ts => { const dob = dobMs(); return dob == null || !(ts > 0) ? null : (ts - dob) / DAY / 30.4375; };
+const msTempOk = c => +c >= 30 && +c <= 45;
+const msTemps = () => list('temp').filter(r => msTempOk(r.c)); // the ones that can be shown as a temperature
 function msLevel(key, v, m) {
-  v = +v; const [a, b] = msLimits(key, m); if (!isFinite(v) || v < a || v > b) return 2;
+  v = +v; if (key === 'c') return msTempOk(v) ? 0 : 2; const [a, b] = msLimits(key, m); if (!isFinite(v) || v < a || v > b) return 2;
   const [c, d] = msUsual(key, m); return v < c || v > d ? 1 : 0;
 }
 // a saved value that can be drawn and used
@@ -39,6 +43,7 @@ function msLast(key, ts, id) {
 // What the number may have been, from the number as written (raw, in the units of the screen): grams, ounces, pounds,
 // a comma in the wrong place, millimetres, metres, inches. At most two, the likeliest first.
 function msGuess(key, raw, m, near) {
+  if (key === 'c') { const v = uOut('c', +raw), f = x => (x - 32) / 1.8, out = []; for (const c of [v / 10, IMPERIAL ? f(raw / 10) : null, f(v), v / 100]) if (c >= 34 && c <= 43 && !out.includes(+c.toFixed(1))) out.push(+c.toFixed(1)); return out.slice(0, 2); } // 375, or 101 °F read as Celsius
   const r = +raw, C = key === 'kg' ? [r / 1000, IMPERIAL ? r : r * MS_LB, IMPERIAL ? r * MS_LB / 16 : null, r / 10, IMPERIAL ? r / 10 * MS_LB : null, r / 100] : [r / 10, r * 100, IMPERIAL ? r : r * 2.54, IMPERIAL ? r * 2.54 / 10 : null, r / 100, r * 10];
   const now = uOut(key, r), out = [], fit = [v => near && v >= near.v * 0.75 && v <= near.v * 1.4, v => msLevel(key, v, m) === 0, v => !out.length && msLevel(key, v, m) === 1]; // near the last one, usual for the age, possible
   for (const ok of fit) if (!out.length) for (const c of C) {
@@ -50,17 +55,17 @@ function msGuess(key, raw, m, near) {
 /* The question for one value, or null when there is nothing to ask.
    key: kg, cm, hc, bw or bl. v: the value to save (metric). raw: the number as written. ts: the day of the measurement. */
 function msAskOf(key, v, o) {
-  const k = MS_OF[key] || key, birth = k !== key, m = o && 'm' in o ? o.m : birth ? 0 : msAge(o && o.ts), raw = o && o.raw != null ? o.raw : uIn(k, v), near = birth || o && o.alone ? null : msLast(k, o && o.ts || Date.now(), o && o.id);
+  const k = MS_OF[key] || key, birth = k !== key, m = o && 'm' in o ? o.m : birth ? 0 : msAge(o && o.ts), raw = o && o.raw != null ? o.raw : uIn(k, v), near = birth || k === 'c' || o && o.alone ? null : msLast(k, o && o.ts || Date.now(), o && o.id);
   let lv = msLevel(k, v, m); if (lv === 1 && near && v >= near.v * 0.75 && v <= near.v * 1.4) lv = 0;
   if (!lv) return null; let sug = o && o.unit && lv === 1 ? [] : msGuess(k, raw, m, near);
   // a possible value is what the person most likely meant: another one is offered only when it would be usual
   if (lv === 1) sug = sug.filter(x => msLevel(k, x, m) === 0 || near && x >= near.v * 0.75 && x <= near.v * 1.4); return { key, k, v: +v, raw, lv, sug };
 }
-const msU = k => k === 'kg' ? 'kg' : 'cm';
+const msU = k => k === 'kg' ? 'kg' : k === 'c' ? '°C' : 'cm';
 // "2,715 kg": in the units of the screen
 const msVal = (k, v) => unitText(dc(+(+v).toFixed(k === 'kg' ? 3 : 1)) + UM + ' ' + msU(k)).replace(/ /g, '\u00a0'); // (the number and its unit stay on the same line)
 const msRaw = q => dc(q.raw) + (q.nou ? '' : ' ' + uLabel('(' + msU(q.k) + ')').slice(1, -1));
-const msName = key => tr({ kg: 'Peso', cm: 'Comprimento', hc: 'Perímetro cefálico', bw: 'Peso ao nascer', bl: 'Comprimento ao nascer' }[key]);
+const msName = key => tr({ c: 'Temperatura', kg: 'Peso', cm: 'Comprimento', hc: 'Perímetro cefálico', bw: 'Peso ao nascer', bl: 'Comprimento ao nascer' }[key]);
 const msTitle = q => q.sug.length && q.lv === 2 ? tx('Querias dizer {a}?', { a: msVal(q.k, q.sug[0]) }) : q.lv === 1 ? tx('É mesmo {a}?', { a: msVal(q.k, q.v) }) : tr('Este valor não é possível.');
 const msSay = q => tx('{a}: está escrito {b}.', { a: msName(q.key), b: msRaw(q) }) + (q.lv === 1 && !q.nou ? ' ' + tr('É invulgar para esta idade. Confirma antes de guardar.') : '');
 let msQ = null; // the question on the screen: { q, yes(v), back() }
@@ -97,10 +102,12 @@ Object.assign(EXTRA_ACTIONS, {
   // "Corrigir" on the warning: the record itself, with the question already there
   msopen(d) {
     if (VIEWER()) return; if (d.v === 'bw' || d.v === 'bl') return msBirth(d.v, S()[d.v], uIn(d.v, S()[d.v]));
-    const r = recs.get(d.v); if (!r || r.x) return; editSheet(r, false); msForm(r, () => A.save());
+    const r = recs.get(d.v); if (!r || r.x) return; editSheet(r, false); if (r.k === 'temp') msFormTemp(r); else msForm(r, () => A.save());
   }
 });
 addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'msnum') { e.preventDefault(); EXTRA_ACTIONS.msnew(); } });
+// the form of a temperature that cannot be right: asked there, and saved with the yes. (Saving it as it is goes on being refused by the form.)
+function msFormTemp(r) { if (msTempOk(r.c)) return; const el = $('#sheet [name="c"]'), q = msAskOf('c', r.c, { ts: r.ts, id: r.id }); if (el && q) msInline(q, { yes(v) { el.value = nShow(uIn('c', v)); el.dataset.v = v; el.dataset.t = el.value; A.save(); } }); }
 let msSure = {}; // the unusual values already confirmed on the open form: { kg: 1.1 }
 // the form: true when there is a question on it (nothing was saved). was: the record before the changes
 function msForm(r, again, was) {
@@ -127,7 +134,7 @@ Object.assign(EXTRA_ACTIONS, {
   msasis() { const c = msQ; if (!c || !c.swap) return; msBar(); msSure.swap = 1; if (c.swap[0] === 'cm') for (const k of c.swap) msSure[k] = c.r[k]; /* (both are possible: confirmed at once) */ c.again(); }
 });
 // a number changed with the question on the screen: the question was about the old one
-addEventListener('input', e => { const n = e.target && e.target.name; if (!n || !$('#sheet #ms-ask') || !(MS_KEYS.includes(n) || n === 'ts') || !msQ || msQ.sheet) return; msBar(); });
+addEventListener('input', e => { const n = e.target && e.target.name; if (!n || !$('#sheet #ms-ask') || !(MS_KEYS.includes(n) || n === 'c' || n === 'ts') || !msQ || msQ.sheet) return; msBar(); });
 // weight and length at birth, in the settings. true when it was asked (nothing is saved until the answer)
 function msBirth(key, v, raw) {
   const q = msAskOf(key, v, { raw }); if (!q) return false;
@@ -168,6 +175,7 @@ function msIncoming(arr, other, fill) {
   for (const r of arr) {
     if (!r || r.x || typeof r !== 'object') continue; const l = recs.get(r.id), old = l && ((l.u || 0) >= (r.u || 0) || other);
     if (r.k === 'growth' && !old) for (const key of MS_KEYS) { const v = +r[key], m = isFinite(dob) && r.ts > 0 ? (r.ts - dob) / DAY / 30.4375 : null; if (v > 0 && msLevel(key, v, m) === 2) out.push({ id: r.id, key, v, ts: +r.ts, q: { ...msAskOf(key, v, { m, alone: true }) } }); }
+    if (r.k === 'temp' && !old && r.c != null && r.c !== '' && isFinite(+r.c) && !msTempOk(r.c)) out.push({ id: r.id, key: 'c', v: +r.c, ts: +r.ts, q: msAskOf('c', +r.c, {}) });
     if (r.id === 'settings' && !other) for (const key of ['bw', 'bl']) { const v = +r[key]; if (v > 0 && msLevel(MS_OF[key], v, 0) === 2 && (!old || fill && !(l && l[key]))) out.push({ id: r.id, key, v, q: msAskOf(key, v, {}) }); }
   }
   return out;
@@ -190,11 +198,12 @@ function msPending() {
   const out = []; for (const r of list('growth')) for (const key of MS_KEYS) if (r[key] != null && r[key] !== 0 && !msGood(key, r[key], r.ts)) out.push({ id: r.id, key, v: +r[key], ts: r.ts });
   for (const key of ['bw', 'bl']) { const v = +S()[key]; if (v > 0 && !(key === 'bw' ? msBw() : msBl())) out.push({ id: key, key, v }); } return out;
 }
+const msPendTemps = (from, to) => list('temp').filter(r => r.c != null && !msTempOk(r.c) && (from == null || r.ts >= from && r.ts < to)).map(r => ({ id: r.id, key: 'c', v: +r.c, ts: r.ts }));
 const msLine = x => `${msName(x.key)}${x.ts ? ', ' + dmy(x.ts) : ''}: ${msVal(MS_OF[x.key] || x.key, x.v)}`;
 const msCount = n => n === 1 ? tr('Há uma medição por confirmar.') : tx('Há {a} medições por confirmar.', { a: n });
-// where: 'today' is one line; in Peso and in the settings each value has its button
+// where: 'today' is one line, for all of them; in Peso, in the settings (birth) and in Saúde (temp) each value has its button
 function msWarnHtml(where) {
-  const P = msPending(); if (!P.length) return ''; const btn = x => VIEWER() ? '' : `<button class="btn sm" data-a="msopen" data-v="${esc(x.id)}">Corrigir</button>`;
+  const P = where === 'temp' ? msPendTemps() : where === 'today' ? [...msPending(), ...msPendTemps()].sort((a, b) => (b.ts || 0) - (a.ts || 0)) : msPending(); if (!P.length) return ''; const btn = x => VIEWER() ? '' : `<button class="btn sm" data-a="msopen" data-v="${esc(x.id)}">Corrigir</button>`;
   if (where === 'today') return `<div class="bkwarn mswarn" role="status"><span data-notr>${esc(msCount(P.length))} ${esc(msLine(P[0]))}</span>${btn(P[0])}</div>`;
   const L = where === 'birth' ? P.filter(x => !x.ts) : P; if (!L.length) return '';
   return `<div class="alert amber mswarn" role="status"><b data-notr>${esc(msCount(L.length))}</b><span data-notr>${esc(tr('O valor não é possível. Fica guardado como está, mas não entra no gráfico nem nas contas.'))}</span>${L.map(x => `<div class="row" style="margin-top:.5rem;align-items:center"><span style="flex:1" data-notr>${esc(msLine(x))}</span>${btn(x)}</div>`).join('')}</div>`;
