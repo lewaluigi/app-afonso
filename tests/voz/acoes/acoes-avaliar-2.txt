@@ -1,0 +1,132 @@
+# Segundo conjunto de AVALIAR (107): as ações que só tinham frases em português, nas cinco línguas. Escrito sem olhar para as expressões;
+# o primeiro resultado (409 de 650) está em LEIA-ME.md; depois disso foram lidas.
+addpast | acrescenta uma coisa que aconteceu antes | adiciona um registro antigo | add a past entry | añade un registro pasado | ajoute une entrée passée
+babygo | troca para o irmão | muda para o outro bebê | switch to the other baby | cambia al otro bebé | passe à l'autre bébé
+babydel | tira este bebé daqui | remove este bebê do celular | remove this baby from the phone | quita este bebé del móvil | retire ce bébé du téléphone
+handok | já vi o resumo do turno | já vi o que aconteceu | I've seen what happened while I was away | ya vi lo que pasó mientras no estaba | j'ai vu ce qui s'est passé pendant mon absence
+askalertseen | podes tirar este aviso | já vi este aviso | I've seen this alert | ya vi este aviso | j'ai vu cet avertissement
+install | põe a app no ecrã principal | instala o aplicativo | install the app | instala la aplicación | installe l'application
+hideinstall | não quero instalar | não mostra mais o convite para instalar | don't show the install banner again | no me muestres más lo de instalar | ne propose plus l'installation
+bag | abre um saco de leite | abre um saquinho de leite | open a milk bag | abre una bolsa de leche | ouvre un sachet de lait
+baguse:used | já dei o saco mais antigo | usei o saquinho mais antigo | I used the oldest milk bag | usé la bolsa de leche más antigua | j'ai utilisé le plus ancien sachet de lait
+baguse:freezer | congela o saco de leite | põe o saquinho no congelador | move the milk bag to the freezer | pasa la bolsa de leche al congelador | mets le sachet de lait au congélateur
+baguse:thawed | tirei um saco do congelador para descongelar | descongelei um saquinho de leite | I thawed a milk bag | descongelé una bolsa de leche | j'ai décongelé un sachet de lait
+baguse:disc | deitei fora um saco de leite | joga fora o saquinho mais antigo | throw away the oldest milk bag | tira la bolsa de leche más antigua | jette le plus ancien sachet de lait
+msopen | abre a medida errada | abre a medida que parece errada | open the measurement that looks wrong | abre la medida que parece mal | ouvre la mesure qui semble fausse
+msnew | vou medir de novo | quero medir de novo | I want to measure again | quiero medir otra vez | je veux mesurer à nouveau
+lgundo | desfaz o que gravei agora | desfaz o que acabei de salvar | undo what I just saved | deshaz lo que acabo de guardar | annule ce que je viens d'enregistrer
+openask | abre a parte de perguntar | abre as perguntas | open the questions | abre las preguntas | ouvre les questions
+askex | que perguntas posso fazer | me dá um exemplo de pergunta | give me an example question | dame un ejemplo de pregunta | donne-moi un exemple de question
+askclear | apaga o que está na pergunta | limpa a pergunta | clear the question | borra la pregunta | efface la question
+askadd | aponta esta pergunta para o médico | guarda essa pergunta para a consulta | save this question for the appointment | guarda esta pregunta para la consulta | garde cette question pour la consultation
+askmore | mostra mais da resposta | mostra o resto da resposta | show the rest of the answer | muestra el resto de la respuesta | montre la suite de la réponse
+askspeak | lê isso em voz alta | lê a resposta em voz alta | read the answer aloud | lee la respuesta en voz alta | lis la réponse à voix haute
+askmisses | abre a lista do que não percebeste | mostra o que você não entendeu | show what you didn't understand | muestra lo que no entendiste | montre ce que tu n'as pas compris
+askmiss | percebeste mal a pergunta | você entendeu errado | you got that wrong | me entendiste mal | tu as mal compris
+missclear | esvazia a lista do que não percebeste | apaga a lista do que você não entendeu | clear the list of what you didn't understand | borra la lista de lo que no entendiste | efface la liste de ce que tu n'as pas compris
+misscopy | copia o que não percebeste | copia a lista do que você não entendeu | copy the list of what you didn't understand | copia la lista de lo que no entendiste | copie la liste de ce que tu n'as pas compris
+asub:tips | abre as sugestões | mostra as sugestões de hoje | show today's suggestions | muestra las sugerencias de hoy | montre les suggestions du jour
+asub:ask | vai para as perguntas | abre a página de perguntas | open the questions page | abre la página de preguntas | ouvre la page des questions
+totips | quero ver as sugestões todas | mostra todas as sugestões | show all the suggestions | muestra todas las sugerencias | montre toutes les suggestions
+gtopic | abre os temas do guia | mostra os temas do guia | show the guide topics | muestra los temas de la guía | montre les thèmes du guide
+gtopic:Alimentação | abre o guia na parte da alimentação | abre o guia de alimentação | open the feeding guide | abre la guía de alimentación | ouvre le guide de l'alimentation
+gtopic:Cuidados diários | abre os cuidados diários | abre o guia de cuidados diários | open the daily care guide | abre la guía de cuidados diarios | ouvre le guide des soins quotidiens
+gtopic:Desenvolvimento | abre o guia do desenvolvimento | abre o guia de desenvolvimento | open the development guide | abre la guía del desarrollo | ouvre le guide du développement
+gtopic:Leite e extração | abre o guia do leite | abre o guia do leite materno | open the milk and pumping guide | abre la guía de la leche y la extracción | ouvre le guide du lait et du tirage
+gtopic:Pais | abre o guia para os pais | abre o guia dos pais | open the parents guide | abre la guía de los padres | ouvre le guide des parents
+gtopic:Saúde | abre o guia de saúde | abre o guia da saúde | open the health guide | abre la guía de salud | ouvre le guide de la santé
+kb:conservar | quanto tempo dura o leite no frigorífico | como conservar o leite | how do I store breast milk | cómo se conserva la leche | comment conserver le lait
+tabhist | mostra-me o dia de hoje | mostra o dia de hoje no diário | show today in the diary | muestra el día de hoy en el diario | montre la journée d'aujourd'hui dans le journal
+grp:1 | gráfico só de um dia | mostra os gráficos de um dia | show the charts for one day | muestra los gráficos de un día | montre les graphiques d'un jour
+grp:c | gráficos a partir da última consulta | mostra os gráficos desde a última consulta | show the charts since the last appointment | muestra los gráficos desde la última consulta | montre les graphiques depuis la dernière consultation
+grnav:-1 | recua uma semana nos gráficos | mostra a semana anterior nos gráficos | show the previous week in the charts | muestra la semana anterior en los gráficos | montre la semaine précédente dans les graphiques
+grnav:1 | avança uma semana nos gráficos | mostra a semana seguinte nos gráficos | show the next week in the charts | muestra la semana siguiente en los gráficos | montre la semaine suivante dans les graphiques
+grgrow | dos gráficos passa para o peso | vai dos gráficos para o peso | go from the charts to the weight | ve de los gráficos al peso | va des graphiques au poids
+govisit | abre a ficha da consulta | abre a ficha das consultas | open the visit sheet | abre la ficha de consultas | ouvre la fiche des consultations
+morehealth | quero ver mais registos de saúde | mostra mais registros de saúde | show more health entries | muestra más registros de salud | montre plus d'entrées de santé
+emloc | mostra as minhas coordenadas | onde eu estou agora, é emergência | show my location for the emergency | muestra mis coordenadas | montre mes coordonnées
+msub | abre as definições todas | mostra todas as configurações | show all the settings | muestra todos los ajustes | montre tous les réglages
+demoexit | fecha a demonstração | sai da demonstração | exit the demo | sal de la demostración | quitte la démo
+setdob | quero pôr a data de nascimento | define a data de nascimento | set the date of birth | pon la fecha de nacimiento | mets la date de naissance
+setshift | acaba o turno da noite | tira o turno da noite | clear the night shift | quita el turno de noche | enlève la garde de nuit
+setshift:Pai | esta noite fica o Pai de turno | o turno da noite é do Pai | Dad has the night shift | el turno de noche es de Papá | la garde de nuit est pour Papa
+campo:askNew=0 | desativa o assistente novo | desliga o assistente novo | turn off the new assistant | desactiva el asistente nuevo | désactive le nouvel assistant
+campo:deep=0 | desliga o ainda mais escuro | desliga o ainda mais escuro | turn off the extra dark mode | desactiva el modo aún más oscuro | désactive le mode encore plus sombre
+campo:med.at=10:00 | põe a vitamina D para as dez | muda o horário da vitamina D para as dez | change the vitamin D time to ten | cambia la hora de la vitamina D a las diez | change l'heure de la vitamine D à dix heures
+campo:med.on=0 | não me lembres da vitamina D | desliga o lembrete da vitamina D | turn off the vitamin D reminder | desactiva el recordatorio de la vitamina D | désactive le rappel de la vitamine D
+campo:med.name | corrige o nome do medicamento | muda o nome do remédio | change the medicine name | cambia el nombre del medicamento | change le nom du médicament
+campo:mod.appts=0 | não quero ver as consultas | esconde as consultas | hide the appointments | oculta las consultas | cache les consultations
+campo:mod.growth=0 | desliga o crescimento | esconde o crescimento | hide growth | oculta el crecimiento | cache la croissance
+campo:mod.miles=0 | desliga os marcos | esconde os marcos | hide the milestones | oculta los hitos | cache les étapes
+campo:mod.stash=0 | desliga a reserva de leite | esconde o estoque de leite | hide the milk stash | oculta la reserva de leche | cache la réserve de lait
+campo:gapWeeks=6 | esse aviso só até às seis semanas | usa esse aviso até as seis semanas | use that reminder until six weeks | usa ese aviso hasta las seis semanas | utilise ce rappel jusqu'à six semaines
+campo:bw=3.2 | pesava três quilos e duzentos quando nasceu | nasceu com três quilos e duzentos | birth weight three point two kilos | nació con tres kilos doscientos | poids de naissance trois kilos deux cents
+campo:bl=50 | media cinquenta centímetros quando nasceu | nasceu com cinquenta centímetros | birth length fifty centimetres | nació con cincuenta centímetros | taille de naissance cinquante centimètres
+campo:cal | põe a consulta no calendário do telemóvel | adiciona a consulta ao calendário | add the appointment to my calendar | añade la cita al calendario | ajoute le rendez-vous au calendrier
+campo:sy-code | escrever o código da família | quero digitar o código do convite | I want to type the invite code | quiero escribir el código de invitación | je veux saisir le code d'invitation
+summary:per | faz um resumo deste período | mostra o resumo deste período | show the summary of this period | muestra el resumen de este período | montre le résumé de cette période
+sumcopy | copia-me o resumo | copia o resumo | copy the summary | copia el resumen | copie le résumé
+sumdl | guarda o resumo num ficheiro | baixa o resumo | download the summary | descarga el resumen | télécharge le résumé
+pdf:day | quero o PDF de hoje | gera o PDF do dia | make a PDF of the day | haz el PDF del día | fais le PDF du jour
+pdf:week | quero o PDF desta semana | gera o PDF da semana | make a PDF of the week | haz el PDF de la semana | fais le PDF de la semaine
+sharemake | faz a ligação para o pediatra | cria o link agora | create the link now | crea el enlace ya | crée le lien maintenant
+sharecopy | copia o link do pediatra | copia o link para o pediatra | copy the link for the doctor | copia el enlace para el pediatra | copie le lien pour le pédiatre
+sharesend | manda o link ao pediatra | envia o link para o pediatra | send the link to the doctor | envía el enlace al pediatra | envoie le lien au pédiatre
+sharedel | deixa de partilhar com o pediatra | apaga o link do pediatra | delete the doctor's link | borra el enlace del pediatra | supprime le lien du pédiatre
+copyinstall | copia o endereço da app | copia o link para instalar | copy the install link | copia el enlace para instalar | copie le lien d'installation
+famcopy | copia o convite da família | copia o convite | copy the invite | copia la invitación | copie l'invitation
+usecode | tenho um código de convite | entra com o código do convite | join with the invite code | entra con el código de invitación | rejoins avec le code d'invitation
+joinretry | tenta outra vez entrar | tenta entrar de novo | try to join again | intenta entrar otra vez | réessaie de rejoindre
+qrpaste | deixa-me colar o código | quero colar o código | I want to paste the code | quiero pegar el código | je veux coller le code
+viewer | põe este telemóvel só para ver | quero só ver | view only please | solo quiero ver | je veux seulement regarder
+viewleave | deixa de estar só para ver | sai do modo só leitura | leave view only mode | sal del modo solo lectura | quitte le mode lecture seule
+recget | quero recuperar a minha família | recupera a família | recover the family | recupera la familia | récupère la famille
+recsave | cria um acesso de recuperação | salva um acesso de recuperação | save a recovery access | guarda un acceso de recuperación | enregistre un accès de récupération
+recdel | tira o acesso de recuperação | apaga o acesso de recuperação | delete the recovery access | borra el acceso de recuperación | supprime l'accès de récupération
+gask:get | recupera com o Google | recupera a família com a conta do Google | recover the family with Google | recupera la familia con Google | récupère la famille avec Google
+gask:save | guarda no Google | salva a família na conta do Google | save the family to Google | guarda la familia en Google | enregistre la famille sur Google
+gdel | tira os dados do Google | apaga o que está na conta do Google | delete what is saved in Google | borra lo que hay en Google | supprime ce qui est sur Google
+ghmove | muda para a sincronização nova | passa para a sincronização nova | move to the new sync | pasa a la sincronización nueva | passe à la nouvelle synchronisation
+ghstay | não mudes a sincronização | fica na sincronização antiga | stay on the old sync | quédate en la sincronización antigua | reste sur l'ancienne synchronisation
+bkon | ativa as cópias de segurança | liga o backup | turn on backups | activa la copia de seguridad | active la sauvegarde
+bkpick | muda a pasta da cópia | escolhe a pasta do backup | choose the backup folder | elige la carpeta de la copia | choisis le dossier de la sauvegarde
+bklist | que cópias há na pasta | mostra os backups da pasta | show the backups in the folder | muestra las copias de la carpeta | montre les sauvegardes du dossier
+bkread | abre a cópia mais recente | abre o último backup | open the last backup | abre la última copia | ouvre la dernière sauvegarde
+bkrestore | recupera a partir da cópia | restaura o backup | restore the backup | restaura la copia de seguridad | restaure la sauvegarde
+bklater | agora não, depois faço a cópia | me lembra do backup mais tarde | remind me about the backup later | recuérdame la copia más tarde | rappelle-moi la sauvegarde plus tard
+backups | que cópias tem o servidor | mostra os backups do servidor | show the server backups | muestra las copias del servidor | montre les sauvegardes du serveur
+backupask | volta à cópia de ontem | restaura o backup de ontem | restore yesterday's backup | restaura la copia de ayer | restaure la sauvegarde d'hier
+svget | traz de volta o bebé apagado | recupera o bebê apagado | recover the deleted baby | recupera el bebé borrado | récupère le bébé supprimé
+svnew | abre os dados recuperados num bebé novo | recupera como bebê novo | recover as a new baby | recupera como bebé nuevo | récupère comme nouveau bébé
+svone | traz de volta este registo | restaura este registro | restore this entry | restaura este registro | restaure cette entrée
+svpick | escolhe a pasta onde estão as cópias | procura a pasta dos backups | find the backups folder | busca la carpeta de las copias | cherche le dossier des sauvegardes
+svskip | não quero recuperar nada | continua sem recuperar | continue without recovering | continúa sin recuperar | continue sans récupérer
+svundel | traz de volta os registos apagados | restaura os registros apagados | restore the deleted entries | restaura los registros borrados | restaure les entrées supprimées
+voice | quero ditar | começa a ditar | start dictating | empieza a dictar | commence la dictée
+lgmic | ouve-me | quero falar | I want to talk | quiero hablar | je veux parler
+askmic | faço a pergunta a falar | quero perguntar falando | I want to ask by voice | quiero preguntar hablando | je veux poser ma question à voix haute
+micvosk | muda a forma como a app ouve | escolhe como o app ouve | choose how the app listens | elige cómo escucha la app | choisis comment l'appli écoute
+voskget | descarrega a voz para usar sem internet | baixa a voz em português | download the offline voice | descarga la voz sin conexión | télécharge la voix hors ligne
+voskdel | tira a voz descarregada | apaga a voz baixada | delete the downloaded voice | borra la voz descargada | supprime la voix téléchargée
+voskstop | interrompe a descarga da voz | para de baixar a voz | stop downloading the voice | para de descargar la voz | arrête de télécharger la voix
+voskwant | descarrega a voz só com Wi-Fi | baixa a voz quando tiver Wi-Fi | download the voice when there is Wi-Fi | descarga la voz cuando haya wifi | télécharge la voix quand il y a du Wi-Fi
+mictest | faz um teste ao microfone | testa a minha voz | test my voice | prueba mi voz | teste ma voix
+miccopy | copia o relatório do microfone | copia o diagnóstico do microfone | copy the microphone diagnosis | copia el diagnóstico del micrófono | copie le diagnostic du micro
+micfix | o microfone não funciona, arranja | resolve o problema do microfone | fix the microphone | arregla el micrófono | répare le micro
+lrnsheet | o que aprendeste comigo | mostra o que você aprendeu com as minhas correções | show what you learned from my corrections | muestra lo que aprendiste de mis correcciones | montre ce que tu as appris de mes corrections
+lrndel | apaga esta correção aprendida | esquece essa correção | forget this correction | olvida esta corrección | oublie cette correction
+npopen | que palavras não conheces | mostra as palavras que você não conhece | show the words you don't know | muestra las palabras que no conoces | montre les mots que tu ne connais pas
+npcopy | copia a lista de palavras | copia as palavras que você não conhece | copy the words you don't know | copia las palabras que no conoces | copie les mots que tu ne connais pas
+npclear | apaga a lista de palavras | limpa a lista de palavras | clear the word list | vacía la lista de palabras | vide la liste de mots
+lgmissclear | esvazia os registos mal percebidos | apaga a lista dos registros mal entendidos | clear the list of misheard entries | borra la lista de registros mal entendidos | efface la liste des entrées mal comprises
+nanosheet | abre a inteligência do telemóvel | mostra a inteligência do celular | show the phone's AI | muestra la inteligencia del móvil | montre l'intelligence du téléphone
+nanodl | descarrega a inteligência do telemóvel | baixa o modelo do celular | download the phone's model | descarga el modelo del móvil | télécharge le modèle du téléphone
+nanotest | testa a inteligência do telemóvel | testa o modelo do celular | test the phone's model | prueba el modelo del móvil | teste le modèle du téléphone
+srvcopy | copia o relatório do servidor | copia o diagnóstico do servidor | copy the server diagnosis | copia el diagnóstico del servidor | copie le diagnostic du serveur
+cxsel | escolhe tudo na caixa negra | mostra tudo na caixa preta | show everything in the black box | muestra todo en la caja negra | montre tout dans la boîte noire
+cxsel:! | na caixa negra só os erros | mostra só os erros da caixa preta | show only the errors in the black box | muestra solo los errores de la caja negra | montre seulement les erreurs de la boîte noire
+cxcopy | copia o que está na caixa negra | copia a caixa preta | copy the black box | copia la caja negra | copie la boîte noire
+cxshare | envia a caixa negra | compartilha a caixa preta | share the black box | comparte la caja negra | partage la boîte noire
+cxclear | apaga a caixa negra | esvazia a caixa preta | empty the black box | vacía la caja negra | vide la boîte noire
+apkupd | instala a versão nova | baixa a versão nova | download the new version | descarga la versión nueva | télécharge la nouvelle version
+apkallow | autoriza a instalação da versão nova | permite instalar a versão nova | allow installing the new version | permite instalar la versión nueva | autorise l'installation de la nouvelle version

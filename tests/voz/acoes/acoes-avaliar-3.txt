@@ -1,0 +1,71 @@
+# Terceiro conjunto de AVALIAR (107): 100 frases em português europeu falado, escritas depois de alargar as expressões e corridas uma só vez.
+# O primeiro resultado (70 de 87) está em LEIA-ME.md; depois disso foram lidas e já não medem nada de novo.
+tab:hist | olha, abre-me lá o diário; quero ir ao diário
+tab:home | volta ao início; leva-me para o ecrã de hoje
+tab:health | abre a parte do bebé
+tab:more | abre as definições se faz favor; leva-me às definições
+hsub:week | deixa-me ver os gráficos; quero ver os gráficos da semana
+hsub:clock | mostra-me o relógio do dia
+day:-1 | quero ver o dia de ontem; anda um dia para trás
+sub:growth | abre a parte do crescimento; mostra-me as curvas de crescimento
+sub:appts | abre as vacinas; vai às consultas
+sub:miles | abre os marcos do bebé
+sub:stash | abre a reserva de leite
+grp:30 | gráficos dos últimos trinta dias
+grp:7 | mostra os gráficos da última semana
+setcor:ceu | põe a app azul; quero o tema azul
+setcor:rosa | muda para cor-de-rosa
+setcor:menta | põe tudo verde
+settheme:night | põe o ecrã escuro; liga o modo escuro
+settheme:day | põe o ecrã claro
+settheme:auto | tema automático
+setme:Pai | agora sou eu, o Pai; quem está a registar é o Pai
+setme:Mãe | muda para a Mãe
+summary:day | faz-me o resumo do dia
+summary:week | dá-me o resumo da semana
+pdf | quero um PDF para o pediatra
+pdf:day | faz um PDF de hoje
+msub:family | abre a parte da família; abre a sincronização
+msub:data | abre os dados e privacidade
+msub:help | abre a ajuda; preciso de ajuda com a app
+faminvite:full | convida a avó para a família; quero convidar outra pessoa
+syncnow | sincroniza já; atualiza os dados da família
+new:appt | marca uma consulta; quero marcar uma vacina
+q:nappy | aponta uma fralda
+q:temp | regista a temperatura
+q:med | regista um medicamento
+q:note | escreve uma nota
+new:growth | aponta o peso
+q:pump | regista uma extração de leite
+urgent | mostra os sinais de alarme
+emcard | abre o cartão de emergência
+stoolcard | mostra a tabela das cores do cocó
+gtopic:Sono | abre o guia do sono
+gtopic:Fraldas | abre o guia das fraldas
+campo:gapH=3 | avisa-me se passarem três horas sem comer
+campo:awake=1 | não deixes apagar o ecrã
+campo:solids=1 | liga os sólidos
+campo:mod.tummy=0 | esconde o tempo de bruços
+dawn | põe o ecrã de madrugada
+setsize:l | põe as letras maiores; não consigo ler, aumenta a letra
+updcheck | vê se há uma versão nova
+news | mostra as novidades desta versão
+about | o que é que esta app faz
+feedback | quero mandar uma sugestão a quem fez a app
+sharelink | partilha com o pediatra
+bkopen | abre as cópias de segurança
+svopen | quero recuperar dados antigos
+undo | desfaz isso; volta atrás no que fizeste
+delask | apaga o último registo; apaga o último biberão
+edit | corrige o último biberão; muda a última fralda
+tab:chart | mostra-me sugestões
+hsub:day | abre a lista do dia
+who | quem é que está a registar
+micdiag | o microfone está a funcionar
+vosksheet | quero usar a voz sem internet
+cxopen | abre a caixa negra
+srvdiag | verifica a ligação ao servidor
+tab:hist + q:nappy | abre o diário e regista uma fralda
+settheme:night + tab:more | põe o tema escuro e abre as definições
+setcor:rosa | muda a cor para azul, aliás, para rosa
+none | abre a janela que está calor; liga à avó; mostrou a língua ao pai; hoje foi um dia bom; está mais escuro lá fora; ele abriu os olhos

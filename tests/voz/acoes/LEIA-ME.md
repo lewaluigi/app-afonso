@@ -17,4 +17,19 @@ com pessoas.
 `acoes.txt` tem uma linha por ação da app, com as frases que a devem fazer; `mecanicos.txt` é o único sítio onde se justifica um botão sem
 frase. `lista.js` compara os dois com o código (as ações que a app tem a correr, os `data-a` escritos e o inventário da 106), lê cada
 frase na página e gera `docs/VOZ-ACOES.md`. Falha se aparecer uma ação sem frase, se sobrar uma linha ou se alguma frase não fizer a sua
-ação. Ainda não está na lista do verificar.js: só entra quando todas as ações se fizerem a falar.
+ação. Corre em «Verificar tudo» (t107-lista).
+
+`acoes-afinar.txt` serve para desenvolver e tem de sair todo certo. Os conjuntos de avaliar, com o resultado da primeira vez que correram:
+
+| Conjunto | O que tem | Primeira vez |
+| --- | --- | --- |
+| `acoes-avaliar.txt` | 691 frases, sobretudo das ações mais usadas; escritas antes do código, nunca lidas a corrigir | 678 de 691 no fim da afinação |
+| `acoes-avaliar-2.txt` | 650 frases das ações raras, que só tinham frases em português, em cinco línguas | 409 de 650 |
+| `acoes-avaliar-3.txt` | 93 frases em português europeu, escritas depois de alargar as expressões | 70 de 87, e 0 inventadas em 6 |
+
+O segundo e o terceiro foram lidos depois dessa primeira vez para alargar as expressões: o que dão agora já não mede nada de novo. Para
+uma frase nova em português, o número a esperar é o do terceiro, cerca de 8 em 10. As frases são todas da mesma mão que escreveu as
+regras. Não é um teste com pessoas.
+
+`medir.js` mede as ordens com erros de reconhecimento imitados e, com `--ouvido`, o que um reconhecedor ouviu. `mutar.js` põe erros de
+propósito numa cópia, um de cada vez, e confirma que os ensaios os apanham.
