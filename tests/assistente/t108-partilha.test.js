@@ -62,7 +62,7 @@ const cenas = {
     const { a, b, F } = await familia(2), i = await regista(a); await tudo([a, b, a]); await tudo([a, b, a]); B.passa(MIN); await B.no(a, i => put({ ...recs.get(i), note: 'da Mãe' }, true), i); const u = (await get(a, i)).u; B.passa(MIN); await B.no(b, i => put({ ...recs.get(i), d: 1 }, true), i); B.passa(11 * MIN);
     // o b envia entre a leitura e o envio do a
     let feito = 0; const p0 = F[0]; await p0.context().route(/rpc\/rec_push/, async r => { if (!feito) { feito = 1; await B.sync(b); } await r.fallback(); }); await B.sync(a);
-    ok('o servidor ficou com a mudança do outro', feito && !(await get(b, i)).note, await get(b, i)); await B.sync(b); await B.sync(a); ok('a mudança que não chegou ao outro não aparece como recebida', await ate(a, b) < u || (await get(b, i)).note === 'da Mãe', [await ate(a, b), u, await get(b, i)]);
+    ok('o servidor ficou com a mudança do outro', feito && !(await get(b, i)).note, await get(b, i)); B.passa(11 * MIN); await B.sync(b); await B.sync(a); ok('a mudança que não chegou ao outro não aparece como recebida', await ate(a, b) < u || (await get(b, i)).note === 'da Mãe', [await ate(a, b), u, await get(b, i)]);
     await tudo([a, b, a]); await tudo([b, a]); const x = await get(b, i); ok('e no fim chega, e então sim', x.note === 'da Mãe' && x.d === 1 && await ate(a, b) >= u, x); await fecha(F);
   },
   // registos que o outro não consegue ler

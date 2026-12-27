@@ -20,7 +20,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
   const casos = {
     async instalada() { // a app que já está no telemóvel: não diz nada, e a barra dos três botões tem 48 px
       for (const o of [{ larg: 390 }, { larg: 320, h: 640 }, { larg: 390, zoom: 200 }, { larg: 390, tema: 'madrugada' }]) { const p = await tel(o), m = await tapado(p, { t: 0, r: 0, b: 48, l: 0 }); ok(`APK sem margens, ${JSON.stringify(o)}: nada debaixo da barra`, !m.length, m.slice(0, 6)); await fecha(p); }
-      const p = await tel({ larg: 844, h: 390 }), m = await tapado(p, { t: 0, r: 48, b: 24, l: 48 }); ok('deitado: nada debaixo da barra, nem dos lados', !m.length, m.slice(0, 6)); await fecha(p);
+      const p = await tel({ larg: 844, h: 390 }), m = await tapado(p, { t: 0, r: 48, b: 24, l: 48 }); ok('deitado: nada debaixo da barra, nem dos lados', !m.length, m.slice(0, 6)); const g = await p.evaluate(() => ['t', 'r', 'b', 'l'].map(k => document.documentElement.style.getPropertyValue('--mg-' + k)).join()); ok('deitado: guarda lugar dos dois lados, para os três botões', g === '0px,48px,24px,48px', g); await fecha(p);
       const q = await tel({ larg: 390 }); await q.evaluate(() => toast('Guardado')); const t = await q.evaluate(() => new Promise(k => setTimeout(() => k(document.querySelector('#toast').getBoundingClientRect().bottom), 400))); ok('a mensagem fica por cima do menu e da barra', t <= 844 - 48, t); await fecha(q);
     },
     async teclado() { // com o teclado aberto, a página encolhe: não sobra um vazio
