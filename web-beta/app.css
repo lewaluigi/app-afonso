@@ -1015,13 +1015,13 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .rgb.pri{background:var(--rgm);color:var(--rgon,var(--on-sb))}
 .rgr{display:flex;flex-wrap:wrap;gap:var(--s2)}.rgr .rgb{flex:1 1 6rem}.rgr.two .pri{flex:2 1 11rem}
 .rgk{display:flex;flex-wrap:wrap;gap:var(--s1)}.rgk .rgb{flex:1 1 auto;min-height:3rem;padding:var(--s1) var(--s2);font-size:var(--t-sub);background:var(--pill);color:var(--pill-ink)}
-.rgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.2rem,46%),1fr));gap:var(--s2)}.rgg .rgb{padding:var(--s1);font-size:var(--t-ui)}
+.rgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.2rem,46%),1fr));gap:var(--s2)}.rgg .rgb{padding:var(--s1) 2px;font-size:var(--t-sub);hyphens:none;overflow-wrap:normal}
 .rgk .rgb[aria-pressed=true],.rgg .rgb[aria-pressed=true],.rgr .rgb[aria-pressed=true]{background:var(--rgi);color:var(--rgb)}
 .rgc{position:relative;width:min(17.5rem,82vw,42dvh);aspect-ratio:1;align-self:center;flex:none}
 .rgc>svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
 .rgw{fill:var(--pill1)}.rgp{stroke:var(--pill);stroke-width:18}.rga{stroke:var(--rga);stroke-width:18;stroke-linecap:round}
 .rgm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pill1-ink);line-height:1.1}
-.rgc .rgt{font-size:min(3.6rem,17vw);letter-spacing:-.03em}
+.rgm>span{font-size:min(1em,4.6vw)}.rgc .rgt{font-size:min(3.6rem,17vw);letter-spacing:-.03em}
 .rgt{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
 .rgs .rgb{border:3px solid transparent;border-radius:var(--r-xl);font-weight:500;font-size:var(--t-ui)}.rgs .rgb[aria-pressed=true]{border-color:var(--rga)}
@@ -1037,9 +1037,9 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .rgml{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);font-size:var(--t-sub)}.rgml input{width:7rem}
 .rgx{align-self:center;min-height:var(--tap);background:none;color:inherit;text-decoration:underline;font-size:var(--t-sub)}
 .btb{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
-.btr{flex:none;width:4.25rem;height:4.25rem;border-radius:var(--r-full);font-size:2.2rem;padding:0;font-weight:500;color:var(--pill1-ink)}
-.btv{position:relative;flex:0 1 auto;height:min(19rem,38dvh);aspect-ratio:170/310}.btv svg{height:100%;width:100%;display:block}
-.btv label{position:absolute;left:8%;right:8%;top:52%;display:flex;flex-direction:column;align-items:center;color:var(--leite-ink);line-height:1;font-weight:600}
+.btr{flex:none;width:min(4.25rem,19vw);height:min(4.25rem,19vw);min-height:0;border-radius:var(--r-full);font-size:min(2.2rem,11vw);padding:0;font-weight:500;color:var(--pill1-ink)}
+.btv{position:relative;flex:none;height:min(19rem,38dvh,82vw);aspect-ratio:170/310}.btv svg{height:100%;width:100%;display:block}
+.btv label{position:absolute;left:8%;right:8%;top:52%;display:flex;flex-direction:column;align-items:center;color:var(--leite-ink);line-height:1;font-weight:600;font-size:min(1rem,5vw)}
 .btv input{width:100%;padding:0;border:0;background:none;text-align:center;font-size:min(3.3rem,14vw);font-weight:750;letter-spacing:-.03em;color:inherit;border-radius:var(--r-sm)}
 .btn1,.btw{text-align:center;font-size:var(--t-ui)}
 /* the strip on Hoje */
@@ -1054,7 +1054,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 
 /* ---------- 107: semana ---------- */
 .smw h2{margin-bottom:0}.sm-s{margin:0 0 var(--s3)}
-.sm-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.sm-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr));gap:var(--s2);margin-bottom:var(--s3)}
 .sm-k button{min-height:var(--tap-lg);padding:var(--s2) var(--s1);border-radius:var(--r-lg);background:var(--k);color:var(--i);box-shadow:0 0 0 2px var(--l);line-height:1.3;overflow-wrap:anywhere}
 .sm-k button.off{background:var(--btn);color:var(--ink);box-shadow:none}
 .sm-k b,.sm-k span{display:block}.sm-k b{font-size:var(--t-h2);letter-spacing:-.02em}.sm-k b.no{font-size:var(--t-body)}.sm-k span{font-size:var(--t-sub)}
