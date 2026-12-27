@@ -65,6 +65,16 @@ const T0 = +new Date('2026-06-10T16:40:00');
         for (const t of F[l].sim) { await novo(p); const r = await fala(t); ok(r.rasc.join() === 'feed bottle', `${l} gravação «${t}»: houve biberão`, r); } { await novo(p); const r = await fala(F[l].mas[0]); ok(r.rasc.filter(x => /^feed/.test(x)).join() === 'feed bottle 30', `${l} gravação «${F[l].mas[0]}»: só o que bebeu`, r); }
         await novo(p); const r = await diz(p, F[l].mas[0]); ok(r.rasc.filter(x => /^feed/.test(x)).join() === 'feed bottle 30', `${l} «${F[l].mas[0]}»: só o que bebeu`, r);
         ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
+    },
+    // nota 2: a pergunta mostra a quantidade na unidade em que foi dita, ou na da app. Nunca «0,2 oz» para 5 ml
+    async unidades() {
+      const F = { pt: ['dei paracetamol', 'acabou o biberão', 'três onças', 'cinco ml', 'não, foram seis ml'], 'pt-BR': ['dei paracetamol', 'acabou a mamadeira', 'três onças', 'cinco ml', 'não, foram seis ml'], en: ['I gave paracetamol', 'the bottle is finished', 'three ounces', 'five ml', 'no, six ml'], es: ['le di paracetamol', 'terminó el biberón', 'tres onzas', 'cinco ml', 'no, seis ml'], fr: ["j'ai donné du paracetamol", 'le biberon est fini', 'trois onces', 'cinq ml', 'non, six ml'] };
+      const per = p => p.evaluate(() => { const m = document.querySelector('body.open #sheet .mdbig'); return m ? m.textContent : VT && VT.qs[0] && VT.qs[0].f === 'whose' ? qtText(VT.qs[0]) : ''; });
+      for (const l of Object.keys(F)) for (const oz of [true, false]) { const p = await abre(l, oz), [m, fim, onca, ml, nao] = F[l], un = oz ? 'onças' : 'ml', O = oz ? /^3 oz/ : /^88[.,]7 ml/;
+        if (oz) { await novo(p); await diz(p, m, onca); const r = await toca(p, 'mdyes'); ok(!r.ouvi.length && !r.campo && !r.conf && r.doses.join() === '', `${l} ${un} «${onca}» e «é o medicamento»: não oferece uma dose que ninguém disse em ml`, r); }
+        for (const [t, re] of [[onca, O], [ml, /^5 ml/]]) { await novo(p); let r = await diz(p, m, t); ok(re.test(await per(p)) && r.rasc[0] === 'med Paracetamol', `${l} ${un} «${m}», «${t}»: pergunta na unidade certa e não muda o nome`, [await per(p), r.rasc]);
+          await novo(p, 'bottle'); r = await diz(p, m, `${fim}, ${t}`); ok(re.test(await per(p)), `${l} ${un} «${fim}, ${t}»: pergunta na unidade certa`, [await per(p), r.q]); if (t === ml && r.q === 'whose') { await diz(p, nao); ok(/^6 ml/.test(await per(p)), `${l} ${un} «${nao}»: a pergunta passa a 6 ml`, await per(p)); } }
+        ok(!p.errs.length, 'sem erros', p.errs); await p.context().close(); }
     }
   };
   for (const k of Object.keys(casos)) { if (SO.length && !SO.includes(k)) continue; caso = k; try { await casos[k](); } catch (e) { ok(false, 'rebentou', e.message.slice(0, 300)); } }

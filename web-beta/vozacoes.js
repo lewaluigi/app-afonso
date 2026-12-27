@@ -384,14 +384,16 @@ function qtHold(r, o) {
 }
 /* An amount alone, said over the list with a medicine in it ("cinco ml", "18 ml"): it may be the milk of the list, more milk, or the dose. It is
    asked at once, and until it is answered nothing that was right is lost: the amount the milk had is kept in _ml0. vf0: the correction as it was */
+const qtNew = (q, text) => ({ k: 'feed', m: 'bottle', ml: qtMlOf(q), ts: Date.now(), _t: 1, _qt: text, _qn: 1 });
 function qtList(text, vf0) {
-  const near = lgCtx && lgDraft.some(r => r.k === 'med'), D = near ? lgDraft.map(r => [r, { ...r }]) : [], done = vf0(text); if (!done || !near || !lgCtx) return done;
-  const A = qtRead(text), ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); }; if (A.length !== 1 || A[0].nm) return done;
+  const near = lgCtx && lgDraft.some(r => r.k === 'med'), A = qtRead(text), oz = near && A.length === 1 && A[0].u === 'oz' && !A[0].nm && qtBare(text) && !lgDraft.some(r => r.k === 'pump' || r.k === 'feed' && r.m === 'bottle'); if (oz) { lgDraft.push(qtNew(A[0], text)); mdCur = { bottle: lgDraft.length - 1, list: 1 }; mdAsk(); return true; } /* ("três onças" is no dose, and never part of the name of the medicine) */
+  const D = near ? lgDraft.map(r => [r, { ...r }]) : [], done = vf0(text); if (!done || !near || !lgCtx) return done;
+  const ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); }; if (A.length !== 1 || A[0].nm) return done;
   for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
     if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; r._qu = r.ml; if (qtHold(r, o)) return ask(i); }
     if (r.k === 'med' && r.dose !== o.dose && !mdNamed(text).list.length) { // (with "não" or "afinal" it is a correction of the dose, which is still to be chosen)
       if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
-      put(r, o); lgDraft.push({ k: 'feed', m: 'bottle', ml: qtMlOf(A[0]), ts: Date.now(), _t: 1, _qt: text, _qn: 1 }); return ask(lgDraft.length - 1); } }
+      put(r, o); lgDraft.push(qtNew(A[0], text)); return ask(lgDraft.length - 1); } }
   return done;
 }
 /* Was this bottle or pump said, apart from its amount? The words are read again without the amount: when as many are still understood, it was,
@@ -417,7 +419,9 @@ function qtSaid(text, L) {
   if (i < 0 && MD_GEN[l].test(f)) { i = L.length === 1 ? 0 : 99; g = g.replace(new RegExp(MD_GEN[l].source, 'g'), ' '); } if (i === 99 || milk === i >= 0) return null;
   g = g.replace(/(?<= )(?:\d+(?:p\d+)?|ml|mls|mililitros?|millilit\w+|oz|ounces?|oncas?|onzas?|onces?|e|foi|era|eram|foram|sao|isso|sim|yes|si|oui|is|it|was|s|it s|that|es|fue|fueron|son|c|est|etait|ce|son|please|por|favor)(?= )/g, ' ').replace(new RegExp('(?<= )(?:' + QT_F + ')(?= )', 'g'), ' '); return g.trim() ? null : milk ? 'milk' : 'm' + i;
 }
-const qtText = q => tx('{a}: é leite ou {b}?', { a: vaMl(q.ml), b: q.L.filter(Boolean).join(' / ') || tr('um medicamento') });
+// The amount in the unit it was said in: "5 ml" with the app in ounces is not "0,2 oz"
+const qtShow = (ml, text) => IMPERIAL && !qtRead(text || '', 1).some(q => q.u === 'ml' && Math.abs(q.v - ml) < 0.06) ? vaMl(ml) : dc(+(+ml).toFixed(1)) + ' ml';
+const qtText = q => tx('{a}: é leite ou {b}?', { a: qtShow(q.ml, q.said || VT && VT.text), b: q.L.filter(Boolean).join(' / ') || tr('um medicamento') });
 // "É o paracetamol": no dose changes and none is filled in. The medicine opens to be confirmed, with what was heard as one more button
 function qtMed(name, ml, d0) {
   const near = lgCtx && document.body.classList.contains('open') && lgDraft.length, key = mdKey(name).trim(); if (!near) { const v = VT; lgBegin(VT && VT.text || name, false); lgDraft = []; lgW = null; VT = v; }
@@ -428,7 +432,7 @@ function qtMed(name, ml, d0) {
 function qtHear(text) {
   const q = VT.qs[0], a = qtSaid(text, q.L), A = qtRead(text).filter(q => q.u !== 'gt'), ml = () => IMPERIAL && A[0].u !== 'ml' || A[0].u === 'oz' ? Math.round(A[0].v * 2957.35) / 100 : A[0].v; if (a) { if (a === 'milk' && A.length === 1) q.ml = ml(); EXTRA_ACTIONS.vaans({ v: '0|' + a });
     if (vaIn()) { VT.last = VT.qs[0] || null; if (lgHands()) lgSay(VT.last ? vaQText(VT.last) : (VT.did[VT.did.length - 1] || {}).msg || '').then(() => { if (vaIn()) lgSheet(); }); } return true; }
-  if (lgYesNo(text) == null && !mdOnlyNum(text)) return false; if (A.length === 1) q.ml = ml(); /* ("não, noventa": another amount, and still nobody said of what) */ const m = qtText(q); toast(m); vaDraw(); if (lgHands()) lgSay(m).then(() => { if (vaIn()) lgSheet(); else if (VT && VT.qs[0] === q && $('#valive')) EXTRA_ACTIONS.vamic(); }); return true;
+  if (lgYesNo(text) == null && !mdOnlyNum(text)) return false; if (A.length === 1) { q.ml = ml(); q.said = text; } /* ("não, noventa": another amount, and still nobody said of what) */ const m = qtText(q); toast(m); vaDraw(); if (lgHands()) lgSay(m).then(() => { if (vaIn()) lgSheet(); else if (VT && VT.qs[0] === q && $('#valive')) EXTRA_ACTIONS.vamic(); }); return true;
 }
 const vaOn = () => typeof tmStart === 'function' && !!me && !VIEWER();
 const vaRunning = now => tmList(now).map(v => ({ kind: v.kind, paused: v.paused }));

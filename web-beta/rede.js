@@ -474,7 +474,7 @@ function mdQuote(r) { const t = mdSaid(); if (t.length <= 260) return t; const w
 function mdAsk() {
   const bot = mdCur.bottle != null, r = bot ? lgDraft[mdCur.bottle] : null, who = bot ? mdMilkOr() : [];
   openSheet(`<h3>${bot ? 'Leite ou medicamento?' : 'Falta uma toma?'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
-    <p class="mdbig" data-notr>${esc(bot ? typeof qtDrops === 'function' && qtDrops(r) ? tx('{a}: foi leite ou um medicamento?', { a: qtGt(r.ml) }) : tx('{a} ml: foi leite ou um medicamento?', { a: dc(r.ml) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
+    <p class="mdbig" data-notr>${esc(bot ? typeof qtDrops === 'function' && qtDrops(r) ? tx('{a}: foi leite ou um medicamento?', { a: qtGt(r.ml) }) : IMPERIAL && typeof qtShow === 'function' ? tx('{a}: foi leite ou um medicamento?', { a: qtShow(r.ml, qtWords(r)) }) : tx('{a} ml: foi leite ou um medicamento?', { a: dc(+(+r.ml).toFixed(1)) }) : mdMissText(mdCur.ask))}</p><p class="mdsaid" data-notr>«${esc(mdQuote(bot ? null : mdCur.ask))}»</p>
     <div class="row savebar mdbar"><button class="btn mdb" data-a="mdno">${bot ? 'Foi leite' : 'Não houve toma'}</button><button class="btn pri mdb" data-a="mdyes"${bot && who.length === 1 && who[0] ? ` data-v="${esc(who[0])}" data-notr>${esc(who[0])}` : `>${bot ? 'Medicamento' : 'Registar toma'}`}</button></div>${bot ? '<button class="btn wide" data-a="mdskip">Não gravar esta quantidade</button>' : ''}`);
   if (bot && lgHands()) mdHear(mdCur, 1);
 }
@@ -554,7 +554,7 @@ Object.assign(EXTRA_ACTIONS, {
   mdskip() { mdHush(); if (!mdCur || mdCur.bottle == null) return; const l = mdCur.list; mdNoMilk(); lgCtx.mdNo = [...(lgCtx.mdNo || []), '']; lgCtx.edited = true; if (l && lgDraft.length) return mdList(); mdNext(true); },
   mdyes(d) {
     mdHush(); if (!mdCur) return; if (mdCur.bottle != null) { const b = lgDraft[mdCur.bottle], N = mdNames().list, key = d && d.v ? mdKey(d.v).trim() : '';
-      const ml = b.ml, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; const own = typeof qtOwn === 'function' && qtOwn(b); if (key) { if (own || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
+      const ml = IMPERIAL && typeof qtShow === 'function' && !/ ml$/.test(qtShow(b.ml, qtWords(b))) ? NaN : b.ml /* (ounces are no dose: only what was said in ml is offered) */, gt = typeof qtDrops === 'function' && qtDrops(b) ? qtGt(ml) : ''; const own = typeof qtOwn === 'function' && qtOwn(b); if (key) { if (own || lgDraft.some(r => r.k === 'med' && mdIs(r, { key }))) mdNoMilk(); else lgDraft[mdCur.bottle] = { k: 'med', name: d.v, ts: b.ts, _t: b._t, _hq: b._hq }; return qtMed(d.v, ml, gt); } // (the medicine is there already: one dose, not two)
       if (own) { mdNoMilk(); return qtMed(N.length === 1 ? N[0].name : '', ml, gt); }
       lgDraft[mdCur.bottle] = { k: 'med', name: N.length === 1 ? N[0].name : '', ts: b.ts, _t: b._t, _hq: b._hq, _cs: b._cs }; lgCtx.edited = true; return mdOpen(mdCur.bottle); }
     EXTRA_ACTIONS.mdadd({ v: mdCur.ask.name });
