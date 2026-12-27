@@ -104,7 +104,7 @@ const VA_W = {
 const VA_R = {};
 function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] || (m[k] = new RegExp('(?:' + (src != null ? src : VA_W[lc][k]).replace(/@T/g, VA_W[lc].T) + ')(?= )', 'y')); }
 // A quick look before anything else is worked out: most sentences have no word of a request.
-function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
+function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
 
 /* The requests about timers in a text, in order: [{ do, kind, side, off, rel, clk, ml, a, b, w, open }]. off: minutes ago; rel: minutes
    before what it was; clk: an hour said; a, b: where it is in the text; w: how many words come before it.
@@ -166,7 +166,10 @@ function vaRead(text, o) {
   const has = k => run.some(r => !k || r.kind === k), two = k => run.some(r => (r.kind === 'breast' || r.kind === 'pump') && (!k || r.kind === k));
   const drop = c => { const i = c.kind ? run.map(r => r.kind).lastIndexOf(c.kind) : run.length - 1; if (i >= 0) run.splice(i, 1); };
   const start = (c, k, q) => { if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; if (!c.kind && c.side === 'B' && /(?:mamas|peitos|breasts|boobs|pechos|tetas|seins)(?= )/.test(F.slice(pos[k]))) { c.kind = 'breast'; c.side = null; } c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
-  let near = o.pend ? 0 : -1; // where an answer to the question just asked would be
+  // "põe o cronómetro em pausa", "põe a mamada em pausa", "o cronómetro é da mama": said of a timer that is counting. Not a new one
+  const pauseAt = k => { const z = eat(R('pause'), k); if (z > 0) return z; const b = eat(R('vb'), k), w = b > 0 ? kindAt(many(R('link'), b)) || kindAt(b) : null; const y = w ? eat(X('hold', '(?:(?:em|na|en|on|sur|in) )?(?:pausa|pause|hold)'), w[1]) : -1; if (y > 0) pk = w[0]; return y; };
+  const tells = k => { const t = eat(X('hasT', '(?:\\w+ )?@T'), k); return t > 0 && eat(X('isv', '(?:e|es|is|est|era|was|etait)(?= (?:d[aoe]s?|para|pra|pro|del?|for|the|pour|le|la|o|a) )'), t) > 0; };
+  let pk = null, near = o.pend ? 0 : -1; // where an answer to the question just asked would be
   const obj = X('obj', `(?:@T|${W.ct})`);
   // clean: nothing that is not a request or a word of no weight since the last full stop. What is said to a timer without naming it ("para",
   // "troca de lado", "começou às três") is only taken like that: in the middle of a report it is part of what is being told.
@@ -177,7 +180,7 @@ function vaRead(text, o) {
     // ---- a reminder: not a timer. Said clearly, and nothing starts
     if ((q = eat(R('rem'), k)) > 0 || (q = eat(R('vb'), k)) > 0 && (q = eat(R('remn'), many(R('link'), q))) > 0) { let y = many(R('link'), q), g = eat(R('fut'), q); if (g < 0) g = eat(R('fut'), y); const d = g > 0 ? dur(g) : null, x = d || clock(q) || clock(some(X('for', ''), q + 1)) || (y > q ? clock(y - 1) : null); if (x && !new RegExp('(?:^| )' + W.neg + '$').test(prev)) { k = push({ do: 'remind', at: d ? null : x[0], off: d ? d[0] : null }, k, x[1]); bound = clean = true; continue; } }
     // ---- a new timer
-    const no = new RegExp('(?:^| )(?:' + W.neg + ')$').test(prev); let c = { kind: null, side: null }, s = -1;
+    const no = new RegExp('(?:^| )(?:' + W.neg + ')$').test(prev) || pauseAt(k) > 0 || tells(k); let c = { kind: null, side: null }, s = -1;
     if (!no) {
       if ((q = eat(R('ct0'), k)) > 0 && (bound || !/ (?:comecou|empezo)$/.test(prev))) s = q;
       else if ((q = eat(R('vb'), k)) > 0) { let y = q; for (let j = 0; j < 5 && y < N; j++) { if ((z = eat(R('T'), y)) > 0) { s = some(R('ct'), some(X('t2', '(?:a|em|en|to) (?:contar|correr|funcionar|marcha|run)'), z)); break; } if ((z = eat(R('ct'), y)) > 0) { s = z; break; } if (eat(R('vb'), y) > y && K[y].f !== 'a') { y = eat(R('vb'), y); continue; } const w = kindAt(y); if (w) { y = w[1]; c.kind = w[0]; continue; } const v = sideAt(y); if (v) { y = v[1]; c.side = v[0]; continue; } if ((z = eat(R('link'), y)) > 0 || (z = eat(R('fill'), y)) > 0) y = z; else break; } if (s < 0) c = { kind: null, side: null }; }
@@ -215,7 +218,7 @@ function vaRead(text, o) {
       if (two() && (isTo || (z = eat(R('sw'), k)) > 0)) { const c2 = {}; let e = isTo ? isTo[1] : -1, sd = isTo ? isTo[0] : null; if (!isTo) { let l = z; const v1 = sideAt(l) || sideAt(l = many(R('link'), l)); if (v1) { sd = v1[0]; e = some(X('sw1'), v1[1]); } else { const m = eat(R('sw1'), z) > 0 && sideAt(eat(R('sw1'), z)); if (m) { sd = m[0]; e = m[1]; } else { for (let g = z; g >= k && g >= z - 2; g--) { const x = eat(R('sw2'), g); if (x > 0) { e = x; break; } } } } if (e > 0 && e - k < 2 && K[k].f.length < 3) e = -1; } if (sd === 'B') e = -1; if (e > 0) { const w = when(e, c2); if (w > 0) e = w; e = many(R('fill'), e); if (end(e)) go({ do: 'switch', side: sd, ...c2 }, e, 'side'); } }
       else if (!two() && (z = eat(R('sw2'), k)) > 0) { }
       if (!d && two() && (z = eat(R('sw2'), k)) > 0 && /outr|other|otr|autre/.test(F.slice(pos[k], pos[z] || F.length)) && end(many(R('fill'), z))) go({ do: 'switch', side: null }, many(R('fill'), z), 'side');
-      if (!d && (z = eat(R('pause'), v)) > 0) { const e = {}; go(Object.assign(e, { do: 'pause' }), rest(z, e, true)); if (d) Object.assign(d, { clk: e.clk, off: e.off }); }
+      if (!d && (pk = null, z = pauseAt(v)) > 0) { const e = {}; if (pk) kn = pk; go(Object.assign(e, { do: 'pause' }), rest(z, e, true)); if (d) Object.assign(d, { clk: e.clk, off: e.off }); }
       if (!d && (z = eat(R('resume'), v)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || run.some(r => r.paused))) go({ do: 'resume' }, y2); }
       if (!d && (z = eat(R('cancel'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (tn || y2 > 0 && z >= y2 && !kn && (only || out.length && out[out.length - 1].e === k)) go({ do: 'cancel' }, y2); }
       if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); const g = y2 < 0 ? -1 : eat(X('and2'), y2); if (y2 < 0) { } else if (g > 0 && end(g)) y2 = g; go({ do: 'stop', ...e }, y2); }
