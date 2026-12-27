@@ -11,7 +11,7 @@ function bagEnd(b) { const l = bagLoc(b); return l === 'freezer' ? b.ts + 183 * 
 const left = ms => ms >= 2 * DAY ? Math.floor(ms / DAY) + ' dias' : dur(ms);
 function bagState(b) { const ms = bagEnd(b) - Date.now(), l = bagLoc(b); return ms <= 0 ? 'exp' : ms < (l === 'freezer' ? 14 * DAY : l === 'thawed' ? 6 * H : DAY) ? 'soon' : 'ok'; }
 function vStash() {
-  const bs = bags(), tot = l => sum(bs.filter(b => bagLoc(b) === l), 'ml');
+  const bs = bags(), tot = l => dc(r1(sum(bs.filter(b => bagLoc(b) === l), 'ml')));
   let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')}${UM} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')}${UM} ml</b><span>congelador</span></div><div><b>${tot('thawed')}${UM} ml</b><span>descongelado</span></div></div>
     <div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
   h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
