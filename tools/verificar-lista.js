@@ -118,6 +118,7 @@ module.exports = ({ add, app, A, V }) => {
   // 108 fim: voz
   // 108: geral
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques
+  for (const x of ['quantias,consulta', 'totais,dados']) add('base', 't108-desenho-' + x.split(',')[0], ['node', A('t108-desenho'), x], { t: 60 }); // T-108 design: quantidades, totais do Diário, próxima consulta e dados em grupos
   // 108 fim: geral
   // 108: ensaios
   // (fora da lista: t108-versoes aberto*, que mostra o que as versões antigas não sabem dizer e já não se pode mudar nelas; t108-toques e t108-historias, à mão; t108-arranque compara tempos e corre sozinho, à mão)
