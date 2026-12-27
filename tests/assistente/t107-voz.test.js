@@ -1,12 +1,13 @@
 'use strict';
 /* T-107v35 a T-107v40 e T-107v48: os cronómetros pela voz, na app a correr, com o reconhecimento do Android imitado palavra a palavra.
-   As frases sem página estão em tests/voz/acoes/. Uso: node tests/assistente/t107-voz.test.js [url]   SO=<caso>,<caso> */
+   As frases sem página estão em tests/voz/acoes/. Uso: node tests/assistente/t107-voz.test.js [url]   SO=<caso>,<caso>
+   Sem url abre um servidor seu com a pasta web-beta, numa porta livre: não precisa de mais nada a correr. */
 const { chromium } = require('playwright'), { ANDROID_TESTES } = require('./apk-falso.js');
-const url = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://127.0.0.1:8767/', SO = (process.env.SO || '').split(',').filter(Boolean);
+const { servir } = require('./t107-servir.js'); let url = process.argv.slice(2).find(a => a.startsWith('http')); const SO = (process.env.SO || '').split(',').filter(Boolean);
 let n = 0, bad = 0, caso = ''; const ok = (v, m, x) => { n++; if (!v) { bad++; console.log(`  ✗ T-107v ${caso}: ${m}${x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 600) : ''}`); } };
 const MIN = 60e3, T0 = new Date(2026, 5, 10, 16, 40).getTime();
 (async () => {
-  const b = await chromium.launch();
+  const srv = url ? null : await servir(); if (srv) url = srv.url; const b = await chromium.launch();
   const abre = async (extra) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.clock.install({ time: T0 }); await p.addInitScript(ANDROID_TESTES, { nano: false, vosk: false });

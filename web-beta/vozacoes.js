@@ -592,7 +592,7 @@ bkpick|d|msub:data>bkopen|Mudar de pasta|(?:@s|escolhe) pasta(?: (?:copia|copias
 bklist|l|msub:data>bkopen|Cópias da pasta|@o copias?(?: seguranca)?(?: que estao)? pasta|@o backups folder|@o copias? carpeta|@o sauvegardes dossier
 bkread|c|msub:data>bkopen>bklist|Recuperar|(?:@r|@o) ultima copia(?: seguranca)?|(?:@r|@o) (?:last|latest) backup|(?:@r|@o) ultima copia(?: seguridad)?|(?:@r|@o) derniere sauvegarde
 bkrestore|d|msub:data>bkopen|Repor|@r (?:copia(?: seguranca)?|backup)|@r backup|@r (?:copia(?: seguridad)?|backup)|@r sauvegarde
-bklater|l||×|(?:lembra (?:copia|backup)(?: seguranca)? (?:mais tarde|depois)|copia(?: seguranca)? (?:mais tarde|depois))|(?:remind(?: me)? )?backup later|(?:recuerda(?:me)? )?copia(?: seguridad)? mas tarde|(?:rappelle(?: moi)? )?sauvegarde plus tard
+bklater|l||Lembrar mais tarde|(?:lembra (?:copia|backup)(?: seguranca)? (?:mais tarde|depois)|copia(?: seguranca)? (?:mais tarde|depois))|(?:remind(?: me)? )?backup later|(?:recuerda(?:me)? )?copia(?: seguridad)? mas tarde|(?:rappelle(?: moi)? )?sauvegarde plus tard
 backups|l|msub:family|Ver e repor cópias|@o copias?(?: seguranca)? servidor|@o server backups|@o copias? servidor|@o sauvegardes serveur
 backupask|c|msub:family>backups|Repor|@r copia(?: seguranca)? (?:ontem|servidor|(?:de )?ontem servidor)|@r (?:yesterday s|server) backup|@r copia (?:ayer|servidor)|@r sauvegarde (?:hier|serveur)
 svopen|l|msub:data|Recuperar dados|(?:@o? recuperar dados|@r (?:(?:meus )?dados|bebe|tudo|los|registos)|perdi (?:dados|registos|tudo))|(?:@r (?:data|lost data|everything|baby|entries)|(?:i )?lost (?:data|everything))|(?:@r (?:(?:mis )?datos|todo|bebe)|perdi datos)|(?:@r (?:(?:mes )?donnees|tout|bebe)|(?:j ai )?perdu donnees)
@@ -900,7 +900,7 @@ async function vaRun(c) {
     await vaWait(60);
   }
   const now = vaUi(); if (vaChanged(was, now)) VU = was; if (vaOpen()) return ''; const t = $('#toast'); if (t.classList.contains('on') && t.querySelector('button')) return ''; if (recs.size !== n0 && !vaChanged(was, now)) return '';
-  const v = c.a === 'campo' && c.val === '0' ? ' · ' + tr('Desligado') : c.a === 'campo' && c.val === '1' ? ' · ' + tr('Ligado') : c.a === 'campo' && c.val != null ? ' · ' + c.val : ''; return vaMsg(vaTitle(c) + v, vaChanged(was, now));
+  const v = c.a === 'campo' && c.val === '0' ? ' · ' + tr('Desativado') : c.a === 'campo' && c.val === '1' ? ' · ' + tr('Ativado') : c.a === 'campo' && c.val != null ? ' · ' + c.val : ''; return vaMsg(vaTitle(c) + v, vaChanged(was, now));
 }
 // The orders one after the other: one that opens a sheet is finished, or closed, before the next one; the records are read last.
 let vaBusy = null;
