@@ -767,6 +767,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
   .aboutc .b span,.kv>*{font-size:min(var(--t-sub),7.4cqw)}.tl .b b{font-size:min(var(--t-body),9.4cqw)}
   #view .run button{padding-inline:min(var(--s3),3cqw)}
   .reps .seg button{white-space:normal}
+  .sumr{padding-inline:min(var(--s3),3cqw)}.sumr>*{gap:var(--s2)}.sumr i{display:none}.sumr b{font-size:min(var(--t-body),10.6cqw)}
   #view .quick.tiles .val{font-size:min(var(--t-num),14.5cqw)}
   .alert,.btn,.chips button,#sheet h3{hyphenate-limit-chars:12 5 4}
   h2,h3,summary{font-size:min(var(--t-h2),10.4cqw)}

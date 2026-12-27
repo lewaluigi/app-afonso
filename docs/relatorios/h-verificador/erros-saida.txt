@@ -1,0 +1,20 @@
+sem erro desenho:contas,graficos,periodo,febre,crescimento,resumo,hoje1,outros (0, '')
+sem erro graficos (0, '')
+sem erro numeros (0, '')
+sem erro horas (0, '')
+sem erro respostas (0, '')
+sem erro atualizar (0, '')
+1. o dia escolhido entra na sua própria média anterior: NÃO APANHADO desenho:contas,graficos,periodo=(0, '') graficos=(0, '')
+2. escala em Fahrenheit desenhada fora do sítio: NÃO APANHADO desenho:febre,graficos,grelha=(0, '') graficos=(0, '')
+3. noite e sestas trocadas na tabela e nas barras: APANHADO desenho:contas,graficos: ✗ T-05 T-10 T-17 1 dia: gráficos, PDF, resumo e assistente iguais à conta à parte (38 comparações) · ["gráfico sleep, 7 dias: a app diz «– | – | – | – | – | – | 2h 25m 2h 25m+0m», a conta à parte «– | – | – | – | – | – | 2h 25m 0m | graficos: ✗ sono: noite e sestas separadas · ["seg 15/06","10h 30m","1h 30m","9h 00m"]
+4. intervalos de mais de 8 horas desaparecem sem aviso: APANHADO desenho:contas,febre,hoje1: ✗ T-05 T-10 T-17 7 dias: gráficos, PDF, resumo e assistente iguais à conta à parte (40 comparações) · ["intervalo por dia, 7 dias: a app diz «3h 07m | 3h 10m | 3h 10m | 3h 10m | 3h 07m | 3h 10m | 3h 02m», a conta à parte «3h 07m |
+5. o medicamento que só uma hipótese distante ouviu deixa de contar: NÃO APANHADO horas=(0, '')
+6. a dúvida muda a hora do registo uma hora para trás: NÃO APANHADO horas=(0, '')
+7. o PDF e o resumo só contam febre a partir de 38,5: APANHADO desenho:resumo,febre: ✗ alertas: todas as febres com hora, 37 °C de fora, 38,0 dentro, e a cor de alerta · "Resumo para a consulta\nBebé · 3 meses e 1 sem. · nascido a 13/09/2026\nRegisto feito pelos pais na app. Apenas informativo. Gerado a 23/12/2026
+8. perder peso aparece como «Mais»: APANHADO desenho:crescimento,graficos: ✗ T-13 T-64 baixou de peso, kg: a última medição de todas, a diferença para a anterior e a tabela inteira · {"big":"3,02 kg 13/12/2026","sub":"Mais 180 g desde 10/12/2026, em 3 dias. De cada 100 raparigas da mesma idade, 24 pesam 
+9. uma vacina conta como última consulta: APANHADO desenho:periodo,resumo: ✗ T-24 desde a consulta de 30/11 (há outra mais antiga, uma vacina e uma marcada): 24 dias no gráfico e na tabela, com a média certa · [["Dia","7 dias","14 dias","30 dias","*Consulta"],"15/12 a 23/12",9,9,"219 ml",{"n":23,"v":219.
+10. sem graficos.js a app não dá pela atualização a meio: NÃO APANHADO desenho:graficos=(0, '') atualizar=(0, '')
+11. os dias antes do primeiro registo aparecem como «sem registos»: APANHADO graficos: ✗ 30 dias: média dos dias completos desde o primeiro registo · ["516 ml",30] | numeros:   ✗ T-05 Semana: 30 diferenças com o cálculo independente. conjunto 2: Semana, ml, dias: a app diz «sem registos 0 ml 80 ml sem registos 400 ml sem registos 220 ml», o cálculo independente «0 ml 80 ml sem registos 400 ml sem regis
+12. o toque mostra o valor do dia ao lado: APANHADO graficos: ✗ tocar por cima de uma barra mostra o dia e o valor · "sex 12/06 · 155 ml · 2 biberões"
+13. a mediana dos intervalos passa a ser o maior dos dois do meio: APANHADO desenho:contas,febre: ✗ T-05 T-10 T-17 1 dia: gráficos, PDF, resumo e assistente iguais à conta à parte (38 comparações) · ["intervalo por dia, 7 dias: a app diz «– | – | – | – | – | – | 3h 10m», a conta à parte «– | – | – | – | – | – | 3h 02m»","inter | graficos: ✗ intervalo: uma falha de mais de 12 horas não conta (faltou registar) · ["3h 00m",[["sáb 13/06","–","",""],["dom 14/06","3h 00m","3h 00m","1"],["seg 15/06","sem registos","",""],["ter 16/06","2h 00m","2h 00m","1"],["qua 17/06","–
+14. as barras do assistente têm o valor do dia seguinte: NÃO APANHADO desenho:contas,graficos,resumo,outros=(0, '') numeros=(0, '') respostas=(0, '')

@@ -54,6 +54,9 @@ const pdIsNight = r => r.type ? r.type === 'night' : (h => h >= 19 || h < 6)(new
 const pdMedian = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 // From the start of a record to the start of the next one, for those that end in [from, to): { a, b, ms }, oldest first.
 // Under 10 minutes it is one feed in two records; over 12 hours something was not logged.
+// An amount of milk as it is written: whole ml; with ounces the ml keep their decimals, so that the same amount gives the same
+// ounces on every screen, in the PDF and in the assistant (T-106s). (dc and UM are the app's)
+const mlN = v => (UM ? dc(+(+v).toFixed(2)) : String(Math.round(v))) + UM;
 function pdGaps(C, a, from, to) {
   const st = pdIn(C, a, from - 12.5 * 36e5, to).map(r => r.ts).sort((x, y) => x - y), g = [];
   for (let i = 1; i < st.length; i++) { const ms = st[i] - st[i - 1]; if (st[i] >= from && ms >= 10 * PD_MIN && ms <= 12 * 36e5) g.push({ a: st[i - 1], b: st[i], ms }); }

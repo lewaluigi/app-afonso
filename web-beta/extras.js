@@ -643,7 +643,7 @@ function buildReport(mode) {
     y += 12;
   }
   // 4. the averages, and how many days they come from
-  if (!P.day) { head('Por dia, em média'); const [a, ...b] = avgLines(st), Mn = k => pdMean(st, k).v, nd = pdMean(st, 'feeds').n; para(nd ? tx(nd === 1 ? 'De {n} dia completo com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó' : 'De {n} dias completos com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó', { n: nd, a: dc(r1(Mn('feeds'))), b: Math.round(Mn('ml')) + UM, c: Math.round(Mn('breastMin')), d: dur(Mn('sleep')), e: dc(r1(Mn('wet'))), f: dc(r1(Mn('dirty'))) }) : a); for (const t of b) para(t, 8.5, false, MUTE); y += 8; }
+  if (!P.day) { head('Por dia, em média'); const [a, ...b] = avgLines(st), Mn = k => pdMean(st, k).v, nd = pdMean(st, 'feeds').n; para(nd ? tx(nd === 1 ? 'De {n} dia completo com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó' : 'De {n} dias completos com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó', { n: nd, a: dc(r1(Mn('feeds'))), b: mlN(Mn('ml')), c: Math.round(Mn('breastMin')), d: dur(Mn('sleep')), e: dc(r1(Mn('wet'))), f: dc(r1(Mn('dirty'))) }) : a); for (const t of b) para(t, 8.5, false, MUTE); y += 8; }
   const qs = list('q').filter(q => !q.done);
   if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
   // 5. the curves: the newest measurement at any age, the chart up to 6 months, then all of them

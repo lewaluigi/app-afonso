@@ -1,0 +1,7 @@
+{
+  frases: 4284,
+  falhas: 0,
+  avisosNovos: 1857,
+  naoPercebi: 0,
+  perguntaDobrada: 54
+}

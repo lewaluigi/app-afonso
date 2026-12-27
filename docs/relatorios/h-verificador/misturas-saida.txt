@@ -1,0 +1,8 @@
+mudados answer.js app.css app.js askdata.js assist.js extras.js graficos.js hipoteses.js i18n.js index.html lang.js ledger.js periodos.js
+só extras.js novo | abriu true 552ms  FALHA repAt is not defined | depois iguais []
+só app.js velho | abriu true 680ms  FALHA repAt is not defined | depois iguais []
+só periodos.js velho | abriu true 687ms  FALHA pdSleeps is not defined | depois iguais []
+acaso 14: novos answer.js,assist.js,extras.js,hipoteses.js,i18n.js,index.html,lang.js | abriu true 855ms  FALHA repAt is not defined | depois iguais []
+acaso 16: novos answer.js,app.css,app.js,askdata.js,assist.js,graficos.js,hipoteses.js,i18n.js,index.html,lang.js | abriu true 629ms  FALHA pdSleeps is not defined | depois iguais []
+acaso 20: novos app.css,askdata.js,extras.js,i18n.js,index.html,lang.js,periodos.js | abriu true 674ms  FALHA repAt is not defined | depois iguais []
+misturas: 50, com alguma falha: 6

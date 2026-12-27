@@ -52,7 +52,7 @@ async function halfUp() {
     clearTimeout(slow); say();
   }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdGaps !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
+if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function') { // (from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -415,7 +415,9 @@ function badField(n, msg) {
   const sh = $('#sheet'), el = typeof n === 'string' ? $(`[name="${n}"],.chips[data-n="${n}"]`, sh) : n, box = el && (el.closest('.f,.tog,.row,.big-num') || el.parentElement); fieldOk();
   if (!box || !document.body.classList.contains('open')) return toast(msg);
   const e = document.createElement('p'); e.className = 'err'; e.id = 'err'; e.setAttribute('role', 'alert'); e.textContent = msg; box.after(e); trDom(e); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'err');
-  if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' }); haptic([30, 40, 30]);
+  if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) el.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' });
+  const bar = $('.savebar', sh), low = bar ? e.getBoundingClientRect().bottom + 8 - bar.getBoundingClientRect().top : 0; if (low > 0) sh.scrollTop += low; // the message is never under the bar of Guardar
+  haptic([30, 40, 30]);
   const off = () => { fieldOk(); for (const t of ['input', 'click']) box.removeEventListener(t, off); }; box.addEventListener('input', off); if (el.matches('.chips')) box.addEventListener('click', off);
 }
 function fieldOk() { const e = $('#err'); if (e) e.remove(); for (const x of document.querySelectorAll('#sheet [aria-invalid]')) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); } }
@@ -684,11 +686,11 @@ function vDay() {
   if (d0 === today) bar += `<i class="nowl" style="left:${((now - d0) / span * 100).toFixed(2)}%"></i>`;
   if (hsub === 'clock') return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card" style="text-align:center">${clockSvg(d0)}<div class="legend" style="justify-content:center"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${dc(t.ml)}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>${longNote(t)}`;
   return `<div class="daynav"><button data-a="day" data-v="-1" aria-label="Dia anterior">‹</button><b>${d0 === today ? 'Hoje' : d0 === addDays(today, -1) ? 'Ontem' : ''} ${dmy(d0)}</b><button data-a="day" data-v="1" aria-label="Dia seguinte" ${d0 >= today ? 'disabled style="opacity:.3"' : ''}>›</button></div>
   <div class="card"><div class="bar24">${bar}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   <div class="legend"><span><i style="--c:var(--sleep)"></i>Sono</span><span><i style="--c:var(--feed)"></i>Refeição</span><span><i style="--c:var(--nappy)"></i>Fralda</span><span><i style="--c:var(--tummy)"></i>Bruços</span></div></div>
-  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${t.ml}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
+  <div class="card count"><div><b>${t.feeds}</b><span>${feedW(t.feeds)} · ${dc(t.ml)}${UM} ml</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${dur(t.longest)}</b><span>mais longo</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div></div>
   ${longNote(t)}${sleepOverlap(d0) ? '<p class="mute intro">Há sonos sobrepostos neste dia: o tempo em comum conta uma só vez.</p>' : ''}
   <div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="addpast">+ Adicionar</button><button class="btn sm" data-a="summary" data-v="day">Resumo para o médico</button></div>
   <div class="card">${ev.length ? `<ul class="tl">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Sem registos neste dia.</div>'}</div>`;
@@ -984,7 +986,7 @@ function sumRows(P) {
   const st = pdDays(pctx(), P.from, P.last), M = k => pdMean(st, k), n = M('feeds').n, one = P.day ? st[0] : null, G = medGroups(medDoses(P.from, P.to)), T = st.flatMap(s => s.temps), F = st.filter(s => s.temps.some(t => t.c >= 38)).length, mx = T.length ? dc(Math.max(...T.map(t => t.c)), 1) + UM + ' °C' : '', NO = tr('sem registos'), g = growthLast('kg', P.to);
   const v = k => one ? one[k] : M(k).v, has = one ? one.rec : n, per = one ? '' : ' ' + tr('por dia');
   return [
-    ['feeds', 'feed', 'Alimentação', has ? feedN(v('feeds')) + per + ' · ' + tx('biberão {a} ml, peito {b} min', { a: Math.round(v('ml')) + UM, b: Math.round(v('breastMin')) }) : NO],
+    ['feeds', 'feed', 'Alimentação', has ? feedN(v('feeds')) + per + ' · ' + tx('biberão {a} ml, peito {b} min', { a: mlN(v('ml')), b: Math.round(v('breastMin')) }) : NO],
     ['sleep', 'sleep', 'Sono', has || one && one.sleep ? dur(v('sleep')) + per + ' · ' + tx('mais longo {a}', { a: dur(v('longest')) }) : NO],
     ['nappy', 'nappy', 'Fraldas', has ? tx('{a} xixi e {b} cocó', { a: dc(r1(v('wet'))), b: dc(r1(v('dirty'))) }) + per : NO],
     ['temp', 'temp', 'Temperatura', !T.length ? NO : one ? tx('máxima {a}', { a: mx }) + (F ? ' · ' + tr('Febre') : '') : [F ? tx(F === 1 ? 'febre em {n} dia' : 'febre em {n} dias', { n: F }) : tr('sem febre'), tx('máxima {a}', { a: mx })].join(' · ')],
@@ -1020,7 +1022,7 @@ function summaryText(mode) {
 function avgLines(st) {
   const M = k => pdMean(st, k), n = M('feeds').n;
   if (!n) return [tx('Sem médias: não há dias completos com registos neste período.')];
-  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: feedN(M('feeds').v), b: Math.round(M('ml').v) + UM, c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
+  return [tx(n === 1 ? 'Médias por dia, de {n} dia completo com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó' : 'Médias por dia, de {n} dias completos com registos: {a} · {b} ml de biberão · sono {c} · {d} xixi / {e} cocó', { n, a: feedN(M('feeds').v), b: mlN(M('ml').v), c: dur(M('sleep').v), d: dc(r1(M('wet').v)), e: dc(r1(M('dirty').v)) }),
     ...(st.some(d => d.today || !d.rec) ? [tx('O dia de hoje e os dias sem registos não entram nas médias.')] : [])];
 }
 function download(name, text, type) {
@@ -1153,7 +1155,7 @@ const A = {
   },
   addq() { const el = $('#qtext'), t = el.value.trim(); if (!t) return; el.value = ''; el.blur(); put({ id: newId(), k: 'q', text: t }); },
   addmed() { const s = S(); setS({ meds: [...s.meds, { id: newId(), name: '', everyH: 24, at: '09:00', on: true }] }); render(true); },
-  summary(d) { const day = d.v === 'day', P = repRange(day ? 'day' : d.v), t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<div class="card sumr">${sumRows(P).map(([k, c, t, x]) => { const go = k === 'grow' || day || repP.k !== 'x' || d.v === 'week', b = `<span class="dot" style="background:var(--${c})"></span><span class="grow"><b>${t}</b><small data-t>${esc(emText(x))}</small></span>`; return go ? `<button data-a="sumgo" data-v="${k}" data-m="${day ? 'day' : d.v === 'week' ? '7' : repP.k}">${b}<i aria-hidden="true">›</i></button>` : `<div>${b}</div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div><h4>Em texto</h4><textarea id="sumtx" readonly style="min-height:30dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea>`); },
+  summary(d) { const day = d.v === 'day', P = repRange(day ? 'day' : d.v), t = summaryText(day ? 'day' : repRange(d.v)); openSheet(`<h3>Resumo<button class="btn sm" data-a="close">Fechar</button></h3>${day || d.v === 'week' ? '' : repHtml()}<div class="card sumr">${sumRows(P).map(([k, c, t, x]) => { const go = k === 'grow' ? !VIEWER() : day || repP.k !== 'x' || d.v === 'week', b = `<span class="dot" style="background:var(--${c})"></span><span class="grow"><b>${t}</b><small data-t>${esc(emText(x))}</small></span>`; return go ? `<button data-a="sumgo" data-v="${k}" data-m="${day ? 'day' : d.v === 'week' ? '7' : repP.k}">${b}<i aria-hidden="true">›</i></button>` : `<div>${b}</div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sumcopy">Copiar</button><button class="btn" data-a="pdf" data-v="${day || d.v === 'week' ? d.v : ''}">PDF</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}<button class="btn" data-a="sumdl">Transferir</button></div><h4>Em texto</h4><textarea id="sumtx" readonly style="min-height:30dvh;font-size:13.5px">${esc(unitText(emText(t)))}</textarea>`); },
   sumgo(d) {
     closeSheet(); if (d.v === 'grow') return EXTRA_ACTIONS.grgrow(); tab = 'hist'; hsub = 'week'; grOff = 0; grReset(); grP = d.m === 'day' ? 1 : grVal(d.m); if (!GR_PER.includes(grP)) grP = 7; if (grP === 1) grOff = pdCount(day0(viewDay), day0(Date.now())); render(true);
     const c = $(`[data-gr="${d.v}"]`); if (c) { c.scrollIntoView({ block: 'start' }); scrollBy(0, -$('#hdr').offsetHeight - 8); } else scrollTo(0, 0);

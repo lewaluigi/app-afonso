@@ -35,7 +35,8 @@ function askPeriodLabel(p) {
 }
 // The same question asked twice on the same day gets the same wording; a different one may get another.
 const askPick = (arr, seed) => arr[Math.abs([...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % arr.length];
-const askVal = (kind, v, metric) => metric === 'ms' ? dur(v) : metric === 'ml' ? `${Math.round(v)}${UM} ml` : String(Math.round(v * 10) / 10).replace('.', LANG === 'en' ? '.' : ',');
+if (typeof mlN !== 'function') globalThis.mlN = v => (UM ? dc(+(+v).toFixed(2)) : String(Math.round(v))) + UM; // half an update: the periodos.js of 105 does not have it
+const askVal = (kind, v, metric) => metric === 'ms' ? dur(v) : metric === 'ml' ? `${mlN(v)} ml` : String(Math.round(v * 10) / 10).replace('.', LANG === 'en' ? '.' : ',');
 const askNoun = (kind, n) => {
   const one = { feed: 'refeição', breast: 'vez ao peito', bottle: 'biberão', solid: 'refeição de sólidos', nappy: 'fralda', wet: 'fralda com xixi', dirty: 'fralda com cocó', nap: 'sesta', sleep: 'sono', night: 'sono', temp: 'medição', med: 'toma', pump: 'extração', tummy: 'período de bruços', bath: 'banho', note: 'nota' }, many = { feed: 'refeições', breast: 'vezes ao peito', bottle: 'biberões', solid: 'refeições de sólidos', nappy: 'fraldas', wet: 'fraldas com xixi', dirty: 'fraldas com cocó', nap: 'sestas', sleep: 'sonos', night: 'sonos', temp: 'medições', med: 'tomas', pump: 'extrações', tummy: 'períodos de bruços', bath: 'banhos', note: 'notas' };
   return (n === 1 ? one : many)[kind] || '';
@@ -178,10 +179,10 @@ function askTotal(D, k, R, A) {
   if (!(metric === 'ms' ? pdHas : pdBegan)(D, range[0], range[1])) return askEmpty(A, k, 'Ainda não há registos neste período.');
   const t = adTotals(D, k, range[0], range[1]);
   if (metric === 'ms') { A.big = dur(t.ms); A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}${t.running ? ', um ainda a decorrer' : ''}.` : 'Sem registos neste período.'); const lg = adLongest(D, k, range[0], range[1]); if (lg && t.n > 1) A.ctx.push(`O mais longo seguido: ${dur(lg.ms)}, das ${hm(lg.from)} às ${hm(lg.to)}.`); if (k === 'sleep') { const sp = adSleepSplit(D, range[0], range[1]); if (sp.day && sp.night) A.ctx.push(`De noite: ${dur(sp.night)}. De dia: ${dur(sp.day)}.`); } }
-  else if (metric === 'ml') { A.big = `${Math.round(t.ml || 0)}${UM} ml`; A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}.` : 'Sem registos neste período.'); }
+  else if (metric === 'ml') { A.big = `${mlN(t.ml || 0)} ml`; A.lead = `${ASK_KIND[k]} · ${lab}`; A.ctx.push(t.n ? `Em ${t.n} ${askNoun(k, t.n)}.` : 'Sem registos neste período.'); }
   else {
     A.big = String(t.n); A.lead = `${ASK_KIND[k]} · ${lab}`;
-    if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(tx('Peito: {n} vezes ({m} min).', { n: t.breast, m: t.min })); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${Math.round(t.ml || 0)}${UM} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
+    if (k === 'feed' && t.n) { if (t.breast) A.ctx.push(tx('Peito: {n} vezes ({m} min).', { n: t.breast, m: t.min })); if (t.bottle) A.ctx.push(`Biberões: ${t.bottle} (${mlN(t.ml || 0)} ml).`); if (t.solid) A.ctx.push(`Sólidos: ${t.solid}.`); }
     if (k === 'nappy' && t.n) A.ctx.push([t.wet && `Com xixi: ${t.wet}.`, t.dirty && `Com cocó: ${t.dirty}.`].filter(Boolean).join(' '));
     if (k === 'breast' && t.n) A.ctx.push([t.lm && `Esquerda: ${t.lm} min.`, t.rm && `Direita: ${t.rm} min.`].filter(Boolean).join(' '));
     if (k === 'temp' && t.n) { A.ctx.push(`A mais alta: ${dc(t.max, 1)}${UM} °C, ${dmy(t.maxAt)} às ${hm(t.maxAt)}.`); A.ctx.push(t.fever ? tx(t.feverDays === 1 ? '38 °C ou mais em {n} dia.' : '38 °C ou mais em {n} dias.', { n: t.feverDays }) : 'Nenhuma de 38 °C ou mais.'); }
@@ -521,12 +522,12 @@ function askStarters() {
 
 // ---------- on screen ----------
 function askChart(A) {
-  if (!A.chart || A.chart.every(d => !d.v)) return '';
+  if (!A.chart || A.chart.every(d => !d.v) || typeof grBar !== 'function') return ''; // (without graficos.js, in half an update, the answer goes without its drawing)
   // the same look as the charts of the Diary: the value over each bar, weekday and day below, today lighter (not over yet)
-  const M = A.metric, big = d => M === 'ms' ? dc(r1(d.v / H)) + 'h' : M === 'ml' ? String(Math.round(d.v)) : dc(r1(d.v)), max = Math.max(...A.chart.map(d => d.v || 0)) || 1, sl = 44, W = 7 * sl, Hh = 112;
+  const M = A.metric, big = d => M === 'ms' ? dc(r1(d.v / H)) + 'h' : M === 'ml' ? IMPERIAL ? U.oz(+(+d.v).toFixed(2)) : String(Math.round(d.v)) : dc(r1(d.v)), max = Math.max(...A.chart.map(d => d.v || 0)) || 1, sl = 44, W = 7 * sl, Hh = 112, un = M === 'ml' ? IMPERIAL ? 'oz' : 'ml' : '';
   const g = A.chart.map((d, i) => { const x = i * sl + 9, y = 78 - (d.v || 0) / max * 58; return (d.v ? grBar(x, sl - 18, 78, Math.min(y, 76), d.today ? 'f1 now' : 'f1') + `<text class="v" x="${i * sl + sl / 2}" y="${(Math.min(y, 76) - 5).toFixed(1)}" text-anchor="middle">${big(d)}</text>` : `<text x="${i * sl + sl / 2}" y="73" text-anchor="middle">–</text>`) + `<text x="${i * sl + sl / 2}" y="93" text-anchor="middle">${grWk(d.d0)}</text><text x="${i * sl + sl / 2}" y="106" text-anchor="middle">${new Date(d.d0).getDate()}</text>`; }).join('');
   const say = tr('Últimos 7 dias') + ': ' + A.chart.map(d => `${grDay(d.d0)} ${d.v ? askVal(null, d.v, M) : tr('sem registos')}`).join(', ');
-  return `<svg class="gr askchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(say)}"><line class="ax" x1="0" x2="${W}" y1="78" y2="78"/>${g}</svg>`;
+  return `<svg class="gr askchart" viewBox="0 ${un ? -14 : 0} ${W} ${un ? Hh + 14 : Hh}" role="img" aria-label="${esc(say)}">${un ? `<text x="0" y="-4">${un}</text>` : ''}<line class="ax" x1="0" x2="${W}" y1="78" y2="78"/>${g}</svg>`;
 }
 function askInterpHtml(A) {
   const I = A.interp; if (!I || !I.kind) return '';
